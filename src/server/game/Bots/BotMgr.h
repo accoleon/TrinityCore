@@ -1,0 +1,86 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_MGR_H
+#define TRINITYCORE_BOT_MGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <string>
+#include <vector>
+
+class Player;
+class WorldSession;
+
+/// Minimal server-side bot framework for TrinityCore master.
+///
+/// Bots are characters owned by a real (but usually unused) game account that
+/// are driven by a socket-less WorldSession. Because there is no client on the
+/// other end, the session never receives packets; the BotMgr feeds the core by
+/// calling the normal login path directly and drops all outgoing packets.
+///
+/// The design is intentionally close to mod-playerbots (AzerothCore): the same
+/// account -> character -> session -> login pipeline is used, only adapted to
+/// TrinityCore's WorldSession/LoginQueryHolder based login.
+class TC_GAME_API BotMgr
+{
+public:
+    static BotMgr* instance();
+
+    BotMgr(BotMgr const&) = delete;
+    BotMgr(BotMgr&&) = delete;
+    BotMgr& operator=(BotMgr const&) = delete;
+    BotMgr& operator=(BotMgr&&) = delete;
+
+    /// Called once from World::SetInitialWorldSettings().
+    void Initialize();
+    void Update(uint32 diff);
+    /// Called on world shutdown.
+    void Shutdown();
+
+    /// @return the game account id, or 0 on failure.
+
+    /// Ensure the named character exists on the account, creating it if needed.
+    /// @return the character guid, or an empty guid on failure.
+    ObjectGuid EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
+        std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+
+    /// Log the character into the world using a socket-less bot session.
+    bool LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid);
+
+    /// Log a bot out and destroy its session.
+    void LogoutBot(ObjectGuid guid);
+
+    WorldSession* GetBotSession(ObjectGuid guid) const;
+    bool IsBotLoggedIn(ObjectGuid guid) const;
+
+    uint32 GetBotCount() const { return uint32(_botSessions.size()); }
+
+private:
+    BotMgr() = default;
+    ~BotMgr();
+
+    /// Spawn the test bot described by the Bot.Test.* config options.
+    void SpawnTestBot();
+
+    std::map<ObjectGuid, WorldSession*> _botSessions;
+};
+
+#define sBotMgr BotMgr::instance()
+
+#endif // TRINITYCORE_BOT_MGR_H

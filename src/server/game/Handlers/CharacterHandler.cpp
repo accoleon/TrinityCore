@@ -1178,6 +1178,26 @@ void WorldSession::HandleLoadScreenOpcode(WorldPackets::Character::LoadingScreen
     // TODO: Do something with this packet
 }
 
+void WorldSession::HandleBotPlayerLogin(ObjectGuid guid)
+{
+    // Bypass the client-driven login handshake (CMSG_PLAYER_LOGIN ->
+    // SMSG_CONNECT_TO -> CMSG_RESUME_COMMS) and load the character directly.
+    std::shared_ptr<LoginQueryHolder> holder = std::make_shared<LoginQueryHolder>(GetAccountId(), guid);
+    if (!holder->Initialize())
+    {
+        TC_LOG_ERROR("bots", "Bot login: failed to initialize login query holder for {} (account {})", guid.ToString(), GetAccountId());
+        return;
+    }
+
+    AddQueryHolderCallback(CharacterDatabase.DelayQueryHolder(holder)).AfterComplete([this](SQLQueryHolderBase const& holder)
+    {
+        TC_LOG_INFO("bots", "Bot login holder ready for account {} ({})", GetAccountId(), GetPlayerInfo());
+        HandlePlayerLogin(static_cast<LoginQueryHolder const&>(holder));
+    });
+
+    TC_LOG_INFO("bots", "Bot login holder queued for {} (account {})", guid.ToString(), GetAccountId());
+}
+
 void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
 {
     ObjectGuid playerGuid = holder.GetGuid();
