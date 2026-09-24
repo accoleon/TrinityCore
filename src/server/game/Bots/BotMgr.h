@@ -28,6 +28,25 @@
 class Player;
 class WorldSession;
 
+struct BotInfo
+{
+    ObjectGuid Guid;
+    std::string Name;
+    std::string GameAccountName;
+    uint32 GameAccountId = 0;
+    bool InWorld = false;
+};
+
+struct BotCreationResult
+{
+    ObjectGuid Guid;
+    uint32 GameAccountId = 0;
+    uint32 BnetAccountId = 0;
+    std::string GameAccountName;
+    bool Created = false;
+    bool Ok() const { return !Guid.IsEmpty(); }
+};
+
 /// Minimal server-side bot framework for TrinityCore master.
 ///
 /// Bots are characters owned by a real (but usually unused) game account that
@@ -54,7 +73,28 @@ public:
     /// Called on world shutdown.
     void Shutdown();
 
+    /// Ensure the shared bot Battle.net account exists, creating it (with its
+    /// first game account) if needed.
+    /// @return the Battle.net account id, or 0 on failure.
+    uint32 EnsureBattlenetAccount(std::string const& email, std::string const& password);
+
+    /// Ensure the named bot has a dedicated game account under the Battle.net
+    /// account. The character's existing account is reused, otherwise an empty
+    /// game account is reused, otherwise a new game account is created. This is
+    /// what lets several bots from one Battle.net account be online at once.
     /// @return the game account id, or 0 on failure.
+    uint32 EnsureBotGameAccount(uint32 bnetAccountId, std::string const& email, std::string const& password,
+        std::string const& botName, std::string& gameAccountName);
+
+    /// Create a bot (dedicated game account + character) if it does not exist
+    /// yet. Uses the shared `Bot.Test.Email`/`Bot.Test.Password` account.
+    /// @return the character guid + account info; `Created` tells whether a new
+    ///         character was inserted.
+    BotCreationResult CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
+        std::string& error);
+
+    /// Snapshot of all registered bot sessions (logged in or still loading).
+    std::vector<BotInfo> GetBotInfos() const;
 
     /// Ensure the named character exists on the account, creating it if needed.
     /// @return the character guid, or an empty guid on failure.

@@ -4420,18 +4420,28 @@ Bot.Enabled = 0
 
 #
 #    Bot.Test.Email
+#        Description: The shared Battle.net account (email) that owns all bots.
+#                     Each bot created by `.bots create` gets its own game
+#                     account (`<bnetId>#1`, `<bnetId>#2`, ...) under this
+#                     Battle.net account, so several bots can be online at
+#                     once. The auto-spawned test bot also uses it.
 #        Default:     bot@bot
 
 Bot.Test.Email = "bot@bot"
 
 #
 #    Bot.Test.Password
+#        Description: Password of the shared bot Battle.net account and of the
+#                     per-bot game accounts created under it.
 #        Default:     bot
 
 Bot.Test.Password = "bot"
 
 #
 #    Bot.Test.CharacterName
+#        Description: Name of the test bot character to create/login. The
+#                     Bot.Test.Race/Class/Gender/UseNPE options below are also
+#                     the defaults used by `.bots create <name>`.
 #        Default:     Botwarrior
 
 Bot.Test.CharacterName = "Botwarrior"
