@@ -1,0 +1,196 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotLootMgr.h"
+#include "Config.h"
+#include "Creature.h"
+#include "Item.h"
+#include "ItemTemplate.h"
+#include "Log.h"
+#include "Loot.h"
+#include "LootPackets.h"
+#include "Player.h"
+#include "WorldPacket.h"
+#include "WorldSession.h"
+#include <algorithm>
+#include <vector>
+
+namespace
+{
+    // Same range the client's loot handler uses (AELootCreatureCheck).
+    constexpr float BOT_LOOT_RANGE = 30.0f;
+}
+
+BotLootMgr* BotLootMgr::instance()
+{
+    static BotLootMgr instance;
+    return &instance;
+}
+
+bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
+{
+    if (!bot || !creature || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+        return false;
+
+    // Reuse the exact checks a client's CMSG_LOOT goes through.
+    if (creature->IsAlive())
+        return false;
+
+    if (!bot->IsWithinDist(creature, BOT_LOOT_RANGE))
+        return false;
+
+    if (!bot->isAllowedToLoot(creature))
+        return false;
+
+    Loot* loot = creature->GetLootForPlayer(bot);
+    if (!loot || loot->isLooted())
+        return false;
+
+    // Opens the loot view: registers it in the bot's AELootView and sets the
+    // looting state. The outgoing packet is dropped by the bot session.
+    bot->SendLoot(*loot);
+
+    bool lootedAnything = false;
+
+    // Money first - it never needs inventory space. Going through the normal
+    // handler keeps group money sharing and criteria intact.
+    {
+        WorldPackets::Loot::LootMoney packet((WorldPacket(CMSG_LOOT_MONEY)));
+        bot->GetSession()->HandleLootMoneyOpcode(packet);
+        lootedAnything = true;
+    }
+
+    for (uint32 slot = 0; slot < itemCount; ++slot)
+    {
+        if (!lootItem || lootItem->is_looted)
+            continue;
+
+        if (!lootItem->HasAllowedLooter(bot->GetGUID()))
+            continue;
+
+        // Items under a group roll / master loot are not ours to take.
+        if (lootItem->is_blocked)
+            continue;
+
+        if (lootItem->type == LootItemType::Item)
+        {
+            ItemPosCountVec dest;
+            InventoryResult msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
+            if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
+            {
+                if (sold)
+                {
+                    dest.clear();
+                    msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
+                }
+            }
+
+            if (msg != EQUIP_ERR_OK)
+            {
+                continue;
+            }
+        }
+
+        lootedAnything = true;
+    }
+    return lootedAnything;
+}
+
+{
+    if (!bot || !bot->IsInWorld())
+        return 0;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
+        return 0;
+
+    uint32 const maxQuality = sConfigMgr->GetIntDefault("Bot.AutoSell.MaxQuality", 1);
+
+    // Collect first: DestroyItem mutates the inventory, so it cannot run while
+    // ForEachItem walks it.
+    std::vector<Item*> candidates;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        if (!item)
+            return ItemSearchCallbackResult::Continue;
+
+        ItemTemplate const* proto = item->GetTemplate();
+        if (!proto)
+            return ItemSearchCallbackResult::Continue;
+
+        if (proto->GetClass() == ITEM_CLASS_QUEST || proto->GetClass() == ITEM_CLASS_KEY)
+            return ItemSearchCallbackResult::Continue;
+        if (proto->HasFlag(ITEM_FLAG_NO_USER_DESTROY))
+            return ItemSearchCallbackResult::Continue;
+        if (item->IsBag() || item->IsNotEmptyBag())
+            return ItemSearchCallbackResult::Continue;
+        if (item->GetSellPrice(bot, true) == 0)
+            return ItemSearchCallbackResult::Continue;
+
+        candidates.push_back(item);
+        return ItemSearchCallbackResult::Continue;
+    });
+
+    if (candidates.empty())
+        return 0;
+
+    std::sort(candidates.begin(), candidates.end(), [bot](Item const* a, Item const* b)
+    {
+        return a->GetSellPrice(bot, true) < b->GetSellPrice(bot, true);
+    });
+
+    uint32 sold = 0;
+    uint64 money = 0;
+    for (Item* item : candidates)
+    {
+        // Re-validate: an earlier sale in this loop cannot remove another item,
+        // but stay defensive.
+        if (!item || item->GetOwnerGUID() != bot->GetGUID())
+            continue;
+
+        ItemTemplate const* proto = item->GetTemplate();
+        if (!proto)
+            continue;
+
+        uint32 const price = item->GetSellPrice(bot, true);
+        uint32 const count = item->GetCount();
+        if (!price || !count)
+            continue;
+
+        uint64 const earned = uint64(price) * count;
+        money += earned;
+        ++sold;
+
+            bot->GetName(), proto->GetId(), count, earned);
+
+        bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
+    }
+
+    if (money)
+    {
+        bot->ModifyMoney(int64(money));
+        bot->UpdateCriteria(CriteriaType::MoneyEarnedFromSales, money);
+        if (sold)
+            bot->UpdateCriteria(CriteriaType::SellItemsToVendors, sold);
+
+            bot->GetName(), sold, money);
+    }
+
+    return sold;
+}
