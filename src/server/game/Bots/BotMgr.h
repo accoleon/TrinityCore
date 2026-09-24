@@ -69,6 +69,8 @@ public:
 
     /// Called once from World::SetInitialWorldSettings().
     void Initialize();
+    /// Called every world tick from World::Update(). Attaches the per-bot AI
+    /// (BotAI) to any bot player that has entered the world.
     void Update(uint32 diff);
     /// Called on world shutdown.
     void Shutdown();

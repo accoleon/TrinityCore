@@ -4474,3 +4474,22 @@ Bot.Test.UseNPE = 0
 
 Bot.AcceptInvites = 1
 
+#
+#    Bot.Follow.Enabled
+#        Description: Enable the per-bot follow AI. A bot that is a member of a
+#                     group follows the group leader (normally the human
+#                     player); a bot with no group, or the leader itself, stays
+#                     idle. 0 disables the follow behaviour entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Follow.Enabled = 1
+
+#
+#    Bot.Follow.Distance
+#        Description: Distance (in yards) a bot tries to keep behind the group
+#                     leader while following. The bot stops moving once it is
+#                     within this distance (plus combat reach).
+#        Default:     2.0
+
+Bot.Follow.Distance = 2.0
+

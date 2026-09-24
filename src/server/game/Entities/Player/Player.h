@@ -1232,6 +1232,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         PlayerAI* AI() const { return reinterpret_cast<PlayerAI*>(GetAI()); }
 
+        /// Installs a UnitAI controller on this player. Used by the bot
+        /// framework to give a socket-less bot its per-bot AI loop; the normal
+        /// charm/possession path keeps using the protected Unit::SetAI.
+        void SetPlayerAI(UnitAI* ai) { SetAI(ai); }
+
         void CleanupsBeforeDelete(bool finalCleanup = true) override;
 
         void AddToWorld() override;
