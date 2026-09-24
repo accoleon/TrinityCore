@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotMgr.h"
 #include "Config.h"
 #include "Group.h"
 #include "Log.h"

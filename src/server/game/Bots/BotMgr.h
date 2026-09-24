@@ -25,8 +25,25 @@
 #include <string>
 #include <vector>
 
+class Group;
 class Player;
 class WorldSession;
+
+/// Overarching goal a bot is pursuing. Exactly one is active at a time and it
+/// determines what the bot does (see BotAI). `Leveling` is the first
+/// implemented goal; `Raiding`, `Dungeoning` and `PvPing` are placeholders for
+/// the next milestones.
+enum class BotGoal : uint8
+{
+    None = 0,
+    Leveling,
+    Raiding,
+    Dungeoning,
+};
+
+/// Human-readable, lower-case name of a goal (e.g. "leveling"). Used by the
+/// `state goal` chat reply and the `.bots list` output.
+TC_GAME_API char const* GetBotGoalName(BotGoal goal);
 
 struct BotInfo
 {
@@ -35,6 +52,7 @@ struct BotInfo
     std::string GameAccountName;
     uint32 GameAccountId = 0;
     bool InWorld = false;
+    BotGoal Goal = BotGoal::None;
 };
 
 struct BotCreationResult
@@ -126,6 +144,11 @@ public:
     /// path, which the bot then accepts/ignores per `Bot.AcceptInvites`.
     /// @return true if the bot ended up grouped with \a inviter.
     bool InviteBotToGroup(Player* inviter, std::string const& name, std::string& error);
+
+    BotGoal GetBotGoal(Player* bot) const;
+
+    /// Called from the party/raid chat handler for every group message. Bots in
+    void HandleGroupChat(Player* sender, Group* group, std::string const& msg);
 
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
