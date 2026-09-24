@@ -32,6 +32,7 @@
 #include "BattlegroundMgr.h"
 #include "BattlenetRpcErrorCodes.h"
 #include "BlackMarketMgr.h"
+#include "BotMgr.h"
 #include "CalendarMgr.h"
 #include "ChannelMgr.h"
 #include "CharacterCache.h"
@@ -2018,6 +2019,9 @@ bool World::SetInitialWorldSettings()
     TC_LOG_INFO("server.loading", "Initialize AuctionHouseBot...");
     sAuctionBot->Initialize();
 
+    TC_LOG_INFO("server.loading", "Initialize Bot framework...");
+    sBotMgr->Initialize();
+
     TC_LOG_INFO("server.loading", "Initializing chat channels...");
     ChannelMgr::LoadFromDB();
 
@@ -2259,6 +2263,9 @@ void World::Update(uint32 diff)
         sAuctionBot->Update();
         m_timers[WUPDATE_AHBOT].Reset();
     }
+
+    /// <li> Handle bot framework updates
+    sBotMgr->Update(diff);
 
     /// Synchronize all scripts with their ids before updating the sScriptReloadMgr
     sScriptMgr->SyncScripts();

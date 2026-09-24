@@ -4150,6 +4150,7 @@ Logger.scripts.hotswap=3,Console Server
 Logger.sql.sql=5,Console DBErrors
 Logger.sql.updates=3,Console Server
 Logger.mmaps=3,Server
+Logger.bots=3,Console Server
 
 #Logger.addon=3,Console Server
 #Logger.ahbot=3,Console Server
@@ -4403,3 +4404,54 @@ Load.Locales = 1
 
 #
 ###################################################################################################
+
+###################################################################################################
+# BOT FRAMEWORK
+#
+# Settings for the server-side player bot framework (src/server/game/Bots).
+# Bots are ordinary characters on their own game account, driven by a
+# socket-less WorldSession. See AGENTS.md ("Project: bots") for details.
+#
+#    Bot.Enabled
+#        Default:     0 - (Disabled)
+#                     1 - (Enabled)
+
+Bot.Enabled = 0
+
+#
+#    Bot.Test.Email
+#        Default:     bot@bot
+
+Bot.Test.Email = "bot@bot"
+
+#
+#    Bot.Test.Password
+#        Default:     bot
+
+Bot.Test.Password = "bot"
+
+#
+#    Bot.Test.CharacterName
+#        Default:     Botwarrior
+
+Bot.Test.CharacterName = "Botwarrior"
+
+#
+#    Bot.Test.Race / Bot.Test.Class / Bot.Test.Gender
+#        Description: Race, class and gender of the test bot. Defaults are
+#                     Human (1), Warrior (1), Male (0).
+#        Default:     1 / 1 / 0
+
+Bot.Test.Race = 1
+Bot.Test.Class = 1
+Bot.Test.Gender = 0
+
+#
+#    Bot.Test.UseNPE
+#        Description: Use the new player experience (Exile's Reach) starting
+#                     experience. 0 = racial starting zone (Human -> Elwynn
+#                     Forest/Northshire), 1 = Exile's Reach.
+#        Default:     0 - (Racial starting zone)
+
+Bot.Test.UseNPE = 0
+
