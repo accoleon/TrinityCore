@@ -673,6 +673,10 @@ enum CharacterDatabaseStatements : uint32
     CHAR_DEL_CHARACTER_BANK_TAB_SETTINGS,
     CHAR_INS_CHARACTER_BANK_TAB_SETTINGS,
 
+    // Bots (local): persisted per-character goal
+    CHAR_SEL_CHARACTER_BOT_GOAL,
+    CHAR_REP_CHARACTER_BOT_GOAL,
+
     MAX_CHARACTERDATABASE_STATEMENTS
 };
 
