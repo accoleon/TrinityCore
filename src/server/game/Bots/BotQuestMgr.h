@@ -78,6 +78,12 @@ private:
         uint32 DeathMs = 0;
         bool Started = false;
         bool Finished = false;
+
+        // Ground-effect avoidance (patch 0012): set while the bot is walking
+        // out of a harmful ground effect (dynamic-object area aura, or a
+        // creature's periodic-trigger fire).
+        bool HazardAvoidActive = false;
+        ObjectGuid HazardSource;
     };
 
     void Advance(Player* bot, State& state);
@@ -89,6 +95,11 @@ private:
     void DoKill(Player* bot, State& state, BotGuideStep const& step);
     void DoHint(Player* bot, State& state, BotGuideStep const& step);
     void StopCombat(Player* bot, State& state);
+
+    /// Walk the bot out of any harmful ground effect it is standing in: a
+    /// persistent area aura (dynamic object) or a creature carrying a damaging
+    /// periodic-trigger aura. Returns true while the bot is busy avoiding (the
+    /// caller must skip the current guide step); false once it is clear.
 
     std::map<ObjectGuid, State> _states;
 };

@@ -4532,3 +4532,13 @@ Bot.AutoSell.Enabled = 1
 
 Bot.AutoSell.MaxQuality = 1
 
+#
+#    Bot.Avoid.Hazards
+#        Description: Walk the bot out of harmful persistent area auras (dynamic
+#                     objects: burning ground, Flamestrike, Blizzard, ...) while
+#                     questing, instead of standing in them and dying. Positive
+#                     ground effects are ignored. 0 disables the avoidance.
+#        Default:     1 - (Enabled)
+
+Bot.Avoid.Hazards = 1
+
