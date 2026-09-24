@@ -4505,3 +4505,30 @@ Bot.Follow.Distance = 2.0
 
 Bot.Questing.Enabled = 1
 
+#
+#    Bot.Loot.Enabled
+#        Description: Enable corpse looting for a questing bot (money, items
+#                     and quest credit). 0 disables looting entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.Enabled = 1
+
+#
+#    Bot.Loot.Money
+#        Description: Also loot the money on a corpse, not just the items.
+#        Default:     1 - (Enabled)
+
+Bot.Loot.Money = 1
+
+#
+#    Bot.AutoSell.Enabled
+#        Default:     1 - (Enabled)
+
+Bot.AutoSell.Enabled = 1
+
+#
+#    Bot.AutoSell.MaxQuality
+#        Default:     1 - (Common)
+
+Bot.AutoSell.MaxQuality = 1
+

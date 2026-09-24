@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotGuideMgr.h"
+#include "BotLootMgr.h"
 #include "Config.h"
 #include "Creature.h"
 #include "Log.h"
