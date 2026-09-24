@@ -45,6 +45,15 @@ struct BotRotationStep
 /// its goal, so any bot that ends up in combat fights with its abilities.
 {
 public:
+    /// baseline rotation (one per class: `BASELINE_SPEC_BASE + class`). Real
+    /// ChrSpecialization ids are in the low thousands, so the range cannot
+    /// collide with a real spec.
+    static constexpr uint32 BASELINE_SPEC_BASE = 100000;
+
+    /// Character levels below this use the class baseline rotation instead of a
+    /// specialization rotation: specializations unlock at level 10.
+    static constexpr uint8 BASELINE_MAX_LEVEL = 10;
+
     static BotRotationMgr* instance();
 
     BotRotationMgr(BotRotationMgr const&) = delete;
@@ -69,8 +78,16 @@ public:
     /// Delete the persisted per-bot rotation override (used by tests/cleanup).
     void ClearBotRotation(ObjectGuid guid);
 
+    /// Resolve the rotation spec the bot should use. Below the specialization
+    /// unlock level (`BASELINE_MAX_LEVEL`) this is the class baseline rotation
+    /// (`BASELINE_SPEC_BASE + class`); at/above it, the persisted override, else
+    /// the real specialization when the compiled data covers it, else the class
+    /// default from `bot_rotation_spec`. Returns 0 when no rotation is
     /// configured for the bot.
     uint32 GetRotationSpec(Player* bot) const;
+
+    /// The baseline rotation spec id for a class (`BASELINE_SPEC_BASE + class`).
+    static uint32 GetBaselineSpec(uint8 charClass) { return BASELINE_SPEC_BASE + charClass; }
 
     /// Human-readable rotation description for `state rotation` / `.bots list`
     /// (e.g. "fury"), or "none".
@@ -85,6 +102,10 @@ public:
     uint32 GetStoredBotRotation(ObjectGuid guid) const;
 
     /// Resolve the rotation spec without a live Player (persisted override, else
+    /// class default). When \a level is non-zero and below the specialization
+    /// unlock level, the class baseline is reported instead. Used by the
+    /// `.bots rotation` read path for offline bots.
+    uint32 GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level = 0) const;
 
     /// Parse a rotation spec argument: a class spec name ("fury", "arms",
     /// "protection", ...), a numeric ChrSpecialization id, or "auto"/"default"/
@@ -92,6 +113,8 @@ public:
     /// \a bot is given.
     Optional<uint32> ParseRotationSpec(std::string_view text, Player const* bot, std::string& error) const;
 
+    /// Display name of a ChrSpecialization id ("fury", "arms", ...), the class
+    /// baseline ("baseline") or "none".
     static std::string GetSpecName(uint32 specId);
 
     bool IsLoaded() const { return _loaded; }
