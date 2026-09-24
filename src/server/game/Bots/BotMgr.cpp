@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotAI.h"
 #include "AccountMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -71,6 +72,20 @@ void BotMgr::Initialize()
 }
 
 {
+    // Attach the per-bot AI to every bot that has entered the world. The AI is
+    // then ticked by the normal Player::Update() -> Unit::AIUpdateTick() path
+    // (see BotAI), while the sessions themselves are driven by
+    // World::UpdateSessions() because they are registered with the world.
+    //
+    // SetAI() asserts that no AI update is in progress, which cannot happen
+    // here: World::Update() calls this before sMapMgr->Update().
+    for (auto const& entry : _botSessions)
+    {
+            continue;
+
+        player->SetPlayerAI(new BotAI(player));
+        TC_LOG_INFO("bots", "Attached BotAI to bot '{}'", player->GetName());
+    }
 }
 
 void BotMgr::Shutdown()
