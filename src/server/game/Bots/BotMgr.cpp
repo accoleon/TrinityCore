@@ -24,7 +24,10 @@
 #include "DatabaseEnv.h"
 #include "Log.h"
 #include "MotionMaster.h"
+#include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "Opcodes.h"
+#include "PartyPackets.h"
 #include "Player.h"
 #include "StringFormat.h"
 #include "World.h"
@@ -253,6 +256,89 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
 
     LogoutBot(entry->Guid);
     return true;
+}
+
+void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIndex)
+{
+    if (!invitedPlayer)
+        return;
+
+    WorldSession* session = invitedPlayer->GetSession();
+    if (!session || !session->IsBotSession())
+        return;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true))
+    {
+        // Ignore the invite: drop it silently so it does not linger in the
+        // group's invitee list (and so the inviter can re-invite later).
+        TC_LOG_INFO("bots", "Bot '{}' ignoring group invite (Bot.AcceptInvites = 0)", invitedPlayer->GetName());
+        invitedPlayer->UninviteFromGroup();
+        return;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' accepting group invite", invitedPlayer->GetName());
+
+    WorldPackets::Party::PartyInviteResponse response((WorldPacket(CMSG_PARTY_INVITE_RESPONSE)));
+    response.Accept = true;
+    response.PartyIndex = partyIndex;
+    session->HandlePartyInviteResponseOpcode(response);
+}
+
+bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::string& error)
+{
+    if (!inviter)
+    {
+        error = "This command must be used by a player in the world.";
+        return false;
+    }
+
+    if (!sConfigMgr->GetBoolDefault("Bot.AcceptInvites", true))
+    {
+        error = "Bot invites are disabled (Bot.AcceptInvites = 0).";
+        return false;
+    }
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    Player* bot = ObjectAccessor::FindPlayerByName(normalizedName);
+    if (!bot || !bot->GetSession() || !bot->GetSession()->IsBotSession())
+    {
+        error = Trinity::StringFormat("Bot '{}' is not logged in.", normalizedName);
+        return false;
+    }
+
+    if (bot == inviter)
+    {
+        error = "You cannot invite yourself.";
+        return false;
+    }
+
+    if (Group* botGroup = bot->GetGroup())
+    {
+        if (botGroup == inviter->GetGroup())
+            error = Trinity::StringFormat("Bot '{}' is already in your group.", bot->GetName());
+        else
+            error = Trinity::StringFormat("Bot '{}' is already in a group.", bot->GetName());
+        return false;
+    }
+
+    // Run the normal invite path so all the usual checks (group leader,
+    // group full, level requirement, ...) apply, then let HandleBotGroupInvite
+    // accept on the bot's behalf.
+    WorldPackets::Party::PartyInviteClient packet((WorldPacket(CMSG_PARTY_INVITE)));
+    packet.TargetName = bot->GetName();
+    inviter->GetSession()->HandlePartyInviteOpcode(packet);
+
+    if (bot->GetGroup() == inviter->GetGroup())
+        return true;
+
+    error = Trinity::StringFormat("Could not invite bot '{}' (party full, you are not the leader, or the invite was refused).", bot->GetName());
+    return false;
 }
 
 WorldSession* BotMgr::GetBotSession(ObjectGuid guid) const

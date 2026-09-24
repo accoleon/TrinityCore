@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include "Optional.h"
 #include <map>
 #include <string>
 #include <vector>
@@ -73,6 +74,16 @@ public:
     /// Resolve an existing bot character by name and log it out.
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LogoutBotByName(std::string const& name, std::string& error);
+
+    /// React to a group/raid invite that was delivered to a bot session.
+    /// Honours `Bot.AcceptInvites` (1 = accept, 0 = ignore). Invoked from
+    /// WorldSession::HandlePartyInviteOpcode; non-bot sessions are ignored.
+    void HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIndex);
+
+    /// Have \a inviter invite the named bot through the normal party-invite
+    /// path, which the bot then accepts/ignores per `Bot.AcceptInvites`.
+    /// @return true if the bot ended up grouped with \a inviter.
+    bool InviteBotToGroup(Player* inviter, std::string const& name, std::string& error);
 
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
