@@ -17,6 +17,7 @@
 
 #include "BotMgr.h"
 #include "BotAI.h"
+#include "BotQuestMgr.h"
 #include "AccountMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -70,6 +71,7 @@ char const* GetBotGoalName(BotGoal goal)
         case BotGoal::Raiding:    return "raiding";
         case BotGoal::Dungeoning: return "dungeoning";
         case BotGoal::PvPing:     return "pvping";
+        case BotGoal::Questing:   return "questing";
         case BotGoal::None:
         default:                  return "none";
     }
@@ -90,6 +92,8 @@ Optional<BotGoal> ParseBotGoal(std::string_view text)
         return BotGoal::Dungeoning;
     if (goal == "pvping" || goal == "pvp")
         return BotGoal::PvPing;
+    if (goal == "questing" || goal == "quest")
+        return BotGoal::Questing;
     return {};
 }
 
@@ -395,6 +399,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     WorldSession* session = itr->second;
     _botSessions.erase(itr);
     _botGoals.erase(guid);
+    sBotQuestMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);
@@ -613,6 +618,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         uint8 const raw = (*result)[0].GetUInt8();
+        if (raw <= uint8(BotGoal::Questing))
         {
             _botGoals[guid] = BotGoal(raw);
             return;

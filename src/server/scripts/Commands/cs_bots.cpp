@@ -150,6 +150,7 @@ public:
         Optional<BotGoal> goal = ParseBotGoal(std::string(goalName));
         if (!goal)
         {
+            handler->SendSysMessage("Unknown goal. Valid goals: none, leveling, questing, raiding, dungeoning, pvping.");
             handler->SetSentErrorMessage(true);
             return false;
         }

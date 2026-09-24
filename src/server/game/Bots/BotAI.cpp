@@ -17,6 +17,7 @@
 
 #include "BotAI.h"
 #include "BotMgr.h"
+#include "BotQuestMgr.h"
 #include "Config.h"
 #include "Group.h"
 #include "Log.h"
@@ -34,7 +35,20 @@ BotAI::BotAI(Player* player) : PlayerAI(player)
 {
 }
 
+void BotAI::UpdateAI(uint32 diff)
 {
+    {
+        StopFollow();
+        return;
+    }
+
+    // The bot's overarching goal dictates what it does:
+    //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
+    BotGoal const goal = sBotMgr->GetBotGoal(me);
+    {
+        return;
+    }
+
     {
         StopFollow();
         return;

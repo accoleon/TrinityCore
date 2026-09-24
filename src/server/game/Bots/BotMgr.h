@@ -40,6 +40,10 @@ enum class BotGoal : uint8
     Leveling,
     Raiding,
     Dungeoning,
+    PvPing,
+    // Appended after the original values so existing persisted goals
+    // (`character_bot_goal.goal`) keep their meaning.
+    Questing
 };
 
 /// Human-readable, lower-case name of a goal (e.g. "leveling"). Used by the
