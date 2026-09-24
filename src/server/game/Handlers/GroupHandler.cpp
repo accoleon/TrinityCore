@@ -16,6 +16,7 @@
  */
 
 #include "WorldSession.h"
+#include "BotMgr.h"
 #include "Common.h"
 #include "DatabaseEnv.h"
 #include "Group.h"
@@ -181,6 +182,10 @@ void WorldSession::HandlePartyInviteOpcode(WorldPackets::Party::PartyInviteClien
     WorldPackets::Party::PartyInvite partyInvite;
     partyInvite.Initialize(invitingPlayer, 0, true);
     invitedPlayer->SendDirectMessage(partyInvite.Write());
+
+    // Socket-less bots never receive the invite packet; let BotMgr answer it
+    // on their behalf according to the Bot.AcceptInvites config option.
+    sBotMgr->HandleBotGroupInvite(invitedPlayer, packet.PartyIndex);
 
     SendPartyResult(PARTY_OP_INVITE, invitedPlayer->GetName(), ERR_PARTY_RESULT_OK);
 }

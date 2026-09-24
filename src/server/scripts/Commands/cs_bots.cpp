@@ -26,6 +26,7 @@ EndScriptData */
 #include "BotMgr.h"
 #include "Chat.h"
 #include "ChatCommand.h"
+#include "Player.h"
 #include "RBAC.h"
 #include "StringFormat.h"
 
@@ -42,6 +43,7 @@ public:
         {
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
+            { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
         };
 
         static ChatCommandTable commandTable =
@@ -75,6 +77,28 @@ public:
             return false;
         }
 
+        return true;
+    }
+
+    static bool HandleBotsInviteCommand(ChatHandler* handler, std::string_view botName)
+    {
+        Player* player = handler->GetPlayer();
+        if (!player)
+        {
+            handler->SendSysMessage("This command can only be used in-game.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string error;
+        if (!sBotMgr->InviteBotToGroup(player, std::string(botName), error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has been invited and joined your group.", botName));
         return true;
     }
 };

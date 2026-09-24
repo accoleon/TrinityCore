@@ -4455,3 +4455,12 @@ Bot.Test.Gender = 0
 
 Bot.Test.UseNPE = 0
 
+#
+#    Bot.AcceptInvites
+#        Description: How bots answer party/raid invites (both the normal
+#                     in-game /invite and the `.bots invite` command).
+#                     1 = accept the invite and join the group, 0 = ignore it.
+#        Default:     1 - (Accept)
+
+Bot.AcceptInvites = 1
+
