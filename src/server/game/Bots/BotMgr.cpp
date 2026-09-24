@@ -21,8 +21,10 @@
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
 #include "CharacterPackets.h"
+#include "ChatPackets.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
+#include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -31,6 +33,7 @@
 #include "PartyPackets.h"
 #include "Player.h"
 #include "StringFormat.h"
+#include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
 
@@ -41,6 +44,34 @@ namespace
     std::string MakeGameAccountName(uint32 bnetAccountId, uint8 index)
     {
         return std::to_string(bnetAccountId) + "#" + std::to_string(index);
+    }
+
+    // Trim leading/trailing whitespace and lower-case, so `state goal` is
+    // recognised regardless of surrounding spaces or capitalisation.
+    std::string TrimAndLower(std::string_view text)
+    {
+        std::string result(text);
+        std::string::size_type begin = result.find_first_not_of(" \t\r\n");
+        if (begin == std::string::npos)
+            return {};
+
+        std::string::size_type end = result.find_last_not_of(" \t\r\n");
+        result = result.substr(begin, end - begin + 1);
+        strToLower(result);
+        return result;
+    }
+}
+
+char const* GetBotGoalName(BotGoal goal)
+{
+    switch (goal)
+    {
+        case BotGoal::Leveling:   return "leveling";
+        case BotGoal::Raiding:    return "raiding";
+        case BotGoal::Dungeoning: return "dungeoning";
+        case BotGoal::PvPing:     return "pvping";
+        case BotGoal::None:
+        default:                  return "none";
     }
 }
 
@@ -239,6 +270,7 @@ std::vector<BotInfo> BotMgr::GetBotInfos() const
         {
             info.Name = player->GetName();
             info.InWorld = true;
+            info.Goal = GetBotGoal(player);
         }
         else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(entry.first))
             info.Name = cached->Name;
@@ -504,6 +536,39 @@ bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::str
 
     error = Trinity::StringFormat("Could not invite bot '{}' (party full, you are not the leader, or the invite was refused).", bot->GetName());
     return false;
+}
+
+BotGoal BotMgr::GetBotGoal(Player* bot) const
+{
+    if (!bot || !bot->IsInWorld())
+        return BotGoal::None;
+
+
+}
+
+void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& msg)
+{
+    if (!sender || !group)
+        return;
+
+        return;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* member = reference.GetSource();
+        if (!member)
+            continue;
+
+        WorldSession* session = member->GetSession();
+        if (!session || !session->IsBotSession() || !IsBotLoggedIn(member->GetGUID()))
+            continue;
+
+
+        // Speak in the same channel the command arrived on, as the bot.
+        WorldPackets::Chat::Chat packet;
+        packet.Initialize(group->isRaidGroup() ? CHAT_MSG_RAID : CHAT_MSG_PARTY, LANG_UNIVERSAL, member, nullptr, reply);
+        group->BroadcastPacket(packet.Write(), false);
+    }
 }
 
 WorldSession* BotMgr::GetBotSession(ObjectGuid guid) const
