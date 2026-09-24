@@ -26,8 +26,10 @@ EndScriptData */
 #include "BotMgr.h"
 #include "Chat.h"
 #include "ChatCommand.h"
+#include "Config.h"
 #include "Player.h"
 #include "RBAC.h"
+#include "RaceMask.h"
 #include "StringFormat.h"
 
 using namespace Trinity::ChatCommands;
@@ -41,9 +43,11 @@ public:
     {
         static ChatCommandTable botsCommandTable =
         {
+            { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
+            { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -64,6 +68,44 @@ public:
             return false;
         }
 
+        return true;
+    }
+
+    static bool HandleBotsCreateCommand(ChatHandler* handler, std::string_view botName,
+        Optional<uint8> raceArg, Optional<uint8> classArg, Optional<uint8> genderArg)
+    {
+        uint8 const race = raceArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN)));
+        uint8 const charClass = classArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR)));
+        uint8 const gender = genderArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
+        bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+
+        std::string error;
+        if (!result.Ok())
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (result.Created)
+            handler->SendSysMessage(Trinity::StringFormat("Created bot '{}' (guid {}) on game account {}.",
+        else
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' already exists (guid {}) on game account {}.",
+        return true;
+    }
+
+    static bool HandleBotsListCommand(ChatHandler* handler)
+    {
+        std::vector<BotInfo> bots = sBotMgr->GetBotInfos();
+        if (bots.empty())
+        {
+            handler->SendSysMessage("No bots are currently logged in.");
+            return true;
+        }
+
+        handler->PSendSysMessage("Logged-in bots (%u):", uint32(bots.size()));
+        for (BotInfo const& bot : bots)
+                bot.Name.c_str(), bot.Guid.ToString().c_str(), bot.GameAccountName.c_str(),
         return true;
     }
 

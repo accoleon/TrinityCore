@@ -35,7 +35,11 @@
 
 namespace
 {
+    // Game accounts are named "<bnetAccountId>#<index>" (see
+    // Battlenet::AccountMgr::CreateBattlenetAccount / AccountMgr::CreateAccount).
+    std::string MakeGameAccountName(uint32 bnetAccountId, uint8 index)
     {
+        return std::to_string(bnetAccountId) + "#" + std::to_string(index);
     }
 }
 
@@ -80,19 +84,154 @@ void BotMgr::Shutdown()
         LogoutBot(guid);
 }
 
+uint32 BotMgr::EnsureBattlenetAccount(std::string const& email, std::string const& password)
 {
     uint32 bnetAccountId = Battlenet::AccountMgr::GetId(email);
+    if (bnetAccountId)
+        return bnetAccountId;
 
+    TC_LOG_INFO("bots", "Creating Battle.net account '{}'", email);
+    std::string firstGameAccountName;
+    AccountOpResult result = Battlenet::AccountMgr::CreateBattlenetAccount(email, password, true, &firstGameAccountName);
+    if (result != AccountOpResult::AOR_OK)
+    {
+        TC_LOG_ERROR("bots", "Failed to create Battle.net account '{}' (result {})", email, uint32(result));
+        return 0;
+    }
+
+    bnetAccountId = Battlenet::AccountMgr::GetId(email);
+    if (!bnetAccountId)
+        TC_LOG_ERROR("bots", "Battle.net account '{}' was created but cannot be looked up", email);
+
+    return bnetAccountId;
+}
+
+uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& email, std::string const& password,
+    std::string const& botName, std::string& gameAccountName)
+{
+    // 1) The character already exists: its game account is authoritative.
+    if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(botName))
+    {
+        if (AccountMgr::GetName(entry->AccountId, gameAccountName))
+            return entry->AccountId;
+    }
+
+    // 2) Reuse an empty game account of this Battle.net account (e.g. one left
+    //    behind by an earlier failed character creation) so they do not pile up.
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_GAME_ACCOUNT_LIST_SMALL);
+    stmt->setString(0, email);
+    if (PreparedQueryResult result = LoginDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+            uint32 accountId = fields[0].GetUInt32();
+            if (AccountMgr::GetCharactersCount(accountId) == 0)
+            {
+                gameAccountName = fields[1].GetString();
+                return accountId;
+            }
+        } while (result->NextRow());
+    }
+
+    // 3) Otherwise create a fresh game account for this bot.
+    uint8 index = Battlenet::AccountMgr::GetMaxIndex(bnetAccountId) + 1;
+    gameAccountName = MakeGameAccountName(bnetAccountId, index);
+    std::string gameAccountPassword = password.substr(0, MAX_PASS_STR);
+    AccountOpResult createResult = sAccountMgr->CreateAccount(gameAccountName, gameAccountPassword, email, bnetAccountId, index);
+    if (createResult != AccountOpResult::AOR_OK)
+    {
+        TC_LOG_ERROR("bots", "Failed to create game account '{}' for bot '{}' (result {})",
+            gameAccountName, botName, uint32(createResult));
+        gameAccountName.clear();
+        return 0;
+    }
+
+    return AccountMgr::GetId(gameAccountName);
+}
+
+BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
+    std::string& error)
+{
+    BotCreationResult result;
+
+    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = "Invalid character name.";
+        return result;
+    }
+
+    uint32 bnetAccountId = EnsureBattlenetAccount(email, password);
     if (!bnetAccountId)
     {
+        error = "Could not create or find the shared bot Battle.net account.";
+        return result;
+    }
+
+    // Already created? Return the existing character and its account.
+    if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName))
+    {
+        if (AccountMgr::GetName(entry->AccountId, result.GameAccountName))
         {
+            result.Guid = entry->Guid;
+            result.GameAccountId = entry->AccountId;
+            result.BnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(entry->AccountId);
+            return result;
         }
     }
 
+    std::string gameAccountName;
+    uint32 gameAccountId = EnsureBotGameAccount(bnetAccountId, email, password, normalizedName, gameAccountName);
     if (!gameAccountId)
     {
+        error = "Could not allocate a game account for the bot.";
+        return result;
     }
 
+    ObjectGuid guid = EnsureCharacter(gameAccountId, bnetAccountId, email, normalizedName, race, charClass, gender, useNPE);
+    if (guid.IsEmpty())
+    {
+        error = "Character creation failed (see the server log).";
+        return result;
+    }
+
+    result.Guid = guid;
+    result.GameAccountId = gameAccountId;
+    result.BnetAccountId = bnetAccountId;
+    result.GameAccountName = gameAccountName;
+    result.Created = true;
+    return result;
+}
+
+std::vector<BotInfo> BotMgr::GetBotInfos() const
+{
+    std::vector<BotInfo> infos;
+    infos.reserve(_botSessions.size());
+
+    for (auto const& entry : _botSessions)
+    {
+        WorldSession* session = entry.second;
+        BotInfo info;
+        info.Guid = entry.first;
+        info.GameAccountId = session->GetAccountId();
+        info.GameAccountName = session->GetAccountName();
+
+        if (Player* player = session->GetPlayer())
+        {
+            info.Name = player->GetName();
+            info.InWorld = true;
+        }
+        else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(entry.first))
+            info.Name = cached->Name;
+
+        infos.push_back(info);
+    }
+
+    return infos;
 }
 
 ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
@@ -121,6 +260,11 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
         TC_LOG_ERROR("bots", "Invalid bot character name '{}' (result {}). Names must be alphabetic, 2-12 characters.", name, uint32(nameResult));
     }
 
+    std::string gameAccountName;
+    if (!AccountMgr::GetName(gameAccountId, gameAccountName))
+    {
+        TC_LOG_ERROR("bots", "Cannot resolve name for game account {}", gameAccountId);
+    }
 
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
@@ -151,6 +295,12 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
         return true;
     }
 
+    std::string gameAccountName;
+    if (!AccountMgr::GetName(gameAccountId, gameAccountName))
+    {
+        TC_LOG_ERROR("bots", "Cannot resolve name for game account {}", gameAccountId);
+        return false;
+    }
 
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
@@ -361,8 +511,14 @@ void BotMgr::SpawnTestBot()
     uint8 const gender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
     bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
 
+    std::string error;
+    BotCreationResult result = CreateBot(name, race, charClass, gender, useNPE, error);
+    if (!result.Ok())
     {
+        TC_LOG_ERROR("bots", "Test bot '{}' could not be created: {}", name, error);
         return;
     }
 
+    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    LoginBot(result.GameAccountId, result.BnetAccountId, email, result.Guid);
 }
