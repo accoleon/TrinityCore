@@ -109,6 +109,17 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     if (!bot)
         return 0;
 
+    // Before specializations unlock (level 10) the bot uses its class baseline
+    // rotation: the auto-learned class abilities plus any low-level spells the
+    // class's initial specialization ships. This supersedes both the real spec
+    // (the initial one usually has no compiled list) and the class default
+    // (which is a max-level rotation whose steps are all level-gated).
+    if (bot->GetLevel() < BASELINE_MAX_LEVEL)
+    {
+        uint32 const baseline = GetBaselineSpec(bot->GetClass());
+            return baseline;
+    }
+
     auto stored = _storedRotation.find(bot->GetGUID());
     if (stored != _storedRotation.end() && stored->second)
         return stored->second;
@@ -133,6 +144,9 @@ std::string BotRotationMgr::GetSpecName(uint32 specId)
     if (!specId)
         return "none";
 
+    if (specId >= BASELINE_SPEC_BASE)
+        return "baseline";
+
     if (ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId))
     {
         char const* name = spec->Name[LOCALE_enUS];
@@ -149,7 +163,16 @@ uint32 BotRotationMgr::GetStoredBotRotation(ObjectGuid guid) const
     return itr == _storedRotation.end() ? 0 : itr->second;
 }
 
+uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level) const
 {
+    // Offline bots have no live Player; the character cache still carries the
+    // level, so the baseline selection can be reported consistently.
+    if (level && level < BASELINE_MAX_LEVEL)
+    {
+        uint32 const baseline = GetBaselineSpec(charClass);
+            return baseline;
+    }
+
     uint32 const stored = GetStoredBotRotation(guid);
         return stored;
 

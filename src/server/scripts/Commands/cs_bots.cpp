@@ -198,6 +198,7 @@ public:
         if (!specArg)
         {
             uint32 const spec = bot ? sBotRotationMgr->GetRotationSpec(bot)
+                                    : sBotRotationMgr->GetRotationSpecForClass(entry->Guid, entry->Class, entry->Level);
             handler->PSendSysMessage("Bot '%s' rotation: %s.", normalized.c_str(), BotRotationMgr::GetSpecName(spec).c_str());
             return true;
         }
