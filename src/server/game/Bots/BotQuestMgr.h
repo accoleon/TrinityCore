@@ -91,6 +91,19 @@ private:
         // How many times the current step has been interrupted by a hazard. A
         // step that keeps sending the bot back into an effect is skipped.
         uint32 HazardAvoidCount = 0;
+
+        // Quest-item use (patch 0015): throttle repeated attempts so a failed
+        // cast (line of sight, cooldown, ...) does not spam every tick.
+        uint32 LastItemUseMs = 0;
+
+        // Turn-in retry (patch 0015): a turn-in whose objectives are still
+        // pending is rewound to the quest's objective step instead of being
+        // skipped forever.
+        uint32 RetryQuestId = 0;
+        uint32 RetryCount = 0;
+        // How many times the whole route has been rewound to pick up quests
+        // left unfinished when the route ended.
+        uint32 RouteRewinds = 0;
     };
 
     void Advance(Player* bot, State& state);
@@ -101,7 +114,23 @@ private:
     void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
     void DoKill(Player* bot, State& state, BotGuideStep const& step);
     void DoHint(Player* bot, State& state, BotGuideStep const& step);
+    void DoUse(Player* bot, State& state, BotGuideStep const& step);
     void StopCombat(Player* bot, State& state);
+
+    /// Use an on-use quest item (e.g. Milly's Fire Extinguisher) on an
+    /// incomplete monster/gameobject objective of \a questId. Returns true if
+    /// the bot cast the item or moved into range (so the caller must not
+    /// advance); false when the quest has no such objective or the bot carries
+    /// no usable quest item.
+
+    /// Rewind to the objective step of \a questId after its turn-in timed out
+    /// with the objectives still pending, so the bot retries instead of losing
+    bool RewindToQuestObjectives(Player* bot, State& state, uint32 questId);
+
+    /// Rewind to the earliest route step of a quest that is not rewarded yet.
+    /// Called when the route ends with quests still open. Bounded by
+    /// MAX_ROUTE_REWINDS.
+    bool RewindToUnfinishedQuest(Player* bot, State& state);
 
     /// Walk the bot out of any harmful ground effect it is standing in: a
     /// persistent area aura (dynamic object) or a creature carrying a damaging
