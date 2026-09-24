@@ -75,6 +75,24 @@ char const* GetBotGoalName(BotGoal goal)
     }
 }
 
+Optional<BotGoal> ParseBotGoal(std::string_view text)
+{
+    std::string const goal = TrimAndLower(text);
+    if (goal.empty())
+        return {};
+    if (goal == "none")
+        return BotGoal::None;
+    if (goal == "leveling" || goal == "level")
+        return BotGoal::Leveling;
+    if (goal == "raiding" || goal == "raid")
+        return BotGoal::Raiding;
+    if (goal == "dungeoning" || goal == "dungeon" || goal == "dungeons")
+        return BotGoal::Dungeoning;
+    if (goal == "pvping" || goal == "pvp")
+        return BotGoal::PvPing;
+    return {};
+}
+
 BotMgr* BotMgr::instance()
 {
     static BotMgr instance;
@@ -349,6 +367,10 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
         return false;
     }
 
+    // Restore (or initialize and persist) the bot's goal before it enters the
+    // world, so its BotAI and `state goal` replies use the stored value.
+    LoadBotGoal(guid);
+
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
         0, ClientBuild::VariantId{}, sWorld->GetDefaultDbcLocale(), 0, false);
@@ -372,6 +394,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
 
     WorldSession* session = itr->second;
     _botSessions.erase(itr);
+    _botGoals.erase(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);
@@ -543,7 +566,81 @@ BotGoal BotMgr::GetBotGoal(Player* bot) const
     if (!bot || !bot->IsInWorld())
         return BotGoal::None;
 
+    bool const atMaxLevel = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
 
+    BotGoal goal;
+    auto itr = _botGoals.find(bot->GetGUID());
+    if (itr != _botGoals.end())
+        goal = itr->second;
+    else
+
+    // A leveling goal only makes sense below max level; once the bot reaches
+    // max level it is reported as having no goal until another one is selected.
+    if (goal == BotGoal::Leveling && atMaxLevel)
+        return BotGoal::None;
+
+    return goal;
+}
+
+bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    _botGoals[entry->Guid] = goal;
+    SaveBotGoal(entry->Guid, goal);
+
+    TC_LOG_INFO("bots", "Bot '{}' goal set to '{}'", entry->Name, GetBotGoalName(goal));
+    return true;
+}
+
+void BotMgr::LoadBotGoal(ObjectGuid guid)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
+    stmt->setUInt64(0, guid.GetCounter());
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        uint8 const raw = (*result)[0].GetUInt8();
+        {
+            _botGoals[guid] = BotGoal(raw);
+            return;
+        }
+
+        TC_LOG_ERROR("bots", "Bot {} has an invalid persisted goal {}; re-deriving the default",
+            guid.ToString(), raw);
+    }
+
+    // No persisted goal yet (e.g. a pre-existing bot character): derive the
+    // default and store it, so `state goal` is consistent and the value
+    // survives restarts.
+    BotGoal goal = BotGoal::None;
+    if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid))
+    {
+        if (entry->Level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+    }
+
+    _botGoals[guid] = goal;
+    SaveBotGoal(guid, goal);
+}
+
+void BotMgr::SaveBotGoal(ObjectGuid guid, BotGoal goal)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_GOAL);
+    stmt->setUInt64(0, guid.GetCounter());
+    stmt->setUInt8(1, uint8(goal));
+    CharacterDatabase.Execute(stmt);
 }
 
 void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& msg)

@@ -48,6 +48,7 @@ public:
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
+            { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -141,6 +142,27 @@ public:
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has been invited and joined your group.", botName));
+        return true;
+    }
+
+    static bool HandleBotsGoalCommand(ChatHandler* handler, std::string_view botName, std::string_view goalName)
+    {
+        Optional<BotGoal> goal = ParseBotGoal(std::string(goalName));
+        if (!goal)
+        {
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string error;
+        if (!sBotMgr->SetBotGoalByName(std::string(botName), *goal, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' goal set to '{}'.", botName, GetBotGoalName(*goal)));
         return true;
     }
 };

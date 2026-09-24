@@ -23,6 +23,7 @@
 #include "Optional.h"
 #include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 class Group;
@@ -44,6 +45,11 @@ enum class BotGoal : uint8
 /// Human-readable, lower-case name of a goal (e.g. "leveling"). Used by the
 /// `state goal` chat reply and the `.bots list` output.
 TC_GAME_API char const* GetBotGoalName(BotGoal goal);
+
+/// Parse a goal name/alias ("leveling", "raiding", "dungeoning", "pvping",
+/// "none"; "level", "raid", "dungeon", "pvp" also work), case-insensitively.
+/// @return the matching goal, or no value for an unknown name.
+TC_GAME_API Optional<BotGoal> ParseBotGoal(std::string_view text);
 
 struct BotInfo
 {
@@ -145,7 +151,17 @@ public:
     /// @return true if the bot ended up grouped with \a inviter.
     bool InviteBotToGroup(Player* inviter, std::string const& name, std::string& error);
 
+    /// The goal the bot is currently pursuing. The goal is persisted per
+    /// character and loaded on login: an explicitly selected goal (see
+    /// SetBotGoalByName) is returned, otherwise the default is `Leveling` for a
+    /// bot below the expansion's maximum level and `None` at max level. A
+    /// `Leveling` goal is also reported as `None` once the bot reaches max level.
     BotGoal GetBotGoal(Player* bot) const;
+
+    /// Persist a new goal for the named bot (works offline too). Also updates
+    /// the in-memory cache so a logged-in bot answers `state goal` immediately.
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool SetBotGoalByName(std::string const& name, BotGoal goal, std::string& error);
 
     /// Called from the party/raid chat handler for every group message. Bots in
     void HandleGroupChat(Player* sender, Group* group, std::string const& msg);
@@ -162,7 +178,15 @@ private:
     /// Spawn the test bot described by the Bot.Test.* config options.
     void SpawnTestBot();
 
+    /// Load a bot's persisted goal into the cache; if it has no row yet,
+    /// derive the default and persist it. Called from LoginBot.
+    void LoadBotGoal(ObjectGuid guid);
+    /// Write the goal to `character_bot_goal`.
+    void SaveBotGoal(ObjectGuid guid, BotGoal goal);
+
     std::map<ObjectGuid, WorldSession*> _botSessions;
+    /// Persisted goal per bot, mirroring `character_bot_goal`.
+    std::map<ObjectGuid, BotGoal> _botGoals;
 };
 
 #define sBotMgr BotMgr::instance()
