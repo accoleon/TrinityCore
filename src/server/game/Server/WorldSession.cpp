@@ -130,6 +130,7 @@ WorldSession::WorldSession(uint32 id, std::string&& name, uint32 battlenetAccoun
     m_playerRecentlyLogout(false),
     m_playerSave(false),
     _isBotSession(false),
+    _botLogoutRequested(false),
     m_sessionDbcLocale(sWorld->GetAvailableDbcLocale(locale)),
     m_sessionDbLocaleIndex(locale),
     _timezoneOffset(timezoneOffset),
@@ -552,6 +553,16 @@ bool WorldSession::Update(uint32 diff, PacketFilter& updater)
         }
 
         if (!m_Socket[CONNECTION_TYPE_REALM])
+        {
+            // Socket-less bot sessions survive the update loop until a logout
+            // is requested. If the character finished loading since the logout
+            // request (or is loading right now), save it before the session is
+            // removed by World::UpdateSessions().
+            if (IsBotSession() && IsBotLogoutRequested() && GetPlayer())
+                LogoutPlayer(true);
+
+            return IsBotSession() && !IsBotLogoutRequested(); //Will remove this session from the world session map, except active socket-less bots
+        }
     }
 
     return true;

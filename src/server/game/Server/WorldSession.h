@@ -1034,6 +1034,9 @@ class TC_GAME_API WorldSession
         /// BotMgr and driven by the normal world session update loop.
         void SetBotSession(bool isBot) { _isBotSession = isBot; }
         bool IsBotSession() const { return _isBotSession; }
+        /// Mark a socket-less bot session to be removed by World::UpdateSessions().
+        void RequestBotLogout() { _botLogoutRequested = true; }
+        bool IsBotLogoutRequested() const { return _botLogoutRequested; }
         uint8 GetAccountExpansion() const { return m_accountExpansion; }
         uint8 GetExpansion() const { return m_expansion; }
         std::string const& GetOS() const { return _os; }
@@ -2033,6 +2036,7 @@ class TC_GAME_API WorldSession
         bool m_playerRecentlyLogout;
         bool m_playerSave;
         bool _isBotSession;                                 // socket-less session driven by BotMgr
+        bool _botLogoutRequested;                           // bot session that World should remove
         LocaleConstant m_sessionDbcLocale;
         LocaleConstant m_sessionDbLocaleIndex;
         Minutes _timezoneOffset;
