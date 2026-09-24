@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include "BotGuideMgr.h"
 #include "Config.h"
 #include "Creature.h"
 #include "Log.h"
@@ -31,6 +32,7 @@
 #include "Timer.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include <cmath>
 
 namespace
 {
@@ -45,7 +47,36 @@ namespace
     // Stop this close to a kill target before it counts as "in melee range".
     constexpr float BOT_KILL_RANGE = 3.0f;
 
+    // How far to look for a quest NPC / objective creature before walking to
+    constexpr float BOT_CREATURE_SEARCH_RANGE = 120.0f;
 
+    // Consider a movement step complete this close to its destination.
+    constexpr float BOT_ARRIVE_RANGE = 3.0f;
+
+    // Per-step watchdog: abandon a step that has not advanced in this long.
+    constexpr uint32 STEP_TIMEOUT_MS = 30000;
+    constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
+
+    char const* ActionName(BotGuideAction action)
+    {
+        switch (action)
+        {
+            case BotGuideAction::Goto:      return "goto";
+            case BotGuideAction::Accept:    return "accept";
+            case BotGuideAction::TurnIn:    return "turnin";
+            case BotGuideAction::Kill:      return "kill";
+            case BotGuideAction::Mob:       return "mob";
+            case BotGuideAction::Collect:   return "collect";
+            case BotGuideAction::Complete:  return "complete";
+            case BotGuideAction::Objective: return "objective";
+            case BotGuideAction::Target:    return "target";
+            case BotGuideAction::Talk:      return "talk";
+            case BotGuideAction::Use:       return "use";
+            case BotGuideAction::Cast:      return "cast";
+            case BotGuideAction::Zone:      return "zone";
+            default:                        return "other";
+        }
+    }
 }
 
 BotQuestMgr* BotQuestMgr::instance()
@@ -56,6 +87,7 @@ BotQuestMgr* BotQuestMgr::instance()
 
 void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    if (!bot || !bot->IsInWorld())
         return;
 
     if (!sConfigMgr->GetBoolDefault("Bot.Questing.Enabled", true))
@@ -64,18 +96,49 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32 const now = getMSTime();
     State& state = _states[bot->GetGUID()];
 
+    if (!bot->IsAlive())
+        return;
 
+
+    if (state.Finished || !state.Route)
         return;
 
     if (state.LastRunMs && now - state.LastRunMs < ACTION_INTERVAL_MS)
         return;
     state.LastRunMs = now;
 
+    if (state.Step >= state.Route->Steps.size())
     {
         state.Finished = true;
         StopCombat(bot, state);
+        TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
         return;
     }
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+
+    // Watchdog: a step that cannot be executed (unsupported objective, missing
+        return;
+    }
+
+    switch (step.Action)
+    {
+        case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
+        case BotGuideAction::Accept:                               DoAccept(bot, state, step); break;
+        case BotGuideAction::TurnIn:                               DoTurnIn(bot, state, step); break;
+        case BotGuideAction::Kill:
+        case BotGuideAction::Mob:                                  DoKill(bot, state, step); break;
+        case BotGuideAction::Collect:
+        case BotGuideAction::Objective:
+        case BotGuideAction::Complete:                             DoHint(bot, state, step); break;
+        case BotGuideAction::Target:
+        case BotGuideAction::Talk:
+            if (step.NpcId)
+                state.LastInteractNpcId = step.NpcId;
+            Advance(bot, state);
+            break;
+        default:
+            Advance(bot, state);
+            break;
     }
 }
 
@@ -86,14 +149,18 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
 
 {
     if (!bot)
+        return {};
 
     auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end() || !itr->second.Route)
+        return {};
 }
 
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
     ++state.Step;
     state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
 
     if (bot->GetVictim())
         bot->AttackStop();
@@ -102,21 +169,90 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         bot->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
 }
 
+void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
 {
         return;
 
+    // Don't reset an in-flight path to the same destination every tick.
+    if (state.HasMoveTarget
+        && std::fabs(state.MoveX - x) < 0.5f
+        && std::fabs(state.MoveY - y) < 0.5f
+        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        return;
+
+    state.HasMoveTarget = true;
+    state.MoveX = x;
+    state.MoveY = y;
+    state.MoveZ = z;
     bot->GetMotionMaster()->MovePoint(0, x, y, z);
 }
 
 {
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+}
+
+void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
         Advance(bot, state);
         return;
     }
 
+    if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    MoveTo(bot, state, x, y, z);
 }
 
+void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 {
+    if (!step.QuestId)
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest)
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    // The compiler flattens the guide's class/race conditionals: a step group
+    if (!bot->CanTakeQuest(quest, false))
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    uint32 npcId = step.NpcId;
+    if (!npcId)
+        npcId = state.LastInteractNpcId;
+    if (!npcId)
+    {
+        return;
+    }
+
+}
+
+void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!step.QuestId)
     {
         Advance(bot, state);
         return;
@@ -130,7 +266,130 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     }
 
     if (status == QUEST_STATUS_INCOMPLETE)
+    {
+        return;
+    }
 
+    if (!npcId)
+        npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
+    {
+        return;
+    }
+
+}
+
+void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
+{
+
+    if (questId)
+    {
+        QuestStatus const status = bot->GetQuestStatus(questId);
+        if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
+        {
+            // Conditional variant that is not on this bot's quest log.
+            Advance(bot, state);
+            return;
+        }
+
+        if (status == QUEST_STATUS_COMPLETE)
+        {
+            StopCombat(bot, state);
+            TC_LOG_INFO("bots", "Bot '{}' completed objectives for quest {}", bot->GetName(), questId);
+            Advance(bot, state);
+            return;
+        }
+    }
+
+    {
+        Advance(bot, state);
+        return;
+    }
+
+    Creature* target = nullptr;
+    if (!state.AttackTarget.IsEmpty())
+        target = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
+
+    if (!target || !target->IsAlive())
+    {
+        state.AttackTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+    }
+
+    if (!target)
+    {
+        return;
+    }
+
+    // Some Zygor `kill` targets are friendly, interaction-only creatures (an
+    // objective on a rescue NPC). Credit those instead of attacking.
+    if (!bot->IsValidAttackTarget(target))
+    {
+        if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+        {
+            StopCombat(bot, state);
+            Advance(bot, state);
+        }
+        return;
+    }
+
+}
+
+void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (step.QuestId)
+    {
+        state.CurrentQuest = step.QuestId;
+
+        QuestStatus const status = bot->GetQuestStatus(step.QuestId);
+        if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_COMPLETE || status == QUEST_STATUS_REWARDED)
+        {
+            Advance(bot, state);
+            return;
+        }
+    }
+
+    // The objective location is only a hint; the following kill step does the
+    // actual work. Some objectives are interaction-based (Zygor emits
+    // `objective q,n` right after a `talk`), so credit a matching friendly NPC.
+    if (step.QuestId && state.LastInteractNpcId)
+    {
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+        {
+            bool needsInteraction = false;
+            for (QuestObjective const& objective : quest->GetObjectives())
+            {
+                if (objective.Type != QUEST_OBJECTIVE_MONSTER || uint32(objective.ObjectID) != state.LastInteractNpcId)
+                    continue;
+                if (bot->GetQuestObjectiveData(step.QuestId, objective.ID) < objective.Amount)
+                    needsInteraction = true;
+            }
+
+            if (needsInteraction)
+            {
+                Creature* npc = bot->FindNearestCreature(state.LastInteractNpcId, BOT_NPC_SEARCH_RANGE);
+                if (npc)
+                {
+                    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+                    {
+                        return;
+                    }
+                    bot->KilledMonsterCredit(state.LastInteractNpcId, npc->GetGUID());
+                    return;
+                }
+            }
+        }
+    }
+
+    if (step.HasCoordinate())
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        {
+            return;
+        }
+    }
+
+    Advance(bot, state);
 }
 
 void BotQuestMgr::StopCombat(Player* bot, State& state)

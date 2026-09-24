@@ -18,15 +18,30 @@
 #ifndef TRINITYCORE_BOT_QUEST_MGR_H
 #define TRINITYCORE_BOT_QUEST_MGR_H
 
+#include "BotGuideMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <string>
 #include <vector>
 
 class Player;
 
+/// Questing controller (M2) for server-side bots.
 ///
+/// A bot with `BotGoal::Questing` walks a route selected from the compiled
+/// Zygor guide data (`BotGuideMgr` / `characters.bot_guide_step`). Each step is
+/// executed with the ordinary server APIs: move with the MotionMaster, accept /
+/// turn in through the real quest-giver handlers (synthetic packets, like the
+/// party-invite path), and kill objective creatures with `Player::Attack`.
 ///
+/// The Zygor compiler flattens the guide's conditional branches, so a step
+/// group can contain one variant per class/race. The controller skips variants
+/// it cannot use (`CanTakeQuest`, quest not on log) and a per-step watchdog
+/// abandons steps the server cannot execute (client scenes, item use, ...).
+///
+/// Ticked from `BotAI::UpdateAI` (the normal `Player::Update()` ->
+/// `Unit::AIUpdateTick()` path).
 class TC_GAME_API BotQuestMgr
 {
 public:
@@ -37,6 +52,7 @@ public:
     BotQuestMgr& operator=(BotQuestMgr const&) = delete;
     BotQuestMgr& operator=(BotQuestMgr&&) = delete;
 
+    /// Advance the bot's guide route by one tick. No-op for bots that are dead,
     void UpdateBot(Player* bot, uint32 diff);
 
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
@@ -44,19 +60,34 @@ public:
 
 
 private:
+    BotQuestMgr() = default;
     ~BotQuestMgr() = default;
 
     struct State
     {
+        BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;
         uint32 LastRunMs = 0;
+        uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
+        uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         ObjectGuid AttackTarget;
+        bool HasMoveTarget = false;
+        float MoveX = 0.0f;
+        float MoveY = 0.0f;
+        float MoveZ = 0.0f;
+        uint32 DeathMs = 0;
         bool Started = false;
         bool Finished = false;
     };
 
     void Advance(Player* bot, State& state);
+    void MoveTo(Player* bot, State& state, float x, float y, float z);
 
+    void DoGoto(Player* bot, State& state, BotGuideStep const& step);
+    void DoAccept(Player* bot, State& state, BotGuideStep const& step);
+    void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
+    void DoKill(Player* bot, State& state, BotGuideStep const& step);
+    void DoHint(Player* bot, State& state, BotGuideStep const& step);
     void StopCombat(Player* bot, State& state);
 
     std::map<ObjectGuid, State> _states;

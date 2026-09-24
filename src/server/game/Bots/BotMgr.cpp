@@ -17,6 +17,7 @@
 
 #include "BotMgr.h"
 #include "BotAI.h"
+#include "BotGuideMgr.h"
 #include "BotQuestMgr.h"
 #include "AccountMgr.h"
 #include "BattlenetAccountMgr.h"
@@ -114,6 +115,10 @@ BotMgr::~BotMgr()
 
 void BotMgr::Initialize()
 {
+    // Load the compiled guide routes regardless of Bot.Enabled: `.bots login`
+    // can put a Questing bot in the world even when auto-spawn is off.
+    sBotGuideMgr->Load();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
         TC_LOG_INFO("bots", "Bot framework disabled (Bot.Enabled = 0)");

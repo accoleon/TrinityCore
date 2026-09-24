@@ -847,6 +847,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // Bots (local): persisted per-character goal
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_GOAL, "SELECT goal FROM character_bot_goal WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_ASYNC);
+
+    // Bots (local): compiled guide routes (M2). One map row selects a guide per
+    // race/class/level band; the step query loads that guide's steps.
 }
 
 CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo const& connInfo, ConnectionFlags connectionFlags) : MySQLConnection(connInfo, connectionFlags)
