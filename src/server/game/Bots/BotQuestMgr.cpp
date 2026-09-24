@@ -22,8 +22,10 @@
 #include "Config.h"
 #include "Creature.h"
 #include "DynamicObject.h"
+#include "GameObject.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "Item.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
@@ -34,6 +36,7 @@
 #include "QuestDef.h"
 #include "QuestPackets.h"
 #include "SharedDefines.h"
+#include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
 #include "SpellInfo.h"
@@ -58,6 +61,18 @@ namespace
     // Stop this close to a kill target before it counts as "in melee range".
     constexpr float BOT_KILL_RANGE = 3.0f;
 
+    // Stop this close before using a quest item on its objective target. The
+    // quest item's effect is often a short-range spray/cone (Milly's Fire
+    // Extinguisher triggers the 80208 "spray water" cone), so the bot has to
+    // stand right next to the fire for it to hit. This is just outside the
+    // Northshire fire's own 3 yd damage radius.
+    constexpr float BOT_QUEST_ITEM_RANGE = 4.0f;
+
+    // Re-trying an incomplete quest must not loop forever: after this many
+    // rewinds the step is skipped (and the route can move on).
+    // Same idea for rewinding the finished route to unresolved quests.
+    constexpr uint32 MAX_ROUTE_REWINDS = 8;
+
     // How far to look for a quest NPC / objective creature before walking to
     constexpr float BOT_CREATURE_SEARCH_RANGE = 120.0f;
 
@@ -67,6 +82,10 @@ namespace
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
     constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
+    // A turn-in normally requires walking back to the quest giver, which can be
+    // much longer than 30 s on a starter route; give it room before deciding it
+    // is stuck.
+    constexpr uint32 TURNIN_STEP_TIMEOUT_MS = 180000;
 
     // --- Ground-effect avoidance (patch 0012) -----------------------------
 
@@ -89,6 +108,108 @@ namespace
             case BotGuideAction::Zone:      return "zone";
             default:                        return "other";
         }
+    }
+
+    /// The on-use spell of an item (the first ON_USE effect with a valid
+    /// SpellInfo), or 0 when the item has none.
+    uint32 GetItemOnUseSpell(Item* item)
+    {
+        if (!item)
+            return 0;
+
+        for (ItemEffectEntry const* effect : item->GetEffects())
+        {
+            if (effect->TriggerType != ITEM_SPELLTRIGGER_ON_USE)
+                continue;
+            if (!sSpellMgr->GetSpellInfo(effect->SpellID, DIFFICULTY_NONE))
+                continue;
+            return uint32(effect->SpellID);
+        }
+
+        return 0;
+    }
+
+    /// The spell a quest item's on-use should actually put on the objective.
+    /// Some items are self periodic-trigger wrappers: Milly's Fire Extinguisher
+    /// casts 80199, a 1 s aura on the caster that triggers the 80208 "spray
+    /// water" cone. The triggered spell is what hits the target and fires the
+    /// SmartAI, so it is aimed at the objective directly. Items with a normal
+    /// on-use spell return the on-use spell unchanged.
+    uint32 GetQuestItemCastSpell(Item* item, uint32 onUseSpell)
+    {
+        if (!item || !onUseSpell)
+            return onUseSpell;
+
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(onUseSpell, DIFFICULTY_NONE);
+        if (!spellInfo)
+            return onUseSpell;
+
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+            if (effect.ApplyAuraName != SPELL_AURA_PERIODIC_TRIGGER_SPELL
+                && effect.ApplyAuraName != SPELL_AURA_PERIODIC_TRIGGER_SPELL_WITH_VALUE)
+                continue;
+            if (effect.TriggerSpell)
+                return effect.TriggerSpell;
+        }
+
+        return onUseSpell;
+    }
+
+    /// Find a usable quest item in the bot's bags: a QUEST-class item with an
+    /// on-use spell. Quest givers hand these out for interaction objectives
+    /// (Milly's Fire Extinguisher, quest 26391). The compiled route's `use`
+    /// steps name the item but do not carry its id, so the controller infers it
+    /// from the inventory.
+    {
+        if (!bot)
+            return nullptr;
+
+        Item* found = nullptr;
+        bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+        {
+            if (found || !item)
+                return ItemSearchCallbackResult::Continue;
+
+            ItemTemplate const* proto = item->GetTemplate();
+            if (!proto || proto->GetClass() != ITEM_CLASS_QUEST)
+                return ItemSearchCallbackResult::Continue;
+
+            if (!GetItemOnUseSpell(item))
+                return ItemSearchCallbackResult::Continue;
+
+            found = item;
+            return ItemSearchCallbackResult::Continue;
+        });
+
+        return found;
+    }
+
+    /// True when \a entry is the target of an incomplete MONSTER objective of
+    /// \a questId. Used to let the bot approach a fire it has to extinguish
+    /// instead of fleeing it as a ground hazard.
+    bool IsIncompleteQuestObjectiveCreature(Player* bot, uint32 questId, uint32 entry)
+    {
+        if (!bot || !questId || !entry)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+                continue;
+            if (uint32(objective.ObjectID) != entry)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) < objective.Amount)
+                return true;
+        }
+
+        return false;
     }
 }
 
@@ -122,6 +243,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (state.Step >= state.Route->Steps.size())
     {
+        // The route ended but a quest it started may still be open (its
+        // turn-in timed out earlier, or an objective was unsupported). Rewind
+        // to the earliest unresolved quest instead of giving up on it.
+        if (RewindToUnfinishedQuest(bot, state))
+            return;
+
         state.Finished = true;
         StopCombat(bot, state);
         TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
@@ -129,6 +256,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     BotGuideStep const& step = state.Route->Steps[state.Step];
+
+    // Remember the quest the current step belongs to. `use` steps carry no
+    // quest id, but they follow the `accept` of the quest they belong to, so
+    // this lets DoUse resolve the objective to use the item on.
+    if (step.QuestId)
+        state.CurrentQuest = step.QuestId;
 
     // Watchdog: a step that cannot be executed (unsupported objective, missing
     // NPC, client scene, ...) must not stall the whole route. This is checked
@@ -163,6 +296,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Collect:
         case BotGuideAction::Objective:
         case BotGuideAction::Complete:                             DoHint(bot, state, step); break;
+        case BotGuideAction::Use:
+        case BotGuideAction::Cast:                                 DoUse(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
             if (step.NpcId)
@@ -424,6 +559,12 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // Interaction objectives are sometimes completed by using the quest item
+    // the giver provided (Milly's Fire Extinguisher). Do it before walking to
+    // the objective's hint coordinate: the coordinate may itself sit inside a
+    // hazard the item is supposed to remove.
+        return;
+
     if (step.HasCoordinate())
     {
         float x = 0.0f;
@@ -435,6 +576,178 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     }
 
     Advance(bot, state);
+}
+
+void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
+{
+        return;
+
+    Advance(bot, state);
+}
+
+{
+    if (!bot || !questId)
+        return false;
+
+    QuestStatus const status = bot->GetQuestStatus(questId);
+    if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_COMPLETE
+        || status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
+        return false;
+
+    // While the item's cast/channel is in flight, wait it out instead of
+    // starting another one (the extinguisher channels for 5 seconds).
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+
+    // Throttle failed attempts so a bad cast (line of sight, cooldown, ...)
+    // does not fire the item every action tick.
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && now - state.LastItemUseMs < 1500)
+        return true;
+
+    uint32 const spellId = GetItemOnUseSpell(item);
+        return false;
+
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER && objective.Type != QUEST_OBJECTIVE_GAMEOBJECT)
+            continue;
+        if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            continue;
+
+        WorldObject* target = nullptr;
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+        else
+
+        if (!target)
+            continue;
+
+        if (bot->GetDistance(target) > BOT_QUEST_ITEM_RANGE)
+        {
+            // The item's spell range (200 yd for the extinguisher) is longer
+            // than the walk distance, but closing in keeps the bot in line of
+            // sight and lets it reach targets outside the search radius.
+            return true;
+        }
+
+        state.LastItemUseMs = now;
+
+        // Stop inside the item's range instead of walking onto the target; the
+        // extinguisher's channel must not keep dragging the bot into the fire.
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+            bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+        bot->SetInFront(target);
+
+        uint32 const castSpell = GetQuestItemCastSpell(item, spellId);
+
+        if (castSpell != spellId)
+        {
+            // Periodic-trigger wrapper: the triggered spell is the "point and
+            // shoot" hit the objective's SmartAI reacts to, so cast it at the
+            // target directly (the wrapper only ever targets the caster).
+            SpellCastResult const result = bot->CastSpell(target, castSpell);
+                bot->GetName(), item->GetEntry(), spellId, castSpell,
+        }
+        else
+        {
+            SpellCastTargets targets;
+            if (target->IsCreature())
+                targets.SetUnitTarget(target->ToUnit());
+            else if (target->IsGameObject())
+                targets.SetGOTarget(target->ToGameObject());
+
+            bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+        }
+        return true;
+    }
+
+    return false;
+}
+
+bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 questId)
+{
+    if (!bot || !state.Route || !questId)
+        return false;
+
+    if (state.RetryQuestId != questId)
+    {
+        state.RetryQuestId = questId;
+        state.RetryCount = 0;
+    }
+
+    if (state.RetryCount >= MAX_QUEST_RETRIES)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} retries",
+            bot->GetName(), questId, state.RetryCount);
+        return false;
+    }
+
+    for (uint32 i = state.Step; i > 0; --i)
+    {
+        BotGuideStep const& candidate = state.Route->Steps[i - 1];
+        {
+        }
+    }
+
+}
+
+bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
+{
+    if (!bot || !state.Route)
+        return false;
+
+    if (state.RouteRewinds >= MAX_ROUTE_REWINDS)
+        return false;
+
+    for (uint32 i = 0; i < state.Route->Steps.size(); ++i)
+    {
+        BotGuideStep const& candidate = state.Route->Steps[i];
+        if (!candidate.QuestId)
+            continue;
+
+        QuestStatus const status = bot->GetQuestStatus(candidate.QuestId);
+        if (status != QUEST_STATUS_INCOMPLETE && status != QUEST_STATUS_COMPLETE)
+            continue;
+
+        bool const turnInReady = status == QUEST_STATUS_COMPLETE;
+        switch (candidate.Action)
+        {
+            case BotGuideAction::TurnIn:
+                if (!turnInReady)
+                    continue;
+                break;
+            case BotGuideAction::Objective:
+            case BotGuideAction::Collect:
+            case BotGuideAction::Complete:
+            case BotGuideAction::Kill:
+            case BotGuideAction::Mob:
+            case BotGuideAction::Use:
+            case BotGuideAction::Cast:
+                if (turnInReady)
+                    continue;
+                break;
+            default:
+                continue;
+        }
+
+        state.Step = i;
+        state.AttackTarget.Clear();
+        state.HasMoveTarget = false;
+        state.HazardAvoidCount = 0;
+        state.Finished = false;
+        ++state.RouteRewinds;
+
+        TC_LOG_INFO("bots", "Bot '{}' requeueing unfinished quest {} at step {} ({}), rewind {}",
+            bot->GetName(), candidate.QuestId, state.Step, ActionName(candidate.Action), state.RouteRewinds);
+        return true;
+    }
+
+    return false;
 }
 
 void BotQuestMgr::StopCombat(Player* bot, State& state)

@@ -345,6 +345,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;
 
+    // Never interrupt an in-flight cast/channel: the questing controller uses
+    // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
+    // otherwise be broken by the next rotation cast.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return;
+
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
         return;
