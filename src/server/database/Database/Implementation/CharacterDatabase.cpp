@@ -850,6 +850,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
+
+    PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
 }
 
 CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo const& connInfo, ConnectionFlags connectionFlags) : MySQLConnection(connInfo, connectionFlags)

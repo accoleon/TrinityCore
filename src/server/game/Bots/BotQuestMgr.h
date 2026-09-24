@@ -58,6 +58,10 @@ public:
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
+    /// Called from the general BotAI corpse-recovery layer after a bot is
+    /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
+    void OnBotResurrected(Player* bot);
+
 
 private:
     BotQuestMgr() = default;
@@ -84,6 +88,9 @@ private:
         // creature's periodic-trigger fire).
         bool HazardAvoidActive = false;
         ObjectGuid HazardSource;
+        // How many times the current step has been interrupted by a hazard. A
+        // step that keeps sending the bot back into an effect is skipped.
+        uint32 HazardAvoidCount = 0;
     };
 
     void Advance(Player* bot, State& state);
@@ -100,6 +107,7 @@ private:
     /// persistent area aura (dynamic object) or a creature carrying a damaging
     /// periodic-trigger aura. Returns true while the bot is busy avoiding (the
     /// caller must skip the current guide step); false once it is clear.
+    bool AvoidHazards(Player* bot, State& state);
 
     std::map<ObjectGuid, State> _states;
 };

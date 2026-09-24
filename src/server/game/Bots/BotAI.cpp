@@ -16,8 +16,10 @@
  */
 
 #include "BotAI.h"
+#include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
 #include "Config.h"
 #include "Group.h"
 #include "Log.h"
@@ -25,10 +27,15 @@
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "Timer.h"
 
 namespace
 {
     constexpr float BOT_FOLLOW_ANGLE = float(M_PI);
+
+    // How long a bot stays dead before it is resurrected. Short, because a bot
+    // has nobody to run back to its corpse; it simply comes back and resumes.
+    constexpr uint32 BOT_CORPSE_RECOVERY_DELAY_MS = 4000;
 }
 
 BotAI::BotAI(Player* player) : PlayerAI(player)
@@ -43,7 +50,30 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
+    // Corpse recovery is goal-independent: a dead/ghost bot must come back
+    // before any other behaviour can run. Without this a bot that dies while
+    // idling (e.g. under the leveling goal with no leader) would stay a ghost
+    // forever.
+    if (HandleCorpseRecovery(diff))
+    {
+        StopFollow();
+        return;
+    }
+
+    // Keep the bot's equipment repaired. Bots have no vendor to visit, so this
+    // is a simulated free repair; without it a weapon eventually breaks and the
+    // bot silently stops being able to use weapon abilities (Slam returns
+    // SPELL_FAILED_EQUIPPED_ITEM_CLASS for a broken weapon).
+    uint32 const now = getMSTime();
+    if (now >= _nextRepairCheckMs)
+    {
+        _nextRepairCheckMs = now + 15000;
+        sBotLootMgr->RepairEquipment(me);
+    }
+
+
     // The bot's overarching goal dictates what it does:
+    //   * Questing  -> BotQuestMgr walks a quest route;
     //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     {
@@ -95,4 +125,41 @@ void BotAI::StopFollow()
         me->GetMotionMaster()->Remove(FOLLOW_MOTION_TYPE);
         me->StopMoving();
     }
+}
+
+bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
+{
+    if (me->IsAlive() && !me->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+    {
+        _corpseRecoveryStartMs = 0;
+        return false;
+    }
+
+    if (!sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.Enabled", true))
+        return true;
+
+    if (!_corpseRecoveryStartMs)
+    {
+        _corpseRecoveryStartMs = now;
+        TC_LOG_INFO("bots", "Bot '{}' is dead or a ghost; recovering in {} ms",
+            me->GetName(), BOT_CORPSE_RECOVERY_DELAY_MS);
+    }
+
+    if (now - _corpseRecoveryStartMs < BOT_CORPSE_RECOVERY_DELAY_MS)
+        return true;
+
+    // Come back at full health, clear the corpse and the ghost flag, drop
+    // combat and reset movement so the next behaviour tick starts clean.
+    me->CombatStop(true);
+    me->ResurrectPlayer(1.0f);
+    me->SpawnCorpseBones();
+    me->RemovePlayerFlag(PLAYER_FLAGS_GHOST);
+    me->SetStandState(UNIT_STAND_STATE_STAND);
+    me->GetMotionMaster()->Clear();
+
+
+    _corpseRecoveryStartMs = 0;
+    sBotLootMgr->RepairEquipment(me);
+    sBotQuestMgr->OnBotResurrected(me);
+    return false;
 }

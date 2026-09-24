@@ -24,6 +24,8 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "BotMgr.h"
+#include "BotRotationMgr.h"
+#include "CharacterCache.h"
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "Config.h"
@@ -31,6 +33,8 @@ EndScriptData */
 #include "RBAC.h"
 #include "RaceMask.h"
 #include "StringFormat.h"
+#include "Util.h"
+#include "WorldSession.h"
 
 using namespace Trinity::ChatCommands;
 
@@ -49,6 +53,7 @@ public:
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
+            { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -107,6 +112,7 @@ public:
         handler->PSendSysMessage("Logged-in bots (%u):", uint32(bots.size()));
         for (BotInfo const& bot : bots)
                 bot.Name.c_str(), bot.Guid.ToString().c_str(), bot.GameAccountName.c_str(),
+                GetBotGoalName(bot.Goal), BotRotationMgr::GetSpecName(bot.RotationSpec).c_str(),
         return true;
     }
 
@@ -165,6 +171,56 @@ public:
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' goal set to '{}'.", botName, GetBotGoalName(*goal)));
         return true;
+    }
+
+    static bool HandleBotsRotationCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Invalid character name.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        if (!entry)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No character named '{}' exists.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* bot = nullptr;
+        if (WorldSession* session = sBotMgr->GetBotSession(entry->Guid))
+            bot = session->GetPlayer();
+
+        if (!specArg)
+        {
+            uint32 const spec = bot ? sBotRotationMgr->GetRotationSpec(bot)
+            handler->PSendSysMessage("Bot '%s' rotation: %s.", normalized.c_str(), BotRotationMgr::GetSpecName(spec).c_str());
+            return true;
+        }
+
+        std::string error;
+        Optional<uint32> spec = sBotRotationMgr->ParseRotationSpec(*specArg, bot, error);
+        if (!spec)
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (sBotMgr->SetBotRotationByName(normalized, *spec, error))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' rotation set to '{}'.",
+                botName, *spec ? BotRotationMgr::GetSpecName(*spec) : "auto"));
+            return true;
+        }
+
+        handler->SendSysMessage(error);
+        handler->SetSentErrorMessage(true);
+        return false;
     }
 };
 

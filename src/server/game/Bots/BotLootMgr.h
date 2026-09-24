@@ -55,6 +55,13 @@ public:
     ///
     /// @return the number of items sold.
 
+    /// Keep the bot's equipment repaired. Bots have no vendor to visit, so the
+    /// every damaged item the bot has equipped or carries is restored to full
+    /// durability. Without this, weapons eventually break and the bot silently
+    /// stops being able to use weapon abilities. Gated by
+    /// `Bot.AutoRepair.Enabled`; a no-op when nothing is damaged.
+    void RepairEquipment(Player* bot);
+
 private:
     BotLootMgr() = default;
     ~BotLootMgr() = default;

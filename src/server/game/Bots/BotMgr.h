@@ -63,6 +63,7 @@ struct BotInfo
     uint32 GameAccountId = 0;
     bool InWorld = false;
     BotGoal Goal = BotGoal::None;
+    uint32 RotationSpec = 0;
 };
 
 struct BotCreationResult
@@ -168,7 +169,16 @@ public:
     bool SetBotGoalByName(std::string const& name, BotGoal goal, std::string& error);
 
     /// Called from the party/raid chat handler for every group message. Bots in
+    /// the group answer the `state goal` / `state rotation` commands.
     void HandleGroupChat(Player* sender, Group* group, std::string const& msg);
+
+    /// The rotation spec the bot actually uses (persisted override, real spec,
+    /// or class default). 0 = no rotation configured.
+    uint32 GetBotRotationSpec(Player* bot) const;
+
+    /// Persist a rotation spec override for the named bot (0 = auto).
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool SetBotRotationByName(std::string const& name, uint32 specId, std::string& error);
 
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
