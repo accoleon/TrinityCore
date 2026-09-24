@@ -176,6 +176,11 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     if (session->GetPlayer())
         session->LogoutPlayer(true);
 
+    // The session is owned by World (it is registered via World::AddSession),
+    // so do not delete it here: deleting would leave a dangling pointer in
+    // World::m_sessions. Instead mark it for removal; World::UpdateSessions()
+    // erases and deletes it on its next pass.
+    session->RequestBotLogout();
 }
 
 bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
