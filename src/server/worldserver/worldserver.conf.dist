@@ -4493,3 +4493,15 @@ Bot.Follow.Enabled = 1
 
 Bot.Follow.Distance = 2.0
 
+#
+#    Bot.Questing.Enabled
+#        Description: Enable the bot questing controller (BotGoal: questing).
+#                     A questing bot walks a server-side quest route: accept a
+#                     quest from an NPC, kill the required creatures, turn it
+#                     in, then continue to the next step. When grouped, the
+#                     follow behaviour above takes precedence while the human
+#                     leader is present. 0 disables the controller entirely.
+#        Default:     1 - (Enabled)
+
+Bot.Questing.Enabled = 1
+

@@ -1216,7 +1216,11 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
         return;
     }
 
-    if (!_timeSyncClockDeltaQueue->empty())
+    // Normal clients send time sync packets during login, which fills the
+    // queue and gates this flag. Socket-less bot sessions never send them, so
+    // without this a bot can never see any world object (Player::CanNeverSee
+    // returns true while the flag is unset).
+    if (IsBotSession() || !_timeSyncClockDeltaQueue->empty())
     {
         pCurrChar->SetPlayerLocalFlag(PLAYER_LOCAL_FLAG_OVERRIDE_TRANSPORT_SERVER_TIME);
         pCurrChar->SetTransportServerTime(_timeSyncClockDelta);
