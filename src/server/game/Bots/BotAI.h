@@ -44,8 +44,16 @@ private:
     void StartFollow(Unit* target);
     void StopFollow();
 
+    /// General, goal-independent corpse recovery. Returns true while the bot is
+    /// dead/a ghost (the caller must skip everything else); false once alive.
+    bool HandleCorpseRecovery(uint32 diff);
+
     ObjectGuid _followTarget;
     bool _following = false;
+    /// Start of the current death/ghost recovery, 0 when alive.
+    uint32 _corpseRecoveryStartMs = 0;
+    /// Next scheduled equipment repair check.
+    uint32 _nextRepairCheckMs = 0;
 };
 
 #endif // TRINITYCORE_BOT_AI_H

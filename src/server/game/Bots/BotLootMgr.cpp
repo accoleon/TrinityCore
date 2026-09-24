@@ -194,3 +194,38 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
 
     return sold;
 }
+
+void BotLootMgr::RepairEquipment(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", true))
+        return;
+
+    // Remember whether anything critical was broken so the event can be logged;
+    // DurabilityRepairAll(false, ...) itself is a no-op when nothing is damaged.
+    bool damaged = false;
+    bool wasBroken = false;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
+        Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item)
+            continue;
+
+        if (item->IsBroken())
+            wasBroken = true;
+        if (item->CalculateDurabilityRepairCost(1.0f) > 0)
+            damaged = true;
+    }
+
+    if (!damaged)
+        return;
+
+    bot->DurabilityRepairAll(false, 1.0f, false);
+
+    if (wasBroken)
+        TC_LOG_INFO("bots", "Bot '{}' repaired broken equipment", bot->GetName());
+    else
+        TC_LOG_DEBUG("bots", "Bot '{}' repaired damaged equipment", bot->GetName());
+}

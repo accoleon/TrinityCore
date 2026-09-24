@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotGuideMgr.h"
 #include "BotQuestMgr.h"
+#include "BotRotationMgr.h"
 #include "AccountMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -26,6 +27,7 @@
 #include "ChatPackets.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -118,6 +120,9 @@ void BotMgr::Initialize()
     // Load the compiled guide routes regardless of Bot.Enabled: `.bots login`
     // can put a Questing bot in the world even when auto-spawn is off.
     sBotGuideMgr->Load();
+
+    // Load the compiled ability rotations (M4) for the same reason.
+    sBotRotationMgr->Load();
 
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
@@ -298,6 +303,7 @@ std::vector<BotInfo> BotMgr::GetBotInfos() const
             info.Name = player->GetName();
             info.InWorld = true;
             info.Goal = GetBotGoal(player);
+            info.RotationSpec = sBotRotationMgr->GetRotationSpec(player);
         }
         else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(entry.first))
             info.Name = cached->Name;
@@ -380,6 +386,9 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     // world, so its BotAI and `state goal` replies use the stored value.
     LoadBotGoal(guid);
 
+    // Restore its rotation override too.
+    sBotRotationMgr->LoadBotRotation(guid);
+
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
         nullptr, SEC_PLAYER, uint8(sWorld->getIntConfig(CONFIG_EXPANSION)), time_t(0), "", Minutes(0),
         0, ClientBuild::VariantId{}, sWorld->GetDefaultDbcLocale(), 0, false);
@@ -405,6 +414,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     _botSessions.erase(itr);
     _botGoals.erase(guid);
     sBotQuestMgr->StopBot(guid);
+    sBotRotationMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);
@@ -615,6 +625,42 @@ bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string
     return true;
 }
 
+uint32 BotMgr::GetBotRotationSpec(Player* bot) const
+{
+    return sBotRotationMgr->GetRotationSpec(bot);
+}
+
+bool BotMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::string& error)
+{
+    // Resolve the class so the spec can be validated against the bot's class.
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    if (specId)
+    {
+        ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
+        if (!spec || spec->ClassID != entry->Class)
+        {
+            error = Trinity::StringFormat("Spec {} is not valid for '{}' (class {}).",
+                specId, name, uint32(entry->Class));
+            return false;
+        }
+    }
+
+    return sBotRotationMgr->SetBotRotationByName(name, specId, error);
+}
+
 void BotMgr::LoadBotGoal(ObjectGuid guid)
 {
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);
@@ -659,6 +705,11 @@ void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& ms
     if (!sender || !group)
         return;
 
+    // Bots only react to the exact `state goal` / `state rotation` commands.
+    std::string const command = TrimAndLower(msg);
+    bool const wantGoal = command == "state goal";
+    bool const wantRotation = command == "state rotation";
+    if (!wantGoal && !wantRotation)
         return;
 
     for (GroupReference const& reference : group->GetMembers())
@@ -671,6 +722,19 @@ void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& ms
         if (!session || !session->IsBotSession() || !IsBotLoggedIn(member->GetGUID()))
             continue;
 
+        std::string reply;
+        if (wantGoal)
+        {
+            BotGoal const goal = GetBotGoal(member);
+            reply = Trinity::StringFormat("My current goal is {}.", GetBotGoalName(goal));
+            TC_LOG_INFO("bots", "Bot '{}' answered 'state goal' in group chat with '{}'", member->GetName(), GetBotGoalName(goal));
+        }
+        else
+        {
+            std::string const rotation = sBotRotationMgr->GetRotationName(member);
+            reply = Trinity::StringFormat("My current rotation is {}.", rotation);
+            TC_LOG_INFO("bots", "Bot '{}' answered 'state rotation' in group chat with '{}'", member->GetName(), rotation);
+        }
 
         // Speak in the same channel the command arrived on, as the bot.
         WorldPackets::Chat::Chat packet;

@@ -4542,3 +4542,49 @@ Bot.AutoSell.MaxQuality = 1
 
 Bot.Avoid.Hazards = 1
 
+#
+#    Bot.Rotation.Enabled
+#        Description: Execute the bot's class ability rotation in combat. The
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.Enabled = 1
+
+#
+#    Bot.Rotation.LearnSpells
+#        Description: Teach a bot the spells of its selected rotation. Bots never
+#                     go through the talent/specialization UI, so without this
+#                     they would know no abilities at all. 0 leaves them with
+#                     whatever their normal spec grants (usually nothing at low
+#                     level).
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.LearnSpells = 1
+
+#
+#    Bot.Rotation.Debug
+#        Description: Log every successful rotation cast (and failed attempts at
+#        Default:     0 - (Disabled)
+
+Bot.Rotation.Debug = 0
+
+#
+#    Bot.CorpseRecovery.Enabled
+#        Description: Bring a dead/ghost bot back to life after a short delay,
+#                     at full health, clearing its corpse and the ghost flag.
+#                     Runs for every bot whatever its goal. 0 leaves a dead bot
+#                     as a ghost (the old, easily-stuck behaviour).
+#        Default:     1 - (Enabled)
+
+Bot.CorpseRecovery.Enabled = 1
+
+#
+#    Bot.AutoRepair.Enabled
+#        Description: Keep a bot's equipment repaired. Bots have no vendor to
+#                     visit, so the repair is simulated and free: damaged items
+#                     are restored to full durability. Without it a weapon
+#                     eventually breaks and the bot silently loses its weapon
+#                     abilities (and auto-attack damage). 0 disables it.
+#        Default:     1 - (Enabled)
+
+Bot.AutoRepair.Enabled = 1
+

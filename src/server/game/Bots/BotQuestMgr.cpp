@@ -131,8 +131,27 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     BotGuideStep const& step = state.Route->Steps[state.Step];
 
     // Watchdog: a step that cannot be executed (unsupported objective, missing
+    // NPC, client scene, ...) must not stall the whole route. This is checked
+    // *before* hazard avoidance: resting the step budget on every hazard would
+    // otherwise let a bot that re-enters an effect reset its own watchdog and
+    // never advance (the Northshire Vineyards fire is exactly such a trap).
         return;
     }
+
+    // A step that repeatedly drives the bot into a ground hazard is not going
+    // to complete; skip it rather than oscillating forever.
+    if (state.HazardAvoidCount >= 5)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) kept entering a ground hazard, skipping",
+            bot->GetName(), state.Step, ActionName(step.Action));
+        Advance(bot, state);
+        return;
+    }
+
+    // Ground hazards (standing fires, etc.) take precedence over the current
+    // step: walk out of the effect before trying to do anything else.
+    if (AvoidHazards(bot, state))
+        return;
 
     switch (step.Action)
     {
@@ -161,6 +180,17 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     _states.erase(guid);
 }
 
+void BotQuestMgr::OnBotResurrected(Player* bot)
+{
+    if (!bot)
+        return;
+
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end())
+        return;
+
+}
+
 {
     if (!bot)
         return {};
@@ -175,6 +205,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     ++state.Step;
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
 
     if (bot->GetVictim())
         bot->AttackStop();
@@ -417,6 +448,7 @@ void BotQuestMgr::StopCombat(Player* bot, State& state)
     state.AttackTarget.Clear();
 }
 
+bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
         return false;
@@ -445,6 +477,7 @@ void BotQuestMgr::StopCombat(Player* bot, State& state)
     if (!state.HazardAvoidActive)
     {
         state.HazardAvoidActive = true;
+        ++state.HazardAvoidCount;
         TC_LOG_INFO("bots", "Bot '{}' avoiding ground hazard '{}' (radius {:.1f})",
 
         // Do not run into the effect while chasing: break off for now. The

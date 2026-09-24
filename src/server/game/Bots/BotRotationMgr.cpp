@@ -1,0 +1,354 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotRotationMgr.h"
+#include "CellImpl.h"
+#include "CharacterCache.h"
+#include "CharacterDatabase.h"
+#include "Config.h"
+#include "DB2Stores.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
+#include "Log.h"
+#include "MotionMaster.h"
+#include "ObjectGuid.h"
+#include "Player.h"
+#include "SharedDefines.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
+#include "StringFormat.h"
+#include "Timer.h"
+#include "Util.h"
+#include <algorithm>
+#include <cctype>
+#include <cstdlib>
+
+namespace
+{
+    // How often the rotation is allowed to run per bot (Player::Update ticks far
+    // more often). Fast enough to cast on every global cooldown, slow enough to
+    // keep the grid scans cheap.
+    constexpr uint32 ROTATION_INTERVAL_MS = 200;
+
+    // Radius around the target used to count nearby enemies for the AoE gates.
+    constexpr float AOE_COUNT_RANGE = 10.0f;
+
+    std::string ToLower(std::string text)
+    {
+        std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+        return text;
+    }
+
+    void TrimLowerInPlace(std::string& text)
+    {
+        std::string::size_type begin = text.find_first_not_of(" \t\r\n");
+        if (begin == std::string::npos)
+        {
+            text.clear();
+            return;
+        }
+
+        std::string::size_type end = text.find_last_not_of(" \t\r\n");
+        text = ToLower(text.substr(begin, end - begin + 1));
+    }
+
+}
+
+BotRotationMgr* BotRotationMgr::instance()
+{
+    static BotRotationMgr instance;
+    return &instance;
+}
+
+void BotRotationMgr::Load()
+{
+    if (_loaded)
+        return;
+    _loaded = true;
+
+    CharacterDatabasePreparedStatement* specStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROTATION_SPEC);
+    if (PreparedQueryResult specResult = CharacterDatabase.Query(specStmt))
+    {
+        do
+        {
+            Field* f = specResult->Fetch();
+            _classDefaultSpec[f[0].GetUInt8()] = f[1].GetUInt32();
+        } while (specResult->NextRow());
+    }
+
+
+}
+
+void BotRotationMgr::StopBot(ObjectGuid guid)
+{
+    _nextActionMs.erase(guid);
+}
+
+void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
+{
+    _storedRotation.erase(guid);
+}
+
+uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
+{
+    if (!bot)
+        return 0;
+
+    auto stored = _storedRotation.find(bot->GetGUID());
+    if (stored != _storedRotation.end() && stored->second)
+        return stored->second;
+
+    uint32 const primary = uint32(bot->GetPrimarySpecialization());
+        return primary;
+
+    auto def = _classDefaultSpec.find(bot->GetClass());
+        return def->second;
+
+    return 0;
+}
+
+std::string BotRotationMgr::GetRotationName(Player* bot) const
+{
+    uint32 const spec = GetRotationSpec(bot);
+    return GetSpecName(spec);
+}
+
+std::string BotRotationMgr::GetSpecName(uint32 specId)
+{
+    if (!specId)
+        return "none";
+
+    if (ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId))
+    {
+        char const* name = spec->Name[LOCALE_enUS];
+        if (name && *name)
+            return ToLower(name);
+    }
+
+    return Trinity::StringFormat("spec-{}", specId);
+}
+
+uint32 BotRotationMgr::GetStoredBotRotation(ObjectGuid guid) const
+{
+    auto itr = _storedRotation.find(guid);
+    return itr == _storedRotation.end() ? 0 : itr->second;
+}
+
+{
+    uint32 const stored = GetStoredBotRotation(guid);
+        return stored;
+
+    auto def = _classDefaultSpec.find(charClass);
+        return def->second;
+
+    return 0;
+}
+
+Optional<uint32> BotRotationMgr::ParseRotationSpec(std::string_view text, Player const* bot, std::string& error) const
+{
+    std::string value(text);
+    TrimLowerInPlace(value);
+
+    if (value.empty() || value == "auto" || value == "default" || value == "none")
+        return 0u;
+
+    if (std::all_of(value.begin(), value.end(), [](unsigned char c) { return std::isdigit(c); }))
+        return uint32(strtoul(value.c_str(), nullptr, 10));
+
+    if (value == "prot")
+        value = "protection";
+    else if (value == "bdk")
+        value = "blood";
+
+    for (ChrSpecializationEntry const* spec : sChrSpecializationStore)
+    {
+        if (!spec || spec->IsPetSpecialization())
+            continue;
+        if (bot && spec->ClassID != bot->GetClass())
+            continue;
+
+        char const* name = spec->Name[LOCALE_enUS];
+        if (name && *name && ToLower(name) == value)
+            return spec->ID;
+    }
+
+    error = Trinity::StringFormat("Unknown rotation spec '{}'. Use a spec name (e.g. fury/arms/protection) or an id.", text);
+    return {};
+}
+
+bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    _storedRotation[entry->Guid] = specId;
+
+    TC_LOG_INFO("bots", "Bot '{}' rotation set to '{}'", entry->Name, GetSpecName(specId));
+    return true;
+}
+
+void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROTATION);
+    stmt->setUInt64(0, guid.GetCounter());
+
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        _storedRotation[guid] = (*result)[0].GetUInt32();
+        return;
+    }
+
+    _storedRotation[guid] = 0;
+}
+
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_ROTATION);
+    stmt->setUInt64(0, guid.GetCounter());
+    stmt->setUInt32(1, specId);
+    CharacterDatabase.Execute(stmt);
+}
+
+void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)
+{
+    for (BotRotationStep const& step : steps)
+    {
+        if (!step.SpellId || bot->HasSpell(step.SpellId))
+            continue;
+
+        // Do not grant an ability before the character would normally have it.
+        // Baseline class abilities carry their real unlock level; spec/talent
+        // abilities are floored at the specialization unlock level (10).
+        if (bot->GetLevel() < step.MinLevel)
+            continue;
+
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+            continue;
+
+        // Bots never go through the talent/specialization UI, so without this
+        // they would know no abilities at all. Learn the rotation's spells
+        // directly (persisted like any other learned spell).
+        bot->LearnSpell(step.SpellId, false, 0, true);
+    }
+}
+
+namespace
+{
+    struct EnemyCountCheck
+    {
+        WorldObject const* Center;
+        Unit const* Bot;
+        float Range;
+
+        bool operator()(Unit* unit) const
+        {
+            if (!unit || !unit->IsAlive())
+                return false;
+            if (!Center->IsWithinDist(unit, Range))
+                return false;
+            return !Bot->IsFriendlyTo(unit);
+        }
+    };
+
+    uint32 CountNearbyEnemies(Player* bot, WorldObject* center, float range)
+    {
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ center, bot, range };
+        Trinity::UnitListSearcher searcher(center, units, check);
+        Cell::VisitGridObjects(center, searcher, range);
+
+        uint32 count = 0;
+        for (Unit* unit : units)
+            if (bot->IsValidAttackTarget(unit))
+                ++count;
+
+        return count;
+    }
+
+    Unit* FindNearbyAttacker(Player* bot)
+    {
+        Unit* best = nullptr;
+        float bestDistance = 0.0f;
+
+        for (Unit* attacker : bot->getAttackers())
+        {
+            if (!attacker || !attacker->IsAlive())
+                continue;
+            if (!bot->IsValidAttackTarget(attacker))
+                continue;
+
+            float const distance = bot->GetDistance(attacker);
+            if (!best || distance < bestDistance)
+            {
+                best = attacker;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+}
+
+void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
+{
+    if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
+        return;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
+        return;
+
+    uint32 const spec = GetRotationSpec(bot);
+    if (!spec)
+        return;
+
+        return;
+
+    uint32& nextAction = _nextActionMs[bot->GetGUID()];
+    if (now < nextAction)
+        return;
+    nextAction = now + ROTATION_INTERVAL_MS;
+
+
+    bool const inCombat = bot->IsInCombat();
+
+    // Make sure the bot has something to fight if it is already in combat (a
+    // grouped/following bot defending itself never gets a victim assigned by
+    // the quest controller).
+    Unit* victim = bot->GetVictim();
+    {
+        victim = FindNearbyAttacker(bot);
+        if (victim)
+        {
+            bot->Attack(victim, true);
+            bot->GetMotionMaster()->MoveChase(victim);
+        }
+    }
+
+    bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+
+}
