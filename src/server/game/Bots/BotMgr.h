@@ -66,6 +66,14 @@ public:
     /// Log a bot out and destroy its session.
     void LogoutBot(ObjectGuid guid);
 
+    /// Resolve an existing character by name and log it in with a bot session.
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool LoginBotByName(std::string const& name, std::string& error);
+
+    /// Resolve an existing bot character by name and log it out.
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool LogoutBotByName(std::string const& name, std::string& error);
+
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
 

@@ -26,6 +26,7 @@
 #include "MotionMaster.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "StringFormat.h"
 #include "World.h"
 #include "WorldSession.h"
 
@@ -175,6 +176,78 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     if (session->GetPlayer())
         session->LogoutPlayer(true);
 
+}
+
+bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    if (GetBotSession(entry->Guid))
+    {
+        error = Trinity::StringFormat("Bot '{}' is already logged in.", entry->Name);
+        return false;
+    }
+
+    uint32 const gameAccountId = entry->AccountId;
+    uint32 const bnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(gameAccountId);
+    if (!bnetAccountId)
+    {
+        error = Trinity::StringFormat("Character '{}' is not linked to a Battle.net account.", entry->Name);
+        return false;
+    }
+
+    std::string bnetEmail;
+    if (!Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail))
+    {
+        error = Trinity::StringFormat("Could not resolve the Battle.net email for character '{}'.", entry->Name);
+        return false;
+    }
+
+    if (!LoginBot(gameAccountId, bnetAccountId, bnetEmail, entry->Guid))
+    {
+        error = Trinity::StringFormat("Failed to log in bot '{}'. See the server log for details.", entry->Name);
+        return false;
+    }
+
+    return true;
+}
+
+bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    if (!GetBotSession(entry->Guid))
+    {
+        error = Trinity::StringFormat("Bot '{}' is not currently logged in.", entry->Name);
+        return false;
+    }
+
+    LogoutBot(entry->Guid);
+    return true;
 }
 
 WorldSession* BotMgr::GetBotSession(ObjectGuid guid) const
