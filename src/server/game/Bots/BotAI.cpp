@@ -37,6 +37,7 @@ BotAI::BotAI(Player* player) : PlayerAI(player)
 
 void BotAI::UpdateAI(uint32 diff)
 {
+    if (!me->IsInWorld())
     {
         StopFollow();
         return;
@@ -46,6 +47,12 @@ void BotAI::UpdateAI(uint32 diff)
     //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     {
+        return;
+    }
+
+    if (!me->IsAlive())
+    {
+        StopFollow();
         return;
     }
 

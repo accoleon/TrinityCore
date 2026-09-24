@@ -677,6 +677,10 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_BOT_GOAL,
     CHAR_REP_CHARACTER_BOT_GOAL,
 
+    // Bots (local): compiled guide routes (M2)
+    CHAR_SEL_BOT_GUIDE_MAP,
+    CHAR_SEL_BOT_GUIDE_STEPS,
+
     MAX_CHARACTERDATABASE_STATEMENTS
 };
 

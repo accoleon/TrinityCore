@@ -1,0 +1,138 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_GUIDE_MGR_H
+#define TRINITYCORE_BOT_GUIDE_MGR_H
+
+#include "Define.h"
+#include <map>
+#include <string>
+#include <vector>
+
+class Player;
+
+/// Server-meaningful subset of the Zygor guide step vocabulary. Steps the game
+/// server cannot model (client UI, scenes, ...) map to `Other` and are skipped
+/// by the runtime.
+enum class BotGuideAction : uint8
+{
+    None = 0,
+    Goto,
+    Accept,
+    TurnIn,
+    Kill,       // Zygor `kill`
+    Mob,        // RestedXP `mob` (kept for completeness)
+    Collect,
+    Complete,
+    Objective,
+    Target,
+    Talk,
+    Use,
+    Cast,
+    Zone,
+    Other
+};
+
+enum class BotGuideCoordFrame : uint8
+{
+    None = 0,
+    UiMap,      // RestedXP: UiMap id + 0..100 percentages (not used; Zygor only)
+    Zone        // Zygor: zone name + 0..100 percentages
+};
+
+/// One row of `characters.bot_guide_step`, normalized in memory.
+struct BotGuideStep
+{
+    uint32 Order = 0;                                   // guide step_order (the "step" group)
+    BotGuideAction Action = BotGuideAction::None;
+    uint32 QuestId = 0;                                 // 0 = none
+    int32 ObjectiveIndex = -1;                          // guide `|q q/n` / `.complete q,n`
+    uint32 NpcId = 0;                                   // creature entry (Zygor)
+    std::string NpcName;
+    BotGuideCoordFrame CoordFrame = BotGuideCoordFrame::None;
+    uint32 UiMapId = 0;
+    std::string ZoneName;
+    float X = 0.0f;
+    float Y = 0.0f;
+
+    bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
+};
+
+/// A route selected from `characters.bot_guide_map` plus the steps of the
+/// referenced `bot_guide_step` guide.
+struct BotGuideRoute
+{
+    std::string Source;      // "zygor"
+    std::string Key;         // guide key, e.g. "Leveling Guides\\Starter Guides\\Human Starter"
+    uint8 Race = 0;          // 0 = any
+    uint8 Class = 0;         // 0 = any
+    uint16 MinLevel = 0;     // 0 = any
+    uint16 MaxLevel = 0;     // 0 = any
+    std::vector<BotGuideStep> Steps;
+};
+
+/// Loads the compiled guide routes (M2) and resolves their data against the
+/// live server: which guide a bot should follow, where its zone coordinates are
+/// in the world, and which creature gives/ends a quest.
+///
+/// Only Zygor guide data is consumed. The compiled steps live in
+/// `characters.bot_guide_step` (imported locally by
+/// `tools/guide-compiler/import-routes.sh`); the committed, hand-maintained
+/// race -> guide mapping lives in `characters.bot_guide_map`.
+class TC_GAME_API BotGuideMgr
+{
+public:
+    static BotGuideMgr* instance();
+
+    BotGuideMgr(BotGuideMgr const&) = delete;
+    BotGuideMgr(BotGuideMgr&&) = delete;
+    BotGuideMgr& operator=(BotGuideMgr const&) = delete;
+    BotGuideMgr& operator=(BotGuideMgr&&) = delete;
+
+    /// Load `bot_guide_map` + the step rows of each referenced guide. Called
+    /// once from BotMgr::Initialize (before any bot logs in). Idempotent.
+    void Load();
+
+    /// Pick the highest-priority route whose race/class/level band matches the
+
+    /// Resolve a guide coordinate to a world position on the bot's current map.
+    /// Zygor stores zone names + 0..100 percentages; the height is sampled from
+    /// the terrain. Returns false when the coordinate cannot be resolved.
+    bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+
+    /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
+    /// `creature_queststarter` / `creature_questender` relations).
+    uint32 GetQuestStarter(uint32 questId) const;
+    uint32 GetQuestEnder(uint32 questId) const;
+
+    bool IsLoaded() const { return _loaded; }
+    uint32 GetRouteCount() const { return uint32(_routes.size()); }
+
+private:
+    BotGuideMgr() = default;
+    ~BotGuideMgr() = default;
+
+    uint32 FindAreaIdByName(std::string const& zone) const;
+
+    /// quest id -> starter creature entry (reverse of creature_queststarter).
+    std::map<uint32, uint32> _questStarters;
+    bool _loaded = false;
+};
+
+#define sBotGuideMgr BotGuideMgr::instance()
+
+#endif // TRINITYCORE_BOT_GUIDE_MGR_H
