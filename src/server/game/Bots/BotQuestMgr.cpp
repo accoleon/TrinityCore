@@ -18,8 +18,12 @@
 #include "BotQuestMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
+#include "CellImpl.h"
 #include "Config.h"
 #include "Creature.h"
+#include "DynamicObject.h"
+#include "GridNotifiers.h"
+#include "GridNotifiersImpl.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
@@ -30,10 +34,16 @@
 #include "QuestDef.h"
 #include "QuestPackets.h"
 #include "SharedDefines.h"
+#include "SpellAuraEffects.h"
+#include "SpellAuras.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "Timer.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
+#include <algorithm>
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -57,6 +67,8 @@ namespace
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
     constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
+
+    // --- Ground-effect avoidance (patch 0012) -----------------------------
 
     char const* ActionName(BotGuideAction action)
     {
@@ -115,6 +127,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
         return;
     }
+
     BotGuideStep const& step = state.Route->Steps[state.Step];
 
     // Watchdog: a step that cannot be executed (unsupported objective, missing
@@ -402,4 +415,47 @@ void BotQuestMgr::StopCombat(Player* bot, State& state)
         bot->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
 
     state.AttackTarget.Clear();
+}
+
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
+        return false;
+
+    {
+
+
+
+
+    // Pick the hazard we are most deeply inside of (smallest distance - radius).
+
+    if (!threat)
+    {
+        if (state.HazardAvoidActive)
+        {
+            state.HazardAvoidActive = false;
+            state.HazardSource.Clear();
+            TC_LOG_INFO("bots", "Bot '{}' is clear of ground hazards", bot->GetName());
+        }
+        return false;
+    }
+
+
+    float const safeZ = bot->GetPositionZ();
+
+    if (!state.HazardAvoidActive)
+    {
+        state.HazardAvoidActive = true;
+        TC_LOG_INFO("bots", "Bot '{}' avoiding ground hazard '{}' (radius {:.1f})",
+
+        // Do not run into the effect while chasing: break off for now. The
+        // next DoKill tick re-engages once we are clear.
+        if (bot->GetVictim())
+            bot->AttackStop();
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
+            bot->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+    }
+
+    // MoveTo() is a no-op while already pathing to the same spot.
+    MoveTo(bot, state, safeX, safeY, safeZ);
+    return true;
 }
