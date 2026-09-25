@@ -20,6 +20,7 @@
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
+#include "BotTravelMgr.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
 #include "Config.h"
@@ -133,6 +134,13 @@ namespace
 
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
+
+    // Travel-mode estimates (patch 0043): how often a `goto` step re-prices its
+    // candidate modes. An estimate runs one (or two) mmaps path queries, so it is
+    // deliberately not recomputed on every 250 ms retry of the step; the log line
+    // therefore also lags an availability change (a hearthstone cooldown running
+    // out) by at most this long.
+    constexpr uint32 TRAVEL_ESTIMATE_INTERVAL_MS = 5000;
 
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
@@ -845,6 +853,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     DiagEnterStep(bot, state, step);
 
+    // Price the step's travel target (estimation only, patch 0043): the same
+    LogTravelEstimate(bot, state, step);
+
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
@@ -1118,6 +1129,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
+    state.TravelEstimateStep = UINT32_MAX;
+    state.TravelEstimateKey.clear();
     state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
     if (bot->GetVictim())
@@ -1228,6 +1241,38 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     }
 
     MoveTo(bot, state, x, y, z);
+}
+
+void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
+{
+        return;
+
+    // The controller retries the step every ACTION_INTERVAL_MS, so a step is
+    // priced at most once per TRAVEL_ESTIMATE_INTERVAL_MS: the estimate resolves
+    // the step's coordinate and runs one (or two) mmaps path queries.
+    uint32 const now = getMSTime();
+    if (state.TravelEstimateStep == state.Step && now - state.TravelEstimateMs < TRAVEL_ESTIMATE_INTERVAL_MS)
+        return;
+
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+        return;                                             // no travel target to price
+
+    state.TravelEstimateStep = state.Step;
+    state.TravelEstimateMs = now;
+
+    if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
+        return;                                             // already there: no travel
+
+
+    // Throttle key: the step, the destination and the per-mode availability,
+    // never the prices. A step entry therefore logs its estimate once, and again
+    // only when a mode becomes (un)available - e.g. when a hearthstone cooldown
+    // runs out - while the prices shrinking as the bot walks are not news.
+    std::string const key = std::to_string(state.Step) + "|" + estimate.ThrottleKey();
+        return;
+
 }
 
 void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
