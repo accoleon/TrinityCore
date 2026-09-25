@@ -48,6 +48,12 @@ namespace
     // Radius around the target used to count nearby enemies for the AoE gates.
     constexpr float AOE_COUNT_RANGE = 10.0f;
 
+    // Health below which a rotation step with no condition row that is a heal is
+    // considered worth casting (spells without a row have no HP gate of their own).
+    constexpr float DEFAULT_HEAL_HP_PCT = 90.0f;
+
+    }
+
     std::string ToLower(std::string text)
     {
         std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return char(std::tolower(c)); });
