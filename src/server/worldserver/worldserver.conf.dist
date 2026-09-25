@@ -4554,6 +4554,15 @@ Bot.Questing.TurnInRetry = 10
 #
 #    Bot.Questing.Debug
 #        Description: Explain, once per step and reason, why a guide step cannot
+#                     proceed (which quest-giver check failed, every gate that
+#                     rejects an `accept` - level, race, prerequisite, condition,
+#                     ... -, whether a kill target is one of the quest's
+#                     objectives, how far an objective has progressed, the
+#                     drop-source hunt of an item objective, ...). A stuck step is
+#                     otherwise silent until the watchdog skips it. Diagnostic
+#                     only. The rejected-accept gate list also triggers the core's
+#                     own failure path, whose precise reasons are logged to the
+#                     `misc` logger (set Logger.misc to 2 for the extra detail).
 #        Default:     0 - (Disabled)
 
 Bot.Questing.Debug = 0

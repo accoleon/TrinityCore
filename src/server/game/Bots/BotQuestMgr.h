@@ -145,6 +145,18 @@ private:
     void DoUse(Player* bot, State& state, BotGuideStep const& step);
     void StopCombat(Player* bot, State& state);
 
+    /// Loot and clear `state.AttackTarget` when the creature it points at is
+    /// dead. Runs once per action tick for every step, because any action can
+    /// have landed the killing blow (a `collect` step kills its drop source too).
+    void LootKilledTarget(Player* bot, State& state);
+
+    /// Attack \a target and keep it in `state.AttackTarget` so its corpse is
+    /// looted on a later tick. Shared by the `kill` action and by a `collect`
+    /// step that resolved the drop source of one of its item objectives.
+    /// \a isKillObjective picks the diagnostic wording only.
+    void EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
+        uint32 itemId, bool isKillObjective);
+
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
     /// it serves, so a kill step without an explicit quest falls back to the
