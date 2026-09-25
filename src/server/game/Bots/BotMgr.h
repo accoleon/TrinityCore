@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -213,6 +214,20 @@ public:
     /// Persist the bot's guide frontier to `character_bot_route`. The row records
     /// the bot's current goal, so a cursor written under one goal is not resumed
 
+    /// Record a structural quest defect in the triage ledger
+    /// (`characters.bot_problematic_quests`), one row per distinct defect.
+    ///
+    /// The first sighting of a (quest, reason, race, class) defect inserts the
+    /// row and logs an error; a known one only counts `occurrences` up and is
+    /// logged at debug level. Known defects are held in memory (loaded once by
+    /// LoadBotProblems), so the decision never round-trips to the database.
+    /// `Bot.Questing.LogProblems = 0` keeps the error line but turns the
+    ///
+    /// \a reason is a stable machine key (the PROBLEM_* constants in
+    /// BotQuestMgr.cpp), \a detail the human-readable context, \a race /
+    /// \a botClass the observing bot (0 = any; the guide's class/race variants
+    /// BotQuestMgr at the exits that would otherwise be silent.
+
     uint32 GetBotCount() const { return uint32(_botSessions.size()); }
 
 private:
@@ -232,11 +247,22 @@ private:
     /// LoginBot, before the bot enters the world.
     void LoadBotRoute(ObjectGuid guid);
 
+    /// Load the known quest defects of `bot_problematic_quests` into
+    /// `_botProblems` (once, from Initialize).
+    void LoadBotProblems();
+
+    /// Composed in-memory key of a ledger row: "quest:reason:race:class". The
+    /// database primary key is the same tuple, so the set mirrors the table.
+    static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
+
     std::map<ObjectGuid, WorldSession*> _botSessions;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.
     std::map<ObjectGuid, BotRouteCursor> _botRoutes;
+    /// Known quest defects of `bot_problematic_quests`, as MakeProblemKey
+    /// strings. Loaded once at Initialize; a miss means "first sighting".
+    std::set<std::string> _botProblems;
 };
 
 #define sBotMgr BotMgr::instance()

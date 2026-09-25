@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -140,6 +141,14 @@ private:
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
 
+        // Quest-defect ledger (bot_problematic_quests): the step the ledger
+        // writes are throttled to, and the reasons already handed to it for that
+        // step. The controller retries a step every ACTION_INTERVAL_MS, so a
+        // defect that is re-detected on every retry counts once per step entry
+        // instead of four times a second.
+        uint32 ProblemStep = UINT32_MAX;
+        std::set<std::string> ProblemKeys;
+
         // Persisted route cursor (patch 0034): the cursor is written to
         // `character_bot_route` as it moves, throttled to one write per
         // ROUTE_CURSOR_SAVE_MS so the route pre-filter's bulk advances (up to
@@ -176,6 +185,21 @@ private:
     /// step): action, quest, npc and where it will travel to. Needed because a
     /// step that neither fails nor times out leaves no trace otherwise.
     void DiagEnterStep(Player* bot, State& state, BotGuideStep const& step);
+
+    /// Hand a *structural* quest defect to the triage ledger
+    /// (`characters.bot_problematic_quests`; see BotMgr::RecordQuestProblem).
+    ///
+    /// Only structural defects belong here - a quest the server cannot run, an
+    /// objective type the controller cannot credit, a guide step naming an item
+    /// that cannot be resolved. Correct skips (a class/race variant of a
+    /// flattened guide step, content that is already rewarded, a step that is
+    /// merely travelling) must never be recorded: that distinction is what makes
+    /// the ledger a work list instead of noise, and it is enforced by
+    /// ClassifyTakeQuestFailure and by the call sites.
+    ///
+    /// \a reason is one of the PROBLEM_* keys (BotQuestMgr.cpp). Throttled to one
+    /// record per (step, reason), because a step is retried every tick.
+        std::string const& detail = std::string());
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);

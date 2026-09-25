@@ -681,6 +681,12 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_BOT_ROUTE,
     CHAR_REP_CHARACTER_BOT_ROUTE,
 
+    // Bots (local): triage ledger of structural quest defects
+    // (bot_problematic_quests). The select loads the known defects; the upsert
+    // both inserts a new one and counts a known one up.
+    CHAR_SEL_BOT_PROBLEMS,
+    CHAR_UPS_BOT_PROBLEM,
+
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
     CHAR_SEL_BOT_ROSTER,
     CHAR_UPS_BOT_ROSTER,

@@ -4592,6 +4592,23 @@ Bot.Questing.TurnInRetry = 10
 Bot.Questing.Debug = 0
 
 #
+#    Bot.Questing.LogProblems
+#        Description: Record the structural quest defects a bot hits in the
+#                     `characters.bot_problematic_quests` triage ledger - one row
+#                     per distinct defect (quest, reason, race/class, guide step,
+#                     occurrences, first/last seen) instead of one per occurrence,
+#                     so the table doubles as the work list for questing fixes.
+#                     The first sighting of a defect is logged to the error log,
+#                     a repeat only counts up. Correct skips (a class/race variant
+#                     of a flattened guide step, content that is already rewarded)
+#                     are never recorded, which is what keeps the list useful.
+#                     0 keeps the first-sighting error lines but turns the
+#                     persistence off, for a noisy investigation.
+#        Default:     1 - (Enabled)
+
+Bot.Questing.LogProblems = 1
+
+#
 #    Bot.Loot.Enabled
 #        Description: Enable corpse looting for a questing bot (money, items
 #                     and quest credit). 0 disables looting entirely.
