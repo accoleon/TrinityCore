@@ -4533,6 +4533,10 @@ Bot.Questing.ObjectiveTimeout = 180
 
 #
 #    Bot.Questing.TurnInTimeout
+#        Description: Watchdog (in seconds) for a step that has to walk to an
+#                     NPC: a ready turn-in, and an `accept` (a distant giver
+#                     used to time out after StepTimeout and be skipped, so the
+#                     quest was never taken).
 #        Default:     180
 
 Bot.Questing.TurnInTimeout = 180
