@@ -486,6 +486,8 @@ namespace
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
     char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
+    // A kill / loot / talk target whose spawns are all in a non-default phase
+    char const* const PROBLEM_TARGET_PHASED = "target_phased";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -889,6 +891,45 @@ namespace
         }
 
         return entries;
+    }
+
+    /// Why a creature/gameobject entry is invisible to the bot although the world
+    /// does spawn it: every one of its spawns is in a non-default phase (the
+    /// `PhaseId` column). The target searches go through the grid searchers,
+    /// which filter on phase, so such an entry can never be seen - the step
+    /// walked to its hint coordinate and timed out with no explanation, which is
+    /// what this turns into a ledger row (1 130 of the 6 583 guide-referenced
+    /// creature entries have no default-phase spawn at all, e.g. Westfall's
+    /// `Defias Pillager` spawns are phase 226; 27 of the 257 gameobject-objective
+    ///
+    std::string DescribePhasedSpawns(std::string const& table, uint32 entry)
+    {
+        if (!entry)
+            return "";
+
+        if (!info.Spawns || info.Unphased)
+            return "";
+
+        std::string phases;
+        for (uint32 phase : info.Phases)
+            phases += (phases.empty() ? "" : ", ") + std::to_string(phase);
+
+        return "entry " + std::to_string(entry) + " only spawns in phase(s) " + phases
+            + " (" + table + ".PhaseId); the bot is not phased there and cannot see it";
+    }
+
+    std::string DescribePhasedTarget(uint32 entry) { return DescribePhasedSpawns("creature", entry); }
+    std::string DescribePhasedGameObject(uint32 entry) { return DescribePhasedSpawns("gameobject", entry); }
+
+    /// DescribePhasedTarget for the first creature that can drop \a itemId: the
+    /// hunt's own explanation for an item objective it cannot find a dropper for.
+    std::string DescribePhasedItemSource(uint32 itemId)
+    {
+        for (uint32 entry : GetItemSourceCreatures(itemId))
+            if (std::string const detail = DescribePhasedTarget(entry); !detail.empty())
+                return detail;
+
+        return "";
     }
 
     /// True when \a entry is one of the creatures that can drop \a itemId.
@@ -1757,6 +1798,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
 
     if (!go)
     {
+
         DiagStep(bot, state, "no gameobject " + std::to_string(goEntry) + " within "
             + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd for quest "
             + std::to_string(questId) + ", walking to the guide point");
@@ -1828,6 +1870,7 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
     Creature* npc = bot->FindNearestCreature(npcEntry, BOT_NPC_SEARCH_RANGE, true);
     if (!npc)
     {
+
         // The guide's own point is where Zygor says to go for the objective, so
         // the step's hint handling (or the route's next step) takes over.
         DiagStep(bot, state, "no creature " + std::to_string(npcEntry) + " within "
@@ -1986,6 +2029,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
     if (!target)
     {
+
             + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
             + (questId ? (" for quest " + std::to_string(questId)) : std::string())
             + "; walking to the guide point");
@@ -2189,6 +2233,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     return;
                 }
 
+
                 DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
                     + std::to_string(step.QuestId), DescribeTravelTarget(bot, step));
@@ -2235,6 +2280,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                         return;
                     }
                 }
+
+                // A container whose spawns are all in another phase cannot be
+                for (uint32 entry : GetItemSourceGameObjects(itemId))
 
                 DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
