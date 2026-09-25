@@ -228,6 +228,36 @@ uint32 BotMgr::EnsureBotGameAccount(uint32 bnetAccountId, std::string const& ema
     return AccountMgr::GetId(gameAccountName);
 }
 
+std::string BotMgr::GenerateBotName(uint8 race, uint8 gender)
+{
+    if (gender >= GENDER_NONE)
+        return {};
+
+    // The client's "randomize" button picks from NameGen.db2; use the same data
+    // so the generated names match what a human creating the character would
+    // see. Retry because a single draw can be reserved or already taken.
+    for (uint32 attempt = 0; attempt < 50; ++attempt)
+    {
+        std::string name = sDB2Manager.GetNameGenEntry(race, gender);
+        if (name.empty())
+            continue;
+
+        std::string normalized = name;
+        if (!normalizePlayerName(normalized))
+            continue;
+
+        if (ObjectMgr::CheckPlayerName(normalized, sWorld->GetDefaultDbcLocale(), true) != CHAR_NAME_SUCCESS)
+            continue;
+
+        if (sCharacterCache->GetCharacterCacheByName(normalized))
+            continue;
+
+        return normalized;
+    }
+
+    return {};
+}
+
 BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
     std::string& error)
 {
