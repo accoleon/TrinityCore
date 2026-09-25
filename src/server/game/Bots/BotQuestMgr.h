@@ -283,6 +283,25 @@ private:
     /// gameobject or crediting it); false when \a questId has no reachable
     /// GAMEOBJECT objective, so the caller carries on with the step.
 
+    /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
+    /// run the core's own `GameObject::Use` (what a client's right-click runs, and
+    /// what a scripted goober expects) and then the same synthetic
+    /// accept / choose-reward packet a creature giver uses, with the gameobject's
+    /// guid - the core resolves that guid through TYPEMASK_GAMEOBJECT and reads
+    /// `gameobject_queststarter` / `gameobject_questender` for it.
+    ///
+    /// A player can only interact with a QUESTGIVER gameobject
+    /// (`Player::CanInteractWithQuestGiver`), so a source of any other type is
+    /// refused by the core - exactly as it would refuse a human - and stays on the
+    /// triage list with its type in the detail.
+    ///
+    /// @return true when the step was handled (the bot is walking to the
+    /// gameobject, or the quest was accepted/turned in and the cursor advanced);
+    /// false when the core refused the interaction, so the caller records the
+    /// defect and moves on.
+    bool UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
+        uint32 goEntry, bool turnIn);
+
     /// Credit an incomplete TALKTO objective of \a questId ("speak with
     /// Wrathion"): find the creature the objective names, walk into interaction
     /// range and credit it with `Player::TalkedToCreature` - the core's own

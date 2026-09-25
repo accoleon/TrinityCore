@@ -127,6 +127,19 @@ public:
     uint32 GetQuestStarter(uint32 questId) const;
     uint32 GetQuestEnder(uint32 questId) const;
 
+    /// Gameobject entry that starts / ends the quest (reverse of
+    /// `gameobject_queststarter` / `gameobject_questender`). A quest a creature
+    /// cannot give - a wanted poster, a corpse - has only one of these, and the
+    /// controller accepts from and turns in to it exactly as it does a creature:
+    /// a gameobject guid is a first-class quest source in the core
+    /// (`WorldSession::HandleQuestgiverAcceptQuestOpcode` resolves it through
+    /// `TYPEMASK_GAMEOBJECT` and `GameObject::hasQuest`). 840 quests in this
+    /// world DB have no creature starter at all and 980 no creature ender, so
+    /// without these a whole chain head is unstartable - and everything behind
+    /// it records `prereq_missing`.
+    uint32 GetQuestStarterGameObject(uint32 questId) const;
+    uint32 GetQuestEnderGameObject(uint32 questId) const;
+
     /// The guide that Zygor's `next` field chains to after \a currentKey, loaded
     /// on demand from `bot_guide_next` + `bot_guide_step`. Returns nullptr when
     /// the guide has no successor (or its steps are not imported). The returned
@@ -168,6 +181,8 @@ private:
     std::map<std::string, uint32> _guideMaps;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
+    /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).
+    std::map<uint32, uint32> _questGoStarters;
     bool _loaded = false;
 };
 
