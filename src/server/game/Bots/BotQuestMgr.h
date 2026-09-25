@@ -141,6 +141,15 @@ private:
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
 
+        // Travel-mode estimates (patch 0043, Bot.Travel.Estimates): the step and
+        // the last computation time of its estimate, plus the availability key
+        // it was logged under. A step is recomputed at most once per
+        // TRAVEL_ESTIMATE_INTERVAL_MS (an estimate costs a path query) and logs
+        // when the destination or a mode's availability changed.
+        uint32 TravelEstimateStep = UINT32_MAX;
+        uint32 TravelEstimateMs = 0;
+        std::string TravelEstimateKey;
+
         // Quest-defect ledger (bot_problematic_quests): the step the ledger
         // writes are throttled to, and the reasons already handed to it for that
         // step. The controller retries a step every ACTION_INTERVAL_MS, so a
@@ -159,6 +168,17 @@ private:
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
+
+    /// Price the candidate travel modes (walk / mount / hearth) for the travel
+    /// target of the step the controller just entered, and log them
+    /// (Bot.Travel.Estimates; see BotTravelMgr). Called once per step entry next
+    /// to DiagEnterStep - the place the step's guide point is reported from, so
+    /// `goto`, `talk`, `kill`, `objective`, `collect` and `turnin` targets are
+    /// all priced. Pure diagnostics: nothing is executed, and a step is
+    /// recomputed at most once per TRAVEL_ESTIMATE_INTERVAL_MS. A step logs one
+    /// line, re-logged when a mode's availability changes; the shrinking prices
+    /// of a walking bot are not part of the throttle key.
+    void LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step);
 
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not

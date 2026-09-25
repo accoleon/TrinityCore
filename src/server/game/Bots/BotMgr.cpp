@@ -22,6 +22,7 @@
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTravelMgr.h"
 #include "AccountMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -139,6 +140,11 @@ void BotMgr::Initialize()
     // loaded regardless of Bot.Enabled, like the guide routes and rotations.
     LoadBotProblems();
     sBotGearMgr->Load();
+
+    // Resolve the travel-estimate mode parameters (walk / mount / hearth). The
+    // estimates are computed on demand from the core's own data, so this only
+    // logs what the modes are priced from.
+    sBotTravelMgr->Load();
 
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {

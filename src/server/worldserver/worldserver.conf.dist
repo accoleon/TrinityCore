@@ -4646,6 +4646,16 @@ Bot.AutoSell.MaxQuality = 1
 Bot.Avoid.Hazards = 1
 
 #
+#    Bot.Travel.Estimates
+#                     mount-up); the hearthstone price is the spell's cast time
+#                     plus Zygor's deliberate 55 s price plus the walk from the
+#                     homebind, and the mode is only offered while the hearth
+#                     spell (8690) is off cooldown and the destination is
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Estimates = 1
+
+#
 #    Bot.Rotation.Enabled
 #        Description: Execute the bot's class ability rotation in combat. The
 #        Default:     1 - (Enabled)
