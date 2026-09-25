@@ -78,6 +78,9 @@ namespace
     constexpr uint32 MAX_QUEST_RETRIES = 30;
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
+    // Upper bound on Zygor `next` guide transitions, so a malformed chain
+    // cannot loop forever.
+    constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
 
     // How far to look for a quest NPC / objective creature before walking to
     constexpr float BOT_CREATURE_SEARCH_RANGE = 120.0f;
@@ -278,6 +281,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // to the earliest unresolved quest instead of giving up on it.
         if (RewindToUnfinishedQuest(bot, state))
             return;
+
+        // The guide ran to its end. Follow Zygor's `next` chain to the next
+        // guide instead of idling, then keep questing.
+        if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
+        {
+            {
+                ++state.RouteTransitions;
+                return;
+            }
+        }
 
         state.Finished = true;
         StopCombat(bot, state);
