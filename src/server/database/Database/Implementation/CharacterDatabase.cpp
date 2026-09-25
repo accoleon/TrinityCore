@@ -857,6 +857,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
     PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
+    // Bots (local): the autogearing advisor data (compiled by tools/gear-compiler).
+    PrepareStatement(CHAR_SEL_BOT_GEAR_RULESETS, "SELECT spec_id, `class`, primary_stat, white_score_weight FROM bot_gear_ruleset WHERE enabled = 1", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GEAR_STAT_WEIGHTS, "SELECT spec_id, stat_key, weight FROM bot_gear_stat_weight", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GEAR_ITEMTYPE_WEIGHTS, "SELECT spec_id, item_key, weight FROM bot_gear_itemtype_weight", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GEAR_STAT_MAP, "SELECT stat_key, source, item_mod_type FROM bot_gear_stat_map", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GEAR_ITEMTYPE_MAP, "SELECT item_key, item_class, item_subclass, inventory_type FROM bot_gear_itemtype_map", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_BOT_PROBLEM_FIXED, "UPDATE bot_problematic_quests SET fixed = 1 WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
     // Bots (local): the persisted roster. `enabled` is the pool's desired state

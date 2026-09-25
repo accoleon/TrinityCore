@@ -25,6 +25,7 @@ EndScriptData */
 #include "ScriptMgr.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
+#include "BotGearMgr.h"
 #include "BotRotationMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -59,6 +60,7 @@ public:
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
+            { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -253,6 +255,57 @@ public:
         handler->SendSysMessage(error);
         handler->SetSentErrorMessage(true);
         return false;
+    }
+
+    /// `.bots gear <botname> [<limit>]` - what the autogear advisor thinks of the
+    /// items the bot is carrying (usability, score, the slot it would take and
+    /// whether it beats what is equipped there).
+    static bool HandleBotsGearCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> limitArg)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot)
+        {
+            handler->SendSysMessage("No such bot is logged in.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!sBotGearMgr->IsLoaded())
+        {
+            handler->SendSysMessage("The gear advisor data is not loaded (bot_gear* tables empty?).");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        uint32 const limit = limitArg.value_or(12);
+        std::vector<std::string> lines;
+        uint32 usable = 0;
+        uint32 upgrades = 0;
+
+        bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+        {
+            if (!item)
+                return ItemSearchCallbackResult::Continue;
+
+            std::string const line = sBotGearMgr->DescribeItem(item, bot);
+            if (line.find("not usable") == std::string::npos)
+                ++usable;
+            if (line.find("UPGRADE") != std::string::npos)
+                ++upgrades;
+
+            if (lines.size() < limit)
+                lines.push_back(line);
+
+            return ItemSearchCallbackResult::Continue;
+        });
+
+        handler->PSendSysMessage("Bot '%s' gear (spec %u): %u item(s) in the bags, %u usable, %u upgrade(s)",
+            bot->GetName().c_str(), sBotGearMgr->GetGearSpec(bot), uint32(lines.size()), usable, upgrades);
+
+        for (std::string const& line : lines)
+            handler->SendSysMessage(line);
+
+        return true;
     }
 
     /// Read the limit argument of `.bots problems` ("20", "fixed 50", ...).

@@ -4689,5 +4689,29 @@ Bot.CorpseRecovery.Enabled = 1
 #                     abilities (and auto-attack damage). 0 disables it.
 #        Default:     1 - (Enabled)
 
+#
+#     Bot.AutoGear.Enabled
+#        Equip armour/weapon upgrades the bot loots or carries. The decision data
+#        comes from the ZygorGuidesViewer gear advisor, compiled by
+#        tools/gear-compiler into the `bot_gear*` tables (scoring, usability,
+#        armour-type level limits, dual-wield rules).
+#        Default: 1
+#
+#     Bot.AutoGear.MinQuality
+#        Ignore candidate items below this quality (0 = Poor, 1 = Common,
+#        2 = Uncommon, ...).
+#        Default: 1
+#
+#     Bot.AutoGear.SellReplaced
+#        When an item is replaced, let the normal junk pass sell it (instead of
+#        leaving it in the bags forever). Quest/key/protected items are never
+#        sold.
+#        Default: 1
+#
+Bot.AutoGear.Enabled = 1
+Bot.AutoGear.MinQuality = 1
+Bot.AutoGear.SellReplaced = 1
+
+
 Bot.AutoRepair.Enabled = 1
 

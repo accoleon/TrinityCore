@@ -765,6 +765,7 @@ enum RBACPermissions
     RBAC_PERM_COMMAND_BOTS_GOAL                              = 1005,
     RBAC_PERM_COMMAND_BOTS_ROTATION                          = 1006,
     RBAC_PERM_COMMAND_BOTS_PROBLEMS                          = 1007,
+    RBAC_PERM_COMMAND_BOTS_GEAR                              = 1008,
     RBAC_PERM_MAX
 };
 
