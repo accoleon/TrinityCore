@@ -126,6 +126,12 @@ public:
     /// pointer is stable for the lifetime of the manager.
     BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey);
 
+    /// Look a guide up by its key, loading it from `bot_guide_step` on demand.
+    /// Used to resolve a persisted route cursor (`character_bot_route`) back to
+    /// the route it names. Returns nullptr when no guide with that key exists,
+    /// so the caller falls back to SelectRoute() instead of resuming into a
+    /// route that has no steps.
+
     bool IsLoaded() const { return _loaded; }
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
 
