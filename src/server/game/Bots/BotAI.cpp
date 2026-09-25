@@ -19,6 +19,7 @@
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotGearMgr.h"
+#include "BotTravelMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
@@ -77,6 +78,12 @@ void BotAI::UpdateAI(uint32 diff)
     // upgrades (the throttled scan is the catch-all after login, level-up and
     // a loot).
     sBotGearMgr->UpdateBot(me, diff);
+
+    // And so is riding: a level-10 character's client teaches Apprentice Riding
+    // and every account owns a ground mount, but a bot has neither a trainer nor
+    // a mount journal (roadmap item 5's mount slice). Idempotent and cheap, and
+    // this catch-all also covers login and a level-up.
+    sBotTravelMgr->EnsureMountAbility(me);
 
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;

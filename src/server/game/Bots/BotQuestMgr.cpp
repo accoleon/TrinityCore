@@ -156,6 +156,14 @@ namespace
     // out) by at most this long.
     constexpr uint32 TRAVEL_ESTIMATE_INTERVAL_MS = 5000;
 
+    /// How long a travel plan may keep a step's watchdog fresh. A flight the bot
+    /// cannot interrupt is part of the step's budget - but a flight that never
+    /// lands (a stuck generator, a route whose map-boundary handshake never
+    /// completes) must not hold the step forever: after this the plan is dropped
+    /// and the step's own timeout applies. A 5 000 yd flight is ~160 s at the
+    /// flight generator's 32 yd/s, so this is generous.
+    constexpr uint32 TRAVEL_PLAN_MAX_HOLD_MS = 300000;
+
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
     constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
@@ -494,6 +502,10 @@ namespace
     // this key is recorded only when even that did not help (more phases than
     // a guide step can mean, or the failure was something else).
     char const* const PROBLEM_TARGET_PHASED = "target_phased";
+    /// A hop the guide marks `|noway` (a flight, a portal or a boat covers it)
+    /// for which the framework has no actionable mode: the work list for the
+    /// travel modes still missing (portals, boats, scripted rides).
+    char const* const PROBLEM_NO_TRAVEL_MODE = "no_travel_mode";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -1293,6 +1305,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (bot->HasUnitState(UNIT_STATE_CASTING))
         return;
 
+    // A travel plan owns the bot's movement (roadmap item 5's taxi slice): the
+    // step's own action would walk the bot away from the flight master it is
+    // heading to and, once the flight has started, cannot be allowed to run at
+    // all. Checked after the estimate hook above, which is what arms the plan.
+    if (UpdateTravelPlan(bot, state))
+        return;
+
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
@@ -1590,6 +1609,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.TravelEstimateStep = UINT32_MAX;
     state.TravelEstimateKey.clear();
     state.TravelStartedStep = UINT32_MAX;
+    // A plan belongs to the step that chose it: a flight to the *next* step's
+    // coordinate must not be re-issued for the step after that.
     state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
     // Leave any phase this step stepped into (PhaseBotInto): the next step's
@@ -1709,6 +1730,105 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     MoveTo(bot, state, x, y, z);
 }
 
+bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const
+{
+    // A `|noway` hop: the arrival is the coordinate of the next step that has
+    // one, not the hop's own guide point (which is the flight master or vehicle
+    // it starts from). Bounded to a few steps so a guide full of travel notes
+    // cannot walk the whole route looking for a coordinate.
+    if (step.NoWalk && state.Route)
+    {
+        uint32 const limit = std::min<uint32>(state.Step + 8, uint32(state.Route->Steps.size()));
+        for (uint32 i = state.Step + 1; i < limit; ++i)
+        {
+            BotGuideStep const& next = state.Route->Steps[i];
+            if (!next.HasCoordinate())
+                continue;
+
+            if (sBotGuideMgr->ResolveCoordinate(bot, next, x, y, z))
+                return true;
+            break;
+        }
+    }
+
+    return sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+}
+
+bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
+{
+    if (!state.TravelPlan)
+        return false;
+
+    {
+        return false;
+    }
+
+    {
+    }
+
+    // Phase 1: walk to the flight master. The plan owns the movement, so the
+    // step's action must not run (it would walk to the guide point instead).
+    WorldLocation node;
+    if (!sBotTravelMgr->GetTaxiNodePosition(state.TaxiSourceNode, node) || node.GetMapId() != bot->GetMapId())
+    {
+        // The node is gone (a bad node id) or the bot is no longer on its map:
+        // drop the plan and let the step's own action take over.
+        DiagStep(bot, state, "taxi node " + std::to_string(state.TaxiSourceNode) + " is unusable; abandoning the taxi plan");
+        state.TravelPlan = 0;
+        return false;
+    }
+
+    if (!state.TaxiBoarded)
+    {
+        // A flight is already in progress: typically a taxi path the core restored at
+        // login (`Player::LoadFromDB` reloads `characters.taxi_path`, and the pool logs
+        // bots out mid-flight), but also one the framework started for an earlier step.
+        // The core refuses to start a second flight, and the in-progress one is real
+        // progress, so the plan waits for it to land and re-prices afterwards (the
+        // board phase below then walks to a master from wherever it landed).
+        if (!bot->m_taxi.empty())
+        {
+            return true;
+        }
+
+        if (bot->GetDistance(node.GetPositionX(), node.GetPositionY(), node.GetPositionZ()) > sBotTravelMgr->TaxiBoardRange())
+        {
+            // Progress keeps the step's watchdog at bay: the hop's budget is for
+            // the step, and a flight is part of it.
+            MoveTo(bot, state, node.GetPositionX(), node.GetPositionY(), node.GetPositionZ());
+            return true;
+        }
+
+        std::string summary;
+        if (!sBotTravelMgr->BoardTaxi(bot, state.TaxiSourceNode, state.TaxiDestNode, summary))
+        {
+            // The core refused (in combat, no route, not enough money): the step
+            // goes back to its own action, which will walk (or time out) as before.
+            TC_LOG_INFO("bots", "Bot '{}' step {} could not board the taxi: {}",
+                bot->GetName(), state.Step, summary);
+            state.TravelPlan = 0;
+            return false;
+        }
+
+        state.TaxiBoarded = true;
+        state.HasMoveTarget = false;
+        TC_LOG_INFO("bots", "Bot '{}' step {} boarded the taxi ({})", bot->GetName(), state.Step, summary);
+        return true;
+    }
+
+    // Phase 2: in flight. The flight is a movement generator the bot cannot
+    // interrupt; hold the step (and its watchdog) until it lands.
+    if (!bot->m_taxi.empty())
+    {
+        return true;
+    }
+
+    // Landed: the hop is what the step asked for, so the cursor moves on. The
+    // following step's own action walks whatever remains from the landing node.
+    TC_LOG_INFO("bots", "Bot '{}' step {} landed from the taxi (node {})",
+        bot->GetName(), state.Step, state.TaxiDestNode);
+}
+
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
 {
     bool const estimateEnabled = sConfigMgr->GetBoolDefault("Bot.Travel.Estimates", true);
@@ -1726,6 +1846,7 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
+    if (!ResolveTravelTarget(bot, state, step, x, y, z))
         return;                                             // no travel target to price
 
     state.TravelEstimateStep = state.Step;
@@ -1734,7 +1855,16 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
 
+    // The mount has to be learned before it can be cast, and a bot has neither a
+    // trainer nor a mount journal: this is the framework giving it what a level-10
+    // character's client would have (idempotent).
+    sBotTravelMgr->EnsureMountAbility(bot);
+
     WorldLocation const dest(bot->GetMapId(), x, y, z);
+    // A hop the guide marks `|noway` must not be walked: the walk is still priced
+    // (it is the baseline the other modes are logged against) but it is not a mode
+    // the controller may choose.
+    BotTravelEstimate const estimate = sBotTravelMgr->EstimateTravelTime(bot, dest, /*walkAllowed*/ !step.NoWalk);
 
     // Throttle key: the step, the destination and the per-mode availability,
     // never the prices. A step entry therefore logs its estimate once, and again
@@ -1747,11 +1877,67 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
         TC_LOG_DEBUG("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, estimate.Describe());
     }
 
+    if (!travelEnabled || state.TravelStartedStep == state.Step || state.TravelPlan)
         return;
 
+    BotTravelMode const mode = sBotTravelMgr->PickTravelMode(estimate);
     std::string summary;
+    switch (mode)
+    {
+        case BotTravelMode::Hearth:
+            // The hearthstone is a cast: a failed one (in combat, an interrupted
+            // cast) must not be retried on every action tick, so the step is marked
+            // as started whether or not the cast landed.
+            if (!sBotTravelMgr->TryStartTravel(bot, estimate, summary))
+                break;
 
+            state.TravelStartedStep = state.Step;
+            // The bot is about to be teleported to its homebind: the walk it was on
+            // is meaningless, and the next action tick must be free to issue the
+            // new one from there (MoveTo de-duplicates on the destination alone).
+            bot->StopMoving();
+            state.HasMoveTarget = false;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by hearthstone: {}", bot->GetName(), state.Step, summary);
+            break;
 
+        case BotTravelMode::Taxi:
+            state.TravelPlan = uint8(mode);
+            state.TravelPlanStartedMs = getMSTime();
+            state.TaxiSourceNode = estimate.TaxiSourceNode;
+            state.TaxiDestNode = estimate.TaxiDestNode;
+            state.TaxiBoarded = false;
+            state.HasMoveTarget = false;
+            state.ApproachTarget.Clear();
+            state.ApproachDistance = 0.0f;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by taxi: {} s vs walk {} s ({})",
+                bot->GetName(), state.Step, uint32(estimate.Taxi.Seconds + 0.5f),
+                uint32(estimate.Walk.Seconds + 0.5f), estimate.Taxi.Note);
+            break;
+
+        case BotTravelMode::Mount:
+            // The mount is not a journey of its own: summon it once per step and
+            // let the step's own action walk the bot there, faster.
+            if (state.MountTriedStep == state.Step)
+                break;
+            state.MountTriedStep = state.Step;
+            if (sBotTravelMgr->TryStartMount(bot, estimate, summary))
+                TC_LOG_INFO("bots", "Bot '{}' step {} travelling mounted: {}", bot->GetName(), state.Step, summary);
+            break;
+
+        case BotTravelMode::Walk:
+            break;                                          // the step's action walks
+
+        case BotTravelMode::None:
+        default:
+            if (state.NoTravelModeStep != state.Step)
+            {
+                state.NoTravelModeStep = state.Step;
+                RecordProblem(bot, state, step.QuestId, PROBLEM_NO_TRAVEL_MODE,
+                    + estimate.Describe() + ")");
+                DiagStep(bot, state, "no usable travel mode for a hop that must not be walked", estimate.Describe());
+            }
+            break;
+    }
 }
 
 void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)

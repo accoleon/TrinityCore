@@ -175,6 +175,25 @@ private:
         // (in combat, an interrupted cast) must not be retried every action tick.
         uint32 TravelStartedStep = UINT32_MAX;
 
+        // Travel plan (roadmap item 5's taxi slice). A plan is the *movement* the
+        // controller promised the bot for the current step: walking to a flight
+        // master and flying. While it is active the plan owns the movement and the
+        // step's own action must not run (a flight cannot be interrupted, and the
+        // bot is walking to the master it chose, not to the step's guide point).
+        // `TravelMode` is a `BotTravelMode` (0 = None = no plan).
+        uint8 TravelPlan = 0;
+        uint32 TravelPlanStartedMs = 0;
+        uint32 TaxiSourceNode = 0;
+        uint32 TaxiDestNode = 0;
+        bool TaxiBoarded = false;
+        // The step a mount has already been attempted for (the same once-per-step
+        // throttle as the hearthstone: a mount refused indoors must not be retried
+        // every action tick).
+        uint32 MountTriedStep = UINT32_MAX;
+        // Log throttle for "no usable travel mode" on a hop that must not be
+        // walked: recorded in the ledger once per step.
+        uint32 NoTravelModeStep = UINT32_MAX;
+
         // Quest-defect ledger (bot_problematic_quests): the step the ledger
         // writes are throttled to, and the reasons already handed to it for that
         // step. The controller retries a step every ACTION_INTERVAL_MS, so a
@@ -204,6 +223,16 @@ private:
     /// line, re-logged when a mode's availability changes; the shrinking prices
     /// of a walking bot are not part of the throttle key.
     void LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step);
+
+    /// The coordinate a step's travel is aimed at. That is the step's own guide
+    /// point, except for a `|noway` hop: there the guide point is what the hop
+    /// starts from (`Fly to Goldshire |goto Stormwind 70.9,72.5 > 30`) and the
+    /// arrival is the coordinate of the next step that has one. A hop whose own
+    /// coordinate *is* the arrival (`Fly to the Ironforge Airfield < 20`) resolves
+    /// to the same place through the next step, so one rule covers both shapes.
+    bool ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const;
+
+    bool UpdateTravelPlan(Player* bot, State& state);
 
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not

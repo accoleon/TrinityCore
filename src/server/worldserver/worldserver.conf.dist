@@ -4647,10 +4647,23 @@ Bot.Avoid.Hazards = 1
 
 #
 #    Bot.Travel.Estimates
+#        Description: Price the candidate travel modes (walk, mount, hearthstone,
+#                     taxi) in seconds for every travel target and log the
+#                     estimate (BotTravelMgr, debug level `bots`). Estimation
+#                     only: no mode is executed, so the numbers can be compared
+#                     with what the bot actually does. The walk/mount price is
+#                     the mmaps path length over the bot's own run speed (mount
+#                     speed is the run speed x 1.6, Apprentice Riding, plus a 2 s
 #                     mount-up); the hearthstone price is the spell's cast time
 #                     plus Zygor's deliberate 55 s price plus the walk from the
 #                     homebind, and the mode is only offered while the hearth
 #                     spell (8690) is off cooldown and the destination is
+#                     meaningfully closer to the homebind than to the bot; the
+#                     taxi price is the walk to the nearest flight-master node
+#                     plus the flight over the core's own taxi graph (path
+#                     length at the flight generator's 32 yd/s plus the
+#                     scheduled node waits) plus the walk from the landing node.
+#                     0 disables the estimate and its log line.
 #        Default:     1 - (Enabled)
 
 Bot.Travel.Estimates = 1
@@ -4658,9 +4671,39 @@ Bot.Travel.Estimates = 1
 #
 #    Bot.Travel.Enabled
 #        Description: Execute the travel mode the estimator picked when starting
+#                     it needs an action (BotTravelMgr, roadmap item 5). The modes
+#                     that need an action are the hearthstone - when the
+#                     destination is at least 100 yd closer to the homebind than
+#                     the bot is, the hearthstone spell is off cooldown, the bot
+#                     carries the item and its priced trip beats the walk by more
+#                     than 60 s, it casts it and continues from its homebind - and
+#                     the ground mount, which a level-10 bot is granted (the
+#                     riding skill and a mount it can actually summon, the same
+#                     thing the client gives a character) and summons whenever
+#                     riding beats walking. A cast is attempted at most once per
 #        Default:     1 - (Enabled)
 
 Bot.Travel.Enabled = 1
+
+#
+#    Bot.Travel.Taxi
+#        Description: Execute a flight (taxi) when it beats walking
+#                     (BotTravelMgr, roadmap item 5). The bot walks to the
+#                     nearest flight master of its faction, learns the nodes of
+#                     the route - a bot has no gossip window, so the framework
+#                     does what the flight master's menu would have - and starts
+#                     the core's own flight (`Player::ActivateTaxiPathTo` with no
+#                     flight master, which needs no known-node, level or distance
+#                     check, only a route and the fare). The mode is only chosen
+#                     when it beats the walk by more than 30 s. A guide step
+#                     marked `|noway` (a hop the guide expects a flight, portal or
+#                     boat to cover) must not be walked at all: there any ready
+#                     mode is taken, and a hop with no mode left is recorded in
+#                     the quest-defect ledger as `no_travel_mode`. 0 prices the
+#                     taxi but never flies it.
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Taxi = 1
 
 #
 #    Bot.Rotation.Enabled
