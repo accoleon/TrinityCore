@@ -83,6 +83,10 @@ namespace
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
 
     // How far to look for a quest NPC / objective creature before walking to
+    // the guide's fallback coordinate. A creature is only visible once its grid
+    // is loaded, so this matters once the bot is walking toward the NPC; the
+    // guide point does the travelling.
+    constexpr float BOT_NPC_SEARCH_RANGE = 400.0f;
     constexpr float BOT_CREATURE_SEARCH_RANGE = 120.0f;
 
     // Consider a movement step complete this close to its destination.
@@ -268,6 +272,24 @@ namespace
                 return true;
         }
         return false;
+    }
+
+    /// Where a step with a missing NPC would travel to. Used by the step
+    /// diagnostics so "giver not in range" also says whether there is anything
+    /// to walk to, and where.
+    std::string DescribeTravelTarget(Player* bot, BotGuideStep const& step)
+    {
+        if (!step.HasCoordinate())
+            return "the step has no coordinate, so there is nothing to walk to";
+
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            return "the step's coordinate cannot be resolved";
+
+        return "guide point (" + std::to_string(int32(x)) + ", " + std::to_string(int32(y))
+            + ") is " + std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away";
     }
 
     /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
@@ -476,6 +498,10 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
+    {
+        return;
+    }
+
 }
 
 {
