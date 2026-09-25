@@ -82,6 +82,9 @@ namespace
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
     constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
+    // A multi-target objective (e.g. extinguishing 8 vineyard fires) needs to
+    // travel between its targets, so 30 s is far too short.
+    constexpr uint32 OBJECTIVE_STEP_TIMEOUT_MS = 180000;
     // A turn-in normally requires walking back to the quest giver, which can be
     // much longer than 30 s on a starter route; give it room before deciding it
     // is stuck.
@@ -458,8 +461,44 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 
 }
 
+uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) const
+{
+    if (step.QuestId)
+        return step.QuestId;
+
+    if (!state.Route)
+        return state.CurrentQuest;
+
+    // Zygor puts the quest id on the `collect`/`objective` line, not on the
+    // `kill` that feeds it. Prefer a quest-bearing step in the same `Order`
+    // group (forward first, then back) over the last objective seen, so a kill
+    // is gated by its own quest (e.g. Blackrock Invasion, not the fire quest
+    // that ran just before it).
+    uint32 const forwardLimit = std::min<uint32>(state.Step + 8, uint32(state.Route->Steps.size()));
+    for (uint32 i = state.Step + 1; i < forwardLimit; ++i)
+    {
+        BotGuideStep const& candidate = state.Route->Steps[i];
+        if (candidate.Order != step.Order)
+            break;
+        if (candidate.QuestId)
+            return candidate.QuestId;
+    }
+
+    for (uint32 i = state.Step; i > 0; --i)
+    {
+        BotGuideStep const& candidate = state.Route->Steps[i - 1];
+        if (candidate.Order != step.Order)
+            break;
+        if (candidate.QuestId)
+            return candidate.QuestId;
+    }
+
+    return state.CurrentQuest;
+}
+
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 {
+    uint32 const questId = ResolveStepQuest(state, step);
 
     if (questId)
     {

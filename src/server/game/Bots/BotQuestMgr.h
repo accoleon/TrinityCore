@@ -117,6 +117,13 @@ private:
     void DoUse(Player* bot, State& state, BotGuideStep const& step);
     void StopCombat(Player* bot, State& state);
 
+    /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
+    /// quest id immediately before the `collect ... |q <quest>/<objective>` step
+    /// it serves, so a kill step without an explicit quest falls back to the
+    /// first quest-bearing step in the same `Order` group before the last-seen
+    /// `state.CurrentQuest`.
+    uint32 ResolveStepQuest(State& state, BotGuideStep const& step) const;
+
     /// Use an on-use quest item (e.g. Milly's Fire Extinguisher) on an
     /// incomplete monster/gameobject objective of \a questId. Returns true if
     /// the bot cast the item or moved into range (so the caller must not
