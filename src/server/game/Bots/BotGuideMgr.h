@@ -84,6 +84,8 @@ struct BotGuideRoute
     uint8 Class = 0;         // 0 = any
     uint16 MinLevel = 0;     // 0 = any
     uint16 MaxLevel = 0;     // 0 = any
+    /// The map the guide's content lives on, derived from the zone coordinates
+    /// of its steps (the most frequent one wins, so a capital-city leg does not
     std::vector<BotGuideStep> Steps;
 };
 
@@ -110,6 +112,10 @@ public:
     void Load();
 
     /// Pick the highest-priority route whose race/class/level band matches the
+    /// bot, preferring one whose content is on the map the bot is standing on
+    /// (including through Zygor's `next` chain, whose successors are loaded on
+    /// demand). Returns nullptr if no route is configured for it.
+    BotGuideRoute const* SelectRoute(Player* bot);
 
     /// Resolve a guide coordinate to a world position on the bot's current map.
     /// Zygor stores zone names + 0..100 percentages; the height is sampled from
@@ -143,6 +149,11 @@ private:
     uint32 FindAreaIdByName(std::string const& zone) const;
 
 
+    /// Map id the zone's world coordinates are on (from the UiMapAssignment
+    /// rows, the same store ResolveCoordinate goes through). 0 = unknown.
+    uint32 FindZoneMapId(std::string const& zone) const;
+
+
 
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
@@ -150,6 +161,11 @@ private:
     std::map<std::string, std::size_t> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
+    /// guide key -> the map its content is on (majority of its zone coordinates),
+    /// loaded for *every* guide in one aggregate query. Route selection uses it to
+    /// keep a bot on the map it is standing on - including through the guide
+    /// chain, whose successors are not loaded yet at selection time.
+    std::map<std::string, uint32> _guideMaps;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     bool _loaded = false;

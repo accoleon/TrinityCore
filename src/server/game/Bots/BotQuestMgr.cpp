@@ -1346,6 +1346,17 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     route = stored;
 
+    {
+        BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot);
+        if (onMap && onMap->MapId == bot->GetMapId() && onMap->Key != cursor->GuideKey)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is on map {} but the bot is on map {}; selecting a route there instead",
+                bot->GetName(), cursor->GuideKey, stored->MapId, bot->GetMapId());
+            route = nullptr;      // the caller falls back to SelectRoute()
+            return false;
+        }
+    }
+
     // `step == Steps.size()` is the legitimate "route finished" cursor: the
     // route-end handling (unfinished-quest rewind, Zygor `next` chaining) then
     // runs immediately instead of a full re-walk. Anything past that is stale

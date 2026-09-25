@@ -876,6 +876,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
+    // The zone each guide uses, aggregated: the map a guide's content is on is
+    // the majority of these, and knowing it up front lets route selection keep a
+    // bot on the map it is standing on without loading every guide's steps.
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, coord_map, COUNT(*) FROM bot_guide_step WHERE coord_frame = 'zone' AND coord_map IS NOT NULL AND coord_map <> '' GROUP BY guide, coord_map", CONNECTION_SYNCH);
 
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
 }
