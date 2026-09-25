@@ -854,6 +854,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // (quest, reason, race, class) defects once at startup, so the "have I seen
     // this?" decision never round-trips to the DB; the upsert inserts a new
     // defect with occurrences = 1 and counts a known one up. `fixed` is left
+    // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
+    // GetString asserts on a raw TIMESTAMP field).
+    PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_PROBLEM_FIXED, "UPDATE bot_problematic_quests SET fixed = 1 WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
     // for the bot (1 = keep it online, 0 = parked), which keeps an explicit

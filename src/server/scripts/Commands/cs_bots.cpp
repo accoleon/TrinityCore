@@ -36,6 +36,9 @@ EndScriptData */
 #include "StringFormat.h"
 #include "Util.h"
 #include "WorldSession.h"
+#include <algorithm>
+#include <charconv>
+#include <map>
 
 using namespace Trinity::ChatCommands;
 
@@ -55,6 +58,7 @@ public:
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
+            { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -249,6 +253,112 @@ public:
         handler->SendSysMessage(error);
         handler->SetSentErrorMessage(true);
         return false;
+    }
+
+    /// Read the limit argument of `.bots problems` ("20", "fixed 50", ...).
+    static Optional<uint32> ParseProblemLimit(std::string_view text)
+    {
+        if (text.empty() || text.size() > 6)
+            return {};
+
+        uint32 value = 0;
+        auto const [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
+        if (ec != std::errc() || ptr != text.data() + text.size())
+            return {};
+
+        return value;
+    }
+
+    /// `.bots problems [open|fixed] [<limit>]` — list the quest-defect ledger
+    /// (the work list of quests the server cannot run for a bot).
+    static bool HandleBotsProblemsCommand(ChatHandler* handler, Optional<std::string_view> what,
+    {
+        // Rows read for one command; the ledger is small (tens of rows).
+        constexpr uint32 MAX_PROBLEM_ROWS = 200;
+
+        if (what && StringEqualI(*what, "fix"))
+        {
+            if (!number || !reason)
+            {
+                handler->SendSysMessage("Usage: .bots problems fix <questId> <reason>");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            std::string error;
+            if (!sBotMgr->MarkQuestProblemFixed(*number, std::string(*reason), error))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            handler->PSendSysMessage("Quest defect (quest %u, reason '%s') marked fixed; a recurrence is reported as a first sighting again.",
+                *number, std::string(*reason).c_str());
+            return true;
+        }
+
+        bool showFixed = false;
+        Optional<uint32> limit = number;
+        if (what)
+        {
+            if (StringEqualI(*what, "fixed"))
+                showFixed = true;
+            else if (StringEqualI(*what, "open"))
+                showFixed = false;
+            else
+            {
+                limit = ParseProblemLimit(*what);
+                if (!limit)
+                {
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+            }
+        }
+
+        uint32 const rows_limit = std::min<uint32>(limit.value_or(20), MAX_PROBLEM_ROWS);
+        std::vector<BotQuestProblem> const problems = sBotMgr->GetQuestProblems(showFixed, MAX_PROBLEM_ROWS);
+
+        if (problems.empty())
+        {
+            handler->PSendSysMessage("Quest defect ledger: no %s row(s).", showFixed ? "fixed" : "open");
+            return true;
+        }
+
+        handler->PSendSysMessage("Quest defect ledger (%s, hottest first; %u row(s)%s):",
+            showFixed ? "fixed" : "open", uint32(problems.size()),
+            problems.size() >= MAX_PROBLEM_ROWS ? ", capped" : "");
+
+        uint32 shown = 0;
+        for (BotQuestProblem const& problem : problems)
+        {
+            if (shown++ >= rows_limit)
+                break;
+
+            std::string detail = problem.Detail;
+            if (detail.size() > 80)
+                detail = detail.substr(0, 77) + "...";
+
+        }
+
+        // Per-reason summary over the rows that were read, so the biggest gaps
+        // are visible without paging.
+        std::map<std::string, std::pair<uint32, uint32>> byReason; // reason -> (rows, hits)
+        for (BotQuestProblem const& problem : problems)
+        {
+            auto& entry = byReason[problem.Reason];
+            ++entry.first;
+            entry.second += problem.Occurrences;
+        }
+
+        std::string summary;
+        for (auto const& entry : byReason)
+            summary += Trinity::StringFormat("{}{} {} row(s)/{} hit(s)", summary.empty() ? "" : "; ",
+                entry.first, entry.second.first, entry.second.second);
+
+        handler->PSendSysMessage("By reason: %s", summary.c_str());
+        return true;
     }
 };
 

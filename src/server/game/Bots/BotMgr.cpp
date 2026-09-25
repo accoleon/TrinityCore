@@ -903,6 +903,65 @@ void BotMgr::LoadBotProblems()
             questId, reason, uint32(race), uint32(botClass), detail);
 }
 
+std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)
+{
+    std::vector<BotQuestProblem> problems;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEM_LIST);
+    stmt->setBool(0, fixed);
+    stmt->setUInt32(1, limit);
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+
+            BotQuestProblem problem;
+            problem.QuestId     = fields[0].GetUInt32();
+            problem.Reason      = fields[1].GetString();
+            problem.Race        = fields[2].GetUInt8();
+            problem.BotClass    = fields[3].GetUInt8();
+            problem.Detail      = fields[4].GetString();
+            problem.GuideKey    = fields[5].GetString();
+            problem.StepIndex   = fields[6].GetUInt32();
+            problem.Occurrences = fields[7].GetUInt32();
+            problem.FirstSeen   = fields[8].GetString();
+            problem.LastSeen    = fields[9].GetString();
+            problems.push_back(std::move(problem));
+        } while (result->NextRow());
+    }
+
+    return problems;
+}
+
+bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, std::string& error)
+{
+    CharacterDatabasePreparedStatement* exists = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEM_EXISTS);
+    exists->setUInt32(0, questId);
+    exists->setString(1, reason);
+    if (!CharacterDatabase.Query(exists))
+    {
+        error = Trinity::StringFormat("No ledger row for quest {} / reason '{}'.", questId, reason);
+        return false;
+    }
+
+    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_PROBLEM_FIXED);
+    update->setUInt32(0, questId);
+    update->setString(1, reason);
+    // Blocking execute: the caller (a command) reports the result, so the next
+    // `GetQuestProblems` must see the new `fixed` value.
+    CharacterDatabase.DirectExecute(update);
+
+    // Drop every observed variant of the defect from the known set, so a
+    // recurrence is reported as a first sighting again instead of being counted
+    // up silently.
+    std::string const prefix = Trinity::StringFormat("{}:{}:", questId, reason);
+    std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
+
+    TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') marked fixed", questId, reason);
+    return true;
+}
+
 void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& msg)
 {
     if (!sender || !group)
