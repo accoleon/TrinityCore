@@ -19,8 +19,11 @@
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
 #include "CellImpl.h"
+#include "ConditionMgr.h"
 #include "Config.h"
 #include "Creature.h"
+#include "DatabaseEnv.h"
+#include "DisableMgr.h"
 #include "DynamicObject.h"
 #include "GameObject.h"
 #include "GridNotifiers.h"
@@ -35,6 +38,7 @@
 #include "Player.h"
 #include "QuestDef.h"
 #include "QuestPackets.h"
+#include "ReputationMgr.h"
 #include "SharedDefines.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
@@ -47,6 +51,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <unordered_map>
 
 namespace
 {
@@ -306,6 +311,156 @@ namespace
             return "CanAddQuest false (quest log full or missing item)";
         return "accept handler rejected";
     }
+
+    /// The name of \a status, for the step diagnostics.
+    char const* QuestStatusName(QuestStatus status)
+    {
+        switch (status)
+        {
+            case QUEST_STATUS_NONE:         return "none";
+            case QUEST_STATUS_COMPLETE:     return "complete";
+            case QUEST_STATUS_INCOMPLETE:   return "incomplete";
+            case QUEST_STATUS_FAILED:       return "failed";
+            case QUEST_STATUS_REWARDED:     return "rewarded";
+            default:                        return "unknown";
+        }
+    }
+
+    /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
+    /// \a bot, listed by name. The accept step has four exits that used to be
+    /// silent; this is what makes the fourth one say *why* (level, race,
+    {
+        uint32 const questId = quest->GetQuestId();
+        std::vector<std::string> failed;
+
+        if (DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, questId, bot))
+            failed.emplace_back("disabled in the disables table");
+
+        QuestStatus const status = bot->GetQuestStatus(questId);
+        if (status == QUEST_STATUS_REWARDED)
+            failed.emplace_back("already rewarded");
+        else if (status != QUEST_STATUS_NONE)
+            failed.emplace_back(std::string("already in the quest log (") + QuestStatusName(status) + ")");
+
+        uint32 const reqClass = quest->GetAllowableClasses();
+        if (reqClass && !(reqClass & bot->GetClassMask()))
+            failed.emplace_back("class mask " + std::to_string(reqClass) + " excludes this class");
+
+        if (!quest->GetAllowableRaces().HasRace(bot->GetRace()))
+            failed.emplace_back("race mask does not allow race " + std::to_string(uint32(bot->GetRace())));
+
+        int32 const minLevel = bot->GetQuestMinLevel(quest);
+        if (bot->GetLevel() < minLevel)
+            failed.emplace_back("level " + std::to_string(bot->GetLevel()) + " below min level "
+                + std::to_string(minLevel));
+        if (quest->GetMaxLevel() && bot->GetLevel() > quest->GetMaxLevel())
+            failed.emplace_back("level " + std::to_string(bot->GetLevel()) + " above max level "
+                + std::to_string(quest->GetMaxLevel()));
+
+        if (uint32 const skill = quest->GetRequiredSkill();
+            skill && bot->GetSkillValue(skill) < quest->GetRequiredSkillValue())
+            failed.emplace_back("skill " + std::to_string(skill) + " below "
+                + std::to_string(quest->GetRequiredSkillValue()));
+
+        if (uint32 const faction = quest->GetRequiredMinRepFaction();
+            faction && bot->GetReputationMgr().GetReputation(faction) < quest->GetRequiredMinRepValue())
+            failed.emplace_back("reputation with faction " + std::to_string(faction) + " below min");
+
+        if (uint32 const faction = quest->GetRequiredMaxRepFaction();
+            faction && bot->GetReputationMgr().GetReputation(faction) >= quest->GetRequiredMaxRepValue())
+            failed.emplace_back("reputation with faction " + std::to_string(faction) + " at or above max");
+
+        if (int32 const prev = quest->GetPrevQuestId())
+        {
+            uint32 const prevId = uint32(prev < 0 ? -prev : prev);
+            bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
+                                            : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+            if (!satisfied)
+        }
+
+        if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
+        {
+            uint32 const targetId = uint32(breadcrumb < 0 ? -breadcrumb : breadcrumb);
+            Quest const* target = sObjectMgr->GetQuestTemplate(targetId);
+            if (!target || !bot->CanTakeQuest(target, false))
+                failed.emplace_back("breadcrumb target quest " + std::to_string(targetId) + " is not available");
+        }
+
+        if (!sConditionMgr->IsObjectMeetingNotGroupedConditions(CONDITION_SOURCE_TYPE_QUEST_AVAILABLE, questId, bot))
+            failed.emplace_back("the quest's availability conditions are not met");
+
+        if (quest->GetExpansion() > 0 && bot->GetSession()->GetExpansion() < uint8(quest->GetExpansion()))
+            failed.emplace_back("needs expansion " + std::to_string(quest->GetExpansion()) + ", session has "
+                + std::to_string(uint32(bot->GetSession()->GetExpansion())));
+
+        if (failed.empty())
+
+        std::string result;
+        for (std::string const& reason : failed)
+        {
+            if (!result.empty())
+                result += "; ";
+            result += reason;
+        }
+        return result;
+    }
+
+    /// The first ITEM objective of \a questId that the bot has not collected
+    /// yet, as its item id. Item objectives are only credited by *having* the
+    /// item, so an uncollected one means the bot still has to loot the drop.
+    bool FindIncompleteItemObjective(Player* bot, uint32 questId, uint32& itemId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_ITEM)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+
+            itemId = objective.ObjectID;
+            return true;
+        }
+
+        return false;
+    }
+
+    /// The creature entries whose loot can contain \a itemId, resolved from the
+    /// world database and cached for the lifetime of the process.
+    ///
+    /// The compiled guide's `collect` steps carry no creature id (Zygor names
+    /// the mob on a sibling `kill` step, and several guides omit even that), so
+    /// an item objective has to find its own drop source. creature_loot_template
+    /// is keyed by the *creature difficulty's* LootID rather than by the creature
+    /// entry (see Creature::GetLootId), hence the join; reference rows are
+    /// followed one level down.
+    {
+
+        if (itr != cache.end())
+            return itr->second;
+
+        std::string const id = std::to_string(itemId);
+            " OR (clt.ItemType = 1 AND clt.Item IN"
+                " (SELECT Entry FROM reference_loot_template WHERE ItemType = 0 AND Item = " + id + "))"
+            " OR (clt.ItemType = 1 AND clt.Item IN"
+                " (SELECT r1.Entry FROM reference_loot_template r1"
+                    " JOIN reference_loot_template r2 ON r2.ItemType = 1 AND r2.Entry = r1.Item"
+
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        {
+            do
+            {
+                entries.push_back(result->Fetch()[0].GetUInt32());
+            } while (result->NextRow());
+        }
+
+        return entries;
+    }
+
+    }
 }
 
 BotQuestMgr* BotQuestMgr::instance()
@@ -413,6 +568,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     DiagEnterStep(bot, state, step);
 
+    // Whatever landed the killing blow, its corpse is looted here: a `collect`
+    // step kills the drop source of its item objective just like a `kill` step.
+    LootKilledTarget(bot, state);
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -427,11 +586,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Cast:                                 DoUse(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
+            // A `talk` leg carries no action of its own; it records the NPC the
             if (step.NpcId)
+            {
                 state.LastInteractNpcId = step.NpcId;
+                DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
+                    + " for the next objective step");
+            }
+            else
+                DiagStep(bot, state, "talk/target step without an npc id");
             Advance(bot, state);
             break;
         default:
+            DiagStep(bot, state, std::string("no handler for step action ") + ActionName(step.Action));
             Advance(bot, state);
             break;
     }
@@ -547,12 +714,14 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     float z = 0.0f;
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
+        DiagStep(bot, state, "goto coordinate could not be resolved");
         Advance(bot, state);
         return;
     }
 
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
     {
+        DiagStep(bot, state, "arrived at the guide point");
         Advance(bot, state);
         return;
     }
@@ -564,11 +733,17 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId)
     {
+        DiagStep(bot, state, "accept step without a quest id");
         Advance(bot, state);
         return;
     }
 
+    QuestStatus const currentStatus = bot->GetQuestStatus(step.QuestId);
+    if (currentStatus != QUEST_STATUS_NONE)
     {
+        // Conditional variant that is already on the log (or rewarded).
+        DiagStep(bot, state, std::string("quest is already in the log, nothing to accept (")
+            + QuestStatusName(currentStatus) + ")");
         Advance(bot, state);
         return;
     }
@@ -576,13 +751,30 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
     if (!quest)
     {
+        DiagStep(bot, state,
+            "no quest template loaded for this id (missing from quest_template or rejected at load)");
         Advance(bot, state);
         return;
     }
 
     // The compiler flattens the guide's class/race conditionals: a step group
+    // contains one accept per variant. Skip every variant this bot cannot take,
+    // but say which gate rejected it: a skipped accept is otherwise invisible,
+    // and the head of a prerequisite chain cascades into silent skips for every
+    // quest behind it.
     if (!bot->CanTakeQuest(quest, false))
     {
+        if (sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+        {
+            DiagStep(bot, state, "cannot take the quest: " + DescribeTakeQuestGates(bot, quest));
+
+            // Run the core's own message path too: every failing check then logs
+            // its precise reason (quest id, mask, level) to the `misc` logger,
+            // which is what Logger.misc exposes when more detail is wanted. The
+            // resulting packet is dropped, because a bot session has no client.
+            bot->CanTakeQuest(quest, true);
+        }
+
         Advance(bot, state);
         return;
     }
@@ -601,6 +793,7 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId)
     {
+        DiagStep(bot, state, "turn-in step without a quest id");
         Advance(bot, state);
         return;
     }
@@ -608,12 +801,18 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     QuestStatus const status = bot->GetQuestStatus(step.QuestId);
     if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
     {
+        DiagStep(bot, state, std::string("quest is not in the log, nothing to turn in (")
+            + QuestStatusName(status) + ")");
         Advance(bot, state);
         return;
     }
 
     if (status == QUEST_STATUS_INCOMPLETE)
     {
+        // Objectives still pending: either the preceding objective step is about
+        // to finish them, or the step times out and is rewound.
+        DiagStep(bot, state, "objectives still pending",
+            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId)));
         return;
     }
 
@@ -660,6 +859,65 @@ uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) con
     return state.CurrentQuest;
 }
 
+void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
+{
+    if (state.AttackTarget.IsEmpty())
+        return;
+
+    Creature* killed = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
+    if (killed && killed->IsAlive())
+        return;
+
+    // This is what completes item-collection objectives; the loot manager also
+    // vendors junk when the bags are full (Bot.AutoSell.*).
+    if (killed && sBotLootMgr->LootCreature(bot, killed))
+        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {})", bot->GetName(), killed->GetName(), killed->GetEntry());
+
+    state.AttackTarget.Clear();
+}
+
+void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
+    uint32 itemId, bool isKillObjective)
+{
+    if (bot->GetVictim() != target)
+    {
+        if (isKillObjective)
+        else
+
+        bot->Attack(target, true);
+        bot->GetMotionMaster()->MoveChase(target);
+    }
+
+    if (!isKillObjective)
+    {
+        // Item objectives are credited by looting the drop, so the useful
+        // progress signal is the quest's objective total, not a kill count.
+        DiagStep(bot, state, "hunting '" + target->GetName() + "' (entry " + std::to_string(target->GetEntry())
+            + ") for item " + std::to_string(itemId) + " of quest " + std::to_string(questId),
+            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)));
+    }
+    // Killing a creature that is not one of the quest's kill objectives earns no
+        DiagStep(bot, state, "'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry())
+            + ") is not a kill objective of quest " + std::to_string(questId));
+
+    // Log the quest's objective total whenever it changes, so it is obvious
+    // whether the kills are actually crediting anything.
+    else if (questId)
+        DiagStep(bot, state, "objective progress " + std::to_string(GetQuestObjectiveTotal(bot, questId))
+            + " for quest " + std::to_string(questId) + " (killing entry "
+            + std::to_string(target->GetEntry()) + ")");
+
+    // Auto-attack only swings inside a 120-degree frontal arc, and MoveChase
+    // only turns the bot while it is moving, so keep facing the target.
+    bot->SetInFront(target);
+
+    if (bot->GetDistance(target) > BOT_KILL_RANGE
+        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveChase(target);
+    }
+}
+
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const questId = ResolveStepQuest(state, step);
@@ -670,6 +928,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
         {
             // Conditional variant that is not on this bot's quest log.
+            DiagStep(bot, state, std::string("kill step's quest is not in the log (")
+                + QuestStatusName(status) + ")");
             Advance(bot, state);
             return;
         }
@@ -717,6 +977,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    EngageObjectiveCreature(bot, state, target, questId, 0, true);
 }
 
 {
@@ -733,6 +994,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         QuestStatus const status = bot->GetQuestStatus(step.QuestId);
         if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_COMPLETE || status == QUEST_STATUS_REWARDED)
         {
+            DiagStep(bot, state, std::string("objective step's quest is not active (")
+                + QuestStatusName(status) + ")");
             Advance(bot, state);
             return;
         }
@@ -766,6 +1029,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     bot->KilledMonsterCredit(state.LastInteractNpcId, npc->GetGUID());
                     return;
                 }
+
+                DiagStep(bot, state, "interaction target " + std::to_string(state.LastInteractNpcId)
+                    + " is not in range");
             }
         }
     }
@@ -789,7 +1055,27 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             float z = 0.0f;
             if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         }
+
+        DiagStep(bot, state, "waiting to use the quest item on the remaining objective",
+            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId)));
         return;
+    }
+
+    // An item objective (e.g. 8x Large Candle for Kobold Candles) is only
+    // credited by *looting* the drop, and the compiled `collect` step carries no
+    // creature id: Zygor names the mob on a sibling `kill` step, and several
+    // guides omit even that. Resolve the drop source from the world database and
+    // hunt it exactly like a `kill` step. Item objectives with no known drop
+    // source fall through to the hint-coordinate handling below.
+    if (step.QuestId)
+    {
+        uint32 itemId = 0;
+        {
+            {
+                {
+                }
+            }
+        }
     }
 
     if (step.HasCoordinate())
