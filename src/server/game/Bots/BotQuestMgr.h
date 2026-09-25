@@ -134,6 +134,20 @@ private:
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
 
+    /// True when \a step can never do anything for \a bot again: the quest it
+    /// serves is rewarded, its objective is already complete, or the quest is not
+    /// on the log in a state the step could act on. Deliberately conservative - a
+    /// step that might still work (a `collect` whose items are missing, an
+    /// INCOMPLETE turn-in that has to rewind to its objective) is not satisfied,
+    /// so the cursor stops there.
+    bool IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const;
+
+    /// Seek the cursor past steps the bot has already satisfied, up to \a maxSteps
+    /// per call, and return how many were skipped. Reports nothing itself: the
+    /// caller logs the run. A route the bot has finished therefore costs one pass
+    /// instead of a walk to every one of its steps.
+    uint32 SkipSatisfiedSteps(Player* bot, State& state, uint32 maxSteps);
+
     /// Log why the current step cannot proceed (Bot.Questing.Debug, once per
     /// step + reason). `detail` is appended to the line but is not part of the
     /// throttle key, so it may carry a value that changes every retry (e.g. the

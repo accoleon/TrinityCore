@@ -106,6 +106,11 @@ namespace
     constexpr uint32 MAX_QUEST_RETRIES = 30;
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
+
+    // How many already-satisfied steps the cursor may seek past in one tick. A
+    // route the bot has finished is skipped in a few ticks instead of a walk to
+    // every step; the bound keeps one tick's work small.
+    constexpr uint32 MAX_STEP_SKIP = 64;
     // Upper bound on Zygor `next` guide transitions, so a malformed chain
     // cannot loop forever.
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
@@ -590,6 +595,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     state.LastRunMs = now;
 
+    // Seek the cursor past the parts of the route this bot has already done. Every
+    // restart re-selects the route from its first step, so without this the bot
+    // walks hundreds of yards to each finished step - or to a quest it is not
+    // even on - just to find out on arrival that there is nothing to do there.
+    if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
+        TC_LOG_INFO("bots", "Bot '{}' skipped {} already-satisfied step(s), now at {}/{}",
+            bot->GetName(), skipped, state.Step, uint32(state.Route->Steps.size()));
+
     if (state.Step >= state.Route->Steps.size())
     {
         // The route ended but a quest it started may still be open (its
@@ -706,6 +719,112 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 void BotQuestMgr::StopBot(ObjectGuid guid)
 {
     _states.erase(guid);
+}
+
+bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
+{
+    QuestStatus const status = bot->GetQuestStatus(questId);
+    bool const rewarded = status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(questId);
+    bool const finished = rewarded || status == QUEST_STATUS_NONE || status == QUEST_STATUS_COMPLETE;
+
+    switch (step.Action)
+    {
+        // Travel and interaction legs do nothing for a quest that is done with.
+        case BotGuideAction::Goto:
+        case BotGuideAction::Talk:
+        case BotGuideAction::Target:
+        case BotGuideAction::Zone:
+            return rewarded;
+        // An `accept` is worth trying while the quest can still be taken; the
+        // step itself decides that (class/race variants get rejected in one tick
+        // without travelling anywhere) once it is on the log there is nothing
+        // left to accept.
+        case BotGuideAction::Accept:
+            return status != QUEST_STATUS_NONE;
+        // Nothing to turn in while the quest is not on the log (or already
+        // rewarded); an INCOMPLETE quest is deliberately *not* satisfied, because
+        // the turn-in is what rewinds to its unfinished objective.
+        case BotGuideAction::TurnIn:
+            return rewarded || status == QUEST_STATUS_NONE || status == QUEST_STATUS_FAILED;
+        // Objective legs - including `kill`, whose credit is only ever the
+        // quest's own objective progress - are done when the quest is complete,
+        case BotGuideAction::Kill:
+        case BotGuideAction::Mob:
+        case BotGuideAction::Collect:
+        case BotGuideAction::Objective:
+        case BotGuideAction::Complete:
+        case BotGuideAction::Use:
+        case BotGuideAction::Cast:
+            return finished;
+        default:
+            return false;
+    }
+}
+
+uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxSteps)
+{
+    if (!state.Route)
+        return 0;
+
+    uint32 skipped = 0;
+    uint32 lastQuest = state.CurrentQuest;
+
+    while (skipped < maxSteps && state.Step < state.Route->Steps.size())
+    {
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+
+        // The quest the step serves: its own, else one from the same guide step
+        // group (Zygor puts the quest id on the `collect`/`turnin` line and not on
+        // the `kill` that feeds it), else the last quest the guide mentioned. The
+        // steps that carry no quest id at all - travel hints, `talk` legs - are
+        // the expensive ones to walk to, so they follow that last quest.
+        uint32 sideQuest = 0;
+        if (!step.QuestId)
+        {
+            uint32 const limit = std::min<uint32>(state.Step + 8, uint32(state.Route->Steps.size()));
+            for (uint32 i = state.Step + 1; i < limit; ++i)
+            {
+                BotGuideStep const& candidate = state.Route->Steps[i];
+                if (candidate.Order != step.Order)
+                    break;
+                if (candidate.QuestId)
+                {
+                    sideQuest = candidate.QuestId;
+                    break;
+                }
+            }
+        }
+
+        // Nothing behind it either: the step opens the route (a `goto` or a `talk`
+        // before the first accept), so use the first quest-bearing step ahead.
+        if (!step.QuestId && !sideQuest && !lastQuest)
+        {
+            uint32 const limit = std::min<uint32>(state.Step + 8, uint32(state.Route->Steps.size()));
+            for (uint32 i = state.Step + 1; i < limit; ++i)
+                if (state.Route->Steps[i].QuestId)
+                {
+                    sideQuest = state.Route->Steps[i].QuestId;
+                    break;
+                }
+        }
+
+        if (step.QuestId)
+            lastQuest = step.QuestId;
+        else if (sideQuest)
+            lastQuest = sideQuest;
+
+        uint32 const questId = step.QuestId ? step.QuestId : lastQuest;
+        if (!questId || !IsStepSatisfied(bot, step, questId))
+            break;                              // the live frontier: stop here
+
+        if (step.QuestId)
+            state.CurrentQuest = step.QuestId;
+
+        Advance(bot, state);
+        ++skipped;
+    }
+
+    return skipped;
 }
 
 void BotQuestMgr::OnBotResurrected(Player* bot)
