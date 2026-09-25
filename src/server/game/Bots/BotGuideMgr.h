@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GUIDE_MGR_H
 
 #include "Define.h"
+#include <deque>
 #include <map>
 #include <string>
 #include <vector>
@@ -119,6 +120,12 @@ public:
     uint32 GetQuestStarter(uint32 questId) const;
     uint32 GetQuestEnder(uint32 questId) const;
 
+    /// The guide that Zygor's `next` field chains to after \a currentKey, loaded
+    /// on demand from `bot_guide_next` + `bot_guide_step`. Returns nullptr when
+    /// the guide has no successor (or its steps are not imported). The returned
+    /// pointer is stable for the lifetime of the manager.
+    BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey);
+
     bool IsLoaded() const { return _loaded; }
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
 
@@ -128,6 +135,14 @@ private:
 
     uint32 FindAreaIdByName(std::string const& zone) const;
 
+
+
+    // std::deque so pointers handed to BotQuestMgr stay valid when a chained
+    // guide is appended at runtime.
+    std::deque<BotGuideRoute> _routes;
+    std::map<std::string, std::size_t> _routeIndex;
+    /// guide key -> Zygor `next` guide key.
+    std::map<std::string, std::string> _nextGuide;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     bool _loaded = false;

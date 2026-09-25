@@ -67,6 +67,91 @@ void BotGuideMgr::Load()
         for (auto const& pair : *relations)
             _questStarters.emplace(pair.second, pair.first);
 
+    // Zygor's guide chain (`next` in the RegisterGuide metadata). Loaded so a
+    // finished route can advance to the next guide instead of idling.
+    CharacterDatabasePreparedStatement* nextStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_NEXT);
+    if (PreparedQueryResult nextResult = CharacterDatabase.Query(nextStmt))
+    {
+        do
+        {
+            Field* f = nextResult->Fetch();
+            std::string const guide = f[1].GetString();
+            std::string const next = f[2].GetString();
+            if (!guide.empty() && !next.empty())
+                _nextGuide[guide] = next;
+        } while (nextResult->NextRow());
+    }
+
+}
+
+{
+    CharacterDatabasePreparedStatement* stepStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEPS);
+    stepStmt->setString(0, route.Source);
+    stepStmt->setString(1, route.Key);
+
+    if (PreparedQueryResult stepResult = CharacterDatabase.Query(stepStmt))
+    {
+        do
+        {
+            Field* f = stepResult->Fetch();
+
+            BotGuideStep step;
+            step.Order          = f[0].GetUInt32();
+            step.Action         = ParseAction(f[1].GetString());
+            step.QuestId        = f[2].IsNull() ? 0u : f[2].GetUInt32();
+            step.ObjectiveIndex = f[3].IsNull() ? -1 : f[3].GetInt32();
+            step.NpcId          = f[4].IsNull() ? 0u : f[4].GetUInt32();
+            step.NpcName        = f[5].IsNull() ? std::string() : f[5].GetString();
+            std::string frame   = f[6].IsNull() ? std::string() : f[6].GetString();
+            std::string coord   = f[7].IsNull() ? std::string() : f[7].GetString();
+            step.X              = f[8].IsNull() ? 0.0f : f[8].GetFloat();
+            step.Y              = f[9].IsNull() ? 0.0f : f[9].GetFloat();
+
+            if (StringEqualI(frame, "zone"))
+            {
+                step.CoordFrame = BotGuideCoordFrame::Zone;
+                step.ZoneName = coord;
+            }
+            else if (StringEqualI(frame, "uimap"))
+            {
+                step.CoordFrame = BotGuideCoordFrame::UiMap;
+                step.UiMapId = uint32(strtoul(coord.c_str(), nullptr, 10));
+            }
+
+            route.Steps.push_back(std::move(step));
+        } while (stepResult->NextRow());
+    }
+    else
+    {
+        TC_LOG_WARN("bots", "Bot guide '{}' ({}) has no steps in bot_guide_step",
+            route.Key, route.Source);
+    }
+}
+
+{
+    if (key.empty())
+        return nullptr;
+
+    if (itr != _routeIndex.end())
+        return &_routes[itr->second];
+
+    BotGuideRoute route;
+    route.Source = source;
+    route.Key = key;
+
+    if (route.Steps.empty())
+        return nullptr;
+
+    std::size_t const index = _routes.size();
+    _routes.push_back(std::move(route));
+
+    return &_routes[index];
+}
+
+{
+    auto itr = _nextGuide.find(currentKey);
+    if (itr == _nextGuide.end() || itr->second.empty())
+        return nullptr;
 }
 
 {

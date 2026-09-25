@@ -104,6 +104,8 @@ private:
         // How many times the whole route has been rewound to pick up quests
         // left unfinished when the route ended.
         uint32 RouteRewinds = 0;
+        // How many guides the bot has chained through (Zygor `next`).
+        uint32 RouteTransitions = 0;
 
         // Objective progress tracking (patch 0020): the total quest-objective
         // value last seen for ProgressQuestId. An objective step that keeps

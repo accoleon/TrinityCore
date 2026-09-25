@@ -680,6 +680,7 @@ enum CharacterDatabaseStatements : uint32
     // Bots (local): compiled guide routes (M2)
     CHAR_SEL_BOT_GUIDE_MAP,
     CHAR_SEL_BOT_GUIDE_STEPS,
+    CHAR_SEL_BOT_GUIDE_NEXT,
 
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_CHARACTER_BOT_ROTATION,
