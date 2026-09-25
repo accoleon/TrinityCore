@@ -106,6 +106,7 @@ void BotGuideMgr::Load()
             std::string coord   = f[7].IsNull() ? std::string() : f[7].GetString();
             step.X              = f[8].IsNull() ? 0.0f : f[8].GetFloat();
             step.Y              = f[9].IsNull() ? 0.0f : f[9].GetFloat();
+            step.ItemId         = f[10].IsNull() ? 0u : f[10].GetUInt32();
 
             if (StringEqualI(frame, "zone"))
             {

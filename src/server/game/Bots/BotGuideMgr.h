@@ -64,6 +64,7 @@ struct BotGuideStep
     int32 ObjectiveIndex = -1;                          // guide `|q q/n` / `.complete q,n`
     uint32 NpcId = 0;                                   // creature entry (Zygor)
     std::string NpcName;
+    uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
     BotGuideCoordFrame CoordFrame = BotGuideCoordFrame::None;
     uint32 UiMapId = 0;
     std::string ZoneName;

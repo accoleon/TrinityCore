@@ -225,6 +225,10 @@ namespace
     /// (Milly's Fire Extinguisher, quest 26391). The compiled route's `use`
     /// steps name the item but do not carry its id, so the controller infers it
     /// from the inventory.
+    /// The item to use on a quest objective. A guide `use` step names the item it
+    /// wants (`use the Milly's Fire Extinguisher##58362`), so that entry wins; the
+    /// inventory scan stays as the fallback for steps that carry no id.
+    Item* FindUsableQuestItem(Player* bot, uint32 preferredItemId = 0)
     {
         if (!bot)
             return nullptr;
@@ -233,6 +237,9 @@ namespace
         bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
         {
             if (found || !item)
+                return ItemSearchCallbackResult::Continue;
+
+            if (preferredItemId && item->GetEntry() != preferredItemId)
                 return ItemSearchCallbackResult::Continue;
 
             ItemTemplate const* proto = item->GetTemplate();
@@ -1641,6 +1648,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the giver provided (Milly's Fire Extinguisher). Do it before walking to
     // the objective's hint coordinate: the coordinate may itself sit inside a
     // hazard the item is supposed to remove.
+    if (step.QuestId && TryUseQuestItemOnObjective(bot, state, step.QuestId, step.ItemId))
         return;
 
     // A quest-item objective that is still incomplete must not be skipped just
@@ -1807,6 +1815,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
 {
     if (!bot || !questId)
         return false;
@@ -1830,6 +1839,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     uint32 const now = getMSTime();
     if (state.LastItemUseMs && now - state.LastItemUseMs < 1500)
         return true;
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+        item = FindUsableQuestItem(bot);
 
     uint32 const spellId = GetItemOnUseSpell(item);
         return false;
@@ -1875,7 +1887,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
             // shoot" hit the objective's SmartAI reacts to, so cast it at the
             // target directly (the wrapper only ever targets the caster).
             SpellCastResult const result = bot->CastSpell(target, castSpell);
+            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {} -> {}) on '{}' (entry {}) for quest {}{}: result {}",
                 bot->GetName(), item->GetEntry(), spellId, castSpell,
+                target->GetName(), target->GetEntry(), questId,
+                item->GetEntry() == guideItemId ? " [guide]" : "", uint32(result));
         }
         else
         {
@@ -1886,6 +1901,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                 targets.SetGOTarget(target->ToGameObject());
 
             bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on '{}' (entry {}) for quest {}{}",
+                bot->GetName(), item->GetEntry(), spellId, target->GetName(), target->GetEntry(), questId,
+                item->GetEntry() == guideItemId ? " [guide]" : "");
         }
         return true;
     }
