@@ -174,6 +174,13 @@ private:
     /// and the bot carries a usable quest item for it, i.e. the objective step
     /// must stay put and keep trying instead of falling through to Advance.
 
+    /// Credit an AREATRIGGER objective ("explore the Fargodeep Mine"), which the
+    /// client normally credits by announcing that it entered the trigger the
+    /// quest is bound to. Announces the trigger - the faithful path, with the
+    /// core's conditions, scripts and criteria - when the bot already stands
+    /// inside one, or walks to one that sits at the guide's own exploration
+    /// point. Returns true while the step is being handled; false when no bound
+    /// trigger is usable, so the caller credits the objective at that point.
     bool AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId);
 
     /// Rewind to the objective step of \a questId after its turn-in timed out
