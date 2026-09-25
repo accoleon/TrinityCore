@@ -429,6 +429,18 @@ namespace
 
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    // Say *why* the rotation is not running for a bot, once per bot + reason per
+    // level. Without this the two hardest cases look identical from the outside -
+    // "the bot just stands there" - and both have happened: a step that cannot
+    // succeed (a mounted bot, 13 786 failed casts) and a bot with no combat to
+    // enter (its route is walking to a mob thousands of yards away).
+    auto diag = [&](uint32 code, char const* why)
+    {
+        if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) &&
+            _skipLogged[bot->GetGUID()].insert(0xF0000000u | code).second)
+            TC_LOG_DEBUG("bots", "Bot '{}' rotation idle: {}", bot->GetName(), why);
+    };
+
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
@@ -439,13 +451,21 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
     // otherwise be broken by the next rotation cast.
     if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        diag(1, "casting/channeling");
         return;
+    }
 
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
+    {
+        diag(2, "no rotation spec");
         return;
+    }
 
+    {
         return;
+    }
 
     uint32& nextAction = _nextActionMs[bot->GetGUID()];
     if (now < nextAction)
@@ -454,6 +474,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 
     bool const inCombat = bot->IsInCombat();
+    if (!inCombat)
+        diag(4, "out of combat (every step requires it)");
 
     // Make sure the bot has something to fight if it is already in combat (a
     // grouped/following bot defending itself never gets a victim assigned by

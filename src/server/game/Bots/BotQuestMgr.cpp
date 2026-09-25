@@ -3102,6 +3102,12 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         bot->StopMoving();
         bot->SetInFront(target);
 
+        // A mounted player cannot cast the item's on-use spell (mounted bots were
+        // refused every quest item with SPELL_FAILED_NOT_MOUNTED), so step off the
+        // mount first.
+        if (bot->IsMounted())
+            bot->Dismount();
+
         uint32 const castSpell = GetQuestItemCastSpell(item, spellId);
 
         if (castSpell != spellId)
