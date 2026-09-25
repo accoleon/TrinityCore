@@ -113,10 +113,17 @@ private:
         // multi-target objective is not abandoned halfway through.
         uint32 ProgressQuestId = 0;
         int32 ProgressData = -1;
+
+        // Step diagnostics (patch 0023, Bot.Questing.Debug): the step index and
+        // reason last logged, so a step that retries every tick explains itself
+        uint32 DiagStepIndex = UINT32_MAX;
+        std::string DiagReason;
     };
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
+
+    /// Log why the current step cannot proceed (Bot.Questing.Debug, once per
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);

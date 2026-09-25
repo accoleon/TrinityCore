@@ -244,6 +244,46 @@ namespace
             total += bot->GetQuestObjectiveData(objective);
         return total;
     }
+
+    // --- Step diagnostics (patch 0023) ------------------------------------
+    // A step that cannot proceed is otherwise silent until the watchdog skips
+    // it, which says nothing about *why*. Bot.Questing.Debug=1 makes the
+    // controller explain itself; see DiagStep() for the throttling.
+
+    /// Is \a entry one of the kill objectives of \a questId, regardless of how
+    /// far the objective has progressed? Killing anything else earns no credit,
+    /// which is otherwise invisible in the log.
+    bool IsQuestObjectiveCreature(uint32 questId, uint32 entry)
+    {
+        if (!questId || !entry)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == entry)
+                return true;
+        }
+        return false;
+    }
+
+    /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
+    /// Mirrors the handler's early returns in the same order so the logged
+    {
+        if (!giver)
+            return "no quest giver object";
+        if (!giver->hasQuest(quest->GetQuestId()))
+        if (!bot->CanInteractWithQuestGiver(giver))
+            return "cannot interact with giver (distance, npc flag or state)";
+        if (!bot->CanTakeQuest(quest, false))
+            return "CanTakeQuest false (prerequisite, level or condition)";
+        if (!bot->CanAddQuest(quest, false))
+            return "CanAddQuest false (quest log full or missing item)";
+        return "accept handler rejected";
+    }
 }
 
 BotQuestMgr* BotQuestMgr::instance()
@@ -404,6 +444,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
+    state.DiagStepIndex = UINT32_MAX;
+    state.DiagReason.clear();
 
     if (bot->GetVictim())
         bot->AttackStop();
@@ -434,6 +476,21 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
+}
+
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+        return;
+
+    // The controller retries the current step every ACTION_INTERVAL_MS, so log
+    if (state.DiagStepIndex == state.Step && state.DiagReason == reason)
+        return;
+    state.DiagStepIndex = state.Step;
+    state.DiagReason = reason;
+
+    BotGuideStep const* step = (state.Route && state.Step < state.Route->Steps.size())
+        ? &state.Route->Steps[state.Step] : nullptr;
+
 }
 
 void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
@@ -595,6 +652,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
     if (!target)
     {
+            + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
+            + (questId ? (" for quest " + std::to_string(questId)) : std::string())
+            + "; walking to the guide point");
         return;
     }
 
@@ -690,10 +750,17 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+            DiagStep(bot, state, "objective coordinate could not be resolved");
+        else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
             return;
         }
+        else
+            DiagStep(bot, state, "objective hint reached, nothing left to credit");
     }
+    else
+        DiagStep(bot, state, "objective step without a coordinate, no usable quest item and no matching NPC");
 
     Advance(bot, state);
 }
