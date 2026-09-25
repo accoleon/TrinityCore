@@ -157,6 +157,8 @@ void BotRotationMgr::Load()
 void BotRotationMgr::StopBot(ObjectGuid guid)
 {
     _nextActionMs.erase(guid);
+    _skipLogLevel.erase(guid);
+    _skipLogged.erase(guid);
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
@@ -319,6 +321,15 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
 
 void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)
 {
+    ObjectGuid const guid = bot->GetGUID();
+
+    // A level-up changes which steps are still gated, so the throttle resets.
+    if (_skipLogLevel[guid] != bot->GetLevel())
+    {
+        _skipLogLevel[guid] = bot->GetLevel();
+        _skipLogged[guid].clear();
+    }
+
     for (BotRotationStep const& step : steps)
     {
         if (!step.SpellId || bot->HasSpell(step.SpellId))
@@ -329,12 +340,18 @@ void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep>
         // abilities are floored at the specialization unlock level (10).
         if (bot->GetLevel() < step.MinLevel)
         {
+            if (_skipLogged[guid].insert(step.SpellId).second)
+                TC_LOG_DEBUG("bots", "Bot '{}' does not know rotation spell {} yet (level {} < {})",
+                    bot->GetName(), step.SpellId, bot->GetLevel(), step.MinLevel);
             continue;
         }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
         if (!spellInfo)
         {
+            if (_skipLogged[guid].insert(step.SpellId).second)
+                TC_LOG_DEBUG("bots", "Bot '{}' cannot learn rotation spell {}: unknown spell",
+                    bot->GetName(), step.SpellId);
             continue;
         }
 

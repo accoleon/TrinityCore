@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -132,6 +133,13 @@ private:
     std::map<ObjectGuid, uint32> _storedRotation;
     /// Throttle state: earliest next action time per bot.
     std::map<ObjectGuid, uint32> _nextActionMs;
+
+    // Skip-reason log throttle: patch 0042 logged one line per rotation tick for
+    // every gated step (thousands of lines a minute for a handful of bots), which
+    // buried every other diagnostic. One line per (bot, spell); the set is cleared
+    // when the bot's level changes (a level-up ungates steps) or it logs out.
+    std::map<ObjectGuid, uint8> _skipLogLevel;
+    std::map<ObjectGuid, std::set<uint32>> _skipLogged;
     bool _loaded = false;
 };
 
