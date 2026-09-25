@@ -328,15 +328,28 @@ void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep>
         // Baseline class abilities carry their real unlock level; spec/talent
         // abilities are floored at the specialization unlock level (10).
         if (bot->GetLevel() < step.MinLevel)
+        {
             continue;
+        }
 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+        if (!spellInfo)
+        {
             continue;
+        }
 
         // Bots never go through the talent/specialization UI, so without this
         // they would know no abilities at all. Learn the rotation's spells
         // directly (persisted like any other learned spell).
+        //
+        // A *passive* step is a proc provider - e.g. warrior Victorious State
+        // (32215) procs the Victorious aura (32216) that makes Victory Rush
+        // (34428) castable. It can never be cast itself (the cast loop skips
+        // passives), but without it the ability it enables never becomes
+        // usable, so it is learned all the same.
         bot->LearnSpell(step.SpellId, false, 0, true);
+        TC_LOG_DEBUG("bots", "Bot '{}' learned rotation spell {}{}", bot->GetName(), step.SpellId,
+            spellInfo->IsPassive() ? " (passive, proc provider)" : "");
     }
 }
 
