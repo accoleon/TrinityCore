@@ -68,8 +68,14 @@ namespace
     // Northshire fire's own 3 yd damage radius.
     constexpr float BOT_QUEST_ITEM_RANGE = 4.0f;
 
+    // Search radius for a quest-item objective creature/gameobject. Larger than
+    // the generic creature search so the bot can find (and walk to) every fire
+    // in the Northshire Vineyards from the guide's single hint coordinate.
+    constexpr float BOT_QUEST_ITEM_SEARCH_RANGE = 250.0f;
+
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
+    constexpr uint32 MAX_QUEST_RETRIES = 30;
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
 
@@ -218,6 +224,23 @@ namespace
 
         return false;
     }
+
+    /// Sum of all stored objective values for \a questId. Used only as a
+    /// monotonic "is this objective still moving forward?" signal.
+    int32 GetQuestObjectiveTotal(Player* bot, uint32 questId)
+    {
+        if (!bot || !questId)
+            return 0;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return 0;
+
+        int32 total = 0;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            total += bot->GetQuestObjectiveData(objective);
+        return total;
+    }
 }
 
 BotQuestMgr* BotQuestMgr::instance()
@@ -269,6 +292,24 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // this lets DoUse resolve the objective to use the item on.
     if (step.QuestId)
         state.CurrentQuest = step.QuestId;
+
+    // Objective progress watchdog: a multi-target step (e.g. eight vineyard
+    // fires) may legitimately take longer than its budget but must not be
+    // abandoned while it is still advancing. When the quest's stored objective
+    // total grows, refresh the step budget and the quest retry budget.
+    {
+        {
+            state.ProgressData = progress;
+        }
+        else if (progress > state.ProgressData)
+        {
+            state.ProgressData = progress;
+            state.RetryCount = 0;
+            state.HazardAvoidCount = 0;
+        }
+        else
+            state.ProgressData = progress;
+    }
 
     // Watchdog: a step that cannot be executed (unsupported objective, missing
     // NPC, client scene, ...) must not stall the whole route. This is checked
@@ -558,6 +599,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
 }
 
+{
+        return false;
+
+}
+
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
     if (step.QuestId)
@@ -609,6 +655,22 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the objective's hint coordinate: the coordinate may itself sit inside a
     // hazard the item is supposed to remove.
         return;
+
+    // A quest-item objective that is still incomplete must not be skipped just
+    // because the bot happens to be standing on the hint coordinate. Walk to
+    // the coordinate if needed, then keep trying (the watchdog / next item use
+    // handles the rest). This is what lets an 8-fire objective finish in one
+    // pass instead of one fire per turn-in retry.
+    {
+        if (step.HasCoordinate())
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        }
+        return;
+    }
 
     if (step.HasCoordinate())
     {
@@ -666,7 +728,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 
         WorldObject* target = nullptr;
         if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+            target = bot->FindNearestCreature(objective.ObjectID, BOT_QUEST_ITEM_SEARCH_RANGE, true);
         else
+            target = bot->FindNearestGameObject(objective.ObjectID, BOT_QUEST_ITEM_SEARCH_RANGE);
 
         if (!target)
             continue;

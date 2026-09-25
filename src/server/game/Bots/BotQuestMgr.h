@@ -104,6 +104,13 @@ private:
         // How many times the whole route has been rewound to pick up quests
         // left unfinished when the route ended.
         uint32 RouteRewinds = 0;
+
+        // Objective progress tracking (patch 0020): the total quest-objective
+        // value last seen for ProgressQuestId. An objective step that keeps
+        // increasing its progress gets a fresh watchdog + retry budget, so a
+        // multi-target objective is not abandoned halfway through.
+        uint32 ProgressQuestId = 0;
+        int32 ProgressData = -1;
     };
 
     void Advance(Player* bot, State& state);
@@ -129,6 +136,10 @@ private:
     /// the bot cast the item or moved into range (so the caller must not
     /// advance); false when the quest has no such objective or the bot carries
     /// no usable quest item.
+
+    /// True when \a questId still has an incomplete monster/gameobject objective
+    /// and the bot carries a usable quest item for it, i.e. the objective step
+    /// must stay put and keep trying instead of falling through to Advance.
 
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
