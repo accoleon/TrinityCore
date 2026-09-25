@@ -695,6 +695,7 @@ BotGoal BotMgr::GetBotGoal(Player* bot) const
     if (itr != _botGoals.end())
         goal = itr->second;
     else
+        goal = atMaxLevel ? BotGoal::None : BotGoal::Questing;
 
     // A leveling goal only makes sense below max level; once the bot reaches
     // max level it is reported as having no goal until another one is selected.
@@ -787,7 +788,11 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
     BotGoal goal = BotGoal::None;
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid))
     {
+        // Below max level a bot that has never had a goal chosen for it quests -
+        // the old default (`Leveling` = follow the group leader) left every bot
+        // the auto-login pool creates standing still, since it has no leader.
         if (entry->Level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+            goal = BotGoal::Questing;
     }
 
     _botGoals[guid] = goal;
