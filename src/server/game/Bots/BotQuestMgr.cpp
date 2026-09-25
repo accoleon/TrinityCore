@@ -68,6 +68,14 @@ namespace
     // Stop this close to a kill target before it counts as "in melee range".
     constexpr float BOT_KILL_RANGE = 3.0f;
 
+    // Beyond this the bot walks to its target with a point move instead of a
+    // chase. ChaseMovementGenerator gives up silently when the spline for a long
+    // path is rejected (MoveSplineInitArgs::Validate: _checkPathLengths() failed)
+    // and then never retries, so a bot whose dropper is 150 yd away stands still
+    // forever while its rotation fails every cast on an out-of-range target.
+    // Point moves are what the guide steps use over hundreds of yards.
+    constexpr float BOT_APPROACH_RANGE = 30.0f;
+
     // Stop this close before using a quest item on its objective target. The
     // quest item's effect is often a short-range spray/cone (Milly's Fire
     // Extinguisher triggers the 80208 "spray water" cone), so the bot has to
@@ -931,6 +939,20 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
+    float const distance = bot->GetDistance(target);
+
+    // Long approach: walk it as a point move, the way every guide step travels.
+    // The chase generator is only reliable over a short distance.
+    if (distance > BOT_APPROACH_RANGE)
+    {
+        DiagStep(bot, state, std::string("walking to '") + target->GetName() + "' (entry "
+            + std::to_string(target->GetEntry()) + ")"
+            + (isKillObjective ? std::string() : (" to loot item " + std::to_string(itemId)))
+            + " before engaging", std::to_string(uint32(distance)) + " yd away");
+        MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return;
+    }
+
     if (bot->GetVictim() != target)
     {
         if (isKillObjective)
@@ -1141,6 +1163,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     {
         uint32 itemId = 0;
         {
+            {
+                return;
+            }
+
             {
                 {
                 }
