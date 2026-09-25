@@ -19,6 +19,7 @@
 #include "BotGearMgr.h"
 #include "Config.h"
 #include "Creature.h"
+#include "GameObject.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
@@ -68,18 +69,71 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
     // looting state. The outgoing packet is dropped by the bot session.
     bot->SendLoot(*loot);
 
+    bool const lootedAnything = StoreLootView(bot, *loot);
+
+    bot->GetSession()->DoLootRelease(loot);
+
+    // Fresh loot may be an upgrade: the autogear pass runs right away instead of
+    // waiting for the next throttled scan (it is also what the level / login
+    // catch-all would do a few seconds later).
+    if (lootedAnything)
+        sBotGearMgr->TryEquipUpgrades(bot);
+
+    return lootedAnything;
+}
+
+bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
+{
+    if (!bot || !go || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+        return false;
+
+    // The gate a client's CMSG_GAMEOBJ_USE goes through: same map, same phase
+    // and inside the gameobject's own interaction distance.
+    if (!bot->GetGameObjectIfCanInteractWith(go->GetGUID()))
+        return false;
+
+    // The client's click. For a chest / fishing hole / gathering node this is
+    // what generates the loot (`chest.chestLoot`, `chest.chestPersonalLoot`,
+    // `chest.chestPushLoot`), runs the gameobject's script, and credits what the
+    // core credits on use - a goober credits its own GAMEOBJECT objective here.
+    // It also opens the loot view (SendLoot is the last thing it does), so the
+    // view is *not* opened again below.
+    go->Use(bot);
+
+    Loot* loot = go->GetLootForPlayer(bot);
+    if (!loot || loot->isLooted())
+        return false;
+
+    bool const lootedAnything = StoreLootView(bot, *loot);
+
+    bot->GetSession()->DoLootRelease(loot);
+
+    if (lootedAnything)
+        sBotGearMgr->TryEquipUpgrades(bot);
+
+    return lootedAnything;
+}
+
+bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
+{
     bool lootedAnything = false;
 
     // Money first - it never needs inventory space. Going through the normal
     // handler keeps group money sharing and criteria intact.
+    if (sConfigMgr->GetBoolDefault("Bot.Loot.Money", true) && loot.gold)
     {
         WorldPackets::Loot::LootMoney packet((WorldPacket(CMSG_LOOT_MONEY)));
         bot->GetSession()->HandleLootMoneyOpcode(packet);
         lootedAnything = true;
     }
 
+    uint32 const itemCount = uint32(loot.items.size());
     for (uint32 slot = 0; slot < itemCount; ++slot)
     {
+        LootItem const* lootItem = loot.GetItemInSlot(slot);
         if (!lootItem || lootItem->is_looted)
             continue;
 
@@ -90,6 +144,7 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
         if (lootItem->is_blocked)
             continue;
 
+        // bags are still full (it stays in the container for a real player).
         if (lootItem->type == LootItemType::Item)
         {
             ItemPosCountVec dest;
@@ -109,6 +164,7 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
             }
         }
 
+        bot->StoreLootItem(loot.GetGUID(), uint8(slot), &loot);
         lootedAnything = true;
     }
 
