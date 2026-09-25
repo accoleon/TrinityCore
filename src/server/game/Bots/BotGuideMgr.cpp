@@ -54,6 +54,22 @@ BotGuideMgr* BotGuideMgr::instance()
     return &instance;
 }
 
+namespace
+{
+    // How far the `next` chain is followed when looking for a guide on the bot's
+    // map. The chains are a handful of guides long; the bound only exists so a
+    // cyclic chain (a bad import) cannot spin.
+    constexpr uint32 MAX_CHAIN_WALK = 32;
+
+    {
+            return false;
+            return false;
+            return false;
+            return false;
+        return true;
+    }
+}
+
 void BotGuideMgr::Load()
 {
     if (_loaded)
@@ -80,6 +96,50 @@ void BotGuideMgr::Load()
             if (!guide.empty() && !next.empty())
                 _nextGuide[guide] = next;
         } while (nextResult->NextRow());
+    }
+
+    // The map of every guide, in one aggregate query over `bot_guide_step`. The
+    // per-guide step load below also derives it (from the actual steps), but the
+    // chain successors of a candidate are not loaded at selection time - and
+    // knowing their map is exactly what lets a bot stay on its own continent
+    // instead of chaining into a guide it cannot walk to.
+    CharacterDatabasePreparedStatement* mapsStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAPS);
+    if (PreparedQueryResult mapsResult = CharacterDatabase.Query(mapsStmt))
+    {
+        std::map<std::string, uint32> zoneMaps;                            // zone name -> map id
+        std::map<std::string, std::map<uint32, uint32>> guides;            // guide -> map -> step count
+        do
+        {
+            Field* f = mapsResult->Fetch();
+            std::string const guide = f[0].GetString();
+            std::string const zone = f[1].GetString();
+
+            if (guide.empty() || zone.empty())
+                continue;
+
+            auto zoneItr = zoneMaps.find(zone);
+            if (zoneItr == zoneMaps.end())
+                zoneItr = zoneMaps.emplace(zone, FindZoneMapId(zone)).first;
+                guides[guide][zoneItr->second] += uint32(f[2].GetUInt64());
+        } while (mapsResult->NextRow());
+
+        // Majority map per guide: a canonical guide carries a few capital-city
+        // legs among hundreds of zone steps.
+        for (auto const& [guide, mapCounts] : guides)
+        {
+            uint32 best = 0;
+            uint32 bestCount = 0;
+            for (auto const& [mapId, count] : mapCounts)
+                if (count > bestCount)
+                {
+                    bestCount = count;
+                    best = mapId;
+                }
+
+                _guideMaps[guide] = best;
+        }
+
+        TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from {} zone(s)", _guideMaps.size(), zoneMaps.size());
     }
 
 }
@@ -121,6 +181,32 @@ void BotGuideMgr::Load()
 
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
+
+        // The guide's map: the most frequent map among the steps' zone
+        // coordinates. A canonical guide carries a few capital-city legs
+        // (Stormwind / Orgrimmar) among hundreds of zone steps, so the majority
+        // is what identifies the continent. The zone -> map lookup is cached per
+        // distinct zone name, since a guide uses one or two.
+        std::map<std::string, uint32> zoneMaps;
+        std::map<uint32, uint32> mapCounts;
+        for (BotGuideStep const& step : route.Steps)
+        {
+            if (step.CoordFrame != BotGuideCoordFrame::Zone || step.ZoneName.empty())
+                continue;
+
+            auto itr = zoneMaps.find(step.ZoneName);
+            if (itr == zoneMaps.end())
+                itr = zoneMaps.emplace(step.ZoneName, FindZoneMapId(step.ZoneName)).first;
+                ++mapCounts[itr->second];
+        }
+
+        uint32 bestCount = 0;
+        for (auto const& [mapId, count] : mapCounts)
+            if (count > bestCount)
+            {
+                bestCount = count;
+                route.MapId = mapId;
+            }
     }
     else
     {
@@ -153,11 +239,38 @@ void BotGuideMgr::Load()
     auto itr = _nextGuide.find(currentKey);
     if (itr == _nextGuide.end() || itr->second.empty())
         return nullptr;
+
+    if (!next || !bot)
+        return next;
+
+    // Zygor's `next` may point at a guide on another continent (a starter zone
+    // chains into the expansion it belongs to). Until travelling between maps
+    // exists (roadmap item 5) that guide cannot be walked to, so stay on the
+    // bot's own map and follow a route there instead of stranding it. Only when
+    // the bot's map has no other matching guide is the off-map successor used.
+    {
+        if (BotGuideRoute const* onMap = SelectRoute(bot))
+        {
+            if (onMap->MapId == bot->GetMapId() && onMap->Key != currentKey)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {}; following '{}' instead",
+                    bot->GetName(), next->Key, next->MapId, bot->GetMapId(), onMap->Key);
+                return onMap;
+            }
+        }
+
+        TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {} and no route matches that map",
+            bot->GetName(), next->Key, next->MapId, bot->GetMapId());
+        return nullptr;
+    }
+
+    return next;
 }
 
 {
 }
 
+BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
 {
     if (!bot)
         return nullptr;
@@ -165,10 +278,37 @@ void BotGuideMgr::Load()
     uint8 const race = bot->GetRace();
     uint8 const botClass = bot->GetClass();
     uint16 const level = bot->GetLevel();
+    uint32 const mapId = bot->GetMapId();
+
+    {
+
+
+    }
 
     {
             continue;
+
+            return onMap;
     }
+
+}
+
+{
+    std::string current = key;
+    for (uint32 hop = 0; hop < MAX_CHAIN_WALK; ++hop)
+    {
+        auto itr = _nextGuide.find(current);
+        if (itr == _nextGuide.end() || itr->second.empty() || itr->second == key)
+            return nullptr;
+
+        current = itr->second;
+
+        auto mapItr = _guideMaps.find(current);
+        if (mapItr == _guideMaps.end())
+            return nullptr;      // the chain leaves the imported guides
+
+    }
+
     return nullptr;
 }
 
@@ -187,6 +327,17 @@ uint32 BotGuideMgr::FindAreaIdByName(std::string const& zone) const
         if (name && *name && StringEqualI(name, zone))
             return area->ID;
     }
+    return 0;
+}
+
+uint32 BotGuideMgr::FindZoneMapId(std::string const& zone) const
+{
+    uint32 const areaId = FindAreaIdByName(zone);
+    if (!areaId)
+
+    {
+    }
+
 }
 
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
