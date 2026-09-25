@@ -34,6 +34,7 @@
 #include "GridNotifiersImpl.h"
 #include "Item.h"
 #include "Log.h"
+#include "Loot.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
@@ -103,6 +104,12 @@ namespace
     // the generic creature search so the bot can find (and walk to) every fire
     // in the Northshire Vineyards from the guide's single hint coordinate.
     constexpr float BOT_QUEST_ITEM_SEARCH_RANGE = 250.0f;
+
+    // Stop this close to a gameobject before using / looting it. Below
+    // INTERACTION_DISTANCE (5.0) and the chest/fishing-hole interaction
+    // distances, so `GameObject::IsWithinDistInMap(player)` - the check behind
+    // Player::GetGameObjectIfCanInteractWith - accepts the interaction.
+    constexpr float BOT_GAMEOBJECT_RANGE = 4.0f;
 
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
@@ -578,6 +585,11 @@ namespace
     {
     }
 
+    /// True when the world database has a gameobject loot table that yields
+    /// \a itemId (gameobject_loot_template). The counterpart of
+    /// GetItemSourceGameObjects for the `no_drop_source` detail: a loot table no
+    /// gameobject references (orphaned data) is a different defect from an item
+    /// no loot table mentions at all. Cached for the lifetime of the process.
     bool HasGameObjectLootSource(uint32 itemId)
     {
         static std::unordered_map<uint32, bool> cache;
@@ -596,10 +608,160 @@ namespace
         return found;
     }
 
+    /// True when the world database lists \a itemId as a quest item a gameobject
+    /// contains (`gameobject_questitem`, the list the client shows as the
+    /// gameobject's quest items). Used only by the `no_drop_source` detail: such
+    /// a gameobject has no loot table to loot, so the item is not obtainable
+    /// through the core's loot path at all. Cached for the lifetime of the
+    /// process.
+    bool HasGameObjectQuestItem(uint32 itemId)
+    {
+        static std::unordered_map<uint32, bool> cache;
+
+        auto itr = cache.find(itemId);
+        if (itr != cache.end())
+            return itr->second;
+
+        bool found = false;
+        std::string const sql = "SELECT 1 FROM gameobject_questitem WHERE ItemId = "
+            + std::to_string(itemId) + " LIMIT 1";
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+            found = true;
+
+        cache[itemId] = found;
+        return found;
+    }
+
+    /// The `no_drop_source` detail: neither loot table the hunt resolves - the
+    /// creature one and the gameobject one - can hand the item out. The cases
+    /// worth telling apart are the data gaps, because they are different work
     std::string DescribeMissingDropSource(uint32 itemId)
     {
+        if (HasGameObjectQuestItem(itemId))
+            return "item " + std::to_string(itemId)
+                + " is only listed in gameobject_questitem (its gameobject has no loot table the core can hand out)"
+                " and no creature loots it";
         if (HasGameObjectLootSource(itemId))
             return "item " + std::to_string(itemId)
+                + " is in gameobject_loot_template but no gameobject_template row references that loot id,"
+                " and no creature loots it";
+        return "item " + std::to_string(itemId)
+            + " has no drop source in creature_loot_template or a gameobject loot table";
+    }
+
+    /// loot id -> the gameobject entries that carry it, built once from the
+    /// loaded templates. Which columns hold a loot id is the core's business
+    /// (`GameObjectTemplate::GetLootId`, plus a chest's personal and push loot),
+    /// so this indexes the templates the way the loot loader and
+    /// `GameObject::Use` read them instead of hard-coding column names in SQL.
+    std::unordered_map<uint32, std::vector<uint32>> const& GetGameObjectLootIdIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> index;
+        static bool built = false;
+        if (built)
+            return index;
+        built = true;
+
+        auto addLootId = [](uint32 lootId, uint32 entry)
+        {
+            if (!lootId)
+                return;
+            std::vector<uint32>& entries = index[lootId];
+            if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                entries.push_back(entry);
+        };
+
+        for (auto const& pair : sObjectMgr->GetGameObjectTemplates())
+        {
+            GameObjectTemplate const& goTemplate = pair.second;
+            addLootId(goTemplate.GetLootId(), goTemplate.entry);
+            if (goTemplate.type == GAMEOBJECT_TYPE_CHEST)
+            {
+                addLootId(goTemplate.chest.chestPersonalLoot, goTemplate.entry);
+                addLootId(goTemplate.chest.chestPushLoot, goTemplate.entry);
+            }
+        }
+
+        return index;
+    }
+
+    /// The gameobject entries whose loot can yield \a itemId, resolved from the
+    /// world database and cached for the lifetime of the process.
+    ///
+    /// The item-objective hunt killed creatures only, so an item that comes out
+    /// of a chest, a gathering node or a clickable quest object (item 10958 from
+    /// Redridge's "Glinting Mud", item 13872 from Elwynn's "Bundle of Wood") was
+    /// a dead end: `no_drop_source` rows in the triage ledger. The direction
+    /// that has to come from SQL is item -> loot id (`gameobject_loot_template`,
+    /// keyed like the creature one and followed one level down through
+    /// `reference_loot_template`); loot id -> gameobject comes from the loaded
+    /// templates (GetGameObjectLootIdIndex).
+    {
+
+        if (itr != cache.end())
+            return itr->second;
+
+        std::string const id = std::to_string(itemId);
+            " OR (ItemType = 1 AND Item IN"
+
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        {
+            std::unordered_map<uint32, std::vector<uint32>> const& lootIndex = GetGameObjectLootIdIndex();
+            do
+            {
+                uint32 const lootId = result->Fetch()[0].GetUInt32();
+                auto indexItr = lootIndex.find(lootId);
+                if (indexItr == lootIndex.end())
+                    continue;      // a loot table no gameobject references (orphaned data)
+                for (uint32 entry : indexItr->second)
+                    if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                        entries.push_back(entry);
+            } while (result->NextRow());
+        }
+
+        return entries;
+    }
+
+    /// True when \a entry is one of the gameobjects that can yield \a itemId.
+    /// Lets the hunt keep a gameobject it already picked without re-running the
+    /// 250 yd search every action tick, as IsItemSourceCreature does for the
+    /// creature path.
+    {
+        return std::find(entries.begin(), entries.end(), entry) != entries.end();
+    }
+
+    /// The nearest spawned, phase-compatible gameobject whose loot can yield
+    /// \a itemId, skipping the ones this bot has already emptied. Used to hunt
+    /// the drop source of an item objective when no creature drops it.
+    ///
+    /// The grid search (`WorldObject::FindNearestGameObject`) is the same one the
+    /// creature hunt uses and already filters on phase, so a gameobject the bot
+    /// cannot see is never picked (roadmap item 10).
+    {
+        GameObject* nearest = nullptr;
+        float nearestDistance = 0.0f;
+
+        {
+            GameObject* go = bot->FindNearestGameObject(entry, range, true);
+            if (!go || !go->InSamePhase(bot))
+                continue;
+
+            // A multi-item objective (8 bundles of wood) needs eight gameobjects:
+            // the one just emptied must not be picked again, or the hunt would
+            // stand at it until the step watchdog fired.
+            if (Loot const* loot = go->GetLootForPlayer(bot))
+                if (loot->isLooted())
+                    continue;
+
+            float const distance = bot->GetDistance(go);
+            if (!nearest || distance < nearestDistance)
+            {
+                nearest = go;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
     }
 
     /// The first ITEM objective of \a questId that the bot has not collected
@@ -1124,6 +1286,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
 {
     ++state.Step;
     state.AttackTarget.Clear();
+    state.GameObjectTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DiagStepIndex = UINT32_MAX;
@@ -1440,6 +1603,40 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
     state.AttackTarget.Clear();
 }
 
+bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId)
+{
+    if (!bot || !go)
+        return false;
+
+    float const distance = bot->GetDistance(go);
+    if (distance > BOT_GAMEOBJECT_RANGE)
+    {
+        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
+            + std::to_string(go->GetEntry()) + ") to loot item " + std::to_string(itemId)
+            + " of quest " + std::to_string(questId), std::to_string(uint32(distance)) + " yd away");
+        return true;
+    }
+
+    // In range: click it. The loot manager drives the core's own path
+    // (GameObject::Use -> the loot view -> StoreLootItem), so the item objective
+    // is credited exactly as it would be for a client that opened the chest.
+    if (sBotLootMgr->LootGameObject(bot, go))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' looted gameobject '{}' (entry {}) for item {} of quest {}",
+            bot->GetName(), go->GetName(), go->GetEntry(), itemId, questId);
+        return true;
+    }
+
+    // Nothing lootable here: the gameobject was already emptied, has no loot for
+    // this bot, or its loot table does not hand the item out. Drop it so the next
+    // tick searches for another spawn, and let the caller carry on with the step
+    // (the objective stays as it was).
+    TC_LOG_DEBUG("bots", "Bot '{}' gameobject '{}' (entry {}) yielded no loot for item {}",
+        bot->GetName(), go->GetName(), go->GetEntry(), itemId);
+    state.GameObjectTarget.Clear();
+    return false;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
@@ -1715,9 +1912,13 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // A quest whose ITEM objective has no drop source at all - neither a
+    // creature nor a gameobject loots the item - can never be credited by
     if (step.QuestId)
     {
         uint32 itemId = 0;
+        if (FindIncompleteItemObjective(bot, step.QuestId, itemId)
+            && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
     }
 
     // An item objective (e.g. 8x Large Candle for Kobold Candles) is only
@@ -1729,16 +1930,85 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId)
     {
         uint32 itemId = 0;
+        if (FindIncompleteItemObjective(bot, step.QuestId, itemId))
         {
+            // Creatures first: a mob the guide names is the drop source of most
+            // item objectives, and killing it is what a player would do.
             {
+                // Look for the dropper from wherever the bot stands, before walking
+                // to the guide's point: once the approach is under way the bot is
+                // moving *away* from that point, so insisting on it would make the
+                // two movements fight each other every tick. A dropper already in
+                // hand is kept (the search is a wide grid scan; a kill step caches
+                // its target the same way).
+                Creature* source = nullptr;
+                if (!state.AttackTarget.IsEmpty())
+                {
+                    source = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
+                    if (source && (!source->IsAlive() || !IsItemSourceCreature(itemId, source->GetEntry())))
+                        source = nullptr;
+                }
 
+                if (!source)
 
+                if (source)
+                {
+                    state.AttackTarget = source->GetGUID();
+                    EngageObjectiveCreature(bot, state, source, step.QuestId, itemId, false);
+                    return;
+                }
+
+                DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
+                    + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
+                    + std::to_string(step.QuestId), DescribeTravelTarget(bot, step));
                 return;
             }
 
+            // No creature drops it: the source is a gameobject (item 10958 from
+            // Redridge's "Glinting Mud", item 13872 from Elwynn's "Bundle of
+            // Wood", 5545 and 26508 in the ledger). Walk to a spawn and loot it
+            // the way a client clicks a chest - `StoreLootItem` credits the ITEM
+            // objective, so this is the same credit path as the creature hunt.
+            if (!GetItemSourceGameObjects(itemId).empty())
             {
+                GameObject* source = nullptr;
+                if (!state.GameObjectTarget.IsEmpty())
                 {
+                    source = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+                    if (source && !IsItemSourceGameObject(itemId, source->GetEntry()))
+                        source = nullptr;
+                    if (source)
+                        if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
+                            source = nullptr;   // already emptied it
                 }
+
+                if (!source)
+                    source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE);
+
+                if (source)
+                {
+                    state.GameObjectTarget = source->GetGUID();
+                    if (LootQuestGameObject(bot, state, source, step.QuestId, itemId))
+                        return;
+                    // The gameobject yielded nothing: fall through with the target
+                    // cleared, so the next tick finds another spawn of the entry.
+                }
+
+                if (step.HasCoordinate())
+                {
+                    float x = 0.0f;
+                    float y = 0.0f;
+                    float z = 0.0f;
+                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                    {
+                        return;
+                    }
+                }
+
+                DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
+                    + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
+                    + std::to_string(step.QuestId), DescribeTravelTarget(bot, step));
+                return;
             }
         }
     }

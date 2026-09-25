@@ -26,6 +26,7 @@
 #include <string>
 #include <vector>
 
+class GameObject;
 class Player;
 
 /// Questing controller (M2) for server-side bots.
@@ -86,6 +87,11 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         ObjectGuid AttackTarget;
+        // The gameobject the current step is working on: the drop source of an
+        // item objective, or the target of a GAMEOBJECT objective. Kept like
+        // AttackTarget, so the hunt does not re-run a 250 yd grid search every
+        // action tick. Cleared by Advance.
+        ObjectGuid GameObjectTarget;
         bool HasMoveTarget = false;
         float MoveX = 0.0f;
         float MoveY = 0.0f;
@@ -240,6 +246,16 @@ private:
     /// \a isKillObjective picks the diagnostic wording only.
     void EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
         uint32 itemId, bool isKillObjective);
+
+    /// Walk to \a go and loot it, the way a client right-clicks a chest: use the
+    /// gameobject (which generates and opens its loot), then empty the loot view
+    /// (`BotLootMgr::LootGameObject`). Used for an item objective whose item only
+    /// comes out of a gameobject (`gameobject_loot_template`).
+    ///
+    /// @return true while the bot is handling it (walking or looting); false when
+    /// the gameobject yielded nothing this tick, so the caller can fall through
+    /// to the rest of the step's handling.
+    bool LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId);
 
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
