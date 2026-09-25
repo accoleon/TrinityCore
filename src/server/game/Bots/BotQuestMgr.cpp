@@ -470,6 +470,14 @@ namespace
         return entries;
     }
 
+    /// True when \a entry is one of the creatures that can drop \a itemId.
+    /// Lets the hunt keep a dropper it already picked without re-running the
+    /// 250 yd search every action tick (which would make every bot scan the
+    /// grids around it four times a second).
+    {
+        return std::find(entries.begin(), entries.end(), entry) != entries.end();
+    }
+
     }
 
     /// The area triggers the world database binds to \a questId
@@ -1164,6 +1172,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         uint32 itemId = 0;
         {
             {
+
+
                 return;
             }
 
