@@ -111,6 +111,11 @@ namespace
     // Player::GetGameObjectIfCanInteractWith - accepts the interaction.
     constexpr float BOT_GAMEOBJECT_RANGE = 4.0f;
 
+    // Search radius for the gameobject a GAMEOBJECT objective names. Mirrors
+    // BOT_CREATURE_SEARCH_RANGE: the guide's point does the travelling, the
+    // search only matters once the bot is near it.
+    constexpr float BOT_GAMEOBJECT_SEARCH_RANGE = 120.0f;
+
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
     constexpr uint32 MAX_QUEST_RETRIES = 30;
@@ -556,6 +561,14 @@ namespace
 
     /// The incomplete objectives of \a questId whose *type* the controller cannot
     /// credit at all, as human-readable text. Empty when every remaining
+    /// objective is of a type it does handle (MONSTER, ITEM, GAMEOBJECT, TALKTO,
+    /// AREATRIGGER, ...), i.e. when a step that burned its budget did so for
+    /// another reason.
+    ///
+    /// GAMEOBJECT and TALKTO left this list when they got their handlers
+    /// (CreditGameObjectObjective / CreditTalkToObjective): a step that reaches
+    /// the gameobject/NPC and credits the objective is no longer a defect, so
+    /// what remains here is the objective types with *no* handler at all.
     std::string DescribeUnhandledObjectives(Player* bot, uint32 questId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
@@ -762,6 +775,65 @@ namespace
         }
 
         return nearest;
+    }
+
+    /// The first incomplete GAMEOBJECT objective of \a questId, as the gameobject
+    /// entry it names (\a goEntry, from the objective's ObjectID). The controller
+    /// credits the objective by reaching that gameobject, so the entry is all the
+    /// caller needs; false when the quest has no such objective left.
+    bool FindIncompleteGameObjectObjective(Player* bot, uint32 questId, uint32& goEntry)
+    {
+        if (!bot || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_GAMEOBJECT)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            if (objective.ObjectID <= 0)
+                continue;
+
+            goEntry = uint32(objective.ObjectID);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// The first incomplete TALKTO objective of \a questId, as the creature entry
+    /// the bot has to talk to (\a npcEntry, from the objective's ObjectID). Zygor
+    /// guides walk to these NPCs on a `talk` step (`talk with Wrathion |q
+    /// 66577/1`), which is where the credit belongs; false when the quest has no
+    /// such objective left.
+    bool FindIncompleteTalkToObjective(Player* bot, uint32 questId, uint32& npcEntry)
+    {
+        if (!bot || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_TALKTO)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            if (objective.ObjectID <= 0)
+                continue;
+
+            npcEntry = uint32(objective.ObjectID);
+            return true;
+        }
+
+        return false;
     }
 
     /// The first ITEM objective of \a questId that the bot has not collected
@@ -1037,9 +1109,17 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
             // A `talk` leg carries no action of its own; it records the NPC the
+            // following objective step has to interact with. A TALKTO objective
+            // is credited here as well: the leg *is* the interaction the core
+            // credits it on (`Player::TalkedToCreature`), and Zygor emits the talk
+            // step for exactly that objective (`talk with Wrathion |q 66577/1`).
             if (step.NpcId)
             {
                 state.LastInteractNpcId = step.NpcId;
+
+                if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
+                    break;      // walking to the NPC, or credited it
+
                 DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
                     + " for the next objective step");
             }
@@ -1637,6 +1717,107 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     return false;
 }
 
+{
+    if (!bot || !questId)
+        return false;
+
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+
+    GameObject* go = nullptr;
+    if (!state.GameObjectTarget.IsEmpty())
+    {
+        go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+        if (go && go->GetEntry() != goEntry)
+            go = nullptr;
+    }
+
+    if (!go)
+        go = bot->FindNearestGameObject(goEntry, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+
+    if (!go)
+    {
+        DiagStep(bot, state, "no gameobject " + std::to_string(goEntry) + " within "
+            + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd for quest "
+            + std::to_string(questId) + ", walking to the guide point");
+        return false;
+    }
+
+    state.GameObjectTarget = go->GetGUID();
+
+    if (bot->GetDistance(go) > BOT_GAMEOBJECT_RANGE)
+    {
+        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
+            + std::to_string(goEntry) + ") for quest " + std::to_string(questId),
+            std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        return true;
+    }
+
+    // In range. The faithful path first: a goober credits its own GAMEOBJECT
+    // objective inside GameObject::Use (that is what a client's click triggers),
+    // and a scripted gameobject gets to credit the objective itself. Only when
+    // the objective is still pending afterwards is it credited directly, with the
+    // same core helper - the precedent of the AREATRIGGER handler (patch 0031).
+
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+
+    if (faithful)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {}",
+            bot->GetName(), go->GetName(), goEntry, questId);
+        go->Use(bot);
+    }
+
+    // Re-read the progress: Use() may have credited the objective (the goober
+    // path) or run a script that did.
+    if (GetQuestObjectiveTotal(bot, questId) == before)
+    {
+    }
+
+    return true;
+}
+
+bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questId)
+{
+    if (!bot || !questId)
+        return false;
+
+    uint32 npcEntry = 0;
+    if (!FindIncompleteTalkToObjective(bot, questId, npcEntry))
+        return false;
+
+    Creature* npc = bot->FindNearestCreature(npcEntry, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc)
+    {
+        // The guide's own point is where Zygor says to go for the objective, so
+        // the step's hint handling (or the route's next step) takes over.
+        DiagStep(bot, state, "no creature " + std::to_string(npcEntry) + " within "
+            + std::to_string(uint32(BOT_NPC_SEARCH_RANGE)) + " yd to talk to for quest "
+            + std::to_string(questId) + ", walking to the guide point");
+        return false;
+    }
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry "
+            + std::to_string(npcEntry) + ") to talk for quest " + std::to_string(questId),
+            std::to_string(uint32(bot->GetDistance(npc))) + " yd away");
+        return true;
+    }
+
+    state.LastInteractNpcId = npcEntry;
+
+    // The core's own credit call for a TALKTO objective, which is what a client's
+    // interaction ends up doing (a quest script's TALK event calls exactly this).
+    TC_LOG_INFO("bots", "Bot '{}' talked to '{}' (entry {}) for quest {}",
+        bot->GetName(), npc->GetName(), npcEntry, questId);
+    bot->TalkedToCreature(npcEntry, npc->GetGUID());
+    return true;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
@@ -2012,6 +2193,21 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             }
         }
     }
+
+    // A GAMEOBJECT objective ("use the detonator", "loot the mound") is credited
+    // by reaching the gameobject it names: 3 078 guide steps / 816 quests were
+    // "walk to the hint coordinate and time out" before this. Tried after the
+    // quest-item path above, which is the content's own way of doing some of
+    // these, and before the AREATRIGGER handling below.
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId))
+        return;
+
+    // A TALKTO objective ("speak with Wrathion") is credited by talking to the
+    // creature it names. Guides walk to these NPCs on a `talk` step, so the step
+    // dispatch below credits it too; an objective/complete step that carries the
+    // quest credits it here.
+    if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
+        return;
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
     // when the *client* reports entering the trigger the quest is bound to
