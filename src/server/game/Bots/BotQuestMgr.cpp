@@ -76,6 +76,11 @@ namespace
     // Point moves are what the guide steps use over hundreds of yards.
     constexpr float BOT_APPROACH_RANGE = 30.0f;
 
+    // How often the approach to a distant objective creature may be re-issued
+    // while the bot is not closing in. A rejected spline logs a movement warning
+    // each time, so the retry is throttled instead of running every tick.
+    constexpr uint32 BOT_APPROACH_RETRY_MS = 2000;
+
     // How close to the guide's own exploration point a bound area trigger has to
     // be before the bot walks to it and announces entering it, instead of
     // crediting the objective at that point. Quest 62's involvedrelation rows
@@ -979,6 +984,25 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // The chase generator is only reliable over a short distance.
     if (distance > BOT_APPROACH_RANGE)
     {
+        uint32 const now = getMSTime();
+
+        // A rejected spline (a path much longer than the straight line) installs
+        // the point generator without starting it, and MoveTo's de-duplication
+        // would then skip every retry: the bot stands still while its target
+        // stays 150 yd away. Re-issue the move when the distance has not shrunk
+        // since the previous attempt, throttled so a permanently unreachable
+        // target cannot flood the movement log.
+        if (state.ApproachTarget == target->GetGUID()
+            && distance >= state.ApproachDistance - 1.0f
+            && now - state.ApproachRetryMs >= BOT_APPROACH_RETRY_MS)
+        {
+            state.HasMoveTarget = false;
+            state.ApproachRetryMs = now;
+        }
+
+        state.ApproachTarget = target->GetGUID();
+        state.ApproachDistance = distance;
+
         DiagStep(bot, state, std::string("walking to '") + target->GetName() + "' (entry "
             + std::to_string(target->GetEntry()) + ")"
             + (isKillObjective ? std::string() : (" to loot item " + std::to_string(itemId)))
@@ -986,6 +1010,8 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return;
     }
+
+    state.ApproachTarget.Clear();
 
     if (bot->GetVictim() != target)
     {

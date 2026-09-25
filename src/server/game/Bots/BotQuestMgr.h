@@ -92,6 +92,15 @@ private:
         // step that keeps sending the bot back into an effect is skipped.
         uint32 HazardAvoidCount = 0;
 
+        // Approach bookkeeping for the objective creature (patch 0032): the guid
+        // last walked to, the distance seen on that attempt, and when the last
+        // retry was issued. A rejected spline leaves the point generator installed
+        // but motionless, so the move has to be re-issued or the bot stands there
+        // forever.
+        ObjectGuid ApproachTarget;
+        float ApproachDistance = 0.0f;
+        uint32 ApproachRetryMs = 0;
+
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
