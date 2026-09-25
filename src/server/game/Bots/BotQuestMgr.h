@@ -257,6 +257,31 @@ private:
     /// to the rest of the step's handling.
     bool LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId);
 
+    /// Credit an incomplete GAMEOBJECT objective of \a questId by reaching the
+    /// gameobject it names. The faithful path comes first (patch 0031's
+    /// precedent): for the types whose script or whose own `Use` handling credits
+    /// the objective - a goober credits itself inside `GameObject::Use`, a
+    /// questgiver gameobject runs its script - the bot clicks it; if the
+    /// objective is still pending afterwards, it is credited directly with
+    /// `Player::KillCreditGO`, the core helper the goober path itself calls.
+    ///
+    /// @return true while the bot is handling the objective (walking to the
+    /// gameobject or crediting it); false when \a questId has no reachable
+    /// GAMEOBJECT objective, so the caller carries on with the step.
+
+    /// Credit an incomplete TALKTO objective of \a questId ("speak with
+    /// Wrathion"): find the creature the objective names, walk into interaction
+    /// range and credit it with `Player::TalkedToCreature` - the core's own
+    /// helper, which is what a script's `TALK` event and the Dun Morogh/Desolace
+    /// quest scripts call. 630 guide steps / 185 quests are TALKTO objectives,
+    /// and a socket-less bot never sends the interaction that would credit them
+    /// in a client.
+    ///
+    /// @return true while the bot is handling it (walking or crediting); false
+    /// when \a questId has no incomplete TALKTO objective or the NPC is not in
+    /// range, so the caller carries on with the step.
+    bool CreditTalkToObjective(Player* bot, State& state, uint32 questId);
+
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
     /// it serves, so a kill step without an explicit quest falls back to the
