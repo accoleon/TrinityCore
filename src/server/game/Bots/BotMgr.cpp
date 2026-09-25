@@ -18,6 +18,7 @@
 #include "BotMgr.h"
 #include "BotAI.h"
 #include "BotGuideMgr.h"
+#include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "AccountMgr.h"
@@ -124,17 +125,30 @@ void BotMgr::Initialize()
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
 
+    // Load the persisted bot roster and start the auto-login pool. The pool owns
+    // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
+    // disconnect); with both at 0 it stays inactive and the single-bot
+    // `Bot.Test.CharacterName` path below is used instead. The roster itself is
+    // loaded either way, so `.bots list` can report it.
+    sBotPoolMgr->Initialize();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
         TC_LOG_INFO("bots", "Bot framework disabled (Bot.Enabled = 0)");
         return;
     }
 
+    if (sBotPoolMgr->IsActive())
+        return;
+
     TC_LOG_INFO("bots", "Bot framework enabled, spawning test bot...");
     SpawnTestBot();
 }
 
+void BotMgr::Update(uint32 diff)
 {
+    sBotPoolMgr->Update(diff);
+
     // Attach the per-bot AI to every bot that has entered the world. The AI is
     // then ticked by the normal Player::Update() -> Unit::AIUpdateTick() path
     // (see BotAI), while the sessions themselves are driven by
@@ -153,6 +167,10 @@ void BotMgr::Initialize()
 
 void BotMgr::Shutdown()
 {
+    // Stop reconciling first: the logout loop below must not be undone by the
+    // pool logging the bots back in during teardown.
+    sBotPoolMgr->Shutdown();
+
     std::vector<ObjectGuid> guids;
     guids.reserve(_botSessions.size());
     for (auto const& entry : _botSessions)
@@ -288,6 +306,7 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
             result.Guid = entry->Guid;
             result.GameAccountId = entry->AccountId;
             result.BnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(entry->AccountId);
+            sBotPoolMgr->RegisterBot(result.Guid, result.GameAccountId);
             return result;
         }
     }
@@ -312,6 +331,10 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
     result.BnetAccountId = bnetAccountId;
     result.GameAccountName = gameAccountName;
     result.Created = true;
+
+    // Every bot the framework creates joins the persisted roster, so the pool
+    // can find it again without re-deriving the bot set from its account.
+    sBotPoolMgr->RegisterBot(result.Guid, result.GameAccountId);
     return result;
 }
 
@@ -436,6 +459,16 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     sWorld->AddSession(session);
     session->HandleBotPlayerLogin(guid);
 
+    sBotPoolMgr->MarkBotLogin(guid);
+
+    // Log the character name when it is known: `Player` is only available after
+    // the login holder resolves, but the character cache has it already, and a
+    // name is what the pool's own log lines use.
+    std::string botName = guid.ToString();
+    if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(guid))
+        botName = cached->Name;
+
+    TC_LOG_INFO("bots", "Logging in bot '{}' ({}) on account {} ({})", botName, guid.ToString(), gameAccountId, gameAccountName);
     return true;
 }
 
@@ -447,6 +480,8 @@ void BotMgr::LogoutBot(ObjectGuid guid)
 
     WorldSession* session = itr->second;
     _botSessions.erase(itr);
+
+    sBotPoolMgr->MarkBotLogout(guid);
 
     // Persist the questing frontier before the cursor cache is dropped: the
     // throttled writes can lag the live cursor by a tick or two, and a logout
@@ -506,6 +541,11 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
         return false;
     }
 
+    // `.bots login` is how an operator adds a bot to the pool: the character
+    // joins the persisted roster (enabled), which is also what makes the pool
+    // bring it back after an unexpected session loss.
+    sBotPoolMgr->SetBotEnabled(entry->Guid, gameAccountId, true);
+
     if (!LoginBot(gameAccountId, bnetAccountId, bnetEmail, entry->Guid))
     {
         error = Trinity::StringFormat("Failed to log in bot '{}'. See the server log for details.", entry->Name);
@@ -536,6 +576,10 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
         error = Trinity::StringFormat("Bot '{}' is not currently logged in.", entry->Name);
         return false;
     }
+
+    // An explicit logout parks the bot: the roster entry is disabled so the
+    // auto-login pool does not log it straight back in.
+    sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false);
 
     LogoutBot(entry->Guid);
     return true;

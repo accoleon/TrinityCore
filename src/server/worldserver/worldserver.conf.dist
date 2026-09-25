@@ -4413,10 +4413,34 @@ Load.Locales = 1
 # socket-less WorldSession. See AGENTS.md ("Project: bots") for details.
 #
 #    Bot.Enabled
+#        Description: Enable the bot framework and auto-login bots on world
+#                     startup (the Bot.AutoLogin pool, or the single bot named
+#                     by Bot.Test.CharacterName when the pool is inactive).
 #        Default:     0 - (Disabled)
 #                     1 - (Enabled)
 
 Bot.Enabled = 0
+
+#
+#    Bot.AutoLogin.Min / Bot.AutoLogin.Max
+#        Description: Size of the auto-login bot pool. With either option set,
+#                     Bot.Enabled brings up the whole pool instead of the single
+#                     Bot.Test.CharacterName bot:
+#                       * at startup the framework creates bots (random names
+#                         from NameGen.db2, using Bot.Test.Race/Class/Gender/
+#                         UseNPE) until the persisted roster
+#                         (characters.character_bot_roster) holds Min enabled
+#                         bots, then logs in up to Max of them;
+#                       * afterwards it keeps the roster reconciled: an enabled
+#                         bot with no live session is logged in again (relogin
+#                         after a lost session), and a bot the roster disabled
+#                         (`.bots logout`) is logged out and left offline.
+#                     Max = 0 means "no cap" (every enabled bot comes up);
+#                     both 0 leaves the pool inactive.
+#        Default:     0 / 0
+
+Bot.AutoLogin.Min = 0
+Bot.AutoLogin.Max = 0
 
 #
 #    Bot.Test.Email

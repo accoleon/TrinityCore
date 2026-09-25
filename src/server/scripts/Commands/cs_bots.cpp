@@ -24,6 +24,7 @@ EndScriptData */
 
 #include "ScriptMgr.h"
 #include "BotMgr.h"
+#include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -74,6 +75,7 @@ public:
             return false;
         }
 
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is logging in (roster: enabled).", botName));
         return true;
     }
 
@@ -120,6 +122,10 @@ public:
 
     static bool HandleBotsListCommand(ChatHandler* handler)
     {
+        BotPoolStatus const pool = sBotPoolMgr->GetStatus();
+        handler->PSendSysMessage("Bot pool: %s, %u enabled of %u rostered, %u online, %u loading (Bot.AutoLogin.Min = %u, Max = %u).",
+            pool.Active ? "active" : "inactive", pool.Enabled, pool.RosterSize, pool.Online, pool.Pending, pool.Min, pool.Max);
+
         std::vector<BotInfo> bots = sBotMgr->GetBotInfos();
         if (bots.empty())
         {
@@ -146,6 +152,7 @@ public:
             return false;
         }
 
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).", botName));
         return true;
     }
 
