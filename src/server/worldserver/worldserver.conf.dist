@@ -4548,6 +4548,13 @@ Bot.Questing.TurnInTimeout = 180
 Bot.Questing.TurnInRetry = 10
 
 #
+#    Bot.Questing.Debug
+#        Description: Explain, once per step and reason, why a guide step cannot
+#        Default:     0 - (Disabled)
+
+Bot.Questing.Debug = 0
+
+#
 #    Bot.Loot.Enabled
 #        Description: Enable corpse looting for a questing bot (money, items
 #                     and quest credit). 0 disables looting entirely.
