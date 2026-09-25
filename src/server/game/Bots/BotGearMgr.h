@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <array>
 #include <map>
 #include <string>
 #include <vector>
@@ -118,6 +119,21 @@ public:
     /// baseline, else 0.
     uint32 GetGearSpec(Player* bot) const;
 
+
+    /// Whether \a bot may put a second *two*-hander in the off hand: Titan's
+    /// Grip, a Fury warrior from level 14 (the addon's rule - the core's
+    /// `CanTitanGrip` flag is talent-driven and bots never pick talents).
+    bool CanTitanGrip(Player* bot, uint32 specId) const;
+
+    /// Give \a bot the off-hand abilities its class/spec relies on: the core's
+    /// `CanDualWield` / `CanTitanGrip` flags are set by the Dual Wield passive and
+    /// the Titan's Grip talent (`SpellEffects::EffectDualWield` /
+    /// `EffectTitanGrip`), which a bot never learns - it never opens the talent UI
+    /// and neither is a rotation step. Without them `Player::FindEquipSlot`
+    /// refuses the off hand outright, so a Fury warrior or a rogue fights with one
+    /// weapon and the whole off-hand slot is wasted. Idempotent.
+    void EnsureOffHandAbility(Player* bot);
+
 private:
     BotGearMgr() = default;
     ~BotGearMgr() = default;
@@ -128,6 +144,11 @@ private:
     /// Equipment slot for \a proto as the bot would use it, or 0xFF. For rings
     /// and trinkets this picks the weaker of the two slots.
     uint8 GetTargetSlot(Item* item, Player* bot, uint32 specId) const;
+
+    /// NULL_SLOT in the second entry when there is only one. Mirrors the addon's
+    /// `get_slots_by_type` + `GetValidSlots`, including the weapon rules the
+    /// class/spec changes (dual wield, Titan's Grip, the rogue-subtlety and
+    /// enhancement-shaman off-hand-only weapons, thrown in the off hand).
 
     /// Whether \a bot may put a second one-hander in the off hand.
     bool CanDualWield(Player* bot, uint32 specId) const;
