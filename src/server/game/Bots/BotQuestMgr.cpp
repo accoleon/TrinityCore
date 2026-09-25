@@ -411,6 +411,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (AvoidHazards(bot, state))
         return;
 
+    DiagEnterStep(bot, state, step);
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -468,6 +470,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.HazardAvoidCount = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
+    state.DiagEnteredStep = UINT32_MAX;
 
     if (bot->GetVictim())
         bot->AttackStop();
@@ -502,6 +505,17 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
         return;
     }
 
+void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false) || state.DiagEnteredStep == state.Step)
+        return;
+    state.DiagEnteredStep = state.Step;
+
+    // The cursor itself: without this a step that neither fails nor times out
+    // (a `talk`, a `goto` already reached, a silent skip) is invisible.
+    TC_LOG_INFO("bots", "Bot '{}' step {}/{} ({}) quest {} npc {}: {}", bot->GetName(), state.Step,
+        state.Route ? uint32(state.Route->Steps.size()) : 0, ActionName(step.Action), step.QuestId,
+        step.NpcId, step.HasCoordinate() ? DescribeTravelTarget(bot, step) : "no coordinate");
 }
 
 void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason, std::string const& detail)
