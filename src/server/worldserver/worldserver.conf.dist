@@ -4656,6 +4656,13 @@ Bot.Avoid.Hazards = 1
 Bot.Travel.Estimates = 1
 
 #
+#    Bot.Travel.Enabled
+#        Description: Execute the travel mode the estimator picked when starting
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Enabled = 1
+
+#
 #    Bot.Rotation.Enabled
 #        Description: Execute the bot's class ability rotation in combat. The
 #        Default:     1 - (Enabled)

@@ -165,6 +165,10 @@ private:
         uint32 TravelEstimateStep = UINT32_MAX;
         uint32 TravelEstimateMs = 0;
         std::string TravelEstimateKey;
+        // The step the executor already started a travel action for (patch 0051).
+        // A successful hearthstone cast sets its own cooldown, but a failed one
+        // (in combat, an interrupted cast) must not be retried every action tick.
+        uint32 TravelStartedStep = UINT32_MAX;
 
         // Quest-defect ledger (bot_problematic_quests): the step the ledger
         // writes are throttled to, and the reasons already handed to it for that
