@@ -686,6 +686,9 @@ enum CharacterDatabaseStatements : uint32
     // both inserts a new one and counts a known one up.
     CHAR_SEL_BOT_PROBLEMS,
     CHAR_UPS_BOT_PROBLEM,
+    CHAR_SEL_BOT_PROBLEM_LIST,
+    CHAR_SEL_BOT_PROBLEM_EXISTS,
+    CHAR_UPD_BOT_PROBLEM_FIXED,
 
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
     CHAR_SEL_BOT_ROSTER,

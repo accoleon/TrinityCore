@@ -92,6 +92,23 @@ struct BotCreationResult
     bool Ok() const { return !Guid.IsEmpty(); }
 };
 
+/// One row of `bot_problematic_quests` (the quest-defect triage ledger), for
+/// `.bots problems`. `QuestId` + `Reason` (+ the observing bot's race/class) are
+/// the primary key; the rest is context and bookkeeping.
+struct BotQuestProblem
+{
+    uint32 QuestId = 0;
+    std::string Reason;
+    uint8 Race = 0;
+    uint8 BotClass = 0;
+    std::string Detail;
+    std::string GuideKey;
+    uint32 StepIndex = 0;
+    uint32 Occurrences = 0;
+    std::string FirstSeen;
+    std::string LastSeen;
+};
+
 /// Minimal server-side bot framework for TrinityCore master.
 ///
 /// Bots are characters owned by a real (but usually unused) game account that
@@ -227,6 +244,16 @@ public:
     /// BotQuestMgr.cpp), \a detail the human-readable context, \a race /
     /// \a botClass the observing bot (0 = any; the guide's class/race variants
     /// BotQuestMgr at the exits that would otherwise be silent.
+
+    /// Ledger rows, hottest first (`.bots problems`): the open defects, or the
+    /// ones already marked fixed. \a limit caps the rows read.
+    std::vector<BotQuestProblem> GetQuestProblems(bool fixed, uint32 limit);
+
+    /// Mark a ledger row fixed (`.bots problems fix <questId> <reason>`). The row
+    /// also leaves the in-memory known set, so a defect that comes back is a
+    /// *first* sighting again (an error line rather than a debug one).
+    /// @return false with \a error set when no such row exists.
+    bool MarkQuestProblemFixed(uint32 questId, std::string const& reason, std::string& error);
 
     uint32 GetBotCount() const { return uint32(_botSessions.size()); }
 
