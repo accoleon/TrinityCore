@@ -89,6 +89,10 @@ namespace
     // much longer than 30 s on a starter route; give it room before deciding it
     // is stuck.
     constexpr uint32 TURNIN_STEP_TIMEOUT_MS = 180000;
+    // But a turn-in whose objectives are still pending has nothing to do: rewind
+    // to the objective step quickly instead of idling at the giver for the full
+    // travel timeout.
+    constexpr uint32 TURNIN_INCOMPLETE_RETRY_MS = 10000;
 
     // --- Ground-effect avoidance (patch 0012) -----------------------------
 
