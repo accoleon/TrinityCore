@@ -4506,6 +4506,48 @@ Bot.Follow.Distance = 2.0
 Bot.Questing.Enabled = 1
 
 #
+#    Bot.Questing.StepTimeout
+#        Description: Per-step watchdog (in seconds) for a generic step (goto,
+#                     accept, talk, ...). A step that has not advanced in this
+#                     long is skipped so one bad step cannot stall the route.
+#        Default:     30
+
+Bot.Questing.StepTimeout = 30
+
+#
+#    Bot.Questing.KillTimeout
+#        Description: Watchdog (in seconds) for kill/mob/collect steps, which
+#                     need to travel to and fight several creatures.
+#        Default:     240
+
+Bot.Questing.KillTimeout = 240
+
+#
+#    Bot.Questing.ObjectiveTimeout
+#        Description: Watchdog (in seconds) for multi-target `objective`/`complete`
+#                     steps (e.g. extinguishing 8 vineyard fires), which need to
+#                     travel between targets.
+#        Default:     180
+
+Bot.Questing.ObjectiveTimeout = 180
+
+#
+#    Bot.Questing.TurnInTimeout
+#        Default:     180
+
+Bot.Questing.TurnInTimeout = 180
+
+#
+#    Bot.Questing.TurnInRetry
+#        Description: Watchdog (in seconds) for a turn-in whose objectives are
+#                     still pending. There is nothing to do at the giver, so the
+#                     bot rewinds to the quest's objective step after this long
+#                     and tries again, instead of idling for TurnInTimeout.
+#        Default:     10
+
+Bot.Questing.TurnInRetry = 10
+
+#
 #    Bot.Loot.Enabled
 #        Description: Enable corpse looting for a questing bot (money, items
 #                     and quest credit). 0 disables looting entirely.

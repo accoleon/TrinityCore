@@ -275,6 +275,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // *before* hazard avoidance: resting the step budget on every hazard would
     // otherwise let a bot that re-enters an effect reset its own watchdog and
     // never advance (the Northshire Vineyards fire is exactly such a trap).
+
+    {
         return;
     }
 
