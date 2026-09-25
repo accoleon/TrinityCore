@@ -584,9 +584,37 @@ namespace
             if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
 
+            // Neither type below is a bot-side gap, so the detail states what the
+            // *core* is waiting for instead of claiming "no handler": both are
+            // credited by the core itself from the data underneath them, and the
+            // ledger's job is to name which of those did not complete.
+            if (objective.Type == QUEST_OBJECTIVE_CRITERIA_TREE)
             {
+                // The tree's criteria are evaluated by CriteriaHandler (the bot's
+                // own kills/loot/talk/explore advance them) and
+                // QuestObjectiveCriteriaMgr::CompletedObjective then calls
+                // Player::KillCreditCriteriaTreeObjective. Which criterion of the
+                // tree is missing is what to look up in the client data.
+                if (!result.empty())
+                    result += "; ";
+                result += "CRITERIA_TREE objective " + std::to_string(objective.ID)
+                    + " (criteria tree " + std::to_string(objective.ObjectID)
+                    + ") is unmet: the core credits it from the tree, so a criterion of that tree did not complete (no bot-side credit path, by design)";
+                continue;
             }
 
+            if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+            {
+                // The bar is the core's own aggregate over the objectives flagged
+                // QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR
+                // (Player::IsQuestObjectiveProgressBarComplete, consulted by both the
+                // credit path and CanCompleteQuest).
+                if (!result.empty())
+                    result += "; ";
+                result += "PROGRESS_BAR objective " + std::to_string(objective.ID)
+                    + " (OBJECTID " + std::to_string(objective.ObjectID)
+                    + ") is unmet: the core computes it from the objectives flagged PART_OF_PROGRESS_BAR, so one of those did not complete (no bot-side credit path, by design)";
+            }
         }
 
         return result;
