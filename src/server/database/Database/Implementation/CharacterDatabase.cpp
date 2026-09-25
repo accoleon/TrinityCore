@@ -850,6 +850,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
 
+    // Bots (local): the persisted roster. `enabled` is the pool's desired state
+    // for the bot (1 = keep it online, 0 = parked), which keeps an explicit
+    // `.bots logout` from being undone by the auto-login reconcile.
+    PrepareStatement(CHAR_SEL_BOT_ROSTER, "SELECT guid, account_id, enabled FROM character_bot_roster", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPS_BOT_ROSTER, "INSERT INTO character_bot_roster (guid, account_id, enabled) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), enabled = VALUES(enabled)", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGIN, "UPDATE character_bot_roster SET last_login = NOW() WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGOUT, "UPDATE character_bot_roster SET last_logout = NOW() WHERE guid = ?", CONNECTION_ASYNC);
+
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);

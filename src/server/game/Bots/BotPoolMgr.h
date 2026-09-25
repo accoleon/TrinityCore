@@ -1,0 +1,170 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_POOL_MGR_H
+#define TRINITYCORE_BOT_POOL_MGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <string>
+
+/// One persisted roster entry (`characters.character_bot_roster`): a character
+/// the framework knows to be a bot, the game account it logs in on, and whether
+/// the auto-login pool manages it.
+struct BotRosterEntry
+{
+    ObjectGuid Guid;
+    uint32 GameAccountId = 0;
+    bool Enabled = false;
+};
+
+struct BotPoolStatus
+{
+    bool Active = false;
+    uint32 Min = 0;
+    uint32 Max = 0;
+    uint32 RosterSize = 0;
+    uint32 Enabled = 0;
+    uint32 Online = 0;
+    /// Enabled bots the pool asked to log in that have no player yet.
+    uint32 Pending = 0;
+};
+
+/// Persisted bot roster + auto-login pool (roadmap items 5/6).
+///
+/// The roster is the framework's list of bots: per bot character it records the
+/// game account the bot logs in on and whether the pool should keep it online,
+/// so the framework does not have to re-derive "which characters are bots" from
+/// the shared Battle.net account on every start. Bots created by the framework
+/// (`.bots create`, the pool itself) are registered as they are created, and
+/// the existing bot characters of the shared Battle.net account are adopted at
+/// startup, so pre-existing bots appear in the roster without manual SQL.
+///
+/// The pool is a *reconciler*: every few seconds it compares the roster with the
+/// live bot sessions and
+///  * logs in a bot of the desired online set that has no session -- the
+///    relogin-on-disconnect path (a session dropped by the world, a login that
+///    never produced a player, a bot enabled in the DB while the server runs);
+///  * logs out a bot the roster disabled while it was online, so a `.bots
+///    logout` (which writes that state) is never undone by the pool;
+///  * tears down a login that never produced a player and retries it with a
+///    growing backoff, parking the bot after repeated failures so a character
+///    that cannot enter the world does not spin forever.
+///
+/// The desired online set is the first `min(Max, enabled)` bots in roster (guid)
+/// order, which makes the reconcile deterministic: a wanted bot with no session
+/// is logged in, and an enabled bot that is online beyond the set (Max was
+/// lowered, an operator logged one in by hand) is logged out, so `Max` is a hard
+/// cap rather than a target that can overshoot while logins are still loading.
+///
+/// `Bot.AutoLogin.Min`/`Max` size the pool: `Min` bots are created (random
+/// `NameGen.db2` names) while the roster holds fewer enabled bots than that, and
+/// at most `Max` are kept online (`0` = no cap). Both `0` leaves the pool
+/// inactive and keeps the single-bot `Bot.Test.CharacterName` path. `Max` (and
+/// the active flag) are re-read together with the roster, so a `.reload config`
+/// resizes the pool without a restart -- a lower `Max` logs the surplus out, a
+/// higher one brings more bots up -- while `Min`'s creation step only runs at
+/// startup, where creating characters is safe.
+class TC_GAME_API BotPoolMgr
+{
+public:
+    static BotPoolMgr* instance();
+
+    BotPoolMgr(BotPoolMgr const&) = delete;
+    BotPoolMgr(BotPoolMgr&&) = delete;
+    BotPoolMgr& operator=(BotPoolMgr const&) = delete;
+    BotPoolMgr& operator=(BotPoolMgr&&) = delete;
+
+    /// Called once from BotMgr::Initialize(): load the persisted roster, adopt
+    /// the existing bot characters of the shared Battle.net account and, when
+    /// the framework is enabled and `Bot.AutoLogin.Min`/`Max` configure a pool,
+    /// create the missing bots and log in up to `Max` of them.
+    void Initialize();
+    /// Called every world tick from BotMgr::Update(): reconcile the roster with
+    /// the live sessions, and judge the logins the pool issued.
+    void Update(uint32 diff);
+    /// Called on world shutdown: stop reconciling so the teardown logout of
+    /// every bot is not immediately undone.
+    void Shutdown();
+
+    /// Add/refresh a bot in the roster. A bot the framework creates is enabled;
+    /// an entry that already exists keeps its `enabled` flag.
+    void RegisterBot(ObjectGuid guid, uint32 gameAccountId);
+
+    /// Enable (or disable) a bot in the roster, persisting it. Enabling resets
+    /// the pool's retry bookkeeping so the bot is logged in immediately.
+    void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled);
+    bool IsBotEnabled(ObjectGuid guid) const;
+
+    /// Record the login/logout timestamp of a bot in the roster (no-op for a
+    /// character the roster does not know).
+    void MarkBotLogin(ObjectGuid guid);
+    void MarkBotLogout(ObjectGuid guid);
+
+    bool IsActive() const { return _active && !_stopped; }
+    BotPoolStatus GetStatus() const;
+
+private:
+    BotPoolMgr() = default;
+    ~BotPoolMgr() = default;
+
+    struct LoginState
+    {
+        uint32 Failures = 0;
+        /// Milliseconds until the next attempt is allowed (retry backoff).
+        uint32 RetryIn = 0;
+        /// A login was issued by the pool and has not been judged yet.
+        bool Pending = false;
+        /// Milliseconds until that login is judged.
+        uint32 PendingIn = 0;
+    };
+
+    void LoadRoster();
+    void ReadPoolConfig(uint32& min, uint32& max) const;
+    void ReloadPoolConfig();
+    void AdoptExistingBots();
+    void AdoptAccount(uint32 gameAccountId, uint32& adopted);
+    void EnsureMinimumRoster();
+    void StartPool();
+    void Reconcile();
+    bool AttemptLogin(BotRosterEntry const& entry);
+    void RecordLoginFailure(ObjectGuid guid, LoginState& state, std::string const& reason);
+    void ParkBot(ObjectGuid guid, std::string const& reason);
+    void WriteRosterRow(BotRosterEntry const& entry);
+    bool ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const;
+    uint32 CountEnabled() const;
+    uint32 CountOnlineEnabled() const;
+    uint32 CountPendingLogins() const;
+    uint32 TargetOnline() const;
+
+    /// Persisted roster, mirroring `character_bot_roster` (ordered by guid, so
+    /// every pass works in a stable order).
+    std::map<ObjectGuid, BotRosterEntry> _roster;
+    /// Retry bookkeeping per bot the pool tried to log in.
+    std::map<ObjectGuid, LoginState> _logins;
+    uint32 _min = 0;
+    uint32 _max = 0;
+    bool _active = false;
+    bool _stopped = false;
+    uint32 _reconcileTimer = 0;
+    uint32 _reloadTimer = 0;
+};
+
+#define sBotPoolMgr BotPoolMgr::instance()
+
+#endif // TRINITYCORE_BOT_POOL_MGR_H

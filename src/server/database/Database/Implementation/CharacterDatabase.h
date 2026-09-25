@@ -681,6 +681,12 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_BOT_ROUTE,
     CHAR_REP_CHARACTER_BOT_ROUTE,
 
+    // Bots (local): persisted bot roster (the auto-login pool's list of bots)
+    CHAR_SEL_BOT_ROSTER,
+    CHAR_UPS_BOT_ROSTER,
+    CHAR_UPD_BOT_ROSTER_LOGIN,
+    CHAR_UPD_BOT_ROSTER_LOGOUT,
+
     // Bots (local): compiled guide routes (M2)
     CHAR_SEL_BOT_GUIDE_MAP,
     CHAR_SEL_BOT_GUIDE_STEPS,

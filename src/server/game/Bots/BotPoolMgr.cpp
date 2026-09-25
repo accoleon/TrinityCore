@@ -1,0 +1,578 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotPoolMgr.h"
+#include "BotMgr.h"
+#include "BattlenetAccountMgr.h"
+#include "CharacterCache.h"
+#include "Config.h"
+#include "DatabaseEnv.h"
+#include "Log.h"
+#include "StringFormat.h"
+#include "WorldSession.h"
+#include <algorithm>
+#include <ranges>
+#include <vector>
+
+namespace
+{
+    /// How often the roster is compared with the live bot sessions.
+    constexpr uint32 RECONCILE_INTERVAL_MS = 5000;
+    /// How often the persisted roster is re-read, so a row enabled/disabled in
+    /// the DB (or by `.bots login`/`logout`) is honoured without a restart.
+    constexpr uint32 ROSTER_RELOAD_MS = 30000;
+    /// How long a login issued by the pool may take before it is judged. A bot
+    /// login resolves its query holder in the next world tick, so this only ever
+    /// expires for a login that cannot produce a player (e.g. a character whose
+    /// row disappeared).
+    constexpr uint32 LOGIN_GRACE_MS = 30000;
+    /// Base retry delay; scaled by the failure count up to MAX_LOGIN_BACKOFF.
+    constexpr uint32 LOGIN_RETRY_MS = 15000;
+    constexpr uint32 MAX_LOGIN_BACKOFF = 8;
+    /// Failed logins before a bot is parked (disabled) instead of retried.
+    constexpr uint32 MAX_LOGIN_FAILURES = 6;
+
+    /// Character name of a bot, for logging (the guid when it is unknown).
+    std::string BotName(ObjectGuid guid)
+    {
+        if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid))
+            return entry->Name;
+
+        return guid.ToString();
+    }
+}
+
+BotPoolMgr* BotPoolMgr::instance()
+{
+    static BotPoolMgr instance;
+    return &instance;
+}
+
+void BotPoolMgr::Initialize()
+{
+    _stopped = false;
+
+    // The roster is loaded even when the framework is off: `.bots login` can put
+    // a bot in the world either way, and `.bots list` reports the pool state.
+    LoadRoster();
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
+        return;
+
+    ReadPoolConfig(_min, _max);
+    _active = _min > 0 || _max > 0;
+
+    // Bots created before the roster existed (or outside the framework) are
+    // picked up from the shared Battle.net account, so no manual SQL is needed.
+    AdoptExistingBots();
+
+    if (!_active)
+    {
+        TC_LOG_INFO("bots", "Bot pool inactive (Bot.AutoLogin.Min = 0, Max = 0); roster holds {} bot(s)", _roster.size());
+        return;
+    }
+
+    TC_LOG_INFO("bots", "Bot pool enabled (Bot.AutoLogin.Min = {}, Max = {}); roster holds {} bot(s)",
+        _min, _max, _roster.size());
+
+    EnsureMinimumRoster();
+    StartPool();
+}
+
+void BotPoolMgr::Update(uint32 diff)
+{
+    if (_stopped)
+        return;
+
+    if (_active)
+    {
+        if (_reconcileTimer <= diff)
+        {
+            _reconcileTimer = RECONCILE_INTERVAL_MS;
+            Reconcile();
+        }
+        else
+            _reconcileTimer -= diff;
+    }
+
+    if (_reloadTimer <= diff)
+    {
+        _reloadTimer = ROSTER_RELOAD_MS;
+        LoadRoster();
+        ReloadPoolConfig();
+    }
+    else
+        _reloadTimer -= diff;
+
+    // Pace the retries and collect the logins whose grace expired. The GUIDs are
+    // collected first because judging one may insert into _logins.
+    std::vector<ObjectGuid> expired;
+    for (auto& [guid, state] : _logins)
+    {
+        if (state.RetryIn)
+            state.RetryIn = state.RetryIn > diff ? state.RetryIn - diff : 0;
+
+        if (!state.Pending)
+            continue;
+
+        // The bot made it into the world: there is nothing left to judge, and the
+        // "loading" count in `.bots list` drops as soon as the player is there
+        // instead of lingering for the whole grace window.
+        if (sBotMgr->IsBotLoggedIn(guid))
+        {
+            state.Pending = false;
+            state.Failures = 0;
+            continue;
+        }
+
+        state.PendingIn = state.PendingIn > diff ? state.PendingIn - diff : 0;
+        if (!state.PendingIn)
+        {
+            state.Pending = false;
+            expired.push_back(guid);
+        }
+    }
+
+    for (ObjectGuid const& guid : expired)
+    {
+        auto itr = _logins.find(guid);
+        if (itr == _logins.end())
+            continue;
+
+        if (sBotMgr->IsBotLoggedIn(guid))
+            itr->second.Failures = 0;
+        else
+            RecordLoginFailure(guid, itr->second, "the login did not produce a player");
+    }
+}
+
+void BotPoolMgr::Shutdown()
+{
+    _stopped = true;
+}
+
+void BotPoolMgr::ReadPoolConfig(uint32& min, uint32& max) const
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
+    {
+        min = 0;
+        max = 0;
+        return;
+    }
+
+    min = uint32(sConfigMgr->GetIntDefault("Bot.AutoLogin.Min", 0));
+    max = uint32(sConfigMgr->GetIntDefault("Bot.AutoLogin.Max", 0));
+}
+
+void BotPoolMgr::ReloadPoolConfig()
+{
+    uint32 min = 0;
+    uint32 max = 0;
+    ReadPoolConfig(min, max);
+    if (min == _min && max == _max)
+        return;
+
+    TC_LOG_INFO("bots", "Bot pool resized: Bot.AutoLogin.Min {} -> {}, Max {} -> {}",
+        _min, min, _max, max);
+    _min = min;
+    _max = max;
+    _active = _min > 0 || _max > 0;
+
+    // `Min` is only acted on where the pool creates bots (startup); a larger Min
+    // reached by a config reload is reported instead of silently ignored.
+    if (_active && _min > CountEnabled())
+        TC_LOG_INFO("bots", "Bot pool is {} enabled bot(s) short of Bot.AutoLogin.Min = {}; the missing bots are created at the next startup",
+            _min - CountEnabled(), _min);
+}
+
+void BotPoolMgr::LoadRoster()
+{
+    _roster.clear();
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER);
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+
+            BotRosterEntry entry;
+            entry.Guid = ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64());
+            entry.GameAccountId = fields[1].GetUInt32();
+            entry.Enabled = fields[2].GetUInt8() != 0;
+
+            _roster[entry.Guid] = entry;
+        } while (result->NextRow());
+    }
+
+    // Drop the retry bookkeeping of bots that left the roster.
+    for (auto itr = _logins.begin(); itr != _logins.end();)
+    {
+        if (_roster.find(itr->first) == _roster.end())
+            itr = _logins.erase(itr);
+        else
+            ++itr;
+    }
+}
+
+void BotPoolMgr::AdoptExistingBots()
+{
+    // Bots live on dedicated game accounts under the shared Battle.net account
+    // (Bot.Test.Email). Every character of those accounts that the roster does
+    // not know yet becomes a pool member.
+    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    uint32 const bnetAccountId = Battlenet::AccountMgr::GetId(email);
+    if (!bnetAccountId)
+        return;
+
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_BNET_GAME_ACCOUNT_LIST_SMALL);
+    stmt->setString(0, email);
+
+    PreparedQueryResult accounts = LoginDatabase.Query(stmt);
+    if (!accounts)
+        return;
+
+    uint32 adopted = 0;
+    do
+    {
+        AdoptAccount((*accounts)[0].GetUInt32(), adopted);
+    } while (accounts->NextRow());
+
+    if (adopted)
+        TC_LOG_INFO("bots", "Bot pool adopted {} existing bot character(s) from '{}' into the roster", adopted, email);
+}
+
+void BotPoolMgr::AdoptAccount(uint32 gameAccountId, uint32& adopted)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHAR_GUID_NAME_BY_ACC);
+    stmt->setUInt32(0, gameAccountId);
+
+    PreparedQueryResult rows = CharacterDatabase.Query(stmt);
+    if (!rows)
+        return;
+
+    do
+    {
+        ObjectGuid guid = ObjectGuid::Create<HighGuid::Player>((*rows)[0].GetUInt64());
+        if (_roster.find(guid) != _roster.end())
+            continue;
+
+        // A deleted character keeps its row until it is purged: skip it.
+        CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(guid);
+        if (!cached || cached->IsDeleted)
+            continue;
+
+        RegisterBot(guid, gameAccountId);
+        ++adopted;
+    } while (rows->NextRow());
+}
+
+void BotPoolMgr::EnsureMinimumRoster()
+{
+    if (!_min)
+        return;
+
+    uint8 const race = uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN));
+    uint8 const charClass = uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR));
+    uint8 const gender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
+    bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+
+    for (uint32 count = CountEnabled(); count < _min; ++count)
+    {
+        std::string const name = sBotMgr->GenerateBotName(race, gender);
+        if (name.empty())
+        {
+            TC_LOG_ERROR("bots", "Bot pool cannot reach Bot.AutoLogin.Min = {}: no free random name for race {} gender {}",
+                _min, race, gender);
+            return;
+        }
+
+        std::string error;
+        BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error);
+        if (!result.Ok())
+        {
+            TC_LOG_ERROR("bots", "Bot pool could not create bot '{}' (Bot.AutoLogin.Min = {}): {}", name, _min, error);
+            return;
+        }
+
+        TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) to reach Bot.AutoLogin.Min = {}",
+            name, result.Guid.ToString(), result.GameAccountName, _min);
+    }
+}
+
+void BotPoolMgr::StartPool()
+{
+    uint32 const target = TargetOnline();
+    uint32 index = 0;
+    uint32 started = 0;
+
+    for (auto const& [guid, entry] : _roster)
+    {
+        if (!entry.Enabled)
+            continue;
+
+        if (index++ >= target)
+            break;
+
+        if (sBotMgr->IsBotLoggedIn(guid) || AttemptLogin(entry))
+            ++started;
+    }
+
+    TC_LOG_INFO("bots", "Bot pool brought {} of {} bot(s) online at startup", started, target);
+}
+
+void BotPoolMgr::Reconcile()
+{
+    // The roster disabled a bot that is still online: log it out. `.bots logout`
+    // persists exactly this state, so the pool never fights an administrative
+    // logout (or a bot parked after repeated login failures).
+    for (auto const& entry : std::ranges::views::values(_roster))
+    {
+        {
+            TC_LOG_INFO("bots", "Bot '{}' is disabled in the roster but online; logging it out", BotName(entry.Guid));
+            sBotMgr->LogoutBot(entry.Guid);
+        }
+    }
+
+    if (!_active)
+        return;
+
+    // The pool's desired online set is the first TargetOnline() enabled bots in
+    // roster (guid) order. Working from that set instead of "is the count right"
+    // keeps the reconcile deterministic: it cannot oscillate between logging a
+    // bot in and out, and a session that exists but has no player yet (the login
+    // is still loading) is already accounted for because the bot is in the set.
+    uint32 const target = TargetOnline();
+    uint32 index = 0;
+
+    for (auto const& [guid, entry] : _roster)
+    {
+            continue;
+
+
+        if (withinCap)
+        {
+            // Relogin on disconnect: an enabled bot of the desired set with no
+            // live session is logged in again (also how a bot enabled in the DB
+            // while the server runs is brought up).
+            if (sBotMgr->IsBotLoggedIn(guid))
+                continue;
+
+            auto itr = _logins.find(guid);
+            if (itr != _logins.end() && (itr->second.Pending || itr->second.RetryIn))
+                continue;
+
+            AttemptLogin(entry);
+        }
+        else if (sBotMgr->IsBotLoggedIn(guid))
+        {
+            // Max is a hard cap: a bot beyond it is logged out (Max was lowered,
+            // or an operator logged in a higher-guid bot by hand).
+            TC_LOG_INFO("bots", "Bot '{}' is online beyond Bot.AutoLogin.Max = {}; logging it out",
+                BotName(guid), _max);
+            sBotMgr->LogoutBot(guid);
+        }
+    }
+}
+
+bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
+{
+    uint32 bnetAccountId = 0;
+    std::string bnetEmail;
+    if (!ResolveAccountIds(entry.GameAccountId, bnetAccountId, bnetEmail))
+    {
+        TC_LOG_ERROR("bots", "Bot '{}' uses game account {} which is not linked to a Battle.net account; parking it",
+            BotName(entry.Guid), entry.GameAccountId);
+        ParkBot(entry.Guid, "no Battle.net account");
+        return false;
+    }
+
+    LoginState& state = _logins[entry.Guid];
+    state.Pending = true;
+    state.PendingIn = LOGIN_GRACE_MS;
+
+    if (!sBotMgr->LoginBot(entry.GameAccountId, bnetAccountId, bnetEmail, entry.Guid))
+    {
+        state.Pending = false;
+        RecordLoginFailure(entry.Guid, state, "the login was refused");
+        return false;
+    }
+
+    return true;
+}
+
+void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::string const& reason)
+{
+    ++state.Failures;
+    state.RetryIn = LOGIN_RETRY_MS * std::min(state.Failures, MAX_LOGIN_BACKOFF);
+
+    // A login that never produced a player still has a session in the world
+    // session map: tear it down so the next attempt starts clean.
+    if (sBotMgr->GetBotSession(guid) && !sBotMgr->IsBotLoggedIn(guid))
+        sBotMgr->LogoutBot(guid);
+
+    if (state.Failures >= MAX_LOGIN_FAILURES)
+    {
+        TC_LOG_ERROR("bots", "Bot '{}' could not be brought online in {} attempt(s) ({}); parking it",
+            BotName(guid), state.Failures, reason);
+        ParkBot(guid, reason);
+        return;
+    }
+
+    TC_LOG_ERROR("bots", "Bot '{}' login attempt {} failed ({}); retrying in {} s",
+        BotName(guid), state.Failures, reason, state.RetryIn / 1000);
+}
+
+void BotPoolMgr::ParkBot(ObjectGuid guid, std::string const& reason)
+{
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
+        return;
+
+    TC_LOG_INFO("bots", "Bot '{}' parked, the pool will not log it in again: {}", BotName(guid), reason);
+    SetBotEnabled(guid, itr->second.GameAccountId, false);
+}
+
+void BotPoolMgr::RegisterBot(ObjectGuid guid, uint32 gameAccountId)
+{
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
+    {
+        BotRosterEntry entry;
+        entry.Guid = guid;
+        entry.GameAccountId = gameAccountId;
+        // A bot the framework created is a pool member.
+        entry.Enabled = true;
+        itr = _roster.emplace(guid, entry).first;
+    }
+    else if (gameAccountId)
+        itr->second.GameAccountId = gameAccountId;
+
+    WriteRosterRow(itr->second);
+}
+
+void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled)
+{
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
+    {
+        BotRosterEntry entry;
+        entry.Guid = guid;
+        entry.GameAccountId = gameAccountId;
+        entry.Enabled = enabled;
+        itr = _roster.emplace(guid, entry).first;
+    }
+    else
+    {
+        if (gameAccountId)
+            itr->second.GameAccountId = gameAccountId;
+
+        itr->second.Enabled = enabled;
+    }
+
+    if (enabled)
+        _logins[guid] = LoginState{};   // a fresh, immediate attempt
+
+    WriteRosterRow(itr->second);
+}
+
+bool BotPoolMgr::IsBotEnabled(ObjectGuid guid) const
+{
+    auto itr = _roster.find(guid);
+    return itr != _roster.end() && itr->second.Enabled;
+}
+
+void BotPoolMgr::MarkBotLogin(ObjectGuid guid)
+{
+    if (_roster.find(guid) == _roster.end())
+        return;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGIN);
+    stmt->setUInt64(0, guid.GetCounter());
+    CharacterDatabase.Execute(stmt);
+}
+
+void BotPoolMgr::MarkBotLogout(ObjectGuid guid)
+{
+    if (_roster.find(guid) == _roster.end())
+        return;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGOUT);
+    stmt->setUInt64(0, guid.GetCounter());
+    CharacterDatabase.Execute(stmt);
+}
+
+void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
+{
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_ROSTER);
+    stmt->setUInt64(0, entry.Guid.GetCounter());
+    stmt->setUInt32(1, entry.GameAccountId);
+    stmt->setUInt8(2, entry.Enabled ? 1 : 0);
+    CharacterDatabase.Execute(stmt);
+}
+
+bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const
+{
+    bnetAccountId = Battlenet::AccountMgr::GetIdByGameAccount(gameAccountId);
+    if (!bnetAccountId)
+        return false;
+
+    return Battlenet::AccountMgr::GetName(bnetAccountId, bnetEmail);
+}
+
+uint32 BotPoolMgr::CountEnabled() const
+{
+    return uint32(std::ranges::count_if(_roster, [](auto const& entry) { return entry.second.Enabled; }));
+}
+
+uint32 BotPoolMgr::CountOnlineEnabled() const
+{
+    return uint32(std::ranges::count_if(_roster, [](auto const& entry)
+    {
+        return entry.second.Enabled && sBotMgr->IsBotLoggedIn(entry.first);
+    }));
+}
+
+uint32 BotPoolMgr::CountPendingLogins() const
+{
+    return uint32(std::ranges::count_if(_logins, [this](auto const& entry)
+    {
+        return entry.second.Pending && IsBotEnabled(entry.first);
+    }));
+}
+
+uint32 BotPoolMgr::TargetOnline() const
+{
+    uint32 const enabled = CountEnabled();
+    if (!_max)
+        return enabled;
+
+    return std::min(_max, enabled);
+}
+
+BotPoolStatus BotPoolMgr::GetStatus() const
+{
+    BotPoolStatus status;
+    status.Active = IsActive();
+    status.Min = _min;
+    status.Max = _max;
+    status.RosterSize = uint32(_roster.size());
+    status.Enabled = CountEnabled();
+    status.Online = CountOnlineEnabled();
+    status.Pending = CountPendingLogins();
+    return status;
+}
