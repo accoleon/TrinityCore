@@ -124,6 +124,11 @@ private:
     void MoveTo(Player* bot, State& state, float x, float y, float z);
 
     /// Log why the current step cannot proceed (Bot.Questing.Debug, once per
+    /// step + reason). `detail` is appended to the line but is not part of the
+    /// throttle key, so it may carry a value that changes every retry (e.g. the
+    /// remaining travel distance). Purely diagnostic; never changes behaviour.
+    void DiagStep(Player* bot, State& state, std::string const& reason,
+        std::string const& detail = std::string());
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);

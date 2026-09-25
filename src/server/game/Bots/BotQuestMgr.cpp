@@ -504,11 +504,15 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
 
 }
 
+void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason, std::string const& detail)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
         return;
 
     // The controller retries the current step every ACTION_INTERVAL_MS, so log
+    // each distinct reason once per step. Only `reason` is the throttle key:
+    // callers must keep it stable and put anything that changes while the step
+    // retries (e.g. a shrinking travel distance) into `detail`.
     if (state.DiagStepIndex == state.Step && state.DiagReason == reason)
         return;
     state.DiagStepIndex = state.Step;
@@ -517,6 +521,9 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     BotGuideStep const* step = (state.Route && state.Step < state.Route->Steps.size())
         ? &state.Route->Steps[state.Step] : nullptr;
 
+    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: {}{}", bot->GetName(), state.Step,
+        step ? ActionName(step->Action) : "?", step ? step->QuestId : 0, reason,
+        detail.empty() ? "" : (" (" + detail + ")"));
 }
 
 void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
