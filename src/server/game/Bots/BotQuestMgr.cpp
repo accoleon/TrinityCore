@@ -1369,6 +1369,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.GameObjectTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
+    state.ObjectiveCreditStalled = false;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -1723,6 +1724,11 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
 
         return false;
 
+    // The core already refused to credit this objective for this step: repeating
+    // the interaction would not change that (see State::ObjectiveCreditStalled).
+    if (state.ObjectiveCreditStalled)
+        return false;
+
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest)
         return false;
@@ -1775,6 +1781,21 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // path) or run a script that did.
     if (GetQuestObjectiveTotal(bot, questId) == before)
     {
+
+        // Still nothing: the core refuses the credit (the objective is sequenced
+        // behind an incomplete one, or not completable yet). The bot has done
+        // everything this step can do, so stop re-using the gameobject every tick
+        // and let the step finish - the turn-in of a quest still blocked by the
+        // objective rewinds to it as usual.
+        if (GetQuestObjectiveTotal(bot, questId) == before)
+        {
+            state.ObjectiveCreditStalled = true;
+            TC_LOG_INFO("bots", "Bot '{}' gave up on gameobject objective of quest {} (entry {}) for this step",
+                bot->GetName(), questId, goEntry);
+            DiagStep(bot, state, "gameobject " + std::to_string(goEntry) + " credited nothing for quest "
+                + std::to_string(questId) + " (objective sequenced or not completable)");
+            return false;
+        }
     }
 
     return true;
@@ -1787,6 +1808,10 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
 
     uint32 npcEntry = 0;
     if (!FindIncompleteTalkToObjective(bot, questId, npcEntry))
+        return false;
+
+    // Already tried and refused for this step (see State::ObjectiveCreditStalled).
+    if (state.ObjectiveCreditStalled)
         return false;
 
     Creature* npc = bot->FindNearestCreature(npcEntry, BOT_NPC_SEARCH_RANGE, true);
@@ -1812,9 +1837,23 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
 
     // The core's own credit call for a TALKTO objective, which is what a client's
     // interaction ends up doing (a quest script's TALK event calls exactly this).
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
     TC_LOG_INFO("bots", "Bot '{}' talked to '{}' (entry {}) for quest {}",
         bot->GetName(), npc->GetName(), npcEntry, questId);
     bot->TalkedToCreature(npcEntry, npc->GetGUID());
+
+    // The core credited nothing (the objective is sequenced behind an incomplete
+    // one, or not completable yet): do not repeat the talk every tick.
+    if (GetQuestObjectiveTotal(bot, questId) == before)
+    {
+        state.ObjectiveCreditStalled = true;
+        TC_LOG_INFO("bots", "Bot '{}' gave up on talk objective of quest {} (entry {}) for this step",
+            bot->GetName(), questId, npcEntry);
+        DiagStep(bot, state, "talking to " + std::to_string(npcEntry) + " credited nothing for quest "
+            + std::to_string(questId) + " (objective sequenced or not completable)");
+        return false;
+    }
+
     return true;
 }
 

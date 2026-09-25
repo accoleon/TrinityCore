@@ -118,6 +118,16 @@ private:
         float ApproachDistance = 0.0f;
         uint32 ApproachRetryMs = 0;
 
+        // Objective credit (patches 0046/0047). When the core credits nothing
+        // for a gameobject use or a talk - the objective is sequenced behind an
+        // incomplete one, or not completable yet - re-issuing the interaction
+        // every action tick would repeat it four times a second for the whole
+        // step budget and bury the log. The first refused credit marks the step:
+        // the route moves on (the step's own watchdog would have done the same
+        // far later), and a quest the objective still blocks is rewound from its
+        // turn-in as usual. Cleared by Advance.
+        bool ObjectiveCreditStalled = false;
+
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
