@@ -105,6 +105,18 @@ public:
     /// The `Bot.Travel.Estimates` gate for the guide hook.
     bool EstimatesEnabled() const;
 
+    /// The `Bot.Travel.Enabled` gate for the executor.
+    bool TravelEnabled() const;
+
+    ///
+    ///
+    /// Returns true when the cast was started, and fills \a summary with the
+    /// one-line decision for the log (`hearth 75 s beats walk 1780 s (...)`) or
+    /// an empty line when the mode is not worth it. A caller that gets true must
+    /// forget its current move target: the bot is about to be teleported to its
+    /// homebind, from where the destination is a different walk.
+    bool TryStartTravel(Player* bot, BotTravelEstimate const& estimate, std::string& summary);
+
 private:
     BotTravelMgr() = default;
     ~BotTravelMgr() = default;

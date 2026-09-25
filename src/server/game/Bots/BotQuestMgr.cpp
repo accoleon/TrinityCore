@@ -1121,6 +1121,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // A cast or channel in flight must not be disturbed by this controller: a
+    // spell with the Movement interrupt flag - the hearthstone the travel
+    // executor starts (patch 0051), and the guide's quest-item use (patch 0015) -
+    // is cancelled the moment the caster starts moving, so the walk below (and a
+    // hazard-avoid step) has to wait the cast out. That is at most the spell's
+    // cast time (10 s for the hearthstone), far inside every step budget.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return;
+
     // Ground hazards (standing fires, etc.) take precedence over the current
     // step: walk out of the effect before trying to do anything else.
     if (AvoidHazards(bot, state))
@@ -1129,7 +1138,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     DiagEnterStep(bot, state, step);
 
     // Price the step's travel target (estimation only, patch 0043): the same
+    // place the step-entry diagnostic above reports the guide point from. It also
+    // runs the travel executor, which may start a hearthstone cast - a spell with
+    // the Movement interrupt flag, so the step's own action (a walk, an attack)
+    // must not run in the same tick: it would cancel the cast before it finishes.
     LogTravelEstimate(bot, state, step);
+
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return;
 
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
@@ -1427,6 +1443,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.DiagEnteredStep = UINT32_MAX;
     state.TravelEstimateStep = UINT32_MAX;
     state.TravelEstimateKey.clear();
+    state.TravelStartedStep = UINT32_MAX;
     state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
     if (bot->GetVictim())
@@ -1541,6 +1558,9 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
 
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
 {
+    bool const estimateEnabled = sConfigMgr->GetBoolDefault("Bot.Travel.Estimates", true);
+    bool const travelEnabled = sBotTravelMgr->TravelEnabled();
+    if (!estimateEnabled && !travelEnabled)
         return;
 
     // The controller retries the step every ACTION_INTERVAL_MS, so a step is
@@ -1561,13 +1581,23 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
 
+    WorldLocation const dest(bot->GetMapId(), x, y, z);
 
     // Throttle key: the step, the destination and the per-mode availability,
     // never the prices. A step entry therefore logs its estimate once, and again
     // only when a mode becomes (un)available - e.g. when a hearthstone cooldown
     // runs out - while the prices shrinking as the bot walks are not news.
     std::string const key = std::to_string(state.Step) + "|" + estimate.ThrottleKey();
+    if (estimateEnabled && state.TravelEstimateKey != key)
+    {
+        state.TravelEstimateKey = key;
+        TC_LOG_DEBUG("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, estimate.Describe());
+    }
+
         return;
+
+    std::string summary;
+
 
 }
 

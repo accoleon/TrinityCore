@@ -18,12 +18,14 @@
 #include "BotTravelMgr.h"
 #include "Config.h"
 #include "Duration.h"
+#include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
 #include "PathGenerator.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "Spell.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "Timer.h"
@@ -69,6 +71,13 @@ namespace
     /// a few steps is pure waste, so the mode is dropped below this gain.
     constexpr float HEARTH_MIN_GAIN_YD = 100.0f;
 
+    /// Seconds the hearthstone has to beat the best no-action mode by before the
+    /// executor spends it. Zygor's 55 s price already keeps a hearth from winning
+    /// a short hop; this is the executor's own margin on top, because a hearth
+    /// costs a 30 minute cooldown: a saving of a few seconds is not worth having
+    /// no hearthstone when the next guide step really needs one.
+    constexpr float HEARTH_EXECUTE_SAVING_SECONDS = 60.0f;
+
     /// The note of a mode priced off a fallback great-circle distance.
     constexpr char const* APPROX_NOTE = "approx: great-circle distance, no mmaps path";
 
@@ -112,6 +121,62 @@ void BotTravelMgr::Load()
 bool BotTravelMgr::EstimatesEnabled() const
 {
     return sConfigMgr->GetBoolDefault("Bot.Travel.Estimates", true);
+}
+
+bool BotTravelMgr::TravelEnabled() const
+{
+    return sConfigMgr->GetBoolDefault("Bot.Travel.Enabled", true);
+}
+
+bool BotTravelMgr::TryStartTravel(Player* bot, BotTravelEstimate const& estimate, std::string& summary)
+{
+    summary.clear();
+
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
+        return false;
+
+    // The baseline a teleport has to beat: the walk, which is what the movement
+    // generators do anyway and needs no action from the bot. The mount estimate
+    // is deliberately *not* part of the baseline: bots own no mount, so a mount
+    // the bot cannot summon must not talk the executor out of a hearthstone the
+    // bot really could cast (the mount estimate is the "if it were mounted"
+    // figure - see the class comment; the mounting slice makes it a real mode).
+    if (!estimate.Walk.IsReady())
+        return false;                       // nothing priced (a cross-map destination, ...)
+
+    if (!estimate.Hearth.IsReady() || estimate.Hearth.Seconds + HEARTH_EXECUTE_SAVING_SECONDS > estimate.Walk.Seconds)
+        return false;
+
+    // A cast-time spell with the Movement interrupt flag does not survive the
+    // bot's own walk, and the hearthstone's charge is spent when the cast
+    // *starts*: a cast begun mid-walk burns the charge and teleports nobody
+    // (observed live - the charge row appeared while the bot stayed put). So the
+    // walk is stopped first and the cast is started on a later tick, once the bot
+    // is standing still; the caller's once-per-step guard is not armed, so the
+    // attempt is repeated until it lands.
+    if (bot->isMoving())
+    {
+        bot->StopMoving();
+        return false;
+    }
+
+    // Cast the spell the item's on-use triggers. The bot must carry the item
+    // (checked above) and the spell history must be ready, which in this dataset
+    // means the hearthstone's *charge* category has a charge left - live evidence:
+    // a successful cast wrote two `character_spell_charges` rows (category 2309,
+    // 25 min recharge each) for the bot. The estimate gates on the same
+    // `SpellHistory::IsReady` the cast itself enforces, so a charge the bot does
+    // not have is reported as `recharging` instead of failing the cast.
+    SpellCastResult const result = bot->CastSpell(bot, HEARTHSTONE_SPELL_ID);
+    if (result != SPELL_CAST_OK)
+    {
+        TC_LOG_DEBUG("bots", "Bot '{}' hearthstone cast failed with result {}", bot->GetName(), uint32(result));
+        return false;
+    }
+
+    summary = fmt::format("hearth {} s beats walk {} s ({})",
+        uint32(estimate.Hearth.Seconds + 0.5f), uint32(estimate.Walk.Seconds + 0.5f), estimate.Hearth.Note);
+    return true;
 }
 
 float BotTravelMgr::MeasurePathLength(Player* bot, float srcX, float srcY, float srcZ, WorldLocation const& dest,
@@ -207,8 +272,28 @@ float BotTravelMgr::MeasurePathLength(Player* bot, float srcX, float srcY, float
     }
     else if (SpellInfo const* hearthInfo = sSpellMgr->GetSpellInfo(HEARTHSTONE_SPELL_ID, DIFFICULTY_NONE))
     {
+        // The core's own readiness test for the item's use, not
+        // `GetRemainingCooldown` alone: the hearthstone's 30 minute cooldown
+        // lives on the *item* (`ItemEffect`), so a spell-only lookup reported
+        // "ready" while the cast kept being refused with `SPELL_FAILED_NOT_READY`
+        // (observed live). `BotTravelMgr::TryStartTravel` starts the same
+        // item-based cast, so the two agree.
+        if (!bot->GetSpellHistory()->IsReady(hearthInfo, HEARTHSTONE_ITEM_ID))
         {
+            // Name the mechanism: this dataset's hearthstone is *charge* based
+            // (`ChargeCategoryId` + `MaxCharges`), so the spell history reports no
+            // cooldown at all while its charges are spent - a cooldown-only test
+            // called it ready and the cast was refused with SPELL_FAILED_NOT_READY
+            // (`IsReady` is what `Spell::CheckCast` itself asks).
+            Milliseconds const remaining = bot->GetSpellHistory()->GetRemainingCooldown(hearthInfo);
             estimate.Hearth.State = BotTravelState::OnCooldown;
+            if (!bot->GetSpellHistory()->HasCharge(hearthInfo->ChargeCategoryId))
+                estimate.Hearth.Note = "recharging";
+            else if (remaining > Milliseconds::zero() && remaining != Milliseconds::max())
+                estimate.Hearth.Note = "on cooldown "
+                    + std::to_string(uint32(std::chrono::duration_cast<std::chrono::seconds>(remaining).count())) + " s";
+            else
+                estimate.Hearth.Note = "not ready";
         }
         else if (!destOnBotMap || homebind.GetMapId() != bot->GetMapId())
         {
