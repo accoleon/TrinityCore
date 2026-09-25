@@ -132,6 +132,11 @@ private:
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
 
+        // Phases this step put the bot into to reach a target whose every spawn is
+        // in a non-default phase (patch 0056). Removed by Advance, so a step's
+        // phasing does not leak into the next one.
+        std::vector<uint32> AddedPhases;
+
         // Turn-in retry (patch 0015): a turn-in whose objectives are still
         // pending is rewound to the quest's objective step instead of being
         // skipped forever.
@@ -282,6 +287,16 @@ private:
     /// @return true while the bot is handling the objective (walking to the
     /// gameobject or crediting it); false when \a questId has no reachable
     /// GAMEOBJECT objective, so the caller carries on with the step.
+
+    /// Phase a bot into a step's target when *every* spawn of \a entry is in a
+    /// non-default phase: the target searches filter on phase, so such an entry is
+    /// invisible and the step stalls (1 130 of the 6 583 guide-referenced creature
+    /// entries are like this; the ledger's `target_phased` key names them). Instead
+    /// of only reporting it, the bot steps into the phase - what a client does
+    /// implicitly through the quest/area/scenario that grants it - and the caller
+    /// retries the search. The phases are removed by Advance, so the change is
+    /// bounded to the step that needed it.
+    ///
 
     /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
     /// run the core's own `GameObject::Use` (what a client's right-click runs, and
