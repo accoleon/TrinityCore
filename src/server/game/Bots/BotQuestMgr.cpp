@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "AreaTriggerPackets.h"
+#include "BotGearMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
@@ -639,6 +640,7 @@ namespace
 
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
         {
+            // A socket-less bot never sees the reward list, so the gear advisor
             {
             }
         }

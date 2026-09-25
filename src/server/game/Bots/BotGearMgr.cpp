@@ -23,7 +23,9 @@
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
+#include "ObjectMgr.h"
 #include "Player.h"
+#include "QuestDef.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include "World.h"
@@ -274,9 +276,149 @@ float BotGearMgr::ScoreItem(Item* item, Player* bot, uint32 specId) const
 
 bool BotGearMgr::CanDualWield(Player* bot, uint32 specId) const
 {
+    // Mirrors the addon's CanPlayerDualWield exactly, because dual wielding is a
+    // spec/talent property the core only models as a player flag: the class+spec
+    // pairs that get a second one-hander, from the level the addon gates them at.
+    // (A second *two*-hander is CanTitanGrip below.)
+    if (bot->GetLevel() < 10)
+        return false;
 
+    switch (bot->GetClass())
     {
+        case CLASS_DEATH_KNIGHT: return specId == 251; // frost
+        case CLASS_ROGUE:        return true;          // every rogue spec
+        case CLASS_DEMON_HUNTER: return true;
+        case CLASS_WARRIOR:      return specId == 72 && bot->GetLevel() >= 14; // fury, Titan's Grip level
+        case CLASS_MONK:         return specId == 269;  // windwalker
+        case CLASS_SHAMAN:       return specId == 263;  // enhancement
+        case CLASS_DRUID:        return specId == 103 || specId == 104; // feral / guardian
+        default:                 return false;
+    }
+}
+
+bool BotGearMgr::CanTitanGrip(Player* bot, uint32 specId) const
+{
+    return bot->GetClass() == CLASS_WARRIOR && specId == 72 && bot->GetLevel() >= 14;
+}
+
+void BotGearMgr::EnsureOffHandAbility(Player* bot)
+{
+    if (!bot)
+        return;
+
+    uint32 const specId = GetGearSpec(bot);
+    if (!specId)
+        return;
+
+    // The advisor's own table (the addon's CanPlayerDualWield) is the class/spec/
+    // level rule; these two flags are what the core's slot logic reads.
+    if (CanDualWield(bot, specId) && !bot->CanDualWield())
+    {
+        bot->SetCanDualWield(true);
+        TC_LOG_DEBUG("bots", "Bot '{}' can dual wield (spec {})", bot->GetName(), specId);
+    }
+
+    // Titan's Grip: the talent also applies a damage penalty (the effect passes a
+    // penalty spell id, which Player::SetCanTitanGrip stores and
+    // CheckTitanGripPenalty casts). A bot has no talent to pay it with, and the
+    // flag is left without the penalty - the same "the bot has the talent" model
+    // the rest of the advisor follows (it also grants free repairs and a virtual
+    // vendor). What matters here is that the off hand becomes usable at all.
+    if (CanTitanGrip(bot, specId) && !bot->CanTitanGrip(bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND)))
+        bot->SetCanTitanGrip(true);
+}
+
+{
+    std::array<uint8, 2> slots = { NULL_SLOT, NULL_SLOT };
+
+    InventoryType const inventoryType = proto->GetInventoryType();
+    bool const dualWield = CanDualWield(bot, specId);
+
+    // The rogue-subtlety and enhancement-shaman exceptions: a one-hander the spec
+    // does not want in the main hand is still an off-hand weapon (the addon's
+    // `rogue_offhand_only` / dagger cases). A rogue below level 10 and an
+    // enhancement shaman below 20 may use the dagger in both hands.
+    uint32 const subClass = proto->GetSubClass();
+    if (inventoryType == INVTYPE_WEAPON)
+    {
+        bool const isDagger = subClass == ITEM_SUBCLASS_WEAPON_DAGGER;
+
+        // Rogue subtlety: a one-hander that is not a dagger is an off-hand weapon
+        // (the addon's `rogue_offhand_only`).
+        bool const rogueOffHandOnly = bot->GetClass() == CLASS_ROGUE && specId == 261 && !isDagger
+            && (subClass == ITEM_SUBCLASS_WEAPON_AXE || subClass == ITEM_SUBCLASS_WEAPON_MACE
+                || subClass == ITEM_SUBCLASS_WEAPON_SWORD || subClass == ITEM_SUBCLASS_WEAPON_FIST_WEAPON);
+
+        // Rogue outlaw and enhancement shaman daggers are off-hand weapons, plus
+        // the main hand while the spec has not unlocked its own main-hand weapon
+        // (below 10 / 20, the addon's `playerlevel<10` / `<20` cases).
+        bool const daggerOffHand = isDagger
+            && ((bot->GetClass() == CLASS_ROGUE && specId == 260)
+                || (bot->GetClass() == CLASS_SHAMAN && specId == 263));
+        bool const daggerMainHandToo = daggerOffHand
+            && ((bot->GetClass() == CLASS_ROGUE && bot->GetLevel() < 10)
+                || (bot->GetClass() == CLASS_SHAMAN && bot->GetLevel() < 20));
+
+        if (rogueOffHandOnly || daggerOffHand)
+        {
+            slots[0] = EQUIPMENT_SLOT_OFFHAND;
+            if (daggerMainHandToo)
+                slots[1] = EQUIPMENT_SLOT_MAINHAND;
+            return slots;
+        }
+
+        slots[0] = EQUIPMENT_SLOT_MAINHAND;
+        // A one-hander cannot share the hands with a two-hander in the main hand:
+        // Player::CanEquipItem refuses that (EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED)
+        // and FindEquipSlot's explicit-slot path does not model it, so the
+        // candidate is dropped here rather than offered and refused at equip time.
+        if (dualWield && !bot->IsTwoHandUsed())
+            slots[1] = EQUIPMENT_SLOT_OFFHAND;
+        return slots;
+    }
+
+    switch (inventoryType)
+    {
+        case INVTYPE_2HWEAPON:
+            // The core decides whether a second two-hander is allowed
+            // (Player::CanTitanGrip is talent-driven); the advisor's own rule is
+            // the Zygor one, so ask both through GetTargetSlot's validation.
+            slots[0] = EQUIPMENT_SLOT_MAINHAND;
+            if (dualWield && CanTitanGrip(bot, specId))
+                slots[1] = EQUIPMENT_SLOT_OFFHAND;
+            return slots;
+        case INVTYPE_RANGED:
+        case INVTYPE_RANGEDRIGHT:
+        case INVTYPE_RELIC:
+            // A modern ranged/relic weapon goes in the main hand: the separate
+            // ranged slot this client had in older data no longer exists, so the
+            // addon's mapping (and this) puts it in MAINHAND.
+            slots[0] = EQUIPMENT_SLOT_MAINHAND;
+            return slots;
+        case INVTYPE_THROWN:
+            slots[0] = EQUIPMENT_SLOT_OFFHAND;
+            return slots;
+        case INVTYPE_WEAPONMAINHAND:
+            slots[0] = EQUIPMENT_SLOT_MAINHAND;
+            return slots;
+        case INVTYPE_WEAPONOFFHAND:
+            slots[0] = EQUIPMENT_SLOT_OFFHAND;
+            return slots;
+        case INVTYPE_SHIELD:
+        case INVTYPE_HOLDABLE:
+            slots[0] = EQUIPMENT_SLOT_OFFHAND;
+            return slots;
+        case INVTYPE_FINGER:
+            slots[0] = EQUIPMENT_SLOT_FINGER1;
+            slots[1] = EQUIPMENT_SLOT_FINGER2;
+            return slots;
+        case INVTYPE_TRINKET:
+            slots[0] = EQUIPMENT_SLOT_TRINKET1;
+            slots[1] = EQUIPMENT_SLOT_TRINKET2;
+            return slots;
         default:
+            slots[0] = SlotForInventoryType(inventoryType);
+            return slots;
     }
 }
 
@@ -286,14 +428,68 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
         return NO_SLOT;
 
 
+    // The core has the last word on every candidate: dual wield, Titan's Grip, a
+    // two-hander already in use, a shield or held off-hand in the way, the class
+    // and level restrictions. A slot FindEquipSlot refuses is dropped here, so the
+    // candidate is never handed to CanEquipItem with a slot the core rejects (and
+    // an upgrade cannot silently fail to equip).
+    std::array<uint8, 2> legal = { NULL_SLOT, NULL_SLOT };
+    for (size_t i = 0; i < candidates.size(); ++i)
+        if (candidates[i] != NULL_SLOT && bot->FindEquipSlot(item, candidates[i], true) == candidates[i])
+            legal[i] = candidates[i];
 
+    if (legal[0] == NULL_SLOT && legal[1] == NULL_SLOT)
         return NO_SLOT;
 
+    if (legal[1] == NULL_SLOT || legal[0] == legal[1])
+        return legal[0];
+
+    // Both are legal (rings, trinkets, the two hands of a dual-wielder): the
+    // candidate fights for the slot holding the weaker item.
+    Item* first = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, legal[0]);
+    Item* second = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, legal[1]);
+
+    if (!first && !second)
+        return legal[0];
+    if (!first)
+        return legal[0];
+    if (!second)
+        return legal[1];
+
+    return ScoreItem(first, bot, specId) <= ScoreItem(second, bot, specId) ? legal[0] : legal[1];
+}
+
+{
+    if (!_loaded || !bot)
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest || quest->GetRewChoiceItemsCount() == 0)
+
+    uint32 const specId = GetGearSpec(bot);
+    if (!specId || _rulesets.find(specId) == _rulesets.end())
+
+    int32 firstItemIndex = -1;
+
+    for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
     {
+        uint32 const itemId = quest->RewardChoiceItemId[i];
+        if (!itemId || quest->RewardChoiceItemType[i] != LootItemType::Item)
 
+        if (firstItemIndex < 0)
+            firstItemIndex = int32(i);
 
+        // created with the context the core uses when it hands the reward out
+        // (Player::RewardQuest's ItemContext::Quest_Reward), so both go through the
+        // same stat lookup. The reward's random bonus list is deliberately left off
+        // - it is rolled per instance, and the ranking is by base stats.
+        Item* reward = Item::CreateItem(itemId, 1, ItemContext::Quest_Reward, bot, false);
+        if (!reward)
+            continue;
 
+        delete reward;
 
+        {
+        }
     }
 
 }
@@ -396,6 +592,10 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
 
     if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
         return 0;
+
+    // The off hand has to be usable before any verdict is taken: the core's slot
+    // rules read the dual-wield / Titan's Grip flags, which a bot never learns.
+    EnsureOffHandAbility(bot);
 
     uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
     uint32 equipped = 0;
@@ -520,6 +720,9 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true))
         return;
+
+    // A bot that has just logged in or levelled may have earned an off hand.
+    EnsureOffHandAbility(bot);
 
     uint32 const now = getMSTime();
     uint32& nextScan = _nextScanMs[bot->GetGUID()];
