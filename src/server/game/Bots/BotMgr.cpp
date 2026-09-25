@@ -33,7 +33,9 @@
 #include "DB2Stores.h"
 #include "Group.h"
 #include "Log.h"
+#include "MapManager.h"
 #include "MotionMaster.h"
+#include "MovementPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
@@ -172,11 +174,33 @@ void BotMgr::Update(uint32 diff)
     // here: World::Update() calls this before sMapMgr->Update().
     for (auto const& entry : _botSessions)
     {
+        WorldSession* session = entry.second;
+        Player* player = session->GetPlayer();
+        if (!player)
+            continue;
+
+        // Finish a teleport a client would have acknowledged. Player::TeleportTo
+        // only records a near destination and waits for the client's
+        // CMSG_MOVE_TELEPORT_ACK, which is what actually moves the player; a
+        // socket-less bot never sends one, so without this the bot stands at the
+        // old spot and stays in WaitingForTeleportAck - a state that refuses
+        // every *later* teleport (`GetTeleportState() != NotTeleporting`). Same
+        // "the client never says X" defect class as the login visibility flag
+        // (patch 0009); the fix is the same trick the quest-accept path uses,
+            AcknowledgeTeleport(player, session);
+
+        if (player->GetAI())
             continue;
 
         player->SetPlayerAI(new BotAI(player));
         TC_LOG_INFO("bots", "Attached BotAI to bot '{}'", player->GetName());
     }
+}
+
+void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
+{
+        return;
+
 }
 
 void BotMgr::Shutdown()
@@ -1029,6 +1053,158 @@ bool BotMgr::IsBotLoggedIn(ObjectGuid guid) const
 {
     auto itr = _botSessions.find(guid);
     return itr != _botSessions.end() && itr->second->GetPlayer() != nullptr;
+}
+
+bool BotMgr::GetBotLocation(std::string const& name, BotLocation& location, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    // An online bot answers from the world object: the character row only ever
+    // shows the last save (90 s periodic, logout or `.saveall`), so reading it
+    // would report where the bot *was*.
+    if (WorldSession* session = GetBotSession(entry->Guid))
+    {
+        if (Player* bot = session->GetPlayer())
+        {
+            location.Online = true;
+            location.MapId = bot->GetMapId();
+            location.X = bot->GetPositionX();
+            location.Y = bot->GetPositionY();
+            location.Z = bot->GetPositionZ();
+            location.Orientation = bot->GetOrientation();
+            return true;
+        }
+    }
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_POSITION);
+    stmt->setUInt64(0, entry->Guid.GetCounter());
+    PreparedQueryResult result = CharacterDatabase.Query(stmt);
+    if (!result)
+    {
+        error = Trinity::StringFormat("Could not read the saved position of '{}'.", name);
+        return false;
+    }
+
+    Field* fields = result->Fetch();
+    location.MapId = fields[0].GetUInt32();
+    location.X = fields[1].GetFloat();
+    location.Y = fields[2].GetFloat();
+    location.Z = fields[3].GetFloat();
+    location.Orientation = fields[4].GetFloat();
+    location.Online = false;
+    return true;
+}
+
+bool BotMgr::TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    if (!MapManager::IsValidMapCoord(mapId, x, y) || !sMapStore.LookupEntry(mapId))
+    {
+        error = Trinity::StringFormat("Invalid destination ({}, {}) on map {}.", x, y, mapId);
+        return false;
+    }
+
+    if (WorldSession* session = GetBotSession(entry->Guid))
+    {
+        if (Player* bot = session->GetPlayer())
+        {
+            // A teleport may still be waiting for its (never-sent) client ack from
+            // an earlier one in this same tick; finish it, or the core refuses
+            // this one with "not teleporting".
+            AcknowledgeTeleport(bot, session);
+
+            if (!bot->TeleportTo(mapId, x, y, z, bot->GetOrientation()))
+            {
+                error = Trinity::StringFormat("The core refused to teleport '{}' to ({}, {}) on map {}.",
+                    entry->Name, x, y, mapId);
+                return false;
+            }
+
+            TC_LOG_INFO("bots", "Bot '{}' teleported to ({:.1f}, {:.1f}, {:.1f}) map {}",
+                entry->Name, x, y, z, mapId);
+            return true;
+        }
+    }
+
+    // Parked: write the position its next login loads. This is what the manual
+    // test dance (roster park, SQL UPDATE of characters, relog) did by hand.
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_CHARACTER_POSITION);
+    stmt->setUInt32(0, mapId);
+    stmt->setFloat(1, x);
+    stmt->setFloat(2, y);
+    stmt->setFloat(3, z);
+    stmt->setUInt64(4, entry->Guid.GetCounter());
+    CharacterDatabase.DirectExecute(stmt);
+
+    TC_LOG_INFO("bots", "Bot '{}' is parked; position ({:.1f}, {:.1f}, {:.1f}) map {} written for its next login",
+        entry->Name, x, y, z, mapId);
+    return true;
+}
+
+uint32 BotMgr::SaveBots(std::string const& name, std::string& error)
+{
+    if (name.empty())
+    {
+        uint32 saved = 0;
+        for (auto const& pair : _botSessions)
+            if (Player* bot = pair.second->GetPlayer())
+            {
+                bot->SaveToDB();
+                ++saved;
+            }
+
+        return saved;
+    }
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return 0;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return 0;
+    }
+
+    WorldSession* session = GetBotSession(entry->Guid);
+    Player* bot = session ? session->GetPlayer() : nullptr;
+    if (!bot)
+    {
+        error = Trinity::StringFormat("Bot '{}' is not online; its row is already the saved one.", entry->Name);
+        return 0;
+    }
+
+    bot->SaveToDB();
+    return 1;
 }
 
 void BotMgr::SpawnTestBot()

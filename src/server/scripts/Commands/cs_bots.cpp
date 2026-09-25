@@ -31,10 +31,13 @@ EndScriptData */
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "Config.h"
+#include "ObjectMgr.h"
+#include "PhasingHandler.h"
 #include "Player.h"
 #include "RBAC.h"
 #include "RaceMask.h"
 #include "StringFormat.h"
+#include "TerrainMgr.h"
 #include "Util.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -42,6 +45,69 @@ EndScriptData */
 #include <map>
 
 using namespace Trinity::ChatCommands;
+
+namespace
+{
+    /// Split the trailing argument text on whitespace. `.bots teleport` mixes
+    /// coordinate and named forms (`<x> <y>`, `quest <id>`, a `game_tele` name with
+    /// spaces), which one argument list cannot express, so the handler reads the
+    /// tail itself.
+    std::vector<std::string> TokenizeArguments(std::string_view args)
+    {
+        std::vector<std::string> tokens;
+        std::string current;
+
+        for (char c : args)
+        {
+            bool const separator = c == ' ' || c == '\t' || c == '\r' || c == '\n';
+            if (separator)
+            {
+                if (!current.empty())
+                {
+                    tokens.push_back(current);
+                    current.clear();
+                }
+            }
+            else
+                current += c;
+        }
+
+        if (!current.empty())
+            tokens.push_back(current);
+
+        return tokens;
+    }
+
+    Optional<float> ParseFloatArgument(std::string const& text)
+    {
+        float value = 0.0f;
+        auto const [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
+        if (ec != std::errc() || ptr != text.data() + text.size())
+            return {};
+
+        return value;
+    }
+
+    Optional<uint32> ParseUIntArgument(std::string const& text)
+    {
+        uint32 value = 0;
+        auto const [ptr, ec] = std::from_chars(text.data(), text.data() + text.size(), value);
+        if (ec != std::errc() || ptr != text.data() + text.size())
+            return {};
+
+        return value;
+    }
+
+    /// Terrain height at (map, x, y) - what `.go xyz` and `.go quest` use when the
+    /// caller does not give a z, so a bot teleported by coordinates lands on the
+    /// ground instead of at the height of whatever it was standing on before.
+    float ResolveGroundHeight(uint32 mapId, float x, float y)
+    {
+        std::shared_ptr<TerrainInfo> terrain = sTerrainMgr.LoadTerrain(mapId);
+        return std::max(terrain->GetStaticHeight(PhasingHandler::GetEmptyPhaseShift(), mapId, x, y, MAX_HEIGHT),
+            terrain->GetWaterLevel(PhasingHandler::GetEmptyPhaseShift(), mapId, x, y));
+    }
+}
 
 class bots_commandscript : public CommandScript
 {
@@ -61,6 +127,12 @@ public:
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
+            // The destination is read from the trailing text: the argument list
+            // mixes coordinate and named forms, which one argument list cannot
+            // express (see the handler).
+            { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
+            { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -411,6 +483,285 @@ public:
                 entry.first, entry.second.first, entry.second.second);
 
         handler->PSendSysMessage("By reason: %s", summary.c_str());
+        return true;
+    }
+
+    /// `.bots teleport <botname> <x> <y> [z] [map]`
+    /// `.bots teleport <botname> <game_tele name>`
+    /// `.bots teleport <botname> quest <id>`
+    /// `.bots teleport <botname> creature <entry>`
+    ///
+    /// Put a bot where a test needs it in one console line. Before this, every
+    /// scenario that needed a bot somewhere specific (a stranded route, a
+    /// hearthstone that is `Ready`, a phase-blocked target, a far loot source) cost
+    /// a roster park, a `characters` UPDATE, a route-cursor UPDATE, a relog and a
+    /// restore - and the whole dance had to keep the auto-login pool out of the
+    /// way. Reuses the mechanisms the GM commands use: `game_tele` rows (`.tele`),
+    /// the quest's point of interest (`.go quest`), a creature spawn (`.go creature
+    /// id`) and the core's own `Player::TeleportTo` - or, for a parked bot, the
+    /// position write its next login loads.
+    static bool HandleBotsTeleportCommand(ChatHandler* handler, std::string_view name, Tail destination)
+    {
+        std::vector<std::string> const args = TokenizeArguments(destination);
+        if (name.empty() || args.empty())
+        {
+            handler->SendSysMessage("Usage: .bots teleport <botname> <x> <y> [z] [map] | <game_tele name> | quest <id> | creature <entry>");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string const botName(name);
+
+        uint32 mapId = 0;
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        bool haveZ = false;
+        std::string source;
+
+        if (StringEqualI(args[0], "quest"))
+        {
+            if (args.size() < 2)
+            {
+                handler->SendSysMessage("Usage: .bots teleport <botname> quest <questId>");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            Optional<uint32> const questId = ParseUIntArgument(args[1]);
+            if (!questId || !sObjectMgr->GetQuestTemplate(*questId))
+            {
+                handler->PSendSysMessage("No quest with id '%s'.", args[1].c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            // The quest's own point of interest - what `.go quest` uses.
+            QuestPOIData const* poiData = sObjectMgr->GetQuestPOIData(*questId);
+            if (!poiData || poiData->Blobs.empty() || poiData->Blobs.front().Points.empty())
+            {
+                handler->PSendSysMessage("Quest %u has no point of interest to teleport to.", *questId);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            QuestPOIBlobData const& blob = poiData->Blobs.front();
+            mapId = blob.MapID;
+            x = blob.Points.front().X;
+            y = blob.Points.front().Y;
+            z = blob.Points.front().Z;
+            haveZ = true;
+            source = Trinity::StringFormat("the point of interest of quest {}", *questId);
+        }
+        else if (StringEqualI(args[0], "creature"))
+        {
+            if (args.size() < 2)
+            {
+                handler->SendSysMessage("Usage: .bots teleport <botname> creature <entry>");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            Optional<uint32> const entry = ParseUIntArgument(args[1]);
+            if (!entry)
+            {
+                handler->PSendSysMessage("'%s' is not a creature entry.", args[1].c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            // Nearest spawn of the entry, preferring the map the bot is on: a
+            // test wants "the mob", not the first spawn in the world DB (which
+            // may be on another continent).
+            std::string locationError;
+            BotMgr::BotLocation location;
+            bool const haveLocation = sBotMgr->GetBotLocation(botName, location, locationError);
+
+            CreatureData const* best = nullptr;
+            uint64 bestSpawnId = 0;
+            float bestDistance = 0.0f;
+            bool bestOnBotMap = false;
+
+            for (auto const& pair : sObjectMgr->GetAllCreatureData())
+            {
+                CreatureData const& spawn = pair.second;
+                if (spawn.id != *entry)
+                    continue;
+
+                bool const onBotMap = haveLocation && spawn.mapId == location.MapId;
+                float distance = 0.0f;
+                if (onBotMap)
+                {
+                    float const dx = spawn.spawnPoint.GetPositionX() - location.X;
+                    float const dy = spawn.spawnPoint.GetPositionY() - location.Y;
+                    distance = dx * dx + dy * dy;
+                }
+
+                if (!best || (onBotMap && !bestOnBotMap) || (onBotMap == bestOnBotMap && onBotMap && distance < bestDistance))
+                {
+                    best = &spawn;
+                    bestSpawnId = pair.first;
+                    bestDistance = distance;
+                    bestOnBotMap = onBotMap;
+                }
+            }
+
+            if (!best)
+            {
+                handler->PSendSysMessage("No spawn of creature entry %u exists.", *entry);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            mapId = best->mapId;
+            x = best->spawnPoint.GetPositionX();
+            y = best->spawnPoint.GetPositionY();
+            z = best->spawnPoint.GetPositionZ();
+            haveZ = true;
+            source = Trinity::StringFormat("creature entry {} (spawn {})", *entry, bestSpawnId);
+        }
+        else if (Optional<float> const parsedX = ParseFloatArgument(args[0]))
+        {
+            if (args.size() < 2 || !ParseFloatArgument(args[1]))
+            {
+                handler->SendSysMessage("Usage: .bots teleport <botname> <x> <y> [z] [map]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            x = *parsedX;
+            y = *ParseFloatArgument(args[1]);
+
+            // The bot's own map unless one is given, exactly like `.go xyz`.
+            std::string locationError;
+            BotMgr::BotLocation location;
+            mapId = sBotMgr->GetBotLocation(botName, location, locationError) ? location.MapId : 0;
+
+            size_t next = 2;
+            if (next < args.size())
+                if (Optional<float> const parsedZ = ParseFloatArgument(args[next]))
+                {
+                    z = *parsedZ;
+                    haveZ = true;
+                    ++next;
+                }
+
+            if (next < args.size())
+                if (Optional<uint32> const parsedMap = ParseUIntArgument(args[next]))
+                {
+                    mapId = *parsedMap;
+                    ++next;
+                }
+
+            if (next < args.size())
+            {
+                handler->PSendSysMessage("Unexpected argument '%s'.", args[next].c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            source = "the given coordinates";
+        }
+        else
+        {
+            // A `game_tele` name, which may contain spaces: the whole tail is the
+            // name.
+            std::string teleName;
+            for (std::string const& token : args)
+            {
+                if (!teleName.empty())
+                    teleName += ' ';
+                teleName += token;
+            }
+
+            GameTele const* tele = sObjectMgr->GetGameTeleExactName(teleName);
+            if (!tele)
+            {
+                handler->PSendSysMessage("No game_tele named '%s' (see `.lookup tele`).", teleName.c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            mapId = tele->mapId;
+            x = tele->position_x;
+            y = tele->position_y;
+            z = tele->position_z;
+            haveZ = true;
+            source = Trinity::StringFormat("game_tele '{}'", tele->name);
+        }
+
+        if (!haveZ)
+            z = ResolveGroundHeight(mapId, x, y);
+
+        // Report what the bot is, not only where it goes: a live bot is teleported
+        // at once, a parked one gets the position its next login loads.
+        std::string locationError;
+        BotMgr::BotLocation before;
+        bool const known = sBotMgr->GetBotLocation(botName, before, locationError);
+
+        std::string error;
+        if (!sBotMgr->TeleportBotTo(botName, mapId, x, y, z, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (known && !before.Online)
+            handler->PSendSysMessage("Bot '%s' is parked; moved to (%.1f, %.1f, %.1f) map %u from %s, which its next login will load.",
+                botName.c_str(), x, y, z, mapId, source.c_str());
+        else if (known)
+            handler->PSendSysMessage("Bot '%s' teleported from (%.1f, %.1f) map %u to (%.1f, %.1f, %.1f) map %u (%s).",
+                botName.c_str(), before.X, before.Y, before.MapId, x, y, z, mapId, source.c_str());
+        else
+            handler->PSendSysMessage("Bot '%s' teleported to (%.1f, %.1f, %.1f) map %u (%s).",
+                botName.c_str(), x, y, z, mapId, source.c_str());
+
+        return true;
+    }
+
+    /// `.bots position <botname>` - where the bot is *now*. An online bot answers
+    /// from the world object; a parked one from its character row, which is what
+    /// its next login will load. Needed because the `characters` row is only a
+    /// snapshot (periodic save, logout or `.saveall`), so reading the DB during a
+    /// test can show where the bot *was*.
+    static bool HandleBotsPositionCommand(ChatHandler* handler, std::string_view botName)
+    {
+        BotMgr::BotLocation location;
+        std::string error;
+        if (!sBotMgr->GetBotLocation(std::string(botName), location, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("Bot '%s' is %s at (%.1f, %.1f, %.1f) map %u, orientation %.2f.",
+            std::string(botName).c_str(), location.Online ? "online" : "parked",
+            location.X, location.Y, location.Z, location.MapId, location.Orientation);
+
+        if (!location.Online)
+            handler->SendSysMessage("(parked: the saved position, i.e. where the next login starts)");
+
+        return true;
+    }
+
+    /// `.bots save [<botname>]` - flush the character row now. The row is written
+    /// on a ~90 s periodic save, on logout and on `.saveall`, so a DB read taken
+    /// right after a live action can be stale; this makes the read trustworthy
+    /// without logging the bot out.
+    static bool HandleBotsSaveCommand(ChatHandler* handler, Optional<std::string_view> botName)
+    {
+        std::string error;
+        uint32 const saved = sBotMgr->SaveBots(botName ? std::string(*botName) : std::string(), error);
+        if (!error.empty())
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("%u bot character row(s) saved; a DB read now shows the live state.", saved);
         return true;
     }
 };

@@ -850,6 +850,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
 
+    // Bots (local): the transport helper. The saved position is what a parked
+    // bot's next login loads, so `.bots teleport` writes it for an offline bot and
+    // `.bots position` reads it when the bot has no live player.
+    PrepareStatement(CHAR_SEL_CHARACTER_POSITION, "SELECT map, position_x, position_y, position_z, orientation FROM characters WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_CHARACTER_POSITION, "UPDATE characters SET map = ?, position_x = ?, position_y = ?, position_z = ? WHERE guid = ?", CONNECTION_SYNCH);
+
     // Bots (local): the quest-defect triage ledger. The select loads the known
     // (quest, reason, race, class) defects once at startup, so the "have I seen
     // this?" decision never round-trips to the DB; the upsert inserts a new
