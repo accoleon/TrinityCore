@@ -76,6 +76,14 @@ namespace
     // Point moves are what the guide steps use over hundreds of yards.
     constexpr float BOT_APPROACH_RANGE = 30.0f;
 
+    // How close to the guide's own exploration point a bound area trigger has to
+    // be before the bot walks to it and announces entering it, instead of
+    // crediting the objective at that point. Quest 62's involvedrelation rows
+    // point ~600 yd away at (x, 0, 0), under the world, and the bot that walked
+    // there died in the mine; a trigger that really is at the guide's point is
+    // worth the faithful path.
+    constexpr float BOT_TRIGGER_AT_POINT_RANGE = 40.0f;
+
     // Stop this close before using a quest item on its objective target. The
     // quest item's effect is often a short-range spray/cone (Milly's Fire
     // Extinguisher triggers the 80208 "spray water" cone), so the bot has to
@@ -507,12 +515,30 @@ namespace
         return triggers;
     }
 
+    /// True when \a questId is on the log, still incomplete, and is an exploration
+    /// quest: one with an AREATRIGGER objective ("scout through the mine") or the
+    /// `QUEST_FLAGS_COMPLETION_AREA_TRIGGER` flag. Those are completed by walking
+    /// the area, which a socket-less bot can never report.
+    ///
+    /// Deliberately not "has an uncredited objective": a bot whose objective was
+    /// credited by an earlier run (or by a real client) but whose explored flag is
+    /// unset still cannot complete the quest - `Player::CanCompleteQuest` refuses a
+    /// `QUEST_FLAGS_COMPLETION_AREA_TRIGGER` quest until `QuestStatusData::Explored`
+    /// is true - and the credit path below is idempotent, so it is safe to run on
+    /// every visit until the quest is done.
+    bool NeedsExplorationCredit(Player* bot, uint32 questId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest || bot->FindQuestSlot(questId) >= MAX_QUEST_LOG_SIZE)
             return false;
+        if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        if (quest->HasFlag(QUEST_FLAGS_COMPLETION_AREA_TRIGGER))
+            return true;
 
         for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_AREATRIGGER)
                 return true;
 
         return false;
@@ -1064,15 +1090,50 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
 bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId)
 {
+    for (uint32 triggerId : GetQuestAreaTriggers(questId))
     {
         AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(triggerId);
         if (!at || uint32(at->ContinentID) != bot->GetMapId())
             continue;
 
+        if (bot->IsInAreaTrigger(at))
+        {
+            // Send the packet the client sends. The handler credits the quest's
+            // AREATRIGGER objective and runs its conditions, scripts and criteria
+            // as usual. Bots have no client, so nothing else would deliver this.
+            WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
+            packet.AreaTriggerID = int32(triggerId);
+            packet.Entered = true;
+            bot->GetSession()->HandleAreaTriggerOpcode(packet);
 
+            TC_LOG_INFO("bots", "Bot '{}' announced entering area trigger {} for quest {}",
+                bot->GetName(), triggerId, questId);
             return true;
         }
 
+        // Walk to a trigger only when it sits at the exploration point the guide
+        // itself names. The bound rows cannot be trusted further than that: quest
+        // 62's sit ~600 yd away at (x, 0, 0) under the world, and a bot that
+        // walked to them died in the mine, 35 yd short.
+        if (!state.Route || state.Step >= state.Route->Steps.size())
+            continue;
+
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        if (!step.HasCoordinate())
+            continue;
+
+        float guideX = 0.0f;
+        float guideY = 0.0f;
+        float guideZ = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, guideX, guideY, guideZ))
+            continue;
+
+        // Compare in 2D: a tunnel trigger's Z sits well below the surface, which
+        // is exactly the case that must not be walked to from the entrance.
+        float const dx = at->Pos.X - guideX;
+        float const dy = at->Pos.Y - guideY;
+        if (std::sqrt(dx * dx + dy * dy) > BOT_TRIGGER_AT_POINT_RANGE)
+            continue;
 
         return true;
     }
@@ -1186,14 +1247,70 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
     // when the *client* reports entering the trigger the quest is bound to
+    // (WorldSession::HandleAreaTriggerOpcode). A socket-less bot never sends that
+    // packet, so the objective stayed at zero: the step advanced, and its turn-in
+    // then looped between rewind and retry forever, wedging the whole Goldshire
+    // chain behind it.
+    //
+    // The guide's own coordinate is where Zygor says to go for that objective, so
+    // the bot walks there and credits the objective exactly the way the area
+    // trigger handler does. Announcing a trigger is still preferred when the bot
+    // happens to stand inside one (it runs the quest's conditions, scripts and
+    // criteria), but the bound rows cannot be trusted as a destination: quest
+    // 62's point at triggers that sit at (-9830, 123, z 4.6), under the world.
+    if (step.QuestId && NeedsExplorationCredit(bot, step.QuestId))
     {
         if (AnnounceQuestAreaTrigger(bot, state, step.QuestId))
             return;
 
+        // Walk the guide's own point first: that is where Zygor says to go for
+        // this objective, and unlike the bound triggers it is on the surface.
+        if (step.HasCoordinate())
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            {
+                return;
+            }
+        }
+
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+        {
+            for (QuestObjective const& objective : quest->GetObjectives())
+            {
+                if (objective.Type != QUEST_OBJECTIVE_AREATRIGGER)
+                    continue;
+                if (bot->GetQuestObjectiveData(objective))
+                    continue;
+
+                bot->SetQuestObjectiveData(objective, 1);
+                bot->SendQuestUpdateAddCreditSimple(objective);
+                TC_LOG_INFO("bots", "Bot '{}' credited exploration objective of quest {} at the guide point",
+                    bot->GetName(), step.QuestId);
+            }
+
+            // An exploration quest is only completable once its "explored" flag is
+            // set: CanCompleteQuest refuses a quest with
+            // QUEST_FLAGS_COMPLETION_AREA_TRIGGER while QuestStatusData::Explored is
+            // false, which is why crediting the objective alone left quest 62
+            // INCOMPLETE and its turn-in looping. HandleAreaTriggerOpcode makes
+            // exactly this call after crediting.
+            if (quest->HasFlag(QUEST_FLAGS_COMPLETION_AREA_TRIGGER))
+                bot->AreaExploredOrEventHappens(step.QuestId);
+
+            if (bot->CanCompleteQuest(step.QuestId))
+                bot->CompleteQuest(step.QuestId);
+        }
+
         std::string detail;
         for (uint32 triggerId : GetQuestAreaTriggers(step.QuestId))
             detail += (detail.empty() ? "" : "; ") + DescribeAreaTrigger(sAreaTriggerStore.LookupEntry(triggerId));
+        if (!detail.empty())
         {
+            DiagStep(bot, state, "credited the exploration at the guide point instead of its bound trigger(s)", detail);
+            return;
         }
     }
 
