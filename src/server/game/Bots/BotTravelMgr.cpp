@@ -292,6 +292,13 @@ bool BotTravelMgr::TryStartTravel(Player* bot, BotTravelEstimate const& estimate
     // 25 min recharge each) for the bot. The estimate gates on the same
     // `SpellHistory::IsReady` the cast itself enforces, so a charge the bot does
     // not have is reported as `recharging` instead of failing the cast.
+    //
+    // The bot is usually riding (the mount executor keeps it mounted while it
+    // travels) and a mounted player is refused every non-mount spell, so the
+    // hearthstone is cast from the ground.
+    if (bot->IsMounted())
+        bot->Dismount();
+
     SpellCastResult const result = bot->CastSpell(bot, HEARTHSTONE_SPELL_ID);
     if (result != SPELL_CAST_OK)
     {
