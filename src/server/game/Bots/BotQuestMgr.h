@@ -174,6 +174,8 @@ private:
     /// and the bot carries a usable quest item for it, i.e. the objective step
     /// must stay put and keep trying instead of falling through to Advance.
 
+    bool AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId);
+
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
     bool RewindToQuestObjectives(Player* bot, State& state, uint32 questId);

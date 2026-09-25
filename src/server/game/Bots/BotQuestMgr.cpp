@@ -16,6 +16,7 @@
  */
 
 #include "BotQuestMgr.h"
+#include "AreaTriggerPackets.h"
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
 #include "CellImpl.h"
@@ -23,6 +24,7 @@
 #include "Config.h"
 #include "Creature.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "DisableMgr.h"
 #include "DynamicObject.h"
 #include "GameObject.h"
@@ -460,6 +462,56 @@ namespace
         return entries;
     }
 
+    }
+
+    /// The area triggers the world database binds to \a questId
+    /// (areatrigger_involvedrelation), cached for the lifetime of the process.
+    ///
+    /// An AREATRIGGER objective has no usable ObjectID (the client stores -1 and
+    /// resolves the trigger from that table), and it is only credited when the
+    /// *client* reports entering the trigger; see AnnounceQuestAreaTrigger.
+    std::vector<uint32> const& GetQuestAreaTriggers(uint32 questId)
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> cache;
+
+        auto itr = cache.find(questId);
+        if (itr != cache.end())
+            return itr->second;
+
+        std::vector<uint32>& triggers = cache[questId];
+        std::string const sql = "SELECT id FROM areatrigger_involvedrelation WHERE quest = " + std::to_string(questId);
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        {
+            do
+            {
+                triggers.push_back(result->Fetch()[0].GetUInt32());
+            } while (result->NextRow());
+        }
+
+        return triggers;
+    }
+
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest || bot->FindQuestSlot(questId) >= MAX_QUEST_LOG_SIZE)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+                return true;
+
+        return false;
+    }
+
+    /// \a at as "id (map M, x, y, z, radius R)", for the step diagnostics.
+    std::string DescribeAreaTrigger(AreaTriggerEntry const* at)
+    {
+        if (!at)
+            return "missing from AreaTrigger.db2";
+
+        return "id " + std::to_string(at->ID) + " (map " + std::to_string(uint32(at->ContinentID))
+            + ", " + std::to_string(int32(at->Pos.X)) + ", " + std::to_string(int32(at->Pos.Y))
+            + ", " + std::to_string(int32(at->Pos.Z)) + ", radius " + std::to_string(uint32(at->Radius))
+            + ", shape " + std::to_string(int32(at->ShapeType)) + ")";
     }
 }
 
@@ -980,6 +1032,24 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     EngageObjectiveCreature(bot, state, target, questId, 0, true);
 }
 
+bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId)
+{
+    {
+        AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(triggerId);
+        if (!at || uint32(at->ContinentID) != bot->GetMapId())
+            continue;
+
+
+            return true;
+        }
+
+
+        return true;
+    }
+
+    return false;
+}
+
 {
         return false;
 
@@ -1075,6 +1145,19 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 {
                 }
             }
+        }
+    }
+
+    // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
+    // when the *client* reports entering the trigger the quest is bound to
+    {
+        if (AnnounceQuestAreaTrigger(bot, state, step.QuestId))
+            return;
+
+        std::string detail;
+        for (uint32 triggerId : GetQuestAreaTriggers(step.QuestId))
+            detail += (detail.empty() ? "" : "; ") + DescribeAreaTrigger(sAreaTriggerStore.LookupEntry(triggerId));
+        {
         }
     }
 
