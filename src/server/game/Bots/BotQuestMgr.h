@@ -116,8 +116,10 @@ private:
 
         // Step diagnostics (patch 0023, Bot.Questing.Debug): the step index and
         // reason last logged, so a step that retries every tick explains itself
+        // once instead of flooding; DiagEnteredStep tracks the cursor log.
         uint32 DiagStepIndex = UINT32_MAX;
         std::string DiagReason;
+        uint32 DiagEnteredStep = UINT32_MAX;
     };
 
     void Advance(Player* bot, State& state);
@@ -129,6 +131,11 @@ private:
     /// remaining travel distance). Purely diagnostic; never changes behaviour.
     void DiagStep(Player* bot, State& state, std::string const& reason,
         std::string const& detail = std::string());
+
+    /// Log the step the controller just entered (Bot.Questing.Debug, once per
+    /// step): action, quest, npc and where it will travel to. Needed because a
+    /// step that neither fails nor times out leaves no trace otherwise.
+    void DiagEnterStep(Player* bot, State& state, BotGuideStep const& step);
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
