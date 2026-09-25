@@ -129,8 +129,10 @@ public:
 
         handler->PSendSysMessage("Logged-in bots (%u):", uint32(bots.size()));
         for (BotInfo const& bot : bots)
+            handler->PSendSysMessage("| %-14.14s | %-24.24s | %-12.12s | %-10.10s | %-12.12s | %-28.28s | %s |",
                 bot.Name.c_str(), bot.Guid.ToString().c_str(), bot.GameAccountName.c_str(),
                 GetBotGoalName(bot.Goal), BotRotationMgr::GetSpecName(bot.RotationSpec).c_str(),
+                bot.Frontier.c_str(), bot.InWorld ? "in world" : "loading");
         return true;
     }
 

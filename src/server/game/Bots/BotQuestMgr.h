@@ -62,6 +62,16 @@ public:
     /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
     void OnBotResurrected(Player* bot);
 
+    /// Human-readable frontier of the bot's route, e.g. "Human Starter@29/155"
+    /// (the last segment of the guide key, the step being executed and the step
+    /// count). Empty for a bot that follows no route. Used by `.bots list` and
+    /// by the route-resume log.
+    std::string GetFrontier(Player* bot) const;
+
+    /// Persist the bot's frontier immediately, ignoring the write throttle.
+    /// Called from BotMgr::LogoutBot (the bot is about to stop moving on its
+    /// own), so the last few ticks of progress are never lost.
+    void FlushRouteCursor(Player* bot);
 
 private:
     BotQuestMgr() = default;
@@ -129,6 +139,13 @@ private:
         uint32 DiagStepIndex = UINT32_MAX;
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
+
+        // Persisted route cursor (patch 0034): the cursor is written to
+        // `character_bot_route` as it moves, throttled to one write per
+        // ROUTE_CURSOR_SAVE_MS so the route pre-filter's bulk advances (up to
+        // MAX_STEP_SKIP steps in one tick) do not turn into a write per step.
+        bool CursorDirty = false;
+        uint32 LastCursorSaveMs = 0;
     };
 
     void Advance(Player* bot, State& state);
@@ -220,6 +237,25 @@ private:
     /// periodic-trigger aura. Returns true while the bot is busy avoiding (the
     /// caller must skip the current guide step); false once it is clear.
     bool AvoidHazards(Player* bot, State& state);
+
+    /// Write the bot's current guide + step to `character_bot_route` (patch
+    /// 0034). Called immediately when the guide changes (the stored key and step
+    /// belong together, so they must never be persisted apart) and throttled
+    /// otherwise; no-op when the bot has no route.
+    void SaveRouteCursor(Player* bot, State& state);
+
+    /// Throttled wrapper around SaveRouteCursor, run once per controller tick:
+    /// persists the cursor the previous ticks left behind, so a restart resumes
+    /// at most ROUTE_CURSOR_SAVE_MS behind the live frontier.
+    void MaybeSaveRouteCursor(Player* bot, State& state, uint32 now);
+
+    /// Resolve the persisted cursor back to a route + step (patch 0034).
+    /// Honours the conditions in the roadmap: the cursor is only used while the
+    /// bot's goal is unchanged; an unknown guide key falls back to the normally
+    /// selected route, and a step past the end of the guide rewinds to its first
+    /// step, where the pre-filter (patch 0033) re-derives the frontier.
+    /// @return true when \a route / \a step were set from the persisted cursor.
+    bool ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, uint32& step);
 
     std::map<ObjectGuid, State> _states;
 };

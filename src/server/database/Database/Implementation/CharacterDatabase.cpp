@@ -848,6 +848,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_GOAL, "SELECT goal FROM character_bot_goal WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_ASYNC);
 
+    // Bots (local): persisted per-character guide route cursor (guide + step)
+
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);

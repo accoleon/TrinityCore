@@ -155,6 +155,9 @@ void BotGuideMgr::Load()
 }
 
 {
+}
+
+{
     if (!bot)
         return nullptr;
 

@@ -334,6 +334,7 @@ std::vector<BotInfo> BotMgr::GetBotInfos() const
             info.InWorld = true;
             info.Goal = GetBotGoal(player);
             info.RotationSpec = sBotRotationMgr->GetRotationSpec(player);
+            info.Frontier = sBotQuestMgr->GetFrontier(player);
         }
         else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(entry.first))
             info.Name = cached->Name;
@@ -416,6 +417,10 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     // world, so its BotAI and `state goal` replies use the stored value.
     LoadBotGoal(guid);
 
+    // Restore the guide frontier too, so a restart resumes at the step the bot
+    // stopped at instead of re-walking its route from the start.
+    LoadBotRoute(guid);
+
     // Restore its rotation override too.
     sBotRotationMgr->LoadBotRotation(guid);
 
@@ -442,7 +447,15 @@ void BotMgr::LogoutBot(ObjectGuid guid)
 
     WorldSession* session = itr->second;
     _botSessions.erase(itr);
+
+    // Persist the questing frontier before the cursor cache is dropped: the
+    // throttled writes can lag the live cursor by a tick or two, and a logout
+    // is the one moment the bot stops moving on its own.
+    if (Player* player = session->GetPlayer())
+        sBotQuestMgr->FlushRouteCursor(player);
+
     _botGoals.erase(guid);
+    _botRoutes.erase(guid);
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
 
@@ -727,6 +740,67 @@ void BotMgr::SaveBotGoal(ObjectGuid guid, BotGoal goal)
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_GOAL);
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt8(1, uint8(goal));
+    CharacterDatabase.Execute(stmt);
+}
+
+void BotMgr::LoadBotRoute(ObjectGuid guid)
+{
+    _botRoutes.erase(guid);
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROUTE);
+    stmt->setUInt64(0, guid.GetCounter());
+
+    PreparedQueryResult result = CharacterDatabase.Query(stmt);
+    if (!result)
+        return;
+
+    Field* fields = result->Fetch();
+    std::string guideKey = fields[0].GetString();
+    if (guideKey.empty())
+        return;
+
+    BotRouteCursor cursor;
+    cursor.GuideKey = std::move(guideKey);
+    cursor.Step = fields[1].GetUInt32();
+    uint8 const rawGoal = fields[2].GetUInt8();
+    cursor.Goal = rawGoal <= uint8(BotGoal::Questing) ? BotGoal(rawGoal) : BotGoal::None;
+    cursor.Valid = true;
+    _botRoutes[guid] = std::move(cursor);
+}
+
+BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
+{
+    auto itr = _botRoutes.find(guid);
+    if (itr == _botRoutes.end() || !itr->second.Valid)
+        return nullptr;
+
+    return &itr->second;
+}
+
+{
+    // Record the goal the cursor was produced under, so a later goal change
+    // (which reselects the route from scratch) invalidates it.
+    BotGoal goal = BotGoal::None;
+    if (auto itr = _botGoals.find(guid); itr != _botGoals.end())
+        goal = itr->second;
+
+    BotRouteCursor& cursor = _botRoutes[guid];
+    cursor.GuideKey = guideKey;
+    cursor.Step = step;
+    cursor.Goal = goal;
+    cursor.Valid = !guideKey.empty();
+
+    if (!cursor.Valid)
+    {
+        _botRoutes.erase(guid);
+        return;
+    }
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_ROUTE);
+    stmt->setUInt64(0, guid.GetCounter());
+    stmt->setString(1, guideKey);
+    stmt->setUInt32(2, step);
+    stmt->setUInt8(3, uint8(goal));
     CharacterDatabase.Execute(stmt);
 }
 

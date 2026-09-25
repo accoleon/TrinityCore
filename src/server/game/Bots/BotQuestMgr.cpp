@@ -19,6 +19,7 @@
 #include "AreaTriggerPackets.h"
 #include "BotGuideMgr.h"
 #include "BotLootMgr.h"
+#include "BotMgr.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
 #include "Config.h"
@@ -47,6 +48,7 @@
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
@@ -111,6 +113,13 @@ namespace
     // route the bot has finished is skipped in a few ticks instead of a walk to
     // every step; the bound keeps one tick's work small.
     constexpr uint32 MAX_STEP_SKIP = 64;
+
+    // How often the persisted route cursor (`character_bot_route`) may be
+    // written. A restart therefore resumes at most this far behind the live
+    // frontier, which costs at most a step or two of re-walking - and the
+    // pre-filter (patch 0033) re-derives the frontier anyway. The bound exists
+    // because the pre-filter can advance MAX_STEP_SKIP steps inside one tick.
+    constexpr uint32 ROUTE_CURSOR_SAVE_MS = 2000;
     // Upper bound on Zygor `next` guide transitions, so a malformed chain
     // cannot loop forever.
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
@@ -595,6 +604,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     state.LastRunMs = now;
 
+    // Persist the cursor the previous ticks left behind (throttled; the guide
+    // advances far faster than this on the pre-filter's bulk skips).
+    MaybeSaveRouteCursor(bot, state, now);
+
     // Seek the cursor past the parts of the route this bot has already done. Every
     // restart re-selects the route from its first step, so without this the bot
     // walks hundreds of yards to each finished step - or to a quest it is not
@@ -838,6 +851,7 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
 
 }
 
+std::string BotQuestMgr::GetFrontier(Player* bot) const
 {
     if (!bot)
         return {};
@@ -845,6 +859,102 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     auto itr = _states.find(bot->GetGUID());
     if (itr == _states.end() || !itr->second.Route)
         return {};
+
+    BotGuideRoute const* route = itr->second.Route;
+
+    // Only the last segment of the guide key is interesting in a one-line
+    // listing ("Human Starter"), and the step shows how far into it the bot is.
+    std::string name = route->Key;
+    if (std::size_t const slash = name.rfind('\\'); slash != std::string::npos)
+        name = name.substr(slash + 1);
+
+    return Trinity::StringFormat("{}@{}/{}", name, itr->second.Step, uint32(route->Steps.size()));
+}
+
+void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
+{
+    if (!bot || !state.Route || state.Route->Key.empty())
+        return;
+
+    state.CursorDirty = false;
+    state.LastCursorSaveMs = getMSTime();
+}
+
+void BotQuestMgr::MaybeSaveRouteCursor(Player* bot, State& state, uint32 now)
+{
+    if (!state.CursorDirty)
+        return;
+
+    if (state.LastCursorSaveMs && now - state.LastCursorSaveMs < ROUTE_CURSOR_SAVE_MS)
+        return;
+
+    SaveRouteCursor(bot, state);
+}
+
+void BotQuestMgr::FlushRouteCursor(Player* bot)
+{
+    if (!bot)
+        return;
+
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end())
+        return;
+
+    // Always write: the bot is about to stop ticking, so whatever it is doing
+    // now (even a step the throttle has not seen move yet) is what a later login
+    // should resume.
+    SaveRouteCursor(bot, itr->second);
+}
+
+bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, uint32& step)
+{
+    route = nullptr;
+    step = 0;
+
+    if (!bot)
+        return false;
+
+    BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
+    if (!cursor)
+        return false;
+
+    // A cursor written under a different goal is meaningless: the goal change
+    // reselected a route from scratch, so start the new one at its first step
+    // (and let the pre-filter seek the real frontier).
+    BotGoal const goal = sBotMgr->GetBotGoal(bot);
+    if (cursor->Goal != goal)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' ignoring persisted guide '{}' step {} (recorded for goal '{}', now '{}')",
+            bot->GetName(), cursor->GuideKey, cursor->Step, GetBotGoalName(cursor->Goal), GetBotGoalName(goal));
+        return false;
+    }
+
+    // The stored guide may not be imported (a re-imported guide set, a guide
+    // that is not in bot_guide_map): never guess a different guide, just start
+    // from the selection logic.
+    if (!stored)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not loaded, selecting a route from scratch",
+            bot->GetName(), cursor->GuideKey);
+        return false;
+    }
+
+    route = stored;
+
+    // `step == Steps.size()` is the legitimate "route finished" cursor: the
+    // route-end handling (unfinished-quest rewind, Zygor `next` chaining) then
+    // runs immediately instead of a full re-walk. Anything past that is stale
+    // (an edited/re-imported guide), so fall back to the guide's first step and
+    // let the pre-filter re-derive the frontier.
+    if (cursor->Step > stored->Steps.size())
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
+            bot->GetName(), cursor->Step, stored->Key, uint32(stored->Steps.size()));
+        return true;
+    }
+
+    step = cursor->Step;
+    return true;
 }
 
 void BotQuestMgr::Advance(Player* bot, State& state)
@@ -856,6 +966,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
+    state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
     if (bot->GetVictim())
         bot->AttackStop();
@@ -1642,6 +1753,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;
         state.HazardAvoidCount = 0;
+        state.CursorDirty = true;
         state.Finished = false;
         ++state.RouteRewinds;
 

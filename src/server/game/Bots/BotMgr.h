@@ -64,6 +64,21 @@ struct BotInfo
     bool InWorld = false;
     BotGoal Goal = BotGoal::None;
     uint32 RotationSpec = 0;
+    /// Current guide frontier of a questing bot, e.g. "Human Starter@29/155".
+    /// Empty for a bot that follows no route.
+    std::string Frontier;
+};
+
+/// Persisted guide-route cursor of a bot (`character_bot_route`): the guide it
+/// was following and the step it was executing, together with the goal the
+/// cursor was recorded under. A cursor is only resumed while that goal is still
+/// the bot's goal, so changing the goal reselects the route from scratch.
+struct BotRouteCursor
+{
+    std::string GuideKey;
+    uint32 Step = 0;
+    BotGoal Goal = BotGoal::None;
+    bool Valid = false;
 };
 
 struct BotCreationResult
@@ -190,6 +205,14 @@ public:
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
 
+    /// The bot's persisted guide-route cursor, or nullptr when it has none.
+    /// Loaded on login (LoadBotRoute) and validated against the bot's current
+    /// goal by the caller, which is what makes a goal change reselect the route.
+    BotRouteCursor const* GetBotRouteCursor(ObjectGuid guid) const;
+
+    /// Persist the bot's guide frontier to `character_bot_route`. The row records
+    /// the bot's current goal, so a cursor written under one goal is not resumed
+
     uint32 GetBotCount() const { return uint32(_botSessions.size()); }
 
 private:
@@ -205,9 +228,15 @@ private:
     /// Write the goal to `character_bot_goal`.
     void SaveBotGoal(ObjectGuid guid, BotGoal goal);
 
+    /// Load a bot's persisted guide-route cursor into the cache. Called from
+    /// LoginBot, before the bot enters the world.
+    void LoadBotRoute(ObjectGuid guid);
+
     std::map<ObjectGuid, WorldSession*> _botSessions;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
+    /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.
+    std::map<ObjectGuid, BotRouteCursor> _botRoutes;
 };
 
 #define sBotMgr BotMgr::instance()
