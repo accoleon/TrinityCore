@@ -681,6 +681,15 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_BOT_ROUTE,
     CHAR_REP_CHARACTER_BOT_ROUTE,
 
+    // Bots (local): the transport helper (`.bots position` / `.bots teleport`).
+    // A bot's live position comes from the world object; these read the saved one
+    // and write it for a parked bot. The update is deliberately its own statement
+    // (the core's CHAR_UPD_CHARACTER_POSITION is async and drags the transport and
+    // cinematic columns along): a parked bot is moved with one blocking write, so
+    // the very next login - possibly the next console line - already sees it.
+    CHAR_SEL_CHARACTER_POSITION,
+    CHAR_UPD_BOT_CHARACTER_POSITION,
+
     // Bots (local): triage ledger of structural quest defects
     // (bot_problematic_quests). The select loads the known defects; the upsert
     // both inserts a new one and counts a known one up.

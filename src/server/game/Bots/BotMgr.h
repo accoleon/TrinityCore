@@ -257,12 +257,52 @@ public:
 
     uint32 GetBotCount() const { return uint32(_botSessions.size()); }
 
+    /// Where a bot is. Online: the live position of the session's player.
+    /// Parked: what its character row holds, which is where its next login starts.
+    struct BotLocation
+    {
+        bool Online = false;
+        uint32 MapId = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+        float Orientation = 0.0f;
+    };
+
+    /// Read a bot's position by name (case-insensitive). Works for a parked bot
+    /// too, from its character row - the live position for an online one, because
+    /// a DB read only ever shows the last save (see `SaveBots`).
+    /// @return false with \a error set when no such character exists.
+    bool GetBotLocation(std::string const& name, BotLocation& location, std::string& error);
+
+    /// Put a bot at a position. An online bot is teleported with the core's own
+    /// `Player::TeleportTo`; a parked bot has the position its character row holds
+    /// written, so its next login starts there. This is the "wherever the test
+    /// needs it" primitive: no walking, no guide step, no SQL.
+    /// @return false with \a error set when the name or the destination is invalid.
+    bool TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error);
+
+    /// Save a bot's character row now. TrinityCore writes it on a ~90 s periodic
+    /// save, on logout and on `.saveall`, so a DB read taken right after a live
+    /// action can be stale; this flush makes the read trustworthy without logging
+    /// the bot out. Empty \a name saves every online bot.
+    /// @return how many rows were written; 0 with \a error set when the name is
+    /// unknown.
+    uint32 SaveBots(std::string const& name, std::string& error);
+
 private:
     BotMgr() = default;
     ~BotMgr();
 
     /// Spawn the test bot described by the Bot.Test.* config options.
     void SpawnTestBot();
+
+    /// Drive the client's teleport acknowledgement for \a bot when one is pending
+    /// (no-op otherwise). A socket-less session never sends
+    /// `CMSG_MOVE_TELEPORT_ACK`, which is what applies a near teleport and clears
+    /// `TeleportState::WaitingForTeleportAck`; without it a bot does not move and
+    /// no later teleport is accepted.
+    void AcknowledgeTeleport(Player* bot, WorldSession* session);
 
     /// Load a bot's persisted goal into the cache; if it has no row yet,
     /// derive the default and persist it. Called from LoginBot.
