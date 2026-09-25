@@ -16,6 +16,7 @@
  */
 
 #include "BotLootMgr.h"
+#include "BotGearMgr.h"
 #include "Config.h"
 #include "Creature.h"
 #include "Item.h"
@@ -110,6 +111,7 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
 
         lootedAnything = true;
     }
+
     return lootedAnything;
 }
 

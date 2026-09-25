@@ -17,6 +17,7 @@
 
 #include "BotMgr.h"
 #include "BotAI.h"
+#include "BotGearMgr.h"
 #include "BotGuideMgr.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
@@ -137,6 +138,7 @@ void BotMgr::Initialize()
     // error level and inserted) from a repeat (which only counts up), so it is
     // loaded regardless of Bot.Enabled, like the guide routes and rotations.
     LoadBotProblems();
+    sBotGearMgr->Load();
 
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
@@ -499,6 +501,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     _botRoutes.erase(guid);
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
+    sBotGearMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);

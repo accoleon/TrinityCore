@@ -18,6 +18,7 @@
 #include "BotAI.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
+#include "BotGearMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
@@ -71,6 +72,11 @@ void BotAI::UpdateAI(uint32 diff)
         sBotLootMgr->RepairEquipment(me);
     }
 
+
+    // Autogearing is a general layer too: whatever the goal, wear looted
+    // upgrades (the throttled scan is the catch-all after login, level-up and
+    // a loot).
+    sBotGearMgr->UpdateBot(me, diff);
 
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;

@@ -1,0 +1,150 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along with
+ * this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_GEAR_MGR_H
+#define TRINITYCORE_BOT_GEAR_MGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <string>
+#include <vector>
+
+class Item;
+class ItemTemplate;
+class Player;
+
+/// One Zygor gear ruleset: the stat weights and the usable item types for a
+struct BotGearRuleset
+{
+    uint8 Class = 0;
+    /// 1 = strength, 2 = agility, 3 = intellect (0 = none declared).
+    uint8 PrimaryStat = 0;
+    /// Score of an unweighted white stat (armor / DPS when the ruleset has no
+    /// explicit weight for them).
+    float WhiteScoreWeight = 0.0f;
+    /// Zygor stat key -> weight (only the keys the ruleset weights).
+    std::map<std::string, float> StatWeights;
+    /// Zygor item-type key -> limit. > 0 = the type needs that character level;
+    /// < 0 = the type is tolerated until level -limit (and devalued after).
+    std::map<std::string, float> ItemTypeLimits;
+};
+
+/// One row of `bot_gear_stat_map`: where the runtime reads a Zygor stat key from.
+struct BotGearStatSource
+{
+    std::string Source;     // item_mod / armor / dps / dps_offhand / socket
+    uint16 ItemModType = 0; // ITEM_MOD_* for source = item_mod
+};
+
+/// One row of `bot_gear_itemtype_map`: Zygor item type key -> core item data.
+struct BotGearItemType
+{
+    uint32 Class = 0;
+    uint32 SubClass = 0;
+    uint8 InventoryType = 0; // non-zero only for the ambiguous entries
+};
+
+/// What the runtime decided about one item.
+struct BotGearVerdict
+{
+    bool Usable = false;
+    float Score = 0.0f;
+    uint32 ScoreSpec = 0;
+    std::string TypeKey;        // matched Zygor item-type key ("" = none)
+    std::string Reason;         // why it is not usable
+    uint8 BestSlot = 0xFF;      // best equipment slot, 0xFF = none
+    float EquippedScore = 0.0f; // score of what is in that slot now
+    bool Upgrade = false;
+};
+
+/// Bot autogearing (M-autogear): score, validate and equip looted upgrades.
+///
+/// The decision data comes from the ZygorGuidesViewer gear advisor, compiled by
+/// tools/gear-compiler into `bot_gear_ruleset` / `bot_gear_stat_weight` /
+/// `bot_gear_itemtype_weight` plus the Zygor-key -> core-data maps
+/// (`bot_gear_stat_map`, `bot_gear_itemtype_map`), so no addon key is hardcoded
+/// here. Scoring and the equip rules follow docs/bot-autogearing.md.
+class TC_GAME_API BotGearMgr
+{
+public:
+    static BotGearMgr* instance();
+
+    BotGearMgr(BotGearMgr const&) = delete;
+    BotGearMgr(BotGearMgr&&) = delete;
+    BotGearMgr& operator=(BotGearMgr const&) = delete;
+    BotGearMgr& operator=(BotGearMgr&&) = delete;
+
+    /// Load the `bot_gear*` tables (called once from BotMgr::Initialize).
+    void Load();
+
+    bool IsLoaded() const { return _loaded; }
+
+    /// Score \a item for \a specId at the bot's level: sum of stat values x
+    /// weights, armour/DPS at the ruleset's weight (else `whiteScoreWeight`),
+    /// socket count, all scaled by the armour-type level grace.
+    float ScoreItem(Item* item, Player* bot, uint32 specId) const;
+
+    /// Evaluate \a item for \a bot: usability, score and the slot it would fight
+    /// for. `ScoreSpec` reports which ruleset was actually used (the rotation
+
+    /// @return the number of items equipped.
+
+    /// Throttled bag scan, ticked from BotAI next to the rotation (covers login
+    /// and level-ups as well as fresh loot).
+    void UpdateBot(Player* bot, uint32 diff);
+
+    /// Drop per-bot state (called from BotMgr::LogoutBot).
+    void StopBot(ObjectGuid guid);
+
+    /// One human-readable line about \a item, for `.bots gear`.
+    std::string DescribeItem(Item* item, Player* bot) const;
+
+    /// The gear ruleset spec for a bot: its rotation spec, else the class
+    /// baseline, else 0.
+    uint32 GetGearSpec(Player* bot) const;
+
+private:
+    BotGearMgr() = default;
+    ~BotGearMgr() = default;
+
+    /// The Zygor type key of \a proto ("" = the type is not mapped at all).
+    std::string GetTypeKey(ItemTemplate const* proto) const;
+
+    /// Equipment slot for \a proto as the bot would use it, or 0xFF. For rings
+    /// and trinkets this picks the weaker of the two slots.
+    uint8 GetTargetSlot(Item* item, Player* bot, uint32 specId) const;
+
+    /// Whether \a bot may put a second one-hander in the off hand.
+    bool CanDualWield(Player* bot, uint32 specId) const;
+
+    std::map<uint32, BotGearRuleset> _rulesets;
+    /// ITEM_MOD_* -> Zygor stat key (from bot_gear_stat_map).
+    std::map<uint16, std::string> _statKeysByMod;
+    /// Keys whose source is not an item stat (armor / dps / socket).
+    std::map<std::string, BotGearStatSource> _statSources;
+    std::map<std::string, BotGearItemType> _itemTypes;
+    /// (class << 16 | subclass) -> item type key.
+    std::map<uint32, std::string> _typeKeyByClassSubclass;
+    /// Throttle state per bot.
+    std::map<ObjectGuid, uint32> _nextScanMs;
+    bool _loaded = false;
+};
+
+#define sBotGearMgr BotGearMgr::instance()
+
+#endif // TRINITYCORE_BOT_GEAR_MGR_H
