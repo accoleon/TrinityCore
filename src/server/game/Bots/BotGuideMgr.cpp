@@ -175,6 +175,7 @@ void BotGuideMgr::Load()
             step.X              = f[8].IsNull() ? 0.0f : f[8].GetFloat();
             step.Y              = f[9].IsNull() ? 0.0f : f[9].GetFloat();
             step.ItemId         = f[10].IsNull() ? 0u : f[10].GetUInt32();
+            step.NoWalk         = !f[11].IsNull() && f[11].GetUInt8() != 0;
 
             if (StringEqualI(frame, "zone"))
             {

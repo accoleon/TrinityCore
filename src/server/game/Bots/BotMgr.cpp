@@ -187,6 +187,10 @@ void BotMgr::Update(uint32 diff)
         // every *later* teleport (`GetTeleportState() != NotTeleporting`). Same
         // "the client never says X" defect class as the login visibility flag
         // (patch 0009); the fix is the same trick the quest-accept path uses,
+        // driving the core's own handler with a synthetic packet. A *far*
+        // teleport additionally takes the player out of the world, so the helper
+        // is reached for that state too.
+        if (player->IsInWorld() || player->GetTeleportState() != TeleportState::NotTeleporting)
             AcknowledgeTeleport(player, session);
 
         if (player->GetAI())
@@ -199,8 +203,27 @@ void BotMgr::Update(uint32 diff)
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
 {
+    if (bot->GetTeleportState() == TeleportState::WaitingForTeleportAck)
+    {
+        WorldPackets::Movement::MoveTeleportAck ack((WorldPacket(CMSG_MOVE_TELEPORT_ACK)));
+        ack.MoverGUID = bot->GetGUID();
+        session->HandleMoveTeleportAck(ack);
         return;
+    }
 
+    // A *far* (cross-map) teleport goes through two more client responses a
+    // socket-less session never sends - the suspend-token response and the world
+    // port response - and nothing on the server completes it on its own: the
+    // player has already been removed from the old map and would wait in
+    // `WaitingForSuspendTokenResponse` forever (the only automatic completion is
+    // `WorldSession::LogoutPlayer`). `WorldSession::HandleMoveWorldportAck` is the
+    // public entry point the core declares for server-side callers and has no
+    // state precondition, so a bot's transfer is finished with it directly. This
+    // is what makes a cross-map flight, an instant-taxi hop or a `.bots teleport`
+    // between continents land instead of stranding the bot between maps.
+    TeleportState const state = bot->GetTeleportState();
+    if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
+        session->HandleMoveWorldportAck();
 }
 
 void BotMgr::Shutdown()
@@ -532,6 +555,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
+    sBotTravelMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);

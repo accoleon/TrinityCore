@@ -65,6 +65,13 @@ struct BotGuideStep
     uint32 NpcId = 0;                                   // creature entry (Zygor)
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
+    /// Zygor's `|noway`: the step must not be walked - the guide expects a flight
+    /// path, a portal or a boat to cover it. The controller refuses the walk mode
+    /// for such a step (`BotTravelMgr::EstimateTravelTime`'s `walkAllowed`) and
+    /// asks for an actionable one; the hop's destination is the coordinate of the
+    /// following step, because the hop's own coordinate is what it starts from
+    /// (`Fly to Goldshire |goto Stormwind 70.9,72.5 > 30`).
+    bool NoWalk = false;
     BotGuideCoordFrame CoordFrame = BotGuideCoordFrame::None;
     uint32 UiMapId = 0;
     std::string ZoneName;
