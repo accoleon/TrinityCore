@@ -87,6 +87,27 @@ namespace
         return aura->GetDuration() <= window;
     }
 
+    // Whether the victim is in the middle of a cast an interrupt could stop. This
+    // is the same test the interrupt effect itself performs (Spell::
+    // EffectInterruptCast): a spell in the CHANNELING state, or one still
+    // PREPARING with a cast time, that its own attributes allow interrupting.
+    bool IsCastingInterruptible(Unit* victim, Unit* bot)
+    {
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+        {
+            Spell* spell = victim->GetCurrentSpell(CurrentSpellTypes(i));
+            if (!spell)
+                continue;
+
+            if ((spell->getState() == SPELL_STATE_CHANNELING
+                || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0.0f))
+                && spell->m_spellInfo->CanBeInterrupted(bot, victim))
+                return true;
+        }
+
+        return false;
+    }
+
     std::string ToLower(std::string text)
     {
         std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return char(std::tolower(c)); });
