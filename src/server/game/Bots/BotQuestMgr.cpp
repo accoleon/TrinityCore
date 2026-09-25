@@ -591,13 +591,60 @@ namespace
         return result;
     }
 
+    /// The `no_starter` detail: nothing at all starts this quest. A
+    /// gameobject-only starter (a wanted poster, a corpse) is handled by DoAccept
+    /// now (patch 0052); it only reaches the ledger when the core refuses the
+    /// interaction, and then DescribeGameObjectQuestSource names the reason.
     std::string DescribeMissingStarter(uint32 questId)
     {
+        return "quest " + std::to_string(questId)
     }
 
     /// The `no_ender` detail, as DescribeMissingStarter for the turn-in side.
     std::string DescribeMissingEnder(uint32 questId)
     {
+        return "quest " + std::to_string(questId)
+            + ": no creature_questender row and no gameobject_questender row";
+    }
+
+    /// gameobject (`Player::CanInteractWithQuestGiver` ->
+    /// `GetGameObjectIfCanInteractWith(..., GAMEOBJECT_TYPE_QUESTGIVER)`), so the
+    /// type is the reason and belongs in the detail: such a row stays on the
+    /// triage list, because the core's own interaction rule is what blocks it
+    /// (a human hits the same wall).
+    std::string DescribeGameObjectQuestSource(char const* table, uint32 entry)
+    {
+        uint32 type = 0;
+        if (GameObjectTemplate const* goTemplate = sObjectMgr->GetGameObjectTemplate(entry))
+            type = goTemplate->type;
+
+        std::string detail = std::string("only a ") + table + " row (gameobject entry "
+            + std::to_string(entry) + ", type " + std::to_string(type);
+        if (type != GAMEOBJECT_TYPE_QUESTGIVER)
+            detail += " - not QUESTGIVER, so the core refuses the interaction";
+        return detail + ")";
+    }
+
+    /// Send `CMSG_QUEST_GIVER_CHOOSE_REWARD` for \a questId to \a sourceGuid - a
+    /// creature or a gameobject, the core resolves either through
+    /// TYPEMASK_UNIT | TYPEMASK_GAMEOBJECT. Without a client there is nobody to
+    ///
+    /// Shared by DoTurnIn and UseGameObjectQuestSource so the reward rule has one
+    /// implementation.
+    /// @return true when the core rewarded the quest.
+    {
+        WorldPackets::Quest::QuestGiverChooseReward packet((WorldPacket(CMSG_QUEST_GIVER_CHOOSE_REWARD)));
+        packet.QuestGiverGUID = sourceGuid;
+        packet.QuestID = int32(questId);
+
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            {
+            }
+        }
+
+        bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
+        return bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED;
     }
 
     /// True when the world database has a gameobject loot table that yields
@@ -1673,10 +1720,36 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     if (!npcId)
         npcId = state.LastInteractNpcId;
     if (!npcId)
+
+    uint32 const goEntry = sBotGuideMgr->GetQuestStarterGameObject(step.QuestId);
+
+    if (npcId)
     {
+        Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
+        if (!npc)
+        {
+        }
+
+
+
+
+        }
+    }
+
+    if (goEntry)
+    {
+        {
+            RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
+                detail + "; " + DescribeTravelTarget(bot, step));
+            Advance(bot, state);
+        }
+
         return;
     }
 
+    RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
+        DescribeMissingStarter(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
+    Advance(bot, state);
 }
 
 void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
@@ -1708,10 +1781,51 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 
     if (!npcId)
         npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
+
+    uint32 const goEntry = sBotGuideMgr->GetQuestEnderGameObject(step.QuestId);
+
+    if (npcId)
     {
+        Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
+        if (!npc)
+        {
+            DiagStep(bot, state, "ender " + std::to_string(npcId) + " not in range",
+                DescribeTravelTarget(bot, step));
+            return;
+        }
+
+        if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+        {
+            MoveTo(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+            return;
+        }
+
+        {
+            state.CurrentQuest = 0;
+            state.RetryQuestId = 0;
+            state.RetryCount = 0;
+            Advance(bot, state);
+            return;
+        }
+
+        if (!goEntry)
+        {
+            return;
+        }
+    }
+
+    if (goEntry)
+    {
+        if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
+            Advance(bot, state);
+
         return;
     }
 
+    DiagStep(bot, state, "no quest ender id (guide named none, world DB has no ender)");
+    RecordProblem(bot, state, step.QuestId, PROBLEM_NO_ENDER,
+        DescribeMissingEnder(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
+    Advance(bot, state);
 }
 
 uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) const
@@ -1797,6 +1911,77 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     TC_LOG_DEBUG("bots", "Bot '{}' gameobject '{}' (entry {}) yielded no loot for item {}",
         bot->GetName(), go->GetName(), go->GetEntry(), itemId);
     state.GameObjectTarget.Clear();
+    return false;
+}
+
+bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
+    uint32 goEntry, bool turnIn)
+{
+    GameObject* go = nullptr;
+    if (!state.GameObjectTarget.IsEmpty())
+    {
+        go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+        if (go && go->GetEntry() != goEntry)
+            go = nullptr;
+    }
+
+    if (!go)
+        go = bot->FindNearestGameObject(goEntry, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+
+    if (!go)
+    {
+
+        DiagStep(bot, state, "no gameobject " + std::to_string(goEntry) + " within "
+            + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd to "
+            + (turnIn ? "turn in" : "accept") + " quest " + std::to_string(step.QuestId)
+            + " (gameobject quest source), walking to the guide point");
+        MoveToResolved(bot, state, step);
+        return true;
+    }
+
+    state.GameObjectTarget = go->GetGUID();
+
+    if (bot->GetDistance(go) > BOT_GAMEOBJECT_RANGE)
+    {
+        DiagStep(bot, state, std::string("walking to gameobject '") + go->GetName() + "' (entry "
+            + std::to_string(goEntry) + ") to " + (turnIn ? "turn in" : "accept") + " quest "
+            + std::to_string(step.QuestId),
+            std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        return true;
+    }
+
+    // In range. A gameobject gives or ends a quest through a right-click, so run
+    // the core's own Use first - what a client's click runs, what a scripted
+    // goober expects, and what prepares the gossip menu that would list the quest
+    // - and then drive the same handler a client's packet drives, with the
+    // gameobject's guid (the core resolves it through TYPEMASK_GAMEOBJECT and
+    // reads GameObject::hasQuest / hasInvolvedQuest, i.e. the
+    // gameobject_quest{starter,ender} relations).
+    go->Use(bot);
+
+    if (turnIn)
+    {
+        {
+            state.CurrentQuest = 0;
+            state.RetryQuestId = 0;
+            state.RetryCount = 0;
+            Advance(bot, state);
+            return true;
+        }
+
+    }
+
+    WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
+    packet.QuestGiverGUID = go->GetGUID();
+    packet.QuestID = int32(step.QuestId);
+    bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(packet);
+
+    if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+    {
+        Advance(bot, state);
+        return true;
+    }
+
     return false;
 }
 

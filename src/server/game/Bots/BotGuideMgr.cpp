@@ -83,6 +83,14 @@ void BotGuideMgr::Load()
         for (auto const& pair : *relations)
             _questStarters.emplace(pair.second, pair.first);
 
+    // The same reverse for gameobject_queststarter. ObjectMgr keeps only the
+    // entry -> quest direction for that table (the ender table has a reverse
+    // bounds accessor, the starter one does not), so it is built here like the
+    // creature map above.
+    if (QuestRelations* relations = sObjectMgr->GetGOQuestRelationMapHACK())
+        for (auto const& pair : *relations)
+            _questGoStarters.emplace(pair.second, pair.first);
+
     // Zygor's guide chain (`next` in the RegisterGuide metadata). Loaded so a
     // finished route can advance to the next guide instead of idling.
     CharacterDatabasePreparedStatement* nextStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_NEXT);
@@ -365,6 +373,19 @@ uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const
 uint32 BotGuideMgr::GetQuestEnder(uint32 questId) const
 {
     for (auto const& entry : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+        return entry.second;
+    return 0;
+}
+
+uint32 BotGuideMgr::GetQuestStarterGameObject(uint32 questId) const
+{
+    auto itr = _questGoStarters.find(questId);
+    return itr == _questGoStarters.end() ? 0 : itr->second;
+}
+
+uint32 BotGuideMgr::GetQuestEnderGameObject(uint32 questId) const
+{
+    for (auto const& entry : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
         return entry.second;
     return 0;
 }
