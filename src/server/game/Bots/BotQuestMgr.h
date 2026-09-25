@@ -234,6 +234,12 @@ private:
 
     bool UpdateTravelPlan(Player* bot, State& state);
 
+    /// Drop the current travel plan. A plan belongs to one step, so everything
+    /// that moves the cursor without going through the step's own action -
+    /// `Advance`, a quest rewind, a guide transition - has to clear it, or the bot
+    /// keeps walking/flying towards a node the step no longer wants.
+    void ClearTravelPlan(State& state);
+
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not
     /// on the log in a state the step could act on. Deliberately conservative - a
