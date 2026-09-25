@@ -1611,6 +1611,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.TravelStartedStep = UINT32_MAX;
     // A plan belongs to the step that chose it: a flight to the *next* step's
     // coordinate must not be re-issued for the step after that.
+    ClearTravelPlan(state);
     state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
     // Leave any phase this step stepped into (PhaseBotInto): the next step's
@@ -1752,6 +1753,14 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     }
 
     return sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+}
+
+void BotQuestMgr::ClearTravelPlan(State& state)
+{
+    state.TravelPlan = 0;
+    state.TaxiSourceNode = 0;
+    state.TaxiDestNode = 0;
+    state.TaxiBoarded = false;
 }
 
 bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
@@ -3195,6 +3204,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;
         state.HazardAvoidCount = 0;
+        ClearTravelPlan(state);
         state.CursorDirty = true;
         state.Finished = false;
         ++state.RouteRewinds;
