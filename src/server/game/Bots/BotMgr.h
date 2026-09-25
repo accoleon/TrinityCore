@@ -124,6 +124,13 @@ public:
     BotCreationResult CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
         std::string& error);
 
+    /// A random, currently-unused character name for \a race / \a gender from
+    /// the client's `NameGen.db2` (`sDB2Manager.GetNameGenEntry`), the same data
+    /// the character-creation screen's randomize button uses. Retries until a
+    /// name passes `ObjectMgr::CheckPlayerName` and is not already in the
+    /// character cache. Empty when no valid free name could be found.
+    std::string GenerateBotName(uint8 race, uint8 gender);
+
     /// Snapshot of all registered bot sessions (logged in or still loading).
     std::vector<BotInfo> GetBotInfos() const;
 

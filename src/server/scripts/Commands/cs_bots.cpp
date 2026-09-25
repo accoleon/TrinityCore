@@ -85,7 +85,23 @@ public:
         uint8 const gender = genderArg.value_or(uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE)));
         bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
 
+        // `.bots create random` draws an unused name from the client's
+        // NameGen.db2 data (the character-creation randomize button), so a
+        // handful of bots can be created without hand-picking names.
+        std::string name(botName);
+        if (StringEqualI(name, "random") || name == "-" || name == "?")
+        {
+            name = sBotMgr->GenerateBotName(race, gender);
+            if (name.empty())
+            {
+                handler->SendSysMessage("Could not generate a free random name for that race/gender.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+
         std::string error;
+        BotCreationResult result = sBotMgr->CreateBot(name, race, charClass, gender, useNPE, error);
         if (!result.Ok())
         {
             handler->SendSysMessage(error);
@@ -95,8 +111,10 @@ public:
 
         if (result.Created)
             handler->SendSysMessage(Trinity::StringFormat("Created bot '{}' (guid {}) on game account {}.",
+                name, result.Guid.ToString(), result.GameAccountName));
         else
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' already exists (guid {}) on game account {}.",
+                name, result.Guid.ToString(), result.GameAccountName));
         return true;
     }
 
