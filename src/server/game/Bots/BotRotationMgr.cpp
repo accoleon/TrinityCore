@@ -28,6 +28,7 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -52,6 +53,38 @@ namespace
     // considered worth casting (spells without a row have no HP gate of their own).
     constexpr float DEFAULT_HEAL_HP_PCT = 90.0f;
 
+    // How close to expiry a damage-over-time aura has to be before the rotation
+    // re-applies it, capped at a quarter of the aura's own duration so a short
+    // DoT (or a channel) cannot be refreshed on every tick.
+    constexpr int32 DOT_REFRESH_WINDOW_MS = 3000;
+
+    // Whether the spell keeps a damage-over-time aura on its target. Modern
+    // retail DoTs also carry an initial direct hit (Vampiric Touch 34914 is
+    // [APPLY_AURA, APPLY_AURA, 30, SCHOOL_DAMAGE]), so this cannot be tested as
+    // "the spell has no direct damage" -- that would exempt exactly the spells
+    // that need the gate.
+    bool IsPeriodicDamageSpell(SpellInfo const* spellInfo)
+    {
+        return spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE)
+            || spellInfo->HasAura(SPELL_AURA_PERIODIC_LEECH)
+            || spellInfo->HasAura(SPELL_AURA_PERIODIC_DAMAGE_PERCENT);
+    }
+
+    // A running damage-over-time aura is what the spell is for, so it is left
+    // alone until it is about to fall off; re-applying it mid-duration burns the
+    // cast (live: Vampiric Touch 34914 and Shadow Word: Pain 589 were re-applied
+    // on every 200 ms rotation tick).
+    bool ShouldRefreshDot(Unit* victim, uint32 spellId)
+    {
+        if (!victim)
+            return true;
+
+        Aura* aura = victim->GetAura(spellId);
+        if (!aura)
+            return true;
+
+        int32 const window = std::min<int32>(DOT_REFRESH_WINDOW_MS, std::max<int32>(1000, aura->GetMaxDuration() / 4));
+        return aura->GetDuration() <= window;
     }
 
     std::string ToLower(std::string text)
