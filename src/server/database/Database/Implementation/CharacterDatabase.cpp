@@ -850,6 +850,11 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
 
+    // Bots (local): the quest-defect triage ledger. The select loads the known
+    // (quest, reason, race, class) defects once at startup, so the "have I seen
+    // this?" decision never round-trips to the DB; the upsert inserts a new
+    // defect with occurrences = 1 and counts a known one up. `fixed` is left
+
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
     // for the bot (1 = keep it online, 0 = parked), which keeps an explicit
     // `.bots logout` from being undone by the auto-login reconcile.

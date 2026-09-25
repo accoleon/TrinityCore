@@ -132,6 +132,12 @@ void BotMgr::Initialize()
     // loaded either way, so `.bots list` can report it.
     sBotPoolMgr->Initialize();
 
+    // Load the known quest defects of the triage ledger (bot_problematic_quests).
+    // The writer needs the known set to tell a first sighting (which is logged at
+    // error level and inserted) from a repeat (which only counts up), so it is
+    // loaded regardless of Bot.Enabled, like the guide routes and rotations.
+    LoadBotProblems();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
         TC_LOG_INFO("bots", "Bot framework disabled (Bot.Enabled = 0)");
@@ -846,6 +852,55 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
     stmt->setUInt32(2, step);
     stmt->setUInt8(3, uint8(goal));
     CharacterDatabase.Execute(stmt);
+}
+
+std::string BotMgr::MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass)
+{
+    // Same tuple as the table's primary key (quest_id, reason, race, class), so
+    // the in-memory set and the ledger cannot disagree about "already seen".
+    return std::to_string(questId) + ':' + reason + ':' + std::to_string(uint32(race)) + ':'
+        + std::to_string(uint32(botClass));
+}
+
+void BotMgr::LoadBotProblems()
+{
+    _botProblems.clear();
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEMS);
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+        } while (result->NextRow());
+    }
+
+}
+
+{
+    if (reason.empty())
+
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.LogProblems", true))
+    {
+        // Persistence off (a noisy investigation): the defect is still visible in
+    }
+
+    // One statement for both cases: the insert creates the row (occurrences = 1),
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_PROBLEM);
+    stmt->setUInt32(0, questId);
+    stmt->setString(1, reason);
+    stmt->setUInt8(2, race);
+    stmt->setUInt8(3, botClass);
+    stmt->setString(4, detail);
+    stmt->setString(5, guideKey);
+    stmt->setUInt32(6, stepIndex);
+    CharacterDatabase.Execute(stmt);
+
+    if (firstSighting)
+    else
+        TC_LOG_DEBUG("bots", "Known quest defect hit again (quest {}, reason {}, race {}, class {}): {}",
+            questId, reason, uint32(race), uint32(botClass), detail);
 }
 
 void BotMgr::HandleGroupChat(Player* sender, Group* group, std::string const& msg)

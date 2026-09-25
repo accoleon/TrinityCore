@@ -442,6 +442,151 @@ namespace
         return result;
     }
 
+    // --- Quest-defect ledger (bot_problematic_quests, Bot.Questing.LogProblems) --
+    // The `reason` of a bot_problematic_quests row: stable machine keys, one per
+    // structural defect the controller can detect. Every *correct* skip - a
+    // class/race variant of a flattened guide step group, content that is already
+    // on the log or rewarded, a step that is merely travelling - is deliberately
+    // absent: recording those would bury the real defects, and the table is meant
+    // to stay a work list.
+    char const* const PROBLEM_QUEST_MISSING = "quest_missing";
+    char const* const PROBLEM_NO_STARTER = "no_starter";
+    char const* const PROBLEM_PREREQ_MISSING = "prereq_missing";
+    char const* const PROBLEM_NOT_TAKEABLE = "not_takeable";
+    char const* const PROBLEM_NO_ENDER = "no_ender";
+    char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
+    char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
+    char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
+    char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
+    char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
+
+    /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
+    /// reduced to what the ledger cares about. The compiler flattens the guide's
+    /// conditionals, so one step group holds one `accept` per class/race variant:
+    /// a variant this bot is not meant to take is a *correct* skip, while a
+    /// missing prerequisite is the head of a chain that silently cascades into
+    /// every step behind it (the defect that wedged the Goldshire chain).
+    /// Mirrors the gates DescribeTakeQuestGates lists, in the same precedence - a
+    /// variant skip wins, because it says nothing about the quest's data.
+    enum class TakeQuestFailure
+    {
+        Variant,        // correct skip: not this bot's class, race or level band
+        Prerequisite,   // a PrevQuestID / breadcrumb target the bot cannot take
+        Other           // reputation, skill, condition, disables, ... - a defect
+    };
+
+    TakeQuestFailure ClassifyTakeQuestFailure(Player* bot, Quest const* quest)
+    {
+        uint32 const reqClass = quest->GetAllowableClasses();
+        if (reqClass && !(reqClass & bot->GetClassMask()))
+            return TakeQuestFailure::Variant;
+
+        if (!quest->GetAllowableRaces().HasRace(bot->GetRace()))
+            return TakeQuestFailure::Variant;
+
+        if (bot->GetLevel() < bot->GetQuestMinLevel(quest))
+            return TakeQuestFailure::Variant;
+        if (quest->GetMaxLevel() && bot->GetLevel() > quest->GetMaxLevel())
+            return TakeQuestFailure::Variant;
+
+        if (int32 const prev = quest->GetPrevQuestId())
+        {
+            uint32 const prevId = uint32(prev < 0 ? -prev : prev);
+            bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
+                                            : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+                return TakeQuestFailure::Prerequisite;
+        }
+
+        if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
+        {
+            uint32 const targetId = uint32(breadcrumb < 0 ? -breadcrumb : breadcrumb);
+            Quest const* target = sObjectMgr->GetQuestTemplate(targetId);
+            if (!target || !bot->CanTakeQuest(target, false))
+                return TakeQuestFailure::Prerequisite;
+        }
+
+        return TakeQuestFailure::Other;
+    }
+
+    /// True when \a questId is still on the log and has an incomplete objective a
+    /// quest item could be used on (a MONSTER or GAMEOBJECT objective). Whether
+    /// the bot actually carries such an item is a separate question - see
+    /// BotQuestMgr::HasIncompleteQuestItemObjective.
+    bool HasIncompleteInteractionObjective(Player* bot, uint32 questId)
+    {
+        if (!bot || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER && objective.Type != QUEST_OBJECTIVE_GAMEOBJECT)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) < objective.Amount)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// The incomplete objectives of \a questId whose *type* the controller cannot
+    /// credit at all, as human-readable text. Empty when every remaining
+    std::string DescribeUnhandledObjectives(Player* bot, uint32 questId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return std::string();
+
+        std::string result;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+
+            {
+            }
+
+        }
+
+        return result;
+    }
+
+    std::string DescribeMissingStarter(uint32 questId)
+    {
+    }
+
+    /// The `no_ender` detail, as DescribeMissingStarter for the turn-in side.
+    std::string DescribeMissingEnder(uint32 questId)
+    {
+    }
+
+    bool HasGameObjectLootSource(uint32 itemId)
+    {
+        static std::unordered_map<uint32, bool> cache;
+
+        auto itr = cache.find(itemId);
+        if (itr != cache.end())
+            return itr->second;
+
+        bool found = false;
+        std::string const sql = "SELECT 1 FROM gameobject_loot_template WHERE ItemType = 0 AND Item = "
+            + std::to_string(itemId) + " LIMIT 1";
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+            found = true;
+
+        cache[itemId] = found;
+        return found;
+    }
+
+    std::string DescribeMissingDropSource(uint32 itemId)
+    {
+        if (HasGameObjectLootSource(itemId))
+            return "item " + std::to_string(itemId)
+    }
+
     /// The first ITEM objective of \a questId that the bot has not collected
     /// yet, as its item id. Item objectives are only credited by *having* the
     /// item, so an uncollected one means the bot still has to loot the drop.
@@ -1036,6 +1181,26 @@ void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason,
         detail.empty() ? "" : (" (" + detail + ")"));
 }
 
+    std::string const& detail)
+{
+    if (!bot || !reason || !*reason)
+
+    // The controller retries the current step every ACTION_INTERVAL_MS, so a
+    // defect that is re-detected on every tick must count once per step entry,
+    // not four times a second. Keyed by reason, because one step can hit several
+    // distinct defects (an item objective with no drop source that then also
+    // earns no credit within its budget).
+    if (state.ProblemStep != state.Step)
+    {
+        state.ProblemStep = state.Step;
+        state.ProblemKeys.clear();
+    }
+
+    if (!state.ProblemKeys.insert(reason).second)
+
+        state.Route ? state.Route->Key : std::string(), state.Step);
+}
+
 void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
 {
     float x = 0.0f;
@@ -1082,6 +1247,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     {
         DiagStep(bot, state,
             "no quest template loaded for this id (missing from quest_template or rejected at load)");
+        RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_MISSING,
+            "the guide names this quest but the server has no quest_template row for it");
         Advance(bot, state);
         return;
     }
@@ -1102,6 +1269,22 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             // which is what Logger.misc exposes when more detail is wanted. The
             // resulting packet is dropped, because a bot session has no client.
             bot->CanTakeQuest(quest, true);
+        }
+
+        // A class/race/level variant of the flattened guide group is a *correct*
+        // skip and must not reach the ledger; anything else is a quest the
+        // server cannot give this bot. The gate breakdown is the row's detail.
+        switch (ClassifyTakeQuestFailure(bot, quest))
+        {
+            case TakeQuestFailure::Variant:
+                break;
+            case TakeQuestFailure::Prerequisite:
+                RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
+                break;
+            default:
+                RecordProblem(bot, state, step.QuestId, PROBLEM_NOT_TAKEABLE,
+                    DescribeTakeQuestGates(bot, quest));
+                break;
         }
 
         Advance(bot, state);
@@ -1400,6 +1583,7 @@ bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 que
 {
         return false;
 
+    return HasIncompleteInteractionObjective(bot, questId);
 }
 
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
@@ -1476,6 +1660,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         DiagStep(bot, state, "waiting to use the quest item on the remaining objective",
             "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId)));
         return;
+    }
+
+    if (step.QuestId)
+    {
+        uint32 itemId = 0;
     }
 
     // An item objective (e.g. 8x Large Candle for Kobold Candles) is only
@@ -1565,6 +1754,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             detail += (detail.empty() ? "" : "; ") + DescribeAreaTrigger(sAreaTriggerStore.LookupEntry(triggerId));
         if (!detail.empty())
         {
+            // Bound rows exist, but none of them could be walked to or announced
+            // (quest 62's sit at (x, 0, 0) under the world): a data defect, not a
+            // missing feature - the objective is credited at the guide point
+            // above, which is why the step can still finish.
+            RecordProblem(bot, state, step.QuestId, PROBLEM_AREATRIGGER_STALE, detail);
             DiagStep(bot, state, "credited the exploration at the guide point instead of its bound trigger(s)", detail);
             return;
         }
@@ -1587,12 +1781,28 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     else
         DiagStep(bot, state, "objective step without a coordinate, no usable quest item and no matching NPC");
 
+    // The controller has nothing left to try at this step. If the quest still has
+    // an incomplete objective whose *type* it cannot credit at all (a GAMEOBJECT
+    // without a usable quest item, CRITERIA_TREE, PROGRESS_BAR), that is a
+    // structural defect - and this is exactly where such a step used to vanish
+    // silently, because the controller just advances. A quest whose remaining
+    // objectives are of handleable types (MONSTER, ITEM, AREATRIGGER, ...) is not
+    // recorded: "hint reached, nothing left to credit" is normal for those.
+    if (step.QuestId)
+    {
+        std::string const unhandled = DescribeUnhandledObjectives(bot, step.QuestId);
+        if (!unhandled.empty())
+            RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
+    }
+
     Advance(bot, state);
 }
 
 void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 {
         return;
+
+    if (questId && HasIncompleteInteractionObjective(bot, questId))
 
     Advance(bot, state);
 }
