@@ -800,6 +800,24 @@ namespace
     // on the log or rewarded, a step that is merely travelling - is deliberately
     // absent: recording those would bury the real defects, and the table is meant
     // to stay a work list.
+    /// Is \a npcEntry listed as an *ender* of \a questId (`creature_questender`)?
+    ///
+    /// The reward and the turn-in may only be driven at the quest's own source: the
+    /// core's handler validates `hasInvolvedQuest` against exactly these loaded
+    /// relations, so a source without one is refused no matter what, and a source
+    /// that cannot succeed must not be picked. \a npcEntry 0 is never an ender.
+    static bool IsQuestEnderCreature(uint32 questId, uint32 npcEntry)
+    {
+    if (!npcEntry)
+        return false;
+
+    for (auto const& entry : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+        if (entry.second == npcEntry)
+            return true;
+
+    return false;
+    }
+
     char const* const PROBLEM_QUEST_MISSING = "quest_missing";
     char const* const PROBLEM_NO_STARTER = "no_starter";
     char const* const PROBLEM_PREREQ_MISSING = "prereq_missing";
@@ -3490,8 +3508,22 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // The reward may only be handed to the quest's *own* ender: the core refuses a
+    // source whose `creature_questender` relation is missing
+    // (`HandleQuestgiverChooseRewardOpcode` -> `Object::hasInvolvedQuest`), so such
+    // a source can never succeed. A *stale* `LastInteractNpcId` (whatever the bot
+    // last spoke to) used to win over the quest's real ender, so the reward was
+    // refused and the quest stayed COMPLETE - the ledger's `reward_rejected` rows
+    // (quests 26780, 26728, 35; roadmap item 60). The guide's npc therefore counts
+    // only when it really is an ender, the DB's ender comes next, and the last
+    // interaction is the final fallback (it too must be an ender).
+    uint32 npcId = 0;
+    if (IsQuestEnderCreature(step.QuestId, step.NpcId))
+        npcId = step.NpcId;
     if (!npcId)
         npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
+    if (!npcId && IsQuestEnderCreature(step.QuestId, state.LastInteractNpcId))
+        npcId = state.LastInteractNpcId;
 
     uint32 const goEntry = sBotGuideMgr->GetQuestEnderGameObject(step.QuestId);
 
