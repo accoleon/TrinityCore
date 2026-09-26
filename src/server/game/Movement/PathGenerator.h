@@ -26,9 +26,14 @@
 
 class WorldObject;
 
-// 74*4.0f=296y number_of_points*interval = max_path_len
-// this is way more than actual evade range
-// I think we can safely cut those down even more
+// number_of_points * interval = max_path_len: 74 points * SMOOTH_PATH_STEP_SIZE (4y) = 296y, which
+// is way more than the actual evade range.
+// DO NOT RAISE THIS. Roadmap item 57 (2026-09-26): the Voidspark patch raised this pair to 256 for
+// distant flight masters -- routing improved (route_ok ~18% -> ~52%) and the world thread then
+// froze past the 60 s FreezeDetector, because the travel-graph snapshot build runs a per-node
+// Detour path probe and a 256-poly probe costs ~3.5x the A*. A long path belongs behind a
+// net-progress gate (accept PATHFIND_INCOMPLETE when the truncated end is meaningfully closer and
+// re-path from there), not behind a bigger global cap.
 #define MAX_PATH_LENGTH         74
 #define MAX_POINT_PATH_LENGTH   74
 
@@ -132,6 +137,13 @@ class TC_GAME_API PathGenerator
         void BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 const& endPos);
         void BuildPointPath(float const* startPoint, float const* endPoint);
         void BuildShortcut();
+
+        // Drop near-coincident consecutive path points (< 0.1y) before they reach a MoveSplineInit.
+        // A sub-0.1y segment makes MoveSplineInitArgs::_checkPathLengths() reject the ENTIRE
+        // spline (the unit never moves), so the complete path and the INCOMPLETE (partial
+        // corridor) one are deduped alike -- BuildPolyPath sets the INCOMPLETE flag before it
+        // calls BuildPointPath, so there is only one place to do it (roadmap item 57).
+        void RemoveNearCoincidentPathPoints();
 
         NavTerrainFlag GetNavTerrain(float x, float y, float z) const;
         void CreateFilter();
