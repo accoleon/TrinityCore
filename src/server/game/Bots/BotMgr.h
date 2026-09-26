@@ -303,8 +303,25 @@ public:
     /// timeline this client ships.
     bool SetBotChromieTime(std::string const& name, int32 expansionId, std::string& error);
 
+    /// Put a bot into the configured timeline (`Bot.ChromieTime.Expansion`) once it is old
+    /// enough for one and has none yet. Bots have no client to pick a timeline from Chromie's
+    /// gossip menu, so the pool does it for them; a bot that already carries a timeline (an
+    /// operator's `.bots chromietime`, a restored row) is left alone. Called from the per-bot
+    /// AI tick, throttled there.
+    void EnsureChromieTime(Player* bot);
+
 private:
     BotMgr() = default;
+
+    /// (Re-)resolve `Bot.ChromieTime.Expansion` (an era, a record id, or off).
+    void ResolveChromieTimePolicy();
+
+    /// The resolved timeline; 0 = do not touch a bot's timeline.
+    int32 _chromieTimeExpansion = 0;
+    /// The raw setting the resolved timeline came from (so a change is logged once).
+    std::string _chromieTimeSetting;
+    /// Next `Bot.ChromieTime.Expansion` re-read (`.reload config` reaches it).
+    uint32 _nextChromieTimePolicyMs = 0;
     ~BotMgr();
 
     /// Spawn the test bot described by the Bot.Test.* config options.

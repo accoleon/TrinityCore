@@ -68,6 +68,28 @@ namespace
     // often; the search/DB work is throttled to this interval.
     constexpr uint32 ACTION_INTERVAL_MS = 250;
 
+    /// The scaling context of a quest *for this bot*: the quest level its content tuning
+    /// resolves to with the bot's `CtrOptions` flags (i.e. its Chromie Time state) and the XP
+    /// its turn-in grants. Logged next to every accept/turn-in so the effect of a timeline is
+    /// visible in the log rather than implied.
+    struct QuestScaling
+    {
+        int32 Level = 0;
+        uint32 XP = 0;
+    };
+
+    QuestScaling GetQuestScaling(Player* bot, uint32 questId)
+    {
+        QuestScaling scaling;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            scaling.Level = bot->GetQuestLevel(quest);
+            scaling.XP = bot->GetQuestXPReward(quest);
+        }
+
+        return scaling;
+    }
+
     // Stop this close to an NPC before interacting. Must stay below
     // INTERACTION_DISTANCE (5.0) so the core accepts the interaction.
     constexpr float BOT_INTERACT_RANGE = 4.0f;
@@ -2656,6 +2678,9 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         }
 
         {
+            QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+            TC_LOG_INFO("bots", "Bot '{}' turned in quest {} (quest level {}, bot level {}, {} xp)",
+                bot->GetName(), step.QuestId, scaling.Level, uint32(bot->GetLevel()), scaling.XP);
             state.CurrentQuest = 0;
             state.RetryQuestId = 0;
             state.RetryCount = 0;
@@ -2858,6 +2883,9 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
     if (turnIn)
     {
         {
+            QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+            TC_LOG_INFO("bots", "Bot '{}' turned in quest {} at gameobject '{}' (entry {}, quest level {}, bot level {}, {} xp)",
+                bot->GetName(), step.QuestId, go->GetName(), goEntry, scaling.Level, uint32(bot->GetLevel()), scaling.XP);
             state.CurrentQuest = 0;
             state.RetryQuestId = 0;
             state.RetryCount = 0;
@@ -2874,6 +2902,9 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
 
     if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
     {
+        QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+        TC_LOG_INFO("bots", "Bot '{}' accepted quest {} from gameobject '{}' (entry {}, quest level {}, bot level {})",
+            bot->GetName(), step.QuestId, go->GetName(), goEntry, scaling.Level, uint32(bot->GetLevel()));
         Advance(bot, state);
         return true;
     }
