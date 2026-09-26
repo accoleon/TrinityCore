@@ -281,6 +281,19 @@ private:
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
 
+    /// Walk to the compile-time target of \a step. When the step carries no coordinate
+    /// of its own, \a npcId - the giver/ender the caller already resolved - is the
+    /// fallback: the number of guide steps of that shape is large (1 455 `accept` and
+    /// 1 449 `turnin` rows in the imported guides), and without it the step was skipped
+    /// where the bot stood.
+    void MoveToResolved(Player* bot, State& state, BotGuideStep const& step, uint32 npcId = 0);
+
+    /// Nearest spawn of creature \a entry on the bot's map, from `world.creature`
+    /// (cached for the process lifetime, like CreatureEntryIsSpawned: the spawn table
+    /// does not change while the server runs). False when the entry has no spawn on
+    /// that map - a different defect, reported by the caller.
+    bool FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
+
     /// Price the candidate travel modes (walk / mount / hearth) for the travel
     /// target of the step the controller just entered, and log them
     /// (Bot.Travel.Estimates; see BotTravelMgr). Called once per step entry next
