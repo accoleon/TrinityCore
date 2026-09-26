@@ -4843,6 +4843,26 @@ Bot.AutoGear.Enabled = 1
 Bot.AutoGear.MinQuality = 1
 Bot.AutoGear.SellReplaced = 1
 
+#
+#     Bot.ChromieTime.Expansion
+#        The Chromie Time (Timewalking Campaigns) timeline a bot is put into once
+#        it is old enough for one, so it levels *inside* the timeline its guide
+#        route belongs to instead of out-levelling the band and seeing grey
+#        quests. A bot has no client to pick a timeline from Chromie's gossip
+#        menu, so the pool does it for it; a bot that already carries a timeline
+#        (an explicit `.bots chromietime`, a restored row) is left alone.
+#        The value is an era ("classic", "tbc", "wotlk", "cata", "mop", "wod",
+#        "legion", "bfa", "sl", "df"), a UIChromieTimeExpansionInfo record id
+#        (`.chromietime list` prints this client's), or 0/off to leave bots out
+#        of Chromie Time. A bot is put in from level 10 (and, unlike a client's
+#        own selection, up to the deactivation level, because a bot has no UI to
+#        pick from), and the state is force-cleared at 81 with the return to the
+#        faction capital - after which the bot levels in Midnight content.
+#        Default: df (the Dragon Isles campaign, which scales the old-world zones
+#        to the bot's level over that whole range)
+#
+Bot.ChromieTime.Expansion = "df"
+
 
 Bot.AutoRepair.Enabled = 1
 

@@ -149,6 +149,10 @@ void BotMgr::Initialize()
     // logs what the modes are priced from.
     sBotTravelMgr->Load();
 
+    // Resolve the Chromie Time policy (Bot.ChromieTime.Expansion): the timeline every bot
+    // without one is put into, so it levels with the world scaled to it.
+    ResolveChromieTimePolicy();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
         TC_LOG_INFO("bots", "Bot framework disabled (Bot.Enabled = 0)");
@@ -165,6 +169,15 @@ void BotMgr::Initialize()
 void BotMgr::Update(uint32 diff)
 {
     sBotPoolMgr->Update(diff);
+
+    // Re-read the Chromie Time policy (a `.reload config` may change the timeline or turn it
+    // off) - the bots' own sweep below then follows it.
+    uint32 const now = getMSTime();
+    if (now >= _nextChromieTimePolicyMs)
+    {
+        _nextChromieTimePolicyMs = now + 30000;
+        ResolveChromieTimePolicy();
+    }
 
     // Attach the per-bot AI to every bot that has entered the world. The AI is
     // then ticked by the normal Player::Update() -> Unit::AIUpdateTick() path
@@ -1297,6 +1310,63 @@ uint32 BotMgr::SaveBots(std::string const& name, std::string& error)
 
     bot->SaveToDB();
     return 1;
+}
+
+void BotMgr::ResolveChromieTimePolicy()
+{
+    std::string const setting = sConfigMgr->GetStringDefault("Bot.ChromieTime.Expansion", "df");
+    int32 resolved = 0;
+    bool valid = true;
+
+    if (setting == "0" || setting == "off" || setting == "none")
+        resolved = 0;
+    else if (Optional<uint32> timeline = Player::ResolveChromieTimeExpansion(setting))
+        resolved = int32(*timeline);
+    else
+    {
+        valid = false;
+        resolved = 0;
+    }
+
+    if (valid && resolved == _chromieTimeExpansion && setting == _chromieTimeSetting)
+        return;
+
+    _chromieTimeExpansion = resolved;
+    _chromieTimeSetting = setting;
+
+    if (!valid)
+        TC_LOG_ERROR("bots", "Bot.ChromieTime.Expansion '{}' is not a timeline of this client; bots stay out of Chromie Time", setting);
+    else if (resolved)
+        TC_LOG_INFO("bots", "Bot Chromie Time: timeline {} ({}) for every bot from level {} up", resolved,
+            Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(resolved))->ExpansionMask)),
+            uint32(Player::ChromieTimeMinLevel));
+    else
+        TC_LOG_INFO("bots", "Bot Chromie Time: disabled (Bot.ChromieTime.Expansion = '{}')", setting);
+}
+
+void BotMgr::EnsureChromieTime(Player* bot)
+{
+    if (!_chromieTimeExpansion || !bot)
+        return;
+
+    // A bot that already carries a timeline keeps it: an explicit `.bots chromietime` (or a
+    // restored row) is a decision, not a gap to fill.
+    if (bot->m_activePlayerData->UiChromieTimeExpansionID != 0)
+        return;
+
+    // Below the entry level a bot is simply too young. The ceiling is the deactivation level
+    // rather than the client-facing entry ceiling (Player::ChromieTimeMaxEntryLevel): a bot has
+    // no UI to pick a timeline from, and the timeline is what scales the world to it, so a bot
+    // that reaches 70..80 without one still gets it - GiveLevel clears the state at the
+    // deactivation level either way.
+    uint8 const level = bot->GetLevel();
+    if (level < Player::ChromieTimeMinLevel || level >= Player::ChromieTimeDeactivationLevel)
+        return;
+
+    bot->SetChromieTime(_chromieTimeExpansion);
+
+    TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) at level {}", bot->GetName(), _chromieTimeExpansion,
+        Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(_chromieTimeExpansion))->ExpansionMask)), uint32(level));
 }
 
 bool BotMgr::GetBotChromieTime(std::string const& name, int32& expansionId, std::string& error)
