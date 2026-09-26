@@ -23,6 +23,7 @@
 #include "DB2Stores.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
+#include "Item.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "ObjectGuid.h"
@@ -103,6 +104,73 @@ namespace
                 || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0.0f))
                 && spell->m_spellInfo->CanBeInterrupted(bot, victim))
                 return true;
+        }
+
+        return false;
+    char const* WeaponSlotName(WeaponAttackType attackType)
+    {
+        switch (attackType)
+        {
+            case OFF_ATTACK:    return "off-hand";
+            case RANGED_ATTACK: return "ranged";
+            default:            return "main-hand";
+        }
+    }
+
+    // Every spell in this build's compiled rotation carries at most one such
+    // effect; the fixed buffer keeps the per-tick path allocation-free.
+    constexpr size_t MAX_SPELL_WEAPON_ENCHANTS = 4;
+
+    struct WeaponEnchants
+    {
+        uint32 Count = 0;
+        uint32 Ids[MAX_SPELL_WEAPON_ENCHANTS] = { };
+
+        bool Empty() const { return Count == 0; }
+    };
+
+    WeaponEnchants GetSpellWeaponEnchants(SpellInfo const* spellInfo)
+    {
+        WeaponEnchants enchants;
+
+        {
+
+
+        return enchants;
+    }
+
+    // Whether one of the bot's equipped weapons already carries one of the
+    // enchant ids the spell would apply - the same check a human makes to know
+    // that a rogue poison or a shaman imbue is up. Every weapon slot is tested
+    // because the slot an imbue picks is a script detail too (Flametongue
+    // enchants the off-hand for an Enhancement shaman and the main-hand
+    // otherwise), and a weapon enchant persists on the item (3600 s in this
+    // build), not on the bot.
+    bool WeaponCarriesEnchant(Player* bot, WeaponEnchants const& enchants, uint32& foundId, char const*& foundSlot)
+    {
+        if (enchants.Empty())
+            return false;
+
+        WeaponAttackType const weapons[] = { BASE_ATTACK, OFF_ATTACK, RANGED_ATTACK };
+        for (WeaponAttackType attackType : weapons)
+        {
+            Item* weapon = bot->GetWeaponForAttack(attackType, false);
+            if (!weapon)
+                continue;
+
+            uint32 const held = weapon->GetEnchantmentId(TEMP_ENCHANTMENT_SLOT);
+            if (!held)
+                continue;
+
+            for (uint32 i = 0; i < enchants.Count; ++i)
+            {
+                if (held != enchants.Ids[i])
+                    continue;
+
+                foundId = held;
+                foundSlot = WeaponSlotName(attackType);
+                return true;
+            }
         }
 
         return false;
