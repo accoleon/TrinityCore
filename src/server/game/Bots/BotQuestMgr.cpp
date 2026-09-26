@@ -2467,13 +2467,63 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     bot->GetMotionMaster()->MovePoint(0, x, y, z);
 }
 
+void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& step, uint32 npcId)
 {
     float x = 0.0f;
     float y = 0.0f;
     float z = 0.0f;
+    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
         return;
     }
+
+    // No coordinate on this step at all. Zygor puts the coordinate on a sibling row
+    // (the `talk`/`kill` leg of the same group), and the compiled route keeps that
+    // shape: 1 455 of the imported `accept` steps and 1 449 `turnin` steps carry no
+    // coordinate. The giver/ender the caller resolved is still an NPC with a spawn in
+    // the world, so that spawn is the target the step means - walking to it is what
+    // lets the quest be taken, or a COMPLETE quest be handed in. Skipping instead left
+    // the quest NONE behind an `accept` (its successors are the ledger's
+    // `prereq_missing` cascade) or COMPLETE forever in front of the next `accept`
+    // (the same cascade one link later: quests 187/195/196 in Northern Stranglethorn).
+    if (npcId && FindCreatureSpawn(bot, npcId, x, y, z))
+    {
+        // Deliberately silent: the caller already logged *why* this step is walking
+        // ("giver ... not in range", "no creature ... within 120 yd") with a stable
+        // reason, and DiagStep's throttle is keyed by (step, reason) - a second,
+        // different reason on the same step would alternate with the caller's and
+        // log both lines every tick the walk takes.
+        return;
+    }
+
+    // Nothing to walk to: the step can never succeed, so say so instead of
+    // burning its whole watchdog budget standing still.
+    DiagStep(bot, state, "no usable coordinate to travel to; skipping");
+    Advance(bot, state);
+}
+
+bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
+{
+    bool found = false;
+    float nearest = 0.0f;
+    {
+            continue;
+
+        float const distance = dx * dx + dy * dy;
+        if (found && distance >= nearest)
+            continue;
+
+        // The spawn point's own Z is the spawn's: a creature can stand on a ledge the
+        // guide point's terrain sample does not know about.
+        x = spawn.X;
+        y = spawn.Y;
+        z = spawn.Z;
+        nearest = distance;
+        found = true;
+    }
+
+    return found;
+}
 
 void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& step)
 {
@@ -3455,7 +3505,11 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // quest (26215) otherwise left a chain of eight successors re-attempting their
                 // accept step on every pass (~52 ledger hits each).
                 {
+                    // this route (declined or abandoned), that prerequisite has no way of being
                     // offered at all - no creature starter, no gameobject starter, no item whose
+                    // StartQuestID is it, and the bot is not on it - or it is offered only to
+                    // another race or class, so this bot can never satisfy it. Either way retrying
+                    // the successor's accept step every pass only counts the ledger up; skipping it
                     // costs one row and one line.
                     bool const abandoned = state.GivenUpQuests.count(blocking) != 0;
                     bool const unobtainable = bot->GetQuestStatus(blocking) == QUEST_STATUS_NONE
@@ -3537,6 +3591,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             {
                 DiagStep(bot, state, "giver " + std::to_string(npcId) + " not in range",
                     DescribeTravelTarget(bot, step));
+                MoveToResolved(bot, state, step, npcId);
                 return;
             }
 
@@ -3680,6 +3735,7 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
 
             DiagStep(bot, state, "ender " + std::to_string(npcId) + " not in range",
                 DescribeTravelTarget(bot, step));
+            MoveToResolved(bot, state, step, npcId);
             return;
         }
 
