@@ -1042,6 +1042,42 @@ uint32 LFGMgr::AddProposal(LfgProposal& proposal)
     return m_lfgProposalId;
 }
 
+uint32 LFGMgr::GetActiveProposalIdForPlayer(ObjectGuid guid) const
+{
+    // A proposal is answered with CMSG_LFG_PROPOSAL_RESPONSE, which a caller with
+    // no socket never sends. This is how such a caller (a server-side bot) finds
+    // the proposal it has to answer: the first one that holds this player and has
+    // not seen an answer yet. One queue produces one proposal at a time, so the
+    // first match is the only match.
+    for (LfgProposalContainer::const_iterator it = ProposalsStore.begin(); it != ProposalsStore.end(); ++it)
+    {
+        LfgProposalPlayerContainer::const_iterator itPlayer = it->second.players.find(guid);
+        if (itPlayer == it->second.players.end() || itPlayer->second.accept != LFG_ANSWER_PENDING)
+            continue;
+
+        return it->first;
+    }
+
+    return 0;
+}
+
+bool LFGMgr::IsRoleCheckPending(ObjectGuid gguid, ObjectGuid player_guid) const
+{
+    LfgRoleCheckContainer::const_iterator it = RoleChecksStore.find(gguid);
+    if (it == RoleChecksStore.end())
+        return false;
+
+    LfgRoleCheck const& roleCheck = it->second;
+    if (roleCheck.state != LFG_ROLECHECK_INITIALITING && roleCheck.state != LFG_ROLECHECK_DEFAULT)
+        return false;
+
+    // Pending = this player's role has not been committed yet. JoinLfg seeds
+    // every member with PLAYER_ROLE_NONE and UpdateRoleCheck stores the answer,
+    // so a non-zero role here means the round is waiting on someone else.
+    LfgRolesMap::const_iterator itRole = roleCheck.roles.find(player_guid);
+    return itRole == roleCheck.roles.end() || itRole->second == PLAYER_ROLE_NONE;
+}
+
 /**
    Update Proposal info with player answer
 
@@ -1634,15 +1670,25 @@ LfgType LFGMgr::GetDungeonType(uint32 dungeonId)
 
 LfgState LFGMgr::GetState(ObjectGuid guid)
 {
-    LfgState state;
+    // Read-only: find(), never operator[]. operator[] default-constructs AND
+    // inserts an entry for any guid it does not know, so calling this getter on
+    // an entity that is not in LFG silently leaks a junk LfgPlayerData /
+    // LfgGroupData into the store - it bloats the map, makes every later
+    // LFGMgr::Update pass walk the junk, and logs a bogus TRACE line. Entries are
+    // created explicitly by SetState on the real join path, so absent == NONE is
+    // the correct answer here - and the one a fleet-wide poll (every bot, most of
+    // them not in LFG) depends on.
+    LfgState state = LFG_STATE_NONE;
     if (guid.IsParty())
     {
-        state = GroupsStore[guid].GetState();
+        if (LfgGroupDataContainer::iterator it = GroupsStore.find(guid); it != GroupsStore.end())
+            state = it->second.GetState();
         TC_LOG_TRACE("lfg.data.group.state.get", "Group: {}, State: {}", guid.ToString(), GetStateString(state));
     }
     else
     {
-        state = PlayersStore[guid].GetState();
+        if (LfgPlayerDataContainer::iterator it = PlayersStore.find(guid); it != PlayersStore.end())
+            state = it->second.GetState();
         TC_LOG_TRACE("lfg.data.player.state.get", "Player: {}, State: {}", guid.ToString(), GetStateString(state));
     }
 
@@ -1651,15 +1697,17 @@ LfgState LFGMgr::GetState(ObjectGuid guid)
 
 LfgState LFGMgr::GetOldState(ObjectGuid guid)
 {
-    LfgState state;
+    LfgState state = LFG_STATE_NONE;                       // read-only, see GetState
     if (guid.IsParty())
     {
-        state = GroupsStore[guid].GetOldState();
+        if (LfgGroupDataContainer::iterator it = GroupsStore.find(guid); it != GroupsStore.end())
+            state = it->second.GetOldState();
         TC_LOG_TRACE("lfg.data.group.oldstate.get", "Group: {}, Old state: {}", guid.ToString(), state);
     }
     else
     {
-        state = PlayersStore[guid].GetOldState();
+        if (LfgPlayerDataContainer::iterator it = PlayersStore.find(guid); it != PlayersStore.end())
+            state = it->second.GetOldState();
         TC_LOG_TRACE("lfg.data.player.oldstate.get", "Player: {}, Old state: {}", guid.ToString(), state);
     }
 
@@ -1670,7 +1718,9 @@ bool LFGMgr::IsVoteKickActive(ObjectGuid gguid)
 {
     ASSERT(gguid.IsParty());
 
-    bool active = GroupsStore[gguid].IsVoteKickActive();
+    bool active = false;                                   // read-only, see GetState
+    if (LfgGroupDataContainer::iterator it = GroupsStore.find(gguid); it != GroupsStore.end())
+        active = it->second.IsVoteKickActive();
     TC_LOG_TRACE("lfg.data.group.votekick.get", "Group: {}, Active: {}", gguid.ToString(), active);
 
     return active;

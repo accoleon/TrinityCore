@@ -419,6 +419,15 @@ class TC_GAME_API LFGMgr
         void UpdateBoot(ObjectGuid guid, bool accept);
         /// Updates proposal to join dungeon with player answer
         void UpdateProposal(uint32 proposalId, ObjectGuid guid, bool accept);
+        /// The join-dungeon proposal currently waiting for `guid` to answer, or 0
+        /// when there is none. Read-only: it never touches the proposal's state.
+        /// A caller with no socket (a server-side bot) has no popup to react to,
+        /// so this is how it finds the proposal it must answer.
+        uint32 GetActiveProposalIdForPlayer(ObjectGuid guid) const;
+        /// True while `gguid` has a role check waiting on `player_guid`'s answer.
+        /// Read-only; the same clientless caller uses it to answer the role check
+        /// (`UpdateRoleCheck`) instead of receiving `SMSG_LFG_ROLE_CHECK_UPDATE`.
+        bool IsRoleCheckPending(ObjectGuid gguid, ObjectGuid player_guid) const;
         /// Updates the role check with player answer
         void UpdateRoleCheck(ObjectGuid gguid, ObjectGuid guid = ObjectGuid::Empty, uint8 roles = PLAYER_ROLE_NONE);
         /// Sets player lfg roles

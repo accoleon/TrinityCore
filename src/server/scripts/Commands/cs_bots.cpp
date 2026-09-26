@@ -23,6 +23,7 @@ Category: commandscripts
 EndScriptData */
 
 #include "ScriptMgr.h"
+#include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
 #include "BotGearMgr.h"
@@ -33,6 +34,7 @@ EndScriptData */
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Formulas.h"
+#include "LFGMgr.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
@@ -220,6 +222,7 @@ public:
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -985,6 +988,34 @@ public:
         DumpViewerScalingBlock(handler, other, creature);
 
         return true;
+    }
+
+    {
+        {
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+            sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false) ? "1" : "0",
+            sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false) ? "1" : "0",
+            uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0)),
+            uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", lfg::LFG_TANKS_NEEDED + lfg::LFG_HEALERS_NEEDED + lfg::LFG_DPS_NEEDED)));
+
+        std::vector<BotLfgStatus> const statuses = sBotLfgMgr->GetStatus();
+        if (statuses.empty())
+        {
+            return true;
+        }
+
+        {
+            {
+            }
+
+        }
+
+
+        {
+
     }
 
     /// `.bots save [<botname>]` - flush the character row now. The row is written
