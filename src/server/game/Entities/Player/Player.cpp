@@ -15590,6 +15590,24 @@ bool Player::SatisfyQuestDependentPreviousQuests(Quest const* qInfo, bool msg) c
     if (qInfo->DependentPreviousQuests.empty())
         return true;
 
+    // The rule of SatisfyQuestPreviousQuest applies to this list too: when every quest in it is one this
+    // character can never be offered, the list cannot gate anything. Retail's 583 "Welcome to the Jungle"
+    // carries the Horde-only 26340 in *both* fields while declaring itself open to both factions, so
+    // without this the (correct) fix in SatisfyQuestPreviousQuest is undone one gate later - the live
+    // bot diagnostic named both in one line: "prerequisite quest 26340 not rewarded (it is none);
+    // dependent previous quests 26340 (none): the core wants at least one of them rewarded".
+    {
+        bool anyObtainable = false;
+        for (uint32 prevId : qInfo->DependentPreviousQuests)
+            if (Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId))
+                if (!((prevQuest->GetAllowableClasses() && !(prevQuest->GetAllowableClasses() & GetClassMask()))
+                    || !prevQuest->GetAllowableRaces().HasRace(GetRace())))
+                    anyObtainable = true;
+
+        if (!anyObtainable)
+            return true;
+    }
+
     for (uint32 prevId : qInfo->DependentPreviousQuests)
     {
         // checked in startup
