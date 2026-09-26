@@ -1299,6 +1299,88 @@ uint32 BotMgr::SaveBots(std::string const& name, std::string& error)
     return 1;
 }
 
+bool BotMgr::GetBotChromieTime(std::string const& name, int32& expansionId, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    // An online bot answers from the live update field (a parked bot can only be read
+    // from its character row, and both are the same value).
+    if (WorldSession* session = GetBotSession(entry->Guid))
+    {
+        if (Player* bot = session->GetPlayer())
+        {
+            expansionId = bot->m_activePlayerData->UiChromieTimeExpansionID;
+            return true;
+        }
+    }
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_CHROMIE_TIME);
+    stmt->setUInt64(0, entry->Guid.GetCounter());
+    PreparedQueryResult result = CharacterDatabase.Query(stmt);
+    if (!result)
+    {
+        error = Trinity::StringFormat("Could not read the saved Chromie Time timeline of '{}'.", entry->Name);
+        return false;
+    }
+
+    expansionId = int32((*result)[0].GetUInt16());
+    return true;
+}
+
+bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::string& error)
+{
+    if (expansionId != 0 && !sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
+    {
+        error = Trinity::StringFormat("{} is not a Chromie Time timeline of this client.", expansionId);
+        return false;
+    }
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    if (WorldSession* session = GetBotSession(entry->Guid))
+    {
+        if (Player* bot = session->GetPlayer())
+        {
+            TC_LOG_INFO("bots", "Bot '{}' is now in Chromie Time {} ({})", entry->Name, expansionId,
+                Player::GetChromieTimeEraName(expansionId > 0 ? uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(expansionId))->ExpansionMask) : 0));
+            return true;
+        }
+    }
+
+    // Parked: write the value the next login restores.
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_CHARACTER_CHROMIE_TIME);
+    stmt->setUInt16(0, uint16(expansionId));
+    stmt->setUInt64(1, entry->Guid.GetCounter());
+    CharacterDatabase.DirectExecute(stmt);
+
+    TC_LOG_INFO("bots", "Bot '{}' is parked; Chromie Time {} written for its next login", entry->Name, expansionId);
+    return true;
+}
+
 void BotMgr::SpawnTestBot()
 {
     std::string const name = sConfigMgr->GetStringDefault("Bot.Test.CharacterName", "Botwarrior");

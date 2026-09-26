@@ -161,7 +161,8 @@ ConditionMgr::ConditionTypeInfo const ConditionMgr::StaticConditionTypeData[COND
     { .Name = "Private Object",            .HasConditionValue1 = false, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 = false },
     { .Name = "String ID",                 .HasConditionValue1 = false, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 =  true },
     { .Name = "Label",                     .HasConditionValue1 =  true, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 = false },
-    { .Name = "Group status",              .HasConditionValue1 =  true, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 = false }
+    { .Name = "Group status",              .HasConditionValue1 =  true, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 = false },
+    { .Name = "Chromie Time",              .HasConditionValue1 =  true, .HasConditionValue2 = false, .HasConditionValue3 = false, .HasConditionStringValue1 = false }
 };
 
 static bool MeetsGroupStatusCondition(Player const* player, GroupStatusCondition status)
@@ -706,6 +707,18 @@ bool Condition::Meets(ConditionSourceInfo& sourceInfo) const
                 condMeets = MeetsGroupStatusCondition(player, GroupStatusCondition(ConditionValue1));
             break;
         }
+        case CONDITION_CHROMIE_TIME:
+        {
+            if (Player const* player = object->ToPlayer())
+            {
+                int32 currentExpansion = player->m_activePlayerData->UiChromieTimeExpansionID;
+                if (ConditionValue1 == 0)
+                    condMeets = currentExpansion != 0;                    // any timeline
+                else
+                    condMeets = currentExpansion == int32(ConditionValue1); // a specific timeline
+            }
+            break;
+        }
         default:
             break;
     }
@@ -928,6 +941,9 @@ uint32 Condition::GetSearcherTypeMaskForCondition() const
             mask |= GRID_MAP_TYPE_MASK_CREATURE | GRID_MAP_TYPE_MASK_GAMEOBJECT;
             break;
         case CONDITION_GROUP_STATUS:
+            mask |= GRID_MAP_TYPE_MASK_PLAYER;
+            break;
+        case CONDITION_CHROMIE_TIME:
             mask |= GRID_MAP_TYPE_MASK_PLAYER;
             break;
         default:
@@ -2688,6 +2704,15 @@ bool ConditionMgr::isConditionTypeValid(Condition* cond) const
             if (cond->ConditionValue1 > uint32(GroupStatusCondition::NotInGroupOrNotInRaid))
             {
                 TC_LOG_ERROR("sql.sql", "{} has non invalid group status condition value1 ({}), skipped.", *cond, cond->ConditionValue1);
+                return false;
+            }
+            break;
+        case CONDITION_CHROMIE_TIME:
+            // ConditionValue1 is a UIChromieTimeExpansionInfo record id, not an Expansions enum
+            // value; 0 means "any timeline".
+            if (cond->ConditionValue1 && !sUIChromieTimeExpansionInfoStore.LookupEntry(cond->ConditionValue1))
+            {
+                TC_LOG_ERROR("sql.sql", "{} has non existing UiChromieTimeExpansionInfo id in value1 ({}), skipped.", *cond, cond->ConditionValue1);
                 return false;
             }
             break;

@@ -2107,6 +2107,33 @@ private:
     TaskScheduler _scheduler;
 };
 
+/*######
+## npc_chromie_timewalking - 167032 (Chromie, Timewalking Campaigns)
+######*/
+
+enum ChromieTimewalkingGossip
+{
+    // "I'd like to return to the present timeline, Chromie."
+    GOSSIP_OPTION_CHROMIE_RETURN_TO_PRESENT = 51903
+};
+
+struct npc_chromie_timewalking : public ScriptedAI
+{
+    npc_chromie_timewalking(Creature* creature) : ScriptedAI(creature) { }
+
+    bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
+    {
+        GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
+        if (!item || item->GossipOptionID != GOSSIP_OPTION_CHROMIE_RETURN_TO_PRESENT)
+            return false;
+
+        // Leaving the timeline is the plain "return to the present" gossip option; the
+        // timeline *selection* arrives as CMSG_CHROMIE_TIME_SELECT_EXPANSION instead.
+        CloseGossipMenuFor(player);
+        return true;
+    }
+};
+
 void AddSC_npcs_special()
 {
     new npc_air_force_bots();
@@ -2129,4 +2156,5 @@ void AddSC_npcs_special()
     new npc_argent_squire_gruntling();
     new npc_bountiful_table();
     RegisterCreatureAI(npc_gen_void_zone);
+    RegisterCreatureAI(npc_chromie_timewalking);
 }

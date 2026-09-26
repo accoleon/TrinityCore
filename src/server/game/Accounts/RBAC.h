@@ -769,6 +769,8 @@ enum RBACPermissions
     RBAC_PERM_COMMAND_BOTS_TELEPORT                          = 1009,
     RBAC_PERM_COMMAND_BOTS_POSITION                          = 1010,
     RBAC_PERM_COMMAND_BOTS_SAVE                              = 1011,
+    RBAC_PERM_COMMAND_CHROMIE_TIME                           = 1012,
+    RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME                      = 1013,
     RBAC_PERM_MAX
 };
 

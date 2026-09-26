@@ -690,6 +690,11 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_CHARACTER_POSITION,
     CHAR_UPD_BOT_CHARACTER_POSITION,
 
+    // Bots (local): the Chromie Time timeline of a parked bot (the live value of an
+    // online one comes from the update field, so only the write needs a statement).
+    CHAR_UPD_BOT_CHARACTER_CHROMIE_TIME,
+    CHAR_SEL_CHARACTER_CHROMIE_TIME,
+
     // Bots (local): triage ledger of structural quest defects
     // (bot_problematic_quests). The select loads the known defects; the upsert
     // both inserts a new one and counts a known one up.
