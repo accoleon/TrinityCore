@@ -881,6 +881,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_MAP, "SELECT race, `class`, min_level, max_level, faction, source, guide FROM bot_guide_map WHERE enabled = 1 ORDER BY priority DESC, id ASC", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is
     // the majority of these, and knowing it up front lets route selection keep a

@@ -89,6 +89,10 @@ struct BotGuideRoute
     std::string Key;         // guide key, e.g. "Leveling Guides\\Starter Guides\\Human Starter"
     uint8 Race = 0;          // 0 = any
     uint8 Class = 0;         // 0 = any
+    /// 0 = any, 1 = Alliance, 2 = Horde. The compiled guides carry the faction in
+    /// their steps (`bot_guide_step.faction`); the selection rows derived from them
+    /// use it instead of expanding the guide into one row per race.
+    uint8 Faction = 0;
     uint16 MinLevel = 0;     // 0 = any
     uint16 MaxLevel = 0;     // 0 = any
     /// The map the guide's content lives on, derived from the zone coordinates
@@ -101,6 +105,22 @@ struct BotGuideRoute
     static constexpr uint32 MAP_UNKNOWN = UINT32_MAX;
     uint32 MapId = MAP_UNKNOWN;
     std::vector<BotGuideStep> Steps;
+};
+
+/// A guide that can be *selected* but whose steps are not loaded yet: what a bot
+/// has to match (race/class/faction/level band) and the guide the selection row
+/// names. The steps cost a query and a few hundred bytes each, so loading them for
+/// every candidate (hundreds of guides, 147k steps) at startup is exactly what the
+/// selection table must not force; `BotGuideMgr::LoadRoute` loads the one that wins.
+struct BotGuideCandidate
+{
+    std::string Source;      // "zygor"
+    std::string Key;         // guide key, e.g. "Leveling Guides\\Classic (1-70)\\..."
+    uint8 Race = 0;          // 0 = any
+    uint8 Class = 0;         // 0 = any
+    uint8 Faction = 0;       // 0 = any, 1 = Alliance, 2 = Horde
+    uint16 MinLevel = 0;     // 0 = any
+    uint16 MaxLevel = 0;     // 0 = any
 };
 
 /// Loads the compiled guide routes (M2) and resolves their data against the
@@ -194,6 +214,10 @@ private:
     uint32 FindZoneMapId(std::string const& zone) const;
 
 
+
+    /// In the loader's own order (`priority DESC, id ASC`): the most advanced band
+    /// first, the hand-authored race starter guides first of all.
+    std::vector<BotGuideCandidate> _guideCandidates;
 
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
