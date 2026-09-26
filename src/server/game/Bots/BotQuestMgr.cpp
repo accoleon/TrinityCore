@@ -3039,6 +3039,19 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         if (isKillObjective)
         else
 
+        // A mounted player cannot start an attack at all: `Unit::Attack` returns
+        // false while `IsMounted()` ("player cannot attack in mount state"), and
+        // the travel layer keeps a questing bot mounted - the mount aura is even
+        // persisted (`character_aura` -> spell 458), so a bot that logged out
+        // mounted logs back in mounted. Without this, a mounted bot logged
+        // `attacking '<mob>'` on every action tick, never grew a victim, never
+        // entered combat and never landed a killing blow - live: `Everard` 2 196
+        // attempts on one `Chasm Slime`, zero loot, `objective total 0`, rotation
+        // `idle: out of combat`. The client dismounts when the player attacks, for
+        // the same reason patch 0059 dismounts before a cast.
+        if (bot->IsMounted())
+            bot->Dismount();
+
         bot->Attack(target, true);
         bot->GetMotionMaster()->MoveChase(target);
     }

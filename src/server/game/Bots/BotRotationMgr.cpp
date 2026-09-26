@@ -485,6 +485,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         victim = FindNearbyAttacker(bot);
         if (victim)
         {
+            // The same mount gate as the quest controller's attack: `Unit::Attack`
+            // refuses a mounted player, so a bot attacked while riding could never
+            // retaliate (the travel layer keeps a questing bot mounted).
+            if (bot->IsMounted())
+                bot->Dismount();
+
             bot->Attack(victim, true);
             bot->GetMotionMaster()->MoveChase(victim);
         }
