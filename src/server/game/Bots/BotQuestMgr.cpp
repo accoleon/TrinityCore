@@ -1868,6 +1868,18 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     BotTravelMode const mode = BotTravelMode(state.TravelPlan);
     uint32 const holdMs = (mode == BotTravelMode::Transit || state.TravelPlanForRoute)
         ? TRAVEL_PLAN_MAX_TRANSIT_HOLD_MS : TRAVEL_PLAN_MAX_HOLD_MS;
+
+    // The budget is for a plan that is *stuck*, not for one that is demonstrably
+    // under way: a cross-map flight can be a quarter of an hour of air time (the
+    // 582 -> 26 route alone is 965 s), and a portal or a hearthstone cast is the
+    // same kind of progress. Those states are the plan's own phases, whose waits
+    // are what the budget is there to bound - so age only counts while the bot is
+    // actually idle.
+    bool const underWay = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)
+        || !bot->m_taxi.empty()                                  // a flight in the air
+        || (state.TransitBoarded && !state.TransitLeftDock);     // riding a transport
+
+    if (!underWay && getMSTime() - state.TravelPlanStartedMs > holdMs)
     {
         DiagStep(bot, state, "the travel plan has been running for too long; dropping it");
         ClearTravelPlan(state);
@@ -2215,6 +2227,17 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 
     if (bot->GetMapId() == state.Route->MapId)
     {
+        // The trip can still be in the air: a flight the plan started may have
+        // more hops left on the map it just crossed onto (and a plan that was
+        // dropped when its flight master fell off the bot's map leaves that
+        // flight running). A flight generator owns the *active* movement slot, so
+        // a step that starts issuing its own moves now would replace it and drop
+        // the bot out of the sky - hold the route until it lands.
+        if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
+        {
+            return true;
+        }
+
         state.RouteTravelActive = false;
         state.RouteTravelFailures = 0;
         state.TravelEstimateStep = UINT32_MAX;      // price the route's first step from here
@@ -2258,6 +2281,25 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
                 : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
                 : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none");
+    }
+
+    if (mode == BotTravelMode::Taxi)
+    {
+        // A flight can cross a map too (the core's graph holds paths whose nodes
+        // sit on two continents), which is what `BotMgr::ContinueTaxiAtMapBoundary`
+        // completes at the boundary; the trip is the same plan the step-level travel
+        // uses, only with the route's first coordinate as its destination.
+        state.TravelPlan = uint8(mode);
+        state.TravelPlanStartedMs = now;
+        state.TravelPlanForRoute = true;
+        state.HasMoveTarget = false;
+        state.TaxiSourceNode = estimate.TaxiSourceNode;
+        state.TaxiDestNode = estimate.TaxiDestNode;
+        state.TaxiBoarded = false;
+        TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by taxi: {} s ({})",
+            bot->GetName(), state.Route->MapId, state.Route->Key,
+            uint32(estimate.Taxi.Seconds + 0.5f), estimate.Taxi.Note);
+        return true;
     }
 
     if (mode == BotTravelMode::Portal || mode == BotTravelMode::Transit)
