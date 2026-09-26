@@ -1020,16 +1020,56 @@ void BotMgr::LoadBotProblems()
 
 }
 
+bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
+    uint8 race, uint8 botClass, std::string const& guideKey, uint32 stepIndex,
+    std::string const& problemType)
 {
     if (reason.empty())
+        return false;
 
+    // A quest the core pushes onto every character at login is not the guide's to
+    // run: `ObjectMgr::LoadQuests` collects every `QUEST_FLAGS_EX_AUTO_PUSH` quest
+    // into `_questTemplatesAutoPush` and `Player::PushQuests` adds - and the core
+    // then completes - each of them, with no guide step and no ender involved.
+    // Quest 55660 "Time Trials" is the case: it has no `creature_questender` and no
+    // `gameobject_questender` in this world DB, so 31 characters hold it COMPLETE
+    // forever. That is noise in the "a COMPLETE quest the bot never turned in"
+    // triage, not a defect (roadmap item 47). The guard is a *quest* rule: it looks
+    // the id up in `quest_template`, which another problem type's id space is not.
+    if (problemType == "quest")
+    {
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        {
+            if (quest->IsAutoPush())
+            {
+                // Say it once per quest: the answer cannot change while the server
+                // runs, and the caller may retry its step every tick.
+                static std::set<uint32> reported;
+                if (reported.insert(questId).second)
+                    TC_LOG_INFO("bots", "Not recording a quest defect for {} ('{}'): the core auto-pushes it at login "
+                        "(FlagsEx AUTO_PUSH), so no guide runs it and it has nothing to be turned in at",
+                        questId, quest->GetLogTitle());
+                return false;
+            }
+        }
+    }
 
     if (!sConfigMgr->GetBoolDefault("Bot.Questing.LogProblems", true))
     {
         // Persistence off (a noisy investigation): the defect is still visible in
+        // the log, only the ledger rows are suppressed - and nothing is remembered
+        // as known, so HasQuestProblem stays an honest answer.
+        TC_LOG_ERROR("bots", "Quest defect (quest {}, reason {}, kind {}, race {}, class {}, guide '{}' step {}): {}",
+            questId, reason, problemType, uint32(race), uint32(botClass), guideKey, stepIndex, detail);
+        return false;
     }
 
+    bool const firstSighting = _botProblems.insert(MakeProblemKey(questId, reason, race, botClass)).second;
+
     // One statement for both cases: the insert creates the row (occurrences = 1),
+    // a duplicate counts the known defect up and refreshes its context. The kind is
+    // written on the insert only: a duplicate is the same defect, so its kind cannot
+    // have changed.
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_PROBLEM);
     stmt->setUInt32(0, questId);
     stmt->setString(1, reason);
@@ -1038,12 +1078,22 @@ void BotMgr::LoadBotProblems()
     stmt->setString(4, detail);
     stmt->setString(5, guideKey);
     stmt->setUInt32(6, stepIndex);
+    stmt->setString(7, problemType);
     CharacterDatabase.Execute(stmt);
 
     if (firstSighting)
+        TC_LOG_ERROR("bots", "Quest defect (quest {}, reason {}, kind {}, race {}, class {}, guide '{}' step {}): {}",
+            questId, reason, problemType, uint32(race), uint32(botClass), guideKey, stepIndex, detail);
     else
         TC_LOG_DEBUG("bots", "Known quest defect hit again (quest {}, reason {}, race {}, class {}): {}",
             questId, reason, uint32(race), uint32(botClass), detail);
+
+    return true;
+}
+
+bool BotMgr::HasQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const
+{
+    return _botProblems.count(MakeProblemKey(questId, reason, race, botClass)) != 0;
 }
 
 std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)

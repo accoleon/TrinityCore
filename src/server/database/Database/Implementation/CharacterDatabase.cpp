@@ -866,6 +866,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // (quest, reason, race, class) defects once at startup, so the "have I seen
     // this?" decision never round-trips to the DB; the upsert inserts a new
     // defect with occurrences = 1 and counts a known one up. `fixed` is left
+    // alone (a fixed row stays as history), and so is `problem_type` on a
+    // duplicate: the same defect cannot change its kind (see
+    // 2026_09_26_01_characters.sql).
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
     PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);

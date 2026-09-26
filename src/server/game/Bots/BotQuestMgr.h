@@ -363,7 +363,24 @@ private:
     ///
     /// \a reason is one of the PROBLEM_* keys (BotQuestMgr.cpp). Throttled to one
     /// record per (step, reason), because a step is retried every tick.
+    /// @return true when the ledger holds the row (written by this call, or already
+    ///         there from an earlier one), false when the write was refused (the
+    ///         quest is auto-pushed, or `Bot.Questing.LogProblems = 0`). The give-up
+    ///         paths report the row they wrote, so they act on it.
+    bool RecordProblem(Player* bot, State& state, uint32 questId, char const* reason,
         std::string const& detail = std::string());
+
+    /// The ledger row for an objective \a questId cannot credit, shared by the step
+    /// watchdog and the route's give-up paths: `objective_unhandled` when an
+    /// objective type has no handler at all, `objective_no_credit` otherwise.
+    ///
+    /// A give-up has to write this row before its log line claims the ledger has the
+    /// defect, because the quest may have been given up on from its *turn-in* step,
+    /// where the watchdog never ran: quest 26616 gave up that way 19 times and had
+    /// zero rows. \a outcome is appended to the `objective_no_credit` detail (e.g.
+    /// " after 10000 ms"); the `objective_unhandled` detail describes itself.
+    /// @return the reason key that was recorded, or nullptr when nothing was.
+    char const* RecordObjectiveDefect(Player* bot, State& state, uint32 questId, std::string const& outcome);
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
