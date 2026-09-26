@@ -2248,6 +2248,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // playable - so that guide is what the chain means, and the trip is
             // part of the transition. Only when no mode crosses is `GetNextRoute`'s
             // on-map successor used, as before.
+            if (BotGuideRoute const* offMap = sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot)))
             {
                 if (offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
                     && sBotTravelMgr->CanTravelTo(bot, offMap->MapId))
@@ -2602,6 +2603,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // The stored guide may not be imported (a re-imported guide set, a guide
     // that is not in bot_guide_map): never guess a different guide, just start
     // from the selection logic.
+    BotGuideRoute const* stored = sBotGuideMgr->GetRouteByKey(cursor->GuideKey, sBotGuideMgr->FactionOf(bot));
     if (!stored)
     {
         TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not loaded, selecting a route from scratch",
