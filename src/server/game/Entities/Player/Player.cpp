@@ -31907,6 +31907,42 @@ void Player::SetChromieTime(int32 expansionId)
     PhasingHandler::OnConditionChange(this);
 }
 
+void Player::CastChromieTimeSpell(int32 expansionId)
+{
+    // The client data maps a timeline (a UIChromieTimeExpansionInfo record id) to the spell that
+    // selects it: each such spell carries SPELL_EFFECT_SET_CHROMIE_TIME with the record id in the
+    // first misc value (12.1.0.69875: 832117 cata, 832121 tbc, 832122 wotlk, 832120 mop,
+    // 832118 wod, 832116 legion, 1040302 sl, 1093521 bfa, 1153218 df, plus nine misc-0 spells
+    // that leave every timeline). Built once from the effect store - 18 rows in this build - and
+    // cached for the process lifetime, the same way the bot caches index their data.
+    static std::unordered_map<int32, uint32> const selectionSpells = []
+    {
+        std::unordered_map<int32, uint32> spells;
+        for (uint32 i = 0; i < sSpellEffectStore.GetNumRows(); ++i)
+            if (SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i))
+                if (effect->Effect == SPELL_EFFECT_SET_CHROMIE_TIME && !spells.count(effect->EffectMiscValue[0]))
+                    spells[effect->EffectMiscValue[0]] = effect->ID;
+        return spells;
+    }();
+
+    auto itr = selectionSpells.find(expansionId);
+    if (itr == selectionSpells.end())
+    {
+        // No spell for the record (a build that stopped shipping them): the field write is still
+        // correct, only the visual is lost.
+        SetChromieTime(expansionId);
+        return;
+    }
+
+        itr->second, expansionId, GetName());
+    CastSpell(this, itr->second, true);
+
+    // The effect writes the state; if the cast was refused (a spell the client cannot use, a
+    // missing SpellInfo) the selection must not be silently half-applied.
+    if (m_activePlayerData->UiChromieTimeExpansionID != expansionId)
+        SetChromieTime(expansionId);
+}
+
 void Player::SetChromieTimeConditionalFlags(bool enabled)
 {
     // Read the current flags, modify, and write them back as a whole

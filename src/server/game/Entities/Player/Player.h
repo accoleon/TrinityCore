@@ -2430,6 +2430,14 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         // expansionId is a UIChromieTimeExpansionInfo record id (NOT an Expansions enum value); 0 clears.
         void SetChromieTime(int32 expansionId);
         void SetChromieTimeConditionalFlags(bool enabled);
+
+        /// Select a timeline the way the client's own data describes it: cast the spell that
+        /// carries SPELL_EFFECT_SET_CHROMIE_TIME for \a expansionId (the record id it puts in its
+        /// misc value), instead of only writing the fields. A timeline selection IS a spell cast -
+        /// the client plays that cast's visuals, which is the animation retail shows on entering a
+        /// campaign - and the effect itself applies the state, so the two can never disagree.
+        /// Falls back to SetChromieTime when the client data has no spell for the record.
+        void CastChromieTimeSpell(int32 expansionId);
         void SendCtrOptions(WorldPackets::Misc::CTROptionsBlock const* previous = nullptr) const;
         // The era a timeline's ExpansionMask selects, taken from its highest bit (the Cataclysm
         // timeline carries the Classic bit as well, so the mask alone is ambiguous at its low end).
