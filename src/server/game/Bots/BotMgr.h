@@ -107,6 +107,11 @@ struct BotQuestProblem
     uint32 Occurrences = 0;
     std::string FirstSeen;
     std::string LastSeen;
+    /// The row's triage state: `undecided` until someone judges it, else one of
+    /// BotMgr::IsKnownProblemDecision's values. Independent of `fixed`, which is
+    /// the separate "a shipped fix removed this defect" flag (it is not selected
+    /// here - `.bots problems` lists fixed rows by what they *were*).
+    std::string Decision;
 };
 
 /// Minimal server-side bot framework for TrinityCore master.
@@ -281,6 +286,26 @@ public:
     /// *first* sighting again (an error line rather than a debug one).
     /// @return false with \a error set when no such row exists.
     bool MarkQuestProblemFixed(uint32 questId, std::string const& reason, std::string& error);
+
+    /// The triage vocabulary of the ledger's `Decision` column, in one place so
+    /// the column's default, the writer and `.bots problems decide` cannot
+    /// disagree. `undecided` is first and is the column default ("not judged
+    /// yet"); the SQL header of 2026_09_26_03_characters_bot_problem_decision.sql
+    /// documents what each state means. Adding a state is one entry here, one
+    /// sentence there.
+    static std::vector<std::string_view> const& GetProblemDecisions();
+    static bool IsKnownProblemDecision(std::string_view decision);
+    /// The vocabulary as one comma-separated line, for a command's error text.
+    static std::string GetProblemDecisionNames();
+
+    /// Set the triage state of a ledger row (`.bots problems decide <questId>
+    /// <reason> <decision>`), for every observed variant of that defect. \a
+    /// decision is matched case-insensitively and stored canonically; `fixed` is
+    /// deliberately untouched.
+    /// @return false with \a error set when no such row exists or the decision is
+    ///         not in the vocabulary.
+    bool SetQuestProblemDecision(uint32 questId, std::string const& reason,
+        std::string_view decision, std::string& error);
 
     uint32 GetBotCount() const { return uint32(_botSessions.size()); }
 

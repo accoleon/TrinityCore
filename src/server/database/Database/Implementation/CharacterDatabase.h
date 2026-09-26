@@ -712,6 +712,9 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_PROBLEM_LIST,
     CHAR_SEL_BOT_PROBLEM_EXISTS,
     CHAR_UPD_BOT_PROBLEM_FIXED,
+    // The triage state of an open row (`undecided` is the column default; see
+    // BotMgr's vocabulary). `fixed` is untouched by it.
+    CHAR_UPD_BOT_PROBLEM_DECISION,
 
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
     CHAR_SEL_BOT_ROSTER,
