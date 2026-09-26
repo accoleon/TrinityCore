@@ -31975,6 +31975,19 @@ void Player::CastChromieTimeSpell(int32 expansionId)
         itr->second, expansionId, GetName());
     CastSpell(this, itr->second, true);
 
+    // The timeline's *own* spell is the client-visible half of the selection: every
+    // UIChromieTimeExpansionInfo record carries a SpellID, and it is the only one of the pair that has a
+    // spell visual - the effect-277 selection spell above has none (client data, verified: 452212 df and
+    // 325537 cata each have a SpellXSpellVisual row, 1153218 and 832117 have none). Casting it is what
+    // makes the client play the timeline transition; without it the state changes silently.
+    if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
+        if (entry->SpellID > 0)
+        {
+            TC_LOG_INFO("bots", "Chromie Time: casting the timeline's visual spell {} (record {}, player {})",
+                entry->SpellID, expansionId, GetName());
+            CastSpell(this, uint32(entry->SpellID), true);
+        }
+
     // The effect writes the state; if the cast was refused (a spell the client cannot use, a
     // missing SpellInfo) the selection must not be silently half-applied.
     if (m_activePlayerData->UiChromieTimeExpansionID != expansionId)
