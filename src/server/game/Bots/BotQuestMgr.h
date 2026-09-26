@@ -128,6 +128,19 @@ private:
         // turn-in as usual. Cleared by Advance.
         bool ObjectiveCreditStalled = false;
 
+        // Quests this route session has decided to move past: a step burned its whole budget
+        // without any credit and the ledger recorded a *structural* reason (the objective has no
+        // creditable source in this data, its drop source does not exist, its trigger rows are
+        // stale, ...). A bot cannot fix a data gap, and retrying costs the quest's objective steps
+        // × their budget and then the route rewinds (MAX_ROUTE_REWINDS) - hours - while the fleet
+        // could be questing somewhere the server does run. The ledger keeps the record; the route
+        // moves on. Cleared when the route changes.
+        /// The objective total a quest's retry series started from: when it has not moved across a
+        /// few rewinds, nothing in this data can credit the quest, so the route gives up on it
+        /// (see State::GivenUpQuests) instead of walking back to the same objective steps.
+        int32 RetryObjectiveTotal = -1;
+
+
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
@@ -242,6 +255,10 @@ private:
         bool CursorDirty = false;
         uint32 LastCursorSaveMs = 0;
     };
+
+    /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
+    /// credit anything is skipped as a unit - see State::GivenUpQuests).
+    void AdvancePastQuest(Player* bot, State& state, uint32 questId);
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
@@ -438,6 +455,7 @@ private:
     /// True when \a questId still has an incomplete monster/gameobject objective
     /// and the bot carries a usable quest item for it, i.e. the objective step
     /// must stay put and keep trying instead of falling through to Advance.
+    bool HasIncompleteQuestItemObjective(Player* bot, uint32 questId, uint32 guideItemId) const;
 
     /// Credit an AREATRIGGER objective ("explore the Fargodeep Mine"), which the
     /// client normally credits by announcing that it entered the trigger the
