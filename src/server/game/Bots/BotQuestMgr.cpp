@@ -635,6 +635,31 @@ namespace
         Other           // reputation, skill, condition, disables, ... - a defect
     };
 
+    /// The quest \a quest is blocked on - its `PrevQuestID` (or the breadcrumb target) that is not
+    /// satisfied for \a bot - or 0 when neither blocks it. Used both to classify an accept failure
+    /// and to cascade a give-up to the successors of a quest this route abandoned.
+    uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest)
+    {
+        if (int32 const prev = quest->GetPrevQuestId())
+        {
+            uint32 const prevId = uint32(prev < 0 ? -prev : prev);
+            bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
+                                            : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+            if (!satisfied)
+                return prevId;
+        }
+
+        if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
+        {
+            uint32 const targetId = uint32(breadcrumb < 0 ? -breadcrumb : breadcrumb);
+            Quest const* target = sObjectMgr->GetQuestTemplate(targetId);
+            if (!target || !bot->CanTakeQuest(target, false))
+                return targetId;
+        }
+
+        return 0;
+    }
+
     TakeQuestFailure ClassifyTakeQuestFailure(Player* bot, Quest const* quest)
     {
         uint32 const reqClass = quest->GetAllowableClasses();
@@ -2685,8 +2710,17 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             case TakeQuestFailure::Variant:
                 break;
             case TakeQuestFailure::Prerequisite:
+            {
                 RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
+
+                // If the blocking quest is one this route already abandoned, the successor cannot
+                // become available in this route either: skip it as a unit as well. One declined
+                // quest (26215) otherwise left a chain of eight successors re-attempting their
+                // accept step on every pass (~52 ledger hits each).
+                {
+                }
                 break;
+            }
             case TakeQuestFailure::Structural:
                 // Every named gate passes and the core still refuses: a mutually exclusive group,
                 // a daily/weekly cooldown or a dependent quest. Not a data defect and not something
