@@ -103,6 +103,13 @@ namespace
     /// Seconds a flight master's menu and the boarding take.
     constexpr float TAXI_BOARD_SECONDS = 3.0f;
 
+    /// Seconds a flight's map change costs. A taxi path whose nodes sit on two
+    /// maps is flown with the client's loading screen in between (the server
+    /// teleports at the boundary), so the hop is priced with LibRover's own
+    /// cross-continent figure instead of the meaningless distance between two
+    /// coordinate spaces.
+    constexpr float TAXI_MAP_CHANGE_SECONDS = 20.0f;
+
     /// How close the bot has to be to a flight master's node to board (yd). The
     /// interaction range of a service NPC is a few yards; the walk has to land
     /// inside this, and `MoveTo` stops on arrival.
@@ -223,8 +230,13 @@ namespace
     }
 
     /// Length of one taxi path (the `TaxiPathNode` chain the flight generator
+    /// flies) in yards, the scheduled waits at its nodes in seconds, and how many
+    /// times the path changes map (each of those is a loading screen the price
+    /// accounts for instead of a distance between two coordinate spaces).
+    float MeasureTaxiPath(uint32 pathId, float& delaySeconds, uint32& mapChanges)
     {
         delaySeconds = 0.0f;
+        mapChanges = 0;
         if (pathId >= sTaxiPathNodesByPath.size())
             return 0.0f;
 
@@ -239,6 +251,10 @@ namespace
 
             delaySeconds += float(node->Delay) / float(IN_MILLISECONDS);
             if (prev->ContinentID != node->ContinentID)
+            {
+                ++mapChanges;           // the node list carries another map's leg
+                continue;
+            }
 
             length += Dist3D(prev->Loc, node->Loc);
         }
@@ -260,7 +276,13 @@ namespace
                 return false;
 
             float delay = 0.0f;
+            uint32 mapChanges = 0;
+            float const length = MeasureTaxiPath(path, delay, mapChanges);
+            if (!length && !mapChanges)
+                return false;           // the path has no usable node data
 
+            airSeconds += length / TAXI_SPEED + delay + TAXI_BOARD_SECONDS
+                + float(mapChanges) * TAXI_MAP_CHANGE_SECONDS;
             fare += cost;
         }
 
@@ -839,6 +861,14 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
     }
     else
     {
+        // A cross-map hop prices the same way as an on-map one: the *source* node
+        // has to be on the bot's map (it walks to that flight master), the
+        // destination node on the destination's map. The core's own graph decides
+        // whether a route exists, and a route whose legs change maps carries the
+        // flight's map change (completed by BotMgr::ContinueTaxiAtMapBoundary).
+        uint32 const botMapId = bot->GetMapId();
+        uint32 const destMapId = dest.GetMapId();
+
         TaxiNodesEntry const* sourceNode = nullptr;
         TaxiNodesEntry const* destNode = nullptr;
         float sourceDist = TAXI_SOURCE_MAX_WALK_YD;
@@ -846,12 +876,27 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
 
         for (TaxiNodesEntry const* node : sTaxiNodesStore)
         {
+            if (!IsUsableTaxiNode(bot, node))
                 continue;
 
+            if (node->ContinentID == botMapId)
             {
+                float const toBot = Dist2D(node->Pos.X, node->Pos.Y, bot->GetPositionX(), bot->GetPositionY());
+                if (toBot < sourceDist)
+                {
+                    sourceDist = toBot;
+                    sourceNode = node;
+                }
             }
 
+            if (node->ContinentID == destMapId)
             {
+                float const toDest = Dist2D(node->Pos.X, node->Pos.Y, dest.GetPositionX(), dest.GetPositionY());
+                if (toDest < destDist)
+                {
+                    destDist = toDest;
+                    destNode = node;
+                }
             }
         }
 
@@ -910,6 +955,19 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
 
                     float const walkToMaster = MeasurePathLength(bot, bot->GetPositionX(), bot->GetPositionY(),
                         bot->GetPositionZ(), sourcePos, approxToMaster);
+
+                    // The landing node of a cross-map hop is on another map, where
+                    // there is neither a navmesh nor a path from here: that walk is
+                    // the great-circle distance, and marked as an approximation.
+                    float walkFromNode = 0.0f;
+                    if (destPos.GetMapId() == botMapId)
+                        walkFromNode = MeasurePathLength(bot, destPos.GetPositionX(), destPos.GetPositionY(),
+                            destPos.GetPositionZ(), dest, approxFromNode);
+                    else
+                    {
+                        approxFromNode = true;
+                        walkFromNode = destPos.GetExactDist(dest);
+                    }
 
                     estimate.Taxi.State = BotTravelState::Ready;
                     estimate.Taxi.Seconds = walkToMaster / runSpeed + airSeconds + walkFromNode / runSpeed;

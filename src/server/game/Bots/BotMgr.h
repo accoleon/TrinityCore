@@ -304,6 +304,16 @@ private:
     /// no later teleport is accepted.
     void AcknowledgeTeleport(Player* bot, WorldSession* session);
 
+    /// Continue a taxi flight that has reached a map boundary.
+    ///
+    /// A flight whose path changes maps ends its spline at the map end, and the
+    /// only thing that continues it is the client's `CMSG_MOVE_SPLINE_DONE` -
+    /// `HandleMoveSplineDoneOpcode` reads the boundary off the flight generator and
+    /// teleports the player onto the next map. A socket-less bot never sends that
+    /// packet, so the flight would stand at the boundary forever; this does the
+    /// handler's own work (no-op for a flight that stays on one map).
+    void ContinueTaxiAtMapBoundary(Player* bot);
+
     /// Load a bot's persisted goal into the cache; if it has no row yet,
     /// derive the default and persist it. Called from LoginBot.
     void LoadBotGoal(ObjectGuid guid);

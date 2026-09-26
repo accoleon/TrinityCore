@@ -31,6 +31,7 @@
 #include "Config.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
+#include "FlightPathMovementGenerator.h"
 #include "Group.h"
 #include "Log.h"
 #include "MapManager.h"
@@ -193,6 +194,13 @@ void BotMgr::Update(uint32 diff)
         if (player->IsInWorld() || player->GetTeleportState() != TeleportState::NotTeleporting)
             AcknowledgeTeleport(player, session);
 
+        // A taxi flight's *map change* is the same "the client never says X"
+        // defect: the spline ends at the map boundary and only
+        // `CMSG_MOVE_SPLINE_DONE` continues it, so a cross-map flight would stand
+        // there forever. The helper does the handler's boundary work and starts the
+        // far teleport, which the acknowledgement above then completes.
+        ContinueTaxiAtMapBoundary(player);
+
         if (player->GetAI())
             continue;
 
@@ -224,6 +232,66 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
     TeleportState const state = bot->GetTeleportState();
     if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
         session->HandleMoveWorldportAck();
+}
+
+void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
+{
+    // Nothing to continue unless the bot is in the world, mid-flight, and not
+    // already being teleported (the boundary step of the *previous* tick starts a
+    // far teleport, and firing again while that is pending would step the flight
+    // on twice).
+    if (!bot || !bot->IsInWorld() || !bot->IsInFlight()
+        || bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    // The flight's destination node; the core clears it as the flight lands.
+    uint32 const taxiDest = bot->m_taxi.GetTaxiDestination();
+    if (!taxiDest)
+        return;
+
+    // The boundary is reached when the leg's spline is over and the generator
+    // still has nodes beyond this map's end. (A flight that stays on one map has
+    // `GetPathAtMapEnd() == path.size()`, so this is a no-op for it.)
+    if (!bot->movespline || !bot->movespline->Finalized())
+        return;
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != FLIGHT_MOTION_TYPE)
+        return;
+
+    FlightPathMovementGenerator* flight = dynamic_cast<FlightPathMovementGenerator*>(
+        bot->GetMotionMaster()->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE));
+    if (!flight)
+        return;
+
+    std::vector<TaxiPathNodeEntry const*> const& path = flight->GetPath();
+    uint32 const mapEnd = flight->GetPathAtMapEnd();
+    if (mapEnd >= path.size() || flight->GetCurrentNode() + 1 < mapEnd)
+        return;                     // this map's leg still has nodes to fly
+
+    // Exactly the decision `HandleMoveSplineDoneOpcode` makes before it teleports.
+    TaxiNodesEntry const* dest = sTaxiNodesStore.LookupEntry(taxiDest);
+    if (!dest)
+        return;
+
+    bool shouldTeleport = dest->ContinentID != bot->GetMapId();
+    if (!shouldTeleport)
+        shouldTeleport = (path[flight->GetCurrentNode()]->Flags & TAXI_PATH_NODE_FLAG_TELEPORT) != 0;
+    if (!shouldTeleport)
+        return;
+
+    // And exactly what it does: read the boundary node, step over it and teleport
+    // onto the next map. The far teleport this starts is completed by
+    // AcknowledgeTeleport (the core leaves the player out of the world in
+    // `WaitingForSuspendTokenResponse`), and the worldport handler re-initializes
+    // the flight generator on the new map - its own "flight fast teleport case" -
+    // so the flight carries on from the node after the boundary.
+    flight->SetCurrentNodeAfterTeleport();
+    TaxiPathNodeEntry const* node = path[flight->GetCurrentNode()];
+    flight->SkipCurrentNode();
+
+    TC_LOG_INFO("bots", "Bot '{}' taxi flight reached the map boundary; continuing onto map {} at node {} of path {} (the spline-done a client would send)",
+        bot->GetName(), dest->ContinentID, node->NodeIndex, node->PathID);
+    bot->TeleportTo(dest->ContinentID, node->Loc.X, node->Loc.Y, node->Loc.Z, bot->GetOrientation());
 }
 
 void BotMgr::Shutdown()
