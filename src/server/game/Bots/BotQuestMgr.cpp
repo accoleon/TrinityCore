@@ -2822,6 +2822,16 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // quest (26215) otherwise left a chain of eight successors re-attempting their
                 // accept step on every pass (~52 ledger hits each).
                 {
+                    bool const abandoned = state.GivenUpQuests.count(blocking) != 0;
+                    bool const unobtainable = bot->GetQuestStatus(blocking) == QUEST_STATUS_NONE
+                        && !sBotGuideMgr->GetQuestStarter(blocking)
+
+                    {
+                        TC_LOG_INFO("bots", "Bot '{}' skipping quest {} as well: its prerequisite {} {}",
+                            bot->GetName(), step.QuestId, blocking,
+                        AdvancePastQuest(bot, state, step.QuestId);
+                        return;
+                    }
                 }
                 break;
             }
