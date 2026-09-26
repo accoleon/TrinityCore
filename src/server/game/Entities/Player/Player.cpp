@@ -31907,6 +31907,42 @@ void Player::SetChromieTime(int32 expansionId)
     PhasingHandler::OnConditionChange(this);
 }
 
+void Player::OfferChromieTimeIntroQuest(int32 expansionId)
+{
+    if (expansionId <= 0)
+        return;
+
+    // Retail completes quest 85026 "Where Legends are Made" (objective 453674 = QUEST_OBJECTIVE_MONSTER,
+    // ObjectID 167032 = Chromie, "Timewalking Campaign selected") on a successful selection. Safe for
+    // anyone not on the quest: KilledMonsterCredit no-ops.
+    KilledMonsterCredit(167032);
+
+    // The era's intro quest, per timeline record id (Cata=5 ... DF=16). Both ids of every pair were
+    // validated against this world DB: each exists and carries the faction mask its column implies
+    // (e.g. 65436 mask 6130900294268439629 = Alliance while 65435 is 12261800583900083122 = Horde;
+    // 85026 is both-faction). Retail's Chromie *tells* the character where to go, so the quest is
+    // handed over rather than offered by a starter relation - AddQuestAndCheckCompletion needs none.
+    {
+        if (intro.ExpansionId != expansionId)
+            continue;
+
+        uint32 const questId = (GetTeam() == ALLIANCE) ? intro.AllianceQuest : intro.HordeQuest;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return;
+
+        // Already taken, in progress or done: never re-offer (CanTakeQuest re-validates the faction
+        // mask, so a mismatch here means the pair is wrong for this character, not that it is owed).
+        if (GetQuestStatus(questId) != QUEST_STATUS_NONE || !CanTakeQuest(quest, false))
+            return;
+
+        TC_LOG_INFO("bots", "Chromie Time: offering the era's intro quest {} '{}' (player {})",
+            questId, quest->GetLogTitle(), GetName());
+        AddQuestAndCheckCompletion(quest, nullptr);
+        return;
+    }
+}
+
 void Player::CastChromieTimeSpell(int32 expansionId)
 {
     // The client data maps a timeline (a UIChromieTimeExpansionInfo record id) to the spell that
@@ -31922,6 +31958,7 @@ void Player::CastChromieTimeSpell(int32 expansionId)
             if (SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i))
                 if (effect->Effect == SPELL_EFFECT_SET_CHROMIE_TIME && !spells.count(effect->EffectMiscValue[0]))
                     spells[effect->EffectMiscValue[0]] = effect->ID;
+        TC_LOG_INFO("bots", "Chromie Time: {} timeline selection spell(s) indexed from the client data", spells.size());
         return spells;
     }();
 
@@ -31934,6 +31971,7 @@ void Player::CastChromieTimeSpell(int32 expansionId)
         return;
     }
 
+    TC_LOG_INFO("bots", "Chromie Time: casting selection spell {} for record {} (player {})",
         itr->second, expansionId, GetName());
     CastSpell(this, itr->second, true);
 

@@ -2438,6 +2438,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         /// campaign - and the effect itself applies the state, so the two can never disagree.
         /// Falls back to SetChromieTime when the client data has no spell for the record.
         void CastChromieTimeSpell(int32 expansionId);
+
+        /// Retail's campaign activation also hands the character the era's breadcrumb quest (and
+        /// credits Chromie for quest 85026 "Where Legends are Made"). Called from every explicit
+        /// selection, never from a state restore.
+        void OfferChromieTimeIntroQuest(int32 expansionId);
         void SendCtrOptions(WorldPackets::Misc::CTROptionsBlock const* previous = nullptr) const;
         // The era a timeline's ExpansionMask selects, taken from its highest bit (the Cataclysm
         // timeline carries the Classic bit as well, so the mask alone is ambiguous at its low end).

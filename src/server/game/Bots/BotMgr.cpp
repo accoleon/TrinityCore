@@ -1574,6 +1574,7 @@ bool BotMgr::SetBotChromieTime(std::string const& name, int32 expansionId, std::
         if (Player* bot = session->GetPlayer())
         {
             bot->CastChromieTimeSpell(expansionId);
+            bot->OfferChromieTimeIntroQuest(expansionId);
             TC_LOG_INFO("bots", "Bot '{}' is now in Chromie Time {} ({})", entry->Name, expansionId,
                 Player::GetChromieTimeEraName(expansionId > 0 ? uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(expansionId))->ExpansionMask) : 0));
             return true;
