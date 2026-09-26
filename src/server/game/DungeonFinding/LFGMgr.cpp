@@ -1487,10 +1487,16 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // own player list) and out of the group - the state the normal join path
         // starts from, so it can be queued and teleported again.
         TC_LOG_DEBUG("lfg.teleport", "Player {} was refused the teleport into dungeon {} (map {}): it is on map {} "
+            "at ({}, {}, {}), teleport state {}, in world {}. Result: {}.",
             player->GetName(), dungeon->id, dungeon->map, player->GetMapId(), player->GetPositionX(),
             player->GetPositionY(), player->GetPositionZ(), uint32(player->GetTeleportState()),
             player->IsInWorld(), error);
 
+        // A bot can never try again - no client, no dungeon-finder eye - so for it the state *is* the strand
+        // item 64 describes: rolling it out of the group is what returns it to LFG_STATE_NONE and lets the
+        {
+            Player::RemoveFromGroup(group, player->GetGUID(), GROUP_REMOVEMETHOD_DEFAULT);
+        }
     }
 
     TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported in to map {} "
