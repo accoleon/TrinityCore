@@ -223,6 +223,7 @@ void LFGMgr::LoadLFGDungeons()
     }
 
     uint32 count = 0;
+    uint32 rejected = 0;
 
     do
     {
@@ -236,17 +237,55 @@ void LFGMgr::LoadLFGDungeons()
         }
 
         LFGDungeonData& data    = dungeonItr->second;
-        data.x                  = fields[1].GetFloat();
-        data.y                  = fields[2].GetFloat();
-        data.z                  = fields[3].GetFloat();
-        data.o                  = fields[4].GetFloat();
+
+        // requiredItemLevel is not part of the teleport target - it gates the join - so it is taken
+        // from the row even when the target below is rejected.
         data.requiredItemLevel  = fields[5].GetUInt16();
+
+        float x = fields[1].GetFloat();
+        float y = fields[2].GetFloat();
+        float z = fields[3].GetFloat();
+        float o = fields[4].GetFloat();
+
+        // `LFGMgr::TeleportPlayer` hands this target to `Player::TeleportTo`, which refuses a map
+        // that is not in Map.db2 and coordinates outside the core's own `+-MAP_HALFSIZE` bound
+        // (`Trinity::IsValidMapCoord`); a refused teleport costs the member its dungeon run
+        // (roadmap item 64). Both are properties of *this row*, so name them here, at load, and drop
+        // the target: the dungeon keeps the areatrigger fallback below instead of a target that
+        // would refuse every teleport. An all-zero row is not an error - that is this table's own
+        // "no coordinates" sentinel, and the fallback is written on it.
+        if (data.map != uint32(-1) && !sMapStore.LookupEntry(data.map))
+        {
+            TC_LOG_ERROR("sql.sql", "table `lfg_dungeon_template`: dungeon {} ({}) is on map {}, which is not in Map.db2; "
+                "its teleport target ({}, {}, {}, {}) is ignored.", dungeonId, data.name, data.map, x, y, z, o);
+            ++rejected;
+            continue;
+        }
+
+        if (!Trinity::IsValidMapCoord(x, y, z, o))
+        {
+            TC_LOG_ERROR("sql.sql", "table `lfg_dungeon_template`: dungeon {} ({}) has a teleport target outside the map "
+                "bounds on map {} ({}, {}, {}, {} is not within +/-{}); the target is ignored.",
+                dungeonId, data.name, data.map, x, y, z, o, MAP_HALFSIZE - 0.5f);
+            ++rejected;
+            continue;
+        }
+
+        data.x                  = x;
+        data.y                  = y;
+        data.z                  = z;
+        data.o                  = o;
 
         ++count;
     }
     while (result->NextRow());
 
     TC_LOG_INFO("server.loading", ">> Loaded {} lfg dungeon templates in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
+
+    if (rejected)
+        TC_LOG_ERROR("sql.sql", "table `lfg_dungeon_template`: {} of the {} row(s) naming a loaded dungeon had an unusable "
+            "teleport target and were ignored; those dungeons fall back to their areatrigger, and one without an "
+            "areatrigger is missing from the finder's pool.", rejected, count + rejected);
 
     CachedDungeonMapStore.clear();
 
