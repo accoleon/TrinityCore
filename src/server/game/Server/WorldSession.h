@@ -480,6 +480,13 @@ namespace WorldPackets
         class DFGetJoinStatus;
     }
 
+    namespace LFGList
+    {
+        class LfgListGetStatus;
+        class LfgListSearch;
+        class RequestLfgListBlacklist;
+    }
+
     namespace Loot
     {
         class LootUnit;
@@ -1740,6 +1747,10 @@ class TC_GAME_API WorldSession
         void HandleLfgTeleportOpcode(WorldPackets::LFG::DFTeleport& dfTeleport);
         void HandleDFGetSystemInfo(WorldPackets::LFG::DFGetSystemInfo& dfGetSystemInfo);
         void HandleDFGetJoinStatus(WorldPackets::LFG::DFGetJoinStatus& dfGetJoinStatus);
+
+        void HandleLfgListGetStatus(WorldPackets::LFGList::LfgListGetStatus& packet);
+        void HandleLfgListSearch(WorldPackets::LFGList::LfgListSearch& packet);
+        void HandleRequestLfgListBlacklist(WorldPackets::LFGList::RequestLfgListBlacklist& packet);
 
         void SendLfgUpdateStatus(lfg::LfgUpdateData const& updateData, bool party);
         void SendLfgRoleChosen(ObjectGuid guid, uint8 roles);
