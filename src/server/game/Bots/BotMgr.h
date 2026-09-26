@@ -239,11 +239,38 @@ public:
     /// logged at debug level. Known defects are held in memory (loaded once by
     /// LoadBotProblems), so the decision never round-trips to the database.
     /// `Bot.Questing.LogProblems = 0` keeps the error line but turns the
+    /// persistence off, for a noisy investigation (nothing is remembered as known
+    /// then, so every sighting logs and this returns false).
+    ///
+    /// A quest the core *auto-pushes* at login (`Quest::IsAutoPush`, i.e.
+    /// `ObjectMgr::_questTemplatesAutoPush` -> `Player::PushQuests`) is never
+    /// recorded: no guide runs it and it has no ender to be handed in at, so it is
+    /// not a defect of the guide's data. Quest 55660 "Time Trials" - WEEKLY |
+    /// AUTO_ACCEPT | PLAYER_CAST_COMPLETE, no `creature_questender` and no
+    /// `gameobject_questender` in this world DB, held COMPLETE by 31 characters
+    /// while no guide mentions it - is the case that guard exists for (roadmap
+    /// item 47).
     ///
     /// \a reason is a stable machine key (the PROBLEM_* constants in
     /// BotQuestMgr.cpp), \a detail the human-readable context, \a race /
     /// \a botClass the observing bot (0 = any; the guide's class/race variants
+    /// are flattened, so many defects only occur for one), \a problemType the kind
+    /// of row ('quest' for everything written today - roadmap item 49 records a
+    /// dungeon defect through this same writer; see
+    /// `sql/updates/characters/master/2026_09_26_01_characters.sql`). Called from
     /// BotQuestMgr at the exits that would otherwise be silent.
+    ///
+    /// @return true when the ledger holds the row after this call (written now, or
+    ///         already there), false when it was refused (an auto-pushed quest, or
+    ///         persistence off) - the give-up paths report the row they wrote.
+    bool RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
+        uint8 race, uint8 botClass, std::string const& guideKey, uint32 stepIndex,
+        std::string const& problemType = "quest");
+
+    /// True when the ledger already holds this defect: the in-memory mirror of the
+    /// table's key, which only persisted writes enter (so a write the auto-push
+    /// guard or `Bot.Questing.LogProblems = 0` refused is not "there").
+    bool HasQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const;
 
     /// Ledger rows, hottest first (`.bots problems`): the open defects, or the
     /// ones already marked fixed. \a limit caps the rows read.

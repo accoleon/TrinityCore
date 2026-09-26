@@ -484,6 +484,20 @@ namespace
             + ") is " + std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away";
     }
 
+    /// The ledger half of a give-up log line: the row that was written, or an
+    /// explicit "no row". A give-up used to claim "the ledger has the defect"
+    /// unconditionally, which was false on the rewind path (a quest given up on
+    /// from its turn-in step has no step-watchdog row behind it) and would be false
+    /// for any write the ledger refuses - so the line reports what
+    /// `RecordObjectiveDefect` actually produced.
+    std::string LedgerRowNote(char const* reason)
+    {
+        if (reason)
+            return std::string("the ledger row is '") + reason + "'";
+
+        return std::string("no ledger row was written for it");
+    }
+
     /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
     /// Mirrors the handler's early returns in the same order so the logged
     {
@@ -513,13 +527,115 @@ namespace
         }
     }
 
+    /// The members of exclusive group \a groupId with \a bot's state for each, as
+    /// "26213 (none), 26214 (none)". `Player::SatisfyQuestDependentPreviousQuests`
+    /// demands *every* member of a negative (each-from-all) group be rewarded, so
+    /// naming them and their state is what makes such a refusal actionable.
+    std::string DescribeExclusiveGroupMembers(Player* bot, int32 groupId)
+    {
+        std::string result;
+        auto bounds = sObjectMgr->GetExclusiveQuestGroupBounds(groupId);
+        for (auto itr = bounds.first; itr != bounds.second; ++itr)
+        {
+            uint32 const memberId = itr->second;
+            if (!result.empty())
+                result += ", ";
+            result += std::to_string(memberId) + " ("
+                + (bot->IsQuestRewarded(memberId) ? "rewarded" : QuestStatusName(bot->GetQuestStatus(memberId))) + ")";
+        }
+
+        return result.empty() ? std::string("no member") : result;
+    }
+
+    /// Why `Player::SatisfyQuestDependentPreviousQuests` refuses \a quest for
+    /// \a bot: the dependent previous quests (the quests whose `NextQuestID` points
+    /// at this one) with their state, plus the exclusive-group rule the core applies
+    /// to them - any single member when the group is positive, *every* member when
+    /// it is negative (the core's each-from-all branch). That negative branch is the
+    /// gate quest 26215 was refused by: 26213 and 26214 both carry group -26213, so
+    /// nothing short of every member rewarded opens it, which is why the detail has
+    /// to name the group and not just say "a dependent quest".
+    std::string DescribeDependentPreviousQuests(Player* bot, Quest const* quest)
+    {
+        std::string members;
+        std::vector<int32> eachFromAllGroups;
+
+        for (uint32 prevId : quest->DependentPreviousQuests)
+        {
+            if (!members.empty())
+                members += ", ";
+            members += std::to_string(prevId) + " ("
+                + (bot->IsQuestRewarded(prevId) ? "rewarded" : QuestStatusName(bot->GetQuestStatus(prevId))) + ")";
+
+            if (Quest const* prev = sObjectMgr->GetQuestTemplate(prevId))
+            {
+                int32 const group = prev->GetExclusiveGroup();
+                if (group < 0
+                    && std::find(eachFromAllGroups.begin(), eachFromAllGroups.end(), group) == eachFromAllGroups.end())
+                    eachFromAllGroups.push_back(group);
+            }
+        }
+
+        std::string result = "dependent previous quests " + members;
+
+        if (eachFromAllGroups.empty())
+            return result + ": the core wants at least one of them rewarded";
+
+        for (int32 group : eachFromAllGroups)
+            result += "; exclusive group " + std::to_string(group)
+                + " is each-from-all, so the core demands every member rewarded: "
+                + DescribeExclusiveGroupMembers(bot, group);
+
+        return result;
+    }
+
+    /// Why `Player::SatisfyQuestDependentBreadcrumbQuests` refuses \a quest for
+    /// \a bot: the breadcrumb quests towards it that are on its log (the core's
+    /// intended path to the quest, so taking it directly is a correct skip).
+    std::string DescribeDependentBreadcrumbQuests(Player* bot, Quest const* quest)
+    {
+        std::string result;
+        for (uint32 breadcrumbId : quest->DependentBreadcrumbQuests)
+        {
+            QuestStatus const status = bot->GetQuestStatus(breadcrumbId);
+            if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED)
+                continue;
+
+            if (!result.empty())
+                result += ", ";
+            result += std::to_string(breadcrumbId) + " (" + QuestStatusName(status) + ")";
+        }
+
+        return result.empty() ? std::string("no breadcrumb quest with a state the core refuses on") : result;
+    }
+
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
     /// \a bot, listed by name. The accept step has four exits that used to be
     /// silent; this is what makes the fourth one say *why* (level, race,
+    /// prerequisite, condition, ...) instead of just skipping the quest.
+    ///
+    /// The gates a *data* fix can satisfy are listed by hand. The ones no fix can -
+    /// an exclusive group, a dependent-quest chain, a timed quest, a
+    /// day/week/month/seasonal cooldown - are asked of the core itself
+    /// (`Player::SatisfyQuest*` are the very predicates `CanTakeQuest` calls, all of
+    /// them side-effect free with `msg = false`), because a hand-written copy had
+    /// drifted: quest 26215 recorded "no inspected gate failed (exclusive group,
+    /// cooldown or dependent quest)" for a day while the real gate was its
+    /// dependent previous quests' each-from-all exclusive group.
+    ///
+    /// \a noGateFailed is set when no gate a data fix could satisfy failed, i.e. the
+    /// refusal is a correct skip (`TakeQuestFailure::Structural`) rather than a
+    /// defect - which is what `ClassifyTakeQuestFailure` reads it as. Purely
+    /// diagnostic.
     std::string DescribeTakeQuestGates(Player* bot, Quest const* quest, bool* noGateFailed = nullptr)
     {
         uint32 const questId = quest->GetQuestId();
         std::vector<std::string> failed;
+
+        // How many of `failed` are the structural gates below. Every hand-written
+        // gate above them is a quest-data defect, so "no *defect* gate failed" is
+        // exactly "every failed gate is structural".
+        uint32 structuralGates = 0;
 
         if (DisableMgr::IsDisabledFor(DISABLE_TYPE_QUEST, questId, bot))
             failed.emplace_back("disabled in the disables table");
@@ -529,6 +645,17 @@ namespace
             failed.emplace_back("already rewarded");
         else if (status != QUEST_STATUS_NONE)
             failed.emplace_back(std::string("already in the quest log (") + QuestStatusName(status) + ")");
+
+        // A positive exclusive group is one-from-all: another member already on the
+        // log or rewarded makes this one a correct skip. The negative form is not
+        // what the core checks here either (it belongs to the dependent-quest gate
+        // below).
+        if (!bot->SatisfyQuestExclusiveGroup(quest, false))
+        {
+            failed.emplace_back("exclusive group " + std::to_string(quest->GetExclusiveGroup())
+                + ": another member of it is already on the log or rewarded");
+            ++structuralGates;
+        }
 
         uint32 const reqClass = quest->GetAllowableClasses();
         if (reqClass && !(reqClass & bot->GetClassMask()))
@@ -574,14 +701,71 @@ namespace
                 failed.emplace_back("breadcrumb target quest " + std::to_string(targetId) + " is not available");
         }
 
+        // The quests that name this one as their `NextQuestID`. The core wants at
+        // least one of them rewarded - and, for the ones in a *negative*
+        // exclusive group, every member of that group (the each-from-all branch).
+        if (!bot->SatisfyQuestDependentPreviousQuests(quest, false))
+        {
+            failed.emplace_back(DescribeDependentPreviousQuests(bot, quest));
+            ++structuralGates;
+        }
+
+        // The breadcrumbs that lead here. A bot already on one of them reaches the
+        // quest through that path, so taking it directly is a correct skip.
+        if (!bot->SatisfyQuestDependentBreadcrumbQuests(quest, false))
+        {
+            failed.emplace_back("a breadcrumb quest towards this one is on the log ("
+                + DescribeDependentBreadcrumbQuests(bot, quest) + ")");
+            ++structuralGates;
+        }
+
+        if (!bot->SatisfyQuestTimed(quest, false))
+        {
+            failed.emplace_back("another timed quest is in progress (the core allows one timed quest at a time)");
+            ++structuralGates;
+        }
+
         if (!sConditionMgr->IsObjectMeetingNotGroupedConditions(CONDITION_SOURCE_TYPE_QUEST_AVAILABLE, questId, bot))
             failed.emplace_back("the quest's availability conditions are not met");
+
+        // The reset cooldowns, asked of the core so the four `IsDaily`/`IsWeekly`/
+        // `IsMonthly`/`IsSeasonal` flag combinations and their per-player lists are
+        // the core's own answer rather than a copy of it.
+        if (!bot->SatisfyQuestDay(quest, false))
+        {
+            failed.emplace_back("daily cooldown: the quest is in the bot's completed-daily list");
+            ++structuralGates;
+        }
+        if (!bot->SatisfyQuestWeek(quest, false))
+        {
+            failed.emplace_back("weekly cooldown: the quest is in the bot's completed-weekly list");
+            ++structuralGates;
+        }
+        if (!bot->SatisfyQuestMonth(quest, false))
+        {
+            failed.emplace_back("monthly cooldown: the quest is in the bot's completed-monthly list");
+            ++structuralGates;
+        }
+        if (!bot->SatisfyQuestSeasonal(quest, false))
+        {
+            failed.emplace_back("seasonal cooldown: the quest is in the bot's completed-seasonal list for event "
+                + std::to_string(uint32(quest->GetEventIdForQuest())));
+            ++structuralGates;
+        }
 
         if (quest->GetExpansion() > 0 && bot->GetSession()->GetExpansion() < uint8(quest->GetExpansion()))
             failed.emplace_back("needs expansion " + std::to_string(quest->GetExpansion()) + ", session has "
                 + std::to_string(uint32(bot->GetSession()->GetExpansion())));
 
+        // The flag is what tells a correct skip (an exclusive group, a dependent
+        // quest, a cooldown) from a defect, so it is exactly "every failed gate is
+        // one of the structural ones".
+        if (noGateFailed)
+            *noGateFailed = (failed.size() == structuralGates);
+
         if (failed.empty())
+                ? std::string("no gate failed but the quest cannot be taken")
+                : std::string("no inspected gate failed but the core still refuses the quest");
 
         std::string result;
         for (std::string const& reason : failed)
@@ -608,6 +792,13 @@ namespace
     char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
     char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
+    /// The core refused to hand a completed quest's reward over. The `detail` names
+    /// the gate it stopped at (`DescribeRewardRejection`): the quest giver the core
+    /// could not resolve or would not let the bot interact with, one that does not
+    /// have the quest involved, the quest's own status, or `CanRewardQuest`. The
+    /// handler's refusals are silent `return`s, so without this row a refused reward
+    /// left no trace at all.
+    char const* const PROBLEM_REWARD_REJECTED = "reward_rejected";
     char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
     char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
@@ -818,11 +1009,18 @@ namespace
             + ": no creature_questender row and no gameobject_questender row";
     }
 
+    /// The `no_starter` detail for a gameobject quest source the core refused to
+    /// use. A player can only interact with a QUESTGIVER
     /// gameobject (`Player::CanInteractWithQuestGiver` ->
     /// `GetGameObjectIfCanInteractWith(..., GAMEOBJECT_TYPE_QUESTGIVER)`), so the
     /// type is the reason and belongs in the detail: such a row stays on the
     /// triage list, because the core's own interaction rule is what blocks it
     /// (a human hits the same wall).
+    ///
+    /// The reward path used to build its detail with this too, as a `no_ender` row -
+    /// which was wrong by construction: reaching it means the gameobject *is* the
+    /// ender (`gameobject_questender`) and the core refused the transfer, which is
+    /// what `DescribeRewardRejection` names now.
     std::string DescribeGameObjectQuestSource(char const* table, uint32 entry)
     {
         uint32 type = 0;
@@ -836,24 +1034,162 @@ namespace
         return detail + ")";
     }
 
+    /// The name of a quest source (a creature or a gameobject) for the diagnostics:
+    /// `Object` is only the guid/type base and has no name of its own.
+    std::string DescribeQuestSourceName(Object* source)
+    {
+        if (Creature* creature = source->ToCreature())
+            return creature->GetName();
+        if (GameObject* go = source->ToGameObject())
+            return go->GetName();
+
+        return std::string();
+    }
+
+    /// The observable state behind `Player::CanInteractWithQuestGiver` saying no
+    /// for \a source. The gate is the core's own call; this only lists the
+    /// conditions that call tests, in its order, so a ledger row can name *which*
+    /// of them is not met (a creature that is dead or in combat, one whose faction
+    /// the bot may not interact with, an out-of-range gameobject) instead of "the
+    /// interaction was refused".
+    std::string DescribeQuestGiverInteraction(Player* bot, Object* source)
+    {
+        std::string facts;
+
+        if (Creature* creature = source->ToCreature())
+            facts = std::to_string(uint32(bot->GetDistance(creature))) + " yd away, "
+                + (creature->IsAlive() ? "alive" : "dead")
+                + (creature->IsInCombat() ? ", in combat" : ", out of combat")
+                + (creature->GetCharmerGUID().IsEmpty() ? "" : ", charmed")
+                + ", npcflag " + std::to_string(uint32(creature->GetNpcFlags()))
+                + ", reaction " + std::to_string(uint32(creature->GetReactionTo(bot)));
+        else if (GameObject* go = source->ToGameObject())
+        else
+            facts = "not a creature or a gameobject";
+
+        if (!bot->IsInWorld())
+            facts += ", the bot is not in the world";
+        if (bot->IsInFlight())
+            facts += ", the bot is on a flight";
+
+        return facts;
+    }
+
+    /// Which gate of `WorldSession::HandleQuestgiverChooseRewardOpcode` refused to
+    /// reward \a questId from \a sourceGuid, by name.
+    ///
+    /// `SendQuestReward` can only observe "the quest is not rewarded", and the
+    /// handler's refusals are mostly silent `return`s - the core logs nothing at
+    /// all - so a refused reward used to leave no trace: quest 35 ("Further
+    /// Concerns") sat COMPLETE and un-rewarded on five characters whose only
+    /// diagnostic was a `CanRewardQuest=true` line. This walks the handler's gates
+    /// in its order and calls the *same* predicates it calls
+    /// (`Object::hasInvolvedQuest`, `Player::CanInteractWithQuestGiver`,
+    /// `Player::CanSeeStartQuest`, `Player::CanRewardQuest`), all of them
+    /// side-effect free with the handler's own `msg` flag left false, so the ledger
+    /// row names the gate instead of repeating that the reward was refused.
+    ///
+    /// \a sentChoiceItemId is the reward choice `SendQuestReward` put in the packet
+    /// (0 = none, which is also the packet's own default), so the handler's
+    /// item-validity gate can be replayed without re-running the reward picker
+    /// (which builds and scores items). That picker only ever returns an index whose
+    /// id is one of the quest's ITEM choices, so the packet's LootItemType is always
+    /// `Item` - the type the storage gate below is replayed with.
+    std::string DescribeRewardRejection(Player* bot, ObjectGuid sourceGuid, uint32 questId, uint32 sentChoiceItemId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return "no quest_template row for quest " + std::to_string(questId);
+
+        // 1. the handler validates the packet's reward choice before anything else
+        if (sentChoiceItemId)
+        {
+            bool valid = false;
+            for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+                if (quest->RewardChoiceItemId[i] == sentChoiceItemId)
+                    valid = true;
+
+            if (!valid)
+                return "the chosen reward " + std::to_string(sentChoiceItemId)
+                    + " is not one of the quest's reward choices";
+        }
+
+        // 2. the quest giver: resolved by guid, involved in the quest, interactable.
+        //    The core skips all of this for an auto-complete quest (`object =
+        //    _player`), so this does too.
+        if (!quest->HasFlag(QUEST_FLAGS_AUTO_COMPLETE))
+        {
+            Object* source = ObjectAccessor::GetObjectByTypeMask(*bot, sourceGuid, TYPEMASK_UNIT | TYPEMASK_GAMEOBJECT);
+            if (!source)
+                return "the reward source " + sourceGuid.ToString()
+                    + " is not a creature or gameobject the bot can see any more";
+
+            if (!source->hasInvolvedQuest(questId))
+            {
+                std::string detail = "the reward source '" + DescribeQuestSourceName(source) + "' ("
+                    + sourceGuid.ToString() + ") does not have quest " + std::to_string(questId)
+                    + " involved (no creature_questender / gameobject_questender row for it)";
+                if (Creature* creature = source->ToCreature())
+                    if (creature->hasQuest(questId))
+                        detail += "; it is that quest's starter, so the controller picked the wrong source for the turn-in";
+                return detail;
+            }
+
+            if (!bot->CanInteractWithQuestGiver(source))
+                return "the core refuses the interaction with '" + DescribeQuestSourceName(source) + "' ("
+                    + DescribeQuestGiverInteraction(bot, source) + ")";
+        }
+
+        // 3. the quest's own state, as the handler checks it before the reward
+        QuestStatus const status = bot->GetQuestStatus(questId);
+        if (!bot->CanSeeStartQuest(quest) && status == QUEST_STATUS_NONE)
+            return "the bot cannot see the start of the quest and the quest is not on its log";
+
+        if (status != QUEST_STATUS_COMPLETE && !quest->IsTurnIn())
+            return std::string("the quest is ") + QuestStatusName(status)
+                + " on the bot's log (the core rewards only a completed quest, and this is not a turn-in quest)";
+
+        // 4. `CanRewardQuest`, in the handler's two steps: may the quest be rewarded
+        if (!bot->CanRewardQuest(quest, false))
+            return "CanRewardQuest=false (the core's own reward gate: the quest is not complete for it, a "
+                "day/week/month/seasonal cooldown is active, a level/skill/reputation requirement is no longer "
+                "met, or an objective item is no longer in the bags)";
+
+        if (!bot->CanRewardQuest(quest, LootItemType::Item, sentChoiceItemId, false))
+
+        // Nothing in the handler's path refuses it and the quest is still not
+        // rewarded: say exactly that instead of guessing a gate.
+        return std::string("no gate this diagnostic knows refused it (status ") + QuestStatusName(status)
+            + ", CanRewardQuest=true)";
+    }
+
     /// Send `CMSG_QUEST_GIVER_CHOOSE_REWARD` for \a questId to \a sourceGuid - a
     /// creature or a gameobject, the core resolves either through
     /// TYPEMASK_UNIT | TYPEMASK_GAMEOBJECT. Without a client there is nobody to
     ///
     /// Shared by DoTurnIn and UseGameObjectQuestSource so the reward rule has one
     /// implementation.
+    ///
+    /// \a sentChoiceItemId receives the reward choice the packet carried (0 = none),
+    /// which is what `DescribeRewardRejection` needs to replay the handler's gates
+    /// against the exact packet that was refused.
     /// @return true when the core rewarded the quest.
+    bool SendQuestReward(Player* bot, ObjectGuid sourceGuid, uint32 questId, uint32* sentChoiceItemId = nullptr)
     {
         WorldPackets::Quest::QuestGiverChooseReward packet((WorldPacket(CMSG_QUEST_GIVER_CHOOSE_REWARD)));
         packet.QuestGiverGUID = sourceGuid;
         packet.QuestID = int32(questId);
 
+        uint32 choiceItemId = 0;
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
         {
             // A socket-less bot never sees the reward list, so the gear advisor
             {
             }
         }
+
+        if (sentChoiceItemId)
+            *sentChoiceItemId = choiceItemId;
 
         bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
         return bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED;
@@ -1922,9 +2258,11 @@ void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason,
         detail.empty() ? "" : (" (" + detail + ")"));
 }
 
+bool BotQuestMgr::RecordProblem(Player* bot, State& state, uint32 questId, char const* reason,
     std::string const& detail)
 {
     if (!bot || !reason || !*reason)
+        return false;
 
     // The controller retries the current step every ACTION_INTERVAL_MS, so a
     // defect that is re-detected on every tick must count once per step entry,
@@ -1937,9 +2275,28 @@ void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason,
         state.ProblemKeys.clear();
     }
 
-    if (!state.ProblemKeys.insert(reason).second)
+    uint8 const race = uint8(bot->GetRace());
+    uint8 const botClass = uint8(bot->GetClass());
 
+    if (!state.ProblemKeys.insert(reason).second)
+        // Already handed to the ledger while the cursor has been on this step - and
+        // which row that produced is the ledger's answer, not this call's, because
+        // the send can have been refused (an auto-pushed quest, `Bot.Questing.
+        // LogProblems = 0`). The give-up paths act on it.
+        return sBotMgr->HasQuestProblem(questId, reason, race, botClass);
+
+    return sBotMgr->RecordQuestProblem(questId, reason, detail, race, botClass,
         state.Route ? state.Route->Key : std::string(), state.Step);
+}
+
+char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32 questId, std::string const& outcome)
+{
+    std::string const unhandled = DescribeUnhandledObjectives(bot, questId);
+    if (!unhandled.empty())
+        return RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled)
+            ? PROBLEM_OBJECTIVE_UNHANDLED : nullptr;
+
+        ? PROBLEM_OBJECTIVE_NO_CREDIT : nullptr;
 }
 
 void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
@@ -2979,6 +3336,8 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        uint32 sentChoiceItemId = 0;
+        if (SendQuestReward(bot, npc->GetGUID(), step.QuestId, &sentChoiceItemId))
         {
             QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
             TC_LOG_INFO("bots", "Bot '{}' turned in quest {} (quest level {}, bot level {}, {} xp)",
@@ -2990,14 +3349,27 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // The core refused the transfer (or the creature has no relation for this
+        // quest, which is the same refusal from a different gate): try the
+        // gameobject ender before treating the step as stuck.
         if (!goEntry)
         {
+            // Nothing else to try, and the core's `return` left no trace anywhere -
+            // so the gate that refused it is the ledger's, or the quest sits
+            // COMPLETE forever with only a diagnostic line to show for it (quest 35
+            // "Further Concerns" on five characters).
+            std::string const rejected = DescribeRewardRejection(bot, npc->GetGUID(), step.QuestId, sentChoiceItemId);
+            DiagStep(bot, state, "reward refused", rejected);
+            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
+                rejected + "; " + DescribeTravelTarget(bot, step));
             return;
         }
     }
 
     if (goEntry)
     {
+        // UseGameObjectQuestSource records the `reward_rejected` row itself when the
+        // core refuses the reward there (the gameobject *is* an ender, so a
         if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
             Advance(bot, state);
 
@@ -3184,6 +3556,8 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
 
     if (turnIn)
     {
+        uint32 sentChoiceItemId = 0;
+        if (SendQuestReward(bot, go->GetGUID(), step.QuestId, &sentChoiceItemId))
         {
             QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
             TC_LOG_INFO("bots", "Bot '{}' turned in quest {} at gameobject '{}' (entry {}, quest level {}, bot level {}, {} xp)",
@@ -3195,6 +3569,14 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
             return true;
         }
 
+        // The gameobject *is* the quest's ender (its entry came from
+        // `gameobject_questender`) and the core still refused the transfer: record
+        // the gate it stopped at. A `no_ender` row here claimed the quest has no
+        // ender at all, which this source disproves.
+        std::string const rejected = DescribeRewardRejection(bot, go->GetGUID(), step.QuestId, sentChoiceItemId);
+        DiagStep(bot, state, "reward refused", rejected);
+        RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
+            rejected + "; " + DescribeTravelTarget(bot, step));
     }
 
     WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
@@ -4079,9 +4461,22 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
 
     // A quest whose objective total has not moved across REWINDS_BEFORE_GIVING_UP rewinds cannot be
     // credited by anything this data offers (a spawn-less objective, a missing drop source, a stale
+    // trigger): stop walking back to the same steps - the route gives up on the quest and keeps
+    // questing somewhere it can progress.
+    //
+    // This path is only ever reached from a *turn-in* step (the only caller of this function), so
+    // the step watchdog - which covers objective/collect/complete steps - never ran for the quest:
+    // the row has to be written here, or the line below would name one the ledger does not have.
+    // It did exactly that for quest 26616 ("It's Never Over"): 19 give-ups, zero ledger rows, 19
+    // characters holding it INCOMPLETE with `objective total 0`.
     if (state.RetryCount >= REWINDS_BEFORE_GIVING_UP
         && GetQuestObjectiveTotal(bot, questId) == state.RetryObjectiveTotal
     {
+        char const* const recorded = RecordObjectiveDefect(bot, state, questId,
+            " at the give-up after " + std::to_string(state.RetryCount) + " rewind(s)");
+
+        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} rewind(s) with no objective progress (objective total {}): {}; moving past its steps",
+            bot->GetName(), questId, state.RetryCount, GetQuestObjectiveTotal(bot, questId), LedgerRowNote(recorded));
         AdvancePastQuest(bot, state, questId);
     }
 
