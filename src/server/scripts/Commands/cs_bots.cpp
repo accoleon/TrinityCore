@@ -990,32 +990,183 @@ public:
         return true;
     }
 
+    /// `.bots dungeon [status|plan <name>|fill <name>]` - the Dungeon Finder
+    /// state of the bot party *and* of the real players waiting in it (roadmap
+    /// item 49, the fill slice).
+    ///
+    /// `status` (the default) prints the effective config, each logged-in bot's
+    /// LFG state / roles / dungeon / proposal and which bots `BotLfgMgr` owns,
+    /// then, per waiting real player, the manager's own computation: what the
+    /// wait resolved to, the dungeon a fill would queue for, what it still needs,
+    /// the bots already queued for it, the ones it would queue now and - when the
+    /// fill is short - why (`LFGMgr::JoinLfg` refuses silently, so the reason is
+    /// the only diagnostic there is).
+    ///
+    /// `plan <name>` computes the same for one named player and queues nothing;
+    /// `fill <name>` computes it and queues the chosen bots. Both accept a bot as
+    /// the name on purpose: with no client session in the stack, a bot queued
+    /// through the self-queue half is the only way to exercise the composition
+    /// math and the candidate selection against a real queue entry.
+    static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name)
     {
+        std::string_view subcommand = what ? *what : "status";
+        if (!StringEqualI(subcommand, "status") && !StringEqualI(subcommand, "plan") && !StringEqualI(subcommand, "fill"))
         {
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name>]");
             handler->SetSentErrorMessage(true);
             return false;
         }
 
+        if (!StringEqualI(subcommand, "status") && !name)
+        {
+            handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name>]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("Bot dungeon queue: Bot.Dungeon.Enabled = %s, QueueWithoutPlayer = %s, DungeonId = %u%s, PartySize = %u.",
             sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false) ? "1" : "0",
             sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false) ? "1" : "0",
             uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0)),
+            sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0) ? "" : " (0 = follow the waiting player's own queue)",
             uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", lfg::LFG_TANKS_NEEDED + lfg::LFG_HEALERS_NEEDED + lfg::LFG_DPS_NEEDED)));
 
-        std::vector<BotLfgStatus> const statuses = sBotLfgMgr->GetStatus();
-        if (statuses.empty())
+        // A named plan/fill bypasses the fleet view: one player, one computation.
+        if (name)
         {
+            Player* target = ObjectAccessor::FindConnectedPlayerByName(std::string(*name));
+            if (!target)
+            {
+                handler->PSendSysMessage("No player named '%s' is online.", std::string(*name).c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            BotLfgFillPlan const plan = StringEqualI(subcommand, "fill") ? sBotLfgMgr->FillPlayer(target) : sBotLfgMgr->PlanFill(target);
+            handler->PSendSysMessage("Dungeon fill for '%s'%s (%s the fill):", plan.HumanName.c_str(),
+                plan.HumanIsBot ? " - a bot, so this is a synthetic stand-in for a waiting real player" : "",
+                plan.Applied ? "after applying" : "without applying");
+            PrintFillPlan(handler, plan);
             return true;
         }
 
+        std::vector<BotLfgStatus> const statuses = sBotLfgMgr->GetStatus();
+        if (statuses.empty())
+            handler->SendSysMessage("No bots are currently logged in.");
+        else
         {
+            uint32 queued = 0, roleChecks = 0, proposals = 0, inDungeon = 0, managed = 0;
+            for (BotLfgStatus const& status : statuses)
             {
+                switch (status.State)
+                {
+                    case uint8(lfg::LFG_STATE_QUEUED):            ++queued; break;
+                    case uint8(lfg::LFG_STATE_ROLECHECK):         ++roleChecks; break;
+                    case uint8(lfg::LFG_STATE_PROPOSAL):          ++proposals; break;
+                    case uint8(lfg::LFG_STATE_DUNGEON):
+                    case uint8(lfg::LFG_STATE_FINISHED_DUNGEON):  ++inDungeon; break;
+                    default: break;
+                }
+
+                if (status.AssignedRole)
+                    ++managed;
             }
 
+            handler->PSendSysMessage("Bots: %u logged in, %u queued by this manager (queued %u, role check %u, proposal %u, in dungeon %u).",
+                uint32(statuses.size()), managed, queued, roleChecks, proposals, inDungeon);
+
+            for (BotLfgStatus const& status : statuses)
+            {
+                std::string const roles = status.Roles ? lfg::GetRolesString(status.Roles) : std::string("-");
+                std::string const assigned = status.AssignedRole ? lfg::GetRolesString(status.AssignedRole) : std::string("-");
+                std::string const dungeon = status.DungeonId ? Trinity::StringFormat("{}", status.DungeonId) : std::string("-");
+                std::string const proposal = status.ProposalId ? Trinity::StringFormat("{}", status.ProposalId) : std::string("-");
+                std::string const queuedFor = status.AssignedDungeonId
+                    ? Trinity::StringFormat("{} ({})", status.AssignedDungeonId, status.AssignedSelfQueue ? "self-queue" : "wait fill")
+                    : std::string("-");
+
+                    status.Name.c_str(), status.Guid.ToString().c_str(), BotLfgMgr::LfgStateName(status.State),
+            }
+
+            bool anyProposal = false;
+            for (BotLfgStatus const& status : statuses)
+                anyProposal = anyProposal || status.ProposalId != 0;
+
+            if (!anyProposal)
+                handler->SendSysMessage("No join proposal is waiting to be answered.");
         }
 
-
+        // The human side: the half nothing else server-side reports. Recomputed
+        // read-only on every call, so it says what the next sweep would do.
+        std::vector<BotLfgFillPlan> const plans = sBotLfgMgr->GetHumanPlans();
+        if (plans.empty())
         {
+            handler->SendSysMessage("Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).");
+            return true;
+        }
 
+        handler->PSendSysMessage("Waiting real players: %u (a sweep fills each with 1 tank + 1 healer + 3 damage minus what it covers).",
+            uint32(plans.size()));
+        for (BotLfgFillPlan const& plan : plans)
+            PrintFillPlan(handler, plan);
+
+        return true;
+    }
+
+    /// One waiting player's fill computation, as `.bots dungeon status` prints it.
+    static void PrintFillPlan(ChatHandler* handler, BotLfgFillPlan const& plan)
+    {
+        std::string const selected = plan.SelectedDungeonId
+            ? Trinity::StringFormat("{}{}", plan.SelectedDungeonId, plan.SelectedIsRandom ? " (random)" : "")
+            : std::string("none");
+        handler->PSendSysMessage("| %-14.14s | %-24.24s | %-14.14s | %-10.10s | selected %s |",
+            plan.HumanName.c_str(), plan.HumanGuid.ToString().c_str(), BotLfgMgr::LfgStateName(plan.HumanState),
+            plan.HumanRoles ? lfg::GetRolesString(plan.HumanRoles) : "-", selected.c_str());
+
+        if (!plan.ResolvedDungeons.empty())
+        {
+            std::string resolved;
+            uint32 shown = 0;
+            for (uint32 dungeonId : plan.ResolvedDungeons)
+            {
+                if (shown == 12)
+                {
+                    resolved.append(Trinity::StringFormat(", ... ({} total)", uint32(plan.ResolvedDungeons.size())));
+                    break;
+                }
+                if (!resolved.empty())
+                    resolved.append(", ");
+                resolved.append(Trinity::StringFormat("{}", dungeonId));
+                ++shown;
+            }
+
+            handler->PSendSysMessage("    the wait resolved to %u dungeon(s): %s", uint32(plan.ResolvedDungeons.size()), resolved.c_str());
+        }
+
+        if (plan.TargetDungeonId)
+
+        handler->PSendSysMessage("    still missing: %u tank, %u healer, %u damage (a 5-man needs %u/%u/%u minus the wait and the bots already queued for it)",
+            plan.NeededTanks, plan.NeededHealers, plan.NeededDamage,
+            uint32(lfg::LFG_TANKS_NEEDED), uint32(lfg::LFG_HEALERS_NEEDED), uint32(lfg::LFG_DPS_NEEDED));
+
+        auto memberList = [](std::vector<BotLfgFillPlan::Member> const& members)
+        {
+            std::string text;
+            for (BotLfgFillPlan::Member const& member : members)
+            {
+                if (!text.empty())
+                    text.append(", ");
+                text.append(Trinity::StringFormat("{} as {}", member.Name, lfg::GetRolesString(member.Role)));
+            }
+            return text.empty() ? std::string("none") : text;
+        };
+
+        handler->PSendSysMessage("    queued for it by this manager: %s", memberList(plan.Queued).c_str());
+        handler->PSendSysMessage("    would queue now: %s", memberList(plan.Chosen).c_str());
+        if (!plan.Reason.empty())
+            handler->PSendSysMessage("    why: %s", plan.Reason.c_str());
+        for (std::string const& passed : plan.Passed)
+            handler->PSendSysMessage("    passed: %s", passed.c_str());
     }
 
     /// `.bots save [<botname>]` - flush the character row now. The row is written
