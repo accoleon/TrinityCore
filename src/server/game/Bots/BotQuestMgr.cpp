@@ -1994,6 +1994,8 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.TaxiSourceNode = 0;
     state.TaxiDestNode = 0;
     state.TaxiBoarded = false;
+    state.TaxiBoardedMs = 0;
+    state.TransitBoardedMs = 0;
     state.PortalEntry = 0;
     state.PortalMap = 0;
     state.TeleportSpellId = 0;
@@ -2115,6 +2117,7 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
         }
 
         state.TaxiBoarded = true;
+        state.TaxiBoardedMs = getMSTime();      // the hop's clock starts at the boarding
         state.HasMoveTarget = false;
         TC_LOG_INFO("bots", "Bot '{}' step {} boarded the taxi ({})", bot->GetName(), state.Step, summary);
         return true;
@@ -2129,6 +2132,16 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
 
     // Landed: the hop is what the step asked for, so the cursor moves on. The
     // following step's own action walks whatever remains from the landing node.
+    if (state.TaxiBoardedMs)
+    {
+        // The real seconds of the flight, averaged into `bot_travel_hop`: the estimator prefers it
+        // for this node pair from now on.
+        uint32 const now = getMSTime();
+        sBotTravelMgr->RecordTravelHop(BotTravelKind::Taxi, state.TaxiSourceNode, state.TaxiDestNode, 0, 0,
+            (now - state.TaxiBoardedMs) / IN_MILLISECONDS);
+        state.TaxiBoardedMs = 0;
+    }
+
     TC_LOG_INFO("bots", "Bot '{}' step {} landed from the taxi (node {})",
         bot->GetName(), state.Step, state.TaxiDestNode);
     return FinishTravelPlan(bot, state);
@@ -2346,6 +2359,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
         }
 
         state.TransitBoarded = true;
+        state.TransitBoardedMs = getMSTime();   // the ride's clock starts at the boarding
         state.HasMoveTarget = false;
         state.TravelPlanLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
@@ -2401,6 +2415,16 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
             bot->GetName(), state.Step, summary);
         ClearTravelPlan(state);
         return false;
+    }
+
+    if (state.TransitBoardedMs)
+    {
+        // The real seconds of the ride, averaged into `bot_travel_hop` (keyed by the transport and
+        // the two docks): the estimator prefers it for this ride from now on.
+        uint32 const now = getMSTime();
+        sBotTravelMgr->RecordTransitHop(state.TransitGuid, state.TransitBoardStop, state.TransitLandStop,
+            (now - state.TransitBoardedMs) / IN_MILLISECONDS);
+        state.TransitBoardedMs = 0;
     }
 
     TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);

@@ -206,6 +206,11 @@ private:
         uint32 PortalEntry = 0;
         uint32 PortalMap = 0;
 
+        /// When the taxi flight / transit ride the plan started actually began, so the hop's real
+        /// seconds can be measured on landing (roadmap item 5's last slice). 0 = not boarded.
+        uint32 TaxiBoardedMs = 0;
+        uint32 TransitBoardedMs = 0;
+
         /// Teleport plan (`BotTravelMode::Teleport`): the spell the plan casts, and the map it was
         /// cast from - a cast that finished without moving the bot must not look like a landing.
         uint32 TeleportSpellId = 0;
