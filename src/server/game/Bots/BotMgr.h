@@ -290,6 +290,19 @@ public:
     /// unknown.
     uint32 SaveBots(std::string const& name, std::string& error);
 
+    /// The Chromie Time (Timewalking Campaigns) timeline a bot is in: its live update
+    /// field for an online bot, its character row for a parked one (0 = none).
+    /// @return false with \a error set when no such character exists.
+    bool GetBotChromieTime(std::string const& name, int32& expansionId, std::string& error);
+
+    /// Put a bot into a Chromie Time timeline (0 = back to the present). An online bot
+    /// has the state applied live; a parked one has the value its character row holds
+    /// written, which its next login restores (a character at or above the deactivation
+    /// level keeps nothing, exactly like the live path).
+    /// @return false with \a error set when no such character exists or the id is not a
+    /// timeline this client ships.
+    bool SetBotChromieTime(std::string const& name, int32 expansionId, std::string& error);
+
 private:
     BotMgr() = default;
     ~BotMgr();

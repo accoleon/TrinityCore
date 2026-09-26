@@ -115,6 +115,7 @@ public:
             { "unstuck",          HandleUnstuckCommand,          rbac::RBAC_PERM_COMMAND_UNSTUCK,          Console::Yes },
             { "wchange",          HandleChangeWeather,           rbac::RBAC_PERM_COMMAND_WCHANGE,          Console::No },
             { "mailbox",          HandleMailBoxCommand,          rbac::RBAC_PERM_COMMAND_MAILBOX,          Console::No },
+            { "chromietime",      HandleChromieTimeCommand,      rbac::RBAC_PERM_COMMAND_CHROMIE_TIME,     Console::Yes },
         };
         return commandTable;
     }
@@ -2537,6 +2538,59 @@ public:
         Player* player = handler->GetSession()->GetPlayer();
 
         handler->GetSession()->SendShowMailBox(player->GetGUID());
+        return true;
+    }
+
+    // .chromietime [list | off | <era|record id>]
+    // Chromie Time (Timewalking Campaigns) state of the selected player. The value is a
+    // UIChromieTimeExpansionInfo record id or an era keyword; 0/off leaves the timeline.
+    static bool HandleChromieTimeCommand(ChatHandler* handler, Optional<std::string_view> arg)
+    {
+        if (arg && (*arg == "list" || *arg == "ids"))
+        {
+            for (UIChromieTimeExpansionInfoEntry const* entry : sUIChromieTimeExpansionInfoStore)
+                handler->PSendSysMessage("|cffffd000%u|r - %s (expansion mask 0x%X, content tuning %d)",
+                    entry->ID, Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)), uint32(entry->ExpansionMask), entry->ContentTuningID);
+
+            return true;
+        }
+
+        Player* target = handler->getSelectedPlayerOrSelf();
+        if (!target)
+        {
+            handler->SendSysMessage(LANG_NO_CHAR_SELECTED);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!arg)
+        {
+            int32 current = target->m_activePlayerData->UiChromieTimeExpansionID;
+            if (UIChromieTimeExpansionInfoEntry const* entry = (current > 0) ? sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(current)) : nullptr)
+                handler->PSendSysMessage("%s is in Chromie Time %u - %s (expansion mask 0x%X).", target->GetName().c_str(),
+                    uint32(current), Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)), uint32(entry->ExpansionMask));
+            else
+                handler->PSendSysMessage("%s is not in Chromie Time.", target->GetName().c_str());
+
+            return true;
+        }
+
+        if (*arg == "off" || *arg == "0")
+        {
+            handler->PSendSysMessage("%s left Chromie Time.", target->GetName().c_str());
+            return true;
+        }
+
+        Optional<uint32> expansionId = Player::ResolveChromieTimeExpansion(*arg);
+        if (!expansionId)
+        {
+            handler->PSendSysMessage("Unknown Chromie Time timeline '%s' - use `.chromietime list` for the ids this client ships.", std::string(*arg).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("%s is now in Chromie Time %u - %s.", target->GetName().c_str(), *expansionId,
+            Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(*expansionId)->ExpansionMask)));
         return true;
     }
 };

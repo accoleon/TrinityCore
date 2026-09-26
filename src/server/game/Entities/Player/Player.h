@@ -131,6 +131,11 @@ namespace WorldPackets
         enum class UpdateCollisionHeightReason : uint8;
     }
 
+    namespace Misc
+    {
+        struct CTROptionsBlock;
+    }
+
     namespace Traits
     {
         struct TraitConfig;
@@ -2416,6 +2421,22 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         static Team TeamForRace(uint8 race);
         static TeamId TeamIdForRace(uint8 race);
         static uint8 GetFactionGroupForRace(uint8 race);
+        // Chromie Time (Timewalking Campaigns) level band. Entry requires
+        // ChromieTimeMinLevel <= level < ChromieTimeMaxEntryLevel; at ChromieTimeDeactivationLevel
+        // the state is force-cleared and the player is returned to their faction capital.
+        static constexpr uint8 ChromieTimeMinLevel = 10;
+        static constexpr uint8 ChromieTimeMaxEntryLevel = 70;
+        static constexpr uint8 ChromieTimeDeactivationLevel = 81;
+        // expansionId is a UIChromieTimeExpansionInfo record id (NOT an Expansions enum value); 0 clears.
+        void SetChromieTime(int32 expansionId);
+        void SetChromieTimeConditionalFlags(bool enabled);
+        void SendCtrOptions(WorldPackets::Misc::CTROptionsBlock const* previous = nullptr) const;
+        // The era a timeline's ExpansionMask selects, taken from its highest bit (the Cataclysm
+        // timeline carries the Classic bit as well, so the mask alone is ambiguous at its low end).
+        static char const* GetChromieTimeEraName(uint32 expansionMask);
+        // Resolves an era keyword (classic, tbc, wotlk, cata, mop, wod, legion, bfa, sl, df) or a
+        // timeline record id to that record's id. Returns nothing when no loaded record matches.
+        static Optional<uint32> ResolveChromieTimeExpansion(std::string_view name);
         Team GetTeam() const { return m_team; }
         TeamId GetTeamId() const { return GetTeamIdForTeam(m_team); }
         void SetFactionForRace(uint8 race);

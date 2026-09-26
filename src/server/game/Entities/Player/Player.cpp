@@ -2260,6 +2260,18 @@ void Player::GiveLevel(uint8 level)
     if (IsMaxLevel())
         UpdateCriteria(CriteriaType::ReachMaxLevel);
 
+    // A character past the Chromie Time band leaves the timeline: the state is force-cleared
+    // and the player returns to their faction capital (the level-80 soft exit - an
+    // auto-accepted return quest - is not implemented).
+    if (level >= ChromieTimeDeactivationLevel && m_activePlayerData->UiChromieTimeExpansionID != 0)
+    {
+        SetChromieTime(0);
+        if (GetTeam() == ALLIANCE)
+            TeleportTo(0, -8833.38f, 628.628f, 94.0066f, 1.06535f); // Stormwind
+        else
+            TeleportTo(1, 1569.97f, -4397.41f, 16.0472f, 0.543025f); // Orgrimmar
+    }
+
     PushQuests();
 
     sScriptMgr->OnPlayerLevelChanged(this, oldLevel);
@@ -14189,7 +14201,10 @@ void Player::OnGossipSelect(WorldObject* source, int32 gossipOptionId, uint32 me
             break;
         case GossipOptionNpc::GarrisonRecruitment: // NYI
             break;
-        case GossipOptionNpc::ChromieTimeNpc: // NYI
+        case GossipOptionNpc::ChromieTimeNpc:
+            // The client answers with CMSG_CHROMIE_TIME_SELECT_EXPANSION, so the option has to
+            // open a ChromieTime interaction (the packet handler validates it).
+            handled = false;
             break;
         case GossipOptionNpc::RuneforgeLegendaryCrafting: // NYI
             break;
@@ -18001,7 +18016,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
         // "taxi_path, dungeonDifficulty, totalKills, todayKills, yesterdayKills, chosenTitle, watchedFaction, drunk, "
         // "health, power1, power2, power3, power4, power5, power6, power7, power8, power9, power10, instance_id, activeTalentGroup, lootSpecId, exploredZones, knownTitles, actionBars, "
         // "raidDifficulty, legacyRaidDifficulty, fishingSteps, honor, honorLevel, honorRestState, honorRestBonus, numRespecs, "
-        // "personalTabardEmblemStyle, personalTabardEmblemColor, personalTabardBorderStyle, personalTabardBorderColor, personalTabardBackgroundColor, transmogOutfitEquippedId, transmogOutfitLocked "
+        // "personalTabardEmblemStyle, personalTabardEmblemColor, personalTabardBorderStyle, personalTabardBorderColor, personalTabardBackgroundColor, transmogOutfitEquippedId, transmogOutfitLocked, chromieTimeExpansionId "
         // "FROM characters c LEFT JOIN character_fishingsteps cfs ON c.guid = cfs.guid WHERE c.guid = ?", CONNECTION_ASYNC);
 
         ObjectGuid::LowType guid;
@@ -18082,6 +18097,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
         int32 personalTabardBackgroundColor;
         int32 transmogOutfitEquippedId;
         bool transmogOutfitLocked;
+        uint16 chromieTimeExpansionId;
 
         explicit PlayerLoadData(Field const* fields)
         {
@@ -18166,6 +18182,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
             personalTabardBackgroundColor = fields[i++].GetInt32();
             transmogOutfitEquippedId = fields[i++].GetInt32();
             transmogOutfitLocked = fields[i++].GetBool();
+            chromieTimeExpansionId = fields[i++].GetUInt16();
         }
 
     } fields(result->Fetch());
@@ -18300,6 +18317,32 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     //Need to call it to initialize m_team (m_team can be calculated from race)
     //Other way is to saves m_team into characters table.
     SetFactionForRace(GetRace());
+
+    // Restore the Chromie Time state from the DB. A character at or above the deactivation
+    // level restores nothing: the update fields stay zeroed and the next save persists 0, so
+    // a stale DB value (written before a level-up cleared the state) cannot resurrect it.
+    if (fields.chromieTimeExpansionId > 0 && GetLevel() < ChromieTimeDeactivationLevel)
+    {
+        if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(fields.chromieTimeExpansionId)))
+        {
+            SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData)
+                .ModifyValue(&UF::ActivePlayerData::UiChromieTimeExpansionID),
+                int32(fields.chromieTimeExpansionId));
+
+            SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
+                .ModifyValue(&UF::PlayerData::CtrOptions)
+                .ModifyValue(&UF::CTROptions::ChromieTimeExpansionMask),
+                uint32(entry->ExpansionMask));
+
+            SetChromieTimeConditionalFlags(true);
+        }
+    }
+
+    // FactionGroup is always populated (party sync, content tuning and the CTR packet).
+    SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
+        .ModifyValue(&UF::PlayerData::CtrOptions)
+        .ModifyValue(&UF::CTROptions::FactionGroup),
+        GetFactionGroupForRace(GetRace()));
 
     // load home bind and check in same time class/race pair, it used later for restore broken positions
     if (!_LoadHomeBind(holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_HOME_BIND)))
@@ -20618,6 +20661,7 @@ void Player::SaveToDB(LoginDatabaseTransaction loginTransaction, CharacterDataba
         stmt->setInt32(index++, m_playerData->PersonalTabard->BackgroundColor);
         stmt->setInt32(index++, m_activePlayerData->TransmogMetadata->TransmogOutfitID);
         stmt->setBool(index++, m_activePlayerData->TransmogMetadata->Locked);
+        stmt->setUInt16(index++, uint16(m_activePlayerData->UiChromieTimeExpansionID));
     }
     else
     {
@@ -20770,6 +20814,7 @@ void Player::SaveToDB(LoginDatabaseTransaction loginTransaction, CharacterDataba
         stmt->setInt32(index++, m_playerData->PersonalTabard->BackgroundColor);
         stmt->setInt32(index++, m_activePlayerData->TransmogMetadata->TransmogOutfitID);
         stmt->setBool(index++, m_activePlayerData->TransmogMetadata->Locked);
+        stmt->setUInt16(index++, uint16(m_activePlayerData->UiChromieTimeExpansionID));
 
         // Index
         stmt->setUInt64(index, GetGUID().GetCounter());
@@ -25094,6 +25139,12 @@ void Player::SendInitialPacketsBeforeAddToMap()
     WorldPackets::Character::InitialSetup initialSetup;
     initialSetup.ServerExpansionLevel = sWorld->getIntConfig(CONFIG_EXPANSION);
     SendDirectMessage(initialSetup.Write());
+
+    // SMSG_SET_CTR_OPTIONS is sent to every player on login whatever their Chromie Time state,
+    // and the first send of a session carries an empty previous block (a [previous, current]
+    // pair, the previous one being all zeroes/ConditionalFlags empty).
+    WorldPackets::Misc::CTROptionsBlock emptyPrevious;
+    SendCtrOptions(&emptyPrevious);
 
     SetMovedUnit(this);
 }
@@ -31815,4 +31866,148 @@ bool Player::CanExecutePendingSpellCastRequest()
         return false;
 
     return true;
+}
+
+void Player::SetChromieTime(int32 expansionId)
+{
+    // Snapshot the pre-change CtrOptions so the packet can carry [previous, current].
+    WorldPackets::Misc::CTROptionsBlock previous;
+    previous.ConditionalFlags.assign(m_playerData->CtrOptions->ConditionalFlags.begin(),
+        m_playerData->CtrOptions->ConditionalFlags.end());
+    previous.FactionGroup = m_playerData->CtrOptions->FactionGroup;
+    previous.ChromieTimeExpansionMask = m_playerData->CtrOptions->ChromieTimeExpansionMask;
+
+    SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData)
+        .ModifyValue(&UF::ActivePlayerData::UiChromieTimeExpansionID), expansionId);
+
+    // ChromieTimeExpansionMask is the DB2 entry's ExpansionMask (bits are Expansions enum
+    // values), not 1 << record id: the Cataclysm timeline (record 5 here) carries 0x09,
+    // i.e. Classic + Cataclysm.
+    uint32 expansionMask = 0;
+    if (expansionId > 0)
+        if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)))
+            expansionMask = uint32(entry->ExpansionMask);
+
+    SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
+        .ModifyValue(&UF::PlayerData::CtrOptions)
+        .ModifyValue(&UF::CTROptions::ChromieTimeExpansionMask), expansionMask);
+
+    SetChromieTimeConditionalFlags(expansionId > 0);
+
+    // FactionGroup stays populated from the player's faction independent of the Chromie Time
+    // state, so it is refreshed here and never reset on a deselect.
+    SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
+        .ModifyValue(&UF::PlayerData::CtrOptions)
+        .ModifyValue(&UF::CTROptions::FactionGroup), GetFactionGroupForRace(GetRace()));
+
+    SendCtrOptions(&previous);
+
+    // ConditionalFlags bit 0 feeds content tuning (GetContentTuningData) and the phasing
+    // conditions, so the visibility of everything around the player may have changed.
+    PhasingHandler::OnConditionChange(this);
+}
+
+void Player::SetChromieTimeConditionalFlags(bool enabled)
+{
+    // Read the current flags, modify, and write them back as a whole
+    std::vector<uint32> conditionalFlags(m_playerData->CtrOptions->ConditionalFlags.begin(),
+        m_playerData->CtrOptions->ConditionalFlags.end());
+
+    if (conditionalFlags.empty())
+        conditionalFlags.push_back(0);
+
+    if (enabled)
+        conditionalFlags[0] |= 1;
+    else
+        conditionalFlags[0] &= ~1u;
+
+    SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
+        .ModifyValue(&UF::PlayerData::CtrOptions)
+        .ModifyValue(&UF::CTROptions::ConditionalFlags), std::move(conditionalFlags));
+}
+
+void Player::SendCtrOptions(WorldPackets::Misc::CTROptionsBlock const* previous /*= nullptr*/) const
+{
+    WorldPackets::Misc::SetCtrOptions ctrOptions;
+    ctrOptions.Current.ConditionalFlags.assign(m_playerData->CtrOptions->ConditionalFlags.begin(),
+        m_playerData->CtrOptions->ConditionalFlags.end());
+    ctrOptions.Current.FactionGroup = m_playerData->CtrOptions->FactionGroup;
+    ctrOptions.Current.ChromieTimeExpansionMask = m_playerData->CtrOptions->ChromieTimeExpansionMask;
+
+    // A state change passes the block it replaced; a caller with nothing to report (the
+    // login pulse passes an empty block) gets the current state twice.
+    ctrOptions.Previous = previous ? *previous : ctrOptions.Current;
+
+    SendDirectMessage(ctrOptions.Write());
+}
+
+char const* Player::GetChromieTimeEraName(uint32 expansionMask)
+{
+    // The timeline's own era is the highest set bit of its mask.
+    if (!expansionMask)
+        return "none";
+
+    int32 era = -1;
+    for (int32 bit = int32(MAX_EXPANSIONS) - 1; bit >= 0; --bit)
+    {
+        if (expansionMask & (1u << bit))
+        {
+            era = bit;
+            break;
+        }
+    }
+
+    switch (era)
+    {
+        case EXPANSION_CLASSIC:                return "classic";
+        case EXPANSION_THE_BURNING_CRUSADE:    return "tbc";
+        case EXPANSION_WRATH_OF_THE_LICH_KING: return "wotlk";
+        case EXPANSION_CATACLYSM:              return "cata";
+        case EXPANSION_MISTS_OF_PANDARIA:      return "mop";
+        case EXPANSION_WARLORDS_OF_DRAENOR:    return "wod";
+        case EXPANSION_LEGION:                 return "legion";
+        case EXPANSION_BATTLE_FOR_AZEROTH:     return "bfa";
+        case EXPANSION_SHADOWLANDS:            return "sl";
+        case EXPANSION_DRAGONFLIGHT:           return "df";
+        case EXPANSION_THE_WAR_WITHIN:         return "tww";
+        case EXPANSION_MIDNIGHT:               return "midnight";
+        default:                               return "unknown";
+    }
+}
+
+Optional<uint32> Player::ResolveChromieTimeExpansion(std::string_view name)
+{
+    if (name.empty())
+        return {};
+
+    // A plain number is a timeline record id.
+    bool numeric = true;
+    for (char c : name)
+        if (c < '0' || c > '9')
+            numeric = false;
+
+    if (numeric)
+    {
+        if (Optional<uint32> id = Trinity::StringTo<uint32>(name))
+            if (sUIChromieTimeExpansionInfoStore.LookupEntry(*id))
+                return *id;
+
+        return {};
+    }
+
+    for (uint8 era = EXPANSION_CLASSIC; era < MAX_EXPANSIONS; ++era)
+    {
+        std::string_view const eraName = GetChromieTimeEraName(1u << era);
+        if (eraName != name)
+            continue;
+
+        // The first record whose own era is this one.
+        for (UIChromieTimeExpansionInfoEntry const* entry : sUIChromieTimeExpansionInfoStore)
+            if (uint32(entry->ExpansionMask) && GetChromieTimeEraName(uint32(entry->ExpansionMask)) == eraName)
+                return uint32(entry->ID);
+
+        break;
+    }
+
+    return {};
 }

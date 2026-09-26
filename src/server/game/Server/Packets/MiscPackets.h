@@ -1044,6 +1044,48 @@ namespace WorldPackets
             bool IsFullUpdate = false;
             WarbandSceneCollectionContainer const* WarbandScenes = nullptr;
         };
+
+        // "CtrOptions" block: the client's per-player Chromie Time state
+        // (n conditional flags, faction group, Chromie Time expansion mask).
+        struct CTROptionsBlock
+        {
+            std::vector<uint32> ConditionalFlags;
+            uint8 FactionGroup = 0;
+            uint32 ChromieTimeExpansionMask = 0;
+        };
+
+        // Sent as a [previous, current] pair: a state change passes the pre-change block,
+        // the login pulse an empty one (retail sends the block during login for every
+        // player, whatever their timeline).
+        class SetCtrOptions final : public ServerPacket
+        {
+        public:
+            explicit SetCtrOptions() : ServerPacket(SMSG_SET_CTR_OPTIONS) { }
+
+            WorldPacket const* Write() override;
+
+            CTROptionsBlock Previous;
+            CTROptionsBlock Current;
+        };
+
+        class ChromieTimeSelectExpansion final : public ClientPacket
+        {
+        public:
+            explicit ChromieTimeSelectExpansion(WorldPacket&& packet) : ClientPacket(CMSG_CHROMIE_TIME_SELECT_EXPANSION, std::move(packet)) { }
+
+            void Read() override;
+
+            ObjectGuid Vendor;     ///< the Chromie NPC the player is interacting with
+            int32 ExpansionID = 0; ///< UIChromieTimeExpansionInfo record id, NOT an Expansions enum value
+        };
+
+        class ChromieTimeSelectExpansionSuccess final : public ServerPacket
+        {
+        public:
+            explicit ChromieTimeSelectExpansionSuccess() : ServerPacket(SMSG_CHROMIE_TIME_SELECT_EXPANSION_SUCCESS) { }
+
+            WorldPacket const* Write() override { return &_worldPacket; }
+        };
     }
 }
 

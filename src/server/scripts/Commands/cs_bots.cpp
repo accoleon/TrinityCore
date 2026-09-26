@@ -31,6 +31,7 @@ EndScriptData */
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "Config.h"
+#include "DB2Stores.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
@@ -133,6 +134,7 @@ public:
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
+            { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -745,6 +747,64 @@ public:
 
         return true;
     }
+
+    // .bots chromietime <botname> [<era|record id>|off]
+    // Chromie Time (Timewalking Campaigns) of a bot: online it is applied live, parked it is
+    // written for the next login (the same online/parked split as `.bots teleport`).
+    static bool HandleBotsChromieTimeCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> timeline)
+    {
+        if (!timeline)
+        {
+            int32 expansionId = 0;
+            std::string error;
+            if (!sBotMgr->GetBotChromieTime(std::string(botName), expansionId, error))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            if (UIChromieTimeExpansionInfoEntry const* entry = (expansionId > 0) ? sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)) : nullptr)
+                handler->PSendSysMessage("Bot '%s' is in Chromie Time %d - %s (expansion mask 0x%X, content tuning %d).",
+                    botName.data(), expansionId, Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)), uint32(entry->ExpansionMask), entry->ContentTuningID);
+            else
+                handler->PSendSysMessage("Bot '%s' is not in Chromie Time.", botName.data());
+
+            return true;
+        }
+
+        int32 expansionId = 0;
+        if (*timeline != "off")
+        {
+            Optional<uint32> resolved = Player::ResolveChromieTimeExpansion(*timeline);
+            if (!resolved)
+            {
+                handler->PSendSysMessage("Unknown Chromie Time timeline '%s': use an era (classic, tbc, wotlk, cata, mop, wod, legion, bfa, sl, df), a timeline record id, or `off`. `.chromietime list` lists this client's records.",
+                    std::string(*timeline).c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            expansionId = int32(*resolved);
+        }
+
+        std::string error;
+        if (!sBotMgr->SetBotChromieTime(std::string(botName), expansionId, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (UIChromieTimeExpansionInfoEntry const* entry = (expansionId > 0) ? sUIChromieTimeExpansionInfoStore.LookupEntry(uint32(expansionId)) : nullptr)
+            handler->PSendSysMessage("Bot '%s' is now in Chromie Time %d - %s.", botName.data(), expansionId,
+                Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)));
+        else
+            handler->PSendSysMessage("Bot '%s' left Chromie Time.", botName.data());
+
+        return true;
+    }
+
 
     /// `.bots save [<botname>]` - flush the character row now. The row is written
     /// on a ~90 s periodic save, on logout and on `.saveall`, so a DB read taken
