@@ -31941,6 +31941,48 @@ void Player::SetChromieTime(int32 expansionId)
     PhasingHandler::OnConditionChange(this);
 }
 
+namespace
+{
+    /// The era intro quests, per UIChromieTimeExpansionInfo record id. Both ids of every pair were
+    /// validated against this world DB: each exists and carries the faction mask its column implies
+    /// (65436 Alliance / 65435 Horde for Dragonflight, 60545/61874 Shadowlands, ...).
+    struct ChromieIntroQuest { int32 ExpansionId; uint32 AllianceQuest; uint32 HordeQuest; };
+    constexpr ChromieIntroQuest ChromieIntroQuests[] =
+    {
+        {  5, 60891, 60887 },  // Cataclysm              (A: Eastern Kingdoms / H: Kalimdor)
+        {  6, 60959, 60961 },  // Burning Crusade        (Outland)
+        {  7, 60962, 60963 },  // Wrath of the Lich King (Northrend)
+        {  8, 60125, 60126 },  // Mists of Pandaria      (To Pandaria!)
+        {  9, 60969, 60968 },  // Warlords of Draenor    (Draenor)
+        { 10, 60971, 60970 },  // Legion                 (Broken Isles)
+        { 14, 60545, 61874 },  // Shadowlands            (A Chilling Summons)
+        { 15, 53370, 53372 },  // Battle for Azeroth     (Hour of Reckoning)
+        { 16, 65436, 65435 },  // Dragonflight           (The Dragon Isles Await)
+    };
+
+    /// Take the intro quests a character should no longer carry out of the log, the way retail's
+    /// timeline switch does: every *other* era's incomplete breadcrumb goes, and - whichever era is
+    /// \a keepExpansionId is the era being selected, or 0 for "return to the present", which keeps
+    /// none of them.
+    void RemoveStaleChromieIntroQuests(Player* player, int32 keepExpansionId)
+    {
+        for (ChromieIntroQuest const& intro : ChromieIntroQuests)
+        {
+            uint32 const questId = (player->GetTeam() == ALLIANCE) ? intro.AllianceQuest : intro.HordeQuest;
+            QuestStatus const status = player->GetQuestStatus(questId);
+
+            bool const retired = status == QUEST_STATUS_FAILED;
+            bool const leftBehind = status == QUEST_STATUS_INCOMPLETE && intro.ExpansionId != keepExpansionId;
+            if (!retired && !leftBehind)
+                continue;
+
+            TC_LOG_INFO("bots", "Chromie Time: removing the {} {} intro quest {} from the log (player {})",
+                retired ? "retired" : "incomplete", intro.ExpansionId, questId, player->GetName());
+            player->RemoveActiveQuest(questId, false);
+        }
+    }
+}
+
 void Player::OfferChromieTimeIntroQuest(int32 expansionId)
 {
     if (expansionId <= 0)
@@ -31956,12 +31998,16 @@ void Player::OfferChromieTimeIntroQuest(int32 expansionId)
     // (e.g. 65436 mask 6130900294268439629 = Alliance while 65435 is 12261800583900083122 = Horde;
     // 85026 is both-faction). Retail's Chromie *tells* the character where to go, so the quest is
     // handed over rather than offered by a starter relation - AddQuestAndCheckCompletion needs none.
+    for (ChromieIntroQuest const& intro : ChromieIntroQuests)
     {
         if (intro.ExpansionId != expansionId)
             continue;
 
         uint32 const questId = (GetTeam() == ALLIANCE) ? intro.AllianceQuest : intro.HordeQuest;
 
+        // The stale ones are already gone: CastChromieTimeSpell ran RemoveStaleChromieIntroQuests for the
+        // era being entered before this offer, which is also what makes the NONE check below reachable
+        // the second time a timeline is selected.
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             return;
@@ -31987,6 +32033,10 @@ static constexpr uint32 CHROMIE_PRESENT_VISUAL_SPELL = 335595;
 
 void Player::CastChromieTimeSpell(int32 expansionId)
 {
+    // The breadcrumbs of the eras this character is not entering (and any its level already retired)
+    // leave the log first, so the offer below sees a clean one.
+    RemoveStaleChromieIntroQuests(this, expansionId);
+
     // The client data maps a timeline (a UIChromieTimeExpansionInfo record id) to the spell that
     // selects it: each such spell carries SPELL_EFFECT_SET_CHROMIE_TIME with the record id in the
     // first misc value (12.1.0.69875: 832117 cata, 832121 tbc, 832122 wotlk, 832120 mop,
