@@ -160,6 +160,21 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
 
             if (msg != EQUIP_ERR_OK)
             {
+                // The line has to name the actual reason: it used to say "no room"
+                // for every result, so a count limit - or an item the server does
+                // not know - looked exactly like full bags (live: quest 26347
+                // stalled with `has no room for loot item 58204`).
+                char const* reason = "the core refused the item";
+                if (msg == EQUIP_ERR_INV_FULL)
+                    reason = "no free inventory slot";
+                else if (msg == EQUIP_ERR_ITEM_NOT_FOUND)
+                    reason = "the item is not in the item store";
+                else if (msg == EQUIP_ERR_ITEM_MAX_COUNT
+                    || msg == EQUIP_ERR_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS)
+                    reason = "the bot already carries as many as it may";
+
+                TC_LOG_DEBUG("bots", "Bot '{}' left loot item {} ({}x) in the container: {} (inventory result {})",
+                    bot->GetName(), lootItem->itemid, lootItem->count, reason, uint32(msg));
                 continue;
             }
         }
