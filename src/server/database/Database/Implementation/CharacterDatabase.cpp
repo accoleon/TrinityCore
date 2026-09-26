@@ -857,6 +857,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPD_BOT_CHARACTER_POSITION, "UPDATE characters SET map = ?, position_x = ?, position_y = ?, position_z = ? WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_BOT_CHARACTER_CHROMIE_TIME, "UPDATE characters SET chromieTimeExpansionId = ? WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_CHROMIE_TIME, "SELECT chromieTimeExpansionId FROM characters WHERE guid = ?", CONNECTION_SYNCH);
+    // The average is computed in C++ (the statement writes what it is told): a running average in
+    // SQL would need the old value read back first, and this is a hot path only once per hop.
+    PrepareStatement(CHAR_REP_BOT_TRAVEL_HOP, "INSERT INTO bot_travel_hop (kind, source, destination, stop_a, stop_b, seconds, samples) VALUES (?, ?, ?, ?, ?, ?, 1) "
+        "ON DUPLICATE KEY UPDATE seconds = ?, samples = samples + 1", CONNECTION_ASYNC);
 
     // Bots (local): the quest-defect triage ledger. The select loads the known
     // (quest, reason, race, class) defects once at startup, so the "have I seen

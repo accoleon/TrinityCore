@@ -328,6 +328,7 @@ void BotTravelMgr::Load()
     LoadPortals();
     LoadTransit();
     LoadTeleports();
+    LoadTravelHops();
 
     TC_LOG_INFO("bots", "BotTravelMgr: 7 travel modes loaded (walk, mount, hearth, taxi, portal, transit, teleport); estimates {}; taxi {}; portal {}; transit {}; teleport {}",
         EstimatesEnabled() ? "enabled" : "disabled", TaxiEnabled() ? "enabled" : "disabled",
@@ -342,6 +343,73 @@ void BotTravelMgr::Load()
         _transitRoutes.size(), std::accumulate(_transitRoutes.begin(), _transitRoutes.end(), std::size_t(0),
             [](std::size_t sum, auto const& kv) { return sum + kv.second.Stops.size(); }),
         uint32(TRANSIT_DOCK_MAX_WALK_YD), uint32(TRANSIT_BOARD_RANGE_YD));
+}
+
+void BotTravelMgr::LoadTravelHops()
+{
+    _measuredHops.clear();
+
+    // The table is local (`local_sql_fixes/characters/...`), so it may not exist on a stack that has
+    // never restarted since it was added: a missing table is not an error here, it only means no hop
+    // has ever been measured.
+    QueryResult result = CharacterDatabase.Query("SELECT kind, source, destination, stop_a, stop_b, seconds FROM bot_travel_hop");
+    if (!result)
+        return;
+
+    do
+    {
+        Field* fields = result->Fetch();
+        uint8 const kind = fields[0].GetUInt8();
+        uint64 const source = fields[1].GetUInt64();
+        uint64 const destination = fields[2].GetUInt64();
+        uint32 const stopA = fields[3].GetUInt32();
+        uint32 const stopB = fields[4].GetUInt32();
+        uint32 const seconds = fields[5].GetUInt32();
+
+        _measuredHops.emplace(std::make_tuple(kind, source, destination, stopA, stopB), float(seconds));
+    }
+    while (result->NextRow());
+
+    TC_LOG_INFO("bots", "BotTravelMgr: {} measured travel hop(s) loaded (the estimator prefers them over its own formula)",
+        _measuredHops.size());
+}
+
+float BotTravelMgr::MeasuredHop(BotTravelKind kind, uint64 source, uint64 destination, uint32 stopA, uint32 stopB) const
+{
+    auto itr = _measuredHops.find(std::make_tuple(uint8(kind), source, destination, stopA, stopB));
+    return itr == _measuredHops.end() ? 0.0f : itr->second;
+}
+
+void BotTravelMgr::RecordTravelHop(BotTravelKind kind, uint64 source, uint64 destination, uint32 stopA, uint32 stopB, uint32 seconds)
+{
+    // A hop that took no time at all is not a measurement (the bot logged out mid-flight, the
+    // transport teleported it): keep it out of the average.
+    if (!seconds)
+        return;
+
+    auto const key = std::make_tuple(uint8(kind), source, destination, stopA, stopB);
+
+    // The running average: a hop's time varies with the route's own conditions (a flight waits for
+    // its node delays), so one sample must not overwrite a hundred.
+    auto itr = _measuredHops.find(key);
+    float average = float(seconds);
+    if (itr != _measuredHops.end())
+        average = (itr->second + float(seconds)) / 2.0f;
+
+    _measuredHops[key] = average;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_BOT_TRAVEL_HOP);
+    stmt->setUInt8(0, uint8(kind));
+    stmt->setUInt64(1, source);
+    stmt->setUInt64(2, destination);
+    stmt->setUInt32(3, stopA);
+    stmt->setUInt32(4, stopB);
+    stmt->setUInt32(5, seconds);
+    stmt->setUInt32(6, uint32(average + 0.5f));      // the new average, computed here
+    CharacterDatabase.Execute(stmt);
+
+    TC_LOG_INFO("bots", "BotTravelMgr: measured hop kind {} ({} -> {}, stops {}/{}) took {} s; its average is now {:.0f} s",
+        uint8(kind), source, destination, stopA, stopB, seconds, average);
 }
 
 void BotTravelMgr::LoadTeleports()
@@ -1253,6 +1321,7 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
         else
         {
             std::vector<uint32> route;
+            bool taxiMeasured = false;
             if (TaxiPathGraph::GetCompleteNodeRoute(sourceNode, destNode, bot, route) < 2)
             {
                 estimate.Taxi.State = BotTravelState::NoTaxiRoute;
@@ -1276,6 +1345,14 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
                 }
                 else
                 {
+                    // This exact flight may have been taken before: the measured wall-clock time
+                    // then replaces the estimate (the fare and the walks stay the core's numbers).
+                    if (float const measured = MeasuredHop(BotTravelKind::Taxi, sourceNode->ID, destNode->ID, 0, 0))
+                    {
+                        airSeconds = measured;
+                        taxiMeasured = true;
+                    }
+
                     bool approxToMaster = false;
                     bool approxFromNode = false;
                     WorldLocation sourcePos;
@@ -1306,6 +1383,7 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
                     estimate.TaxiHops = uint32(route.size() - 1);
                     estimate.Taxi.Note = "node " + std::to_string(sourceNode->ID) + " -> "
                         + std::to_string(destNode->ID) + ", " + std::to_string(route.size() - 1) + " hop(s), "
+                        + std::to_string(uint32(airSeconds)) + " s in the air" + (taxiMeasured ? " (measured)" : "") + ", fare " + std::to_string(fare)
                         + " copper, walk " + std::to_string(uint32(walkToMaster)) + " yd to the master + "
                         + std::to_string(uint32(walkFromNode)) + " yd from the landing"
                         + ((approxToMaster || approxFromNode) ? ", approx path" : "");
@@ -1546,6 +1624,12 @@ BotTravelModeEstimate BotTravelMgr::PriceTransit(Player* bot, WorldLocation cons
                         dest.GetPositionX(), dest.GetPositionY());
                 }
 
+                // A ride the bots have actually taken beats the schedule: the measured average for
+                // this exact (transport, boarding dock, landing dock) is what the trip costs here.
+                float ride = MeasuredHop(BotTravelKind::Transit, routeSpawn, route.Entry, route.Stops[bi].Index, route.Stops[li].Index);
+                bool const rideMeasured = ride > 0.0f;
+                if (!rideMeasured)
+                    ride = RideSeconds(route, bi, li);
                 float const seconds = walkToDock / runSpeed + TRANSIT_BOARD_SECONDS + wait + ride + walkFromDock / runSpeed;
                 if (seconds >= best)
                     continue;
@@ -1560,6 +1644,8 @@ BotTravelModeEstimate BotTravelMgr::PriceTransit(Player* bot, WorldLocation cons
                     + std::to_string(route.Entry) + "): walk " + std::to_string(uint32(walkToDock)) + " yd to the pier + "
                     + std::to_string(uint32(wait + 0.5f)) + " s wait" + (waitEstimated ? " (half its "
                     + std::to_string(uint32(route.PeriodSeconds)) + " s cycle, the transport is off this map)" : "")
+                    + " + " + std::to_string(uint32(ride + 0.5f)) + " s ride" + (rideMeasured ? " (measured)" : "")
+                    + " (dock " + std::to_string(route.Stops[bi].Index)
                     + " -> " + std::to_string(route.Stops[li].Index) + ") + " + std::to_string(uint32(walkFromDock))
                     + " yd from the landing" + ((approxToDock || approxFromDock) ? ", approx path" : "");
             }
@@ -2006,6 +2092,15 @@ bool BotTravelMgr::CanTravelTo(Player* bot, uint32 mapId) const
         }
 
     return false;
+}
+
+void BotTravelMgr::RecordTransitHop(uint64 spawnId, uint32 boardStop, uint32 landStop, uint32 seconds)
+{
+    auto itr = _transitRoutes.find(spawnId);
+    if (itr == _transitRoutes.end())
+        return;
+
+    RecordTravelHop(BotTravelKind::Transit, spawnId, itr->second.Entry, boardStop, landStop, seconds);
 }
 
 bool BotTravelMgr::GetTransitDock(uint64 spawnId, uint32 stopIndex, WorldLocation& pos) const

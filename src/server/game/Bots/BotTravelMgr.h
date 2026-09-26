@@ -66,6 +66,13 @@ enum class BotTravelMode : uint8
     Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
 };
 
+/// What a measured hop is (the `kind` of `characters.bot_travel_hop`).
+enum class BotTravelKind : uint8
+{
+    Taxi = 1,       // a flight: source/destination are taxi node ids
+    Transit = 2,    // a boat/zeppelin/tram ride: source is the transport spawn, destination its entry
+};
+
 /// One priced candidate mode.
 struct BotTravelModeEstimate
 {
@@ -209,6 +216,12 @@ public:
     /// Where a teleport spell lands (false when the spell is not in the index).
     bool GetTeleportLanding(uint32 spellId, WorldLocation& landing) const;
 
+    /// A hop the bots have actually travelled: the *measured* wall-clock seconds, averaged over the
+    /// trips that produced them (roadmap item 5's last slice). The estimator prices a taxi flight
+    /// and a transit ride from the core's own data; a real hop replaces that estimate for the exact
+    /// hop once it has been seen.
+    void RecordTravelHop(BotTravelKind kind, uint64 source, uint64 destination, uint32 stopA, uint32 stopB, uint32 seconds);
+
     /// Forget a teleport spell whose cast did not move the bot: the effect data cannot tell a
     /// travel teleport from a `Portal: <city>` (which moves whoever walks into the object it
     /// creates), so the mode learns from what actually happened. Session-scoped.
@@ -277,6 +290,10 @@ public:
     /// A dock of a transport route: where the bot waits for the boat/zeppelin/
     /// tram to arrive.
     bool GetTransitDock(uint64 spawnId, uint32 stopIndex, WorldLocation& pos) const;
+
+    /// Record a transit ride the bots have actually taken (the route's entry is looked up here, so a
+    /// caller never needs the private route structure).
+    void RecordTransitHop(uint64 spawnId, uint32 boardStop, uint32 landStop, uint32 seconds);
 
     /// How close the bot has to be to a dock to board (yd).
     static float TransitBoardRange();
@@ -395,6 +412,15 @@ private:
 
     /// Price a teleport towards \a dest. \a spellId is set to the spell the bot would cast.
     BotTravelModeEstimate PriceTeleport(Player* bot, WorldLocation const& dest, float runSpeed, uint32& spellId) const;
+
+    /// Load `characters.bot_travel_hop` into `_measuredHops`.
+    void LoadTravelHops();
+
+    /// The measured seconds for a hop, 0 when it has never been travelled.
+    float MeasuredHop(BotTravelKind kind, uint64 source, uint64 destination, uint32 stopA, uint32 stopB) const;
+
+    /// kind, source, destination, stop_a, stop_b -> the averaged wall-clock seconds.
+    std::map<std::tuple<uint8, uint64, uint64, uint32, uint32>, float> _measuredHops;
 
     /// spell id -> where it lands (and its name, for the log line).
     struct TeleportSpell
