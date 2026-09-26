@@ -109,6 +109,14 @@ class TC_GAME_API LFGQueue
         void UpdateQueueTimers(uint8 queueId, time_t currTime);
         time_t GetJoinTime(ObjectGuid guid) const;
 
+        /// The queue entry a player is waiting in, or nullptr. Read-only (plain
+        /// find(), never operator[], so a guid that is not queued inserts
+        /// nothing - see LFGMgr::GetState). A solo join stores the entry under
+        /// the player's guid; a group join stores it under the group's guid and
+        /// lists the members in the entry's role map, which is why the lookup
+        /// falls back to a scan over the role maps.
+        LfgQueueData const* FindQueueData(ObjectGuid guid) const;
+
         // Find new group
         uint8 FindGroups();
 

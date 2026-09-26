@@ -644,6 +644,19 @@ time_t LFGQueue::GetJoinTime(ObjectGuid guid) const
     return 0;
 }
 
+LfgQueueData const* LFGQueue::FindQueueData(ObjectGuid guid) const
+{
+    LfgQueueDataContainer::const_iterator itr = QueueDataStore.find(guid);
+    if (itr != QueueDataStore.end())
+        return &itr->second;
+
+    for (LfgQueueDataContainer::const_iterator itrPlayer = QueueDataStore.begin(); itrPlayer != QueueDataStore.end(); ++itrPlayer)
+        if (itrPlayer->second.roles.find(guid) != itrPlayer->second.roles.end())
+            return &itrPlayer->second;
+
+    return nullptr;
+}
+
 std::string LFGQueue::DumpQueueInfo() const
 {
     uint32 players = 0;

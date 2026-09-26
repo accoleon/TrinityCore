@@ -351,6 +351,15 @@ class TC_GAME_API LFGMgr
         LfgDungeonSet const& GetSelectedDungeons(ObjectGuid guid);
         /// Get selected random dungeon
         uint32 GetSelectedRandomDungeon(ObjectGuid guid);
+        /// The dungeons a queued player/group is *actually* waiting for: a random
+        /// category expanded to its concrete dungeons, each filtered against the
+        /// joiner's own locks. Read-only, and empty when the guid is not in the
+        /// queue. This is the only place that resolved id is observable, which is
+        /// what a filler needs to queue for the same dungeon as a waiting player.
+        LfgDungeonSet const& GetQueuedDungeons(ObjectGuid guid) const;
+        /// The roles of every player in that same queue entry (the waiting player
+        /// and, for a group join, their party). Read-only; empty when not queued.
+        LfgRolesMap const& GetQueuedRoles(ObjectGuid guid) const;
         /// Get current lfg state
         LfgState GetState(ObjectGuid guid);
         /// Get current vote kick state
@@ -495,6 +504,10 @@ class TC_GAME_API LFGMgr
         void SendLfgUpdateProposal(ObjectGuid guid, LfgProposal const& proposal);
 
         GuidSet const& GetPlayers(ObjectGuid guid);
+
+        /// The queue entry `guid` is waiting in, or nullptr (read-only; shared by
+        /// GetQueuedDungeons/GetQueuedRoles).
+        LfgQueueData const* FindQueueDataForPlayer(ObjectGuid guid) const;
 
         // General variables
         uint32 m_QueueTimer;                               /// used to check interval of update

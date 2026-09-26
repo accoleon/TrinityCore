@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_LFG_MGR_H
 
 #include "Define.h"
+#include "LFG.h"
 #include "ObjectGuid.h"
 #include <map>
 #include <string>
@@ -44,14 +45,88 @@ struct BotLfgStatus
     /// The role this manager queued the bot with, so the command can show what
     /// the queue's own bookkeeping may not have (0 when the bot is not ours).
     uint8 AssignedRole = 0;
+    /// The dungeon this manager queued the bot for, and whether it is part of the
+    /// `Bot.Dungeon.QueueWithoutPlayer` party rather than a waiting human's fill.
+    uint32 AssignedDungeonId = 0;
+    bool AssignedSelfQueue = false;
 };
 
+/// One waiting player and the fill the manager computes for them (roadmap item
+/// 49, the fill slice). `BotLfgMgr::PlanFill` produces it read-only and
+/// `.bots dungeon status`/`plan` print it: without it the *human* half of the
+/// queue - what the wait resolved to, what it still needs and why a fill is
+/// short - is invisible server-side.
+struct BotLfgFillPlan
+{
+    /// The waiting player, and whether it is a bot. The automatic sweep only ever
+    /// plans for a real player; `.bots dungeon plan <name>` also accepts a bot,
+    /// which is how the composition can be exercised with no client around.
+    ObjectGuid HumanGuid;
+    std::string HumanName;
+    bool HumanIsBot = false;
+    /// Its `lfg::LfgState` and the roles the finder holds for it.
+    uint8 HumanState = 0;
+    uint8 HumanRoles = 0;
+    /// The entry the player itself picked. A random category stays a category
+    /// here (that is what `GetSelectedDungeons` holds).
+    uint32 SelectedDungeonId = 0;
+    bool SelectedIsRandom = false;
+    /// What the *queue* holds for it: the random category expanded to its
+    /// concrete dungeons, each already filtered against the player's own locks.
+    /// Empty when the guid is not in the queue at all.
+    lfg::LfgDungeonSet ResolvedDungeons;
+    /// The concrete dungeon the bots are queued for, and which rule picked it.
+    uint32 TargetDungeonId = 0;
+    bool TargetFromConfig = false;
+    /// The composition this fill means to add: `1 tank + 1 healer + 3 damage`
+    /// minus what the wait already covers (the waiting players and the bots a
+    /// previous sweep queued for the same dungeon).
+    uint32 NeededTanks = 0;
+    uint32 NeededHealers = 0;
+    uint32 NeededDamage = 0;
+    struct Member
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        uint8 Role = 0;
+    };
+    /// The bots this manager already has in the queue for that dungeon, and the
+    /// ones this plan would add now.
+    std::vector<Member> Queued;
+    std::vector<Member> Chosen;
+    /// One line per online bot it passed over, "<name>: <why>".
+    std::vector<std::string> Passed;
+    /// Why the plan adds nothing (or fewer slots than it needs); empty when the
+    /// current sweep can add everything that was missing.
+    std::string Reason;
+    /// True once the chosen bots were actually joined to the queue.
+    bool Applied = false;
+};
+
+/// Dungeon Finder controller for server-side bots (roadmap item 49).
 ///
 /// A bot has no client, so it never sends `CMSG_DF_JOIN` and never answers
 /// `SMSG_LFG_PROPOSAL` / `SMSG_LFG_ROLE_CHECK_UPDATE`. This manager drives the
 /// same state machine from the bot's own AI tick instead, through `LFGMgr`'s
 /// entry points - it never builds or sends a packet:
 ///
+///   * **The human half (the fill slice).** A slow sweep over the online
+///     *non-bot* players finds the ones waiting in the finder (`GetState ==
+///     LFG_STATE_QUEUED`), reads what the queue resolved their entry to
+///     (`LFGMgr::GetQueuedDungeons`, the one place a random category's concrete
+///     dungeon is observable) and queues the missing composition - `1 tank + 1
+///     healer + 3 damage` minus what the wait already covers - as **individually
+///     queued bots**, so the finder merges them with the human exactly as it
+///     merges two real players. `Bot.Dungeon.DungeonId = 0` follows the waiting
+///     player's own dungeon; a non-zero id keeps the fixed-dungeon behaviour.
+///     The candidate pool is gated by the finder's own lock map
+///     (`LFGMgr::GetLockedDungeons`), so a bot outside the dungeon's level band
+///   * **The self-queue half (the queue slice, patch 0080).** With
+///     `Bot.Dungeon.Enabled` and `Bot.Dungeon.QueueWithoutPlayer` (the flag that
+///     lets an all-bot party exercise the path with no human waiting) it picks an
+///     eligible party of `Bot.Dungeon.PartySize` bots and queues each of them
+///     individually for `Bot.Dungeon.DungeonId` with 1 tank / 1 healer / rest
+///     damage, the composition `LFGQueue::CheckGroupRoles` accepts for a 5-man.
 ///   * **Handshakes.** Each tick it answers the join proposal
 ///     The answer is *deferred* to the bot's next tick, never issued from inside
 ///     `LFGMgr::AddProposal`/`LFGMgr::Update` where the proposal and role-check
@@ -80,6 +155,19 @@ public:
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
 
+    /// The live fill computation for every *real* player waiting in the finder
+    /// (`lfg::LFG_STATE_QUEUED`), recomputed read-only for `.bots dungeon status`
+    /// so the command always shows what the next sweep would do.
+    std::vector<BotLfgFillPlan> GetHumanPlans();
+
+    /// The fill one player would get: what its wait resolved to, what it still
+    /// needs and which bots can supply it. Read-only - it queues nothing.
+    BotLfgFillPlan PlanFill(Player* human) const;
+
+    /// `PlanFill` plus queueing each chosen bot individually. This is the sweep's
+    /// apply step and what `.bots dungeon fill <name>` calls.
+    BotLfgFillPlan FillPlayer(Player* human);
+
     /// Stable English name of an `lfg::LfgState` value ("queued", "proposal", ...),
     /// for the command output and the logs. Deliberately not the localized
     /// `lfg::GetStateString`, which a log line cannot be grepped for.
@@ -93,14 +181,44 @@ private:
     /// Answer an outstanding join proposal for the bot, deferred and staggered.
     void AnswerProposal(Player* bot);
     void QueueParty();
+    /// The slow sweep of the human side (`BOT_LFG_HUMAN_SWEEP_INTERVAL_MS`).
+    void UpdateHumanQueues();
+    /// Drop the fills whose wait is over and `LeaveLfg` the bots they left in the
+    /// queue (never one that made it into the group).
+    void ReleaseResolvedFills();
+    /// Join the bots a plan chose, one solo queue entry each.
+    bool ApplyFill(BotLfgFillPlan& plan);
 
     /// Milliseconds a bot waits before it answers a proposal it has just seen;
     /// deterministic per bot so a party answers spread over the window instead of
     /// in one tick (the reference's `bot_id % 800`).
     static uint32 ProposalAnswerDelayMs(ObjectGuid guid);
 
+    /// A bot this manager queued, and what for: the handshake paths and the
+    /// status command read the role, the fill books coverage by dungeon, and
+    /// `QueueParty` only ever owns the entries it tagged itself.
+    struct Assignment
+    {
+        uint8 Role = 0;
+        uint32 DungeonId = 0;
+        bool SelfQueue = false;
+    };
+
+    /// The fill running for one waiting human.
+    struct HumanFill
+    {
+        uint32 TargetDungeonId = 0;
+        uint32 NextAttemptMs = 0;
+    };
+
     /// Next allowed party queue attempt (the whole party, not per bot).
     uint32 _nextQueueAttemptMs = 0;
+    /// Next allowed human sweep (the whole sweep, not per bot).
+    uint32 _nextHumanSweepMs = 0;
+    /// The bots this manager keeps queued: bot -> what it queued them for.
+    std::map<ObjectGuid, Assignment> _assignment;
+    /// The fills it keeps alive, one per waiting human.
+    std::map<ObjectGuid, HumanFill> _fills;
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
     /// the time before which they are not tried again, so a party with one locked
     /// member seats a replacement instead of retrying the locked bot forever.

@@ -4879,13 +4879,45 @@ Bot.ChromieTime.Expansion = "df"
 #        Drive the Dungeon Finder (LFG) for bots. A bot has no client, so it never
 #        sends CMSG_DF_JOIN and never answers SMSG_LFG_PROPOSAL - BotLfgMgr drives
 #        the same state machine server-side from the bot's own AI tick (roadmap
+#        item 49). It does that on both halves of the queue: a slow sweep fills
+#        the queue of any *real* player waiting in the finder with the roles the
+#        wait is missing (`.bots dungeon status` prints that computation per
+#        waiting player and why a fill is short - the finder refuses a join
+#        silently, so the reason is the only diagnostic), and with
+#        QueueWithoutPlayer it also queues an all-bot party with nobody waiting.
+#        0 disables the whole layer.
 #        Default:     0 - (Disabled)
 #
 #    Bot.Dungeon.QueueWithoutPlayer
+#        Queue an all-bot party for Bot.Dungeon.DungeonId even when no real player
+#        is queued - the test harness for the dungeon work. With 0 the manager
+#        still fills a waiting real player's queue; it only stops queueing bots
+#        when nobody is waiting at all.
+#        Default:     0 - (Disabled: only waits are filled)
 #
 #    Bot.Dungeon.DungeonId
+#        The LFGDungeons.db2 id the bot party queues for. A specific id is
+#        required for the all-bot party, never a random category: a category join
+#        expands through CachedDungeonMapStore, and a bot in a Chromie Time
+#        timeline is locked out of every dungeon outside it, so a category whose
+#        pool lies in another era expands to nothing and the join is refused with
+#        LFG_JOIN_NO_SLOTS.
+#        0 means "follow the waiting player's own queue": the filler reads what a
+#        real player's entry resolved to (LFGMgr::GetQueuedDungeons - a random
+#        category expanded to its concrete dungeons, the player's own locks
+#        already applied) and queues the missing roles for one of those dungeons,
+#        so the bots' entries and the human's can be matched. A non-zero id keeps
+#        the fixed-dungeon behaviour: the bots queue for exactly that dungeon, and
+#        a filler only uses it when the waiting player's resolved set contains it.
+#        Default:     0 - (follow the waiting player)
 #
 #    Bot.Dungeon.PartySize
+#        How many bots the QueueWithoutPlayer party keeps in the queue. The
+#        composition is one tank and one healer plus damage (the roles a dungeon
+#        needs); a *dungeon* only resolves at 5 members, which is what the
+#        finder's own constants allow (1 tank, 1 healer, 3 damage), so any other
+#        value queues a party that cannot form a group. The waiting-player fill
+#        ignores this setting: it queues exactly the roles the wait is missing.
 #        Default:     5
 #
 Bot.Dungeon.Enabled = 0

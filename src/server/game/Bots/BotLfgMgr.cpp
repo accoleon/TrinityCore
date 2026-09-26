@@ -25,7 +25,10 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "StringFormat.h"
 #include "Timer.h"
+#include "World.h"
+#include "WorldSession.h"
 #include <algorithm>
 
 namespace
@@ -35,6 +38,18 @@ namespace
     /// gear, timeline, a missing areatrigger - do not change in a second), short
     /// enough that a scripted test sees the party fill within a few seconds.
     constexpr uint32 BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS = 5000;
+
+    /// How long the human-side sweep waits between two passes. It walks every
+    /// online session and (for a waiting player) the finder's lock map, so it is
+    /// emphatically not a per-bot-tick job; a couple of seconds still fills a
+    /// queue before a human notices the wait.
+    constexpr uint32 BOT_LFG_HUMAN_SWEEP_INTERVAL_MS = 2000;
+
+    /// How long one waiting human is left alone between two fill attempts. The
+    /// sweep runs on its own clock; this keeps a wait that cannot be filled (an
+    /// era-locked pool, an empty roster) from re-planning - and re-logging - every
+    /// two seconds.
+    constexpr uint32 BOT_LFG_HUMAN_RETRY_MS = 5000;
 
     /// How long a bot the finder refused is kept out of the candidate pool. The
     /// gates that refuse a join (level, gear score, timeline, a missing areatrigger
@@ -47,6 +62,7 @@ namespace
     /// `LFG_HEALERS_NEEDED`); the remaining party slots are damage.
     constexpr uint32 BOT_LFG_TANKS = lfg::LFG_TANKS_NEEDED;
     constexpr uint32 BOT_LFG_HEALERS = lfg::LFG_HEALERS_NEEDED;
+    constexpr uint32 BOT_LFG_DAMAGE = lfg::LFG_DPS_NEEDED;
 
     /// The roles this bot's *class* can declare before the finder's own filter.
     ///
@@ -75,6 +91,65 @@ namespace
             default:                               return "unknown";
         }
     }
+
+    /// Why `LFGMgr::GetLockedDungeons` refuses a dungeon for a player, in words a
+    char const* LfgLockStatusName(uint32 status)
+    {
+        switch (status)
+        {
+            case lfg::LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION:   return "the account's expansion is too low for it";
+            case lfg::LFG_LOCKSTATUS_TOO_LOW_LEVEL:            return "the level is below its band";
+            case lfg::LFG_LOCKSTATUS_TOO_HIGH_LEVEL:           return "the level is above its band";
+            case lfg::LFG_LOCKSTATUS_TOO_LOW_GEAR_SCORE:       return "the item level is below its requirement";
+            case lfg::LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE:      return "the item level is above its requirement";
+            case lfg::LFG_LOCKSTATUS_RAID_LOCKED:              return "it is locked (instance lock, disabled map or no permission)";
+            case lfg::LFG_LOCKSTATUS_NO_SPEC:                  return "no specialization";
+            case lfg::LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL: return "attunement level is too low";
+            case lfg::LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL:return "attunement level is too high";
+            case lfg::LFG_LOCKSTATUS_QUEST_NOT_COMPLETED:      return "a required quest is not completed";
+            case lfg::LFG_LOCKSTATUS_MISSING_ITEM:             return "a required item is missing";
+            case lfg::LFG_LOCKSTATUS_NOT_IN_SEASON:            return "it is out of season or disabled";
+            case lfg::LFG_LOCKSTATUS_MISSING_ACHIEVEMENT:      return "a required achievement is missing";
+            default:                                           return "locked";
+        }
+    }
+
+    /// One declared role covers one slot, the way `LFGMgr::CheckGroupRoles`
+    /// prefers it: a member that declared several covers the most specific one
+    /// (tank, then healer, then damage), never two slots at once.
+    void CountDeclaredRole(uint8 role, uint32& tanks, uint32& healers, uint32& damage)
+    {
+        if (role & lfg::PLAYER_ROLE_TANK)
+            ++tanks;
+        else if (role & lfg::PLAYER_ROLE_HEALER)
+            ++healers;
+        else if (role & lfg::PLAYER_ROLE_DAMAGE)
+            ++damage;
+    }
+
+    void CountDeclaredRoles(lfg::LfgRolesMap const& roles, uint32& tanks, uint32& healers, uint32& damage)
+    {
+        for (std::pair<ObjectGuid const, uint8> const& member : roles)
+            CountDeclaredRole(member.second, tanks, healers, damage);
+    }
+
+    /// The one-line reason a group of roles still cannot be formed.
+    std::string MissingRolesText(uint32 tanks, uint32 healers, uint32 damage)
+    {
+        std::string missing;
+        auto add = [&missing](char const* what, uint32 count)
+        {
+            if (!count)
+                return;
+            if (!missing.empty())
+                missing.append(", ");
+            missing.append(Trinity::StringFormat("{} {}", count, what));
+        };
+        add("tank", tanks);
+        add("healer", healers);
+        add("damage", damage);
+        return missing;
+    }
 }
 
 char const* BotLfgMgr::LfgStateName(uint8 state)
@@ -101,8 +176,15 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
         return;
 
+    // The handshakes come first and are not gated on the queueing flags: a bot
+    // whose proposal is waiting must answer it whichever half queued it.
     AnswerRoleCheck(bot);
     AnswerProposal(bot);
+
+    // The human half runs whichever way QueueWithoutPlayer is set: a real player
+    // waiting in the finder is the case this layer exists for, and the flag only
+    // adds the all-bot party on top.
+    UpdateHumanQueues();
 
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
         return;
@@ -220,6 +302,13 @@ void BotLfgMgr::QueueParty()
             continue;
         }
 
+        if (bot->GetGroup())
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).",
+                bot->GetName());
+            continue;
+        }
+
         std::map<ObjectGuid, uint32>::const_iterator refused = _refusedUntilMs.find(info.Guid);
         if (refused != _refusedUntilMs.end())
         {
@@ -239,6 +328,11 @@ void BotLfgMgr::QueueParty()
     // Keep the roles of the members already in the party (they hold their slot
     // across attempts and while the queue is in flight) and count what they
     // cover, then fill the deficits from the pool.
+    std::map<ObjectGuid, uint8> party;
+    for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
+        if (entry.second.SelfQueue)
+            party[entry.first] = entry.second.Role;
+
     for (std::map<ObjectGuid, uint8>::iterator it = party.begin(); it != party.end();)
     {
         if (ObjectAccessor::FindConnectedPlayer(it->first))
@@ -246,12 +340,14 @@ void BotLfgMgr::QueueParty()
         else
         {
             TC_LOG_INFO("bots", "Bot {} (LFG role 0x{:02X}) left; replacing its party slot.", it->first.ToString(), it->second);
+            _assignment.erase(it->first);
             it = party.erase(it);
         }
     }
 
     uint32 tanks = 0, healers = 0, damage = 0;
     for (std::pair<ObjectGuid const, uint8> const& member : party)
+        CountDeclaredRole(member.second, tanks, healers, damage);
 
     for (Candidate const& candidate : candidates)
     {
@@ -281,6 +377,7 @@ void BotLfgMgr::QueueParty()
         {
             TC_LOG_DEBUG("bots", "Bot '{}' is already in LFG state {} ({}); not joining again.", bot->GetName(),
                 LfgStateName(stateBefore), uint32(stateBefore));
+            _assignment[it->first] = Assignment{ it->second, dungeonId, true };
             ++it;
             continue;
         }
@@ -299,6 +396,7 @@ void BotLfgMgr::QueueParty()
         lfg::LfgState const stateAfter = sLFGMgr->GetState(it->first);
         if (stateAfter == lfg::LFG_STATE_QUEUED || stateAfter == lfg::LFG_STATE_ROLECHECK || stateAfter == lfg::LFG_STATE_PROPOSAL)
         {
+            _assignment[it->first] = Assignment{ role, dungeonId, true };
             TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}).", bot->GetName(), dungeonId,
                 lfg::GetRolesString(role), roles, LfgStateName(stateAfter));
             ++it;
@@ -307,9 +405,449 @@ void BotLfgMgr::QueueParty()
 
             BOT_LFG_REFUSED_BACKOFF_MS / 1000);
         _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+        _assignment.erase(it->first);
         it = party.erase(it);
     }
+}
 
+void BotLfgMgr::UpdateHumanQueues()
+{
+    uint32 const now = getMSTime();
+    if (_nextHumanSweepMs && now < _nextHumanSweepMs)
+        return;
+
+    _nextHumanSweepMs = now + BOT_LFG_HUMAN_SWEEP_INTERVAL_MS;
+
+    // A wait that is over first - the bot side of it has to leave the queue.
+    ReleaseResolvedFills();
+
+    SessionMap const& sessions = sWorld->GetAllSessions();
+    for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
+    {
+        WorldSession* session = it->second;
+        if (!session || session->IsBotSession())
+            continue;
+
+        Player* human = session->GetPlayer();
+        if (!human || !human->IsInWorld())
+            continue;
+
+        // The one state this layer reacts to: a real player waiting in the finder.
+        // A role check, a proposal or a dungeon needs no filler (the finder has
+        // already grouped them), and NONE means they are not using it at all.
+        if (sLFGMgr->GetState(human->GetGUID()) != lfg::LFG_STATE_QUEUED)
+            continue;
+
+        HumanFill& fill = _fills[human->GetGUID()];
+        if (fill.NextAttemptMs && now < fill.NextAttemptMs)
+            continue;
+
+        fill.NextAttemptMs = now + BOT_LFG_HUMAN_RETRY_MS;
+        FillPlayer(human);
+    }
+}
+
+void BotLfgMgr::ReleaseResolvedFills()
+{
+    for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end();)
+    {
+        ObjectGuid const humanGuid = it->first;
+        Player* human = ObjectAccessor::FindConnectedPlayer(humanGuid);
+        if (waiting)
+        {
+            ++it;
+            continue;
+        }
+
+        {
+                continue;
+
+
+        }
+
+
+    }
+}
+
+BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
+{
+    BotLfgFillPlan plan;
+    ObjectGuid const guid = human->GetGUID();
+    plan.HumanGuid = guid;
+    plan.HumanName = human->GetName();
+    plan.HumanIsBot = sBotMgr->IsBotLoggedIn(guid);
+    plan.HumanState = uint8(sLFGMgr->GetState(guid));
+    plan.HumanRoles = sLFGMgr->GetRoles(guid);
+
+    // What the player itself picked (a random category stays a category here),
+    // and - from the queue's own bookkeeping - what that entry *resolved* to: the
+    // concrete dungeons of the category, each already filtered against the
+    // player's own locks. The second is what a filler has to join for; the first
+    // is never joinable a second time.
+    lfg::LfgDungeonSet const selected = sLFGMgr->GetSelectedDungeons(guid);
+    if (!selected.empty())
+        plan.SelectedDungeonId = *selected.begin();
+    plan.SelectedIsRandom = sLFGMgr->GetSelectedRandomDungeon(guid) != 0;
+    plan.ResolvedDungeons = sLFGMgr->GetQueuedDungeons(guid);
+
+    if (plan.HumanState != uint8(lfg::LFG_STATE_QUEUED))
+    {
+        plan.Reason = "not waiting in the finder";
+        return plan;
+    }
+
+    if (plan.ResolvedDungeons.empty())
+    {
+        plan.Reason = "the wait holds no concrete dungeon: its queue entry is gone, or a random category expanded to nothing";
+        return plan;
+    }
+
+    uint32 const configuredDungeonId = uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0));
+    uint32 const now = getMSTime();
+
+    // The pool every gate *except* the dungeon-lock one decides: a candidate has
+    // to be able to join at all (alive, out of a battleground, no deserter aura
+    // or random-dungeon cooldown, not in a group - a group join would take the
+    // whole group in - and not already using the finder, so nothing is ever
+    // re-queued). The lock map is read here too: it is the finder's own answer to
+    // "may this bot queue that dungeon", era and level band included, and the only
+    // gate that depends on the dungeon the plan has not picked yet.
+    struct Candidate
+    {
+        Player* Bot;
+        uint8 AllowedRoles;
+        lfg::LfgLockMap Locked;
+    };
+    std::vector<Candidate> pool;
+    for (BotInfo const& info : sBotMgr->GetBotInfos())
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayer(info.Guid);
+        if (!bot || !bot->IsInWorld())
+            continue;
+
+        auto pass = [&plan, bot](std::string const& why)
+        {
+            plan.Passed.push_back(Trinity::StringFormat("{}: {}", bot->GetName(), why));
+        };
+
+        if (bot->GetGUID() == guid)
+        {
+            pass("is the waiting player itself");
+            continue;
+        }
+
+        if (!bot->IsAlive())
+        {
+            pass("dead");
+            continue;
+        }
+
+        if (bot->InBattleground() || bot->InArena() || bot->InBattlegroundQueue())
+        {
+            pass("in a battleground or its queue");
+            continue;
+        }
+
+        if (bot->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER) || bot->HasAura(lfg::LFG_SPELL_DUNGEON_COOLDOWN))
+        {
+            pass("deserter aura or the random-dungeon cooldown");
+            continue;
+        }
+
+        if (bot->GetGroup())
+        {
+            pass("in a group (its join would queue the whole group)");
+            continue;
+        }
+
+        std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(info.Guid);
+        if (assigned != _assignment.end() && assigned->second.SelfQueue)
+        {
+            pass("a member of the Bot.Dungeon.QueueWithoutPlayer party");
+            continue;
+        }
+
+        std::map<ObjectGuid, uint32>::const_iterator refused = _refusedUntilMs.find(info.Guid);
+        if (refused != _refusedUntilMs.end() && now < refused->second)
+        {
+            pass(Trinity::StringFormat("the finder refused its last join ({} ms of the retry backoff left)", refused->second - now));
+            continue;
+        }
+
+        lfg::LfgState const state = sLFGMgr->GetState(info.Guid);
+        if (state != lfg::LFG_STATE_NONE)
+        {
+            pass(Trinity::StringFormat("already using the finder (state {})", LfgStateNameText(uint8(state))));
+            continue;
+        }
+
+        pool.push_back({ bot, AllowedLfgRoles(bot), sLFGMgr->GetLockedDungeons(info.Guid) });
+    }
+
+    // The dungeon to fill for. `Bot.Dungeon.DungeonId` overrides the wait (and has
+    // to be one of the dungeons that wait resolved to, or the two queue entries
+    // could never be matched). With 0 - "follow the human's queue" - the resolved
+    // dungeon the most candidates can queue for wins, ties going to the lowest id,
+    // so a pool that is era- or level-locked out of most of a random category
+    uint32 target = 0;
+    if (configuredDungeonId)
+    {
+        target = configuredDungeonId;
+        plan.TargetFromConfig = true;
+        if (!sLFGMgr->GetLFGDungeonEntry(target))
+        {
+            plan.TargetDungeonId = target;
+            plan.Reason = Trinity::StringFormat("Bot.Dungeon.DungeonId = {} is not a dungeon of this client's finder", target);
+            return plan;
+        }
+
+        if (plan.ResolvedDungeons.find(configuredDungeonId) == plan.ResolvedDungeons.end())
+        {
+            plan.TargetDungeonId = target;
+            plan.Reason = Trinity::StringFormat("Bot.Dungeon.DungeonId = {} is not one of the {} dungeons this wait resolved "
+                "to, so the bots' queue entries could never be matched with it", configuredDungeonId, uint32(plan.ResolvedDungeons.size()));
+            return plan;
+        }
+    }
+    else
+    {
+        // A fill already running for this wait keeps its dungeon while that dungeon
+        // is still one the wait resolved to: a human re-queueing must not make the
+        // manager drop the bots it already seated and seat different ones.
+        if (std::map<ObjectGuid, HumanFill>::const_iterator running = _fills.find(guid);
+            running != _fills.end() && running->second.TargetDungeonId
+            && plan.ResolvedDungeons.find(running->second.TargetDungeonId) != plan.ResolvedDungeons.end())
+            target = running->second.TargetDungeonId;
+
+        if (!target)
+        {
+            uint32 bestCount = 0;
+            for (uint32 dungeonId : plan.ResolvedDungeons)
+            {
+                uint32 const entry = sLFGMgr->GetLFGDungeonEntry(dungeonId);
+                if (!entry)
+                    continue;
+
+                uint32 clear = 0;
+                for (Candidate const& candidate : pool)
+                        ++clear;
+
+                if (clear > bestCount)
+                {
+                    bestCount = clear;
+                    target = dungeonId;
+                }
+            }
+        }
+
+        if (!target)
+        {
+            plan.Reason = Trinity::StringFormat("no bot can queue any of the {} dungeons this wait resolved to "
+            // Say why per bot, for the first dungeon of the set: that is the one
+            uint32 const firstId = *plan.ResolvedDungeons.begin();
+            if (uint32 const firstEntry = sLFGMgr->GetLFGDungeonEntry(firstId))
+                for (Candidate const& candidate : pool)
+                {
+                        continue;
+                }
+
+            return plan;
+        }
+    }
+
+    plan.TargetDungeonId = target;
+
+    // What the wait already covers: every player the finder holds in this queue
+    // entry (the waiting player, and for a group join their party) plus the bots a
+    // previous sweep queued for this same dungeon. The remainder is what this fill
+    // is for - `1 tank + 1 healer + 3 damage` minus the coverage.
+    lfg::LfgRolesMap const entryRoles = sLFGMgr->GetQueuedRoles(guid);
+    uint32 tanks = 0, healers = 0, damage = 0;
+    CountDeclaredRoles(entryRoles, tanks, healers, damage);
+
+    for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
+    {
+        // Only the bots a previous sweep of *this* wait queued count as coverage:
+        // the QueueWithoutPlayer party is its own queue entry and is not filling
+        // anyone's wait (the bot table of `.bots dungeon status` shows it).
+        if (entry.second.SelfQueue || entry.second.DungeonId != target
+            || sLFGMgr->GetState(entry.first) == lfg::LFG_STATE_NONE)
+            continue;
+
+        CountDeclaredRole(entry.second.Role, tanks, healers, damage);
+        if (Player* bot = ObjectAccessor::FindConnectedPlayer(entry.first))
+            plan.Queued.push_back({ entry.first, bot->GetName(), entry.second.Role });
+        else
+            plan.Queued.push_back({ entry.first, entry.first.ToString(), entry.second.Role });
+    }
+
+    plan.NeededTanks = tanks < BOT_LFG_TANKS ? BOT_LFG_TANKS - tanks : 0;
+    plan.NeededHealers = healers < BOT_LFG_HEALERS ? BOT_LFG_HEALERS - healers : 0;
+    plan.NeededDamage = damage < BOT_LFG_DAMAGE ? BOT_LFG_DAMAGE - damage : 0;
+
+    // Fill the deficits from the eligible pool, most-constrained-first: a class
+    // that can only carry one of the missing roles takes that slot before a hybrid
+    // that could carry another, so a paladin is not spent on the tank slot while
+    // the healer one stays empty. Ties keep the pool order (guid order).
+    uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(target);
+    std::vector<Player*> eligible;
+    for (Candidate const& candidate : pool)
+    {
+        {
+            continue;
+        }
+
+        eligible.push_back(candidate.Bot);
+    }
+
+    uint32 wantTanks = plan.NeededTanks, wantHealers = plan.NeededHealers, wantDamage = plan.NeededDamage;
+    std::vector<ObjectGuid> taken;
+    {
+        while (want)
+        {
+            Player* best = nullptr;
+            uint8 bestBits = 0xFF;
+            for (Player* bot : eligible)
+            {
+                if (std::find(taken.begin(), taken.end(), bot->GetGUID()) != taken.end())
+                    continue;
+
+                uint8 const allowed = AllowedLfgRoles(bot);
+                if (!(allowed & role))
+                    continue;
+
+                uint8 bits = 0;
+                for (uint8 bit : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
+                    if (allowed & bit)
+                        ++bits;
+
+                {
+                    bestBits = bits;
+                    best = bot;
+                }
+            }
+
+            if (!best)
+                return;
+
+            taken.push_back(best->GetGUID());
+            --want;
+        }
+    };
+
+    assign(lfg::PLAYER_ROLE_TANK, wantTanks);
+    assign(lfg::PLAYER_ROLE_HEALER, wantHealers);
+    assign(lfg::PLAYER_ROLE_DAMAGE, wantDamage);
+
+    if (wantTanks || wantHealers || wantDamage)
+    {
+        for (Player* bot : eligible)
+            if (std::find(taken.begin(), taken.end(), bot->GetGUID()) == taken.end())
+                plan.Passed.push_back(Trinity::StringFormat("{}: its class can declare {} and the wait still needs {}",
+                    bot->GetName(), lfg::GetRolesString(AllowedLfgRoles(bot) & uint8(~lfg::PLAYER_ROLE_LEADER)),
+                    MissingRolesText(wantTanks, wantHealers, wantDamage)));
+
+    }
+
+    return plan;
+}
+
+bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
+{
+    if (plan.Chosen.empty())
+        return false;
+
+    uint32 const now = getMSTime();
+    HumanFill& fill = _fills[plan.HumanGuid];
+
+    // The wait moved to another dungeon (a re-queue): the bots still only waiting
+    // for the old one could never be matched with it any more.
+    if (fill.TargetDungeonId && fill.TargetDungeonId != plan.TargetDungeonId)
+    {
+        {
+            Player* botPlayer = ObjectAccessor::FindConnectedPlayer(bot.first);
+            if (!botPlayer || botPlayer->GetGroup() || sLFGMgr->GetState(bot.first) != lfg::LFG_STATE_QUEUED)
+                continue;
+
+            sLFGMgr->LeaveLfg(bot.first);
+            _assignment.erase(bot.first);
+            TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' moved to dungeon {}.",
+                botPlayer->GetName(), fill.TargetDungeonId, plan.HumanName, plan.TargetDungeonId);
+        }
+
+        fill.Bots.clear();
+    }
+
+    fill.TargetDungeonId = plan.TargetDungeonId;
+
+    bool joined = false;
+    for (BotLfgFillPlan::Member const& member : plan.Chosen)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayer(member.Guid);
+        if (!bot)
+            continue;
+
+        // An individual queue entry per bot, exactly the way the self-queue half
+        // does it: the finder merges them with the human's entry itself, so the
+        // manager never forms the party and the bot can be slotted anywhere.
+        lfg::LfgDungeonSet dungeons;
+        dungeons.insert(plan.TargetDungeonId);
+        sLFGMgr->JoinLfg(bot, roles, dungeons);
+
+        // JoinLfg rejects silently (see QueueParty); the state is its only answer.
+        lfg::LfgState const stateAfter = sLFGMgr->GetState(member.Guid);
+        if (stateAfter != lfg::LFG_STATE_QUEUED && stateAfter != lfg::LFG_STATE_ROLECHECK && stateAfter != lfg::LFG_STATE_PROPOSAL)
+        {
+            TC_LOG_ERROR("bots", "Bot '{}' was rejected by the dungeon finder for dungeon {} (roles 0x{:02X}, state {}): "
+                "it is not retried for {} s.", bot->GetName(), plan.TargetDungeonId, roles, LfgStateName(uint8(stateAfter)),
+                BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+            _refusedUntilMs[member.Guid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+            continue;
+        }
+
+        joined = true;
+        TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}) to fill the wait of '{}'.",
+            bot->GetName(), plan.TargetDungeonId, lfg::GetRolesString(member.Role), roles, LfgStateName(uint8(stateAfter)),
+            plan.HumanName);
+    }
+
+    plan.Applied = joined;
+    return joined;
+}
+
+BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
+{
+    BotLfgFillPlan plan = PlanFill(human);
+    if (plan.Chosen.empty())
+    {
+        if (!plan.Reason.empty())
+    }
+
+    return plan;
+}
+
+std::vector<BotLfgFillPlan> BotLfgMgr::GetHumanPlans()
+{
+    std::vector<BotLfgFillPlan> plans;
+    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
+        return plans;
+
+    for (SessionMap::const_iterator it = sWorld->GetAllSessions().begin(); it != sWorld->GetAllSessions().end(); ++it)
+    {
+        WorldSession* session = it->second;
+        if (!session || session->IsBotSession())
+            continue;
+
+        Player* human = session->GetPlayer();
+        if (!human || !human->IsInWorld())
+            continue;
+
+        if (sLFGMgr->GetState(human->GetGUID()) != lfg::LFG_STATE_QUEUED)
+            continue;
+
+        plans.push_back(PlanFill(human));
+    }
+    return plans;
 }
 
 void BotLfgMgr::StopBot(ObjectGuid guid)
@@ -317,6 +855,10 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     _assignment.erase(guid);
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
+
+    // A fill must not keep a name that has left, or the release would look for it.
+    for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end(); ++it)
+        it->second.Bots.erase(guid);
 }
 
 std::vector<BotLfgStatus> BotLfgMgr::GetStatus() const
@@ -331,8 +873,20 @@ std::vector<BotLfgStatus> BotLfgMgr::GetStatus() const
         status.OldState = uint8(sLFGMgr->GetOldState(info.Guid));
         status.ProposalId = sLFGMgr->GetActiveProposalIdForPlayer(info.Guid);
 
+        std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(info.Guid);
         if (assigned != _assignment.end())
+        {
+            status.AssignedRole = assigned->second.Role;
+            status.AssignedDungeonId = assigned->second.DungeonId;
+            status.AssignedSelfQueue = assigned->second.SelfQueue;
+        }
 
+        // Both getters are read-only now (they answer the defaults for a guid not
+        // in LFG), so the whole fleet can be polled without growing the stores.
+        status.Roles = sLFGMgr->GetRoles(info.Guid);
+        lfg::LfgDungeonSet const& dungeons = sLFGMgr->GetSelectedDungeons(info.Guid);
+        if (!dungeons.empty())
+            status.DungeonId = *dungeons.begin();
 
         statuses.push_back(status);
     }

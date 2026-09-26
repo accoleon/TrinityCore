@@ -1748,15 +1748,64 @@ uint32 LFGMgr::GetDungeonMapId(ObjectGuid guid)
 
 uint8 LFGMgr::GetRoles(ObjectGuid guid)
 {
-    uint8 roles = PlayersStore[guid].GetRoles();
+    // Read-only, see GetState: operator[] would insert a junk LfgPlayerData for a
+    // guid that is not using the finder, and a fleet-wide poll (every bot, most
+    // of them not queued) is exactly the caller that must not do that. The
+    // default-constructed LfgPlayerData answers PLAYER_ROLE_NONE, which is what
+    // an absent entry means.
+    uint8 roles = PLAYER_ROLE_NONE;
+    if (LfgPlayerDataContainer::iterator it = PlayersStore.find(guid); it != PlayersStore.end())
+        roles = it->second.GetRoles();
     TC_LOG_TRACE("lfg.data.player.role.get", "Player: {}, Role: {}", guid.ToString(), roles);
     return roles;
 }
 
 LfgDungeonSet const& LFGMgr::GetSelectedDungeons(ObjectGuid guid)
 {
-    TC_LOG_TRACE("lfg.data.player.dungeons.selected.get", "Player: {}, Selected Dungeons: {}", guid.ToString(), ConcatenateDungeons(PlayersStore[guid].GetSelectedDungeons()));
-    return PlayersStore[guid].GetSelectedDungeons();
+    // Read-only, see GetRoles. The empty set is a function-local static so the
+    // reference stays valid for a guid with no entry (the callers copy it or read
+    // it inline).
+    static LfgDungeonSet const empty;
+    LfgPlayerDataContainer::iterator it = PlayersStore.find(guid);
+    if (it == PlayersStore.end())
+    {
+        TC_LOG_TRACE("lfg.data.player.dungeons.selected.get", "Player: {}, Selected Dungeons: none", guid.ToString());
+        return empty;
+    }
+
+    TC_LOG_TRACE("lfg.data.player.dungeons.selected.get", "Player: {}, Selected Dungeons: {}", guid.ToString(),
+        ConcatenateDungeons(it->second.GetSelectedDungeons()));
+    return it->second.GetSelectedDungeons();
+}
+
+LfgQueueData const* LFGMgr::FindQueueDataForPlayer(ObjectGuid guid) const
+{
+    // A queue entry is keyed by the guid a join stored it under: the player for a
+    // solo join, the group for a group join (LFGQueue::FindQueueData resolves the
+    // latter from the entry's role map). The queues themselves are per team.
+    for (LfgQueueContainer::const_iterator it = QueuesStore.begin(); it != QueuesStore.end(); ++it)
+        if (LfgQueueData const* queue = it->second.FindQueueData(guid))
+            return queue;
+
+    return nullptr;
+}
+
+LfgDungeonSet const& LFGMgr::GetQueuedDungeons(ObjectGuid guid) const
+{
+    static LfgDungeonSet const empty;
+    if (LfgQueueData const* queue = FindQueueDataForPlayer(guid))
+        return queue->dungeons;
+
+    return empty;
+}
+
+LfgRolesMap const& LFGMgr::GetQueuedRoles(ObjectGuid guid) const
+{
+    static LfgRolesMap const empty;
+    if (LfgQueueData const* queue = FindQueueDataForPlayer(guid))
+        return queue->roles;
+
+    return empty;
 }
 
 uint32 LFGMgr::GetSelectedRandomDungeon(ObjectGuid guid)
