@@ -31943,6 +31943,7 @@ void Player::OfferChromieTimeIntroQuest(int32 expansionId)
             continue;
 
         uint32 const questId = (GetTeam() == ALLIANCE) ? intro.AllianceQuest : intro.HordeQuest;
+
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             return;
@@ -31958,6 +31959,13 @@ void Player::OfferChromieTimeIntroQuest(int32 expansionId)
         return;
     }
 }
+
+/// Leaving every timeline shares one animation and no UIChromieTimeExpansionInfo record carries it
+/// (there is no record for "the present"). Spell 335595 "Selected the Present" is that animation - a
+/// live client test and the user's own reference for it - and it has a spell visual while every
+/// misc-0 selection spell has none (verified in the client data). Pure visual: the state is cleared
+/// by the misc-0 selection spell, so this one is cast only so the client has something to play.
+static constexpr uint32 CHROMIE_PRESENT_VISUAL_SPELL = 335595;
 
 void Player::CastChromieTimeSpell(int32 expansionId)
 {
@@ -32003,6 +32011,14 @@ void Player::CastChromieTimeSpell(int32 expansionId)
                 entry->SpellID, expansionId, GetName());
             CastSpell(this, uint32(entry->SpellID), true);
         }
+
+    // The way back has no record to read a spell from, so its animation is the one fixed id above.
+    if (expansionId <= 0 && sSpellMgr->GetSpellInfo(CHROMIE_PRESENT_VISUAL_SPELL, DIFFICULTY_NONE))
+    {
+        TC_LOG_INFO("bots", "Chromie Time: casting the 'return to the present' visual spell {} (player {})",
+            CHROMIE_PRESENT_VISUAL_SPELL, GetName());
+        CastSpell(this, CHROMIE_PRESENT_VISUAL_SPELL, true);
+    }
 
     // The effect writes the state; if the cast was refused (a spell the client cannot use, a
     // missing SpellInfo) the selection must not be silently half-applied.
