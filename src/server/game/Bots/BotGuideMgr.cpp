@@ -102,6 +102,24 @@ void BotGuideMgr::Load()
         for (auto const& pair : *relations)
             _questGoStarters.emplace(pair.second, pair.first);
 
+    // The third source is an *item*: `Item::hasQuest` is
+    // `GetTemplate()->GetStartQuest() == questId`, and item templates come from
+    // the client's `ItemSparse.db2` on this branch (there is no
+    // `world.item_template`), so the reverse is built from the loaded item
+    // templates instead of from a SQL relation table - one pass, like the two
+    // maps above. A quest may in principle be started by several items: the
+    // lowest entry id wins, so the map is deterministic.
+    for (auto const& pair : sObjectMgr->GetItemTemplateStore())
+    {
+        uint32 const startQuest = pair.second.GetStartQuest();
+        if (!startQuest)
+            continue;
+
+        auto itr = _questItemStarters.find(startQuest);
+        if (itr == _questItemStarters.end() || pair.first < itr->second)
+            _questItemStarters[startQuest] = pair.first;
+    }
+
     // Zygor's guide chain (`next` in the RegisterGuide metadata). Loaded so a
     // finished route can advance to the next guide instead of idling.
     CharacterDatabasePreparedStatement* nextStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_NEXT);
@@ -514,6 +532,12 @@ uint32 BotGuideMgr::GetQuestStarterGameObject(uint32 questId) const
 {
     auto itr = _questGoStarters.find(questId);
     return itr == _questGoStarters.end() ? 0 : itr->second;
+}
+
+uint32 BotGuideMgr::GetQuestStarterItem(uint32 questId) const
+{
+    auto itr = _questItemStarters.find(questId);
+    return itr == _questItemStarters.end() ? 0 : itr->second;
 }
 
 uint32 BotGuideMgr::GetQuestEnderGameObject(uint32 questId) const
