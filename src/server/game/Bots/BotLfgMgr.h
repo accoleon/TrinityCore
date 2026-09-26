@@ -207,8 +207,17 @@ private:
     /// The fill running for one waiting human.
     struct HumanFill
     {
+        /// The waiting player's name as it was when the fill started, so the
+        /// release can still name the wait after the player is gone (a disconnect
+        /// or a relog leaves no `Player` to read it from).
+        std::string HumanName;
         uint32 TargetDungeonId = 0;
         uint32 NextAttemptMs = 0;
+        /// True once the wait itself is no longer live (cancelled, disconnected,
+        /// relogged, or resolved into a group) while bots of this fill are still
+        bool WaitOver = false;
+        uint8 WaitEndStateNow = 0;
+        uint8 WaitEndStateWas = 0;
     };
 
     /// Next allowed party queue attempt (the whole party, not per bot).

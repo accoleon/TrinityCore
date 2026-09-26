@@ -351,7 +351,21 @@ void BotLfgMgr::QueueParty()
 
     for (Candidate const& candidate : candidates)
     {
+        if (party.find(candidate.Bot->GetGUID()) != party.end())
             continue;
+
+        // A bot passed over only because the party already holds every slot is
+        // *surplus*, not ineligible - and the two used to be the same silence, so
+        // a surplus bot read exactly like one the finder refused (item 64's second
+        // finding). The eligibility reasons are logged as the candidate list is
+        // built ("is not a dungeon-queue candidate: ..."), so this is the line
+        // that separates the two.
+        if (party.size() >= partySize)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' is not queued for dungeon {}: the party already holds {}/{} slot(s), so it is "
+                "surplus to this queue, not ineligible.", candidate.Bot->GetName(), dungeonId, party.size(), partySize);
+            continue;
+        }
 
 
         if (role)
@@ -439,6 +453,8 @@ void BotLfgMgr::UpdateHumanQueues()
             continue;
 
         HumanFill& fill = _fills[human->GetGUID()];
+        if (fill.HumanName.empty())        // kept for the release log once the session is gone
+            fill.HumanName = human->GetName();
         if (fill.NextAttemptMs && now < fill.NextAttemptMs)
             continue;
 
@@ -452,20 +468,77 @@ void BotLfgMgr::ReleaseResolvedFills()
     for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end();)
     {
         ObjectGuid const humanGuid = it->first;
+        HumanFill& fill = it->second;
+
         Player* human = ObjectAccessor::FindConnectedPlayer(humanGuid);
         if (waiting)
         {
+            fill.WaitOver = false;      // the wait came back (a re-queue); it is live again
             ++it;
             continue;
         }
 
+        std::string const who = fill.HumanName.empty()
+            ? (human ? human->GetName() : humanGuid.ToString())
+            : fill.HumanName;
+
+        bool const waitJustEnded = !fill.WaitOver;
+        if (waitJustEnded)
         {
-                continue;
-
-
+            fill.WaitOver = true;
+            fill.WaitEndStateNow = uint8(sLFGMgr->GetState(humanGuid));
+            fill.WaitEndStateWas = uint8(sLFGMgr->GetOldState(humanGuid));
         }
 
+        // The bots may still be mid-handshake: a join proposal (the common case -
+        // the human's client is the one that has to answer it, and if it never
+        // does the proposal expires back to QUEUED) or a role check. Those are not
+        // releasable yet, but they are also not forgotten, or the fill would leave
+        // exactly the entries behind that item 76 found: bots handed back to the
+        // queue with nothing left that knows whose wait they were filling.
+        {
+            Player* botPlayer = ObjectAccessor::FindConnectedPlayer(bot->first);
+            if (!botPlayer || !botPlayer->IsInWorld())
+            {
+                bot = fill.Bots.erase(bot);         // offline: nothing is queued for it
+                continue;
+            }
 
+            lfg::LfgState const state = sLFGMgr->GetState(bot->first);
+            {
+                ++bot;                              // mid-handshake: retry on the next sweep
+                continue;
+            }
+
+            {
+                sLFGMgr->LeaveLfg(bot->first);
+                _assignment.erase(bot->first);
+                TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' it filled is over.",
+                    botPlayer->GetName(), fill.TargetDungeonId, who);
+            }
+
+            bot = fill.Bots.erase(bot);
+        }
+
+        // The fill is dropped only once every bot it queued is accounted for, so
+        // the sweep above can still release one that comes back to the queue after
+        if (fill.Bots.empty())
+        {
+            uint32 const targetDungeonId = fill.TargetDungeonId;
+            uint8 const stateNow = fill.WaitEndStateNow;
+            uint8 const stateWas = fill.WaitEndStateWas;
+            it = _fills.erase(it);
+
+            TC_LOG_INFO("bots", "The dungeon {} wait of '{}' is over (now {}, was {}); its fill is released.",
+                targetDungeonId, who, LfgStateName(stateNow), LfgStateName(stateWas));
+        }
+        else
+        {
+            if (waitJustEnded)
+                TC_LOG_DEBUG("bots", "The dungeon {} wait of '{}' is over (now {}, was {}), but {} bot(s) of its fill are "
+                    LfgStateName(fill.WaitEndStateNow), LfgStateName(fill.WaitEndStateWas), uint32(fill.Bots.size()));
+            ++it;
+        }
     }
 }
 
@@ -759,6 +832,7 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
 
     uint32 const now = getMSTime();
     HumanFill& fill = _fills[plan.HumanGuid];
+    fill.HumanName = plan.HumanName;
 
     // The wait moved to another dungeon (a re-queue): the bots still only waiting
     // for the old one could never be matched with it any more.
