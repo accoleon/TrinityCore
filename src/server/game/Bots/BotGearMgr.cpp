@@ -459,25 +459,38 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
     return ScoreItem(first, bot, specId) <= ScoreItem(second, bot, specId) ? legal[0] : legal[1];
 }
 
+BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
 {
+    BotRewardPick pick;
+
     if (!_loaded || !bot)
+        return pick;
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
     if (!quest || quest->GetRewChoiceItemsCount() == 0)
+        return pick;
 
     uint32 const specId = GetGearSpec(bot);
     if (!specId || _rulesets.find(specId) == _rulesets.end())
+        return pick;
 
+    int32 bestUpgradeIndex = -1;
+    float bestUpgradeChange = 0.0f;
+    int32 bestFutureIndex = -1;
+    int32 bestSellIndex = -1;
+    uint64 bestSellValue = 0;
     int32 firstItemIndex = -1;
 
     for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
     {
         uint32 const itemId = quest->RewardChoiceItemId[i];
         if (!itemId || quest->RewardChoiceItemType[i] != LootItemType::Item)
+            continue; // a currency choice has no item to score or sell
 
         if (firstItemIndex < 0)
             firstItemIndex = int32(i);
 
+        // Judge the candidate exactly as the equip path would: a temporary item
         // created with the context the core uses when it hands the reward out
         // (Player::RewardQuest's ItemContext::Quest_Reward), so both go through the
         // same stat lookup. The reward's random bonus list is deliberately left off
@@ -486,12 +499,62 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
         if (!reward)
             continue;
 
+        BotGearVerdict const verdict = Evaluate(reward, bot);
+        // The same number `BotLootMgr::SellSurplus` credits for the item, and
+        // Zygor compares it per *stack* (`sellPrice * itemStackCount`): the stack
+        // the core would hand out is `RewardChoiceItemCount`.
+        uint64 const sellValue = uint64(reward->GetSellPrice(bot, true)) * quest->RewardChoiceItemCount[i];
         delete reward;
 
+        // Zygor's own reward comparison (`Item-Quest.lua`'s `GetQuestRewardIndex`):
+        // the upgrade with the biggest *score change* wins, and only when there is
+        // no upgrade does the choice that sells for the most money. A choice the
+        // bot can only wear later (patch 0062's FutureUpgrade) is in the same
+        // verdict class as one it can wear now, so it beats money too.
+        if (verdict.Upgrade)
         {
+            float const change = verdict.Score - verdict.EquippedScore;
+            if (bestUpgradeIndex < 0 || change > bestUpgradeChange)
+            {
+                bestUpgradeIndex = int32(i);
+                bestUpgradeChange = change;
+            }
+        }
+        else if (verdict.FutureUpgrade && bestFutureIndex < 0)
+            bestFutureIndex = int32(i);
+
+        if (bestSellIndex < 0 || sellValue > bestSellValue)
+        {
+            bestSellIndex = int32(i);
+            bestSellValue = sellValue;
         }
     }
 
+    if (bestUpgradeIndex >= 0)
+    {
+        pick.Index = bestUpgradeIndex;
+        pick.Reason = "upgrade";
+    }
+    else if (bestFutureIndex >= 0)
+    {
+        pick.Index = bestFutureIndex;
+        pick.Reason = "future upgrade";
+    }
+    else if (bestSellValue)
+    {
+        pick.Index = bestSellIndex;
+        pick.Reason = Trinity::StringFormat("sells for {} copper", bestSellValue);
+    }
+    else
+    {
+        // No item choice, or not one of them has a vendor price (the addon gives
+        // up here - "Error", i.e. no pick): the first item choice, which is what
+        // the turn-in used to take unconditionally.
+        pick.Index = firstItemIndex;
+        pick.Reason = "nothing scorable";
+    }
+
+    return pick;
 }
 
 {

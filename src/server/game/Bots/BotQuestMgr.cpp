@@ -1222,6 +1222,10 @@ namespace
     /// Send `CMSG_QUEST_GIVER_CHOOSE_REWARD` for \a questId to \a sourceGuid - a
     /// creature or a gameobject, the core resolves either through
     /// TYPEMASK_UNIT | TYPEMASK_GAMEOBJECT. Without a client there is nobody to
+    /// pick a reward, so `PickBestQuestReward` takes Zygor's choice for a human
+    /// (an upgrade, else the choice that sells for the most money) and the reason
+    /// is logged; a quest with no item choice sends an empty choice, which the
+    /// handler accepts.
     ///
     /// Shared by DoTurnIn and UseGameObjectQuestSource so the reward rule has one
     /// implementation.
@@ -1240,7 +1244,18 @@ namespace
         if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
         {
             // A socket-less bot never sees the reward list, so the gear advisor
+            // picks Zygor's way: the biggest upgrade, else the choice that sells
+            // for the most money (see `PickBestQuestReward`). The reason is logged
+            // with the pick so a taken reward says *why* it was taken.
+            BotRewardPick const pick = sBotGearMgr->PickBestQuestReward(bot, questId);
+            if (pick.Index >= 0 && quest->RewardChoiceItemId[pick.Index])
             {
+                packet.Choice.LootItemType = quest->RewardChoiceItemType[pick.Index];
+                packet.Choice.Item.ItemID = int32(quest->RewardChoiceItemId[pick.Index]);
+                choiceItemId = quest->RewardChoiceItemId[pick.Index];
+                TC_LOG_INFO("bots", "Bot '{}' picks reward {} of {} for quest {}: item {} ({})",
+                    bot->GetName(), pick.Index, quest->GetRewChoiceItemsCount(), questId,
+                    quest->RewardChoiceItemId[pick.Index], pick.Reason);
             }
         }
 

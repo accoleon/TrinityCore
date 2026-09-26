@@ -60,6 +60,16 @@ struct BotGearItemType
     uint8 InventoryType = 0; // non-zero only for the ambiguous entries
 };
 
+/// The reward choice `PickBestQuestReward` settled on and the rule that took it
+/// (Zygor's own vocabulary, `Item-Quest.lua`'s `GetQuestRewardIndex`):
+/// "upgrade", "future upgrade", "sells for N copper" or "nothing scorable".
+/// The pick log prints the reason next to the item.
+struct BotRewardPick
+{
+    int32 Index = -1;   // -1 = no item choice to send
+    std::string Reason;
+};
+
 /// What the runtime decided about one item.
 struct BotGearVerdict
 {
@@ -123,6 +133,18 @@ public:
     /// baseline, else 0.
     uint32 GetGearSpec(Player* bot) const;
 
+    /// The reward choice of \a quest to send, and the rule that took it - Zygor's
+    /// `QuestItem:GetQuestRewardIndex` applied by the bot instead of a human:
+    /// the **upgrade** with the biggest score change first (also a
+    /// `BotGearVerdict::FutureUpgrade`, patch 0062's rule - the bot will wear it),
+    /// else the choice worth the most **money** at a vendor
+    /// (`Item::GetSellPrice(bot, true) * RewardChoiceItemCount`, the same number
+    /// `BotLootMgr::SellSurplus` credits), else the first item choice. A
+    /// socket-less bot never sees the reward list, so without this the turn-in
+    /// would always take the *first* item - a cloth glove over the bot's own
+    /// armour type. `Index` is -1 when there is nothing to pick between (no
+    /// choice items, no advisor data, nothing scorable).
+    BotRewardPick PickBestQuestReward(Player* bot, uint32 questId) const;
 
     /// Whether \a bot may put a second *two*-hander in the off hand: Titan's
     /// Grip, a Fury warrior from level 14 (the addon's rule - the core's
