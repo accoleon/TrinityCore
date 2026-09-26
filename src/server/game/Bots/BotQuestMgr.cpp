@@ -892,6 +892,9 @@ namespace
         if (int32 const prev = quest->GetPrevQuestId())
         {
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
+
+            // The same rule the core's Player::SatisfyQuestPreviousQuest applies: a prerequisite this
+
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
             if (!satisfied)
@@ -3617,6 +3620,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // quest (26215) otherwise left a chain of eight successors re-attempting their
                 // accept step on every pass (~52 ledger hits each).
                 {
+                    // Two ways a successor is hopeless here: its prerequisite was given up on for
                     // this route (declined or abandoned), that prerequisite has no way of being
                     // offered at all - no creature starter, no gameobject starter, no item whose
                     // StartQuestID is it, and the bot is not on it - or it is offered only to
@@ -3629,9 +3633,11 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                         && !sBotGuideMgr->GetQuestStarterGameObject(blocking)
                         && !sBotGuideMgr->GetQuestStarterItem(blocking);
 
+                    if (abandoned || unobtainable)
                     {
                         TC_LOG_INFO("bots", "Bot '{}' skipping quest {} as well: its prerequisite {} {}",
                             bot->GetName(), step.QuestId, blocking,
+                            abandoned ? "was given up on for this route" : "cannot be obtained (no starter of any kind)");
                         AdvancePastQuest(bot, state, step.QuestId);
                         return;
                     }

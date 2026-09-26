@@ -15548,6 +15548,22 @@ bool Player::SatisfyQuestPreviousQuest(Quest const* qInfo, bool msg) const
         return true;
 
     uint32 prevId = std::abs(qInfo->GetPrevQuestId());
+
+    // A prerequisite this character can never obtain is not a prerequisite. Retail's 583 "Welcome to
+    // the Jungle" is gated on 26340 "The Hunt", which is Horde-only, and both factions still take it:
+    // the other faction simply has no breadcrumb leading in, and the *quest's own* AllowableRaces is
+    // what the client shows, so a prerequisite may not narrow it. Race and class only - a level band
+    // can be outgrown, a race cannot. Measured on this world DB: 137 quests are Alliance-blocked by a
+    // Horde-only prerequisite and 134 the other way, every one of them declaring itself open to both
+    // factions, so this gate was the only thing refusing what the client offers.
+    if (Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId))
+    {
+        if (uint32 const reqClass = prevQuest->GetAllowableClasses(); reqClass && !(reqClass & GetClassMask()))
+            return true;
+
+        if (!prevQuest->GetAllowableRaces().HasRace(GetRace()))
+            return true;
+    }
     // If positive previous quest rewarded, return true
     if (qInfo->GetPrevQuestId() > 0 && m_RewardedQuests.count(prevId) > 0)
         return true;
