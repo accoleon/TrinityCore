@@ -61,10 +61,21 @@ namespace
     // cyclic chain (a bad import) cannot spin.
     constexpr uint32 MAX_CHAIN_WALK = 32;
 
+    bool CandidateMatchesBot(BotGuideCandidate const& candidate, uint8 race, uint8 botClass,
+        uint16 level, uint8 faction)
     {
+        // 0 in any column means "any"; the faction (1 = Alliance, 2 = Horde) comes
+        // from the guide's own steps (`bot_guide_step.faction`), so a Horde bot is
+        // never handed an Alliance guide - it would skip every step as a variant.
+        if (candidate.Race && candidate.Race != race)
             return false;
+        if (candidate.Class && candidate.Class != botClass)
             return false;
+        if (candidate.Faction && candidate.Faction != faction)
             return false;
+        if (candidate.MinLevel && level < candidate.MinLevel)
+            return false;
+        if (candidate.MaxLevel && level > candidate.MaxLevel)
             return false;
         return true;
     }
@@ -333,17 +344,65 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
     uint16 const level = bot->GetLevel();
     uint32 const mapId = bot->GetMapId();
 
+    // Prefer a candidate whose content is on the map the bot is standing on. A
+    // guide from another continent is a trip (the route travel: portal/boat/taxi),
+    // not a walk, so it stays a fallback here. The candidates come in the selection
+    // table's order (`priority DESC`): the most advanced band the guide's own steps
+    // declare first, with the hand-authored race starter guides ahead of all of
+    // them - so a level-5 human gets `Human Starter` and a level-40 one gets the
+    // latest zone it qualifies for, rather than the starter guide it outgrew.
+    // Two passes over the band-matching candidates, because a guide whose zone
+    // coordinates do not resolve to a map cannot be placed: a guide the bot is
+    // standing on is the answer, and a map-less one is only a guess - it must not
+    // outrank one that is *known* to be here.
+    BotGuideCandidate const* fallback = nullptr;
+    for (uint32 pass = 0; pass < 2; ++pass)
     {
+        for (BotGuideCandidate const& candidate : _guideCandidates)
+        {
+            if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
+                continue;
 
+            if (!fallback)
+                fallback = &candidate;      // the last resort below: band-appropriate, anywhere
 
+            auto const mapItr = _guideMaps.find(candidate.Key);
+            uint32 const candidateMap = mapItr == _guideMaps.end() ? BotGuideRoute::MAP_UNKNOWN : mapItr->second;
+            bool const wanted = (pass == 0) ? candidateMap == mapId
+                                            : candidateMap == BotGuideRoute::MAP_UNKNOWN;
+            if (!wanted)
+                continue;
+
+            // Loading the winner costs one query. A guide whose registration is
+            // empty (no steps - `Shadowmoon Valley (TBC)` is one) is not a route, so
+            // the next candidate gets its turn.
+                return route;
+        }
     }
 
+    // Nothing in band is on this map: walk the guide chain from the band-matching
+    // candidates, whose successors may be on it (this is how a bot outgrew its
+    // starter guide before the band rows existed, and how a wide-band guide chains
+    // into the zone that follows). The walk loads routes, so it is bounded. The
+    // level band is deliberately not applied to the *successor*: its band is not
+    // part of the chain data.
+    constexpr uint32 MAX_CHAIN_CANDIDATES = 32;
+    uint32 walked = 0;
+    for (BotGuideCandidate const& candidate : _guideCandidates)
     {
+        if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
             continue;
+        if (++walked > MAX_CHAIN_CANDIDATES)
+            break;
 
             return onMap;
     }
 
+    // A bot on a map no guide covers (an instance, a scenario map, a continent it
+    // has outgrown) keeps the pre-existing behaviour: the first matching guide,
+    if (fallback)
+
+    return nullptr;
 }
 
 {
