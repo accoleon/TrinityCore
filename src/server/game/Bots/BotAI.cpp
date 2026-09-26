@@ -79,6 +79,19 @@ void BotAI::UpdateAI(uint32 diff)
     // a loot).
     sBotGearMgr->UpdateBot(me, diff);
 
+    // Selling what the advisor does not wear (roadmap item 43). Without this the
+    // bags silt up with duplicate and never-worn gear until a quest item no longer
+    // fits - which blocks the whole ITEM-objective path (`CanStoreNewItem` has no
+    // quest-item exception). The loot path sells under bag pressure; this is the
+    // steady drip in between, and it runs *after* the gear pass so anything the
+    // advisor wants is already worn.
+    uint32 const sweepSeconds = uint32(sConfigMgr->GetIntDefault("Bot.AutoSell.Interval", 60));
+    if (sweepSeconds && now >= _nextSurplusSweepMs)
+    {
+        _nextSurplusSweepMs = now + sweepSeconds * 1000;
+        sBotLootMgr->SellSurplus(me);
+    }
+
     // And so is riding: a level-10 character's client teaches Apprentice Riding
     // and every account owns a ground mount, but a bot has neither a trainer nor
     // a mount journal (roadmap item 5's mount slice). Idempotent and cheap, and

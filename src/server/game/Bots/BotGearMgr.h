@@ -71,6 +71,10 @@ struct BotGearVerdict
     uint8 BestSlot = 0xFF;      // best equipment slot, 0xFF = none
     float EquippedScore = 0.0f; // score of what is in that slot now
     bool Upgrade = false;
+    /// The item is not usable *yet* but the only thing missing is the bot's
+    /// level (the ruleset's minimum level for its type). The sell path must keep
+    /// it: it is an upgrade the bot will be able to wear, not surplus.
+    bool FutureUpgrade = false;
 };
 
 /// Bot autogearing (M-autogear): score, validate and equip looted upgrades.

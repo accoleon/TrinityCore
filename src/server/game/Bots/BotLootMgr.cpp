@@ -144,6 +144,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         if (lootItem->is_blocked)
             continue;
 
+        // Make room for a normal item by selling surplus, then skip it if the
         // bags are still full (it stays in the container for a real player).
         if (lootItem->type == LootItemType::Item)
         {
@@ -151,6 +152,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
             InventoryResult msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
             if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
             {
+                uint32 const sold = SellSurplus(bot);
                 if (sold)
                 {
                     dest.clear();
@@ -186,6 +188,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
     return lootedAnything;
 }
 
+uint32 BotLootMgr::SellSurplus(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
         return 0;
@@ -193,6 +196,11 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
     if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
         return 0;
 
+    // The gear advisor owns the "keep it" decision. The quality ceiling is only
+    // the fallback for a bot the advisor cannot judge (no `bot_gear*` data, or no
+    // ruleset for its class/spec): a bot must not vendor something it might be
+    // able to wear just because the weights are missing.
+    bool const advisor = sBotGearMgr->IsLoaded() && sBotGearMgr->GetGearSpec(bot) != 0;
     uint32 const maxQuality = sConfigMgr->GetIntDefault("Bot.AutoSell.MaxQuality", 1);
 
     // Collect first: DestroyItem mutates the inventory, so it cannot run while
@@ -207,13 +215,34 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         if (!proto)
             return ItemSearchCallbackResult::Continue;
 
+        // Never sell a quest or key item - they are what the bags are *for* - nor a
+        // protected item, an heirloom/token, or a container (its contents would go
+        // with it). Worn equipment is not in this search location at all, and the
+        // `IsBag` guard keeps an equipped bag from being destroyed behind its
+        // contents.
         if (proto->GetClass() == ITEM_CLASS_QUEST || proto->GetClass() == ITEM_CLASS_KEY)
             return ItemSearchCallbackResult::Continue;
         if (proto->HasFlag(ITEM_FLAG_NO_USER_DESTROY))
             return ItemSearchCallbackResult::Continue;
+        if (proto->GetQuality() >= ITEM_QUALITY_HEIRLOOM)
+            return ItemSearchCallbackResult::Continue;
         if (item->IsBag() || item->IsNotEmptyBag())
             return ItemSearchCallbackResult::Continue;
         if (item->GetSellPrice(bot, true) == 0)
+            return ItemSearchCallbackResult::Continue;
+
+        if (advisor)
+        {
+            // Keep what the advisor would wear, and what it will be able to wear
+            // once the bot has the level for it. Everything else the bot carries is
+            // surplus - including an item whose *type* the advisor has no Zygor key
+            // for (a `class 4 subclass 0` ring, say): it will never be worn, so it
+            // is money in the bags instead of a slot the next quest item needs.
+            BotGearVerdict const verdict = sBotGearMgr->Evaluate(item, bot);
+            if (verdict.Upgrade || verdict.FutureUpgrade)
+                return ItemSearchCallbackResult::Continue;
+        }
+        else if (proto->GetQuality() > maxQuality)
             return ItemSearchCallbackResult::Continue;
 
         candidates.push_back(item);
@@ -223,6 +252,8 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
     if (candidates.empty())
         return 0;
 
+    // Sell the least valuable first: everything the advisor rejected goes anyway,
+    // but an interrupted pass should have sold the cheapest items.
     std::sort(candidates.begin(), candidates.end(), [bot](Item const* a, Item const* b)
     {
         return a->GetSellPrice(bot, true) < b->GetSellPrice(bot, true);
@@ -250,6 +281,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         money += earned;
         ++sold;
 
+        TC_LOG_DEBUG("bots", "Bot '{}' sold surplus item {} ({}x) for {} copper",
             bot->GetName(), proto->GetId(), count, earned);
 
         bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
@@ -262,6 +294,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
         if (sold)
             bot->UpdateCriteria(CriteriaType::SellItemsToVendors, sold);
 
+        TC_LOG_INFO("bots", "Bot '{}' sold {} surplus item(s) for {} copper",
             bot->GetName(), sold, money);
     }
 
@@ -295,6 +328,7 @@ void BotLootMgr::RepairEquipment(Player* bot)
     if (!damaged)
         return;
 
+    // Simulated free repair: the bot has no vendor to visit (see SellSurplus).
     bot->DurabilityRepairAll(false, 1.0f, false);
 
     if (wasBroken)

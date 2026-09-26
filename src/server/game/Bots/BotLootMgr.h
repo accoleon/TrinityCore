@@ -40,6 +40,11 @@ struct Loot;
 /// in how their loot view is generated and opened.
 ///
 /// Because a bot cannot run to a vendor, the inventory is kept from filling up
+/// by simulating a vendor sale (`SellSurplus`): everything the gear advisor
+/// would not wear - not an upgrade for its slot, and not an upgrade it will be
+/// able to wear at a higher level - is destroyed and its vendor sell price is
+/// credited to the bot. Quest items, keys, protected items, heirlooms and
+/// containers are never sold. See `Bot.AutoSell.*` / `Bot.Loot.*` for the knobs.
 class TC_GAME_API BotLootMgr
 {
 public:
@@ -77,10 +82,28 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootGameObject(Player* bot, GameObject* go);
 
+    /// Simulate selling the bot's surplus to a vendor without travelling to one.
+    ///
+    /// "Surplus" is the gear advisor's verdict, not a quality ceiling: an item the
+    /// advisor would wear (a better item for its slot, or one for a slot nothing
+    /// fills yet) is kept, and so is an item it will be able to wear at a higher
+    /// level (`BotGearVerdict::FutureUpgrade`) - everything else the bot carries
+    /// with a vendor sell price is destroyed and its sell price is added to the
+    /// bot's money. Quest items, keys, `ITEM_FLAG_NO_USER_DESTROY` items,
+    /// heirlooms and containers are never sold, and neither is anything the bot
+    /// has equipped (only the bags and their contents are scanned).
+    ///
+    /// Called when a loot needs the room (see LootCreature) and on a periodic
+    /// sweep from `BotAI` (`Bot.AutoSell.Interval`). Without advisor data
+    /// (`bot_gear*` not loaded, or no ruleset for the bot) the decision falls back
+    /// to `Bot.AutoSell.MaxQuality`, because a bot must not vendor something it
+    /// might be able to wear.
     ///
     /// @return the number of items sold.
+    uint32 SellSurplus(Player* bot);
 
     /// Keep the bot's equipment repaired. Bots have no vendor to visit, so the
+    /// repair is simulated and free (like SellSurplus's simulated vendor sale):
     /// every damaged item the bot has equipped or carries is restored to full
     /// durability. Without this, weapons eventually break and the bot silently
     /// stops being able to use weapon abilities. Gated by
