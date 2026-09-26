@@ -395,7 +395,12 @@ void BotTravelMgr::LoadPortals()
 
         // The spell has to actually teleport: a SPELLCASTER gameobject can cast
         // anything, and only a `TELEPORT_UNITS` effect moves the bot.
+        // `effIndex` comes from the world DB, so it can name a slot the spell does not have:
+        // `SpellInfo::GetEffect` asserts then, and an assert here would take the server down while
+        // it loads - the row is simply not a teleporter.
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info || effIndex < 0 || uint32(effIndex) >= info->GetEffects().size()
+            || info->GetEffect(SpellEffIndex(effIndex)).Effect != SPELL_EFFECT_TELEPORT_UNITS)
         {
             ++notATeleport;
             continue;

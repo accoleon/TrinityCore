@@ -144,6 +144,11 @@ namespace
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
     constexpr uint32 MAX_QUEST_RETRIES = 30;
+
+    /// How many rewinds a quest gets before the route gives up on it when its objective total has
+    /// not moved at all. The ledger records the defect on the first watchdog, so three round trips
+    /// are enough to tell "slow" from "impossible".
+    constexpr uint32 REWINDS_BEFORE_GIVING_UP = 3;
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
 
@@ -330,6 +335,56 @@ namespace
         return found;
     }
 
+    /// True when \a item is *this quest's* item. A bot carries quest items of several quests at
+    /// once, and an unrelated one used on an objective does nothing while making the controller
+    /// believe it is busy (all vanilla quest items look alike: ITEM_CLASS_QUEST with an on-use
+    /// spell), so the item path must be able to tell them apart:
+    ///  * the guide named it for the step (`use the Milly's Fire Extinguisher##58362`, patch 0040),
+    ///  * the item *starts* this quest,
+    ///  * its on-use spell credits or summons one of the quest's objectives - the exact shape of
+    ///    "use the item on the objective" (the extinguisher's spray targets the fire trigger, whose
+    ///    entry is the objective).
+    bool IsQuestItemForQuest(Item* item, uint32 onUseSpell, Quest const* quest, uint32 guideItemId)
+    {
+        if (!item || !onUseSpell || !quest)
+            return false;
+
+        if (guideItemId && item->GetEntry() == guideItemId)
+            return true;
+
+        if (ItemTemplate const* proto = item->GetTemplate())
+            if (proto->GetStartQuest() == quest->GetQuestId())
+                return true;
+
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(onUseSpell, DIFFICULTY_NONE);
+        if (!spellInfo)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            // A spell carries only the effect slots its data has (`SpellInfo::GetEffect` asserts
+            // when indexed past them), so the list is walked, not MAX_SPELL_EFFECTS.
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            {
+                switch (effect.Effect)
+                {
+                    case SPELL_EFFECT_KILL_CREDIT:
+                    case SPELL_EFFECT_KILL_CREDIT2:
+                    case SPELL_EFFECT_SUMMON:
+                    case SPELL_EFFECT_SUMMON_OBJECT_WILD:
+                    case SPELL_EFFECT_QUEST_COMPLETE:
+                        if (uint32(effect.MiscValue) == uint32(objective.ObjectID))
+                            return true;
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+
+        return false;
+    }
+
     /// True when \a entry is the target of an incomplete MONSTER objective of
     /// \a questId. Used to let the bot approach a fire it has to extinguish
     /// instead of fleeing it as a ground hazard.
@@ -368,7 +423,17 @@ namespace
 
         int32 total = 0;
         for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            // A PROGRESS_BAR objective is not trackable: its slot data is not stored
+            // (`QuestObjective::IsStoringValue` is false) and reading it logs a core ERROR, so it
+            // is skipped here - the core computes the bar from the objectives flagged
+            // PART_OF_PROGRESS_BAR, which are counted themselves.
+            if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+                continue;
+
             total += bot->GetQuestObjectiveData(objective);
+        }
+
         return total;
     }
 
@@ -447,6 +512,7 @@ namespace
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
     /// \a bot, listed by name. The accept step has four exits that used to be
     /// silent; this is what makes the fourth one say *why* (level, race,
+    std::string DescribeTakeQuestGates(Player* bot, Quest const* quest, bool* noGateFailed = nullptr)
     {
         uint32 const questId = quest->GetQuestId();
         std::vector<std::string> failed;
@@ -538,6 +604,7 @@ namespace
     char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
     char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
+    char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
     char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
     // A kill / loot / talk target whose spawns are all in a non-default phase
@@ -563,6 +630,8 @@ namespace
     {
         Variant,        // correct skip: not this bot's class, race or level band
         Prerequisite,   // a PrevQuestID / breadcrumb target the bot cannot take
+        Structural,     // correct skip: every inspected gate passes, the core still refuses it
+                        // (a mutually exclusive group, a daily/weekly cooldown, a dependent quest)
         Other           // reputation, skill, condition, disables, ... - a defect
     };
 
@@ -595,6 +664,14 @@ namespace
             if (!target || !bot->CanTakeQuest(target, false))
                 return TakeQuestFailure::Prerequisite;
         }
+
+        // Nothing this function inspects is failing, so the core's refusal - if there is one - is
+        // structural (an exclusive group, a cooldown, a dependent quest) and a bot is right to skip
+        // the quest rather than to treat it as broken data.
+        bool noGateFailed = false;
+        DescribeTakeQuestGates(bot, quest, &noGateFailed);
+        if (noGateFailed && !bot->CanTakeQuest(quest, false))
+            return TakeQuestFailure::Structural;
 
         return TakeQuestFailure::Other;
     }
@@ -642,6 +719,21 @@ namespace
         std::string result;
         for (QuestObjective const& objective : quest->GetObjectives())
         {
+            // A PROGRESS_BAR objective is not a bot-side gap and not readable either (see
+            // GetQuestObjectiveTotal): the core fills it from the PART_OF_PROGRESS_BAR objectives
+            // and `CanCompleteQuest` is the derived answer, so it is reported - never credited.
+            if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR)
+            {
+                if (!bot->CanCompleteQuest(questId))
+                {
+                    if (!result.empty())
+                        result += "; ";
+                    result += "PROGRESS_BAR objective " + std::to_string(objective.ID)
+                        + " is not full: the core computes it from the objectives flagged PART_OF_PROGRESS_BAR";
+                }
+                continue;
+            }
+
             if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
                 continue;
 
@@ -1382,6 +1474,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
 
+    // A quest this route already gave up on (see the timeout path above) is not entered again:
+    // its steps are skipped as a unit, which is what keeps a data gap from costing the route.
+    if (step.QuestId && state.GivenUpQuests.count(step.QuestId))
+    {
+        AdvancePastQuest(bot, state, step.QuestId);
+        return;
+    }
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -1680,6 +1780,23 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     step = cursor->Step;
     return true;
+}
+
+void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
+{
+    // A quest's guide steps are contiguous (accept -> objectives -> turn-in), so moving past its
+    // last step skips the quest as a unit. Bounded like SkipSatisfiedSteps: a malformed route must
+    // not spin here.
+    for (uint32 moved = 0; moved < 64; ++moved)
+    {
+        if (!state.Route || state.Step >= state.Route->Steps.size())
+            return;
+
+        if (state.Route->Steps[state.Step].QuestId != questId)
+            return;
+
+        Advance(bot, state);
+    }
 }
 
 void BotQuestMgr::Advance(Player* bot, State& state)
@@ -2224,6 +2341,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.Step = 0;
             state.CurrentQuest = 0;
             state.CursorDirty = true;
+            state.GivenUpQuests.clear();
         }
 
         return false;
@@ -2569,6 +2687,18 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             case TakeQuestFailure::Prerequisite:
                 RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
                 break;
+            case TakeQuestFailure::Structural:
+                // Every named gate passes and the core still refuses: a mutually exclusive group,
+                // a daily/weekly cooldown or a dependent quest. Not a data defect and not something
+                // a bot can influence, so the quest is skipped as a unit - it used to be retried
+                // step by step (852 ledger hits in one session) and only ever advanced the cursor
+                // one step at a time.
+                RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_DECLINED,
+                    DescribeTakeQuestGates(bot, quest));
+                TC_LOG_INFO("bots", "Bot '{}' declining quest {} ({}); skipping its steps",
+                    bot->GetName(), step.QuestId, DescribeTakeQuestGates(bot, quest));
+                AdvancePastQuest(bot, state, step.QuestId);
+                return;
             default:
                 RecordProblem(bot, state, step.QuestId, PROBLEM_NOT_TAKEABLE,
                     DescribeTakeQuestGates(bot, quest));
@@ -3280,7 +3410,24 @@ bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 que
     return false;
 }
 
+bool BotQuestMgr::HasIncompleteQuestItemObjective(Player* bot, uint32 questId, uint32 guideItemId) const
 {
+    // Both halves are needed: an item *of this quest* to use, and an objective to use it on. The
+    // interaction-objective test also requires the quest to still be INCOMPLETE, so a FAILED quest
+    // no longer keeps the step waiting for an item it can no longer use (TryUseQuestItemOnObjective
+    // already refuses that state).
+    if (!bot || !questId)
+        return false;
+
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return false;
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+    if (!item && !guideItemId)
+        item = FindUsableQuestItem(bot);
+
+    if (!item || !IsQuestItemForQuest(item, GetItemOnUseSpell(item), quest, guideItemId))
         return false;
 
     return HasIncompleteInteractionObjective(bot, questId);
@@ -3349,6 +3496,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the coordinate if needed, then keep trying (the watchdog / next item use
     // handles the rest). This is what lets an 8-fire objective finish in one
     // pass instead of one fire per turn-in retry.
+    if (step.QuestId && HasIncompleteQuestItemObjective(bot, step.QuestId, step.ItemId))
     {
         if (step.HasCoordinate())
         {
@@ -3647,10 +3795,15 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     if (state.LastItemUseMs && now - state.LastItemUseMs < 1500)
         return true;
 
+    // The guide's item first; then any carried item that is *this quest's* (see
+    // IsQuestItemForQuest). An unrelated quest item must not be used: it credits nothing and, by
+    // reporting "busy", used to keep the step looping until its watchdog fired.
     Item* item = FindUsableQuestItem(bot, guideItemId);
+    if (!item && !guideItemId)
         item = FindUsableQuestItem(bot);
 
     uint32 const spellId = GetItemOnUseSpell(item);
+    if (!item || !spellId || !IsQuestItemForQuest(item, spellId, quest, guideItemId))
         return false;
 
     for (QuestObjective const& objective : quest->GetObjectives())
@@ -3729,10 +3882,24 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (!bot || !state.Route || !questId)
         return false;
 
+    // Never rewind into a quest this route already gave up on: the rewind would walk the bot back
+    // to the objective steps that cannot credit anything.
+    if (state.GivenUpQuests.count(questId))
+        return false;
+
     if (state.RetryQuestId != questId)
     {
         state.RetryQuestId = questId;
         state.RetryCount = 0;
+        state.RetryObjectiveTotal = GetQuestObjectiveTotal(bot, questId);
+    }
+
+    // A quest whose objective total has not moved across REWINDS_BEFORE_GIVING_UP rewinds cannot be
+    // credited by anything this data offers (a spawn-less objective, a missing drop source, a stale
+    if (state.RetryCount >= REWINDS_BEFORE_GIVING_UP
+        && GetQuestObjectiveTotal(bot, questId) == state.RetryObjectiveTotal
+    {
+        AdvancePastQuest(bot, state, questId);
     }
 
     if (state.RetryCount >= MAX_QUEST_RETRIES)
