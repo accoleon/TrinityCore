@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotGearMgr.h"
@@ -108,6 +109,13 @@ void BotAI::UpdateAI(uint32 diff)
     // a mount journal (roadmap item 5's mount slice). Idempotent and cheap, and
     // this catch-all also covers login and a level-up.
     sBotTravelMgr->EnsureMountAbility(me);
+
+    // The Dungeon Finder layer (roadmap item 49). It comes before the goal
+    // dispatch because the finder handshakes are not goal-specific: a bot with a
+    // join proposal waiting must answer it (a socket-less bot receives no
+    // SMSG_LFG_PROPOSAL), and a bot the manager keeps queued must be re-queued
+    // after the queue drops it - whatever the goal is doing otherwise.
+    sBotLfgMgr->UpdateBot(me, diff);
 
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;

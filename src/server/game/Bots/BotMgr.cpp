@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
+#include "BotLfgMgr.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
@@ -637,6 +638,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     sBotRotationMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
     sBotTravelMgr->StopBot(guid);
+    sBotLfgMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);
