@@ -453,6 +453,29 @@ private:
     bool UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
         uint32 goEntry, bool turnIn);
 
+    /// Item whose `StartQuestID` is this step's quest - the source a client
+    /// right-clicks in its bags, which the accept handler resolves through
+    /// `TYPEMASK_ITEM` (`ObjectAccessor::GetObjectByTypeMask` ->
+    /// `Player::GetItemByGuid`; `Player::CanInteractWithQuestGiver` for an item
+    /// is only `IsAlive()`). Quest 26353 has neither a creature nor a gameobject
+    /// starter: item 1357 ("Captain Sanders' Treasure Map") is the only thing
+    /// that starts it, and the controller recorded `no_starter` for it.
+    ///
+    /// A bot that does not carry the item yet is not a defect - the item is a
+    /// *hunt*, the same drop-source machinery a `collect` step uses
+    /// (`creature_loot_template` -> creature entries -> kill and loot, else a
+    /// gameobject's loot table). Only rows the core can roll for a player who is
+    /// *not* on the quest count (`QuestRequired = 0`): an accept step exists
+    /// precisely because the quest is not on the log, and a `QuestRequired = 1`
+    /// row is skipped for such a player (`LootItem::AllowedForPlayer` ->
+    /// `Player::HasQuestForItem`), so it is not a source there - quest 26296's
+    /// item 58117 has exactly one loot row and it is that one.
+    ///
+    /// @return true when the step was handled (the accept landed and the cursor
+    /// advanced, or the bot is hunting the drop source); false when the item
+    /// source cannot be used, so the caller records the defect and moves on.
+    bool UseItemQuestSource(Player* bot, State& state, BotGuideStep const& step, uint32 itemId);
+
     /// Credit an incomplete TALKTO objective of \a questId ("speak with
     /// Wrathion"): find the creature the objective names, walk into interaction
     /// range and credit it with `Player::TalkedToCreature` - the core's own

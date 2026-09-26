@@ -174,6 +174,20 @@ public:
     uint32 GetQuestStarterGameObject(uint32 questId) const;
     uint32 GetQuestEnderGameObject(uint32 questId) const;
 
+    /// Item entry whose `StartQuestID` is \a questId - the third kind of quest
+    /// source. `Item::hasQuest` is exactly `GetTemplate()->GetStartQuest() ==
+    /// questId` (`ItemTemplate::GetStartQuest()` = `ItemSparse.StartQuestID`),
+    /// and `WorldSession::HandleQuestgiverAcceptQuestOpcode` resolves an item
+    /// guid through `TYPEMASK_ITEM` exactly as it does a creature or gameobject
+    /// guid, so an item is as much a giver as they are. Quest 26353 ("Captain
+    /// Sanders' Hidden Treasure") has neither a creature nor a gameobject
+    /// starter - item 1357 is the only thing that starts it - and 20 of the 35
+    /// accept steps in the Eastern Kingdoms guides that have no creature and no
+    /// gameobject starter are of that shape. Reverse of the item templates'
+    /// `StartQuestID` (this branch has no `world.item_template`); when several
+    /// items start one quest the lowest entry id wins, so it is deterministic.
+    uint32 GetQuestStarterItem(uint32 questId) const;
+
     /// The guide that Zygor's `next` field chains to after \a currentKey, loaded
     /// on demand from `bot_guide_next` + `bot_guide_step`. Returns nullptr when
     /// the guide has no successor (or its steps are not imported). The returned
@@ -234,6 +248,8 @@ private:
     std::map<uint32, uint32> _questStarters;
     /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).
     std::map<uint32, uint32> _questGoStarters;
+    /// quest id -> starter item entry (reverse of the item templates' StartQuestID).
+    std::map<uint32, uint32> _questItemStarters;
     bool _loaded = false;
 };
 

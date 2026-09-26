@@ -500,10 +500,26 @@ namespace
 
     /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
     /// Mirrors the handler's early returns in the same order so the logged
+    /// reason names the check that actually failed. \a giver is a creature, a
+    /// gameobject or a carried item - the handler resolves all three - so the
+    /// "does not start this quest" wording names the relation of the kind it is
+    /// (an `Item` is an `Object` but not a `WorldObject`, hence the parameter).
+    std::string ExplainAcceptFailure(Player* bot, Object* giver, Quest const* quest)
     {
         if (!giver)
             return "no quest giver object";
         if (!giver->hasQuest(quest->GetQuestId()))
+        {
+            switch (giver->GetTypeId())
+            {
+                case TYPEID_ITEM:
+                    return "item does not start this quest (not ItemSparse.StartQuestID)";
+                case TYPEID_GAMEOBJECT:
+                    return "gameobject does not start this quest (no gameobject_queststarter row)";
+                default:
+                    return "giver does not start this quest (no creature_queststarter row)";
+            }
+        }
         if (!bot->CanInteractWithQuestGiver(giver))
             return "cannot interact with giver (distance, npc flag or state)";
         if (!bot->CanTakeQuest(quest, false))
@@ -1000,6 +1016,8 @@ namespace
     std::string DescribeMissingStarter(uint32 questId)
     {
         return "quest " + std::to_string(questId)
+            + ": no creature_queststarter row, no gameobject_queststarter row and no item whose"
+              " StartQuestID is this quest";
     }
 
     /// The `no_ender` detail, as DescribeMissingStarter for the turn-in side.
@@ -1306,13 +1324,31 @@ namespace
     /// keyed like the creature one and followed one level down through
     /// `reference_loot_template`); loot id -> gameobject comes from the loaded
     /// templates (GetGameObjectLootIdIndex).
+    ///
+    /// \a withoutQuest keeps only the rows the core can roll for a player who is
+    /// *not* on the quest the item starts (`QuestRequired = 0`). An accept step
+    /// looking for the item that starts its quest is in exactly that position -
+    /// and a `QuestRequired = 1` row is skipped for such a player
+    /// (`LootItem::AllowedForPlayer` -> `Player::HasQuestForItem`) - so such a
+    /// row is not a source there. Quest 26296's item 58117 has one loot row and
+    /// it is that one (a chicken-and-egg starter).
+    std::vector<uint32> const& GetItemSourceGameObjects(uint32 itemId, bool withoutQuest = false)
     {
+        static std::unordered_map<uint64, std::vector<uint32>> cache;
 
+        uint64 const key = (uint64(itemId) << 1) | (withoutQuest ? 1 : 0);
+        auto itr = cache.find(key);
         if (itr != cache.end())
             return itr->second;
 
+        std::vector<uint32>& entries = cache[key];
         std::string const id = std::to_string(itemId);
+        std::string sql = "SELECT DISTINCT Entry FROM gameobject_loot_template WHERE ";
+        if (withoutQuest)
+            sql += "QuestRequired = 0 AND ";
+        sql += "((ItemType = 0 AND Item = " + id + ")"
             " OR (ItemType = 1 AND Item IN"
+                " (SELECT Entry FROM reference_loot_template WHERE ItemType = 0 AND Item = " + id + ")))";
 
         if (QueryResult result = WorldDatabase.Query(sql.c_str()))
         {
@@ -1336,7 +1372,9 @@ namespace
     /// Lets the hunt keep a gameobject it already picked without re-running the
     /// 250 yd search every action tick, as IsItemSourceCreature does for the
     /// creature path.
+    bool IsItemSourceGameObject(uint32 itemId, uint32 entry, bool withoutQuest = false)
     {
+        std::vector<uint32> const& entries = GetItemSourceGameObjects(itemId, withoutQuest);
         return std::find(entries.begin(), entries.end(), entry) != entries.end();
     }
 
@@ -1347,10 +1385,12 @@ namespace
     /// The grid search (`WorldObject::FindNearestGameObject`) is the same one the
     /// creature hunt uses and already filters on phase, so a gameobject the bot
     /// cannot see is never picked (roadmap item 10).
+    GameObject* FindItemSourceGameObject(Player* bot, uint32 itemId, float range, bool withoutQuest = false)
     {
         GameObject* nearest = nullptr;
         float nearestDistance = 0.0f;
 
+        for (uint32 entry : GetItemSourceGameObjects(itemId, withoutQuest))
         {
             GameObject* go = bot->FindNearestGameObject(entry, range, true);
             if (!go || !go->InSamePhase(bot))
@@ -1465,17 +1505,32 @@ namespace
     /// is keyed by the *creature difficulty's* LootID rather than by the creature
     /// entry (see Creature::GetLootId), hence the join; reference rows are
     /// followed one level down.
+    ///
+    /// \a withoutQuest keeps only the rows the core can roll for a player who is
+    /// *not* on the quest \a itemId starts (`QuestRequired = 0`, see
+    /// GetItemSourceGameObjects).
+    std::vector<uint32> const& GetItemSourceCreatures(uint32 itemId, bool withoutQuest = false)
     {
+        static std::unordered_map<uint64, std::vector<uint32>> cache;
 
+        uint64 const key = (uint64(itemId) << 1) | (withoutQuest ? 1 : 0);
+        auto itr = cache.find(key);
         if (itr != cache.end())
             return itr->second;
 
+        std::vector<uint32>& entries = cache[key];
         std::string const id = std::to_string(itemId);
+        std::string sql = "SELECT DISTINCT ctd.Entry FROM creature_loot_template clt"
+            " JOIN creature_template_difficulty ctd ON ctd.LootID = clt.Entry WHERE ";
+        if (withoutQuest)
+            sql += "clt.QuestRequired = 0 AND ";
+        sql += "((clt.ItemType = 0 AND clt.Item = " + id + ")"
             " OR (clt.ItemType = 1 AND clt.Item IN"
                 " (SELECT Entry FROM reference_loot_template WHERE ItemType = 0 AND Item = " + id + "))"
             " OR (clt.ItemType = 1 AND clt.Item IN"
                 " (SELECT r1.Entry FROM reference_loot_template r1"
                     " JOIN reference_loot_template r2 ON r2.ItemType = 1 AND r2.Entry = r1.Item"
+                    " WHERE r1.ItemType = 0 AND r2.Item = " + id + ")))";
 
         if (QueryResult result = WorldDatabase.Query(sql.c_str()))
         {
@@ -1486,6 +1541,42 @@ namespace
         }
 
         return entries;
+    }
+
+    /// "item 1357 'Captain Sanders' Treasure Map'" for the diagnostics. An item
+    /// the server does not know cannot be a quest source in the first place, so
+    /// the name is only the readable half.
+    std::string DescribeItem(uint32 itemId)
+    {
+        if (ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId))
+            return "item " + std::to_string(itemId) + " '" + proto->GetDefaultLocaleName() + "'";
+        return "item " + std::to_string(itemId);
+    }
+
+    /// The `no_starter` detail for an item quest source the controller could not
+    /// use. The three ways that happens are different work items, so the row says
+    /// which one it is:
+    ///  * the bot carries the item and the core still refused the accept - the
+    ///    gate `ExplainAcceptFailure` names is the reason;
+    ///  * every loot row for the item needs the quest (`QuestRequired = 1`), so
+    ///    the item can never drop *before* the quest it starts is accepted -
+    ///    quest 26296's item 58117 is exactly that (chicken and egg);
+    ///  * neither loot table hands the item out at all.
+    std::string DescribeItemQuestSource(Player* bot, Quest const* quest, uint32 itemId)
+    {
+        std::string const name = DescribeItem(itemId);
+
+        if (Item* carried = bot->GetItemByEntry(itemId, ItemSearchLocation::Inventory))
+            return name + " starts this quest and the bot carries it, but the core refused the accept ("
+                + ExplainAcceptFailure(bot, carried, quest) + ")";
+
+        if (!GetItemSourceCreatures(itemId).empty() || !GetItemSourceGameObjects(itemId).empty())
+            return name + " is the only thing that starts this quest and the bot does not carry it: its loot"
+                " can only be rolled for a player already on this quest (creature_loot_template /"
+                " gameobject_loot_template QuestRequired = 1), so it can never drop before the quest is taken";
+
+        return name + " is the only thing that starts this quest and the bot does not carry it: "
+            + DescribeMissingDropSource(itemId);
     }
 
     /// Why a creature/gameobject entry is invisible to the bot although the world
@@ -1595,7 +1686,9 @@ namespace
     /// Lets the hunt keep a dropper it already picked without re-running the
     /// 250 yd search every action tick (which would make every bot scan the
     /// grids around it four times a second).
+    bool IsItemSourceCreature(uint32 itemId, uint32 entry, bool withoutQuest = false)
     {
+        std::vector<uint32> const& entries = GetItemSourceCreatures(itemId, withoutQuest);
         return std::find(entries.begin(), entries.end(), entry) != entries.end();
     }
 
@@ -3203,9 +3296,13 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // quest (26215) otherwise left a chain of eight successors re-attempting their
                 // accept step on every pass (~52 ledger hits each).
                 {
+                    // offered at all - no creature starter, no gameobject starter, no item whose
+                    // costs one row and one line.
                     bool const abandoned = state.GivenUpQuests.count(blocking) != 0;
                     bool const unobtainable = bot->GetQuestStatus(blocking) == QUEST_STATUS_NONE
                         && !sBotGuideMgr->GetQuestStarter(blocking)
+                        && !sBotGuideMgr->GetQuestStarterGameObject(blocking)
+                        && !sBotGuideMgr->GetQuestStarterItem(blocking);
 
                     {
                         TC_LOG_INFO("bots", "Bot '{}' skipping quest {} as well: its prerequisite {} {}",
@@ -3238,12 +3335,31 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // Three kinds of source can give a quest: a creature, a gameobject (a wanted
+    // poster, a corpse, a bounty board) and an item (a treasure map - the core's
+    // own `Item::hasQuest` is `GetTemplate()->GetStartQuest() == questId`). They
+    // are tried in that order, each as the fallback of the one before it: the
+    // guide's own npc id and the `creature_queststarter` relation first, then the
+    // `gameobject_queststarter` one, then the item. 840 quests in this world DB
+    // have no creature starter at all and 20 accept steps in the Eastern Kingdoms
+    // guides have only an item - quest 26353 among them - and one quest no bot can
+    // accept blocks everything behind it (the ledger's prereq_missing cascade:
+    // quests 37 -> 45 -> 71 -> 59 in Elwynn).
     uint32 npcId = step.NpcId;
     if (!npcId)
         npcId = state.LastInteractNpcId;
     if (!npcId)
 
     uint32 const goEntry = sBotGuideMgr->GetQuestStarterGameObject(step.QuestId);
+    uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
+
+    // Any npc id is a *guess about this quest* when the quest has no
+    // `creature_queststarter` relation at all: the guide's own `npc_id` is
+    // approximate (the compiler leaves it empty on an item-sourced accept step and
+    // puts the quest's title in `npc_name` - 26353's), and `state.LastInteractNpcId`
+    // is simply the last `talk` leg. Such a guess that is not in range must not
+    // block a gameobject or item source the quest really has; a quest whose giver
+    // is a real creature relation keeps the old behaviour (walk to where it is).
 
     if (npcId)
     {
@@ -3259,17 +3375,80 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
 
+            {
+                DiagStep(bot, state, "giver " + std::to_string(npcId) + " not in range",
+                    DescribeTravelTarget(bot, step));
+                return;
+            }
+
+                + std::string(goEntry ? "gameobject" : "item") + " source instead");
         }
+        else
+        {
+            if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+            {
+                MoveTo(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+                return;
+            }
 
+            // Drive the ordinary quest-giver handler with a synthetic packet (same
+            // trick as the party-invite code) so every core check stays in play.
+            WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
+            packet.QuestGiverGUID = npc->GetGUID();
+            packet.QuestID = int32(step.QuestId);
+            bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(packet);
 
+            if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+            {
+                QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+                TC_LOG_INFO("bots", "Bot '{}' accepted quest {} (quest level {}, bot level {})",
+                    bot->GetName(), step.QuestId, scaling.Level, uint32(bot->GetLevel()));
+                Advance(bot, state);
+                return;
+            }
 
+            // The creature has no relation for this quest (the guide named an
+            // approximate npc, or only a gameobject or an item gives it): try the next
+            // source instead of giving up on the step.
+            if (!goEntry && !itemEntry)
+            {
+                return;
+            }
 
+            DiagStep(bot, state, "creature cannot give this quest (" + ExplainAcceptFailure(bot, npc, quest)
+                + "); using its " + std::string(goEntry ? "gameobject" : "item") + " source instead");
         }
     }
 
     if (goEntry)
     {
+        if (UseGameObjectQuestSource(bot, state, step, goEntry, false))
+            return;
+
+        std::string const detail = DescribeGameObjectQuestSource("gameobject_queststarter", goEntry);
+        DiagStep(bot, state, "gameobject quest source refused: " + detail);
+
+        // The gameobject *is* this quest's starter (its entry came from
+        // `gameobject_queststarter`) and the core still refused the interaction:
+        // that is the defect to record - unless the quest has an item source left
+        // to try, which is the next branch.
+        if (!itemEntry)
         {
+            RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
+                detail + "; " + DescribeTravelTarget(bot, step));
+            Advance(bot, state);
+            return;
+        }
+
+        DiagStep(bot, state, "gameobject quest source refused; using its item source instead");
+    }
+
+    if (itemEntry)
+    {
+        if (!UseItemQuestSource(bot, state, step, itemEntry))
+        {
+            std::string const detail = DescribeItemQuestSource(bot, quest, itemEntry);
+            DiagStep(bot, state, "item quest source unusable: " + detail);
             RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
                 detail + "; " + DescribeTravelTarget(bot, step));
             Advance(bot, state);
@@ -3278,6 +3457,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    DiagStep(bot, state, "no quest giver id (guide named none, world DB has no source of any kind)");
     RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
         DescribeMissingStarter(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
     Advance(bot, state);
@@ -3594,6 +3774,161 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
     }
 
     return false;
+}
+
+bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep const& step, uint32 itemId)
+{
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest || !itemId)
+        return false;
+
+    // Bags first: an item that starts this quest is the source a client
+    // right-clicks, and the accept handler resolves its guid through
+    // TYPEMASK_ITEM -> `Player::GetItemByGuid` (`CanInteractWithQuestGiver` for
+    // an item is only `IsAlive()`). A bot has no client, so the packet a client's
+    // click sends is driven here, exactly as the creature and gameobject sources
+    // do.
+    if (Item* item = bot->GetItemByEntry(itemId, ItemSearchLocation::Inventory))
+    {
+        WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
+        packet.QuestGiverGUID = item->GetGUID();
+        packet.QuestID = int32(step.QuestId);
+        bot->GetSession()->HandleQuestgiverAcceptQuestOpcode(packet);
+
+        if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+        {
+            QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+            TC_LOG_INFO("bots", "Bot '{}' accepted quest {} from item '{}' (entry {}, quest level {}, bot level {})",
+                bot->GetName(), step.QuestId, item->GetTemplate()->GetDefaultLocaleName(), itemId,
+                scaling.Level, uint32(bot->GetLevel()));
+            Advance(bot, state);
+            return true;
+        }
+
+        return false;      // carried, but the core refused: the caller names the gate
+    }
+
+    // Not carried: the item is a hunt, not a defect - the same drop-source
+    // machinery a `collect` step uses, restricted to the rows the core can roll
+    // for a player who is *not* on the quest, which is exactly what an accept step
+    // is (`LootItem::AllowedForPlayer`). A bot kills the dropper; the loot manager
+    // picks the item up, and the next tick of this step finds it in the bags.
+    {
+        Creature* source = nullptr;
+        if (!state.AttackTarget.IsEmpty())
+        {
+            source = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
+            if (source && (!source->IsAlive() || !IsItemSourceCreature(itemId, source->GetEntry(), /*withoutQuest*/ true)))
+                source = nullptr;
+        }
+
+        if (!source)
+
+        if (source)
+        {
+            state.AttackTarget = source->GetGUID();
+            EngageObjectiveCreature(bot, state, source, step.QuestId, itemId, false);
+            return true;
+        }
+
+        // Nothing to kill within the search radius: hunt from the guide's own
+        // point, which is where the compiler says the source is (the `kill` and
+        // `collect` legs of the same guide step carry that coordinate too).
+        if (step.HasCoordinate())
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            {
+                DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
+                    + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
+                    + std::to_string(step.QuestId) + ", walking to the guide point", DescribeTravelTarget(bot, step));
+                return true;
+            }
+        }
+
+        // A dropper whose every spawn is in another phase cannot be seen by the
+        // search: step into that phase, the `collect` hunt's own handling.
+        bool phased = false;
+        for (uint32 entry : GetItemSourceCreatures(itemId, /*withoutQuest*/ true))
+            phased = PhaseBotInto(bot, state, "creature", entry) || phased;
+
+        if (phased)
+            return true;
+
+        if (std::string const phasedDetail = DescribePhasedItemSource(itemId); !phasedDetail.empty())
+            RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
+
+        DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
+            + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
+            + std::to_string(step.QuestId), DescribeTravelTarget(bot, step));
+        return true;       // the hunt goes on from wherever the bot stands
+    }
+
+    // No creature drops it: a gameobject's loot table can hand it out (a chest a
+    // client opens). `LootQuestGameObject` walks to it and empties it with the
+    // loot manager, so the item lands in the bags and the next tick accepts.
+    if (!GetItemSourceGameObjects(itemId, /*withoutQuest*/ true).empty())
+    {
+        GameObject* source = nullptr;
+        if (!state.GameObjectTarget.IsEmpty())
+        {
+            source = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+            if (source && !IsItemSourceGameObject(itemId, source->GetEntry(), /*withoutQuest*/ true))
+                source = nullptr;
+            if (source)
+                if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
+                    source = nullptr;      // already emptied it
+        }
+
+        if (!source)
+            source = FindItemSourceGameObject(bot, itemId, BOT_QUEST_ITEM_SEARCH_RANGE, /*withoutQuest*/ true);
+
+        if (source)
+        {
+            state.GameObjectTarget = source->GetGUID();
+            if (LootQuestGameObject(bot, state, source, step.QuestId, itemId))
+                return true;
+            // The container yielded nothing: carry on with the target cleared, so
+            // the next tick looks for another spawn of the entry.
+        }
+
+        if (step.HasCoordinate())
+        {
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            {
+                DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
+                    + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
+                    + std::to_string(step.QuestId) + ", walking to the guide point", DescribeTravelTarget(bot, step));
+                return true;
+            }
+        }
+
+        bool phased = false;
+        for (uint32 entry : GetItemSourceGameObjects(itemId, /*withoutQuest*/ true))
+            phased = PhaseBotInto(bot, state, "gameobject", entry) || phased;
+
+        if (phased)
+            return true;
+
+        for (uint32 entry : GetItemSourceGameObjects(itemId, /*withoutQuest*/ true))
+            if (std::string const phasedDetail = DescribePhasedGameObject(entry); !phasedDetail.empty())
+            {
+                RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
+                break;
+            }
+
+        DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
+            + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
+            + std::to_string(step.QuestId), DescribeTravelTarget(bot, step));
+        return true;
+    }
+
+    return false;          // an item source no loot table in this world can hand out
 }
 
 {
