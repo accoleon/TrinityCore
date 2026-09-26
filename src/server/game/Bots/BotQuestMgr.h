@@ -205,6 +205,11 @@ private:
         // the framework acknowledges instead of pressing `Use` again.
         uint32 PortalEntry = 0;
         uint32 PortalMap = 0;
+
+        /// Teleport plan (`BotTravelMode::Teleport`): the spell the plan casts, and the map it was
+        /// cast from - a cast that finished without moving the bot must not look like a landing.
+        uint32 TeleportSpellId = 0;
+        uint32 TeleportFromMap = 0;
         bool PlanActionDone = false;
         // The transit plan: the transport (`transports` spawn id = the
         // gameobject guid), the dock it boards at and the dock it steps off at,
@@ -293,6 +298,7 @@ private:
     /// `State::TravelPlan`, and each owns its own movement and hold).
     bool UpdateTaxiPlan(Player* bot, State& state);
     bool UpdatePortalPlan(Player* bot, State& state);
+    bool UpdateTeleportPlan(Player* bot, State& state);
     bool UpdateTransitPlan(Player* bot, State& state);
 
     /// The plan reached its end: clear it and - unless it was a trip to the

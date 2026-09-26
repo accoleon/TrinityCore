@@ -159,6 +159,19 @@ namespace
     /// stuck 4 yd from a mole machine's row, never arriving). `GameObject::Use`
     /// itself checks no distance at all, so this is the whole rule.
     constexpr float PORTAL_USE_RANGE_YD = 10.0f;
+
+// A teleport spell's own price: LibRover charges the same 10 s for a portal, and a
+// cast is the whole trip (there is no source to walk to, unlike a portal).
+constexpr float TELEPORT_PRICE_SECONDS = 10.0f;
+
+// A teleport has to beat the walk by this much before the bot spends it. The cast
+// is cheaper than a flight, but it has a cooldown and a cast time, so the margin
+// matches the portal's.
+constexpr float TELEPORT_EXECUTE_SAVING_SECONDS = 20.0f;
+
+// The landing has to be this much nearer the destination than the bot is, or the
+// bot would spend a cooldown to arrive where it already stands.
+constexpr float TELEPORT_MIN_GAIN_YD = 100.0f;
     /// How far the grid search for the portal's live spawn reaches (yd). The plan
     /// walks the bot to the indexed source first, so this only has to cover the
     /// spawn's own footprint.
@@ -314,8 +327,12 @@ void BotTravelMgr::Load()
     // paths.
     LoadPortals();
     LoadTransit();
+    LoadTeleports();
 
+    TC_LOG_INFO("bots", "BotTravelMgr: 7 travel modes loaded (walk, mount, hearth, taxi, portal, transit, teleport); estimates {}; taxi {}; portal {}; transit {}; teleport {}",
         EstimatesEnabled() ? "enabled" : "disabled", TaxiEnabled() ? "enabled" : "disabled",
+        PortalEnabled() ? "enabled" : "disabled", TransitEnabled() ? "enabled" : "disabled",
+        TeleportEnabled() ? "enabled" : "disabled");
     TC_LOG_INFO("bots", "BotTravelMgr: walk speed from Player::GetSpeed(MOVE_RUN); mount x{} from level {} (+{} s mount-up); hearth spell {} (item {}) cast {} s from {} + {} s Zygor price + walk from the homebind; taxi {} node(s), {} yd/s flight speed + {} s boarding, priced from the core's flight graph",
         MOUNT_SPEED_MULTIPLIER, MOUNT_MIN_LEVEL, MOUNT_UP_SECONDS, HEARTHSTONE_SPELL_ID, HEARTHSTONE_ITEM_ID,
         _hearthCastSeconds, castMs ? "SpellInfo" : "the fallback constant", HEARTH_PRICE_SECONDS,
@@ -325,6 +342,314 @@ void BotTravelMgr::Load()
         _transitRoutes.size(), std::accumulate(_transitRoutes.begin(), _transitRoutes.end(), std::size_t(0),
             [](std::size_t sum, auto const& kv) { return sum + kv.second.Stops.size(); }),
         uint32(TRANSIT_DOCK_MAX_WALK_YD), uint32(TRANSIT_BOARD_RANGE_YD));
+}
+
+void BotTravelMgr::LoadTeleports()
+{
+    _teleports.clear();
+    _teleportSkipReasons.clear();
+
+    // `spell_target_position` names a spell's destination; the spell has to *really*
+    // teleport, the same test the portal index applies to a gameobject's spell: a
+    // TELEPORT_UNITS effect in the slot the row names. Nothing here is per bot -
+    // whether a bot may cast one (it knows the spell, or carries an item whose on-use
+    // spell it is) is decided in PriceTeleport, because a bot's spellbook and bags
+    // are its own.
+    QueryResult result = WorldDatabase.Query(
+        "SELECT ID, EffectIndex, MapID, PositionX, PositionY, PositionZ "
+        "FROM spell_target_position ORDER BY ID, EffectIndex");
+    if (!result)
+    {
+        TC_LOG_INFO("bots", "BotTravelMgr: no spell_target_position rows; no teleport mode");
+        return;
+    }
+
+    uint32 instance = 0;
+    uint32 notATeleporter = 0;
+    uint32 noLanding = 0;
+    uint32 portalSpells = 0;
+
+    do
+    {
+        Field* fields = result->Fetch();
+        uint32 const spellId = fields[0].GetUInt32();
+        int32 const effIndex = fields[1].GetInt32();
+        uint32 const map = fields[2].GetUInt32();
+        float const x = fields[3].GetFloat();
+        float const y = fields[4].GetFloat();
+        float const z = fields[5].GetFloat();
+
+        if (_teleports.count(spellId) || _teleportSkipReasons.count(spellId))
+            continue;                       // one landing per spell is enough
+
+        MapEntry const* mapEntry = sMapStore.LookupEntry(map);
+        if (!mapEntry || mapEntry->Instanceable())
+        {
+            ++instance;                     // a dungeon/raid landing is not world travel
+            _teleportSkipReasons[spellId] = "the landing is instance-bound";
+            continue;
+        }
+
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info)
+        {
+            ++notATeleporter;
+            _teleportSkipReasons[spellId] = "this client has no spell with that id";
+            continue;
+        }
+
+        // The row names the effect slot its destination belongs to. A player teleport spell often
+        // has a single TELEPORT_UNITS effect in slot 0 while the row says 1 (and vice versa), so
+        // the slot is checked first and the spell's own effect list is searched as the fallback -
+        // the spell still has to *really* teleport either way.
+        // The effect has to teleport *the caster*: a `Portal: <city>` spell has the same
+        // TELEPORT_UNITS effect but moves whoever walks into the portal it creates, so casting it
+        // would leave the bot standing where it was. `TargetA` is the caster for a teleport spell
+        // and a destination for a portal one.
+        // A `Portal: <city>` spell carries the same effect but *creates* something (the portal
+        // object) that teleports whoever walks into it, so casting it would leave the bot where it
+        // was. A travel teleport neither creates nor summons anything - that is the structural
+        // difference, and unlike the spell's name it is locale- and data-independent.
+        auto createsSomething = [](SpellEffectInfo const& effect)
+        {
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_SUMMON:
+                case SPELL_EFFECT_SUMMON_OBJECT_WILD:
+                case SPELL_EFFECT_SUMMON_OBJECT_SLOT1:
+                case SPELL_EFFECT_SUMMON_PERSONAL_GAMEOBJECT:
+                case SPELL_EFFECT_TRANS_DOOR:
+                    return true;
+                default:
+                    return false;
+            }
+        };
+
+        bool portalLike = false;
+        for (SpellEffectInfo const& effect : info->GetEffects())
+            if (createsSomething(effect))
+            {
+                portalLike = true;
+                break;
+            }
+
+        // Any TELEPORT_UNITS effect qualifies. Its implicit target is *not* a reliable test: a
+        // travel teleport the client ships ("Dustwallow to Stormwind Teleport", 42710) does not
+        // name the caster as its target, so requiring that filtered real teleports out. Whether a
+        // cast really moves the bot is decided by the plan, which retires a spell that does not
+        // (see MarkTeleportSpellBad) - one wasted cast per spell per session, and no silent
+        // assumption in either direction.
+        auto teleportsSomething = [](SpellEffectInfo const& effect)
+        {
+            return effect.Effect == SPELL_EFFECT_TELEPORT_UNITS;
+        };
+
+        if (portalLike)
+        {
+            ++portalSpells;
+            _teleportSkipReasons[spellId] = "the spell creates an object (a portal for others)";
+            continue;
+        }
+
+        bool teleports = false;
+        if (effIndex >= 0 && uint32(effIndex) < info->GetEffects().size())
+            teleports = teleportsSomething(info->GetEffect(SpellEffIndex(effIndex)));
+
+        if (!teleports)
+            for (SpellEffectInfo const& effect : info->GetEffects())
+                if (teleportsSomething(effect))
+                {
+                    teleports = true;
+                    break;
+                }
+
+        if (!teleports)
+        {
+            ++notATeleporter;
+            _teleportSkipReasons[spellId] = "its effects do not teleport";
+            continue;
+        }
+
+        if (x == 0.0f && y == 0.0f && z == 0.0f)
+        {
+            ++noLanding;                    // a "return" spell with no fixed destination
+            _teleportSkipReasons[spellId] = "the row has no landing coordinates";
+            continue;
+        }
+
+        // `SpellInfo::SpellName` is a `LocalizedString const*` (the spell's name row), so the
+        // name is taken per locale and stored as the engine's own string type.
+        std::string name = info->SpellName ? (*info->SpellName)[LOCALE_enUS] : "";
+        _teleports.emplace(spellId, TeleportSpell{ WorldLocation(map, x, y, z, 0.0f), std::move(name) });
+    }
+    while (result->NextRow());
+
+    TC_LOG_INFO("bots", "BotTravelMgr: {} teleport spell(s) indexed ({} instance-bound, {} have no teleport effect, {} portals, {} without a fixed landing skipped)",
+        _teleports.size(), instance, notATeleporter, portalSpells, noLanding);
+
+    // A few examples with their names: the *ids* are what a test or a condition has to use, and a
+    // spell id that no longer exists in this client is indistinguishable from a non-teleporter
+    // everywhere else (`spell_target_position` keeps rows for spells the client has retired).
+    // The examples prefer spells named "Teleport: ..." (the travel ones a person can recognise);
+    // the rest fill up the list. The *ids* are the point: a test or a condition needs them, and a
+    // spell id the client has retired looks exactly like a non-teleporter everywhere else.
+    std::string examples;
+    uint32 shown = 0;
+    auto append = [&](uint32 spellId, TeleportSpell const& teleport)
+    {
+        if (shown++ == 12)
+            return false;
+
+        examples += (examples.empty() ? "" : ", ") + std::to_string(spellId) + " '" + teleport.Name
+            + "' -> map " + std::to_string(teleport.Dest.GetMapId());
+        return true;
+    };
+
+    for (auto const& [spellId, teleport] : _teleports)
+        if (teleport.Name.rfind("Teleport:", 0) == 0 && !append(spellId, teleport))
+            break;
+
+    for (auto const& [spellId, teleport] : _teleports)
+        if (teleport.Name.rfind("Teleport:", 0) != 0 && !append(spellId, teleport))
+            break;
+
+    if (_teleports.size() > shown)
+        examples += ", ...";
+
+    TC_LOG_INFO("bots", "BotTravelMgr: teleport examples: {}", examples);
+}
+
+BotTravelModeEstimate BotTravelMgr::PriceTeleport(Player* bot, WorldLocation const& dest, float runSpeed, uint32& spellId) const
+{
+    spellId = 0;
+
+    BotTravelModeEstimate mode;
+    if (!TeleportEnabled())
+    {
+        mode.State = BotTravelState::NoTeleport;
+        mode.Note = "teleport mode disabled (Bot.Travel.Teleport = 0)";
+        return mode;
+    }
+
+    if (_teleports.empty())
+    {
+        mode.State = BotTravelState::NoTeleport;
+        mode.Note = "no teleport spells are indexed";
+        return mode;
+    }
+
+    // `BotTravelModeEstimate` defaults to `Ready`, so an unpriced mode has to be
+    // marked unusable explicitly - otherwise it reads as a 0-second trip.
+    mode.State = BotTravelState::NoTeleport;
+
+    // A single hop lands where the spell's data says: a destination on another map is
+    // what the portal and transit modes are for (the route travel drives those).
+    if (dest.GetMapId() != bot->GetMapId())
+    {
+        mode.State = BotTravelState::DifferentMap;
+        mode.Note = "destination is on another map; a teleport lands where its spell says";
+        return mode;
+    }
+
+    // The bot's own teleports: the spells it knows, and the on-use spells of the items
+    // it carries (a Dalaran Hearthstone, a timepiece - the items the guides name).
+    // Both are the same shape from here on: a spell id that is in the index.
+    struct Candidate
+    {
+        uint32 SpellId = 0;
+        float LandingDistance = 0.0f;
+    };
+
+    std::vector<Candidate> candidates;
+    auto considerSpell = [&](uint32 candidateSpellId)
+    {
+        auto itr = _teleports.find(candidateSpellId);
+        if (itr == _teleports.end() || _badTeleports.count(candidateSpellId))
+            return;                       // not indexed, or a cast that never moved the bot
+
+        WorldLocation const& landing = itr->second.Dest;
+        float const fromLanding = Dist2D(landing.GetPositionX(), landing.GetPositionY(),
+            dest.GetPositionX(), dest.GetPositionY());
+        float const fromBot = Dist2D(bot->GetPositionX(), bot->GetPositionY(),
+            dest.GetPositionX(), dest.GetPositionY());
+
+        if (fromLanding + TELEPORT_MIN_GAIN_YD > fromBot)
+            return;                         // no real gain
+
+        candidates.push_back({ candidateSpellId, fromLanding });
+    };
+
+    for (auto const& [candidateSpellId, playerSpell] : bot->GetSpellMap())
+    {
+        if (playerSpell.state == PLAYERSPELL_REMOVED || !playerSpell.active)
+            continue;
+
+        considerSpell(candidateSpellId);
+    }
+
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        if (item)
+            for (ItemEffectEntry const* effect : item->GetEffects())
+                if (effect->TriggerType == ITEM_SPELLTRIGGER_ON_USE)
+                    considerSpell(uint32(effect->SpellID));
+
+        return ItemSearchCallbackResult::Continue;
+    });
+
+    if (candidates.empty())
+    {
+        mode.State = BotTravelState::NoTeleport;
+        mode.Note = "the bot knows no teleport spell and carries no item that casts one towards the destination";
+        // Name a known spell the client has a landing row for and say why it is unusable: without
+        // this, "the bot knows no teleport spell" covers both "it knows none" and "what it knows
+        // was filtered out at load", which are very different to a reader.
+        std::string refused;
+        for (auto const& [knownSpellId, playerSpell] : bot->GetSpellMap())
+            if (auto reason = _teleportSkipReasons.find(knownSpellId); reason != _teleportSkipReasons.end())
+            {
+                refused = " (e.g. its spell " + std::to_string(knownSpellId) + ": " + reason->second + ")";
+                break;
+            }
+
+        TC_LOG_DEBUG("bots", "Bot '{}' teleport price: none of its {} known spell(s) is one of the {} indexed teleport(s) with a landing closer to the destination than it is{}",
+            bot->GetName(), bot->GetSpellMap().size(), _teleports.size(), refused);
+        return mode;
+    }
+
+    // The one that lands closest to the destination wins; its spell still has to be
+    // ready (a teleport is a spell with a cooldown, and some have charges).
+    Candidate const* best = nullptr;
+    for (Candidate const& candidate : candidates)
+        if (!best || candidate.LandingDistance < best->LandingDistance)
+            best = &candidate;
+
+    SpellInfo const* info = sSpellMgr->GetSpellInfo(best->SpellId, DIFFICULTY_NONE);
+    if (!info)
+    {
+        mode.State = BotTravelState::NoTeleport;
+        mode.Note = "the teleport spell has no data";
+        return mode;
+    }
+
+    if (!bot->GetSpellHistory()->IsReady(info))
+    {
+        mode.State = BotTravelState::OnCooldown;
+        mode.Note = "the teleport spell is recharging";
+        return mode;
+    }
+
+    uint32 const castMs = info->CalcCastTime();
+    float const castSeconds = castMs ? float(castMs) / float(IN_MILLISECONDS) : 0.0f;
+    float const walkSeconds = runSpeed > 0.0f ? best->LandingDistance / runSpeed : 0.0f;
+
+    mode.State = BotTravelState::Ready;
+    mode.Seconds = castSeconds + TELEPORT_PRICE_SECONDS + walkSeconds;
+    mode.Note = "teleport '" + _teleports.at(best->SpellId).Name + "' (spell " + std::to_string(best->SpellId)
+        + "), " + std::to_string(uint32(best->LandingDistance)) + " yd from the landing";
+
+    spellId = best->SpellId;
+    return mode;
 }
 
 void BotTravelMgr::LoadPortals()
@@ -994,6 +1319,7 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
     // gameobjects of the bot's map, the docks of the transport routes).
     estimate.Portal = PricePortal(bot, dest, runSpeed, estimate.PortalEntry, estimate.PortalSourceMap);
     estimate.Transit = PriceTransit(bot, dest, runSpeed, estimate.TransitSpawnId, estimate.TransitSourceStop, estimate.TransitDestStop);
+    estimate.Teleport = PriceTeleport(bot, dest, runSpeed, estimate.TeleportSpellId);
 
     return estimate;
 }
@@ -1324,6 +1650,7 @@ BotTravelMode BotTravelMgr::PickTravelMode(BotTravelEstimate const& estimate) co
     consider(BotTravelMode::Hearth, estimate.Hearth, HEARTH_EXECUTE_SAVING_SECONDS);
     consider(BotTravelMode::Portal, estimate.Portal, PORTAL_EXECUTE_SAVING_SECONDS);
     consider(BotTravelMode::Transit, estimate.Transit, TRANSIT_EXECUTE_SAVING_SECONDS);
+    consider(BotTravelMode::Teleport, estimate.Teleport, TELEPORT_EXECUTE_SAVING_SECONDS);
 
     if (best != BotTravelMode::None)
         return best;
@@ -1437,6 +1764,21 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
 bool BotTravelMgr::PortalEnabled() const
 {
     return sConfigMgr->GetBoolDefault("Bot.Travel.Portal", true);
+}
+
+bool BotTravelMgr::TeleportEnabled() const
+{
+    return sConfigMgr->GetBoolDefault("Bot.Travel.Teleport", true);
+}
+
+bool BotTravelMgr::GetTeleportLanding(uint32 spellId, WorldLocation& landing) const
+{
+    auto itr = _teleports.find(spellId);
+    if (itr == _teleports.end())
+        return false;
+
+    landing = itr->second.Dest;
+    return true;
 }
 
 bool BotTravelMgr::TransitEnabled() const
@@ -1952,6 +2294,8 @@ std::string BotTravelEstimate::Describe() const
     return "travel estimate to (" + std::to_string(int32(Destination.GetPositionX())) + ", "
         + std::to_string(int32(Destination.GetPositionY())) + ") map " + std::to_string(Destination.GetMapId()) + ": "
         + FormatMode("walk", Walk) + ", " + FormatMode("mount", Mount) + ", " + FormatMode("hearth", Hearth)
+        + ", " + FormatMode("taxi", Taxi) + ", " + FormatMode("portal", Portal)
+        + ", " + FormatMode("transit", Transit) + ", " + FormatMode("teleport", Teleport);
 }
 
 std::string BotTravelEstimate::ThrottleKey() const
@@ -1962,5 +2306,6 @@ std::string BotTravelEstimate::ThrottleKey() const
         + std::to_string(uint32(Walk.State)) + "|" + std::to_string(uint32(Mount.State)) + "|"
         + std::to_string(uint32(Hearth.State)) + "|" + std::to_string(uint32(Taxi.State)) + "|"
         + std::to_string(uint32(Portal.State)) + "|" + std::to_string(uint32(Transit.State))
+        + "|" + std::to_string(uint32(Teleport.State))
         + (WalkAllowed ? "" : "|nowalk");
 }

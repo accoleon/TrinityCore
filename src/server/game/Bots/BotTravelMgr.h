@@ -45,6 +45,7 @@ enum class BotTravelState : uint8
     MissingMoney,       // taxi: the bot cannot pay the fare
     MissingMount,       // mount: the mount spell's data is not loaded
     NoPortal,           // portal: no portal from the bot's map lands towards the destination
+    NoTeleport,         // teleport: no carried item and no known spell teleports towards the destination
     NoTransit,          // transit: no transport links the bot's map to the destination's
     NotDocked,          // transit: the transport the mode picked is not at the dock (execution)
 };
@@ -61,6 +62,7 @@ enum class BotTravelMode : uint8
     Taxi,       // walk to the flight master, then fly
     Hearth,     // cast the hearthstone
     Portal,     // walk to a portal gameobject and step through it
+    Teleport,   // cast a teleport spell (a carried item's on-use, or a spell the bot knows)
     Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
 };
 
@@ -85,6 +87,7 @@ struct BotTravelEstimate
     BotTravelModeEstimate Hearth;
     BotTravelModeEstimate Taxi;
     BotTravelModeEstimate Portal;
+    BotTravelModeEstimate Teleport;
     BotTravelModeEstimate Transit;
 
     /// False when the caller must not walk to the destination (the guide marks
@@ -106,6 +109,11 @@ struct BotTravelEstimate
     /// both continents - so the pair is the key).
     uint32 PortalEntry = 0;
     uint32 PortalSourceMap = 0;
+
+    /// Teleport plan, only meaningful while `Teleport.IsReady()`: the spell to cast. Its
+    /// destination is the spell's own (a teleport lands where its data says), so no source
+    /// location has to be remembered - unlike the portal, which the bot has to walk to.
+    uint32 TeleportSpellId = 0;
 
     /// Transit plan, only meaningful while `Transit.IsReady()`: the transport
     /// (`transports` spawn id + gameobject entry) and the dock indexes along its
@@ -196,6 +204,15 @@ public:
 
     /// The `Bot.Travel.Portal` gate (the portal executor).
     bool PortalEnabled() const;
+    bool TeleportEnabled() const;
+
+    /// Where a teleport spell lands (false when the spell is not in the index).
+    bool GetTeleportLanding(uint32 spellId, WorldLocation& landing) const;
+
+    /// Forget a teleport spell whose cast did not move the bot: the effect data cannot tell a
+    /// travel teleport from a `Portal: <city>` (which moves whoever walks into the object it
+    /// creates), so the mode learns from what actually happened. Session-scoped.
+    void MarkTeleportSpellBad(uint32 spellId) { _badTeleports.insert(spellId); }
 
     /// The `Bot.Travel.Transit` gate (the ship/zeppelin/tram executor).
     bool TransitEnabled() const;
@@ -370,6 +387,30 @@ private:
         float Speed = 0.0f;
         std::vector<TransitStop> Stops;
     };
+
+    /// Index every teleport spell (`spell_target_position` + a real `TELEPORT_UNITS` effect).
+    /// Which of them a *bot* can use is decided per bot at price time: the spell has to be one it
+    /// knows, or the on-use spell of an item it carries.
+    void LoadTeleports();
+
+    /// Price a teleport towards \a dest. \a spellId is set to the spell the bot would cast.
+    BotTravelModeEstimate PriceTeleport(Player* bot, WorldLocation const& dest, float runSpeed, uint32& spellId) const;
+
+    /// spell id -> where it lands (and its name, for the log line).
+    struct TeleportSpell
+    {
+        WorldLocation Dest;
+        std::string Name;
+    };
+
+    std::unordered_map<uint32, TeleportSpell> _teleports;
+
+    /// Teleport spells that cast without moving the bot (see MarkTeleportSpellBad).
+    std::unordered_set<uint32> _badTeleports;
+
+    /// Why a spell the client has a `spell_target_position` row for is not in `_teleports` - the
+    /// diagnostic behind "the bot knows a teleport spell but the mode says it has none".
+    std::unordered_map<uint32, char const*> _teleportSkipReasons;
 
     void LoadPortals();
     void LoadTransit();

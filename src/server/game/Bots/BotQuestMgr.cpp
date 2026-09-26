@@ -213,6 +213,10 @@ namespace
     /// teleport that fell somewhere else must not read as a finished trip.
     constexpr float PORTAL_ARRIVAL_RANGE_YD = 100.0f;
 
+    /// How close to the spell's own landing the bot has to be before a teleport counts as landed.
+    /// The landing is where the cast puts it, so this only has to absorb the walk it does next.
+    constexpr float TELEPORT_ARRIVAL_RANGE_YD = 60.0f;
+
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
     constexpr uint32 KILL_STEP_TIMEOUT_MS = 240000;
@@ -1992,6 +1996,8 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.TaxiBoarded = false;
     state.PortalEntry = 0;
     state.PortalMap = 0;
+    state.TeleportSpellId = 0;
+    state.TeleportFromMap = 0;
     state.PlanActionDone = false;
     state.TransitGuid = 0;
     state.TransitBoardStop = 0;
@@ -2055,6 +2061,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
         case BotTravelMode::Taxi:    return UpdateTaxiPlan(bot, state);
         case BotTravelMode::Portal:  return UpdatePortalPlan(bot, state);
         case BotTravelMode::Transit: return UpdateTransitPlan(bot, state);
+        case BotTravelMode::Teleport: return UpdateTeleportPlan(bot, state);
         default:
             ClearTravelPlan(state);       // no other mode has a plan
             return false;
@@ -2220,6 +2227,79 @@ bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
         bot->GetName(), state.Step, state.PortalEntry, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
         haveLanding ? landing.GetPositionX() : 0.0f, haveLanding ? landing.GetPositionY() : 0.0f,
         haveLanding ? landing.GetMapId() : 0);
+    ClearTravelPlan(state);
+    return false;
+}
+
+bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
+{
+    if (!state.TeleportSpellId)
+    {
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    if (!state.PlanActionDone)
+    {
+        // Phase 1: the cast. A teleport spell is an ordinary cast, so it needs a
+        // standstill (the movement interrupt flag kills it the moment the caster moves)
+        // and no mount (a mounted player casts nothing at all).
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+        {
+            return true;
+        }
+
+        if (bot->IsMounted())
+            bot->Dismount();
+
+        state.TeleportFromMap = bot->GetMapId();
+        float const fromX = bot->GetPositionX();
+        float const fromY = bot->GetPositionY();
+
+        SpellCastResult const result = bot->CastSpell(bot, state.TeleportSpellId);
+        if (result != SPELL_CAST_OK && !bot->HasUnitState(UNIT_STATE_CASTING) && !bot->IsBeingTeleported())
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} could not cast the teleport spell {} (result {})",
+                bot->GetName(), state.Step, state.TeleportSpellId, uint32(result));
+            ClearTravelPlan(state);
+            return false;
+        }
+
+        state.PlanActionDone = true;
+        state.HasMoveTarget = false;
+        state.TravelPlanLogMs = 0;
+        TC_LOG_INFO("bots", "Bot '{}' step {} casting the teleport spell {} from map {} at ({:.0f}, {:.0f})",
+            bot->GetName(), state.Step, state.TeleportSpellId, state.TeleportFromMap, fromX, fromY);
+        return true;
+    }
+
+    // Phase 2: the cast, then the teleport itself. The framework's own acknowledgement
+    // completes a far teleport (patch 0057), so both states are watched here.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+    {
+        return true;
+    }
+
+    // Landed? The landing is the spell's own, so a cast that finished without moving the
+    // bot (refused, interrupted) must not look like a landing - or the controller would
+    // carry on against coordinates on a map the bot never reached.
+    WorldLocation landing;
+    if (sBotTravelMgr->GetTeleportLanding(state.TeleportSpellId, landing)
+        && landing.GetMapId() == bot->GetMapId()
+        && bot->GetDistance(landing) <= TELEPORT_ARRIVAL_RANGE_YD)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {} took the teleport spell {} and landed on map {} at ({:.0f}, {:.0f})",
+            bot->GetName(), state.Step, state.TeleportSpellId, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY());
+        return FinishTravelPlan(bot, state);
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' step {} the teleport spell {} did not land the bot: it is on map {} at ({:.0f}, {:.0f}), the landing is ({:.0f}, {:.0f}) on map {} - retiring the spell for this session",
+        bot->GetName(), state.Step, state.TeleportSpellId, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        landing.GetPositionX(), landing.GetPositionY(), landing.GetMapId());
+
+    // The spell's data said "teleport" but the bot stayed put (a `Portal: <city>` effect, or a
+    // spell this character cannot really use). The mode learns, so no bot tries it twice.
+    sBotTravelMgr->MarkTeleportSpellBad(state.TeleportSpellId);
     ClearTravelPlan(state);
     return false;
 }
@@ -2483,6 +2563,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
                 bot->GetName(), state.Route->MapId, state.Route->Key,
                 uint32(estimate.Portal.Seconds + 0.5f), estimate.Portal.Note);
         }
+        else if (mode == BotTravelMode::Transit)
         {
             state.TransitGuid = estimate.TransitSpawnId;
             state.TransitBoardStop = estimate.TransitSourceStop;
@@ -2492,6 +2573,14 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by transit: {} s ({})",
                 bot->GetName(), state.Route->MapId, state.Route->Key,
                 uint32(estimate.Transit.Seconds + 0.5f), estimate.Transit.Note);
+        }
+        else
+        {
+            state.TeleportSpellId = estimate.TeleportSpellId;
+            state.TeleportFromMap = 0;
+            TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by teleport: {} s ({})",
+                bot->GetName(), state.Route->MapId, state.Route->Key,
+                uint32(estimate.Teleport.Seconds + 0.5f), estimate.Teleport.Note);
         }
 
         return true;
@@ -2603,6 +2692,21 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
             TC_LOG_INFO("bots", "Bot '{}' step {} travelling by portal: {} s vs walk {} s ({})",
                 bot->GetName(), state.Step, uint32(estimate.Portal.Seconds + 0.5f),
                 uint32(estimate.Walk.Seconds + 0.5f), estimate.Portal.Note);
+            break;
+
+        case BotTravelMode::Teleport:
+            state.TravelPlan = uint8(mode);
+            state.TravelPlanStartedMs = getMSTime();
+            state.TeleportSpellId = estimate.TeleportSpellId;
+            state.TeleportFromMap = 0;
+            state.PlanActionDone = false;
+            state.TravelPlanLogMs = 0;
+            state.HasMoveTarget = false;
+            state.ApproachTarget.Clear();
+            state.ApproachDistance = 0.0f;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by teleport: {} s vs walk {} s ({})",
+                bot->GetName(), state.Step, uint32(estimate.Teleport.Seconds + 0.5f),
+                uint32(estimate.Walk.Seconds + 0.5f), estimate.Teleport.Note);
             break;
 
         case BotTravelMode::Transit:
