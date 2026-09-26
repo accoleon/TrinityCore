@@ -4681,6 +4681,9 @@ Bot.Travel.Estimates = 1
 #                     riding skill and a mount it can actually summon, the same
 #                     thing the client gives a character) and summons whenever
 #                     riding beats walking. A cast is attempted at most once per
+#                     guide step. The taxi, portal and transit executors have
+#                     their own switches below (Bot.Travel.Taxi/Portal/Transit).
+#                     0 keeps bots walking everywhere and only prices the modes.
 #        Default:     1 - (Enabled)
 
 Bot.Travel.Enabled = 1
@@ -4704,6 +4707,47 @@ Bot.Travel.Enabled = 1
 #        Default:     1 - (Enabled)
 
 Bot.Travel.Taxi = 1
+
+#
+#    Bot.Travel.Portal
+#        Description: Use a portal gameobject when it beats walking (BotTravelMgr,
+#                     roadmap item 5). The portal index is built from the world DB
+#                     itself: every spawned gameobject of type SPELLCASTER whose
+#                     spell actually teleports (a `TELEPORT_UNITS` effect with a
+#                     `spell_target_position` row) and whose destination is a world
+#                     map (a dungeon/raid/scenario portal is not travel). The bot
+#                     walks to the nearest such gameobject that lands on the
+#                     destination's map, runs the same `GameObject::Use` a client's
+#                     right-click runs (the gameobject casts its own teleport
+#                     spell) and continues from the landing - including across
+#                     maps, which is what a portal is for. The mode is only chosen
+#                     when its price (walk to the portal + a 10 s portal cost +
+#                     the walk from the landing) beats the walk by more than 20 s,
+#                     or when the walk is not possible at all (a cross-map trip, a
+#                     `|noway` hop). 0 prices the portal but never uses it.
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Portal = 1
+
+#
+#    Bot.Travel.Transit
+#        Description: Ride a boat, zeppelin or tram when it beats walking
+#                     (BotTravelMgr, roadmap item 5). The routes are the core's own
+#                     transports (`transports` table + the transport path the core
+#                     already builds for them); the docks are the path nodes the
+#                     core marks as stops, with the scheduled arrival and departure
+#                     the core computes per segment, so the wait for a boat is
+#                     priced from the transport's own cycle timer. The bot walks to
+#                     the pier, waits there, boards (which makes it a passenger the
+#                     transport repositions every tick - a cross-continent route
+#                     teleports it along, completed by the framework's own
+#                     acknowledgement) and steps off at the landing pier. The mode
+#                     is only chosen when it beats the walk by more than 30 s, or
+#                     when the walk is not possible at all. 0 prices the transit but
+#                     never boards it.
+#        Default:     1 - (Enabled)
+
+Bot.Travel.Transit = 1
 
 #
 #    Bot.Rotation.Enabled

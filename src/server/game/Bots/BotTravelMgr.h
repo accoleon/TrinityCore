@@ -23,8 +23,10 @@
 #include "Position.h"
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 class Player;
+class Transport;
 
 /// Why a candidate travel mode can (not) be used for a destination. Doubles as
 /// the stable part of the guide hook's log throttle: a change of state re-logs
@@ -42,6 +44,9 @@ enum class BotTravelState : uint8
     NoTaxiRoute,        // taxi: no taxi route from there to a node near the destination
     MissingMoney,       // taxi: the bot cannot pay the fare
     MissingMount,       // mount: the mount spell's data is not loaded
+    NoPortal,           // portal: no portal from the bot's map lands towards the destination
+    NoTransit,          // transit: no transport links the bot's map to the destination's
+    NotDocked,          // transit: the transport the mode picked is not at the dock (execution)
 };
 
 /// Which candidate mode the caller should execute. The controller only has to
@@ -55,6 +60,8 @@ enum class BotTravelMode : uint8
     Mount,      // summon the bot's mount and walk there faster
     Taxi,       // walk to the flight master, then fly
     Hearth,     // cast the hearthstone
+    Portal,     // walk to a portal gameobject and step through it
+    Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
 };
 
 /// One priced candidate mode.
@@ -77,6 +84,8 @@ struct BotTravelEstimate
     BotTravelModeEstimate Mount;
     BotTravelModeEstimate Hearth;
     BotTravelModeEstimate Taxi;
+    BotTravelModeEstimate Portal;
+    BotTravelModeEstimate Transit;
 
     /// False when the caller must not walk to the destination (the guide marks
     /// the hop `|noway`: a flight path, a portal or a boat covers it). The walk
@@ -90,6 +99,21 @@ struct BotTravelEstimate
     uint32 TaxiDestNode = 0;
     /// Number of taxi hops the price covers (1 = a direct flight).
     uint32 TaxiHops = 0;
+
+    /// Portal plan, only meaningful while `Portal.IsReady()`: the portal
+    /// gameobject entry the bot walks to and the map its spawn is on (the same
+    /// entry can exist on several maps - e.g. a `Portal to Hellfire Peninsula` in
+    /// both continents - so the pair is the key).
+    uint32 PortalEntry = 0;
+    uint32 PortalSourceMap = 0;
+
+    /// Transit plan, only meaningful while `Transit.IsReady()`: the transport
+    /// (`transports` spawn id + gameobject entry) and the dock indexes along its
+    /// path the bot boards at and disembarks at.
+    uint64 TransitSpawnId = 0;
+    uint32 TransitEntry = 0;
+    uint32 TransitSourceStop = 0;
+    uint32 TransitDestStop = 0;
 
     /// Path length the walk and mount prices were derived from, in yards.
     float PathLength = 0.0f;
@@ -122,6 +146,14 @@ struct BotTravelEstimate
 /// alone.
 ///
 /// The prices come from the core's own data - the bot's `Player::GetSpeed`, the
+/// mmaps path to the destination (`PathGenerator`), the DB2 taxi graph the
+/// flight master's own menu uses, the world DB's portal gameobjects (type 22
+/// casting a teleport spell with a `spell_target_position` row) and the
+/// transport paths the core already builds for ships/zeppelins/trams - so this
+/// compiles no addon data at all. What is deliberately *not* modelled: mage
+/// teleports and teleport items (`useitem`, e.g. the Argent Crusade tabard),
+/// which are spells a bot would have to learn or carry and whose gates the
+/// condition layer does not express yet.
 class TC_GAME_API BotTravelMgr
 {
 public:
@@ -132,10 +164,21 @@ public:
     BotTravelMgr& operator=(BotTravelMgr const&) = delete;
     BotTravelMgr& operator=(BotTravelMgr&&) = delete;
 
+    /// Resolve the mode parameters, build the portal and transit edge indexes
+    /// (world DB + DB2) and log them (called once from BotMgr::Initialize).
     void Load();
 
     bool IsLoaded() const { return _loaded; }
 
+    /// Price walk/mount/hearth/taxi/portal/transit for \a bot heading to \a dest.
+    /// Read-only: moves nothing, casts nothing, uses no taxi, no hearthstone, no
+    /// portal and no boat. Each returned mode reports whether it could be used at
+    /// all and, if so, its travel time in seconds.
+    ///
+    /// \a dest may be on another map than the bot: the modes that cannot cross a
+    /// map (walk, mount, taxi, hearthstone) then report `DifferentMap`, while
+    /// portal and transit - which exist precisely to cross one - are priced
+    /// against the destination map.
     ///
     /// \a walkAllowed = false marks a hop the guide says cannot be walked
     /// (`|noway`): the walk is still priced for comparison, but
@@ -145,10 +188,17 @@ public:
     /// Which mode the caller should use for \a estimate: the cheapest ready
     /// mode that beats the walk by its own margin, or `Walk` when walking is
     /// what the bot would do anyway, or `None` when nothing usable is left (a
+    /// hop that must not be walked with no flight/portal/boat available).
     BotTravelMode PickTravelMode(BotTravelEstimate const& estimate) const;
 
     /// The `Bot.Travel.Taxi` gate (the taxi executor).
     bool TaxiEnabled() const;
+
+    /// The `Bot.Travel.Portal` gate (the portal executor).
+    bool PortalEnabled() const;
+
+    /// The `Bot.Travel.Transit` gate (the ship/zeppelin/tram executor).
+    bool TransitEnabled() const;
 
     /// World position of a taxi node, on the node's own map.
     static bool GetTaxiNodePosition(uint32 nodeId, WorldLocation& pos);
@@ -162,6 +212,77 @@ public:
     /// the flight. Returns false - with \a summary as the reason - when there is
     /// no route, the bot cannot pay, or the core refused the flight.
     bool BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, std::string& summary);
+
+    /// Where a portal's spawn stands (the point the bot walks to) and where the
+    /// teleport lands. The pair (entry, sourceMap) identifies the edge, because
+    /// the same portal entry can be spawned on several maps.
+    bool GetPortalSource(uint32 entry, uint32 map, WorldLocation& pos) const;
+    bool GetPortalDestination(uint32 entry, uint32 map, WorldLocation& pos) const;
+
+    /// How close the bot has to be to a portal to use it (yd): the rule the
+    /// client's own `HandleGameObjectUseOpcode` applies (`IsWithinDistInMap`).
+    static float PortalUseRange();
+
+    /// World position of the *live* spawn of portal entry \a entry nearest the bot
+    /// (a phase-filtered grid search), false when the grid holds none. The plan
+    /// walks here rather than to the indexed world-DB row, because the row can sit
+    /// beside the object the map actually holds.
+    bool GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const;
+
+    /// How far the grid search for a portal's live spawn reaches (yd): the radius
+    /// within which the plan prefers the live gameobject over the indexed row.
+    static float PortalSearchRange();
+
+    /// Horizontal (2D) distance from \a obj to \a pos. The portal walk and its use
+    /// range are measured this way on purpose: a gameobject's world row can sit
+    /// above the ground the bot walks on (a portal on a platform - observed live as
+    /// a bot stuck 4 yd "away" from a mole machine whose row is 4 yd higher than the
+    /// terrain), and walking to a portal is a horizontal act.
+    static float HorizontalDistance(WorldObject const* obj, Position const& pos);
+
+    /// Use the portal \a entry on the bot's map: resolve the nearest live spawn,
+    /// and - if the bot is already in range - run the same `GameObject::Use` a
+    /// client's right-click runs (the gameobject casts its teleport spell, which
+    /// moves the bot and starts the far/near teleport the framework acknowledges
+    /// in `BotMgr::Update`). Returns true when a teleport started, false with the
+    /// reason in \a summary when there is no spawn, the bot is too far, the
+    /// gameobject cannot be interacted with or nothing happened.
+    bool UsePortal(Player* bot, uint32 entry, std::string& summary);
+
+    /// Whether a mode can move \a bot from its current map to \a mapId at all: a
+    /// portal whose spawn is on the bot's map and whose landing is there, or a
+    /// transport route with a dock on each. A structural check that prices
+    /// nothing - the controller asks it before it commits the bot to a cross-map
+    /// guide, so a continent with no way over is refused up front (and recorded in
+    /// the ledger) instead of stranding the bot.
+    bool CanTravelTo(Player* bot, uint32 mapId) const;
+
+    /// A dock of a transport route: where the bot waits for the boat/zeppelin/
+    /// tram to arrive.
+    bool GetTransitDock(uint64 spawnId, uint32 stopIndex, WorldLocation& pos) const;
+
+    /// How close the bot has to be to a dock to board (yd).
+    static float TransitBoardRange();
+
+    /// Whether the transport of \a spawnId is standing at dock \a stopIndex on
+    /// the bot's map right now, with \a docked false when it exists on the map
+    /// but is elsewhere on its route (used for the log, so a bot waiting at a
+    /// dock says why).
+    bool IsTransitAtDock(Player* bot, uint64 spawnId, uint32 stopIndex, bool& docked) const;
+
+    /// Board the transport at \a stopIndex: the bot becomes a passenger and the
+    /// transport carries it (a cross-map route teleports it along, which the
+    /// framework's far-teleport acknowledgement completes). Returns true when the
+    /// bot is a passenger afterwards.
+    bool BoardTransit(Player* bot, uint64 spawnId, uint32 stopIndex, std::string& summary);
+
+    /// Disembark the transport the bot is riding.
+    bool LeaveTransit(Player* bot, uint64 spawnId, std::string& summary);
+
+    /// The transport the bot is riding, as the framework's `Transport` type:
+    /// `WorldObject::GetTransport` hands back the `TransportBase` interface, which
+    /// a *vehicle* also implements, and only a real transport is a boat.
+    static Transport* GetRidingTransport(Player* bot);
 
     /// Give the bot the riding and the ground mount a level-10 character has in
     /// retail (the client teaches Apprentice Riding at 10, and every account owns
@@ -207,6 +328,80 @@ private:
     BotTravelMgr() = default;
     ~BotTravelMgr() = default;
 
+    /// One portal edge: a `gameobject_template` of type `SPELLCASTER` whose spell
+    /// teleports to a `spell_target_position` row, at a spawn in the world DB.
+    struct PortalEdge
+    {
+        uint32 Entry = 0;           // gameobject_template entry (the spawn key)
+        uint32 SourceMap = 0;
+        WorldLocation Source;       // the spawn position (the point to walk to)
+        WorldLocation Dest;         // `spell_target_position`
+        uint32 SpellId = 0;
+        std::string Name;           // gameobject_template.name, for the log
+    };
+
+    /// One dock of a transport's path (a `TaxiPathNode` with the STOP flag).
+    struct TransitStop
+    {
+        uint32 Index = 0;           // position along the path node list (the key)
+        uint32 MapId = 0;
+        WorldLocation Pos;
+        /// Scheduled arrival and departure inside the transport's cycle, in
+        /// milliseconds (accumulated over the path legs, exactly the timestamps
+        /// `TransportTemplate::Segments` carries), and 0 when the leg data could
+        /// not be mapped - the wait is then priced conservatively.
+        uint32 ArrivalMs = 0;
+        uint32 DepartureMs = 0;
+        bool HasTimestamp = false;
+        /// Time the transport spends getting here from the previous stop, in
+        /// seconds (path length at the transport's own speed plus the scheduled
+        /// waits). 0 for the first stop of the route.
+        float RideSeconds = 0.0f;
+    };
+
+    /// One transport route (a `transports` row): the ship/zeppelin/tram and its
+    /// docks, in path order.
+    struct TransitRoute
+    {
+        uint64 SpawnId = 0;
+        uint32 Entry = 0;
+        std::string Name;
+        float PeriodSeconds = 0.0f;
+        float Speed = 0.0f;
+        std::vector<TransitStop> Stops;
+    };
+
+    void LoadPortals();
+    void LoadTransit();
+
+    /// Price the portal mode for \a bot heading to \a dest: the cheapest portal
+    /// whose spawn the bot can walk to and whose landing is on the destination's
+    /// map. Fills \a entry / \a sourceMap with the chosen edge.
+    BotTravelModeEstimate PricePortal(Player* bot, WorldLocation const& dest, float runSpeed,
+        uint32& entry, uint32& sourceMap) const;
+
+    /// Price the transit mode (boat/zeppelin/tram) for \a bot heading to \a dest:
+    /// the cheapest (pier, wait, ride, landing) combination over the transport
+    /// routes that touch both maps.
+    BotTravelModeEstimate PriceTransit(Player* bot, WorldLocation const& dest, float runSpeed,
+        uint64& spawnId, uint32& sourceStop, uint32& destStop) const;
+
+    /// Time the transport spends sailing from the pier at \a board to the pier at
+    /// \a land (indexes into `TransitRoute::Stops`), wrapping around its cycle
+    /// when the landing pier comes first on the path.
+    static float RideSeconds(TransitRoute const& route, std::size_t board, std::size_t land);
+
+    /// The live transport of \a spawnId if it is in the world on \a bot's map
+    /// right now (a transport exists as an object on every map of its path but
+    /// only the one it is currently on is in the world), else null.
+    Transport* GetLiveTransport(Player* bot, uint64 spawnId) const;
+
+    /// Seconds until the transport at \a route stands at stop \a stopIndex, from
+    /// the live transport's own cycle timer. When the transport is on its other
+    /// map the wait cannot be known, so half the cycle is used and \a estimated
+    /// says so.
+    float EstimateDockWait(Player* bot, TransitRoute const& route, TransitStop const& stop, bool& estimated) const;
+
     /// Length of the navmesh path from (\a srcX, \a srcY, \a srcZ) to \a dest, in
     /// yards, measured on the bot's map by the core's own `PathGenerator` (the
     /// same one the movement generators use). Falls back to the great-circle
@@ -218,6 +413,15 @@ private:
     /// Cast time of the hearthstone spell in seconds, from `SpellInfo` when the
     /// spell is there and `HEARTH_CAST_SECONDS` otherwise.
     float _hearthCastSeconds = 10.0f;
+
+    /// The portal edges, indexed by the map their spawn is on (the map the bot
+    /// must be standing on to use them).
+    std::vector<PortalEdge> _portals;
+    std::unordered_map<uint32, std::vector<PortalEdge const*>> _portalsBySourceMap;
+
+    /// The transport routes, indexed by their `transports` spawn id (what
+    /// `Map::GetTransport` needs) and by entry (for the load log).
+    std::unordered_map<uint64, TransitRoute> _transitRoutes;
 
     /// The mount entry whose capability set \a bot passes right now, as a summon
     /// spell id (`0` = none found yet). The exact lookup the summoning aura
