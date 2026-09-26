@@ -2591,6 +2591,7 @@ public:
         }
 
         target->CastChromieTimeSpell(int32(*expansionId));
+        target->OfferChromieTimeIntroQuest(int32(*expansionId));
         handler->PSendSysMessage("%s is now in Chromie Time %u - %s.", target->GetName().c_str(), *expansionId,
             Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(*expansionId)->ExpansionMask)));
         return true;

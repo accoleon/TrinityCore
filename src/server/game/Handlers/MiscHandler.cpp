@@ -1265,6 +1265,7 @@ void WorldSession::HandleChromieTimeSelectExpansion(WorldPackets::Misc::ChromieT
         return;
 
     player->CastChromieTimeSpell(expansionId);
+    player->OfferChromieTimeIntroQuest(expansionId);
 
     player->SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
 }
