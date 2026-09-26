@@ -31,6 +31,7 @@
 #include "DisableMgr.h"
 #include "DynamicObject.h"
 #include "GameObject.h"
+#include "GossipDef.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
@@ -38,6 +39,7 @@
 #include "Loot.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
+#include "NPCPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
@@ -176,6 +178,24 @@ namespace
 
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
+
+    // Paid gossip interaction (CreditGossipObjective). The NPC is looked for
+    // around the objective step's own guide point, which is what makes the match
+    // specific: the guide's step is "talk to the homeless around this area", and a
+    // priced gossip option anywhere else on the map (towns have a few: pet healers,
+    // talent masters, the Darkmoon Faire) is not this quest's interaction.
+    constexpr float BOT_PAID_GOSSIP_RANGE = 60.0f;
+
+    // One paid attempt per this interval. The credit is a chance per attempt and
+    // every attempt pays the option's own price, so the retry is throttled instead
+    // of running on all four action ticks a second.
+    constexpr uint32 BOT_PAID_GOSSIP_RETRY_MS = 1000;
+
+    // Give the step up after this many paid attempts that credited nothing: a
+    // priced option that is not the quest's interaction at all (a false match)
+    // must not spend the whole step budget in copper. A refused bribe is one
+    // attempt in five, so twelve leaves four clues far inside the budget.
+    constexpr uint32 BOT_PAID_GOSSIP_MAX_ATTEMPTS = 12;
 
     // Travel-mode estimates (patch 0043): how often a `goto` step re-prices its
     // candidate modes. An estimate runs one (or two) mmaps path queries, so it is
@@ -1491,6 +1511,110 @@ namespace
         return false;
     }
 
+    /// True when the world spawns \a entry anywhere (any map, any phase) - the
+    /// test that separates a kill objective the bot can hunt from a credit
+    /// placeholder. Resolved from `world.creature` and cached for the process
+    /// lifetime, like the item drop sources (the spawn table does not change while
+    /// the server runs).
+    bool CreatureEntryIsSpawned(uint32 entry)
+    {
+        static std::unordered_map<uint32, bool> cache;
+
+        auto itr = cache.find(entry);
+        if (itr != cache.end())
+            return itr->second;
+
+        bool spawned = false;
+        std::string const sql = "SELECT 1 FROM creature WHERE id = " + std::to_string(entry) + " LIMIT 1";
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+            spawned = true;
+
+        cache[entry] = spawned;
+        return spawned;
+    }
+
+    /// The incomplete MONSTER objectives of \a questId whose creature entry the
+    /// world never spawns. The core credits such an objective by *entry*
+    /// (`Player::KilledMonsterCredit` -> `UpdateQuestObjectiveProgress`), so
+    /// nothing can be killed for it and the client's interaction is the only thing
+    /// that delivers it. Quest 26209's four "Clue #N obtained" rows are the case in
+    /// this data: they name the info creatures 42414-42417, none of which has a
+    /// spawn in any table, and the homeless NPCs' priced gossip option credits them
+    /// (local_sql_fixes/world/2026_09_26_02_world_quest_26209.sql).
+    std::vector<uint32> GetSpawnlessMonsterObjectives(Player* bot, uint32 questId)
+    {
+        std::vector<uint32> entries;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return entries;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+                continue;
+            if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                continue;
+            if (objective.ObjectID <= 0)
+                continue;
+
+            uint32 const entry = uint32(objective.ObjectID);
+            if (CreatureEntryIsSpawned(entry))
+                continue;
+
+            entries.push_back(entry);
+        }
+
+        return entries;
+    }
+
+    /// True when \a creature's gossip menu - the one this *bot* would be shown,
+    /// conditions included - has an option that costs money. A priced option is the
+    /// shape of a "pay for the interaction" objective; only 22 exist in this
+    /// dataset's whole `gossip_menu_option`.
+    bool CreatureHasPricedGossipOption(Player* bot, Creature* creature)
+    {
+        uint32 const menuId = bot->GetGossipMenuForSource(creature);
+        if (!menuId)
+            return false;
+
+        for (auto const& [_, item] : sObjectMgr->GetGossipMenuItemsMapBounds(menuId))
+            if (item.BoxMoney > 0 && item.Conditions.Meets(bot, creature))
+                return true;
+
+        return false;
+    }
+
+    /// The nearest creature the bot can open a gossip window on that has a priced
+    /// option - the NPC a paid objective belongs to. The priced option itself is
+    /// re-read from the menu the bot is actually offered before it is selected, so
+    /// this search only has to be close enough; nullptr when none stands within
+    /// BOT_PAID_GOSSIP_RANGE.
+    Creature* FindPaidGossipNpc(Player* bot)
+    {
+        std::list<Creature*> creatures;
+        bot->GetCreatureListWithOptionsInGrid(creatures, BOT_PAID_GOSSIP_RANGE, FindCreatureOptions());
+
+        Creature* nearest = nullptr;
+        float nearestDistance = 0.0f;
+        for (Creature* creature : creatures)
+        {
+            if (!creature->IsAlive() || !creature->IsGossip())
+                continue;
+            if (!CreatureHasPricedGossipOption(bot, creature))
+                continue;
+
+            float const distance = bot->GetDistance(creature);
+            if (!nearest || distance < nearestDistance)
+            {
+                nearest = creature;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
     /// The first ITEM objective of \a questId that the bot has not collected
     /// yet, as its item id. Item objectives are only credited by *having* the
     /// item, so an uncollected one means the bot still has to loot the drop.
@@ -2283,6 +2407,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.ObjectiveCreditStalled = false;
+    state.PaidGossipAttempts = 0;
+    state.LastPaidGossipMs = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -4120,6 +4246,120 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
     return true;
 }
 
+bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || !step.HasCoordinate() || state.ObjectiveCreditStalled)
+        return false;
+
+    if (state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+
+    // Only for an objective the world cannot deliver by killing: a MONSTER row
+    // whose creature entry has no spawn anywhere is a credit placeholder (see
+    // GetSpawnlessMonsterObjectives).
+    if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
+        return false;
+
+    // The paid interaction belongs to the step's own guide point, so wait for the
+    // step's own walk to get there first: that is what keeps the search below from
+    // matching a priced gossip option in some town on the other side of the map.
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        return false;
+
+    Creature* npc = FindPaidGossipNpc(bot);
+    if (!npc)
+    {
+        DiagStep(bot, state, "no gossip NPC with a priced option within "
+            + std::to_string(uint32(BOT_PAID_GOSSIP_RANGE)) + " yd of the objective point for quest "
+            + std::to_string(step.QuestId));
+        return false;
+    }
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry "
+            + std::to_string(npc->GetEntry()) + ") to pay for quest " + std::to_string(step.QuestId));
+        return true;
+    }
+
+    // One paid attempt per interval; a bribe that buys nothing is retried.
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+
+    // Open the gossip window the way a client does (CMSG_TALK_TO_GOSSIP is this
+    // client's gossip-open opcode - Opcodes.cpp:1113 - and the handler reads the
+    // Legacy `NPC::Hello` form), and read the menu the bot was actually offered:
+    // the option to select is the one that costs money.
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    GossipMenuItem const* paid = nullptr;
+    for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+        if (item.BoxMoney > 0 && (!paid || item.BoxMoney < paid->BoxMoney))
+            paid = &item;
+
+    if (!paid)
+    {
+        state.ObjectiveCreditStalled = true;
+        DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") offers no priced gossip option for quest " + std::to_string(step.QuestId));
+        return false;
+    }
+
+    // Copy what the select needs: the handler may re-prepare (and so clear) the
+    // menu, which would leave the pointer above dangling.
+    int32 const optionId = paid->GossipOptionID;
+    uint64 const cost = paid->BoxMoney;
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+
+    // The core refuses an unaffordable option itself (Player::OnGossipSelect ->
+    // HasEnoughMoney), so do not walk the bot into that every tick: give the step
+    // up instead.
+    if (bot->GetMoney() < cost)
+    {
+        state.ObjectiveCreditStalled = true;
+        DiagStep(bot, state, "cannot afford the " + std::to_string(cost) + " copper gossip option of '"
+            + npc->GetName() + "' for quest " + std::to_string(step.QuestId));
+        return false;
+    }
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+
+    // The faithful path: the same select a client sends, through the same handler,
+    // so the NPC's own script credits whatever the data grants the option - and the
+    // core takes the money itself (Player::OnGossipSelect).
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = optionId;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
+    {
+        // Expected: the clue is a chance per attempt, so this is a bribe that
+        // bought nothing (or the objective is sequenced) - the next attempt is due
+        // after the retry interval, and the attempt budget is what ends the step.
+        DiagStep(bot, state, "paid '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ", " + std::to_string(cost) + " copper) and quest " + std::to_string(step.QuestId)
+            + " credited nothing (attempt " + std::to_string(state.PaidGossipAttempts) + "/"
+            + std::to_string(BOT_PAID_GOSSIP_MAX_ATTEMPTS) + ")");
+        return true;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' paid '{}' (entry {}, {} copper) for quest {}: objective total {} -> {}",
+        bot->GetName(), npc->GetName(), npc->GetEntry(), cost, step.QuestId, before,
+        GetQuestObjectiveTotal(bot, step.QuestId));
+    return true;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
@@ -4583,6 +4823,14 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // dispatch below credits it too; an objective/complete step that carries the
     // quest credits it here.
     if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
+        return;
+
+    // A MONSTER objective the world never spawns is a *credit placeholder*: there
+    // is no creature to hunt, and what credits it instead is an interaction at the
+    // step's own point - quest 26209's four "Clue #N obtained" rows are credited by
+    // the homeless NPCs the guide tells the player to click, one clue per 2-copper
+    // gossip option.
+    if (CreditGossipObjective(bot, state, step))
         return;
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
