@@ -42,6 +42,18 @@
 --   fixed                  : triage bookkeeping (a fixed row stays as history);
 --                            the writer never changes it, so a row that comes
 --                            back after being fixed is visible by its last_seen.
+--                            Reserved for a defect that is *actually* fixed: a
+--                            shipped code or data fix removed the mechanism that
+--                            produced it (so the row can be cleaned up later).
+--   Decision               : the *triage state* of a row (added 2026_09_26_03),
+--                            'undecided' until someone judges it:
+--                            not_a_defect / bot_gap / data_gap / route_artifact
+--                            / needs_recheck / wont_fix. BotMgr::
+--                            IsKnownProblemDecision owns the vocabulary and
+--                            `.bots problems decide <questId> <reason> <value>`
+--                            sets it; the writer never changes it. `fixed` and
+--                            `Decision` are independent: a row can be fixed with
+--                            a decision left for the history (`undecided`).
 --
 -- Loaded into memory once by BotMgr::LoadBotProblems (CHAR_SEL_BOT_PROBLEMS) and
 -- written by BotMgr::RecordQuestProblem (CHAR_UPS_BOT_PROBLEM): the first
@@ -64,6 +76,7 @@ CREATE TABLE IF NOT EXISTS `bot_problematic_quests`
     `first_seen` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_seen` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `fixed` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    `Decision` VARCHAR(32) NOT NULL DEFAULT 'undecided',
     PRIMARY KEY (`quest_id`, `reason`, `race`, `class`),
     KEY `idx_last_seen` (`last_seen`),
     KEY `idx_fixed` (`fixed`)

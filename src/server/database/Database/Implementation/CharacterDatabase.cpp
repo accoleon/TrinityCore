@@ -879,6 +879,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_GEAR_STAT_MAP, "SELECT stat_key, source, item_mod_type FROM bot_gear_stat_map", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GEAR_ITEMTYPE_MAP, "SELECT item_key, item_class, item_subclass, inventory_type FROM bot_gear_itemtype_map", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPD_BOT_PROBLEM_FIXED, "UPDATE bot_problematic_quests SET fixed = 1 WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
+    // The triage state of an open defect: `Decision` answers "what did an
+    // operator conclude about this row", while `fixed` answers "did a shipped fix
+    // remove it" - a decision leaves `fixed` alone.
+    PrepareStatement(CHAR_UPD_BOT_PROBLEM_DECISION, "UPDATE bot_problematic_quests SET `Decision` = ? WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
     // for the bot (1 = keep it online, 0 = parked), which keeps an explicit

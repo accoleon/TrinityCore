@@ -1120,6 +1120,7 @@ std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)
             problem.Occurrences = fields[7].GetUInt32();
             problem.FirstSeen   = fields[8].GetString();
             problem.LastSeen    = fields[9].GetString();
+            problem.Decision    = fields[10].GetString();
             problems.push_back(std::move(problem));
         } while (result->NextRow());
     }
@@ -1152,6 +1153,91 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
 
     TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') marked fixed", questId, reason);
+    return true;
+}
+
+std::vector<std::string_view> const& BotMgr::GetProblemDecisions()
+{
+    // The ledger's triage vocabulary. `undecided` must stay first and keep its
+    // spelling: it is the column default in 2026_09_25_03_characters.sql and the
+    // added column (2026_09_26_03_characters_bot_problem_decision.sql), which
+    // documents what each state means. `fixed` is deliberately not a decision -
+    // it is the separate "a shipped fix removed this defect" flag.
+    static std::vector<std::string_view> const decisions =
+    {
+        "undecided",       // not judged yet (the column default)
+        "not_a_defect",    // the row records correct controller behaviour
+        "bot_gap",         // our controller/core code is what blocks the quest
+        "data_gap",        // the world database has no way to run it
+        "route_artifact",  // the guide reaches ahead of the content's own order
+        "needs_recheck",   // seen but not judged; re-verify before acting
+        "wont_fix",        // understood, deliberately not fixed in this dataset
+    };
+    return decisions;
+}
+
+bool BotMgr::IsKnownProblemDecision(std::string_view decision)
+{
+    for (std::string_view known : GetProblemDecisions())
+        if (StringEqualI(decision, known))
+            return true;
+
+    return false;
+}
+
+std::string BotMgr::GetProblemDecisionNames()
+{
+    std::string names;
+    for (std::string_view known : GetProblemDecisions())
+    {
+        if (!names.empty())
+            names += ", ";
+        names += known;
+    }
+
+    return names;
+}
+
+bool BotMgr::SetQuestProblemDecision(uint32 questId, std::string const& reason,
+    std::string_view decision, std::string& error)
+{
+    std::string canonical;
+    for (std::string_view known : GetProblemDecisions())
+    {
+        if (StringEqualI(decision, known))
+        {
+            canonical = std::string(known);
+            break;
+        }
+    }
+
+    if (canonical.empty())
+    {
+        error = Trinity::StringFormat("Unknown decision '{}' for quest {} / reason '{}'. Known decisions: {}.",
+            decision, questId, reason, GetProblemDecisionNames());
+        return false;
+    }
+
+    CharacterDatabasePreparedStatement* exists = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEM_EXISTS);
+    exists->setUInt32(0, questId);
+    exists->setString(1, reason);
+    if (!CharacterDatabase.Query(exists))
+    {
+        error = Trinity::StringFormat("No ledger row for quest {} / reason '{}'.", questId, reason);
+        return false;
+    }
+
+    CharacterDatabasePreparedStatement* update = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_PROBLEM_DECISION);
+    update->setString(0, canonical);
+    update->setUInt32(1, questId);
+    update->setString(2, reason);
+    // Blocking execute, like MarkQuestProblemFixed: the caller is a command that
+    // reports the result, so the next read has to see the new value. `fixed` is
+    // not touched, and neither is the in-memory known set: a decision changes what
+    // an operator concluded, not whether the defect has been seen before.
+    CharacterDatabase.DirectExecute(update);
+
+    TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') is now '{}'", questId, reason, canonical);
     return true;
 }
 

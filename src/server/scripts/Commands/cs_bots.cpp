@@ -483,7 +483,13 @@ public:
 
     /// `.bots problems [open|fixed] [<limit>]` — list the quest-defect ledger
     /// (the work list of quests the server cannot run for a bot).
+    /// `.bots problems fix <questId> <reason>` — mark one defect as fixed (a
+    /// shipped fix removed it; the row stays as history).
+    /// `.bots problems decide <questId> <reason> <decision>` — record what an
+    /// operator concluded about an open defect (BotMgr's vocabulary), which is
+    /// independent of `fixed`.
     static bool HandleBotsProblemsCommand(ChatHandler* handler, Optional<std::string_view> what,
+        Optional<uint32> number, Optional<std::string_view> reason, Optional<std::string_view> decision)
     {
         // Rows read for one command; the ledger is small (tens of rows).
         constexpr uint32 MAX_PROBLEM_ROWS = 200;
@@ -510,6 +516,29 @@ public:
             return true;
         }
 
+        if (what && StringEqualI(*what, "decide"))
+        {
+            if (!number || !reason || !decision)
+            {
+                handler->SendSysMessage("Usage: .bots problems decide <questId> <reason> <decision>");
+                handler->PSendSysMessage("Decisions: %s.", BotMgr::GetProblemDecisionNames().c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            std::string error;
+            if (!sBotMgr->SetQuestProblemDecision(*number, std::string(*reason), *decision, error))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            handler->PSendSysMessage("Quest defect (quest %u, reason '%s') is now '%.*s' (fixed is unchanged).",
+                *number, std::string(*reason).c_str(), int(decision->size()), decision->data());
+            return true;
+        }
+
         bool showFixed = false;
         Optional<uint32> limit = number;
         if (what)
@@ -523,6 +552,7 @@ public:
                 limit = ParseProblemLimit(*what);
                 if (!limit)
                 {
+                    handler->SendSysMessage("Usage: .bots problems [open|fixed] [<limit>] | .bots problems fix <questId> <reason> | .bots problems decide <questId> <reason> <decision>");
                     handler->SetSentErrorMessage(true);
                     return false;
                 }
@@ -552,6 +582,9 @@ public:
             if (detail.size() > 80)
                 detail = detail.substr(0, 77) + "...";
 
+            handler->PSendSysMessage("| %-8u | %-20.20s | %-13.13s | %2u | %2u | %5u | %s | %s",
+                problem.QuestId, problem.Reason.c_str(), problem.Decision.c_str(), uint32(problem.Race),
+                uint32(problem.BotClass), problem.Occurrences, problem.LastSeen.c_str(), detail.c_str());
         }
 
         // Per-reason summary over the rows that were read, so the biggest gaps
@@ -570,6 +603,18 @@ public:
                 entry.first, entry.second.first, entry.second.second);
 
         handler->PSendSysMessage("By reason: %s", summary.c_str());
+
+        // What an operator has concluded about the rows that were read: an
+        // `undecided` count is the honest size of the untriaged backlog.
+        std::map<std::string, uint32> byDecision;
+        for (BotQuestProblem const& problem : problems)
+            ++byDecision[problem.Decision];
+
+        std::string decisions;
+        for (auto const& entry : byDecision)
+            decisions += Trinity::StringFormat("{}{} {}", decisions.empty() ? "" : "; ", entry.first, entry.second);
+
+        handler->PSendSysMessage("By decision: %s", decisions.c_str());
         return true;
     }
 
