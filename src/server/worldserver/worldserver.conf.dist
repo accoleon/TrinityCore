@@ -4777,6 +4777,17 @@ Bot.Travel.Portal = 1
 Bot.Travel.Transit = 1
 
 #
+#     Bot.Travel.Teleport
+#        Use a teleport spell when it beats walking (patch 0070): a spell the bot
+#        knows, or the on-use spell of an item it carries (a Dalaran Hearthstone, a
+#        timepiece - the items the guides name), whose landing is on the destination's
+#        map and nearer to it than the bot is. Chosen when it beats the walk by more
+#        than 20 s. 0 prices the teleport but never casts it.
+#        Default: 1
+#
+Bot.Travel.Teleport = 1
+
+#
 #    Bot.Rotation.Enabled
 #        Description: Execute the bot's class ability rotation in combat. The
 #        Default:     1 - (Enabled)
