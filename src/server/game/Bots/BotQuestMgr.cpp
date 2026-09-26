@@ -3411,8 +3411,19 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
 
     if (bot->GetVictim() != target)
     {
+        // `GetLevel()` is the spawn's own level (the shared health pool's), while
+        // `GetLevelForTarget(bot)` is the level this bot's client is shown and the one the core
+        // uses for the bot's combat, XP and aggro: with per-viewer content tuning the two differ,
+        // and printing only the spawn level is what made item 45 look like a combat bug.
+        uint32 const spawnLevel = uint32(target->GetLevel());
+        uint32 const botLevelForTarget = uint32(target->GetLevelForTarget(bot));
+
         if (isKillObjective)
+            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {})",
+                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()));
         else
+            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}) for item {} of quest {}",
+                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), itemId, questId);
 
         // A mounted player cannot start an attack at all: `Unit::Attack` returns
         // false while `IsMounted()` ("player cannot attack in mount state"), and

@@ -32,6 +32,7 @@ EndScriptData */
 #include "ChatCommand.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "Formulas.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
@@ -43,6 +44,7 @@ EndScriptData */
 #include "WorldSession.h"
 #include <algorithm>
 #include <charconv>
+#include <cstring>
 #include <map>
 
 using namespace Trinity::ChatCommands;
@@ -108,6 +110,88 @@ namespace
         return std::max(terrain->GetStaticHeight(PhasingHandler::GetEmptyPhaseShift(), mapId, x, y, MAX_HEIGHT),
             terrain->GetWaterLevel(PhasingHandler::GetEmptyPhaseShift(), mapId, x, y));
     }
+
+    /// One line per (bot, creature) pair of `.bots scaling`: the level this bot's client is told
+    /// for that spawn and every player-facing number the core derives from it *for this bot*.
+    /// `Trinity::XP::Gain` is the same helper `KillRewarder` pays the killing blow with.
+    void PrintViewerScalingContext(ChatHandler* handler, Player* bot, Creature* creature)
+    {
+        std::span<uint32 const> conditionalFlags = bot->m_playerData->CtrOptions->ConditionalFlags;
+        uint32 const timelineId = bot->m_activePlayerData->UiChromieTimeExpansionID;
+
+        std::string timeline("off");
+        if (UIChromieTimeExpansionInfoEntry const* entry = timelineId ? sUIChromieTimeExpansionInfoStore.LookupEntry(timelineId) : nullptr)
+        {
+            timeline = Trinity::StringFormat("{} (record {}, mask 0x{:X})",
+                Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)), timelineId, uint32(entry->ExpansionMask));
+        }
+
+        handler->PSendSysMessage("  '%s' level %u, Chromie Time %s, flags[0] %u, sees the spawn: %s, attacking it: %s",
+            bot->GetName().c_str(), uint32(bot->GetLevel()), timeline.c_str(),
+            conditionalFlags.empty() ? 0u : conditionalFlags[0],
+            bot->HaveAtClient(creature) ? "yes" : "no", bot->GetVictim() == creature ? "yes" : "no");
+
+        // Every player-facing number below comes out of the core's own per-target path:
+        // GetLevelForTarget clamps the viewer's level into the *viewer's* band, the multipliers
+        // scale the creature's health/damage/armor against it, and XP::BaseGain is the level part
+        // of Trinity::XP::Gain (which KillRewarder pays with on the killing blow; its kill-damage
+        // modifier is 0 here because this creature has not been damaged yet).
+        handler->PSendSysMessage("    spawn tuning %d -> viewer tuning %u, band [%d..%d] -> level %u, hp x%.3f, dmg x%.3f, armor x%.3f, base kill XP %u",
+            creature->GetContentTuning(),
+            sDB2Manager.GetRedirectedContentTuningId(uint32(creature->GetContentTuning()), conditionalFlags),
+            creature->GetScalingLevelMinFor(bot), creature->GetScalingLevelMaxFor(bot), uint32(creature->GetLevelForTarget(bot)),
+            creature->GetHealthMultiplierForTarget(bot), creature->GetDamageMultiplierForTarget(bot), creature->GetArmorMultiplierForTarget(bot),
+            Trinity::XP::BaseGain(uint8(bot->GetLevel()), uint8(creature->GetLevelForTarget(bot))));
+    }
+
+    /// The payload this viewer's client receives for the fields it draws a scalable creature's
+    /// level from, through the production serializer
+    /// (`Creature::WriteUnitDataUpdateForViewer` -> `UF::UnitData::WriteUpdate`). The change mask
+    /// is forced to those five fields so the dump is identical on every call; two viewers of one
+    /// spawn must produce different bytes. The payload starts with the update field mask
+    /// (1 byte blocks mask + 4 bytes per set block) followed by the fields in bit order.
+    void DumpViewerScalingBlock(ChatHandler* handler, Player* bot, Creature* creature)
+    {
+        UF::UnitData::Mask mask;
+        mask.Set(32); // "block 1 is present" - the mask the generated serializer gates the
+                      // fields of one block on (bits 0, 32, 64, ... are block markers, not fields)
+        mask.Set(40); // UF::UnitData::Level
+        mask.Set(41); // UF::UnitData::EffectiveLevel
+        mask.Set(43); // UF::UnitData::ScalingLevelMin
+        mask.Set(44); // UF::UnitData::ScalingLevelMax
+        mask.Set(45); // UF::UnitData::ScalingLevelDelta
+
+        ByteBuffer payload;
+        creature->WriteUnitDataUpdateForViewer(mask, payload, bot);
+
+        payload.rpos(0);
+        std::vector<uint8> bytes(payload.wpos());
+        payload.read(bytes.data(), bytes.size());
+
+        std::size_t offset = 0;
+        int32 fields[5] = {};
+        if (!bytes.empty())
+        {
+            uint8 const blocksMask = bytes[offset++];
+            for (uint32 block = 0; block < 8; ++block)
+                if (blocksMask & (1u << block))
+                    offset += 4;
+
+            for (std::size_t i = 0; i < 5 && offset + sizeof(int32) <= bytes.size(); ++i, offset += sizeof(int32))
+                std::memcpy(&fields[i], bytes.data() + offset, sizeof(int32));
+
+            // WriteBits emits the 32-bit block mask most significant byte first; the fields
+            // themselves are appended little endian, as every other integer in the buffer.
+        }
+
+        std::string hex;
+        for (uint8 byte : bytes)
+            hex += Trinity::StringFormat("{:02x} ", byte);
+
+        handler->PSendSysMessage("  block for '%s' (%u bytes): %s", bot->GetName().c_str(), uint32(bytes.size()), hex.c_str());
+        handler->PSendSysMessage("    decoded: Level %d, EffectiveLevel %d, ScalingLevelMin %d, ScalingLevelMax %d, ScalingLevelDelta %d",
+            fields[0], fields[1], fields[2], fields[3], fields[4]);
+    }
 }
 
 class bots_commandscript : public CommandScript
@@ -135,6 +219,7 @@ public:
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
+            { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -805,6 +890,57 @@ public:
         return true;
     }
 
+
+    /// `.bots scaling <viewerBot> <otherBot> <creature entry>` - the per-viewer scaling of *one*
+    /// spawn, for the two named bots (ideally of different levels and/or different Timewalking
+    /// campaigns). The creature is the nearest spawn of that entry to the first bot. Roadmap item
+    /// 45's diagnostic: the spawn level, the band and the level each viewer is given, the numbers
+    /// the core derives from it for that viewer, and the update block each viewer's client gets.
+    static bool HandleBotsScalingCommand(ChatHandler* handler, std::string_view viewerName, std::string_view otherName, uint32 entry)
+    {
+        Player* viewer = ObjectAccessor::FindConnectedPlayerByName(std::string(viewerName));
+        if (!viewer)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(viewerName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* other = ObjectAccessor::FindConnectedPlayerByName(std::string(otherName));
+        if (!other)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(otherName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Creature* creature = viewer->FindNearestCreatureWithOptions(100.0f, { .CreatureId = entry });
+        if (!creature)
+        {
+            handler->PSendSysMessage("No creature %u within 100 yd of '%s'.", entry, viewer->GetName().c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (other->GetMap() != creature->GetMap())
+        {
+            handler->PSendSysMessage("Bot '%s' is on map %u, the creature on map %u: both viewers must be able to see the same spawn.",
+                other->GetName().c_str(), other->GetMapId(), creature->GetMapId());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("Creature '%s' (entry %u, guid %s): spawn level %u, content tuning %d of the spawn, and per viewer:",
+            creature->GetName().c_str(), creature->GetEntry(), creature->GetGUID().ToString().c_str(),
+            uint32(creature->GetLevel()), creature->GetContentTuning());
+
+        PrintViewerScalingContext(handler, viewer, creature);
+        DumpViewerScalingBlock(handler, viewer, creature);
+        PrintViewerScalingContext(handler, other, creature);
+        DumpViewerScalingBlock(handler, other, creature);
+
+        return true;
+    }
 
     /// `.bots save [<botname>]` - flush the character row now. The row is written
     /// on a ~90 s periodic save, on logout and on `.saveall`, so a DB read taken

@@ -3149,6 +3149,10 @@ void Creature::ApplyLevelScaling()
 
 void Creature::ApplyLevelScaling(int32 contentTuningId, int32 scalingLevelDelta)
 {
+    // The band a viewer resolves is derived from the tuning and the viewer's flags; a new tuning
+    // (spawn, respawn, difficulty change) invalidates every cached entry.
+    _viewerScalingLevels.clear();
+
     if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(contentTuningId, {}))
     {
         SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::ScalingLevelMin), levels->MinLevel);
@@ -3220,15 +3224,20 @@ uint8 Creature::GetLevelForTarget(WorldObject const* target) const
         // between UNIT_FIELD_SCALING_LEVEL_MIN and UNIT_FIELD_SCALING_LEVEL_MAX
         if (HasScalableLevels())
         {
-            int32 scalingLevelMin = m_unitData->ScalingLevelMin;
-            int32 scalingLevelMax = m_unitData->ScalingLevelMax;
+            Player const* playerTarget = target->ToPlayer();
+
+            // The band is the *viewer's*: retail resolves the spawn's content tuning with that
+            // player's own CtrOptions flags, so a player inside a Timewalking campaign and one
+            // outside it get different bands (and therefore different levels) for the same spawn.
+            int32 scalingLevelMin = playerTarget ? GetScalingLevelMinFor(playerTarget) : m_unitData->ScalingLevelMin;
+            int32 scalingLevelMax = playerTarget ? GetScalingLevelMaxFor(playerTarget) : m_unitData->ScalingLevelMax;
             int32 scalingLevelDelta = m_unitData->ScalingLevelDelta;
             uint8 scalingFactionGroup = m_unitData->ScalingFactionGroup;
             int32 targetLevel = unitTarget->GetEffectiveLevel();
 
             int32 targetLevelDelta = 0;
 
-            if (Player const* playerTarget = target->ToPlayer())
+            if (playerTarget)
             {
                 if (scalingFactionGroup && sFactionTemplateStore.AssertEntry(sChrRacesStore.AssertEntry(playerTarget->GetRace())->FactionID)->FactionGroup != scalingFactionGroup)
                     scalingLevelMin = scalingLevelMax;
@@ -3244,6 +3253,31 @@ uint8 Creature::GetLevelForTarget(WorldObject const* target) const
     }
 
     return Unit::GetLevelForTarget(target);
+}
+
+std::pair<int32, int32> const& Creature::GetViewerScalingLevels(Player const* viewer) const
+{
+    // A creature has one content tuning, but the *viewer's* CtrOptions flags may redirect it to a
+    // different (per-timeline) record - that is what ConditionalContentTuning is for. The spawn's
+    // own update fields (the tuning resolved without flags) are the fallback for a tuning id the
+    // DB2 has no record for.
+    uint32 contentTuningId = m_unitData->ContentTuningID;
+    if (viewer)
+        contentTuningId = sDB2Manager.GetRedirectedContentTuningId(contentTuningId, viewer->m_playerData->CtrOptions->ConditionalFlags);
+
+    auto itr = std::find_if(_viewerScalingLevels.begin(), _viewerScalingLevels.end(),
+        [contentTuningId](std::pair<uint32, std::pair<int32, int32>> const& entry) { return entry.first == contentTuningId; });
+
+    if (itr == _viewerScalingLevels.end())
+    {
+        std::pair<int32, int32> levels(m_unitData->ScalingLevelMin, m_unitData->ScalingLevelMax);
+        if (Optional<ContentTuningLevels> tuningLevels = sDB2Manager.GetContentTuningData(contentTuningId, {}))
+            levels = { tuningLevels->MinLevel, tuningLevels->MaxLevel };
+
+        itr = _viewerScalingLevels.emplace(itr, contentTuningId, levels);
+    }
+
+    return itr->second;
 }
 
 std::string const& Creature::GetAIName() const
@@ -4022,6 +4056,13 @@ void Creature::BuildValuesUpdateForPlayerWithMask(UpdateData* data, UF::ObjectDa
     buffer.put<uint32>(sizePos, buffer.wpos() - sizePos - 4);
 
     data->AddUpdateBlock();
+}
+
+void Creature::WriteUnitDataUpdateForViewer(UF::UnitData::Mask const& mask, ByteBuffer& data, Player const* viewer) const
+{
+    UF::UnitData::Mask filteredMask = mask;
+    UF::UnitData::FilterDisallowedFieldsMaskForFlag(filteredMask, GetUpdateFieldFlagsFor(viewer));
+    m_unitData->WriteUpdate(filteredMask, data, viewer, this, true);
 }
 
 void Creature::ValuesUpdateForPlayerWithMaskSender::operator()(Player const* player) const
