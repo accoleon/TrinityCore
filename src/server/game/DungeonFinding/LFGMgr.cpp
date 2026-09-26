@@ -1031,8 +1031,12 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
         if (Player* player = ObjectAccessor::FindPlayer(*it))
             TeleportPlayer(player, false);
 
-    // Update group info
-    grp->SendUpdate();
+    // Update group info. The teleport above drops a member whose teleport was refused
+    // (TeleportPlayer rolls it out of the group), and removing the member that leaves
+    // only one in an LFG group disbands and deletes the group - so look it up again
+    // instead of using the pointer taken before the loop.
+    if (Group* updatedGroup = sGroupMgr->GetGroupByGUID(gguid))
+        updatedGroup->SendUpdate();
 }
 
 uint32 LFGMgr::AddProposal(LfgProposal& proposal)
@@ -1468,7 +1472,26 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
 
     if (error != LFG_TELEPORT_RESULT_NONE)
+    {
         player->GetSession()->SendLfgTeleportError(error);
+
+        // The state is set *before* this teleport: MakeNewGroup put the group in
+        // LFG_STATE_DUNGEON and UpdateProposal did the same for every member, so a
+        // member whose TeleportTo returned false is counted as being in a dungeon it
+        // never entered - nothing teleports it again, and the queue managers only
+        // pick up members in LFG_STATE_NONE. TeleportTo's refusals are silent (a
+        // coordinate it rejects, a map the player cannot enter, a teleport already
+        // in flight, a battleground map), so name what was observed first, then roll
+        // the member back the way the core rolls a member out of a dungeon run
+        // (LFGGroupScript::OnRemoveMember: LeaveLfg -> LFG_STATE_NONE and the group's
+        // own player list) and out of the group - the state the normal join path
+        // starts from, so it can be queued and teleported again.
+        TC_LOG_DEBUG("lfg.teleport", "Player {} was refused the teleport into dungeon {} (map {}): it is on map {} "
+            player->GetName(), dungeon->id, dungeon->map, player->GetMapId(), player->GetPositionX(),
+            player->GetPositionY(), player->GetPositionZ(), uint32(player->GetTeleportState()),
+            player->IsInWorld(), error);
+
+    }
 
     TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported in to map {} "
         "(x: {}, y: {}, z: {}) Result: {}", player->GetName(), dungeon->map,
