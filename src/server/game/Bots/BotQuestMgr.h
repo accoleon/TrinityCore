@@ -128,6 +128,14 @@ private:
         // turn-in as usual. Cleared by Advance.
         bool ObjectiveCreditStalled = false;
 
+        // Paid gossip interaction (quest 26209's clue hobos). A bribe that buys
+        // nothing is *expected* - the clue is a chance per attempt - so the
+        // attempts are counted and throttled instead of the first one marking the
+        // step stalled, and the count is what eventually gives up on a step whose
+        // priced option credits nothing at all. Cleared by Advance.
+        uint32 PaidGossipAttempts = 0;
+        uint32 LastPaidGossipMs = 0;
+
         // Quests this route session has decided to move past: a step burned its whole budget
         // without any credit and the ledger recorded a *structural* reason (the objective has no
         // creditable source in this data, its drop source does not exist, its trigger rows are
@@ -488,6 +496,29 @@ private:
     /// when \a questId has no incomplete TALKTO objective or the NPC is not in
     /// range, so the caller carries on with the step.
     bool CreditTalkToObjective(Player* bot, State& state, uint32 questId);
+
+    /// Credit an incomplete MONSTER objective of \a step's quest that the world
+    /// never spawns - a credit placeholder, so there is nothing to kill and the
+    /// client's *interaction* is what delivers it - by paying the gossip option of
+    /// an NPC standing at the step's own guide point. Quest 26209's four
+    /// "Clue #N obtained" rows are the case in this data: their ObjectIDs
+    /// (42414-42417) are the "Furlbrow Murder Info" creatures, which have no spawn
+    /// at all, and the homeless NPCs around the Jansen Stead credit one of them per
+    /// 2-copper bribe (menu 11635 option 1 - the guide's own
+    /// `|gossip 38008`).
+    ///
+    /// The interaction is the two packets a client sends - CMSG_TALK_TO_GOSSIP, then
+    /// CMSG_GOSSIP_SELECT_OPTION for the menu's priced option - so the NPC's own
+    /// script credits whatever the data grants and the core itself takes the money
+    /// (`Player::OnGossipSelect` -> `ModifyMoney`). One clue per successful bribe is
+    /// the data's business; a bribe that credits nothing is retried, because the
+    /// quest is explicitly a chance per attempt.
+    ///
+    /// @return true while the bot is handling the objective (walking to the NPC, or
+    /// crediting it), false when \a step's quest has no spawn-less MONSTER
+    /// objective, the bot is not at the step's guide point, or no gossip NPC with a
+    /// priced option stands there - so the caller carries on with the step.
+    bool CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step);
 
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
