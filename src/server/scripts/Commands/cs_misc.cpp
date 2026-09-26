@@ -2577,6 +2577,7 @@ public:
 
         if (*arg == "off" || *arg == "0")
         {
+            target->CastChromieTimeSpell(0);
             handler->PSendSysMessage("%s left Chromie Time.", target->GetName().c_str());
             return true;
         }
@@ -2589,6 +2590,7 @@ public:
             return false;
         }
 
+        target->CastChromieTimeSpell(int32(*expansionId));
         handler->PSendSysMessage("%s is now in Chromie Time %u - %s.", target->GetName().c_str(), *expansionId,
             Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(*expansionId)->ExpansionMask)));
         return true;

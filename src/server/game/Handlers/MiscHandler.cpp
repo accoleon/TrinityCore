@@ -1251,6 +1251,7 @@ void WorldSession::HandleChromieTimeSelectExpansion(WorldPackets::Misc::ChromieT
     // (still inside the 70..80 scaling band) can leave the timeline.
     if (expansionId == 0)
     {
+        player->CastChromieTimeSpell(0);
         player->SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
         return;
     }
@@ -1263,6 +1264,7 @@ void WorldSession::HandleChromieTimeSelectExpansion(WorldPackets::Misc::ChromieT
     if (!entry)
         return;
 
+    player->CastChromieTimeSpell(expansionId);
 
     player->SendDirectMessage(WorldPackets::Misc::ChromieTimeSelectExpansionSuccess().Write());
 }

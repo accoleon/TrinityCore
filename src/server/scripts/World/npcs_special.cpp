@@ -2129,6 +2129,7 @@ struct npc_chromie_timewalking : public ScriptedAI
 
         // Leaving the timeline is the plain "return to the present" gossip option; the
         // timeline *selection* arrives as CMSG_CHROMIE_TIME_SELECT_EXPANSION instead.
+        player->CastChromieTimeSpell(0);
         CloseGossipMenuFor(player);
         return true;
     }
