@@ -531,6 +531,44 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
     BuildPointPath(startPoint, endPoint);
 }
 
+// Drop near-coincident consecutive points (< 0.1y). The smooth-path walker and the chase
+// shortening below can emit two points within rounding distance of each other (typically at an
+// off-mesh entry, or where the shortened endpoint lands on its predecessor); a sub-0.1y INTERIOR
+// segment makes MoveSplineInitArgs::_checkPathLengths() reject the ENTIRE spline, so
+// MoveSplineInit::Launch() silently returns 0 and the unit never moves -- the root cause of units
+// (bots, creatures and vehicles) left motionless on the path they were handed (roadmap item 57;
+// patches 0032 and 0072 work around the symptom). The endpoints are always preserved, so the true
+// start and destination are never dropped, and a 2-point path is never collapsed
+// (_checkPathLengths only inspects paths with more than two points).
+void PathGenerator::RemoveNearCoincidentPathPoints()
+{
+    if (_pathPoints.size() <= 2)
+        return;
+
+    // In-place compaction: no allocation, this is a per-path, fleet-hot code path. Keep point 0,
+    // skip interior points coincident with the last kept point, always keep the final point.
+    size_t w = 1;
+    for (size_t r = 1; r < _pathPoints.size(); ++r)
+    {
+        bool const isLast = (r + 1 == _pathPoints.size());
+        if (!isLast && (_pathPoints[r] - _pathPoints[w - 1]).squaredLength() < 0.01f)
+            continue;
+
+        _pathPoints[w++] = _pathPoints[r];
+    }
+
+    // If the kept endpoint collapsed onto its predecessor, drop the predecessor instead
+    // (preserve the true destination).
+    if (w >= 3 && (_pathPoints[w - 1] - _pathPoints[w - 2]).squaredLength() < 0.01f)
+    {
+        _pathPoints[w - 2] = _pathPoints[w - 1];
+        --w;
+    }
+
+    if (w >= 2 && w < _pathPoints.size())
+        _pathPoints.resize(w);
+}
+
 void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoint)
 {
     float pathPoints[MAX_POINT_PATH_LENGTH*VERTEX_SIZE];
@@ -621,6 +659,15 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
 
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
     }
+
+    // Drop near-coincident consecutive points so MoveSplineInitArgs::_checkPathLengths() accepts
+    // the spline (see RemoveNearCoincidentPathPoints). This is the only site that builds a path
+    // with more than two points, so the dedupe covers the complete path and the INCOMPLETE
+    // (partial-corridor) one alike, and it sits after the forced-destination override above so
+    // that override cannot reintroduce a sub-0.1y tail either. The endpoint itself is never
+    // dropped, so the walked destination is unchanged (roadmap item 57).
+    RemoveNearCoincidentPathPoints();
+    pointCount = uint32(_pathPoints.size());
 
     TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath path type {} size {} poly-size {}", _type, pointCount, _polyLength);
 }
@@ -1032,6 +1079,15 @@ void PathGenerator::ShortenPathUntilDist(G3D::Vector3 const& target, float dist)
     //   ... settle for a guesstimate since i'm not confident in doing trig on every chase motion tick...
     // (@todo review this)
     _pathPoints[i] += (_pathPoints[i - 1] - _pathPoints[i]).direction() * (dist - (_pathPoints[i] - target).length());
+    // The shortened endpoint can land within <0.1y of its predecessor when the "too far" vertex
+    // [i-1] sits right at the `dist` boundary (the move amount is then ~= the whole last
+    // segment). A sub-0.1y final segment makes MoveSplineInitArgs::_checkPathLengths() reject the
+    // WHOLE spline, so the unit never moves -- the root cause of units wedged mid-chase and
+    // during an approach (roadmap item 57, the reason patches 0032 and 0072 exist). Drop the
+    // collapsed endpoint and keep its predecessor as the path end (still >= 2 points; a 2-point
+    // path is never affected, _checkPathLengths only inspects longer ones).
+    if (i >= 2 && (_pathPoints[i] - _pathPoints[i - 1]).squaredLength() < 0.01f)
+        --i;
     _pathPoints.resize(i+1);
 }
 
