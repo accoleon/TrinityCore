@@ -339,7 +339,9 @@ class TC_GAME_API LFGMgr
         void FinishDungeon(ObjectGuid gguid, uint32 dungeonId, Map const* currMap);
         /// Loads rewards for random dungeons
         void LoadRewards();
-        /// Loads dungeons from dbc and adds teleport coords
+        /// Loads dungeons from dbc and adds teleport coords (a row whose target is not on a real
+        /// map, or is outside the map bounds, is logged and ignored - the dungeon falls back to its
+        /// areatrigger instead)
         void LoadLFGDungeons();
 
         // Multiple files
