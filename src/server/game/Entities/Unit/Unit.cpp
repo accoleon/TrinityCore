@@ -12829,7 +12829,14 @@ bool Unit::HandleSpellClick(Unit* clicker, int8 seatId, uint32 spellId, TriggerC
             if (!spellClickInfo)
                 TC_LOG_ERROR("sql.sql", "RideSpell {} specified in vehicle_accessory or vehicle_template_accessory is not a valid vehicle enter aura!", spellId);
             else
-                TC_LOG_ERROR("sql.sql", "Spell {} specified in npc_spellclick_spells is not a valid vehicle enter aura!", spellId);
+                // Not an error for npc_spellclick_spells: a *passenger* mount is configured exactly that way on
+                // purpose. `Vehicle::InstallAccessory` boards accessories through this call, and when the row's
+                // spell carries a control-vehicle aura the client draws the passenger as a mounted NPC standing on
+                // the ground beside the vehicle; pointing the row at a spell without one makes this call a no-op
+                // and leaves the boarding to the passenger's own AI (`SMART_ACTION_ENTER_VEHICLE`), which places it
+                // correctly. The call therefore fails on every summon of a working passenger mount, so this is
+                // debug-level information, not a defect - see AGENTS.md, *Passenger mounts (vendor passengers)*.
+                TC_LOG_DEBUG("sql.sql", "Spell {} specified in npc_spellclick_spells is not a valid vehicle enter aura (fine for a vehicle accessory - the passenger boards through its own AI)!", spellId);
             return false;
         }
 
