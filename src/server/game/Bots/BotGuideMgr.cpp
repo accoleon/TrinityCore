@@ -189,10 +189,14 @@ void BotGuideMgr::Load()
 
 }
 
+void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 {
     CharacterDatabasePreparedStatement* stepStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEPS);
     stepStmt->setString(0, route.Source);
     stepStmt->setString(1, route.Key);
+    std::string const factionName = (faction == 2) ? "Horde" : "Alliance";
+    stepStmt->setUInt8(2, faction);
+    stepStmt->setString(3, factionName);
 
     if (PreparedQueryResult stepResult = CharacterDatabase.Query(stepStmt))
     {
@@ -262,10 +266,16 @@ void BotGuideMgr::Load()
     }
 }
 
+BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::string const& key, uint8 faction)
 {
     if (key.empty())
         return nullptr;
 
+    // One route per (key, faction): both factions' copies of a zone can share a
+    // key, and each copy carries its own step order (see `FactionOf`).
+    std::string const cacheKey = Trinity::StringFormat("{}\x1f{}", key, faction);
+
+    auto itr = _routeIndex.find(cacheKey);
     if (itr != _routeIndex.end())
         return &_routes[itr->second];
 
@@ -273,20 +283,27 @@ void BotGuideMgr::Load()
     route.Source = source;
     route.Key = key;
 
+    LoadRouteSteps(route, faction);
     if (route.Steps.empty())
         return nullptr;
 
     std::size_t const index = _routes.size();
+    _routeIndex.emplace(cacheKey, index);
     _routes.push_back(std::move(route));
 
+    TC_LOG_INFO("bots", "Bot guide chain loaded '{}' ({}): {} step(s){}",
+        key, source, uint32(_routes[index].Steps.size()),
+        faction == 0 ? "" : Trinity::StringFormat(" (faction {} only)", faction == 1 ? "Alliance" : "Horde"));
     return &_routes[index];
 }
 
+BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey, uint8 faction)
 {
     auto itr = _nextGuide.find(currentKey);
     if (itr == _nextGuide.end() || itr->second.empty())
         return nullptr;
 
+    return LoadRoute("zygor", itr->second, faction);
 }
 
 bool BotGuideMgr::ResolveRouteCoordinate(BotGuideStep const& step, float& x, float& y) const
@@ -321,6 +338,7 @@ bool BotGuideMgr::ResolveRouteCoordinate(BotGuideStep const& step, float& x, flo
 
 BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey)
 {
+    BotGuideRoute const* next = GetNextRouteRaw(currentKey, FactionOf(bot));
     if (!next || !bot)
         return next;
 
@@ -349,7 +367,17 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     return next;
 }
 
+BotGuideRoute const* BotGuideMgr::GetRouteByKey(std::string const& key, uint8 faction)
 {
+    return LoadRoute("zygor", key, faction);
+}
+
+uint8 BotGuideMgr::FactionOf(Player const* bot)
+{
+    if (!bot)
+        return 0;
+
+    return bot->GetTeam() == ALLIANCE ? 1 : 2;
 }
 
 BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
@@ -361,6 +389,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
     uint8 const botClass = bot->GetClass();
     uint16 const level = bot->GetLevel();
     uint32 const mapId = bot->GetMapId();
+    uint8 const faction = FactionOf(bot);
 
     // Prefer a candidate whose content is on the map the bot is standing on. A
     // guide from another continent is a trip (the route travel: portal/boat/taxi),
@@ -394,6 +423,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
             // Loading the winner costs one query. A guide whose registration is
             // empty (no steps - `Shadowmoon Valley (TBC)` is one) is not a route, so
             // the next candidate gets its turn.
+            if (BotGuideRoute const* route = LoadRoute(candidate.Source, candidate.Key, faction))
                 return route;
         }
     }

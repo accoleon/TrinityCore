@@ -199,6 +199,19 @@ public:
     /// names, because it travels to that guide's continent instead of being
     /// re-routed onto the bot's own map. Returns nullptr when there is no
     /// successor or its steps are not imported.
+    BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
+
+    /// 1 = Alliance, 2 = Horde, 0 = no bot (no faction filter). The compiled
+    /// guides of one key often carry *both* factions' copies of the same zone -
+    /// Zygor registers "Northern Stranglethorn (10-70)" in the Alliance and in
+    /// the Horde levelling file, and each copy has its own step order. Loading a
+    /// route is per faction on purpose: the two copies' rows share one
+    /// `step_order` space, so an unfiltered load interleaves them and a
+    /// successor's `accept` can land *before* its prerequisite's `turnin` (the
+    /// live route did: "accept 188" at route step 200, "turnin 186" at 204 - and
+    /// a bot that walks that order can never take 188, because the accept step
+    /// of 187 it needs is already behind its cursor).
+    static uint8 FactionOf(Player const* bot);
 
     /// Resolve a step's zone coordinate to world XY **without** a map context, so
     /// a guide whose content is on another map than the bot's can be located (the
@@ -212,6 +225,7 @@ public:
     /// the route it names. Returns nullptr when no guide with that key exists,
     /// so the caller falls back to SelectRoute() instead of resuming into a
     /// route that has no steps.
+    BotGuideRoute const* GetRouteByKey(std::string const& key, uint8 faction = 0);
 
     bool IsLoaded() const { return _loaded; }
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
@@ -227,7 +241,14 @@ private:
     /// rows, the same store ResolveCoordinate goes through). 0 = unknown.
     uint32 FindZoneMapId(std::string const& zone) const;
 
+    /// Fill \a route with the rows of `bot_guide_step` for its source/key that
+    /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
+    void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
 
+    /// Load (or return the already-loaded) route for \a key and \a faction: the
+    /// cache is per (key, faction), because the same key can hold both factions'
+    /// copies of a zone (see `FactionOf`).
+    BotGuideRoute const* LoadRoute(std::string const& source, std::string const& key, uint8 faction = 0);
 
     /// In the loader's own order (`priority DESC, id ASC`): the most advanced band
     /// first, the hand-authored race starter guides first of all.
@@ -236,6 +257,8 @@ private:
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
     std::deque<BotGuideRoute> _routes;
+    /// guide key + faction -> index into _routes (one route per (key, faction):
+    /// the same key can carry both factions' copies of a zone).
     std::map<std::string, std::size_t> _routeIndex;
     /// guide key -> Zygor `next` guide key.
     std::map<std::string, std::string> _nextGuide;
