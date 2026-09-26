@@ -1998,6 +1998,115 @@ namespace
         return std::find(entries.begin(), entries.end(), entry) != entries.end();
     }
 
+    /// The creatures whose death credits \a creditEntry: the entry itself when the
+    /// world spawns it, plus every template whose `KillCredit1` / `KillCredit2` names
+    /// it, most-spawned first.
+    ///
+    /// A MONSTER objective's ObjectID is often a *credit* entry the world never spawns
+    /// - "Skullsplitter Troll" (43024), "Splinter Fist Ogre Proxy Kill Credit" (43754),
+    /// "Raven Hill Ghoul Kill Credit" (44032) - because the credit arrives with the
+    /// death of the real creatures, which name it in `KillCredit1`
+    /// (`Player::KilledMonster` credits every `KillCredit` of the corpse). A hunt for
+    /// such an objective therefore has to be a hunt for those templates, and a step
+    /// that names no creature of its own (Zygor's counted-kill form, "#16# Skullsplitter
+    /// Trolls |q 26779/1") has no other way to find a target at all. Cached per credit
+    /// entry; entries with no spawn at all are dropped, because they can never be found.
+    std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry)
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> cache;
+
+        auto itr = cache.find(creditEntry);
+        if (itr != cache.end())
+            return itr->second;
+
+        std::vector<uint32>& entries = cache[creditEntry];
+        if (!creditEntry)
+            return entries;
+
+        std::vector<uint32> candidates;
+        if (GetPhasedSpawnInfo("creature", creditEntry).Spawns)
+            candidates.push_back(creditEntry);
+
+        std::string const id = std::to_string(creditEntry);
+        std::string const sql = "SELECT entry FROM creature_template WHERE KillCredit1 = " + id
+            + " OR KillCredit2 = " + id;
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+            do
+            {
+                uint32 const entry = result->Fetch()[0].GetUInt32();
+                if (std::find(candidates.begin(), candidates.end(), entry) == candidates.end())
+                    candidates.push_back(entry);
+            } while (result->NextRow());
+
+        for (uint32 entry : candidates)
+            if (GetPhasedSpawnInfo("creature", entry).Spawns)
+                entries.push_back(entry);
+
+        std::stable_sort(entries.begin(), entries.end(), [](uint32 left, uint32 right)
+        {
+            return GetPhasedSpawnInfo("creature", left).Spawns > GetPhasedSpawnInfo("creature", right).Spawns;
+        });
+
+        return entries;
+    }
+
+    /// The creature entries a step that names no creature of its own must hunt for
+    /// \a questId: for every still-incomplete MONSTER objective, the creatures whose
+    /// death credits it (GetKillCreditCreatures), most-spawned first so the walk
+    /// target of a step whose guide point is vague is a real camp of them.
+    std::vector<uint32> GetQuestKillTargets(Player* bot, uint32 questId)
+    {
+        std::vector<uint32> targets;
+        if (!bot || !questId)
+            return targets;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return targets;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+                continue;
+            if (bot->GetQuestObjectiveData(questId, objective.ID) >= objective.Amount)
+                continue;
+
+            for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+                if (std::find(targets.begin(), targets.end(), entry) == targets.end())
+                    targets.push_back(entry);
+        }
+
+        std::stable_sort(targets.begin(), targets.end(), [](uint32 left, uint32 right)
+        {
+            return GetPhasedSpawnInfo("creature", left).Spawns > GetPhasedSpawnInfo("creature", right).Spawns;
+        });
+        return targets;
+    }
+
+    /// Does killing \a entry credit any of \a questId's kill objectives - directly, or
+    /// through the `KillCredit1`/`KillCredit2` of its template? The direct comparison
+    /// alone (`IsQuestObjectiveCreature`) calls every attack on a proxy-kill creature
+    /// "not a kill objective of quest ...", which is the opposite of the truth.
+    bool CreatureCreditsKillObjective(uint32 questId, uint32 entry)
+    {
+        if (!questId || !entry)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER)
+                continue;
+
+            std::vector<uint32> const& crediting = GetKillCreditCreatures(uint32(objective.ObjectID));
+            if (std::find(crediting.begin(), crediting.end(), entry) != crediting.end())
+                return true;
+        }
+
+        return false;
     }
 
     /// The area triggers the world database binds to \a questId
@@ -4667,6 +4776,10 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
             "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)));
     }
     // Killing a creature that is not one of the quest's kill objectives earns no
+    // credit; that used to be invisible in the log. A creature whose template names an
+    // objective in `KillCredit1`/`KillCredit2` *does* credit it, so it is not reported.
+    else if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
+        && !CreatureCreditsKillObjective(questId, target->GetEntry()))
         DiagStep(bot, state, "'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry())
             + ") is not a kill objective of quest " + std::to_string(questId));
 
@@ -4713,7 +4826,28 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    // Zygor's *counted-kill* form names no creature at all ("#16# Skullsplitter Trolls
+    // |q 26779/1", "#5# Shadowmaw Panthers |q 192/1"): the target then has to come
+    // from the quest's own kill objective - which is frequently a credit entry the
+    // world never spawns (43024, 43754, 44032) whose credit arrives with the death of
+    // the creatures that name it (GetKillCreditCreatures). Without this the step was
+    // a no-op - it logged "kill step without a creature id" and advanced where the bot
+    // stood - so the quest could only ever stall until the route gave up on it (the
+    // ledger's `objective_no_credit` rows for 26779, 26778, 25235, 192).
+    std::vector<uint32> candidates;
+    if (step.NpcId)
+        candidates.push_back(step.NpcId);
+    else if (questId)
+        candidates = GetQuestKillTargets(bot, questId);
+
+    if (candidates.empty())
     {
+        // No explicit creature id and nothing in the quest's objectives the world can
+        // spawn: nothing to do, exactly as before.
+        DiagStep(bot, state, questId
+            ? ("kill step without a creature id (no spawned creature credits quest "
+                + std::to_string(questId) + "'s remaining kill objective)")
+            : "kill step without a creature id");
         Advance(bot, state);
         return;
     }
@@ -4729,15 +4863,21 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
 
     if (!target)
     {
+        uint32 const walkEntry = candidates.front();
+
         // Every spawn of the entry in another phase: step into that phase so the
         // search can see it at all. The walk below still helps close the distance,
         // and a phase the step has already entered is not a defect.
+        if (!PhaseBotInto(bot, state, "creature", walkEntry))
             if (questId)
+                if (std::string const phased = DescribePhasedTarget(walkEntry); !phased.empty())
                     RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
 
+        DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
             + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
             + (questId ? (" for quest " + std::to_string(questId)) : std::string())
             + "; walking to the guide point");
+        MoveToResolved(bot, state, step, walkEntry);
         return;
     }
 
@@ -4745,6 +4885,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // objective on a rescue NPC). Credit those instead of attacking.
     if (!bot->IsValidAttackTarget(target))
     {
+        // The *resolved* entry, not `step.NpcId`: with a counted-kill step that is 0,
+        // and `KilledMonsterCredit(0)` credits nothing.
+        TC_LOG_INFO("bots", "Bot '{}' interacting with '{}' (entry {}) for quest {}",
+            bot->GetName(), target->GetName(), target->GetEntry(),
+            questId ? std::to_string(questId) : std::string("none"));
+        bot->KilledMonsterCredit(target->GetEntry(), target->GetGUID());
         if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
         {
             StopCombat(bot, state);
