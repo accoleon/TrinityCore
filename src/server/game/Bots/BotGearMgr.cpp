@@ -542,6 +542,9 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
     float const limit = limitItr->second;
     if (limit > 0.0f && float(bot->GetLevel()) < limit)
     {
+        // The item is right for this class/spec, it is only too high level for the
+        // bot *now*: the sell path keeps it (it is a future upgrade, not surplus).
+        verdict.FutureUpgrade = true;
         verdict.Reason = Trinity::StringFormat("{} needs level {}", verdict.TypeKey, uint32(limit));
         return verdict;
     }
@@ -551,7 +554,13 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
         return verdict;
     }
 
+    InventoryResult const coreResult = bot->CanUseItem(proto);
+    if (coreResult != EQUIP_ERR_OK)
     {
+        // A required level the bot has not reached is the one failure that goes
+        // away by itself, so the sell path must keep the item - the same reason the
+        // ruleset's level gate above sets FutureUpgrade.
+        verdict.FutureUpgrade = coreResult == EQUIP_ERR_CANT_EQUIP_LEVEL_I;
         verdict.Reason = "core usability check failed (level / class / skill)";
         return verdict;
     }
@@ -707,7 +716,10 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
             bot->GetName(), verdict.TypeKey, candidate.Item->GetEntry(), uint32(candidate.Slot),
             verdict.Score, replacedScore);
 
+        // The replaced item is in the bags now; the surplus pass (the next loot or
+        // the periodic sweep) decides whether it is worth keeping.
         if (replaced && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+            sBotLootMgr->SellSurplus(bot);
     }
 
     return equipped;

@@ -4625,12 +4625,39 @@ Bot.Loot.Money = 1
 
 #
 #    Bot.AutoSell.Enabled
+#        Description: Simulate a vendor sale for a bot that has no vendor to
+#                     visit: everything it carries that the gear advisor would not
+#                     wear - not an upgrade for its slot, and not an upgrade it
+#                     will be able to wear at a higher level - is removed and its
+#                     vendor sell price is credited to the bot. Quest items, key
+#                     items, protected items, heirlooms and containers are never
+#                     sold, and worn equipment is never touched. 0 disables the
+#                     simulation, so the bot leaves loot it cannot carry on the
+#                     corpse instead.
 #        Default:     1 - (Enabled)
 
 Bot.AutoSell.Enabled = 1
 
 #
+#    Bot.AutoSell.Interval
+#        Description: How often (seconds) the bot sweeps its bags and sells what
+#                     the gear advisor does not wear, so the money accumulates
+#                     instead of waiting for a full bag. 0 turns the sweep off and
+#                     keeps only the sale made when a loot needs the room.
+#        Default:     60 - (one sweep a minute)
+
+Bot.AutoSell.Interval = 60
+
+#
 #    Bot.AutoSell.MaxQuality
+#        Description: Fallback ceiling for the auto-sale when the gear advisor
+#                     cannot judge the bot (the `bot_gear*` tables are not
+#                     loaded, or the class/spec has no ruleset): only items of at
+#                     most this quality may be sold then. 0 = Poor (grey),
+#                     1 = Common (white), 2 = Uncommon (green), 3 = Rare (blue),
+#                     4 = Epic (purple). With advisor data loaded this ceiling is
+#                     not used - an item is sold because the advisor would never
+#                     wear it, not because of its quality.
 #        Default:     1 - (Common)
 
 Bot.AutoSell.MaxQuality = 1

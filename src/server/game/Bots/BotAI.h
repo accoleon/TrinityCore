@@ -54,6 +54,8 @@ private:
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
+    /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).
+    uint32 _nextSurplusSweepMs = 0;
 };
 
 #endif // TRINITYCORE_BOT_AI_H
