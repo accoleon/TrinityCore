@@ -54,6 +54,7 @@
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "Transport.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -163,6 +164,27 @@ namespace
     /// and the step's own timeout applies. A 5 000 yd flight is ~160 s at the
     /// flight generator's 32 yd/s, so this is generous.
     constexpr uint32 TRAVEL_PLAN_MAX_HOLD_MS = 300000;
+
+    /// The longer hold for a plan that waits for something outside the bot's
+    /// control: a boat's own cycle (a dock wait plus the crossing), or a cross-map
+    /// trip that may need a portal or an inter-continental ship. Generous on
+    /// purpose - the alternative is the step's own watchdog ending a trip that is
+    /// genuinely under way.
+    constexpr uint32 TRAVEL_PLAN_MAX_TRANSIT_HOLD_MS = 900000;
+
+    /// How often a plan that is waiting (at a pier, for a teleport) says why.
+    constexpr uint32 TRAVEL_PLAN_LOG_INTERVAL_MS = 60000;
+
+    /// How many trips to a cross-map guide may end without landing the bot before
+    /// the guide is abandoned for one on the bot's own map. One retry covers the
+    /// ordinary cases (a transport on its other map, a portal in a phase); more
+    /// would just restart a trip that cannot be made.
+    constexpr uint32 MAX_ROUTE_TRAVEL_ATTEMPTS = 2;
+
+    /// How close to a portal's destination counts as "the portal landed the bot"
+    /// (yd, horizontal): the landing can be a little off the exact row and a
+    /// teleport that fell somewhere else must not read as a finished trip.
+    constexpr float PORTAL_ARRIVAL_RANGE_YD = 100.0f;
 
     // Per-step watchdog: abandon a step that has not advanced in this long.
     constexpr uint32 STEP_TIMEOUT_MS = 30000;
@@ -1201,6 +1223,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // advances far faster than this on the pre-filter's bulk skips).
     MaybeSaveRouteCursor(bot, state, now);
 
+    // A route whose content is on another map: travel there first (a portal or a
+    // boat) and only then execute its steps. The trip owns the bot until it lands,
+    // so nothing below runs while it is active.
+    if (state.RouteTravelActive && UpdateRouteTravel(bot, state, now))
+        return;
+
     // Seek the cursor past the parts of the route this bot has already done. Every
     // restart re-selects the route from its first step, so without this the bot
     // walks hundreds of yards to each finished step - or to a quest it is not
@@ -1221,8 +1249,24 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // guide instead of idling, then keep questing.
         if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
         {
+            BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key);
+
+            // Cross-map: the chain may name a guide on another continent (Swamp of
+            // Sorrows -> Winterspring, Blasted Lands -> Hellfire Peninsula). A
+            // portal or a boat can carry the bot there, and then the guide is
+            // playable - so that guide is what the chain means, and the trip is
+            // part of the transition. Only when no mode crosses is `GetNextRoute`'s
+            // on-map successor used, as before.
+            {
+                if (offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
+                    && sBotTravelMgr->CanTravelTo(bot, offMap->MapId))
+                    next = offMap;
+            }
+
+            if (next)
             {
                 ++state.RouteTransitions;
+                TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}",
                 return;
             }
         }
@@ -1568,7 +1612,28 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     route = stored;
 
+    // A stored guide from another continent: when a travel mode can cross to that
+    // map, keep it - the controller travels there before running any of its steps.
+    // Only when nothing can cross is the stored guide dropped for one on the bot's
+    // own map (a bot resuming an unreachable guide would otherwise wander after
+    // coordinates it can never reach: observed live, two bots with a Dragonflight
+    // cursor walking around Tirisfal), and a bot on a map no guide covers keeps
+    // the route it has.
+    if (stored->MapId != BotGuideRoute::MAP_UNKNOWN && stored->MapId != bot->GetMapId())
     {
+        if (sBotTravelMgr->CanTravelTo(bot, stored->MapId))
+        {
+            // Keep the persisted frontier (the pre-filter re-derives it after the
+            // trip); a step past the end of a re-imported guide restarts it.
+            if (cursor->Step > stored->Steps.size())
+                TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
+                    bot->GetName(), cursor->Step, stored->Key, uint32(stored->Steps.size()));
+            else
+                step = cursor->Step;
+
+            return true;
+        }
+
         BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot);
         if (onMap && onMap->MapId == bot->GetMapId() && onMap->Key != cursor->GuideKey)
         {
@@ -1761,6 +1826,33 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.TaxiSourceNode = 0;
     state.TaxiDestNode = 0;
     state.TaxiBoarded = false;
+    state.PortalEntry = 0;
+    state.PortalMap = 0;
+    state.PlanActionDone = false;
+    state.TransitGuid = 0;
+    state.TransitBoardStop = 0;
+    state.TransitLandStop = 0;
+    state.TransitBoarded = false;
+    state.TransitLeftDock = false;
+    state.TravelPlanForRoute = false;
+    state.TravelPlanLogMs = 0;
+}
+
+// The plan reached its end. A plan for the current step is what the step asked
+// for, so the cursor moves on; a plan for the *route's* map ends a trip, not a
+// step, so it just goes away - the route travel re-checks the bot's map on the
+// next tick and takes over when it is there.
+bool BotQuestMgr::FinishTravelPlan(Player* bot, State& state)
+{
+    bool const forRoute = state.TravelPlanForRoute;
+    ClearTravelPlan(state);
+    state.HasMoveTarget = false;
+
+    if (forRoute)
+        return false;
+
+    Advance(bot, state);
+    return true;
 }
 
 bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
@@ -1768,13 +1860,33 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     if (!state.TravelPlan)
         return false;
 
+    // A plan may refresh the step's watchdog (a flight, a ride or a portal is part
+    // of the hop), but not forever: a trip that never lands must not freeze the
+    // step. A boat ride waits for the transport's own cycle, and a cross-map trip
+    // waits for a portal or a pier on the far side, so those two get a longer
+    // budget than a flight.
+    BotTravelMode const mode = BotTravelMode(state.TravelPlan);
+    uint32 const holdMs = (mode == BotTravelMode::Transit || state.TravelPlanForRoute)
+        ? TRAVEL_PLAN_MAX_TRANSIT_HOLD_MS : TRAVEL_PLAN_MAX_HOLD_MS;
     {
+        DiagStep(bot, state, "the travel plan has been running for too long; dropping it");
+        ClearTravelPlan(state);
         return false;
     }
 
+    switch (mode)
     {
+        case BotTravelMode::Taxi:    return UpdateTaxiPlan(bot, state);
+        case BotTravelMode::Portal:  return UpdatePortalPlan(bot, state);
+        case BotTravelMode::Transit: return UpdateTransitPlan(bot, state);
+        default:
+            ClearTravelPlan(state);       // no other mode has a plan
+            return false;
     }
+}
 
+bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
+{
     // Phase 1: walk to the flight master. The plan owns the movement, so the
     // step's action must not run (it would walk to the guide point instead).
     WorldLocation node;
@@ -1836,6 +1948,355 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     // following step's own action walks whatever remains from the landing node.
     TC_LOG_INFO("bots", "Bot '{}' step {} landed from the taxi (node {})",
         bot->GetName(), state.Step, state.TaxiDestNode);
+    return FinishTravelPlan(bot, state);
+}
+
+bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
+{
+    if (!state.PortalEntry)
+    {
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    if (!state.PlanActionDone)
+    {
+        // Phase 1: walk to the portal. The plan owns the movement, so the step's
+        // own action must not run (it would walk to the guide point instead).
+        WorldLocation source;
+        if (!sBotTravelMgr->GetPortalSource(state.PortalEntry, state.PortalMap, source) || source.GetMapId() != bot->GetMapId())
+        {
+            DiagStep(bot, state, "the portal the plan chose is not on this map any more; abandoning it");
+            ClearTravelPlan(state);
+            return false;
+        }
+
+        // Walk to the *live* gameobject once the grid can see it (the world row can
+        // sit beside the object the map actually holds), and to the indexed spawn
+        // while the bot is still far away.
+        WorldLocation target = source;
+        if (BotTravelMgr::HorizontalDistance(bot, source) <= sBotTravelMgr->PortalSearchRange())
+        {
+            WorldLocation live;
+            if (sBotTravelMgr->GetLivePortalPosition(bot, state.PortalEntry, live))
+                target = live;
+        }
+
+        // The walk gate is horizontal: a gameobject's row can sit above the ground
+        // the bot stands on (a portal on a platform), and a 3D gate would never be
+        // satisfiable there - observed live as a bot stuck "4 yd away" from a mole
+        // machine whose row is 4 yd higher than the terrain.
+        float const toTarget = BotTravelMgr::HorizontalDistance(bot, target);
+        if (toTarget > sBotTravelMgr->PortalUseRange())
+        {
+            uint32 const now = getMSTime();
+            MoveTo(bot, state, target.GetPositionX(), target.GetPositionY(), target.GetPositionZ());
+            if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
+            {
+                state.TravelPlanLogMs = now;
+                TC_LOG_INFO("bots", "Bot '{}' step {} walking to the portal (entry {}) at ({:.0f}, {:.0f}, {:.0f}), {:.0f} yd away horizontally",
+                    bot->GetName(), state.Step, state.PortalEntry, target.GetPositionX(), target.GetPositionY(),
+                    target.GetPositionZ(), toTarget);
+            }
+            return true;
+        }
+
+        std::string summary;
+        if (!sBotTravelMgr->UsePortal(bot, state.PortalEntry, summary))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} could not use the portal: {}",
+                bot->GetName(), state.Step, summary);
+            ClearTravelPlan(state);
+            return false;
+        }
+
+        state.PlanActionDone = true;
+        state.HasMoveTarget = false;
+        state.TravelPlanLogMs = 0;
+        TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
+        return true;
+    }
+
+    // Phase 2: the teleport. A portal's spell can have a cast time, so the state
+    // to watch is "casting *or* being teleported" - the framework's own
+    // acknowledgement completes the far/near teleport, and nothing may move the
+    // bot while either holds.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+    {
+        return true;
+    }
+
+    // Landed? The trip is only over when the bot really stands at the portal's
+    // destination: a cast that finished without teleporting (a refused or
+    // interrupted spell) must not look like a landed trip, or the controller would
+    // carry on against coordinates on the map it never reached.
+    WorldLocation landing;
+    bool const haveLanding = sBotTravelMgr->GetPortalDestination(state.PortalEntry, state.PortalMap, landing);
+    if (haveLanding && landing.GetMapId() == bot->GetMapId()
+        && bot->GetDistance(landing) <= PORTAL_ARRIVAL_RANGE_YD)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {} took the portal (entry {}) and landed on map {} at ({:.0f}, {:.0f})",
+            bot->GetName(), state.Step, state.PortalEntry, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY());
+        return FinishTravelPlan(bot, state);
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' step {} the portal (entry {}) did not land the bot: it is on map {} at ({:.0f}, {:.0f}), the landing is ({:.0f}, {:.0f}) on map {}",
+        bot->GetName(), state.Step, state.PortalEntry, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        haveLanding ? landing.GetPositionX() : 0.0f, haveLanding ? landing.GetPositionY() : 0.0f,
+        haveLanding ? landing.GetMapId() : 0);
+    ClearTravelPlan(state);
+    return false;
+}
+
+bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
+{
+    if (!state.TransitGuid)
+    {
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    if (!state.TransitBoarded)
+    {
+        // Phase 1: get to the pier and wait for the transport to dock there.
+        WorldLocation dock;
+        if (!sBotTravelMgr->GetTransitDock(state.TransitGuid, state.TransitBoardStop, dock) || dock.GetMapId() != bot->GetMapId())
+        {
+            DiagStep(bot, state, "the pier the plan chose is not on this map any more; abandoning the ride");
+            ClearTravelPlan(state);
+            return false;
+        }
+
+        if (bot->GetDistance(dock) > sBotTravelMgr->TransitBoardRange())
+        {
+            MoveTo(bot, state, dock.GetPositionX(), dock.GetPositionY(), dock.GetPositionZ());
+            return true;
+        }
+
+        std::string summary;
+        if (!sBotTravelMgr->BoardTransit(bot, state.TransitGuid, state.TransitBoardStop, summary))
+        {
+            // Waiting is the normal case here: the transport is on its way, or on
+            // its other map. The plan holds the step (and its watchdog) until the
+            // core's own boarding conditions are met - the ride is the only way
+            // across - and says so at most once a minute.
+            uint32 const now = getMSTime();
+            if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
+            {
+                state.TravelPlanLogMs = now;
+                TC_LOG_INFO("bots", "Bot '{}' step {} waiting at the pier: {}", bot->GetName(), state.Step, summary);
+            }
+            return true;
+        }
+
+        state.TransitBoarded = true;
+        state.HasMoveTarget = false;
+        state.TravelPlanLogMs = 0;
+        TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
+        return true;
+    }
+
+    // Phase 2: riding. The transport relocates the bot on every one of its ticks
+    // (and teleports it to the other map at a leg change, which the framework's
+    // own far-ack completes), so this plan must not move the bot at all - it only
+    // watches for the landing pier.
+
+    // Say where the ride stands, once a minute: a ride that stalls (a transport
+    // that never leaves, a passenger link the core dropped) has to explain itself
+    // rather than sit silently until the plan's hold limit.
+    {
+        uint32 const now = getMSTime();
+        if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
+        {
+            state.TravelPlanLogMs = now;
+            WorldLocation landing;
+            bool const haveLanding = sBotTravelMgr->GetTransitDock(state.TransitGuid, state.TransitLandStop, landing);
+            Transport* riding = sBotTravelMgr->GetRidingTransport(bot);
+            TC_LOG_INFO("bots", "Bot '{}' step {} riding '{}' towards dock {} ({} from the landing pier, bot on map {}{})",
+                bot->GetName(), state.Step, riding ? riding->GetGOInfo()->name : "a transport",
+                state.TransitLandStop,
+                haveLanding ? std::to_string(uint32(bot->GetDistance(landing))) + " yd" : "an unknown distance",
+                bot->GetMapId(),
+                riding ? "" : "; the bot is not a passenger any more");
+        }
+    }
+
+    // "Docked at the landing pier" only means something once the transport has
+    // left the boarding pier: a route whose two docks are the same spot would
+    // otherwise finish the ride before it started.
+    if (!state.TransitLeftDock)
+    {
+        bool stillThere = false;
+        if (sBotTravelMgr->IsTransitAtDock(bot, state.TransitGuid, state.TransitBoardStop, stillThere) && stillThere)
+            return true;
+
+        state.TransitLeftDock = true;
+        TC_LOG_INFO("bots", "Bot '{}' step {} the transport left the pier", bot->GetName(), state.Step);
+    }
+
+    bool docked = false;
+    if (!sBotTravelMgr->IsTransitAtDock(bot, state.TransitGuid, state.TransitLandStop, docked) || !docked)
+        return true;
+
+    std::string summary;
+    if (!sBotTravelMgr->LeaveTransit(bot, state.TransitGuid, summary))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {} could not step off the transport: {}",
+            bot->GetName(), state.Step, summary);
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
+    return FinishTravelPlan(bot, state);
+}
+
+// A route whose content is on another map: get the bot to that map before any of
+// the route's steps run. The trip is an ordinary travel plan (a portal or a boat)
+// whose destination is the route's first coordinate, and the controller returns
+// to this function every tick until the bot stands on the route's map - a plan
+// that lands somewhere on that map is enough, because the route's own first step
+// then walks whatever remains.
+bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
+{
+    if (!state.Route || state.Route->MapId == BotGuideRoute::MAP_UNKNOWN)
+    {
+        state.RouteTravelActive = false;
+        return false;
+    }
+
+    // Give up on this guide and follow one on the bot's own map instead (the
+    // pre-cross-map-travel rule): a bot must not walk after coordinates it can
+    // never reach. `why` is what the ledger records, so the missing mode is
+    // visible as work rather than as a silent stall.
+    auto abandon = [&](std::string const& why)
+    {
+        if (!state.RouteTravelLogMs || now - state.RouteTravelLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
+        {
+            state.RouteTravelLogMs = now;
+            TC_LOG_INFO("bots", "Bot '{}' cannot travel to map {} for guide '{}'; selecting a route on its own map ({})",
+                bot->GetName(), state.Route->MapId, state.Route->Key, why);
+            RecordProblem(bot, state, 0, PROBLEM_NO_TRAVEL_MODE, why);
+        }
+
+        state.RouteTravelActive = false;
+        state.RouteTravelFailures = 0;
+        state.TravelEstimateStep = UINT32_MAX;
+        state.TravelEstimateKey.clear();
+
+        if (BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot))
+        {
+            state.Route = onMap;
+            state.Step = 0;
+            state.CurrentQuest = 0;
+            state.CursorDirty = true;
+        }
+
+        return false;
+    };
+
+    // A trip already under way owns the movement. A plan for the route's map ends
+    // a *trip*, not a step (`CancelTravelPlan` does not advance the cursor), so
+    // the arrival check below decides what happens once it is gone.
+    if (state.TravelPlan)
+    {
+        if (UpdateTravelPlan(bot, state))
+            return true;
+
+        // The plan is gone and the bot is not on the route's map: it landed
+        // nowhere (a trip that could not be started, or one that was held too
+        // long). One retry is reasonable - a pier whose transport is on its other
+        // map, a portal in a phase - but a trip that cannot be made must not
+        // restart forever.
+        if (bot->GetMapId() != state.Route->MapId && ++state.RouteTravelFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
+            return abandon("the trip to map " + std::to_string(state.Route->MapId) + " failed "
+                + std::to_string(state.RouteTravelFailures) + " time(s); no travel mode completes it");
+    }
+
+    if (bot->GetMapId() == state.Route->MapId)
+    {
+        state.RouteTravelActive = false;
+        state.RouteTravelFailures = 0;
+        state.TravelEstimateStep = UINT32_MAX;      // price the route's first step from here
+        state.TravelEstimateKey.clear();
+        TC_LOG_INFO("bots", "Bot '{}' arrived on map {} for guide '{}'; continuing the route there",
+            bot->GetName(), state.Route->MapId, state.Route->Key);
+        return false;
+    }
+
+    // Where the route starts: its first coordinate. The guide's steps resolve
+    // against their own zone without a map context, which is exactly what is
+    // needed while the bot is still on the other continent.
+    WorldLocation dest;
+    bool haveDest = false;
+    for (BotGuideStep const& step : state.Route->Steps)
+    {
+        if (!step.HasCoordinate())
+            continue;
+
+        float x = 0.0f;
+        float y = 0.0f;
+        if (sBotGuideMgr->ResolveRouteCoordinate(step, x, y))
+        {
+            dest = WorldLocation(state.Route->MapId, x, y, 0.0f);
+            haveDest = true;
+        }
+        break;      // only the route's first coordinate matters
+    }
+
+    BotTravelEstimate estimate;
+    BotTravelMode mode = BotTravelMode::None;
+    if (haveDest)
+    {
+        // `walkAllowed = false`: a bot cannot walk between continents, so there is
+        // no baseline for the actionable modes to beat - any ready mode is the
+        // only way over. (`PickTravelMode` then refuses the walk itself.)
+        estimate = sBotTravelMgr->EstimateTravelTime(bot, dest, /*walkAllowed*/ false);
+        mode = sBotTravelMgr->PickTravelMode(estimate);
+        TC_LOG_DEBUG("bots", "Bot '{}' route travel estimate for guide '{}': {} -> {}",
+            bot->GetName(), state.Route->Key, estimate.Describe(),
+            mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
+                : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
+                : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none");
+    }
+
+    if (mode == BotTravelMode::Portal || mode == BotTravelMode::Transit)
+    {
+        state.TravelPlan = uint8(mode);
+        state.TravelPlanStartedMs = now;
+        state.TravelPlanForRoute = true;
+        state.HasMoveTarget = false;
+
+        if (mode == BotTravelMode::Portal)
+        {
+            state.PortalEntry = estimate.PortalEntry;
+            state.PortalMap = estimate.PortalSourceMap;
+            state.PlanActionDone = false;
+            TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by portal: {} s ({})",
+                bot->GetName(), state.Route->MapId, state.Route->Key,
+                uint32(estimate.Portal.Seconds + 0.5f), estimate.Portal.Note);
+        }
+        {
+            state.TransitGuid = estimate.TransitSpawnId;
+            state.TransitBoardStop = estimate.TransitSourceStop;
+            state.TransitLandStop = estimate.TransitDestStop;
+            state.TransitBoarded = false;
+            state.TransitLeftDock = false;
+            TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by transit: {} s ({})",
+                bot->GetName(), state.Route->MapId, state.Route->Key,
+                uint32(estimate.Transit.Seconds + 0.5f), estimate.Transit.Note);
+        }
+
+        return true;
+    }
+
+    // Nothing can cross. Report what was missing - the ledger is the work list for
+    // the travel modes that do not exist yet (a scripted ride, a vehicle, a
+    // teleport item) - and follow a route on the bot's own map instead.
+    return abandon("guide '" + state.Route->Key + "' is on map "
+        + std::to_string(state.Route->MapId) + ", the bot is on map " + std::to_string(bot->GetMapId())
+        + " and no travel mode crosses ("
+        + (haveDest ? estimate.Describe() : std::string("the route's first coordinate does not resolve")) + ")");
 }
 
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
@@ -1923,6 +2384,37 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
                 uint32(estimate.Walk.Seconds + 0.5f), estimate.Taxi.Note);
             break;
 
+        case BotTravelMode::Portal:
+            state.TravelPlan = uint8(mode);
+            state.TravelPlanStartedMs = getMSTime();
+            state.PortalEntry = estimate.PortalEntry;
+            state.PortalMap = estimate.PortalSourceMap;
+            state.PlanActionDone = false;
+            state.HasMoveTarget = false;
+            state.ApproachTarget.Clear();
+            state.ApproachDistance = 0.0f;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by portal: {} s vs walk {} s ({})",
+                bot->GetName(), state.Step, uint32(estimate.Portal.Seconds + 0.5f),
+                uint32(estimate.Walk.Seconds + 0.5f), estimate.Portal.Note);
+            break;
+
+        case BotTravelMode::Transit:
+            state.TravelPlan = uint8(mode);
+            state.TravelPlanStartedMs = getMSTime();
+            state.TransitGuid = estimate.TransitSpawnId;
+            state.TransitBoardStop = estimate.TransitSourceStop;
+            state.TransitLandStop = estimate.TransitDestStop;
+            state.TransitBoarded = false;
+            state.TransitLeftDock = false;
+            state.TravelPlanLogMs = 0;
+            state.HasMoveTarget = false;
+            state.ApproachTarget.Clear();
+            state.ApproachDistance = 0.0f;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by transit: {} s vs walk {} s ({})",
+                bot->GetName(), state.Step, uint32(estimate.Transit.Seconds + 0.5f),
+                uint32(estimate.Walk.Seconds + 0.5f), estimate.Transit.Note);
+            break;
+
         case BotTravelMode::Mount:
             // The mount is not a journey of its own: summon it once per step and
             // let the step's own action walk the bot there, faster.
@@ -1938,10 +2430,16 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
 
         case BotTravelMode::None:
         default:
+            // A hop the guide says cannot be walked, with no flight, hearthstone,
+            // mount, portal or boat available: no mode can make progress, so the
+            // step is reported rather than left to a silent watchdog (the ledger is
+            // the work list for the modes that are still missing - scripted rides,
+            // vehicles).
             if (state.NoTravelModeStep != state.Step)
             {
                 state.NoTravelModeStep = state.Step;
                 RecordProblem(bot, state, step.QuestId, PROBLEM_NO_TRAVEL_MODE,
+                    "the guide marks this hop as not walkable and no flight, hearthstone, mount, portal or transit is available ("
                     + estimate.Describe() + ")");
                 DiagStep(bot, state, "no usable travel mode for a hop that must not be walked", estimate.Describe());
             }

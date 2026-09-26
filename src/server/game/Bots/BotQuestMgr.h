@@ -186,6 +186,39 @@ private:
         uint32 TaxiSourceNode = 0;
         uint32 TaxiDestNode = 0;
         bool TaxiBoarded = false;
+        // The portal plan: the gameobject entry the bot walks to and the map its
+        // spawn is on (the same entry exists on several maps), plus whether the
+        // interaction already happened - after it the plan waits for the teleport
+        // the framework acknowledges instead of pressing `Use` again.
+        uint32 PortalEntry = 0;
+        uint32 PortalMap = 0;
+        bool PlanActionDone = false;
+        // The transit plan: the transport (`transports` spawn id = the
+        // gameobject guid), the dock it boards at and the dock it steps off at,
+        // whether it is aboard, and whether the transport has left the boarding
+        // pier yet (a route whose two docks sit at the same spot must not end the
+        // ride before it started).
+        uint64 TransitGuid = 0;
+        uint32 TransitBoardStop = 0;
+        uint32 TransitLandStop = 0;
+        bool TransitBoarded = false;
+        bool TransitLeftDock = false;
+        // True while the plan was started to reach the *route's* map (a cross-map
+        // guide) rather than the current step's destination: such a plan ends the
+        // trip, not the step, so it does not advance the cursor.
+        bool TravelPlanForRoute = false;
+        // Log throttle for a plan that is waiting (at a pier, for a teleport).
+        uint32 TravelPlanLogMs = 0;
+
+        // Cross-map route travel: the route is known but its content is on another
+        // map, so the bot travels there (portal or boat) before executing any of
+        // its steps. Cleared as soon as the bot stands on the route's map.
+        bool RouteTravelActive = false;
+        // Log throttle for a cross-map route that cannot be reached at all.
+        uint32 RouteTravelLogMs = 0;
+        // Trips to a cross-map route that ended without landing the bot: after
+        // MAX_ROUTE_TRAVEL_ATTEMPTS the guide is abandoned for one on the bot's map.
+        uint32 RouteTravelFailures = 0;
         // The step a mount has already been attempted for (the same once-per-step
         // throttle as the hearthstone: a mount refused indoors must not be retried
         // every action tick).
@@ -232,7 +265,30 @@ private:
     /// to the same place through the next step, so one rule covers both shapes.
     bool ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const;
 
+    /// Advance the current travel plan. A plan is the *movement* the controller
+    /// promised the bot for the current step: walking to a flight master and
+    /// flying, walking to a portal and stepping through it, or walking to a pier,
+    /// boarding and riding across. Returns true when it acted and the caller must
+    /// not run the step's own action this tick.
     bool UpdateTravelPlan(Player* bot, State& state);
+
+    /// The per-mode plan phases (`UpdateTravelPlan` dispatches on
+    /// `State::TravelPlan`, and each owns its own movement and hold).
+    bool UpdateTaxiPlan(Player* bot, State& state);
+    bool UpdatePortalPlan(Player* bot, State& state);
+    bool UpdateTransitPlan(Player* bot, State& state);
+
+    /// The plan reached its end: clear it and - unless it was a trip to the
+    /// route's map rather than to the current step's destination - advance the
+    /// cursor, because the hop is what the step asked for.
+    bool FinishTravelPlan(Player* bot, State& state);
+
+    /// Travel to the map of the route the bot holds, when the route's content is on
+    /// another continent (roadmap item 5's cross-map slice): price a portal/boat
+    /// trip to the route's first coordinate, start the plan and hold the route until
+    /// the bot lands. Returns true while the trip owns the bot. When nothing can
+    /// cross, it records the defect and re-selects a route on the bot's own map.
+    bool UpdateRouteTravel(Player* bot, State& state, uint32 now);
 
     /// Drop the current travel plan. A plan belongs to one step, so everything
     /// that moves the cursor without going through the step's own action -

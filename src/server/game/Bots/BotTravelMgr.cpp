@@ -19,10 +19,14 @@
 #include "ConditionMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "DatabaseEnv.h"
 #include "Duration.h"
+#include "GameObject.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -33,8 +37,13 @@
 #include "StringFormat.h"
 #include "TaxiPathGraph.h"
 #include "Timer.h"
+#include "Transport.h"
+#include "TransportMgr.h"
 #include "World.h"
+#include <algorithm>
 #include <cmath>
+#include <list>
+#include <numeric>
 #include <string>
 
 namespace
@@ -123,6 +132,47 @@ namespace
     /// How often a bot's riding/mount state is checked (the mount lookup scans the
     /// mount store for one it can actually summon, so it is not a per-tick cost).
     constexpr uint32 MOUNT_CHECK_INTERVAL_MS = 10000;
+
+    /// Portal: LibRover's fixed portal price (`portal 10`), added on top of the
+    /// walk to the portal. A portal is an interaction plus a cast, not a walk.
+    constexpr float PORTAL_SECONDS = 10.0f;
+    /// Seconds a portal has to beat the walk by before the controller uses it: a
+    /// portal that saves a handful of seconds is not worth the detour to its
+    /// gameobject (and the walk back to the route).
+    constexpr float PORTAL_EXECUTE_SAVING_SECONDS = 20.0f;
+    /// How far a portal's spawn may be from the bot to be considered at all (yd,
+    /// great-circle, before any path is measured): beyond this the walk is priced
+    /// out anyway, and the bound keeps the path queries to the handful of portals
+    /// that could still win.
+    constexpr float PORTAL_SOURCE_MAX_WALK_YD = 1500.0f;
+    /// How close the bot has to be to a portal to use it (yd, horizontal). The
+    /// only real gate is that the bot must stand at the object, so this is the
+    /// reach of a *large* gameobject: a walk that stops against the portal's own
+    /// collision 4-5 yd short must still count as "there" (observed live: a bot
+    /// stuck 4 yd from a mole machine's row, never arriving). `GameObject::Use`
+    /// itself checks no distance at all, so this is the whole rule.
+    constexpr float PORTAL_USE_RANGE_YD = 10.0f;
+    /// How far the grid search for the portal's live spawn reaches (yd). The plan
+    /// walks the bot to the indexed source first, so this only has to cover the
+    /// spawn's own footprint.
+    constexpr float PORTAL_SEARCH_RANGE_YD = 100.0f;
+    /// Portals ranked by their rough (great-circle) price: only this many are
+    /// measured with a real path query per estimate.
+    constexpr std::size_t PORTAL_MEASURE_LIMIT = 3;
+
+    /// How far from the bot a dock may be to be the pier it walks to (yd).
+    constexpr float TRANSIT_DOCK_MAX_WALK_YD = 700.0f;
+    /// How far from the destination a dock may be to be its landing pier (yd).
+    constexpr float TRANSIT_DEST_MAX_WALK_YD = 900.0f;
+    /// How close the transport has to be to a dock waypoint to count as "docked
+    /// there": the hull is large and the dock node is the transport's anchor, so
+    /// the tolerance is the hull's own size (yd).
+    constexpr float TRANSIT_BOARD_RANGE_YD = 30.0f;
+    /// Seconds a transit has to beat the walk by before the controller boards it
+    /// (a boat cannot be turned around, so it must not win by a rounding error).
+    constexpr float TRANSIT_EXECUTE_SAVING_SECONDS = 30.0f;
+    /// Boarding and stepping off, in seconds (the same figure the taxi uses).
+    constexpr float TRANSIT_BOARD_SECONDS = 3.0f;
 
     std::string FormatMode(char const* name, BotTravelModeEstimate const& mode)
     {
@@ -237,10 +287,279 @@ void BotTravelMgr::Load()
     uint32 const castMs = hearthInfo ? hearthInfo->CalcCastTime() : 0;
     _hearthCastSeconds = castMs ? float(castMs) / float(IN_MILLISECONDS) : HEARTH_CAST_SECONDS;
 
+    // The two mode indexes that need data the core has not already indexed for
+    // its own use: the world's portal gameobjects and the docks of its transport
+    // paths.
+    LoadPortals();
+    LoadTransit();
+
+        EstimatesEnabled() ? "enabled" : "disabled", TaxiEnabled() ? "enabled" : "disabled",
     TC_LOG_INFO("bots", "BotTravelMgr: walk speed from Player::GetSpeed(MOVE_RUN); mount x{} from level {} (+{} s mount-up); hearth spell {} (item {}) cast {} s from {} + {} s Zygor price + walk from the homebind; taxi {} node(s), {} yd/s flight speed + {} s boarding, priced from the core's flight graph",
         MOUNT_SPEED_MULTIPLIER, MOUNT_MIN_LEVEL, MOUNT_UP_SECONDS, HEARTHSTONE_SPELL_ID, HEARTHSTONE_ITEM_ID,
         _hearthCastSeconds, castMs ? "SpellInfo" : "the fallback constant", HEARTH_PRICE_SECONDS,
         sTaxiNodesStore.GetNumRows(), TAXI_SPEED, TAXI_BOARD_SECONDS);
+    TC_LOG_INFO("bots", "BotTravelMgr: portal {} edge(s) ({} s price, {} yd max walk to it, {} yd use range) and transit {} route(s) / {} dock(s) ({} yd max walk to a pier, {} yd board range)",
+        _portals.size(), uint32(PORTAL_SECONDS), uint32(PORTAL_SOURCE_MAX_WALK_YD), uint32(PORTAL_USE_RANGE_YD),
+        _transitRoutes.size(), std::accumulate(_transitRoutes.begin(), _transitRoutes.end(), std::size_t(0),
+            [](std::size_t sum, auto const& kv) { return sum + kv.second.Stops.size(); }),
+        uint32(TRANSIT_DOCK_MAX_WALK_YD), uint32(TRANSIT_BOARD_RANGE_YD));
+}
+
+void BotTravelMgr::LoadPortals()
+{
+    _portals.clear();
+    _portalsBySourceMap.clear();
+
+    // A portal is a gameobject of type SPELLCASTER (22) whose spell teleports:
+    // the template names the spell, `spell_target_position` its destination and
+    // the `gameobject` row the spot the bot has to walk to. All three are
+    // server-side, so no addon data is compiled (unlike the client addon's own
+    // `data_transit.lua`, which the guide uses for the same decision).
+    QueryResult result = WorldDatabase.Query(
+        "SELECT g.id, g.map, g.position_x, g.position_y, g.position_z, g.PhaseId, g.PhaseUseFlags, "
+        "gt.name, gt.data0, stp.EffectIndex, stp.MapID, stp.PositionX, stp.PositionY, stp.PositionZ "
+        "FROM gameobject g "
+        "JOIN gameobject_template gt ON gt.entry = g.id "
+        "JOIN spell_target_position stp ON stp.ID = gt.data0 AND stp.OrderIndex = 0 "
+        "WHERE gt.type = 22 AND gt.data0 <> 0 "
+        "ORDER BY g.map, g.id, stp.EffectIndex");
+    if (!result)
+    {
+        TC_LOG_INFO("bots", "BotTravelMgr: no portal gameobjects in the world DB");
+        return;
+    }
+
+    uint32 phased = 0;
+    uint32 instance = 0;
+    uint32 notATeleport = 0;
+    uint32 spawns = 0;
+    std::unordered_map<uint64, std::size_t> seen;   // (entry << 32 | map) -> edge index
+
+    do
+    {
+        Field* fields = result->Fetch();
+        uint32 const entry = fields[0].GetUInt32();
+        uint32 const map = fields[1].GetUInt32();
+        float const x = fields[2].GetFloat();
+        float const y = fields[3].GetFloat();
+        float const z = fields[4].GetFloat();
+        int32 const phaseId = fields[5].GetInt32();
+        uint8 const phaseUseFlags = fields[6].GetUInt8();
+        std::string const name = fields[7].GetString();
+        uint32 const spellId = fields[8].GetUInt32();
+        uint32 const effIndex = fields[9].GetUInt32();
+        uint32 const destMap = fields[10].GetUInt32();
+        float const destX = fields[11].GetFloat();
+        float const destY = fields[12].GetFloat();
+        float const destZ = fields[13].GetFloat();
+
+        // A spawn only a phase or an instance difficulty can see is not a portal
+        // a bot in the default phase on a world map can ever reach.
+        if (phaseId != 0 || phaseUseFlags != 0)
+        {
+            ++phased;
+            continue;
+        }
+
+        MapEntry const* sourceEntry = sMapStore.LookupEntry(map);
+        MapEntry const* destEntry = sMapStore.LookupEntry(destMap);
+        if (!sourceEntry || !destEntry)
+            continue;
+        if (sourceEntry->Instanceable() || destEntry->Instanceable())
+        {
+            ++instance;         // a dungeon/raid/scenario portal is not world travel
+            continue;
+        }
+
+        // The spell has to actually teleport: a SPELLCASTER gameobject can cast
+        // anything, and only a `TELEPORT_UNITS` effect moves the bot.
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        {
+            ++notATeleport;
+            continue;
+        }
+
+        if (destMap == map && Dist2D(x, y, destX, destY) < 100.0f)
+            continue;           // teleports in place: nothing to travel
+
+        ++spawns;
+
+        uint64 const key = (uint64(entry) << 32) | map;
+        if (seen.contains(key))
+            continue;           // the entry is already indexed for this map
+
+        PortalEdge edge;
+        edge.Entry = entry;
+        edge.SourceMap = map;
+        edge.Source = WorldLocation(map, x, y, z);
+        edge.Dest = WorldLocation(destMap, destX, destY, destZ);
+        edge.SpellId = spellId;
+
+        // Name the edge after its template name, so a log line says which portal
+        // the bot used ("Portal to the Exodar").
+        edge.Name = name;
+        seen[key] = _portals.size();
+        _portals.push_back(edge);
+    } while (result->NextRow());
+
+    for (PortalEdge const& edge : _portals)
+        _portalsBySourceMap[edge.SourceMap].push_back(&edge);
+
+    TC_LOG_INFO("bots", "BotTravelMgr: {} portal edge(s) from {} spawn(s) ({} phased, {} instance, {} not a teleporter skipped)",
+        _portals.size(), spawns, phased, instance, notATeleport);
+}
+
+void BotTravelMgr::LoadTransit()
+{
+    _transitRoutes.clear();
+
+    // The transports (ships, zeppelins, trams) come from the world DB, and their
+    // path - including the docks, which are the path nodes the core marks with
+    // the STOP flag, and the scheduled times it computes per segment - from the
+    // `TransportTemplate` the core already builds for them.
+    QueryResult result = WorldDatabase.Query("SELECT guid, entry, name FROM transports ORDER BY guid");
+    if (!result)
+    {
+        TC_LOG_INFO("bots", "BotTravelMgr: no transports in the world DB");
+        return;
+    }
+
+    uint32 skipped = 0;
+    uint32 timestampsRejected = 0;
+    do
+    {
+        Field* fields = result->Fetch();
+        uint64 const spawnId = fields[0].GetUInt64();
+        uint32 const entry = fields[1].GetUInt32();
+        std::string const name = fields[2].GetString();
+
+        GameObjectTemplate const* goInfo = sObjectMgr->GetGameObjectTemplate(entry);
+        TransportTemplate const* tInfo = sTransportMgr->GetTransportTemplate(entry);
+        if (!goInfo || !tInfo || !tInfo->TotalPathTime)
+        {
+            ++skipped;
+            continue;
+        }
+
+        uint32 const pathId = goInfo->moTransport.taxiPathID;
+        if (pathId >= sTaxiPathNodesByPath.size())
+        {
+            ++skipped;
+            continue;
+        }
+
+        TaxiPathNodeList const& nodes = sTaxiPathNodesByPath[pathId];
+        if (nodes.size() < 2)
+        {
+            ++skipped;
+            continue;
+        }
+
+        TransitRoute route;
+        route.SpawnId = spawnId;
+        route.Entry = entry;
+        route.Name = name;
+        route.Speed = std::max(0.1f, float(goInfo->moTransport.moveSpeed));
+        route.PeriodSeconds = float(tInfo->TotalPathTime) / 1000.0f;
+
+        // Replay `TransportMgr::GeneratePath`'s leg grouping - a new leg starts
+        // at a map change or right after a teleport node - so every STOP node can
+        // be paired with the scheduled segment end the core computed for it.
+        // Without that pairing the wait for a boat would only be guessable.
+        std::size_t legIndex = 0;
+        uint32 legMap = nodes[0]->ContinentID;
+        std::size_t legStop = 0;
+        std::size_t legNodes = 0;
+        bool prevTeleport = false;
+        float ride = 0.0f;
+
+        for (std::size_t i = 0; i < nodes.size(); ++i)
+        {
+            TaxiPathNodeEntry const* node = nodes[i];
+            if (!node)
+                continue;
+
+            if (legNodes && (node->ContinentID != legMap || prevTeleport))
+            {
+                ++legIndex;
+                legMap = node->ContinentID;
+                legStop = 0;
+                legNodes = 0;
+                ride = 0.0f;
+            }
+            else if (legNodes)
+            {
+                TaxiPathNodeEntry const* prev = nodes[i - 1];
+                if (prev && prev->ContinentID == node->ContinentID)
+                    ride += Dist3D(prev->Loc, node->Loc) / route.Speed;
+            }
+
+            ride += float(node->Delay) / float(IN_MILLISECONDS);
+
+            if (legNodes && (node->Flags & TAXI_PATH_NODE_FLAG_STOP))
+            {
+                TransitStop stop;
+                stop.Index = uint32(i);
+                stop.MapId = node->ContinentID;
+                stop.Pos = WorldLocation(node->ContinentID, node->Loc.X, node->Loc.Y, node->Loc.Z);
+                stop.RideSeconds = ride;
+                ride = 0.0f;
+
+                if (legIndex < tInfo->PathLegs.size())
+                {
+                    TransportPathLeg const& leg = tInfo->PathLegs[legIndex];
+                    if (legStop < leg.Segments.size())
+                    {
+                        stop.ArrivalMs = leg.Segments[legStop].SegmentEndArrivalTimestamp;
+                        stop.DepartureMs = stop.ArrivalMs + leg.Segments[legStop].Delay;
+                        stop.HasTimestamp = true;
+                    }
+                }
+
+                ++legStop;
+                route.Stops.push_back(stop);
+            }
+
+            ++legNodes;
+            prevTeleport = (node->Flags & TAXI_PATH_NODE_FLAG_TELEPORT) != 0;
+        }
+
+        if (route.Stops.size() < 2)
+        {
+            ++skipped;
+            continue;
+        }
+
+        // The leg/stop pairing is a replication of the core's own grouping; if it
+        // did not line up the scheduled times are meaningless, so they are
+        // dropped (the wait then falls back to half the cycle) rather than
+        // trusted.
+        uint32 previous = 0;
+        bool monotonic = true;
+        for (TransitStop const& stop : route.Stops)
+        {
+            if (!stop.HasTimestamp || stop.ArrivalMs < previous)
+            {
+                monotonic = false;
+                break;
+            }
+            previous = stop.ArrivalMs;
+        }
+        if (!monotonic || float(previous) / 1000.0f > route.PeriodSeconds)
+        {
+            ++timestampsRejected;
+            for (TransitStop& stop : route.Stops)
+                stop.HasTimestamp = false;
+        }
+
+        _transitRoutes[spawnId] = std::move(route);
+    } while (result->NextRow());
+
+    if (timestampsRejected)
+        TC_LOG_WARN("bots", "BotTravelMgr: {} transport route(s) had dock times that did not line up with the core's own path segments; their wait is priced at half the cycle", timestampsRejected);
+
+    TC_LOG_INFO("bots", "BotTravelMgr: {} transport route(s) loaded from the world DB ({} skipped)",
+        _transitRoutes.size(), skipped);
 }
 
 bool BotTravelMgr::EstimatesEnabled() const
@@ -513,6 +832,11 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
     // to the flight master + the flight (path length at the flight generator's
     // own speed, plus the per-node scheduled waits) + the walk from the landing
     // node to the destination.
+    if (!TaxiEnabled())
+    {
+        estimate.Taxi.State = BotTravelState::NoTaxiRoute;
+        estimate.Taxi.Note = "taxi mode disabled (Bot.Travel.Taxi = 0)";
+    }
     else
     {
         TaxiNodesEntry const* sourceNode = nullptr;
@@ -602,7 +926,309 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
         }
     }
 
+    // Portal and transit: the two modes that can change the map. They are priced
+    // by their own helpers because each walks an edge index (the portal
+    // gameobjects of the bot's map, the docks of the transport routes).
+    estimate.Portal = PricePortal(bot, dest, runSpeed, estimate.PortalEntry, estimate.PortalSourceMap);
+    estimate.Transit = PriceTransit(bot, dest, runSpeed, estimate.TransitSpawnId, estimate.TransitSourceStop, estimate.TransitDestStop);
+
     return estimate;
+}
+
+BotTravelModeEstimate BotTravelMgr::PricePortal(Player* bot, WorldLocation const& dest, float runSpeed,
+    uint32& entry, uint32& sourceMap) const
+{
+    entry = 0;
+    sourceMap = 0;
+
+    BotTravelModeEstimate mode;
+    if (!PortalEnabled())
+    {
+        mode.State = BotTravelState::NoPortal;
+        mode.Note = "portal mode disabled (Bot.Travel.Portal = 0)";
+        return mode;
+    }
+
+    // `BotTravelModeEstimate` defaults to `Ready` (its `State` is the first
+    // member), so a mode that has not been priced yet has to be marked unusable
+    // explicitly - otherwise an unsold mode reads as a 0-second trip.
+    mode.State = BotTravelState::NoPortal;
+
+    // A portal can only serve a destination on the map it lands on: a single hop
+    // has to arrive (a chain of portals is not walked yet).
+    struct Candidate
+    {
+        PortalEdge const* Edge = nullptr;
+        float Rough = 0.0f;
+        float WalkToPortal = 0.0f;
+        float WalkFromLanding = 0.0f;
+        bool ApproxToPortal = false;
+        bool ApproxFromLanding = false;
+    };
+
+    std::vector<Candidate> candidates;
+    if (auto itr = _portalsBySourceMap.find(bot->GetMapId()); itr != _portalsBySourceMap.end())
+    {
+        for (PortalEdge const* edge : itr->second)
+        {
+            if (edge->Dest.GetMapId() != dest.GetMapId())
+                continue;
+
+            // Cheap filter first (the rough price is the great-circle pair), then
+            // a measured path for the few that could still win: the estimate runs
+            // on every step entry and a measurement is a path query.
+            float const toPortal = Dist2D(edge->Source.GetPositionX(), edge->Source.GetPositionY(),
+                bot->GetPositionX(), bot->GetPositionY());
+            if (toPortal > PORTAL_SOURCE_MAX_WALK_YD)
+                continue;
+
+            float const fromLanding = Dist2D(edge->Dest.GetPositionX(), edge->Dest.GetPositionY(),
+                dest.GetPositionX(), dest.GetPositionY());
+            candidates.push_back({ edge, toPortal + fromLanding, 0.0f, 0.0f, false, false });
+        }
+    }
+
+    if (candidates.empty())
+    {
+        mode.State = BotTravelState::NoPortal;
+        mode.Note = "no portal on map " + std::to_string(bot->GetMapId()) + " lands on map "
+            + std::to_string(dest.GetMapId()) + " within " + std::to_string(uint32(PORTAL_SOURCE_MAX_WALK_YD)) + " yd of the bot";
+        return mode;
+    }
+
+    std::sort(candidates.begin(), candidates.end(),
+        [](Candidate const& a, Candidate const& b) { return a.Rough < b.Rough; });
+    std::size_t const limit = std::min(candidates.size(), PORTAL_MEASURE_LIMIT);
+
+    Candidate const* best = nullptr;
+    for (std::size_t i = 0; i < limit; ++i)
+    {
+        Candidate& candidate = candidates[i];
+        PortalEdge const& edge = *candidate.Edge;
+
+        candidate.WalkToPortal = MeasurePathLength(bot, bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ(), edge.Source, candidate.ApproxToPortal);
+
+        if (edge.Dest.GetMapId() == bot->GetMapId())
+            candidate.WalkFromLanding = MeasurePathLength(bot, edge.Dest.GetPositionX(), edge.Dest.GetPositionY(),
+                edge.Dest.GetPositionZ(), dest, candidate.ApproxFromLanding);
+        else
+        {
+            // The landing is on another map: the bot's own navmesh cannot path
+            // there (and the route travel's destination carries no height), so the
+            // last leg is a *horizontal* great-circle distance and says so - a 3D
+            // one would add the landing's height difference to a walk.
+            candidate.ApproxFromLanding = true;
+            candidate.WalkFromLanding = Dist2D(edge.Dest.GetPositionX(), edge.Dest.GetPositionY(),
+                dest.GetPositionX(), dest.GetPositionY());
+        }
+
+        float const seconds = candidate.WalkToPortal / runSpeed + PORTAL_SECONDS + candidate.WalkFromLanding / runSpeed;
+        if (!best || seconds < mode.Seconds)
+        {
+            best = &candidate;
+            mode.State = BotTravelState::Ready;
+            mode.Seconds = seconds;
+            entry = edge.Entry;
+            sourceMap = edge.SourceMap;
+            mode.Note = "portal '" + edge.Name + "' (entry " + std::to_string(edge.Entry) + ", spell "
+                + std::to_string(edge.SpellId) + "), walk " + std::to_string(uint32(candidate.WalkToPortal))
+                + " yd to it + " + std::to_string(uint32(candidate.WalkFromLanding)) + " yd from the landing"
+                + ((candidate.ApproxToPortal || candidate.ApproxFromLanding) ? ", approx path" : "");
+        }
+    }
+
+    if (!mode.IsReady())
+        mode.Note = "no portal on map " + std::to_string(bot->GetMapId()) + " lands on map "
+            + std::to_string(dest.GetMapId()) + " with a measured walk";
+
+    return mode;
+}
+
+float BotTravelMgr::RideSeconds(TransitRoute const& route, std::size_t board, std::size_t land)
+{
+    TransitStop const& from = route.Stops[board];
+    TransitStop const& to = route.Stops[land];
+
+    // The core's own schedule is the exact figure when the leg grouping lined up:
+    // every dock carries the arrival the core computed for it inside the
+    // transport's cycle, so the ride is the difference between the two arrivals,
+    // wrapped around the cycle (a landing pier that comes first on the path means
+    // the transport has to complete one).
+    if (from.HasTimestamp && to.HasTimestamp && route.PeriodSeconds > 0.0f)
+    {
+        if (board == land)
+            return route.PeriodSeconds;         // the same pier again: a whole cycle
+
+        if (uint32 const periodMs = uint32(route.PeriodSeconds * 1000.0f))
+            return float((to.ArrivalMs + periodMs - from.ArrivalMs) % periodMs) / 1000.0f;
+    }
+
+    // Fallback for a route whose schedule could not be mapped onto the path: the
+    // geometry at the transport's own speed plus the scheduled waits, summed over
+    // the stops the trip passes (the transport always sails its cycle forward, so
+    // the range wraps when the landing pier comes first on the path).
+    float seconds = 0.0f;
+    std::size_t const count = route.Stops.size();
+    for (std::size_t k = (board + 1) % count; ; k = (k + 1) % count)
+    {
+        seconds += route.Stops[k].RideSeconds;
+        if (k == land || k == board)
+            break;
+    }
+
+    return seconds;
+}
+
+BotTravelModeEstimate BotTravelMgr::PriceTransit(Player* bot, WorldLocation const& dest, float runSpeed,
+    uint64& spawnId, uint32& sourceStop, uint32& destStop) const
+{
+    spawnId = 0;
+    sourceStop = 0;
+    destStop = 0;
+
+    BotTravelModeEstimate mode;
+    if (!TransitEnabled())
+    {
+        mode.State = BotTravelState::NoTransit;
+        mode.Note = "transit mode disabled (Bot.Travel.Transit = 0)";
+        return mode;
+    }
+
+    // Same trap as PricePortal: the struct defaults to `Ready`, so an unpriced
+    // mode would read as a 0-second trip.
+    mode.State = BotTravelState::NoTransit;
+
+    float best = std::numeric_limits<float>::max();
+
+    // A destination on another map can *only* be reached by a mode like this one,
+    // so there every pier is a candidate and the price (which includes the walk
+    // from it) decides. On the bot's own map a pier that is near neither end is
+    // not a mode at all, so the bounds keep a pointless 3 000 yd detour out of the
+    // comparison.
+    bool const crossMap = dest.GetMapId() != bot->GetMapId();
+    float const dockBound = crossMap ? std::numeric_limits<float>::max() : TRANSIT_DOCK_MAX_WALK_YD;
+    float const destBound = crossMap ? std::numeric_limits<float>::max() : TRANSIT_DEST_MAX_WALK_YD;
+
+    for (auto const& [routeSpawn, route] : _transitRoutes)
+    {
+        // The piers that flank the trip: one the bot can walk to on its own map,
+        // one on the destination's map near the destination.
+        std::vector<std::size_t> boardStops;
+        std::vector<std::size_t> landStops;
+        for (std::size_t i = 0; i < route.Stops.size(); ++i)
+        {
+            TransitStop const& stop = route.Stops[i];
+            if (stop.MapId == bot->GetMapId()
+                && Dist2D(stop.Pos.GetPositionX(), stop.Pos.GetPositionY(), bot->GetPositionX(), bot->GetPositionY()) <= dockBound)
+                boardStops.push_back(i);
+
+            if (stop.MapId == dest.GetMapId()
+                && Dist2D(stop.Pos.GetPositionX(), stop.Pos.GetPositionY(), dest.GetPositionX(), dest.GetPositionY()) <= destBound)
+                landStops.push_back(i);
+        }
+
+        if (boardStops.empty() || landStops.empty())
+            continue;
+
+        for (std::size_t bi : boardStops)
+        {
+            bool approxToDock = false;
+            float const walkToDock = MeasurePathLength(bot, bot->GetPositionX(), bot->GetPositionY(),
+                bot->GetPositionZ(), route.Stops[bi].Pos, approxToDock);
+
+            bool waitEstimated = false;
+            float const wait = EstimateDockWait(bot, route, route.Stops[bi], waitEstimated);
+
+            for (std::size_t li : landStops)
+            {
+                bool approxFromDock = false;
+                float walkFromDock;
+                if (route.Stops[li].MapId == bot->GetMapId())
+                    walkFromDock = MeasurePathLength(bot, route.Stops[li].Pos.GetPositionX(),
+                        route.Stops[li].Pos.GetPositionY(), route.Stops[li].Pos.GetPositionZ(), dest, approxFromDock);
+                else
+                {
+                    // A landing pier on another map than the bot: the walk from it
+                    // cannot be measured on the bot's navmesh, so it is a
+                    // horizontal great-circle distance (marked approximate).
+                    approxFromDock = true;
+                    walkFromDock = Dist2D(route.Stops[li].Pos.GetPositionX(), route.Stops[li].Pos.GetPositionY(),
+                        dest.GetPositionX(), dest.GetPositionY());
+                }
+
+                float const seconds = walkToDock / runSpeed + TRANSIT_BOARD_SECONDS + wait + ride + walkFromDock / runSpeed;
+                if (seconds >= best)
+                    continue;
+
+                best = seconds;
+                mode.State = BotTravelState::Ready;
+                mode.Seconds = seconds;
+                spawnId = routeSpawn;
+                sourceStop = route.Stops[bi].Index;
+                destStop = route.Stops[li].Index;
+                mode.Note = "boat '" + route.Name + "' (guid " + std::to_string(routeSpawn) + ", entry "
+                    + std::to_string(route.Entry) + "): walk " + std::to_string(uint32(walkToDock)) + " yd to the pier + "
+                    + std::to_string(uint32(wait + 0.5f)) + " s wait" + (waitEstimated ? " (half its "
+                    + std::to_string(uint32(route.PeriodSeconds)) + " s cycle, the transport is off this map)" : "")
+                    + " -> " + std::to_string(route.Stops[li].Index) + ") + " + std::to_string(uint32(walkFromDock))
+                    + " yd from the landing" + ((approxToDock || approxFromDock) ? ", approx path" : "");
+            }
+        }
+    }
+
+    if (!mode.IsReady())
+    {
+        mode.State = BotTravelState::NoTransit;
+        mode.Note = "no transport from map " + std::to_string(bot->GetMapId()) + " to map "
+            + std::to_string(dest.GetMapId()) + " with a pier within " + std::to_string(uint32(TRANSIT_DOCK_MAX_WALK_YD))
+            + " yd of the bot and one within " + std::to_string(uint32(TRANSIT_DEST_MAX_WALK_YD)) + " yd of the destination";
+    }
+
+    return mode;
+}
+
+Transport* BotTravelMgr::GetLiveTransport(Player* bot, uint64 spawnId) const
+{
+    if (!bot || !bot->GetMap())
+        return nullptr;
+
+    Transport* transport = bot->GetMap()->GetTransport(ObjectGuid::Create<HighGuid::Transport>(uint32(spawnId)));
+    if (!transport || !transport->IsInWorld() || transport->GetMapId() != bot->GetMapId())
+        return nullptr;     // the transport exists on every map of its path, but is only in world on its current one
+
+    return transport;
+}
+
+float BotTravelMgr::EstimateDockWait(Player* bot, TransitRoute const& route, TransitStop const& stop, bool& estimated) const
+{
+    estimated = true;
+    if (route.PeriodSeconds <= 0.0f)
+        return 0.0f;
+
+    Transport* transport = GetLiveTransport(bot, route.SpawnId);
+    if (!transport || !stop.HasTimestamp)
+        return route.PeriodSeconds * 0.5f;      // off this map (or no schedule): half a cycle
+
+    // Already standing at the pier: nothing to wait for.
+    if (Dist2D(stop.Pos.GetPositionX(), stop.Pos.GetPositionY(), transport->GetPositionX(), transport->GetPositionY()) <= TRANSIT_BOARD_RANGE_YD)
+    {
+        estimated = false;
+        return 0.0f;
+    }
+
+    uint32 const periodMs = uint32(route.PeriodSeconds * 1000.0f);
+    if (!periodMs)
+        return 0.0f;
+
+    // The transport's own cycle timer against the arrival the core scheduled for
+    // the pier (both are milliseconds into the cycle, so a modular difference is
+    // exactly the wait).
+    uint32 const timer = transport->GetTimer() % periodMs;
+    uint32 const arrival = stop.ArrivalMs % periodMs;
+    uint32 const waitMs = arrival >= timer ? arrival - timer : periodMs - (timer - arrival);
+    estimated = false;
+    return float(waitMs) / 1000.0f;
 }
 
 BotTravelMode BotTravelMgr::PickTravelMode(BotTravelEstimate const& estimate) const
@@ -612,7 +1238,32 @@ BotTravelMode BotTravelMgr::PickTravelMode(BotTravelEstimate const& estimate) co
     float const walkSeconds = walkReady ? estimate.Walk.Seconds : 0.0f;
 
     // An actionable mode has to beat the walk by its own margin. When the guide
+    // forbids walking - or the walk is not even possible (a destination on another
+    // map, which is what a portal or a boat is for) - there is no baseline to beat:
+    // any ready mode is the only way the step can proceed. Among those, the
+    // cheapest wins.
+    BotTravelMode best = BotTravelMode::None;
+    float bestSeconds = 0.0f;
+    auto consider = [&](BotTravelMode mode, BotTravelModeEstimate const& candidate, float margin)
+    {
+        if (!candidate.IsReady())
+            return;
+        if (walkAllowed && !(candidate.Seconds + margin < walkSeconds))
+            return;
+        if (best == BotTravelMode::None || candidate.Seconds < bestSeconds)
+        {
+            best = mode;
+            bestSeconds = candidate.Seconds;
+        }
+    };
 
+    consider(BotTravelMode::Taxi, estimate.Taxi, TAXI_EXECUTE_SAVING_SECONDS);
+    consider(BotTravelMode::Hearth, estimate.Hearth, HEARTH_EXECUTE_SAVING_SECONDS);
+    consider(BotTravelMode::Portal, estimate.Portal, PORTAL_EXECUTE_SAVING_SECONDS);
+    consider(BotTravelMode::Transit, estimate.Transit, TRANSIT_EXECUTE_SAVING_SECONDS);
+
+    if (best != BotTravelMode::None)
+        return best;
 
     // The mount does not replace the walk, it speeds it up: its price already
     // includes the mount-up, so any saving at all is a saving. It needs a walk to
@@ -717,6 +1368,398 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
 
     summary = std::to_string(route.size() - 1) + " hop(s), node " + std::to_string(sourceNode) + " -> "
         + std::to_string(destNode);
+    return true;
+}
+
+bool BotTravelMgr::PortalEnabled() const
+{
+    return sConfigMgr->GetBoolDefault("Bot.Travel.Portal", true);
+}
+
+bool BotTravelMgr::TransitEnabled() const
+{
+    return sConfigMgr->GetBoolDefault("Bot.Travel.Transit", true);
+}
+
+float BotTravelMgr::PortalUseRange()
+{
+    return PORTAL_USE_RANGE_YD;
+}
+
+bool BotTravelMgr::GetPortalSource(uint32 entry, uint32 map, WorldLocation& pos) const
+{
+    if (auto itr = _portalsBySourceMap.find(map); itr != _portalsBySourceMap.end())
+        for (PortalEdge const* edge : itr->second)
+            if (edge->Entry == entry)
+            {
+                pos = edge->Source;
+                return true;
+            }
+
+    return false;
+}
+
+bool BotTravelMgr::GetPortalDestination(uint32 entry, uint32 map, WorldLocation& pos) const
+{
+    if (auto itr = _portalsBySourceMap.find(map); itr != _portalsBySourceMap.end())
+        for (PortalEdge const* edge : itr->second)
+            if (edge->Entry == entry)
+            {
+                pos = edge->Dest;
+                return true;
+            }
+
+    return false;
+}
+
+float BotTravelMgr::PortalSearchRange()
+{
+    return PORTAL_SEARCH_RANGE_YD;
+}
+
+float BotTravelMgr::HorizontalDistance(WorldObject const* obj, Position const& pos)
+{
+    if (!obj)
+        return 0.0f;
+
+    return Dist2D(obj->GetPositionX(), obj->GetPositionY(), pos.GetPositionX(), pos.GetPositionY());
+}
+
+bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocation& pos) const
+{
+    if (!bot || !bot->GetMap())
+        return false;
+
+    std::list<GameObject*> gameObjects;
+    bot->GetGameObjectListWithEntryInGrid(gameObjects, entry, PORTAL_SEARCH_RANGE_YD);
+
+    GameObject* nearest = nullptr;
+    float best = 0.0f;
+    for (GameObject* go : gameObjects)
+    {
+        if (!go || !go->isSpawned())
+            continue;
+
+        float const distance = go->GetDistance(bot);
+        if (!nearest || distance < best)
+        {
+            nearest = go;
+            best = distance;
+        }
+    }
+
+    if (!nearest)
+        return false;
+
+    pos = WorldLocation(bot->GetMapId(), nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+    return true;
+}
+
+bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
+{
+    summary.clear();
+
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    // The live spawn of the portal entry, nearest the bot. The grid search is
+    // phase-filtered by the core, so a portal the bot cannot see is not found.
+    std::list<GameObject*> gameObjects;
+    bot->GetGameObjectListWithEntryInGrid(gameObjects, entry, PORTAL_SEARCH_RANGE_YD);
+
+    GameObject* portal = nullptr;
+    float nearest = 0.0f;
+    for (GameObject* go : gameObjects)
+    {
+        if (!go || !go->isSpawned())
+            continue;
+
+        float const distance = go->GetDistance(bot);
+        if (!portal || distance < nearest)
+        {
+            portal = go;
+            nearest = distance;
+        }
+    }
+
+    if (!portal)
+    {
+        summary = "no spawned portal (entry " + std::to_string(entry) + ") within "
+            + std::to_string(uint32(PORTAL_SEARCH_RANGE_YD)) + " yd";
+        return false;
+    }
+
+    // The use range is horizontal: the gameobject's row can sit above the ground
+    // the bot walks on, and a 3D test would then never be satisfiable.
+    float const horizontal = HorizontalDistance(bot, portal->GetPosition());
+
+    if (horizontal > PORTAL_USE_RANGE_YD)
+    {
+        summary = "the portal (entry " + std::to_string(entry) + ") is " + std::to_string(uint32(horizontal))
+            + " yd away; the bot has to walk there first";
+        return false;
+    }
+
+    // The client's own click gate (`GetGameObjectIfCanInteractWith`) is *not* used
+    // here: it ends in a display-box containment test (`IsAtInteractDistance`),
+    // which a bot standing right next to a portal can fail for reasons that have
+    // nothing to do with the interaction (the box versus a click ray - observed
+    // live on a Portal to Valdrakken at 3 yd: "cannot be interacted with"). What
+    // the interaction actually needs is the bot being in the gameobject's world
+    // and phase, and close enough; whether the portal fires is `Use`'s own verdict
+    // (the teleport state it leaves behind).
+    if (!portal->IsInWorld() || portal->GetMapId() != bot->GetMapId() || !portal->InSamePhase(bot))
+    {
+        summary = "the portal (entry " + std::to_string(entry) + ") is not in the bot's world or phase";
+        return false;
+    }
+
+    // A mounted player is refused the gameobject's spell (the same
+    // SPELL_FAILED_NOT_MOUNTED gate patch 0059 removed from the rotation).
+    if (bot->IsMounted())
+        bot->Dismount();
+    bot->StopMoving();
+
+    // Exactly what a client's right-click runs: the gameobject casts its own
+    // teleport spell at the user. The cast can have a cast time, so the verdict is
+    // "the teleport is pending" - either the bot is already being teleported, or a
+    // cast of the portal's spell is in flight (which the plan then waits out). A
+    // verdict taken immediately after the call would cancel the cast on the next
+    // tick and look exactly like a portal that does nothing (observed live).
+    uint32 const spellId = portal->GetGOInfo()->spellCaster.spell;
+    portal->Use(bot);
+
+    bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
+    SpellCastResult result = SPELL_CAST_OK;
+    if (!pending)
+    {
+        // `GameObject::Use` swallows its `SpellCastResult`, so a portal whose cast
+        // the core refuses looks exactly like one that is not a portal at all. The
+        // spell is therefore cast the way the gameobject would have (a normal cast,
+        // the gameobject as the original caster) and its result named in the log
+        // and the reason: same effect, and a refusal becomes visible.
+        result = bot->CastSpell(bot, spellId,
+            CastSpellExtraArgs(TRIGGERED_NONE).SetOriginalCaster(portal->GetGUID()));
+        pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)
+            || result == SPELL_FAILED_SPELL_IN_PROGRESS;
+    }
+
+    if (!pending)
+    {
+        // Name the state the core refused for: `SPELL_FAILED_PREVENTED_BY_MECHANIC`
+        // is the *masked* result of a silence/pacify/fear/confuse on the caster, and
+        // a number in a log line is not a reason.
+        TC_LOG_DEBUG("bots", "Bot '{}' portal cast refused (result {}): silenced {}, pacified {}, fleeing {}, confused {}, stunned {}, rooted {}",
+            bot->GetName(), uint32(result),
+            bot->IsSilenced(SPELL_SCHOOL_MASK_ALL), bot->HasUnitFlag(UNIT_FLAG_PACIFIED),
+            bot->HasUnitFlag(UNIT_FLAG_FLEEING), bot->HasUnitFlag(UNIT_FLAG_CONFUSED),
+            bot->HasUnitState(UNIT_STATE_STUNNED), bot->HasUnitState(UNIT_STATE_ROOT));
+
+        summary = "the portal (entry " + std::to_string(entry) + ", spell " + std::to_string(spellId)
+            + ") did not start a teleport (cast result " + std::to_string(uint32(result)) + ")";
+        return false;
+    }
+
+    summary = "stepped into portal '" + portal->GetGOInfo()->name + "' (entry " + std::to_string(entry)
+        + ", spell " + std::to_string(spellId) + "), the teleport is in flight";
+    return true;
+}
+
+float BotTravelMgr::TransitBoardRange()
+{
+    return TRANSIT_BOARD_RANGE_YD;
+}
+
+bool BotTravelMgr::CanTravelTo(Player* bot, uint32 mapId) const
+{
+    // Note the explicit comparison: map 0 is the Eastern Kingdoms, so `!mapId`
+    // would refuse travel to the game's largest continent.
+    if (!bot || mapId == bot->GetMapId())
+        return false;
+
+    if (PortalEnabled())
+        if (auto itr = _portalsBySourceMap.find(bot->GetMapId()); itr != _portalsBySourceMap.end())
+            for (PortalEdge const* edge : itr->second)
+                if (edge->Dest.GetMapId() == mapId)
+                    return true;
+
+    if (TransitEnabled())
+        for (auto const& [spawnId, route] : _transitRoutes)
+        {
+            bool fromBot = false;
+            bool toDestination = false;
+            for (TransitStop const& stop : route.Stops)
+            {
+                if (stop.MapId == bot->GetMapId())
+                    fromBot = true;
+                if (stop.MapId == mapId)
+                    toDestination = true;
+            }
+
+            if (fromBot && toDestination)
+                return true;
+        }
+
+    return false;
+}
+
+bool BotTravelMgr::GetTransitDock(uint64 spawnId, uint32 stopIndex, WorldLocation& pos) const
+{
+    auto itr = _transitRoutes.find(spawnId);
+    if (itr == _transitRoutes.end())
+        return false;
+
+    for (TransitStop const& stop : itr->second.Stops)
+        if (stop.Index == stopIndex)
+        {
+            pos = stop.Pos;
+            return true;
+        }
+
+    return false;
+}
+
+bool BotTravelMgr::IsTransitAtDock(Player* bot, uint64 spawnId, uint32 stopIndex, bool& docked) const
+{
+    docked = false;
+
+    auto itr = _transitRoutes.find(spawnId);
+    if (itr == _transitRoutes.end())
+        return false;
+
+    TransitStop const* stop = nullptr;
+    for (TransitStop const& candidate : itr->second.Stops)
+        if (candidate.Index == stopIndex)
+        {
+            stop = &candidate;
+            break;
+        }
+
+    if (!stop)
+        return false;
+
+    Transport* transport = GetLiveTransport(bot, spawnId);
+    if (!transport)
+        return false;
+
+    float const distance = transport->GetDistance(stop->Pos.GetPositionX(), stop->Pos.GetPositionY(), stop->Pos.GetPositionZ());
+    docked = distance <= TRANSIT_BOARD_RANGE_YD;
+    return true;
+}
+
+Transport* BotTravelMgr::GetRidingTransport(Player* bot)
+{
+    if (!bot)
+        return nullptr;
+
+    return dynamic_cast<Transport*>(bot->GetTransport());
+}
+
+bool BotTravelMgr::BoardTransit(Player* bot, uint64 spawnId, uint32 stopIndex, std::string& summary)
+{
+    summary.clear();
+
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
+        return false;
+
+    auto itr = _transitRoutes.find(spawnId);
+    if (itr == _transitRoutes.end())
+    {
+        summary = "unknown transport (guid " + std::to_string(spawnId) + ")";
+        return false;
+    }
+
+    TransitRoute const& route = itr->second;
+
+    TransitStop const* stop = nullptr;
+    for (TransitStop const& candidate : route.Stops)
+        if (candidate.Index == stopIndex)
+        {
+            stop = &candidate;
+            break;
+        }
+
+    if (!stop)
+    {
+        summary = "transport '" + route.Name + "' has no dock " + std::to_string(stopIndex);
+        return false;
+    }
+
+    if (stop->MapId != bot->GetMapId())
+    {
+        summary = "dock " + std::to_string(stopIndex) + " is on map " + std::to_string(stop->MapId);
+        return false;
+    }
+
+    float const toDock = bot->GetDistance(stop->Pos);
+    if (toDock > TRANSIT_BOARD_RANGE_YD)
+    {
+        summary = "the bot is " + std::to_string(uint32(toDock)) + " yd from dock " + std::to_string(stopIndex);
+        return false;
+    }
+
+    Transport* transport = GetLiveTransport(bot, spawnId);
+    if (!transport)
+    {
+        summary = "the transport is on its other map right now";
+        return false;
+    }
+
+    float const transportToDock = transport->GetDistance(stop->Pos.GetPositionX(), stop->Pos.GetPositionY(), stop->Pos.GetPositionZ());
+    if (transportToDock > TRANSIT_BOARD_RANGE_YD)
+    {
+        summary = "the transport is " + std::to_string(uint32(transportToDock)) + " yd from dock "
+            + std::to_string(stopIndex) + " (not docked)";
+        return false;
+    }
+
+    bot->StopMoving();
+
+    // Board where the bot stands - the same offset a client reports when it walks
+    // onto the deck - and let the transport carry it. `AddPassenger` relocates the
+    // bot to that offset on every transport tick, so nothing else may move it.
+    Position const offset = transport->GetPositionOffsetTo(bot->GetPosition());
+    transport->AddPassenger(bot, offset);
+    if (GetRidingTransport(bot) != transport)
+    {
+        summary = "the core did not board the bot";
+        return false;
+    }
+
+    summary = "aboard '" + route.Name + "' (dock " + std::to_string(stopIndex) + ")";
+    return true;
+}
+
+bool BotTravelMgr::LeaveTransit(Player* bot, uint64 spawnId, std::string& summary)
+{
+    summary.clear();
+
+    if (!bot)
+        return false;
+
+    Transport* transport = GetRidingTransport(bot);
+    if (!transport)
+    {
+        summary = "the bot is not on a transport";
+        return false;
+    }
+
+    if (spawnId && transport->GetGUID().GetCounter() != spawnId)
+    {
+        summary = "the bot is on another transport (guid " + std::to_string(transport->GetGUID().GetCounter()) + ")";
+        return false;
+    }
+
+    transport->RemovePassenger(bot);
+    if (GetRidingTransport(bot))
+    {
+        summary = "the core did not release the bot";
+        return false;
+    }
+
+    bot->StopMoving();
+    summary = fmt::format("stepped off '{}' at ({:.0f}, {:.0f}) map {}",
+        transport->GetGOInfo()->name, bot->GetPositionX(), bot->GetPositionY(), bot->GetMapId());
     return true;
 }
 
@@ -854,5 +1897,7 @@ std::string BotTravelEstimate::ThrottleKey() const
         + std::to_string(int32(Destination.GetPositionY())) + ","
         + std::to_string(Destination.GetMapId()) + "|"
         + std::to_string(uint32(Walk.State)) + "|" + std::to_string(uint32(Mount.State)) + "|"
+        + std::to_string(uint32(Hearth.State)) + "|" + std::to_string(uint32(Taxi.State)) + "|"
+        + std::to_string(uint32(Portal.State)) + "|" + std::to_string(uint32(Transit.State))
         + (WalkAllowed ? "" : "|nowalk");
 }

@@ -93,6 +93,13 @@ struct BotGuideRoute
     uint16 MaxLevel = 0;     // 0 = any
     /// The map the guide's content lives on, derived from the zone coordinates
     /// of its steps (the most frequent one wins, so a capital-city leg does not
+    /// decide it). `MAP_UNKNOWN` when it cannot be resolved. A bot can only walk a
+    /// guide whose map is the one it is standing on unless a travel mode crosses
+    /// (the route travel: portal/boat), so a cross-map guide is a trip, not a
+    /// walk. Note the sentinel: **map 0 is the Eastern Kingdoms**, so 0 must not
+    /// double as "unknown" - that read every EK guide as unresolved.
+    static constexpr uint32 MAP_UNKNOWN = UINT32_MAX;
+    uint32 MapId = MAP_UNKNOWN;
     std::vector<BotGuideStep> Steps;
 };
 
@@ -152,6 +159,19 @@ public:
     /// the guide has no successor (or its steps are not imported). The returned
     /// pointer is stable for the lifetime of the manager.
     BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey);
+
+    /// The raw `next` successor of \a currentKey, without `GetNextRoute`'s on-map
+    /// preference: the cross-map travel path needs the guide the chain actually
+    /// names, because it travels to that guide's continent instead of being
+    /// re-routed onto the bot's own map. Returns nullptr when there is no
+    /// successor or its steps are not imported.
+
+    /// Resolve a step's zone coordinate to world XY **without** a map context, so
+    /// a guide whose content is on another map than the bot's can be located (the
+    /// controller's own `ResolveCoordinate` samples the terrain height on the
+    /// bot's map, which is the wrong map while the bot is still travelling to the
+    /// route). The Z is 0 - nothing that needs it is on this path.
+    bool ResolveRouteCoordinate(BotGuideStep const& step, float& x, float& y) const;
 
     /// Look a guide up by its key, loading it from `bot_guide_step` on demand.
     /// Used to resolve a persisted route cursor (`character_bot_route`) back to

@@ -128,6 +128,7 @@ void BotGuideMgr::Load()
             auto zoneItr = zoneMaps.find(zone);
             if (zoneItr == zoneMaps.end())
                 zoneItr = zoneMaps.emplace(zone, FindZoneMapId(zone)).first;
+            if (zoneItr->second != BotGuideRoute::MAP_UNKNOWN)
                 guides[guide][zoneItr->second] += uint32(f[2].GetUInt64());
         } while (mapsResult->NextRow());
 
@@ -137,13 +138,20 @@ void BotGuideMgr::Load()
         {
             uint32 best = 0;
             uint32 bestCount = 0;
+            bool haveBest = false;
             for (auto const& [mapId, count] : mapCounts)
                 if (count > bestCount)
                 {
                     bestCount = count;
                     best = mapId;
+                    haveBest = true;
                 }
 
+            // `haveBest`, not `best`: map 0 is the Eastern Kingdoms, so a guide
+            // whose every step is in EK has `best == 0` and a truthiness test
+            // silently dropped it from the map index - which then made the chain
+            // walk unable to find an EK successor for a map-0 bot.
+            if (haveBest)
                 _guideMaps[guide] = best;
         }
 
@@ -206,6 +214,7 @@ void BotGuideMgr::Load()
             auto itr = zoneMaps.find(step.ZoneName);
             if (itr == zoneMaps.end())
                 itr = zoneMaps.emplace(step.ZoneName, FindZoneMapId(step.ZoneName)).first;
+            if (itr->second != BotGuideRoute::MAP_UNKNOWN)
                 ++mapCounts[itr->second];
         }
 
@@ -249,6 +258,40 @@ void BotGuideMgr::Load()
     if (itr == _nextGuide.end() || itr->second.empty())
         return nullptr;
 
+}
+
+bool BotGuideMgr::ResolveRouteCoordinate(BotGuideStep const& step, float& x, float& y) const
+{
+    if (step.CoordFrame != BotGuideCoordFrame::Zone)
+        return false;
+
+    uint32 areaId = FindAreaIdByName(step.ZoneName);
+    if (!areaId)
+        return false;
+
+    // Zone2MapCoordinates expects 0..1 percentages and mutates its args.
+    float zoneX = step.X / 100.0f;
+    float zoneY = step.Y / 100.0f;
+    if (!sDB2Manager.Zone2MapCoordinates(areaId, zoneX, zoneY))
+    {
+        // Zygor zone names can be subzones; retry against the parent zone.
+        AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
+        if (!area || !area->ParentAreaID)
+            return false;
+
+        zoneX = step.X / 100.0f;
+        zoneY = step.Y / 100.0f;
+        if (!sDB2Manager.Zone2MapCoordinates(area->ParentAreaID, zoneX, zoneY))
+            return false;
+    }
+
+    x = zoneX;
+    y = zoneY;
+    return true;
+}
+
+BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey)
+{
     if (!next || !bot)
         return next;
 
@@ -257,6 +300,7 @@ void BotGuideMgr::Load()
     // exists (roadmap item 5) that guide cannot be walked to, so stay on the
     // bot's own map and follow a route there instead of stranding it. Only when
     // the bot's map has no other matching guide is the off-map successor used.
+    if (next->MapId != BotGuideRoute::MAP_UNKNOWN && next->MapId != bot->GetMapId())
     {
         if (BotGuideRoute const* onMap = SelectRoute(bot))
         {
@@ -343,10 +387,36 @@ uint32 BotGuideMgr::FindZoneMapId(std::string const& zone) const
 {
     uint32 const areaId = FindAreaIdByName(zone);
     if (!areaId)
+        return BotGuideRoute::MAP_UNKNOWN;
 
+    AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
+    if (!area)
+        return BotGuideRoute::MAP_UNKNOWN;
+
+    // `AreaTable.ContinentID` *is* the map: `DB2Manager::Zone2MapCoordinates`
+    // selects the area's `UiMapAssignment` row by exactly this field (`assignment
+    // .MapID != areaEntry->ContinentID` is skipped), so a zone whose coordinates
+    // resolve has a real map - **including 0, the Eastern Kingdoms**. The probe is
+    // the same call the coordinate path makes, with a dummy percentage: when the
+    // zone's own row selects nothing (a subzone whose row carries no continent),
+    // the parent's continent is the map, exactly as `ResolveRouteCoordinate`'s own
+    // parent retry finds the coordinates there.
+    float probeX = 0.5f;
+    float probeY = 0.5f;
+    if (sDB2Manager.Zone2MapCoordinates(areaId, probeX, probeY))
+        return uint32(area->ContinentID);
+
+    if (AreaTableEntry const* parent = sAreaTableStore.LookupEntry(area->ParentAreaID))
     {
+        float parentX = 0.5f;
+        float parentY = 0.5f;
+        if (sDB2Manager.Zone2MapCoordinates(area->ParentAreaID, parentX, parentY))
+            return uint32(parent->ContinentID);
     }
 
+    // Neither the zone nor its parent has an assignment: the zone's own continent
+    // is still a real answer (it is what the zone row carries).
+    return uint32(area->ContinentID);
 }
 
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
@@ -354,7 +424,10 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
 
+    if (!ResolveRouteCoordinate(step, x, y))
     {
+        if (step.CoordFrame == BotGuideCoordFrame::Zone)
+            TC_LOG_DEBUG("bots", "Bot guide: zone '{}' has no world coordinates", step.ZoneName);
         return false;
     }
 
