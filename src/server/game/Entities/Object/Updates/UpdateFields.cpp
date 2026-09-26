@@ -1047,11 +1047,11 @@ void UnitData::WriteCreate(EnumFlag<UpdateFieldFlag> fieldVisibilityFlags, ByteB
         }
     }
     data << int64(MaxHealth);
-    data << int32(Level);
-    data << int32(EffectiveLevel);
+    data << int32(ViewerDependentValue<LevelTag>::GetValue(this, receiver, owner));
+    data << int32(ViewerDependentValue<EffectiveLevelTag>::GetValue(this, receiver, owner));
     data << int32(ContentTuningID);
-    data << int32(ScalingLevelMin);
-    data << int32(ScalingLevelMax);
+    data << int32(ViewerDependentValue<ScalingLevelMinTag>::GetValue(this, receiver, owner));
+    data << int32(ViewerDependentValue<ScalingLevelMaxTag>::GetValue(this, receiver, owner));
     data << int32(ScalingLevelDelta);
     data << uint8(ScalingFactionGroup);
     data << int32(ViewerDependentValue<FactionTemplateTag>::GetValue(this, receiver, owner));
@@ -1483,11 +1483,11 @@ void UnitData::WriteUpdate(Mask const& changesMask, ByteBuffer& data, Player con
         }
         if (changesMask[40])
         {
-            data << int32(Level);
+            data << int32(ViewerDependentValue<LevelTag>::GetValue(this, receiver, owner));
         }
         if (changesMask[41])
         {
-            data << int32(EffectiveLevel);
+            data << int32(ViewerDependentValue<EffectiveLevelTag>::GetValue(this, receiver, owner));
         }
         if (changesMask[42])
         {
@@ -1495,11 +1495,11 @@ void UnitData::WriteUpdate(Mask const& changesMask, ByteBuffer& data, Player con
         }
         if (changesMask[43])
         {
-            data << int32(ScalingLevelMin);
+            data << int32(ViewerDependentValue<ScalingLevelMinTag>::GetValue(this, receiver, owner));
         }
         if (changesMask[44])
         {
-            data << int32(ScalingLevelMax);
+            data << int32(ViewerDependentValue<ScalingLevelMaxTag>::GetValue(this, receiver, owner));
         }
         if (changesMask[45])
         {

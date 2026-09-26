@@ -213,6 +213,13 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void ApplyLevelScaling(int32 contentTuningId, int32 scalingLevelDelta);
         uint8 GetLevelForTarget(WorldObject const* target) const override;
 
+        /// The scaling band *this viewer* sees, i.e. the spawn's content tuning resolved with the
+        /// viewer's own `CtrOptions` flags (its Timewalking campaign). Two players in different
+        /// timelines therefore get different bands for the same spawn, which is what lets
+        /// `GetLevelForTarget` project a different level for each of them.
+        int32 GetScalingLevelMinFor(Player const* viewer) const { return GetViewerScalingLevels(viewer).first; }
+        int32 GetScalingLevelMaxFor(Player const* viewer) const { return GetViewerScalingLevels(viewer).second; }
+
         uint64 GetMaxHealthByLevel(uint8 level) const;
         float GetHealthMultiplierForTarget(WorldObject const* target) const override;
 
@@ -509,6 +516,12 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         void BuildValuesUpdateForPlayerWithMask(UpdateData* data, UF::ObjectData::Mask const& requestedObjectMask,
             UF::UnitData::Mask const& requestedUnitMask, Player const* target, bool ignoreNestedChangesMask) const;
 
+        /// Diagnostic helper for `.bots scaling` (roadmap item 45): serialize the unit data update
+        /// for the fields in `mask` exactly as the client of `viewer` receives them - the same
+        /// serialization and the same per-viewer filtering `BuildValuesUpdateForPlayerWithMask`
+        /// applies, without the update block header, so the payload can be read field by field.
+        void WriteUnitDataUpdateForViewer(UF::UnitData::Mask const& mask, ByteBuffer& data, Player const* viewer) const;
+
         struct ValuesUpdateForPlayerWithMaskSender // sender compatible with MessageDistDeliverer
         {
             explicit ValuesUpdateForPlayerWithMaskSender(Creature const* owner) : Owner(owner), IgnoreNestedChangesMask(false) { }
@@ -620,6 +633,12 @@ class TC_GAME_API Creature : public Unit, public GridObject<Creature>, public Ma
         uint32 _gossipMenuId;
         Optional<uint32> _trainerId;
         float _sparringHealthPct;
+
+        /// `minLevel`/`maxLevel` per *redirected* content tuning id, i.e. one entry per distinct
+        /// viewer timeline (plus the spawn's own timeline-less band). Filled on demand by
+        /// `GetViewerScalingLevels` and dropped whenever the spawn's scaling is (re)applied.
+        mutable std::vector<std::pair<uint32 /*contentTuningId*/, std::pair<int32, int32>>> _viewerScalingLevels;
+        std::pair<int32, int32> const& GetViewerScalingLevels(Player const* viewer) const;
 };
 
 class TC_GAME_API AssistDelayEvent : public BasicEvent

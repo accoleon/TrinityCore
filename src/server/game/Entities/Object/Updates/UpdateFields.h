@@ -345,10 +345,14 @@ struct UnitData : public IsUpdateFieldStructureTag, public HasChangesMask<243>
     UpdateField<int64, 32, 38> Health;
     UpdateField<int64, 32, 39> MaxHealth;
     UpdateField<int32, 32, 40> Level;
+    struct LevelTag : ViewerDependentValueTag<int32> {};
     UpdateField<int32, 32, 41> EffectiveLevel;
+    struct EffectiveLevelTag : ViewerDependentValueTag<int32> {};
     UpdateField<int32, 32, 42> ContentTuningID;
     UpdateField<int32, 32, 43> ScalingLevelMin;
+    struct ScalingLevelMinTag : ViewerDependentValueTag<int32> {};
     UpdateField<int32, 32, 44> ScalingLevelMax;
+    struct ScalingLevelMaxTag : ViewerDependentValueTag<int32> {};
     UpdateField<int32, 32, 45> ScalingLevelDelta;
     UpdateField<uint8, 32, 46> ScalingFactionGroup;
     UpdateField<int32, 32, 47> FactionTemplate;

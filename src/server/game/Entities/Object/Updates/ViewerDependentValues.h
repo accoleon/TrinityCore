@@ -610,6 +610,82 @@ public:
     }
 };
 
+// A scalably-levelled creature has one health pool and one spawn level, but the level its clients
+// are shown is per *viewer*: retail resolves the spawn's content tuning with the viewer's own
+// CtrOptions flags (its Timewalking campaign) and clamps the viewer's level into that band. These
+// four fields are what each viewer's client uses to draw and predict the creature; the server side
+// of the same projection is Creature::GetLevelForTarget, which every combat, XP and aggro consumer
+// already goes through.
+inline Creature const* GetViewerScaledCreature(Player const* receiver, Unit const* unit)
+{
+    if (!receiver || !unit)
+        return nullptr;
+
+    Creature const* creature = unit->ToCreature();
+    return (creature && creature->HasScalableLevels()) ? creature : nullptr;
+}
+
+template<>
+class ViewerDependentValue<UF::UnitData::LevelTag>
+{
+public:
+    using value_type = UF::UnitData::LevelTag::value_type;
+
+    static value_type GetValue(UF::UnitData const* unitData, Player const* receiver, Unit const* unit)
+    {
+        if (Creature const* creature = GetViewerScaledCreature(receiver, unit))
+            return creature->GetLevelForTarget(receiver);
+
+        return unitData->Level;
+    }
+};
+
+template<>
+class ViewerDependentValue<UF::UnitData::EffectiveLevelTag>
+{
+public:
+    using value_type = UF::UnitData::EffectiveLevelTag::value_type;
+
+    static value_type GetValue(UF::UnitData const* unitData, Player const* receiver, Unit const* unit)
+    {
+        // Creatures never store an EffectiveLevel, so the projected level goes into both fields.
+        if (Creature const* creature = GetViewerScaledCreature(receiver, unit))
+            return creature->GetLevelForTarget(receiver);
+
+        return unitData->EffectiveLevel;
+    }
+};
+
+template<>
+class ViewerDependentValue<UF::UnitData::ScalingLevelMinTag>
+{
+public:
+    using value_type = UF::UnitData::ScalingLevelMinTag::value_type;
+
+    static value_type GetValue(UF::UnitData const* unitData, Player const* receiver, Unit const* unit)
+    {
+        if (Creature const* creature = GetViewerScaledCreature(receiver, unit))
+            return creature->GetScalingLevelMinFor(receiver);
+
+        return unitData->ScalingLevelMin;
+    }
+};
+
+template<>
+class ViewerDependentValue<UF::UnitData::ScalingLevelMaxTag>
+{
+public:
+    using value_type = UF::UnitData::ScalingLevelMaxTag::value_type;
+
+    static value_type GetValue(UF::UnitData const* unitData, Player const* receiver, Unit const* unit)
+    {
+        if (Creature const* creature = GetViewerScaledCreature(receiver, unit))
+            return creature->GetScalingLevelMaxFor(receiver);
+
+        return unitData->ScalingLevelMax;
+    }
+};
+
 template<>
 class ViewerDependentValue<UF::GameObjectData::FlagsTag>
 {
