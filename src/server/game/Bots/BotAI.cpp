@@ -30,6 +30,7 @@
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "ThreatManager.h"
 #include "Timer.h"
 
 namespace
@@ -64,6 +65,25 @@ namespace
     // an enemy. A mob that flees past this is dropped instead of followed, so an
     // in-instance follower can never be dragged out of the party by a runner.
     constexpr float BOT_ASSIST_LEASH = 40.0f;
+
+    // Roadmap item 96 rank 2: the share of the *human* anchor's threat on an
+    // enemy a follower may reach before it stops swinging. `mod-playerbots` holds
+    // its dps at 80% of the best tank's threat on the current target and at 50%
+    // in the AoE case (`ThreatStrategy.cpp:20-33`, fed by the 0-100 gauge
+    // `ThreatValues.cpp:47-88` computes against that tank), and it needs a human
+    // master present at all (`WaitForAttackStrategy.cpp:29-52`); both numbers are
+    // kept here because both are the reference's own.
+    constexpr float BOT_ASSIST_THREAT_CEILING = 0.80f;
+    constexpr float BOT_ASSIST_THREAT_CEILING_AOE = 0.50f;
+
+    // ... and the reference's `wait for attack` window (its
+    // `WaitForAttackTimeValue` default of 10 s is a raid's pull, ours is a
+    // levelling dungeon's): after this follower picks its enemy up it gives the
+    // human this long to produce any threat on it before it engages anyway. The
+    // window only ever runs while the human has *no* threat on the target, so in
+    // a live fight - where the tank's first swing lands in a GCD - it expires
+    // unused.
+    constexpr uint32 BOT_ASSIST_WAIT_FOR_ATTACK_MS = 3000;
 
     /// Whether a player is a *real* player rather than another bot. Bot sessions
     /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
@@ -405,13 +425,76 @@ void BotAI::UpdateInstanceParty()
     return best;
 }
 
+bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
+{
+    bool const wasHolding = _assistThreatHold;
+    bool hold = false;
+
+    // What to log with the decision: the read that produced it.
+    float mine = 0.0f;      // this bot's threat on the enemy it is judging
+    float share = 0.0f;     // mine / hers
+    float ceiling = 0.0f;   // the ceiling that was applied
+    uint32 enemies = 1;     // enemies of the party's fight this bot is engaged with
+    bool waiting = false;   // holding on the wait-for-attack window, not on a share
+
+
+    {
+
+        {
+
+            {
+            }
+            else
+            {
+            }
+        }
+    }
+
+    _assistThreatHold = hold;
+
+    // The transition is the evidence: the read, the ceiling, and who the enemy
+    // is actually attacking (`GetCurrentVictim` is the mob's own answer to "who
+    {
+        Unit* const holder = readable ? target->GetThreatManager().GetCurrentVictim() : nullptr;
+        std::string const who = holder ? holder->GetName() : std::string("nobody");
+
+            TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): '{}' has no threat on it yet (its own threat {}), waiting up to {} ms; threat holder: '{}'",
+                sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS), who);
+        else if (hold)
+            TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%, {} enem(y/ies) in the party's fight); threat holder: '{}'",
+                me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
+        else if (hers > 0.0f)
+            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%), back under the line; threat holder: '{}'",
+                me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
+        else
+            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): the wait-for-attack window for '{}' is over; threat holder: '{}'",
+    }
+
+    return hold;
+}
+
+void BotAI::StopAssistAttack()
+{
+    // Only ever stop the attack the assist itself started: the quest controller
+    // (and the rotation's own self-defence) may hold a victim of its own, and
+    // that one must survive this.
+    if (Unit* const assistTarget = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget))
+        if (me->GetVictim() == assistTarget)
+            me->AttackStop();
+}
+
 void BotAI::StopPartyAssist()
 {
     if (_assistTarget.IsEmpty())
         return;
 
+    StopAssistAttack();
     _assistTarget.Clear();
 
+    // The next enemy is a new fight: the wait-for-attack window runs again from
+    // the tick it is picked, and the last ceiling decision says nothing about it.
+    _assistTargetSinceMs = 0;
+    _assistThreatHold = false;
 }
 
 bool BotAI::UpdatePartyAssist(Player* anchor)
@@ -440,6 +523,18 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         }
 
 
+    }
+
+    // Roadmap item 96 rank 2: the ceiling sits on top of the three-target rule -
+    // the enemy stays picked (the assist must not re-decide it every tick), the
+    // bot just does not swing at it while it is over the line. `false` here means
+    // "the assist is not chasing anything right now": the caller re-issues the
+    // follow, which is both the posture that cannot pull and the one that keeps
+    // the follower with the party instead of parked in the mob's face.
+    if (AssistHoldsForThreat(target, anchor))
+    {
+        StopAssistAttack();
+        return false;
     }
 
     if (me->GetVictim() != target)

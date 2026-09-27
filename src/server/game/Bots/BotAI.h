@@ -83,6 +83,15 @@ private:
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
 
 
+    ///
+    /// @return true while the bot must hold its swing on `target`.
+    bool AssistHoldsForThreat(Unit* target, Player* anchor);
+
+    /// Stop the swing the assist itself started, without letting go of the
+    /// target it picked (`UpdatePartyAssist`'s ceiling does exactly this and
+    /// then re-checks the next tick).
+    void StopAssistAttack();
+
     /// Drop the assist target, and stop the attack only when the victim is the
     /// one the assist itself started - never the quest controller's or the
     /// rotation's own self-defence victim.
@@ -110,6 +119,13 @@ private:
     /// is logged, so a dungeon session produces one line, not one per tick.
     int8 _instancePartyState = -1;
     ObjectGuid _assistTarget;
+    /// When `_assistTarget` was picked (`Bot.Assist.WaitForAttack` is measured
+    /// from here, not from the mob's or the party's combat state, so the count
+    /// starts when this follower actually joined the fight).
+    uint32 _assistTargetSinceMs = 0;
+    /// What the last threat check decided: true while the bot holds its swing on
+    /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
+    bool _assistThreatHold = false;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.
