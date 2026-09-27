@@ -31962,6 +31962,14 @@ namespace
 
     /// Take the intro quests a character should no longer carry out of the log, the way retail's
     /// timeline switch does: every *other* era's incomplete breadcrumb goes, and - whichever era is
+    /// being selected - a FAILED one too. A rewarded or completed one stays.
+    ///
+    /// Only `Player::FailQuest` writes FAILED (a fail spell or smart script, a timed quest's timeout,
+    /// `QUEST_FLAGS_FAIL_ON_LOGOUT`); the offer never fails a quest - it pre-checks `CanTakeQuest` -
+    /// and none of these intro quests is timed or fail-on-logout, so that arm is defensive. It is kept
+    /// because a FAILED row behaves like an incomplete one where it matters: it still blocks
+    /// `SatisfyQuestDependentBreadcrumbQuests` for its own target and still holds its provided item.
+    ///
     /// \a keepExpansionId is the era being selected, or 0 for "return to the present", which keeps
     /// none of them.
     void RemoveStaleChromieIntroQuests(Player* player, int32 keepExpansionId)
@@ -31978,6 +31986,16 @@ namespace
 
             TC_LOG_INFO("bots", "Chromie Time: removing the {} {} intro quest {} from the log (player {})",
                 retired ? "retired" : "incomplete", intro.ExpansionId, questId, player->GetName());
+
+            // The core's own abandon path takes the quest's provided source item back with the row
+            // (`WorldSession::HandleQuestLogRemoveQuest` calls `TakeQuestSourceItem`); a bare
+            // `RemoveActiveQuest` does not, so the item used to stay in the bags with no quest left to
+            // turn it in - a live client test found exactly that with the Dragonflight pair, the only
+            // intro quests that provide one (StartItem 205456/205458 "Lost Dragonscale",
+            // `ProvidedItemCount` 1, on-use 410137/410148, the teleport back to the capital). The
+            // helper is quest-scoped and leaves a quest-starter item alone, so no other bag item is
+            // touched.
+            player->TakeQuestSourceItem(questId, false);
             player->RemoveActiveQuest(questId, false);
         }
     }
