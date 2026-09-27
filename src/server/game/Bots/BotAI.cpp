@@ -34,7 +34,27 @@
 
 namespace
 {
+    // Follow directly behind the leader, like a pet/summon does. This is the
+    // *centre* of the party's slot arc: a lone follower still walks exactly here.
     constexpr float BOT_FOLLOW_ANGLE = float(M_PI);
+
+    // The arc a party's followers spread over, centred on BOT_FOLLOW_ANGLE: a
+    // quarter turn each way from directly behind, so every slot stays behind the
+    // leader. `MoveFollow` puts a follower at `Bot.Follow.Distance` plus both
+    // combat reaches *along its own angle*, so a slot beside or in front of the
+    // leader would make its bot run ahead of the person it follows to hold the
+    // place - overtaking her in a corridor. Behind-only keeps every bot trailing.
+    constexpr float BOT_FOLLOW_ARC_SPAN = float(M_PI) / 2.0f;
+
+    // How far a follower may sit off its own slot angle before it walks back, as
+    // a fraction of the slot width. `MoveFollow`'s own tolerance is a quarter turn
+    // (`ChaseAngle`'s default), which is wider than a slot in any party of three
+    // or more: neighbouring followers accept each other's angles and come to rest
+    // on the same point. A twentieth of a slot pins each follower to its own
+    // angle - within 0.13 yd at the default distance in a four-follower party,
+    // where the slot itself is 2.6 yd wide - so the middle of the arc does not
+    // bunch up while the outside slots stay free to walk.
+    constexpr float BOT_FOLLOW_SLOT_TOLERANCE = 0.05f;
 
     // How long a bot stays dead before it is resurrected. Short, because a bot
     // has nobody to run back to its corpse; it simply comes back and resumes.
@@ -49,6 +69,58 @@ namespace
     bool IsRealPlayer(Player* player)
     {
         return player && player->GetSession() && !player->GetSession()->IsBotSession();
+    }
+
+    /// One follower's place in the party's chase arc: its index among the online
+    /// members of its group other than the anchor, how many followers share the
+    /// arc, and the chase angle and tolerance that follow from them. The group's
+    /// member list is one list in one order for every member - the order
+    /// `mod-playerbots`' `Formation::GetFollowAngle` indexes its roster by - so
+    /// the slots of a party are distinct however many bots ask for one.
+    struct FollowSlot
+    {
+        uint32 Index = 0;                // this follower's place in the arc
+        uint32 Followers = 1;            // how many followers share it
+        float Angle = BOT_FOLLOW_ANGLE;  // 0 = in front of the anchor, M_PI = behind
+        float Tolerance = float(M_PI_4); // ... which is `ChaseAngle`'s own default
+    };
+
+    FollowSlot ResolveFollowSlot(Player* me, Unit const* anchor)
+    {
+        FollowSlot slot;
+
+        Group* const group = me->GetGroup();
+        if (!group)
+            return slot;
+
+        uint32 followers = 0, index = 0;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member == anchor)
+                continue;
+
+            if (member == me)
+                index = followers;
+
+            ++followers;
+        }
+
+        // `me` is online and grouped, so it is always counted; a count of zero is
+        // the impossible case, and a count of one is what a lone follower already
+        // was: the single point directly behind the leader.
+        slot.Followers = followers ? followers : 1;
+        slot.Index = followers ? index : 0;
+
+        if (slot.Followers > 1)
+        {
+            float const slotWidth = BOT_FOLLOW_ARC_SPAN / float(slot.Followers - 1);
+            slot.Angle = BOT_FOLLOW_ANGLE
+                + (float(slot.Index) - 0.5f * float(slot.Followers - 1)) * slotWidth;
+            slot.Tolerance = slotWidth * BOT_FOLLOW_SLOT_TOLERANCE;
+        }
+
+        return slot;
     }
 }
 
@@ -185,7 +257,15 @@ void BotAI::UpdateAI(uint32 diff)
         return nullptr;
     }
 
+    // The arc has one slot per follower, so it is only right for the party it was
+    // measured against: a bot that started following before the rest of its group
+    // was online (the auto-login pool brings bots in one at a time) would keep the
+    // single point of a party of one. Re-derive the slot every tick and re-issue
+    // the chase when it moved - a member joining or leaving moves every follower
+    // behind it, and they walk to their new places.
+    FollowSlot const slot = ResolveFollowSlot(me, anchor);
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
+    if (_followTarget != anchor->GetGUID() || !following || slot.Angle != _followSlotAngle)
         StartFollow(anchor);
 
     return anchor;
@@ -270,6 +350,18 @@ void BotAI::StartFollow(Unit* target)
     TC_LOG_DEBUG("bots", "BotAI: '{}' starts following '{}' (distance {})",
         me->GetName(), target->GetName(), distance);
 
+    // A party spreads over the arc behind its anchor instead of every follower
+    // walking into the one point directly behind it (roadmap item 86); the
+    // group's member order gives each follower its own slot. A lone follower
+    // keeps the single point, and `Bot.Follow.Distance` keeps meaning exactly
+    // what it always did - the gap along the follower's own slot, not a radius.
+    FollowSlot const slot = ResolveFollowSlot(me, target);
+    _followSlotAngle = slot.Angle;
+
+    TC_LOG_DEBUG("bots", "BotAI: '{}' follows in slot {}/{} (chase angle {:.2f} rad, tolerance {:.3f})",
+        me->GetName(), slot.Index, slot.Followers, slot.Angle, slot.Tolerance);
+
+    me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
 }
 
 void BotAI::StopFollow()

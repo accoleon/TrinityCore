@@ -79,6 +79,10 @@ private:
 
     ObjectGuid _followTarget;
     bool _following = false;
+    /// The chase angle the running follow was started with (`StartFollow`). The
+    /// party's arc has one slot per follower, so a follower whose slot moved -
+    /// a member joined or left the group - is re-issued its chase angle.
+    float _followSlotAngle = 0.0f;
     /// What the last in-instance tick logged: -1 nothing yet, 0 no member to
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.
