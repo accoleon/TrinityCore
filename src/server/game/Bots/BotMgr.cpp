@@ -1147,6 +1147,7 @@ std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)
             problem.FirstSeen   = fields[8].GetString();
             problem.LastSeen    = fields[9].GetString();
             problem.Decision    = fields[10].GetString();
+            problem.Proof       = fields[11].IsNull() ? std::string() : fields[11].GetString();
             problems.push_back(std::move(problem));
         } while (result->NextRow());
     }

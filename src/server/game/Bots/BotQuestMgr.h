@@ -774,6 +774,13 @@ private:
     /// retries the search. The phases are removed by Advance, so the change is
     /// bounded to the step that needed it.
     ///
+    /// @return true when the entry's phases are all in the bot's phase set - either
+    /// just added or already there (a caller whose target may now be in reach retries
+    /// in place) -, false when the entry is reachable in the default phase, has too
+    /// many phases to be guide content, or was already handled. \a addedPhases (when
+    /// given) tells which of the two the true value was: a caller with nothing else
+    /// to try walks on the "already there" answer and retries on the other.
+    bool PhaseBotInto(Player* bot, State& state, char const* table, uint32 entry, bool* addedPhases = nullptr);
 
     /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
     /// run the core's own `GameObject::Use` (what a client's right-click runs, and

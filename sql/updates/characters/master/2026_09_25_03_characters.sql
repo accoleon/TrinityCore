@@ -60,6 +60,15 @@
 --                            sets it; the writer never changes it. `fixed` and
 --                            `Decision` are independent: a row can be fixed with
 --                            a decision left for the history (`undecided`).
+--   proof                  : the row's closure proof, added 2026_09_27_01 - a
+--                            triage pass's verdict text. The writer never touches
+--                            it, and once it is set the writer stops refreshing
+--                            `detail` too, so the proof an item appends is not
+--                            destroyed by the next live sighting (roadmap item 122:
+--                            `detail` alone is transient by construction, which is
+--                            how item 121 found five rows whose item-113 proof had
+--                            been overwritten). `occurrences`/`last_seen` keep
+--                            counting either way.
 --
 -- Loaded into memory once by BotMgr::LoadBotProblems (CHAR_SEL_BOT_PROBLEMS) and
 -- written by BotMgr::RecordQuestProblem (CHAR_UPS_BOT_PROBLEM): the first
@@ -83,6 +92,7 @@ CREATE TABLE IF NOT EXISTS `bot_problematic_quests`
     `last_seen` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `fixed` TINYINT UNSIGNED NOT NULL DEFAULT 0,
     `Decision` VARCHAR(32) NOT NULL DEFAULT 'undecided',
+    `proof` TEXT NULL,
     PRIMARY KEY (`quest_id`, `reason`, `race`, `class`),
     KEY `idx_last_seen` (`last_seen`),
     KEY `idx_fixed` (`fixed`)

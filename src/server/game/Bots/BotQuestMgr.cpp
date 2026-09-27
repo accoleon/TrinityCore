@@ -978,6 +978,31 @@ namespace
         return result.empty() ? std::string("no breadcrumb quest with a state the core refuses on") : result;
     }
 
+    /// True when `prevId` is a prerequisite \a bot can never be offered at all: its own race/class
+    /// mask excludes the bot. That is exactly the rule `Player::SatisfyQuestPreviousQuest` applies
+    /// (its race/class exemption - measured in its own comment: 137 quests are Alliance-blocked by a
+    /// Horde-only prerequisite and 134 the other way), so such a prerequisite does *not* block the
+    /// accept. Every reader of the prerequisite gates has to apply the same rule, or the reader
+    /// disagrees with the core it is describing: before this helper the diagnostic and the
+    /// classification both reported the exempt prerequisite as the failing gate, so a refusal whose
+    /// real gate is elsewhere (a dependent quest, a condition, a cooldown) was written to the ledger
+    /// as `prereq_missing` - and, because the *blocker* was 0, without a rewind or a successor-skip,
+    /// i.e. re-counted once per pass instead of naming the gate that refused it. Retail's 583
+    /// "Welcome to the Jungle" is gated on the Horde-only 26340 and both factions take it (live row
+    /// 583/1/1 is that mislabel); 6391/6388 sit behind the Dwarf|Gnome|race-12 6387 and 26203 behind
+    /// the Gnome|race-15 27674 (roadmap item 122).
+    bool PrerequisiteExcludedForBot(Player* bot, uint32 prevId)
+    {
+        Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId);
+        if (!prevQuest)
+            return false;
+
+        if (uint32 const reqClass = prevQuest->GetAllowableClasses(); reqClass && !(reqClass & bot->GetClassMask()))
+            return true;
+
+        return !prevQuest->GetAllowableRaces().HasRace(bot->GetRace());
+    }
+
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
     /// \a bot, listed by name. The accept step has four exits that used to be
     /// silent; this is what makes the fourth one say *why* (level, race,
@@ -1000,6 +1025,11 @@ namespace
     {
         uint32 const questId = quest->GetQuestId();
         std::vector<std::string> failed;
+        // Gates that are inspected and *pass* because the core exempts them - the one prerequisite
+        // this bot can never be offered. They are not failures, but they are the reason a reader may
+        // expect one, so the result names them after the failing gates (see the tail of this
+        // function) instead of silently dropping them.
+        std::vector<std::string> exempted;
 
         // How many of `failed` are the structural gates below. Every hand-written
         // gate above them is a quest-data defect, so "no *defect* gate failed" is
@@ -1059,7 +1089,23 @@ namespace
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+            // A prerequisite this bot can never be offered is *not* a failing gate: the core exempts
+            // it (`Player::SatisfyQuestPreviousQuest`) and so does `GetBlockingPrerequisite`. Listing
+            // it here was what pinned a refusal whose real gate is elsewhere on a prerequisite that
+            // cannot block anything - and `noGateFailed` then answered false for a refusal that was
+            // in fact structural (a dependent quest, a cooldown), so the ledger wrote `prereq_missing`
+            // with nothing blocking. Live row 583/1/1 (59 hits) is that shape; roadmap item 122.
             if (!satisfied)
+            {
+                if (PrerequisiteExcludedForBot(bot, prevId))
+                    exempted.emplace_back("prerequisite quest " + std::to_string(prevId)
+                        + " cannot be offered to this bot (its own race/class mask excludes it), so the"
+                        " core does not let it block");
+                else
+                    failed.emplace_back("prerequisite quest " + std::to_string(prevId) + " not "
+                        + (prev > 0 ? "rewarded" : "in progress") + " (it is "
+                        + QuestStatusName(bot->GetQuestStatus(prevId)) + ")");
+            }
         }
 
         if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
@@ -1133,8 +1179,16 @@ namespace
             *noGateFailed = (failed.size() == structuralGates);
 
         if (failed.empty())
+        {
+            std::string result = bot->CanTakeQuest(quest, false)
                 ? std::string("no gate failed but the quest cannot be taken")
                 : std::string("no inspected gate failed but the core still refuses the quest");
+
+            for (std::string const& note : exempted)
+                result += "; " + note;
+
+            return result;
+        }
 
         std::string result;
         for (std::string const& reason : failed)
@@ -1143,6 +1197,12 @@ namespace
                 result += "; ";
             result += reason;
         }
+
+        // The exempt prerequisite is named after the gates that *did* fail: a reader that expected
+        // the prerequisite in the list finds it here, with the reason it cannot be the blocker.
+        for (std::string const& note : exempted)
+            result += "; " + note;
+
         return result;
     }
 
@@ -1263,6 +1323,24 @@ namespace
     /// delta. Unlike `step_kills_bot` this is not "the bot died here": it is the
     /// guard firing, and a row for content the bot may well be able to do later.
     char const* const PROBLEM_STEP_TARGET_TOO_HIGH = "step_target_too_high";
+    /// The accept step's giver was in range, the bot drove the core's own accept
+    /// handler at it, and the core still refused - so the quest never entered the log
+    /// even though there was nowhere left to walk. The handler's refusals are silent
+    /// `return`s (`WorldSession::HandleQuestgiverAcceptQuestOpcode`), and the step
+    /// used to spend its whole budget retrying them and then skip the quest with
+    /// nothing written; the `detail` names the gate that refused it through
+    /// `ExplainAcceptFailure`, exactly like `reward_rejected` does for a refused
+    /// reward. A quest whose accept fails this way is invisible to the ledger
+    /// otherwise - the defect class roadmap item 122's second finding is about.
+    char const* const PROBLEM_ACCEPT_REFUSED = "accept_refused";
+    /// The accept step spent its whole *travel* budget walking to its giver and never
+    /// came into range of it, so the quest never entered the log (Twilight Highlands'
+    /// 28597: the bot's route resumed at the step while the bot stood 7 680 yd away,
+    /// and the giver's own spawn is the walk target). The `detail` names the giver,
+    /// where it is, how far away it was and the phases its spawns live in. Distinct
+    /// from `accept_refused`, which is the in-range refusal: this one never reached
+    /// the handler at all.
+    char const* const PROBLEM_ACCEPT_UNREACHED = "accept_unreached";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -1272,6 +1350,13 @@ namespace
     /// every step behind it (the defect that wedged the Goldshire chain).
     /// Mirrors the gates DescribeTakeQuestGates lists, in the same precedence - a
     /// variant skip wins, because it says nothing about the quest's data.
+    ///
+    /// The prerequisite gate is reported only when that prerequisite *can* block:
+    /// one this bot can never be offered (its own race/class mask excludes the bot)
+    /// is exempt, exactly as the core exempts it and as `GetBlockingPrerequisite`
+    /// already computed (roadmap item 122). So a successor of a race/class-restricted
+    /// prerequisite is judged by its own gates and the ones behind the exempt one -
+    /// and takes the accept whenever the core allows it.
     enum class TakeQuestFailure
     {
         Variant,        // correct skip: not this bot's class, race or level band
@@ -1291,6 +1376,10 @@ namespace
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
 
             // The same rule the core's Player::SatisfyQuestPreviousQuest applies: a prerequisite this
+            // bot can never be offered does not block, so the controller attempts the accept instead
+            // of skipping what the core would allow.
+            if (PrerequisiteExcludedForBot(bot, prevId))
+                return 0;
 
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
@@ -1328,6 +1417,16 @@ namespace
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+            // A prerequisite this bot can never be offered does not block: the core exempts it
+            // (`Player::SatisfyQuestPreviousQuest`) and `GetBlockingPrerequisite` returns 0 for it, so
+            // the ledger write must not run with this as its reason. Reporting it was how a refusal
+            // whose real gate is elsewhere (a dependent quest, a condition, a cooldown) got recorded
+            // as `prereq_missing` with `blocking = 0` - which disables both `RewindToPrerequisite`
+            // and the successor-skip, so the row was re-counted every pass instead of the real gate
+            // being classified (roadmap item 122; live row 583/1/1, 59 hits). The gates below still
+            // decide: with the exempt prerequisite skipped, the dependent/structural and condition
+            // gates are what `noGateFailed` and `DescribeTakeQuestGates` now answer for.
+            if (!satisfied && !PrerequisiteExcludedForBot(bot, prevId))
                 return TakeQuestFailure::Prerequisite;
         }
 
@@ -4247,6 +4346,47 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
         }
     }
 
+    // The same walk budget expired on an *accept* step: the quest is not on the log (it never
+    // entered it), so the objective branch above cannot see it and the step used to be skipped in
+    // silence. That silence is what made Twilight Highlands' 28597 invisible - no bot ever accepted
+    // it, no ledger row existed for it, and the only trace was a step timeout in the log (roadmap
+    // item 122). The row names the giver the step walks to and how far it still was.
+    if (travel && step.QuestId && step.Action == BotGuideAction::Accept
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE)
+    {
+        uint32 const giver = sBotGuideMgr->GetQuestStarter(step.QuestId);
+        std::string detail = "the accept never happened after " + std::to_string(timeout)
+            + " ms of travel: the quest never entered the log";
+        if (giver)
+        {
+            CreatureTemplate const* const giverInfo = sObjectMgr->GetCreatureTemplate(giver);
+            detail += "; giver " + std::to_string(giver) + " '"
+                + ((giverInfo && !giverInfo->Name.empty()) ? giverInfo->Name : "?") + "'";
+            float gx = 0.0f;
+            float gy = 0.0f;
+            float gz = 0.0f;
+            if (FindCreatureSpawn(bot, giver, gx, gy, gz))
+                detail += " has a spawn at (" + std::to_string(int32(gx)) + ", " + std::to_string(int32(gy))
+                    + ") on map " + std::to_string(uint32(bot->GetMapId())) + ", "
+                    + std::to_string(uint32(bot->GetDistance(gx, gy, gz))) + " yd from the bot"
+                    + (GetPhasedSpawnInfo("creature", giver).Unphased ? "" : " (no spawn in the default phase)");
+        }
+        if (step.HasCoordinate())
+            detail += "; " + DescribeTravelTarget(bot, step);
+
+        char const* const recorded = RecordProblem(bot, state, step.QuestId, PROBLEM_ACCEPT_UNREACHED, detail)
+            ? PROBLEM_ACCEPT_UNREACHED : nullptr;
+
+        if (state.GivenUpQuests.emplace(step.QuestId,
+                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' giving up on the accept of quest {} for this route (it never entered the log): {}; moving past its steps",
+                bot->GetName(), step.QuestId, LedgerRowNote(recorded));
+            AdvancePastQuest(bot, state, step.QuestId);
+            return;
+        }
+    }
+
     if (!travel)
         TC_LOG_INFO("bots", "Bot '{}' step {} ({}) timed out after {} ms, skipping",
             bot->GetName(), state.Step, ActionName(step.Action), timeout);
@@ -5566,6 +5706,18 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             // search (Elwynn's Falkhaan Isenstrider, the giver of quest 37112, is
             // phase 169): step into that phase and retry rather than walking to a
             // point where nothing can be found.
+            //
+            // Only the tick that *newly* entered a phase may retry in place. Once
+            // every one of them is in the bot's phase set, the search failing again
+            // is a distance problem, not a phase one (the rule `PhaseBotInto`'s own
+            // contract states) - and this branch used to treat it as a phase problem
+            // anyway, so a giver 7 680 yd away was never walked to: quest 28597's
+            // accept step logged "phased into the giver's phase, retrying" every
+            // tick for its whole 180 s budget, timed out, and left no ledger row at
+            // all (Twilight Highlands, roadmap item 122). The gameobject source path
+            // below always walks; this is the creature path's half of the same rule.
+            bool addedPhases = false;
+            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
             {
                 DiagStep(bot, state, "phased into the giver's phase, retrying");
                 return;
@@ -5607,8 +5759,20 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             // The creature has no relation for this quest (the guide named an
             // approximate npc, or only a gameobject or an item gives it): try the next
             // source instead of giving up on the step.
+            //
+            // With no other source to try, the accept is over: the giver is in range
+            // and the core's handler still refused, and it is the handler's `return`s
+            // that are silent, so without this row the step only retried until its
+            // budget expired and the quest was skipped with nothing written (the
+            // `reward_rejected` shape on the turn-in side, roadmap item 122's
+            // "silently failing accept"). The detail names the gate that refused it,
+            // like `reward_rejected` does for a refused reward.
             if (!goEntry && !itemEntry)
             {
+                std::string const refused = ExplainAcceptFailure(bot, npc, quest);
+                DiagStep(bot, state, refused);
+                RecordProblem(bot, state, step.QuestId, PROBLEM_ACCEPT_REFUSED,
+                    refused + "; " + DescribeTravelTarget(bot, step));
                 return;
             }
 
@@ -5711,6 +5875,11 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
         if (!npc)
         {
+            // Only the tick that *newly* entered a phase retries in place - once the bot is in every
+            // one of the ender's phases, a failed search is a distance problem and the step must walk
+            // to it (the accept path's half of the same rule, roadmap item 122).
+            bool addedPhases = false;
+            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
             {
                 DiagStep(bot, state, "phased into the ender's phase, retrying");
                 return;
@@ -6005,7 +6174,11 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     return false;
 }
 
+bool BotQuestMgr::PhaseBotInto(Player* bot, State& state, char const* table, uint32 entry, bool* addedPhases)
 {
+    if (addedPhases)
+        *addedPhases = false;
+
     if (!bot || !entry)
         return false;
 
@@ -6035,8 +6208,17 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         TC_LOG_INFO("bots", "Bot '{}' phased into phase(s) of {} entry {} for its current step",
             bot->GetName(), table, entry);
 
+    if (addedPhases)
+        *addedPhases = added;
+
     // True also when the step is already phased into every one of them: the search
     // failing again is then a distance problem, not a phase one, and the caller
+    // must not record a phase defect for it. A caller with nothing else to try (the
+    // accept and turn-in paths) reads \a addedPhases to tell the two apart: a phase
+    // it just entered may put the target in reach, so it retries where it stands,
+    // while phases it was already in mean the target is simply out of range and the
+    // step has to walk (roadmap item 122 - without this, quest 28597's accept never
+    // walked and timed out for 180 s with no ledger row).
     return added || alreadyPhased;
 }
 
