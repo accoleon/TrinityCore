@@ -25,6 +25,7 @@
 #include "BotRotationMgr.h"
 #include "BotTravelMgr.h"
 #include "AccountMgr.h"
+#include "Bag.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
 #include "CharacterPackets.h"
