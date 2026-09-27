@@ -4906,6 +4906,14 @@ Bot.Questing.EngageDensityRadius = 40.0
 #        Default:     2
 
 Bot.Questing.MaxEngageCamp = 2
+#
+#    Bot.Questing.EngageHealthPct
+#        Description: The health percent below which a bot finishing one fight will
+#                     not immediately open the next one - it rests first. 100 would
+#                     always rest, 0 never does.
+#        Default:     80
+
+Bot.Questing.EngageHealthPct = 80
 
 #
 #    Bot.Retreat.Enabled
@@ -4982,6 +4990,33 @@ Bot.Retreat.RecoverPct = 80
 #        Default:     20000
 
 Bot.Retreat.MaxMs = 20000
+#
+#    Bot.Retreat.MaxCycles
+#        Description: How many times one quest step may break contact and re-engage
+#                     before the step is left to its watchdog, so a fight the bot
+#                     cannot win does not cycle for ever.
+#        Default:     3
+
+Bot.Retreat.MaxCycles = 3
+
+#
+#    Bot.Retreat.SafeRadius
+#        Description: How far (in yards) a retreat destination must be from every
+#                     creature that was on the bot before the retreat will settle
+#                     there. The log line names it when no such place is found.
+#        Default:     30.0
+
+Bot.Retreat.SafeRadius = 30.0
+
+#
+#    Bot.Retreat.ProgressYd
+#        Description: How much closer (in yards) the bot must get to its retreat
+#                     destination between ticks to count as making progress; below
+#                     it the retreat re-chooses its line instead of resuming a
+#                     blocked one.
+#        Default:     2.0
+
+Bot.Retreat.ProgressYd = 2.0
 
 #
 #    Bot.Loot.Enabled
