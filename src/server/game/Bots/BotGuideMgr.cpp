@@ -42,6 +42,7 @@ BotGuideAction ParseAction(std::string const& action)
     if (action == "target")    return BotGuideAction::Target;
     if (action == "talk")      return BotGuideAction::Talk;
     if (action == "use")       return BotGuideAction::Use;
+    if (action == "click")     return BotGuideAction::Click;
     if (action == "cast")      return BotGuideAction::Cast;
     if (action == "zone")      return BotGuideAction::Zone;
     return BotGuideAction::Other;
@@ -295,6 +296,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.Y              = f[9].IsNull() ? 0.0f : f[9].GetFloat();
             step.ItemId         = f[10].IsNull() ? 0u : f[10].GetUInt32();
             step.NoWalk         = !f[11].IsNull() && f[11].GetUInt8() != 0;
+            step.GameObjectId   = f[12].IsNull() ? 0u : f[12].GetUInt32();
 
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect

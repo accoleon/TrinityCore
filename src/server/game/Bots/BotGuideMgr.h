@@ -43,6 +43,12 @@ enum class BotGuideAction : uint8
     Target,
     Talk,
     Use,
+    /// Zygor's `click <gameobject>##<id>` (`click Kurzen Cage##4154`): walk to the
+    /// object and use it. A distinct action and a distinct column from `Use`,
+    /// which names an *item* (`use the Milly's Fire Extinguisher##58362`): the two
+    /// steps do different things with different ids, so overloading `ItemId` with a
+    /// gameobject entry would make the controller guess which it holds.
+    Click,
     Cast,
     Zone,
     Other
@@ -65,6 +71,12 @@ struct BotGuideStep
     uint32 NpcId = 0;                                   // creature entry (Zygor)
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
+    /// The gameobject a `click` step clicks (`click Kurzen Cage##4154` -> 204828),
+    /// from the same-named column. Zygor's own `##<id>` is resolved against
+    /// `gameobject_template` by the compiler (it may be a Cata-era id the world no
+    /// longer has), and the controller checks the entry again before walking
+    /// anywhere, so a stale row is skipped with a reason instead of stalling.
+    uint32 GameObjectId = 0;                            // gameobject a `click` step uses (0 = none)
     /// Zygor's `|noway`: the step must not be walked - the guide expects a flight
     /// path, a portal or a boat to cover it. The controller refuses the walk mode
     /// for such a step (`BotTravelMgr::EstimateTravelTime`'s `walkAllowed`) and
