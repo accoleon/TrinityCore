@@ -57,6 +57,7 @@ std::unordered_map<uint32, Trinity::Containers::FlatSet<TransmogSetEntry const*>
 std::vector<TransmogSetItemEntry const*> TransmogSetItemsByTransmogSet;
 std::array<std::vector<TransmogOutfitEntryEntry const*>, AsUnderlyingType(TransmogOutfitEntrySource::Max)> TransmogOutfitsBySource;
 std::vector<TransmogOutfitEntryEntry const*> TransmogOutfitsAutomaticallyCreated;
+TransmogOutfitEntryEntry const* DefaultEquippedOutfit;
 std::vector<TransmogMgr::TransmogOutfitSlotAndOptionInfo> AllSlots;
 std::array<TransmogOutfitSlotInfo, AsUnderlyingType(TransmogOutfitSlot::Max)> SlotInfoByOutfitSlot;
 std::array<TransmogOutfitSlotInfo const*, EQUIPMENT_SLOT_END> SlotInfoByInvSlot;
@@ -164,6 +165,9 @@ void TransmogMgr::Load()
     {
         if (transmogOutfitEntry->HasFlag(TransmogOutfitEntryFlags::AutomaticallyAwardedOnLogin))
             TransmogOutfitsAutomaticallyCreated.push_back(transmogOutfitEntry);
+
+        if (transmogOutfitEntry->HasFlag(TransmogOutfitEntryFlags::IsDefaultEquipped))
+            DefaultEquippedOutfit = transmogOutfitEntry;
 
         if (transmogOutfitEntry->GetSetType() == TransmogOutfitSetType::Outfit)
             TransmogOutfitsBySource[AsUnderlyingType(transmogOutfitEntry->GetSource())].push_back(transmogOutfitEntry);
@@ -284,6 +288,11 @@ std::span<TransmogSetItemEntry const* const> TransmogMgr::GetTransmogSetItems(ui
 std::span<TransmogOutfitEntryEntry const* const> TransmogMgr::GetAutomaticallyUnlockedOutfits()
 {
     return TransmogOutfitsAutomaticallyCreated;
+}
+
+TransmogOutfitEntryEntry const* TransmogMgr::GetDefaultEquippedOutfit()
+{
+    return DefaultEquippedOutfit;
 }
 
 std::span<TransmogMgr::TransmogOutfitSlotAndOptionInfo const> TransmogMgr::GetAllSlots()

@@ -17946,6 +17946,13 @@ void Player::_LoadTransmogOutfits(PreparedQueryResult setsResult, PreparedQueryR
         }
     }
 
+    // a character that has not chosen an outfit wears the one the client flags as default (TransmogOutfitEntryFlags::IsDefaultEquipped),
+    // otherwise TransmogMetadata.TransmogOutfitID stays 0 and the world keeps rendering the equipped appearance
+    if (!m_activePlayerData->TransmogOutfits.Get(equippedTransmogOutfitId))
+        if (TransmogOutfitEntryEntry const* defaultOutfit = TransmogMgr::GetDefaultEquippedOutfit())
+            if (m_activePlayerData->TransmogOutfits.Get(defaultOutfit->ID))
+                equippedTransmogOutfitId = defaultOutfit->ID;
+
     EquipTransmogOutfit(equippedTransmogOutfitId, TransmogSituationTrigger::Manual, locked);
 }
 
