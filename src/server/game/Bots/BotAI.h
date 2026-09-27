@@ -66,6 +66,28 @@ private:
     /// @return the player it follows, or nullptr when there is none on this map.
     Player* FollowPartyAnchor();
 
+    /// The in-instance party's anchor: `ResolveFollowTarget()` validated (the
+    /// follow layer is enabled, the anchor is online and on the bot's own map),
+    /// **without** touching the movement generator. `FollowPartyAnchor()` and the
+    /// assist both start from this, so "who we follow" stays one definition.
+    /// @return the anchor, or nullptr when there is nobody to follow here.
+    Player* ResolvePartyAnchor();
+
+    /// cannot pull, and the target it picks is kept across ticks (`_assistTarget`)
+    /// instead of being re-decided every tick.
+    /// @return true while it holds a target: the caller must not re-issue the
+    ///         follow then, because the chase owns the movement generator.
+    bool UpdatePartyAssist(Player* anchor);
+
+
+    /// Whether `target` is an enemy the assist may keep: alive, attackable for
+
+
+    /// Drop the assist target, and stop the attack only when the victim is the
+    /// one the assist itself started - never the quest controller's or the
+    /// rotation's own self-defence victim.
+    void StopPartyAssist();
+
     /// Behaviour for a bot that stands inside an instance its guide route does
     /// not belong to (roadmap item 49; `BotQuestMgr::HoldsRouteInInstance` froze
     /// the route): be a party member. It follows the party's real player whatever
@@ -87,6 +109,7 @@ private:
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.
     int8 _instancePartyState = -1;
+    ObjectGuid _assistTarget;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.

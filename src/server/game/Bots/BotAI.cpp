@@ -60,6 +60,11 @@ namespace
     // has nobody to run back to its corpse; it simply comes back and resumes.
     constexpr uint32 BOT_CORPSE_RECOVERY_DELAY_MS = 4000;
 
+    // Roadmap item 87: how far from the party's anchor the assist may still hold
+    // an enemy. A mob that flees past this is dropped instead of followed, so an
+    // in-instance follower can never be dragged out of the party by a runner.
+    constexpr float BOT_ASSIST_LEASH = 40.0f;
+
     /// Whether a player is a *real* player rather than another bot. Bot sessions
     /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
     /// whole framework - including `BotLfgMgr`'s human side - tests for, so a
@@ -214,7 +219,13 @@ void BotAI::UpdateAI(uint32 diff)
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
     if (!inInstance)
+    {
         _instancePartyState = -1;
+        // The assist is the in-instance party's behaviour: leaving the instance
+        // (or losing the route hold) ends it, and it lets go of the enemy it was
+        // attacking rather than following it onto the world map.
+        StopPartyAssist();
+    }
 
     if (goal == BotGoal::Questing || inInstance)
     {
@@ -246,12 +257,22 @@ void BotAI::UpdateAI(uint32 diff)
     FollowPartyAnchor();
 }
 
+Player* BotAI::ResolvePartyAnchor()
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true))
         return nullptr;
 
     Player* const anchor = ResolveFollowTarget();
     if (!anchor || anchor->GetMap() != me->GetMap())
+        return nullptr;
+
+    return anchor;
+}
+
+Player* BotAI::FollowPartyAnchor()
+{
+    Player* const anchor = ResolvePartyAnchor();
+    if (!anchor)
     {
         StopFollow();
         return nullptr;
@@ -313,6 +334,18 @@ Player* BotAI::ResolveFollowTarget()
 void BotAI::UpdateInstanceParty()
 {
     // Who the bot follows is exactly the `Leveling` path's rule, so it is the
+    // same resolution; only the *log* is specific, because a dungeon session has
+    // to be readable in the server log without a client to look at the party
+    // frame.
+    Player* const anchor = ResolvePartyAnchor();
+
+    // Roadmap item 87: a party member also *fights* for the party. The assist
+    // runs before the follow so that while the party is fighting the chase owns
+    // the movement generator; the follow is re-issued (and re-resolves the
+    // anchor) the tick the fight is over, so the bot always comes back to the
+    if (!assisting)
+        FollowPartyAnchor();
+
 
     // *first* tick in an instance must log the state as it is, including "no
     // member to follow" - an all-bot party has no human to walk behind, and that
@@ -338,6 +371,113 @@ void BotAI::UpdateInstanceParty()
                 me->GetName(), me->GetMapId(), why);
         }
     }
+}
+
+{
+    if (!target || !target->IsAlive())
+        return false;
+
+    // The same validity test every other attack in the framework uses (never a
+    // friendly, never an unattackable, never a GM).
+    if (!me->IsValidAttackTarget(target))
+        return false;
+
+        return false;
+
+}
+
+{
+    if (!target)
+        return false;
+
+
+    return false;
+}
+
+{
+
+    {
+            return;
+
+    };
+
+
+    return best;
+}
+
+void BotAI::StopPartyAssist()
+{
+    if (_assistTarget.IsEmpty())
+        return;
+
+    _assistTarget.Clear();
+
+}
+
+bool BotAI::UpdatePartyAssist(Player* anchor)
+{
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Assist.Enabled", true))
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
+    {
+        StopPartyAssist();
+        target = nullptr;
+    }
+
+    {
+        {
+            StopPartyAssist();
+            return false;
+        }
+
+
+    }
+
+    if (me->GetVictim() != target)
+    {
+        // A mounted player cannot start an attack at all: `Unit::Attack` refuses
+        // while `IsMounted()` ("player cannot attack in mount state") and the
+        // travel layer keeps a bot mounted out of combat - the very gate patches
+        // 0059 (cast) and 0061 (quest attack) put before their own call. The
+        // mount executor only mounts out of combat, so the bot re-mounts for
+        // travelling on its own.
+        if (me->IsMounted())
+        {
+            me->Dismount();
+            TC_LOG_INFO("bots", "Bot '{}' dismounted to assist '{}' (entry {})",
+                me->GetName(), target->GetName(), target->GetEntry());
+        }
+
+        me->Attack(target, true);
+
+        // A player's `Attack` alone does not put it in combat with its victim -
+        // only the victim's own retaliation or the first damage does - and the
+        // rotation's steps are gated on combat. A follower that merely
+        // auto-attacks would close in silently, cast nothing on the way, and (if
+        // the chase ever stops outside melee) never fight at all; live, the four
+        // assisting bots held `victim Deviate Ravager` with `inCombat 0`, dealt
+        // no damage and cast nothing. Joining the party's fight is exactly what
+        // the assist means, so the bot enters combat with the enemy it was told
+        // to help kill.
+        if (!me->IsInCombatWith(target))
+            me->SetInCombatWith(target);
+    }
+
+    // Auto-attack only swings inside a 120-degree frontal arc, and MoveChase
+    // only turns the bot while it is moving, so keep facing the target.
+    me->SetInFront(target);
+
+
+    return true;
 }
 
 void BotAI::StartFollow(Unit* target)
