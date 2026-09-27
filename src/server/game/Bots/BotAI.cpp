@@ -120,8 +120,30 @@ void BotAI::UpdateAI(uint32 diff)
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;
     //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
+    //
+    // One state overrides the goal: the bot stands inside an instance that its
+    // own guide route does not belong to (the Dungeon Finder put it there,
+    // roadmap item 49). The quest controller freezes the route and *says so* -
+    // this is the same predicate it guards its own step execution with, so a
+    // bot is never held by one side and questing by the other - and the bot
+    // behaves as a party member instead, whatever its goal is.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
+    bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
+    if (!inInstance)
+        _instancePartyState = -1;
+
+    if (goal == BotGoal::Questing || inInstance)
     {
+        if (goal == BotGoal::Questing)
+            // A no-op while the route is held (the manager returns before it can
+            // move the bot, skip a step or write the cursor).
+            sBotQuestMgr->UpdateBot(me, diff);
+
+        if (inInstance)
+            UpdateInstanceParty();
+        else
+            StopFollow();
+
         return;
     }
 
@@ -131,17 +153,44 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
+    if (goal != BotGoal::Leveling)
     {
         StopFollow();
         return;
     }
 
+}
+
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true))
+        return nullptr;
 
     {
         StopFollow();
+        return nullptr;
     }
 
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
+
+}
+
+void BotAI::UpdateInstanceParty()
+{
+    // Who the bot follows is exactly the `Leveling` path's rule, so it is the
+
+    // *first* tick in an instance must log the state as it is, including "no
+    if (_instancePartyState != partyState)
+    {
+        _instancePartyState = partyState;
+
+        else
+        {
+            Group* group = me->GetGroup();
+            char const* why = !group ? "it is not grouped"
+            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} with nobody to follow ({}); holding position, its guide route stays frozen",
+                me->GetName(), me->GetMapId(), why);
+        }
+    }
 }
 
 void BotAI::StartFollow(Unit* target)
