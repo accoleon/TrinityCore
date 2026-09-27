@@ -294,6 +294,20 @@ namespace
     /// budget).
     constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
 
+    // --- Target-level guard (roadmap item 101) ----------------------------
+    // How many levels above the bot a step's *target creatures* may resolve to
+    // and still be fought. The level compared is the one the core computes for
+    // this bot (`Creature::GetLevelForTarget`: the target's content band, per the
+    // bot's own Chromie Time flags, clamped into the bot's level), not the
+    // unredirected band's max a spawn is created at - so a 10..30 zone's level-30
+    // spawns resolve to a level-15 bot as level 15 and are *not* refused.
+    // Three levels is the usual "still doable" gap: above it a solo target's
+    // miss/crit/damage tables and its health/armour multipliers move against the
+    // bot faster than its own gear closes the gap. Tunable at runtime
+    // (`Bot.Questing.MaxTargetLevelDelta`); a negative value disables the guard
+    // and leaves only the death counter (`step_kills_bot`).
+    constexpr int32 MAX_TARGET_LEVEL_DELTA = 3;
+
     // --- Ground-effect avoidance (patch 0012) -----------------------------
 
     char const* ActionName(BotGuideAction action)
@@ -917,6 +931,17 @@ namespace
     /// above its band, an elite it cannot out-damage, a spawn point an AoE covers),
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
+    /// A step whose *target creatures* the core resolves to a level above the bot
+    /// (roadmap item 101's step guard): the step is refused before the bot engages
+    /// it, so the death counter never has to give it up. It is the per-step half
+    /// of the route-content check (item 97), which can only see a *guide's* band -
+    /// a guide whose head is at the bot's level can still end in content above it,
+    /// because the guides are zone-wide (Duskwood's 10..30 band is one band for
+    /// the whole zone, and a Chronie Time viewer's own record widens it further).
+    /// The `detail` carries the bot level, the target level and the configured
+    /// delta. Unlike `step_kills_bot` this is not "the bot died here": it is the
+    /// guard firing, and a row for content the bot may well be able to do later.
+    char const* const PROBLEM_STEP_TARGET_TOO_HIGH = "step_target_too_high";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -2900,6 +2925,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // A step whose *targets* the core resolves above this bot is refused here,
+    // before the walk-in and the first attack (roadmap item 101): the death
+    // counter below stays the last resort for everything that actually reaches
+    // combat. Route-content selection (item 97) can only see a guide's band, and
+    // the guides are zone-wide (one 10..30 band for all of Duskwood), so a
+    // per-step answer is the only place the *fight* can be judged before it
+    // happens.
+    if (objectiveLeg && RefuseTargetAboveBot(bot, state, step))
+        return;
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -4804,6 +4839,108 @@ uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) con
     }
 
     return state.CurrentQuest;
+}
+
+uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep const& step, uint32& entry) const
+{
+    entry = 0;
+
+    std::vector<uint32> candidates;
+    if (step.NpcId)
+        candidates.push_back(step.NpcId);
+    else
+    {
+        // A step that names no creature of its own (`collect` with only an item
+        // id, Zygor's counted-kill form) hunts the quest's own kill objectives,
+        uint32 const questId = ResolveStepQuest(state, step);
+        if (!questId)
+            return 0;
+
+        candidates = GetQuestKillTargets(bot, questId);
+    }
+
+    // The entries a hunt would consider are ordered most-spawned first; the guard
+    // only needs the worst of them, and a bounded prefix keeps the search cheap
+    // on the step's own action tick.
+    constexpr std::size_t MAX_TARGET_ENTRIES = 8;
+    if (candidates.size() > MAX_TARGET_ENTRIES)
+        candidates.resize(MAX_TARGET_ENTRIES);
+
+    uint16 worst = 0;
+    for (uint32 candidate : candidates)
+    {
+        // A spawn the bot can see answers exactly what the core will use for it -
+        // `GetLevelForTarget` is the number damage, aggro and XP read. With no
+        // spawn in sight the same number is computed from the data.
+        uint16 level = 0;
+        if (Creature* spawn = bot->FindNearestCreature(candidate, BOT_CREATURE_SEARCH_RANGE, true))
+            level = uint16(spawn->GetLevelForTarget(bot));
+        else
+            level = sBotGuideMgr->ResolveTargetLevelFor(bot, candidate);
+
+        if (level > worst)
+        {
+            worst = level;
+            entry = candidate;
+        }
+    }
+
+    return worst;
+}
+
+bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep const& step)
+{
+    // Tunable at runtime like every other step budget (`.reload config`); a
+    // negative value turns the guard off, and the existing death counter
+    // (`step_kills_bot`) stays the last resort exactly as it was.
+    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    if (delta < 0)
+        return false;
+
+    uint32 entry = 0;
+    uint16 const targetLevel = GetStepTargetLevel(bot, state, step, entry);
+    if (!targetLevel)
+        return false;       // no resolvable target: the step is executed as before
+
+    uint16 const botLevel = bot->GetLevel();
+    if (int32(targetLevel) <= int32(botLevel) + delta)
+        return false;       // the core scales it to this bot: fight it as today
+
+    uint32 const questId = ResolveStepQuest(state, step);
+    CreatureTemplate const* const targetInfo = entry ? sObjectMgr->GetCreatureTemplate(entry) : nullptr;
+    std::string const targetName = (targetInfo && !targetInfo->Name.empty()) ? targetInfo->Name : "?";
+    std::string const detail = "target '" + targetName
+        + "' (entry " + std::to_string(entry) + ") is level " + std::to_string(targetLevel)
+        + " for this bot at level " + std::to_string(botLevel)
+        + " (Bot.Questing.MaxTargetLevelDelta = " + std::to_string(delta) + ")";
+
+    if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+    {
+        char const* const recorded = RecordProblem(bot, state, questId, PROBLEM_STEP_TARGET_TOO_HIGH, detail)
+            ? PROBLEM_STEP_TARGET_TOO_HIGH : nullptr;
+
+        if (state.GivenUpQuests.emplace(questId,
+                State::GiveUpNote{ questId, recorded ? recorded : "" }).second)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) refused before engaging: {}; giving quest {} up for this route ({}); moving past its steps",
+                bot->GetName(), state.Step, ActionName(step.Action), detail, questId, LedgerRowNote(recorded));
+
+            // The quest's own steps are skipped as a unit, the way a give-up
+            // after DEATH_GIVEUP_COUNT deaths does - the target is above the bot
+            // *now*, so the quest cannot be finished *now*, and a route rewind
+            // would only walk the bot back into the same fight.
+            if (step.QuestId == questId)
+                AdvancePastQuest(bot, state, questId);
+            else
+                Advance(bot, state);
+            return true;
+        }
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) refused before engaging: {}; skipping it",
+        bot->GetName(), state.Step, ActionName(step.Action), detail);
+    Advance(bot, state);
+    return true;
 }
 
 void BotQuestMgr::LootKilledTarget(Player* bot, State& state)

@@ -4666,6 +4666,28 @@ Bot.Questing.Debug = 0
 Bot.Questing.LogProblems = 1
 
 #
+#    Bot.Questing.MaxTargetLevelDelta
+#        Description: How many levels above the bot a kill/collect/objective
+#                     step's *target creatures* may resolve to and still be
+#                     fought. The level compared is the one the core will use for
+#                     this bot - `Creature::GetLevelForTarget`: the target's
+#                     content-tuning band (the client's `ContentTuning` DB2,
+#                     resolved through this bot's own Chromie Time flags) clamped
+#                     into the bot's level. A band the bot sits inside resolves to
+#                     its own level (the core scales that spawn to the viewer), so
+#                     a zone-wide 10..30 band does not make every one of its
+#                     level-30-created spawns "above" a level-15 bot; only a band
+#                     that *starts* above the bot does. A step whose target is
+#                     above the bot by more than this delta is refused before the
+#                     bot walks in: an objective step of an incomplete quest is
+#                     given up for this route pass (recorded in the ledger as
+#                     `step_target_too_high`), any other step is skipped, and the
+#                     existing `step_kills_bot` counter stays the last resort.
+#        Default:     3
+
+Bot.Questing.MaxTargetLevelDelta = 3
+
+#
 #    Bot.Loot.Enabled
 #        Description: Enable corpse looting for a questing bot (money, items
 #                     and quest credit). 0 disables looting entirely.
