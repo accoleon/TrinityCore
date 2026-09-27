@@ -169,6 +169,24 @@ struct BotLfgFillPlan
 ///     `LFGMgr::AddProposal`/`LFGMgr::Update` where the proposal and role-check
 ///     tables are mid-iteration, and it carries a small deterministic per-bot
 ///     stagger so a party does not answer in the same tick.
+///   * **The stuck watchdog (`Bot.Dungeon.StuckSeconds`).** `LFGMgr::MakeNewGroup`
+///     writes `LFG_STATE_DUNGEON` for the group *and* every member, and `_SaveToDB`
+///     persists it, so `GroupMgr::LoadGroups` resurrects the state on the next
+///     boot (`Group::LoadGroupFromDB` -> `LFGMgr::_LoadFromDB` -> `SetState`, and
+///     `Group::LoadMemberFromDB` -> `SetupGroupMember` for every member). A group
+///     whose run ended while the process was down therefore comes back *saying it
+///     is in a dungeon* with every member standing on the mainland: nothing
+///     re-validates the claim, and both gates a fill candidate passes - "not in a
+///     group" and "not using the finder" - refuse the bot forever. Each tick this
+///     manager therefore asks the core's own question - does the bot's LFG group's
+///     dungeon resolve to the map it is actually standing on, the test
+///     `LFGPlayerScript::OnMapChanged` makes - and a contradiction that outlives the
+///     grace window (the moment the state is written is *before* the teleport lands)
+///     is cleared: a bot-only stale group is disbanded through the core's own path
+///     (`Group::Disband` -> `OnDisband` -> `LFGMgr::RemoveGroupData`, which drops the
+///     `groups` / `group_member` / `lfg_data` rows too), and a bot in a group this
+///     manager must not touch is `LeaveLfg`ed on its own. Either way the state stops
+///     lying and the bot returns to the fill candidate pool.
 ///
 /// Every join is re-checked against the LFG state afterwards: `LFGMgr::JoinLfg`
 /// rejects silently (a deserter or cooldown aura, a battleground queue, the
@@ -271,6 +289,15 @@ private:
     void ReleaseResolvedFills();
     /// Join the bots a plan chose, one solo queue entry each.
     bool ApplyFill(BotLfgFillPlan& plan);
+
+    /// Clear a bot's LFG state when it claims a dungeon run the bot is demonstrably
+    /// not in (the "stuck watchdog", see the class comment): a `LFG_STATE_DUNGEON` /
+    /// `LFG_STATE_FINISHED_DUNGEON` that the bot's own map does not back once the
+    /// `Bot.Dungeon.StuckSeconds` grace has passed. A bot-only group in that state is
+    /// disbanded through the core's own path; a bot in a group this manager must not
+    /// touch (one with a real member in it) is only `LeaveLfg`ed. Both put the bot
+    /// back into the candidate pool a fill picks from.
+    void CheckStuckDungeonState(Player* bot);
 
     /// The Chromie Time record a fill has to put \a bot into so that the finder's
     /// era gate lets it queue the dungeon \a dungeonId, or 0 when no move is needed
@@ -391,6 +418,14 @@ private:
         uint32 SeenMs = 0;
     };
     std::map<ObjectGuid, SeenProposal> _seenProposals;
+    /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
+    /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
+    std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+    /// The last "this wait cannot be filled" reason logged for a waiting player, so a
+    /// sweep that keeps re-planning an unfillable wait names the reason once instead
+    /// of every attempt. Keyed by the waiting player; cleared as soon as a fill for
+    /// them applies (or on logout).
+    std::map<ObjectGuid, std::string> _noFillReasonLogged;
 };
 
 #define sBotLfgMgr BotLfgMgr::instance()

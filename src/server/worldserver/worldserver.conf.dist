@@ -5203,10 +5203,26 @@ Bot.ChromieTime.Expansion = "df"
 #        ignores this setting: it queues exactly the roles the wait is missing.
 #        Default:     5
 #
+#    Bot.Dungeon.StuckSeconds
+#        The stuck watchdog. A bot's LFG state can say DUNGEON while the bot is
+#        demonstrably not in that dungeon: LFGMgr::MakeNewGroup writes the state for
+#        the group and every member and saves it to `lfg_data`, so a run that ended
+#        while the server was down is resurrected at the next boot
+#        (GroupMgr::LoadGroups -> LFGMgr::_LoadFromDB -> SetupGroupMember) with its
+#        members standing on the mainland - in a group (which a fill candidate must
+#        not be) and in an LFG state (which it must not be either), so nothing ever
+#        picks them up again. The state is written a moment *before* the teleport
+#        lands, so the contradiction is tolerated for this many seconds and then
+#        cleared: a bot-only LFG group in that state is disbanded through the core's
+#        own path, and any other bot is only taken out of the finder. 0 clears the
+#        contradiction as soon as it is seen.
+#        Default:     60
+#
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
 Bot.Dungeon.PartySize = 5
+Bot.Dungeon.StuckSeconds = 60
 
 
 Bot.AutoRepair.Enabled = 1

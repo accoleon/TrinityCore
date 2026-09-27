@@ -23,6 +23,7 @@
 #include "Group.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include "Map.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
@@ -528,6 +529,11 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
         return;
 
+    // Before any handshake: a bot whose LFG state claims a dungeon run it is not in
+    // must not answer that run's proposals or role checks, and the stale claim is
+    // what keeps it out of every fill's candidate pool. See CheckStuckDungeonState.
+    CheckStuckDungeonState(bot);
+
     // The handshakes come first and are not gated on the queueing flags: a bot
     // whose proposal is waiting must answer it whichever half queued it.
     AnswerRoleCheck(bot);
@@ -554,6 +560,113 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     QueueParty();
+}
+
+void BotLfgMgr::CheckStuckDungeonState(Player* bot)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    uint8 const state = uint8(sLFGMgr->GetState(guid));
+
+    // Only the two states that claim the bot is inside a run of the finder's making.
+    // Every other state is transient by construction (the finder hands a queued bot
+    // back after each handshake), so nothing about it can go stale here.
+    if (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON)
+    {
+        _staleDungeonSinceMs.erase(guid);
+        return;
+    }
+
+    // The core's own test for "the map this bot stands on *is* the run's dungeon" -
+    // the question `LFGPlayerScript::OnMapChanged` asks, answered from the LFG
+    // group's own dungeon record (map and difficulty). A bot with no group cannot
+    // pass it: a run is a group, and a member the core rolled out of one has no
+    // business holding its state.
+    Map const* map = bot->GetMap();
+    Group* group = bot->GetGroup();
+    if (group && map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
+    {
+        _staleDungeonSinceMs.erase(guid);
+        return;
+    }
+
+    uint32 const stuckSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.StuckSeconds", 60), 0, 86400));
+    uint32 const graceMs = stuckSeconds * 1000;
+    uint32 const now = getMSTime();
+
+    // `LFGMgr::MakeNewGroup` writes the DUNGEON state a moment *before* the teleport
+    // lands (`LFGMgr::TeleportPlayer`), so the contradiction is legitimate for a
+    // short window. A state `GroupMgr::LoadGroups` resurrected from a persisted
+    // `lfg_data` row never resolves at all; only a contradiction that outlives the
+    // grace window is called stale.
+    std::map<ObjectGuid, uint32>::iterator since = _staleDungeonSinceMs.find(guid);
+    if (since == _staleDungeonSinceMs.end())
+    {
+        _staleDungeonSinceMs[guid] = now;
+        TC_LOG_DEBUG("bots", "Bot '{}' is in LFG state {} for dungeon {} but stands on map {}{}, which that dungeon is "
+            "not; watching it for {} s before the claim is called stale.", bot->GetName(), LfgStateName(state),
+            sLFGMgr->GetDungeon(sLFGMgr->GetGroup(guid), true), map ? map->GetId() : 0,
+            group ? Trinity::StringFormat(" (group {}, {} member(s))", group->GetGUID().ToString(), uint32(group->GetMembersCount()))
+                  : std::string(" (no group)"), stuckSeconds);
+        return;
+    }
+
+    if (getMSTimeDiff(since->second, now) < graceMs)
+        return;
+
+    uint32 const mapId = map ? map->GetId() : 0;
+    uint32 const dungeonId = sLFGMgr->GetDungeon(group ? group->GetGUID() : ObjectGuid::Empty, true);
+
+    // The groups this manager may dissolve are the ones the finder itself formed out
+    // of bots (an LFG group) whose every member is a bot this process drives. A group
+    // with a real player in it - or one that is not an LFG group at all - is not the
+    // manager's to break: only this bot's own claim is cleared there.
+    bool const botOnlyLfgGroup = group && group->isLFGGroup()
+        && std::all_of(group->GetMemberSlots().begin(), group->GetMemberSlots().end(),
+            [](Group::MemberSlot const& member) { return sBotMgr->IsBotLoggedIn(member.guid); });
+
+    _staleDungeonSinceMs.erase(guid);
+
+    if (botOnlyLfgGroup)
+    {
+        std::vector<ObjectGuid> members;
+        members.reserve(group->GetMemberSlots().size());
+        for (Group::MemberSlot const& member : group->GetMemberSlots())
+            members.push_back(member.guid);
+
+        uint32 const memberCount = uint32(members.size());
+        uint32 const dbStoreId = group->GetDbStoreId();
+
+        TC_LOG_INFO("bots", "Bot '{}' is in LFG state {} for dungeon {} but is on map {} at ({:.1f}, {:.1f}, {:.1f}), and so "
+            "is every other member of its group: the run that state claims does not exist (a group reloaded after a restart "
+            "keeps the state its `lfg_data` row was written with). Disbanding the stale LFG group (store id {}, {} bot "
+            "member(s)); they return to the fill pool. Bot.Dungeon.StuckSeconds = {}.", bot->GetName(), LfgStateName(state),
+            dungeonId, mapId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), dbStoreId, memberCount,
+            stuckSeconds);
+
+        // The core's own teardown: `OnDisband` -> `LFGMgr::RemoveGroupData` clears every
+        // member's LFG state and the `groups` / `group_member` / `lfg_data` rows with it.
+        group->Disband();
+
+        for (ObjectGuid member : members)
+        {
+            _assignment.erase(member);
+            _staleDungeonSinceMs.erase(member);
+
+            // A member of the dissolved run may still be booked as one of a wait's
+            // fill bots; the group it was placed in is gone, so the fill must not
+            // claim it any more (and the release must not log a leave for it).
+            for (std::map<ObjectGuid, HumanFill>::iterator fill = _fills.begin(); fill != _fills.end(); ++fill)
+                fill->second.Bots.erase(member);
+        }
+        return;
+    }
+
+    sLFGMgr->LeaveLfg(guid);
+    _assignment.erase(guid);
+    TC_LOG_INFO("bots", "Bot '{}' left the finder: its LFG state said {} for dungeon {} while it stands on map {} at "
+        "({:.1f}, {:.1f}, {:.1f}), and its group is not one this manager may disband. Bot.Dungeon.StuckSeconds = {}.",
+        bot->GetName(), LfgStateName(state), dungeonId, mapId, bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetPositionZ(), stuckSeconds);
 }
 
 void BotLfgMgr::AnswerRoleCheck(Player* bot)
@@ -1588,7 +1701,22 @@ BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
     BotLfgFillPlan plan = PlanFill(human);
     if (plan.Chosen.empty())
     {
+        // The sweep re-plans a wait it cannot fill (`BOT_LFG_HUMAN_RETRY_MS`), and the
+        // reason is a function of the pool, the target and the wait - none of which
+        // change between two attempts in the general case. Naming it once per
+        // distinct reason is what keeps an unfillable wait to one line instead of one
+        // per attempt; the reason is always recomputed on demand for `.bots dungeon
+        // status` / `plan <name>`, which is where an operator reads it.
         if (!plan.Reason.empty())
+        {
+            std::string& logged = _noFillReasonLogged[plan.HumanGuid];
+            if (logged != plan.Reason)
+            {
+                logged = plan.Reason;
+                TC_LOG_INFO("bots", "No bot is queued for the wait of '{}' (dungeon {}, state {}): {}.", plan.HumanName,
+                    plan.SelectedDungeonId, LfgStateName(plan.HumanState), plan.Reason);
+            }
+        }
     }
 
     return plan;
@@ -1632,6 +1760,8 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     _assignment.erase(guid);
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
+    _staleDungeonSinceMs.erase(guid);
+    _noFillReasonLogged.erase(guid);
 
     // A fill must not keep a name that has left, or the release would look for it.
     for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end(); ++it)
