@@ -5017,6 +5017,22 @@ Bot.AutoSell.MaxQuality = 1
 Bot.Avoid.Hazards = 1
 
 #
+#    Bot.Avoid.CombatHazards
+#        Description: Walk an in-instance party member out of the same harmful
+#                     ground effects - and out of the front arc of a cone spell
+#                     an enemy is casting at it - while it is *fighting*, not
+#                     only while questing (roadmap item 139). A front arc is
+#                     left *sideways*, never by running, so the avoidance cannot
+#                     turn the bot into a kiter; the assist is only pre-empted
+#                     while the effect lasts, and its enemy is kept. Positive
+#                     ground effects and ally cones are ignored. 0 restores the
+#                     pre-139 behaviour (the bot stands in whatever is cast at
+#                     it) without disabling the questing half above.
+#        Default:     1 - (Enabled)
+
+Bot.Avoid.CombatHazards = 1
+
+#
 #    Bot.Travel.Estimates
 #        Description: Price the candidate travel modes (walk, mount, hearthstone,
 #                     taxi) in seconds for every travel target and log the

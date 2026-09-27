@@ -165,6 +165,19 @@ private:
     /// all-bot party's own leader, or a target on another map - it holds where
     void UpdateInstanceParty();
 
+    /// Roadmap item 139: the quest layer's own hazard detector
+    /// (`BotHazardMgr`), applied to the *fight*. Ground effects and hostile
+    /// front-arc spells being cast at the bot are what the user's report is
+    /// about: an in-instance follower stood in whatever was cast at it while it
+    /// assisted and died. A hazard pre-empts the assist for as long as it is
+    /// present (the reference's rule: a mechanic's decision overrides the
+    /// generic layer) and hands the movement slot back the tick it is gone - the
+    /// assist's own target is deliberately left untouched, so the bot walks back
+    /// into the fight it never dropped. A front arc is left *sideways*, not by
+    /// running, so this cannot degenerate into kiting.
+    /// @return true while the avoidance owns the movement generator.
+    bool UpdateCombatHazardAvoidance();
+
     /// General, goal-independent corpse recovery. Returns true while the bot is
     /// dead/a ghost (the caller must skip everything else); false once alive.
     bool HandleCorpseRecovery(uint32 diff);
@@ -192,6 +205,16 @@ private:
     bool _assistThreatHold = false;
     /// When the hold was last logged (`BOT_ASSIST_HOLD_RELOG_MS`).
     uint32 _assistHoldLogMs = 0;
+    /// Roadmap item 139: the hazard the combat avoidance is currently walking out
+    /// of (empty when none), and the point it last ordered - kept so a bot that
+    /// stays in the effect does not re-issue the same path every tick. The
+    /// hazard's own source is recorded so a *different* hazard makes the bot
+    /// log (and re-decide) even while the previous one is still up.
+    ObjectGuid _hazardSource;
+    bool _hazardAvoidActive = false;
+    bool _hazardHasMove = false;
+    float _hazardMoveX = 0.0f;
+    float _hazardMoveY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.

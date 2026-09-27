@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
@@ -32,6 +33,7 @@
 #include "Player.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include <cmath>
 
 namespace
 {
@@ -375,6 +377,16 @@ void BotAI::UpdateInstanceParty()
     // party it follows. Roadmap item 131: the assist is the *party's* - a bot
     // whose own anchor resolution is nobody (the group's leader bot) fights too,
     // and the anchor is only the follow's business.
+    //
+    // Roadmap item 139: a ground hazard or a front-arc spell being cast at the
+    // bot outranks both. It is checked first and *consumes* the tick, so the
+    // assist does not re-issue its chase over the escape path; the assist's own
+    // target (`_assistTarget`) and the fight are left untouched, so the tick the
+    // hazard is gone the assist resumes at once - the bot is never told to stop
+    // fighting, only to stand somewhere else for as long as the mechanic lasts.
+    if (UpdateCombatHazardAvoidance())
+        return;
+
     bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
         FollowPartyAnchor();
@@ -920,6 +932,76 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // only turns the bot while it is moving, so keep facing the target.
     me->SetInFront(target);
 
+
+    return true;
+}
+
+bool BotAI::UpdateCombatHazardAvoidance()
+{
+    // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
+    // and stays the master one, `Bot.Avoid.CombatHazards` lets a live operator
+    // (or a test's BEFORE/AFTER) turn *only* the combat half off, which is what
+    // isolates this change from the pre-existing questing behaviour.
+    if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true)
+        || !sConfigMgr->GetBoolDefault("Bot.Avoid.CombatHazards", true))
+        return false;
+
+    if (!me->IsAlive() || !me->IsInWorld())
+        return false;
+
+    std::vector<BotHazard::Hazard> const hazards = BotHazard::Collect(me, BotHazard::SEARCH_RANGE);
+
+    {
+        {
+            {
+            }
+        }
+    }
+
+    {
+        if (_hazardAvoidActive)
+        {
+            _hazardAvoidActive = false;
+            _hazardSource.Clear();
+            _hazardHasMove = false;
+            TC_LOG_INFO("bots", "Bot '{}' is clear of the hazard; the assist takes the movement back",
+                me->GetName());
+        }
+        return false;
+    }
+
+    // A *different* hazard starts a new episode even while the old one is still
+    // up: the log names what the bot is actually leaving, not the first thing it
+    // ever left.
+    if (!_hazardAvoidActive || _hazardSource != threat->Source->GetGUID())
+    {
+        _hazardAvoidActive = true;
+        _hazardSource = threat->Source->GetGUID();
+        _hazardHasMove = false;
+
+        std::string const spell = BotHazard::GetSpellName(threat->SpellId);
+        if (threat->Frontal)
+            TC_LOG_INFO("bots", "Bot '{}' steps out of '{}''s front arc ('{}', {:.0f} deg, {:.1f} yd) - the mechanic pre-empts the assist",
+                threat->HalfAngle * 2.0f * (180.0f / float(M_PI)), threat->Radius);
+        else
+            TC_LOG_INFO("bots", "Bot '{}' steps out of ground hazard '{}' ('{}', radius {:.1f} yd) - the mechanic pre-empts the assist",
+    }
+
+    float const z = me->GetPositionZ();
+
+    // Don't reset an in-flight path to the same destination every tick.
+    bool const samePath = _hazardHasMove
+        && std::fabs(_hazardMoveX - x) < 0.5f
+        && std::fabs(_hazardMoveY - y) < 0.5f
+        && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+
+    if (!samePath)
+    {
+        _hazardHasMove = true;
+        _hazardMoveX = x;
+        _hazardMoveY = y;
+        me->GetMotionMaster()->MovePoint(0, x, y, z);
+    }
 
     return true;
 }

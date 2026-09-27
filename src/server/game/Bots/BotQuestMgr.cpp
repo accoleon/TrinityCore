@@ -18,6 +18,7 @@
 #include "BotQuestMgr.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
+#include "BotHazardMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -664,6 +665,9 @@ namespace
     }
 
     // --- Ground-effect avoidance (patch 0012) -----------------------------
+    // The detector itself is shared with the in-instance combat layer since
+    // roadmap item 139 and lives in `BotHazardMgr`; only the quest layer's
+    // walking of the bot out of an effect is here.
 
     char const* ActionName(BotGuideAction action)
     {
@@ -8933,12 +8937,33 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
     if (!sConfigMgr->GetBoolDefault("Bot.Avoid.Hazards", true))
         return false;
 
+    // The scan is the shared detector (roadmap item 139); what is quest-specific
+    // is only what must *not* be fled: the mob we are already fighting, and a
+    // fire that is the target of an incomplete objective - the bot's quest item
+    // will extinguish it, so it must be approached, not avoided. The item is
+    // computed once so the per-creature test is cheap.
+    std::vector<BotHazard::Hazard> hazards = BotHazard::Collect(bot, BotHazard::SEARCH_RANGE);
+
+    Item* const objectiveItem = FindUsableQuestItem(bot);
+    hazards.erase(std::remove_if(hazards.begin(), hazards.end(), [&](BotHazard::Hazard const& hazard)
     {
+        // A front arc is a spell being cast, never a quest object.
+        if (hazard.Frontal)
+            return false;
 
+        Creature* const creature = hazard.Source ? hazard.Source->ToCreature() : nullptr;
+        if (!creature)
+            return false;
 
+        if (creature == bot->GetVictim())
+            return true;
 
+        return objectiveItem && IsIncompleteQuestObjectiveCreature(bot, state.CurrentQuest, creature->GetEntry());
+    }), hazards.end());
 
     // Pick the hazard we are most deeply inside of (smallest distance - radius).
+    float threatClearance = 0.0f;
+    BotHazard::Hazard const* const threat = BotHazard::Worst(bot, hazards, BotHazard::MARGIN, threatClearance);
 
     if (!threat)
     {
@@ -8951,12 +8976,17 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         return false;
     }
 
+    float safeX = 0.0f;
+    float safeY = 0.0f;
+    if (!BotHazard::GetEscapePoint(bot, *threat, BotHazard::MARGIN, BotHazard::BUFFER, safeX, safeY))
+        return false;
 
     float const safeZ = bot->GetPositionZ();
 
     if (!state.HazardAvoidActive)
     {
         state.HazardAvoidActive = true;
+        state.HazardSource = threat->Source->GetGUID();
         ++state.HazardAvoidCount;
         TC_LOG_INFO("bots", "Bot '{}' avoiding ground hazard '{}' (radius {:.1f})",
 
