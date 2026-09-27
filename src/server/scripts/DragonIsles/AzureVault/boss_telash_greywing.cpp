@@ -463,11 +463,21 @@ class spell_telash_absolute_zero_damage : public SpellScript
             return;
 
         Unit* victim = casterAI->SelectTarget(SelectTargetMethod::MaxThreat);
-        if (!victim)
-            return;
 
+        // This spell ends the Absolute Zero phase: its aftermath jumps Telash
+        // back to the platform nearest the current threat leader, and that jump's
+        // MovementInform re-enables him (energize, drop Glacial Shield, back to
+        // REACT_AGGRESSIVE). The boss is REACT_PASSIVE with no victim for the whole
+        // phase, so CreatureAI::UpdateVictim() returns false and UpdateAI() bails
+        // before its events - nothing else can ever complete the phase. If the last
+        // threat target is gone by the time this lands (a wipe during the phase),
+        // returning early used to leave Telash hovering at the centre of the arena,
+        // passive and shielded, with the encounter stuck IN_PROGRESS and no evade:
+        // permanent, since SelectVictim (the only caller of EnterEvadeMode) is never
+        // reached from a passive boss. Fall back to the first platform instead, so
+        // the phase always terminates and the normal evade path can reset the boss.
         casterAI->DoAction(ACTION_RESCHEDULE_SPELLS);
-        caster->CastSpell(GetClosestPositionToMaxThreatTarget(victim), SPELL_ABSOLUTE_ZERO_JUMP_BACK, true);
+        caster->CastSpell(victim ? GetClosestPositionToMaxThreatTarget(victim) : TelashJumpBackPositions[0], SPELL_ABSOLUTE_ZERO_JUMP_BACK, true);
     }
 
     void HandleHitTarget(SpellEffIndex /*effIndex*/)
