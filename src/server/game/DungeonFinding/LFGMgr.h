@@ -439,6 +439,15 @@ class TC_GAME_API LFGMgr
         /// Read-only; the same clientless caller uses it to answer the role check
         /// (`UpdateRoleCheck`) instead of receiving `SMSG_LFG_ROLE_CHECK_UPDATE`.
         bool IsRoleCheckPending(ObjectGuid gguid, ObjectGuid player_guid) const;
+        /// The roles every member of `gguid` has declared so far in its pending
+        /// role check, keyed by player guid; empty when no check is pending.
+        /// Read-only. `LfgRoleCheck::roles` is seeded with `PLAYER_ROLE_NONE` for
+        /// every member at `JoinLfg`, so a member missing here (or holding
+        /// `PLAYER_ROLE_NONE`) has not answered yet. A clientless caller that has
+        /// to fit its own declaration to the rest of the party before answering
+        /// (the bot dungeon finder) cannot read them from `PlayerStore`:
+        /// `SetRoles` is only called once the round *finishes*.
+        LfgRolesMap GetRoleCheckRoles(ObjectGuid gguid) const;
         /// Updates the role check with player answer
         void UpdateRoleCheck(ObjectGuid gguid, ObjectGuid guid = ObjectGuid::Empty, uint8 roles = PLAYER_ROLE_NONE);
         /// Sets player lfg roles

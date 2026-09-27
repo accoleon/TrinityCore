@@ -1121,6 +1121,15 @@ bool LFGMgr::IsRoleCheckPending(ObjectGuid gguid, ObjectGuid player_guid) const
     return itRole == roleCheck.roles.end() || itRole->second == PLAYER_ROLE_NONE;
 }
 
+LfgRolesMap LFGMgr::GetRoleCheckRoles(ObjectGuid gguid) const
+{
+    LfgRoleCheckContainer::const_iterator it = RoleChecksStore.find(gguid);
+    if (it == RoleChecksStore.end())
+        return {};
+
+    return it->second.roles;
+}
+
 /**
    Update Proposal info with player answer
 

@@ -128,6 +128,11 @@ struct BotLfgFillPlan
 ///     individually for `Bot.Dungeon.DungeonId` with 1 tank / 1 healer / rest
 ///     damage, the composition `LFGQueue::CheckGroupRoles` accepts for a 5-man.
 ///   * **Handshakes.** Each tick it answers the join proposal
+///     (`GetActiveProposalIdForPlayer` -> `UpdateProposal`) and any role check a
+///     bot is pending on (`IsRoleCheckPending` -> `UpdateRoleCheck`): the bots it
+///     queued with the role it queued them with, and the bots of a party whose
+///     *own* join started the check with the role the party's composition leaves
+///     for them (`FitRoleCheckRole`, the same 1/1/3 fit the self-queue half uses).
 ///     The answer is *deferred* to the bot's next tick, never issued from inside
 ///     `LFGMgr::AddProposal`/`LFGMgr::Update` where the proposal and role-check
 ///     tables are mid-iteration, and it carries a small deterministic per-bot
@@ -177,6 +182,10 @@ private:
     BotLfgMgr() = default;
     ~BotLfgMgr() = default;
 
+    /// Answer an outstanding LFG role check. A bot this manager queued answers
+    /// with the role it queued it with; a bot in a party whose *own* join started
+    /// the check answers with the role the party's composition leaves for it
+    /// (`FitRoleCheckRole`), never with `PLAYER_ROLE_LEADER`.
     void AnswerRoleCheck(Player* bot);
     /// Answer an outstanding join proposal for the bot, deferred and staggered.
     void AnswerProposal(Player* bot);
