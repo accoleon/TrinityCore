@@ -5429,4 +5429,14 @@ Bot.Dungeon.MaxLevelDelta = 3
 
 
 Bot.AutoRepair.Enabled = 1
+#
+#    Bot.Combat.RangedDistance
+#        Description: The furthest a ranged damage bot holds from its victim when
+#                     it fights (in yards; the band is this down to a fraction of
+#                     it, so the bot drifts inside rather than standing still).
+#                     Healers use Bot.Heal.Range instead, and a tank or melee
+#                     specialization ignores both and closes to melee.
+#        Default:     25.0
+
+Bot.Combat.RangedDistance = 25.0
 
