@@ -47,6 +47,21 @@ class Player;
 class TC_GAME_API BotQuestMgr
 {
 public:
+    /// Roadmap item 107, route 1: what the step's target search found and the density
+    /// that chose it. `Neighbours` is how many spawns of the step's own target entries
+    /// share the chosen creature's neighbourhood (`Bot.Questing.EngageDensityRadius`),
+    /// `NearestNeighbours` the same count around the *nearest* candidate of those
+    /// entries - the creature the controller walked to before item 107 - and
+    /// `Candidates` how many candidates the search had. The gate reads the difference
+    /// to say in the log that the isolated spawn was chosen over the nearest one.
+    struct EngagePick
+    {
+        Creature* Target = nullptr;
+        uint32 Neighbours = 0;
+        uint32 NearestNeighbours = 0;
+        uint32 Candidates = 0;
+    };
+
     static BotQuestMgr* instance();
 
     BotQuestMgr(BotQuestMgr const&) = delete;
@@ -164,6 +179,27 @@ private:
         uint32 RetreatMoveMs = 0;
         uint32 RetreatLogMs = 0;
         uint32 RetreatCount = 0;
+
+        // The engagement gate (roadmap item 107, route 1): set while the step's
+        // chosen target stands in a pack and the bot is walking to - then waiting
+        // at - the least crowded spawn of the step's target entries instead of
+        // opening the fight. `EngageHoldX/Y/Z` is that spawn, `EngageHoldStartMs`
+        // bounds the wait (a spawn that stays empty must not freeze the step),
+        // `EngageHoldMoveMs`/`EngageHoldDistance` are the stalled-spline retry, and
+        // `EngageHoldCount` is how often the current step has been held off this way
+        // (the number the log and the A/B read). `EngageHoldStep` is the step the
+        // hold belongs to: a hold from a step the cursor has left is ignored, so a
+        // step change or a rewind cannot leave a stale walk behind. A death ends it
+        // too (`OnBotResurrected`), like the retreat.
+        bool EngageHoldActive = false;
+        float EngageHoldX = 0.0f;
+        float EngageHoldY = 0.0f;
+        float EngageHoldZ = 0.0f;
+        uint32 EngageHoldStep = 0;
+        uint32 EngageHoldStartMs = 0;
+        uint32 EngageHoldMoveMs = 0;
+        float EngageHoldDistance = 0.0f;
+        uint32 EngageHoldCount = 0;
 
         // How many times the current step has killed the bot (roadmap item 90).
         // The corpse-recovery layer (`BotAI::HandleCorpseRecovery`) revives a dead
@@ -807,6 +843,20 @@ private:
     /// periodic-trigger aura. Returns true while the bot is busy avoiding (the
     /// caller must skip the current guide step); false once it is clear.
     bool AvoidHazards(Player* bot, State& state);
+
+    /// Roadmap item 107, route 1: the engagement gate. The step's chosen target is
+    /// scored by how many spawns of the step's own target entries share its
+    /// neighbourhood (`Bot.Questing.EngageDensityRadius`, the `creature` rows item
+    /// 106 measured the Kurzen camp with). Over `Bot.Questing.MaxEngageTargets` the
+    /// fight is *not* opened: the bot walks to the least crowded spawn of those
+    /// entries and waits there, because item 106 proved the retreat cannot break
+    /// such a fight - the core has no distance leash for open-world creatures, so a
+    /// pack fight is only ever not started. `Bot.Questing.MaxEngageTargets = 0` turns
+    /// the gate off, which is the "exactly as before item 107" control.
+    ///
+    /// Returns true while the caller must not engage (the bot is walking to, or
+    bool HoldOffPackedFight(Player* bot, State& state, Creature* target, std::vector<uint32> const& entries,
+        EngagePick const& pick);
 
     /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
     /// breaking off a fight it is losing (the caller must skip the current guide
