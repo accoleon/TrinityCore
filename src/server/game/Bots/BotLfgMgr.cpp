@@ -295,6 +295,30 @@ BotLfgMgr* BotLfgMgr::instance()
     return &instance;
 }
 
+uint8 BotLfgMgr::GetSettledRole(ObjectGuid guid) const
+{
+    // What this manager queued the bot with: one exact bit, whatever state the
+    // finder is in (a bot it seated keeps its seat until the fill is released).
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    if (assigned != _assignment.end() && assigned->second.Role)
+        return assigned->second.Role;
+
+    // Not ours: a bot of a human's premade party that answered a role check. The
+    // finder's own record is the only answer then, and only once the bot is in
+    // the finder at all.
+    if (sLFGMgr->GetState(guid) == lfg::LFG_STATE_NONE)
+        return 0;
+
+    // One bit or nothing: a mask with several roles cannot be resolved to one
+    // spec, and guessing (tank first) would gear a damage bot as a tank.
+    uint8 const roles = uint8(sLFGMgr->GetRoles(guid) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    for (uint8 role : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
+        if (roles == role)
+            return role;
+
+    return 0;
+}
+
 uint32 BotLfgMgr::ProposalAnswerDelayMs(ObjectGuid guid)
 {
     return uint32(guid.GetCounter()) % 800;

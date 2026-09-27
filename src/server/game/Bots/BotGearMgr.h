@@ -87,6 +87,19 @@ struct BotGearVerdict
     bool FutureUpgrade = false;
 };
 
+/// What the role-aware keep rule (patch 0062's sell path, roadmap item 95) found
+/// for an item: the LFG role whose set it belongs to, the spec it scored as and
+/// that score. `Role == 0` = keep nothing.
+struct BotRoleGearKeep
+{
+    uint8 Role = 0;
+    uint32 SpecId = 0;
+    float Score = 0.0f;
+    /// The item is right for that role's spec but too high level for the bot
+    /// *now* (the same `BotGearVerdict::FutureUpgrade`).
+    bool Future = false;
+};
+
 /// Bot autogearing (M-autogear): score, validate and equip looted upgrades.
 ///
 /// The decision data comes from the ZygorGuidesViewer gear advisor, compiled by
@@ -116,8 +129,37 @@ public:
 
     /// Evaluate \a item for \a bot: usability, score and the slot it would fight
     /// for. `ScoreSpec` reports which ruleset was actually used (the rotation
+    /// spec, else the class baseline). \a specId overrides that choice - the
+    /// role-set pass scores an item for the *role's* spec, not the bot's.
+    BotGearVerdict Evaluate(Item* item, Player* bot, uint32 specId = 0) const;
 
+    /// Equip every upgrade currently in the bags (best candidate per slot) for
+    /// \a specId (0 = the bot's own gear spec - see `Evaluate`).
     /// @return the number of items equipped.
+    uint32 TryEquipUpgrades(Player* bot, uint32 specId = 0);
+
+    /// Whether the sell path must keep \a item because another role the bot's
+    /// class can be assigned by the finder would wear it (roadmap item 95, the
+    /// keep side of the fix): a Fury warrior's ruleset has no SHIELD row, so the
+    /// advisor used to call a shield "not usable by this class/spec" and patch
+    /// 0062 sold exactly the gear the tank seat needs. The answer is bounded by
+    /// the class's own role specs (`GetRoleSpec` -> at most tank/heal/dps), never
+    /// by "anything the class could ever wear".
+    BotRoleGearKeep KeepForRole(Item* item, Player* bot) const;
+
+    /// Give \a bot the gear its \a lfgRole set needs (roadmap item 95, the
+    /// provision side): resolve the role to a spec, pick the best scored piece
+    /// per slot out of the item store with the compiled role spec's own weights
+    /// (`ScoreItem`), put them in the bags and hand the swap to
+    /// `TryEquipUpgrades` - the effect happens, the mundane cause (buying or
+    /// looting the set) is skipped.
+    ///
+    /// Guarded so real loot is never churned: an item the bot already carries is
+    /// never conjured, and a generated piece never replaces a worn piece of
+    /// equal-or-better quality that the role could wear. Idempotent - a bot
+    /// already holding the set gets nothing.
+    /// @return the number of items equipped.
+    uint32 ProvisionRoleSet(Player* bot, uint8 lfgRole);
 
     /// Throttled bag scan, ticked from BotAI next to the rotation (covers login
     /// and level-ups as well as fresh loot).
@@ -179,6 +221,10 @@ private:
     /// Whether \a bot may put a second one-hander in the off hand.
     bool CanDualWield(Player* bot, uint32 specId) const;
 
+    /// Whether \a proto's Zygor type key is one the \a specId ruleset can wear
+    /// at the bot's level (the same two gates `Evaluate` applies first).
+    bool IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 level) const;
+
     std::map<uint32, BotGearRuleset> _rulesets;
     /// ITEM_MOD_* -> Zygor stat key (from bot_gear_stat_map).
     std::map<uint16, std::string> _statKeysByMod;
@@ -189,6 +235,12 @@ private:
     std::map<uint32, std::string> _typeKeyByClassSubclass;
     /// Throttle state per bot.
     std::map<ObjectGuid, uint32> _nextScanMs;
+    struct RoleSetState
+    {
+        uint8 Role = 0;
+        uint8 Level = 0;
+    };
+    std::map<ObjectGuid, RoleSetState> _roleSets;
     bool _loaded = false;
 };
 

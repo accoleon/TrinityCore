@@ -178,6 +178,17 @@ public:
     /// `lfg::GetStateString`, which a log line cannot be grepped for.
     static char const* LfgStateName(uint8 state);
 
+    /// The single Dungeon Finder role this manager can name for \a guid (roadmap
+    /// item 95): the role it queued the bot with (one exact bit), else - for a bot
+    /// of a human's premade party, which this manager never queued - the role the
+    /// finder holds for it once its LFG state is settled. 0 when there is no role
+    /// at all, or when several are declared: the caller resolves one role to one
+    /// spec (`BotRotationMgr::GetRoleSpec`) and cannot pick from a mask.
+    ///
+    /// The gear manager reads this instead of keeping a copy of the assignment,
+    /// so there is one answer to "which seat is this bot in".
+    uint8 GetSettledRole(ObjectGuid guid) const;
+
 private:
     BotLfgMgr() = default;
     ~BotLfgMgr() = default;
