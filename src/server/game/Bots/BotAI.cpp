@@ -979,12 +979,15 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardSource = threat->Source->GetGUID();
         _hazardHasMove = false;
 
+        std::string const source = BotHazard::GetSourceName(*threat);
         std::string const spell = BotHazard::GetSpellName(threat->SpellId);
         if (threat->Frontal)
             TC_LOG_INFO("bots", "Bot '{}' steps out of '{}''s front arc ('{}', {:.0f} deg, {:.1f} yd) - the mechanic pre-empts the assist",
+                me->GetName(), source.c_str(), spell.c_str(),
                 threat->HalfAngle * 2.0f * (180.0f / float(M_PI)), threat->Radius);
         else
             TC_LOG_INFO("bots", "Bot '{}' steps out of ground hazard '{}' ('{}', radius {:.1f} yd) - the mechanic pre-empts the assist",
+                me->GetName(), source.c_str(), spell.c_str(), threat->Radius);
     }
 
     float const z = me->GetPositionZ();

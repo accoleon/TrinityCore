@@ -16,6 +16,7 @@
  */
 
 #include "BotHazardMgr.h"
+#include "AreaTrigger.h"
 #include "CellImpl.h"
 #include "Creature.h"
 #include "DB2Stores.h"
@@ -39,6 +40,12 @@ namespace
     struct DynamicObjectCheck
     {
         bool operator()(WorldObject* object) const { return object->IsDynObject(); }
+    };
+
+    /// Searcher predicate that accepts only area triggers.
+    struct AreaTriggerCheck
+    {
+        bool operator()(WorldObject* object) const { return object->ToAreaTrigger() != nullptr; }
     };
 
     struct AnyCreatureCheck
@@ -153,6 +160,135 @@ bool BotHazard::GetCreatureHazardRadius(Creature* creature, float& radius)
     return false;
 }
 
+uint32 BotHazard::GetHarmfulAreaTriggerSpell(uint32 creatingSpellId, AreaTriggerTemplate const* templ)
+{
+    // The spell that created the trigger. `AreaTrigger::Create` stores it in
+    // `AreaTriggerData::SpellID` for every non-static spawn, and it is the damage
+    // either directly (a spell with a damage effect that also creates the
+    // trigger) or through the trigger's aura.
+    if (IsHarmfulGroundSpell(sSpellMgr->GetSpellInfo(creatingSpellId, DIFFICULTY_NONE)))
+        return creatingSpellId;
+
+    if (!templ)
+        return 0;
+
+    for (AreaTriggerAction const& action : templ->Actions)
+    {
+        if (action.ActionType != AREATRIGGER_ACTION_CAST && action.ActionType != AREATRIGGER_ACTION_ADDAURA)
+            continue;
+
+        // `USER_ENEMY` is the core's own statement that the action fires at
+        // whoever the caster may attack (`UnitFitToActionRequirement`); ANY is
+        // the same for our purpose. A teleport, a tavern and a buff on the
+        // caster's own party are not ground hazards - and Leymor's sprouts are
+        // exactly the other case: a CAST of 'Stinging Sap' (374523, a periodic
+        // damage aura) on `USER_ENEMY`, while the trigger's own creating spell
+        // ('Ley-Line Sprout', 374161) is a creature's self-cast and reads
+        // positive.
+        if (action.TargetType != AREATRIGGER_ACTION_USER_ENEMY
+            && action.TargetType != AREATRIGGER_ACTION_USER_ANY)
+            continue;
+
+        if (IsHarmfulGroundSpell(sSpellMgr->GetSpellInfo(action.Param, DIFFICULTY_NONE)))
+            return action.Param;
+    }
+
+    return 0;
+}
+
+char const* BotHazard::GetAreaTriggerVerdictName(AreaTriggerVerdict verdict)
+{
+    switch (verdict)
+    {
+        case AreaTriggerVerdict::Hazard:
+            return "hazard";
+        case AreaTriggerVerdict::ScriptedHazard:
+            return "hazard (scripted trigger of a hostile caster)";
+        case AreaTriggerVerdict::NotInside:
+            return "bot is outside it";
+        case AreaTriggerVerdict::FriendlyCaster:
+            return "the caster cannot attack this bot with it";
+        case AreaTriggerVerdict::NotHarmful:
+            return "nothing about it damages";
+        case AreaTriggerVerdict::RoomScale:
+            return "bigger than a step out of it";
+        default:
+            break;
+    }
+
+    return "unknown";
+}
+
+BotHazard::AreaTriggerVerdict BotHazard::ClassifyAreaTrigger(AreaTrigger* areaTrigger, Player* bot, float& radius, uint32& harmfulSpellId)
+{
+    radius = 0.0f;
+    harmfulSpellId = 0;
+
+    if (!areaTrigger || !bot)
+        return AreaTriggerVerdict::NotInside;
+
+    // "Is the bot inside it" is the core's own answer. `AreaTrigger::Update` runs
+    // `UpdateTargetList` every tick, which searches the trigger's own shape
+    // (sphere, box, polygon, cylinder, disk or bounded plane, at the current
+    // scale and morph) and then filters by the template's conditions, the
+    // action-set flags and the unit's state - so this one membership test
+    // replaces every shape and every filter, and re-deriving any of it here
+    // would only be a second, worse approximation.
+    if (!areaTrigger->GetInsideUnits().contains(bot->GetGUID()))
+        return AreaTriggerVerdict::NotInside;
+
+    // A trigger its caster may not attack the bot with is not a hazard however
+    // harmful its spell reads: a party paladin's Consecration damages enemies and
+    // must not be fled. The test is the *core's own*: `UnitFitToActionRequirement`
+    // tests `caster->IsValidAttackTarget(unit, spellOf(action))`, so the spell is
+    // passed here too - it decides the `UNIT_FLAG_IMMUNE_TO_PC` /
+    // `SPELL_ATTR8_CAN_ATTACK_IMMUNE_PC` pair, and a trigger whose own action
+    // would not fire on this bot (Leymor's Ley-Line Sprout is `IMMUNE_TO_PC`, and
+    // its 'Stinging Sap' carries no such attribute, so the action is refused for
+    // every player) must not be fled either: there is nothing there to hurt the
+    // bot. A static spawn has no caster to ask, so only its spell/actions can
+    // make it a hazard.
+    Unit* const caster = areaTrigger->GetCaster();
+
+    harmfulSpellId = GetHarmfulAreaTriggerSpell(areaTrigger->GetSpellId(), areaTrigger->GetTemplate());
+
+    if (caster && !caster->IsValidAttackTarget(bot, harmfulSpellId
+        ? sSpellMgr->GetSpellInfo(harmfulSpellId, DIFFICULTY_NONE)
+        : sSpellMgr->GetSpellInfo(areaTrigger->GetSpellId(), DIFFICULTY_NONE)))
+        return AreaTriggerVerdict::FriendlyCaster;
+
+    if (!harmfulSpellId)
+    {
+        // Nothing in the data says this trigger damages - but a *scripted*
+        // trigger (147 of the 379 create-properties rows carry a ScriptName)
+        // decides its own effect in C++, where no scan can read it. Consecration
+        // is the canonical one: the spell and its trigger both read positive and
+        // its damage is applied by `areatrigger_pal_consecration`. With the
+        // caster hostile (checked above) and the bot standing inside, a scripted
+        // trigger is a mechanic aimed at the party, so it is treated as one -
+        // deliberately conservative, and bounded by the radius gate below, which
+        // still refuses the room-scale ones. A static spawn has no caster and no
+        // creating spell, so there is no evidence left to read and it is left
+        // alone.
+        AreaTriggerCreateProperties const* const properties = areaTrigger->GetCreateProperties();
+        if (!caster || !properties || !properties->ScriptId)
+            return AreaTriggerVerdict::NotHarmful;
+
+        radius = areaTrigger->GetMaxSearchRadius();
+        if (radius <= 0.0f || radius > AT_MAX_RADIUS)
+            return AreaTriggerVerdict::RoomScale;
+
+        harmfulSpellId = areaTrigger->GetSpellId();
+        return AreaTriggerVerdict::ScriptedHazard;
+    }
+
+    radius = areaTrigger->GetMaxSearchRadius();
+    if (radius <= 0.0f || radius > AT_MAX_RADIUS)
+        return AreaTriggerVerdict::RoomScale;
+
+    return AreaTriggerVerdict::Hazard;
+}
+
 bool BotHazard::GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngle)
 {
     if (!caster)
@@ -216,6 +352,32 @@ std::vector<BotHazard::Hazard> BotHazard::Collect(Player* bot, float searchRange
                 dynObject->GetSpellId() });
     }
 
+    // 2) Area triggers: the modern ground effect. Consecration (26573), Leymor's
+    //    Ley-Line Sprouts (374161 -> the 'Stinging Sap' damage aura) and his
+    //    Wild Eruption / Frozen Ground are created by
+    //    SPELL_EFFECT_CREATE_AREATRIGGER (179) or SPELL_AURA_AREA_TRIGGER (395),
+    //    not by a dynamic object and not by a creature's aura, so neither scan
+    //    above nor below can see them - which is why item 139's ground half
+    //    never fired in a dungeon.
+    std::vector<WorldObject*> triggers;
+    AreaTriggerCheck triggerCheck;
+    Trinity::WorldObjectListSearcher triggerSearcher(bot, triggers, triggerCheck);
+    Cell::VisitGridObjects(bot, triggerSearcher, searchRange);
+
+    for (WorldObject* object : triggers)
+    {
+        AreaTrigger* areaTrigger = object->ToAreaTrigger();
+        if (!areaTrigger)
+            continue;
+
+        float radius = 0.0f;
+        uint32 harmfulSpellId = 0;
+        AreaTriggerVerdict const verdict = ClassifyAreaTrigger(areaTrigger, bot, radius, harmfulSpellId);
+        if (verdict == AreaTriggerVerdict::Hazard || verdict == AreaTriggerVerdict::ScriptedHazard)
+            hazards.push_back({ areaTrigger, radius, false, 0.0f, 0.0f, harmfulSpellId });
+    }
+
+    // 3) Creatures carrying a harmful periodic-trigger aura (a fire that is a
     //    creature rather than a dynamic object), and, on the same visit, the
     //    hostile creatures casting a front-arc spell right now.
     std::vector<Creature*> creatures;
@@ -232,6 +394,7 @@ std::vector<BotHazard::Hazard> BotHazard::Collect(Player* bot, float searchRange
         if (GetCreatureHazardRadius(creature, radius))
             hazards.push_back({ creature, radius, false, 0.0f, 0.0f, 0 });
 
+        // 4) A front arc the caster is *holding* on us: the spell is in flight
         //    (a 0 s cast has no window, a cast time has), so the bot can still
         //    leave the arc before it lands. Collected whenever the bot is within
         //    reach of the arc - not only while the bot is inside it, so an
@@ -252,6 +415,7 @@ std::vector<BotHazard::Hazard> BotHazard::Collect(Player* bot, float searchRange
         hazards.push_back(cone);
     }
 
+    // 5) A harmful ground aura already on us: flee its owner even if the scans
     //    above did not classify it.
     for (AuraEffect* auraEffect : bot->GetAuraEffectsByType(SPELL_AURA_PERIODIC_DAMAGE))
     {
@@ -358,6 +522,27 @@ bool BotHazard::GetEscapePoint(Player* bot, Hazard const& hazard, float margin, 
     x = sourceX + dx / distance * safeDistance;
     y = sourceY + dy / distance * safeDistance;
     return true;
+}
+
+std::string BotHazard::GetSourceName(Hazard const& hazard)
+{
+    if (!hazard.Source)
+        return {};
+
+    // An area trigger is the one WorldObject with no name of its own - only
+    // creatures and game objects are named from client data - and the log line
+    // is the only place a hazard is ever named, so the mechanic's own spell name
+    // stands in for it ('Ley-Line Sprout'), which is what a reader recognises.
+    if (AreaTrigger* areaTrigger = hazard.Source->ToAreaTrigger())
+    {
+        std::string name = GetSpellName(areaTrigger->GetSpellId());
+        if (!name.empty())
+            return name;
+
+        return "area trigger " + std::to_string(areaTrigger->GetEntry());
+    }
+
+    return hazard.Source->GetName();
 }
 
 std::string BotHazard::GetSpellName(uint32 spellId)

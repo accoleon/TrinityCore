@@ -23,23 +23,29 @@ Category: commandscripts
 EndScriptData */
 
 #include "ScriptMgr.h"
+#include "AreaTrigger.h"
+#include "AreaTriggerDataStore.h"
+#include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
+#include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
 #include "ChatCommand.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Formulas.h"
+#include "GridNotifiers.h"
 #include "LFGMgr.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "RBAC.h"
 #include "RaceMask.h"
+#include "SpellMgr.h"
 #include "StringFormat.h"
 #include "TerrainMgr.h"
 #include "Util.h"
@@ -53,6 +59,198 @@ using namespace Trinity::ChatCommands;
 
 namespace
 {
+    /// One create-properties id as the *running server* has it: the store is
+    /// built from `areatrigger_create_properties` plus the DB2 template, so a
+    /// miss here is exactly "the trigger can never be created" - the client's
+    /// 8389 area-trigger-creating spells name 13023 ids and only 218 of them have
+    /// a row. Returns whether the ground half would flee a bot standing in a
+    /// trigger of this shape, and prints the reason either way.
+    /// \a creatingSpellHarmful is `IsHarmfulGroundSpell` of the spell that
+    /// creates it, which the caller has already computed.
+    bool DumpAreaTriggerShape(ChatHandler* handler, AreaTriggerCreatePropertiesId const& createPropertiesId, bool creatingSpellHarmful)
+    {
+        AreaTriggerCreateProperties const* properties = sAreaTriggerDataStore->GetAreaTriggerCreateProperties(createPropertiesId);
+        if (!properties)
+        {
+            handler->PSendSysMessage("    create properties %u: NO ROW in `areatrigger_create_properties` - no such trigger is ever created here.",
+                createPropertiesId.Id);
+            return false;
+        }
+
+        char const* shape = properties->Shape.IsSphere() ? "sphere"
+            : properties->Shape.IsBox() ? "box"
+            : properties->Shape.IsPolygon() ? "polygon"
+            : properties->Shape.IsCylinder() ? "cylinder"
+            : properties->Shape.IsDisk() ? "disk"
+            : properties->Shape.IsBoundedPlane() ? "bounded plane" : "unknown";
+
+        float const radius = properties->Shape.GetMaxSearchRadius();
+        handler->PSendSysMessage("    create properties %u: %s, radius %.1f yd, area trigger %u.",
+            createPropertiesId.Id, shape, radius, properties->Template ? properties->Template->Id.Id : 0);
+
+        bool harmful = creatingSpellHarmful;
+        AreaTriggerTemplate const* const templ = properties->Template;
+        if (templ)
+            for (AreaTriggerAction const& action : templ->Actions)
+            {
+                handler->PSendSysMessage("      action %s %u '%s' on user type %u",
+                    action.ActionType == AREATRIGGER_ACTION_CAST ? "cast"
+                        : action.ActionType == AREATRIGGER_ACTION_ADDAURA ? "add aura" : "other",
+                    action.Param, BotHazard::GetSpellName(action.Param).c_str(), uint32(action.TargetType));
+            }
+
+        uint32 const actionSpell = BotHazard::GetHarmfulAreaTriggerSpell(0, templ);
+        if (actionSpell)
+        {
+            harmful = true;
+            handler->PSendSysMessage("      harmful action spell: %u '%s'",
+                actionSpell, BotHazard::GetSpellName(actionSpell).c_str());
+        }
+
+        if (!harmful)
+        {
+            handler->SendSysMessage("    -> NOT a ground hazard from the data: nothing about this trigger damages (a buff, a marker, a pull/knockback zone).");
+            if (properties->ScriptId)
+                handler->SendSysMessage("       BUT it is scripted, so its effect is C++ and not in the data: a live trigger of an *enemy* caster is treated as a hazard (verdict 'scripted trigger of a hostile caster').");
+            return false;
+        }
+
+        if (radius > BotHazard::AT_MAX_RADIUS)
+        {
+            handler->PSendSysMessage("    -> NOT fled: harmful but room-scale (radius %.1f yd > the %.1f yd step-out limit).",
+                radius, BotHazard::AT_MAX_RADIUS);
+            return false;
+        }
+
+        handler->PSendSysMessage("    -> IS a ground hazard: a bot standing in it is walked out (radius %.1f yd <= the %.1f yd limit).",
+            radius, BotHazard::AT_MAX_RADIUS);
+        return true;
+    }
+
+    /// `.bots sim hazspell <spellId>` - what the shared ground detector makes of
+    /// one spell *in this process*, which is the one question a client-data dump
+    /// cannot answer: "is this harmful" is `SpellInfo`'s runtime judgement
+    /// (attributes, effect-by-effect positivity, the spells an effect triggers),
+    /// and "does the trigger exist" is the world DB's. Roadmap item 144's
+    /// positive control, so a claim about a spell is an observation.
+    bool HandleBotsSimHazSpellCommand(ChatHandler* handler, uint32 spellId)
+    {
+        SpellInfo const* spell = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!spell)
+        {
+            handler->PSendSysMessage("No spell %u in the client data.", spellId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        bool const spellHarmful = BotHazard::IsHarmfulGroundSpell(spell);
+        handler->PSendSysMessage("Spell %u '%s': %s, the ground detector reads it as %s.",
+            spellId, BotHazard::GetSpellName(spellId).c_str(),
+            spell->IsPositive() ? "positive" : "not positive", spellHarmful ? "HARMFUL" : "harmless");
+
+        bool creates = false;
+        bool hazard = false;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+
+            // The two ways the client hands a ground effect to the server: the
+            // effect whose MiscValue is a create-properties id, and the aura
+            // whose MiscValue is one (`SPELL_AURA_AREA_TRIGGER`).
+            if (effect.Effect != SPELL_EFFECT_CREATE_AREATRIGGER
+                && effect.Effect != SPELL_EFFECT_CREATE_AREATRIGGER_2
+                && effect.ApplyAuraName != SPELL_AURA_AREA_TRIGGER)
+                continue;
+
+            creates = true;
+            if (DumpAreaTriggerShape(handler, AreaTriggerCreatePropertiesId{ uint32(effect.MiscValue), false }, spellHarmful))
+                hazard = true;
+        }
+
+        if (!creates)
+            handler->SendSysMessage("This spell creates no area trigger: the area-trigger scan has nothing to see here.");
+
+        handler->PSendSysMessage("  GROUND HALF: %s", hazard
+            ? "this spell can put down a trigger the bot will step out of."
+            : "no trigger of this spell is a ground hazard.");
+        return true;
+    }
+
+    /// `.bots sim hazat <botname>` - every live area trigger near that bot, with
+    /// the detector's own verdict on each and whether `Collect` returned it. The
+    /// verdict names the *reason* a trigger was or was not fled, which no log
+    /// line does, and it reads the trigger's live entity (shape membership,
+    /// caster, radius) rather than the data a spell names.
+    bool HandleBotsSimHazAtCommand(ChatHandler* handler, std::string_view botName)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("That is not a valid character name.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        float const scanRange = BotHazard::SEARCH_RANGE * 3.0f;
+        std::vector<WorldObject*> triggers;
+        struct AreaTriggerFinder
+        {
+            bool operator()(WorldObject* object) const { return object->ToAreaTrigger() != nullptr; }
+        } finder;
+        Trinity::WorldObjectListSearcher searcher(bot, triggers, finder);
+        Cell::VisitGridObjects(bot, searcher, scanRange);
+
+        std::vector<BotHazard::Hazard> const hazards = BotHazard::Collect(bot, BotHazard::SEARCH_RANGE);
+
+        handler->PSendSysMessage("Bot '%s' at (%.1f, %.1f, %.1f) map %u: %u live area trigger(s) within %.0f yd; the ground half collects %u hazard(s).",
+            bot->GetName().c_str(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(),
+            uint32(triggers.size()), scanRange, uint32(hazards.size()));
+
+        std::sort(triggers.begin(), triggers.end(), [bot](WorldObject const* left, WorldObject const* right)
+        {
+            return bot->GetDistance(left) < bot->GetDistance(right);
+        });
+
+        for (WorldObject* object : triggers)
+        {
+            AreaTrigger* areaTrigger = object->ToAreaTrigger();
+            if (!areaTrigger)
+                continue;
+
+            float radius = 0.0f;
+            uint32 harmfulSpellId = 0;
+            BotHazard::AreaTriggerVerdict const verdict = BotHazard::ClassifyAreaTrigger(areaTrigger, bot, radius, harmfulSpellId);
+
+            Unit* const caster = areaTrigger->GetCaster();
+            bool const fled = std::any_of(hazards.begin(), hazards.end(), [areaTrigger](BotHazard::Hazard const& hazard)
+            {
+                return hazard.Source == areaTrigger;
+            });
+
+            handler->PSendSysMessage("  trigger %u '%s' by %s: %.1f yd away, radius %.1f yd, %u unit(s) inside, verdict '%s'%s%s - fled: %s",
+                areaTrigger->GetEntry(), BotHazard::GetSpellName(areaTrigger->GetSpellId()).c_str(),
+                caster ? caster->GetName().c_str() : "(no caster)",
+                bot->GetDistance(areaTrigger), areaTrigger->GetMaxSearchRadius(),
+                uint32(areaTrigger->GetInsideUnits().size()),
+                BotHazard::GetAreaTriggerVerdictName(verdict),
+                harmfulSpellId ? ", harmful spell " : "", harmfulSpellId ? BotHazard::GetSpellName(harmfulSpellId).c_str() : "",
+                fled ? "yes" : "no");
+        }
+
+        return true;
+    }
+
     /// Split the trailing argument text on whitespace. `.bots teleport` mixes
     /// coordinate and named forms (`<x> <y>`, `quest <id>`, a `game_tele` name with
     /// spaces), which one argument list cannot express, so the handler reads the
@@ -203,6 +401,12 @@ public:
 
     std::span<ChatCommandBuilder const> GetCommands() const override
     {
+        static ChatCommandTable botsSimCommandTable =
+        {
+            { "hazspell", HandleBotsSimHazSpellCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "hazat", HandleBotsSimHazAtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
@@ -223,6 +427,13 @@ public:
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
+            // The hazard probe's own namespace: it answers "what would the
+            // ground half do with this" without a fight. It reuses `.bots
+            // scaling`'s permission on purpose - that is the other read-only
+            // diagnostic, and it is already in `auth.rbac_permissions`, so the
+            // probe needs no auth migration (the console, which is how it is
+            // driven, bypasses RBAC entirely).
+            { "sim", botsSimCommandTable },
         };
 
         static ChatCommandTable commandTable =

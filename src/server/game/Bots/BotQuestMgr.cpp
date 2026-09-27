@@ -8989,6 +8989,7 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         state.HazardSource = threat->Source->GetGUID();
         ++state.HazardAvoidCount;
         TC_LOG_INFO("bots", "Bot '{}' avoiding ground hazard '{}' (radius {:.1f})",
+            bot->GetName(), BotHazard::GetSourceName(*threat).c_str(), threat->Radius);
 
         // Do not run into the effect while chasing: break off for now. The
         // next DoKill tick re-engages once we are clear.
