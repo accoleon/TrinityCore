@@ -1296,6 +1296,42 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
         it->second.Bots.erase(guid);
 }
 
+uint8 BotLfgMgr::GetRole(ObjectGuid guid) const
+{
+    uint8 const finderRole = sLFGMgr->GetRoles(guid);
+    if (finderRole)
+        return finderRole;
+
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    return assigned == _assignment.end() ? 0 : assigned->second.Role;
+}
+
+bool BotLfgMgr::ClassCanFillHealer(Player const* bot)
+{
+    if (!bot)
+        return false;
+
+    return (AllowedLfgRoles(bot) & lfg::PLAYER_ROLE_HEALER) != 0;
+}
+
+bool BotLfgMgr::IsPartyTank(Player const* member) const
+{
+    if (!member)
+        return false;
+
+    if (GetRole(member->GetGUID()) & lfg::PLAYER_ROLE_TANK)
+        return true;
+
+    // The specialization's own role - the same `ChrSpecialization` column
+    // `AllowedLfgRoles` and the finder's seating read. A member with no
+    // specialization (a very low level character) is not a tank by spec.
+    uint32 const spec = uint32(member->GetPrimarySpecialization());
+    if (ChrSpecializationEntry const* entry = sChrSpecializationStore.LookupEntry(spec))
+        return entry->Role == uint8(ChrSpecializationRole::Tank);
+
+    return false;
+}
+
 std::vector<BotLfgStatus> BotLfgMgr::GetStatus() const
 {
     std::vector<BotLfgStatus> statuses;

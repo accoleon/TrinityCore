@@ -188,6 +188,26 @@ public:
     /// The gear manager reads this instead of keeping a copy of the assignment,
     /// so there is one answer to "which seat is this bot in".
     uint8 GetSettledRole(ObjectGuid guid) const;
+    /// The role held for a player by the finder or by this manager
+    /// (`lfg::LfgRoles`): the finder's own record first (it holds the role a real
+    /// client declared and the one a seated fill was given), else the role this
+    /// manager queued the bot with. 0 when neither knows one. Works for a human
+    /// party member too - the finder holds their role and this manager never
+    /// queued them.
+    uint8 GetRole(ObjectGuid guid) const;
+
+    /// Whether the class can fill the healer role at all: any of its
+    /// specializations is a healer one (`BotLfgMgr::AllowedLfgRoles`, the mirror
+    /// of the finder's own `FilterClassRoles`). A warrior, a warlock, a mage and
+    /// the rest have no heal specialization and can therefore never be taken for
+    /// the party's healer by roadmap item 96's role gate.
+    static bool ClassCanFillHealer(Player const* bot);
+
+    /// Whether a party member holds the tank role: the role the finder (or this
+    /// manager) holds for it says `PLAYER_ROLE_TANK`, or its specialization is a
+    /// tank one. The healer's target picker (roadmap item 96) heals the tank
+    /// first, and this is the one definition of who that is.
+    bool IsPartyTank(Player const* member) const;
 
 private:
     BotLfgMgr() = default;
