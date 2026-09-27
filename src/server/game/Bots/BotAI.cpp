@@ -85,6 +85,15 @@ namespace
     // unused.
     constexpr uint32 BOT_ASSIST_WAIT_FOR_ATTACK_MS = 3000;
 
+    // ... and how often a *held* swing says so again. The hold is deliberate - a
+    // dps rides the tank's threat line and stops swinging - but the rotation has
+    // no "nothing castable, so auto-attack" fallback, so a held bot with every
+    // step on cooldown really does nothing at all: the live report is "once it's
+    // on cooldown, it just stands still and not auto-attack". A transition line
+    // alone leaves a pause of minutes unexplained, so a hold re-states itself
+    // (with the fresh numbers) once per this interval.
+    constexpr uint32 BOT_ASSIST_HOLD_RELOG_MS = 10000;
+
     /// Whether a player is a *real* player rather than another bot. Bot sessions
     /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
     /// whole framework - including `BotLfgMgr`'s human side - tests for, so a
@@ -363,6 +372,10 @@ void BotAI::UpdateInstanceParty()
     // runs before the follow so that while the party is fighting the chase owns
     // the movement generator; the follow is re-issued (and re-resolves the
     // anchor) the tick the fight is over, so the bot always comes back to the
+    // party it follows. Roadmap item 131: the assist is the *party's* - a bot
+    // whose own anchor resolution is nobody (the group's leader bot) fights too,
+    // and the anchor is only the follow's business.
+    bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
         FollowPartyAnchor();
 
@@ -393,6 +406,47 @@ void BotAI::UpdateInstanceParty()
     }
 }
 
+bool BotAI::IsPartyMate(Player const* member) const
+{
+    // A bot fights for the members of its own party it can reach: not itself,
+    // on its own map, and alive (a corpse is attacked by nothing and fights
+    // nothing, so it can be neither helped nor be the party's reference).
+    return member && member != me && member->IsAlive() && member->GetMap() == me->GetMap();
+}
+
+bool BotAI::HasPartyMate() const
+{
+    Group* const group = me->GetGroup();
+    if (!group)
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
+        if (IsPartyMate(reference.GetSource()))
+            return true;
+
+    return false;
+}
+
+bool BotAI::IsPartyFighter(Unit const* unit) const
+{
+    if (!unit || !unit->IsAlive() || unit->GetMap() != me->GetMap())
+        return false;
+
+    if (unit == me)
+        return true;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
+        if (reference.GetSource() == unit)
+            return true;
+
+    return false;
+}
+
+bool BotAI::IsAssistTargetInReach(Unit* target)
 {
     if (!target || !target->IsAlive())
         return false;
@@ -402,25 +456,167 @@ void BotAI::UpdateInstanceParty()
     if (!me->IsValidAttackTarget(target))
         return false;
 
+    Group* const group = me->GetGroup();
+    if (!group || target->GetMap() != me->GetMap())
         return false;
 
-}
+    // The leash: an enemy that left the party behind is dropped, not followed.
+    // Roadmap item 131: it is measured from the nearest party member and not
+    // from the follow anchor alone, because from the anchor it refused exactly
+    // the fight the party is already in - a tank engaged 27 yards down the
+    // corridor while the rest of the party still stands at the entrance.
+    float const leash = sConfigMgr->GetFloatDefault("Bot.Assist.Leash", BOT_ASSIST_LEASH);
+    if (leash <= 0.0f)
+        return true;
 
-{
-    if (!target)
-        return false;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsAlive() || member->GetMap() != me->GetMap())
+            continue;
 
+        if (member->GetDistance(target) <= leash)
+            return true;
+    }
 
     return false;
 }
 
+bool BotAI::IsPartyFighting(Unit* target)
 {
+    if (!target)
+        return false;
 
+    // Roadmap item 131: the keep-rule is the party's too. From the anchor alone
+    // a bot dropped the enemy the tank was holding the moment its own swing at
+    // it ended - so it re-picked (and re-logged) a fight it was already in.
+    Group* const group = me->GetGroup();
+    if (!group)
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
     {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != me->GetMap())
+            continue;
+
+        if (member->GetVictim() == target)
+            return true;
+        if (member->getAttackers().count(target))
+            return true;
+    }
+
+    return false;
+}
+
+BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
+{
+    AssistPick pick;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return pick;
+    auto considerVictim = [&](Player* member, char const* reason)
+    {
+        if (pick.Target || !IsPartyMate(member))
             return;
 
+        Unit* const victim = member->GetVictim();
+        if (!IsAssistTargetInReach(victim))
+            return;
+
+        pick.Target = victim;
+        pick.Aided = member;
+        pick.Reason = reason;
     };
 
+
+    if (!pick.Target)
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!IsPartyMate(member) || !sBotLfgMgr->IsPartyTank(member))
+                continue;
+            considerVictim(member, "the party tank's victim");
+        }
+
+    if (!pick.Target)
+        for (GroupReference const& reference : group->GetMembers())
+            considerVictim(reference.GetSource(), "a party member's victim");
+
+    if (!pick.Target)
+    {
+        // rotation performs on its own, given a target the assist can keep and
+        // leash. Nothing else is ever considered: no scan for a nearby enemy, so
+        // an out-of-combat follower stays out of combat and never pulls.
+        auto nearestAttacker = [&](Player* member, char const* reason)
+        {
+            AssistPick best;
+            if (!member || !member->IsAlive() || member->GetMap() != me->GetMap())
+                return best;
+
+            float bestDistance = 0.0f;
+            for (Unit* attacker : member->getAttackers())
+            {
+                if (!IsAssistTargetInReach(attacker))
+                    continue;
+
+                float const distance = me->GetDistance(attacker);
+                if (!best.Target || distance < bestDistance)
+                {
+                    best.Target = attacker;
+                    best.Aided = member;
+                    best.Reason = reason;
+                    bestDistance = distance;
+                }
+            }
+
+            return best;
+        };
+
+
+        if (!pick.Target && anchor)
+            pick = nearestAttacker(anchor, "it is attacking the anchor");
+
+        if (!pick.Target)
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member == anchor)
+                    continue;
+                pick = nearestAttacker(member, "it is attacking a party member");
+                if (pick.Target)
+                    break;
+            }
+    }
+
+    return pick;
+Player* BotAI::ResolveThreatReference(Unit* target)
+{
+    if (!target || !ThreatManager::CanHaveThreatList(target))
+        return nullptr;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    ThreatManager& threat = target->GetThreatManager();
+
+    Player* best = nullptr;
+    float bestThreat = 0.0f;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!IsPartyFighter(member))
+            continue;
+
+        float const memberThreat = threat.GetThreat(member);
+        {
+            best = member;
+            bestThreat = memberThreat;
+        }
+    }
 
     return best;
 }
@@ -432,20 +628,137 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 
     // What to log with the decision: the read that produced it.
     float mine = 0.0f;      // this bot's threat on the enemy it is judging
+    float hers = 0.0f;      // the reference's threat on that same enemy
     float share = 0.0f;     // mine / hers
     float ceiling = 0.0f;   // the ceiling that was applied
     uint32 enemies = 1;     // enemies of the party's fight this bot is engaged with
     bool waiting = false;   // holding on the wait-for-attack window, not on a share
 
+    // Roadmap item 131: the ceiling is measured against the member the party's
+    // *fight* is held by - its tank - not against the member this bot walks
+    // behind. Only a creature carries a threat list
+    // (`ThreatManager::CanHaveThreatList`), so an enemy player (a battleground,
+    // not an instance) cannot be read here at all. A read that cannot be made
+    // must not invent a hold: the whole point of the ceiling is the read.
+    bool const readable = ThreatManager::CanHaveThreatList(target);
 
+    // Who the enemy must keep. A bot that *is* that member does not hold its own
+    // swing: the live run had the enemy's own threat holder (Trailbot, 3521
+    // threat to the level-16 human's 742) told to stop swinging, which is what
+    // this removes - the tank is the last one that may be left standing still.
+    Player* reference = readable ? ResolveThreatReference(target) : nullptr;
+    bool const mineIsTheFight = (reference == me);
+    if (mineIsTheFight)
+        reference = nullptr;
+
+    Unit* readAgainst = nullptr;
+    if (readable && !mineIsTheFight)
     {
+        if (reference)
+            readAgainst = reference;
+        else if (anchor && IsRealPlayer(anchor))
+            // Nobody in the party has produced any threat on it yet: this is the
+            // reference's `wait for attack` - do not open on a target the human
+            // has only just engaged. Only a real player's anchor carries it, as
+            // before (`WaitForAttackStrategy::ShouldWait` -> `HasGameClientMaster`).
+            readAgainst = anchor;
+    }
 
+    if (readAgainst)
+    {
+        mine = target->GetThreatManager().GetThreat(me);
+        hers = target->GetThreatManager().GetThreat(readAgainst);
+
+        if (hers <= 0.0f)
+        {
+            // The reference has produced no threat on this enemy yet: she pulled
+            // it and has not landed a hit, or the mob is on her while she
+            // fights something else. This is the reference's `wait for
+            // attack` - the follower does not open on a target the party has
+            // only just engaged - and it is bounded by the configured window so
+            // a human who never fights cannot leave the party idle.
+            //
+            // Roadmap item 131: the window is *not* held while the enemy is
+            // already attacking a member. The grace is for a pull, and an enemy
+            // that is on somebody is not a pull - the live report is exactly
+            // this case ("when i get attacked ... two of the other bots simply
+            // stand around").
+            bool const enemyOnTheParty = IsPartyFighter(target->GetVictim());
+            hold = waitMs > 0 && _assistTargetSinceMs
+                && getMSTimeDiff(_assistTargetSinceMs, getMSTime()) < waitMs
+                && !enemyOnTheParty;
+            waiting = hold;
+            ceiling = 0.0f;
+        }
+        else
         {
 
+            // The worst share of the reference's threat this bot has reached,
+            // over the enemies of the party's fight that it is engaged with
+            // (its own threat list) - the reference's `"threat"` value with
+            // the `"aoe"` qualifier, which takes the worst ratio over the
+            // bot's attackers for the AoE case rather than looking at the
+            // current target alone. An enemy the reference has no threat on is
+            // not part of a share measured against it and is skipped, so a
+            // pack the bot opened on its own can never hold its main fight.
+            float worst = 0.0f;
+            float worstMine = 0.0f;
+            float worstHers = 0.0f;
+            Unit* worstEnemy = nullptr;
+            uint32 shared = 0;
+
+            auto consider = [&](Unit* enemy)
             {
+                if (!enemy || !enemy->IsAlive() || !ThreatManager::CanHaveThreatList(enemy))
+                    return;
+
+                float const enemyHers = enemy->GetThreatManager().GetThreat(readAgainst);
+                if (enemyHers <= 0.0f)
+                    return;
+
+                float const enemyMine = enemy->GetThreatManager().GetThreat(me);
+                ++shared;
+
+                float const enemyShare = enemyMine / enemyHers;
+                if (enemyShare > worst)
+                {
+                    worst = enemyShare;
+                    worstMine = enemyMine;
+                    worstHers = enemyHers;
+                    worstEnemy = enemy;
+                }
+            };
+
+            consider(target);
+            for (auto const& entry : me->GetThreatManager().GetThreatenedByMeList())
+                if (Creature* owner = entry.second->GetOwner(); owner != target)
+                    consider(owner);
+
+            enemies = shared;
+
+            float const targetShare = mine / hers;
+
+            // The AoE case is several enemies of the party's fight at once:
+            // the reference holds a dps to 50% there whatever its share of the
+            // single target is, because a mob peeled off the pull with AoE is
+            // the same rip.
+            bool const overAoe = aoe > 0.0f && shared > 1 && worst >= aoe;
+
+            hold = overSingle || overAoe;
+            if (overAoe)
+            {
+                ceiling = aoe;
+                mine = worstMine;
+                hers = worstHers;
+                share = worst;
+                // Report the enemy the AoE hold came from, not the target.
+                if (worstEnemy)
+                    target = worstEnemy;
             }
             else
             {
+                ceiling = single;
+                share = targetShare;
             }
         }
     }
@@ -454,20 +767,40 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 
     // The transition is the evidence: the read, the ceiling, and who the enemy
     // is actually attacking (`GetCurrentVictim` is the mob's own answer to "who
+    // holds aggro", not a guess from the numbers). A hold that lasts re-states
+    // itself too (roadmap item 131's third live symptom): a bot that stops
+    // swinging is what "the bot just stands there" looks like from the outside,
+    // and the rotation has nothing to fall back on while it is held.
+    bool const relog = hold && (!wasHolding
+        || getMSTimeDiff(_assistHoldLogMs, getMSTime()) >= BOT_ASSIST_HOLD_RELOG_MS);
+    if (relog)
+        _assistHoldLogMs = getMSTime();
+
+    if (hold != wasHolding || relog)
     {
         Unit* const holder = readable ? target->GetThreatManager().GetCurrentVictim() : nullptr;
         std::string const who = holder ? holder->GetName() : std::string("nobody");
+        std::string const against = readAgainst ? readAgainst->GetName()
+            : (anchor ? anchor->GetName() : std::string("nobody"));
 
+        if (mineIsTheFight)
+            TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): this bot is the one holding the enemy; threat holder: '{}'",
+                me->GetName(), target->GetName(), target->GetEntry(), who);
+        else if (waiting)
             TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): '{}' has no threat on it yet (its own threat {}), waiting up to {} ms; threat holder: '{}'",
+                me->GetName(), target->GetName(), target->GetEntry(), against, mine,
                 sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS), who);
         else if (hold)
             TC_LOG_INFO("bots", "Bot '{}' holds its swing on '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%, {} enem(y/ies) in the party's fight); threat holder: '{}'",
                 me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
+                against, hers, ceiling * 100.0f, enemies, who);
         else if (hers > 0.0f)
             TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): its threat {:.1f} is {:.0f}% of '{}'s {:.1f} (ceiling {:.0f}%), back under the line; threat holder: '{}'",
                 me->GetName(), target->GetName(), target->GetEntry(), mine, share * 100.0f,
+                against, hers, ceiling * 100.0f, who);
         else
             TC_LOG_INFO("bots", "Bot '{}' resumes attacking '{}' (entry {}): the wait-for-attack window for '{}' is over; threat holder: '{}'",
+                me->GetName(), target->GetName(), target->GetEntry(), against, who);
     }
 
     return hold;
@@ -495,10 +828,12 @@ void BotAI::StopPartyAssist()
     // the tick it is picked, and the last ceiling decision says nothing about it.
     _assistTargetSinceMs = 0;
     _assistThreatHold = false;
+    _assistHoldLogMs = 0;
 }
 
 bool BotAI::UpdatePartyAssist(Player* anchor)
 {
+    if (!me->IsAlive())
     {
         StopPartyAssist();
         return false;
@@ -510,13 +845,27 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
+    // Roadmap item 131: what the assist needs is a *party*, not the member the
+    // bot follows - the anchor is only what the follow walks behind. A bot with
+    // no group, or whose whole group is elsewhere (or dead), has nothing to
+    // help; a group with nobody but this bot in it is not a party either, and
+    // its own defence stays the rotation's own (the negative control).
+    Group* const group = me->GetGroup();
+    if (!group || !HasPartyMate())
+    {
+        StopPartyAssist();
+        return false;
+    }
+
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
+    if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target)))
     {
         StopPartyAssist();
         target = nullptr;
     }
 
     {
+        AssistPick const pick = ResolvePartyAssistTarget(anchor);
         {
             StopPartyAssist();
             return false;

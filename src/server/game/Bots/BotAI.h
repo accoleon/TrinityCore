@@ -73,17 +73,78 @@ private:
     /// @return the anchor, or nullptr when there is nobody to follow here.
     Player* ResolvePartyAnchor();
 
+    /// Roadmap item 87: the assist an in-instance party member owes its party.
+    /// Roadmap item 131: what it helps with is resolved over the *party*, not
+    /// over the single member the bot follows - every member's fight, and every
+    /// member under attack, whatever the group's leader is - and the anchor is
+    /// only a preference inside that resolution. It still never looks for an
+    /// enemy of its own, so an out-of-combat follower stays out of combat and
     /// cannot pull, and the target it picks is kept across ticks (`_assistTarget`)
     /// instead of being re-decided every tick.
+    /// @param anchor the player this bot follows (may be null: the group's own
+    ///        leader bot follows nobody)
     /// @return true while it holds a target: the caller must not re-issue the
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssist(Player* anchor);
 
+    /// What `ResolvePartyAssistTarget` decided: the enemy, the member whose
+    /// fight it is (the assist's log line names it, and it is the member the
+    /// enemy was picked for), and why that enemy was picked.
+    struct AssistPick
+    {
+        Unit* Target = nullptr;
+        Player* Aided = nullptr;
+        char const* Reason = nullptr;
+    };
+
+    AssistPick ResolvePartyAssistTarget(Player* anchor);
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
+    /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on
+    /// this map. The leash is what stops a fleeing mob from dragging the bot out
+    /// of the party; measuring it from the nearest member and not from the
+    /// follow anchor alone is what stops it from refusing the fight the party is
+    /// already in (roadmap item 131).
+    bool IsAssistTargetInReach(Unit* target);
 
+    /// Whether the party is still fighting `target` (it is a member's victim, or
+    /// it attacks a member - this bot included): the moment nobody is, the
+    /// assist drops it and stops attacking.
+    bool IsPartyFighting(Unit* target);
 
+    /// Whether `member` is a member of this bot's party on its own map that it
+    /// can help: alive, and not the bot itself.
+    bool IsPartyMate(Player const* member) const;
+
+    /// Whether the party has anybody else on this map to help at all.
+    bool HasPartyMate() const;
+
+    /// Whether `unit` is this bot or one of its party's members, alive and on
+    /// its own map - the leash's and the ceiling's own definition of "the
+    /// party" (a mob's current victim, a member's threat read).
+    bool IsPartyFighter(Unit const* unit) const;
+
+    /// The member the party's threat discipline on `target` is measured against:
+    /// of bots (and the live run's bot tank) has. The follow anchor is never a
+    /// reference of its own: while the human still holds the enemy she *is* the
+    /// party's top threat and item 96's rule reads her through this, and once
+    /// she has lost it, holding whoever took it would only freeze the party; her
+    /// anchor role is the wait-for-attack grace in `AssistHoldsForThreat`.
+    /// Nullptr when no member of the party has engaged the enemy at all.
+    Player* ResolveThreatReference(Unit* target);
+
+    /// Roadmap item 96 rank 2: the threat ceiling. A follower may not
+    /// out-threaten the member the enemy must keep - the party's tank, which is
+    /// what `ResolveThreatReference` resolves - and it does not open on that
+    /// enemy before the tank has produced any threat on it.
     ///
+    /// It is a hold on top of the target rule, never a target rule of its own:
+    /// the enemy stays the assist's enemy (so the bot does not re-decide it
+    /// every tick), the bot just stops swinging at it. The member that holds the
+    /// enemy's threat is never held itself (roadmap item 131: the live run had
+    /// the enemy's own threat holder told to stop swinging), an enemy only the
+    /// bot fights (its own self-defence) is never held back, and a party with
+    /// nobody engaged with the enemy keeps the wait-for-attack grace it had.
     /// @return true while the bot must hold its swing on `target`.
     bool AssistHoldsForThreat(Unit* target, Player* anchor);
 
@@ -125,7 +186,12 @@ private:
     uint32 _assistTargetSinceMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
+    /// so a held fight is one line, not one per tick - and a hold that lasts
+    /// re-states itself every `BOT_ASSIST_HOLD_RELOG_MS` so a long pause is never
+    /// silent.
     bool _assistThreatHold = false;
+    /// When the hold was last logged (`BOT_ASSIST_HOLD_RELOG_MS`).
+    uint32 _assistHoldLogMs = 0;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.
