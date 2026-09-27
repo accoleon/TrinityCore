@@ -482,8 +482,36 @@ void BotLfgMgr::ReleaseResolvedFills()
         ObjectGuid const humanGuid = it->first;
         HumanFill& fill = it->second;
 
+        // "Is the wait still there?" is a question about the *finder's own record
+        // of it*, re-asked every sweep - not about the instantaneous per-player
+        // state, and never about a snapshot of one past instant.
+        //
+        // `LFG_STATE_QUEUED` is only the state a wait *rests* in. The finder takes
+        // the player out of it for every step it takes on the wait (a rolecheck, a
+        // join proposal) and hands the entry back afterwards, and a proposal that
+        // fails has that entry re-added to the queue for both the player and the
+        // bots this fill seated. Reading only `LFG_STATE_QUEUED`, once per 2 s
+        // sweep, therefore answers "the wait is over" for a wait the finder is very
+        // much still holding: a sweep that lands inside that window pulls out the
+        // bots the fill just seated (`Bot 'Nolen' left the dungeon 1 queue: the
+        // wait of 'Amelia' it filled is over` / `The dungeon 1 wait of 'Amelia' is
+        // over (now none, was none); its fill is released`, the live loop of
+        // 2026-09-27). The queue entry is the finder's durable form of the wait - it
+        // survives a handshake and it is what the waiting client's window rides on -
+        // so it is part of the test.
+        //
+        // A cancel, a disconnect, a relog and a resolution into a group all drop
+        // *both* the state and the entry, so they still read as "over": leave,
+        // cancel, dungeon start. The bot filter is *not* repeated here on purpose:
+        // `.bots dungeon fill <botname>` is the documented way to exercise this half
+        // with no client in the stack, and a fill it made would otherwise be torn
+        // down one sweep later, before the finder could match it.
         Player* human = ObjectAccessor::FindConnectedPlayer(humanGuid);
         bool const present = human && human->IsInWorld() && human->GetSession();
+        lfg::LfgState const stateNow = sLFGMgr->GetState(humanGuid);
+        bool const inHandshake = stateNow == lfg::LFG_STATE_PROPOSAL || stateNow == lfg::LFG_STATE_ROLECHECK;
+        bool const heldByFinder = !sLFGMgr->GetQueuedRoles(humanGuid).empty();
+        bool const waiting = present && (stateNow == lfg::LFG_STATE_QUEUED || inHandshake || heldByFinder);
         if (waiting)
         {
             fill.WaitOver = false;      // the wait came back (a re-queue); it is live again
@@ -504,8 +532,39 @@ void BotLfgMgr::ReleaseResolvedFills()
         }
 
         // Leaving `LFG_STATE_QUEUED` means one of two very different things, and
+        // the release has to tell them apart - two live runs made that visible:
         //
+        //   * the wait is still *in the finder's hands*: `LFG_STATE_PROPOSAL` /
+        //     `LFG_STATE_ROLECHECK`, or the finder still holds its queue entry
+        //     while it re-forms a handshake (it re-adds both the waiting player and
+        //     the bots this fill seated whenever a proposal fails or is declined).
+        //     Then the bots of this fill are the party that wait is being built out
+        //     of. Releasing them there is what read as `Bot 'X' left the dungeon 1
+        //     queue` for the whole fill, seconds after they had been seated, while
+        //     the player was still in the finder's window - the wait came straight
+        //     back and had to be filled from scratch.
+        //   * the wait ended *without* the finder (`LFG_STATE_NONE` and no queue
+        //     entry, or its player gone from the world): a cancel, a disconnect, a
+        //     logout, a relog, or the wait resolving into the group/dungeon. Then
+        //     the wait cannot come back, and whatever this fill queued is waiting
+        //     on its own - exactly what this sweep exists to release (item 76).
         //
+        // A bot this fill seated is kept for as long as the finder still holds the
+        // wait it was seated for (`inHandshake` / `heldByFinder`, from the test
+        // above): the finder then owns it and hands it back to `LFG_STATE_QUEUED`
+        // whenever a proposal has to be re-formed, and pulling it out there is what
+        // read as the fill releasing its own wait.
+        //
+        // The decision used to be read off `WaitEndStateNow`, a snapshot of the
+        // single instant when the wait first left `LFG_STATE_QUEUED`, and that is
+        // the defect this replaces: the snapshot is one 2 s sample of a state the
+        // finder only lends, so (a) a wait the finder took into a handshake and
+        // handed back *between two sweeps* was released instead of kept, and (b)
+        // once a snapshot did say `LFG_STATE_PROPOSAL` it kept saying so - the fill
+        // then kept a bot seated for a wait whose player had long left the finder,
+        // which is the leak this sweep exists to prevent. The wait's liveness is
+        // re-asked of the finder here, every sweep.
+        bool const keepPlaced = inHandshake || heldByFinder;
 
         // The bots may still be mid-handshake: a join proposal (the common case -
         // the human's client is the one that has to answer it, and if it never
@@ -551,15 +610,25 @@ void BotLfgMgr::ReleaseResolvedFills()
             }
 
             // What is left is a bot waiting in the finder with no group, and that
+            // one shape has two meanings. The finder's own record of the wait
+            // (`keepPlaced`, re-read above) and the fill's record of the bot tell
+            // them apart:
             if (state == lfg::LFG_STATE_QUEUED)
             {
                 if (keepPlaced && bot->second.Placed)
                 {
                     // A bot this fill seated, handed back to the queue by a
+                    // handshake the finder is still running for this wait. The
+                    // finder owns it now, so the fill neither releases it nor
+                    // forgets it: it keeps it queued *and* keeps it in the fill, so
+                    // the wait coming back is filled by the same bots instead of new
+                    // ones.
                     if (!bot->second.KeptLogged)
                     {
                         bot->second.KeptLogged = true;
                         TC_LOG_DEBUG("bots", "Bot '{}' stays in the dungeon {} queue: it is a bot this fill placed, and the wait of "
+                            "'{}' is still in the finder's hands (state {}, queue entry {}), so it is not the leftover this sweep releases.",
+                            botPlayer->GetName(), fill.TargetDungeonId, who, LfgStateName(uint8(stateNow)), heldByFinder ? "held" : "gone");
                     }
                     ++bot;
                     continue;
@@ -579,8 +648,14 @@ void BotLfgMgr::ReleaseResolvedFills()
 
         // The fill is dropped only once every bot it queued is accounted for, so
         // the sweep above can still release one that comes back to the queue after
+        // a failed handshake - or leave it queued, for as long as the finder still
+        // holds the wait it was seated for (`keepPlaced`). In that second case the
         // fill stays alive with the bot in it, which is also what makes the wait
         // coming back reuse the same bots. Until then the wait's end is said once,
+        // with the state it ended in (`WaitEndStateNow`/`Was`, snapshotted when the
+        // end was first seen, because by the time the handshake resolves the
+        // player's state has moved on) - that snapshot is the *message*'s, never
+        // the release decision's.
         if (fill.Bots.empty())
         {
             uint32 const targetDungeonId = fill.TargetDungeonId;
@@ -595,6 +670,7 @@ void BotLfgMgr::ReleaseResolvedFills()
         {
             if (waitJustEnded)
                 TC_LOG_DEBUG("bots", "The dungeon {} wait of '{}' is over (now {}, was {}), but {} bot(s) of its fill are "
+                    "still in the finder's hands; the fill is kept until they resolve.", fill.TargetDungeonId, who,
                     LfgStateName(fill.WaitEndStateNow), LfgStateName(fill.WaitEndStateWas), uint32(fill.Bots.size()));
             ++it;
         }

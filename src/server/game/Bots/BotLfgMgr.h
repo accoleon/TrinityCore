@@ -217,6 +217,11 @@ private:
         /// `LFG_STATE_QUEUED` with no group, i.e. indistinguishable from a leftover
         /// fill bot by the group pointer alone, which is how the live client's four
         /// bots were pulled out of the queue they had just been placed in. With
+        /// this flag the release can tell the two apart *while the finder still
+        /// holds the wait*: a placed bot is kept, an unplaced one is released. It
+        /// is not the wait's liveness - that is re-read from the finder every
+        /// sweep - so a placed bot is still released once the wait is really over
+        /// (`item 88`).
         struct FillBot
         {
             /// The role this fill queued the bot with.
@@ -237,7 +242,20 @@ private:
         uint32 NextAttemptMs = 0;
         /// True once the wait itself is no longer live (cancelled, disconnected,
         /// relogged, or resolved into a group) while bots of this fill are still
+        /// queued. The fill stays tracked - and is retried every sweep - until
+        /// every bot is accounted for, because a join proposal that fails hands its
+        /// members back to `LFG_STATE_QUEUED` and this entry is then the only thing
+        /// that knows whose wait they were filling (item 76). Whether the wait is
+        /// live is re-asked of the finder every sweep (its state in any of its
+        /// waiting forms, or the queue entry it holds): this flag is only the
+        /// fill's record that it has *said* so once.
         bool WaitOver = false;
+        /// The wait's state and old state at the moment it ended (`LFGMgr::GetState`
+        /// / `GetOldState` of the waiting player). This snapshot feeds the release
+        /// *message* only - the release decision is taken from the finder's own
+        /// current record every sweep (see `ReleaseResolvedFills`), because a
+        /// snapshot of one instant is exactly what let a wait the finder was still
+        /// holding read as over.
         uint8 WaitEndStateNow = 0;
         uint8 WaitEndStateWas = 0;
     };
