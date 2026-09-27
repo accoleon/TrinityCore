@@ -41,7 +41,14 @@ enum AVCreatureIds
     // Bosses
     BOSS_LEYMOR             = 186644,
     BOSS_AZUREBLADE         = 186739,
-    BOSS_TELASH_GREYWING    = 199614,
+    // The encounter's world-DB binding is creature_template.ScriptName =
+    // 'boss_telash_greywing' on 186737, which is also the entry boss_telash_greywing.cpp
+    // is written for (its arena/jump positions are at 186737's spawn, z ~= 340).
+    // 199614 is a *second*, unscripted "Telash Greywing" spawn (unit_flags 832 =
+    // IMMUNE_TO_PC|IMMUNE_TO_NPC|UNK_6) that stands above the arena as scenery and
+    // can never be fought. Booking the encounter under 199614 makes every
+    // GetCreature(DATA_TELASH_GREYWING) lookup resolve to that scenery NPC.
+    BOSS_TELASH_GREYWING    = 186737,
     BOSS_UMBRELSKUL         = 186738,
 
     // Leymor
