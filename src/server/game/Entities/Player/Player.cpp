@@ -620,6 +620,14 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
     if (IsImmuneToEnvironmentalDamage())
         return 0;
 
+    // DIAG (item 150, slice only): EnviromentalDamage is the only source of the
+    // drowning/fatigue/lava/fall damage a bot takes with no attacker at all - the
+    // deaths the ledger's `step_kills_bot` rows record but never explain.
+    if (GetSession() && GetSession()->IsBotSession())
+        TC_LOG_INFO("bots", "Bot '{}' ENVIRONMENTAL damage type {} for {} (health {:.1f}%) in water {} under water {} at ({:.1f}, {:.1f}, {:.1f}) map {}",
+            GetName(), uint32(type), damage, GetHealthPct(), IsInWater() ? 1 : 0, IsUnderWater() ? 1 : 0,
+            GetPositionX(), GetPositionY(), GetPositionZ(), GetMapId());
+
     damage *= GetTotalAuraMultiplier(SPELL_AURA_MOD_ENVIRONMENTAL_DAMAGE_TAKEN);
 
     // Absorb, resist some environmental damage type
