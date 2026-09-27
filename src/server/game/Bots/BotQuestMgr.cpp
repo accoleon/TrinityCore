@@ -170,6 +170,13 @@ namespace
     // pre-filter (patch 0033) re-derives the frontier anyway. The bound exists
     // because the pre-filter can advance MAX_STEP_SKIP steps inside one tick.
     constexpr uint32 ROUTE_CURSOR_SAVE_MS = 2000;
+
+    // How often a bot hands back the quest-log slots its current route can never use (roadmap item
+    // 151). Even a whole fleet works out to a few hundred quest ids per minute, so the interval is
+    // chosen to be invisible next to the action tick and still short enough that a slot freed here
+    // is back before the next accept needs one.
+    constexpr uint32 LOG_SWEEP_INTERVAL_MS = 10000;
+
     // Upper bound on Zygor `next` guide transitions, so a malformed chain
     // cannot loop forever.
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
@@ -3323,6 +3330,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // advances far faster than this on the pre-filter's bulk skips).
     MaybeSaveRouteCursor(bot, state, now);
 
+    // The quest log holds what the *current* route can use (roadmap item 151). Its slots used to
+    // be given back only by `FreeQuestLogSlot`, i.e. while an accept was already being refused and
+    // one slot per accept - so the fleet sat at 34-35 of 35 with 499 of its 558 rows on quests no
+    // step of the current guide names, the leftovers of every guide the bot had already left, for
+    // up to 65 hours. Sweep them on the bot's own clock instead, so the log keeps the slots free
+    // and an accept does not have to pay for its own.
+    if (!state.LastLogSweepMs || now - state.LastLogSweepMs >= LOG_SWEEP_INTERVAL_MS)
+    {
+        state.LastLogSweepMs = now;
+        SweepUnwantedLogQuests(bot, state);
+    }
+
     // A route this bot's own pass has demonstrably failed in is left here, and the
     // route is re-selected the way a *cursorless* bot selects one (roadmap item
     // 118) - see `MaybeLeaveFatalRoute`. Falling through rather than returning is
@@ -5646,6 +5665,13 @@ std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questI
     if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED)
         return "it is not on the log";
 
+    // ...unless this pass has already given up on the quest (roadmap item 151): the step walk
+    // skips every step of a given-up quest as a unit (`AdvancePastQuest`) and
+    // `RewindToQuestObjectives` refuses to walk back into it, so a step of it that is still ahead
+    // of the cursor is one the route will never run. Holding its slot for the whole route is what
+    // kept given-up quests on full logs - the sweep of `State::GivenUpQuests` could only ever free
+    // the ones whose steps were already behind the cursor.
+    if (remaining.count(questId) && !state.GivenUpQuests.count(questId))
         return "the route still runs one of its steps";
 
     // What the bot is working on right now: Zygor puts the quest id on the `collect` line, never on
@@ -5725,6 +5751,110 @@ bool BotQuestMgr::AbandonLogQuest(Player* bot, uint32 questId, std::string const
     return true;
 }
 
+uint32 BotQuestMgr::AbandonGivenUpLogQuests(Player* bot, State& state, uint32 wantQuestId,
+    std::set<uint32> const& remaining, bool logKeepers)
+{
+    uint32 dropped = 0;
+
+    // What this route pass has already given up on. `State::GivenUpQuests` is what makes the
+    // controller skip a quest's steps, and it is persisted with the cursor; the quest, however,
+    // stays on the log and keeps its slot, so the give-up that saved one quest's budget ends up
+    // costing every accept behind it. All of them are swept (not just enough for one slot): the
+    // set is per route pass and grows as the route runs, so the rest would each cost the next
+    // accept the same walk to a giver it cannot use.
+    for (auto const& [questId, note] : state.GivenUpQuests)
+    {
+        std::string const refusal = AbandonRefusal(bot, state, questId, remaining);
+        if (!refusal.empty())
+        {
+            // Only a quest that is actually on the log is worth a line: a give-up for a quest the
+            // bot never accepted has no slot to free.
+            if (logKeepers && bot->FindQuestSlot(questId) < MAX_QUEST_LOG_SIZE)
+                TC_LOG_INFO("bots", "Bot '{}' keeping given-up quest {} on the log while it is full: it would have freed a slot for quest {}, but {}",
+                    bot->GetName(), questId, wantQuestId, refusal);
+            continue;
+        }
+
+        std::string why = "the route gave up on it for this pass";
+        if (note.Head && note.Head != questId)
+            why += " (with quest " + std::to_string(note.Head) + ")";
+        if (!note.Reason.empty())
+            why += " [" + note.Reason + "]";
+
+        if (AbandonLogQuest(bot, questId, why))
+            ++dropped;
+    }
+
+    return dropped;
+}
+
+void BotQuestMgr::CollectUnwantedLogQuests(Player* bot, State& state, uint32 keepQuestId,
+    std::set<uint32> const& remaining, std::set<uint32> const& routeQuestIds,
+    std::vector<UnwantedLogQuest>& out) const
+{
+    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+    {
+        uint32 const questId = bot->GetQuestSlotQuestId(slot);
+        if (!questId || questId == keepQuestId || routeQuestIds.count(questId))
+            continue;
+
+        if (!AbandonRefusal(bot, state, questId, remaining).empty())
+            continue;
+
+        out.push_back(UnwantedLogQuest{ questId, GetQuestObjectiveTotal(bot, questId) });
+    }
+
+    // The rule, so that two bots with the same log always drop the same quest and two ledger rows
+    // compare: the fewest credited objectives first (the least paid-for work is thrown away), then
+    // the lowest quest id.
+    std::sort(out.begin(), out.end(), [](UnwantedLogQuest const& left, UnwantedLogQuest const& right)
+    {
+        return left.Objectives != right.Objectives ? left.Objectives < right.Objectives
+                                                   : left.QuestId < right.QuestId;
+    });
+}
+
+uint32 BotQuestMgr::SweepUnwantedLogQuests(Player* bot, State& state)
+{
+    if (!state.Route)
+        return 0;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
+        return 0;
+
+    // No occupancy test: a quest no step of the current route names is dead weight whether or not
+    // the log happens to be full, and the accept-time sweep's own reasoning ("the set is per route
+    // pass and grows as the route runs, so the rest would each cost the next accept the same walk
+    // to a giver it cannot use") is about the *next* accept, not the current one. Gating on a full
+    // log is what left the fleet's 499 dead rows sitting there for 65 hours - the only accept that
+    // ever paid for them was the one already being refused.
+    uint32 const slotsBefore = LogOccupancy(bot);
+    std::set<uint32> const remaining = RemainingRouteQuestIds(state);
+    std::set<uint32> const routeQuestIds = RouteQuestIds(state);
+
+    // The accept-time sweep's two rules (`FreeQuestLogSlot`), applied to *every* candidate rather
+    // than to the one slot an accept asked for. `keepQuestId` is 0 - no accept is in flight, so
+    // nothing on the log has to be held back for one.
+    uint32 dropped = AbandonGivenUpLogQuests(bot, state, 0, remaining, false);
+
+    std::vector<UnwantedLogQuest> unwanted;
+    CollectUnwantedLogQuests(bot, state, 0, remaining, routeQuestIds, unwanted);
+    for (UnwantedLogQuest const& victim : unwanted)
+        if (AbandonLogQuest(bot, victim.QuestId,
+                "no step of the current route names it, so the slot is dead weight (the log held "
+                + std::to_string(slotsBefore) + " of " + std::to_string(MAX_QUEST_LOG_SIZE)
+                + " slots); swept on the bot's own clock ("
+                + std::to_string(victim.Objectives) + " credited objective(s), "
+                + std::to_string(unwanted.size()) + " such quests: Bot.Questing.AbandonUnwantedQuests)"))
+            ++dropped;
+
+    if (dropped)
+        TC_LOG_INFO("bots", "Bot '{}' swept {} quest(s) no step of its current route names off its quest log ({} of {} slots now used)",
+            bot->GetName(), dropped, LogOccupancy(bot), MAX_QUEST_LOG_SIZE);
+
+    return dropped;
+}
+
 bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId)
 {
     if (bot->SatisfyQuestLog(false))
@@ -5737,6 +5867,11 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
     std::set<uint32> const remaining = RemainingRouteQuestIds(state);
     std::set<uint32> const routeQuestIds = RouteQuestIds(state);
 
+    // 1. What this route pass has already given up on (`AbandonGivenUpLogQuests`): the controller
+    //    skips their steps but never handed the log slot back, so every one of them that the guards
+    //    allow is abandoned - the rest would each cost the next accept the same walk to a giver it
+    //    cannot use.
+    AbandonGivenUpLogQuests(bot, state, wantQuestId, remaining, firstNote);
 
     if (bot->SatisfyQuestLog(false))
     {
@@ -5754,6 +5889,8 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
     bool abandonedForSlot = false;
     if (sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
     {
+        std::vector<UnwantedLogQuest> unwanted;
+        CollectUnwantedLogQuests(bot, state, wantQuestId, remaining, routeQuestIds, unwanted);
 
         if (!unwanted.empty())
         {
