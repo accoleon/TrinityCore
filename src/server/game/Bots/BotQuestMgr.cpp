@@ -2526,6 +2526,16 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Step = step;
     state.GivenUpQuests.clear();
 
+    // A resumed cursor carries what this route had already abandoned when it was
+    // written (`character_bot_route.giveups`). Restoring it is what makes a *relog*
+    // continue the pass instead of starting a fresh one: without it the whole
+    // abandoned chain is re-attempted - and re-recorded - on every login, because
+    // the give-up set is what the cascade's "recorded once, skipped as a unit"
+    // rests on (roadmap item 98). A route selected from scratch has nothing to
+    // restore, exactly as before.
+    if (resumed)
+        RestoreGivenUpQuests(bot, state);
+
     // A resumed route on another continent: the trip comes first (the route
     // travel picks the mode, so the guide is executable when the bot lands).
     // This decision is taken even inside an instance - the hold returns before
@@ -3104,6 +3114,11 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     if (!bot || !state.Route || state.Route->Key.empty())
         return;
 
+    // The cursor carries what this route has abandoned along with where it stands:
+    // both are the bot's memory of a pass, and both die with the session otherwise
+    // (roadmap item 98 - a relog re-attempted and re-recorded the same chain).
+    sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
+        EncodeGivenUpQuests(state));
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -6291,6 +6306,96 @@ std::string BotQuestMgr::DescribeGivenUpBlocker(State const& state, uint32 block
 
     return detail + ", so no walk back can satisfy the prerequisite: the quest is skipped until a"
         " later pass can finish quest " + std::to_string(itr->second.Head);
+}
+
+std::string BotQuestMgr::EncodeGivenUpQuests(State const& state)
+{
+    // `quest=head:reason` per entry, ';'-separated. None of the three fields can
+    // contain a separator: quest ids and heads are numbers and a reason is a
+    // PROBLEM_* machine key ([a-z0-9_]), so the blob is unambiguous without an
+    // escaping rule - and it stays one short string, which is what a cursor row
+    // (written every couple of seconds) is cheap to carry.
+    std::string blob;
+    for (auto const& [questId, note] : state.GivenUpQuests)
+    {
+        if (!questId || !note.Head)
+            continue;
+
+        if (!blob.empty())
+            blob += ';';
+        blob += std::to_string(questId);
+        blob += '=';
+        blob += std::to_string(note.Head);
+        blob += ':';
+        blob += note.Reason;
+    }
+
+    return blob;
+}
+
+uint32 BotQuestMgr::RestoreGivenUpQuests(Player* bot, State& state)
+{
+    if (!bot || !state.Route)
+        return 0;
+
+    BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
+    if (!cursor || cursor->GiveUps.empty())
+        return 0;
+
+    uint8 const race = uint8(bot->GetRace());
+    uint8 const botClass = uint8(bot->GetClass());
+    uint32 restored = 0;
+    std::string names;
+
+    std::string const& blob = cursor->GiveUps;
+    for (std::size_t pos = 0; pos < blob.size(); )
+    {
+        std::size_t const entryEnd = blob.find(';', pos);
+        std::string const entry = blob.substr(pos, entryEnd == std::string::npos
+            ? std::string::npos : entryEnd - pos);
+        pos = (entryEnd == std::string::npos) ? blob.size() : entryEnd + 1;
+
+        std::size_t const eq = entry.find('=');
+        std::size_t const colon = (eq == std::string::npos) ? std::string::npos : entry.find(':', eq + 1);
+        if (eq == std::string::npos || colon == std::string::npos)
+            continue;
+
+        uint32 const questId = uint32(strtoul(entry.c_str(), nullptr, 10));
+        uint32 const head = uint32(strtoul(entry.c_str() + eq + 1, nullptr, 10));
+        std::string const reason = entry.substr(colon + 1);
+        if (!questId || !head)
+            continue;
+
+        // A row that a shipped fix closed is not a defect any more, so the quest goes
+        // back to being attemptable: the ledger's `fixed` flag (and `.bots problems
+        // fix`, which sets it) is the operator's half of this mechanism. An entry with
+        // no reason never produced a row (`Bot.Questing.LogProblems = 0`, an auto-push
+        // refusal), so there is nothing to close and the caller's own decision stands.
+        if (!reason.empty() && !sBotMgr->HasOpenQuestProblem(head, reason, race, botClass))
+            continue;
+
+        state.GivenUpQuests[questId] = State::GiveUpNote{ head, reason };
+        ++restored;
+
+        if (!names.empty())
+            names += ", ";
+
+        // "26773 (objective_no_credit)" for a head, "26774 (head 26773: objective_no_credit)"
+        // for a successor skipped with it - the same reading the ledger rows and the
+        // refusal diagnostics give.
+        if (reason.empty())
+            names += std::to_string(questId) + " (no ledger row)";
+        else if (head == questId)
+            names += std::to_string(questId) + " (" + reason + ")";
+        else
+            names += std::to_string(questId) + " (head " + std::to_string(head) + ": " + reason + ")";
+    }
+
+    if (restored)
+        TC_LOG_INFO("bots", "Bot '{}' resumed {} quest(s) guide '{}' had already given up on for it ({}): their steps and their successors' accepts are skipped as a unit until the ledger row is fixed",
+            bot->GetName(), restored, state.Route->Key, names);
+
+    return restored;
 }
 
 std::string BotQuestMgr::DescribeRouteStepsFor(State const& state, uint32 questId)

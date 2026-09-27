@@ -849,6 +849,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_REP_CHARACTER_BOT_GOAL, "REPLACE INTO character_bot_goal (guid, goal) VALUES (?, ?)", CONNECTION_ASYNC);
 
     // Bots (local): persisted per-character guide route cursor (guide + step)
+    PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROUTE, "SELECT guide_key, step, goal, giveups FROM character_bot_route WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROUTE, "REPLACE INTO character_bot_route (guid, guide_key, step, goal, giveups) VALUES (?, ?, ?, ?, ?)", CONNECTION_ASYNC);
 
     // Bots (local): the transport helper. The saved position is what a parked
     // bot's next login loads, so `.bots teleport` writes it for an offline bot and
@@ -869,6 +871,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // alone (a fixed row stays as history), and so is `problem_type` on a
     // duplicate: the same defect cannot change its kind (see
     // 2026_09_26_01_characters.sql).
+    PrepareStatement(CHAR_SEL_BOT_PROBLEMS, "SELECT quest_id, reason, race, `class`, fixed FROM bot_problematic_quests", CONNECTION_SYNCH);
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
     PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);

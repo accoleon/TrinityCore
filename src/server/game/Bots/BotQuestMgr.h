@@ -710,6 +710,19 @@ private:
     /// ran ahead of its predecessor. "" when the route has not given up on it.
     std::string DescribeGivenUpBlocker(State const& state, uint32 blocking);
 
+    /// `State::GivenUpQuests` as the persisted cursor's blob: `quest=head:reason`
+    /// per entry, ';'-separated ("" when the route has abandoned nothing). The three
+    /// fields are the ones every refusal diagnostic and successor row already names.
+    static std::string EncodeGivenUpQuests(State const& state);
+
+    /// Restore `State::GivenUpQuests` from the resumed cursor's blob. An entry is
+    /// kept only while the ledger still holds its head + reason *open*
+    /// (`BotMgr::HasOpenQuestProblem`), so `.bots problems fix` - the way a shipped
+    /// fix closes a row - makes the quest attemptable again on the next login.
+    /// \a state must already carry the resumed route (the log line names it).
+    /// @return how many entries were restored.
+    uint32 RestoreGivenUpQuests(Player* bot, State& state);
+
     /// The route's steps for \a questId as "52:accept, 58:objective, ..." - the
     /// diagnostic for a walk back that had nowhere to go. "" when the route has no
     /// step for the quest at all.

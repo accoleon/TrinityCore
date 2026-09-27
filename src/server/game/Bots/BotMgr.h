@@ -79,6 +79,12 @@ struct BotRouteCursor
     std::string GuideKey;
     uint32 Step = 0;
     BotGoal Goal = BotGoal::None;
+    /// The quests this route had already abandoned when the cursor was written,
+    /// encoded by `BotQuestMgr::EncodeGivenUpQuests` (`quest=head:reason` per entry,
+    /// ';'-separated). They are restored into `State::GivenUpQuests` on resume, so a
+    /// bot that logs back in does not re-attempt - and re-record - the chain its own
+    /// route gave up on before the logoff (roadmap item 98).
+    std::string GiveUps;
     bool Valid = false;
 };
 
@@ -235,6 +241,11 @@ public:
 
     /// Persist the bot's guide frontier to `character_bot_route`. The row records
     /// the bot's current goal, so a cursor written under one goal is not resumed
+    /// under another, and the quests the route has already given up on (`giveUps`,
+    /// see BotRouteCursor::GiveUps) so a relog resumes the same abandonments.
+    /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
+    void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
+        std::string const& giveUps);
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.
@@ -276,6 +287,14 @@ public:
     /// table's key, which only persisted writes enter (so a write the auto-push
     /// guard or `Bot.Questing.LogProblems = 0` refused is not "there").
     bool HasQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const;
+
+    /// True when the ledger holds this defect *and* no shipped fix has closed it
+    /// (`fixed = 0`). This is the question a restore asks: a row that is still open
+    /// is a defect to skip, a fixed one is a defect whose dataset/code was repaired,
+    /// so the quest must be attempted again. `fixed` is read with the rest of the
+    /// known set (LoadBotProblems) and dropped by MarkQuestProblemFixed, so the
+    /// answer follows the ledger without a query per call.
+    bool HasOpenQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const;
 
     /// Ledger rows, hottest first (`.bots problems`): the open defects, or the
     /// ones already marked fixed. \a limit caps the rows read.
@@ -428,6 +447,11 @@ private:
     /// Known quest defects of `bot_problematic_quests`, as MakeProblemKey
     /// strings. Loaded once at Initialize; a miss means "first sighting".
     std::set<std::string> _botProblems;
+    /// The subset of `_botProblems` whose row the ledger has marked fixed
+    /// (`fixed = 1`), i.e. a shipped fix removed the defect. Loaded once with the
+    /// set and maintained by MarkQuestProblemFixed; `HasOpenQuestProblem` is its
+    /// reader (a closed defect must be attempted again, an open one skipped).
+    std::set<std::string> _closedProblems;
 };
 
 #define sBotMgr BotMgr::instance()
