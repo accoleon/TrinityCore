@@ -201,8 +201,20 @@ void BotLfgMgr::AnswerRoleCheck(Player* bot)
     if (!sLFGMgr->IsRoleCheckPending(gguid, bot->GetGUID()))
         return;
 
+    uint8 roles;
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(bot->GetGUID());
+    if (assigned != _assignment.end())
+        roles = uint8(assigned->second.Role | lfg::PLAYER_ROLE_LEADER);
+    else
+    {
+        // A role check the *group's own* queue started - a human formed a party of
+        if (roles == lfg::PLAYER_ROLE_NONE)
+            roles = lfg::PLAYER_ROLE_DAMAGE;
+    }
+
     sLFGMgr->UpdateRoleCheck(gguid, bot->GetGUID(), roles);
     TC_LOG_INFO("bots", "Bot '{}' answered the LFG role check of group {} with roles 0x{:02X} ({}).",
+        bot->GetName(), gguid.ToString(), roles, lfg::GetRolesString(roles));
 }
 
 void BotLfgMgr::AnswerProposal(Player* bot)
