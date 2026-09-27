@@ -11352,7 +11352,7 @@ Item* Player::StoreNewItem(ItemPosCountVec const& pos, uint32 itemId, bool updat
         if (bonusListIDs)
             item->SetBonuses(*bonusListIDs);
 
-        item->SetFixedLevel(GetLevel());
+        item->SetFixedLevel(this);
         item->SetItemRandomBonusList(randomBonusListId);
         item->SetCreatePlayedTime(GetTotalPlayedTime());
 

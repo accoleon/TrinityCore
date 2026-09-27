@@ -1203,6 +1203,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (!candidate)
             continue;
 
+        candidate->SetFixedLevel(bot);
         float const score = ScoreItem(candidate, bot, specId);
         delete candidate;
 

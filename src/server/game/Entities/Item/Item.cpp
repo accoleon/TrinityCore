@@ -1759,7 +1759,10 @@ Item* Item::CloneItem(uint32 count, Player const* player /*= nullptr*/) const
     newItem->ReplaceAllItemFlags(ItemFieldFlags(*m_itemData->DynamicFlags) & ~(ITEM_FIELD_FLAG_REFUNDABLE | ITEM_FIELD_FLAG_BOP_TRADEABLE));
     newItem->SetExpiration(m_itemData->Expiration);
     newItem->SetBonuses(m_itemData->ItemBonusKey->BonusListIDs);
-    newItem->SetFixedLevel(GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL));
+    // A clone is a *copy*, so it keeps the level its source was locked to; resolving a fresh one
+    // from whoever is cloning would move an item that was locked when it dropped (roadmap item 155).
+    if (uint32 fixedLevel = GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL))
+        newItem->SetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL, fixedLevel);
     // player CAN be NULL in which case we must not update random properties because that accesses player's item update queue
     if (player)
         newItem->SetItemRandomBonusList(m_randomBonusListId);
@@ -2290,8 +2293,18 @@ uint32 Item::GetItemLevel(Player const* owner) const
     uint32 azeriteLevel = 0;
     if (AzeriteItem const* azeriteItem = ToAzeriteItem())
         azeriteLevel = azeriteItem->GetEffectiveLevel();
+
+    // Modifier 28 is the per-item tuning override; nothing writes it, so a dropped item resolves the
+    // tuning its own bonus data carries, through the *owner's* CtrOptions (roadmap item 155, the item
+    // side of item 45's `Creature::GetViewerScalingLevels`): a Timewalking viewer redirects that
+    // tuning to a level-up band, a viewer outside a timeline keeps the content's own band, and an
+    // item this owner already has locked at a level (`fixedLevel` below) ignores the band anyway.
+    uint32 overrideContentTuningId = GetModifier(ITEM_MODIFIER_CONTENT_TUNING_ID);
+    if (!overrideContentTuningId)
+        overrideContentTuningId = sDB2Manager.GetRedirectedContentTuningId(_bonusData.ContentTuningId, owner->m_playerData->CtrOptions->ConditionalFlags);
+
     return Item::GetItemLevel(itemTemplate, _bonusData, owner->GetLevel(), GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL),
-        minItemLevel, minItemLevelCutoff, maxItemLevel, pvpBonus, azeriteLevel, GetModifier(ITEM_MODIFIER_CONTENT_TUNING_ID));
+        minItemLevel, minItemLevelCutoff, maxItemLevel, pvpBonus, azeriteLevel, overrideContentTuningId);
 }
 
 uint32 Item::GetItemLevel(ItemTemplate const* itemTemplate, BonusData const& bonusData, uint32 level, uint32 fixedLevel,
@@ -2879,15 +2892,22 @@ void Item::GiveArtifactXp(uint64 amount, Item* sourceItem, uint32 artifactCatego
     owner->UpdateCriteria(CriteriaType::EarnArtifactXP, amount);
 }
 
-void Item::SetFixedLevel(uint8 level)
+void Item::SetFixedLevel(Player const* owner)
 {
-    if (!_bonusData.HasFixedLevel || GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL))
+    if (!_bonusData.HasFixedLevel || GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL) || !owner)
         return;
 
     if (_bonusData.PlayerLevelToItemLevelCurveId)
     {
-        if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(_bonusData.ContentTuningId, {}, true))
-            level = std::min(std::max(int16(level), levels->MinLevel), levels->MaxLevel);
+        // The curve is evaluated at the owner's own level, clamped into the content tuning band the
+        // *owner* sees (roadmap item 155). Passing only `_bonusData.ContentTuningId` here - which is
+        // what this did - clamps a Timewalking viewer into the unredirected band, so a legacy item
+        // (tuning 819 is `[30..30]`, a Zul'Gurub item's 18 is `[10..30]`) locks every receiver to the
+        // band's cap whatever their own level is.
+        uint32 contentTuningId = sDB2Manager.GetRedirectedContentTuningId(_bonusData.ContentTuningId, owner->m_playerData->CtrOptions->ConditionalFlags);
+        uint8 level = owner->GetLevel();
+        if (Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(contentTuningId, {}, true))
+            level = uint8(std::min(std::max(int16(level), levels->MinLevel), levels->MaxLevel));
 
         SetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL, level);
     }
