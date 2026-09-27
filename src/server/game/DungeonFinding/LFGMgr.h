@@ -378,6 +378,13 @@ class TC_GAME_API LFGMgr
         void SetupGroupMember(ObjectGuid guid, ObjectGuid gguid);
         /// Return Lfg dungeon entry for given dungeon id
         uint32 GetLFGDungeonEntry(uint32 id);
+        /// The expansion of a finder dungeon (an `Expansions` value - the very bit the
+        /// era gate tests against a player's `ChromieTimeExpansionMask`), or nothing
+        /// when the id is not one this finder holds. A caller that needs the bit (the
+        /// bots' per-wait era match) has to read what the gate reads: `LFGDungeonData`
+        /// is private to this manager, and rebuilding the value from the DB2 table
+        /// would silently disagree about a row the loader skipped.
+        Optional<uint8> GetLFGDungeonExpansion(uint32 id);
 
         // cs_lfg
         /// Get current player roles

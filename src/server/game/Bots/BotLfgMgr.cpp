@@ -94,6 +94,16 @@ namespace
     }
 
     /// Why `LFGMgr::GetLockedDungeons` refuses a dungeon for a player, in words a
+    /// log or a command line can carry.
+    ///
+    /// `LFG_LOCKSTATUS_HAS_RESTRICTION` is the finder's one status for three
+    /// different causes, so it is named as what it is *and* what it can be: a
+    /// Chromie Time timeline that does not cover the dungeon's expansion
+    /// (`LFGMgr.cpp`, the mask test), a dungeon whose teleport target the loader
+    /// could not resolve, and a MapDifficulty condition the player does not meet
+    /// (commit 097bb42301 added the last two). Claiming only the timeline - as this
+    /// line did - named a cause the status does not carry. `LfgLockDetailReason` is
+    /// the variant that can say more, because it also knows the dungeon and the player.
     char const* LfgLockStatusName(uint32 status)
     {
         switch (status)
@@ -105,6 +115,8 @@ namespace
             case lfg::LFG_LOCKSTATUS_TOO_HIGH_GEAR_SCORE:      return "the item level is above its requirement";
             case lfg::LFG_LOCKSTATUS_RAID_LOCKED:              return "it is locked (instance lock, disabled map or no permission)";
             case lfg::LFG_LOCKSTATUS_NO_SPEC:                  return "no specialization";
+            case lfg::LFG_LOCKSTATUS_HAS_RESTRICTION:          return "the finder's generic restriction: a Chromie Time timeline outside its era, "
+                                                                      "a dungeon with no usable teleport target, or a map-difficulty condition";
             case lfg::LFG_LOCKSTATUS_ATTUNEMENT_TOO_LOW_LEVEL: return "attunement level is too low";
             case lfg::LFG_LOCKSTATUS_ATTUNEMENT_TOO_HIGH_LEVEL:return "attunement level is too high";
             case lfg::LFG_LOCKSTATUS_QUEST_NOT_COMPLETED:      return "a required quest is not completed";
@@ -113,6 +125,52 @@ namespace
             case lfg::LFG_LOCKSTATUS_MISSING_ACHIEVEMENT:      return "a required achievement is missing";
             default:                                           return "locked";
         }
+    }
+
+    /// `LfgLockStatusName` narrowed by the two values the finder's own status does
+    /// not carry: which dungeon the lock is about and the timeline of the player it
+    /// is about.
+    ///
+    /// Of `LFG_LOCKSTATUS_HAS_RESTRICTION`'s three causes, the *era* one is a pure
+    /// function of the player's `ChromieTimeExpansionMask` and the dungeon's
+    /// expansion (the very test `LFGMgr` makes), so this can rule it in or out:
+    ///
+    ///   * a mask that does **not** cover the dungeon's expansion is at least the era
+    ///     one - and the other two may sit on top of it, which only a re-read of the
+    ///     lock map *after* the timeline is moved can settle (`BotLfgMgr::ApplyFill`
+    ///     does exactly that);
+    ///   * a mask that does cover it - or no mask at all - cannot be the era one, so
+    ///     the status is the teleport-target or the MapDifficulty cause. The finder
+    ///     does not say which of the two, and this manager cannot either.
+    char const* LfgLockDetailReason(Player const* bot, uint32 expansion, uint32 status)
+    {
+        if (status != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
+            return LfgLockStatusName(status);
+
+        uint32 const mask = uint32(bot->m_playerData->CtrOptions->ChromieTimeExpansionMask);
+        if (mask && !(mask & (1u << expansion)))
+            return "a Chromie Time timeline outside its era";
+
+        if (mask)
+            return "the finder's generic restriction, and not the era: the bot's timeline already covers that "
+                "expansion, so it is the dungeon's missing teleport target or a MapDifficulty condition";
+
+        return "the finder's generic restriction, and not the era: the bot carries no timeline at all, so it is the "
+            "dungeon's missing teleport target or a MapDifficulty condition";
+    }
+
+    /// The era of a Chromie Time record, for a log line: 0 is "none", and an id
+    /// this client does not ship (a stale character row can hold one) reads as
+    /// "unknown" instead of asserting.
+    char const* EraNameOfRecord(uint32 recordId)
+    {
+        if (!recordId)
+            return "none";
+
+        if (UIChromieTimeExpansionInfoEntry const* entry = sUIChromieTimeExpansionInfoStore.LookupEntry(recordId))
+            return Player::GetChromieTimeEraName(uint32(entry->ExpansionMask));
+
+        return "unknown";
     }
 
     /// One declared role covers one slot, the way `LFGMgr::CheckGroupRoles`
@@ -324,10 +382,148 @@ uint32 BotLfgMgr::ProposalAnswerDelayMs(ObjectGuid guid)
     return uint32(guid.GetCounter()) % 800;
 }
 
+uint32 BotLfgMgr::RecordCoveringExpansion(uint32 expansion)
+{
+    if (expansion >= MAX_EXPANSIONS)
+        return 0;
+
+    // The expansion's own campaign is the record whose mask's *highest* bit is that
+    // expansion - `Portal to Outland` (0x2) for the Burning Crusade, `The Cataclysm`
+    // (0x9) for Cataclysm - and it is what an operator naming an era gets. A record
+    // that merely carries the bit (Classic has no campaign of its own: `The
+    // Cataclysm`'s 0x9 carries it because that is the only mask covering Classic)
+    // only wins when no campaign has it, lowest id first so the choice cannot drift
+    // with the store's order.
+    uint32 best = 0;
+    bool bestIsOwnCampaign = false;
+    for (UIChromieTimeExpansionInfoEntry const* entry : sUIChromieTimeExpansionInfoStore)
+    {
+        uint32 const mask = uint32(entry->ExpansionMask);
+        if (!(mask & (1u << expansion)))
+            continue;
+
+        bool const isOwnCampaign = !(mask >> (expansion + 1));
+        if (!best
+            || (isOwnCampaign && !bestIsOwnCampaign)
+            || (isOwnCampaign == bestIsOwnCampaign && uint32(entry->ID) < best))
+        {
+            best = uint32(entry->ID);
+            bestIsOwnCampaign = isOwnCampaign;
+        }
+    }
+
+    return best;
+}
+
+uint32 BotLfgMgr::EraRecordToQueue(Player* bot, uint32 dungeonId, std::string& why) const
+{
+    Optional<uint8> const expansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
+    if (!expansion)
+    {
+        why = Trinity::StringFormat("dungeon {} is not in the finder's own dungeon store", dungeonId);
+        return 0;
+    }
+
+    uint32 const mask = uint32(bot->m_playerData->CtrOptions->ChromieTimeExpansionMask);
+    if (!mask)
+    {
+        // The gate only fires on a non-zero mask (`LFGMgr.cpp`: `if (uint32
+        // chromieTimeExpansionMask = ...)`), so a bot without a timeline is never
+        // era-locked. Handing it one could only take options away.
+        why = "it carries no timeline, so no era gate can refuse it";
+        return 0;
+    }
+
+    if (mask & (1u << *expansion))
+    {
+        why = Trinity::StringFormat("its timeline already covers {} (expansion {})",
+            Player::GetChromieTimeEraName(1u << *expansion), uint32(*expansion));
+        return 0;
+    }
+
+    // Is this bot's timeline the policy's, i.e. the pool's own doing, or an
+    // explicit choice? `.bots chromietime` (and the character row it saves) writes
+    // a record `Bot.ChromieTime.Expansion` does not resolve to, and that decision is
+    // left alone; a bot this manager already moved for another wait is recognised by
+    // its own assignment, so a move it made is not mistaken for an operator's.
+    uint32 const current = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
+    uint32 const policy = uint32(sBotMgr->GetChromieTimePolicyExpansion());
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(bot->GetGUID());
+    if (assigned == _assignment.end() || !assigned->second.RestoreEraRecordId)
+    {
+        if (current != policy)
+        {
+            why = Trinity::StringFormat("its timeline (record {}, {}) is not the policy's (record {}: Bot.ChromieTime.Expansion): "
+                "an explicit selection is never moved", current,
+                EraNameOfRecord(current), policy);
+            return 0;
+        }
+    }
+
+    uint32 const record = RecordCoveringExpansion(*expansion);
+    if (!record)
+    {
+        why = Trinity::StringFormat("this client ships no timeline covering {} (expansion {})",
+            Player::GetChromieTimeEraName(1u << *expansion), uint32(*expansion));
+        return 0;
+    }
+
+    why = Trinity::StringFormat("record {} ({}) covers {} (expansion {})", record, EraNameOfRecord(record),
+        Player::GetChromieTimeEraName(1u << *expansion), uint32(*expansion));
+    return record;
+}
+
+void BotLfgMgr::RestoreEraAfterLfg(Player* bot, ObjectGuid guid, std::string const& why)
+{
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    if (assigned == _assignment.end() || !assigned->second.RestoreEraRecordId || !bot)
+        return;
+
+    uint32 const movedFrom = assigned->second.RestoreEraRecordId;
+    uint32 const current = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
+    if (current == movedFrom)
+        return;     // already back (an operator's own `.bots chromietime`, a relog)
+
+    bot->SetChromieTime(int32(movedFrom));
+    TC_LOG_INFO("bots", "Bot '{}' left the finder ({}): back in Chromie Time {} ({}), the timeline this manager moved it "
+        "off to fill the dungeon {} wait.", bot->GetName(), why, movedFrom, EraNameOfRecord(movedFrom),
+        assigned->second.DungeonId);
+}
+
 void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
     if (!bot || !bot->IsInWorld())
         return;
+
+    // Put back a timeline a wait fill moved - as soon as, and only when, the bot is
+    // out of the finder's hands. The era gate is read at the join and the finder
+    // never re-validates a queued entry, so a bot that is still waiting, in a
+    // handshake, in the group a wait resolved into or in the run itself keeps the
+    // era it was seated in; a restore while it waits would be invisible to the
+    // finder and would change the update field under a live queue entry, which is
+    // forbidden. This is the net for the one path the release cannot cover: the
+    // group formed and the run then ended on its own, which forgets the fill's bot
+    // list (`ReleaseResolvedFills` drops a bot as soon as it is in the group) and
+    // would otherwise leave the bot in the dungeon's era for good.
+    //
+    // It runs before the `Bot.Dungeon.Enabled` gate on purpose: the restore is not
+    // a queueing decision, and turning the finder half off must not leave a timeline
+    // pending.
+    if (std::map<ObjectGuid, Assignment>::iterator assigned = _assignment.find(bot->GetGUID());
+        assigned != _assignment.end() && assigned->second.RestoreEraRecordId)
+    {
+        ObjectGuid const guid = bot->GetGUID();
+        // `LFG_STATE_NONE` alone is not enough: the finder takes a player out of
+        // `LFG_STATE_QUEUED` for every step it takes on a wait (a role check, a
+        // proposal) and holds the queue entry throughout, so the *entry* is part of
+        // the test - the same two questions `ReleaseResolvedFills` asks about a
+        // waiting human.
+        if (sLFGMgr->GetState(guid) == lfg::LFG_STATE_NONE && !bot->GetGroup() && sLFGMgr->GetQueuedRoles(guid).empty())
+        {
+            RestoreEraAfterLfg(bot, guid, "it is in no LFG state, no group and no queue entry any more");
+            _assignment.erase(assigned);
+        }
+    }
 
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
         return;
@@ -859,7 +1055,13 @@ void BotLfgMgr::ReleaseResolvedFills()
                 // Genuinely waiting on its own: the wait is over without it - the
                 // player cancelled, disconnected or relogged, or the group formed
                 // without it. That is the case `LeaveLfg` exists for.
+                //
+                // It is also the moment a timeline the fill moved goes back: a bot
+                // in the finder is never re-validated, so the era is put back only
+                // as the bot leaves it - never while it waits (which is why the
+                // "kept" branch above does not touch it either).
                 sLFGMgr->LeaveLfg(bot->first);
+                RestoreEraAfterLfg(botPlayer, bot->first, Trinity::StringFormat("the wait of '{}' it filled is over", who));
                 _assignment.erase(bot->first);
                 TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' it filled is over.",
                     botPlayer->GetName(), fill.TargetDungeonId, who);
@@ -1014,11 +1216,69 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         pool.push_back({ bot, AllowedLfgRoles(bot), sLFGMgr->GetLockedDungeons(info.Guid) });
     }
 
+    // Whether one candidate can queue one dungeon, and - when it can, but only
+    // after a timeline move - the record the fill has to put it into first.
+    //
+    // The finder's lock map is the authority on "can this bot queue this dungeon";
+    // what the era match adds is that of the three causes behind
+    // `LFG_LOCKSTATUS_HAS_RESTRICTION`, one is a function of the bot's own timeline
+    // and the dungeon's expansion, and that one the manager is allowed to fix. Every
+    // other status (a level band, gear, an instance lock, a required quest) is not
+    // the era's, so no move is attempted for it - and because the finder returns the
+    // *first* gate it hits, a status other than `HAS_RESTRICTION` is not proof that
+    // the era is fine either: it is proof that the era is not the only thing in the
+    // way, which is the same "do not move it" answer.
+    struct EraFit
+    {
+        bool CanQueue = false;
+        uint32 MoveToRecordId = 0;
+        /// Why not, in words a plan line can carry (empty when it can queue).
+        std::string Why;
+    };
+
+    auto eraFit = [this](Candidate const& candidate, uint32 dungeonId, uint32 entry) -> EraFit
+    {
+        EraFit fit;
+        lfg::LfgLockMap::const_iterator locked = candidate.Locked.find(entry);
+        if (locked == candidate.Locked.end())
+        {
+            fit.CanQueue = true;
+            return fit;
+        }
+
+        Optional<uint8> const dungeonExpansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
+        uint32 const expansion = dungeonExpansion ? uint32(*dungeonExpansion) : 0;
+        if (locked->second.lockStatus != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
+        {
+            fit.Why = Trinity::StringFormat("locked for dungeon {} ({})", dungeonId,
+                LfgLockDetailReason(candidate.Bot, expansion, locked->second.lockStatus));
+            return fit;
+        }
+
+        std::string why;
+        uint32 const record = EraRecordToQueue(candidate.Bot, dungeonId, why);
+        if (!record)
+        {
+            fit.Why = Trinity::StringFormat("locked for dungeon {} ({}: {})", dungeonId,
+                LfgLockDetailReason(candidate.Bot, expansion, locked->second.lockStatus), why);
+            return fit;
+        }
+
+        fit.CanQueue = true;
+        fit.MoveToRecordId = record;
+        return fit;
+    };
+
     // The dungeon to fill for. `Bot.Dungeon.DungeonId` overrides the wait (and has
     // to be one of the dungeons that wait resolved to, or the two queue entries
     // could never be matched). With 0 - "follow the human's queue" - the resolved
     // dungeon the most candidates can queue for wins, ties going to the lowest id,
     // so a pool that is era- or level-locked out of most of a random category
+    // still fills the part of it it can. "Can queue for" includes the era match: a
+    // candidate the *era gate alone* holds back counts as a fit here, because the
+    // match moves it into the dungeon's era before its join - counting it as locked
+    // would leave a wait whose dungeons are all out of the pool's home era with no
+    // fill at all, which is the defect this half fixes (roadmap item 100).
     uint32 target = 0;
     if (configuredDungeonId)
     {
@@ -1060,6 +1320,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 
                 uint32 clear = 0;
                 for (Candidate const& candidate : pool)
+                    if (eraFit(candidate, dungeonId, entry).CanQueue)
                         ++clear;
 
                 if (clear > bestCount)
@@ -1073,12 +1334,20 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         if (!target)
         {
             plan.Reason = Trinity::StringFormat("no bot can queue any of the {} dungeons this wait resolved to "
+                "({} online candidate(s), every one of them locked out of the whole set - not even by moving it into "
+                "the dungeon's own era)", uint32(plan.ResolvedDungeons.size()), uint32(pool.size()));
             // Say why per bot, for the first dungeon of the set: that is the one
+            // an operator would try by hand. This is also where the era match's own
+            // refusal shows (an explicit timeline it will not move, a client with no
+            // record for that expansion).
             uint32 const firstId = *plan.ResolvedDungeons.begin();
             if (uint32 const firstEntry = sLFGMgr->GetLFGDungeonEntry(firstId))
                 for (Candidate const& candidate : pool)
                 {
+                    EraFit const fit = eraFit(candidate, firstId, firstEntry);
+                    if (fit.CanQueue)
                         continue;
+                    plan.Passed.push_back(Trinity::StringFormat("{}: {}", candidate.Bot->GetName(), fit.Why));
                 }
 
             return plan;
@@ -1086,6 +1355,8 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     }
 
     plan.TargetDungeonId = target;
+    if (Optional<uint8> const targetExpansion = sLFGMgr->GetLFGDungeonExpansion(target))
+        plan.TargetExpansion = *targetExpansion;
 
     // What the wait already covers: every player the finder holds in this queue
     // entry (the waiting player, and for a group join their party) plus the bots a
@@ -1121,11 +1392,21 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     // the healer one stays empty. Ties keep the pool order (guid order).
     uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(target);
     std::vector<Player*> eligible;
+    // The timeline each eligible bot has to be moved into before its join (absent =
+    // it can queue the target as it is). This is plan output *and* the fill's
+    // instruction: `ApplyFill` reads it, applies it and re-reads the lock map.
+    std::map<ObjectGuid, uint32> eraMoves;
     for (Candidate const& candidate : pool)
     {
+        EraFit const fit = eraFit(candidate, target, targetEntry);
+        if (!fit.CanQueue)
         {
+            plan.Passed.push_back(Trinity::StringFormat("{}: {}", candidate.Bot->GetName(), fit.Why));
             continue;
         }
+
+        if (fit.MoveToRecordId)
+            eraMoves[candidate.Bot->GetGUID()] = fit.MoveToRecordId;
 
         eligible.push_back(candidate.Bot);
     }
@@ -1161,6 +1442,9 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
                 return;
 
             taken.push_back(best->GetGUID());
+            std::map<ObjectGuid, uint32>::const_iterator move = eraMoves.find(best->GetGUID());
+            plan.Chosen.push_back({ best->GetGUID(), best->GetName(), role,
+                move == eraMoves.end() ? 0 : move->second });
             --want;
         }
     };
@@ -1202,6 +1486,12 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
                 continue;
 
             sLFGMgr->LeaveLfg(bot.first);
+            // It is leaving the finder, so a timeline a fill moved goes back now
+            // (`RestoreEraAfterLfg` reads the assignment, so it must run before the
+            // erase). The bot is then re-seated for the new dungeon, which decides
+            // the era again.
+            RestoreEraAfterLfg(botPlayer, bot.first, Trinity::StringFormat("the wait of '{}' moved to dungeon {}",
+                plan.HumanName, plan.TargetDungeonId));
             _assignment.erase(bot.first);
             TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' moved to dungeon {}.",
                 botPlayer->GetName(), fill.TargetDungeonId, plan.HumanName, plan.TargetDungeonId);
@@ -1212,12 +1502,47 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
 
     fill.TargetDungeonId = plan.TargetDungeonId;
 
+    uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(plan.TargetDungeonId);
     bool joined = false;
     for (BotLfgFillPlan::Member const& member : plan.Chosen)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayer(member.Guid);
         if (!bot)
             continue;
+
+        // The era match (roadmap item 100). The finder reads its era gate at the
+        // join and never re-validates a queued entry, so a bot whose timeline does
+        // not cover the target dungeon's expansion has to be moved *before* its
+        // `JoinLfg`; the alternative - the wait holding a queue entry nobody can be
+        // matched into - is what made a mixed-timeline party unfillable. The bot
+        // goes back to `eraBefore` when it leaves the finder, never while it waits.
+        uint32 const eraBefore = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
+        if (member.EraRecordId)
+        {
+            bot->SetChromieTime(int32(member.EraRecordId));
+            TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) to queue dungeon {} for the wait of '{}' "
+                "(was record {}, {}); it goes back when it leaves the finder.", bot->GetName(), member.EraRecordId,
+                EraNameOfRecord(member.EraRecordId), plan.TargetDungeonId, plan.HumanName, eraBefore, EraNameOfRecord(eraBefore));
+
+            // The lock map is the finder's own answer and is re-read with the new
+            // timeline, because `HAS_RESTRICTION` has three causes and only one of
+            // them is the era (see `LfgLockStatusName`): if the dungeon is *still*
+            // locked, the move was not the answer - the dungeon has no usable
+            // teleport target, or a MapDifficulty condition refuses this bot - and
+            // leaving the bot in another era would be a lie about what it can do.
+            lfg::LfgLockMap const locksAfter = sLFGMgr->GetLockedDungeons(member.Guid);
+            lfg::LfgLockMap::const_iterator stillLocked = targetEntry ? locksAfter.find(targetEntry) : locksAfter.end();
+            if (stillLocked != locksAfter.end())
+            {
+                bot->SetChromieTime(int32(eraBefore));
+                TC_LOG_ERROR("bots", "Bot '{}' is still locked out of dungeon {} after the era match (record {} -> {}): "
+                    "{}. The lock was not the era one, so its timeline is put back and it is not retried for {} s.",
+                    bot->GetName(), plan.TargetDungeonId, eraBefore, member.EraRecordId,
+                    LfgLockStatusName(stillLocked->second.lockStatus), BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+                _refusedUntilMs[member.Guid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+                continue;
+            }
+        }
 
         // An individual queue entry per bot, exactly the way the self-queue half
         // does it: the finder merges them with the human's entry itself, so the
@@ -1230,6 +1555,12 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
         lfg::LfgState const stateAfter = sLFGMgr->GetState(member.Guid);
         if (stateAfter != lfg::LFG_STATE_QUEUED && stateAfter != lfg::LFG_STATE_ROLECHECK && stateAfter != lfg::LFG_STATE_PROPOSAL)
         {
+            // It never entered the finder, so it is not waiting with the dungeon's
+            // era either: nothing would put it back, and the era gate cannot be the
+            // answer for it next time - the join was refused for some other gate.
+            if (member.EraRecordId)
+                bot->SetChromieTime(int32(eraBefore));
+
             TC_LOG_ERROR("bots", "Bot '{}' was rejected by the dungeon finder for dungeon {} (roles 0x{:02X}, state {}): "
                 "it is not retried for {} s.", bot->GetName(), plan.TargetDungeonId, roles, LfgStateName(uint8(stateAfter)),
                 BOT_LFG_REFUSED_BACKOFF_MS / 1000);
@@ -1237,6 +1568,8 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             continue;
         }
 
+        _assignment[member.Guid] = Assignment{ member.Role, plan.TargetDungeonId, false,
+            member.EraRecordId ? eraBefore : 0 };
         // A fresh seating for the wait that is live now: what the fill saw of an
         // earlier wait's handshake does not carry over.
         fill.Bots[member.Guid] = HumanFill::FillBot{ .Role = member.Role };
@@ -1287,6 +1620,15 @@ std::vector<BotLfgFillPlan> BotLfgMgr::GetHumanPlans()
 
 void BotLfgMgr::StopBot(ObjectGuid guid)
 {
+    // A logging-out bot leaves the finder (the finder drops a logged-out player
+    // itself), so a timeline a wait fill moved goes back now: the logout is what
+    // saves the character row, and a bot whose row still held the era of a wait it
+    // no longer fills would come back looking like an operator's explicit choice
+    // (and never be moved again). `BotMgr::LogoutBot` calls this before
+    // `WorldSession::LogoutPlayer`, so the player is still there to read.
+    if (Player* bot = ObjectAccessor::FindConnectedPlayer(guid))
+        RestoreEraAfterLfg(bot, guid, "it is logging out");
+
     _assignment.erase(guid);
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
@@ -1350,7 +1692,13 @@ std::vector<BotLfgStatus> BotLfgMgr::GetStatus() const
             status.AssignedRole = assigned->second.Role;
             status.AssignedDungeonId = assigned->second.DungeonId;
             status.AssignedSelfQueue = assigned->second.SelfQueue;
+            status.EraRestoreRecordId = assigned->second.RestoreEraRecordId;
         }
+
+        // The live timeline: the update field `LFGMgr`'s era gate reads, so the two
+        // lines together show a bot that is queued in an era that is not its own.
+        if (Player* bot = ObjectAccessor::FindConnectedPlayer(info.Guid))
+            status.EraRecordId = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
 
         // Both getters are read-only now (they answer the defaults for a guid not
         // in LFG), so the whole fleet can be polled without growing the stores.

@@ -1074,6 +1074,8 @@ public:
 
             handler->PSendSysMessage("Bots: %u logged in, %u queued by this manager (queued %u, role check %u, proposal %u, in dungeon %u).",
                 uint32(statuses.size()), managed, queued, roleChecks, proposals, inDungeon);
+            handler->SendSysMessage("The last column is the bot's live Chromie Time record; \"back to N\" is the timeline a wait "
+                "fill moved it off, which it returns to when it leaves the finder.");
 
             for (BotLfgStatus const& status : statuses)
             {
@@ -1085,7 +1087,13 @@ public:
                     ? Trinity::StringFormat("{} ({})", status.AssignedDungeonId, status.AssignedSelfQueue ? "self-queue" : "wait fill")
                     : std::string("-");
 
+                std::string const era = status.EraRestoreRecordId
+                    ? Trinity::StringFormat("{} (back to {})", status.EraRecordId, status.EraRestoreRecordId)
+                    : Trinity::StringFormat("{}", status.EraRecordId);
+
+                handler->PSendSysMessage("| %-14.14s | %-24.24s | %-16.16s | %-22.22s | %-7.7s | %-8.8s | %-7.7s | %s | %s |",
                     status.Name.c_str(), status.Guid.ToString().c_str(), BotLfgMgr::LfgStateName(status.State),
+                    roles.c_str(), dungeon.c_str(), proposal.c_str(), assigned.c_str(), queuedFor.c_str(), era.c_str());
             }
 
             bool anyProposal = false;
@@ -1144,6 +1152,9 @@ public:
         }
 
         if (plan.TargetDungeonId)
+            handler->PSendSysMessage("    fill target: dungeon %u, expansion %u (%s)",
+                plan.TargetDungeonId, uint32(plan.TargetExpansion),
+                plan.TargetFromConfig ? "Bot.Dungeon.DungeonId" : "the resolved dungeon the most candidates can queue for");
 
         handler->PSendSysMessage("    still missing: %u tank, %u healer, %u damage (a 5-man needs %u/%u/%u minus the wait and the bots already queued for it)",
             plan.NeededTanks, plan.NeededHealers, plan.NeededDamage,
@@ -1157,6 +1168,11 @@ public:
                 if (!text.empty())
                     text.append(", ");
                 text.append(Trinity::StringFormat("{} as {}", member.Name, lfg::GetRolesString(member.Role)));
+                // The era match: a bot the target dungeon is out of era for is
+                // moved into a timeline that covers it before its join, and put
+                // back when it leaves the finder (roadmap item 100).
+                if (member.EraRecordId)
+                    text.append(Trinity::StringFormat(" (timeline {} first)", member.EraRecordId));
             }
             return text.empty() ? std::string("none") : text;
         };
