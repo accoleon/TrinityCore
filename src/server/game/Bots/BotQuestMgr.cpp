@@ -3791,6 +3791,10 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.GameObjectTarget.Clear();
     state.SourceCloseInStep = UINT32_MAX;
     state.SourceCloseInDistance = 0.0f;
+    // A hunt's emptied spawns belong to the step that emptied them (item 117).
+    state.HuntSpawnStep = UINT32_MAX;
+    state.HuntSpawnItemId = 0;
+    state.HuntEmptiedSpawns.clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
@@ -4127,12 +4131,26 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
 
 bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
 {
+    return FindCreatureSpawnNear(bot->GetMapId(), entry, bot->GetPositionX(), bot->GetPositionY(), x, y, z);
+}
+
+bool BotQuestMgr::FindCreatureSpawnNear(uint32 mapId, uint32 entry, float fromX, float fromY,
+    float& x, float& y, float& z, State const* skipEmptied)
+{
     bool found = false;
     float nearest = 0.0f;
     for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
     {
+        if (spawn.Map != mapId)
             continue;
 
+        // Roadmap item 117: a spawn this step's item hunt has already emptied is
+        // not a destination any more - the hunt wants the entry's *next* spawn.
+        if (skipEmptied && IsEmptiedHuntSpawn(*skipEmptied, spawn.X, spawn.Y, spawn.Z))
+            continue;
+
+        float const dx = spawn.X - fromX;
+        float const dy = spawn.Y - fromY;
         float const distance = dx * dx + dy * dy;
         if (found && distance >= nearest)
             continue;
@@ -4147,6 +4165,39 @@ bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& 
     }
 
     return found;
+}
+
+bool BotQuestMgr::IsEmptiedHuntSpawn(State const& state, float x, float y, float z)
+{
+    // The points stored are the `creature` row's own coordinates, so the same
+    // spawn always resolves to the same numbers; the tolerance is float slack
+    // (and covers a corpse mapped back to its spawn from a few yards away).
+    for (State::HuntSpawnPoint const& spawn : state.HuntEmptiedSpawns)
+        if (std::fabs(spawn.X - x) < 1.0f && std::fabs(spawn.Y - y) < 1.0f && std::fabs(spawn.Z - z) < 2.0f)
+            return true;
+
+    return false;
+}
+
+void BotQuestMgr::RememberEmptiedHuntSpawnPoint(State& state, float x, float y, float z)
+{
+    if (IsEmptiedHuntSpawn(state, x, y, z))
+        return;
+
+    state.HuntEmptiedSpawns.push_back({ x, y, z });
+}
+
+void BotQuestMgr::RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 entry, float x, float y, float z)
+{
+    // Map the corpse back to the spawn it came from: the hunt's next pass must
+    // skip the *spawn*, wherever the creature happened to stand when it died.
+    float spawnX = 0.0f;
+    float spawnY = 0.0f;
+    float spawnZ = 0.0f;
+    if (FindCreatureSpawnNear(bot->GetMapId(), entry, x, y, spawnX, spawnY, spawnZ))
+        RememberEmptiedHuntSpawnPoint(state, spawnX, spawnY, spawnZ);
+    else
+        RememberEmptiedHuntSpawnPoint(state, x, y, z);   // no spawn row (a summon): the spot itself
 }
 
 bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
@@ -5741,6 +5792,18 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
     if (killed && sBotLootMgr->LootCreature(bot, killed))
         TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {})", bot->GetName(), killed->GetName(), killed->GetEntry());
 
+    // Roadmap item 117: a dropper this step's item hunt killed and looted came
+    // from a spawn that is now empty - remember it, so the hunt's own spawn walk
+    // (`DoHint`) advances to the entry's next spawn instead of walking the bot
+    // back here and waiting out this one's respawn. A kill the *visibility search*
+    // found (not the walk) is marked here; the walk marks its own destination once
+    // the bot is standing on it with no dropper in sight. The step and the item
+    // are the hunt's own (`HuntSpawn*`), so a `kill` step can never match them.
+    if (killed && state.HuntSpawnItemId && state.HuntSpawnStep == state.Step
+        && IsItemSourceCreature(state.HuntSpawnItemId, killed->GetEntry()))
+        RememberEmptiedHuntSpawn(bot, state, killed->GetEntry(),
+            killed->GetPositionX(), killed->GetPositionY(), killed->GetPositionZ());
+
     state.AttackTarget.Clear();
 }
 
@@ -6764,6 +6827,33 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // objective on a rescue NPC). Credit those instead of attacking.
     if (!bot->IsValidAttackTarget(target))
     {
+        // ...but only when the interaction can credit *something* (roadmap item
+        // 117b). `Player::KilledMonsterCredit` credits the quest's MONSTER
+        // objectives whose ObjectID is that entry, so for an NPC that is not an
+        // objective - and, since a `kill` step also names a giver/ender in some
+        // guides, not a starter or ender either - the branch below is a no-op.
+        // Because it returned without advancing, the controller re-entered it on
+        // every action tick for the step's whole budget: quest 26595's `kill
+        // Ephram "Midriff" Moonfall` (entry 43377, world faction 80 / npcflag 1,
+        // 1 837 ticks over the live boots; re-seeded on a slice stack, 159 ticks
+        // in the first 40 s - the full ~4 Hz action tick) logged
+        // "interacting with ... for quest 26595" every 250 ms with no `attacking`
+        // line and never touched the quest's own objective. The core states the
+        // same thing in the sibling case (item 113's "is not a kill objective of
+        // quest ...") - so say it here, once, and move on. A genuine
+        // interaction-only objective (the entry *is* one of the quest's MONSTER
+        // objectives) keeps the credit branch below untouched.
+        if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
+            && !IsQuestStarterCreature(questId, target->GetEntry())
+            && !IsQuestEnderCreature(questId, target->GetEntry()))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} ({}): '{}' (entry {}) is not an objective, starter or ender of quest {}, so the interaction credits nothing; skipping the step",
+                bot->GetName(), state.Step, ActionName(step.Action), target->GetName(),
+                target->GetEntry(), questId);
+            Advance(bot, state);
+            return;
+        }
+
         // ...but a target the bot cannot even *see* is not one of those: an
         // undetectable spawn has to be approached, not credited. `KilledMonsterCredit`
         // on a creature the bot cannot see credits nothing, and this branch returns
@@ -7045,6 +7135,18 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         uint32 itemId = 0;
         if (FindIncompleteItemObjective(bot, step.QuestId, itemId))
         {
+            // Roadmap item 117: the spawns the hunt below empties are remembered
+            // for *this* step and *this* item. A different step - or a hunt that
+            // moved on to the quest's other item objective once this one filled
+            // up - starts a fresh list, so one item's spawns never stand in for
+            // the other's.
+            if (state.HuntSpawnStep != state.Step || state.HuntSpawnItemId != itemId)
+            {
+                state.HuntSpawnStep = state.Step;
+                state.HuntSpawnItemId = itemId;
+                state.HuntEmptiedSpawns.clear();
+            }
+
             // Creatures first: a mob the guide names is the drop source of most
             // item objectives, and killing it is what a player would do.
             std::vector<uint32> const& sources = GetItemSourceCreatures(itemId);
@@ -7108,8 +7210,72 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 // `objective_no_credit`. Walk to the nearest spawn of a source entry
                 // - the same resolution a `kill` step's `MoveToResolved` uses - and
                 // the creature is detectable there and the hunt engages it.
+                //
+                // Roadmap item 117: and *then the next one*. The resolution above is
+                // the nearest spawn period, which right after a kill is the spawn the
+                // bot is standing on - so the hunt walked the bot back onto it and
+                // waited out its respawn (measured live on 1713: one kill per ~130 s
+                // against `spawntimesecs` 120, three kills in five minutes) where the
+                // entry's other spawns stood 30-60 yd away. The spawn the bot has
+                // arrived at without a dropper appearing (its creature killed and
+                // respawning, or never spawned) - and the spawn a dropper it looted
+                // stood on (`LootKilledTarget`) - is remembered, and the walk moves to
+                // the entry's next spawn. The walk destination itself is *not* marked:
+                // it stays the nearest un-tried spawn until the bot gets there, which
+                // is what keeps `MoveToArriving` from re-pathing every tick.
+                bool advance = true;
+                while (advance)
                 {
+                    advance = false;
 
+                    for (uint32 entry : sources)
+                    {
+                        float spawnX = 0.0f;
+                        float spawnY = 0.0f;
+                        float spawnZ = 0.0f;
+                        if (!FindCreatureSpawnNear(bot->GetMapId(), entry, bot->GetPositionX(), bot->GetPositionY(),
+                                spawnX, spawnY, spawnZ, &state))
+                            continue;
+
+                        if (bot->GetDistance(spawnX, spawnY, spawnZ) > BOT_ARRIVE_RANGE)
+                        {
+                            DiagStep(bot, state, "no visible creature dropping item " + std::to_string(itemId)
+                                + " within " + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE))
+                                + " yd for quest " + std::to_string(step.QuestId)
+                                + "; walking to the next spawn of a source entry, ("
+                                + std::to_string(int32(spawnX)) + ", " + std::to_string(int32(spawnY))
+                                + ") (an undetectable source is only visible inside its own range; "
+                                + std::to_string(uint32(state.HuntEmptiedSpawns.size())) + " spawn(s) tried here)");
+                            WalkToTarget(bot, state, spawnX, spawnY, spawnZ);
+                            return;
+                        }
+
+                        // Standing on this spawn and still nothing visible: its
+                        // creature is not here, so look at the entry's next one
+                        // instead of waiting out this one's respawn.
+                        RememberEmptiedHuntSpawnPoint(state, spawnX, spawnY, spawnZ);
+                        advance = true;
+                    }
+                }
+
+                // Every spawn of every source entry has been tried this step, or the
+                // table has none: fall back to the guide's own point - where the guide
+                // says the droppers are, and where their respawns wander into the
+                // visibility search. Deliberately *after* the spawn walk (item 117):
+                // insisting on the guide's point first is what fought the spawn
+                // approach tick by tick - item 114's own note - and, when the point
+                // itself is unreachable, it parked the bot in front of it while the
+                // spawns the DB knows stood 30-60 yd away.
+                if (step.HasCoordinate())
+                {
+                    float x = 0.0f;
+                    float y = 0.0f;
+                    float z = 0.0f;
+                    if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                    {
+                        WalkToTarget(bot, state, x, y, z);   // hunt where the guide points
+                        return;
+                    }
                 }
 
                 DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
