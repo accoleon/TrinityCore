@@ -154,6 +154,15 @@ public:
     /// The persisted override spec for a bot (0 when none).
     uint32 GetStoredBotRotation(ObjectGuid guid) const;
 
+    /// Whether the bot plays the party's healer (roadmap item 96): the finder
+    /// assigned it `lfg::PLAYER_ROLE_HEALER`, or it is specced into a healer
+    /// specialization (`ChrSpecializationRole::Healer`). Either way its class
+    /// must be able to fill the role at all (`BotLfgMgr::ClassCanFillHealer`, the
+    /// mirror of the finder's own `FilterClassRoles`), so a class with no heal
+    /// specialization is never the party's healer whatever a stale role record
+    /// says.
+    bool IsPartyHealer(Player const* bot) const;
+
     /// Resolve the rotation spec without a live Player (persisted override, else
     /// class default). When \a level is non-zero and below the specialization
     /// unlock level, the class baseline is reported instead. Used by the
@@ -182,6 +191,36 @@ private:
     void EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps);
 
     void LearnRotationSpells(Player* bot, uint32 specId);
+    /// One `PartyMember` step's answer: the member to heal and the words for the
+    /// log - why it was that one, or, when there is none, why there was none.
+    /// Plain data: the per-tick path must not allocate.
+    struct HealPick
+    {
+        Unit* Target = nullptr;
+        std::string_view Why;      // "it is the party's tank" / "it is the lowest-health member"
+        std::string_view Reason;   // set when Target is null: what ruled everyone out
+        uint32 Candidates = 0;     // how many members passed every gate
+    };
+
+
+    /// Whether someone else in the bot's party is already casting a heal at
+    /// gate, for the heals that leave no aura to test (a direct heal). The same
+    /// test `mod-playerbots`' `IsTargetOfSpellCast` makes; a real player's cast
+    /// counts, so a bot healer does not double-heal what the human is healing.
+    bool IsHealInFlightOn(Player* bot, Unit* target) const;
+
+    /// What the last heal decision each bot logged was, so the decision is logged
+    /// when it *changes* (a new target, a new reason) rather than once per
+    /// rotation tick - and so both halves of the anti-overheal gate ("nobody is
+    /// below the band", "they already carry it / a heal is in flight") are
+    /// visible in the log without turning a debug switch on.
+    struct HealLogState
+    {
+        uint32 SpellId = 0;
+        ObjectGuid Target;
+        std::string_view Reason;    // empty while a cast was the last thing logged
+    };
+    std::map<ObjectGuid, HealLogState> _healLog;
 
     std::map<uint8, uint32> _classDefaultSpec;
     std::map<ObjectGuid, uint32> _storedRotation;

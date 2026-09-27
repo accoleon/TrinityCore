@@ -16,11 +16,13 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotLfgMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "Group.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
@@ -54,6 +56,13 @@ namespace
     // Health below which a rotation step with no condition row that is a heal is
     // considered worth casting (spells without a row have no HP gate of their own).
     constexpr float DEFAULT_HEAL_HP_PCT = 90.0f;
+
+    // Roadmap item 96: how far from the healer a party member may stand and still
+    // be picked as a heal target. Conservative under every heal's own range
+    // (Renew and Power Word: Shield reach 40 yd), so it never refuses a cast the
+    // spell itself would allow - the cast re-checks the real range. A healer does
+    // not walk to a target that is out of range (it follows the party instead).
+    constexpr float BOT_HEAL_RANGE = 30.0f;
 
     // How close to expiry a damage-over-time aura has to be before the rotation
     // re-applies it, capped at a quarter of the aura's own duration so a short
@@ -509,6 +518,128 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt32(1, specId);
     CharacterDatabase.Execute(stmt);
+}
+
+bool BotRotationMgr::IsPartyHealer(Player const* bot) const
+{
+    if (!bot || !_loaded)
+        return false;
+
+    // A class that cannot fill the healer role at all is never the party's
+    // healer: the finder will not seat one as a healer (`LFGMgr::FilterClassRoles`,
+    // which `BotLfgMgr::AllowedLfgRoles` mirrors), so neither does this gate -
+    // whatever a stale role record would say.
+    if (!sBotLfgMgr->ClassCanFillHealer(bot))
+        return false;
+
+    // The finder's role for *this* run comes first: it is what the fill decided,
+    // and the spec follows it (a separated roadmap item). The specialization is
+    // the ground truth for a bot nobody queued - an all-bot party, a solo run.
+    if (sBotLfgMgr->GetRole(bot->GetGUID()) & lfg::PLAYER_ROLE_HEALER)
+        return true;
+
+    uint32 const spec = uint32(bot->GetPrimarySpecialization());
+    ChrSpecializationEntry const* const entry = sChrSpecializationStore.LookupEntry(spec);
+    return entry && entry->Role == uint8(ChrSpecializationRole::Healer);
+}
+
+{
+    HealPick pick;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+    {
+        pick.Reason = "it is not in a party";
+        return pick;
+    }
+
+    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    // says so.
+
+    float bestPct = 101.0f;
+    bool bestIsTank = false;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive())
+            continue;
+
+        if (member->GetHealthPct() >= band)
+        {
+            healthy = true;
+            continue;
+        }
+
+        if (IsHealInFlightOn(bot, member))
+        {
+            inFlight = true;
+            continue;
+        }
+
+        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
+        {
+            outOfRange = true;
+            continue;
+        }
+
+        ++pick.Candidates;
+
+        // Tank first, then the lowest health. The tank wins whenever it is below
+        // the band at all: it is the unit the pull is being held against, and the
+        // rest of the ladder reaches the next member on the following global
+        // cooldown.
+        bool const tank = sBotLfgMgr->IsPartyTank(member);
+        if (!pick.Target || (tank && !bestIsTank) || (tank == bestIsTank && member->GetHealthPct() < bestPct))
+        {
+            pick.Target = member;
+            pick.Why = tank ? "it is the party's tank" : "it is the lowest-health member";
+            bestIsTank = tank;
+            bestPct = member->GetHealthPct();
+        }
+    }
+
+    if (!pick.Target)
+        pick.Reason = healthy ? "nobody in the party is below its band"
+            : inFlight ? "a heal is already in flight on every hurt member"
+            : outOfRange ? "every hurt member is out of range"
+            : "there is nobody else in the party on this map";
+
+    return pick;
+}
+
+bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
+{
+    Group* const group = bot->GetGroup();
+    if (!group || !target)
+        return false;
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == bot || member->GetMap() != bot->GetMap())
+            continue;
+        if (!member->IsNonMeleeSpellCast(false))
+            continue;
+
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+        {
+            Spell* const spell = member->GetCurrentSpell(CurrentSpellTypes(i));
+            if (!spell || !spell->m_spellInfo)
+                continue;
+            if (spell->m_targets.GetUnitTargetGUID() != target->GetGUID())
+                continue;
+
+            // Same effect set the reference's `IsTargetOfHealingSpell` predicate
+            // tests: anything that puts health *back* counts as a heal in flight.
+            SpellInfo const* const info = spell->m_spellInfo;
+            if (info->HasEffect(SPELL_EFFECT_HEAL) || info->HasEffect(SPELL_EFFECT_HEAL_PCT)
+                || info->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH) || info->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL))
+                return true;
+        }
+    }
+
+    return false;
 }
 
 void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)

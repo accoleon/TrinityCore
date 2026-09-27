@@ -4552,6 +4552,27 @@ Bot.Assist.ThreatCeilingAoe = 0.5
 #        Default:     3000
 
 Bot.Assist.WaitForAttack = 3000
+#    Bot.Heal.Enabled
+#        Description: Enable the in-instance party healer (roadmap item 96). A bot
+#                     that is the party's healer - the finder assigned it the
+#                     healer role, or it is specced into a healer specialization -
+#                     heals the party it stands in: the tank first, else the
+#                     member with the lowest health. Which heals it can cast and
+#        Default:     1 - (Enabled)
+
+Bot.Heal.Enabled = 1
+
+#
+#    Bot.Heal.Range
+#        Description: How far (in yards) a party member may be from the healer and
+#                     still be picked as a heal target. Conservative under every
+#                     heal's own range (Renew and Power Word: Shield reach 40 yd),
+#                     so it never refuses a cast the spell itself would allow. A
+#                     healer does not walk to a target out of range; it follows
+#                     the party instead.
+#        Default:     30.0
+
+Bot.Heal.Range = 30.0
 
 #
 #    Bot.Questing.Enabled
