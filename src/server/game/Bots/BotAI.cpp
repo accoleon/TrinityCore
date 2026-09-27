@@ -25,6 +25,7 @@
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
+#include "DB2Stores.h"
 #include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -87,6 +88,25 @@ namespace
     // unused.
     constexpr uint32 BOT_ASSIST_WAIT_FOR_ATTACK_MS = 3000;
 
+    // Roadmap item 152: how far from the enemy a bot that fights from range
+    // stands. Out of every melee reach and of the front-arc mechanics the hazard
+    // detector's own margin covers, and inside the 30-40 yd the rotation's ranged
+    // abilities cast at. A preference, not a mechanic, so it is configurable.
+    constexpr float BOT_COMBAT_RANGED_DISTANCE = 25.0f;
+
+    // ... and the inner edge of that stand-off, as a share of the distance. The
+    // band - not the distance alone - is what holds it: `ChaseRange` with a
+    // minimum walks the bot back out while it is inside it, so a mob that jumps
+    // the mage is kept at arm's length instead of being hugged into melee range.
+    constexpr float BOT_COMBAT_BAND_MIN = 0.8f;
+
+    // How often the fight's posture re-states itself while it lasts. The line is
+    // the evidence for "where does each role stand" (a movement generator's state
+    // cannot be read from outside a running server), so a lasting posture keeps
+    // naming itself with the fresh distance and threat - the same throttle the
+    // threat hold uses below.
+    constexpr uint32 BOT_COMBAT_POSTURE_RELOG_MS = 10000;
+
     // ... and how often a *held* swing says so again. The hold is deliberate - a
     // dps rides the tank's threat line and stops swinging - but the rotation has
     // no "nothing castable, so auto-attack" fallback, so a held bot with every
@@ -107,12 +127,52 @@ namespace
         return player && player->GetSession() && !player->GetSession()->IsBotSession();
     }
 
+    /// Whether a specialization fights in melee (roadmap item 152). The client
+    /// data cannot answer it: `ChrSpecialization` carries the *role*
+    /// (tank/healer/damage) and no attack type at all (`DB2Structure.h:922-945`),
+    /// and neither does the Single Button Assistant list the rotation is compiled
+    /// from (`AssistedCombat*`). This is the same class+tab approximation the
+    /// reference makes (`mod-playerbots`, `PlayerbotAI::IsRanged`,
+    /// `src/Bot/PlayerbotAI.cpp:1918-1953`), keyed on the `OrderIndex` each
+    /// specialization has in the client's own `ChrSpecialization.db2` - the
+    /// class's tab order, so paladin 0/1/2 = Holy/Protection/Retribution and
+    /// druid 0..3 = Balance/Feral/Guardian/Restoration.
+    bool SpecFightsInMelee(uint8 charClass, int8 orderIndex)
+    {
+        switch (charClass)
+        {
+            case CLASS_WARRIOR:       // Arms 0, Fury 1, Protection 2
+            case CLASS_ROGUE:         // Assassination 0, Outlaw 1, Subtlety 2
+            case CLASS_DEATH_KNIGHT:  // Blood 0, Frost 1, Unholy 2
+            case CLASS_DEMON_HUNTER:  // Havoc 0, Vengeance 1, Devourer 2
+                return true;
+            case CLASS_PALADIN:       // Protection 1, Retribution 2 (Holy 0 casts)
+                return orderIndex != 0;
+            case CLASS_SHAMAN:        // Enhancement 1 (Elemental 0 and Restoration 2 cast)
+                return orderIndex == 1;
+            case CLASS_MONK:          // Brewmaster 0, Windwalker 2 (Mistweaver 1 casts)
+                return orderIndex != 1;
+            case CLASS_DRUID:         // Feral 1, Guardian 2 (Balance 0 and Restoration 3 cast)
+                return orderIndex == 1 || orderIndex == 2;
+            case CLASS_HUNTER:        // Survival 2 (Beast Mastery 0, Marksmanship 1 shoot)
+                return orderIndex == 2;
+            default:                  // Priest, Mage, Warlock, Evoker
+                return false;
+        }
+    }
+
     /// One follower's place in the party's chase arc: its index among the online
     /// members of its group other than the anchor, how many followers share the
     /// arc, and the chase angle and tolerance that follow from them. The group's
     /// member list is one list in one order for every member - the order
     /// `mod-playerbots`' `Formation::GetFollowAngle` indexes its roster by - so
     /// the slots of a party are distinct however many bots ask for one.
+    ///
+    /// Roadmap item 152: this is the *travel* formation. A follower that is
+    /// fighting holds the posture its role gives it instead
+    /// (`BotAI::UpdateCombatPosture`), and the arc deliberately stays behind-only
+    /// there too: nothing a fight needs is in front of the anchor, while a slot in
+    /// front of her is exactly what makes a bot overtake the human in a corridor.
     struct FollowSlot
     {
         uint32 Index = 0;                // this follower's place in the arc
@@ -614,6 +674,7 @@ Player* BotAI::ResolveThreatReference(Unit* target)
 
     ThreatManager& threat = target->GetThreatManager();
 
+    //
     Player* best = nullptr;
     float bestThreat = 0.0f;
 
@@ -932,8 +993,107 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // only turns the bot while it is moving, so keep facing the target.
     me->SetInFront(target);
 
+    // Roadmap item 152: where it stands is the role's business. Until this, every
+    // assisting member - the tank, a mage, the healer - was closed to the same
+    // melee range of the victim, so the tank had no posture of its own to keep and
+    // a ranged member stood in the front arc.
+    UpdateCombatPosture(target, anchor);
 
     return true;
+}
+
+BotAI::CombatPosture BotAI::ResolveCombatPosture()
+{
+    // The tank, by the framework's own definition of one - the finder's role for
+    // this run, else the specialization's (`BotLfgMgr::IsPartyTank`, which
+    // `ResolveThreatReference` and the healer's target picker already read). It is
+    // the role that *has* to be in melee range for its own abilities to do
+    // anything.
+    if (sBotLfgMgr->IsPartyTank(me))
+        return CombatPosture::Melee;
+
+    // The party's healer: it heals from range and has nothing to do in the front
+    // arc of the thing being tanked (`BotRotationMgr::IsPartyHealer` - the same
+    // role-first, specialization-second lookup).
+    if (sBotRotationMgr->IsPartyHealer(me))
+        return CombatPosture::Healer;
+
+    ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(me->GetPrimarySpecialization()));
+
+    // A damage dealer whose specialization fights in melee closes in like the
+    // tank. A bot with no real specialization - the `Initial` pseudo-spec at
+    // `INITIAL_SPECIALIZATION_INDEX` is what every class holds below level 10 -
+    // keeps the pre-152 behaviour (close in): no data separates a level-8 warrior
+    // from a level-8 mage, and a dungeon party always holds a real one.
+    if (!spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX)
+        return CombatPosture::Melee;
+
+    return SpecFightsInMelee(spec->ClassID, spec->OrderIndex) ? CombatPosture::Melee : CombatPosture::Ranged;
+}
+
+void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
+{
+    MotionMaster* const motion = me->GetMotionMaster();
+    bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+
+    CombatPosture const posture = ResolveCombatPosture();
+
+    // The band the posture holds. Melee is the game's own melee range and nothing
+    // else: a fixed yardage is wrong for a big model (the live run left the bots
+    // parked ~5 yd out with a victim and no damage), and it needs no band because
+    // `MoveChase`'s default range is that range.
+    float minRange = 0.0f;
+    float maxRange = 0.0f;
+
+    if (posture == CombatPosture::Melee)
+    {
+            motion->MoveChase(target);
+    }
+    else
+    {
+        // The healer stands no further out than it can heal from (the same
+        // `Bot.Heal.Range` the heal target gate measures against); a ranged damage
+        // dealer stands at its own configured distance.
+        maxRange = posture == CombatPosture::Healer
+            ? sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f)
+            : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+        minRange = maxRange * BOT_COMBAT_BAND_MIN;
+
+        // Its own bearing on the party's arc, re-centred on the *enemy*: that is
+        // what spreads a party, and reusing the slot keeps the fight the same shape
+        // as the march. The tolerance is `ChaseAngle`'s own quarter turn - a slot's
+        // 0.026 rad is tight enough to be worth fighting for around a moving enemy,
+        // which is a twitch rather than a formation.
+        FollowSlot const slot = ResolveFollowSlot(me, anchor);
+        ChaseAngle const bearing(slot.Angle, float(M_PI_4));
+
+        float const range = me->GetDistance(target);
+            motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
+    }
+
+    // Say where it stands, on a change of posture and then every
+    // `BOT_COMBAT_POSTURE_RELOG_MS`: the live report is a question about *position*
+    // ("tanks need to be in melee range ... to be effective in gaining and
+    // maintaining threat"), and neither the movement generator's state nor a chase
+    // order answers it. The threat read is on the same line, so "its threat
+    // abilities land" is measurable from the log too.
+    uint32 const now = getMSTime();
+    uint8 const postureKey = uint8(posture);
+    if (_combatPostureLogged == postureKey && getMSTimeDiff(_combatPostureLogMs, now) < BOT_COMBAT_POSTURE_RELOG_MS)
+        return;
+
+    _combatPostureLogged = postureKey;
+    _combatPostureLogMs = now;
+
+    float const range = me->GetDistance(target);
+    float const threat = ThreatManager::CanHaveThreatList(target) ? target->GetThreatManager().GetThreat(me) : 0.0f;
+
+    if (posture == CombatPosture::Melee)
+        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}",
+            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat);
+    else
+        TC_LOG_INFO("bots", "Bot '{}' fights '{}' (entry {}) from range ({:.1f}-{:.1f} yd): {:.1f} yd, threat {:.1f}",
+            me->GetName(), target->GetName(), target->GetEntry(), minRange, maxRange, range, threat);
 }
 
 bool BotAI::UpdateCombatHazardAvoidance()
