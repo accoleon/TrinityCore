@@ -5177,6 +5177,38 @@ Bot.AutoGear.MinQuality = 1
 Bot.AutoGear.SellReplaced = 1
 
 #
+#     Bot.AutoGear.RoleSets
+#        Role sets (roadmap item 95, extended by item 135). The advisor scores the
+#        bot's own spec, so gear another role the bot's class can be seated in
+#        would wear used to be sold as surplus (a Fury warrior's ruleset has no
+#        SHIELD row) and a bot whose seat wrote a spec onto it could be left
+#        without the weapon that spec needs. RoleSets = 0 turns off both halves:
+#        keeping that gear, and giving a bot the set its spec needs - the whole
+#        Dungeon Finder seat it holds, or, for a bot nobody has seated (a spec a
+#        previous run left on the character), the weapon slots that spec cannot
+#        fill (a Protection warrior/paladin: a one-hander and a shield; an unseated
+#        Fury/Arms warrior keeps its two-hander, since a two-hander is legal for
+#        them).
+#        Default: 1
+#
+#     Bot.AutoGear.RoleSets.MaxQuality
+#        Ceiling for the *generated* pieces (2 = uncommon, the level of quest
+#        greens). A bot never conjures anything above it, and generated gear never
+#        replaces worn gear of better quality the role could wear - real loot beats
+#        generated.
+#        Default: 2
+#
+#     Bot.AutoGear.RoleSets.LevelWindow
+#        How far below the bot's level a generated piece may be: the band keeps
+#        the set level-appropriate instead of handing out a level-1 item that
+#        happens to size up.
+#        Default: 6
+#
+Bot.AutoGear.RoleSets = 1
+Bot.AutoGear.RoleSets.MaxQuality = 2
+Bot.AutoGear.RoleSets.LevelWindow = 6
+
+#
 #     Bot.ChromieTime.Expansion
 #        The Chromie Time (Timewalking Campaigns) timeline a bot is put into once
 #        it is old enough for one, so it levels *inside* the timeline its guide
