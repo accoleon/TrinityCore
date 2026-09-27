@@ -133,6 +133,119 @@ namespace
             CountDeclaredRole(member.second, tanks, healers, damage);
     }
 
+    /// The slot one more member of a `partySize`-member party takes: the first of
+    /// tank / healer / damage its class can still fill, given the slots already
+    /// covered in `tanks` / `healers` / `damage`. One member covers one slot, and
+    /// the order is tank before healer before damage, the way
+    /// `LFGMgr::CheckGroupRoles` prefers it and `CountDeclaredRole` reads it.
+    /// Returns `PLAYER_ROLE_NONE` when the composition has no slot left for it.
+    ///
+    /// This is the fit `QueueParty` seats its candidate pool with. It is a shared
+    /// helper because the role check a party's *own* join starts (`FitRoleCheckRole`)
+    /// must seat the party by the same rule: the all-bot queue and a human's party
+    /// cannot be allowed to disagree about who covers what.
+    uint8 TakePartySlot(uint32& tanks, uint32& healers, uint32& damage, uint32 partySize, uint8 allowedRoles)
+    {
+        if (tanks < BOT_LFG_TANKS && (allowedRoles & lfg::PLAYER_ROLE_TANK))
+        {
+            ++tanks;
+            return lfg::PLAYER_ROLE_TANK;
+        }
+
+        if (healers < BOT_LFG_HEALERS && (allowedRoles & lfg::PLAYER_ROLE_HEALER))
+        {
+            ++healers;
+            return lfg::PLAYER_ROLE_HEALER;
+        }
+
+        uint32 const wantedDamage = partySize > (BOT_LFG_TANKS + BOT_LFG_HEALERS)
+            ? partySize - (BOT_LFG_TANKS + BOT_LFG_HEALERS) : 0;
+        if (damage < wantedDamage && (allowedRoles & lfg::PLAYER_ROLE_DAMAGE))
+        {
+            ++damage;
+            return lfg::PLAYER_ROLE_DAMAGE;
+        }
+
+        return lfg::PLAYER_ROLE_NONE;
+    }
+
+    /// The role a role check the *party's own* join started leaves for `bot`, or
+    /// `PLAYER_ROLE_NONE` when its class can fill nothing at all.
+    ///
+    /// Such a check has no `_assignment` to answer from - a human formed a party
+    /// of bots and clicked the finder - and the finder accepts the round only if
+    /// its members cover exactly one slot each against `LFG_TANKS_NEEDED` /
+    /// `LFG_HEALERS_NEEDED` / `LFG_DPS_NEEDED` (`LFGMgr::CheckGroupRoles`, which
+    /// backtracks over a member that declared several roles). So the whole party
+    /// is seated here the way `QueueParty` seats its all-bot pool: every member
+    /// that already declared holds its declaration and counts against its slot,
+    /// and everyone else - this bot included, at its turn - takes the first slot
+    /// its class can still fill, in a stable (guid) order. A member that has not
+    /// answered yet is seated by what its *class* can fill, which is the
+    /// optimistic reading: a declaration is never wider than the capability it
+    /// replaces, so an answer that lands later cannot take this bot's slot away,
+    /// and the fit reads the same however the party's ticks interleave.
+    ///
+    /// The fit is then *shown to the finder* before anything is declared
+    /// (`CheckGroupRoles` on the whole prospective declaration map). Tank before
+    /// healer is not always the assignment a party needs - seating a paladin on
+    /// the tank slot can strand the healer slot the party was counting on - so a
+    /// fit that does not compose falls back to what this bot's class can fill,
+    /// i.e. the multi-role declaration the finder's own backtracking handles. A
+    /// party this fit cannot seat is therefore never one the finder would have
+    /// accepted.
+    uint8 FitRoleCheckRole(Player const* bot, Group* group, lfg::LfgRolesMap const& declared)
+    {
+        std::map<ObjectGuid, uint8> members;    // guid -> what its class can fill
+        uint32 tanks = 0, healers = 0, damage = 0;
+        for (GroupReference const& ref : group->GetMembers())
+        {
+            Player* member = ref.GetSource();
+            if (!member)
+                continue;
+
+            lfg::LfgRolesMap::const_iterator it = declared.find(member->GetGUID());
+            uint8 const declaredRole = it == declared.end() ? lfg::PLAYER_ROLE_NONE : uint8(it->second & ~lfg::PLAYER_ROLE_LEADER);
+            if (declaredRole)
+                CountDeclaredRole(declaredRole, tanks, healers, damage);
+            else
+                members[member->GetGUID()] = uint8(AllowedLfgRoles(member) & ~lfg::PLAYER_ROLE_LEADER);
+        }
+
+        uint32 const partySize = group->GetMembersCount();
+        std::map<ObjectGuid, uint8> prospective;
+        uint8 fitted = lfg::PLAYER_ROLE_NONE;
+        for (std::pair<ObjectGuid const, uint8> const& member : members)
+        {
+            uint8 const role = TakePartySlot(tanks, healers, damage, partySize, member.second);
+            prospective[member.first] = role ? role : member.second;
+            if (member.first == bot->GetGUID())
+                fitted = role;
+        }
+
+        // The whole round this fit implies: the declarations already in place,
+        // plus the slot each remaining member is seated in (or what its class can
+        // fill, when the composition has no slot for it).
+        for (GroupReference const& ref : group->GetMembers())
+        {
+            if (Player* member = ref.GetSource())
+            {
+                lfg::LfgRolesMap::const_iterator it = declared.find(member->GetGUID());
+                uint8 const declaredRole = it == declared.end() ? lfg::PLAYER_ROLE_NONE : uint8(it->second & ~lfg::PLAYER_ROLE_LEADER);
+                if (declaredRole)
+                    prospective[member->GetGUID()] = declaredRole;
+            }
+        }
+
+        lfg::LfgRolesMap check = prospective;
+        if (fitted && lfg::LFGMgr::CheckGroupRoles(check))
+            return fitted;
+
+        // The fit does not compose, so answer the way this layer always did: with
+        // what the class can fill, leaving the choice to the finder.
+        return uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER);
+    }
+
     /// The one-line reason a group of roles still cannot be formed.
     std::string MissingRolesText(uint32 tanks, uint32 healers, uint32 damage)
     {
@@ -208,6 +321,22 @@ void BotLfgMgr::AnswerRoleCheck(Player* bot)
     else
     {
         // A role check the *group's own* queue started - a human formed a party of
+        // bots and clicked the finder, so nobody here assigned this bot. It answers
+        // with the role the party's composition leaves for it: the same seat
+        // `QueueParty` fits its all-bot party into, so the round reads as the
+        // composition the finder checks (roadmap item 91). Never
+        // `PLAYER_ROLE_LEADER` - leadership stays with the human who queued.
+        //
+        // Live 2026-09-27 (a party of four bots, all warriors): answering with
+        // everything the class could fill made every one of them declare
+        // `Tank|Dps`. The finder's own backtracking still accepted that round and
+        // stripped three of them back to damage at the proposal, but until then
+        // the finder held a two-role mask for each of them: the whole party read
+        // own human-side fill read the same masks through `CountDeclaredRoles` -
+        // tank first - so it kept queueing damage bots onto a party that already
+        // had its composition. The fitted declaration is the role each bot will
+        // actually enter as.
+        roles = FitRoleCheckRole(bot, group, sLFGMgr->GetRoleCheckRoles(gguid));
         if (roles == lfg::PLAYER_ROLE_NONE)
             roles = lfg::PLAYER_ROLE_DAMAGE;
     }
@@ -379,6 +508,7 @@ void BotLfgMgr::QueueParty()
             continue;
         }
 
+        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles);
 
         if (role)
             party[candidate.Bot->GetGUID()] = role;
