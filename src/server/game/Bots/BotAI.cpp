@@ -39,6 +39,17 @@ namespace
     // How long a bot stays dead before it is resurrected. Short, because a bot
     // has nobody to run back to its corpse; it simply comes back and resumes.
     constexpr uint32 BOT_CORPSE_RECOVERY_DELAY_MS = 4000;
+
+    /// Whether a player is a *real* player rather than another bot. Bot sessions
+    /// are flagged at login (`BotMgr::LoginBot`), and that one flag is what the
+    /// whole framework - including `BotLfgMgr`'s human side - tests for, so a
+    /// session that is not flagged is a person's. That includes the socket-pair
+    /// session the human-side test harness stands up (AGENTS.md, "Testing a
+    /// human-side path without a client").
+    bool IsRealPlayer(Player* player)
+    {
+        return player && player->GetSession() && !player->GetSession()->IsBotSession();
+    }
 }
 
 BotAI::BotAI(Player* player) : PlayerAI(player)
@@ -119,6 +130,7 @@ void BotAI::UpdateAI(uint32 diff)
 
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;
+    //   * Leveling  -> follow the party's real player (below);
     //   * None / no controller yet (raiding/dungeoning/pvping) -> idle.
     //
     // One state overrides the goal: the bot stands inside an instance that its
@@ -159,19 +171,63 @@ void BotAI::UpdateAI(uint32 diff)
         return;
     }
 
+    FollowPartyAnchor();
 }
 
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true))
         return nullptr;
 
+    Player* const anchor = ResolveFollowTarget();
+    if (!anchor || anchor->GetMap() != me->GetMap())
     {
         StopFollow();
         return nullptr;
     }
 
     bool const following = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
+        StartFollow(anchor);
 
+    return anchor;
+}
+
+Player* BotAI::ResolveFollowTarget()
+{
+    Group* group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    ObjectGuid const leaderGuid = group->GetLeaderGUID();
+
+    // The group's leader is the party's anchor whenever it is a real player: the
+    // open-world `.bots goal <bot> leveling` setup and a dungeon party whose human
+    // claimed the leader crown both walk behind that one person.
+    if (leaderGuid != me->GetGUID())
+        if (Player* leader = ObjectAccessor::FindConnectedPlayer(leaderGuid))
+            if (IsRealPlayer(leader))
+                return leader;
+
+    // A *bot* wears the group's crown when nobody claimed it: `LFGQueue`'s
+    // proposal picks its leader among the queue entries that carry
+    // `PLAYER_ROLE_LEADER`, the fill's bots are the ones that do, and a real
+    // client queues without the bit - so a filled party is led by a bot. The crown
+    // is a bookkeeping fact, not a person to walk behind: a bot leader holds its
+    // own position (`BotQuestMgr::HoldsRouteInInstance` freezes the route, and
+    // this layer has nothing else to do), so every bot that chains onto it stands
+    // still with it - the whole party inert and the human it was filled for
+    // alone, which is the live Wailing Caverns run. Walk behind the party's real
+    // player instead; the leader bot asks the same question and gets the same
+    // answer, so it moves as well.
+    for (GroupReference const& reference : group->GetMembers())
+        if (Player* member = reference.GetSource())
+            if (member != me && IsRealPlayer(member))
+                return member;
+
+    // No real player in the party at all (an all-bot dungeon party): its own
+    if (leaderGuid != me->GetGUID())
+        return ObjectAccessor::FindConnectedPlayer(leaderGuid);
+
+    return nullptr;
 }
 
 void BotAI::UpdateInstanceParty()
@@ -179,14 +235,25 @@ void BotAI::UpdateInstanceParty()
     // Who the bot follows is exactly the `Leveling` path's rule, so it is the
 
     // *first* tick in an instance must log the state as it is, including "no
+    // member to follow" - an all-bot party has no human to walk behind, and that
+    // is exactly the case a log has to name.
     if (_instancePartyState != partyState)
     {
         _instancePartyState = partyState;
 
+        {
+            Group* group = me->GetGroup();
+            char const* relation = (group && group->GetLeaderGUID() == anchor->GetGUID())
+                ? "the group leader" : "the party's real player";
+            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {}; following '{}' ({}; guide route held)",
+                me->GetName(), me->GetMapId(), anchor->GetName(), relation);
+        }
         else
         {
             Group* group = me->GetGroup();
             char const* why = !group ? "it is not grouped"
+                : (group->IsLeader(me->GetGUID()) ? "it leads the group itself and the party holds no real player"
+                                                  : "its group has no real player on this map");
             TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} with nobody to follow ({}); holding position, its guide route stays frozen",
                 me->GetName(), me->GetMapId(), why);
         }

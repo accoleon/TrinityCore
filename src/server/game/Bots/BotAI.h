@@ -30,12 +30,20 @@ class Player;
 /// ticked exactly like any other in-world player.
 ///
 /// The current behaviour is deliberately minimal:
+///   * a bot that is a member of a group follows the group's *real* player -
+///     the group leader when it is one, otherwise the first member whose
+///     session is not a bot (an LFG fill is led by one of its bots, and
+///     following that bot would freeze the whole party);
+///   * a bot that is not grouped, is dead, is off-world, or is a bot-led
+///     group's own leader with no real player in the party stays idle;
 ///   * a bot that stands inside an instance its own guide route does not belong
+///     to follows that same target *whatever its goal* (see
 ///     `BotQuestMgr::HoldsRouteInInstance`: the quest controller freezes the
 ///     route there, so following the party is what is left to do).
 ///
 /// The follow target is re-evaluated every tick, so the bot reacts to being
 /// invited/removed from a group, a leader change, the leader logging out, and
+/// the target moving to another map.
 class TC_GAME_API BotAI : public PlayerAI
 {
 public:
@@ -47,9 +55,22 @@ private:
     void StartFollow(Unit* target);
     void StopFollow();
 
+    /// Which player the bot walks behind, or nullptr when there is none. The
+    /// group's leader when it is a real player, else the party's first real
+    Player* ResolveFollowTarget();
+
+    /// Follow `ResolveFollowTarget()` when it is online and on the bot's own
+    /// map. Shared by the `Leveling` goal and by the in-instance party
+    /// behaviour, so both paths keep one definition of "who we follow"; stops
+    /// following in every other case.
+    /// @return the player it follows, or nullptr when there is none on this map.
+    Player* FollowPartyAnchor();
 
     /// Behaviour for a bot that stands inside an instance its guide route does
     /// not belong to (roadmap item 49; `BotQuestMgr::HoldsRouteInInstance` froze
+    /// the route): be a party member. It follows the party's real player whatever
+    /// its goal is, and when there is no member to follow - no group at all, an
+    /// all-bot party's own leader, or a target on another map - it holds where
     void UpdateInstanceParty();
 
     /// General, goal-independent corpse recovery. Returns true while the bot is
@@ -58,6 +79,8 @@ private:
 
     ObjectGuid _followTarget;
     bool _following = false;
+    /// What the last in-instance tick logged: -1 nothing yet, 0 no member to
+    /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.
     int8 _instancePartyState = -1;
     /// Start of the current death/ghost recovery, 0 when alive.
