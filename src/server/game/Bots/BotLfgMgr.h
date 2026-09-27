@@ -259,6 +259,73 @@ public:
     /// first, and this is the one definition of who that is.
     bool IsPartyTank(Player const* member) const;
 
+    /// Whether `bot`'s level makes it a legitimate member of a party running
+    /// `dungeonId` for `human` (roadmap item 129). Two gates, and the reason is
+    /// always spelled out for the plan's `passed:` lines:
+    ///
+    ///  * the dungeon's own level band, resolved the way the finder's join gate
+    ///    resolves it (`DB2Manager::GetContentTuningData` of the dungeon's
+    ///    `ContentTuningID`, with the candidate's own Chromie Time conditional
+    ///    flags) - the same `[MinLevel..MaxLevel]` `LFGMgr::GetLockedDungeons`
+    ///    refuses a join with, so a candidate this refuses could never have
+    ///    queued the dungeon in the first place;
+    ///  * `Bot.Dungeon.MaxLevelDelta` levels *above the waiting human*. The
+    ///    instance's content is scaled to the party, so a bot ten levels above
+    ///    the human is not a valid Dungeon Finder match even when the dungeon's
+    ///    own band (a leveling dungeon's band can span 15..70) admits it. The
+    ///    bound is one-sided on purpose: a bot below the human is scaled up by
+    ///    the content, exactly like a retail LFG member, and only the ones above
+    ///    trivialize (or, if they lead, endanger) the run.
+    bool CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const;
+
+    /// Re-validate a real player's LFG dungeon claim the way
+    /// `CheckStuckDungeonState` re-validates a bot's (roadmap item 129): a
+    /// `LFG_STATE_DUNGEON` / `LFG_STATE_FINISHED_DUNGEON` that the core's own
+    /// `inLfgDungeonMap` test contradicts, while the player is in **no** LFG
+    /// group (they left the run), held for `Bot.Dungeon.StuckSeconds`, is
+    /// cleared - and the deserter/random-cooldown auras of that vanished run
+    /// with it, because the finder refuses a join while they are up and the run
+    /// they were earned from no longer exists. Without it a player who left a
+    /// run whose teardown did not run is shown a dungeon group by their own
+    /// client and is invisible to the fill - the live case this fixes.
+    void CheckStuckHumanState(Player* human);
+
+    /// Watch the LFG dungeon runs real players are in and react when one of them
+    /// loses its human (roadmap item 129). Two shapes:
+    ///
+    ///  * a tracked run whose human left the group (or the world): with
+    ///    `Bot.Dungeon.QueueWithoutPlayer` the bots left behind re-queue in the
+    ///    finder to find the roles the party is missing, or they leave the run
+    ///    too - through the core's own roll-out and with the deserter debuff
+    ///    removed, so they are immediately available to another fill;
+    ///  * with `QueueWithoutPlayer = 0` (bots only dungeon to fill a human), any
+    ///    dungeon run whose members are **all** bots is by definition one whose
+  ///    human is gone - including one resurrected from a persisted `lfg_data`
+  ///    row before this process ever saw the human - so it is abandoned the same
+  ///    way. This is the stateless half, and what frees a bot pinned in an
+  ///    abandoned run (which `CheckStuckDungeonState` cannot see: its claim is
+  ///    backed by the map it is standing on).
+    void CheckHumanDungeonRuns();
+
+    /// Drop the assignments of bots that are no longer in the finder at all, so a
+    /// bot that left a run stops being counted as covering a slot (and stops
+    /// showing a `wait fill` marker it no longer holds) - the state that made a
+    /// group one member short look already filled.
+    void PruneStaleAssignments();
+
+private:
+    /// Apply `Bot.Dungeon.QueueWithoutPlayer` to a dungeon run that has lost its
+    /// human: re-queue it (`RequeueDungeonRun`), or take the bots out of it
+    /// (`LeaveDungeonRun`) when the re-queue is not what the config asks for or
+    /// the finder refuses it. `humanName` is empty for the stateless all-bot case.
+    void ResolveHeadlessDungeonRun(Group* group, std::string const& humanName, uint32 dungeonId,
+        std::vector<ObjectGuid> const& bots, std::string const& why);
+    /// Re-queue an existing LFG dungeon group for its own dungeon through
+    /// `LFGMgr::JoinLfg`'s group branch (the only path that starts a role check
+    /// for a whole party), so the finder looks for the roles the party is
+    /// missing. False when the finder refused the join.
+    bool RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<ObjectGuid> const& bots);
+
 private:
     BotLfgMgr() = default;
     ~BotLfgMgr() = default;
@@ -342,6 +409,15 @@ private:
         uint32 RestoreEraRecordId = 0;
     };
 
+    /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
+    /// it: the human it belongs to, and the dungeon the run was for.
+    struct HumanDungeonGroup
+    {
+        ObjectGuid HumanGuid;
+        std::string HumanName;
+        uint32 DungeonId = 0;
+    };
+
     /// The fill running for one waiting human.
     struct HumanFill
     {
@@ -421,6 +497,14 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+    /// The LFG dungeon runs real players are in, group guid -> the human (roadmap
+    /// item 129). Refreshed from the live sessions on every human sweep; an entry
+    /// is dropped once its run is gone and acted on once its human has left it.
+    std::map<ObjectGuid, HumanDungeonGroup> _humanDungeonGroups;
+    /// When the watchdog first saw a *player's* dungeon claim contradicted by
+    /// their own map and group (`CheckStuckHumanState`); absent while the claim
+    /// and the world agree.
+    std::map<ObjectGuid, uint32> _staleHumanDungeonSinceMs;
     /// The last "this wait cannot be filled" reason logged for a waiting player, so a
     /// sweep that keeps re-planning an unfillable wait names the reason once instead
     /// of every attempt. Keyed by the waiting player; cleared as soon as a fill for

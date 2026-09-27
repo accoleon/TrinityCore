@@ -21,6 +21,8 @@
 #include "Group.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
 #include <sstream>
 
 namespace lfg
@@ -550,16 +552,41 @@ LfgCompatibility LFGQueue::CheckCompatibility(GuidList check)
     proposal.dungeonId = Trinity::Containers::SelectRandomContainerElement(proposalDungeons);
 
     bool leader = false;
+
+    // Between two candidates for the proposal's leadership the *real player* wins,
+    // and only two of a kind still go to the coin toss. A party assembled to fill a
+    // human's queue is led by that human even when a bot also declared the leader
+    // role (a fill's bots used to declare it, and the group's leader then came out
+    // of `urand` - live 2026-09-27: three runs, the human led one and a bot led two,
+    // and a bot-led instance is scaled to the bot, not to the player). The leader
+    // role of an LFG group also drives who may re-queue and who `MakeNewGroup`
+    // creates the group with, so this is the one place it can be decided.
+    auto prefersCandidate = [](ObjectGuid candidate, ObjectGuid current) -> bool
+    {
+        Player* candidatePlayer = ObjectAccessor::FindConnectedPlayer(candidate);
+        Player* currentPlayer = ObjectAccessor::FindConnectedPlayer(current);
+
+        bool const candidateIsBot = !candidatePlayer || !candidatePlayer->GetSession()
+            || candidatePlayer->GetSession()->IsBotSession();
+        bool const currentIsBot = !currentPlayer || !currentPlayer->GetSession()
+            || currentPlayer->GetSession()->IsBotSession();
+
+        if (candidateIsBot != currentIsBot)
+            return !candidateIsBot;
+
+        return urand(0, 1) != 0;
+    };
+
     for (LfgRolesMap::const_iterator itRoles = proposalRoles.begin(); itRoles != proposalRoles.end(); ++itRoles)
     {
         // Assing new leader
         if (itRoles->second & PLAYER_ROLE_LEADER)
         {
-            if (!leader || !proposal.leader || urand(0, 1))
+            if (!leader || !proposal.leader || prefersCandidate(itRoles->first, proposal.leader))
                 proposal.leader = itRoles->first;
             leader = true;
         }
-        else if (!leader && (!proposal.leader || urand(0, 1)))
+        else if (!leader && (!proposal.leader || prefersCandidate(itRoles->first, proposal.leader)))
             proposal.leader = itRoles->first;
 
         // Assing player data and roles

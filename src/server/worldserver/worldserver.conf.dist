@@ -5216,13 +5216,41 @@ Bot.ChromieTime.Expansion = "df"
 #        cleared: a bot-only LFG group in that state is disbanded through the core's
 #        own path, and any other bot is only taken out of the finder. 0 clears the
 #        contradiction as soon as it is seen.
+#
+#        The same grace covers a *real player's* contradicted dungeon claim, which
+#        is what the player's own client reads: a player whose LFG state says
+#        DUNGEON while they are in no LFG group and on a map that is not that
+#        dungeon's (the run's teardown never ran - only `Group::Disband` deletes a
+#        `lfg_data` row) has that state cleared, and the deserter aura
+#        (LFG_SPELL_DUNGEON_DESERTER) and random-dungeon cooldown
+#        (LFG_SPELL_DUNGEON_COOLDOWN) of the run that state claims are removed with
+#        it - the finder refuses a join while either is up, so without them the
+#        player is not queueable again and the fill cannot see them.
 #        Default:     60
+#
+#    Bot.Dungeon.MaxLevelDelta
+#        How many levels above the *waiting human* a fill candidate may be before
+#        it is passed over. The dungeon's own level band
+#        (LFGDungeons.db2's ContentTuningID -> ContentTuning.db2
+#        MinLevel..MaxLevel, the very band LFGMgr::GetLockedDungeons refuses a
+#        join with) is always required; this is the tighter bound for the party
+#        itself, because the instance's content is scaled to the party and a bot
+#        several levels above the human is not a valid Dungeon Finder match even
+#        though a leveling dungeon's band can span dozens of levels. The bound is
+#        one-sided on purpose: a bot *below* the human is scaled up by the content
+#        the way any retail LFG member is, and only the ones above trivialize the
+#        run for the human - or, when they lead it, put them in content scaled to
+#        the bot instead of to the player. Refused candidates are named with their
+#        reason in `.bots dungeon status` / `plan` (`passed:` lines). A negative
+#        value turns the bound off; the dungeon's own band is checked regardless.
+#        Default:     3
 #
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
 Bot.Dungeon.PartySize = 5
 Bot.Dungeon.StuckSeconds = 60
+Bot.Dungeon.MaxLevelDelta = 3
 
 
 Bot.AutoRepair.Enabled = 1
