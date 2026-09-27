@@ -25,7 +25,18 @@
 
 static BossBoundaryData const boundaries =
 {
-    { DATA_LEYMOR, new CircleBoundary(Position(-5129.39f, 1253.30f), 75.0f) }
+    // CircleBoundary is a *3D* check (CircleBoundary::IsWithinBoundaryArea
+    // compares Position::GetExactDistSq against the squared radius), so the
+    // centre must carry the room's Z. Leymor's arena sits at z ~= 555.6; with
+    // the centre left at z = 0 every possible target was ~555 yd away in Z
+    // alone - far outside a 75 yd circle. That made BossAI::CanAIAttack()
+    // false for everyone, so ThreatReference::ShouldBeOffline() marked the
+    // boss's threat references OFFLINE: it never selected a victim, never
+    // became engaged (CreatureAI::_isEngaged stayed false, so UpdateAI bailed
+    // before its events and Creature::Update regenerated it to full health
+    // every tick) and never reached Creature::SelectVictim, which is where the
+    // evade would have come from - the reported "completely passive Leymor".
+    { DATA_LEYMOR, new CircleBoundary(Position(-5129.39f, 1253.30f, 555.59f), 75.0f) }
 };
 
 static constexpr ObjectData creatureData[] =
