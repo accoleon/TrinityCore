@@ -894,6 +894,16 @@ private:
     /// trigger is usable, so the caller credits the objective at that point.
     bool AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId);
 
+    /// Whether any step of \a questId on the route is one the controller can
+    /// actually *act* on: a kill/mob/collect/use/cast/click step of its own (those
+    /// resolve their own target from the world), an `objective`/`complete` step of
+    /// its own that names a coordinate, an NPC, a gameobject or an item, or a
+    /// `click` step inside the quest's own block that the compiler could not bind
+    /// to it (the gameobject-delivered objective). False means the quest's steps
+    /// are hint rows with nothing to walk to and nothing to interact with, which
+    /// `DoHint` can only advance past - see `PROBLEM_OBJECTIVE_STEP_UNACTIONABLE`.
+    bool QuestHasActionableStep(State const& state, uint32 questId) const;
+
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
     /// the quest. Bounded by MAX_QUEST_RETRIES. True whenever the cursor moved -
