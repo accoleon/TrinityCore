@@ -4788,6 +4788,34 @@ Bot.Questing.MaxEngageTargets = 1
 Bot.Questing.EngageDensityRadius = 40.0
 
 #
+#    Bot.Questing.MaxEngageCamp
+#        Description: Roadmap item 126. How many *living, attackable* creatures may
+#                     stand within `Bot.Questing.EngageDensityRadius` of a spot for
+#                     the bot to open a fight there - the whole camp, whatever entry
+#                     it is, not only the step's own spawn table. This is the other
+#                     half of the item-107 gate: `Bot.Questing.MaxEngageTargets`
+#                     counts the step's *own* entries at their spawn points and its
+#                     own conf text has said since item 107 that "a camp's other mobs
+#                     ... are not counted". Measured live over 4 h 13 min (264 death
+#                     give-ups): 76 % of those windows had at least one attacking
+#                     entry the spawn table never counted, 13 % of the named attackers
+#                     had no spawn of their own entry within 100 yd of the bot
+#                     (a patrolling or still-chasing mob), and only 2.8 % of the
+#                     attacker entries were elite - so the deaths are ordinary local
+#                     camps, not an elite or level problem. Critters and totems are
+#                     not camp (they never join a fight). Countered per spot: the
+#                     living count is the tie-breaker among the statically least
+#                     crowded walk targets, and a spot over the limit is not opened
+#                     until the honest fallback takes the fight anyway (refusing
+#                     forever would stall the step). 2 refuses a fight of three or
+#                     more (62 % of the measured death windows); 1 refuses a fight
+#                     of two or more (90 %); 0 turns the measurement off, which is
+#                     the "exactly as before item 126" control.
+#        Default:     2
+
+Bot.Questing.MaxEngageCamp = 2
+
+#
 #    Bot.Retreat.Enabled
 #        Description: Roadmap item 106. Enable the pack retreat: a questing bot
 #                     whose fight is going badly abandons it - it walks out of

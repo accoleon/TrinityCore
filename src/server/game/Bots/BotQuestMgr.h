@@ -269,6 +269,14 @@ private:
         float EngageHoldDistance = 0.0f;
         uint32 EngageHoldCount = 0;
 
+        // The step and target entry the honest fallback (`takes the pack fight`) was
+        // last logged for (roadmap item 126). The controller re-decides the engagement
+        // every tick, so without this the fallback line repeats for as long as the bot
+        // stands in a camp with nowhere better to walk: 4 780 of the 5 341 fallback
+        // lines in the item-126 measurement window came from one bot on one step.
+        uint32 EngageFallbackStep = 0;
+        uint32 EngageFallbackEntry = 0;
+
         // How many times the current step has killed the bot (roadmap item 90).
         // The corpse-recovery layer (`BotAI::HandleCorpseRecovery`) revives a dead
         // or ghost bot at full health a few seconds later, so a step whose content
@@ -1082,6 +1090,22 @@ private:
     /// the gate off, which is the "exactly as before item 107" control.
     ///
     /// Returns true while the caller must not engage (the bot is walking to, or
+    /// waiting at, the least crowded spot); false when the fight is opened here:
+    /// the target is within the limit, there is no less crowded spot to walk to
+    /// (the honest fallback - every spot is in a camp, so refusing forever would
+    /// stall the step), or the wait at the least crowded spot has spent its budget
+    /// with the spot still empty. \a pick is what the step's own search chose for
+    /// this target (empty when the target came from the step's cache); it only
+    /// feeds the log line that names the score.
+    ///
+    /// Roadmap item 126 completes the measurement: the spawn-table score is the
+    /// *floor* of a camp (it counts the step's own entries at their spawn points),
+    /// so with `Bot.Questing.MaxEngageCamp` on the living, attackable creatures
+    /// around a spot are counted too - the step's own entries and every foreign camp
+    /// mob, the patrollers and the stragglers the spawn table cannot see. Both
+    /// limits have to hold for a spot to be opened on, and the walk target is the
+    /// statically least crowded spot whose *living* neighbourhood is emptiest.
+    /// `Bot.Questing.MaxEngageCamp = 0` is the pre-item-126 gate.
     bool HoldOffPackedFight(Player* bot, State& state, Creature* target, std::vector<uint32> const& entries,
         EngagePick const& pick);
 
