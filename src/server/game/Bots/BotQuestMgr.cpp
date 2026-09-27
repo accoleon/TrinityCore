@@ -412,6 +412,26 @@ namespace
     // leaving the step's own area, which is a different decision (route selection),
     // so the hold is not started and the step behaves as it did before.
     constexpr float BOT_ENGAGE_HOLD_SEARCH_RANGE = 250.0f;
+    // --- The camp measurement (roadmap item 126) ----------------------------
+    // The spawn-table score above is the *floor* of a camp: it counts the step's
+    // own entries at their spawn points, and the conf block has said since item
+    // 107 that "a camp's other mobs (an entry the step does not target) are not
+    // counted". Item 126 measured what that blind spot costs on the live fleet
+    // (4 h 13 min, 264 death give-ups): **76 %** of them had at least one
+    // attacking entry the step never counted, 13 % of the named attackers had no
+    // spawn of their own entry within 100 yd of the bot, and only 2.8 % of the
+    // attacker entries were elite - so the deaths are ordinary local camps, not
+    // an elite problem and not a level gap. The fight's real size is therefore
+    // read from the world (`CountNearbyHostiles`) when the decision is made:
+    // the living, attackable creatures around the spot, whatever their entry.
+    // 0 turns the measurement off, which is the "exactly as before item 126"
+    // control (the pre-126 spawn-table-only gate).
+    constexpr uint32 BOT_MAX_ENGAGE_CAMP = 2;
+    // How many candidate spawns the destination search measures live. The static
+    // score orders them, so the best few of a camp are probed and the emptiest
+    // living neighbourhood among them wins; an unbounded probe would visit the
+    // grid once per spawn of every entry in the step's search range.
+    constexpr std::size_t BOT_ENGAGE_CAMP_PROBES = 8;
     // How long the bot waits at the least crowded spawn before taking the only
     // fight there is. A hold whose spawn stays empty (the creature is dead or
     // despawned) must end, and the step's own watchdog is far too coarse for it.
@@ -499,6 +519,56 @@ namespace
         return count;
     }
 
+    /// Roadmap item 126: the living creatures that would join a fight opened at
+    /// (x, y) - the same question the rotation's AoE gate asks of a victim
+    /// (`CountNearbyEnemies`, BotRotationMgr.cpp), asked of a *place*.
+    ///
+    /// Why the spawn-table score is not enough: it sees only the step's own entries
+    /// and only where they were placed. A patrolling cat, a mob that wandered, or one
+    /// still chasing the bot from an earlier step stands nowhere near a spawn point of
+    /// its entry, and a camp's other mobs are not in `entries` at all. Item 126
+    /// measured the cost on the live fleet: of 264 death give-ups, 76 % had at least
+    /// one attacking entry the step's spawn table never counted and 13 % of the named
+    /// attackers had no spawn of their entry within 100 yd of the bot.
+    ///
+    /// A critter or a totem never joins a fight, so it is not camp; everything the bot
+    /// could actually attack is.
+    uint32 CountNearbyHostiles(Player* bot, float x, float y, float radius)
+    {
+        struct CampCheck
+        {
+            Player* Bot;
+            float X;
+            float Y;
+            float RadiusSq;
+
+            bool operator()(Unit* unit) const
+            {
+                Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                if (!creature || !creature->IsAlive())
+                    return false;
+
+                float const dx = creature->GetPositionX() - X;
+                float const dy = creature->GetPositionY() - Y;
+                if (dx * dx + dy * dy > RadiusSq)
+                    return false;
+
+                if (CreatureTemplate const* const info = creature->GetCreatureTemplate())
+                    if (info->type == CREATURE_TYPE_CRITTER || info->type == CREATURE_TYPE_TOTEM
+                        || info->type == CREATURE_TYPE_NON_COMBAT_PET)
+                        return false;
+
+                return Bot->IsValidAttackTarget(creature);
+            }
+        } check{ bot, x, y, radius * radius };
+
+        std::vector<Unit*> units;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
+        Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius);
+
+        return uint32(units.size());
+    }
+
     /// The gate's threshold from the config: 0 turns the whole gate off.
     uint32 GetMaxEngageTargets()
     {
@@ -509,6 +579,15 @@ namespace
     float GetEngageDensityRadius()
     {
         return std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Questing.EngageDensityRadius", BOT_ENGAGE_DENSITY_RADIUS));
+    }
+
+    /// Roadmap item 126: how many living, attackable creatures the fight opened on a
+    /// spot may draw around it, whatever their entry (the spawn-table score above is
+    /// entry-scoped and therefore a floor). 0 turns the measurement off, leaving the
+    /// pre-item-126 spawn-table-only gate - the A/B's control.
+    uint32 GetMaxEngageCamp()
+    {
+        return uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.MaxEngageCamp", int32(BOT_MAX_ENGAGE_CAMP))));
     }
 
     /// The creature of \a entries the step should open on (roadmap item 107, route 1).
@@ -8898,6 +8977,7 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     EngagePick const& pick)
 {
     uint32 const maxTargets = GetMaxEngageTargets();
+    uint32 const maxCamp = GetMaxEngageCamp();
 
     // The gate is off, the caller handed nothing to fight, or the objective has no
     // entries to score (`step.NpcId` 0 with no spawned kill target): the step behaves
@@ -8915,13 +8995,27 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     float const radius = GetEngageDensityRadius();
     uint32 const here = CountNearbySpawns(bot->GetMapId(), target->GetPositionX(),
         target->GetPositionY(), entries, radius);
+    // The living camp around the target (roadmap item 126): the spawn-table score above
+    // counts the step's own entries only, and a spawn that is empty or foreign is what
+    // the live fleet actually dies to. Only measured when the camp limit is on, so the
+    // control (`Bot.Questing.MaxEngageCamp = 0`) costs exactly the pre-126 work.
+    uint32 const hereCamp = maxCamp
+        ? CountNearbyHostiles(bot, target->GetPositionX(), target->GetPositionY(), radius)
+        : 0;
+    bool const campOver = maxCamp && hereCamp > maxCamp;
 
+    // This target stands among few enough creatures to be fought where it is - few
+    // enough of the step's own spawns *and*, when the camp is measured, few enough
+    // living ones of any entry: either way the fight is opened here.
+    if (here <= maxTargets && !campOver)
     {
         if (state.EngageHoldActive)
         {
             state.EngageHoldActive = false;
+            TC_LOG_INFO("bots", "Bot '{}' opens the fight it held off at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) and {} living creature(s) (limit {})",
                 bot->GetName(), state.Step,
                 state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
+                target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp);
         }
         else if (pick.Candidates > 1 && here < pick.NearestNeighbours)
         {
@@ -8944,12 +9038,18 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
         uint32 const now = getMSTime();
 
         // The least crowded spawn did not deliver a fightable creature (its creature
+        // is dead, despawned or out of phase), or its living camp did not clear, and the
+        // budget is spent: the step takes the fight it can reach instead of waiting
+        // forever. The step is then exactly the pre-item-107 step plus the retreat, and
+        // its watchdog still bounds it.
         if (now - state.EngageHoldStartMs >= BOT_ENGAGE_HOLD_MAX_MS)
         {
             state.EngageHoldActive = false;
+            TC_LOG_INFO("bots", "Bot '{}' ends the hold-off at guide step {} ({}): the least crowded spot of the step's targets stayed without a fightable creature for {:.0f} s, so the fight is taken here ('{}', entry {}, {} spawn(s) of the step's targets and {} living creature(s) within {:.0f} yd, limit {} / {})",
                 bot->GetName(), state.Step,
                 state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
                 float(now - state.EngageHoldStartMs) / 1000.0f, target->GetName(), target->GetEntry(),
+                here, hereCamp, radius, maxTargets, maxCamp);
             return false;
         }
 
@@ -8973,6 +9073,20 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     }
 
     // --- Should a hold start? -----------------------------------------------
+    // Score every spawn of the step's target entries on this map within the walk this
+    // step is allowed: the static score orders them, and - when the camp is measured -
+    // the emptiest *living* neighbourhood among the best few wins.
+    struct CampSpot
+    {
+        float X;
+        float Y;
+        float Z;
+        float Distance;
+        uint32 Neighbours;
+        uint32 Camp;        // 0 when the camp was not measured
+    };
+
+    std::vector<CampSpot> spots;
 
     for (uint32 entry : entries)
         for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
@@ -8984,14 +9098,60 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
             if (distance > BOT_ENGAGE_HOLD_SEARCH_RANGE)
                 continue;
 
+            spots.push_back({ spawn.X, spawn.Y, spawn.Z, distance,
+                CountNearbySpawns(spawn.Map, spawn.X, spawn.Y, entries, radius), 0 });
         }
 
     // No spawn of these entries in the world DB (a spawn-less objective, a phase the
     // table does not carry): there is nothing to score, so the engagement is left
     // exactly as the caller chose it.
+    if (spots.empty())
         return false;
 
+    std::stable_sort(spots.begin(), spots.end(), [](CampSpot const& left, CampSpot const& right)
     {
+        if (left.Neighbours != right.Neighbours)
+            return left.Neighbours < right.Neighbours;
+        return left.Distance < right.Distance;
+    });
+
+    // The living camp is measured for the statically best few (the walk is bounded, and
+    // an unbounded probe would visit the grid once per spawn of every entry in range).
+    std::size_t bestIndex = 0;
+    if (maxCamp)
+    {
+        std::size_t const probes = std::min<std::size_t>(spots.size(), BOT_ENGAGE_CAMP_PROBES);
+        for (std::size_t i = 0; i < probes; ++i)
+            spots[i].Camp = CountNearbyHostiles(bot, spots[i].X, spots[i].Y, radius);
+
+        for (std::size_t i = 1; i < probes; ++i)
+            if (spots[i].Camp < spots[bestIndex].Camp)
+                bestIndex = i;
+    }
+
+    CampSpot const& best = spots[bestIndex];
+
+    // Every spot the step can reach is itself in a camp - by the spawn table, or in the
+    // world: there is nowhere better to stand, so walking somewhere else would only
+    // trade this fight for the same one. That is the honest fallback - the step is
+    // otherwise unachievable, the bot fights the least crowded target the caller found,
+    // and the retreat still runs on top of it. Logged once per step and target entry:
+    // the controller re-decides every tick, and a camp with no better spot logged every
+    // tick is what buried every other line in the item-126 measurement window (4 780 of
+    // 5 341 fallback lines in 4 h came from one bot on one step).
+    bool const packed = best.Neighbours > maxTargets || (maxCamp && best.Camp > maxCamp);
+    if (packed)
+    {
+        if (state.EngageFallbackStep != state.Step || state.EngageFallbackEntry != target->GetEntry())
+        {
+            state.EngageFallbackStep = state.Step;
+            state.EngageFallbackEntry = target->GetEntry();
+            TC_LOG_INFO("bots", "Bot '{}' takes the pack fight at guide step {} ({}): every spawn of the step's targets within {:.0f} yd is in a camp (least crowded one has {} spawn(s) of the step's targets and {} living creature(s) within {:.0f} yd, limit {} / {}), so '{}' (entry {}, {} spawn(s), {} living within {:.0f} yd) is engaged",
+                bot->GetName(), state.Step,
+                state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
+                float(BOT_ENGAGE_HOLD_SEARCH_RANGE), best.Neighbours, best.Camp, radius, maxTargets, maxCamp,
+                target->GetName(), target->GetEntry(), here, hereCamp, radius);
+        }
         return false;
     }
 
@@ -9003,9 +9163,29 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     state.EngageHoldStartMs = getMSTime();
     state.EngageHoldMoveMs = 0;
     state.EngageHoldDistance = 0.0f;
+    state.EngageHoldX = best.X;
+    state.EngageHoldY = best.Y;
+    state.EngageHoldZ = best.Z;
     ++state.EngageHoldCount;
     state.AttackTarget.Clear();
+    MoveTo(bot, state, best.X, best.Y, best.Z);
 
+    // The refusal that did not exist before item 126: the target itself stood alone by
+    // the spawn table (`here <= maxTargets`) and only the living camp refused it - the
+    // shape of the 76 % of measured death windows whose extra attackers the step never
+    // counted. Logged every time the hold starts (bounded by the step's own budget).
+    if (here <= maxTargets)
+        TC_LOG_INFO("bots", "Bot '{}' holds off the camp at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) but {} living creature(s) (limit {}), so the fight is not opened; walking to the least crowded living spot of the same targets ({} spawn(s), {} living within {:.0f} yd) {:.0f} yd away, hold {} of this step",
+            bot->GetName(), state.Step,
+            state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
+            target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp,
+            best.Neighbours, best.Camp, radius, best.Distance, state.EngageHoldCount);
+    else
+        TC_LOG_INFO("bots", "Bot '{}' holds off the pack at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) and {} living creature(s) (limit {}), so the fight is not opened; walking to the least crowded spawn of the same targets ({} spawn(s), {} living within {:.0f} yd) {:.0f} yd away, hold {} of this step",
+            bot->GetName(), state.Step,
+            state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
+            target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp,
+            best.Neighbours, best.Camp, radius, best.Distance, state.EngageHoldCount);
 
     return true;
 }
