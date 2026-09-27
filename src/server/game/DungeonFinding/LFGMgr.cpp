@@ -745,7 +745,18 @@ void LFGMgr::LeaveLfg(ObjectGuid guid, bool disconnected)
         case LFG_STATE_DUNGEON:
         case LFG_STATE_FINISHED_DUNGEON:
             if (guid != gguid && !disconnected) // Player
+            {
                 SetState(guid, LFG_STATE_NONE);
+                // The client has to be *told* the wait is gone, or its Dungeon
+                // Finder frame keeps drawing a queue it can no longer leave: it
+                // only tears that down on `LFG_UPDATETYPE_REMOVED_FROM_QUEUE`, which
+                // the queue/rolecheck/proposal branches above send and this one did
+                // not. Live 2026-09-27, after leaving a run whose teardown never ran
+                // (the state survived on the player): "despite leaving the dungeon
+                // group it still shows me queued, but the `leave queue` button is
+                // disabled for me" - only a relog cleared it.
+                SendLfgUpdateStatus(guid, LfgUpdateData(LFG_UPDATETYPE_REMOVED_FROM_QUEUE), false);
+            }
             break;
     }
 }
@@ -1575,10 +1586,37 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // refused the same way and pressing the eye again can never succeed, so leaving the member in a
         // group it cannot enter is exactly the wedge roadmap item 92 reports - the client draws an instance
         // group it never reached, and the finder will not touch a member its state still calls "in dungeon".
+        // ... but only when the refusal really leaves the member outside a run it
+        // is part of. Two refusals do not:
+        //  * the member already stands on the run's own map and difficulty - the
+        //    state this teleport exists to reach. A member that logged in where it
+        //    was saved (inside the instance) is refused the teleport to the
+        //    entrance it is standing on, and rolling *that* out of the group
+        //    removes a member that is already where the run wants it;
+        //  * a far teleport is still in flight (`TeleportTo` refuses a second one
+        //    while `WaitingForSuspendTokenResponse` / `WaitingForWorldPortAck`
+        //    hold) - the acknowledgement the member's own path is waiting for
+        //    lands on its next tick (`BotMgr::AcknowledgeTeleport`).
+        // Live 2026-09-27: a bot that had just accepted proposal 2 was refused
+        // ("teleport state 3 ... Result: 6") and rolled out of the group, leaving
+        // the run one short ("1 of the bots Everard left the instance group
+        // immediately as the others joined").
+        bool const teleportWasPending = player->GetTeleportState() != TeleportState::NotTeleporting;
+        if (teleportWasPending)
+            player->SetTeleportState(TeleportState::NotTeleporting);
+
+        bool const alreadyInRun = sLFGMgr->inLfgDungeonMap(player->GetGUID(), player->GetMapId(),
+            player->GetMap()->GetDifficultyID());
+
+        if ((player->GetSession()->IsBotSession() || entryRefused) && !alreadyInRun && !teleportWasPending)
         {
             TC_LOG_DEBUG("lfg.teleport", "Rolling {} out of the group so it can be queued again.", player->GetName());
             Player::RemoveFromGroup(group, player->GetGUID(), GROUP_REMOVEMETHOD_DEFAULT);
         }
+        else if (alreadyInRun || teleportWasPending)
+            TC_LOG_DEBUG("lfg.teleport", "Keeping {} in the group of dungeon {}: it already stands on the run's map {} "
+                "({}) and/or its teleport was still in flight ({}), so the refused teleport stranded nothing.",
+                player->GetName(), dungeon->id, player->GetMapId(), alreadyInRun, teleportWasPending);
     }
 
     TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported in to map {} "

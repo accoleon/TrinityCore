@@ -21,6 +21,7 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
+#include "GroupMgr.h"
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
@@ -59,6 +60,14 @@ namespace
     /// sooner only floods the log; the backoff also lets the party seat a
     /// replacement instead of stalling on a member that can never queue.
     constexpr uint32 BOT_LFG_REFUSED_BACKOFF_MS = 60 * 1000;
+
+    /// `Bot.Dungeon.MaxLevelDelta`'s default: how many levels above the waiting
+    /// human a candidate may be before the fill passes it over (roadmap item 129).
+    /// The same number the questing side refuses a target above the bot with
+    /// (`Bot.Questing.MaxTargetLevelDelta`): one framework answer to "how far
+    /// above is too far". `-1` (or any negative) turns the gate off; the
+    /// dungeon's own content-tuning band is checked regardless.
+    constexpr int32 BOT_LFG_MAX_LEVEL_DELTA = 3;
 
     /// The composition a 5-man dungeon needs (`LFG_TANKS_NEEDED` /
     /// `LFG_HEALERS_NEEDED`); the remaining party slots are damage.
@@ -669,6 +678,316 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
         bot->GetPositionZ(), stuckSeconds);
 }
 
+bool BotLfgMgr::CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const
+{
+}
+
+void BotLfgMgr::CheckStuckHumanState(Player* human)
+{
+    ObjectGuid const guid = human->GetGUID();
+    uint8 const state = uint8(sLFGMgr->GetState(guid));
+
+    // Only the two states that claim the player is inside a run of the finder's
+    // making. Every other state is transient by construction.
+    if (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON)
+    {
+        _staleHumanDungeonSinceMs.erase(guid);
+        return;
+    }
+
+    // A player still *in* their LFG group keeps a claim the map may not back (they
+    // stepped out of the instance to repair, a wing's exit, a summon): that is a
+    // live run and none of this manager's business. The claim this clears is the
+    // one whose run is gone - no LFG group at all - which the core's own
+    // `LFGMgr::inLfgDungeonMap` then answers "not this dungeon" for.
+    if (!sLFGMgr->GetGroup(guid).IsEmpty()
+        || sLFGMgr->inLfgDungeonMap(guid, human->GetMap()->GetId(), human->GetMap()->GetDifficultyID()))
+    {
+        _staleHumanDungeonSinceMs.erase(guid);
+        return;
+    }
+
+    uint32 const stuckSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.StuckSeconds", 60), 0, 86400));
+    uint32 const graceMs = stuckSeconds * 1000;
+    uint32 const now = getMSTime();
+
+    std::map<ObjectGuid, uint32>::iterator since = _staleHumanDungeonSinceMs.find(guid);
+    if (since == _staleHumanDungeonSinceMs.end())
+    {
+        _staleHumanDungeonSinceMs[guid] = now;
+        lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
+        TC_LOG_INFO("bots", "Player '{}' is in LFG state {} (dungeon {}) but is on map {} and in no LFG group: watching "
+            "the claim for {} s before it is cleared - it is the finder's record of a run whose teardown never ran (only "
+            "`Group::Disband` deletes a `lfg_data` row).", human->GetName(), LfgStateName(state),
+            selected.empty() ? 0 : *selected.begin(), human->GetMapId(), stuckSeconds);
+        return;
+    }
+
+    if (getMSTimeDiff(since->second, now) < graceMs)
+        return;
+
+    _staleHumanDungeonSinceMs.erase(guid);
+
+    bool const hadDeserter = human->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER);
+    bool const hadCooldown = human->HasAura(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+    lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
+
+    sLFGMgr->LeaveLfg(guid);
+    // The auras of that vanished run go with it. They are the *reason* a cleared
+    // claim alone would not make the player queueable: `LFGMgr::JoinLfg` refuses a
+    // join while the deserter is up (`LFG_JOIN_DESERTER_PLAYER`) or, for a random
+    // dungeon, while the cooldown is (`LFG_JOIN_RANDOM_COOLDOWN_PLAYER`) - the
+    // hand `.unaura` the live report needed.
+    human->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
+    human->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+
+    TC_LOG_INFO("bots", "Player '{}' left the finder: their LFG state said {} (dungeon {}) while they stand on map {} and "
+        "are in no LFG group, so the run that state claims does not exist. Deserter aura: {} -> removed, random-dungeon "
+        "cooldown: {} -> removed; the player is queueable again and the fill can see them. Bot.Dungeon.StuckSeconds = {}.",
+        human->GetName(), LfgStateName(state), selected.empty() ? 0 : *selected.begin(), human->GetMapId(),
+        hadDeserter ? "yes" : "no", hadCooldown ? "yes" : "no", stuckSeconds);
+}
+
+void BotLfgMgr::PruneStaleAssignments()
+{
+    for (std::map<ObjectGuid, Assignment>::iterator it = _assignment.begin(); it != _assignment.end();)
+    {
+        ObjectGuid const guid = it->first;
+        Player* bot = ObjectAccessor::FindConnectedPlayer(guid);
+
+        // The same three questions `RestoreEraAfterLfg` asks before it puts a
+        // timeline back: the finder holds no state for the bot, it is in no group,
+        // and its queue entry is gone. A bot in that shape is not queued *for*
+        // anything any more, so the slot it was seated in has to read as open
+        // again - a departed bot whose assignment survived made a party one member
+        // short look already covered ("no bot keeps a wait fill marker for a group
+        // it is not in").
+        if (bot && sLFGMgr->GetState(guid) == lfg::LFG_STATE_NONE && !bot->GetGroup()
+            && sLFGMgr->GetQueuedRoles(guid).empty())
+        {
+            TC_LOG_INFO("bots", "Bot '{}' is no longer in the finder (no LFG state, no group, no queue entry): its {} "
+                "assignment for dungeon {} is dropped, so the slot it held counts as open again.", bot->GetName(),
+                it->second.SelfQueue ? "self-queue" : "wait fill", it->second.DungeonId);
+            _assignment.erase(it++);
+        }
+        else
+            ++it;
+    }
+}
+
+void BotLfgMgr::CheckHumanDungeonRuns()
+{
+    // What is running right now: every real player whose finder state says they
+    // are in a dungeon, and the LFG group that holds them. Only the finder's own
+    // state counts - a group without it is not a run of the finder's making.
+    for (SessionMap::const_iterator it = sWorld->GetAllSessions().begin(); it != sWorld->GetAllSessions().end(); ++it)
+    {
+        WorldSession* session = it->second;
+        if (!session || session->IsBotSession())
+            continue;
+
+        Player* human = session->GetPlayer();
+        if (!human || !human->IsInWorld())
+            continue;
+
+        ObjectGuid const guid = human->GetGUID();
+        ObjectGuid const gguid = sLFGMgr->GetGroup(guid);
+        uint8 const state = uint8(sLFGMgr->GetState(guid));
+        if (gguid.IsEmpty() || (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON))
+            continue;
+
+        HumanDungeonGroup& tracked = _humanDungeonGroups[gguid];
+        tracked.HumanGuid = guid;
+        tracked.HumanName = human->GetName();
+        tracked.DungeonId = sLFGMgr->GetDungeon(gguid, true);
+    }
+
+    // The runs that lost the human they were tracked for.
+    for (std::map<ObjectGuid, HumanDungeonGroup>::iterator it = _humanDungeonGroups.begin(); it != _humanDungeonGroups.end();)
+    {
+        ObjectGuid const gguid = it->first;
+        HumanDungeonGroup const run = it->second;
+
+        Group* group = sGroupMgr->GetGroupByGUID(gguid);
+        if (!group || !group->isLFGGroup())
+        {
+            it = _humanDungeonGroups.erase(it);
+            continue;
+        }
+
+        // Membership is what owns a run: `Player::m_group` and the `group_member`
+        // row survive a disconnect, so an offline human still owns theirs and
+        // nothing here may touch it.
+        if (group->IsMember(run.HumanGuid))
+        {
+            ++it;
+            continue;
+        }
+
+        std::vector<ObjectGuid> bots;
+        bool allBots = true;
+        for (Group::MemberSlot const& slot : group->GetMemberSlots())
+        {
+            if (sBotMgr->IsBotLoggedIn(slot.guid))
+                bots.push_back(slot.guid);
+            else
+                allBots = false;
+        }
+
+        it = _humanDungeonGroups.erase(it);
+        if (!allBots || bots.empty())
+            continue;
+
+        ResolveHeadlessDungeonRun(group, run.HumanName, run.DungeonId, bots,
+            Trinity::StringFormat("the human player '{}' left it", run.HumanName));
+    }
+
+    // The stateless half. With `Bot.Dungeon.QueueWithoutPlayer = 0` bots only enter
+    // a dungeon to fill a human, so a dungeon run whose members are *all* bots has
+    // no human by definition - including a run resurrected from a persisted
+    // `lfg_data` row before this process ever saw its human, which is what pins a
+    // bot that `CheckStuckDungeonState` cannot free: its claim is backed by the map
+    // it is standing on. With `QueueWithoutPlayer = 1` an all-bot run is the
+    // self-queue half's normal shape and is left alone.
+    if (sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
+        return;
+
+    std::set<ObjectGuid> handled;
+    for (BotInfo const& info : sBotMgr->GetBotInfos())
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayer(info.Guid);
+        if (!bot)
+            continue;
+
+        uint8 const state = uint8(sLFGMgr->GetState(info.Guid));
+        if (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON)
+            continue;
+
+        Group* group = bot->GetGroup();
+        if (!group || !group->isLFGGroup() || !handled.insert(group->GetGUID()).second)
+            continue;
+
+        std::vector<ObjectGuid> bots;
+        bool allBots = true;
+        for (Group::MemberSlot const& slot : group->GetMemberSlots())
+        {
+            if (sBotMgr->IsBotLoggedIn(slot.guid))
+                bots.push_back(slot.guid);
+            else
+                allBots = false;
+        }
+
+        if (!allBots || bots.empty())
+            continue;
+
+        ResolveHeadlessDungeonRun(group, std::string(), sLFGMgr->GetDungeon(group->GetGUID(), true), bots,
+            "it holds no human player and Bot.Dungeon.QueueWithoutPlayer = 0 (bots only dungeon to fill a human)");
+    }
+}
+
+void BotLfgMgr::ResolveHeadlessDungeonRun(Group* group, std::string const& humanName, uint32 dungeonId,
+    std::vector<ObjectGuid> const& bots, std::string const& why)
+{
+    ObjectGuid const gguid = group->GetGUID();
+    if (!dungeonId)
+        dungeonId = sLFGMgr->GetDungeon(gguid, true);
+
+    bool const requeue = sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false);
+
+    TC_LOG_INFO("bots", "The dungeon {} run of group {} has no human player any more ({}); {} bot member(s) are still in "
+        "it{}. Bot.Dungeon.QueueWithoutPlayer = {}: they {}.", dungeonId, gguid.ToString(), why, uint32(bots.size()),
+        humanName.empty() ? std::string()
+                          : Trinity::StringFormat(" (the human it was tracked for: '{}')", humanName),
+        requeue ? 1 : 0, requeue ? "re-queue in the finder to find the roles the party is missing"
+                                 : "leave the run too, without the deserter a departure would earn");
+
+    if (requeue && RequeueDungeonRun(group, dungeonId, bots))
+        return;
+
+    LeaveDungeonRun(gguid, bots, requeue ? "the finder refused to re-queue the run" : why);
+}
+
+bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<ObjectGuid> const& bots)
+{
+    // The only path that starts a role check for a whole party is `LFGMgr::JoinLfg`'s
+    // *group* branch, and `isContinue` (an LFG group whose state is not
+    // FINISHED_DUNGEON) forces the dungeons to the run's own - so the re-queue is
+    // for the dungeon the bots are already in and the finder only has to find the
+    // roles the party is missing. The manager's own bots answer the role check
+    // (`AnswerRoleCheck` reads the assignment, else seats the class), and the
+    // filler's own sweeps queue replacements for the deficits that shows.
+    Player* leader = ObjectAccessor::FindConnectedPlayer(bots.front());
+    if (!leader)
+        return false;
+
+    uint8 roles = GetRole(leader->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER);
+    if (!roles)
+        roles = AllowedLfgRoles(leader) & uint8(~lfg::PLAYER_ROLE_LEADER);
+    if (!roles)
+        return false;
+
+    uint8 const declared = uint8(roles | lfg::PLAYER_ROLE_LEADER);
+    sLFGMgr->JoinLfg(leader, declared, dungeons);
+
+    // `JoinLfg` refuses silently, so its state is the only answer.
+    uint8 const after = uint8(sLFGMgr->GetState(leader->GetGUID()));
+    if (after != lfg::LFG_STATE_ROLECHECK && after != lfg::LFG_STATE_QUEUED && after != lfg::LFG_STATE_PROPOSAL)
+    {
+        TC_LOG_ERROR("bots", "The dungeon {} run of group {} could not re-queue: the finder refused the group join "
+            "(roles 0x{:02X}, state dungeon -> {}). Its bots are taken out of the run instead.", dungeonId,
+            group->GetGUID().ToString(), declared, LfgStateName(after));
+        return false;
+    }
+
+    return true;
+}
+
+void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const& bots, std::string const& why)
+{
+    for (ObjectGuid const& guid : bots)
+    {
+        Group* group = sGroupMgr->GetGroupByGUID(gguid);
+        if (!group)
+            break;
+
+        _assignment.erase(guid);
+        _staleDungeonSinceMs.erase(guid);
+
+        // A member of the run may still be booked as one of a wait's fill bots;
+        // the run it was placed in is gone, so no fill may claim it any more.
+        for (std::map<ObjectGuid, HumanFill>::iterator fill = _fills.begin(); fill != _fills.end(); ++fill)
+            fill->second.Bots.erase(guid);
+
+        Player* bot = ObjectAccessor::FindConnectedPlayer(guid);
+        if (!bot)
+            continue;
+
+        // The core's own roll-out, and `GROUP_REMOVEMETHOD_DEFAULT` and never
+        // `LEAVE`: `LFGGroupScript::OnRemoveMember` casts `LFG_SPELL_DUNGEON_DESERTER`
+        // only for a member's *own* leave, and this departure is the manager's, not
+        // the bot's. The same call teleports the member out of the instance
+        // (`LFGMgr::TeleportPlayer(player, true)`) and clears its LFG state.
+        group->RemoveMember(guid, GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid::Empty, why.c_str());
+
+        bool const wasTeleporting = bot->GetTeleportState() != TeleportState::NotTeleporting;
+
+        // The two auras of the run go with it: `LFGMgr::JoinLfg` refuses a join
+        // while either is up, so a bot that left a run still carrying them could
+        // not be picked by the next fill - the freedom this exists for. Removed
+        // even though the roll-out above never cast them (`DEFAULT`, not `LEAVE`),
+        // because a run can have been entered with one already.
+        bool const hadDeserter = bot->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER);
+        bool const hadCooldown = bot->HasAura(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+        bot->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
+        bot->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
+
+        TC_LOG_INFO("bots", "Bot '{}' left the dungeon run {} ({}), without the deserter: deserter aura {} -> removed, "
+            "random-dungeon cooldown {} -> removed{}. It is free to be picked by another fill.", bot->GetName(),
+            gguid.ToString(), why, hadDeserter ? "yes" : "no", hadCooldown ? "yes" : "no",
+                           : std::string());
+    }
+}
+
 void BotLfgMgr::AnswerRoleCheck(Player* bot)
 {
     Group* group = bot->GetGroup();
@@ -978,6 +1297,15 @@ void BotLfgMgr::UpdateHumanQueues()
     // A wait that is over first - the bot side of it has to leave the queue.
     ReleaseResolvedFills();
 
+    // A bot that is no longer in the finder stops covering a slot (item 129):
+    // without this a party one member short reads as already filled, and the
+    // refill the client offers plans nothing.
+    PruneStaleAssignments();
+
+    // The runs of real players, and the ones that just lost their human: the
+    // config decides whether the bots left in the run re-queue or leave it.
+    CheckHumanDungeonRuns();
+
     SessionMap const& sessions = sWorld->GetAllSessions();
     for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
     {
@@ -988,6 +1316,11 @@ void BotLfgMgr::UpdateHumanQueues()
         Player* human = session->GetPlayer();
         if (!human || !human->IsInWorld())
             continue;
+
+        // The same re-validation the bot watchdog does, for a real player: a
+        // dungeon claim the core's own `inLfgDungeonMap` test contradicts and
+        // that no LFG group backs is cleared (item 129).
+        CheckStuckHumanState(human);
 
         // The one state this layer reacts to: a real player waiting in the finder.
         // A role check, a proposal or a dungeon needs no filler (the finder has
@@ -1518,6 +1851,15 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
             continue;
         }
 
+        // ... and level-appropriate for *this* party: the dungeon's own band (the
+        // finder's join gate) plus the bound above the waiting human (item 129).
+        std::string levelWhy;
+        if (!CandidateLevelFits(candidate.Bot, human, target, levelWhy))
+        {
+            plan.Passed.push_back(Trinity::StringFormat("{}: {}", candidate.Bot->GetName(), levelWhy));
+            continue;
+        }
+
         if (fit.MoveToRecordId)
             eraMoves[candidate.Bot->GetGUID()] = fit.MoveToRecordId;
 
@@ -1660,8 +2002,19 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
         // An individual queue entry per bot, exactly the way the self-queue half
         // does it: the finder merges them with the human's entry itself, so the
         // manager never forms the party and the bot can be slotted anywhere.
+        //
+        // Deliberately *without* `PLAYER_ROLE_LEADER`. `LFGQueue::CheckCompatibility`
+        // picks the proposal's leader at random among the members that declare the
+        // bit, and a party formed to fill a human's queue must be led by that human
+        // - the human queued as leader, and a bot-led instance is scaled to the
+        // bot, not to the player who is actually playing (live 2026-09-27:
+        // `groups.leaderGuid` read back as a bot while the human was missing from
+        // the group's own leadership). The solo-join path needs no bit but a role
+        // one (`LFGMgr::JoinLfg` only refuses a join with none of tank/healer/damage),
+        // and the human's own entry keeps its leader bit.
         lfg::LfgDungeonSet dungeons;
         dungeons.insert(plan.TargetDungeonId);
+        uint8 const roles = member.Role;
         sLFGMgr->JoinLfg(bot, roles, dungeons);
 
         // JoinLfg rejects silently (see QueueParty); the state is its only answer.
