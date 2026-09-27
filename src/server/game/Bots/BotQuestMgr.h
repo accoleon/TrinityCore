@@ -623,6 +623,28 @@ private:
     /// priced option stands there - so the caller carries on with the step.
     bool CreditGossipObjective(Player* bot, State& state, BotGuideStep const& step);
 
+    /// Credit an incomplete MONSTER objective of \a step's quest that the world
+    /// never spawns by *using* the scripted gameobject the step's own guide point
+    /// sits on - the object a client's click targets. Quest 26736 "Spared from
+    /// Madness" is the case in this data: its three objectives name the caged
+    /// prisoners 43919/43920/43921, none of which has a spawn anywhere, and Zygor's
+    /// own step for them is `click Kurzen Cage` - a line the route compiler drops
+    /// (`tools/guide-compiler/compile_guides.py` has no gameobject-click verb), so
+    /// the objective step survives with only its coordinate, and that coordinate is
+    /// the cage (`world.gameobject` 204828, one spawn at the compound).
+    ///
+    /// The interaction is the faithful one: `GameObject::Use`, the call
+    /// `WorldSession::HandleGameObjectUseOpcode` makes for a client's click, so the
+    /// object's own script is what credits the objective (`SmartGameObjectAI`'s
+    /// `SMART_ACTION_CALL_KILLEDMONSTER` -> `Player::KilledMonsterCredit`, which is
+    /// credit by *entry* and therefore needs no spawn).
+    ///
+    /// @return true while the bot is handling the objective (walking to the object,
+    /// or crediting it), false when \a step's quest has no spawn-less MONSTER
+    /// objective, the bot is not at the step's guide point, or no scripted
+    /// gameobject stands there - so the caller carries on with the step.
+    bool CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
+
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
     /// it serves, so a kill step without an explicit quest falls back to the
