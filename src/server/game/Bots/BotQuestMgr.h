@@ -334,6 +334,14 @@ private:
 
         std::map<uint32, GiveUpNote> GivenUpQuests;
 
+        /// Whether this route pass has already asked for a re-selection because it
+        /// killed the bot (roadmap item 118). One attempt per pass: the ledger may
+        /// have recorded deaths everywhere this bot matches, in which case
+        /// `SelectRoute` hands the same guide back - and re-asking every tick would
+        /// clear the give-up set that documents why the route was left. Reset by
+        /// `EnterRoute` (with the give-up set) and by `EnsureStarted`.
+        bool RouteLeaveAttempted = false;
+
         // Prerequisites an `accept` was refused on whose own route steps were behind the cursor,
         // and that the controller therefore walked back to once (RewindToPrerequisite). One rewind
         // per prerequisite per route pass: a prerequisite that still is not rewarded after its own
@@ -1056,6 +1064,39 @@ private:
     /// step, where the pre-filter (patch 0033) re-derives the frontier.
     /// @return true when \a route / \a step were set from the persisted cursor.
     bool ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, uint32& step);
+
+    /// Enter \a route as a fresh pass: cursor at its first step, every per-route
+    /// and per-step field reset, the new guide persisted immediately. Shared by
+    /// the Zygor `next` chain hand-off and the item-118 route leave, because both
+    /// are "this is a different guide now" and their reset lists must not drift
+    /// apart.
+    void EnterRoute(Player* bot, State& state, BotGuideRoute const* route);
+
+    /// How many of this pass's give-ups are the ones the ledger recorded as
+    /// `step_kills_bot` - the quests that killed the bot three times before it
+    /// moved on (see DEATH_GIVEUP_COUNT). Only a quest whose *own* step produced the
+    /// row counts (the head of its own skip); a successor skipped with an abandoned
+    /// quest is that quest's consequence, not a second death. The other give-up
+    /// reasons (a data gap, a declined quest, a missing prerequisite) are not a
+    /// verdict on the route at all.
+    static uint32 CountFatalGiveUps(State const& state);
+
+    /// Leave a route this bot's own pass has demonstrably failed in (roadmap item
+    /// 118). Item 115 refuses a guide the ledger records as killing bots at
+    /// *selection* time, and item 49's cursor-wins rule means a bot already inside
+    /// such a guide is never re-examined - so the fleet's parked bots keep dying in
+    /// the zone that killed them. When \a state has accumulated
+    /// `Bot.Questing.RouteLeaveGiveUps` (default ROUTE_LEAVE_GIVEUPS) death give-ups,
+    /// the route is re-selected the way a *cursorless* bot selects one, which is what
+    /// puts the ledger's refusal and the content-level gate to work on the guide that
+    /// just recorded the deaths, and the persisted cursor moves to the new guide.
+    ///
+    /// Deliberately narrow: a single death give-up is one bad step and keeps the
+    /// cursor (as does any count below the threshold), the stored frontier is never
+    /// discarded for a guide the selection does not actually change, and a
+    /// re-selection that hands back the same guide is not retried for this pass.
+    /// Called once per controller tick, before the step runs.
+    void MaybeLeaveFatalRoute(Player* bot, State& state);
 
     std::map<ObjectGuid, State> _states;
 };

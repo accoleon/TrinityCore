@@ -304,6 +304,36 @@ namespace
     /// budget).
     constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
 
+    /// --- Leaving a route that is killing the bot (roadmap item 118) --------
+    /// How many quests a route pass may give up on *because they killed the bot*
+    /// (one entry per quest whose own step produced the ledger's `step_kills_bot`
+    /// row - the head of its own skip, see `State::GiveUpNote`) before the route
+    /// itself is abandoned and re-selected.
+    ///
+    /// Two, from the data - and a config key (`Bot.Questing.RouteLeaveGiveUps`)
+    /// because it is a judgement call:
+    ///
+    /// - The ledger's own per-guide groups bracket it. The smallest group - a single
+    ///   quest recorded as killing bots in a guide - is the "one bad step" shape that
+    ///   must keep its cursor (`Northern Stranglethorn (1,8)`: 1 row / 6 hits), while
+    ///   every group a bot demonstrably failed in is 2 or more (`Duskwood (1,1)` 4,
+    ///   `Northern Stranglethorn (1,5)` 5, `The Cape (1,1)` 9, ...). One is a bad
+    ///   step; two *different* steps that each killed the bot three times is the
+    ///   route.
+    /// - The live per-bot give-up lines agree: every bot the 2026-09-27 log shows
+    ///   stuck in the fatal cluster (Northern Stranglethorn / Cape / Duskwood)
+    ///   accumulated 2 or more distinct death give-ups before it stopped (Levelbot 2,
+    ///   Nolen 2, Furybot 2, Jonah 3, Hadrian 5, Raiford 6, Kuthbert 6, Jeremiah 7),
+    ///   and the two bots with exactly one were passing through, not parked.
+    /// - Each death give-up already costs three deaths plus the walk back, so two of
+    ///   them is six deaths at the same route before the route is questioned - a bot
+    ///   that is still making progress clears its own death counter and never gets
+    ///   here (DEATH_GIVEUP_COUNT), and a bot that reaches it has spent the window
+    ///   dying instead of questing.
+    ///
+    /// 0 disables the leave entirely (the pre-item-118 behaviour: cursor always wins).
+    constexpr uint32 ROUTE_LEAVE_GIVEUPS = 2;
+
     // --- Target-level guard (roadmap item 101) ----------------------------
     // How many levels above the bot a step's *target creatures* may resolve to
     // and still be fought. The level compared is the one the core computes for
@@ -2934,6 +2964,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
+    state.RouteLeaveAttempted = false;   // a session's pass starts with its own attempt
 
     // A resumed cursor carries what this route had already abandoned when it was
     // written (`character_bot_route.giveups`). Restoring it is what makes a *relog*
@@ -3101,6 +3132,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // advances far faster than this on the pre-filter's bulk skips).
     MaybeSaveRouteCursor(bot, state, now);
 
+    // A route this bot's own pass has demonstrably failed in is left here, and the
+    // route is re-selected the way a *cursorless* bot selects one (roadmap item
+    // 118) - see `MaybeLeaveFatalRoute`. Falling through rather than returning is
+    // deliberate: the new route runs this very tick exactly as a freshly selected
+    // one does (the pre-filter seeks its frontier, the travel plan starts, the
+    // step executes).
+    MaybeLeaveFatalRoute(bot, state);
+
     // A route whose content is on another map: travel there first (a portal or a
     // boat) and only then execute its steps. The trip owns the bot until it lands,
     // so nothing below runs while it is active.
@@ -3145,7 +3184,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (next)
             {
                 ++state.RouteTransitions;
+                std::string const nextKey = next->Key;
+                uint32 const nextSteps = uint32(next->Steps.size());
+                uint32 const nextMap = next->MapId;
+                EnterRoute(bot, state, next);
                 TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}",
+                    bot->GetName(), nextKey, nextSteps,
+                    state.RouteTravelActive ? ", travelling to map " + std::to_string(nextMap) + " first" : "");
                 return;
             }
         }
@@ -3764,6 +3809,123 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     step = cursor->Step;
     return true;
+}
+
+void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route)
+{
+    state.Route = route;
+    state.Step = 0;
+    RefreshStepBudget(state, getMSTime());
+    state.GivenUpQuests.clear();
+    state.PrereqRewound.clear();
+    ClearTravelPlan(state);
+    state.RouteTravelActive = route->MapId != BotGuideRoute::MAP_UNKNOWN && route->MapId != bot->GetMapId();
+    state.RouteTravelLogMs = 0;
+    state.Finished = false;
+    state.CurrentQuest = 0;
+    state.RetryQuestId = 0;
+    state.RetryCount = 0;
+    state.HazardAvoidCount = 0;
+    state.DeathCount = 0;   // a new step starts with a clean death count
+    state.RetreatActive = false;    // the fight belonged to the old guide
+    state.RetreatCount = 0;
+    state.ProgressQuestId = 0;
+    state.ProgressData = -1;
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.RouteLeaveAttempted = false;   // this pass has not asked to leave yet
+    StopCombat(bot, state);
+
+    // The stored guide key and step belong together: persist the new guide
+    // immediately rather than letting the throttle pair a new key with an old step.
+    SaveRouteCursor(bot, state);
+}
+
+uint32 BotQuestMgr::CountFatalGiveUps(State const& state)
+{
+    // Only the *heads* count: every give-up of a quest whose own step produced the
+    // ledger row carries itself as its head, while a successor skipped *with* an
+    // abandoned quest copies that quest's head (see `State::GiveUpNote`). Counting
+    // the successors would report one death as five - and the number is what the
+    // leave's log line claims and the threshold is compared against.
+    uint32 count = 0;
+    for (auto const& [questId, note] : state.GivenUpQuests)
+        if (note.Reason == PROBLEM_STEP_KILLS_BOT && note.Head == questId)
+            ++count;
+
+    return count;
+}
+
+void BotQuestMgr::MaybeLeaveFatalRoute(Player* bot, State& state)
+{
+    if (!bot || !state.Route)
+        return;
+
+    // A judgement call, so it is a config key: 0 keeps the pre-item-118 behaviour
+    // (a persisted cursor always wins, see `ResumeRouteCursor`). Read quietly: this
+    // runs on every controller tick, and a key the operator has not added to their
+    // config yet would otherwise warn once per tick per bot (the key is documented in
+    // `worldserver.conf.dist`, and the value this read resolves is named in the leave
+    // line itself).
+    int32 const configured = sConfigMgr->GetIntDefault("Bot.Questing.RouteLeaveGiveUps", int32(ROUTE_LEAVE_GIVEUPS),
+        /*quiet*/ true);
+    if (configured <= 0)
+        return;
+
+    uint32 const threshold = uint32(configured);
+    uint32 const fatal = CountFatalGiveUps(state);
+    if (fatal < threshold || state.RouteLeaveAttempted)
+        return;
+
+    // One attempt per pass: the ledger can have recorded deaths in every guide this
+    // bot matches, in which case the selection below hands the same guide back - and
+    // re-asking every tick would clear the give-up set that documents the decision
+    // (and re-log the same line).
+    state.RouteLeaveAttempted = true;
+
+    BotGuideRoute const* const current = state.Route;
+
+    // Item 115's refusal reads the ledger's `step_kills_bot` rows *once*, at Load.
+    // The row that makes this guide lethal to this bot is very often the one the
+    // give-up above just wrote - this session's - so without re-reading them the
+    // selection a cursorless bot would make right now still sees the guide as clean
+    // and the leave becomes a no-op. The re-read is the same aggregate query Load
+    // runs, and it happens only on a leave (twice at most per route a bot is dying
+    // in), not on selection.
+    sBotGuideMgr->ReloadLethalGuides();
+
+    // The route a *cursorless* bot selects at this moment: the same SelectRoute
+    // call `EnsureStarted` makes when `ResumeRouteCursor` declines a cursor, so the
+    // ledger's refusal, the content-level gate and the map preference all apply.
+    BotGuideRoute const* const replacement = sBotGuideMgr->SelectRoute(bot);
+    if (!replacement || replacement->Key == current->Key)
+    {
+        // Two ways this happens, and neither is a reason to throw the cursor away: the
+        // ledger records deaths in every guide this bot matches (the refusal is a
+        // preference, not a veto - see `SelectRoute`), or the selection has nothing
+        // else of this bot's race/class/level to offer.
+        TC_LOG_INFO("bots", "Bot '{}' guide '{}' has given up on {} quest(s) that killed it, but selecting a cursorless route hands the same guide back; keeping its cursor",
+            bot->GetName(), current->Key, fatal);
+        return;
+    }
+
+    // Everything the *choice* needs is read before the state is reset: the route
+    // pointer stays valid (the manager's routes live in a deque), but the log wants
+    // the guide it came from.
+    std::string const leftKey = current->Key;
+    uint32 const leftSteps = uint32(current->Steps.size());
+    std::string const newKey = replacement->Key;
+    uint32 const newSteps = uint32(replacement->Steps.size());
+
+    EnterRoute(bot, state, replacement);
+
+    // One line, with the reason and the count, and the guide taken instead. The
+    // stored cursor now names the new guide (EnterRoute persisted it), so a relog
+    // resumes the route that replaced the fatal one - the old cursor is gone on
+    // purpose, which is the whole point of the item.
+    TC_LOG_INFO("bots", "Bot '{}' leaving guide '{}' ({} steps): {} of its quests each killed the bot {} times and were given up for this route (Bot.Questing.RouteLeaveGiveUps = {}), so the route is re-selected as a cursorless bot's is; taking '{}' ({} steps){}",
+        bot->GetName(), leftKey, leftSteps, fatal, DEATH_GIVEUP_COUNT, threshold, newKey, newSteps,
+        state.RouteTravelActive ? ", travelling to map " + std::to_string(replacement->MapId) + " first" : "");
 }
 
 void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
@@ -4893,6 +5055,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.CursorDirty = true;
             state.GivenUpQuests.clear();
             state.PrereqRewound.clear();
+            state.RouteLeaveAttempted = false;   // a new route pass, with its own attempt
         }
 
         return false;

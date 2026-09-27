@@ -327,6 +327,48 @@ void BotGuideMgr::Load()
             _guideContentLevels.size(), rows);
     }
 
+    ReloadLethalGuides();
+
+    CharacterDatabasePreparedStatement* mapStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAP);
+    if (PreparedQueryResult mapResult = CharacterDatabase.Query(mapStmt))
+    {
+        do
+        {
+            Field* mapFields = mapResult->Fetch();
+
+            // The selection rows are kept *without* their steps: there is one per
+            // compiled guide now (hundreds), and loading all of their steps here
+            // would pull the whole compiled route data (147k steps) into memory at
+            // startup. `SelectRoute` loads the one candidate that wins.
+            BotGuideCandidate candidate;
+            candidate.Race     = mapFields[0].GetUInt8();
+            candidate.Class    = mapFields[1].GetUInt8();
+            candidate.MinLevel = mapFields[2].GetUInt16();
+            candidate.MaxLevel = mapFields[3].GetUInt16();
+            candidate.Faction  = mapFields[4].GetUInt8();
+            candidate.Source   = mapFields[5].GetString();
+            candidate.Key      = mapFields[6].GetString();
+            _guideCandidates.push_back(std::move(candidate));
+        } while (mapResult->NextRow());
+    }
+
+        uint32(_guideCandidates.size()), uint32(_questStarters.size()), uint32(_questGoStarters.size()),
+}
+
+void BotGuideMgr::ReloadLethalGuides()
+{
+    // The guides the ledger records as *killing* bots of a race/class (reason
+    // `step_kills_bot`), one aggregate pass over the ledger. Route selection refuses
+    // these for a bot they match while any other candidate fits: the death count is
+    // the only per-zone level signal the data carries (the guide bands and the
+    // client's `ContentTuning` cannot separate the Classic zones, see
+    // `BotGuideDeathRecord`). Rows are unfixed only, so closing a ledger row
+    // (`fixed = 1`) makes its guide selectable again.
+    //
+    // Rebuild, not merge: a row the operator closed (or deleted) between two reads
+    // must disappear from the index, and the table is small (hundreds of rows).
+    _lethalGuides.clear();
+
     CharacterDatabasePreparedStatement* lethalStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_LETHAL_GUIDES);
     if (PreparedQueryResult lethalResult = CharacterDatabase.Query(lethalStmt))
     {
