@@ -186,6 +186,13 @@ private:
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
         // action tick. Cleared by Advance.
         ObjectGuid GameObjectTarget;
+
+        // The close-in of the gameobject quest source's interaction volume
+        // (roadmap item 111): remembered per step and only re-issued once the bot
+        // really got closer, so a volume the navmesh cannot reach is attempted
+        // (and recorded) instead of being walked at for the whole budget.
+        uint32 SourceCloseInStep = UINT32_MAX;
+        float SourceCloseInDistance = 0.0f;
         bool HasMoveTarget = false;
         float MoveX = 0.0f;
         float MoveY = 0.0f;
@@ -472,6 +479,14 @@ private:
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
+
+    /// `MoveTo` for a target the bot must stand *on*, not within
+    /// `BOT_ARRIVE_RANGE` of. A gameobject's interaction volume can be smaller
+    /// than that threshold (the core's `GameObject::IsAtInteractDistance` box,
+    /// which a lock spell of the bot's can shrink to the bare display box), so
+    /// the ordinary arrival distance is what leaves the bot outside it (roadmap
+    /// item 111: the Lightforged Arch refused the turn-in at the threshold).
+    void MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog

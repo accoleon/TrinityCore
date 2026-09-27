@@ -1479,6 +1479,51 @@ namespace
                 + ", npcflag " + std::to_string(uint32(creature->GetNpcFlags()))
                 + ", reaction " + std::to_string(uint32(creature->GetReactionTo(bot)));
         else if (GameObject* go = source->ToGameObject())
+        {
+            float const adjusted = bot->GetDistance(go);
+            float const exact = bot->GetExactDist(go);
+            facts = std::to_string(uint32(adjusted)) + " yd away";
+            if (exact - adjusted > 0.5f)
+                facts += " (the controller's reach-adjusted number: the core measures positions, "
+                    + std::to_string(uint32(exact)) + " yd)";
+            facts += ", gameobject type " + std::to_string(uint32(go->GetGoType()));
+
+            // Name *which* condition of Player::CanInteractWithQuestGiver refused
+            // the interaction, in the core's own order. The distance alone is not
+            // the answer and it is what hid this bucket: the controller reports a
+            // *reach-adjusted* distance, while for a gameobject the core asks
+            // whether the bot's position is inside the display box expanded by the
+            // interaction distance (GameObject::IsAtInteractDistance) - and that
+            // distance is the QUESTGIVER's 5.56 yd only until
+            // GameObject::GetSpellForLock replaces it with the range of a spell
+            // *this bot knows* whose OPEN_LOCK effect matches the gameobject's
+            // lock. Live (quest 26753, roadmap item 111): the Lightforged Arch's
+            // lock 43 matches a kneeling-open spell of the bot's, the bot stands
+            // on the crypt roof 5 yd above the arch, and the controller's own
+            // "3 yd" is inside a box the core no longer accepts.
+            if (go->GetGOInfo()->IconName == "Point")
+                facts += " (a Point-icon gameobject, which the core never lets a player interact with)";
+            else if (go->GetGoType() != GAMEOBJECT_TYPE_QUESTGIVER)
+                facts += " (not QUESTGIVER, so the core never lets a player interact with it)";
+            else if (!go->IsInMap(bot))
+                facts += " (the gameobject is not on the bot's map)";
+            else if (!bot->InSamePhase(go))
+                facts += " (the gameobject is in another phase: the bot's phase set does not contain it)";
+            else if (!go->IsAtInteractDistance(bot))
+            {
+                SpellInfo const* const lockSpell = go->GetSpellForLock(bot);
+                facts += " (the bot is outside the core's interact volume for it: the display box plus ";
+                if (lockSpell)
+                    facts += std::to_string(lockSpell->GetMaxRange(lockSpell->IsPositive()))
+                        + " yd, the range of spell " + std::to_string(lockSpell->Id)
+                        + " which this bot knows and which matches the gameobject's lock - not the QUESTGIVER's "
+                        + std::to_string(go->GetInteractionDistance()) + " yd";
+                else
+                    facts += std::to_string(go->GetInteractionDistance()) + " yd";
+                facts += "; the bot is at z " + std::to_string(bot->GetPositionZ())
+                    + ", the gameobject at z " + std::to_string(go->GetPositionZ()) + ")";
+            }
+        }
         else
             facts = "not a creature or a gameobject";
 
@@ -3733,6 +3778,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.GameObjectTarget.Clear();
+    state.SourceCloseInStep = UINT32_MAX;
+    state.SourceCloseInDistance = 0.0f;
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
     state.DeathCount = 0;   // a new step starts with a clean death count
@@ -3769,6 +3816,12 @@ void BotQuestMgr::Advance(Player* bot, State& state)
 
 void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
 {
+    MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
+}
+
+void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange)
+{
+    if (bot->GetDistance(x, y, z) <= arrivalRange)
         return;
 
     // Don't reset an in-flight path to the same destination every tick.
@@ -5484,6 +5537,9 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     {
         // UseGameObjectQuestSource records the `reward_rejected` row itself when the
         // core refuses the reward there (the gameobject *is* an ender, so a
+        // `no_ender` row would be false). The step is kept on such a refusal: it
+        // retries and then skips it through its own budget, and `Advance` here is
+        // what used to leave the quest COMPLETE forever (roadmap item 111).
         if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
             Advance(bot, state);
 
@@ -5790,6 +5846,46 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         return true;
     }
 
+    // The controller measures a distance; the core does not. For a creature both
+    // rules are distance ones (`GetNPCIfCanInteractWith` ->
+    // `IsWithinDistInMap(INTERACTION_DISTANCE)`), but for a gameobject the core
+    // asks whether the bot's position is *inside* the display box expanded by the
+    // interaction distance (`Player::CanInteractWithQuestGiver` ->
+    // `GameObject::IsAtInteractDistance`) - and `GameObject::GetSpellForLock`
+    // replaces that distance with the range of a spell *this bot* knows when the
+    // gameobject's lock matches it. A bot that is in range by the rule above can
+    // therefore still be outside the volume the core tests: the walk stops
+    // BOT_ARRIVE_RANGE (3 yd) short of the gameobject by construction, which is
+    // outside a shrunken box. Live (quest 26753, roadmap item 111): the
+    // Lightforged Arch refused the turn-in at the controller's 3 yd, the step then
+    // advanced past it, and the quest stayed COMPLETE with its successor recording
+    // `prereq_missing` behind it. Ask the core, and keep closing in while there is
+    // ground left to cover - the gameobject's own position is inside its box, and
+    // only a map/phase/type mismatch is a refusal no walk can fix.
+    if (!bot->CanInteractWithQuestGiver(go))
+    {
+        bool const walkable = go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER
+            && go->IsInMap(bot) && bot->InSamePhase(go) && bot->IsInWorld() && !bot->IsInFlight();
+        float const exact = bot->GetExactDist(go);
+
+        // Close in once per step, and again only while the bot really got closer:
+        // a volume the navmesh cannot deliver it into is then attempted (and named
+        // in the ledger, or retried by the step's own budget) instead of being
+        // walked at until the budget runs out.
+        bool const progresses = state.SourceCloseInStep != state.Step
+            || exact < state.SourceCloseInDistance - 0.1f;
+
+        if (walkable && !go->IsAtInteractDistance(bot) && exact > CONTACT_DISTANCE && progresses)
+        {
+            state.SourceCloseInStep = state.Step;
+            state.SourceCloseInDistance = exact;
+            DiagStep(bot, state, "the core's interact volume refuses this gameobject from here, closing in",
+                DescribeQuestGiverInteraction(bot, go));
+            MoveToArriving(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), CONTACT_DISTANCE);
+            return true;
+        }
+    }
+
     // In range. A gameobject gives or ends a quest through a right-click, so run
     // the core's own Use first - what a client's click runs, what a scripted
     // goober expects, and what prepares the gossip menu that would list the quest
@@ -5818,10 +5914,20 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         // `gameobject_questender`) and the core still refused the transfer: record
         // the gate it stopped at. A `no_ender` row here claimed the quest has no
         // ender at all, which this source disproves.
+        //
+        // The step is *kept*, not skipped: `Advance` here is what left quest 26753
+        // COMPLETE forever behind a row nobody could triage (roadmap item 111).
+        // The turn-in step's own retry budget does the rest - `AbandonSpentStep`
+        // retries a COMPLETE turn-in `MAX_QUEST_RETRIES` times and then skips it -
+        // which is exactly how the creature arm has always behaved (`DoTurnIn`
+        // returns without advancing). A refusal the walk can close was already
+        // retried from closer above, so by the time the row is written the bot has
+        // been at the gameobject itself and the core still said no.
         std::string const rejected = DescribeRewardRejection(bot, go->GetGUID(), step.QuestId, sentChoiceItemId);
         DiagStep(bot, state, "reward refused", rejected);
         RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
             rejected + "; " + DescribeTravelTarget(bot, step));
+        return true;
     }
 
     WorldPackets::Quest::QuestGiverAcceptQuest packet((WorldPacket(CMSG_QUEST_GIVER_ACCEPT_QUEST)));
