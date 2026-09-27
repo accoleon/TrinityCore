@@ -236,6 +236,17 @@ private:
         // `step_kills_bot` rows are (`Kurzen Jungle Fighter`-class content the
         // core scales to the bot's own level, with the camp around the target
         // joining in). `RetreatX/Y/Z` is the regroup point (computed away from
+        // the attackers at `Bot.Retreat.Distance`, and - since roadmap item 150 -
+        // the candidate line of that ring that does not add a creature the fight
+        // has not picked up yet), `RetreatDirX/Y` is the direction it was computed
+        // from, `RetreatLastX/Y` is where the bot stood at the previous re-aim (a
+        // re-aim that follows a walk which did not move it re-chooses the line
+        // instead of re-issuing a blocked one), `RetreatStartMs` bounds one
+        // break-off **cycle**, and `RetreatCount` is how many times the current
+        // step has been abandoned this way (the number the log and the A/B read -
+        // and, up to `Bot.Retreat.MaxCycles`, how many cycles a single being-chased
+        // episode may spend before the step is resumed as it was before item 150).
+        // Reset by every step change and by a death: a retreat is about the fight
         // that is happening, not about the step.
         bool RetreatActive = false;
         float RetreatX = 0.0f;
@@ -243,6 +254,11 @@ private:
         float RetreatZ = 0.0f;
         float RetreatDirX = 0.0f;
         float RetreatDirY = 0.0f;
+        // Where the bot stood at the previous re-aim (roadmap item 150): a re-aim
+        // that follows a walk which did not move the bot is a blocked line, and the
+        // direction has to be re-chosen rather than re-issued.
+        float RetreatLastX = 0.0f;
+        float RetreatLastY = 0.0f;
         uint32 RetreatStartMs = 0;
         uint32 RetreatMoveMs = 0;
         uint32 RetreatLogMs = 0;

@@ -11349,6 +11349,18 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
     if (attacker && !attacker->IsInMap(victim))
         attacker = nullptr;
 
+    // DIAG (item 150, slice only): the ledger records *that* a bot died at a step,
+    // never what killed it. This is the one funnel every death goes through.
+    if (Player* botVictim = victim->ToPlayer())
+        if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
+            TC_LOG_INFO("bots", "Bot '{}' DIED: killer {} (entry {}, level {}), map {} at ({:.1f}, {:.1f}, {:.1f}){}",
+                botVictim->GetName(),
+                attacker && attacker != victim ? std::string("'") + attacker->GetName() + "'" : std::string("<environmental/self>"),
+                attacker && attacker != victim ? attacker->GetEntry() : 0,
+                attacker && attacker != victim ? attacker->GetLevel() : 0,
+                botVictim->GetMapId(), botVictim->GetPositionX(), botVictim->GetPositionY(), botVictim->GetPositionZ(),
+                botVictim->GetMap() && botVictim->GetMap()->IsDungeon() ? " (instance)" : "");
+
     // find player: owner of controlled `this` or `this` itself maybe
     Player* player = nullptr;
     if (attacker)
