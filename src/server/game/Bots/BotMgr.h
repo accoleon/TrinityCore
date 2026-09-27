@@ -190,6 +190,25 @@ public:
     ObjectGuid EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
         std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
 
+    /// Give the bot its inventory bags (roadmap item 137): the client's largest
+    /// general-purpose container (`Bot.Bags.ItemId`, 38 slots by default - see
+    /// EnsureBotBags' implementation note for where that number was read) in the
+    /// `INVENTORY_SLOT_BAG_START`..`INVENTORY_SLOT_BAG_END` bag slots, up to
+    /// `Bot.Bags.Count`. Without them a bot has only its backpack, which is what
+    /// made "left loot item ... no free inventory slot" structurally inevitable.
+    ///
+    /// Called from two places, deliberately: the creation path
+    /// (`EnsureCharacter`, so both `.bots create` and the pool's auto-created
+    ///
+    /// Idempotent by construction: a slot that already holds the configured bag
+    /// is left alone (so a relog never stacks duplicates) and a smaller bag is
+    /// only replaced when it is *empty* (its contents are never destroyed, and
+    /// the displaced bag goes to the backpack). A bot whose slots hold larger or
+    /// non-empty bags is topped up in the remaining slots only.
+    ///
+    /// @return how many bags were added or upgraded.
+    uint32 EnsureBotBags(Player* bot);
+
     /// Log the character into the world using a socket-less bot session.
     bool LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid);
 

@@ -4499,6 +4499,28 @@ Bot.Test.UseNPE = 0
 Bot.AcceptInvites = 1
 
 #
+#    Bot.Bags.ItemId / Bot.Bags.Count
+#        Description: The inventory bags every bot is given, in the
+#                     INVENTORY_SLOT_BAG slot range. A bot with only its 16-slot
+#                     backpack has nowhere to put the gear it loots for its class
+#                     (and its class's other roles), which is what produced
+#                     "left loot item ... no free inventory slot" (roadmap item
+#                     137). Bags are awarded on character creation and topped up
+#                     at login, so this also backfills characters created before
+#                     the option existed; an already-bagged bot is never given
+#                     duplicates.
+#                     ItemId must be an INVTYPE_BAG container of subclass
+#                     CONTAINER (a reagant bag goes to a different slot and is
+#                     refused). The default, 240161 "Sunfire Silk Backpack", is
+#                     the largest such bag this client ships (38 slots) and has
+#                     no level, class, race or skill requirement, so every bot
+#                     can use it.
+#        Default:     240161 / 4 - (four 38-slot bags)
+
+Bot.Bags.ItemId = 240161
+Bot.Bags.Count = 4
+
+#
 #    Bot.Follow.Enabled
 #        Description: Enable the per-bot follow AI. A bot that is a member of a
 #                     group follows the group leader (normally the human
