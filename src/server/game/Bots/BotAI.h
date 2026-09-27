@@ -30,6 +30,9 @@ class Player;
 /// ticked exactly like any other in-world player.
 ///
 /// The current behaviour is deliberately minimal:
+///   * a bot that stands inside an instance its own guide route does not belong
+///     `BotQuestMgr::HoldsRouteInInstance`: the quest controller freezes the
+///     route there, so following the party is what is left to do).
 ///
 /// The follow target is re-evaluated every tick, so the bot reacts to being
 /// invited/removed from a group, a leader change, the leader logging out, and
@@ -44,12 +47,19 @@ private:
     void StartFollow(Unit* target);
     void StopFollow();
 
+
+    /// Behaviour for a bot that stands inside an instance its guide route does
+    /// not belong to (roadmap item 49; `BotQuestMgr::HoldsRouteInInstance` froze
+    void UpdateInstanceParty();
+
     /// General, goal-independent corpse recovery. Returns true while the bot is
     /// dead/a ghost (the caller must skip everything else); false once alive.
     bool HandleCorpseRecovery(uint32 diff);
 
     ObjectGuid _followTarget;
     bool _following = false;
+    /// is logged, so a dungeon session produces one line, not one per tick.
+    int8 _instancePartyState = -1;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
     /// Next scheduled equipment repair check.

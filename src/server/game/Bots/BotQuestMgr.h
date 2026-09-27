@@ -55,7 +55,45 @@ public:
     BotQuestMgr& operator=(BotQuestMgr&&) = delete;
 
     /// Advance the bot's guide route by one tick. No-op for bots that are dead,
+    /// off-world, have no route for their race/class/level, or whose route is
+    /// held because the bot is standing inside an instance (see
+    /// `HoldsRouteInInstance`).
     void UpdateBot(Player* bot, uint32 diff);
+
+    /// True while the bot must not run its guide route because it is inside an
+    /// instance that is not its guide's own map - the Dungeon Finder put it
+    /// there (roadmap item 49). The route's guide points are world coordinates:
+    /// executed from inside a dungeon the movement generator aims off-map, the
+    /// core clamps the point to the instance's own terrain, so the bot walks
+    /// into the entrance wall while the step watchdogs give quests up, skip
+    /// their successors and advance the persisted cursor over steps that were
+    /// never executed.
+    ///
+    /// While this holds, `UpdateBot` writes no cursor, moves the bot nowhere and
+    /// skips or abandons no step, so the route survives the instance untouched
+    /// and resumes at the very same step on the way out. `BotAI` asks the same
+    /// question and lets the bot behave as a party member (follow the group
+    /// leader) instead of questing.
+    ///
+    /// **The test** is: the bot's map is instanceable (`Map::Instanceable()`,
+    /// i.e. the map's own `Map.db2` `InstanceType` is dungeon, raid, scenario,
+    /// battleground or arena) *and* the bot's own guide is not for that map.
+    ///
+    ///   * Nothing else can be affected. Phasing (`PhasingHandler`) and Chromie
+    ///     Time are per-player state: neither changes a map's `InstanceType` nor
+    ///     the bot's `MapId`, so a bot questing in a phased open-world zone is
+    ///     always on a `MAP_COMMON` map and is never held.
+    ///   * The second half is not dead weight: an instanceable map *is*
+    ///     legitimate questing ground when the bot's guide targets it, and the
+    ///     compiled Zygor data has such guides (Demon Hunter Starter runs in
+    ///     Vault of the Wardens, the garrison follower guides in Proving
+    ///     Grounds, the Emerald Dream campaign partly in the Emerald Nightmare).
+    ///     A bot that resumed one of those inside its map keeps questing.
+    ///
+    /// Not const: answering it may load the bot's route once (`EnsureStarted`),
+    /// which is what makes both halves of that test exact rather than
+    /// "instanceable and no route loaded yet".
+    bool HoldsRouteInInstance(Player* bot);
 
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
@@ -272,11 +310,30 @@ private:
         // MAX_STEP_SKIP steps in one tick) do not turn into a write per step.
         bool CursorDirty = false;
         uint32 LastCursorSaveMs = 0;
+
+        // Instance hold (roadmap item 49): when the bot entered the instance it
+        // is standing in, 0 while it is not held. Set and cleared by
+        // `HoldsRouteInInstance`, which logs both edges and freezes whatever
+        // movement the tick before the teleport left running. While it is set
+        // nothing below `UpdateBot`'s guard runs, so the cursor is neither
+        // advanced nor written.
+        uint32 InstanceHoldMs = 0;
+        /// Log throttle for a hold that is still going: a hold is a *wait*, and
+        /// only its beginning belongs in the log at INFO.
+        uint32 InstanceHoldLogMs = 0;
     };
 
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
     /// credit anything is skipped as a unit - see State::GivenUpQuests).
     void AdvancePastQuest(Player* bot, State& state, uint32 questId);
+
+    /// Select and resume the bot's route on the first tick of a session: the
+    /// persisted `character_bot_route` cursor when it still applies to this bot,
+    /// the route `SelectRoute` picks otherwise. Idempotent; the resume/start and
+    /// the cross-map travel decision are logged exactly once, which is why the
+    /// instance hold calls it too - a bot that logs in *inside* an instance still
+    /// says which route it is holding.
+    void EnsureStarted(Player* bot, State& state, uint32 now);
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
