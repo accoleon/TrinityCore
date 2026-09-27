@@ -199,6 +199,15 @@ public:
     ///
     /// Called from two places, deliberately: the creation path
     /// (`EnsureCharacter`, so both `.bots create` and the pool's auto-created
+    /// bots get bags with the character) and the first non-dead, out-of-combat
+    /// world tick of every bot session (`BotMgr::Update`), which is the backfill
+    /// for a character created before the bags existed - including one the pool
+    /// keeps parked, at the moment it is logged in.
+    ///
+    /// A bot can log in *dead* (death is persisted) or in combat, and the core's
+    /// own `CanEquipItem` refuses to move an item for such a player, so the call
+    /// is retried until it takes (see `_bagsEnsured`) instead of being a
+    /// once-per-session attempt that a dead login would silently lose.
     ///
     /// Idempotent by construction: a slot that already holds the configured bag
     /// is left alone (so a relog never stacks duplicates) and a smaller bag is
@@ -466,6 +475,13 @@ private:
     static std::string MakeProblemKey(uint32 questId, std::string const& reason, uint8 race, uint8 botClass);
 
     std::map<ObjectGuid, WorldSession*> _botSessions;
+    /// Bots whose bag pass (`EnsureBotBags`) has completed: it ran at a moment
+    /// the bot could actually take items (alive, out of combat - the core's own
+    /// CanEquipItem gate), so there is nothing left to retry for this session.
+    /// A bot that logs in dead keeps running the pass each tick until it is
+    /// resurrected, and the guid leaves the set on logout so the next login
+    /// re-runs the pass (which is idempotent - that is what makes a relog safe).
+    std::set<ObjectGuid> _bagsEnsured;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.

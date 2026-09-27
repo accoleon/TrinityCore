@@ -217,6 +217,22 @@ void BotMgr::Update(uint32 diff)
         // far teleport, which the acknowledgement above then completes.
         ContinueTaxiAtMapBoundary(player);
 
+        // Give the bot its inventory bags (roadmap item 137) - at creation for a
+        // new bot, and here for one created before the bags existed (a parked
+        // bot's first login is where it gets them). The pass is idempotent, and a
+        // bot that logs in dead or in combat cannot be given an item yet (the
+        // core's own CanEquipItem refuses to move one for such a player, and
+        // death is persisted across login), so it is retried each tick until the
+        // bot is in a state that takes items rather than lost for the session.
+        // This sits above the `GetAI()` guard below because the retry has to keep
+        // running after the AI was attached.
+        if (player->IsInWorld() && !_bagsEnsured.contains(entry.first))
+        {
+            EnsureBotBags(player);
+            if (player->IsAlive() && !player->IsInCombat())
+                _bagsEnsured.insert(entry.first);
+        }
+
         if (player->GetAI())
             continue;
 
@@ -745,6 +761,10 @@ void BotMgr::LogoutBot(ObjectGuid guid)
 
     _botGoals.erase(guid);
     _botRoutes.erase(guid);
+    // Forget the completed bag pass: the next login re-runs it (idempotently, so
+    // nothing is duplicated), which is also how a bot logged in dead the first
+    // time gets its bags on the login that finds it alive.
+    _bagsEnsured.erase(guid);
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
