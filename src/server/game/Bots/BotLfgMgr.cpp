@@ -471,6 +471,7 @@ void BotLfgMgr::ReleaseResolvedFills()
         HumanFill& fill = it->second;
 
         Player* human = ObjectAccessor::FindConnectedPlayer(humanGuid);
+        bool const present = human && human->IsInWorld() && human->GetSession();
         if (waiting)
         {
             fill.WaitOver = false;      // the wait came back (a re-queue); it is live again
@@ -490,12 +491,17 @@ void BotLfgMgr::ReleaseResolvedFills()
             fill.WaitEndStateWas = uint8(sLFGMgr->GetOldState(humanGuid));
         }
 
+        // Leaving `LFG_STATE_QUEUED` means one of two very different things, and
+        //
+        //
+
         // The bots may still be mid-handshake: a join proposal (the common case -
         // the human's client is the one that has to answer it, and if it never
         // does the proposal expires back to QUEUED) or a role check. Those are not
         // releasable yet, but they are also not forgotten, or the fill would leave
         // exactly the entries behind that item 76 found: bots handed back to the
         // queue with nothing left that knows whose wait they were filling.
+        for (std::map<ObjectGuid, HumanFill::FillBot>::iterator bot = fill.Bots.begin(); bot != fill.Bots.end();)
         {
             Player* botPlayer = ObjectAccessor::FindConnectedPlayer(bot->first);
             if (!botPlayer || !botPlayer->IsInWorld())
@@ -505,12 +511,51 @@ void BotLfgMgr::ReleaseResolvedFills()
             }
 
             lfg::LfgState const state = sLFGMgr->GetState(bot->first);
+            bool const inGroup = botPlayer->GetGroup() != nullptr;
+
+            // Mid-handshake. Seeing it here is also what marks the bot *placed*:
+            // this is the handshake the wait went into and the bot is in it. The
+            // group pointer cannot answer that on its own - accepting a proposal
+            // does not create the group, the group appears when the proposal
+            // resolves, so a bot that has just answered is still `QUEUED` with no
+            // group and reads exactly like a leftover.
+            if (!inGroup && (state == lfg::LFG_STATE_PROPOSAL || state == lfg::LFG_STATE_ROLECHECK))
             {
+                bot->second.Placed = true;
                 ++bot;                              // mid-handshake: retry on the next sweep
                 continue;
             }
 
+            // In the group the wait resolved into, or in the dungeon it resolved
+            // to: the fill is over, its job is done, and the group is the point.
+            // Never `LeaveLfg` one of these - a release firing again while the wait
+            // is already `LFG_STATE_DUNGEON` must not touch the formed group.
+            if (inGroup || state == lfg::LFG_STATE_DUNGEON || state == lfg::LFG_STATE_FINISHED_DUNGEON)
             {
+                TC_LOG_DEBUG("bots", "Bot '{}' is in the group the wait of '{}' resolved into (state {}); the fill leaves it alone.",
+                    botPlayer->GetName(), who, LfgStateName(uint8(state)));
+                bot = fill.Bots.erase(bot);
+                continue;
+            }
+
+            // What is left is a bot waiting in the finder with no group, and that
+            if (state == lfg::LFG_STATE_QUEUED)
+            {
+                if (keepPlaced && bot->second.Placed)
+                {
+                    // A bot this fill seated, handed back to the queue by a
+                    if (!bot->second.KeptLogged)
+                    {
+                        bot->second.KeptLogged = true;
+                        TC_LOG_DEBUG("bots", "Bot '{}' stays in the dungeon {} queue: it is a bot this fill placed, and the wait of "
+                    }
+                    ++bot;
+                    continue;
+                }
+
+                // Genuinely waiting on its own: the wait is over without it - the
+                // player cancelled, disconnected or relogged, or the group formed
+                // without it. That is the case `LeaveLfg` exists for.
                 sLFGMgr->LeaveLfg(bot->first);
                 _assignment.erase(bot->first);
                 TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' it filled is over.",
@@ -522,6 +567,8 @@ void BotLfgMgr::ReleaseResolvedFills()
 
         // The fill is dropped only once every bot it queued is accounted for, so
         // the sweep above can still release one that comes back to the queue after
+        // fill stays alive with the bot in it, which is also what makes the wait
+        // coming back reuse the same bots. Until then the wait's end is said once,
         if (fill.Bots.empty())
         {
             uint32 const targetDungeonId = fill.TargetDungeonId;
@@ -838,6 +885,7 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
     // for the old one could never be matched with it any more.
     if (fill.TargetDungeonId && fill.TargetDungeonId != plan.TargetDungeonId)
     {
+        for (std::pair<ObjectGuid const, HumanFill::FillBot> const& bot : fill.Bots)
         {
             Player* botPlayer = ObjectAccessor::FindConnectedPlayer(bot.first);
             if (!botPlayer || botPlayer->GetGroup() || sLFGMgr->GetState(bot.first) != lfg::LFG_STATE_QUEUED)
@@ -879,6 +927,9 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             continue;
         }
 
+        // A fresh seating for the wait that is live now: what the fill saw of an
+        // earlier wait's handshake does not carry over.
+        fill.Bots[member.Guid] = HumanFill::FillBot{ .Role = member.Role };
         joined = true;
         TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}) to fill the wait of '{}'.",
             bot->GetName(), plan.TargetDungeonId, lfg::GetRolesString(member.Role), roles, LfgStateName(uint8(stateAfter)),
