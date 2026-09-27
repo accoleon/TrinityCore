@@ -435,6 +435,10 @@ namespace
             item->GetBonusListIDs().size(), item->GetScalingContentTuningId(),
             sDB2Manager.GetRedirectedContentTuningId(item->GetScalingContentTuningId(), conditionalFlags));
 
+        // The same call `Player::StoreNewItem` makes: the receiver's own level, handed to the core's
+        // fixed-level lock, which clamps it through the band *this* receiver's content tuning
+        // resolves to (roadmap item 155).
+        item->SetFixedLevel(receiver);
         uint32 const lockedLevel = item->GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL);
         handler->PSendSysMessage("    a drop of it locks to level %u%s, so its item level for '%s' is %u",
             lockedLevel, lockedLevel ? " (ITEM_MODIFIER_TIMEWALKER_LEVEL, stored on the item)" : " (this item carries no fixed-level bonus: its level is recomputed per holder)",

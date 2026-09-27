@@ -366,7 +366,13 @@ class TC_GAME_API Item : public Object
         Optional<uint32> GetDisenchantLootId() const;
         Optional<uint16> GetDisenchantSkillRequired() const;
         static ItemDisenchantLootEntry const* GetBaseDisenchantLoot(ItemTemplate const* itemTemplate, uint32 quality, uint32 itemLevel);
-        void SetFixedLevel(uint8 level);
+        /// Lock this item's level to the level \a owner is given for it (roadmap item 155). Called
+        /// from `Player::StoreNewItem`, the one place where a loot award has a receiving player, for
+        /// every award path: a solo pickup, a bot's auto-loot, and a group roll's winner. The value
+        /// lands in `ITEM_MODIFIER_TIMEWALKER_LEVEL`, so it travels with the item - a trade or a
+        /// relog keeps it - and every later per-viewer reader (`Item::GetItemLevel(Player const*)`)
+        /// prefers it over a fresh computation.
+        void SetFixedLevel(Player const* owner);
         std::span<ItemEffectEntry const* const> GetEffects() const { return { _bonusData.Effects.data(), _bonusData.EffectCount }; }
         uint32 GetItemLimitCategory() const { return _bonusData.LimitCategory; }
 
