@@ -711,6 +711,11 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_GEAR_ITEMTYPE_MAP,
     CHAR_SEL_BOT_PROBLEM_LIST,
     CHAR_SEL_BOT_PROBLEM_EXISTS,
+    // The guides the ledger already recorded as *killing* bots of a race/class
+    // (`reason = 'step_kills_bot'`), aggregated per guide, for route selection:
+    // a guide that has killed bots of this bot's race/class is not a route for it
+    // while no other one fits (see BotGuideMgr::SelectRoute).
+    CHAR_SEL_BOT_LETHAL_GUIDES,
     CHAR_UPD_BOT_PROBLEM_FIXED,
     // The triage state of an open row (`undecided` is the column default; see
     // BotMgr's vocabulary). `fixed` is untouched by it.
