@@ -21,6 +21,7 @@
 #include "BotRotationMgr.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
+#include "DB2Stores.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "LFG.h"
@@ -330,6 +331,7 @@ void BotGearMgr::EnsureOffHandAbility(Player* bot)
         bot->SetCanTitanGrip(true);
 }
 
+std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId) const
 {
     std::array<uint8, 2> slots = { NULL_SLOT, NULL_SLOT };
 
@@ -429,6 +431,7 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
     if (!item)
         return NO_SLOT;
 
+    std::array<uint8, 2> const candidates = GetCandidateSlots(item->GetTemplate(), bot, specId);
 
     // The core has the last word on every candidate: dual wield, Titan's Grip, a
     // two-hander already in use, a shield or held off-hand in the way, the class
@@ -459,6 +462,61 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
         return legal[1];
 
     return ScoreItem(first, bot, specId) <= ScoreItem(second, bot, specId) ? legal[0] : legal[1];
+}
+
+std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) const
+{
+    std::vector<uint8> slots;
+    if (!bot)
+        return slots;
+
+    auto rulesetItr = _rulesets.find(specId);
+    if (rulesetItr == _rulesets.end())
+        return slots;
+
+    // What the spec's ruleset actually asks for: any weapon type at all, and the
+    // shield when the class fights with one.
+    bool weaponType = false;
+    bool shieldType = false;
+    for (auto const& limit : rulesetItr->second.ItemTypeLimits)
+    {
+        if (limit.first == "SHIELD")
+        {
+            shieldType = true;
+            continue;
+        }
+
+        auto typeItr = _itemTypes.find(limit.first);
+        if (typeItr != _itemTypes.end() && typeItr->second.Class == ITEM_CLASS_WEAPON)
+            weaponType = true;
+    }
+
+    uint8 const level = uint8(bot->GetLevel());
+
+    // The main hand: empty, holding a type this spec cannot use (a Fury
+    // two-hander on a Protection warrior), or - for a spec that carries a shield -
+    // holding a two-hander at all, because that locks the off hand and the shield
+    // never goes on.
+    if (weaponType)
+    {
+        Item* mainhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        bool const twoHanded = mainhand && mainhand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
+        if (!mainhand || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded))
+            slots.push_back(EQUIPMENT_SLOT_MAINHAND);
+    }
+
+    // A shield spec carries a shield: without one the spec's own kit (Shield
+    // Slam, block) is dead. Every other off hand is a choice - dual wield and
+    // Titan's Grip are how a damage spec fights, never a requirement - so a Fury
+    // warrior holding its two-hander with an empty off hand reports nothing.
+    if (shieldType)
+    {
+        Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        if (!offhand || GetTypeKey(offhand->GetTemplate()) != "SHIELD")
+            slots.push_back(EQUIPMENT_SLOT_OFFHAND);
+    }
+
+    return slots;
 }
 
 BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
@@ -823,22 +881,55 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // bot is in one, the whole pass - what it wears *and* what the surplus sweep
     // keeps - is scored for that role's spec, exactly as it will be once item 94
     // moves the bot's own spec to the role. The conjuring pass itself runs once
+    // per (seat, spec, level): the role set is maintained by the ordinary scan
+    // from then on, and a level-up re-provisions because the pool moved with the
     // level.
     uint8 const role = sBotLfgMgr->GetSettledRole(bot->GetGUID());
     uint32 const roleSpec = role ? sBotRotationMgr->GetRoleSpec(bot->GetClass(), role) : 0;
 
+    // The seat is not the only answer (roadmap item 135). Item 94's respec is
+    // one-way - `ApplyRoleSpec` writes the role's spec onto the character and
+    // nothing writes it back - so a bot's own spec is the durable record of a
+    // seat it held in an earlier run. A bot that kept the spec but lost the seat
+    // (`_assignment` is in-memory and the finder's own roles read 0 once the run
+    // is over) used to be left out of the conjuring pass entirely: it wore the
+    // tank rotation with no weapon and no shield, permanently. The rotation
+    // already reads the spec this way (`BotRotationMgr::GetRotationSpec`), and
+    // so does `BotRotationMgr::IsPartyHealer` - this is the same fallback.
+    uint32 const spec = roleSpec ? roleSpec : GetGearSpec(bot);
+    if (!spec)
     {
         _roleSets.erase(bot->GetGUID());
         TryEquipUpgrades(bot);
         return;
     }
 
+    // What the pass would conjure: the whole set for a seat, else only the weapon
+    // slots the bot's own spec needs and cannot fill. An unseated bot armed for
+    // its spec has nothing missing, so it is never walked through the item store
+    // and never re-equipped for the sake of it.
+    std::vector<uint8> const missing = roleSpec ? std::vector<uint8>() : MissingWeaponSlots(bot, spec);
+    bool const wants = roleSpec || !missing.empty();
+
     RoleSetState& state = _roleSets[bot->GetGUID()];
+    bool const moved = state.Role != role || state.Spec != spec || state.Level != bot->GetLevel();
+
+    if (wants && moved)
     {
         state.Role = role;
+        state.Spec = spec;
         state.Level = bot->GetLevel();
+        ProvisionSpecSet(bot, spec, role, missing);
+    }
+    else if (!wants && (state.Role || state.Spec))
+    {
+        // Nothing to conjure for this bot right now: drop the throttle so a piece
+        // it loses later (sold, destroyed, an operator unequipping it) is
+        // conjured again without waiting for a level-up.
+        state = RoleSetState{};
     }
 
+    TryEquipUpgrades(bot, spec);
 }
 
 void BotGearMgr::StopBot(ObjectGuid guid)
@@ -900,11 +991,34 @@ BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const
     // damage) - never "anything a warrior could wear". The bot's own spec is
     // skipped: `Evaluate(item, bot)` already answered that one, and this is the
     // second opinion that keeps the *other* role's set in the bags.
+    //
+    // Retention is per *role*, not per spec (roadmap item 135, the user's rule):
+    // a class whose several specializations share one role (a mage's three damage
+    // specs, a hunter's two) keeps **one** set for that role, not one per spec -
+    // `GetRoleSpec` already reduces a role to a single spec, and the role
+    // comparison below keeps a same-role spec out of the decision even when the
+    // bot's own spec is not the one the map picked for that role.
     uint32 const current = GetGearSpec(bot);
+
+    // The LFG role of a spec, from the same `ChrSpecialization` column
+    // `GetRoleSpec` filters on (the finder's `1 << (role + 1)` bit).
+    auto roleOf = [](uint32 specId) -> uint8
+    {
+        if (ChrSpecializationEntry const* entry = sChrSpecializationStore.LookupEntry(specId))
+            if (!entry->IsPetSpecialization())
+                return uint8(1 << (uint8(entry->GetRole()) + 1));
+        return 0;
+    };
+
+    uint8 const currentRole = roleOf(current);
+
     for (uint8 role : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
     {
         uint32 const specId = sBotRotationMgr->GetRoleSpec(bot->GetClass(), role);
         if (!specId || specId == current || _rulesets.find(specId) == _rulesets.end())
+            continue;
+
+        if (currentRole && roleOf(specId) == currentRole)
             continue;
 
         // The role's own verdict - "would this seat wear it" - evaluated with
@@ -912,6 +1026,23 @@ BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const
         // hands still passes: the off hand is empty, so it is an upgrade for the
         // tank seat even though the Fury spec calls it unusable.
         BotGearVerdict const verdict = Evaluate(item, bot, specId);
+        bool keepForRole = verdict.Upgrade || verdict.FutureUpgrade;
+
+        // `Evaluate` compares a candidate against the worn piece by score alone,
+        // and for *another* role's set that is the wrong question: what the bot
+        // wears now is often something the role cannot use at all - a Fury
+        // warrior's two-hander blocks the main hand a Protection seat puts a
+        // one-hander in, and it scores higher than that one-hander besides. An
+        // unusable worn piece is an empty slot, so the piece the seat *would*
+        // wear is kept. The equip path reaches the same conclusion by taking the
+        // two-hander off first (`ProvisionSpecSet`).
+        if (!keepForRole && verdict.Usable)
+        {
+            Item* worn = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, verdict.BestSlot);
+            keepForRole = !worn || !IsRoleLegal(worn->GetTemplate(), specId, uint8(bot->GetLevel()));
+        }
+
+        if (keepForRole)
         {
             keep.Role = role;
             keep.SpecId = specId;
@@ -929,6 +1060,26 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
     if (!_loaded || !bot || !bot->IsInWorld() || !lfgRole)
         return 0;
 
+    // (a) role -> spec, from the one map (BotRotationMgr::GetRoleSpec).
+    uint32 const specId = sBotRotationMgr->GetRoleSpec(bot->GetClass(), lfgRole);
+    if (!specId)
+    {
+        // Specializations do not exist below level 10: there is no role spec to
+        // resolve and nothing to wear, which is not worth a line.
+        if (bot->GetLevel() >= BotRotationMgr::BASELINE_MAX_LEVEL)
+            TC_LOG_INFO("bots", "Bot '{}' holds LFG role {} and class {} has no spec for it: no role set to provision.",
+                bot->GetName(), lfg::GetRolesString(lfgRole), uint32(bot->GetClass()));
+        return 0;
+    }
+
+    return ProvisionSpecSet(bot, specId, lfgRole, std::vector<uint8>());
+}
+
+uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots)
+{
+    if (!_loaded || !bot || !bot->IsInWorld())
+        return 0;
+
     if (!sConfigMgr->GetBoolDefault("Bot.AutoGear.Enabled", true)
         || !sConfigMgr->GetBoolDefault("Bot.AutoGear.RoleSets", true))
         return 0;
@@ -938,11 +1089,15 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
     if (bot->GetLevel() < BotRotationMgr::BASELINE_MAX_LEVEL)
         return 0;
 
+    // The seat the pass is for, as a word for the log lines; a bot provisioned
+    // for its own spec (roadmap item 135) has no seat to name.
+    std::string const reason = lfgRole ? lfg::GetRolesString(lfgRole) : std::string("its own spec");
 
     auto rulesetItr = _rulesets.find(specId);
     if (rulesetItr == _rulesets.end())
     {
         TC_LOG_INFO("bots", "Bot '{}' role {} resolves to spec {} and no gear ruleset is loaded for it: no role set to provision.",
+            bot->GetName(), reason, BotRotationMgr::GetSpecName(specId));
         return 0;
     }
 
@@ -1015,6 +1170,25 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
         if (needsShield && slot == EQUIPMENT_SLOT_MAINHAND && proto->GetInventoryType() == INVTYPE_2HWEAPON)
             continue;
 
+        // (g) ... and its off hand is a shield: an off-hand *weapon* there would
+        // take the slot and still leave the spec's own kit (Shield Slam, block)
+        // dead, which is the whole reason a shield set is provisioned at all.
+        if (needsShield && slot == EQUIPMENT_SLOT_OFFHAND && GetTypeKey(proto) != "SHIELD")
+            continue;
+
+        // A bot provisioned for its own spec and for the specific weapon slots it
+        // cannot fill (roadmap item 135) conjures nothing else: the rest of its
+        // set is loot's business. The question is asked of the *equip* mapping
+        // (`GetCandidateSlots`), not of the pick's own bucket, because the two
+        // disagree by design for a modern ranged weapon (the bucket is the old
+        // ranged slot, its real home is the main hand).
+        if (!slots.empty())
+        {
+            std::array<uint8, 2> const candidates = GetCandidateSlots(proto, bot, specId);
+            if (std::find_first_of(candidates.begin(), candidates.end(), slots.begin(), slots.end()) == candidates.end())
+                continue;
+        }
+
         // A piece the bot already carries is never conjured: the pass is
         // idempotent, and a re-provision cannot litter the bags.
         if (bot->GetItemCount(proto->GetId(), true))
@@ -1067,6 +1241,7 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
         {
             TC_LOG_DEBUG("bots", "Bot '{}' keeps its worn item {} ({}) for the {} set: quality {} beats the generated {}'s {}.",
                 bot->GetName(), worn->GetEntry(), wornProto->GetName(sWorld->GetDefaultDbcLocale()),
+                reason, wornProto->GetQuality(), pickItr->second.Entry, pickItr->second.Quality);
             pickItr = picks.erase(pickItr);
             continue;
         }
@@ -1090,6 +1265,7 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
                 bot->RemoveItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, false);
                 bot->StoreItem(dest, mainhand, true);
                 TC_LOG_INFO("bots", "Bot '{}' puts item {} in the bags: the {} set needs a one-hander in the main hand "
+                    "(a two-hander locks the shield out).", bot->GetName(), entry, reason);
             }
         }
     }
@@ -1097,22 +1273,43 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
     if (picks.empty())
     {
         TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}): nothing to provision ({} candidate(s) in the level band, "
+            "{} scored, {} already carried).", bot->GetName(), reason,
             BotRotationMgr::GetSpecName(specId), scanned, scored, carried);
         return 0;
     }
 
+    // (f) the effect happens: each piece appears in the bags and the existing swap
+    // (`TryEquipUpgrades`) takes it from there - one equip path, one place the
+    // replace sequence lives. The swap runs *per piece*, not once at the end: the
+    // bag slot a piece lands in is free again the moment it goes on, so a bot
+    // down to its last free slot is still given every piece it needs (the live
+    // case: one free slot in a 6-slot sack, a 16/16 backpack - a one-hander *and*
+    // a shield). The pieces the swap displaces land in the bags and stay (layer 1
+    // keeps them).
     uint32 stored = 0;
+    uint32 equipped = 0;
+    uint32 dropped = 0;
     for (auto const& pick : picks)
     {
         ItemPosCountVec dest;
         if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, pick.second.Entry, 1) != EQUIP_ERR_OK)
         {
             TC_LOG_INFO("bots", "Bot '{}' role {}: no bag room for the generated item {} (slot {}).",
+                bot->GetName(), reason, pick.second.Entry, uint32(pick.first));
             continue;
         }
 
+        Item* item = bot->StoreNewItem(dest, pick.second.Entry, true);
+        if (!item)
+            continue;
 
+        ++stored;
+        equipped += TryEquipUpgrades(bot, specId);
 
+        // Still in a bag after its swap: it was never looted, so leaving it there
+        // would be silt (item 43).
+        if (item->GetBagSlot() == INVENTORY_SLOT_BAG_0 && item->GetSlot() < EQUIPMENT_SLOT_END)
+            continue; // worn
 
         bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
         ++dropped;
@@ -1120,6 +1317,7 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
 
     TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}, shield tank {}) set: {} slot(s) provisioned ({} in the level band, "
         "{} scored, {} already carried), {} item(s) conjured, {} equipped, {} dropped as surplus.",
+        bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), needsShield ? "yes" : "no",
         uint32(picks.size()), scanned, scored, carried, stored, equipped, dropped);
 
     return equipped;

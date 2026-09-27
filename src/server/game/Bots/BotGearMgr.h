@@ -145,6 +145,13 @@ public:
     /// 0062 sold exactly the gear the tank seat needs. The answer is bounded by
     /// the class's own role specs (`GetRoleSpec` -> at most tank/heal/dps), never
     /// by "anything the class could ever wear".
+    ///
+    /// Retention is per role, not per spec (roadmap item 135): a class's several
+    /// same-role specializations (a mage's three damage specs) contribute one set
+    /// between them, while every *different* role does - a Fury warrior keeps a
+    /// one-hander and a shield for the Protection seat alongside its
+    /// two-handers, and the role's verdict ignores a worn piece that role could
+    /// not equip at all.
     BotRoleGearKeep KeepForRole(Item* item, Player* bot) const;
 
     /// Give \a bot the gear its \a lfgRole set needs (roadmap item 95, the
@@ -160,6 +167,14 @@ public:
     /// already holding the set gets nothing.
     /// @return the number of items equipped.
     uint32 ProvisionRoleSet(Player* bot, uint8 lfgRole);
+
+    /// The weapon slots \a bot's \a specId has to fill and cannot: the main hand
+    /// when the ruleset carries any weapon type and the hand is empty or holds a
+    /// type the spec cannot use, and the off hand *only* for a spec whose ruleset
+    /// carries a SHIELD (roadmap item 135). A dual-wield or Titan's-Grip off hand
+    /// is a choice, never a requirement, so a Fury warrior holding its
+    /// two-hander reports nothing. Empty = the bot is armed for its spec.
+    std::vector<uint8> MissingWeaponSlots(Player* bot, uint32 specId) const;
 
     /// Throttled bag scan, ticked from BotAI next to the rotation (covers login
     /// and level-ups as well as fresh loot).
@@ -213,10 +228,19 @@ private:
     /// and trinkets this picks the weaker of the two slots.
     uint8 GetTargetSlot(Item* item, Player* bot, uint32 specId) const;
 
+    /// The equipment slots \a proto may take for \a bot, in preference order;
     /// NULL_SLOT in the second entry when there is only one. Mirrors the addon's
     /// `get_slots_by_type` + `GetValidSlots`, including the weapon rules the
     /// class/spec changes (dual wield, Titan's Grip, the rogue-subtlety and
     /// enhancement-shaman off-hand-only weapons, thrown in the off hand).
+    std::array<uint8, 2> GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId) const;
+
+    /// The shared provisioning body: the set for \a specId. \a slots empty
+    /// conjures the whole set (a seat, roadmap item 95); otherwise only picks
+    /// whose *equip* candidates include one of \a slots (a spec that cannot fill
+    /// a weapon slot, roadmap item 135). \a lfgRole is the seat for the log line,
+    /// 0 when the bot's own spec is the reason.
+    uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots);
 
     /// Whether \a bot may put a second one-hander in the off hand.
     bool CanDualWield(Player* bot, uint32 specId) const;
@@ -235,9 +259,15 @@ private:
     std::map<uint32, std::string> _typeKeyByClassSubclass;
     /// Throttle state per bot.
     std::map<ObjectGuid, uint32> _nextScanMs;
+    /// The set last provisioned for a bot, and at which level (roadmap item 95):
+    /// the conjuring pass runs once per (seat, spec, level) - re-running it every
+    /// 5 s scan would re-walk the item store and the bags for nothing. A bot with
+    /// nothing to conjure carries no entry, so a piece it *loses* later is
+    /// conjured again at the same level (roadmap item 135).
     struct RoleSetState
     {
         uint8 Role = 0;
+        uint32 Spec = 0;
         uint8 Level = 0;
     };
     std::map<ObjectGuid, RoleSetState> _roleSets;
