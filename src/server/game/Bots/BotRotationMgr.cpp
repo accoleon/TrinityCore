@@ -804,7 +804,24 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Make sure the bot has something to fight if it is already in combat (a
     // grouped/following bot defending itself never gets a victim assigned by
     // the quest controller).
+    //
+    // A dead victim is not a victim (roadmap item 131's fourth live symptom:
+    // *"Levelbot is attacking a dead monster non-stop"*, and the pack's death
+    // never ended its combat). Nothing in the core clears it: the bot keeps
+    // `attacking` the corpse, so its swings keep landing on a dead unit, its
+    // melee keeps the combat reference alive (and the next `FindNearbyAttacker`
+    // only replaces the victim if a *living* attacker is there at that instant).
+    // Dropping the attack here is what lets the core's own out-of-combat timer
+    // run: the pack's death ends the fight, and anything that is still hostile
+    // and alive is re-acquired below (or by the assist) on the next tick.
     Unit* victim = bot->GetVictim();
+    if (victim && !victim->IsAlive())
+    {
+        bot->AttackStop();
+        victim = nullptr;
+    }
+
+    if (inCombat && !victim)
     {
         victim = FindNearbyAttacker(bot);
         if (victim)

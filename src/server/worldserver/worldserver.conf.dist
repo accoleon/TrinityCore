@@ -4520,18 +4520,48 @@ Bot.Follow.Distance = 2.0
 #
 #    Bot.Assist.Enabled
 #        Description: Enable the in-instance party assist (roadmap item 87). A
+#                     bot inside an instance that is a member of a group also
+#                     fights for the party: it attacks the enemy a member is
+#                     fighting (the player it follows first, then the party's
+#                     tank, then any other member) and, when no member is
+#                     fighting anything, whatever is attacking a member - the
+#                     bot itself first. The group's own leader bot fights too,
+#                     so the assist does not depend on who the group's leader
+#                     is. It never acquires a target out of combat, so it cannot
+#                     pull. 0 disables the assist.
 #        Default:     1 - (Enabled)
 
 Bot.Assist.Enabled = 1
 
 #
 #    Bot.Assist.Leash
+#        Description: How far (in yards) from the nearest member of the party an
+#                     enemy may be before the assist stops attacking it. A mob
+#                     that flees past this is dropped instead of followed, so an
+#                     in-instance member is never dragged out of the party;
+#                     measured from the nearest member (and not from the player
+#                     the bot follows alone) so a fight away from that one
+#                     player - the tank pulling down the corridor - is still
+#                     assistable. 0 disables the leash.
 #        Default:     40.0
 
 Bot.Assist.Leash = 40.0
 
 #
 #    Bot.Assist.ThreatCeiling
+#        Description: Roadmap item 96 rank 2. The share of the *party tank's*
+#                     threat on an enemy that a member may reach before it stops
+#                     swinging at it. The bot keeps the enemy (the assist does
+#                     not re-decide its target every tick) but stops attacking
+#                     until the tank's threat has grown back past the line, so a
+#                     dps cannot rip aggro off the tank. The reference is the
+#                     party's designated tank (its finder role, else its
+#                     specialization), else the player the party follows when
+#                     that player is the one fighting the enemy, else whoever in
+#                     the party holds the most threat on it - so the rule holds
+#                     for a party of bots too. The member that *is* the
+#                     reference never holds its own swing, and an enemy only the
+#                     bot fights (its own self-defence) is never held back.
 #                     Values are fractions: 0.8 = 80%. 0 disables the ceiling.
 #        Default:     0.8
 
@@ -4540,6 +4570,7 @@ Bot.Assist.ThreatCeiling = 0.8
 #
 #    Bot.Assist.ThreatCeilingAoe
 #        Description: The same ceiling for the multi-target case: while the bot
+#                     and the tank are both engaged with more than one enemy,
 #                     the worst of those enemies' shares is held to this lower
 #                     line instead (a mob peeled off the pull with AoE is the
 #                     same rip as the single target). 0 disables the AoE ceiling.
@@ -4549,6 +4580,14 @@ Bot.Assist.ThreatCeilingAoe = 0.5
 
 #
 #    Bot.Assist.WaitForAttack
+#        Description: How long (in milliseconds) a member that just picked an
+#                     enemy up waits for the party's real player to produce
+#                     *any* threat on it before it engages anyway - the
+#                     reference's "wait for attack". It only ever runs while
+#                     nobody in the party has produced any threat on that
+#                     enemy, and never while the enemy is already attacking a
+#                     member (that is not a pull), so in a live fight it
+#                     normally expires unused. 0 disables the wait.
 #        Default:     3000
 
 Bot.Assist.WaitForAttack = 3000
