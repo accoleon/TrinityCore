@@ -39,6 +39,7 @@ EndScriptData */
 #include "DB2Stores.h"
 #include "Formulas.h"
 #include "GridNotifiers.h"
+#include "Item.h"
 #include "LFGMgr.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
@@ -392,6 +393,74 @@ namespace
         handler->PSendSysMessage("    decoded: Level %d, EffectiveLevel %d, ScalingLevelMin %d, ScalingLevelMax %d, ScalingLevelDelta %d",
             fields[0], fields[1], fields[2], fields[3], fields[4]);
     }
+
+    /// One receiver of `.bots lootscale` (roadmap item 155 - the item-side mirror of `.bots
+    /// scaling`): the level a *drop* of one item id locks to for this receiver, and the item level
+    /// the core then reports, through the production award path. `Player::StoreNewItem` is the only
+    /// place a loot award has a receiving player - it runs `Item::CreateItem` with the loot row's
+    /// context (which pulls the bonus lists `Loot::AddItem` resolves for that context), then
+    /// `SetFixedLevel` and, on every later read, `GetItemLevel` - so this calls exactly those three
+    /// and prints what they produced. The level lands in `ITEM_MODIFIER_TIMEWALKER_LEVEL` and is
+    /// stored on the item, which is why a receiver's level is what a trade or a relog keeps.
+    void PrintLootScaleContext(ChatHandler* handler, Player* receiver, uint32 itemId, ItemContext context)
+    {
+        if (!receiver)
+        {
+            handler->PSendSysMessage("  (that player is not online)");
+            return;
+        }
+
+        std::span<uint32 const> conditionalFlags = receiver->m_playerData->CtrOptions->ConditionalFlags;
+        uint32 const timelineId = receiver->m_activePlayerData->UiChromieTimeExpansionID;
+
+        std::string timeline("off");
+        if (UIChromieTimeExpansionInfoEntry const* entry = timelineId ? sUIChromieTimeExpansionInfoStore.LookupEntry(timelineId) : nullptr)
+            timeline = Trinity::StringFormat("{} (record {}, mask 0x{:X})",
+                Player::GetChromieTimeEraName(uint32(entry->ExpansionMask)), timelineId, uint32(entry->ExpansionMask));
+
+        handler->PSendSysMessage("  '%s' level %u, Chromie Time %s, flags[0] %u",
+            receiver->GetName().c_str(), uint32(receiver->GetLevel()), timeline.c_str(),
+            conditionalFlags.empty() ? 0u : conditionalFlags[0]);
+
+        Item* item = Item::CreateItem(itemId, 1, context, receiver, true);
+        if (!item)
+        {
+            handler->PSendSysMessage("    Item::CreateItem refused item %u for '%s'.", itemId, receiver->GetName().c_str());
+            return;
+        }
+
+        ItemTemplate const* proto = item->GetTemplate();
+        handler->PSendSysMessage("    item '%s': base item level %d, required level %d, bonus lists %zu, own tuning %u -> viewer tuning %u",
+            proto->GetName(handler->GetSessionDbcLocale()), proto->GetBaseItemLevel(), proto->GetBaseRequiredLevel(),
+            item->GetBonusListIDs().size(), item->GetScalingContentTuningId(),
+            sDB2Manager.GetRedirectedContentTuningId(item->GetScalingContentTuningId(), conditionalFlags));
+
+        uint32 const lockedLevel = item->GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL);
+        handler->PSendSysMessage("    a drop of it locks to level %u%s, so its item level for '%s' is %u",
+            lockedLevel, lockedLevel ? " (ITEM_MODIFIER_TIMEWALKER_LEVEL, stored on the item)" : " (this item carries no fixed-level bonus: its level is recomputed per holder)",
+            receiver->GetName().c_str(), item->GetItemLevel(receiver));
+
+        delete item;
+
+        // And what this receiver already carries: a real drop's own numbers, read back off the item
+        // it created rather than resolved again here. Two receivers that looted the same drop must
+        // show the two levels above.
+        bool any = false;
+        receiver->ForEachItem(ItemSearchLocation::Equipment | ItemSearchLocation::Inventory | ItemSearchLocation::Bank, [&](Item* owned) -> ItemSearchCallbackResult
+        {
+            if (owned->GetEntry() != itemId)
+                return ItemSearchCallbackResult::Continue;
+
+            any = true;
+            handler->PSendSysMessage("    owns %s: locked level %u, item level %u, quality %u",
+                owned->GetGUID().ToString().c_str(), owned->GetModifier(ITEM_MODIFIER_TIMEWALKER_LEVEL),
+                owned->GetItemLevel(receiver), owned->GetQuality());
+            return ItemSearchCallbackResult::Continue;
+        });
+
+        if (!any)
+            handler->PSendSysMessage("    owns no copy of item %u (nothing looted yet)", itemId);
+    }
 }
 
 class bots_commandscript : public CommandScript
@@ -426,6 +495,7 @@ public:
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
@@ -1207,6 +1277,35 @@ public:
         DumpViewerScalingBlock(handler, viewer, creature);
         PrintViewerScalingContext(handler, other, creature);
         DumpViewerScalingBlock(handler, other, creature);
+
+        return true;
+    }
+
+    /// `.bots lootscale <viewerBot> <otherBot> <itemId> [context]` - roadmap item 155's diagnostic,
+    /// the item-side mirror of `.bots scaling`. One block per named receiver for one item id: the
+    /// scaling tuning the *receiver* resolves the item to, the level a drop of it locks to for them
+    /// (what `Player::StoreNewItem` writes into `ITEM_MODIFIER_TIMEWALKER_LEVEL`) and the item level
+    /// the core reports for them afterwards. Two receivers of different levels in a Timewalking
+    /// campaign must print two different item levels, and two of the same level the same one; the
+    /// `context` defaults to NONE, which is what `Loot::FillLoot` is called with for loot that
+    /// carries no dungeon context.
+    static bool HandleBotsLootScaleCommand(ChatHandler* handler, std::string_view viewerName, std::string_view otherName, uint32 itemId, Optional<uint8> contextArg)
+    {
+        if (!sObjectMgr->GetItemTemplate(itemId))
+        {
+            handler->PSendSysMessage("There is no item %u in this world DB's item store.", itemId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        ItemContext context = ItemContext::NONE;
+        if (contextArg)
+            context = ItemContext(*contextArg);
+
+        handler->PSendSysMessage("Item %u, bonus lists of context %u, per receiver:", itemId, uint32(context));
+
+        PrintLootScaleContext(handler, ObjectAccessor::FindConnectedPlayerByName(std::string(viewerName)), itemId, context);
+        PrintLootScaleContext(handler, ObjectAccessor::FindConnectedPlayerByName(std::string(otherName)), itemId, context);
 
         return true;
     }
