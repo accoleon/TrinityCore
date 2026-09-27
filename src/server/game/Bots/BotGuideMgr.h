@@ -77,6 +77,15 @@ struct BotGuideStep
     std::string ZoneName;
     float X = 0.0f;
     float Y = 0.0f;
+    /// The level the step's content starts at / ends at, from the client's
+    /// `ContentTuning` DB2: the tuning of the step's quest
+    /// (`quest_template.ContentTuningID`) or, for a kill/collect step without a
+    /// quest of its own, of its creature target
+    /// (`creature_template_difficulty.ContentTuningID`). 0 = not resolvable (no
+    /// tuning id, no `ContentTuning` row, or a level-less row) - such a step is
+    /// treated exactly as it was before the content level existed.
+    uint16 ContentMinLevel = 0;
+    uint16 ContentMaxLevel = 0;
 
     bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
 };
@@ -104,7 +113,40 @@ struct BotGuideRoute
     /// double as "unknown" - that read every EK guide as unresolved.
     static constexpr uint32 MAP_UNKNOWN = UINT32_MAX;
     uint32 MapId = MAP_UNKNOWN;
+    /// The level the guide's content starts at / ends at: the min/max over the
+    /// steps' own `ContentMin/MaxLevel`, with the steps whose content level did
+    /// not resolve skipped. 0 = no step of this guide had a resolvable content
+    /// level (the guide is then treated exactly as before this existed).
+    uint16 ContentMinLevel = 0;
+    uint16 ContentMaxLevel = 0;
     std::vector<BotGuideStep> Steps;
+
+    /// Whether this guide's content is open to a bot of \a level. Only a
+    /// *known* content level that starts above the bot is a mismatch; a guide
+    /// whose content level could not be resolved is "as today" and fits.
+    bool ContentFitsLevel(uint16 level) const { return ContentMinLevel == 0 || level >= ContentMinLevel; }
+
+    /// The same test for the part of the guide a bot at \a fromStep would walk
+    /// next: the first step at or after \a fromStep that carries a resolvable
+    /// content level. 0 steps resolve, or the cursor is past the end, means a
+    /// fit. This is what defers a guide already in progress whose *next* steps
+    /// are above the bot rather than walking into them.
+    bool NextStepsFitLevel(uint32 fromStep, uint16 level) const
+    {
+        uint16 const next = NextStepContentMinLevel(fromStep);
+        return !next || level >= next;
+    }
+
+    /// The content level of the first step at or after \a fromStep that carries
+    /// one (0 = none resolves, i.e. the rest of the guide has no opinion).
+    uint16 NextStepContentMinLevel(uint32 fromStep) const
+    {
+        for (uint32 i = fromStep; i < Steps.size(); ++i)
+            if (Steps[i].ContentMinLevel)
+                return Steps[i].ContentMinLevel;
+
+        return 0;
+    }
 };
 
 /// A guide that can be *selected* but whose steps are not loaded yet: what a bot
@@ -149,7 +191,25 @@ public:
     /// bot, preferring one whose content is on the map the bot is standing on
     /// (including through Zygor's `next` chain, whose successors are loaded on
     /// demand). Returns nullptr if no route is configured for it.
+    ///
+    /// A candidate whose *content* starts above the bot's level (the client's
+    /// `ContentTuning` band of its quests / kill targets) never wins, even when
+    /// Zygor's own guide-level label admits the bot: the label is per guide and
+    /// wide (`Stormsong Valley (10-70)` is content level 30..60), so selection
+    /// has to read the content's real level, not the guide's. A guide whose
+    /// content level cannot be resolved is treated exactly as before.
     BotGuideRoute const* SelectRoute(Player* bot);
+
+    /// The level the guide's content starts at, from the index built at Load
+    /// (the `ContentTuning` band of each of its steps' quests / kill targets).
+    /// 0 = the guide has no resolvable content level, or is not imported.
+    uint16 GetGuideContentMinLevel(std::string const& key) const;
+
+    /// Resolve one step's content level: the `ContentTuning` band of \a questId
+    /// when it has one, else of \a npcId's default creature difficulty. Returns
+    /// false when neither resolves to a level-bearing band (no tuning id, no
+    /// `ContentTuning` row, or a row without a level band).
+    static bool ResolveStepContentLevels(uint32 questId, uint32 npcId, uint16& minLevel, uint16& maxLevel);
 
     /// Resolve a guide coordinate to a world position on the bot's current map.
     /// Zygor stores zone names + 0..100 percentages; the height is sampled from
@@ -267,6 +327,12 @@ private:
     /// keep a bot on the map it is standing on - including through the guide
     /// chain, whose successors are not loaded yet at selection time.
     std::map<std::string, uint32> _guideMaps;
+    /// guide key -> the level its content starts at (the min over its steps of
+    /// the `ContentTuning` band min, and the max of the band max). Built in the
+    /// same one-shot pass as `_guideMaps`, so selection can honour the content's
+    /// real level without loading any candidate's steps. A guide absent here has
+    /// no resolvable content level and is selected exactly as before.
+    std::map<std::string, std::pair<uint16, uint16>> _guideContentLevels;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).
