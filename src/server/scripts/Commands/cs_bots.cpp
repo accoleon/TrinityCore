@@ -585,6 +585,16 @@ public:
             if (detail.size() > 80)
                 detail = detail.substr(0, 77) + "...";
 
+            // The durable closure proof, when the row carries one: short, because the
+            // column is a verdict and the full text is a query away (it is the reason
+            // this column exists - `detail` cannot hold it, roadmap item 122).
+            if (!problem.Proof.empty())
+            {
+                std::string const proof = problem.Proof.size() > 60
+                    ? problem.Proof.substr(0, 57) + "..." : problem.Proof;
+                detail += " | PROOF: " + proof;
+            }
+
             handler->PSendSysMessage("| %-8u | %-20.20s | %-13.13s | %2u | %2u | %5u | %s | %s",
                 problem.QuestId, problem.Reason.c_str(), problem.Decision.c_str(), uint32(problem.Race),
                 uint32(problem.BotClass), problem.Occurrences, problem.LastSeen.c_str(), detail.c_str());

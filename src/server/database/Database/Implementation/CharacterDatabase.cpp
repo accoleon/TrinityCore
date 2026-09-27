@@ -872,8 +872,17 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // duplicate: the same defect cannot change its kind (see
     // 2026_09_26_01_characters.sql).
     PrepareStatement(CHAR_SEL_BOT_PROBLEMS, "SELECT quest_id, reason, race, `class`, fixed FROM bot_problematic_quests", CONNECTION_SYNCH);
+    // The `proof` column is the row's closure proof (a triage pass's verdict text, roadmap item
+    // 122) and the writer never touches it: the INSERT leaves it at its default and the duplicate
+    // branch does not assign it. `detail` keeps tracking the live context of an *open* row, but a
+    // row that carries a proof is closed evidence, so its detail is left as it was - before this,
+    // every re-arm overwrote both, which is how item 121 found five rows whose item-113 proof had
+    // been destroyed by the next live sighting. `occurrences` and `last_seen` keep counting either
+    // way, so a closed row that comes back is still visible as a regression.
+    PrepareStatement(CHAR_UPS_BOT_PROBLEM, "INSERT INTO bot_problematic_quests (quest_id, reason, race, `class`, detail, guide_key, step_index, occurrences, first_seen, last_seen, problem_type) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW(), ?) ON DUPLICATE KEY UPDATE occurrences = occurrences + 1, last_seen = NOW(), guide_key = VALUES(guide_key), step_index = VALUES(step_index), detail = IF(COALESCE(proof, '') = '', VALUES(detail), detail)", CONNECTION_ASYNC);
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
+    PrepareStatement(CHAR_SEL_BOT_PROBLEM_LIST, "SELECT quest_id, reason, race, `class`, detail, guide_key, step_index, occurrences, DATE_FORMAT(first_seen, '%Y-%m-%d %H:%i:%s'), DATE_FORMAT(last_seen, '%Y-%m-%d %H:%i:%s'), Decision, proof FROM bot_problematic_quests WHERE fixed = ? ORDER BY occurrences DESC, last_seen DESC LIMIT ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
     // Which guides the ledger has already recorded as *killing* bots (reason
     // `step_kills_bot`, written when a route gave up on a step after 3 deaths).

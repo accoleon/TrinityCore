@@ -118,6 +118,13 @@ struct BotQuestProblem
     /// the separate "a shipped fix removed this defect" flag (it is not selected
     /// here - `.bots problems` lists fixed rows by what they *were*).
     std::string Decision;
+    /// The row's closure proof (roadmap item 122), written by a triage pass instead of
+    /// appending to `detail`: `detail` is the live context and the writer keeps
+    /// refreshing it while the row is open, so a proof parked there is destroyed by
+    /// the next sighting. The writer never touches this column, and once it is set the
+    /// row's `detail` is frozen with it - `occurrences`/`last_seen` keep counting, so
+    /// a closed row that comes back is visible as a regression.
+    std::string Proof;
 };
 
 /// Minimal server-side bot framework for TrinityCore master.
