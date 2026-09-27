@@ -76,6 +76,7 @@ TransmogIllusionEntry const* GetTransmogIllusionForSpellItemEnchantment(uint32 s
 std::span<TransmogSetEntry const* const> GetTransmogSetsForItemModifiedAppearance(uint32 itemModifiedAppearanceId);
 std::span<TransmogSetItemEntry const* const> GetTransmogSetItems(uint32 transmogSetId);
 std::span<TransmogOutfitEntryEntry const* const> GetAutomaticallyUnlockedOutfits();
+TransmogOutfitEntryEntry const* GetDefaultEquippedOutfit();
 std::span<TransmogOutfitSlotAndOptionInfo const> GetAllSlots();
 TransmogOutfitSlotAndOptionInfo const* GetSlotAndOption(TransmogOutfitSlot slot, TransmogOutfitSlotOption slotOption);
 TransmogOutfitSlotAndOptionInfo const* GetSlotAndOption(EquipmentSlots inventorySlot, TransmogOutfitSlotOption slotOption);
