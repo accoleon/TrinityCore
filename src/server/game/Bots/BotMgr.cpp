@@ -959,6 +959,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.Step = fields[1].GetUInt32();
     uint8 const rawGoal = fields[2].GetUInt8();
     cursor.Goal = rawGoal <= uint8(BotGoal::Questing) ? BotGoal(rawGoal) : BotGoal::None;
+    cursor.GiveUps = fields[3].IsNull() ? std::string() : fields[3].GetString();
     cursor.Valid = true;
     _botRoutes[guid] = std::move(cursor);
 }
@@ -972,6 +973,8 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
     return &itr->second;
 }
 
+void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
+    std::string const& giveUps)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -983,6 +986,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
     cursor.GuideKey = guideKey;
     cursor.Step = step;
     cursor.Goal = goal;
+    cursor.GiveUps = giveUps;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -996,6 +1000,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
     stmt->setString(1, guideKey);
     stmt->setUInt32(2, step);
     stmt->setUInt8(3, uint8(goal));
+    stmt->setString(4, giveUps);
     CharacterDatabase.Execute(stmt);
 }
 
@@ -1010,6 +1015,7 @@ std::string BotMgr::MakeProblemKey(uint32 questId, std::string const& reason, ui
 void BotMgr::LoadBotProblems()
 {
     _botProblems.clear();
+    _closedProblems.clear();
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_PROBLEMS);
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
@@ -1017,9 +1023,21 @@ void BotMgr::LoadBotProblems()
         do
         {
             Field* fields = result->Fetch();
+            std::string const key = MakeProblemKey(fields[0].GetUInt32(), fields[1].GetString(),
+                fields[2].GetUInt8(), fields[3].GetUInt8());
+
+            // `fixed` travels with the known set: a row an update closed must not be
+            // restored as an open defect (HasOpenQuestProblem), while it still counts
+            // as "seen before" for the write path.
+            if (fields[4].GetUInt8() != 0)
+                _closedProblems.insert(key);
+
+            _botProblems.insert(std::move(key));
         } while (result->NextRow());
     }
 
+    TC_LOG_INFO("bots", "Bot problem ledger loaded {} known quest defect(s) ({} closed by a fix)",
+        uint32(_botProblems.size()), uint32(_closedProblems.size()));
 }
 
 bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
@@ -1098,6 +1116,12 @@ bool BotMgr::HasQuestProblem(uint32 questId, std::string const& reason, uint8 ra
     return _botProblems.count(MakeProblemKey(questId, reason, race, botClass)) != 0;
 }
 
+bool BotMgr::HasOpenQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const
+{
+    std::string const key = MakeProblemKey(questId, reason, race, botClass);
+    return _botProblems.count(key) != 0 && _closedProblems.count(key) == 0;
+}
+
 std::vector<BotQuestProblem> BotMgr::GetQuestProblems(bool fixed, uint32 limit)
 {
     std::vector<BotQuestProblem> problems;
@@ -1153,6 +1177,7 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     // up silently.
     std::string const prefix = Trinity::StringFormat("{}:{}:", questId, reason);
     std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
+    std::erase_if(_closedProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
 
     TC_LOG_INFO("bots", "Quest defect (quest {}, reason '{}') marked fixed", questId, reason);
     return true;
