@@ -22,12 +22,16 @@
 #include <string>
 #include <vector>
 
+class AreaTrigger;
+class AreaTriggerTemplate;
 class Creature;
 class Player;
 class SpellInfo;
 class Unit;
 class WorldObject;
 
+/// The bot framework's *ground*, *area trigger* and *frontal* hazard detector
+/// (roadmap items 139 and 144).
 ///
 /// One detector, two consumers: the quest controller
 /// (`BotQuestMgr::AvoidHazards`, which owns the walking) and the in-instance
@@ -35,6 +39,19 @@ class WorldObject;
 /// *fighting* reacts to the same effects it already reacts to while questing.
 /// The scan is read-only; the geometry it returns is what a caller turns into a
 /// movement order.
+///
+/// What it can see: harmful dynamic objects (persistent area auras), creatures
+/// carrying a harmful periodic-trigger aura, hostile *area triggers* the bot
+/// stands inside - the modern shape of a ground effect, and the only one that
+/// covers Consecration or Leymor's sprouts - and hostile front-arc spells being
+/// cast at it.
+///
+/// What it cannot, and why it is not a gap in this code: a *persistent frontal
+/// area aura*. There is no such effect in this client - every `SpellEffect.Effect`
+/// value that appears in the data has a name in the core's enum, and the
+/// `APPLY_AREA_AURA_*` effects that do exist (35, 65, 119, 128, 129, 143, 202,
+/// 271) are `Spell::EffectUnused` in this tree, i.e. the server applies nothing
+/// for a spell carrying one, so there is no live effect to detect.
 namespace BotHazard
 {
     // How far around the bot to look for hazards.
@@ -54,6 +71,13 @@ namespace BotHazard
     // target inside the caster's own body is hit by the cone whatever its
     // bearing (`WorldObjectSpellConeTargetCheck` bypasses the arc test there).
     constexpr float CONE_MIN_DISTANCE = 4.0f;
+    // The largest area trigger the bot will step out of. Past this the trigger
+    // is a room-scale zone - Leymor's awakening pull is a 100 yd sphere - whose
+    // centre-based escape would be a sprint across the room rather than a step
+    // aside, so the manoeuvre is refused instead of half-done. Derived from the
+    // search range so "out of the effect" stays inside what the detector looks
+    // at.
+    constexpr float AT_MAX_RADIUS = SEARCH_RANGE - MARGIN - BUFFER;   // 25 yd
 
     /// One effect the bot must not stand in.
     struct Hazard
@@ -76,6 +100,52 @@ namespace BotHazard
     /// Returns the effect radius through \a radius.
     bool GetCreatureHazardRadius(Creature* creature, float& radius);
 
+    /// Why a live area trigger is, or is not, a ground hazard for one bot.
+    enum class AreaTriggerVerdict
+    {
+        Hazard,         // hostile, inside, and carrying damage the data names
+        ScriptedHazard, // hostile, inside, and *scripted*: the script decides its
+                        // effect, so a hostile caster's trigger is treated as one
+                        // (Consecration reads positive and names no damage)
+        NotInside,      // the core's own shape test says the bot is outside it
+        FriendlyCaster, // its caster will not attack this bot
+        NotHarmful,     // nothing about it damages (a pull zone, a marker, a buff)
+        RoomScale       // harmful, but far bigger than a bot can step out of
+    };
+
+    /// The verdict as a word, for a probe's own line.
+    char const* GetAreaTriggerVerdictName(AreaTriggerVerdict verdict);
+
+    /// The spell that makes an area trigger harmful, or 0. Two independent
+    /// signals, because the client puts the damage in either place: the spell
+    /// that *created* the trigger (stored by `AreaTrigger::Create` in
+    /// `AreaTriggerData::SpellID`, 0 for a static spawn), or a template action
+    /// that casts/applies a harmful spell on entering enemies (`USER_ENEMY` /
+    /// `USER_ANY`). A positive zone - a healing circle, a teleport pad - carries
+    /// neither.
+    uint32 GetHarmfulAreaTriggerSpell(uint32 creatingSpellId, AreaTriggerTemplate const* templ);
+
+    /// `bot`'s verdict on one live area trigger. The three questions the core
+    /// can answer are asked of the core, not re-derived here:
+    ///   * "is the bot inside it" - `AreaTrigger::UpdateTargetList` already ran
+    ///     every shape (sphere, box, polygon, cylinder, disk, bounded plane)
+    ///     plus the template's conditions and action-set filters and recorded
+    ///     the units that passed;
+    ///   * "is the caster hostile to this bot" - `Unit::IsValidAttackTarget`,
+    ///     the same call the trigger's own actions use;
+    ///   * "does it damage" - the creating spell (`AreaTrigger::GetSpellId`) or
+    ///     a template CAST/ADDAURA on enemies that damages; when neither says so
+    ///     but the trigger runs a script and its caster is hostile, the verdict
+    ///     is `ScriptedHazard`, because a script's damage is not in the data at
+    ///     all (Consecration: `areatrigger_pal_consecration` applies its debuff
+    ///     and its periodic damage from C++, 147 of the 379 create-properties
+    ///     rows carry such a script).
+    /// \a radius receives the trigger's bounding radius and \a harmfulSpellId
+    /// the spell that makes it harmful (0 for a `ScriptedHazard`, where the
+    /// trigger's own creating spell is reported instead), both for the caller's
+    /// own line.
+    AreaTriggerVerdict ClassifyAreaTrigger(AreaTrigger* areaTrigger, Player* bot, float& radius, uint32& harmfulSpellId);
+
     /// A spell the unit is casting or channelling *right now* whose targets are
     /// a cone: dangerous only inside its front arc at \a radius. The arc's angle
     /// is the spell's own `ConeAngle` (a client-data field, defaulted by the
@@ -84,6 +154,10 @@ namespace BotHazard
     bool GetUnitConeGeometry(Unit* caster, float& radius, float& halfAngle);
 
     /// Every hazard near `bot`: harmful dynamic objects, creatures carrying a
+    /// harmful periodic-trigger aura, hostile area triggers the bot stands
+    /// inside, a harmful ground aura already on the bot, and hostile front-arc
+    /// spells being cast at it. The caller filters what it must not flee (the
+    /// quest layer's incomplete objective, its own victim).
     std::vector<Hazard> Collect(Player* bot, float searchRange);
 
     /// The hazard `bot` is most deeply inside of, or nullptr. A front-arc hazard
@@ -109,6 +183,12 @@ namespace BotHazard
     /// The client's English name of `spellId`, or an empty string - for the
     /// caller's own log line.
     std::string GetSpellName(uint32 spellId);
+
+    /// The name to print for a hazard's own source. Creatures and game objects
+    /// are named from client data; an area trigger is not, so its mechanic's
+    /// spell name stands in for it (`'Ley-Line Sprout'`), which is what a reader
+    /// recognises.
+    std::string GetSourceName(Hazard const& hazard);
 }
 
 #endif // TRINITYCORE_BOT_HAZARD_MGR_H
