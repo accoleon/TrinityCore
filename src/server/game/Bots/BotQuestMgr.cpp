@@ -311,6 +311,7 @@ namespace
             case BotGuideAction::Target:    return "target";
             case BotGuideAction::Talk:      return "talk";
             case BotGuideAction::Use:       return "use";
+            case BotGuideAction::Click:     return "click";
             case BotGuideAction::Cast:      return "cast";
             case BotGuideAction::Zone:      return "zone";
             default:                        return "other";
@@ -2770,6 +2771,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     bool const objectiveLeg = step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
         || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Objective
         || step.Action == BotGuideAction::Complete || step.Action == BotGuideAction::Use
+        || step.Action == BotGuideAction::Cast || step.Action == BotGuideAction::Click;
     uint32 const watchedQuest = step.QuestId ? step.QuestId
         : (objectiveLeg ? ResolveStepQuest(state, step) : 0);
     if (watchedQuest)
@@ -2910,6 +2912,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Complete:                             DoHint(bot, state, step); break;
         case BotGuideAction::Use:
         case BotGuideAction::Cast:                                 DoUse(bot, state, step); break;
+        // Zygor's gameobject click (`click Kurzen Cage##4154`, roadmap item 103):
+        // a step of its own now that the compiler carries the object it names.
+        case BotGuideAction::Click:                                DoClick(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
             // A `talk` leg carries no action of its own; it records the NPC the
@@ -2970,12 +2975,16 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             return rewarded || status == QUEST_STATUS_NONE || status == QUEST_STATUS_FAILED;
         // Objective legs - including `kill`, whose credit is only ever the
         // quest's own objective progress - are done when the quest is complete,
+        // rewarded or not on the log at all. A `click` leg is the same: the object
+        // is used for the step's quest, so a quest that is done with has nothing
+        // left to click.
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
         case BotGuideAction::Collect:
         case BotGuideAction::Objective:
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
+        case BotGuideAction::Click:
         case BotGuideAction::Cast:
             return finished;
         default:
@@ -3380,6 +3389,67 @@ bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& 
 
         // The spawn point's own Z is the spawn's: a creature can stand on a ledge the
         // guide point's terrain sample does not know about.
+        x = spawn.X;
+        y = spawn.Y;
+        z = spawn.Z;
+        nearest = distance;
+        found = true;
+    }
+
+    return found;
+}
+
+bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
+{
+    // The gameobject twin of FindCreatureSpawn, and for the same reason: a `click`
+    // step may carry no coordinate of its own - the compiler copies the guide
+    // block's point onto it, but a block whose lines have no `|goto` leaves none -
+    // and the object's own spawn is the only destination left. The spawn table is
+    // read once per entry and cached for the process lifetime.
+    struct Spawn
+    {
+        uint32 Map;
+        float X;
+        float Y;
+        float Z;
+    };
+
+    static std::unordered_map<uint32, std::vector<Spawn>> cache;
+    static std::mutex cacheMutex;
+
+    std::lock_guard<std::mutex> lock(cacheMutex);
+
+    auto itr = cache.find(entry);
+    if (itr == cache.end())
+    {
+        std::vector<Spawn> spawns;
+
+        std::string const sql = "SELECT map, position_x, position_y, position_z FROM gameobject WHERE id = "
+            + std::to_string(entry);
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+            do
+            {
+                Field* fields = result->Fetch();
+                spawns.push_back({ fields[0].GetUInt32(), fields[1].GetFloat(),
+                    fields[2].GetFloat(), fields[3].GetFloat() });
+            } while (result->NextRow());
+
+        itr = cache.emplace(entry, std::move(spawns)).first;
+    }
+
+    bool found = false;
+    float nearest = 0.0f;
+    for (Spawn const& spawn : itr->second)
+    {
+        if (spawn.Map != bot->GetMapId())
+            continue;
+
+        float const dx = spawn.X - bot->GetPositionX();
+        float const dy = spawn.Y - bot->GetPositionY();
+        float const distance = dx * dx + dy * dy;
+        if (found && distance >= nearest)
+            continue;
+
         x = spawn.X;
         y = spawn.Y;
         z = spawn.Z;
@@ -5070,10 +5140,26 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     return false;          // an item source no loot table in this world can hand out
 }
 
+bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint)
 {
     if (!bot || !questId)
         return false;
 
+    // The object to use: the one a `click` step names (the guide's own choice), or
+    // the incomplete GAMEOBJECT objective's own `ObjectID`. A hint whose quest has
+    // no GAMEOBJECT objective left is not this path's business - its objective is
+    // the spawn-less MONSTER kind the object's *use* delivers - so it returns before
+    // using anything (`CreditGameObjectDeliveredObjective` takes it from there).
+    uint32 goEntry = goEntryHint;
+    uint32 objectiveEntry = 0;
+    bool const hasObjective = FindIncompleteGameObjectObjective(bot, questId, objectiveEntry);
+    if (!goEntry)
+    {
+        if (!hasObjective)
+            return false;
+        goEntry = objectiveEntry;
+    }
+    else if (!hasObjective)
         return false;
 
     // The core already refused to credit this objective for this step: repeating
@@ -5130,6 +5216,13 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     // and a scripted gameobject gets to credit the objective itself. Only when
     // the objective is still pending afterwards is it credited directly, with the
     // same core helper - the precedent of the AREATRIGGER handler (patch 0031).
+    // "Scripted" is `GameObjectIsScripted` (a `SmartGameObjectAI` *or* a
+    // `ScriptId`), not `ScriptId` alone: a gameobject credited by a
+    // `smart_scripts` row (the Kurzen Cage, roadmap item 99) has no ScriptId and
+    // would otherwise be used without its script ever running.
+    bool const faithful = GameObjectIsScripted(go)
+        || go->GetGoType() == GAMEOBJECT_TYPE_GOOBER
+        || go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER;
 
     int32 const before = GetQuestObjectiveTotal(bot, questId);
 
@@ -5144,6 +5237,25 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     // path) or run a script that did.
     if (GetQuestObjectiveTotal(bot, questId) == before)
     {
+        // The direct credit is scoped to the object that was clicked: a `click`
+        // step whose quest has no incomplete GAMEOBJECT objective naming *this*
+        // object has nothing here to credit directly, and the caller's own path
+        // (`CreditGameObjectDeliveredObjective`, reached from DoClick) does it.
+        bool const creditsThisEntry = !goEntryHint || objectiveEntry == goEntryHint;
+        if (creditsThisEntry)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' credited gameobject objective of quest {} with entry {}{}",
+                bot->GetName(), questId, goEntry,
+                faithful ? " (the gameobject's use did not credit it)" : "");
+            bot->KillCreditGO(goEntry, go->GetGUID());
+        }
+        else
+        {
+            DiagStep(bot, state, "gameobject " + std::to_string(goEntry) + " is not the entry of quest "
+                + std::to_string(questId) + "'s unfinished GAMEOBJECT objective (" + std::to_string(objectiveEntry)
+                + "); nothing credited by this click");
+            return false;
+        }
 
         // Still nothing: the core refuses the credit (the objective is sequenced
         // behind an incomplete one, or not completable yet). The bot has done
@@ -5343,6 +5455,7 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
 
 bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
+    if (!bot || !step.QuestId || state.ObjectiveCreditStalled)
         return false;
 
     // Only for a MONSTER objective no creature can be killed for: the world spawns
@@ -5352,7 +5465,44 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
         return false;
 
+    GameObject* go = nullptr;
+    if (step.GameObjectId)
+    {
+        // A compiled `click` step names the object (roadmap item 103): no proximity
+        // guess and no "must be scripted" filter - the object is the guide's own,
+        // and the fallback below credits by *entry* when its use does nothing, which
+        // is what a `SMART_ACTION_CALL_KILLEDMONSTER` row does for the 14 scripted
+        // ones of the class. DoClick has already walked the bot to it, so all this
+        // path needs is the instance it found.
+        if (!state.GameObjectTarget.IsEmpty())
+            go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+        if (!go || go->GetEntry() != step.GameObjectId)
+            return false;
+    }
+    else
+    {
+        // The object belongs to the step's own guide point - that is the whole match
+        // (Zygor's `click Kurzen Cage` line carries the step's own coordinate) - so wait
+        // for the step's own walk to get there first. That is what keeps the search
+        // below from matching a scripted gameobject on the other side of the map.
+        if (!step.HasCoordinate())
+            return false;
 
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            return false;
+
+        go = FindObjectiveGameObject(bot, x, y, z, BOT_OBJECTIVE_OBJECT_RANGE);
+        if (!go)
+        {
+            DiagStep(bot, state, "no scripted gameobject within "
+                + std::to_string(uint32(BOT_OBJECTIVE_OBJECT_RANGE)) + " yd of the objective point for quest "
+                + std::to_string(step.QuestId) + " (its MONSTER objective has no spawn, so the interaction the guide"
+                  " names is missing from this data)");
+            return false;
+        }
     }
 
     // In range by the core's own rule for a click: WorldSession::HandleGameObjectUseOpcode
@@ -5381,6 +5531,28 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     go->Use(bot);
 
     // Nothing moved: the object's data credits nothing for this quest (there is no
+    // script, or a script that does not grant it). A `click` step's object is the one
+    // the guide names, so the interaction itself is the credit: `Player::KilledMonsterCredit`
+    // is the tail of `SMART_ACTION_CALL_KILLEDMONSTER` (item 99's rows end there) and
+    // credits by *entry*, which is exactly what a spawn-less objective needs. The
+    // object's own guid goes with it - it is the credited source, and an empty guid is
+    // refused for a MONSTER objective of a `QUEST_FLAGS_EX_NO_CREDIT_FOR_PROXY` quest.
+    // 523 of the class's 537 objects have no script at all, so this is the path that
+    // delivers them.
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before && step.GameObjectId)
+    {
+        for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' credited spawn-less objective {} of quest {} by using gameobject '{}' (entry {})",
+                bot->GetName(), entry, step.QuestId, go->GetName(), go->GetEntry());
+            bot->KilledMonsterCredit(entry, go->GetGUID());
+        }
+    }
+
+    // Still nothing: the objective is sequenced behind an incomplete one, the script
+    // grants it under a condition the bot does not meet, or the credit is refused.
+    // Do not use the object every tick - the step finishes, and a turn-in still
+    // blocked by the objective rewinds and gives up as usual.
     if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
     {
         state.ObjectiveCreditStalled = true;
@@ -6025,6 +6197,117 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
+{
+    // A `click` step carries the gameobject Zygor's line clicks (`click Kurzen
+    // Cage##4154` -> 204828, roadmap item 103). Without one - a hand-written row, or
+    // a route compiled before the click was carried - the step keeps the meaning the
+    // line had then: an objective step walking to its own point.
+    if (!step.GameObjectId)
+    {
+        DoHint(bot, state, step);
+        return;
+    }
+
+    // An entry the world does not have is neither walkable nor usable, so the step
+    // is skipped *with a reason* rather than walked (or held) forever: this is what
+    // the 333 stale ids of the guide's own `click` lines hit when the compiler could
+    // not resolve them (a compile without the world DB), and what a row naming an
+    // object this data never had hits.
+    if (!sObjectMgr->GetGameObjectTemplate(step.GameObjectId))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {}: the gameobject a `click` step names (entry {}) does not exist in this world's data; skipping the click",
+            bot->GetName(), state.Step, step.GameObjectId);
+        Advance(bot, state);
+        return;
+    }
+
+    if (step.QuestId)
+        state.CurrentQuest = step.QuestId;
+
+    // Where the object is: the step's own point first (the compiler copies it from
+    // the guide block the click line belongs to), else the object's own spawn from
+    // `world.gameobject`.
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    bool havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+    if (!havePoint)
+        havePoint = FindGameObjectSpawn(bot, step.GameObjectId, x, y, z);
+
+    // A live instance of the named object, kept across ticks like every other
+    // target. The search is the same one the objective paths use, so the object
+    // cannot be missed just because the walk stopped a few yards short.
+    GameObject* go = nullptr;
+    if (!state.GameObjectTarget.IsEmpty())
+    {
+        go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
+        if (go && go->GetEntry() != step.GameObjectId)
+            go = nullptr;
+    }
+
+    if (!go)
+        go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+
+    if (!go)
+    {
+        // Nothing of that entry is in the bot's grid yet. Walk to where the guide -
+        // or the spawn table - says it is, and look again from there.
+        if (havePoint && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        {
+            DiagStep(bot, state, "walking to gameobject " + std::to_string(step.GameObjectId)
+                + " for quest " + std::to_string(step.QuestId),
+                std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
+            return;
+        }
+
+        // The bot is where the object should be and it is not there: it is spawned
+        // in another phase, is created dynamically by a script the world data does
+        // not carry, or this map simply has none. Fall back to the step's own hint
+        // handling - which is what the runtime did with this line before the click
+        // was compiled - instead of holding the step on an object that is not here.
+        DiagStep(bot, state, "no gameobject " + std::to_string(step.GameObjectId)
+            + " within " + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd of the guide point for quest "
+            + std::to_string(step.QuestId) + " (`click` step's object is not spawned here)");
+        DoHint(bot, state, step);
+        return;
+    }
+
+    // In range by the core's own rule for a click (the object's display box expanded
+    // by its type's interaction distance), not a fixed radius from its origin.
+    if (!go->IsWithinDistInMap(bot))
+    {
+        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
+            + std::to_string(go->GetEntry()) + ") to click for quest " + std::to_string(step.QuestId),
+            std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        return;
+    }
+
+    state.GameObjectTarget = go->GetGUID();
+
+    // The two credit paths a spawn-less-objective step already takes, aimed at the
+    // object the guide names: the quest's own GAMEOBJECT objective (the object's
+    // `Use`, then `Player::KillCreditGO` - roadmap item 40's path), and then the
+    // spawn-less MONSTER objective the object *delivers* (item 99's path, which needs
+    // no script now that the entry is known).
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId))
+        return;
+
+    if (step.QuestId && CreditGameObjectDeliveredObjective(bot, state, step))
+        return;
+
+    // Nothing credited. Either the step is a navigation click with no quest of its
+    // own (Zygor uses the line for a mail box, a waygate, a soulwell), or the quest's
+    // objectives are ones no path could move. Use the object - the step *is* the
+    // click - and move on: a credit nothing can deliver is the quest's own give-up
+    // path's business (`objective_no_credit`), and holding the step only delays it.
+    TC_LOG_INFO("bots", "Bot '{}' clicked gameobject '{}' (entry {}){}",
+        bot->GetName(), go->GetName(), go->GetEntry(),
+        step.QuestId ? " (no objective of quest " + std::to_string(step.QuestId) + " credited by it)" : std::string());
+    go->Use(bot);
+    Advance(bot, state);
+}
+
 void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 {
     // `use` steps name the item to use (`use the Milly's Fire Extinguisher##58362`, now
@@ -6241,6 +6524,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
             case BotGuideAction::Mob:
             case BotGuideAction::Use:
             case BotGuideAction::Cast:
+            case BotGuideAction::Click:
                 usable = status == QUEST_STATUS_INCOMPLETE;
                 break;
             default:
@@ -6514,6 +6798,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
             case BotGuideAction::Mob:
             case BotGuideAction::Use:
             case BotGuideAction::Cast:
+            case BotGuideAction::Click:
                 if (turnInReady)
                     continue;
                 break;

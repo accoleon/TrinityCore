@@ -384,6 +384,14 @@ private:
     /// that map - a different defect, reported by the caller.
     bool FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
 
+    /// Nearest spawn of gameobject \a entry on the bot's map, from `world.gameobject`
+    /// (cached like FindCreatureSpawn). A `click` step's own row may carry no
+    /// coordinate - Zygor writes the point on the block's objective lines and the
+    /// compiler copies it, but a click line whose block has no `|goto` has none - so
+    /// the object's own spawn is the destination that is left. False when the entry
+    /// is spawned nowhere on that map.
+    bool FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
+
     /// Price the candidate travel modes (walk / mount / hearth) for the travel
     /// target of the step the controller just entered, and log them
     /// (Bot.Travel.Estimates; see BotTravelMgr). Called once per step entry next
@@ -534,6 +542,13 @@ private:
     /// @return true while the bot is handling the objective (walking to the
     /// gameobject or crediting it); false when \a questId has no reachable
     /// GAMEOBJECT objective, so the caller carries on with the step.
+    ///
+    /// \a goEntryHint is the object a `click` step names (`GameObjectId`): the bot
+    /// uses *that* object rather than the objective's own `ObjectID` - the guide
+    /// names the one to click - and the direct credit stays scoped to it
+    /// (`KillCreditGO(goEntryHint)`), so an objective naming a different object is
+    /// not credited by clicking this one.
+    bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0);
 
     /// Phase a bot into a step's target when *every* spawn of \a entry is in a
     /// non-default phase: the target searches filter on phase, so such an entry is
@@ -643,7 +658,25 @@ private:
     /// or crediting it), false when \a step's quest has no spawn-less MONSTER
     /// objective, the bot is not at the step's guide point, or no scripted
     /// gameobject stands there - so the caller carries on with the step.
+    ///
+    /// A step carrying `GameObjectId` (a compiled `click`) skips the proximity
+    /// search entirely: the gameobject is the one the guide names, it does not have
+    /// to be scripted (the credit then falls back to the core's own by-entry
+    /// `Player::KilledMonsterCredit`, which is what a `SMART_ACTION_CALL_
+    /// KILLEDMONSTER` row does for the scripted ones), and the object is used as
+    /// soon as the bot is in range of it. That is the 537 objects of roadmap item
+    /// 103 whose objective no creature can deliver and whose click Zygor's line
+    /// named but the route never carried.
     bool CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
+
+    /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
+    /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -
+    /// the step's own coordinate (the block of guide lines the click belongs to
+    /// carries it), else the object's spawn from the world DB - and uses it: the
+    /// same two paths a spawn-less-objective step already takes, aimed at the object
+    /// the guide names (`CreditGameObjectObjective` with the entry as its hint, then
+    /// `CreditGameObjectDeliveredObjective`). Nothing else is credited.
+    void DoClick(Player* bot, State& state, BotGuideStep const& step);
 
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
