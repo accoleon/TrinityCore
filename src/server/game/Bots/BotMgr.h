@@ -362,6 +362,12 @@ public:
     /// AI tick, throttled there.
     void EnsureChromieTime(Player* bot);
 
+    /// The timeline `Bot.ChromieTime.Expansion` currently resolves to (0 = the policy
+    /// puts no bot into one). A bot whose live record is this one is on the *policy's*
+    /// timeline, not on a value an operator chose - which is what lets the finder's
+    /// per-wait era match tell the two apart (see `BotLfgMgr`).
+    int32 GetChromieTimePolicyExpansion() const { return _chromieTimeExpansion; }
+
 private:
     BotMgr() = default;
 

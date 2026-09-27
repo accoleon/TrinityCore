@@ -2473,6 +2473,15 @@ uint32 LFGMgr::GetLFGDungeonEntry(uint32 id)
     return 0;
 }
 
+Optional<uint8> LFGMgr::GetLFGDungeonExpansion(uint32 id)
+{
+    if (id)
+        if (LFGDungeonData const* dungeon = GetLFGDungeon(id))
+            return dungeon->expansion;
+
+    return {};
+}
+
 LfgDungeonSet LFGMgr::GetRandomAndSeasonalDungeons(uint8 level, uint8 expansion, std::span<uint32 const> contentTuningReplacementConditionMask, uint32 chromieTimeExpansionMask /*= 0*/)
 {
     LfgDungeonSet randomDungeons;

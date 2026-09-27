@@ -49,6 +49,11 @@ struct BotLfgStatus
     /// `Bot.Dungeon.QueueWithoutPlayer` party rather than a waiting human's fill.
     uint32 AssignedDungeonId = 0;
     bool AssignedSelfQueue = false;
+    /// The bot's live Chromie Time record (0 = no timeline), and the timeline a
+    /// wait fill moved it off (0 = this manager did not move it). The second is the
+    /// value the bot goes back to when it leaves the finder.
+    uint32 EraRecordId = 0;
+    uint32 EraRestoreRecordId = 0;
 };
 
 /// One waiting player and the fill the manager computes for them (roadmap item
@@ -78,6 +83,11 @@ struct BotLfgFillPlan
     /// The concrete dungeon the bots are queued for, and which rule picked it.
     uint32 TargetDungeonId = 0;
     bool TargetFromConfig = false;
+    /// The target dungeon's expansion (an `Expansions` value - the very bit the
+    /// finder's era gate tests against the bots' `ChromieTimeExpansionMask`). A
+    /// display aid for the command's fill line: a `Member::EraRecordId` on the
+    /// chosen bots is the era match that answers it.
+    uint8 TargetExpansion = 0;
     /// The composition this fill means to add: `1 tank + 1 healer + 3 damage`
     /// minus what the wait already covers (the waiting players and the bots a
     /// previous sweep queued for the same dungeon).
@@ -89,6 +99,13 @@ struct BotLfgFillPlan
         ObjectGuid Guid;
         std::string Name;
         uint8 Role = 0;
+        /// The Chromie Time record a fill has to put this bot into before its
+        /// individual `JoinLfg`, so that the finder's era gate lets it queue the
+        /// target dungeon (0 = the bot already qualifies). The gate is evaluated at
+        /// the join and an already-queued bot is never re-validated, so the timeline
+        /// has to be right *before* the join and is put back only when the bot
+        /// leaves the finder (roadmap item 100).
+        uint32 EraRecordId = 0;
     };
     /// The bots this manager already has in the queue for that dungeon, and the
     /// ones this plan would add now.
@@ -121,6 +138,21 @@ struct BotLfgFillPlan
 ///     player's own dungeon; a non-zero id keeps the fixed-dungeon behaviour.
 ///     The candidate pool is gated by the finder's own lock map
 ///     (`LFGMgr::GetLockedDungeons`), so a bot outside the dungeon's level band
+///     - or one already using the finder - is reported as the reason rather than
+///     silently joined and refused. A fill whose wait resolves (the group forms,
+///     or the human leaves) is `LeaveLfg`ed so no bot lingers.
+///   * **The era match (roadmap item 100).** The finder's era gate
+///     (`ChromieTimeExpansionMask` vs the dungeon's expansion, `LFGMgr.cpp`)
+///     refuses a mixed-timeline party, and it is read *at the join* - an entry
+///     already in the queue is never re-validated. So a bot whose timeline does
+///     not cover the wait's target dungeon is moved into a timeline that does,
+///     right before its own `JoinLfg`, and put back on the timeline it came from
+///     only when it leaves the finder (the release below, the logout, or the
+///     tick that first sees it in no LFG state at all - never while it waits). The
+///     target dungeon decides the era (not the human's category id, which is a
+///     category), the bot's home era stays whatever `Bot.ChromieTime.Expansion`
+///     put it in, and a timeline an operator chose by hand is never moved (see
+///     `EraRecordToQueue`).
 ///   * **The self-queue half (the queue slice, patch 0080).** With
 ///     `Bot.Dungeon.Enabled` and `Bot.Dungeon.QueueWithoutPlayer` (the flag that
 ///     lets an all-bot party exercise the path with no human waiting) it picks an
@@ -240,6 +272,29 @@ private:
     /// Join the bots a plan chose, one solo queue entry each.
     bool ApplyFill(BotLfgFillPlan& plan);
 
+    /// The Chromie Time record a fill has to put \a bot into so that the finder's
+    /// era gate lets it queue the dungeon \a dungeonId, or 0 when no move is needed
+    /// or none is allowed. \a why always carries the reason, for the plan's per-bot
+    /// lines and the logs. What it refuses to move and why is the *policy* question
+    /// this half answers: a bot on the timeline `Bot.ChromieTime.Expansion` resolves
+    /// to (or on one this manager moved it to for a wait) is fair game, a timeline an
+    /// operator chose by hand (`.bots chromietime`, a row it saved) is not, and a
+    /// bot with no timeline at all is left without one - the gate only fires on a
+    /// non-zero mask, so giving it one could only take options away.
+    uint32 EraRecordToQueue(Player* bot, uint32 dungeonId, std::string& why) const;
+
+    /// The record of this client whose `ExpansionMask` covers \a expansion, or 0
+    /// when it ships none: the expansion's own campaign when there is one (its
+    /// mask's highest bit is that expansion), else the lowest id that carries the
+    /// bit (the Classic bit has no campaign of its own - `The Cataclysm` carries it).
+    static uint32 RecordCoveringExpansion(uint32 expansion);
+
+    /// Put a bot back on the timeline a wait fill moved it off, if it moved it at
+    /// all (no-op otherwise). Called only where the bot *leaves the finder*: the
+    /// era gate is read at the join and a queued bot is never re-validated, so a
+    /// restore while it waits would be invisible to the finder and is never done.
+    void RestoreEraAfterLfg(Player* bot, ObjectGuid guid, std::string const& why);
+
     /// Milliseconds a bot waits before it answers a proposal it has just seen;
     /// deterministic per bot so a party answers spread over the window instead of
     /// in one tick (the reference's `bot_id % 800`).
@@ -253,6 +308,11 @@ private:
         uint8 Role = 0;
         uint32 DungeonId = 0;
         bool SelfQueue = false;
+        /// The Chromie Time record the bot was in before this manager moved it into
+        /// the wait's target era (0 = it did not move it). Set at the moment of the
+        /// move and consumed at the moment the bot leaves the finder - never while
+        /// it is queued (see `RestoreEraAfterLfg`).
+        uint32 RestoreEraRecordId = 0;
     };
 
     /// The fill running for one waiting human.
