@@ -207,11 +207,33 @@ private:
     /// The fill running for one waiting human.
     struct HumanFill
     {
+        /// One bot this fill queued, and what the fill has since seen of it.
+        ///
+        /// `Placed` is the record the release needs and cannot read back from the
+        /// finder: it is set once a sweep sees the bot in the *wait's own*
+        /// handshake (`LFG_STATE_PROPOSAL` / `LFG_STATE_ROLECHECK`). Accepting a
+        /// proposal does not create the group - the group appears when the proposal
+        /// resolves - so a bot that has just answered is still
+        /// `LFG_STATE_QUEUED` with no group, i.e. indistinguishable from a leftover
+        /// fill bot by the group pointer alone, which is how the live client's four
+        /// bots were pulled out of the queue they had just been placed in. With
+        struct FillBot
+        {
+            /// The role this fill queued the bot with.
+            uint8 Role = 0;
+            /// True once a sweep saw it in the wait's handshake (see above).
+            bool Placed = false;
+            /// True once the deliberate keep of a `Placed` bot was named in the
+            /// log, so a sweep every 2 s does not repeat the line.
+            bool KeptLogged = false;
+        };
+
         /// The waiting player's name as it was when the fill started, so the
         /// release can still name the wait after the player is gone (a disconnect
         /// or a relog leaves no `Player` to read it from).
         std::string HumanName;
         uint32 TargetDungeonId = 0;
+        std::map<ObjectGuid, FillBot> Bots;
         uint32 NextAttemptMs = 0;
         /// True once the wait itself is no longer live (cancelled, disconnected,
         /// relogged, or resolved into a group) while bots of this fill are still
