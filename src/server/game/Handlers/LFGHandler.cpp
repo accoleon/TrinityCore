@@ -267,6 +267,7 @@ void WorldSession::SendLfgUpdateStatus(lfg::LfgUpdateData const& updateData, boo
     {
         return sLFGMgr->GetLFGDungeonEntry(dungeonId);
     });
+    lfgUpdateStatus.RequestedRoles = sLFGMgr->GetRoles(_player->GetGUID());
         _player->GetName(), updateData.updateType, uint32(sLFGMgr->GetRoles(_player->GetGUID())),
         lfg::GetRolesString(sLFGMgr->GetRoles(_player->GetGUID())), uint32(lfgUpdateStatus.RequestedRoles));
     //lfgUpdateStatus.SuspendedPlayers;
