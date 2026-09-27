@@ -223,6 +223,27 @@ public:
     /// `ContentTuning` row, or a row without a level band).
     static bool ResolveStepContentLevels(uint32 questId, uint32 npcId, uint16& minLevel, uint16& maxLevel);
 
+    /// The level the core resolves a *target creature* to for \a bot - the
+    /// number the bot's combat, aggro and XP actually use, so the number a
+    /// "do not walk into this" guard has to compare against the bot's own level
+    /// (roadmap item 101's step guard).
+    ///
+    /// It is the creature's content band, **redirected by \a bot's own
+    /// `CtrOptions` flags** the way `Creature::GetViewerScalingLevels` redirects
+    /// a spawn's tuning, clamped into the bot's effective level
+    /// (`RoundToInterval`, the same clamp `Creature::GetLevelForTarget` applies
+    /// to a scalable spawn). A band that *starts* above the bot resolves to its
+    /// floor - that is the "content is above me" answer.
+    ///
+    /// Deliberately **not** the spawn's own level: `Creature::SelectLevel` sets
+    /// a scalable creature's level to its band's *max* (`ScalingLevelMax`), so
+    /// every creature of a 10..30 zone is created at level 30 and a 15-level bot
+    /// would read every target in the zone as "far above me" while the core
+    /// scales every one of them to level 15. 0 = not resolvable (no creature
+    /// template, no tuning id, or a level-less/absent `ContentTuning` row) - the
+    /// caller then behaves exactly as before the guard existed.
+    static uint16 ResolveTargetLevelFor(Player* bot, uint32 creatureEntry);
+
     /// Resolve a guide coordinate to a world position on the bot's current map.
     /// Zygor stores zone names + 0..100 percentages; the height is sampled from
     /// the terrain. Returns false when the coordinate cannot be resolved.

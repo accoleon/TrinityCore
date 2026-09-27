@@ -47,6 +47,31 @@ BotGuideAction ParseAction(std::string const& action)
     if (action == "zone")      return BotGuideAction::Zone;
     return BotGuideAction::Other;
 }
+
+/// The content-tuning id a *world spawn* of \a creatureInfo resolves: the
+/// default difficulty first (the row `Creature::ApplyLevelScaling` reads), then
+/// the *lowest* non-default difficulty that carries a tuning - some templates
+/// ship their band on a non-default difficulty only (Kul Tiras' 138318 has
+/// tuning 0 on difficulty 0 and 188 on difficulty 1), and "no level" for such a
+/// creature would be wrong. Lowest difficulty wins so the answer does not depend
+/// on the store's iteration order.
+uint32 CreatureTuningId(CreatureTemplate const* creatureInfo)
+{
+    if (!creatureInfo)
+        return 0;
+
+    if (CreatureDifficulty const* difficulty = creatureInfo->GetDifficulty(DIFFICULTY_NONE))
+        if (difficulty->ContentTuningID)
+            return uint32(difficulty->ContentTuningID);
+
+    std::pair<uint32, uint32> best;   // (difficulty id, tuning id), 0 = none
+    for (auto const& [difficultyId, difficultyRow] : creatureInfo->difficultyStore)
+        if (difficultyRow.ContentTuningID > 0
+            && (!best.first || uint32(difficultyId) < best.first))
+            best = { uint32(difficultyId), uint32(difficultyRow.ContentTuningID) };
+
+    return best.second;
+}
 }
 
 BotGuideMgr* BotGuideMgr::instance()
@@ -71,6 +96,9 @@ bool BotGuideMgr::ResolveStepContentLevels(uint32 questId, uint32 npcId, uint16&
     }
     else if (npcId)
     {
+        // A kill/collect step's target is the creature itself: the same tuning id
+        // a world spawn of it resolves.
+        tuningId = CreatureTuningId(sObjectMgr->GetCreatureTemplate(npcId));
     }
 
     if (!tuningId)
@@ -91,6 +119,39 @@ bool BotGuideMgr::ResolveStepContentLevels(uint32 questId, uint32 npcId, uint16&
     minLevel = uint16(std::min<int16>(levels->MinLevel, int16(MAX_LEVEL)));
     maxLevel = uint16(std::min<int16>(levels->MaxLevel, int16(MAX_LEVEL)));
     return true;
+}
+
+uint16 BotGuideMgr::ResolveTargetLevelFor(Player* bot, uint32 creatureEntry)
+{
+    if (!bot || !creatureEntry)
+        return 0;
+
+    uint32 const tuningId = CreatureTuningId(sObjectMgr->GetCreatureTemplate(creatureEntry));
+    if (!tuningId)
+        return 0;
+
+    // The *viewer's* record, not the spawn's: `Creature::GetViewerScalingLevels`
+    // resolves a spawn's tuning through the viewer's own `CtrOptions` flags, so a
+    // Chronie Time viewer sees the record its client uses (tuning 18 is [10..30]
+    // unredirected and [10..90] for a leveling viewer). The band below is exactly
+    // the one `Creature::GetLevelForTarget` clamps the viewer's level into.
+    uint32 const viewerTuning = sDB2Manager.GetRedirectedContentTuningId(tuningId,
+        bot->m_playerData->CtrOptions->ConditionalFlags);
+
+    Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(viewerTuning, {});
+    if (!levels || levels->MinLevel <= 0 || levels->MaxLevel < levels->MinLevel)
+        return 0;
+
+    // `RoundToInterval(targetLevel + targetLevelDelta, scalingLevelMin,
+    // scalingLevelMax)`: for a bot the level delta is 0 (a bot's client never set
+    // `MaxCreatureScalingLevel`) and the effective level is its own, so a band
+    // that *starts* above the bot resolves to its floor. A band the bot sits
+    // inside resolves to the bot's own level - the core scales such a spawn to
+    // the viewer, so it is not above the bot however far the band's max reaches.
+    int32 level = int32(bot->GetEffectiveLevel());
+    RoundToInterval<int32>(level, levels->MinLevel, levels->MaxLevel);
+    RoundToInterval<int32>(level, 1, MAX_LEVEL + 3);
+    return uint16(level);
 }
 
 namespace

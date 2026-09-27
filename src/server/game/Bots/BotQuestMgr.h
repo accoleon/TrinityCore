@@ -685,6 +685,24 @@ private:
     /// `state.CurrentQuest`.
     uint32 ResolveStepQuest(State& state, BotGuideStep const& step) const;
 
+    /// The highest level the core would fight a step's *target creatures* at for
+    /// \a bot (roadmap item 101's step guard), and the entry that produced it.
+    /// The live spawn's `GetLevelForTarget` when the bot can see one of the
+    /// entries, else `BotGuideMgr::ResolveTargetLevelFor`'s band clamp - both are
+    /// the level the bot's combat, aggro and XP use, not the unredirected band's
+    /// max a spawn is created at. The entries come from the step's `npc_id`, or -
+    /// for Zygor's counted-kill/`objective` steps, which name no creature - from
+    /// the quest's own kill objectives. 0 = no target, or none resolvable (the
+    /// step is then executed exactly as before).
+    uint16 GetStepTargetLevel(Player* bot, State& state, BotGuideStep const& step, uint32& entry) const;
+
+    /// Roadmap item 101: refuse a step whose target is content above the bot
+    /// *before* engaging it (`Bot.Questing.MaxTargetLevelDelta`), instead of
+    /// letting the bot walk in and die until the death counter gives it up.
+    /// Returns true when the step was refused and the cursor moved, i.e. the
+    /// caller must not execute it.
+    bool RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep const& step);
+
     /// Use an on-use quest item (e.g. Milly's Fire Extinguisher) on an
     /// incomplete monster/gameobject objective of \a questId. Returns true if
     /// the bot cast the item or moved into range (so the caller must not
