@@ -6596,6 +6596,33 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         return true;
     }
 
+    // The guide's own `use` step, on the item the quest *hands out*, with nothing left to point
+    // it at: the on-use spell is then the quest's own action and it acts on its caster. Quest
+    // 26746 "A Nose for This Sort of Thing" hands the bot 58165 "Lashtail Raptor Egg Fragment" at
+    // accept (quest_template.StartItem + quest_template_addon.ProvidedItemCount 1, so
+    // Player::GiveQuestSourceItem puts it in the bags) and using it summons the Lashtail Hatchling
+    // (spell 79648 -> creature 42736), whose dig is what creates the Tkashi Fetish (60291, spell
+    // 82324) the quest's ITEM objective collects eight of. The loop above found no
+    // monster/gameobject objective - the remaining objective is an ITEM one - so before this
+    // branch the step never used the item and the objective stayed at 0 forever.
+    //
+    // The step stays on this path until the objective is credited, exactly like the extinguisher's
+    // "one use per fire" path (`HasIncompleteQuestItemObjective`).
+    {
+        uint32 objectiveItemId = 0;
+        {
+            state.LastItemUseMs = now;
+
+            // A mounted player cannot cast the item's on-use spell (see the note on the target
+            // path above), so step off the mount first.
+            if (bot->IsMounted())
+                bot->Dismount();
+
+            bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+            return true;
+        }
+    }
+
     return false;
 }
 
