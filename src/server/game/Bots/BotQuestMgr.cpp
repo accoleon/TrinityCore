@@ -1183,6 +1183,17 @@ namespace
     /// reachable-but-uncreditable objective earns. The `detail` names the target
     /// or the guide point it was walking to and the distance left.
     char const* const PROBLEM_OBJECTIVE_UNREACHABLE = "objective_unreachable";
+    /// A step of this quest that the controller can never *act* on: an `objective`
+    /// row with no coordinate, no NPC, no gameobject and no item, while the quest's
+    /// remaining objective cannot be credited by anything in this world either (no
+    /// spawn anywhere and no kill-credit mapping). The guide's own line for such a
+    /// step is an interaction the compiled route does not carry - Zygor's
+    /// `Begin the Mind Vision |invehicle` (quest 26773) is the shape: the marker is
+    /// on a sibling line the compiler maps to a step of its own, so the step the bot
+    /// lands on names the quest's objective and nothing it can do. The row says the
+    /// step was never executable, which `objective_no_credit` (the objective's
+    /// credit did not arrive) would misreport as an objective failure.
+    char const* const PROBLEM_OBJECTIVE_STEP_UNACTIONABLE = "objective_step_unactionable";
     /// The core refused to hand a completed quest's reward over. The `detail` names
     /// the gate it stopped at (`DescribeRewardRejection`): the quest giver the core
     /// could not resolve or would not let the bot interact with, one that does not
@@ -6854,6 +6865,72 @@ bool BotQuestMgr::HasIncompleteQuestItemObjective(Player* bot, uint32 questId, u
     return HasIncompleteInteractionObjective(bot, questId);
 }
 
+bool BotQuestMgr::QuestHasActionableStep(State const& state, uint32 questId) const
+{
+    if (!state.Route || !questId)
+        return false;
+
+    // The quest's own steps are one contiguous block of the route (the compiled
+    // order *is* the guide's), so an unbound interaction line the compiler could
+    // not attribute to a quest (`|q` absent) sits inside it. Only a `click` with a
+    // gameobject is allowed to count from that neighbourhood: it is the one
+    // interaction a quest's own spawn-less objective is delivered by in this data
+    // (quest 26736's Kurzen Cage, roadmap item 99/103), while the `talk` steps a
+    // block carries between its accept and its turn-in are the ordinary
+    // "talk to the giver" lines and credit nothing.
+    size_t first = state.Route->Steps.size();
+    size_t last = 0;
+    for (size_t i = 0; i < state.Route->Steps.size(); ++i)
+    {
+        if (state.Route->Steps[i].QuestId != questId)
+            continue;
+
+        first = std::min(first, i);
+        last = std::max(last, i);
+    }
+
+    if (first > last)
+        return false;
+
+    for (size_t i = first; i <= last; ++i)
+    {
+        BotGuideStep const& step = state.Route->Steps[i];
+
+        if (!step.QuestId && step.Action == BotGuideAction::Click && step.GameObjectId)
+            return true;
+
+        if (step.QuestId != questId)
+            continue;
+
+        switch (step.Action)
+        {
+            // These resolve their own target from the world (a dropper, a spawn
+            // grid, a friendly NPC), so the step itself carries all it needs.
+            case BotGuideAction::Kill:
+            case BotGuideAction::Mob:
+            case BotGuideAction::Collect:
+            case BotGuideAction::Use:
+            case BotGuideAction::Cast:
+            case BotGuideAction::Click:
+                return true;
+
+            // A hint step is only executable when it names where to go or what to
+            // interact with: DoHint's own order is NPC, quest item, walk, and with
+            // none of the three it can do nothing but advance.
+            case BotGuideAction::Objective:
+            case BotGuideAction::Complete:
+                if (step.HasCoordinate() || step.NpcId || step.GameObjectId || step.ItemId)
+                    return true;
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    return false;
+}
+
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
     if (step.QuestId)
@@ -7199,7 +7276,44 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             DiagStep(bot, state, "objective hint reached, nothing left to credit");
     }
     else
+    {
         DiagStep(bot, state, "objective step without a coordinate, no usable quest item and no matching NPC");
+
+        // ... unless that is *all* this quest's route gives the controller. The
+        // guide's own line for such a quest is an interaction the compiler did not
+        // carry: Zygor's `Begin the Mind Vision |invehicle` (quest 26773) is the
+        // shape - the `|invehicle` marker is on a sibling line the compiler maps to
+        // an `objective` step of its own (with no `|q`), so the step the bot lands
+        // on names the quest's objective and carries no coordinate, no NPC, no
+        // gameobject and no item. Walking the route to its turn-in and rewinding
+        // three times (three `Bot.Questing.TurnInTimeout` budgets, 9 minutes at the
+        // default) cannot change that: the rewind target is this same no-op step.
+        // Record *that* instead of an objective failure, and give the quest up now.
+        if (step.QuestId && !QuestHasActionableStep(state, step.QuestId))
+        {
+            std::string const undeliverable = DescribeUndeliverableObjectives(bot, step.QuestId);
+            if (!undeliverable.empty())
+            {
+                std::string const detail = "the step this quest's objective lands on is an objective with no"
+                    " coordinate, no NPC, no gameobject and no item, so the controller never runs it (the"
+                    " guide's own line for it is an interaction the compiled route does not carry - Zygor's"
+                    " `|invehicle` vehicle/scene step is the shape); " + undeliverable;
+
+                char const* const recorded = RecordProblem(bot, state, step.QuestId,
+                    PROBLEM_OBJECTIVE_STEP_UNACTIONABLE, detail) ? PROBLEM_OBJECTIVE_STEP_UNACTIONABLE : nullptr;
+
+                if (state.GivenUpQuests.emplace(step.QuestId,
+                        State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
+                {
+                    TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} without rewinding: every step of it the controller could run is spent (objective total {}): {}; moving past its steps",
+                        bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId),
+                        LedgerRowNote(recorded));
+                    AdvancePastQuest(bot, state, step.QuestId);
+                    return;
+                }
+            }
+        }
+    }
 
     // The controller has nothing left to try at this step. If the quest still has
     // an incomplete objective whose *type* it cannot credit at all (a GAMEOBJECT
@@ -7817,6 +7931,24 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     // to the objective steps that cannot credit anything.
     if (state.GivenUpQuests.count(questId))
         return false;
+
+    // A quest whose step already proved unactionable (`objective_step_unactionable`, recorded by
+    // DoHint's "nothing left to try" exit) has nothing to rewind *to*: the only step the rewind
+    // could land on is the same no-op, so the three rewinds below would spend three turn-in budgets
+    // (`Bot.Questing.TurnInTimeout` each - nine minutes at the default) standing at the giver for
+    // no change. Give the quest up on the first request instead, naming the row the step produced.
+    // This path is defensive: DoHint already gives such a quest up at the step itself, so it is
+    // reached only when the cursor resumes *on* the turn-in.
+    if (sBotMgr->HasQuestProblem(questId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE,
+            uint8(bot->GetRace()), uint8(bot->GetClass())))
+    {
+        state.GivenUpQuests.emplace(questId,
+            State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE });
+        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} without rewinding: its steps are not actionable ({}); moving past its steps",
+            bot->GetName(), questId, LedgerRowNote(PROBLEM_OBJECTIVE_STEP_UNACTIONABLE));
+        AdvancePastQuest(bot, state, questId);
+        return true;
+    }
 
     if (state.RetryQuestId != questId)
     {
