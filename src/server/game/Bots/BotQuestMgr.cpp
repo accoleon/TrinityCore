@@ -1446,9 +1446,64 @@ namespace
         return found;
     }
 
+    /// The creatures the client itself lists \a itemId on (`creature_questitem`,
+    /// imported from the client's `Creature.db2` `QuestItem` array), as
+    /// "Name (entry)" joined for the diagnostics - the shape the item-objective
+    /// hunt's *opposite* half needs. The reason key's biggest group is exactly
+    /// this: the client's own list names a creature, the guide sends the bot to
+    /// kill that creature, and only the `creature_loot_template` row is missing
+    /// (the classic row shape for such a pair is `QuestRequired = 1`,
+    /// `Chance = 100` - 6 020 of the 6 040 rows this DB has for a listed pair
+    /// carry `QuestRequired = 1`). Empty for an item the client lists nowhere,
+    /// which is the other two shapes. Cached for the lifetime of the process.
+    std::string GetCreatureQuestItemCarriers(uint32 itemId)
+    {
+        static std::unordered_map<uint32, std::string> cache;
+        // Item 73: guarded lookup-and-fill, like every cache in this file.
+        static std::mutex cacheMutex;
+
+        std::lock_guard<std::mutex> lock(cacheMutex);
+
+        auto itr = cache.find(itemId);
+        if (itr != cache.end())
+            return itr->second;
+
+        std::string carriers;
+        // DISTINCT: `creature_questitem` is keyed by (entry, difficulty, idx), so
+        // one creature carries the same item once per difficulty (702 carries the
+        // three idols on both DifficultyID 0 and 1).
+        std::string const sql = "SELECT DISTINCT cq.CreatureEntry, ct.Name FROM creature_questitem cq"
+            " LEFT JOIN creature_template ct ON ct.Entry = cq.CreatureEntry"
+            " WHERE cq.ItemId = " + std::to_string(itemId)
+            + " ORDER BY cq.CreatureEntry LIMIT 5";
+        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        {
+            do
+            {
+                Field* fields = result->Fetch();
+                uint32 const entry = fields[0].GetUInt32();
+                std::string const name = fields[1].GetString();
+                if (!carriers.empty())
+                    carriers += ", ";
+                carriers += name.empty() ? std::to_string(entry) : name + " (" + std::to_string(entry) + ")";
+            } while (result->NextRow());
+        }
+
+        cache[itemId] = carriers;
+        return carriers;
+    }
+
     /// The `no_drop_source` detail: neither loot table the hunt resolves - the
     /// creature one and the gameobject one - can hand the item out. The cases
     /// worth telling apart are the data gaps, because they are different work
+    /// items: an item the *client* lists on a creature (`creature_questitem`)
+    /// whose loot row was never imported - the hunt's own half of the pair is
+    /// fine, the row is what is missing; an item no list anywhere mentions
+    /// (missing data); an item a gobject *lists* in `gameobject_questitem`
+    /// without having a loot table of its own (the core has no path that hands
+    /// those out - not even to a real client); and an item in
+    /// `gameobject_loot_template` whose loot id no `gameobject_template` row
+    /// references (the loot table is orphaned).
     std::string DescribeMissingDropSource(uint32 itemId)
     {
         if (HasGameObjectQuestItem(itemId))
@@ -1459,6 +1514,11 @@ namespace
             return "item " + std::to_string(itemId)
                 + " is in gameobject_loot_template but no gameobject_template row references that loot id,"
                 " and no creature loots it";
+        if (std::string const carriers = GetCreatureQuestItemCarriers(itemId); !carriers.empty())
+            return "item " + std::to_string(itemId)
+                + " is listed in creature_questitem on " + carriers
+                + " (the client's own quest-item list) but no creature_loot_template row drops it,"
+                " and no gameobject loots it";
         return "item " + std::to_string(itemId)
             + " has no drop source in creature_loot_template or a gameobject loot table";
     }
