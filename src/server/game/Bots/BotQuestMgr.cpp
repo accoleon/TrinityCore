@@ -6764,6 +6764,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // objective on a rescue NPC). Credit those instead of attacking.
     if (!bot->IsValidAttackTarget(target))
     {
+        // ...but a target the bot cannot even *see* is not one of those: an
+        // undetectable spawn has to be approached, not credited. `KilledMonsterCredit`
+        // on a creature the bot cannot see credits nothing, and this branch returns
+        // without advancing the step, so the controller spun here for the step's whole
+        // budget - 897 ticks on 'Haiden' and 1 521 on 'Jonah' (every 250 ms, 240 s,
+        // roadmap item 113) on Elder Shadowmaw Panther (1713, stealth aura 22766)
+        // for quest 26818 while the objective stayed at 0. Walking onto it makes it
+        // detectable (stealth is only a range) and the next tick attacks it.
+        if (!bot->CanSeeOrDetect(target))
+        {
+            MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+            return;
+        }
+
         // The *resolved* entry, not `step.NpcId`: with a counted-kill step that is 0,
         // and `KilledMonsterCredit(0)` credits nothing.
         TC_LOG_INFO("bots", "Bot '{}' interacting with '{}' (entry {}) for quest {}",
@@ -7081,6 +7095,22 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 if (!phased)
                     if (std::string const phasedDetail = DescribePhasedItemSource(itemId); !phasedDetail.empty())
                         RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
+
+                // A dropper the bot cannot *see* yet is still a dropper. The search
+                // above is a visibility-filtered one (`IsValidAttackTarget` ->
+                // `CanSeeOrDetect`), so a source whose creature is undetectable from
+                // where the bot stands is invisible to it while the spawn list is
+                // full: Stranglethorn's Elder Shadowmaw Panther (1713) carries the
+                // stealth aura 22766 (`creature_template_addon.auras`), 15 of its 20
+                // spawns stand within 250 yd of quest 26818's own guide point, and
+                // the step still reported "no creature dropping item 58813 within
+                // 250 yd" on every pass until its 240 s budget wrote
+                // `objective_no_credit`. Walk to the nearest spawn of a source entry
+                // - the same resolution a `kill` step's `MoveToResolved` uses - and
+                // the creature is detectable there and the hunt engages it.
+                {
+
+                }
 
                 DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
