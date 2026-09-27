@@ -2628,6 +2628,23 @@ void World::KickAll()
 {
     m_QueuedPlayer.clear();                                 // prevent send queue update packet and login queued sessions
 
+    // The bot framework's own "save and kick all": a socket-less bot session has
+    // no socket for KickPlayer() to close, and WorldSession::Update keeps such a
+    // session registered until it is asked to log out (`_botLogoutRequested`), so
+    // kicking alone leaves every bot session in `m_sessions`. Nothing else would
+    // remove it before World::~World() - which is called long after
+    // MapManager::UnloadAll() has run, and `Map::~Map()` calls RemoveFromWorld()
+    // + ResetMap() on every player still in a map (Object.cpp:1167), so by then
+    // that session's `~WorldSession() -> LogoutPlayer()` reaches
+    // `OutdoorPvPMgr::HandlePlayerLeaveZone()` -> `player->GetMap()` with
+    // `m_currMap` already null and hits ASSERT(m_currMap) (Object.h:411) - a
+    // crash on every shutdown that has bots online. `BotMgr::Shutdown()` logs
+    // every bot out through the same path `.bots logout` uses, while its map is
+    // still loaded (it also stops the pool, so nothing logs a bot back in), and
+    // the `World::UpdateSessions()` in the same shutdown step then takes those
+    // sessions in this pass.
+    sBotMgr->Shutdown();
+
     // session not removed at kick and will removed in next update tick
     for (SessionMap::const_iterator itr = m_sessions.begin(); itr != m_sessions.end(); ++itr)
         itr->second->KickPlayer("World::KickAll");
