@@ -147,6 +147,24 @@ private:
         // step that keeps sending the bot back into an effect is skipped.
         uint32 HazardAvoidCount = 0;
 
+        // The pack retreat (roadmap item 106): set while a fight at a
+        // *correctly scaled* step is going badly and the bot is walking out of
+        // it instead of trading blows until it dies - which is what the live
+        // `step_kills_bot` rows are (`Kurzen Jungle Fighter`-class content the
+        // core scales to the bot's own level, with the camp around the target
+        // joining in). `RetreatX/Y/Z` is the regroup point (computed away from
+        // that is happening, not about the step.
+        bool RetreatActive = false;
+        float RetreatX = 0.0f;
+        float RetreatY = 0.0f;
+        float RetreatZ = 0.0f;
+        float RetreatDirX = 0.0f;
+        float RetreatDirY = 0.0f;
+        uint32 RetreatStartMs = 0;
+        uint32 RetreatMoveMs = 0;
+        uint32 RetreatLogMs = 0;
+        uint32 RetreatCount = 0;
+
         // How many times the current step has killed the bot (roadmap item 90).
         // The corpse-recovery layer (`BotAI::HandleCorpseRecovery`) revives a dead
         // or ghost bot at full health a few seconds later, so a step whose content
@@ -789,6 +807,23 @@ private:
     /// periodic-trigger aura. Returns true while the bot is busy avoiding (the
     /// caller must skip the current guide step); false once it is clear.
     bool AvoidHazards(Player* bot, State& state);
+
+    /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
+    /// breaking off a fight it is losing (the caller must skip the current guide
+    /// step, which is what stops the step from walking the bot back into the
+    /// mobs); false when there is nothing to run from, or when the retreat just
+    /// ended and the step should proceed normally.
+    ///
+    /// The decision is made on two reads, either one enough: how many live
+    /// enemies are on the bot (> `Bot.Retreat.MaxAttackers` = outnumbered) and
+    /// how hurt it is (<= `Bot.Retreat.HealthPct`). A victim that is nearly dead
+    /// is finished instead (`Bot.Retreat.FinishPct`), so a fight the bot is
+    /// winning is never abandoned. While retreating the bot walks to a regroup
+    /// point `Bot.Retreat.Distance` yards away from the attackers' centre, holds
+    /// there until it is out of the fight and back to `Bot.Retreat.RecoverPct`,
+    /// and then clears its target so the step re-approaches on its own terms -
+    /// the step and the route cursor are never touched, so nothing is lost.
+    bool RetreatFromFight(Player* bot, State& state);
 
     /// Write the bot's current guide + step to `character_bot_route` (patch
     /// 0034). Called immediately when the guide changes (the stored key and step

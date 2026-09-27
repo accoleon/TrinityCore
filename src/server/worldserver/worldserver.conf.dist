@@ -4688,6 +4688,82 @@ Bot.Questing.LogProblems = 1
 Bot.Questing.MaxTargetLevelDelta = 3
 
 #
+#    Bot.Retreat.Enabled
+#        Description: Roadmap item 106. Enable the pack retreat: a questing bot
+#                     whose fight is going badly abandons it - it walks out of
+#                     the mobs, holds out of combat until it has recovered, and
+#                     the step re-approaches on its own. This is what keeps the
+#                     live `step_kills_bot` rows (a bot losing to *correctly
+#                     scaled* content: the core scales every target to the bot's
+#                     own level, so the level is not the problem - the camp
+#                     around the target is) from needing the death counter at
+#                     all. 0 disables the retreat and leaves the old behaviour
+#                     (trade blows until the bot dies or wins).
+#        Default:     1 - (Enabled)
+
+Bot.Retreat.Enabled = 1
+
+#
+#    Bot.Retreat.HealthPct
+#        Description: The bot's health (in percent) at or below which a fight it
+#                     is being hit in is abandoned. The bot has to be attacked
+#                     for this to apply, so it never fires on a walk. 0 disables
+#                     the health trigger and leaves only the outnumbered one.
+#        Default:     30
+
+Bot.Retreat.HealthPct = 30
+
+#
+#    Bot.Retreat.MaxAttackers
+#        Description: How many enemies may be attacking the bot before the fight
+#                     counts as outnumbered (the retreat fires above this
+#                     number: with the default 1, two or more attackers is a
+#                     retreat). The reference's `outnumbered` trigger, on the
+#                     number this framework already reads for self-defence.
+#        Default:     1
+
+Bot.Retreat.MaxAttackers = 1
+
+#
+#    Bot.Retreat.FinishPct
+#        Description: A victim at or below this health (in percent) is finished
+#                     instead of abandoned: a fight the bot is winning is not
+#                     walked away from, whatever the bot's own health is. 0
+#                     disables it (any bad fight is abandoned).
+#        Default:     25
+
+Bot.Retreat.FinishPct = 25
+
+#
+#    Bot.Retreat.Distance
+#        Description: How far (in yards) from the attackers' centre the bot walks
+#                     to break contact. The walk is re-aimed along the same
+#                     direction while the mobs keep chasing, so this is the gap
+#                     the bot keeps opening, not a destination it has to reach.
+#        Default:     40.0
+
+Bot.Retreat.Distance = 40.0
+
+#
+#    Bot.Retreat.RecoverPct
+#        Description: The health (in percent) the bot waits to be back at, out of
+#                     combat, before it returns to the step - the regroup. The
+#                     wait is bounded by Bot.Retreat.MaxMs.
+#        Default:     80
+
+Bot.Retreat.RecoverPct = 80
+
+#
+#    Bot.Retreat.MaxMs
+#        Description: How long (in milliseconds) one retreat may take, walk and
+#                     regroup together. When it is spent the step runs again
+#                     whatever the bot's health is, so the break-off can never
+#                     pin the bot out of its route. 0 removes the bound.
+#        Default:     20000
+
+Bot.Retreat.MaxMs = 20000
+
+#
 #    Bot.Loot.Enabled
 #        Description: Enable corpse looting for a questing bot (money, items
 #                     and quest credit). 0 disables looting entirely.
