@@ -911,6 +911,32 @@ namespace
     // on the log or rewarded, a step that is merely travelling - is deliberately
     // absent: recording those would bury the real defects, and the table is meant
     // to stay a work list.
+    /// Is \a npcEntry listed as a *starter* of \a questId (`creature_queststarter`)?
+    ///
+    /// The mirror of IsQuestEnderCreature on the accept side. The core hands a
+    /// quest over at exactly these relations (`Creature::hasQuest`), so a candidate
+    /// that has none for this quest can only be refused - which is what makes it
+    /// worth checking before a candidate is preferred over the quest's real giver.
+    /// ObjectMgr keeps only the entry -> quest direction for this table (the ender
+    /// table has a reverse bounds accessor, the starter one does not), so the
+    /// lookup walks the entry's own range. \a npcEntry 0 is never a starter.
+    static bool IsQuestStarterCreature(uint32 questId, uint32 npcEntry)
+    {
+        if (!npcEntry)
+            return false;
+
+        QuestRelations* relations = sObjectMgr->GetCreatureQuestRelationMapHACK();
+        if (!relations)
+            return false;
+
+        auto const range = relations->equal_range(npcEntry);
+        for (auto itr = range.first; itr != range.second; ++itr)
+            if (itr->second == questId)
+                return true;
+
+        return false;
+    }
+
     /// Is \a npcEntry listed as an *ender* of \a questId (`creature_questender`)?
     ///
     /// The reward and the turn-in may only be driven at the quest's own source: the
@@ -4624,7 +4650,27 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     uint32 npcId = step.NpcId;
     if (!npcId)
         npcId = state.LastInteractNpcId;
+
+    // Which creature the core will hand this quest over at is the
+    // `creature_queststarter` relation and nothing else (`Creature::hasQuest`), so
+    // a candidate without one *for this quest* can only ever be refused: the
+    // guide's own `npc_id` is approximate, and `state.LastInteractNpcId` is
+    // whatever the bot last spoke to, which need not belong to this accept at all.
+    // Quest 26296's accept step has no `talk` leg of its own, so the last one was
+    // Tina Skyden two steps back in Moonbrook while the relation names Captain
+    // Alpert: the packet driven at Tina was refused, the step fell through to the
+    // item source, and that item's only loot row needs the quest (chicken and egg)
+    // - the ledger's `no_starter` row for 26296 (roadmap item 105). The turn-in
+    // side has ordered the same three candidates this way since roadmap item 60
+    // (`DoTurnIn`: the guide's npc counts only when it really is an ender, then the
+    // DB's ender, then the last interaction).
+    uint32 const starterEntry = sBotGuideMgr->GetQuestStarter(step.QuestId);
+    if (starterEntry && npcId && npcId != starterEntry
+        && !IsQuestStarterCreature(step.QuestId, npcId))
+        npcId = starterEntry;
+
     if (!npcId)
+        npcId = starterEntry;
 
     uint32 const goEntry = sBotGuideMgr->GetQuestStarterGameObject(step.QuestId);
     uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
@@ -4636,6 +4682,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // is simply the last `talk` leg. Such a guess that is not in range must not
     // block a gameobject or item source the quest really has; a quest whose giver
     // is a real creature relation keeps the old behaviour (walk to where it is).
+    bool const npcIsGuess = starterEntry == 0;
 
     if (npcId)
     {
