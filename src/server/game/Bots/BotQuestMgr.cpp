@@ -3719,6 +3719,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.CurrentQuest = 0;
             state.CursorDirty = true;
             state.GivenUpQuests.clear();
+            state.PrereqRewound.clear();
         }
 
         return false;
@@ -4087,6 +4088,23 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 break;
             case TakeQuestFailure::Prerequisite:
             {
+                uint32 const blocking = GetBlockingPrerequisite(bot, quest);
+
+                // The prerequisite is one this route's *own* steps still owe: its turn-in sits
+                // behind the cursor (the same step group holds both, and the controller reached
+                // this accept after the turn-in's step was left behind - a give-up that moved past
+                // it, a cursor resumed inside the group, a route re-derived from a later frontier),
+                // or its own accept was run past earlier. Retrying the accept from here cannot
+                // succeed, and advancing past it records a row that the next pass repeats while the
+                // step behind the cursor never runs. Walk back and finish the prerequisite instead;
+                // the successor's accept is retried when the cursor comes forward again.
+                //
+                // Deliberately before the ledger write: a refusal the controller can undo itself is
+                // not a defect of the quest's data, and the row would bury the ones that are. The
+                // rewound step logs the refusal's gate detail when it, too, is refused.
+                if (blocking && RewindToPrerequisite(bot, state, blocking, step.QuestId))
+                    return;
+
                 RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
 
                 // If the blocking quest is one this route already abandoned, the successor cannot
@@ -5795,6 +5813,77 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     return false;
 }
 
+bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQuestId, uint32 questId)
+{
+    if (!bot || !state.Route || !prereqQuestId)
+        return false;
+
+    // A prerequisite this route already gave up on is skipped as a unit by design, and one rewind
+        return false;
+
+    QuestStatus const status = bot->GetQuestStatus(prereqQuestId);
+
+    // A rewarded or failed quest is not something the bot can still act on - and a rewarded one
+    // would not have blocked the accept in the first place.
+    if (status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
+        return false;
+
+    // The step of the prerequisite that can make progress: hand it in while it is COMPLETE, take
+    // it while it is not on the log, and re-enter its objectives while they are unfinished. Scanned
+    // backwards, so the last such step before the cursor wins (a variant `accept` of the same step
+    // group is reached first, and skips itself for a class/race it is not for).
+    uint32 target = UINT32_MAX;
+    for (uint32 i = state.Step; i > 0; --i)
+    {
+        BotGuideStep const& candidate = state.Route->Steps[i - 1];
+        if (candidate.QuestId != prereqQuestId)
+            continue;
+
+        bool usable = false;
+        switch (candidate.Action)
+        {
+            case BotGuideAction::TurnIn:
+                usable = status == QUEST_STATUS_COMPLETE;
+                break;
+            case BotGuideAction::Accept:
+                usable = status == QUEST_STATUS_NONE;
+                break;
+            case BotGuideAction::Collect:
+            case BotGuideAction::Objective:
+            case BotGuideAction::Complete:
+            case BotGuideAction::Kill:
+            case BotGuideAction::Mob:
+            case BotGuideAction::Use:
+            case BotGuideAction::Cast:
+                usable = status == QUEST_STATUS_INCOMPLETE;
+                break;
+            default:
+                break;
+        }
+
+        if (usable)
+        {
+            target = i - 1;
+            break;
+        }
+    }
+
+    if (target == UINT32_MAX)
+        return false;
+
+    state.Step = target;
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+
+    TC_LOG_INFO("bots", "Bot '{}' rewinding to step {} ({}) of quest {} ({}): quest {} cannot be accepted while this route's own step for its prerequisite has not run",
+        bot->GetName(), state.Step, ActionName(state.Route->Steps[state.Step].Action), prereqQuestId,
+        QuestStatusName(status), questId);
+    return true;
+}
+
 bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 questId)
 {
     if (!bot || !state.Route || !questId)
@@ -5830,7 +5919,17 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
 
         TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} rewind(s) with no objective progress (objective total {}): {}; moving past its steps",
             bot->GetName(), questId, state.RetryCount, GetQuestObjectiveTotal(bot, questId), LedgerRowNote(recorded));
+
+        // True: the cursor *has* moved - `AdvancePastQuest` left it on the first step after the
+        // quest's own block - and the caller returns on a true result. It must, because its own
+        // fall-through advance would otherwise move the cursor a second time and burn a step that
+        // belongs to the *next* quest. That step is very often the successor's turn-in: a guide's
+        // step group holds both (4 078 same-`step_order` turn-in/successor-accept pairs in the
+        // imported guides), so the second advance landed on `turnin 26819` and skipped it, and the
+        // successor `accept 26808` in the same group was then refused with "prerequisite quest
+        // 26819 not rewarded (it is complete)" - the Cape of Stranglethorn rows (2026-09-26).
         AdvancePastQuest(bot, state, questId);
+        return true;
     }
 
     if (state.RetryCount >= MAX_QUEST_RETRIES)

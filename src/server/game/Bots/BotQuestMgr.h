@@ -187,6 +187,14 @@ private:
         int32 RetryObjectiveTotal = -1;
 
 
+        // Prerequisites an `accept` was refused on whose own route steps were behind the cursor,
+        // and that the controller therefore walked back to once (RewindToPrerequisite). One rewind
+        // per prerequisite per route pass: a prerequisite that still is not rewarded after its own
+        // step ran cannot be satisfied by walking back again, and the successor's next refusal
+        // must fall through to the ordinary give-up instead of ping-ponging between the two steps.
+        // Cleared with GivenUpQuests, when the route changes.
+        std::set<uint32> PrereqRewound;
+
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
@@ -620,7 +628,21 @@ private:
 
     /// Rewind to the objective step of \a questId after its turn-in timed out
     /// with the objectives still pending, so the bot retries instead of losing
+    /// the quest. Bounded by MAX_QUEST_RETRIES. True whenever the cursor moved -
+    /// including the give-up, which moves it *past* the quest's own steps - so
+    /// the caller must not advance again (a second advance burns the next
+    /// quest's first step, which a step group often shares with this one).
     bool RewindToQuestObjectives(Player* bot, State& state, uint32 questId);
+
+    /// Walk the cursor back to the step of \a prereqQuestId that can still make
+    /// progress - its turn-in when it is COMPLETE, its accept when it is not on
+    /// the log, an objective step while it is INCOMPLETE - after the accept of
+    /// \a questId was refused because that prerequisite is not rewarded while
+    /// this route's own step for it sits *behind* the cursor (a give-up that
+    /// moved past it, a cursor resumed mid-group). Returns true when it moved
+    /// the cursor. Bounded to one rewind per prerequisite per route pass
+    /// (State::PrereqRewound).
+    bool RewindToPrerequisite(Player* bot, State& state, uint32 prereqQuestId, uint32 questId);
 
     /// Rewind to the earliest route step of a quest that is not rewarded yet.
     /// Called when the route ends with quests still open. Bounded by
