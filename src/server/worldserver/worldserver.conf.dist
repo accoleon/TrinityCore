@@ -4518,6 +4518,19 @@ Bot.Follow.Enabled = 1
 Bot.Follow.Distance = 2.0
 
 #
+#    Bot.Assist.Enabled
+#        Description: Enable the in-instance party assist (roadmap item 87). A
+#        Default:     1 - (Enabled)
+
+Bot.Assist.Enabled = 1
+
+#
+#    Bot.Assist.Leash
+#        Default:     40.0
+
+Bot.Assist.Leash = 40.0
+
+#
 #    Bot.Questing.Enabled
 #        Description: Enable the bot questing controller (BotGoal: questing).
 #                     A questing bot walks a server-side quest route: accept a
