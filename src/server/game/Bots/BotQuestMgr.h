@@ -193,6 +193,26 @@ private:
         // (and recorded) instead of being walked at for the whole budget.
         uint32 SourceCloseInStep = UINT32_MAX;
         float SourceCloseInDistance = 0.0f;
+
+        // The `creature` spawns the current step's item hunt has already walked
+        // to and emptied (roadmap item 117). The hunt walks the bot to the nearest
+        // spawn of a source entry when nothing is visible - that is what makes an
+        // undetectable dropper huntable at all (roadmap item 113/114) - but the
+        // resolution was "the nearest spawn, period", so after the kill there the
+        // next pass picked the same spawn again: the bot stood on the spawn it had
+        // just looted and waited out its respawn (measured live on Elder Shadowmaw
+        // Panther, `spawntimesecs` 120: one kill per ~130 s, `objective_no_credit`
+        // still possible) instead of trying the entry's other spawns. The list
+        // advances the hunt to the next spawn, so a multi-spawn dropper is farmed
+        // in one pass like the multi-target quest-item objectives already are.
+        //
+        // Held per (step, item) - a step that switches its incomplete item
+        // objective must not inherit the other item's spawns - and as *spawn-table*
+        // points, so a creature that wandered still marks the spawn it came from.
+        uint32 HuntSpawnStep = UINT32_MAX;      // state.Step the list belongs to
+        uint32 HuntSpawnItemId = 0;             // the item objective it belongs to
+        struct HuntSpawnPoint { float X, Y, Z; };
+        std::vector<HuntSpawnPoint> HuntEmptiedSpawns;
         bool HasMoveTarget = false;
         float MoveX = 0.0f;
         float MoveY = 0.0f;
@@ -553,6 +573,23 @@ private:
     /// does not change while the server runs). False when the entry has no spawn on
     /// that map - a different defect, reported by the caller.
     bool FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
+
+    /// The nearest `creature` spawn point of \a entry to (\a fromX, \a fromY) on
+    /// \a mapId. \a skipEmptied drops the spawns remembered in \a state on the
+    /// current step (`State::HuntEmptiedSpawns`, roadmap item 117), so the item
+    /// hunt's walk advances to the entry's next spawn instead of returning to the
+    /// one whose dropper it has just looted.
+    bool FindCreatureSpawnNear(uint32 mapId, uint32 entry, float fromX, float fromY,
+        float& x, float& y, float& z, State const* skipEmptied = nullptr);
+
+    /// The point of `State::HuntEmptiedSpawns` on \a mapId at/near (\a x, \a y,
+    /// \a z), and the two ways to add one: `RememberEmptiedHuntSpawnPoint` takes a
+    /// spawn-table point (the hunt's own walk), `RememberEmptiedHuntSpawn` maps a
+    /// *corpse* back to the spawn of \a entry nearest to it - a creature that
+    /// wandered still marks the spawn it came from. See the fields' comment.
+    static bool IsEmptiedHuntSpawn(State const& state, float x, float y, float z);
+    static void RememberEmptiedHuntSpawnPoint(State& state, float x, float y, float z);
+    void RememberEmptiedHuntSpawn(Player* bot, State& state, uint32 entry, float x, float y, float z);
 
     /// Nearest spawn of gameobject \a entry on the bot's map, from `world.gameobject`
     /// (cached like FindCreatureSpawn). A `click` step's own row may carry no
