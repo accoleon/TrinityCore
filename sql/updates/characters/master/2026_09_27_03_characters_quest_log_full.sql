@@ -1,0 +1,90 @@
+--
+-- Player bots (local/out-of-tree): the quest log's dead weight is handed back, and
+-- the accept that cannot happen gets a reason key.
+--
+-- ===========================================================================
+-- 1. The defect (roadmap item 125, ledger rows dated 2026-09-27)
+-- ===========================================================================
+--
+-- The core's log limit is `MAX_QUEST_LOG_SIZE` = 35 (`QuestDef.h`), and the accept
+-- handler's *last* gate is `Player::CanAddQuest` -> `Player::SatisfyQuestLog`: with
+-- every one of the 35 slots taken, `HandleQuestgiverAcceptQuestOpcode` returns
+-- silently even when the bot walked to the giver and `CanTakeQuest` passed. That is
+-- the live `accept_refused` family whose `detail` reads
+--
+--   CanAddQuest false (quest log full or missing item); guide point (...) is 4 yd away
+--
+-- (quests 26955, 27197, 27053, 26957 in the Western Plaguelands guide, 27614-27619 in
+-- the Eastern Plaguelands one). The step then spends its whole interaction budget
+-- (`Bot.Questing.TurnInTimeout`, 180 s) standing at the giver before the watchdog
+-- skips it.
+--
+-- Occupancy of the four full logs (2026-09-27, `characters.character_queststatus`
+-- joined against `character_bot_route.giveups` and the bot's guide steps):
+--
+--   guid  log  given-up-on  wanted-ahead  no-step-in-this-route
+--     11   35            2             0                    33
+--     24   35            0             0                    35
+--     26   35            2             0                    33
+--     31   35            2             1                    32
+--   (of 29 bots with a route: 544 log rows in total, 25 given-up, 34 wanted, 485 with
+--   no step in the current guide)
+--
+-- The controller's `State::GivenUpQuests` - the set behind the `giveups` column - is
+-- therefore only the *small* half. The large half is the same defect one route
+-- earlier: a quest accepted on a guide the bot has since walked out of is never
+-- turned in, never abandoned, and its give-up set was cleared when the route
+-- changed, so its slot is held for the rest of the character's life. Every one of
+-- those quests already has an open ledger row under its *own* guide's reason
+-- (`objective_no_credit`, `no_drop_source`, `quest_item_missing`, `step_kills_bot`),
+-- which is what makes them identifiable as the fleet's own triage verdicts rather
+-- than a new question.
+--
+-- ===========================================================================
+-- 2. The fix (BotQuestMgr::FreeQuestLogSlot)
+-- ===========================================================================
+--
+-- Before driving an accept, a bot whose log has no free slot sweeps it in two steps:
+--
+--   1. every quest of `State::GivenUpQuests` that is on the log and passes the guards
+--      is abandoned through the core's own handler (a synthetic
+--      `CMSG_QUEST_LOG_REMOVE_QUEST` for its slot, the way the accept path drives
+--      `HandleQuestgiverAcceptQuestOpcode`), so `TakeQuestSourceItem`, the timed-quest
+--      bookkeeping, `SendForceSpawnTrackingUpdate`, the quest-tracker row and
+--      `sScriptMgr->OnQuestStatusChange` all still run;
+--
+--   2. only if the log is *still* full, and `Bot.Questing.AbandonUnwantedQuests` is on,
+--      the quests the current route can never use again - absent from every step of the
+--      guide, so neither the step walk nor `RewindToUnfinishedQuest` (which scans the
+--      whole step list) can reach them - are dropped fewest-credited-objectives first,
+--      lowest quest id on a tie.
+--
+-- Guards, for both sweeps: never a quest a remaining step of the route names, never the
+-- quest the current step is working on, never one a wanted successor is judged by
+-- (`PrevQuestID`, `DependentPreviousQuests`, the quest's own `NextQuestID`), never one
+-- the core's own gate keeps (`QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN` with an objective
+-- complete). Each decision is one INFO line naming the quest and the reason; the log
+-- line says "abandoned quest N to free a quest-log slot: ...".
+--
+-- ===========================================================================
+-- 3. The reason key: `quest_log_full`
+-- ===========================================================================
+--
+--   quest_log_full   The log still has no free slot after both sweeps, so the accept
+--                    is skipped instead of standing at the giver for its interaction
+--                    budget. Recorded against the quest the sweep had to drop (the
+--                    `detail` names the accept that needed the slot, the occupancy, the
+--                    credited-objective counts and the rule), or against the quest that
+--                    could not be accepted when nothing at all was droppable - the
+--                    honest "this route wants more than 35 quests" signal.
+--
+-- No schema change: the key is a `bot_problematic_quests.reason` value and the policy
+-- lives in the bot controller. The statement below exists only so this update is a
+-- normal, applicable SQL file (every other update in this series carries statements),
+-- and it is deliberately a no-op.
+--
+SELECT 'quest_log_full: BotQuestMgr accept-policy reason key, see Bot.Questing.AbandonUnwantedQuests' AS documentation;
+-- Re-apply safety: the auto-updater re-applies any update whose content hash changed, so this file
+-- must stay a no-op. It is comments plus one SELECT - verified live 2026-09-27 on the slice stack:
+-- `>> Applying update "2026_09_27_03_characters_quest_log_full.sql" 'F9D3C27'...` applies it, and a
+-- second apply of the changed file ('F9D3C27' -> ...) reapplies it with no error.

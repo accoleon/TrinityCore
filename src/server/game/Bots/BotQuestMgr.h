@@ -309,6 +309,14 @@ private:
         uint32 PaidGossipAttempts = 0;
         uint32 LastPaidGossipMs = 0;
 
+        /// The step whose quest-log sweep (roadmap item 125) already logged its notes. The sweep
+        /// runs on every action tick while the log has no free slot, so the refusals it reports -
+        /// "this given-up quest is held back because ...", "the route has nothing it may drop" -
+        /// are written once per step entry, like every other per-step diagnostic. The abandon
+        /// lines need no throttle: an abandoned quest leaves the log, so the next tick's sweep
+        /// cannot find it again.
+        uint32 LogSlotSweepStep = UINT32_MAX;
+
         // Quests this route session has decided to move past: a step burned its whole budget
         // without any credit and the ledger recorded a *structural* reason (the objective has no
         // creditable source in this data, its drop source does not exist, its trigger rows are
@@ -717,6 +725,47 @@ private:
     char const* RecordObjectiveDefect(Player* bot, State& state, uint32 questId, std::string const& outcome);
 
     void DoGoto(Player* bot, State& state, BotGuideStep const& step);
+
+    /// Free a quest-log slot for \a wantQuestId, which the caller is about to accept (roadmap
+    /// item 125). A full log refuses *every* accept at the core's last gate
+    /// (`Player::CanAddQuest` -> `SatisfyQuestLog`), so a bot whose log holds 35 quests stands at
+    /// a giver it can never use until the step's interaction budget expires - the live
+    /// `accept_refused` rows whose `detail` says `CanAddQuest false`.
+    ///
+    /// Two sweeps, in order:
+    ///   1. the quests the route has *given up on* (`State::GivenUpQuests`): the controller skips
+    ///      their steps but never handed the log slot back, so every one of them that the guards
+    ///      allow is abandoned;
+    ///
+    /// @return true when the log has a free slot afterwards (also when it had one already).
+    bool FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId);
+
+    /// The quest ids the current route runs at or after its cursor: what the route still *needs*
+    /// (roadmap item 125). A quest outside it will not be walked to again before the route ends.
+    std::set<uint32> RemainingRouteQuestIds(State const& state) const;
+
+    /// How many of the `MAX_QUEST_LOG_SIZE` quest-log slots \a bot holds (roadmap item 125's
+    /// occupancy, for the log lines and the `quest_log_full` detail).
+    uint32 LogOccupancy(Player* bot) const;
+
+    /// Every quest id the current route names at any index. `RewindToUnfinishedQuest` scans the
+    /// whole step list for a quest the bot still holds and a rewind can land on any index, so a
+    /// quest inside this set is one the route can still ask for; one outside it is dead weight.
+    std::set<uint32> RouteQuestIds(State const& state) const;
+
+    /// Why quest \a questId must stay on the log for this route, or "" when it may be abandoned
+    /// (`PrevQuestID`/`DependentPreviousQuests`/its `NextQuestID`) - abandoning it would change
+    /// whether that successor can be taken at all; and the client's own no-abandon flag with an
+    /// objective already complete.
+    std::string AbandonRefusal(Player* bot, State& state, uint32 questId,
+        std::set<uint32> const& remaining) const;
+
+    /// Abandon \a questId through the core's own handler (a synthetic `CMSG_QUEST_LOG_REMOVE_QUEST`
+    /// for its slot, the trick `DoAccept` uses for accepts), so every gate stays in play: the
+    /// source item the bot cannot put down still refuses the abandon, and the quest-tracker and
+    /// script hooks run as they do for a client. \a why is the one-line reason for the log.
+    /// @return true when the quest left the log.
+    bool AbandonLogQuest(Player* bot, uint32 questId, std::string const& why);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
     void DoKill(Player* bot, State& state, BotGuideStep const& step);
