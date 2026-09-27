@@ -4699,6 +4699,40 @@ Bot.Questing.LogProblems = 1
 Bot.Questing.MaxTargetLevelDelta = 3
 
 #
+#    Bot.Questing.RouteLeaveGiveUps
+#        Description: Roadmap item 118. Item 115 refuses a guide the ledger already
+#                     records as killing bots *when a route is selected*, and the
+#                     cursor-wins rule keeps a bot already inside one on it - so a
+#                     bot parked in a zone that repeatedly kills it keeps dying
+#                     there until the zone is closed by hand. This is the count of
+#                     death give-ups the bot's *own* route pass may accumulate
+#                     before it is abandoned: each give-up in it is a quest the pass
+#                     gave up on because it killed the bot three times with no
+#                     objective progress (reason `step_kills_bot` in the ledger).
+#                     At or above the threshold the route is re-selected the way a
+#                     *cursorless* bot selects one - so the ledger's bot-killer
+#                     refusal, the content-level gate and the map preference all
+#                     apply - and the persisted cursor moves to the guide that wins.
+#                     Give-ups recorded for any other reason (a data gap, a declined
+#                     quest, a missing prerequisite) are not counted: they are not a
+#                     verdict on the route.
+#                     Two is the smallest count the data supports: the ledger's
+#                     smallest per-guide group is a *single* recorded killer quest
+#                     (the "one bad step" shape, which must keep its cursor), every
+#                     live bot the fleet's log shows parked in the fatal Classic zones
+#                     (Northern Stranglethorn / Cape of Stranglethorn / Duskwood)
+#                     accumulated two or more, and each give-up already costs three
+#                     deaths plus the walk back. A single bad step therefore keeps the
+#                     route, and a re-selection that hands the same guide back (the
+#                     ledger records deaths in every guide the bot matches) leaves the
+#                     cursor alone instead of churning.
+#                     0 disables the leave (the pre-item-118 rule: a persisted cursor
+#                     always wins).
+#        Default:     2
+
+Bot.Questing.RouteLeaveGiveUps = 2
+
+#
 #    Bot.Questing.MaxEngageTargets
 #        Description: Roadmap item 107 (route 1). The step's target is scored by how
 #                     many spawns of the step's *own target entries* share its

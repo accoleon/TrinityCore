@@ -221,6 +221,16 @@ public:
     /// once from BotMgr::Initialize (before any bot logs in). Idempotent.
     void Load();
 
+    /// Re-read the ledger's `step_kills_bot` records (`bot_problematic_quests`,
+    /// unfixed rows only) into the lethal-guide index `SelectRoute` consults.
+    /// `Load` calls it once at startup; the controller calls it again when it is
+    /// about to re-select a route this pass has demonstrably failed in (roadmap
+    /// item 118), because the row that makes that guide lethal is very often the
+    /// one the pass just wrote - a row the startup read could not have seen, and
+    /// without which the refusal is invisible and the re-selection hands the same
+    /// guide back.
+    void ReloadLethalGuides();
+
     /// Pick the highest-priority route whose race/class/level band matches the
     /// bot, preferring one whose content is on the map the bot is standing on
     /// (including through Zygor's `next` chain, whose successors are loaded on
