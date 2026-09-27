@@ -201,7 +201,11 @@ void LFGGroupScript::OnRemoveMember(Group* group, ObjectGuid guid, RemoveMethod 
 
     if (isLFG && state != LFG_STATE_FINISHED_DUNGEON) // Need more players to finish the dungeon
         if (Player* leader = ObjectAccessor::FindConnectedPlayer(sLFGMgr->GetLeader(gguid)))
-            leader->GetSession()->SendLfgOfferContinue(sLFGMgr->GetDungeon(gguid, false));
+            // ... and only when the group really is in the dungeon: a member rolled out of a run whose
+            // *entry* was refused (roadmap item 92) would otherwise be offered to "continue" a dungeon
+            // nobody ever entered, which is the state the client then cannot leave.
+            if (leader->GetMap()->IsDungeon())
+                leader->GetSession()->SendLfgOfferContinue(sLFGMgr->GetDungeon(gguid, false));
 }
 
 void LFGGroupScript::OnDisband(Group* group)
