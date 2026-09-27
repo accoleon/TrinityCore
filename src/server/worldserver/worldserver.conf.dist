@@ -4739,19 +4739,50 @@ Bot.Questing.LogProblems = 1
 
 #
 #    Bot.Questing.AbandonUnwantedQuests
+#        Description: Roadmap items 125 and 151. A bot whose quest log fills up is
+#                     refused by *every* accept at the core's last gate
+#                     (`Player::CanAddQuest` -> `SatisfyQuestLog`, over
+#                     `MAX_QUEST_LOG_SIZE` = 35 slots), so the route stalls at a
+#                     giver it can walk to and cannot use.
 #                     Two sweeps hand the slots back, both guarded so nothing the
 #                     route still needs is ever dropped:
 #                       1. the quests the route pass has *given up on*
 #                          (`State::GivenUpQuests`: the controller skips their steps
 #                          but left them on the log) are always abandoned, whatever
 #                          this setting says;
+#                       2. with this setting on, the quests the route can no
+#                          longer use at all - absent from every step of its
+#                          guide, so no accept, no objective step for a rewind and
+#                          no turn-in (`RewindToUnfinishedQuest` scans the whole
+#                          step list) can reach them - are dropped
 #                          lowest-credited-objectives first (lowest quest id on a
+#                          tie). This is the live shape: a bot's slots are mostly
+#                          held by quests an *earlier* guide's give-up left
+#                          behind, whose defect rows the ledger already holds.
+#                          Sweep 2 runs on the bot's own clock, ten seconds apart,
+#                          and drops *all* of its candidates at once (roadmap item
+#                          151) - not only while an accept is being refused and
+#                          not one slot per accept, which is what let a fleet
+#                          holding ~500 such rows give back three of them in
+#                          twenty minutes. It records nothing in the ledger:
+#                          nothing is blocked, so there is no defect to write; the
+#                          `quest_log_full` row belongs to an accept that cannot be
+#                          made and is what sweep 2's accept-time form records.
 #                     Never dropped, either way: a quest a remaining step of the
+#                     route names (unless this pass has already given up on it -
+#                     the walk skips every one of its steps as a unit, so the slot
+#                     is dead weight), the quest the current step is working on, a
 #                     quest whose state a wanted successor is judged by
 #                     (`PrevQuestID` / `DependentPreviousQuests` / its own
 #                     `NextQuestID`), and one the core's own gate keeps
 #                     (`QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN` with an objective
 #                     complete). Each decision is one INFO line naming the quest
+#                     and the reason; if nothing is droppable at an accept, the
+#                     accept is skipped with the `quest_log_full` row instead of
+#                     standing at the giver for the whole interaction budget.
+#                     0 leaves only the give-up sweep of (1): the dead weight then
+#                     stays on the log, and a log legitimately full of quests the
+#                     route still wants is skipped, not emptied by policy.
 #        Default:     1 - (Enabled)
 
 Bot.Questing.AbandonUnwantedQuests = 1

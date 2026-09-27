@@ -497,6 +497,11 @@ private:
         bool CursorDirty = false;
         uint32 LastCursorSaveMs = 0;
 
+        // The last tick this bot's quest log was swept of the slots the current route can never
+        // use (roadmap item 151), throttled to one sweep per LOG_SWEEP_INTERVAL_MS. Not persisted:
+        // the sweep reads the log and the current route, so a restart repeating it costs nothing.
+        uint32 LastLogSweepMs = 0;
+
         // Instance hold (roadmap item 49): when the bot entered the instance it
         // is standing in, 0 while it is not held. Set and cleared by
         // `HoldsRouteInInstance`, which logs both edges and freezes whatever
@@ -744,9 +749,62 @@ private:
     ///   1. the quests the route has *given up on* (`State::GivenUpQuests`): the controller skips
     ///      their steps but never handed the log slot back, so every one of them that the guards
     ///      allow is abandoned;
+    ///   2. only if the log is still full: one quest the route *cannot use again*
+    ///      (`CollectUnwantedLogQuests`) - dropped lowest-objective-first
+    ///      (`Bot.Questing.AbandonUnwantedQuests`, ledger key `quest_log_full`). This half is the
+    ///      live shape: the full logs belong to bots whose slots are held by quests an *earlier*
+    ///      guide left behind.
+    ///
+    /// This runs on the *accept's* path and frees one slot; `SweepUnwantedLogQuests` is the same
+    /// two rules on the bot's own clock, and it is what keeps the log from filling up again
+    /// (roadmap item 151).
     ///
     /// @return true when the log has a free slot afterwards (also when it had one already).
     bool FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId);
+
+    /// Abandon every quest of `State::GivenUpQuests` that is on the log and past the guards - the
+    /// one rule both sweeps start with (roadmap items 125 and 151). \a wantQuestId is the quest an
+    /// accept is waiting for (0 when none is); \a logKeepers writes the one-line-per-step note that
+    /// a given-up quest was kept and why (the accept path's diagnostic).
+    /// @return the number of quests abandoned.
+    uint32 AbandonGivenUpLogQuests(Player* bot, State& state, uint32 wantQuestId,
+        std::set<uint32> const& remaining, bool logKeepers);
+
+    /// One candidate for the quest-log policy: a quest on the log that the current route can never
+    /// use again, with the count of objectives it has already credited - the policy's ordering key
+    /// (fewest credited first, lowest quest id on a tie).
+    struct UnwantedLogQuest
+    {
+        uint32 QuestId;
+        int32 Objectives;
+    };
+
+    /// Every quest on \a bot's log that the current route can never use again, sorted the way the
+    /// policy drops them (roadmap items 125 and 151): absent from *every* step of the route
+    /// (`RouteQuestIds`), not \a keepQuestId (the quest an accept is about to take), and past every
+    /// guard of `AbandonRefusal` - fewest credited objectives first, lowest quest id on a tie, so
+    /// two bots with the same log drop the same quest and two ledger rows compare.
+    void CollectUnwantedLogQuests(Player* bot, State& state, uint32 keepQuestId,
+        std::set<uint32> const& remaining, std::set<uint32> const& routeQuestIds,
+        std::vector<UnwantedLogQuest>& out) const;
+
+    /// Hand back the quest-log slots this route can never use, on the bot's own clock (roadmap item
+    /// 151). The live fleet held 499 of its 558 quest-log rows on quests *no step of the bot's
+    /// current guide names*: the leftovers of every guide the bot has already left, accepted there,
+    /// never turned in, never abandoned - and 12 of ~24 online bots sat at 30+ of the 35 slots, two
+    /// of them full, for up to 65 hours. `FreeQuestLogSlot` drops that dead weight, but only when an
+    /// accept is *already* being refused and only one slot per accept, so the log stayed full and
+    /// every accept had to pay for its own slot.
+    ///
+    /// This sweep applies the same two rules to *all* of the candidates, and it does not wait for
+    /// the log to fill: a quest no step of the current route names is dead weight either way, and
+    /// delaying its drop only means the next accept pays for it. Gated by
+    /// `Bot.Questing.AbandonUnwantedQuests`; writes no ledger row (nothing is blocked - the
+    /// `quest_log_full` row belongs to the accept that cannot be made) and one INFO line per sweep
+    /// that dropped something.
+    ///
+    /// @return the number of quests abandoned.
+    uint32 SweepUnwantedLogQuests(Player* bot, State& state);
 
     /// The quest ids the current route runs at or after its cursor: what the route still *needs*
     /// (roadmap item 125). A quest outside it will not be walked to again before the route ends.
@@ -762,6 +820,13 @@ private:
     std::set<uint32> RouteQuestIds(State const& state) const;
 
     /// Why quest \a questId must stay on the log for this route, or "" when it may be abandoned
+    /// (roadmap items 125 and 151). \a remaining is `RemainingRouteQuestIds`. The guards, in order:
+    /// the quest is not on the log at all (nothing to free); a remaining step still names it (the
+    /// route needs it now) *unless* this pass has already given up on the quest - a give-up makes
+    /// the step walk skip every one of its steps as a unit and `RewindToQuestObjectives` refuse to
+    /// walk back into it, so those steps are ones the route will never run and the slot they hold
+    /// is dead; the current step works on it; its objectives are what the current step has been
+    /// crediting; a quest the route still wants is judged by its state
     /// (`PrevQuestID`/`DependentPreviousQuests`/its `NextQuestID`) - abandoning it would change
     /// whether that successor can be taken at all; and the client's own no-abandon flag with an
     /// objective already complete.
