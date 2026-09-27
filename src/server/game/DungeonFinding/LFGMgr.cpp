@@ -16,6 +16,7 @@
  */
 
 #include "LFGMgr.h"
+#include "Conditions/ConditionMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "DisableMgr.h"
@@ -300,7 +301,17 @@ void LFGMgr::LoadLFGDungeons()
             AreaTriggerTeleport const* at = sObjectMgr->GetMapEntranceTrigger(dungeon.map);
             if (!at)
             {
-                TC_LOG_ERROR("sql.sql", "Failed to load dungeon {} (Id: {}), cant find areatrigger for map {}", dungeon.name, dungeon.id, dungeon.map);
+                // The finder has nowhere to teleport a run for this dungeon, so it must not be
+                // selectable. Keep it in the "every dungeon" set - the one `GetLockedDungeons` reads,
+                // which is what makes the client draw it locked and what filters a specific-dungeon
+                // join out - but leave it out of its group's pool, so no random category expands to
+                // it. (Roadmap item 92: it used to stay in the store while being skipped for *every*
+                // cached pool, so a specific-dungeon join passed the lock filter, a group formed,
+                // and the refusal landed at the teleport - past the point the client can leave
+                // cleanly.)
+                TC_LOG_ERROR("sql.sql", "Failed to load dungeon {} (Id: {}), cant find areatrigger for map {}; "
+                    "it has no usable teleport target and is locked out of the finder's queue.", dungeon.name, dungeon.id, dungeon.map);
+                CachedDungeonMapStore[0].insert(dungeon.id);
                 continue;
             }
 
@@ -1062,7 +1073,6 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
     ObjectGuid gguid = grp->GetGUID();
     SetDungeon(gguid, dungeon->Entry());
     SetState(gguid, LFG_STATE_DUNGEON);
-
     _SaveToDB(gguid, grp->GetDbStoreId());
 
     // Teleport Player
@@ -1469,6 +1479,9 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
     }
 
     LfgTeleportResult error = LFG_TELEPORT_RESULT_NONE;
+    /// True when the refusal came from the run's own target (see the `Map::PlayerCannotEnter` probe
+    /// below): the member cannot enter this dungeon at all, so retrying the eye cannot help.
+    bool entryRefused = false;
 
     if (!player->IsAlive())
         error = LFG_TELEPORT_RESULT_DEAD;
@@ -1513,8 +1526,21 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
 
         player->FinishTaxiFlight();
 
+        // "This run cannot reach this dungeon" is a property of the *target*, not of the member, so ask
+        // the gate `TeleportTo` is about to ask (`Map::PlayerCannotEnter` -> `Player::Satisfy`) and name
+        // its verdict. A refusal here means the member cannot enter *this run's* map/difficulty at all -
+        // a map the client cannot use, a difficulty whose conditions the member does not meet, an
+        // instance lock - as opposed to the transient per-member states checked above.
+        TransferAbortParams entryDenial = Map::PlayerCannotEnter(mapid, player);
+        if (entryDenial.Reason != TRANSFER_ABORT_NONE)
+            TC_LOG_DEBUG("lfg.teleport", "{} cannot enter map {} of dungeon {}: transfer abort reason {}, arg {}, map difficulty condition {}.",
+                player->GetName(), mapid, dungeon->id, uint32(entryDenial.Reason), uint32(entryDenial.Arg), entryDenial.MapDifficultyXConditionId);
+
         if (!player->TeleportTo({ .Location = WorldLocation(mapid, x, y, z, orientation), .LfgDungeonsId = dungeon->id }))
+        {
             error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
+            entryRefused = entryDenial.Reason != TRANSFER_ABORT_NONE;
+        }
     }
     else
         error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
@@ -1542,7 +1568,15 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
 
         // A bot can never try again - no client, no dungeon-finder eye - so for it the state *is* the strand
         // item 64 describes: rolling it out of the group is what returns it to LFG_STATE_NONE and lets the
+        // queue manager pick it up again. A *human* normally keeps the group: the client's CMSG_LFG_TELEPORT
+        // has no state precondition, so a transient refusal (jumping, falling, dead) is recoverable by
+        // pressing the eye again, and dropping the member would be a worse outcome than the one this fixes.
+        // The exception is a refusal by the run's own *target* (`entryRefused`): every member of this run is
+        // refused the same way and pressing the eye again can never succeed, so leaving the member in a
+        // group it cannot enter is exactly the wedge roadmap item 92 reports - the client draws an instance
+        // group it never reached, and the finder will not touch a member its state still calls "in dungeon".
         {
+            TC_LOG_DEBUG("lfg.teleport", "Rolling {} out of the group so it can be queued again.", player->GetName());
             Player::RemoveFromGroup(group, player->GetGUID(), GROUP_REMOVEMETHOD_DEFAULT);
         }
     }
@@ -1931,12 +1965,35 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
                 return LFG_LOCKSTATUS_INSUFFICIENT_EXPANSION;
             if (dungeon->map != uint32(-1))
             {
+                // A dungeon the loader could not resolve an entrance for keeps the table's (0,0,0)
+                // sentinel (see `LoadLFGDungeons`): the finder cannot teleport a run in, so it must
+                // read as locked rather than be offered and then refused after the group formed.
+                if (dungeon->x == 0.0f && dungeon->y == 0.0f && dungeon->z == 0.0f)
+                    return LFG_LOCKSTATUS_HAS_RESTRICTION;
+
                 if (DisableMgr::IsDisabledFor(DISABLE_TYPE_MAP, dungeon->map, player))
                     return LFG_LOCKSTATUS_NOT_IN_SEASON;
                 if (DisableMgr::IsDisabledFor(DISABLE_TYPE_LFG_MAP, dungeon->map, player))
                     return LFG_LOCKSTATUS_RAID_LOCKED;
                 if (sInstanceLockMgr.FindActiveInstanceLock(guid, { dungeon->map, Difficulty(dungeon->difficulty) }))
                     return LFG_LOCKSTATUS_RAID_LOCKED;
+
+                // Every gate the *teleport* applies belongs here too. `MakeNewGroup` sets the group's
+                // difficulty from this dungeon and `Player::TeleportTo` then asks `Map::PlayerCannotEnter`
+                // -> `Player::Satisfy`, which refuses a MapDifficulty whose MapDifficultyXCondition the
+                // player does not meet (the client's "You must be at least level 45 to enter Eye of
+                // Azshara on Heroic difficulty."). The finder used to accept such a queue - the lock
+                // checks below never looked at the conditions - so the group was formed, the client was
+                // told the dungeon was ready, and the refusal landed at the teleport, after the point
+                // where the client can still leave cleanly (roadmap item 92). Mirror `Player::Satisfy`
+                // exactly: the downscaled MapDifficulty of the dungeon's own difficulty, and each of its
+                // conditions. The client has no lock status for "a map-difficulty condition", so the
+                // blacklist slot carries the generic "you do not meet the requirements" one.
+                if (MapDifficultyEntry const* mapDiff = sDB2Manager.GetDownscaledMapDifficultyData(dungeon->map, Difficulty(dungeon->difficulty)))
+                    if (DB2Manager::MapDifficultyConditionsContainer const* conditions = sDB2Manager.GetMapDifficultyConditions(mapDiff->ID))
+                        for (auto&& condition : *conditions)
+                            if (!ConditionMgr::IsPlayerMeetingCondition(player, condition.second->ID))
+                                return LFG_LOCKSTATUS_HAS_RESTRICTION;
             }
 
             // A Chromie Time timeline restricts the finder to the eras it covers.
@@ -2281,7 +2338,38 @@ time_t LFGMgr::GetQueueJoinTime(ObjectGuid guid)
 // Only for debugging purposes
 void LFGMgr::Clean()
 {
+    // `.lfg clean` is the core's own "reset the finder" escape hatch, and its only caller is the
+    // debug command that reports success. Clearing just the queue objects left every *state* the
+    // wedge lives in untouched: `PlayersStore`/`GroupsStore` kept the player in LFG_STATE_DUNGEON
+    // and no status packet was sent, so the client stayed in the queue view with `Leave Queue`
+    // disabled and only a relog cleared it (roadmap item 92). Reset the state *and* tell the client,
+    // the way every other removal path does.
+    SessionMap const& sessions = sWorld->GetAllSessions();
+    for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
+    {
+        if (!it->second)
+            continue;
+
+        Player* player = it->second->GetPlayer();
+        if (!player || !player->IsInWorld())
+            continue;
+
+        ObjectGuid guid = player->GetGUID();
+        if (GetState(guid) == LFG_STATE_NONE && GetGroup(guid).IsEmpty())
+            continue;
+
+        bool const party = player->GetGroup() != nullptr;
+        SetState(guid, LFG_STATE_NONE);
+        SetGroup(guid, ObjectGuid::Empty);
+        it->second->SendLfgUpdateStatus(LfgUpdateData(LFG_UPDATETYPE_REMOVED_FROM_QUEUE), party);
+    }
+
     QueuesStore.clear();
+    ProposalsStore.clear();
+    RoleChecksStore.clear();
+    BootsStore.clear();
+    GroupsStore.clear();
+    PlayersStore.clear();
 }
 
 bool LFGMgr::isOptionEnabled(uint32 option)
