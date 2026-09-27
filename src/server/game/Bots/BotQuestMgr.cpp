@@ -9675,7 +9675,9 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 // While the line *is* working it is kept as it was before item 150:
                 // a direction that jitters every re-aim is not monotone, and the
                 // scored pick is a creature-grid search per candidate.
+                float const progressYd = sConfigMgr->GetFloatDefault("Bot.Retreat.ProgressYd", BOT_RETREAT_PROGRESS_YD);
                 bool const moved = (state.RetreatLastX != 0.0f || state.RetreatLastY != 0.0f)
+                    && bot->GetExactDist2d(state.RetreatLastX, state.RetreatLastY) >= progressYd;
 
                 float const distance = sConfigMgr->GetFloatDefault("Bot.Retreat.Distance", BOT_RETREAT_DISTANCE);
                 float x = 0.0f;
@@ -9703,6 +9705,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 if (!moved)
                     TC_LOG_INFO("bots", "Bot '{}' retreat at step {}: the line is blocked (at ({:.1f}, {:.1f}, {:.1f}), hp {:.1f}%, {} attacker(s) - moved less than {:.0f} yd since the last re-aim); re-chosen to ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd away, which adds {} hostile(s), {:.1f} s in",
                         bot->GetName(), state.Step, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+                        healthPct, attackers, progressYd, x, y, z, bot->GetExactDist2d(x, y),
                         newHostiles, float(now - state.RetreatStartMs) / 1000.0f);
 
                 state.RetreatDirX = dirX;
