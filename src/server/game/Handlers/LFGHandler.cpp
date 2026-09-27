@@ -267,7 +267,8 @@ void WorldSession::SendLfgUpdateStatus(lfg::LfgUpdateData const& updateData, boo
     {
         return sLFGMgr->GetLFGDungeonEntry(dungeonId);
     });
-    lfgUpdateStatus.RequestedRoles = sLFGMgr->GetRoles(_player->GetGUID());
+        _player->GetName(), updateData.updateType, uint32(sLFGMgr->GetRoles(_player->GetGUID())),
+        lfg::GetRolesString(sLFGMgr->GetRoles(_player->GetGUID())), uint32(lfgUpdateStatus.RequestedRoles));
     //lfgUpdateStatus.SuspendedPlayers;
     lfgUpdateStatus.IsParty = party;
     lfgUpdateStatus.NotifyUI = true;
@@ -479,12 +480,14 @@ void WorldSession::SendLfgUpdateProposal(lfg::LfgProposal const& proposal)
     {
         lfgProposalUpdate.Players.emplace_back();
         auto& proposalPlayer = lfgProposalUpdate.Players.back();
-        proposalPlayer.Roles = player.second.role;
         proposalPlayer.Me = player.first == guid;
         proposalPlayer.MyParty = !player.second.group.IsEmpty() && player.second.group == proposal.group;
         proposalPlayer.SameParty = !player.second.group.IsEmpty() && player.second.group == gguid;
         proposalPlayer.Responded = player.second.accept != lfg::LFG_ANSWER_PENDING;
         proposalPlayer.Accepted = player.second.accept == lfg::LFG_ANSWER_AGREE;
+
+            GetPlayer()->GetName(), player.first.ToString(), uint32(proposalPlayer.Me), uint32(player.second.role),
+            lfg::GetRolesString(player.second.role), uint32(proposalPlayer.Roles));
     }
 
     SendPacket(lfgProposalUpdate.Write());
