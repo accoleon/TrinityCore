@@ -4633,6 +4633,17 @@ Bot.Questing.TurnInTimeout = 180
 Bot.Questing.TurnInRetry = 10
 
 #
+#    Bot.Questing.TravelTimeout
+#        Description: Watchdog (in seconds) for the *walk* of a step whose action
+#                     walks to a target and then interacts with it (objective,
+#                     complete, click, use, cast, talk, target). The step's own
+#                     watchdog above bounds the interaction, this bounds the
+#                     walk - a step used to spend one budget on both, so an
+#                     objective 1 200 yd away was recorded as uncreditable when
+#                     its Click budget ran out 119 yd short of the target (quest
+
+
+#
 #    Bot.Questing.Debug
 #        Description: Explain, once per step and reason, why a guide step cannot
 #                     proceed (which quest-giver check failed, every gate that

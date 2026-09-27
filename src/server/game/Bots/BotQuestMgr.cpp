@@ -269,6 +269,16 @@ namespace
     // travel timeout.
     constexpr uint32 TURNIN_INCOMPLETE_RETRY_MS = 10000;
 
+    // The *walk* half of a step whose action walks to a target and then interacts
+    // with it (roadmap item 110, `Bot.Questing.TravelTimeout`). The step's own
+    // budget above bounds the interaction; this bounds the walk, so a distant but
+    // reachable target is not recorded as an uncreditable objective. A walker
+    // covers ~7 yd/s, so 240 s is ~1 600 yd of *path* - the walk that made this
+    // necessary was 1 200 yd with 119 yd left when the 180 s Click budget ran out
+    // (quest 26736's Kurzen Cage), and the fleet's longest single-hop walks are
+    // in the same league. A mounted bot covers more.
+    constexpr uint32 TRAVEL_STEP_TIMEOUT_MS = 240000;
+
     // --- Death loop (roadmap item 90) -------------------------------------
     // `BotAI`'s corpse-recovery layer revives a dead or ghost bot at full health
     // after a few seconds, and `OnBotResurrected` hands the interrupted step a
@@ -376,6 +386,15 @@ namespace
     // fight there is. A hold whose spawn stays empty (the creature is dead or
     // despawned) must end, and the step's own watchdog is far too coarse for it.
     constexpr uint32 BOT_ENGAGE_HOLD_MAX_MS = 20000;
+
+    /// A step budget from the config, in seconds (patch 0019's tunables): a
+    /// stuck-route tune-up must not need a rebuild (`.reload config`), and a
+    /// non-positive value falls back to \a defaultSeconds.
+    uint32 ConfigSecondsToMs(char const* option, uint32 defaultSeconds)
+    {
+        int32 const value = sConfigMgr->GetIntDefault(option, int32(defaultSeconds));
+        return uint32(value > 0 ? value : 0) * 1000u;
+    }
 
     /// A `creature` row's spawn point: what the engagement gate scores a candidate
     /// against (roadmap item 107, route 1).
@@ -1156,6 +1175,14 @@ namespace
     char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
     char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
+    /// A step's *target* could not be walked to within the travel budget
+    /// (`Bot.Questing.TravelTimeout`, roadmap item 110). The step spent the
+    /// travel clock of its own two budgets, so the interaction it never reached
+    /// says nothing about whether the objective can be credited - which is why
+    /// this is a key of its own rather than the `objective_no_credit` row a
+    /// reachable-but-uncreditable objective earns. The `detail` names the target
+    /// or the guide point it was walking to and the distance left.
+    char const* const PROBLEM_OBJECTIVE_UNREACHABLE = "objective_unreachable";
     /// The core refused to hand a completed quest's reward over. The `detail` names
     /// the gate it stopped at (`DescribeRewardRejection`): the quest giver the core
     /// could not resolve or would not let the bot interact with, one that does not
@@ -2828,6 +2855,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         return;
 
     state.Started = true;
+    RefreshStepBudget(state, now);
 
     // Resume the frontier the bot stopped at (patch 0034) when the persisted
     // cursor still applies; otherwise select the route it should be on and
@@ -3109,6 +3137,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         else if (progress > state.ProgressData)
         {
             state.ProgressData = progress;
+            RefreshStepBudget(state, now);
             state.RetryCount = 0;
             state.HazardAvoidCount = 0;
             state.DeathCount = 0;
@@ -3164,8 +3193,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // *before* hazard avoidance: resting the step budget on every hazard would
     // otherwise let a bot that re-enters an effect reset its own watchdog and
     // never advance (the Northshire Vineyards fire is exactly such a trap).
+    //
+    // The step's budget is its *interaction* one now (roadmap item 110):
+    // `StepInteractionTimeout` is the same computation this used to do inline
+    // (all of it tunable at runtime, `.reload config`, in seconds), read here and
+    // by the phase hand-over's log. The walk to the step's target is charged to
+    // the travel clock below instead.
+    uint32 const travelTimeout = ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000);
+    uint32 const timeout = StepInteractionTimeout(bot, step);
 
+    // The interaction clock of the step's two budgets (see State::BudgetPhase):
+    // the ticks the action did not ask to walk are what this bounds, so a distant
+    // target no longer spends it walking (that is the travel clock's job, checked
+    // at the end of the tick where the action's own answer is known).
+    uint32 const interactCharged = state.InteractChargedMs
+        + (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs ? now - state.BudgetStartedMs : 0);
+
+    if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
+        AbandonSpentStep(bot, state, step, timeout, /*travel*/ false);
         return;
     }
 
@@ -3243,6 +3289,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (objectiveLeg && RefuseTargetAboveBot(bot, state, step))
         return;
 
+    // The index the travel-clock check after the action belongs to: every cursor
+    // move (`Advance`, a rewind, a guide transition) restarts the step's clocks,
+    // so a step the action already moved past cannot be abandoned by the check.
+    uint32 const stepIndex = state.Step;
+
+    // The tick's action decides the step's phase (roadmap item 110): this call
+    // says "the bot is in position, so the interaction clock runs", and the walk
+    // each action issues through `WalkToTarget` moves the charge back to the
+    // travel clock. Every action therefore either walked this tick (travel) or
+    // did not (interaction) - no action has to remember to say which, and the
+    // tick that finally reaches the target is an interaction tick, which is what
+    // keeps the arrival from being skipped by the travel budget.
+    BeginInteractPhase(state, now);
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -3283,6 +3343,36 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             DiagStep(bot, state, std::string("no handler for step action ") + ActionName(step.Action));
             Advance(bot, state);
             break;
+    }
+
+    // The travel clock of the step's two budgets (roadmap item 110), checked
+    // *after* the action: only the action knows whether the walk this tick asked
+    // for is the one that arrived, and a bot that arrives on the tick its walk
+    // runs out of budget must get its interaction rather than a skip. An action
+    // that walked again while the travel budget was already spent is the step
+    // whose target this bot cannot reach - a data/pathing defect the ledger
+    // records (PROBLEM_OBJECTIVE_UNREACHABLE) instead of the walk being
+    // mistaken for an uncreditable objective. `Advance` (which every action that
+    // ends a step calls) zeroes both clocks, so a step that already moved on
+    // cannot be abandoned here.
+    // The arrival (roadmap item 110's own log line, Bot.Questing.Debug): the
+    // action ran and did *not* ask to walk, so the approach just ended and the
+    // step's interaction budget is what will be spent from here. A walking tick
+    // ends with the phase on Travel instead, which just re-arms the line.
+    if (state.Phase == State::BudgetPhase::Travel)
+        state.TravelHandoverLogged = false;
+    else
+        LogTravelHandover(bot, state);
+
+    uint32 const travelCharged = state.TravelChargedMs
+        + (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs ? getMSTime() - state.BudgetStartedMs : 0);
+
+    if (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs
+        && state.Step == stepIndex && state.Route && state.Step < state.Route->Steps.size()
+        && travelCharged > travelTimeout)
+    {
+        AbandonSpentStep(bot, state, state.Route->Steps[state.Step], travelTimeout, /*travel*/ true);
+        return;
     }
 }
 
@@ -3426,6 +3516,7 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     ++state.DeathCount;
 
     if (state.DeathCount <= DEATH_WATCHDOG_REFRESH_MAX)
+        RefreshStepBudget(state, getMSTime());     // fresh watchdog budget
 
     state.HazardAvoidActive = false;
     state.HazardSource.Clear();
@@ -3639,6 +3730,7 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
     ++state.Step;
+    RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.GameObjectTarget.Clear();
     state.HasMoveTarget = false;
@@ -3693,6 +3785,245 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     bot->GetMotionMaster()->MovePoint(0, x, y, z);
 }
 
+bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
+{
+    switch (step.Action)
+    {
+        // The steps whose action walks to a target and then interacts with it: a
+        // creature/gameobject objective, a Zygor `click` (roadmap item 103), a
+        // quest item used on its objective, and the `talk`/`target` leg that
+        // credits a TALKTO objective.
+        case BotGuideAction::Objective:
+        case BotGuideAction::Complete:
+        case BotGuideAction::Click:
+        case BotGuideAction::Use:
+        case BotGuideAction::Cast:
+        case BotGuideAction::Talk:
+        case BotGuideAction::Target:
+            return true;
+        //   * `goto`: its walk *is* the step, so splitting it would mean a step
+        //     with no interaction at all;
+        //   * `accept`/`turnin`: their walk is already the travel budget (patch
+        //     0024 - a distant giver), and the interaction itself is one packet.
+        default:
+            return false;
+    }
+}
+
+uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step) const
+{
+    if (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
+        || step.Action == BotGuideAction::Collect)
+        return ConfigSecondsToMs("Bot.Questing.KillTimeout", KILL_STEP_TIMEOUT_MS / 1000);
+
+    // An accept is a "walk to an NPC" step exactly like a turn-in: the giver can
+    // be hundreds of yards away (Bot.NPC search range + the guide point), which
+    // the short StepTimeout cannot cover. Accepts used to be skipped mid-run, so
+    // the quest was never taken and every later step of that quest was a no-op.
+    if (step.Action == BotGuideAction::Accept)
+        return ConfigSecondsToMs("Bot.Questing.TurnInTimeout", TURNIN_STEP_TIMEOUT_MS / 1000);
+
+    if (step.Action == BotGuideAction::TurnIn)
+    {
+        // A turn-in whose objectives are still pending is retried almost
+        // immediately; only a genuinely ready turn-in gets the long travel budget.
+        bool const pending = step.QuestId && bot && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE;
+        return pending
+            ? ConfigSecondsToMs("Bot.Questing.TurnInRetry", TURNIN_INCOMPLETE_RETRY_MS / 1000)
+            : ConfigSecondsToMs("Bot.Questing.TurnInTimeout", TURNIN_STEP_TIMEOUT_MS / 1000);
+    }
+
+    // A multi-target objective (e.g. extinguishing 8 vineyard fires) and the
+    // click/talk/use legs that reach one target: their budget is the
+    // *interaction* one now - the walk between the targets is the travel clock's.
+    if (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
+        || step.Action == BotGuideAction::Click)
+        return ConfigSecondsToMs("Bot.Questing.ObjectiveTimeout", OBJECTIVE_STEP_TIMEOUT_MS / 1000);
+
+    return ConfigSecondsToMs("Bot.Questing.StepTimeout", STEP_TIMEOUT_MS / 1000);
+}
+
+void BotQuestMgr::WalkToTarget(Player* bot, State& state, float x, float y, float z)
+{
+    // Only a step that interacts with what it walks to has two budgets
+    // (StepSplitsTravelBudget); every other walk keeps the single one it had.
+    if (state.Route && state.Step < state.Route->Steps.size()
+        && StepSplitsTravelBudget(state.Route->Steps[state.Step]))
+        BeginTravelPhase(state, getMSTime());
+
+    MoveTo(bot, state, x, y, z);
+}
+
+void BotQuestMgr::BeginTravelPhase(State& state, uint32 now)
+{
+    if (state.Phase == State::BudgetPhase::Travel)
+        return;
+
+    if (state.BudgetStartedMs)
+        state.InteractChargedMs += now - state.BudgetStartedMs;
+
+    state.Phase = State::BudgetPhase::Travel;
+    state.BudgetStartedMs = now;
+    // A new approach: the next arrival is worth a line of its own.
+    state.TravelHandoverLogged = false;
+}
+
+void BotQuestMgr::BeginInteractPhase(State& state, uint32 now)
+{
+    if (state.Phase == State::BudgetPhase::Interact)
+        return;
+
+    if (state.BudgetStartedMs)
+        state.TravelChargedMs += now - state.BudgetStartedMs;
+
+    state.Phase = State::BudgetPhase::Interact;
+    state.BudgetStartedMs = now;
+}
+
+void BotQuestMgr::LogTravelHandover(Player* bot, State& state) const
+{
+    // Called with the phase still on the interaction side *after* the tick's
+    // action ran - the one place that knows the walk ended, because a walking
+    // tick ends with the action having moved the phase back to Travel (so the
+    // dispatch's own flip is per tick and says nothing about arrival).
+    if (state.TravelHandoverLogged || !state.TravelChargedMs || !bot || !state.Route
+        || state.Step >= state.Route->Steps.size())
+        return;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
+        return;
+
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: arrived - the walk charged {} ms to travel (budget {} ms); its {} ms interaction budget runs from here ({} ms of it spent){}",
+        bot->GetName(), state.Step, ActionName(step.Action), step.QuestId, state.TravelChargedMs,
+        ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000),
+        StepInteractionTimeout(bot, step), state.InteractChargedMs,
+        step.HasCoordinate() ? ("; " + DescribeTravelTarget(bot, step)) : std::string());
+    state.TravelHandoverLogged = true;
+}
+
+void BotQuestMgr::RefreshStepBudget(State& state, uint32 now)
+{
+    state.Phase = State::BudgetPhase::Interact;
+    state.BudgetStartedMs = now;
+    state.TravelChargedMs = 0;
+    state.InteractChargedMs = 0;
+    state.TravelHandoverLogged = false;
+}
+
+void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const& step, uint32 timeout, bool travel)
+{
+    // Say which of the two clocks expired *before* the give-up below: the
+    // give-up line names the ledger row, but the row's own reason is a key
+    // (`objective_no_credit` / `objective_unreachable`) and not every reader has
+    // the key's meaning at hand. The walk's line names the guide point and the
+    // distance left, which is what a reader needs to tell "the bot could not get
+    // there" from "the bot got there and nothing credited".
+    if (travel)
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: the walk to its target spent the whole {} ms travel budget{}; skipping",
+            bot->GetName(), state.Step, ActionName(step.Action), step.QuestId, timeout,
+            step.HasCoordinate() ? (" (" + DescribeTravelTarget(bot, step) + ")") : std::string());
+
+    // A turn-in must not be dropped forever. If the objectives are still
+    // pending, rewind to the objective step and retry; if they are done,
+    // just keep walking to the giver (bounded) instead of skipping.
+    //
+    // The travel clock never ends a turn-in: its walk *is* the TurnInTimeout
+    // budget (patch 0024), so a spent travel clock on one of those steps is the
+    // walk to the giver and it falls through to the ordinary skip.
+    if (!travel && step.Action == BotGuideAction::TurnIn && step.QuestId)
+    {
+        QuestStatus const status = bot->GetQuestStatus(step.QuestId);
+        if (status == QUEST_STATUS_INCOMPLETE && RewindToQuestObjectives(bot, state, step.QuestId))
+            return;
+
+        if (status == QUEST_STATUS_COMPLETE)
+        {
+            if (state.RetryQuestId != step.QuestId)
+            {
+                state.RetryQuestId = step.QuestId;
+                state.RetryCount = 0;
+            }
+
+            if (state.RetryCount < MAX_QUEST_RETRIES)
+            {
+                ++state.RetryCount;
+                RefreshStepBudget(state, getMSTime());
+                TC_LOG_INFO("bots", "Bot '{}' retrying turn-in of quest {} (attempt {})",
+                    bot->GetName(), step.QuestId, state.RetryCount);
+                return;
+            }
+        }
+    }
+
+    // The ledger, and the give-up it justifies: an objective step that burned
+    // its whole budget *in place* without crediting its quest is a content defect
+    // worth a triage row - either its objective type has no handler at all
+    // (GAMEOBJECT without a quest item, CRITERIA_TREE, PROGRESS_BAR) or credit
+    // never arrived for one that does - and the quest's *other* objective steps
+    // carry the same objective and would burn the same budget, so the whole quest
+    // is given up for this route instead of four steps' worth of waiting and a
+    // route rewind that grinds it again. Both halves are one block on purpose:
+    // the line below reports the row this write produced, so it cannot claim a
+    // row the ledger was never given.
+    //
+    // Only the *interaction* clock reaches this: the walk's budget expiring is a
+    // different defect (below), because a step whose walk never delivered the bot
+    // says nothing about whether its objective can be credited.
+    if (!travel && step.QuestId
+        && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
+            || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Click)
+        && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+    {
+        char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
+            " after " + std::to_string(timeout) + " ms");
+
+        if (state.GivenUpQuests.emplace(step.QuestId,
+                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (objective total {}): {}; moving past its steps",
+                bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId), LedgerRowNote(recorded));
+            AdvancePastQuest(bot, state, step.QuestId);
+            return;
+        }
+    }
+
+    // The walk's budget expired: the bot asked to walk again while the whole
+    // travel clock was already spent, so its target could not be reached in this
+    // data/path. That is the `objective_unreachable` row, not
+    // `objective_no_credit`: the interaction never happened, and recording it as
+    // "the objective credited nothing" is exactly the misclassification that hid
+    // quest 26736's reachable cage behind the fleet's budget artefact. The quest
+    // is given up for this route like any other step the bot cannot execute, so
+    // the route does not walk back to a target it cannot reach - and a genuinely
+    // unreachable target still times out instead of being hidden.
+    if (travel && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+    {
+        std::string detail = "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId))
+            + " after " + std::to_string(timeout) + " ms of travel: the bot never came into range of what the step walks to";
+        if (step.HasCoordinate())
+            detail += "; " + DescribeTravelTarget(bot, step);
+
+        char const* const recorded = RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNREACHABLE, detail)
+            ? PROBLEM_OBJECTIVE_UNREACHABLE : nullptr;
+
+        if (state.GivenUpQuests.emplace(step.QuestId,
+                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (objective total {}): {}; moving past its steps",
+                bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId), LedgerRowNote(recorded));
+            AdvancePastQuest(bot, state, step.QuestId);
+            return;
+        }
+    }
+
+    if (!travel)
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) timed out after {} ms, skipping",
+            bot->GetName(), state.Step, ActionName(step.Action), timeout);
+
+    Advance(bot, state);
+}
+
 void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& step, uint32 npcId)
 {
     float x = 0.0f;
@@ -3700,6 +4031,7 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
     float z = 0.0f;
     if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
+        WalkToTarget(bot, state, x, y, z);
         return;
     }
 
@@ -3719,6 +4051,7 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
         // reason, and DiagStep's throttle is keyed by (step, reason) - a second,
         // different reason on the same step would alternate with the caller's and
         // log both lines every tick the walk takes.
+        WalkToTarget(bot, state, x, y, z);
         return;
     }
 
@@ -4051,6 +4384,7 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
         // board phase below then walks to a master from wherever it landed).
         if (!bot->m_taxi.empty())
         {
+            RefreshStepBudget(state, getMSTime());
             return true;
         }
 
@@ -4058,6 +4392,7 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
         {
             // Progress keeps the step's watchdog at bay: the hop's budget is for
             // the step, and a flight is part of it.
+            RefreshStepBudget(state, getMSTime());
             MoveTo(bot, state, node.GetPositionX(), node.GetPositionY(), node.GetPositionZ());
             return true;
         }
@@ -4075,6 +4410,7 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
 
         state.TaxiBoarded = true;
         state.TaxiBoardedMs = getMSTime();      // the hop's clock starts at the boarding
+        RefreshStepBudget(state, getMSTime());
         state.HasMoveTarget = false;
         TC_LOG_INFO("bots", "Bot '{}' step {} boarded the taxi ({})", bot->GetName(), state.Step, summary);
         return true;
@@ -4084,6 +4420,7 @@ bool BotQuestMgr::UpdateTaxiPlan(Player* bot, State& state)
     // interrupt; hold the step (and its watchdog) until it lands.
     if (!bot->m_taxi.empty())
     {
+        RefreshStepBudget(state, getMSTime());
         return true;
     }
 
@@ -4143,6 +4480,7 @@ bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
         if (toTarget > sBotTravelMgr->PortalUseRange())
         {
             uint32 const now = getMSTime();
+            RefreshStepBudget(state, now);      // the walk to the portal is part of the hop
             MoveTo(bot, state, target.GetPositionX(), target.GetPositionY(), target.GetPositionZ());
             if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
             {
@@ -4164,6 +4502,7 @@ bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
         }
 
         state.PlanActionDone = true;
+        RefreshStepBudget(state, getMSTime());
         state.HasMoveTarget = false;
         state.TravelPlanLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
@@ -4176,6 +4515,7 @@ bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
     // bot while either holds.
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
     {
+        RefreshStepBudget(state, getMSTime());
         return true;
     }
 
@@ -4216,6 +4556,7 @@ bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
         // and no mount (a mounted player casts nothing at all).
         if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
         {
+            RefreshStepBudget(state, getMSTime());
             return true;
         }
 
@@ -4236,6 +4577,7 @@ bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
         }
 
         state.PlanActionDone = true;
+        RefreshStepBudget(state, getMSTime());
         state.HasMoveTarget = false;
         state.TravelPlanLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' step {} casting the teleport spell {} from map {} at ({:.0f}, {:.0f})",
@@ -4247,6 +4589,7 @@ bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
     // completes a far teleport (patch 0057), so both states are watched here.
     if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
     {
+        RefreshStepBudget(state, getMSTime());
         return true;
     }
 
@@ -4295,6 +4638,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
 
         if (bot->GetDistance(dock) > sBotTravelMgr->TransitBoardRange())
         {
+            RefreshStepBudget(state, getMSTime());
             MoveTo(bot, state, dock.GetPositionX(), dock.GetPositionY(), dock.GetPositionZ());
             return true;
         }
@@ -4307,6 +4651,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
             // core's own boarding conditions are met - the ride is the only way
             // across - and says so at most once a minute.
             uint32 const now = getMSTime();
+            RefreshStepBudget(state, now);
             if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
             {
                 state.TravelPlanLogMs = now;
@@ -4317,6 +4662,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
 
         state.TransitBoarded = true;
         state.TransitBoardedMs = getMSTime();   // the ride's clock starts at the boarding
+        RefreshStepBudget(state, getMSTime());
         state.HasMoveTarget = false;
         state.TravelPlanLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
@@ -4327,6 +4673,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
     // (and teleports it to the other map at a leg change, which the framework's
     // own far-ack completes), so this plan must not move the bot at all - it only
     // watches for the landing pier.
+    RefreshStepBudget(state, getMSTime());
 
     // Say where the ride stands, once a minute: a ride that stalls (a transport
     // that never leaves, a passenger link the core dropped) has to explain itself
@@ -4385,6 +4732,7 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
     }
 
     TC_LOG_INFO("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, summary);
+    RefreshStepBudget(state, getMSTime());
     return FinishTravelPlan(bot, state);
 }
 
@@ -4425,6 +4773,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         {
             state.Route = onMap;
             state.Step = 0;
+            RefreshStepBudget(state, now);
             state.CurrentQuest = 0;
             state.CursorDirty = true;
             state.GivenUpQuests.clear();
@@ -4462,11 +4811,13 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         // the bot out of the sky - hold the route until it lands.
         if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
         {
+            RefreshStepBudget(state, now);
             return true;
         }
 
         state.RouteTravelActive = false;
         state.RouteTravelFailures = 0;
+        RefreshStepBudget(state, now);
         state.TravelEstimateStep = UINT32_MAX;      // price the route's first step from here
         state.TravelEstimateKey.clear();
         TC_LOG_INFO("bots", "Bot '{}' arrived on map {} for guide '{}'; continuing the route there",
@@ -5337,6 +5688,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to loot item " + std::to_string(itemId)
             + " of quest " + std::to_string(questId), std::to_string(uint32(distance)) + " yd away");
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -5434,6 +5786,7 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
             + std::to_string(goEntry) + ") to " + (turnIn ? "turn in" : "accept") + " quest "
             + std::to_string(step.QuestId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -5571,6 +5924,7 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
                 DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
                     + std::to_string(step.QuestId) + ", walking to the guide point", DescribeTravelTarget(bot, step));
+                WalkToTarget(bot, state, x, y, z);
                 return true;
             }
         }
@@ -5631,6 +5985,7 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
                 DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd to start quest "
                     + std::to_string(step.QuestId) + ", walking to the guide point", DescribeTravelTarget(bot, step));
+                WalkToTarget(bot, state, x, y, z);
                 return true;
             }
         }
@@ -5726,6 +6081,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(goEntry) + ") for quest " + std::to_string(questId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -5830,6 +6186,7 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry "
             + std::to_string(npcEntry) + ") to talk for quest " + std::to_string(questId),
             std::to_string(uint32(bot->GetDistance(npc))) + " yd away");
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
         return true;
     }
 
@@ -5893,6 +6250,7 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     {
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry "
             + std::to_string(npc->GetEntry()) + ") to pay for quest " + std::to_string(step.QuestId));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
         return true;
     }
 
@@ -6034,6 +6392,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") for quest " + std::to_string(step.QuestId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
 
@@ -6359,6 +6718,7 @@ bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 que
         if (std::sqrt(dx * dx + dy * dy) > BOT_TRIGGER_AT_POINT_RANGE)
             continue;
 
+        WalkToTarget(bot, state, at->Pos.X, at->Pos.Y, at->Pos.Z);
         return true;
     }
 
@@ -6427,6 +6787,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                 {
                     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
                     {
+                        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
                         return;
                     }
                     bot->KilledMonsterCredit(state.LastInteractNpcId, npc->GetGUID());
@@ -6459,6 +6820,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             float y = 0.0f;
             float z = 0.0f;
             if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+                WalkToTarget(bot, state, x, y, z);
         }
 
         DiagStep(bot, state, "waiting to use the quest item on the remaining objective",
@@ -6580,6 +6942,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     float z = 0.0f;
                     if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
                     {
+                        WalkToTarget(bot, state, x, y, z);   // hunt where the guide points
                         return;
                     }
                 }
@@ -6666,6 +7029,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             float z = 0.0f;
             if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             {
+                WalkToTarget(bot, state, x, y, z);
                 return;
             }
         }
@@ -6722,6 +7086,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             DiagStep(bot, state, "objective coordinate could not be resolved");
         else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
+            WalkToTarget(bot, state, x, y, z);
             return;
         }
         else
@@ -6808,6 +7173,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             DiagStep(bot, state, "walking to gameobject " + std::to_string(step.GameObjectId)
                 + " for quest " + std::to_string(step.QuestId),
                 std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
+            WalkToTarget(bot, state, x, y, z);
             return;
         }
 
@@ -6830,6 +7196,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
             + std::to_string(go->GetEntry()) + ") to click for quest " + std::to_string(step.QuestId),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return;
     }
 
@@ -6962,6 +7329,7 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             // The item's spell range (200 yd for the extinguisher) is longer
             // than the walk distance, but closing in keeps the bot in line of
             // sight and lets it reach targets outside the search radius.
+            WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
             return true;
         }
 
@@ -7187,6 +7555,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     }
 
     state.Step = target;
+    RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
@@ -7444,6 +7813,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         }
 
         state.Step = i;
+        RefreshStepBudget(state, getMSTime());
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;
         state.HazardAvoidCount = 0;

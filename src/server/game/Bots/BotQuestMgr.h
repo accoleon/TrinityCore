@@ -137,6 +137,47 @@ private:
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;
         uint32 LastRunMs = 0;
+
+        // --- The step's two budgets (roadmap item 110) ---------------------
+        //
+        // A step whose *action* walks to something it then interacts with used
+        // to spend one budget on both: quest 26736's `click Kurzen Cage` walked
+        // ~1 200 yd on its 180 s Click budget and timed out 119 yd short, so a
+        // reachable object was recorded as an `objective_no_credit` data defect
+        // (four live bots credit that very cage in the same sessions). The walk
+        // is charged to a travel clock (`Bot.Questing.TravelTimeout`) and the
+        // interaction to the step's own watchdog, which is the clock the give-up
+        // machinery - `RewindToQuestObjectives`, `State::GivenUpQuests`, the
+        // ledger row - has always acted on.
+        //
+        // Which of the two the step is spending *now*. `Travel` is entered by
+        // `BotQuestMgr::WalkToTarget` (the step actions' own walks) and left at
+        // the top of each tick's action dispatch: the tick that does not ask to
+        // walk is the tick the bot is in position.
+        enum class BudgetPhase : uint8
+        {
+            Travel,     // the step's action asked to walk to its target
+            Interact,   // it did not: the bot is in range to do the interaction
+        };
+
+        BudgetPhase Phase = BudgetPhase::Interact;
+        // When the current phase started (0 = the step has not started yet).
+        // Every event that used to hand the step a "fresh watchdog budget"
+        // restarts it: a travel plan that is demonstrably under way, an
+        // objective that made progress, a resurrection, a turn-in retry (see
+        // BotQuestMgr::RefreshStepBudget).
+        uint32 BudgetStartedMs = 0;
+        // What the current step has spent so far, per phase. Both are *cumulative
+        // over the step* - the phases' own segments plus everything accumulated
+        // before - so a step that oscillates between walking and failing
+        // in range can refresh itself out of neither budget.
+        uint32 TravelChargedMs = 0;     // checked against Bot.Questing.TravelTimeout
+        uint32 InteractChargedMs = 0;   // checked against the step's own watchdog
+        // Whether this step's current approach has already said what the walk
+        // charged (BotQuestMgr::LogTravelHandover). Reset by a new approach and
+        // by RefreshStepBudget, so the line appears once per arrival.
+        bool TravelHandoverLogged = false;
+
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         ObjectGuid AttackTarget;
@@ -431,6 +472,59 @@ private:
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
+
+    /// Walk to what the current step must interact with (roadmap item 110): the
+    /// walk is charged to the step's travel clock instead of its own watchdog
+    /// (`MoveTo`), unless the step's action keeps its single budget - see
+    /// StepSplitsTravelBudget. The layer walks (hazard avoidance, the pack
+    /// retreat, the engagement hold) call `MoveTo` and keep the old accounting.
+    void WalkToTarget(Player* bot, State& state, float x, float y, float z);
+
+    /// True when \a step's budget is split into travel + interaction: the steps
+    /// whose action walks to a target and then interacts with it - the
+    /// objective-family (`objective`, `complete`, `click`, `use`, `cast`) and the
+    /// `talk`/`target` legs. A `kill`/`mob`/`collect` step keeps its single
+    /// KillTimeout budget (approach + fight + loot), a `goto`'s walk *is* the
+    /// step, and an `accept`/`turnin` already runs on the travel budget (patch
+    /// 0024), so none of those change.
+    bool StepSplitsTravelBudget(BotGuideStep const& step) const;
+
+    /// The budget of the *interaction* half of \a step: the step's own watchdog
+    /// (Bot.Questing.StepTimeout / KillTimeout / ObjectiveTimeout /
+    /// TurnInTimeout, all tunable at runtime). A turn-in whose objectives are
+    /// still pending gets the short retry instead of the travel budget.
+    uint32 StepInteractionTimeout(Player* bot, BotGuideStep const& step) const;
+
+    /// The tick's action is about to run, so the bot is in position: charge what
+    /// it spent walking to the travel clock and run the interaction clock. (The
+    /// tick's action may still walk - `WalkToTarget` then flips the charge back -
+    /// so this is the accounting, not the arrival.)
+    void BeginInteractPhase(State& state, uint32 now);
+
+    /// The walk just ended and the bot is in position: log what the approach
+    /// charged to travel and which interaction budget now runs (Bot.Questing.
+    /// Debug, once per arrival). Called after the tick's action, which is the
+    /// only place that knows the action did not ask to walk.
+    void LogTravelHandover(Player* bot, State& state) const;
+
+    /// The tick's action is about to walk to its target: charge what the step
+    /// spent in position to the interaction clock and run the travel clock.
+    void BeginTravelPhase(State& state, uint32 now);
+
+    /// Restart the current step's clocks and put them on the interaction phase.
+    /// This is what every "fresh watchdog budget" site means (a travel plan that
+    /// is demonstrably under way, objective progress, a resurrection, a turn-in
+    /// retry): a step is given the whole budget again rather than inheriting the
+    /// half-spent one.
+    void RefreshStepBudget(State& state, uint32 now);
+
+    /// The step's budget is spent - either clock: run the give-up sequence the
+    /// watchdog has always run (rewind a pending turn-in, record the ledger row
+    /// for an objective-family step that credited nothing, give the quest up for
+    /// this route, skip the step). \a travel says which clock expired, so the log
+    /// and the ledger name the walk rather than implying the objective cannot be
+    /// credited.
+    void AbandonSpentStep(Player* bot, State& state, BotGuideStep const& step, uint32 timeout, bool travel);
 
     /// Walk to the compile-time target of \a step. When the step carries no coordinate
     /// of its own, \a npcId - the giver/ender the caller already resolved - is the
