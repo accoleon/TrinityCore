@@ -875,6 +875,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
     // GetString asserts on a raw TIMESTAMP field).
     PrepareStatement(CHAR_SEL_BOT_PROBLEM_EXISTS, "SELECT 1 FROM bot_problematic_quests WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
+    // Which guides the ledger has already recorded as *killing* bots (reason
+    // `step_kills_bot`, written when a route gave up on a step after 3 deaths).
+    // Aggregated per guide and race/class because that is the ledger's own
+    // granularity, and only the unfixed rows count: closing a row (`fixed = 1`)
+    // makes its guide selectable again. Read by BotGuideMgr::Load for route
+    // selection, so this is not a second copy of CHAR_SEL_BOT_PROBLEMS - it is
+    // the same table projected onto the guide the deaths happened in.
+    PrepareStatement(CHAR_SEL_BOT_LETHAL_GUIDES, "SELECT guide_key, race, `class`, COUNT(*), SUM(occurrences), MIN(quest_id) FROM bot_problematic_quests WHERE reason = 'step_kills_bot' AND fixed = 0 AND guide_key <> '' GROUP BY guide_key, race, `class`", CONNECTION_SYNCH);
     // Bots (local): the autogearing advisor data (compiled by tools/gear-compiler).
     PrepareStatement(CHAR_SEL_BOT_GEAR_RULESETS, "SELECT spec_id, `class`, primary_stat, white_score_weight FROM bot_gear_ruleset WHERE enabled = 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GEAR_STAT_WEIGHTS, "SELECT spec_id, stat_key, weight FROM bot_gear_stat_weight", CONNECTION_SYNCH);
