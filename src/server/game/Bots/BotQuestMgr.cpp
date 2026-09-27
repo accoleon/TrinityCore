@@ -1341,6 +1341,15 @@ namespace
     /// from `accept_refused`, which is the in-range refusal: this one never reached
     /// the handler at all.
     char const* const PROBLEM_ACCEPT_UNREACHED = "accept_unreached";
+    /// The log is full and every quest on it is one this route still needs (roadmap item 125):
+    /// the accept was refused by the handler's *last* gate - `Player::CanAddQuest` ->
+    /// `SatisfyQuestLog` - after the giver was reached and `CanTakeQuest` passed, and the sweep
+    /// that abandons what the route has given up on (`FreeQuestLogSlot`) found nothing it may
+    /// drop. Distinct from `accept_refused` on purpose: this one is not a defect of the quest's
+    /// data but the route wanting more quests than `MAX_QUEST_LOG_SIZE` (35) can hold, and the
+    /// `detail` names both the occupancy and the rule the sweep applied before giving up. The
+    /// step is skipped instead of standing at the giver for its whole interaction budget.
+    char const* const PROBLEM_QUEST_LOG_FULL = "quest_log_full";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -5509,6 +5518,207 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     }
 }
 
+std::set<uint32> BotQuestMgr::RemainingRouteQuestIds(State const& state) const
+{
+    std::set<uint32> remaining;
+
+    if (state.Route)
+        for (std::size_t i = state.Step; i < state.Route->Steps.size(); ++i)
+            if (state.Route->Steps[i].QuestId)
+                remaining.insert(state.Route->Steps[i].QuestId);
+
+    return remaining;
+}
+
+uint32 BotQuestMgr::LogOccupancy(Player* bot) const
+{
+    uint32 used = 0;
+    for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
+        if (bot->GetQuestSlotQuestId(slot))
+            ++used;
+
+    return used;
+}
+
+std::set<uint32> BotQuestMgr::RouteQuestIds(State const& state) const
+{
+    std::set<uint32> named;
+
+    if (state.Route)
+        for (BotGuideStep const& step : state.Route->Steps)
+            if (step.QuestId)
+                named.insert(step.QuestId);
+
+    return named;
+}
+
+std::string BotQuestMgr::AbandonRefusal(Player* bot, State& state, uint32 questId,
+    std::set<uint32> const& remaining) const
+{
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+        return "no quest_template row for it";
+
+    QuestStatus const status = bot->GetQuestStatus(questId);
+    if (status == QUEST_STATUS_NONE || status == QUEST_STATUS_REWARDED)
+        return "it is not on the log";
+
+        return "the route still runs one of its steps";
+
+    // What the bot is working on right now: Zygor puts the quest id on the `collect` line, never on
+    // the `kill`/`use` that feeds it, so the *resolved* quest of the current step is the one to
+    // compare - the same resolution the step watchdog charges objective progress to. A quest the
+    // route gave up on can still be the one a step is crediting (its give-up came from an earlier
+    // step of the same quest), and abandoning it mid-credit would throw the work away.
+    if (state.Route && state.Step < state.Route->Steps.size()
+        && ResolveStepQuest(state, state.Route->Steps[state.Step]) == questId)
+        return "the current step is working on it";
+
+    if (state.ProgressQuestId == questId)
+        return "its objectives are the ones this step has been crediting";
+
+    // Never a quest a successor the route wants is judged by. The core reads its *log state*:
+    // `SatisfyQuestPreviousQuest` (a negative PrevQuestID wants it INCOMPLETE), the
+    // `DependentPreviousQuests` list, and the quest's own `NextQuestID` all decide whether that
+    // successor can be taken at all - abandoning this one would change the answer.
+    if (uint32 const next = quest->GetNextQuestId())
+        if (remaining.count(next))
+            return "quest " + std::to_string(next) + " (its successor) is still wanted";
+
+    for (uint32 const successor : remaining)
+    {
+        if (successor == questId)
+            continue;
+
+        Quest const* const wanted = sObjectMgr->GetQuestTemplate(successor);
+        if (!wanted)
+            continue;
+
+        if (uint32(std::abs(wanted->GetPrevQuestId())) == questId)
+            return "quest " + std::to_string(successor) + " still needs it as its prerequisite";
+
+        for (uint32 const prev : wanted->DependentPreviousQuests)
+            if (prev == questId)
+                return "quest " + std::to_string(successor) + " still lists it as a dependent previous quest";
+    }
+
+    // The core's own gate for a quest a client may not abandon once begun
+    // (`QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN`, `HandleQuestLogRemoveQuest`): a bot must not drive
+    // the handler past it, and the flag is only meaningful when an objective is already complete.
+    if (quest->HasFlagEx(QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN))
+    {
+        uint16 const slot = bot->FindQuestSlot(questId);
+        if (slot < MAX_QUEST_LOG_SIZE)
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (bot->IsQuestObjectiveComplete(slot, quest, objective))
+                    return "an objective is complete and it may not be abandoned once begun";
+    }
+
+    return std::string();
+}
+
+bool BotQuestMgr::AbandonLogQuest(Player* bot, uint32 questId, std::string const& why)
+{
+    uint16 const slot = bot->FindQuestSlot(questId);
+    if (slot >= MAX_QUEST_LOG_SIZE)
+        return false;
+
+    // The core's own abandon path, driven with a synthetic packet exactly as `DoAccept` drives the
+    // accept handler: the source item the bot cannot put down still refuses the abandon
+    // (`TakeQuestSourceItem`), the timed-quest bookkeeping, the spawn-tracking update, the
+    // quest-tracker row and the script hook all run, and nothing here re-implements them.
+    WorldPackets::Quest::QuestLogRemoveQuest packet((WorldPacket(CMSG_QUEST_LOG_REMOVE_QUEST)));
+    packet.Entry = uint8(slot);
+    bot->GetSession()->HandleQuestLogRemoveQuest(packet);
+
+    if (bot->FindQuestSlot(questId) < MAX_QUEST_LOG_SIZE)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' could not abandon quest {} to free a quest-log slot ({}): the handler refused",
+            bot->GetName(), questId, why);
+        return false;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' abandoned quest {} to free a quest-log slot: {}", bot->GetName(), questId, why);
+    return true;
+}
+
+bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId)
+{
+    if (bot->SatisfyQuestLog(false))
+        return true;
+
+    bool const firstNote = state.LogSlotSweepStep != state.Step;
+    state.LogSlotSweepStep = state.Step;
+
+    uint32 const slotsBefore = LogOccupancy(bot);
+    std::set<uint32> const remaining = RemainingRouteQuestIds(state);
+    std::set<uint32> const routeQuestIds = RouteQuestIds(state);
+
+
+    if (bot->SatisfyQuestLog(false))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' freed a quest-log slot for quest {} by abandoning what the route had given up on ({} of {} slots now used)",
+            bot->GetName(), wantQuestId, LogOccupancy(bot), MAX_QUEST_LOG_SIZE);
+        return true;
+    }
+
+    // 2. Still no free slot: the slots are held by quests this route still wants, or by quests it
+    //    can no longer use at all - the live shape. A quest absent from *every* step of the guide
+    //    has no accept to retry, no objective step for `RewindToQuestObjectives` (it walks back from
+    //    a step of the quest) and nothing for `RewindToUnfinishedQuest` (it scans the whole step
+    //    list at the route's end) to requeue: for this route pass it is dead weight, and it is what
+    //    the policy below spends a slot on.
+    bool abandonedForSlot = false;
+    if (sConfigMgr->GetBoolDefault("Bot.Questing.AbandonUnwantedQuests", true))
+    {
+
+        if (!unwanted.empty())
+        {
+            uint32 const victim = unwanted.front().QuestId;
+            int32 const victimObjectives = unwanted.front().Objectives;
+            AbandonLogQuest(bot, victim, "the route has no step for it left and the log is full while accepting "
+                + std::to_string(wantQuestId) + " ("
+                + std::to_string(victimObjectives) + " credited objective(s), the fewest of "
+                + std::to_string(unwanted.size()) + " such quests: Bot.Questing.AbandonUnwantedQuests)");
+
+            if (bot->SatisfyQuestLog(false))
+            {
+                RecordProblem(bot, state, victim, PROBLEM_QUEST_LOG_FULL,
+                    "dropped while accepting " + std::to_string(wantQuestId) + ": the quest log was full ("
+                    + std::to_string(slotsBefore) + "/" + std::to_string(MAX_QUEST_LOG_SIZE)
+                    + ") with quests this route still wants and quests it has no step for; the rule took the quest with the fewest credited objectives ("
+                    + std::to_string(victimObjectives) + ") of " + std::to_string(unwanted.size())
+                    + " unusable ones, lowest quest id on a tie (Bot.Questing.AbandonUnwantedQuests)");
+
+                return true;
+            }
+
+            abandonedForSlot = true;
+        }
+    }
+
+    // Legitimately full: the route wants more quests than the log holds, and every slot is one of
+    // them (or the one the handler itself refused to give up). The ledger row is what makes that
+    // durable - an INFO line is not (roadmap item 124) - and the caller skips the accept instead of
+    // standing at the giver for its whole interaction budget (which is what the pre-item-125 code
+    // did while the row named the wrong reason: `accept_refused` / `CanAddQuest false` reads as a
+    // defect of the quest's data, and the quest's data is fine).
+    if (firstNote)
+        TC_LOG_INFO("bots", "Bot '{}' cannot free a quest-log slot for quest {}: the log holds all {} of {} slots and nothing on it is the route's to drop{}",
+            bot->GetName(), wantQuestId, slotsBefore, MAX_QUEST_LOG_SIZE,
+            abandonedForSlot ? " (the drop was refused by the core's own abandon path)" : "");
+
+    RecordProblem(bot, state, wantQuestId, PROBLEM_QUEST_LOG_FULL,
+        "the quest log holds all " + std::to_string(slotsBefore) + " of " + std::to_string(MAX_QUEST_LOG_SIZE)
+        + " slots and none of them is the route's to drop: no quest of `State::GivenUpQuests` is on the log, "
+        + "and every quest the route has no step for is held back by a guard (a wanted successor, an "
+        + "objective being credited, `QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN`)"
+        + (abandonedForSlot ? ", or the core's own abandon path refused the drop" : "")
+        + "; the accept is skipped (Bot.Questing.AbandonUnwantedQuests)");
+
+    return false;
+}
+
 void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!step.QuestId)
@@ -5646,6 +5856,22 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 break;
         }
 
+        Advance(bot, state);
+        return;
+    }
+
+    // The quest is takeable, so the only thing left that can refuse it is the log itself:
+    // `Player::CanAddQuest` -> `SatisfyQuestLog` is the handler's last gate, and a bot holding 35
+    // quests drives the accept packet at a giver it *can* use and is refused every time - the live
+    // `accept_refused` rows whose detail reads `CanAddQuest false` (roadmap item 125). The step
+    // then stands at the giver for its whole interaction budget (`Bot.Questing.TurnInTimeout`) and
+    // the route loses the quest. Hand the log's dead weight back first; if there is none, the log
+    // is legitimately full and `FreeQuestLogSlot` has said so with the `quest_log_full` rule.
+    if (!bot->SatisfyQuestLog(false) && !FreeQuestLogSlot(bot, state, step.QuestId))
+    {
+        // FreeQuestLogSlot has said why - in the log *and* in the ledger (`quest_log_full`) - and
+        // skipping the accept is the honest exit: retrying it burns the step's whole interaction
+        // budget at a giver that cannot hand the quest over.
         Advance(bot, state);
         return;
     }

@@ -4677,6 +4677,25 @@ Bot.Questing.Debug = 0
 Bot.Questing.LogProblems = 1
 
 #
+#    Bot.Questing.AbandonUnwantedQuests
+#                     Two sweeps hand the slots back, both guarded so nothing the
+#                     route still needs is ever dropped:
+#                       1. the quests the route pass has *given up on*
+#                          (`State::GivenUpQuests`: the controller skips their steps
+#                          but left them on the log) are always abandoned, whatever
+#                          this setting says;
+#                          lowest-credited-objectives first (lowest quest id on a
+#                     Never dropped, either way: a quest a remaining step of the
+#                     quest whose state a wanted successor is judged by
+#                     (`PrevQuestID` / `DependentPreviousQuests` / its own
+#                     `NextQuestID`), and one the core's own gate keeps
+#                     (`QUEST_FLAGS_EX_NO_ABANDON_ONCE_BEGUN` with an objective
+#                     complete). Each decision is one INFO line naming the quest
+#        Default:     1 - (Enabled)
+
+Bot.Questing.AbandonUnwantedQuests = 1
+
+#
 #    Bot.Questing.MaxTargetLevelDelta
 #        Description: How many levels above the bot a kill/collect/objective
 #                     step's *target creatures* may resolve to and still be
