@@ -27,6 +27,12 @@
 --                            budget), quest_item_missing (a `use`/`cast` step
 --                            with no resolvable quest item), areatrigger_stale
 --                            (an AREATRIGGER objective whose
+--                            areatrigger_involvedrelation rows are unusable),
+--                            step_kills_bot (a step whose content killed the
+--                            bot three times with no objective progress in
+--                            between - `Bot.CorpseRecovery` revives the bot at
+--                            full health a few seconds later, so the step must
+--                            stop being handed a fresh watchdog budget).
 --   race, class            : 0 = any; the compiler flattens the guide's
 --                            class/race conditionals into one step group, so
 --                            many defects only occur for one variant. The

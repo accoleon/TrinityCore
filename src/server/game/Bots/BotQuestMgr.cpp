@@ -261,6 +261,31 @@ namespace
     // travel timeout.
     constexpr uint32 TURNIN_INCOMPLETE_RETRY_MS = 10000;
 
+    // --- Death loop (roadmap item 90) -------------------------------------
+    // `BotAI`'s corpse-recovery layer revives a dead or ghost bot at full health
+    // after a few seconds, and `OnBotResurrected` hands the interrupted step a
+    // fresh watchdog budget - so a step whose content kills the bot used to
+    // refresh its own timeout on every death: die, revive at full health, walk
+    // back, die again, forever, with no step advance and no ledger row (four
+    // level-15-16 bots on Duskwood's step 186, live 2026-09-27). Deaths at one
+    // step now count, exactly like the hazard-avoidance interruptions that skip
+    // a step.
+    //
+    // Three deaths, not one: a single death is *survivable* and must be resumed
+    // normally (the bot comes back at full health, walks back and finishes the
+    // step), and even two can be bad luck - a wandering patrol, a second spawn
+    // joining the fight. A step that has killed the bot three times with *no
+    // objective progress in between* is one this bot cannot execute, and
+    // waiting for the step's own timeout instead costs the whole budget per
+    // attempt on a fleet that could be questing somewhere it survives.
+    constexpr uint32 DEATH_GIVEUP_COUNT = 3;
+    /// How many resurrections may refresh the current step's watchdog budget.
+    /// Past it the step's own timeout governs again, so the ordinary timeout
+    /// give-up still ends a death loop whose count never crossed
+    /// DEATH_GIVEUP_COUNT (progress clears the counter, so it also clears this
+    /// budget).
+    constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
+
     // --- Ground-effect avoidance (patch 0012) -----------------------------
 
     char const* ActionName(BotGuideAction action)
@@ -875,6 +900,14 @@ namespace
     /// for which the framework has no actionable mode: the work list for the
     /// travel modes still missing (portals, boats, scripted rides).
     char const* const PROBLEM_NO_TRAVEL_MODE = "no_travel_mode";
+    /// A step whose content killed the bot DEATH_GIVEUP_COUNT times (roadmap item
+    /// 90) with no objective progress in between: the corpse-recovery layer revives
+    /// the bot at full health a few seconds later, so the step's objective never
+    /// credits and the route never moves. The `detail` carries the death count. The
+    /// row is the work list for steps a bot of its level cannot survive (the content
+    /// above its band, an elite it cannot out-damage, a spawn point an AoE covers),
+    /// which a level/gear or spawn-side fix can address; the bot itself moves on.
+    char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -2583,7 +2616,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // successors and push the persisted cursor past steps that were never
     // executed. The same call logs the hold's beginning and end.
     if (HoldsRouteInInstance(bot))
+    {
+        // Deaths here are the instance's (a party bot pulled into a dungeon dies
+        // to the dungeon's mobs), not this step's: the route is frozen and the
+        // step below will be executed somewhere else, so its death count starts
+        // clean when the hold ends.
+        state.DeathCount = 0;
         return;
+    }
 
     // Persist the cursor the previous ticks left behind (throttled; the guide
     // advances far faster than this on the pre-filter's bulk skips).
@@ -2656,8 +2696,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // fires) may legitimately take longer than its budget but must not be
     // abandoned while it is still advancing. When the quest's stored objective
     // total grows, refresh the step budget and the quest retry budget.
+    //
+    // The watched quest is the one the step *works on*, not only the one it
+    // literally carries: Zygor puts the quest id on the `collect`/`objective`
+    // line, never on the `kill` or `use` that feeds it, and those credit
+    // `ResolveStepQuest`'s quest. Without this a `kill` with no quest id of its
+    // own refreshed nothing while it credited kills - which is also what the
+    // death counter below reads as "this step is still advancing, do not give
+    // up on it" (roadmap item 90).
+    bool const objectiveLeg = step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
+        || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Objective
+        || step.Action == BotGuideAction::Complete || step.Action == BotGuideAction::Use
+    uint32 const watchedQuest = step.QuestId ? step.QuestId
+        : (objectiveLeg ? ResolveStepQuest(state, step) : 0);
+    if (watchedQuest)
     {
+        int32 const progress = GetQuestObjectiveTotal(bot, watchedQuest);
+        if (state.ProgressQuestId != watchedQuest)
         {
+            state.ProgressQuestId = watchedQuest;
             state.ProgressData = progress;
         }
         else if (progress > state.ProgressData)
@@ -2665,9 +2722,52 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             state.ProgressData = progress;
             state.RetryCount = 0;
             state.HazardAvoidCount = 0;
+            state.DeathCount = 0;
         }
         else
             state.ProgressData = progress;
+    }
+
+    // A step that keeps killing the bot cannot be executed by it: the corpse-recovery
+    // layer revives the bot at full health a few seconds later, so without this the
+    // deaths themselves keep the step's watchdog fed and the route never moves. The
+    // way out is the watchdog's own - an objective quest step hands its quest to the
+    // triage ledger and the route stops running that quest's steps; a step that only
+    // carries the bot somewhere is skipped. The counter is cleared by objective
+    // progress above and by Advance, so only deaths that bought no progress count.
+    if (state.DeathCount >= DEATH_GIVEUP_COUNT)
+    {
+        uint32 const questId = ResolveStepQuest(state, step);
+        std::string const detail = "died " + std::to_string(state.DeathCount) + " time(s) at this step";
+
+        if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        {
+            char const* const recorded = RecordProblem(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail)
+                ? PROBLEM_STEP_KILLS_BOT : nullptr;
+
+            if (state.GivenUpQuests.emplace(questId,
+                    State::GiveUpNote{ questId, recorded ? recorded : "" }).second)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' died {} times at step {} ({} of quest {}), no progress: giving up on it for this route ({}); moving past its steps",
+                    bot->GetName(), state.DeathCount, state.Step, ActionName(step.Action), questId,
+                    LedgerRowNote(recorded));
+
+                // The quest's own steps are skipped as a unit from the step that
+                // carries the id; this step is *ahead* of that one (a `kill` that
+                // only feeds the quest), so it is skipped here and the unit check
+                // below picks the quest up on the next action tick.
+                if (step.QuestId == questId)
+                    AdvancePastQuest(bot, state, questId);
+                else
+                    Advance(bot, state);
+                return;
+            }
+        }
+
+        TC_LOG_INFO("bots", "Bot '{}' died {} times at step {} ({}), skipping it",
+            bot->GetName(), state.DeathCount, state.Step, ActionName(step.Action));
+        Advance(bot, state);
+        return;
     }
 
     // Watchdog: a step that cannot be executed (unsupported objective, missing
@@ -2895,6 +2995,35 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     if (itr == _states.end())
         return;
 
+    State& state = itr->second;
+
+    state.DeathMs = 0;
+    // A step that keeps killing the bot must not refresh its own watchdog: the
+    // corpse-recovery layer revives the bot a few seconds later, so the refresh
+    // used to restart the step's budget on every death and the timeout that was
+    // supposed to end the loop never fired (roadmap item 90). The first
+    // DEATH_WATCHDOG_REFRESH_MAX resurrections still hand the interrupted step a
+    // fresh budget - a single death must resume the step normally - and after
+    // that the step's own timeout governs again, whatever
+    // DEATH_GIVEUP_COUNT says. Objective progress clears the counter (see
+    // `UpdateBot`), so a bot that is still crediting its objective keeps its
+    // budget however many times it dies.
+    ++state.DeathCount;
+
+    if (state.DeathCount <= DEATH_WATCHDOG_REFRESH_MAX)
+
+    state.HazardAvoidActive = false;
+    state.HazardSource.Clear();
+    state.HazardAvoidCount = 0;
+
+    // The count is what the step's give-up acts on, and the work list is built
+    // from the log, so it is named where it is incremented.
+    if (state.Route && state.Step < state.Route->Steps.size())
+        TC_LOG_INFO("bots", "Bot '{}' resurrected at guide step {} ({}) - death {} of {} there{}",
+            bot->GetName(), state.Step, ActionName(state.Route->Steps[state.Step].Action),
+            state.DeathCount, DEATH_GIVEUP_COUNT,
+            state.DeathCount > DEATH_WATCHDOG_REFRESH_MAX
+                ? "; its watchdog is no longer refreshed, the step's own timeout now runs" : "");
 }
 
 std::string BotQuestMgr::GetFrontier(Player* bot) const
@@ -3060,6 +3189,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.GameObjectTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
+    state.DeathCount = 0;   // a new step starts with a clean death count
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
     state.LastPaidGossipMs = 0;
@@ -5979,6 +6109,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
     state.HazardAvoidCount = 0;
+    state.DeathCount = 0;   // a new step starts with a clean death count
     ClearTravelPlan(state);
     state.CursorDirty = true;
 
@@ -6142,6 +6273,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;
         state.HazardAvoidCount = 0;
+        state.DeathCount = 0;   // a new step starts with a clean death count
         ClearTravelPlan(state);
         state.CursorDirty = true;
         state.Finished = false;
