@@ -2747,6 +2747,51 @@ namespace
         return "no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective";
     }
 
+    /// The rule behind both the ledger detail and the quest-item path: an incomplete MONSTER
+    /// objective whose creature entry has no spawn anywhere *and* which no `creature_template`
+    /// names it in `KillCredit1`/`KillCredit2` (the rule the kill step's hunt applies,
+    /// GetKillCreditCreatures). No kill, no loot and no grid search can move such an objective, so
+    /// the only thing left is what the client's own interaction does with it - a scripted
+    /// gameobject, a priced gossip option, or the quest's own item.
+    bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
+            return false;
+        if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            return false;
+
+        uint32 const entry = uint32(objective.ObjectID);
+        return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty();
+    }
+
+    /// True when \a itemId's *creature* sources are all unspawned: the hunt's own resolution
+    /// (GetItemSourceCreatures) finds them in `creature_loot_template`, but no grid search can
+    /// ever see one, so the drop can only arrive from a creature something else summons - the
+    /// shape of quest 26731, whose Heart of Naias (23681) is looted off Naias (17207) and no
+    /// `creature` row exists for him: the Gift of Naias (23680, the quest's own provided item) is
+    /// what summons him (`SPELL_EFFECT_SEND_EVENT` 30015 -> `event_scripts` 10554
+    /// `SCRIPT_COMMAND_TEMP_SUMMON_CREATURE`). An empty source list is *not* a special case here -
+    /// the caller tests "no source at all" itself, and a gameobject source is reachable on its own.
+    bool ItemSourceCreaturesAreUnspawned(uint32 itemId)
+    {
+        for (uint32 entry : GetItemSourceCreatures(itemId))
+            if (CreatureEntryIsSpawned(entry))
+                return false;
+
+        return true;
+    }
+
+    /// The give-up detail for the objectives above. A give-up row is recorded per quest, and
+    /// "objective total 0 at the give-up after 3 rewind(s)" does not say which objective or why.
+    /// For 26674/26720/26777 the answer is the whole defect: their creatures are unspawned
+    /// kill-credit placeholders (43860 "Lurking Worgen Kill Credit", 43930 "Forlorn Spirit Kill
+    /// Credit") or a boss the world never places (315 Stalvan Mistmantle), so neither the bot nor
+    /// a real player can credit them from this data. The controller does try the interaction such
+    /// a quest's own step names before this detail is written - a priced gossip option, a scripted
+    /// gameobject at the step's guide point and the quest's own item
+    /// (`CreditGossipObjective`, `CreditGameObjectDeliveredObjective`, `TryUseQuestItemOnObjective`)
+    /// - so a row that carries it means those credited nothing *and* no creature can be killed for
+    /// the objective either.
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
@@ -2756,6 +2801,7 @@ namespace
         std::string result;
         for (QuestObjective const& objective : quest->GetObjectives())
         {
+            if (!MonsterObjectiveIsUndeliverable(bot, objective))
                 continue;
 
             uint32 const entry = uint32(objective.ObjectID);
@@ -3609,6 +3655,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.TravelEstimateStep = UINT32_MAX;
     state.TravelEstimateKey.clear();
     state.TravelStartedStep = UINT32_MAX;
+    state.ItemUseSelfStep = UINT32_MAX;
     // A plan belongs to the step that chose it: a flight to the *next* step's
     // coordinate must not be re-issued for the step after that.
     ClearTravelPlan(state);
@@ -6945,12 +6992,55 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     // monster/gameobject objective - the remaining objective is an ITEM one - so before this
     // branch the step never used the item and the objective stayed at 0 forever.
     //
+    // The item is the world's deliverer in three shapes, and the gates below are the tests that
+    // tell them apart from a quest the world *can* deliver (which must keep its existing path - the
+    // `use` step would otherwise stay on this branch forever):
+    //  * the objective item has no drop source at all (neither loot table names it). 26746's
+    //    Tkashi Fetish is created by the summoned hatchling's own script, and quest 26730
+    //    "You Can Take the Murloc Out of the Ocean..." - whose provided Telling-Sphere summons
+    //    Emerine but whose 60274 Sea Salt is a real drop - keeps its existing path;
+    //  * every creature its loot tables name has no spawn anywhere (ItemSourceCreaturesAreUnspawned):
+    //    26731's Heart of Naias (23681) is the loot of Naias (17207), whom the *Gift of Naias*
+    //    (23680, the quest's own provided item) summons through its on-use spell's
+    //    `SPELL_EFFECT_SEND_EVENT` -> `event_scripts` 10554 `SCRIPT_COMMAND_TEMP_SUMMON_CREATURE`.
+    //    Nothing else can place him, so the hunt loop above only ever walks to the guide point and
+    //    times out (the `objective_no_credit` rows at 21 live hits);
+    //  * an incomplete MONSTER objective no kill can deliver (MonsterObjectiveIsUndeliverable):
+    //    26674's 315 Stalvan Mistmantle is credited by the Mistmantle Family Ring's own use
+    //    (`event_scripts` 25759 `SCRIPT_COMMAND_KILL_CREDIT`), and the ring (59363) is the quest's
+    //    provided item; the guide's `use the Mistmantle Family Ring##59363` step is the client's
+    //    own instruction for it (25 live hits);
     // The step stays on this path until the objective is credited, exactly like the extinguisher's
     // "one use per fire" path (`HasIncompleteQuestItemObjective`).
     {
         uint32 objectiveItemId = 0;
+
+        // An ITEM objective the world cannot drop for this bot: the item is in no loot table at
+        // all, or every creature that loots it has no spawn anywhere (a summoned/missing dropper).
+        bool const unreachableItemObjective = FindIncompleteItemObjective(bot, questId, objectiveItemId)
+            && GetItemSourceGameObjects(objectiveItemId).empty()
+            && ItemSourceCreaturesAreUnspawned(objectiveItemId);
+
+        // A MONSTER objective the world cannot deliver: the item's own use is the summon or the
+        // credit the client's data spells for it (`event_scripts`: the ring, the Gift of Naias).
+        std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId);
+        bool const unreachableMonsterObjective = !undeliverable.empty();
+
+        if (unreachableItemObjective || unreachableMonsterObjective)
         {
+            // One use per step entry. The summon the spell starts needs a tick to appear and the
+            // credit is the following kill/collect step's business (the guide pairs them: 26731's
+            // `use` is followed by its `kill Naias`/`collect Heart of Naias`), so the step is done
+            // once the item has been used - casting it every action tick would only pile up
+            // summons (the Gift of Naias' event spawns Naias with a 50-minute despawn).
+            if (state.ItemUseSelfStep == state.Step)
+            {
+                Advance(bot, state);
+                return true;
+            }
+
             state.LastItemUseMs = now;
+            state.ItemUseSelfStep = state.Step;
 
             // A mounted player cannot cast the item's on-use spell (see the note on the target
             // path above), so step off the mount first.
@@ -6958,6 +7048,13 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 bot->Dismount();
 
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: {}",
+                bot->GetName(), item->GetEntry(), spellId, questId,
+                unreachableMonsterObjective
+                    ? "its MONSTER objective is not in this world (" + undeliverable
+                        + "), so the item's own use is the deliverer"
+                    : "objective item " + std::to_string(objectiveItemId)
+                        + " has no spawned source, so the item's own use is the deliverer");
             return true;
         }
     }

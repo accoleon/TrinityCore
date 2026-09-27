@@ -278,6 +278,13 @@ private:
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
 
+        // The step whose quest item was already used *on itself* (the summon/credit shape of
+        // TryUseQuestItemOnObjective): one use per step entry. The summon needs a tick to land and
+        // the credit is the following kill/collect steps' business, while a repeated cast would
+        // pile up summons (the Gift of Naias' event summons Naias with a 50-minute despawn).
+        // Cleared by Advance with every other per-step field.
+        uint32 ItemUseSelfStep = UINT32_MAX;
+
         // Phases this step put the bot into to reach a target whose every spawn is
         // in a non-default phase (patch 0056). Removed by Advance, so a step's
         // phasing does not leak into the next one.
