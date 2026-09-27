@@ -5191,12 +5191,39 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
     {
         // A step that names no creature of its own (`collect` with only an item
         // id, Zygor's counted-kill form) hunts the quest's own kill objectives,
+        // exactly as `DoKill` does - and, for an ITEM objective, its drop sources,
+        // exactly as `DoCollect` does. Without the latter the candidate set was
+        // *empty* for every item objective (a `collect` step carries no creature),
+        // so the guard saw no target and the hunt walked the bot into a mob the
+        // core resolves far above it: live, quest 26599's `collect Smotts' Chest`
+        // engaged Gorlash (entry 1492) at "level 30 (for this bot 17), bot level
+        // 17" and burned the whole 240 s budget into `objective_no_credit`.
+        // A gameobject drop source is looted rather than fought, so it stays out.
         uint32 const questId = ResolveStepQuest(state, step);
         if (!questId)
             return 0;
 
         candidates = GetQuestKillTargets(bot, questId);
+
+        uint32 dropItemId = 0;
+        if (FindIncompleteItemObjective(bot, questId, dropItemId))
+        {
+            std::vector<uint32> sources = GetItemSourceCreatures(dropItemId);
+            // Most-spawned first, like GetQuestKillTargets, so the bounded prefix below
+            // keeps the dropper the hunt would actually pick.
+            std::stable_sort(sources.begin(), sources.end(), [](uint32 left, uint32 right)
+            {
+                return GetPhasedSpawnInfo("creature", left).Spawns > GetPhasedSpawnInfo("creature", right).Spawns;
+            });
+
+            for (uint32 source : sources)
+                if (std::find(candidates.begin(), candidates.end(), source) == candidates.end())
+                    candidates.push_back(source);
+        }
     }
+
+    if (candidates.empty())
+        return 0;
 
     // The entries a hunt would consider are ordered most-spawned first; the guard
     // only needs the worst of them, and a bounded prefix keeps the search cheap
@@ -7010,8 +7037,13 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     //    (`event_scripts` 25759 `SCRIPT_COMMAND_KILL_CREDIT`), and the ring (59363) is the quest's
     //    provided item; the guide's `use the Mistmantle Family Ring##59363` step is the client's
     //    own instruction for it (25 live hits);
+    // and the last one is the same as it was: the item belongs on an interaction target when
+    // there is one, which the loop above already tried - *unless* that MONSTER objective cannot
+    // be delivered at all (no spawn anywhere, nothing credits it), because then there is no
+    // target left to point the item at and the client's own `use` is the summon or the credit.
     // The step stays on this path until the objective is credited, exactly like the extinguisher's
     // "one use per fire" path (`HasIncompleteQuestItemObjective`).
+    if (guideItemId && item->GetEntry() == guideItemId && quest->GetSrcItemId() == item->GetEntry())
     {
         uint32 objectiveItemId = 0;
 
@@ -7025,6 +7057,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         // credit the client's data spells for it (`event_scripts`: the ring, the Gift of Naias).
         std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId);
         bool const unreachableMonsterObjective = !undeliverable.empty();
+
+        if (!unreachableMonsterObjective && HasIncompleteInteractionObjective(bot, questId))
+            return false;   // the item belongs on that (reachable) target, which the loop above tried
 
         if (unreachableItemObjective || unreachableMonsterObjective)
         {
