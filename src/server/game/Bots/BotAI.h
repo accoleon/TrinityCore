@@ -125,6 +125,10 @@ private:
     bool IsPartyFighter(Unit const* unit) const;
 
     /// The member the party's threat discipline on `target` is measured against:
+    /// the party's designated tank when it is in this fight (this bot itself
+    /// included - roadmap item 152: a tank that cannot see itself here is held
+    /// against whoever out-threatens it, which is exactly the bug the item
+    /// fixes), else the member holding the most threat on it - the tank in fact, which is what a party
     /// of bots (and the live run's bot tank) has. The follow anchor is never a
     /// reference of its own: while the human still holds the enemy she *is* the
     /// party's top threat and item 96's rule reads her through this, and once
@@ -164,6 +168,37 @@ private:
     /// its goal is, and when there is no member to follow - no group at all, an
     /// all-bot party's own leader, or a target on another map - it holds where
     void UpdateInstanceParty();
+
+    /// Roadmap item 152: the posture a bot fights in, which its party role
+    /// decides - the tank is in melee range of the enemy, a member whose
+    /// specialization fights at range (and the healer) holds its distance.
+    /// Resolved from the framework's existing role lookups
+    /// (`BotLfgMgr::IsPartyTank`, `BotRotationMgr::IsPartyHealer`), never from a
+    /// second copy of the role.
+    enum class CombatPosture : uint8
+    {
+        Melee,   // the tank, or a melee damage specialization: the enemy's own melee range
+        Ranged,  // a damage specialization that fights from range: a stand-off band
+        Healer   // the party's healer: the same band, capped by `Bot.Heal.Range`
+    };
+
+    /// @return the posture `UpdateCombatPosture` holds for this bot, from its role.
+    CombatPosture ResolveCombatPosture();
+
+    /// Roadmap item 152: hold the bot where its role fights, *relative to the
+    /// enemy the assist is killing* - not relative to the player it follows. The
+    /// tank walks into the game's own melee range of its victim; a ranged member
+    /// and the healer keep their distance from it, at their own bearing on the
+    /// party's arc, so the party spreads around the fight instead of stacking in
+    /// melee. This is the fight's posture only: out of combat the party keeps the
+    /// behind-only travel arc (`ResolveFollowSlot`), which is what stops a
+    /// follower overtaking the human in a corridor. One line per posture change
+    /// (and every `BOT_COMBAT_POSTURE_RELOG_MS` after that) names the posture, the
+    /// actual distance and the bot's threat on the enemy.
+    /// @param target the enemy the assist holds
+    /// @param anchor the player this bot follows (its arc slot keys the bearing;
+    ///        may be null - an all-bot party's own leader follows nobody)
+    void UpdateCombatPosture(Unit* target, Player* anchor);
 
     /// Roadmap item 139: the quest layer's own hazard detector
     /// (`BotHazardMgr`), applied to the *fight*. Ground effects and hostile
@@ -205,6 +240,11 @@ private:
     bool _assistThreatHold = false;
     /// When the hold was last logged (`BOT_ASSIST_HOLD_RELOG_MS`).
     uint32 _assistHoldLogMs = 0;
+    /// Roadmap item 152: the posture the last fight-posture line named (0xFF =
+    /// nothing logged yet) and when - so a change logs at once and a lasting
+    /// posture re-states itself on the `BOT_COMBAT_POSTURE_RELOG_MS` interval.
+    uint8 _combatPostureLogged = 0xFF;
+    uint32 _combatPostureLogMs = 0;
     /// Roadmap item 139: the hazard the combat avoidance is currently walking out
     /// of (empty when none), and the point it last ordered - kept so a bot that
     /// stays in the effect does not re-issue the same path every tick. The
