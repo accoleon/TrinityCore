@@ -47,6 +47,7 @@
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
+#include <algorithm>
 
 namespace
 {
@@ -559,6 +560,115 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
 
     }
 
+}
+
+uint32 BotMgr::EnsureBotBags(Player* bot)
+{
+    if (!bot)
+        return 0;
+
+    // Default: item 240161 "Sunfire Silk Backpack", the largest general-purpose
+    // (subclass CONTAINER) inventory bag this client ships - 38 slots, read from
+    // ItemSparse.db2 (ContainerSlots) of the mounted client data (see the report:
+    // `wowdb2 find ItemSparse`-equivalent scan; the next sizes down are 36 and
+    // 34). It has no gate a bot could fail: RequiredLevel 0, AllowableClass
+    // 0xFFFF (all), AllowableRace -1, no skill, no spell, no spec restriction,
+    // and no flags. An operator can point the key at another container.
+    uint32 const bagItemId = uint32(sConfigMgr->GetIntDefault("Bot.Bags.ItemId", 240161));
+    uint8 const maxBags = uint8(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Bags.Count", 4), 0,
+        INVENTORY_SLOT_BAG_END - INVENTORY_SLOT_BAG_START));
+
+    if (!maxBags)
+        return 0;
+
+    ItemTemplate const* bagTemplate = sObjectMgr->GetItemTemplate(bagItemId);
+    if (!bagTemplate)
+    {
+        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} is not an item of this client; no bot gets bags", bagItemId);
+        return 0;
+    }
+
+    // The bag slots only take a real inventory bag; refuse anything else once,
+    // loudly, instead of failing silently once per bot.
+    if (bagTemplate->GetClass() != ITEM_CLASS_CONTAINER || bagTemplate->GetSubClass() != ITEM_SUBCLASS_CONTAINER)
+    {
+        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} is not an inventory bag (class {} subclass {}); no bot gets bags",
+            bagItemId, bagTemplate->GetClass(), bagTemplate->GetSubClass());
+        return 0;
+    }
+
+    uint8 const bagSize = uint8(bagTemplate->GetContainerSlots());
+    if (!bagSize)
+    {
+        TC_LOG_ERROR("bots", "Bot.Bags.ItemId {} holds 0 slots; no bot gets bags", bagItemId);
+        return 0;
+    }
+
+    uint32 const freeBefore = bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory);
+    uint32 added = 0;
+
+    // Fill an empty bag slot, or upgrade a *smaller, empty* bag there. An occupied
+    // slot is never given a second bag, and a bag with contents is never moved -
+    // the core refuses bag-in-bag and a move would lose the contents - which is
+    // what makes the pass idempotent: a second run (a relog) finds the configured
+    // bag in every slot it filled and adds nothing.
+    for (uint8 slot = INVENTORY_SLOT_BAG_START; slot < INVENTORY_SLOT_BAG_START + maxBags; ++slot)
+    {
+        uint16 const slotPos = uint16((INVENTORY_SLOT_BAG_0 << 8) | slot);
+        Item* current = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (current)
+        {
+            if (current->GetEntry() == bagItemId)
+                continue;                                   // already the configured bag
+            if (!current->IsBag() || !current->ToBag()->IsEmpty()
+                || current->GetTemplate()->GetContainerSlots() >= bagSize)
+                continue;                                   // keep it: not empty, or not smaller
+        }
+
+        if (!current)
+        {
+            // Empty slot: create the bag directly in it - the core's own "equip a
+            // new item" path, which Player::Create also uses for the starting bag.
+            // It needs no backpack room, so a bot with a full backpack still gets
+            // its bags.
+            uint16 dest = 0;
+            if (bot->CanEquipNewItem(NULL_SLOT, dest, bagItemId, false) != EQUIP_ERR_OK || dest != slotPos)
+                continue;                                   // this slot will not take it (or not this one)
+            if (!bot->EquipNewItem(dest, bagItemId, ItemContext::NONE, true))
+                continue;
+            ++added;
+            continue;
+        }
+
+        // Occupied by a smaller empty bag: create the new bag in the backpack, then
+        // swap the two with the core's own item move (CMSG_SWAP_INV_ITEM's path).
+        // The swap is what puts the displaced bag back into the backpack, so it is
+        // kept, not destroyed; if the backpack cannot take it the swap fails and
+        // the slot is left exactly as it was.
+        ItemPosCountVec dest;
+        if (bot->CanStoreItem(INVENTORY_SLOT_BAG_0, NULL_SLOT, dest, bagItemId, 1) != EQUIP_ERR_OK)
+            continue;
+        Item* bag = bot->StoreNewItem(dest, bagItemId, true);
+        if (!bag)
+            continue;
+
+        bot->SwapItem(bag->GetPos(), slotPos);
+        if (bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot) != bag)
+        {
+            // The swap was refused (e.g. the displaced bag could not be stored):
+            // drop the bag we just created rather than leave it in the backpack.
+            bot->DestroyItem(bag->GetBagSlot(), bag->GetSlot(), true);
+            continue;
+        }
+        ++added;
+    }
+
+    if (added)
+        TC_LOG_INFO("bots", "Bot '{}': gave {} bag(s) item {} ({} slots each); inventory free slots {} -> {}",
+            bot->GetName(), added, bagItemId, bagSize, freeBefore,
+            bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory));
+
+    return added;
 }
 
 bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid)
