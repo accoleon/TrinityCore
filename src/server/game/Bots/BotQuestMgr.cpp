@@ -206,6 +206,14 @@ namespace
     // attempt in five, so twelve leaves four clues far inside the budget.
     constexpr uint32 BOT_PAID_GOSSIP_MAX_ATTEMPTS = 12;
 
+    // Object-delivered credit (CreditGameObjectDeliveredObjective). A spawn-less
+    // MONSTER objective whose credit a client gets by *clicking* an object (Zygor's
+    // `click Kurzen Cage##4154`, quest 26736) is searched for around the objective
+    // step's own guide point, exactly like the priced gossip NPC and for the same
+    // reason: the guide's point is what makes the match specific - a scripted
+    // gameobject elsewhere on the map is not this quest's interaction.
+    constexpr float BOT_OBJECTIVE_OBJECT_RANGE = 60.0f;
+
     // Travel-mode estimates (patch 0043): how often a `goto` step re-prices its
     // candidate modes. An estimate runs one (or two) mmaps path queries, so it is
     // deliberately not recomputed on every 250 ms retry of the step; the log line
@@ -1864,6 +1872,51 @@ namespace
             if (!nearest || distance < nearestDistance)
             {
                 nearest = creature;
+                nearestDistance = distance;
+            }
+        }
+
+        return nearest;
+    }
+
+    /// True when \a go is a gameobject whose *use* runs server-side logic: a
+    /// SmartGameObjectAI script or a C++ script (`gameobject_template.ScriptId`).
+    /// A plain doodad standing at the same spot cannot be what credits a quest -
+    /// and using one would only log "tries to use object of unknown type"
+    /// (`GameObject::Use`).
+    bool GameObjectIsScripted(GameObject* go)
+    {
+        GameObjectTemplate const* info = go->GetGOInfo();
+        if (!info)
+            return false;
+
+        return info->AIName == "SmartGameObjectAI" || info->ScriptId != 0;
+    }
+
+    /// The scripted gameobject closest to the point \a x,\a y,\a z - the object an
+    /// objective step's own guide point names, which a client's click would target.
+    /// The range is measured from that point and not from the bot, so a bot still
+    /// walking in cannot match a different object on the way; nullptr when none
+    /// stands there.
+    GameObject* FindObjectiveGameObject(Player* bot, float x, float y, float z, float range)
+    {
+        std::list<GameObject*> gameObjects;
+        bot->GetGameObjectListWithEntryInGrid(gameObjects, 0, range);
+
+        GameObject* nearest = nullptr;
+        float nearestDistance = 0.0f;
+        for (GameObject* go : gameObjects)
+        {
+            if (!go->InSamePhase(bot) || !GameObjectIsScripted(go))
+                continue;
+
+            float const distance = go->GetDistance(x, y, z);
+            if (distance > range)
+                continue;
+
+            if (!nearest || distance < nearestDistance)
+            {
+                nearest = go;
                 nearestDistance = distance;
             }
         }
@@ -5273,6 +5326,63 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
     return true;
 }
 
+bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+        return false;
+
+    // Only for a MONSTER objective no creature can be killed for: the world spawns
+    // none of the objective's entry, so the interaction is the only thing that can
+    // deliver it (see GetSpawnlessMonsterObjectives). A spawned objective creature
+    // is the kill path's business, not this one's.
+    if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
+        return false;
+
+
+    }
+
+    // In range by the core's own rule for a click: WorldSession::HandleGameObjectUseOpcode
+    // only calls Use() when Player::GetGameObjectIfCanInteractWith accepted, which is
+    // GameObject::IsWithinDistInMap - the object's display box expanded by its type's
+    // interaction distance (5 yd for a door). The box, not a fixed radius from the object's
+    // origin, is what lets a large object like the cage be used from the room its origin sits
+    // inside; a fixed sphere had the bot oscillate 5-7 yd short of it and never click.
+    if (!go->IsWithinDistInMap(bot))
+    {
+        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
+            + std::to_string(go->GetEntry()) + ") for quest " + std::to_string(step.QuestId),
+            std::to_string(uint32(bot->GetDistance(go))) + " yd away");
+        return true;
+    }
+
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+
+    // The faithful path: the same `GameObject::Use` a client's click drives
+    // (WorldSession::HandleGameObjectUseOpcode -> obj->Use(player)), so the object's
+    // own script credits whatever the data grants it. For this shape that is a
+    // SmartGameObjectAI's SMART_ACTION_CALL_KILLEDMONSTER, which credits by *entry*
+    // and therefore needs no spawn.
+    TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {} (its MONSTER objective has no spawn)",
+        bot->GetName(), go->GetName(), go->GetEntry(), step.QuestId);
+    go->Use(bot);
+
+    // Nothing moved: the object's data credits nothing for this quest (there is no
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
+    {
+        state.ObjectiveCreditStalled = true;
+        TC_LOG_INFO("bots", "Bot '{}' gave up on gameobject objective of quest {} (entry {}) for this step",
+            bot->GetName(), step.QuestId, go->GetEntry());
+        DiagStep(bot, state, "gameobject " + std::to_string(go->GetEntry())
+            + " credited nothing for quest " + std::to_string(step.QuestId)
+            + " (its script does not grant the objective)");
+        return false;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' credited the spawn-less objective of quest {} with gameobject '{}' (entry {}): objective total {} -> {}",
+        bot->GetName(), step.QuestId, go->GetName(), go->GetEntry(), before,
+        GetQuestObjectiveTotal(bot, step.QuestId));
+    return true;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
@@ -5781,6 +5891,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // the homeless NPCs the guide tells the player to click, one clue per 2-copper
     // gossip option.
     if (CreditGossipObjective(bot, state, step))
+        return;
+
+    // The same spawn-less MONSTER objective can be delivered by an *object*
+    // instead: Zygor's step for quest 26736's three "Rescue ..." objectives is
+    // `click Kurzen Cage`, and that line is dropped by the route compiler (no
+    // gameobject-click verb), so the objective step survives with only its
+    // coordinate - which is the cage's own spot. Using the scripted gameobject
+    // standing there is what a client's click does.
+    if (CreditGameObjectDeliveredObjective(bot, state, step))
         return;
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
