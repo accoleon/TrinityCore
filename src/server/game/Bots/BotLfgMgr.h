@@ -187,6 +187,17 @@ private:
     /// the check answers with the role the party's composition leaves for it
     /// (`FitRoleCheckRole`), never with `PLAYER_ROLE_LEADER`.
     void AnswerRoleCheck(Player* bot);
+    /// Take the specialization the bot's LFG role needs (roadmap item 94).
+    ///
+    /// The role comes from this manager's own assignment (one bit, exact) or,
+    /// for a bot it did not queue - a member of a human's premade party that
+    /// answered the role check - from the finder's own record once its state is
+    /// settled (`LFGMgr::UpdateRoleCheck` ends by storing the role
+    /// `CheckGroupRoles` narrowed the hybrid declarations to). No role, no spec:
+    /// a bot that is not using the finder is never respecced, so the open-world
+    /// questing path is untouched, and so is a bot below the specialization
+    /// unlock level (`BotRotationMgr::ApplyRoleSpec` gates both).
+    void ApplyQueuedRoleSpec(Player* bot);
     /// Answer an outstanding join proposal for the bot, deferred and staggered.
     void AnswerProposal(Player* bot);
     void QueueParty();

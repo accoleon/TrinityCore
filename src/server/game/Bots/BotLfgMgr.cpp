@@ -17,6 +17,7 @@
 
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
+#include "BotRotationMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -246,6 +247,24 @@ namespace
         return uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER);
     }
 
+    /// One role bit out of an LFG role mask, most specific first - the same order
+    /// `CountDeclaredRole` counts in and the same preference the finder's own
+    /// composition rule narrows a hybrid to (`LFGMgr::CheckGroupRoles` removes
+    /// damage, then healer, then tank until the party fits 1/1/3). Used to read a
+    /// role out of a mask the finder holds, so a declaration of several roles
+    /// resolves the way the queue will resolve it.
+    uint8 PrimaryLfgRole(uint8 roles)
+    {
+        roles = uint8(roles & ~lfg::PLAYER_ROLE_LEADER);
+        if (roles & lfg::PLAYER_ROLE_TANK)
+            return lfg::PLAYER_ROLE_TANK;
+        if (roles & lfg::PLAYER_ROLE_HEALER)
+            return lfg::PLAYER_ROLE_HEALER;
+        if (roles & lfg::PLAYER_ROLE_DAMAGE)
+            return lfg::PLAYER_ROLE_DAMAGE;
+        return lfg::PLAYER_ROLE_NONE;
+    }
+
     /// The one-line reason a group of roles still cannot be formed.
     std::string MissingRolesText(uint32 tanks, uint32 healers, uint32 damage)
     {
@@ -293,6 +312,18 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // whose proposal is waiting must answer it whichever half queued it.
     AnswerRoleCheck(bot);
     AnswerProposal(bot);
+
+    // The specialization a queued role needs, applied server-side (roadmap item
+    // 94). A bot has no talent UI, so without this a warrior queued as tank keeps
+    // the pre-spec `Initial` specialization it logged in with, learns the class
+    // default's kit (Fury) and fights a tank's fight with a dps rotation - the
+    // specialization is what *creates* the role's kit. It sits after the
+    // handshakes (the role is settled by then) and before anything reads the
+    // rotation, and it is a no-op for a bot the finder holds no role for, so the
+    // open-world questing path is untouched. Not gated on
+    // `Bot.Dungeon.QueueWithoutPlayer` either: a human's premade party member
+    // answers a role check the same way.
+    ApplyQueuedRoleSpec(bot);
 
     // The human half runs whichever way QueueWithoutPlayer is set: a real player
     // waiting in the finder is the case this layer exists for, and the flag only
@@ -344,6 +375,43 @@ void BotLfgMgr::AnswerRoleCheck(Player* bot)
     sLFGMgr->UpdateRoleCheck(gguid, bot->GetGUID(), roles);
     TC_LOG_INFO("bots", "Bot '{}' answered the LFG role check of group {} with roles 0x{:02X} ({}).",
         bot->GetName(), gguid.ToString(), roles, lfg::GetRolesString(roles));
+}
+
+void BotLfgMgr::ApplyQueuedRoleSpec(Player* bot)
+{
+    ObjectGuid const guid = bot->GetGUID();
+
+    // The role this manager queued the bot with is exact: the composition (queue
+    // slice) or the fill decided it, one bit per member.
+    uint8 role = lfg::PLAYER_ROLE_NONE;
+    std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+    if (assigned != _assignment.end())
+        role = assigned->second.Role;
+    else
+    {
+        // A bot this manager did not queue - the member of a human's premade
+        // party that answered the role check, or one placed by a previous
+        // session. Only a *settled* state holds the finder's chosen role: while
+        // the check runs, the entry still holds what the member declared (a
+        // hybrid's mask), and `LFGMgr::UpdateRoleCheck` stores the narrowed
+        // role - the same tank > healer > damage preference - when it finishes.
+        switch (lfg::LfgState(sLFGMgr->GetState(guid)))
+        {
+            case lfg::LFG_STATE_QUEUED:
+            case lfg::LFG_STATE_PROPOSAL:
+            case lfg::LFG_STATE_DUNGEON:
+            case lfg::LFG_STATE_FINISHED_DUNGEON:
+                role = PrimaryLfgRole(sLFGMgr->GetRoles(guid));
+                break;
+            default:
+                break;
+        }
+    }
+
+    if (!role)
+        return;
+
+    sBotRotationMgr->ApplyRoleSpec(bot, role);
 }
 
 void BotLfgMgr::AnswerProposal(Player* bot)

@@ -90,6 +90,58 @@ public:
     /// The baseline rotation spec id for a class (`BASELINE_SPEC_BASE + class`).
     static uint32 GetBaselineSpec(uint8 charClass) { return BASELINE_SPEC_BASE + charClass; }
 
+    /// The specialization that performs one Dungeon Finder role for a class
+    /// (roadmap item 94): tank -> the class's tank spec (warrior Protection),
+    /// healer -> its heal spec, damage -> its dps spec.
+    ///
+    /// The map is **derived**, never tabulated a second time. The same
+    /// `ChrSpecialization.db2` rows `BotLfgMgr::AllowedLfgRoles` reads for the
+    /// capability half carry each spec's role, so the spec that fills a role is
+    /// the class's spec whose role bit is the role asked for - literally the same
+    /// expression that built the capability mask. A class with no spec of that
+    /// role therefore has no answer here by construction, which is exactly the
+    /// class the finder already refuses (`LFGMgr::FilterClassRoles` masks the
+    /// declaration against that same capability table), and a value that could
+    /// drift from the capability table cannot exist.
+    ///
+    /// Ties (priest Discipline/Holy, warrior Arms/Fury, mage Arcane/Fire/Frost)
+    /// resolve to the class's `bot_rotation_spec` default when it is one of the
+    /// candidates - the existing "which dps spec does this class use" decision,
+    /// which is also what keeps the class default's rotation in place for a
+    /// damage bot - and to the first candidate in `OrderIndex` order otherwise.
+    /// bot that only auto-attacks.
+    ///
+    /// @param lfgRole one `lfg::PLAYER_ROLE_*` bit (tank/healer/damage).
+    /// @return the `ChrSpecialization` id, or 0 when the class cannot fill the
+    ///         role or nothing is compiled for the spec that would.
+    uint32 GetRoleSpec(uint8 charClass, uint8 lfgRole) const;
+
+    /// Take the specialization an LFG role needs, the way a real character takes
+    /// it (roadmap item 94).
+    ///
+    /// `Player::ActivateTalentGroup` is this branch's spec-change entry point -
+    /// the same call the `SPELL_EFFECT_TALENT_ACTIVATE_SPEC` effect reaches
+    /// (`SpellEffects.cpp`); there is no `Player::SetSpecialization`. It sets the
+    /// primary specialization *and* learns the spec kit
+    /// (`LearnSpecializationSpells()` -> the spec's abilities, passives, stances
+    /// and mastery), which is what makes the role load-bearing rather than
+    /// cosmetic. The new spec's compiled rotation spells are then taught before
+    /// the rotation is selected, so the list that gets picked is one the bot can
+    /// actually cast.
+    ///
+    /// Idempotent, and deliberately conservative:
+    ///   * a bot below `BASELINE_MAX_LEVEL` keeps the pre-spec class baseline;
+    ///   * a bot whose rotation is pinned by `character_bot_rotation`
+    ///     (`.bots rotation <bot> <spec>`) is left in its own spec - the override
+    ///     stays authoritative and the specialization is not moved out from under
+    ///     it;
+    ///   * an in-combat bot is not respecced (the next tick retries), the same
+    ///     gate `Player::LearnTalent` applies to a talent change.
+    ///
+    /// @return the spec the bot is in for that role, 0 when the role has no spec
+    ///         for its class, or when the bot is pinned/too low level.
+    uint32 ApplyRoleSpec(Player* bot, uint8 lfgRole);
+
     /// Human-readable rotation description for `state rotation` / `.bots list`
     /// (e.g. "fury"), or "none".
     std::string GetRotationName(Player* bot) const;
@@ -128,6 +180,8 @@ private:
     /// Teach the bot the spells of its rotation (bots have no talent UI, so
     /// they never learn a real spec kit). Gated by `Bot.Rotation.LearnSpells`.
     void EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps);
+
+    void LearnRotationSpells(Player* bot, uint32 specId);
 
     std::map<uint8, uint32> _classDefaultSpec;
     std::map<ObjectGuid, uint32> _storedRotation;

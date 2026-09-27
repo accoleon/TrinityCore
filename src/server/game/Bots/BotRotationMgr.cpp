@@ -24,6 +24,7 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
+#include "LFG.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "ObjectGuid.h"
@@ -220,6 +221,36 @@ void BotRotationMgr::Load()
     }
 
 
+
+    // The role -> spec map is derived from `ChrSpecialization.db2` + the class
+    // defaults + the compiled rotations (roadmap item 94), so print it once: a
+    // role a class cannot fill has no entry by construction, and which spec a tie
+    // picked (priest healer, warrior damage) is otherwise only visible per bot,
+    // per assignment, at runtime.
+    std::string roleMap;
+    for (uint32 charClass = 1; charClass < MAX_CLASSES; ++charClass)
+    {
+        std::string perClass;
+        for (uint8 lfgRole : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
+        {
+            uint32 const specId = GetRoleSpec(uint8(charClass), lfgRole);
+            if (!specId)
+                continue;
+
+            if (!perClass.empty())
+                perClass.append("|");
+            perClass.append(Trinity::StringFormat("{}->{}", lfg::GetRolesString(lfgRole), GetSpecName(specId)));
+        }
+
+        if (perClass.empty())
+            continue;
+
+        if (!roleMap.empty())
+            roleMap.append(", ");
+        roleMap.append(Trinity::StringFormat("{}:{}", charClass, perClass));
+    }
+
+    TC_LOG_INFO("bots", "Bot role -> spec map (class: role->spec): {}", roleMap);
 }
 
 void BotRotationMgr::StopBot(ObjectGuid guid)
@@ -310,6 +341,99 @@ uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass,
         return def->second;
 
     return 0;
+}
+
+uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
+{
+    if (!lfgRole)
+        return 0;
+
+    uint32 defaultSpec = 0;
+    auto def = _classDefaultSpec.find(charClass);
+    if (def != _classDefaultSpec.end())
+        defaultSpec = def->second;
+
+    uint32 firstCandidate = 0;
+    // The *selectable* specializations only: `OrderIndex` 0..3. The `Initial`
+    // pseudo-spec sits at `INITIAL_SPECIALIZATION_INDEX` (4) - it is what a bot
+    // (and any character with no spec yet) already has, and it ships no
+    // Single Button Assistant list, so it is not a spec a role can map to.
+    for (uint32 i = 0; i < INITIAL_SPECIALIZATION_INDEX; ++i)
+    {
+        ChrSpecializationEntry const* spec = sDB2Manager.GetChrSpecializationByIndex(charClass, i);
+        if (!spec)
+            continue;
+
+        // The finder's role bit for a spec's role is `1 << (Role + 1)` - the
+        // exact expression `BotLfgMgr::AllowedLfgRoles` builds the class's
+        // capability mask from, so a role is filled here iff the class can
+        // declare it there.
+        if (!(lfgRole & (1 << (uint8(spec->GetRole()) + 1))))
+            continue;
+
+        // No compiled rotation for that spec: taking it would leave the bot with
+        // no priority list at all.
+            continue;
+
+        if (spec->ID == defaultSpec)
+            return spec->ID;
+
+        if (!firstCandidate)
+            firstCandidate = spec->ID;
+    }
+
+    return firstCandidate;
+}
+
+void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Rotation.LearnSpells", true))
+        return;
+
+}
+
+uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
+{
+    if (!bot || !lfgRole)
+        return 0;
+
+    // Specializations do not exist before level 10, and the class baseline
+    // rotation is the pre-spec path: leave both alone (the core's own
+    // `InitTalentForLevel` resets the spec below `MIN_SPECIALIZATION_LEVEL`
+    // anyway).
+    if (bot->GetLevel() < BASELINE_MAX_LEVEL)
+        return 0;
+
+    uint32 const specId = GetRoleSpec(bot->GetClass(), lfgRole);
+    if (!specId)
+        return 0;
+
+    uint32 const current = uint32(bot->GetPrimarySpecialization());
+
+    // The per-bot override is an explicit operator decision and stays
+
+    {
+        LearnRotationSpells(bot, specId);
+    }
+
+    // A respec is not done mid-fight (the core refuses a talent change in combat
+    // for the same reason), and `ActivateTalentGroup` interrupts casts, drops
+    // pets and re-sends the action bars. The caller re-checks every tick, so a
+    if (bot->IsInCombat())
+
+    // The core's own spec-change path: sets the primary specialization and the
+    // talent group, then learns the spec's kit (`LearnSpecializationSpells()` -
+    // the spec's abilities, passives, stances and mastery). There is no
+    // `Player::SetSpecialization` on this branch; this is the call
+    // `SPELL_EFFECT_TALENT_ACTIVATE_SPEC` reaches.
+    bot->ActivateTalentGroup(spec);
+
+    // ... and its rotation's spells *before* the rotation for that spec is
+    // selected, so the list that gets picked is one the bot can cast. Passives
+    // among the steps are proc providers and are learned all the same.
+    LearnRotationSpells(bot, specId);
+
+
 }
 
 Optional<uint32> BotRotationMgr::ParseRotationSpec(std::string_view text, Player const* bot, std::string& error) const
@@ -540,6 +664,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     nextAction = now + ROTATION_INTERVAL_MS;
 
+    LearnRotationSpells(bot, spec);
 
     bool const inCombat = bot->IsInCombat();
     if (!inCombat)
