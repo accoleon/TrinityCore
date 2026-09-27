@@ -904,6 +904,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // the majority of these, and knowing it up front lets route selection keep a
     // bot on the map it is standing on without loading every guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, coord_map, COUNT(*) FROM bot_guide_step WHERE coord_frame = 'zone' AND coord_map IS NOT NULL AND coord_map <> '' GROUP BY guide, coord_map", CONNECTION_SYNCH);
+    // What a guide's content *is* level-wise, for route selection: every step
+    // that carries a quest id, plus every kill/collect step that carries only a
+    // creature. The tuning ids are resolved to level bands in the loader
+    // (`BotGuideMgr::ResolveStepContentLevels`), because the client's tuning rows
+    // are DB2 data, not a world table.
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_CONTENT, "SELECT DISTINCT guide, quest_id, npc_id FROM bot_guide_step WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))", CONNECTION_SYNCH);
 
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
 }

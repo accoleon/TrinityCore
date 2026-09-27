@@ -54,6 +54,44 @@ BotGuideMgr* BotGuideMgr::instance()
     return &instance;
 }
 
+bool BotGuideMgr::ResolveStepContentLevels(uint32 questId, uint32 npcId, uint16& minLevel, uint16& maxLevel)
+{
+    // The content-tuning id lives on the *quest* when the step has one
+    // (`quest_template.ContentTuningID`, the same field `Quest::GetContentTuningId`
+    // hands to the XP, money and level code), and on the *creature* otherwise -
+    // for a kill/collect step that carries no quest id of its own, the target's
+    // default difficulty row (`creature_template_difficulty.ContentTuningID`,
+    // the field `Creature::ApplyLevelScaling` resolves a spawn's band from).
+    uint32 tuningId = 0;
+    if (questId)
+    {
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            tuningId = quest->GetContentTuningId();
+    }
+    else if (npcId)
+    {
+    }
+
+    if (!tuningId)
+        return false;
+
+    // `GetContentTuningData` is the one place the client's `ContentTuning` row is
+    // turned into a level band on this branch: it applies the `MinLevelType` /
+    // `MaxLevelType` expansion adjustments (that is why a raw `MinLevel` of 0 is
+    // not "no level" - a `PrevExpansionMaxLevel` row resolves to the previous
+    // expansion's cap), the same way `Creature::ApplyLevelScaling` and
+    // `Player::GetQuestMinLevel` read it. A row without a level band (both ends
+    // 0, a placeholder/portal tuning) is not a content level, so it is unresolved
+    // rather than "level 0".
+    Optional<ContentTuningLevels> levels = sDB2Manager.GetContentTuningData(tuningId, {});
+    if (!levels || levels->MinLevel <= 0 || levels->MaxLevel < levels->MinLevel)
+        return false;
+
+    minLevel = uint16(std::min<int16>(levels->MinLevel, int16(MAX_LEVEL)));
+    maxLevel = uint16(std::min<int16>(levels->MaxLevel, int16(MAX_LEVEL)));
+    return true;
+}
+
 namespace
 {
     // How far the `next` chain is followed when looking for a guide on the bot's
@@ -187,6 +225,46 @@ void BotGuideMgr::Load()
         TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from {} zone(s)", _guideMaps.size(), zoneMaps.size());
     }
 
+    // What level each guide's content is for, from the client's `ContentTuning`
+    // band of its quests / kill targets. The tuning *ids* are in the compiled
+    // steps (the quest's, or the creature's), so this is one aggregate pass over
+    // `bot_guide_step`; the ids become level bands here, where the DB2 stores
+    // (and their `MinLevelType` expansion adjustments) are available. Selection
+    // reads this index so a bot is never handed a guide whose content starts
+    // above it - Zygor's guide-level label (`Stormsong Valley (10-70)`) is wide
+    // and says nothing about where inside the zone the content sits.
+    CharacterDatabasePreparedStatement* contentStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CONTENT);
+    if (PreparedQueryResult contentResult = CharacterDatabase.Query(contentStmt))
+    {
+        uint32 rows = 0;
+        do
+        {
+            Field* f = contentResult->Fetch();
+            std::string const guide = f[0].GetString();
+            if (guide.empty())
+                continue;
+
+            ++rows;
+            uint16 stepMin = 0;
+            uint16 stepMax = 0;
+            if (!ResolveStepContentLevels(f[1].IsNull() ? 0u : f[1].GetUInt32(),
+                    f[2].IsNull() ? 0u : f[2].GetUInt32(), stepMin, stepMax))
+                continue;
+
+            auto itr = _guideContentLevels.find(guide);
+            if (itr == _guideContentLevels.end())
+                _guideContentLevels.emplace(guide, std::make_pair(stepMin, stepMax));
+            else
+            {
+                itr->second.first = std::min(itr->second.first, stepMin);
+                itr->second.second = std::max(itr->second.second, stepMax);
+            }
+        } while (contentResult->NextRow());
+
+        TC_LOG_INFO("bots", "Bot guide content levels: {} guide(s) resolved from {} step row(s)",
+            _guideContentLevels.size(), rows);
+    }
+
 }
 
 void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
@@ -218,6 +296,16 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.ItemId         = f[10].IsNull() ? 0u : f[10].GetUInt32();
             step.NoWalk         = !f[11].IsNull() && f[11].GetUInt8() != 0;
 
+            // What this step's content is levelled for, from the client's own
+            // `ContentTuning` data (the quest's tuning, or - for a kill/collect
+            // step, exactly the rows the guide-content index uses - its creature
+            // target's). A `talk`/`goto` NPC carries no content of its own (a
+            // citizen's 1..30 band, a portal's 80 would drag a whole guide's
+            // content level with them), so those steps stay unresolved.
+            uint32 const creatureNpc = (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
+                || step.Action == BotGuideAction::Collect) ? step.NpcId : 0u;
+            ResolveStepContentLevels(step.QuestId, creatureNpc, step.ContentMinLevel, step.ContentMaxLevel);
+
             if (StringEqualI(frame, "zone"))
             {
                 step.CoordFrame = BotGuideCoordFrame::Zone;
@@ -231,6 +319,26 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
+
+        // The guide's own content band: the earliest and latest level its steps'
+        // content is tuned for. Selection reads this (or the pre-built index with
+        // the same numbers) to keep a guide whose content starts above the bot
+        // from winning, and a resume reads it to leave such a guide for later.
+        for (BotGuideStep const& step : route.Steps)
+        {
+            if (!step.ContentMinLevel)
+                continue;
+
+            if (!route.ContentMinLevel)
+            {
+                route.ContentMinLevel = step.ContentMinLevel;
+                route.ContentMaxLevel = step.ContentMaxLevel;
+                continue;
+            }
+
+            route.ContentMinLevel = std::min(route.ContentMinLevel, step.ContentMinLevel);
+            route.ContentMaxLevel = std::max(route.ContentMaxLevel, step.ContentMaxLevel);
+        }
 
         // The guide's map: the most frequent map among the steps' zone
         // coordinates. A canonical guide carries a few capital-city legs
@@ -342,6 +450,23 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     if (!next || !bot)
         return next;
 
+    // A chain successor whose content starts above the bot is not walked into:
+    // the chain is Zygor's zone order, and it assumes a level the bot has not
+    // reached. The successor is left for later and the bot takes the best route
+    // that *is* open to it on its own map instead of following the chain into
+    // content above its level.
+    if (!next->ContentFitsLevel(bot->GetLevel()))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' has content starting at level {} (bot level {}); leaving it for later",
+            bot->GetName(), next->Key, next->ContentMinLevel, bot->GetLevel());
+
+        if (BotGuideRoute const* onMap = SelectRoute(bot))
+            if (onMap->Key != currentKey)
+                return onMap;
+
+        return nullptr;
+    }
+
     // Zygor's `next` may point at a guide on another continent (a starter zone
     // chains into the expansion it belongs to). Until travelling between maps
     // exists (roadmap item 5) that guide cannot be walked to, so stay on the
@@ -410,6 +535,25 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
             if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
                 continue;
 
+            // The band in `bot_guide_map` is Zygor's *guide-level* label
+            // (`Stormsong Valley (10-70)`), which is wide and says nothing about
+            // where inside the guide the content sits. The content's own level -
+            // the `ContentTuning` band of the guide's quests and kill targets -
+            // is what must decide: a guide whose content has not opened for this
+            // bot is not a route for it (it would walk it against content above
+            // its level, which is how the `step_kills_bot` rows start). 0 means
+            // "not resolvable" and stays eligible, exactly as before.
+            uint16 const contentMin = GetGuideContentMinLevel(candidate.Key);
+            if (contentMin && level < contentMin)
+            {
+                {
+                }
+
+                TC_LOG_DEBUG("bots", "Bot guide candidate '{}' skipped for a level-{} bot: its content starts at level {}",
+                    candidate.Key, level, contentMin);
+                continue;
+            }
+
             if (!fallback)
                 fallback = &candidate;      // the last resort below: band-appropriate, anywhere
 
@@ -424,7 +568,10 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
             // empty (no steps - `Shadowmoon Valley (TBC)` is one) is not a route, so
             // the next candidate gets its turn.
             if (BotGuideRoute const* route = LoadRoute(candidate.Source, candidate.Key, faction))
+            {
+                    bot->GetName(), level, route->Key, route->MapId, uint32(route->Steps.size()),
                 return route;
+            }
         }
     }
 
@@ -448,11 +595,20 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
 
     // A bot on a map no guide covers (an instance, a scenario map, a continent it
     // has outgrown) keeps the pre-existing behaviour: the first matching guide,
+    // wherever it is - but only one whose content is open to the bot, since the
+    // whole point is not to walk it against content above its level.
     if (fallback)
+    {
+        BotGuideRoute const* route = LoadRoute(fallback->Source, fallback->Key, faction);
+        if (route)
+                bot->GetName(), level, route->Key, route->MapId, uint32(route->Steps.size()),
+        return route;
+    }
 
     return nullptr;
 }
 
+BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(std::string const& key, uint32 mapId, uint8 faction,
 {
     std::string current = key;
     for (uint32 hop = 0; hop < MAX_CHAIN_WALK; ++hop)
@@ -467,9 +623,34 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
         if (mapItr == _guideMaps.end())
             return nullptr;      // the chain leaves the imported guides
 
+        if (mapItr->second != mapId)
+            continue;
+
+        // The successor's *content* must be open to the bot too: a chain is
+        // Zygor's own zone order, and the order assumes a level the bot may not
+        // have reached (which is exactly the "walked into content above its
+        // level" this selection fix exists to stop a bot doing).
+        BotGuideRoute const* route = LoadRoute("zygor", current, faction);
+        if (!route)
+            continue;
+
+        if (!route->ContentFitsLevel(botLevel))
+        {
+            TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a level-{} bot (content starts at level {})",
+                current, botLevel, route->ContentMinLevel);
+            continue;
+        }
+
+        return route;
     }
 
     return nullptr;
+}
+
+uint16 BotGuideMgr::GetGuideContentMinLevel(std::string const& key) const
+{
+    auto itr = _guideContentLevels.find(key);
+    return itr == _guideContentLevels.end() ? 0 : itr->second.first;
 }
 
 uint32 BotGuideMgr::FindAreaIdByName(std::string const& zone) const

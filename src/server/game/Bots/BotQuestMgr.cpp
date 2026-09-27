@@ -3117,6 +3117,34 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     route = stored;
 
+    // The bot's *content* level - not Zygor's guide label - decides whether this
+    // guide is still the one for it, because the label is wide and per guide
+    // (`Stormsong Valley (10-70)` is content level 30..60) while the cursor is
+    // per bot. A guide whose content has not opened for the bot, or whose *next*
+    // steps are content above it, is left for later rather than walked into -
+    // walking it means fighting content above the bot's level, which is how the
+    // `step_kills_bot` rows start. A guide the bot is still *inside* (its level
+    // is within the content's band) keeps its cursor: the content scales to the
+    // bot, so there is nothing to fix and no churn to cause. A guide whose
+    // content level could not be resolved has no opinion here and resumes
+    // exactly as before.
+    uint16 const level = bot->GetLevel();
+    if (stored->ContentMinLevel && !stored->ContentFitsLevel(level))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' has content starting at level {} but the bot is level {}; leaving it for later and selecting a route that fits",
+            bot->GetName(), stored->Key, stored->ContentMinLevel, level);
+        route = nullptr;      // the caller falls back to SelectRoute()
+        return false;
+    }
+
+    if (stored->ContentMinLevel && !stored->NextStepsFitLevel(cursor->Step, level))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' step {} is content above the bot (its next step's content starts at level {}, bot level {}); leaving it for later and selecting a route that fits",
+            bot->GetName(), stored->Key, cursor->Step, stored->NextStepContentMinLevel(cursor->Step), level);
+        route = nullptr;      // the caller falls back to SelectRoute()
+        return false;
+    }
+
     // A stored guide from another continent: when a travel mode can cross to that
     // map, keep it - the controller travels there before running any of its steps.
     // Only when nothing can cross is the stored guide dropped for one on the bot's
