@@ -4166,11 +4166,23 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                     return;
 
                 RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
+                    DescribeTakeQuestGates(bot, quest) + DescribeGivenUpBlocker(state, blocking));
 
                 // If the blocking quest is one this route already abandoned, the successor cannot
                 // become available in this route either: skip it as a unit as well. One declined
                 // quest (26215) otherwise left a chain of eight successors re-attempting their
                 // accept step on every pass (~52 ledger hits each).
+                //
+                // The successor is recorded *with* the head of the skip - the blocker when that
+                // blocker was itself given up on, itself otherwise - so its step skip, its refusal
+                // diagnostic and any successor of *it* all name the same head rather than the
+                // intermediate quests of a chain (the Cape of Stranglethorn's 26810-26814 rows all
+                // hang off 26809's uncreditable objectives, roadmap item 84).
+                State::GiveUpNote const note = state.GivenUpQuests.count(blocking)
+                    ? state.GivenUpQuests.at(blocking)
+                    : State::GiveUpNote{ step.QuestId, PROBLEM_PREREQ_MISSING };
+
+                if (blocking && state.GivenUpQuests.emplace(step.QuestId, note).second)
                 {
                     // Two ways a successor is hopeless here: its prerequisite was given up on for
                     // this route (declined or abandoned), that prerequisite has no way of being
@@ -4206,6 +4218,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                     DescribeTakeQuestGates(bot, quest));
                 TC_LOG_INFO("bots", "Bot '{}' declining quest {} ({}); skipping its steps",
                     bot->GetName(), step.QuestId, DescribeTakeQuestGates(bot, quest));
+                state.GivenUpQuests.emplace(step.QuestId,
+                    State::GiveUpNote{ step.QuestId, PROBLEM_QUEST_DECLINED });
                 AdvancePastQuest(bot, state, step.QuestId);
                 return;
             default:
@@ -5879,14 +5893,34 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
         return false;
 
     // A prerequisite this route already gave up on is skipped as a unit by design, and one rewind
+    // per prerequisite per route pass bounds the whole mechanism. Both refusals are logged: this
+    // function returning false is what makes the caller write the successor's ledger row, so which
+    // refusal fired is the difference between "the route deliberately abandoned the prerequisite"
+    // and "the walk back had nowhere to go" (roadmap item 84).
+    if (state.GivenUpQuests.count(prereqQuestId))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: this route gave up on it for this pass ({}), so no walk back can satisfy the accept",
+            bot->GetName(), prereqQuestId, questId, DescribeGiveUpHead(state.GivenUpQuests.at(prereqQuestId)));
         return false;
+    }
+
+    if (!state.PrereqRewound.insert(prereqQuestId).second)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {} again: this pass already walked back to it once and the accept was still refused",
+            bot->GetName(), prereqQuestId, questId);
+        return false;
+    }
 
     QuestStatus const status = bot->GetQuestStatus(prereqQuestId);
 
     // A rewarded or failed quest is not something the bot can still act on - and a rewarded one
     // would not have blocked the accept in the first place.
     if (status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: it is {} and no walk can change that",
+            bot->GetName(), prereqQuestId, questId, QuestStatusName(status));
         return false;
+    }
 
     // The step of the prerequisite that can make progress: hand it in while it is COMPLETE, take
     // it while it is not on the log, and re-enter its objectives while they are unfinished. Scanned
@@ -5929,7 +5963,17 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     }
 
     if (target == UINT32_MAX)
+    {
+        std::string const routeSteps = DescribeRouteStepsFor(state, prereqQuestId);
+
+        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: {} (cursor {}, its status {}), so the accept cannot be satisfied here",
+            bot->GetName(), prereqQuestId, questId,
+            routeSteps.empty()
+                ? "this route has no step for it at all"
+                : "no step of it behind the cursor can make progress - the route's steps for it are " + routeSteps,
+            state.Step, QuestStatusName(status));
         return false;
+    }
 
     state.Step = target;
     state.AttackTarget.Clear();
@@ -5942,6 +5986,47 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
         bot->GetName(), state.Step, ActionName(state.Route->Steps[state.Step].Action), prereqQuestId,
         QuestStatusName(status), questId);
     return true;
+}
+
+std::string BotQuestMgr::DescribeGiveUpHead(State::GiveUpNote const& note)
+{
+    if (note.Reason.empty())
+        return std::to_string(note.Head) + " (no ledger row)";
+
+    return std::to_string(note.Head) + " (ledger row '" + note.Reason + "')";
+}
+
+std::string BotQuestMgr::DescribeGivenUpBlocker(State const& state, uint32 blocking)
+{
+    auto const itr = state.GivenUpQuests.find(blocking);
+    if (!blocking || itr == state.GivenUpQuests.end())
+        return "";
+
+    // This refusal is not the item-83 defect the bare gate text reads like: the predecessor is
+    // not merely behind the cursor, the route has already abandoned it for this pass (its own
+    // step burned its budget with no credit and the ledger recorded why). Nothing can walk back
+    // to satisfy it, so the row names the head of the skip and the head's own ledger row - which
+    // is the row a human can act on - and says the successor is skipped with it.
+    std::string detail = "; this route already gave up on " + DescribeGiveUpHead(itr->second) + " for this pass";
+    if (itr->second.Head != blocking)
+        detail += ", and " + std::to_string(blocking) + " was skipped with it";
+
+    return detail + ", so no walk back can satisfy the prerequisite: the quest is skipped until a"
+        " later pass can finish quest " + std::to_string(itr->second.Head);
+}
+
+std::string BotQuestMgr::DescribeRouteStepsFor(State const& state, uint32 questId)
+{
+    std::string result;
+    if (!state.Route || !questId)
+        return result;
+
+    for (size_t i = 0; i < state.Route->Steps.size(); ++i)
+        if (state.Route->Steps[i].QuestId == questId)
+            result += (result.empty() ? "" : ", ") + std::to_string(uint32(i)) + ":"
+                + ActionName(state.Route->Steps[i].Action);
+
+    return result;
 }
 
 bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 questId)
@@ -5973,9 +6058,15 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     // characters holding it INCOMPLETE with `objective total 0`.
     if (state.RetryCount >= REWINDS_BEFORE_GIVING_UP
         && GetQuestObjectiveTotal(bot, questId) == state.RetryObjectiveTotal
+        && !state.GivenUpQuests.count(questId))
     {
         char const* const recorded = RecordObjectiveDefect(bot, state, questId,
             " at the give-up after " + std::to_string(state.RetryCount) + " rewind(s)");
+
+        // The note the successors' ledger rows and every later refusal diagnostic read:
+        // *this* quest is the head (its own step produced the row), and the row's reason
+        // is what they name.
+        state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, recorded ? recorded : "" });
 
         TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} rewind(s) with no objective progress (objective total {}): {}; moving past its steps",
             bot->GetName(), questId, state.RetryCount, GetQuestObjectiveTotal(bot, questId), LedgerRowNote(recorded));

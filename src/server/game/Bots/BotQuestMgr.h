@@ -186,6 +186,18 @@ private:
         /// (see State::GivenUpQuests) instead of walking back to the same objective steps.
         int32 RetryObjectiveTotal = -1;
 
+        /// Why this route pass moved past a quest: the quest at the *head* of the skip and the
+        /// ledger reason its give-up recorded. \a Head is the quest whose own step produced the row
+        /// - a successor skipped *with* a head points at that head - so a successor's ledger row
+        /// can name the actionable defect instead of implying its own predecessor's step order is
+        /// wrong (the item-83 defect, which a walk back *can* fix).
+        struct GiveUpNote
+        {
+            uint32      Head = 0;    // the quest whose own step produced the ledger row
+            std::string Reason;      // the ledger reason key recorded for @p Head, "" when none
+        };
+
+        std::map<uint32, GiveUpNote> GivenUpQuests;
 
         // Prerequisites an `accept` was refused on whose own route steps were behind the cursor,
         // and that the controller therefore walked back to once (RewindToPrerequisite). One rewind
@@ -642,7 +654,31 @@ private:
     /// moved past it, a cursor resumed mid-group). Returns true when it moved
     /// the cursor. Bounded to one rewind per prerequisite per route pass
     /// (State::PrereqRewound).
+    ///
+    /// Every way it refuses says so in the log, with the reason and (when there
+    /// was nowhere to go) the route's own steps for the prerequisite: a refusal
+    /// is what puts the successor into the ledger, so which of them fired is the
+    /// difference between a route gap and a chain head the route deliberately
+    /// abandoned (roadmap item 84).
     bool RewindToPrerequisite(Player* bot, State& state, uint32 prereqQuestId, uint32 questId);
+
+    /// "26809 (ledger row 'objective_no_credit')" - the head of a give-up as the
+    /// refusal diagnostics and the successor rows name it, or
+    /// "26809 (no ledger row)" when the ledger refused the write.
+    static std::string DescribeGiveUpHead(State::GiveUpNote const& note);
+
+    /// The `prereq_missing` detail's tail for an accept refused because \a blocking
+    /// is a quest this route *already gave up on* for this pass: the refusal is
+    /// deliberate (nothing can walk back to satisfy a prerequisite whose own steps
+    /// the route has abandoned), so the row names the give-up, its head and the
+    /// head's own ledger row instead of reading like a successor accept that merely
+    /// ran ahead of its predecessor. "" when the route has not given up on it.
+    std::string DescribeGivenUpBlocker(State const& state, uint32 blocking);
+
+    /// The route's steps for \a questId as "52:accept, 58:objective, ..." - the
+    /// diagnostic for a walk back that had nowhere to go. "" when the route has no
+    /// step for the quest at all.
+    static std::string DescribeRouteStepsFor(State const& state, uint32 questId);
 
     /// Rewind to the earliest route step of a quest that is not rewarded yet.
     /// Called when the route ends with quests still open. Bounded by
