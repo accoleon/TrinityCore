@@ -17,15 +17,18 @@
 
 #include "BotLootMgr.h"
 #include "BotGearMgr.h"
+#include "BotRotationMgr.h"
 #include "Config.h"
 #include "Creature.h"
 #include "GameObject.h"
 #include "Item.h"
 #include "ItemTemplate.h"
+#include "LFG.h"
 #include "Log.h"
 #include "Loot.h"
 #include "LootPackets.h"
 #include "Player.h"
+#include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -241,6 +244,23 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
             BotGearVerdict const verdict = sBotGearMgr->Evaluate(item, bot);
             if (verdict.Upgrade || verdict.FutureUpgrade)
                 return ItemSearchCallbackResult::Continue;
+
+            // Layer 1 of roadmap item 95: keep what a *role* the class can be
+            // seated in would wear, even though this spec has no use for it. A
+            // Fury warrior's ruleset has no SHIELD row, so `Evaluate` calls a
+            // shield "not usable by this class/spec" and this sweep used to
+            // vendor exactly the gear the tank seat needs (a questing bot never
+            // gets tank gear otherwise). Bounded by the class's own role specs -
+            // warrior: shields and tank plate, nothing else.
+            BotRoleGearKeep const roleKeep = sBotGearMgr->KeepForRole(item, bot);
+            if (roleKeep.Role)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' keeps item {} ({}): {} gear for its {} set (score {:.2f}{}).",
+                    bot->GetName(), proto->GetId(), proto->GetName(sWorld->GetDefaultDbcLocale()),
+                    BotRotationMgr::GetSpecName(roleKeep.SpecId), lfg::GetRolesString(roleKeep.Role),
+                    roleKeep.Score, roleKeep.Future ? ", wearable at a higher level" : "");
+                return ItemSearchCallbackResult::Continue;
+            }
         }
         else if (proto->GetQuality() > maxQuality)
             return ItemSearchCallbackResult::Continue;
