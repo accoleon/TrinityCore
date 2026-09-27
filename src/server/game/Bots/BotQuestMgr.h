@@ -147,6 +147,19 @@ private:
         // step that keeps sending the bot back into an effect is skipped.
         uint32 HazardAvoidCount = 0;
 
+        // How many times the current step has killed the bot (roadmap item 90).
+        // The corpse-recovery layer (`BotAI::HandleCorpseRecovery`) revives a dead
+        // or ghost bot at full health a few seconds later, so a step whose content
+        // the bot cannot survive is a death loop: `OnBotResurrected` used to hand
+        // the step a fresh watchdog budget on every death, which refreshed the
+        // very timeout that was supposed to end it. Deaths at one step now count
+        // and the step is given up like any other step that cannot be executed
+        // (DEATH_GIVEUP_COUNT in BotQuestMgr.cpp). Reset by objective progress
+        // (the same hook that refreshes the watchdog) and by every step change
+        // (`Advance`, a rewind, a route transition) - not by a resurrection,
+        // which is the whole point.
+        uint32 DeathCount = 0;
+
         // Approach bookkeeping for the objective creature (patch 0032): the guid
         // last walked to, the distance seen on that attempt, and when the last
         // retry was issued. A rejected spline leaves the point generator installed
