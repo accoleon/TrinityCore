@@ -25,6 +25,7 @@
 #include "BotTravelMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -237,6 +238,13 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+    // Give a bot that never chose one a real damage specialization (the class's
+    // `Initial` placeholder ships no rotation and no talent build). Before the
+    // talent pass below, so the spec is already real when the compiled build for
+    // it is applied, and before the goal layers, so the rotation, autogearing and
+    // the combat posture all see the new spec on their next decision.
+    sBotSpecMgr->UpdateBot(me, diff);
+
     // Re-evaluate only when level, real specialization or active config changes.
     // The manager owns the bot-only guard and never queries the DB per tick.
     sBotTalentMgr->UpdateBot(me);

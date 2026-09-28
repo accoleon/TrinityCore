@@ -32,6 +32,7 @@ EndScriptData */
 #include "BotPoolMgr.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -491,6 +492,7 @@ public:
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
+            { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
             // The destination is read from the trailing text: the argument list
@@ -704,6 +706,84 @@ public:
         handler->SendSysMessage(error);
         handler->SetSentErrorMessage(true);
         return false;
+    }
+
+    /// `.bots spec <botname> [<spec>]` - show a bot's specialization (and the
+    /// class's damage specs with the roster counts the automatic policy reads),
+    /// or set it through the same `Player::ActivateTalentGroup` path the policy
+    /// and the LFG roles use. `auto` lets the policy pick the diversity choice;
+    /// setting a spec while the bot's rotation is pinned is refused.
+    static bool HandleBotsSpecCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Invalid character name.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        if (!entry)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No character named '{}' exists.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* bot = nullptr;
+        if (WorldSession* session = sBotMgr->GetBotSession(entry->Guid))
+            bot = session->GetPlayer();
+
+        if (!bot && !sBotSpecMgr->IsRosterBot(entry->Guid))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Character '{}' is not a bot.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (!specArg)
+        {
+            uint32 const primary = bot ? uint32(bot->GetPrimarySpecialization()) : sBotSpecMgr->GetKnownSpec(entry->Guid);
+            uint32 const rotation = bot ? sBotRotationMgr->GetRotationSpec(bot)
+                                        : sBotRotationMgr->GetRotationSpecForClass(entry->Guid, entry->Class, entry->Level);
+            handler->SendSysMessage(sBotSpecMgr->DescribeSpec(normalized, entry->Class, primary, rotation));
+
+            if (uint32 const pinned = sBotRotationMgr->GetStoredBotRotation(entry->Guid))
+                handler->SendSysMessage(Trinity::StringFormat(
+                    "Rotation pinned by the operator ('{}'): the specialization is left alone; '.bots rotation {} auto' clears it.",
+                    BotRotationMgr::GetSpecName(pinned), normalized));
+            return true;
+        }
+
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat(
+                "Bot '{}' is not logged in; `.bots spec` changes a live specialization (only the rotation can be pinned offline, with `.bots rotation`).",
+                normalized));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string error;
+        Optional<uint32> spec = sBotRotationMgr->ParseRotationSpec(*specArg, bot, error);
+        if (!spec)
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Optional<uint32> result = sBotSpecMgr->SetSpec(bot, *spec, error);
+        if (!result)
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' specialization: {}.", normalized, BotRotationMgr::GetSpecName(*result)));
+        return true;
     }
 
     /// `.bots gear <botname> [<limit>]` - what the autogear advisor thinks of the

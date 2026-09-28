@@ -773,6 +773,7 @@ enum RBACPermissions
     RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME                      = 1013,
     RBAC_PERM_COMMAND_BOTS_SCALING                           = 1014,
     RBAC_PERM_COMMAND_BOTS_DUNGEON                           = 1015,
+    RBAC_PERM_COMMAND_BOTS_SPEC                              = 1016,
     RBAC_PERM_MAX
 };
 

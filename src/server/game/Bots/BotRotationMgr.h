@@ -179,6 +179,45 @@ public:
     /// baseline ("baseline") or "none".
     static std::string GetSpecName(uint32 specId);
 
+    /// Why `TakeSpecialization` did or did not change the bot's specialization.
+    enum class BotSpecTake : uint8
+    {
+        Unavailable, ///< no bot / no such spec / below `BASELINE_MAX_LEVEL`
+        Pinned,      ///< the rotation override (`character_bot_rotation`) is authoritative
+        Already,     ///< the bot already has that specialization (the rotation spells are refreshed)
+        InCombat,    ///< deferred: a respec is not done mid-fight
+        Took         ///< `Player::ActivateTalentGroup` ran: the primary specialization changed
+    };
+
+    /// Take \a specId as the bot's primary specialization the way a real
+    /// character takes one: `Player::ActivateTalentGroup` sets the primary
+    /// specialization, the active talent group and the spec kit
+    /// (`LearnSpecializationSpells`), and the spec's compiled rotation spells are
+    /// taught with it. This is the one place a specialist is *chosen*, so
+    /// `ApplyRoleSpec` (the LFG role path) and the damage-spec policy
+    /// (`BotSpecMgr`) cannot drift; it is **not** a policy, only the mechanics.
+    ///
+    /// Refuses - and leaves the bot alone - when:
+    ///   * it is below `BASELINE_MAX_LEVEL` (specializations unlock at level 10) or
+    ///     \a specId is not a specialization of the bot's class;
+    ///   * its rotation is pinned by the operator
+    ///     (`.bots rotation <bot> <spec>`): the override is authoritative and the
+    ///     specialization is not moved out from under it;
+    ///   * it is in combat (`Player::ActivateTalentGroup` interrupts casts, drops
+    ///     pets and re-sends the action bars): the caller retries on a later tick.
+    ///
+    /// Idempotent: the current specialization returns `Already` after only
+    /// re-teaching its rotation spells, and `ActivateTalentGroup`'s own early
+    /// return (`ActiveTalentGroup == OrderIndex`) is reported as `Unavailable`
+    /// rather than a spec change that did not happen.
+    BotSpecTake TakeSpecialization(Player* bot, uint32 specId);
+
+
+    /// The class's default rotation spec from `bot_rotation_spec` (0 when the
+    /// class has no row). The diversity policy's tie-break, and the same value
+    /// `GetRotationSpec` falls back to.
+    uint32 GetClassDefaultSpec(uint8 charClass) const;
+
     bool IsLoaded() const { return _loaded; }
 
 private:
