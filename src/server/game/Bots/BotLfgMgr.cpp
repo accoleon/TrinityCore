@@ -1184,7 +1184,19 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
     uint32 const mapId = bot->GetMapId();
 
     // The entry point the member entered the run through is the world location it
+    // came from (`LFGMgr::TeleportPlayer(player, true)` -> `TeleportToBGEntryPoint`),
+    // but only when that location is on another map: a bot that was saved inside the
+    // instance and logged in there has its join position set to that same spot
+    // (`Player::SetBGData` at login), so the teleport would land it on the instance
+    // map again and the bot would be erased from `_botsToSendOut` while still parked
+    // (live: Wailing Caverns, `Player Quiver is being teleported out. Current Map 43 -
+    // Expected Map 43`). A same-map join position therefore falls through to the
+    // homebind, which is on the mainland by construction.
     char const* where = "the entry point it entered the run through";
+    bool moved = bot->GetBattlegroundEntryPoint().GetMapId() != MAPID_INVALID
+        && bot->GetBattlegroundEntryPoint().GetMapId() != mapId
+        && bot->TeleportToBGEntryPoint();
+    if (!moved)
     {
         where = "its homebind";
         if (!bot->TeleportTo(bot->m_homebind))
