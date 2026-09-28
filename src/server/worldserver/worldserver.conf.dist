@@ -5433,12 +5433,95 @@ Bot.ChromieTime.Expansion = "df"
 #        value turns the bound off; the dungeon's own band is checked regardless.
 #        Default:     3
 #
+#    Bot.Dungeon.Goal.Enabled
+#        Run the instance itself (roadmap item 49). A bot whose LFG state is
+#        `dungeon` (LFG_STATE_DUNGEON) and that stands on that dungeon's own map
+#        - LFGMgr::inLfgDungeonMap, the same test the stuck watchdog asks - is in
+#        a *run* the framework drives: it quests nowhere (the guide route is held
+#        by BotQuestMgr::HoldsRouteInInstance), and instead of following whoever
+#        happens to be in the instance it advances the party through it.
+#
+#        The party's tank is the march anchor - every other member follows the
+#        puller, and the puller follows nobody because it is the one that walks -
+#        and it picks the next pack of the instance's own creatures: the nearest
+#        role's posture and loots. When the pack is down the party loots it for
+#        Bot.Dungeon.LootSeconds and the puller picks the next one, so the party
+#        keeps moving instead of idling at the entrance. There is no instance
+#        route or waypoint data here: "deeper into the instance" is exactly "the
+#        nearest eligible pack", so a run stops where its search radius stops.
+#        The run's own lines are one per step (`pulling ...`, `cleared the pack,
+#        moving to the next`) plus one summary when it ends (`instance run: K
+#        pull(s), D death(s)`), and `.bots dungeon status` prints each live run.
+#        0 turns the layer off, which leaves the pre-item-49 behaviour (the party
+#        follows and assists, and never opens a fight of its own) - the control.
+#        Default:     1 - (Enabled)
+#
+#    Bot.Dungeon.PullRange
+#        How far from the party (from a real player in it, when there is one -
+#        the party never pulls away from the human; else from the puller) the
+#        puller looks for the next pack, in yards. The search is a radius and not
+#        a path: with no pack in range the run holds and says so, rather than
+#        walking a straight line into the instance. 0 disables the search, which
+#        holds every run at its entrance.
+#        Default:     60
+#
+#    Bot.Dungeon.PackRadius
+#        How close another fightable creature has to stand to a candidate to be
+#        counted as part of the same pack, in yards. This is what makes the
+#        cluster whose size `Bot.Dungeon.MaxPackSize` limits.
+#        Default:     12
+#
+#    Bot.Dungeon.MaxPackSize
+#
+#    Bot.Dungeon.PartyGatherRadius
+#        How close every other alive member of the run has to stand to the puller
+#        before it opens on the next pack, in yards. The pull waits for the party
+#        instead of leaving it behind; a member that has fallen off the back is
+#        named with its distance in the run's log. A dead member is recovering
+#        (corpse recovery), not falling behind: it never blocks the pull and the
+#        Default:     30
+#
+#    Bot.Dungeon.PackProbes
+#        How many of the nearest candidates one pack pick probes with the core's
+#        own pathfinder (`PathGenerator`, the same navigation grid a movement
+#        generator walks) before the pull commits. The nearest creature is not
+#        always one the party can walk to - the floor above an instance entrance
+#        is a dozen yards away and twenty-three up, and a pack on a ledge no path
+#        reaches is a pull the puller would walk into a wall for - so the nearest
+#        few are tested and the first *reachable* eligible pack wins. One A* per
+#        candidate. 0 turns the probe off, which restores the flat-distance pick.
+#        Default:     8
+#
+#    Bot.Dungeon.PullTimeoutSeconds
+#        How long one pull may stay open without the puller closing on the pack
+#        before the pack is given up on and the next one is picked. The path probe
+#        above is the decision; this is the watchdog for what it cannot see (a mob
+#        that moved behind a wall, a navigation grid that changed under a running
+#        pull), so a pack nobody can close is abandoned with a line instead of
+#        holding the run for ever. The puller is "closed" when it stands in melee
+#        range of a living member of the pack. 0 turns the watchdog off.
+#        Default:     25
+#
+#    Bot.Dungeon.LootSeconds
+#        How long the party loots a cleared pack (everyone within loot range of a
+#        corpse takes what it can) before the puller moves on to the next one.
+#        Looting is the same path the quest controller loots a kill with, so
+#        quest credit and group loot rules stay the core's own.
+#        Default:     4
+#
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
 Bot.Dungeon.PartySize = 5
 Bot.Dungeon.StuckSeconds = 60
 Bot.Dungeon.MaxLevelDelta = 3
+Bot.Dungeon.Goal.Enabled = 1
+Bot.Dungeon.PullRange = 60
+Bot.Dungeon.PackRadius = 12
+Bot.Dungeon.PartyGatherRadius = 30
+Bot.Dungeon.LootSeconds = 4
+Bot.Dungeon.PackProbes = 8
+Bot.Dungeon.PullTimeoutSeconds = 25
 
 
 Bot.AutoRepair.Enabled = 1

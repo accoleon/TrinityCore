@@ -25,6 +25,7 @@ EndScriptData */
 #include "ScriptMgr.h"
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
+#include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -1428,6 +1429,18 @@ public:
             if (!anyProposal)
                 handler->SendSysMessage("No join proposal is waiting to be answered.");
         }
+
+        // Roadmap item 49: the runs themselves - one line per party this process
+        // is driving through an instance (the bots above are in LFG_STATE_DUNGEON;
+        // these are the ones its own map agrees about, i.e. the runs the
+        // controller actually drives).
+        std::vector<BotDungeonMgr::RunStatus> const runs = sBotDungeonMgr->GetRuns();
+
+        for (BotDungeonMgr::RunStatus const& run : runs)
+            handler->PSendSysMessage("| %-24.24s | dungeon %-5u map %-6u | puller %-14.14s | %u member(s) | pack %-30.30s | %u pull(s), %u kill(s), %u death(s) |",
+                run.Group.ToString().c_str(), run.DungeonId, run.MapId,
+                run.Puller.empty() ? "-" : run.Puller.c_str(), run.Members,
+                run.Pack.empty() ? "-" : run.Pack.c_str(), run.Pulls, run.Kills, run.Deaths);
 
         // The human side: the half nothing else server-side reports. Recomputed
         // read-only on every call, so it says what the next sweep would do.

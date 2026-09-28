@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
@@ -330,6 +331,13 @@ void BotAI::UpdateAI(uint32 diff)
         // (or losing the route hold) ends it, and it lets go of the enemy it was
         // attacking rather than following it onto the world map.
         StopPartyAssist();
+
+        // Roadmap item 49: outside an instance this call is only the bot's own
+        // exit from a run it was part of (the finder's teardown, a teleport out,
+        // or the state turning to `finished-dungeon`) - the run's summary line is
+        // written when its last member has left. Inside the instance the run
+        // controller is called below, after the party layer.
+        sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
     }
 
     if (goal == BotGoal::Questing || inInstance)
@@ -342,6 +350,13 @@ void BotAI::UpdateAI(uint32 diff)
         if (inInstance)
         {
             UpdateInstanceParty();
+            // Roadmap item 49: the party *runs* the instance. The run controller
+            // owns the run's book (the pack, the pulls, the kills, the deaths)
+            // and moves the puller - it comes after the party layer on purpose,
+            // so a hazard escape that consumed this tick is not stomped by the
+            // puller's own chase.
+            sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+
         }
         else
             StopFollow();
@@ -431,7 +446,20 @@ Player* BotAI::ResolveFollowTarget()
             if (member != me && IsRealPlayer(member))
                 return member;
 
+    // Roadmap item 49: inside a dungeon run the party's march anchor is the
+    // *puller* (the party's tank), not the group's own leader. An LFG fill crowns
+    // a bot the leader, and a bot leader holds its own position - so every member
+    // that chained onto it stood still and the party never entered the instance
+    // (the live Wailing Caverns run). In a run the tank is the one that walks:
+    // it is what the others follow, and it follows nobody itself
+    // (`GetMarchAnchor` answers nullptr for it), which is exactly the state
+    // `BotDungeonMgr` moves it out of.
+    if (sBotDungeonMgr->IsDrivingRun(me))
+        return sBotDungeonMgr->GetMarchAnchor(me);
+
     // No real player in the party at all (an all-bot dungeon party): its own
+    // leader is still the one thing the party can hold on to, so everyone but
+    // the leader follows it exactly as before.
     if (leaderGuid != me->GetGUID())
         return ObjectAccessor::FindConnectedPlayer(leaderGuid);
 
@@ -467,6 +495,11 @@ void BotAI::UpdateInstanceParty()
     if (!assisting)
         FollowPartyAnchor();
 
+    // Roadmap item 49: the run's puller follows nobody - it is the one that
+    // walks, and `BotDungeonMgr` moves it to the next pack. Its state is its own
+    // so the log says which of the two "no anchor" cases is true, instead of
+    // blaming a missing real player for it.
+    bool const puller = sBotDungeonMgr->IsMarchAnchor(me);
 
     // *first* tick in an instance must log the state as it is, including "no
     // member to follow" - an all-bot party has no human to walk behind, and that
@@ -481,6 +514,11 @@ void BotAI::UpdateInstanceParty()
                 ? "the group leader" : "the party's real player";
             TC_LOG_INFO("bots", "Bot '{}' is inside instance map {}; following '{}' ({}; guide route held)",
                 me->GetName(), me->GetMapId(), anchor->GetName(), relation);
+        }
+        else if (puller)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} and is the run's puller (the party's tank): it follows nobody and advances the party into the instance (guide route held)",
+                me->GetName(), me->GetMapId());
         }
         else
         {

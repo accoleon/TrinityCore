@@ -17,6 +17,7 @@
 
 #include "BotMgr.h"
 #include "BotAI.h"
+#include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
@@ -242,6 +243,12 @@ void BotMgr::Update(uint32 diff)
         player->SetPlayerAI(new BotAI(player));
         TC_LOG_INFO("bots", "Attached BotAI to bot '{}'", player->GetName());
     }
+
+    // Roadmap item 49: the dungeon runs' bookkeeping that cannot be done from a
+    // bot's own tick - a run whose party is gone (a logout, or a member the core
+    // took out of the world and never put back) still has to end and write its
+    // summary. Cheap and throttled, and a no-op while there are no runs.
+    sBotDungeonMgr->Update();
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
@@ -949,6 +956,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     sBotGearMgr->StopBot(guid);
     sBotTravelMgr->StopBot(guid);
     sBotLfgMgr->StopBot(guid);
+    sBotDungeonMgr->StopBot(guid);
 
     if (session->GetPlayer())
         session->LogoutPlayer(true);

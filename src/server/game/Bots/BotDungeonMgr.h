@@ -1,0 +1,222 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_DUNGEON_MGR_H
+#define TRINITYCORE_BOT_DUNGEON_MGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <map>
+#include <string>
+#include <vector>
+
+class Creature;
+class Group;
+class Player;
+class Unit;
+
+/// Roadmap item 49, the first slice of `BotGoal::Dungeoning`: a party that is
+/// *inside* a dungeon run runs the instance.
+///
+/// What is already there and deliberately reused, never re-implemented:
+/// the queue / fill / proposal / role-check handshake (`BotLfgMgr`), the
+/// role-spec conversion (patch 0123), the in-instance hold of the guide route
+/// (`BotQuestMgr::HoldsRouteInInstance` - no questing, no route cursor, no
+/// travel plans while the hold lasts), the in-instance follow/spread and the
+/// assist (`BotAI::UpdateInstanceParty`, patches 0108/0111/0120/0152), the
+/// tank's threat/taunt path (patches 0177/0178) and the corpse recovery
+/// (`BotAI::HandleCorpseRecovery`).
+///
+/// What this adds is the missing half: until now an in-instance party only
+/// *reacted* - the assist answers a fight somebody else started, and a party
+/// whose leader is a bot (every LFG fill) held its position, so the party never
+/// entered the instance at all. Here the party **advances**:
+///
+///   * a bot whose LFG state is `dungeon` and that stands on that dungeon's own
+///     map (the core's own test, `LFGMgr::inLfgDungeonMap`, the same one the
+///     stuck watchdog asks) is in a *run*; the run is keyed by its group and
+///     holds its pack, its counters and its own log lines;
+///   * the party's **tank is the march anchor**: every other member follows the
+///     puller (not the LFG group's own leader, which is a bot and holds still),
+///     and the puller itself follows nobody - it is the one that walks;
+///   * the puller **picks the next pack** of the instance's own creatures - the
+///     nearest eligible cluster, where "eligible" is the engagement gate's own
+///     density rule (a cluster larger than `Bot.Dungeon.MaxPackSize` is left
+///     alone) - waits until the party is gathered
+///     (`Bot.Dungeon.PartyGatherRadius`), opens on it and walks it in;
+///   * the rest is the existing assist: everyone joins the puller's fight, keeps
+///     its role's posture and loots what falls. When the pack is down the party
+///     loots it and the puller picks the next one - the party keeps moving
+///     instead of idling at the entrance;
+///   * the run's own book is kept: pulls, kills and deaths. A member that dies is
+///     counted, and the existing corpse recovery brings it back where it fell,
+///     from where it follows the party again.
+///
+/// Deliberately *not* here (they are the rest of item 49 and its siblings): no
+/// boss handling, no loot rules, no completion handshake, and no instance route
+/// or waypoint data - "deeper into the instance" is exactly "the nearest pack
+/// that is still alive", so a run stops where its search radius stops.
+class TC_GAME_API BotDungeonMgr
+{
+public:
+    static BotDungeonMgr* instance();
+
+    BotDungeonMgr(BotDungeonMgr const&) = delete;
+    BotDungeonMgr(BotDungeonMgr&&) = delete;
+    BotDungeonMgr& operator=(BotDungeonMgr const&) = delete;
+    BotDungeonMgr& operator=(BotDungeonMgr&&) = delete;
+
+    /// Called every tick for every in-world bot, from the in-instance branch of
+    /// `BotAI::UpdateAI` (after the party layer, so a hazard escape that
+    /// consumed the tick is not stomped by the puller's chase).
+    /// @param movementOverridden true while the combat-hazard avoidance owns the
+    ///        bot's movement this tick (`BotAI::_hazardAvoidActive`): the pull
+    ///        still counts and logs, only its chase stands down - a mechanic
+    ///        always outranks the march.
+    void UpdateBot(Player* bot, uint32 diff, bool movementOverridden);
+
+    /// Forget a bot (it logged out): its membership and its alive flag go with
+    /// it, so the run stops counting a bot that is gone.
+    void StopBot(ObjectGuid guid);
+
+    /// Called every world tick from `BotMgr::Update` (throttled): close the runs
+    /// whose party is gone - including a member the core took out of the world
+    /// (a far teleport that never lands), which never ticks again and so can
+    /// never give its own place up. The run's summary line is written there.
+    void Update();
+
+    /// Whether `bot` is a member of a dungeon run this manager drives:
+    /// `Bot.Dungeon.Goal.Enabled`, an LFG state of `dungeon`, a group, and the
+    /// map it stands on being that group's own dungeon.
+    bool IsDrivingRun(Player* bot) const;
+
+    /// The bot the party's march follows in `bot`'s run: the run's puller (the
+    /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
+    /// puller (it follows nobody - it is the one that walks), or when the party
+    /// has no tank at all.
+    Player* GetMarchAnchor(Player* bot);
+
+    /// Whether `bot` is the puller of the run it is in.
+    bool IsMarchAnchor(Player* bot);
+
+    /// One entry per live run, for `.bots dungeon status`.
+    struct RunStatus
+    {
+        ObjectGuid Group;
+        uint32 MapId = 0;
+        uint32 DungeonId = 0;
+        std::string Puller;
+        /// The pack the run is on, "<name> (entry N, K alive)", or empty.
+        std::string Pack;
+        uint32 Members = 0;
+        uint32 Pulls = 0;
+        uint32 Kills = 0;
+        uint32 Deaths = 0;
+    };
+    std::vector<RunStatus> GetRuns() const;
+
+private:
+    BotDungeonMgr() = default;
+    ~BotDungeonMgr() = default;
+
+    /// One dungeon run: the group, the puller, the pack being fought and the
+    /// run's own counters. Keyed by the group's guid in `_runs`.
+    struct Run
+    {
+        ObjectGuid Group;
+        uint32 MapId = 0;
+        uint32 DungeonId = 0;
+        /// The party's puller (its tank, by the finder's role or the
+        /// specialization's - `BotLfgMgr::IsPartyTank`).
+        ObjectGuid Tank;
+        /// The pack the party is on: the living creatures of the cluster the
+        /// puller opened on, and which of them are still alive (a death is the
+        /// transition, so the kill is logged once).
+        std::vector<ObjectGuid> Pack;
+        std::map<ObjectGuid, bool> PackAlive;
+        bool PackClearedLogged = false;
+        uint32 PackClearedMs = 0;
+        /// When the current pack was pulled, for the close-in watchdog.
+        uint32 PackStartedMs = 0;
+        uint32 Pulls = 0;
+        uint32 Kills = 0;
+        uint32 Deaths = 0;
+        /// Every member's alive flag at its last observed tick: death is a
+        /// transition, and it is observed from whoever is still alive.
+        std::map<ObjectGuid, bool> Alive;
+        /// True/False = what the last cohesion line said, -1 = nothing said yet.
+        int8 Gathered = -1;
+        uint32 CohesionLogMs = 0;
+        uint32 WaitLogMs = 0;
+        uint32 NoPackLogMs = 0;
+        /// The run's start line is once-only.
+        bool StartLogged = false;
+        uint32 StartedMs = 0;
+    };
+
+    /// The party's tank in `bot`'s run: the finder's role for this run, else the
+    /// specialization's (`BotLfgMgr::IsPartyTank`). nullptr when `bot` is not in a
+    /// driven run, or when the party has no tank at all - which is why a party
+    /// with no tank advances nowhere, and says so.
+    Player* ResolvePuller(Player* bot);
+
+    /// The run of `bot`'s group, started (and logged) on first sight.
+    Run& EnsureRun(Player* bot, Group* group);
+
+    /// Keep the run's map/dungeon/puller and its members up to date, count the
+    /// deaths the party took, and log the run's start line once.
+    void SyncRun(Player* bot, Run& run, uint32 now);
+
+    void UpdatePack(Player* bot, Run& run, uint32 now);
+
+    /// The puller's tick: keep it on a live pack member, or pick the next pack
+
+    /// The nearest creature of the instance the party can fight: alive,
+    /// attackable for `bot`, not a critter/totem/non-combat pet, within
+
+    /// Whether every other alive member of the run stands within
+    /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
+    /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
+    bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
+
+    /// One line per cohesion transition - "gathered" / "strung out" - with the
+    /// distances, so "the party stays together" is readable from the log.
+    void LogPartyCohesion(Player* bot, Run& run, uint32 now);
+
+    /// Open on \a target the way the assist does (dismount, attack, take
+    /// combat), and walk to it while it is out of melee range.
+    void OpenOn(Player* bot, Unit* target, bool movementOverridden);
+
+    /// The nearest still-living member of the current pack to \a bot.
+    Creature* NearestAlivePackMember(Player* bot, Run& run) const;
+
+    /// Whether any member of the run's party is fighting a member of its pack.
+    bool PartyFightingPack(Player* bot, Run& run) const;
+
+    /// Drop `bot` from its run; the run ends - and writes its summary line -
+    /// when no member of the group is still driving it.
+    void LeaveRun(ObjectGuid guid, Player* bot);
+    void EndRun(Run& run, std::string const& why);
+
+    std::map<ObjectGuid, Run> _runs;          // group guid -> the run
+    std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
+    uint32 _nextPruneMs = 0;
+};
+
+#define sBotDungeonMgr BotDungeonMgr::instance()
+
+#endif // TRINITYCORE_BOT_DUNGEON_MGR_H
