@@ -6338,6 +6338,21 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
 
+            // The giver the relation names can itself be unspawned - a *credit*
+            // placeholder. Quest 27693's `creature_queststarter` is 46339 "Warden's
+            // Game Controller", which has no `creature` row anywhere (the objective
+            // it credits has none either), while the quest's real and *spawned*
+            // source is the Stone Slab the guide's accept step stands on
+            // (`gameobject_queststarter` 206335 -> 27693). Walking to the
+            // placeholder walks nowhere: the step re-resolved the same point every
+            // tick and never tried the gameobject (reproduced in slice objcredit2 on
+            // 2026-09-28: "giver 46339 not in range (guide point (-6964, -3445) is
+            // 39 yd away)" for the whole budget). A giver with no spawn anywhere is
+            // therefore treated like a guess when the quest has another source to
+            // try; with none, it keeps the old walk-there behaviour.
+            bool const giverHasNoSpawn = GetCreatureSpawnPoints(npcId).empty();
+
+            if ((!npcIsGuess && !giverHasNoSpawn) || (!goEntry && !itemEntry))
             {
                 DiagStep(bot, state, "giver " + std::to_string(npcId) + " not in range",
                     DescribeTravelTarget(bot, step));
@@ -6345,6 +6360,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 return;
             }
 
+            DiagStep(bot, state, "giver " + std::to_string(npcId) + " not in range and has no spawn"
+                " anywhere for this quest; using its "
                 + std::string(goEntry ? "gameobject" : "item") + " source instead");
         }
         else
@@ -7824,6 +7841,42 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             if (questId)
                 if (std::string const phased = DescribePhasedTarget(walkEntry); !phased.empty())
                     RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
+
+        // The guide's point is where Zygor says the camp is, and `MoveToResolved`
+        // walks there - but the search above measures from the *bot*, so a bot that
+        // already stands on the point (the walk is then a no-op it never leaves)
+        // with the entry's spawns spread wider than BOT_CREATURE_SEARCH_RANGE can
+        // never see them: quest 27795's "Stonard Ogre" spots - the client's own
+        // `quest_poi_points` for the objective - sit 47..144 yd from the kill
+        // coordinate, so four of the seven were reachable and the step burned its
+        // whole watchdog on "no creature 46765 within 120 yd ...; walking to the
+        // guide point" (reproduced in slice objcredit2, 2026-09-28) with the bot
+        // standing still. From the point, the nearest spawn of the entry is the
+        // destination the step means - the same one `MoveToResolved` resolves for a
+        // step that carries no coordinate at all.
+        if (step.HasCoordinate())
+        {
+            float guideX = 0.0f;
+            float guideY = 0.0f;
+            float guideZ = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, guideX, guideY, guideZ)
+                && bot->GetDistance(guideX, guideY, guideZ) <= BOT_ARRIVE_RANGE)
+            {
+                float spawnX = 0.0f;
+                float spawnY = 0.0f;
+                float spawnZ = 0.0f;
+                if (FindCreatureSpawn(bot, walkEntry, spawnX, spawnY, spawnZ))
+                {
+                    DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
+                        + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd of the guide point"
+                        + (questId ? (" for quest " + std::to_string(questId)) : std::string())
+                        + "; walking to the nearest spawn of " + std::to_string(walkEntry),
+                        std::to_string(uint32(bot->GetDistance(spawnX, spawnY, spawnZ))) + " yd away");
+                    WalkToTarget(bot, state, spawnX, spawnY, spawnZ);
+                    return;
+                }
+            }
+        }
 
         DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
             + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd"
