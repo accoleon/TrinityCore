@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
