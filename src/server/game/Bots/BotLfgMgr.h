@@ -354,6 +354,13 @@ private:
     /// Drop the fills whose wait is over and `LeaveLfg` the bots they left in the
     /// queue (never one that made it into the group).
     void ReleaseResolvedFills();
+    /// `LeaveLfg` a bot still waiting in the finder whose queue entry's dungeons
+    /// intersect no live wait (roadmap item 172): `ReleaseResolvedFills` forgets a
+    /// bot as soon as it is in the group, and a group that then dissolves leaves the
+    /// finder handing its entry back with nothing left that owns it. Never touches a
+    /// bot in a group or past the resting queue state, a fill's own stand-in, or the
+    /// `QueueWithoutPlayer` party while its configured dungeon is there.
+    void ReleaseUnheldQueueEntries();
     /// Join the bots a plan chose, one solo queue entry each.
     bool ApplyFill(BotLfgFillPlan& plan);
 
@@ -480,6 +487,11 @@ private:
     uint32 _nextHumanSweepMs = 0;
     /// The bots this manager keeps queued: bot -> what it queued them for.
     std::map<ObjectGuid, Assignment> _assignment;
+    /// The dungeon `ReleaseUnheldQueueEntries` last named a bot as still
+    /// intersecting a live wait for, so the 2 s sweep - and the assignment
+    /// `QueueParty` rewrites every attempt - does not repeat that line. Pruned
+    /// alongside `_assignment`.
+    std::map<ObjectGuid, uint32> _waitKeptLogged;
     /// The fills it keeps alive, one per waiting human.
     std::map<ObjectGuid, HumanFill> _fills;
     /// Bots the finder refused (level/gear/timeline lock, deserter aura, ...) and
