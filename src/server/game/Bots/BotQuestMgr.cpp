@@ -8127,11 +8127,37 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // A quest whose ITEM objective has no drop source at all - neither a
     // creature nor a gameobject loots the item - can never be credited by
+    // hunting. The hunt below resolves its prey from `creature_loot_template` /
+    // `gameobject_loot_template`, so with both empty there is nothing for the
+    // controller to walk *to*: falling through to the hint handling below walks
+    // the step's coordinate for the whole travel budget (`Bot.Questing.TravelTimeout`,
+    // 900 s) and is then recorded as `objective_unreachable` - a row that blames
+    // the walk for a defect of the data. Record `no_drop_source` and give the
+    // quest up for this route pass instead.
+    //
+    // The give-up is not permanent: `character_bot_route.giveups` restores it only
+    // while this row is open (patch 0130), so fixing the data - or a mechanism the
+    // runtime does not model (a reward handed out by another turn-in, a spell that
+    // creates the item) - gets another attempt on the next route pass.
     if (step.QuestId)
     {
         uint32 itemId = 0;
         if (FindIncompleteItemObjective(bot, step.QuestId, itemId)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
+        {
+            std::string const detail = DescribeMissingDropSource(itemId);
+            char const* const recorded = RecordProblem(bot, state, step.QuestId,
+                PROBLEM_NO_DROP_SOURCE, detail) ? PROBLEM_NO_DROP_SOURCE : nullptr;
+
+            if (state.GivenUpQuests.emplace(step.QuestId,
+                    State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' giving up on quest {}: nothing in this world loots item {} ({}), so walking to its objective cannot credit it; moving past its steps",
+                    bot->GetName(), step.QuestId, itemId, LedgerRowNote(recorded));
+                AdvancePastQuest(bot, state, step.QuestId);
+                return;
+            }
+        }
     }
 
     // An item objective (e.g. 8x Large Candle for Kobold Candles) is only
