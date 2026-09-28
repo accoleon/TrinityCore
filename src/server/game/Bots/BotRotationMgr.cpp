@@ -457,16 +457,88 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 
     uint32 const current = uint32(bot->GetPrimarySpecialization());
 
-    // The per-bot override is an explicit operator decision and stays
+    switch (TakeSpecialization(bot, specId))
+    {
+        case BotSpecTake::Took:
+            TC_LOG_INFO("bots", "Bot '{}' (level {}, class {}) took specialization '{}' for its LFG role; primary specialization {} -> {}.",
+                bot->GetName(), bot->GetLevel(), uint32(bot->GetClass()), GetSpecName(specId), GetSpecName(current), GetSpecName(specId));
+            return specId;
 
+        case BotSpecTake::Already:
+            return specId;
+
+        // The per-bot override is an explicit operator decision and stays
+        // authoritative: the rotation already follows it (`GetRotationSpec` reads
+        // the override before the specialization), so the specialization is
+        // deliberately not moved out from under it. Specializing here would pair a
+        // spec with a rotation the operator did not ask for - and a Fury list on a
+        // Protection-specced warrior is a list of abilities its spec does not use.
+        case BotSpecTake::Pinned:
+        {
+            // One line per (bot, level), the throttle the rest of this file uses: the
+            // role assignment is re-checked every tick.
+            ObjectGuid const guid = bot->GetGUID();
+            if (_skipLogged[guid].insert(0xF0000010u).second)
+                TC_LOG_INFO("bots", "Bot '{}' keeps its pinned rotation '{}' (spec stays '{}'); the LFG role '{}' does not respec it.",
+                    bot->GetName(), GetSpecName(GetStoredBotRotation(guid)), GetSpecName(current), GetSpecName(specId));
+            return current == specId ? specId : 0;
+        }
+
+        // A respec is not done mid-fight (the core refuses a talent change in combat
+        // for the same reason). The caller re-checks every tick, so a role picked
+        // during a fight is applied as soon as it ends.
+        case BotSpecTake::InCombat:
+        {
+            // One line per (bot, level): the assignment is retried every tick.
+            ObjectGuid const guid = bot->GetGUID();
+            if (_skipLogged[guid].insert(0xF0000011u).second)
+                TC_LOG_DEBUG("bots", "Bot '{}' defers its LFG role's specialization '{}' until it leaves combat.",
+                    bot->GetName(), GetSpecName(specId));
+            return 0;
+        }
+
+        case BotSpecTake::Unavailable:
+        default:
+            return 0;
+    }
+}
+
+BotRotationMgr::BotSpecTake BotRotationMgr::TakeSpecialization(Player* bot, uint32 specId)
+{
+    if (!bot || !specId)
+        return BotSpecTake::Unavailable;
+
+    // Specializations do not exist before level 10, and the class baseline
+    // rotation is the pre-spec path: leave both alone (the core's own
+    // `InitTalentForLevel` resets the spec below `MIN_SPECIALIZATION_LEVEL`
+    // anyway).
+    if (bot->GetLevel() < BASELINE_MAX_LEVEL)
+        return BotSpecTake::Unavailable;
+
+    ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
+    if (!spec || spec->ClassID != bot->GetClass())
+        return BotSpecTake::Unavailable;
+
+    // The per-bot override is an explicit operator decision and stays
+    // authoritative (see the `Pinned` note in `ApplyRoleSpec`).
+    if (GetStoredBotRotation(bot->GetGUID()))
+        return BotSpecTake::Pinned;
+
+    // Idempotent, and the path a re-apply takes: the spec is already the one
+    // asked for, so only the rotation's spells are re-taught (a level-up
+    // un-gates steps, a new rotation list may have been loaded).
+    if (uint32(bot->GetPrimarySpecialization()) == specId)
     {
         LearnRotationSpells(bot, specId);
+        return BotSpecTake::Already;
     }
 
     // A respec is not done mid-fight (the core refuses a talent change in combat
     // for the same reason), and `ActivateTalentGroup` interrupts casts, drops
     // pets and re-sends the action bars. The caller re-checks every tick, so a
+    // spec picked during a fight is applied as soon as it ends.
     if (bot->IsInCombat())
+        return BotSpecTake::InCombat;
 
     // The core's own spec-change path: sets the primary specialization and the
     // talent group, then learns the spec's kit (`LearnSpecializationSpells()` -
@@ -475,12 +547,25 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
     // `SPELL_EFFECT_TALENT_ACTIVATE_SPEC` reaches.
     bot->ActivateTalentGroup(spec);
 
+    // `ActivateTalentGroup` returns early when the active talent group already is
+    // the spec's `OrderIndex` (`Player.cpp`), without touching the primary
+    // specialization. Report that as "could not take it" rather than as a change
+    // that did not happen; the caller's own bookkeeping reads the spec back.
+    if (uint32(bot->GetPrimarySpecialization()) != specId)
+        return BotSpecTake::Unavailable;
+
     // ... and its rotation's spells *before* the rotation for that spec is
     // selected, so the list that gets picked is one the bot can cast. Passives
     // among the steps are proc providers and are learned all the same.
     LearnRotationSpells(bot, specId);
 
+    return BotSpecTake::Took;
+}
 
+uint32 BotRotationMgr::GetClassDefaultSpec(uint8 charClass) const
+{
+    auto itr = _classDefaultSpec.find(charClass);
+    return itr == _classDefaultSpec.end() ? 0 : itr->second;
 }
 
 Optional<uint32> BotRotationMgr::ParseRotationSpec(std::string_view text, Player const* bot, std::string& error) const

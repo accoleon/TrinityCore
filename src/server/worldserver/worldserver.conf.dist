@@ -5252,6 +5252,30 @@ Bot.Rotation.LearnSpells = 1
 Bot.Rotation.Debug = 0
 
 #
+#    Bot.Spec.AutoAssign
+#        Description: Give a bot that never chose one a real damage specialization.
+#                     A bot levelled by the framework keeps its class's `Initial`
+#                     placeholder (ChrSpecialization.OrderIndex = 4), which ships
+#                     no compiled rotation and no compiled talent build, so the
+#                     bot falls back to the class baseline rotation forever.
+#                     When enabled, a bot still on that placeholder is given one
+#                     of its class's damage specializations (ChrSpecialization
+#                     once, through Player::ActivateTalentGroup, so the spec kit
+#                     and the rotation come with it. The pick is the eligible
+#                     spec carried by the fewest bots of the class right now (the
+#                     roster is counted at startup and kept current in memory),
+#                     ties going to the class's `bot_rotation_spec` default, else
+#                     the lowest OrderIndex; the choice is logged with the counts.
+#                     A bot that already has a real specialization is never
+#                     re-specced, and neither is one whose rotation the operator
+#                     pinned with `.bots rotation <bot> <spec>`. The LFG role
+#                     path's own spec choice is unaffected. 0 disables the
+#                     automatic half (`.bots spec <bot> <spec>` still works).
+#        Default:     1 - (Enabled)
+
+Bot.Spec.AutoAssign = 1
+
+#
 #    Bot.CorpseRecovery.Enabled
 #        Description: Bring a dead/ghost bot back to life after a short delay,
 #                     at full health, clearing its corpse and the ghost flag.

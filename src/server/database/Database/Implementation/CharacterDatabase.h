@@ -727,6 +727,12 @@ enum CharacterDatabaseStatements : uint32
     CHAR_UPD_BOT_ROSTER_LOGIN,
     CHAR_UPD_BOT_ROSTER_LOGOUT,
 
+    // Bots (local): the specialization each roster bot carries, for the
+    // damage-spec policy's diversity counts (`BotSpecMgr`). Joined against the
+    // roster so a human's characters, which share the `characters` table, are
+    // not counted as bots.
+    CHAR_SEL_BOT_ROSTER_SPECS,
+
     // Bots (local): compiled guide routes (M2)
     CHAR_SEL_BOT_GUIDE_MAP,
     CHAR_SEL_BOT_GUIDE_STEPS,

@@ -24,6 +24,7 @@
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
 #include "BotTravelMgr.h"
 #include "AccountMgr.h"
@@ -143,6 +144,13 @@ void BotMgr::Initialize()
     // `Bot.Test.CharacterName` path below is used instead. The roster itself is
     // loaded either way, so `.bots list` can report it.
     sBotPoolMgr->Initialize();
+
+    // Load the roster's specializations for the damage-spec policy: the diversity
+    // counts come from the persisted roster, so this reads the same table the
+    // pool just loaded. After it, a bot that never chose a specialization and is
+    // still on the class's `Initial` placeholder gets a real damage one, chosen by
+    // class diversity (see BotSpecMgr).
+    sBotSpecMgr->Load();
 
     // Load the known quest defects of the triage ledger (bot_problematic_quests).
     // The writer needs the known set to tell a first sighting (which is logged at
@@ -952,6 +960,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     _bagsEnsured.erase(guid);
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
+    sBotSpecMgr->StopBot(guid);
     sBotTalentMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
     sBotTravelMgr->StopBot(guid);
