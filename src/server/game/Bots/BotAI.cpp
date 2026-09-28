@@ -743,6 +743,15 @@ Player* BotAI::ResolveThreatReference(Unit* target)
 
 bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 {
+    // The designated tank must build threat on *every* enemy in the pull. Its
+    // own AoE may put it on an enemy before the healer has any threat there;
+    // comparing that splash threat to a healer's threat on a different target
+    // incorrectly parks the tank at exactly the moment it needs to gather mobs.
+    {
+        _assistThreatHold = false;
+        return false;
+    }
+
     bool const wasHolding = _assistThreatHold;
     bool hold = false;
 
