@@ -23,6 +23,7 @@
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTalentMgr.h"
 #include "BotTravelMgr.h"
 #include "AccountMgr.h"
 #include "Bag.h"
@@ -133,6 +134,7 @@ void BotMgr::Initialize()
 
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
+    sBotTalentMgr->Load();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
     // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
@@ -943,6 +945,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     _bagsEnsured.erase(guid);
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
+    sBotTalentMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
     sBotTravelMgr->StopBot(guid);
     sBotLfgMgr->StopBot(guid);

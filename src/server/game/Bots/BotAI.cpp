@@ -24,6 +24,7 @@
 #include "BotTravelMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTalentMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "AbstractFollower.h"
@@ -235,6 +236,9 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+    // Re-evaluate only when level, real specialization or active config changes.
+    // The manager owns the bot-only guard and never queries the DB per tick.
+    sBotTalentMgr->UpdateBot(me);
 
     // Corpse recovery is goal-independent: a dead/ghost bot must come back
     // before any other behaviour can run. Without this a bot that dies while
