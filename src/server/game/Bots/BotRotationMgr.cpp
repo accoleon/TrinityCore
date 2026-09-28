@@ -131,6 +131,36 @@ namespace
     // effect; the fixed buffer keeps the per-tick path allocation-free.
     constexpr size_t MAX_SPELL_WEAPON_ENCHANTS = 4;
 
+    // The client's own poison classes, from SpellLabel.db2: the labels a rogue
+    // poison's SpellLabel row carries (869 the lethal poisons - Deadly, Wound,
+    // Instant, Amplifying, Slaughter - and 870 the non-lethal ones - Crippling,
+    // Numbing, Atrophic). This is the client data's own split, the one
+    // `spell_rogue.cpp`'s IsLethalPoison hand-copies, and it is what makes a
+    // rogue poison recognisable without keeping an id list here.
+    constexpr uint32 SPELL_LABEL_LETHAL_POISON     = 869;
+    constexpr uint32 SPELL_LABEL_NON_LETHAL_POISON = 870;
+
+    bool IsRoguePoisonLabel(uint32 labelId)
+    {
+        return labelId == SPELL_LABEL_LETHAL_POISON || labelId == SPELL_LABEL_NON_LETHAL_POISON;
+    }
+
+    {
+        for (uint32 labelId : spellInfo->Labels)
+            if (IsRoguePoisonLabel(labelId))
+
+    }
+
+    {
+        for (auto const& entry : unit->GetAppliedAuras())
+        {
+            SpellInfo const* auraInfo = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                return entry.first;
+        }
+
+        return 0;
+    }
+
     struct WeaponEnchants
     {
         uint32 Count = 0;
