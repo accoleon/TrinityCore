@@ -658,6 +658,14 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
 
         for (ObjectGuid member : members)
         {
+            // A timeline a wait fill moved goes back before the assignment that
+            // carries the record is dropped: a bot left in the dungeon's era would
+            // look like an operator's explicit choice and could never be matched
+            // again (the same reason `StopBot` restores). This path was the one the
+            // item-100 verification caught - a party that ended up on the mainland
+            // with a stale claim lost its three moved timelines.
+            RestoreEraAfterLfg(ObjectAccessor::FindConnectedPlayer(member), member,
+                "its stale LFG group was disbanded");
             _assignment.erase(member);
             _staleDungeonSinceMs.erase(member);
 
@@ -671,6 +679,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     }
 
     sLFGMgr->LeaveLfg(guid);
+    RestoreEraAfterLfg(bot, guid, "its stale dungeon claim was cleared");
     _assignment.erase(guid);
     TC_LOG_INFO("bots", "Bot '{}' left the finder: its LFG state said {} for dungeon {} while it stands on map {} at "
         "({:.1f}, {:.1f}, {:.1f}), and its group is not one this manager may disband. Bot.Dungeon.StuckSeconds = {}.",
@@ -768,6 +777,10 @@ void BotLfgMgr::PruneStaleAssignments()
             TC_LOG_INFO("bots", "Bot '{}' is no longer in the finder (no LFG state, no group, no queue entry): its {} "
                 "assignment for dungeon {} is dropped, so the slot it held counts as open again.", bot->GetName(),
                 it->second.SelfQueue ? "self-queue" : "wait fill", it->second.DungeonId);
+            // The bot may have been moved into the dungeon's era for a wait whose
+            // assignment is being dropped here: the timeline goes back first, or the
+            // record that says where to put it is gone with the assignment.
+            RestoreEraAfterLfg(bot, guid, "it is no longer in the finder");
             _assignment.erase(it++);
         }
         else
@@ -950,6 +963,7 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         if (!group)
             break;
 
+        RestoreEraAfterLfg(ObjectAccessor::FindConnectedPlayer(guid), guid, why);
         _assignment.erase(guid);
         _staleDungeonSinceMs.erase(guid);
 
@@ -1167,6 +1181,18 @@ void BotLfgMgr::QueueParty()
         {
             TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).",
                 bot->GetName());
+            continue;
+        }
+
+        // The mirror of the fill's own exclusion (it passes over a self-queue
+        // member): a bot a waiting player's fill has seated must not be re-seated
+        // here, because the seating would overwrite the assignment that carries its
+        // timeline restore (and its queue entry is already spoken for).
+        std::map<ObjectGuid, Assignment>::const_iterator seated = _assignment.find(info.Guid);
+        if (seated != _assignment.end() && !seated->second.SelfQueue)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: the waiting-player fill has it seated for "
+                "dungeon {}.", bot->GetName(), seated->second.DungeonId);
             continue;
         }
 
