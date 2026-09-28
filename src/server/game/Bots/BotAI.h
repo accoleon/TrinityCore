@@ -57,6 +57,10 @@ private:
 
     /// Which player the bot walks behind, or nullptr when there is none. The
     /// group's leader when it is a real player, else the party's first real
+    /// player (the leader bot itself included), else - inside a dungeon run this
+    /// manager drives (roadmap item 49) - the run's puller, the party's tank
+    /// (nullptr for the puller itself: it is the one that walks), else the leader
+    /// even for an all-bot party, else nullptr.
     Player* ResolveFollowTarget();
 
     /// Follow `ResolveFollowTarget()` when it is online and on the bot's own
@@ -170,6 +174,10 @@ private:
     /// the route): be a party member. It follows the party's real player whatever
     /// its goal is, and when there is no member to follow - no group at all, an
     /// all-bot party's own leader, or a target on another map - it holds where
+    /// it stands (the run's own puller is the third case: roadmap item 49's
+    /// `BotDungeonMgr` moves it, so it follows nobody and advances instead). All
+    /// three are logged once per transition, because "nobody to follow" is the
+    /// interesting state when a party is supposed to be running a dungeon.
     void UpdateInstanceParty();
 
     /// Roadmap item 152: the posture a bot fights in, which its party role
