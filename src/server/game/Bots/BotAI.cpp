@@ -26,12 +26,16 @@
 #include "BotRotationMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "AbstractFollower.h"
 #include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include "SpellHistory.h"
+#include "SpellInfo.h"
+#include "SpellMgr.h"
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <cmath>
@@ -309,6 +313,12 @@ void BotAI::UpdateAI(uint32 diff)
     // behaves as a party member instead, whatever its goal is.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
+    // In an instance the tank first claims an endangered party member's
+    // attacker and taunts it. Rotation runs afterwards, so an ordinary damage
+    // step cannot consume the global cooldown immediately before the taunt.
+    // Everywhere else the class rotation still precedes goal execution.
+    if (!inInstance)
+        sBotRotationMgr->UpdateBot(me, diff);
     if (!inInstance)
     {
         _instancePartyState = -1;
@@ -326,7 +336,9 @@ void BotAI::UpdateAI(uint32 diff)
             sBotQuestMgr->UpdateBot(me, diff);
 
         if (inInstance)
+        {
             UpdateInstanceParty();
+        }
         else
             StopFollow();
 
@@ -603,6 +615,32 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
     };
 
 
+    if (sBotLfgMgr->IsPartyTank(me))
+    {
+        {
+                return;
+
+            for (Unit* attacker : member->getAttackers())
+        };
+
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
+        }
+
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (IsPartyMate(member) && !sBotRotationMgr->IsPartyHealer(member))
+        }
+
+    }
+
+    // For every other party role, retain the existing victim-first assist order.
+    if (!pick.Target)
+        considerVictim(anchor, "the anchor's victim");
+
     if (!pick.Target)
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -618,6 +656,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
 
     if (!pick.Target)
     {
+        // The nearest enemy attacking a member, the same self-defence the
         // rotation performs on its own, given a target the assist can keep and
         // leash. Nothing else is ever considered: no scan for a nearby enemy, so
         // an out-of-combat follower stays out of combat and never pulls.
@@ -646,6 +685,12 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
             return best;
         };
 
+        // The tank's own attacker is the last incoming-aggro choice; an enemy
+        // attacking the healer or another party member takes precedence above.
+        if (sBotLfgMgr->IsPartyTank(me))
+            pick = nearestAttacker(me, "it is attacking the tank itself");
+        else
+            pick = nearestAttacker(me, "it is attacking the bot itself");
 
         if (!pick.Target && anchor)
             pick = nearestAttacker(anchor, "it is attacking the anchor");
@@ -663,6 +708,8 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
     }
 
     return pick;
+}
+
 Player* BotAI::ResolveThreatReference(Unit* target)
 {
     if (!target || !ThreatManager::CanHaveThreatList(target))
@@ -930,6 +977,9 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
+    // A non-tank keeps its chosen fight. A tank only switches when a *higher*
+    // priority enemy is attacking a party member (healer over damage dealer,
+    // either over its own victim); equal-priority mobs do not make it oscillate.
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target)))
     {
@@ -937,14 +987,32 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         target = nullptr;
     }
 
+    if (!target || sBotLfgMgr->IsPartyTank(me))
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor);
+        if (!target && !pick.Target)
         {
             StopPartyAssist();
             return false;
         }
 
+        auto peelPriority = [&](Unit* enemy)
+        {
+            Player* const victim = enemy && enemy->GetVictim()
+                ? enemy->GetVictim()->GetCharmerOrOwnerPlayerOrPlayerItself() : nullptr;
+            if (!victim || !IsPartyMate(victim))
+                return 0;
+            return sBotRotationMgr->IsPartyHealer(victim) ? 2 : 1;
+        };
 
+        {
+            StopPartyAssist();
+            target = pick.Target;
+            _assistTarget = target->GetGUID();
+            _assistTargetSinceMs = getMSTime();
+            TC_LOG_INFO("bots", "Bot '{}' assists '{}': attacking '{}' (entry {}) - {}",
+                me->GetName(), pick.Aided->GetName(), target->GetName(), target->GetEntry(), pick.Reason);
+        }
     }
 
     // Roadmap item 96 rank 2: the ceiling sits on top of the three-target rule -
@@ -1047,7 +1115,20 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
 
     if (posture == CombatPosture::Melee)
     {
+        AbstractFollower* const chase = chasing
+            ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
+            : nullptr;
+        uint32 const now = getMSTime();
+        if (!me->IsWithinMeleeRange(target)
+            && (!chase || chase->GetTarget() != target
+                || (me->IsStopped() && now >= _nextMeleeChaseRetryMs)))
+        {
+            // An installed chase may be motionless after its spline is rejected,
+            // and a chase of the *previous* assist target must not hold this one
+            // at a distance. Retry at most every two seconds while stuck.
             motion->MoveChase(target);
+            _nextMeleeChaseRetryMs = now + 2000;
+        }
     }
     else
     {

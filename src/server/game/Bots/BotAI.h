@@ -97,6 +97,9 @@ private:
         char const* Reason = nullptr;
     };
 
+    /// Non-tanks join the anchor's/tank's fight. A tank first peels an enemy
+    /// attacking the healer, then another party member, then itself, and only
+    /// then takes the ordinary party victim. All targets obey the assist leash.
     AssistPick ResolvePartyAssistTarget(Player* anchor);
 
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
@@ -227,6 +230,8 @@ private:
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.
     int8 _instancePartyState = -1;
+    /// The enemy the in-instance assist is fighting. A tank may change it only
+    /// to peel an attacker off another party member (healer first).
     ObjectGuid _assistTarget;
     /// When `_assistTarget` was picked (`Bot.Assist.WaitForAttack` is measured
     /// from here, not from the mob's or the party's combat state, so the count
@@ -245,6 +250,8 @@ private:
     /// posture re-states itself on the `BOT_COMBAT_POSTURE_RELOG_MS` interval.
     uint8 _combatPostureLogged = 0xFF;
     uint32 _combatPostureLogMs = 0;
+    /// Next retry after a chase is installed but stationary outside melee reach.
+    uint32 _nextMeleeChaseRetryMs = 0;
     /// Roadmap item 139: the hazard the combat avoidance is currently walking out
     /// of (empty when none), and the point it last ordered - kept so a bot that
     /// stays in the effect does not re-issue the same path every tick. The
