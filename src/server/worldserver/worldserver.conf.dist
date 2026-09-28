@@ -4702,7 +4702,20 @@ Bot.Questing.TurnInRetry = 10
 #                     walk - a step used to spend one budget on both, so an
 #                     objective 1 200 yd away was recorded as uncreditable when
 #                     its Click budget ran out 119 yd short of the target (quest
+#                     26736's Kurzen Cage). A walker covers ~7 yd/s, so 900 s is
+#                     ~6 300 yd of path; the longest legitimate guide walk measured
+#                     is 1 868 yd (the Cape of Stranglethorn vision chain's walk to
+#                     the Zul'Gurub area, 279 899 ms live - a leg whose real step is
+#                     an `|invehicle` scene the compiler does not carry yet), and 900
+#                     covers it with ~3x margin. The price of the raise is the
+#                     give-up delay: a walk that is genuinely stuck (a target behind
+#                     geometry) burns 900 s before the step is abandoned and recorded
+#                     as `objective_unreachable`. Kill/mob/collect steps (approach
+#                     + fight + loot) and accept/turn-in steps (their walk already is
+#                     the travel budget) keep their single budget and never read this.
+#        Default:     900
 
+Bot.Questing.TravelTimeout = 900
 
 #
 #    Bot.Questing.Debug
