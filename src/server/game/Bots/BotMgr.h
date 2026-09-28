@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <memory>
 #include <set>
 #include <string>
 #include <string_view>
@@ -96,6 +97,50 @@ struct BotCreationResult
     std::string GameAccountName;
     bool Created = false;
     bool Ok() const { return !Guid.IsEmpty(); }
+};
+
+/// The created-but-not-yet-committed half of a character creation (roadmap item
+/// 173). Defined in `BotMgr.cpp`; the caller holds it and never looks inside.
+struct BotPendingCharacter;
+
+/// One bot character creation split over ticks (roadmap item 173).
+///
+/// `EnsureCharacter` creates the character and *waits* on its two commits
+/// (`CharacterDatabase.AsyncCommitTransaction` and the login database's). That is
+/// the right shape where nothing else is running and the next step needs the row -
+/// `.bots create`, and the pool's startup creation - and it is impossible for a
+/// wait's fill, which creates bots from inside the world tick and must not stall it
+/// on a database round trip. This is the same create expressed as a state the
+/// caller advances: `BeginBotCreation` passes every gate and queues the row,
+/// `CharacterCreationCommitted` is the non-blocking check, and
+/// `FinishCharacterCreation` publishes the character once the commits landed
+/// (`EnsureCharacter` is those plus the wait, so the two paths cannot create
+/// different characters).
+struct BotCharacterCreation
+{
+    /// The character. Valid once `Ready`.
+    ObjectGuid Guid;
+    /// The dedicated game account the character lives on, and the shared
+    /// Battle.net account above it (`Bot.Test.Email`'s) - what `LoginBot` needs.
+    uint32 GameAccountId = 0;
+    uint32 BnetAccountId = 0;
+    std::string GameAccountName;
+    std::string Name;
+    uint8 Race = 0;
+    uint8 Class = 0;
+    uint8 Gender = 0;
+    /// True once the character exists and is in the character cache: either it was
+    /// already there (`Existing`), or both commits of a new one finished and
+    /// `FinishCharacterCreation` published it.
+    bool Ready = false;
+    /// The character already existed on the account; nothing was created.
+    bool Existing = false;
+    /// Set when the character could not be created (`Ready` then stays false).
+    std::string Error;
+    /// The in-flight create: the queued player row, its throwaway session and the
+    /// two pending commits. Null when nothing is pending (already existing,
+    /// failed, or finished).
+    std::shared_ptr<BotPendingCharacter> Pending;
 };
 
 /// One row of `bot_problematic_quests` (the quest-defect triage ledger), for
@@ -189,6 +234,31 @@ public:
     /// @return the character guid, or an empty guid on failure.
     ObjectGuid EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
         std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+
+    /// `CreateBot` split so a caller inside the world tick never waits for a
+    /// database commit (roadmap item 173): ensure the shared `Bot.Test.Email`
+    /// Battle.net account and a dedicated game account for \a name, then begin the
+    /// character creation - every gate `EnsureCharacter` passes (name, race/class
+    /// create info, bags) and the same row - but leave the two commits pending.
+    ///
+    /// Nothing is registered in the roster and nothing is logged in here: both need
+    /// the character to exist, so the caller does them once
+    /// `CharacterCreationCommitted` says it does. A creation whose `Error` is set
+    /// must be dropped; one whose `Ready` is already true needs no polling (the
+    /// character was already there).
+    BotCharacterCreation BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+
+    /// Whether a started creation's two commits have finished. **Never waits** -
+    /// that is the whole point of the split: the world tick polls with this
+    /// (`EnsureCharacter` is the one caller that does wait, on the futures
+    /// themselves).
+    static bool CharacterCreationCommitted(BotCharacterCreation const& creation);
+
+    /// Publish a committed creation: the character cache entry and the same log
+    /// line `EnsureCharacter` writes, then the throwaway player and session are
+    /// released. A no-op while the commits are pending (so it is safe in a poll
+    /// loop) and for a creation that is `Ready` already.
+    void FinishCharacterCreation(BotCharacterCreation& creation);
 
     /// Give the bot its inventory bags (roadmap item 137): the client's largest
     /// general-purpose container (`Bot.Bags.ItemId`, 38 slots by default - see
@@ -424,6 +494,14 @@ public:
 
 private:
     BotMgr() = default;
+
+    /// The character half of a creation: every gate `EnsureCharacter` passes, the
+    /// row queued, both commits started and left pending. \a creation already
+    /// carries the account ids and the name; on return it is `Ready` (with `Guid`),
+    /// failed (`Error`) or `Pending`. Shared by `EnsureCharacter` (which then waits)
+    /// and `BeginBotCreation` (which does not).
+    void BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameAccountId, uint32 bnetAccountId,
+        std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
 
     /// (Re-)resolve `Bot.ChromieTime.Expansion` (an era, a record id, or off).
     void ResolveChromieTimePolicy();

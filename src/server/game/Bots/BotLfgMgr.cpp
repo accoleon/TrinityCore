@@ -16,8 +16,11 @@
  */
 
 #include "BotLfgMgr.h"
+#include "BotGearMgr.h"
 #include "BotMgr.h"
+#include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
+#include "CharacterCache.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Group.h"
@@ -26,6 +29,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectAccessor.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "StringFormat.h"
@@ -33,6 +37,8 @@
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <map>
+#include <set>
 
 namespace
 {
@@ -75,6 +81,21 @@ namespace
     constexpr uint32 BOT_LFG_HEALERS = lfg::LFG_HEALERS_NEEDED;
     constexpr uint32 BOT_LFG_DAMAGE = lfg::LFG_DPS_NEEDED;
 
+    /// The roles a class's specializations can declare, from the same
+    /// `ChrSpecialization.db2` rows the finder's own `FilterClassRoles` builds its
+    /// table from: a spec's `Role` is the finder's role bit `1 << (Role + 1)`.
+    /// Addressed by class id rather than by a live bot because the generator needs
+    /// the answer for a class *before* any character of it exists (roadmap item 174).
+    uint8 ClassLfgRoles(uint8 charClass)
+    {
+        uint8 allowed = lfg::PLAYER_ROLE_LEADER;
+        for (uint32 i = 0; i < MAX_SPECIALIZATIONS; ++i)
+            if (ChrSpecializationEntry const* specialization = sDB2Manager.GetChrSpecializationByIndex(charClass, i))
+                allowed |= 1 << (uint8(specialization->Role) + 1);
+
+        return allowed;
+    }
+
     /// The roles this bot's *class* can declare before the finder's own filter.
     ///
     /// This mirrors `LFGMgr::FilterClassRoles` exactly, and that mirror is the
@@ -86,6 +107,7 @@ namespace
     /// away and `LFGMgr::JoinLfg` would return without queueing anything.
     uint8 AllowedLfgRoles(Player const* bot)
     {
+        return ClassLfgRoles(bot->GetClass());
     }
 
     char const* LfgStateNameText(uint8 state)
@@ -349,6 +371,63 @@ namespace
         add("healer", healers);
         add("damage", damage);
         return missing;
+    }
+
+    /// How long a generated bot may wait to be *seated* by the fill it was created
+    /// for (roadmap item 173) before its request gives up on the seat. The bot itself
+    /// is already a pool member and stays one; what this bounds is the request, which
+    /// is what stops a second bot from being created for the same slot - so it only
+    /// fires when the fill keeps planning the wait without ever picking the bot (a
+    /// dungeon that changed, a candidate the finder refuses). The fill seats it on its
+    /// next pass, i.e. within one human sweep.
+    constexpr uint32 BOT_LFG_GENERATION_SEAT_TIMEOUT_MS = 60 * 1000;
+
+    /// How many bots of \a charClass a class census holds. A class the census does
+    /// not mention is a class the pool holds *none* of, which is the answer the class
+    /// pick wants from it.
+    uint32 CensusCount(std::map<uint8, uint32> const& census, uint8 charClass)
+    {
+        std::map<uint8, uint32>::const_iterator entry = census.find(charClass);
+        return entry == census.end() ? 0 : entry->second;
+    }
+
+    /// The race a generated bot of \a charClass is created as (roadmap item 173):
+    /// `Bot.Test.Race` when this client creates that race/class combination *on
+    /// \a team*, else the lowest race id it does - a class the configured race cannot
+    /// be (a shaman, a druid, given the config's human default) is still creatable. 0
+    /// when this client creates that class for no race of that team, and then there is
+    /// nothing to create.
+    ///
+    /// The candidates come from the client's own race list (`sChrRacesStore`), and the
+    /// create-info lookup is the same gate `BotMgr::EnsureCharacter` refuses a create
+    /// with, so this can only answer with a race the character can really be created
+    /// as - both of a class's own restrictions (a demon hunter's two races) and a
+    /// race/class pair this server has no create info for.
+    ///
+    /// \a team is the *waiting player's*, and it is not cosmetic: the finder's queues
+    /// are per team (`LFGMgr::GetQueueId` is `LFGMgr::GetTeam`), so a bot created on
+    /// the other faction can never be matched with the wait it was created for - the
+    /// group it would have completed is formed inside one team's queue and the
+    /// cross-faction entry never joins it. A neutral race is skipped for the same
+    /// reason: a neutral entry is in a queue no player is in.
+    uint8 GenerationRaceFor(uint8 charClass, TeamId team)
+    {
+        uint8 const preferred = uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN));
+        if (sObjectMgr->GetPlayerInfo(preferred, charClass) && Player::TeamIdForRace(preferred) == team)
+            return preferred;
+
+        uint8 best = 0;
+        for (ChrRacesEntry const* raceEntry : sChrRacesStore)
+        {
+            uint8 const race = uint8(raceEntry->ID);
+            if (!race || !sObjectMgr->GetPlayerInfo(race, charClass) || Player::TeamIdForRace(race) != team)
+                continue;
+
+            if (!best || race < best)
+                best = race;
+        }
+
+        return best;
     }
 }
 
@@ -1339,6 +1418,12 @@ void BotLfgMgr::UpdateHumanQueues()
     // config decides whether the bots left in the run re-queue or leave it.
     CheckHumanDungeonRuns();
 
+    // The bots being created for waits (roadmap item 173): one step per sweep each,
+    // never per bot and never blocking - a character creation's two database commits
+    // are polled here, and a bot that becomes ready in this pass has its wait's retry
+    // gate opened so the session loop below seats it in the same pass.
+    ProcessGenerations();
+
     SessionMap const& sessions = sWorld->GetAllSessions();
     for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
     {
@@ -1719,6 +1804,44 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
             ++it;
     }
 }
+/// One bot a wait's fill is creating (roadmap items 173/174).
+///
+/// The struct exists because a creation is not one step and the world tick may not
+/// wait for its two commits (`BotMgr::BeginBotCreation` queues a character row whose
+/// commit `EnsureCharacter` blocks on): the request is advanced one phase per human
+/// sweep, and every phase is cheap. Where it is: the name and the account, the queued
+/// character and its pending commits, then the login, the level, the role's
+/// specialization and its gear set, and finally the seat in the fill.
+struct BotLfgGeneration
+{
+    /// What it is for: the wait, its target dungeon, and the slot/class/level the plan
+    /// resolved for it.
+    ObjectGuid HumanGuid;
+    std::string HumanName;
+    uint32 DungeonId = 0;
+    uint8 Role = 0;
+    uint8 Class = 0;
+    uint8 Race = 0;
+    uint8 Gender = 0;
+    uint8 Level = 0;
+
+    enum class Phase
+    {
+        Start,      ///< name the bot, ensure its game account, queue the character row
+        Commit,     ///< poll the two commits, then register the roster row and log in
+        Online,     ///< level, era, role specialization and role gear set
+        Seat        ///< wait for the fill to seat it (the ordinary candidate path)
+    };
+
+    Phase Step = Phase::Start;
+    BotCharacterCreation Creation;
+    /// True once the bot is online, leveled, specced and geared: what the seat phase
+    /// waits for the fill to pick up.
+    bool Grown = false;
+    /// When the seat phase started, so a seat that never comes does not hold the
+    /// request (and the slot it covers) forever.
+    uint32 SeatSinceMs = 0;
+};
 
 BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 {
@@ -1796,6 +1919,22 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         if (bot->InBattleground() || bot->InArena() || bot->InBattlegroundQueue())
         {
             pass("in a battleground or its queue");
+            continue;
+        }
+
+        // The finder's queues are **per team** (`LFGMgr::GetQueueId` is
+        // `LFGMgr::GetTeam`, and `FindGroups` only ever combines entries inside one
+        // of them), so a bot of the other faction can never be matched with this
+        // wait's entry: seating it would read as a filled slot while its queue entry
+        // sits in a second queue no group can resolve. Live, this is exactly what a
+        // generated bot exposed - a Horde orc shaman for an Alliance wait landed in
+        // the Horde queue, the two dps next to it stayed in the Alliance one, and
+        // neither ever matched. A generated bot is therefore created on the waiting
+        // player's team (`PlanGeneration`), and a *seated* one has to be on it too.
+        if (bot->GetTeamId() != human->GetTeamId())
+        {
+            pass(Trinity::StringFormat("its faction ({}) is not the waiting player's; the finder queues the two teams separately",
+                bot->GetTeamId() == TEAM_ALLIANCE ? "Alliance" : "Horde"));
             continue;
         }
 
@@ -2041,11 +2180,29 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
 
     uint32 wantTanks = plan.NeededTanks, wantHealers = plan.NeededHealers, wantDamage = plan.NeededDamage;
     std::vector<ObjectGuid> taken;
+
+    // The classes the group this fill completes already has (roadmap item 174): the
+    // waiting player's own and every bot a previous sweep seated in it. It is the
+    // baseline the tie-breaker below prefers to avoid, and the same set the generator
+    // is picked against (`PlanGeneration` adds it to the pool's census), so the two
+    // halves of item 174 aim at the same group.
+    std::set<uint8> groupClasses;
+    groupClasses.insert(human->GetClass());
+    for (BotLfgFillPlan::Member const& member : plan.Queued)
+    {
+        if (Player const* memberPlayer = ObjectAccessor::FindConnectedPlayer(member.Guid))
+            groupClasses.insert(memberPlayer->GetClass());
+        else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(member.Guid))
+            groupClasses.insert(cached->Class);
+    }
+
+    auto assign = [&eligible, &taken, &plan, &eraMoves, &groupClasses](uint8 role, uint32& want)
     {
         while (want)
         {
             Player* best = nullptr;
             uint8 bestBits = 0xFF;
+            bool bestDuplicate = true;
             for (Player* bot : eligible)
             {
                 if (std::find(taken.begin(), taken.end(), bot->GetGUID()) != taken.end())
@@ -2060,8 +2217,22 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
                     if (allowed & bit)
                         ++bits;
 
+                bool const duplicate = groupClasses.find(bot->GetClass()) != groupClasses.end();
+
+                // Most-constrained-first stays the primary rule, and the class
+                // distinctness of item 174 is the *tie-breaker* under it: a candidate
+                // of a class the group does not have yet wins between two candidates
+                // that are equally constrained. It deliberately does not outrank the
+                // constrainedness rule - spending the one hybrid of the pool on a slot
+                // a monorole class could fill is what strands the role only the hybrid
+                // can declare - and it does not outrank level or era fit either:
+                // those are not preferences here but the `eligible` filter both
+                // candidates come from, so no distinct class is ever bought with a
+                // candidate that does not fit.
+                if (bits < bestBits || (bits == bestBits && bestDuplicate && !duplicate))
                 {
                     bestBits = bits;
+                    bestDuplicate = duplicate;
                     best = bot;
                 }
             }
@@ -2070,6 +2241,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
                 return;
 
             taken.push_back(best->GetGUID());
+            groupClasses.insert(best->GetClass());
             std::map<ObjectGuid, uint32>::const_iterator move = eraMoves.find(best->GetGUID());
             plan.Chosen.push_back({ best->GetGUID(), best->GetName(), role,
                 move == eraMoves.end() ? 0 : move->second });
@@ -2089,9 +2261,133 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
                     bot->GetName(), lfg::GetRolesString(AllowedLfgRoles(bot) & uint8(~lfg::PLAYER_ROLE_LEADER)),
                     MissingRolesText(wantTanks, wantHealers, wantDamage)));
 
+        // The slots no candidate could cover are *created* instead of reported
+        // (roadmap item 173). This computes what - the class from the pool's census,
+        // the level of the waiting human - and states it in the plan; `FillPlayer`
+        // queues the actual work, which happens over ticks.
+        PlanGeneration(plan, human, wantTanks, wantHealers, wantDamage);
+
+        std::string const missing = MissingRolesText(wantTanks, wantHealers, wantDamage);
+            plan.Reason = Trinity::StringFormat("queued {} of {} missing slot(s): still {} short, and the {} slot(s) no candidate can "
+        else
+            plan.Reason = Trinity::StringFormat("queued {} of {} missing slot(s): still {} short (see the per-bot lines){}",
+                uint32(plan.Chosen.size()), uint32(plan.NeededTanks + plan.NeededHealers + plan.NeededDamage), missing,
+                plan.GenerateBlocked.empty() ? std::string()
+                    : std::string("; nothing is created for them (see the generation blocked line)"));
     }
 
     return plan;
+}
+
+uint8 BotLfgMgr::GenerationClassFor(uint8 role, std::map<uint8, uint32> const& census, TeamId team)
+{
+    if (!role)
+        return 0;
+
+    uint8 best = 0;
+    uint32 bestCount = 0;
+
+    // The client's own class list, so a class this build does not ship cannot be
+    // picked: `sChrClassesStore` is the table the create screen reads.
+    for (ChrClassesEntry const* classEntry : sChrClassesStore)
+    {
+        uint8 const charClass = uint8(classEntry->ID);
+
+        // Can the class declare the role at all? The same `ChrSpecialization` rows
+        // `AllowedLfgRoles`/the finder's `FilterClassRoles` read, so a class picked
+        // here is one the core's own join would accept for that role.
+        if (!(ClassLfgRoles(charClass) & role))
+            continue;
+
+        // ...and would the bot end up *able* to do it? A class whose spec for the
+        // role has no compiled rotation would be created, specced nowhere, geared
+        // nowhere and left with an auto-attack: `GetRoleSpec` is derived from the
+        // same spec table, so this only ever excludes a data gap.
+        if (!sBotRotationMgr->GetRoleSpec(charClass, role))
+            continue;
+
+        // ...on the waiting player's faction, because the finder's queues are per
+        // team and a bot of the other one can never be matched with the wait it was
+        // created for (see `GenerationRaceFor`). A class with no race of that team
+        // is no answer at all.
+        if (!GenerationRaceFor(charClass, team))
+            continue;
+
+        uint32 const count = CensusCount(census, charClass);
+        if (!best || count < bestCount)
+        {
+            best = charClass;
+            bestCount = count;
+        }
+    }
+
+    return best;
+}
+
+void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32 wantTanks, uint32 wantHealers, uint32 wantDamage) const
+{
+    BotPoolStatus const pool = sBotPoolMgr->GetStatus();
+    uint32 const creating = PendingGenerationCount();
+
+    // The pool's class census (`character_bot_roster` × `characters.class`), grown
+    // by the classes the wait's *group* already holds: a bot is generated to even the
+    // classes out (item 174), and the group the wait resolved into is the thing the
+    // diversity is visible in. Every bot this call decides to create grows it too, so
+    // a wait several slots short gets several different classes.
+    std::map<uint8, uint32> census = sBotPoolMgr->ClassCensus();
+    ++census[human->GetClass()];
+    for (BotLfgFillPlan::Member const& member : plan.Queued)
+    {
+        if (Player const* memberPlayer = ObjectAccessor::FindConnectedPlayer(member.Guid))
+            ++census[memberPlayer->GetClass()];
+        else if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(member.Guid))
+            ++census[cached->Class];
+    }
+
+    // The waiting player's faction decides both the class (only classes with a race
+    // of that team can be created for this wait) and the race itself: the finder
+    // queues the two teams separately, so the other faction's bot would never be
+    // matched with the wait it was created for.
+    TeamId const team = human->GetTeamId();
+
+    {
+        while (want--)
+        {
+            uint8 const charClass = GenerationClassFor(role, census, team);
+            if (!charClass)
+            {
+                if (plan.GenerateBlocked.empty())
+                    plan.GenerateBlocked = Trinity::StringFormat("no class of this client can declare {} with a compiled rotation "
+                        "on the waiting player's faction", lfg::GetRolesString(role));
+                return;
+            }
+
+            BotLfgFillPlan::Generated generated;
+            generated.Role = role;
+            generated.Class = charClass;
+            generated.Census = CensusCount(census, charClass);
+            generated.Level = uint8(human->GetLevel());
+            generated.Race = GenerationRaceFor(charClass, team);
+            if (ChrClassesEntry const* classEntry = sChrClassesStore.LookupEntry(charClass))
+                generated.ClassName = classEntry->Name[sWorld->GetDefaultDbcLocale()];
+            plan.ToGenerate.push_back(std::move(generated));
+
+            ++census[charClass];
+        }
+    };
+
+    create(lfg::PLAYER_ROLE_TANK, wantTanks);
+    create(lfg::PLAYER_ROLE_HEALER, wantHealers);
+    create(lfg::PLAYER_ROLE_DAMAGE, wantDamage);
+}
+
+uint32 BotLfgMgr::PendingGenerationCount() const
+{
+    uint32 count = 0;
+    for (std::shared_ptr<BotLfgGeneration> const& request : _generations)
+            ++count;
+
+    return count;
 }
 
 bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
@@ -2222,6 +2518,230 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
     return joined;
 }
 
+void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
+{
+        return;
+
+    // One request in flight already covers one planned slot of the same role: the
+    // sweep re-plans every `BOT_LFG_HUMAN_RETRY_MS` while a character is being
+    // created (and the command can be run twice in a row), and a second request for
+    // the same slot would create a second bot for it. The requests are also what
+    std::map<uint8, uint32> inFlight;
+    for (std::shared_ptr<BotLfgGeneration> const& request : _generations)
+        if (request->HumanGuid == plan.HumanGuid && request->DungeonId == plan.TargetDungeonId)
+            ++inFlight[request->Role];
+
+    uint32 queued = 0;
+    for (BotLfgFillPlan::Generated const& generated : plan.ToGenerate)
+    {
+        if (uint32& covering = inFlight[generated.Role]; covering)
+        {
+            --covering;
+            continue;
+        }
+
+        std::shared_ptr<BotLfgGeneration> request = std::make_shared<BotLfgGeneration>();
+        request->HumanGuid = plan.HumanGuid;
+        request->HumanName = plan.HumanName;
+        request->DungeonId = plan.TargetDungeonId;
+        request->Role = generated.Role;
+        request->Class = generated.Class;
+        request->Level = generated.Level;
+        // The race the plan resolved for the wait's faction: `GenerateBotName` draws
+        // from `NameGen.db2` for a race/gender pair, so it has to be known before the
+        // character is named.
+        request->Race = generated.Race;
+
+        if (!request->Race)
+        {
+            TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': this client creates no character of class {} ({}) "
+                "on its faction", plan.HumanName, uint32(generated.Class), generated.ClassName);
+            continue;
+        }
+
+        TC_LOG_INFO("bots", "The wait of '{}' is short a {} the pool cannot cover (dungeon {}): creating a {} (class {}, race {}, "
+            "level {}) - the pool holds {} of that class.",
+            plan.HumanName, lfg::GetRolesString(generated.Role), plan.TargetDungeonId, generated.ClassName,
+            uint32(generated.Class), uint32(generated.Race), uint32(generated.Level), generated.Census);
+
+        _generations.push_back(std::move(request));
+        ++queued;
+    }
+
+    if (queued)
+        TC_LOG_INFO("bots", "{} bot(s) are being created for the wait of '{}' (dungeon {}); a step per human sweep, "
+            "and the fill seats each one when it is ready.", queued, plan.HumanName, plan.TargetDungeonId);
+}
+
+void BotLfgMgr::ProcessGenerations()
+{
+    for (std::vector<std::shared_ptr<BotLfgGeneration>>::iterator it = _generations.begin(); it != _generations.end();)
+    {
+        std::shared_ptr<BotLfgGeneration> request = *it;
+        bool const wasGrown = request->Grown;
+
+        bool const done = AdvanceGeneration(*request);
+
+        // The bot is finally grown: let this wait's fill run *now* rather than at the
+        // next tick of its retry gate. The seat itself is `ApplyFill`'s, because that
+        // is the one place that seats a bot - era match, individual join, assignment
+        // and the fill's own bookkeeping - and duplicating it here is what would let
+        // the two paths disagree about who covers what.
+        if (!wasGrown && request->Grown && !done)
+            if (std::map<ObjectGuid, HumanFill>::iterator fill = _fills.find(request->HumanGuid); fill != _fills.end())
+                fill->second.NextAttemptMs = 0;
+
+        if (done)
+            it = _generations.erase(it);
+        else
+            ++it;
+    }
+}
+
+bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
+{
+    switch (request.Step)
+    {
+        case BotLfgGeneration::Phase::Start:
+        {
+            // A request that will never be seated is not worth the two database
+            // commits it costs: if the wait is gone (the player logged out, or the
+            // finder no longer holds the entry at all), drop it before anything is
+            // created. From here on the request runs to the end - a character that has
+            // been created is finished and logged in even if the wait ended while it
+            // was being made, because half a character in the roster is worse than a
+            // whole one (roadmap item 173's open decision: it stays a pool member).
+            Player* human = ObjectAccessor::FindConnectedPlayer(request.HumanGuid);
+            if (!human || !human->IsInWorld())
+            {
+                TC_LOG_INFO("bots", "The wait of '{}' is gone before its {} bot was created; nothing is created for it.",
+                    request.HumanName, lfg::GetRolesString(request.Role));
+                return true;
+            }
+
+            uint8 const gender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
+            request.Gender = gender;
+
+            std::string const name = sBotMgr->GenerateBotName(request.Race, gender);
+            if (name.empty())
+            {
+                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': no free random name for race {} gender {}",
+                    request.HumanName, uint32(request.Race), uint32(gender));
+                return true;
+            }
+
+            request.Creation = sBotMgr->BeginBotCreation(name, request.Race, request.Class, gender,
+                sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false));
+            if (!request.Creation.Error.empty())
+            {
+                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': {}", request.HumanName, request.Creation.Error);
+                return true;
+            }
+
+            request.Step = BotLfgGeneration::Phase::Commit;
+            return false;
+        }
+
+        case BotLfgGeneration::Phase::Commit:
+        {
+            // The two commits are polled, never waited on: this runs inside the world
+            // tick, and `EnsureCharacter`'s blocking form would stall the whole world
+            // on a database round trip.
+            if (!sBotMgr->CharacterCreationCommitted(request.Creation))
+                return false;
+
+            sBotMgr->FinishCharacterCreation(request.Creation);
+            if (!request.Creation.Ready)
+            {
+                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': {}",
+                    request.HumanName, request.Creation.Error.empty() ? "the character was not committed" : request.Creation.Error);
+                return true;
+            }
+
+            // The roster row (roadmap item 173): the bot is a pool member exactly like
+            sBotPoolMgr->RegisterBot(request.Creation.Guid, request.Creation.GameAccountId);
+
+            std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+            if (!sBotMgr->LoginBot(request.Creation.GameAccountId, request.Creation.BnetAccountId, email, request.Creation.Guid))
+            {
+                TC_LOG_ERROR("bots", "Generated bot '{}' ({}) could not be logged in for the wait of '{}'; it stays in the roster.",
+                return true;
+            }
+
+
+            request.Step = BotLfgGeneration::Phase::Online;
+            return false;
+        }
+
+        case BotLfgGeneration::Phase::Online:
+        {
+            if (!bot || !bot->IsInWorld())
+                return false;       // the login holder is still resolving (World::UpdateSessions drives it)
+
+            // The level is the waiting human's own. Both of `CandidateLevelFits`' gates
+            // follow from that by construction: the dungeon's band already admitted the
+            // human (the finder queued them for it), and the delta to the human is 0,
+            // which no `Bot.Dungeon.MaxLevelDelta` can tighten.
+            //
+            // Applied to the *live* player, after the login, deliberately: a level
+            // written into the character row before the login is a race the login's own
+            // query holder can lose, and `GiveLevel` is the core's path for a level
+            // change (stats, skills, spells, talents) rather than a raw column write.
+            if (bot->GetLevel() != request.Level)
+                bot->GiveLevel(request.Level);
+
+            // The era: the policy's (`Bot.ChromieTime.Expansion`), the same timeline
+            // every pool bot gets, applied right away instead of at the AI's next
+            // throttle window. A bot with no timeline cannot be era-locked at all, and
+            // the fill's own era match moves a policy timeline into the dungeon's era
+            // before the join (roadmap item 100) - which is exactly the "era = the
+            // policy's, the fill then covers the dungeon" split.
+            sBotMgr->EnsureChromieTime(bot);
+
+            // The role's specialization (the same `GetRoleSpec` -> `ApplyRoleSpec`
+            // path a seated bot takes) and its gear set, so the core's own `JoinLfg`
+            // accepts it - and so the bot is a useful party member rather than one
+            // more under-geared low-level body. Both are the framework's existing
+            // pieces; what item 173 adds is creating the character they land on.
+            uint32 const specId = sBotRotationMgr->ApplyRoleSpec(bot, request.Role);
+            uint32 const pieces = sBotGearMgr->ProvisionRoleSet(bot, request.Role);
+
+            TC_LOG_INFO("bots", "Generated bot '{}' is ready for the wait of '{}': level {} {}, spec {}, {} role gear piece(s); "
+                "the fill's next pass seats it in dungeon {}.", bot->GetName(), request.HumanName, uint32(bot->GetLevel()),
+                lfg::GetRolesString(request.Role), BotRotationMgr::GetSpecName(specId), pieces, request.DungeonId);
+
+            request.Grown = true;
+            request.SeatSinceMs = getMSTime();
+            request.Step = BotLfgGeneration::Phase::Seat;
+            return false;
+        }
+
+        case BotLfgGeneration::Phase::Seat:
+            break;
+    }
+
+    if (std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid); assigned != _assignment.end())
+    {
+        return true;
+    }
+
+    // The wait is over (or moved to another dungeon): the fill's release path owns
+    // the bot from here and the pool keeps it, so there is nothing left to watch.
+    Player* human = ObjectAccessor::FindConnectedPlayer(request.HumanGuid);
+    if (!human || !human->IsInWorld())
+    {
+        TC_LOG_INFO("bots", "The wait of '{}' is over before it seated the generated bot '{}'; the bot stays in the pool.",
+        return true;
+    }
+
+    {
+        TC_LOG_ERROR("bots", "Generated bot '{}' was not seated in the wait of '{}' (dungeon {}) within {} s; it stays a pool "
+        return true;
+    }
+
+    return false;
+}
+
 BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
 {
     BotLfgFillPlan plan = PlanFill(human);
@@ -2244,7 +2764,19 @@ BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
             }
         }
     }
+    else
+    {
+        _noFillReasonLogged.erase(plan.HumanGuid);
+        ApplyFill(plan);
+    }
 
+    // The slots no candidate could cover are created (roadmap items 173/174). Queued
+    // here, and never created here: a character creation's two commits are waited on
+    // by `EnsureCharacter`, and this runs inside the world tick. `ProcessGenerations`
+    // advances them, one step per human sweep, and the fill seats each bot when it is
+    // ready - so the plan this call returns is honest about *why* it is short while
+    // the bots that fix it are on their way.
+    QueueGeneration(plan);
     return plan;
 }
 

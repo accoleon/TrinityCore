@@ -576,3 +576,13 @@ BotPoolStatus BotPoolMgr::GetStatus() const
     status.Pending = CountPendingLogins();
     return status;
 }
+
+std::map<uint8, uint32> BotPoolMgr::ClassCensus() const
+{
+    std::map<uint8, uint32> census;
+    for (auto const& [guid, entry] : _roster)
+        if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(guid))
+            ++census[cached->Class];
+
+    return census;
+}

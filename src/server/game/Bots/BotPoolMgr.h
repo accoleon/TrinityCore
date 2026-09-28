@@ -119,6 +119,18 @@ public:
     bool IsActive() const { return _active && !_stopped; }
     BotPoolStatus GetStatus() const;
 
+    /// How many bots the persisted roster holds per class (roadmap item 174): the
+    /// pool census a wait's fill reads to pick the class of a bot it has to create
+    /// (`character_bot_roster` × `characters.class`, the class read from the
+    /// character cache, which holds every character the framework knows - created,
+    /// parked or online). Classes the roster holds none of are absent from the map,
+    /// so a caller asking for a count reads 0, which is what it wants.
+    ///
+    /// A census, not the live count: a parked bot is still a bot of its class the
+    /// fill can log back in, and `Max` allows exactly as many online as the roster
+    /// has enabled.
+    std::map<uint8, uint32> ClassCensus() const;
+
 private:
     BotPoolMgr() = default;
     ~BotPoolMgr() = default;

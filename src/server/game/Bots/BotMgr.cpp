@@ -49,6 +49,7 @@
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <chrono>
 
 namespace
 {
@@ -529,8 +530,141 @@ std::vector<BotInfo> BotMgr::GetBotInfos() const
     return infos;
 }
 
+/// The in-flight half of a character creation (see `BotMgr::BeginBotCreation`):
+/// the queued player and its throwaway session, plus the two commits nobody has
+/// waited on yet. Held by `BotCharacterCreation::Pending` - a `shared_ptr` because
+/// the caller keeps the creation in its own container while the commits land.
+struct BotPendingCharacter
+{
+    BotPendingCharacter(std::shared_ptr<Player> newChar, WorldSession* session, TransactionCallback characterCommit,
+        TransactionCallback loginCommit, bool npe)
+        : NewChar(std::move(newChar)), Session(session), CharacterCommit(std::move(characterCommit)),
+          LoginCommit(std::move(loginCommit)), Npe(npe) { }
+
+    std::shared_ptr<Player> NewChar;
+    WorldSession* Session = nullptr;
+    TransactionCallback CharacterCommit;
+    TransactionCallback LoginCommit;
+    /// The create mode of the queued row, for the log line `FinishCharacterCreation`
+    /// writes (the old single-call path read it from its own argument).
+    bool Npe = false;
+};
+
 ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
     std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
+{
+    // The create path that waits, deliberately: this runs from `.bots create` and
+    // from the pool's startup creation, where the login that follows immediately
+    // must see the committed row - it waits on the same two futures the core's own
+    // character-create handler relies on. A caller inside the world tick uses
+    // `BeginBotCreation` and polls `CharacterCreationCommitted` instead (roadmap
+    // item 173).
+    BotCharacterCreation creation;
+    creation.GameAccountId = gameAccountId;
+    creation.BnetAccountId = bnetAccountId;
+    creation.Name = name;
+    BeginCharacterCreation(creation, gameAccountId, bnetAccountId, bnetEmail, name, race, charClass, gender, useNPE);
+
+    if (!creation.Error.empty())
+        return ObjectGuid::Empty;
+
+    if (creation.Ready)
+        return creation.Guid;
+
+    if (creation.Pending)
+    {
+        creation.Pending->CharacterCommit.m_future.wait();
+        creation.Pending->LoginCommit.m_future.wait();
+    }
+
+    FinishCharacterCreation(creation);
+    return creation.Guid;
+}
+
+BotCharacterCreation BotMgr::BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
+{
+    BotCharacterCreation creation;
+
+    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        creation.Error = "Invalid character name.";
+        return creation;
+    }
+
+    creation.Name = normalizedName;
+
+    creation.BnetAccountId = EnsureBattlenetAccount(email, password);
+    if (!creation.BnetAccountId)
+    {
+        creation.Error = "Could not create or find the shared bot Battle.net account.";
+        return creation;
+    }
+
+    creation.GameAccountId = EnsureBotGameAccount(creation.BnetAccountId, email, password, normalizedName, creation.GameAccountName);
+    if (!creation.GameAccountId)
+    {
+        creation.Error = "Could not allocate a game account for the bot.";
+        return creation;
+    }
+
+    BeginCharacterCreation(creation, creation.GameAccountId, creation.BnetAccountId, email, normalizedName,
+        race, charClass, gender, useNPE);
+    return creation;
+}
+
+bool BotMgr::CharacterCreationCommitted(BotCharacterCreation const& creation)
+{
+    if (!creation.Pending)
+        return true;        // nothing pending: it already existed, or it failed
+
+    // `wait_for(0)` is the non-blocking form of the question: the commit is
+    // completed by the database worker's own thread, so asking here never touches
+    // the database again - it only reads a future that may already be set. This is
+    // what lets the world tick hold a creation open over several ticks instead of
+    // waiting on the round trip (roadmap item 173).
+    return creation.Pending->CharacterCommit.m_future.wait_for(std::chrono::seconds(0)) == std::future_status::ready
+        && creation.Pending->LoginCommit.m_future.wait_for(std::chrono::seconds(0)) == std::future_status::ready;
+}
+
+void BotMgr::FinishCharacterCreation(BotCharacterCreation& creation)
+{
+    if (creation.Ready || !creation.Pending || !CharacterCreationCommitted(creation))
+        return;
+
+    std::shared_ptr<BotPendingCharacter> pending = std::move(creation.Pending);
+
+    // Both results are consumed here. The waited path had nothing to compare them
+    // against; the polling path does, and a failed commit is exactly the case where
+    // the caller's login would fail with no explanation otherwise.
+    if (!pending->CharacterCommit.m_future.get())
+        TC_LOG_ERROR("bots", "The character database commit of '{}' failed; its row may be missing", creation.Name);
+    if (!pending->LoginCommit.m_future.get())
+        TC_LOG_ERROR("bots", "The login database commit of '{}' failed; it may not be listed on its account", creation.Name);
+
+    creation.Guid = pending->NewChar->GetGUID();
+    sCharacterCache->AddCharacterCacheEntry(creation.Guid, creation.GameAccountId, pending->NewChar->GetName(),
+        pending->NewChar->GetNativeGender(), pending->NewChar->GetRace(), pending->NewChar->GetClass(),
+        pending->NewChar->GetLevel(), false);
+    creation.Ready = true;
+
+    TC_LOG_INFO("bots", "Created character '{}' ({}) on account {} (create mode {})",
+        pending->NewChar->GetName(), creation.Guid.ToString(), creation.GameAccountId,
+        pending->Npe ? "NPE" : "Normal/racial start");
+
+    // The player and its throwaway session were only ever the vehicle for the row
+    // (the bot's own session is created by `LoginBot`), so release them in the order
+    // the single-call path did: the player first, then the session it points at.
+    pending->NewChar.reset();
+    delete pending->Session;
+    pending->Session = nullptr;
+}
+
+void BotMgr::BeginCharacterCreation(BotCharacterCreation& creation, uint32 gameAccountId, uint32 bnetAccountId,
+    std::string const& bnetEmail, std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE)
 {
     if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(name))
     {
@@ -538,14 +672,22 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
         {
             TC_LOG_ERROR("bots", "Character '{}' already exists but belongs to account {}, not {}",
                 name, entry->AccountId, gameAccountId);
+            creation.Error = "a character of that name already exists on another account";
+            return;
         }
 
         TC_LOG_INFO("bots", "Character '{}' already exists ({})", name, entry->Guid.ToString());
+        creation.Guid = entry->Guid;
+        creation.Ready = true;
+        creation.Existing = true;
+        return;
     }
 
     if (!sObjectMgr->GetPlayerInfo(race, charClass))
     {
         TC_LOG_ERROR("bots", "No player create info for race {} class {}, cannot create '{}'", race, charClass, name);
+        creation.Error = Trinity::StringFormat("no player create info for race {} class {}", race, charClass);
+        return;
     }
 
     // Reject names the client-facing create flow would reject (e.g. digits);
@@ -553,12 +695,16 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
     if (ResponseCodes nameResult = ObjectMgr::CheckPlayerName(name, sWorld->GetDefaultDbcLocale(), true); nameResult != CHAR_NAME_SUCCESS)
     {
         TC_LOG_ERROR("bots", "Invalid bot character name '{}' (result {}). Names must be alphabetic, 2-12 characters.", name, uint32(nameResult));
+        creation.Error = "the character name is not a valid player name";
+        return;
     }
 
     std::string gameAccountName;
     if (!AccountMgr::GetName(gameAccountId, gameAccountName))
     {
         TC_LOG_ERROR("bots", "Cannot resolve name for game account {}", gameAccountId);
+        creation.Error = "the game account has no name";
+        return;
     }
 
     WorldSession* session = new WorldSession(gameAccountId, std::string(gameAccountName), bnetAccountId, std::string(bnetEmail),
@@ -573,10 +719,40 @@ ObjectGuid BotMgr::EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, s
     createInfo.Name = name;
     createInfo.UseNPE = useNPE;
 
+    std::shared_ptr<Player> newChar(new Player(session), [](Player* ptr)
     {
+        ptr->CleanupsBeforeDelete();
+        delete ptr;
+    });
 
+    newChar->GetMotionMaster()->Initialize();
+    if (!newChar->Create(sObjectMgr->GetGenerator<HighGuid::Player>().Generate(), &createInfo))
+    {
+        TC_LOG_ERROR("bots", "Player::Create failed for '{}' (race {} class {})", name, race, charClass);
+        creation.Error = "Player::Create failed (see the server log)";
+        delete session;
+        return;
     }
 
+    newChar->SetAtLoginFlag(AT_LOGIN_FIRST);
+
+    // Award the bot's large bags (roadmap item 137) before the save below,
+    // so they are part of the character's first persisted inventory. This
+    // is the one creation path both entry points share: `.bots create`
+    // (cs_bots -> BotMgr::CreateBot) and the pool's auto-created bots
+    // (BotPoolMgr::EnsureMinimumRoster -> CreateBot) both reach
+    // EnsureCharacter, so neither needs its own copy of this.
+    EnsureBotBags(newChar.get());
+
+    // Queue the row and leave both commits pending. Commit and wait is what the
+    // one-call path does (`EnsureCharacter`); a caller that must not block the world
+    // tick keeps the futures here and polls them (see `CharacterCreationCommitted`).
+    LoginDatabaseTransaction loginTransaction = LoginDatabase.BeginTransaction();
+    CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+    newChar->SaveToDB(loginTransaction, trans, true);
+
+    creation.Pending = std::make_shared<BotPendingCharacter>(std::move(newChar), session,
+        CharacterDatabase.AsyncCommitTransaction(trans), LoginDatabase.AsyncCommitTransaction(loginTransaction), useNPE);
 }
 
 uint32 BotMgr::EnsureBotBags(Player* bot)

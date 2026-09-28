@@ -50,6 +50,7 @@ EndScriptData */
 #include "StringFormat.h"
 #include "TerrainMgr.h"
 #include "Util.h"
+#include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <charconv>
@@ -1483,6 +1484,34 @@ public:
         handler->PSendSysMessage("    still missing: %u tank, %u healer, %u damage (a 5-man needs %u/%u/%u minus the wait and the bots already queued for it)",
             plan.NeededTanks, plan.NeededHealers, plan.NeededDamage,
             uint32(lfg::LFG_TANKS_NEEDED), uint32(lfg::LFG_HEALERS_NEEDED), uint32(lfg::LFG_DPS_NEEDED));
+
+        // The slots no candidate can cover are created instead of reported (roadmap
+        // items 173/174): the class is the pool's own class gap among the classes that
+        // can declare the role *on the waiting player's faction*, the race is already
+        // resolved for that faction (the finder queues the two teams separately), and
+        // the level is the waiting human's.
+        if (!plan.ToGenerate.empty())
+        {
+            std::string generate;
+            for (BotLfgFillPlan::Generated const& generated : plan.ToGenerate)
+            {
+                if (!generate.empty())
+                    generate.append(", ");
+
+                std::string const className = generated.ClassName.empty()
+                    ? Trinity::StringFormat("class {}", uint32(generated.Class)) : generated.ClassName;
+                ChrRacesEntry const* raceEntry = sChrRacesStore.LookupEntry(generated.Race);
+                std::string const raceName = raceEntry
+                    ? raceEntry->Name[sWorld->GetDefaultDbcLocale()] : Trinity::StringFormat("race {}", uint32(generated.Race));
+
+                generate.append(Trinity::StringFormat("{} as {} (class {}, {}, level {}, the pool holds {})", className,
+                    lfg::GetRolesString(generated.Role), uint32(generated.Class), raceName, uint32(generated.Level), generated.Census));
+            }
+            handler->PSendSysMessage("    to generate: %s", generate.c_str());
+        }
+
+        if (!plan.GenerateBlocked.empty())
+            handler->PSendSysMessage("    generation blocked: %s", plan.GenerateBlocked.c_str());
 
         auto memberList = [](std::vector<BotLfgFillPlan::Member> const& members)
         {
