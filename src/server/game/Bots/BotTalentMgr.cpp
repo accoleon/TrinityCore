@@ -211,6 +211,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
         uint64 const key = (uint64(uint32(step.Node)) << 32) | uint32(step.Entry);
         uint32 const targetRank = ++rankInBuild[key];
         if (WorldPackets::Traits::TraitEntry* current = FindEntry(selection, step.Node, step.Entry))
+            if (current->Rank + current->GrantedRanks >= int32(targetRank))
                 continue;
 
         WorldPackets::Traits::TraitConfig next = selection;
@@ -223,7 +224,12 @@ void BotTalentMgr::UpdateBot(Player* bot)
         }
         ++entry->Rank;
 
+        // A build interleaves class, specialization and hero trees, whose
+        // currencies unlock at different levels. One unaffordable step must
+        // not hide valid purchases in another tree; retry it next level.
+        // Validation also checks tier gates, parents, choices and rank limits.
         if (TraitMgr::ValidateConfig(next, bot) != TraitMgr::LearnResult::Ok)
+            continue;
 
         selection = std::move(next);
         ++applied;
