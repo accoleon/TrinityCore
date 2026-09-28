@@ -4395,6 +4395,8 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
         // creature/gameobject objective, a Zygor `click` (roadmap item 103), a
         // quest item used on its objective, and the `talk`/`target` leg that
         // credits a TALKTO objective.
+        case BotGuideAction::Kill:
+        case BotGuideAction::Mob:
         case BotGuideAction::Objective:
         case BotGuideAction::Complete:
         case BotGuideAction::Click:
@@ -4403,6 +4405,11 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
         case BotGuideAction::Talk:
         case BotGuideAction::Target:
             return true;
+        // Collect keeps its existing single budget: drop-source hunts chase
+        // moving creatures and may repeatedly retarget between spawns. A kill
+        // step's initial trip to its spawn is travel; only the engagement uses
+        // KillTimeout. An objective's item hunt likewise keeps its original
+        // clock because a moving dropper is not a fixed travel destination.
         //   * `goto`: its walk *is* the step, so splitting it would mean a step
         //     with no interaction at all;
         //   * `accept`/`turnin`: their walk is already the travel budget (patch
@@ -6459,6 +6466,33 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // The quest-log "Complete Quest" button submits auto-complete quests with
+    // the player as source. These quests have no creature_questender relation:
+    // 26810-26813 are a chain of such buttons, and walking to the last NPC
+    // spoken to cannot turn them in.
+    if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        quest && quest->HasFlag(QUEST_FLAGS_AUTO_COMPLETE))
+    {
+        uint32 sentChoiceItemId = 0;
+        if (SendQuestReward(bot, bot->GetGUID(), step.QuestId, &sentChoiceItemId))
+        {
+            QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+            TC_LOG_INFO("bots", "Bot '{}' turned in quest {} (quest level {}, bot level {}, {} xp)",
+                bot->GetName(), step.QuestId, scaling.Level, uint32(bot->GetLevel()), scaling.XP);
+            state.CurrentQuest = 0;
+            state.RetryQuestId = 0;
+            state.RetryCount = 0;
+            Advance(bot, state);
+        }
+        else
+        {
+            std::string const rejected = DescribeRewardRejection(bot, bot->GetGUID(), step.QuestId, sentChoiceItemId);
+            DiagStep(bot, state, "automatic reward refused", rejected);
+            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED, rejected);
+        }
+        return;
+    }
+
     // The reward may only be handed to the quest's *own* ender: the core refuses a
     // source whose `creature_questender` relation is missing
     // (`HandleQuestgiverChooseRewardOpcode` -> `Object::hasInvolvedQuest`), so such
@@ -7612,6 +7646,10 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
             + std::to_string(target->GetEntry()) + ")"
             + (isKillObjective ? std::string() : (" to loot item " + std::to_string(itemId)))
             + " before engaging", std::to_string(uint32(distance)) + " yd away");
+        if (state.Route && state.Step < state.Route->Steps.size()
+            && (state.Route->Steps[state.Step].Action == BotGuideAction::Kill
+                || state.Route->Steps[state.Step].Action == BotGuideAction::Mob))
+            BeginTravelPhase(state, now);
         MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return;
     }
@@ -9169,13 +9207,70 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
     }
 
+    // An unbound `kill` in the same Zygor block as the objective belongs to that
+    // quest when its creature actually credits it. Prefer that executable leg
+    // over the following coordinate-only objective hint: rewinding to the hint
+    // repeatedly cannot make a missed kill.
+    uint32 rewindIndex = uint32(state.Route->Steps.size());
+    uint32 objectiveOrder = uint32(state.Route->Steps.size());
     for (uint32 i = state.Step; i > 0; --i)
     {
         BotGuideStep const& candidate = state.Route->Steps[i - 1];
+        if (candidate.QuestId == questId)
         {
+            switch (candidate.Action)
+            {
+                case BotGuideAction::Objective:
+                case BotGuideAction::Collect:
+                case BotGuideAction::Complete:
+                case BotGuideAction::Kill:
+                case BotGuideAction::Mob:
+                case BotGuideAction::Use:
+                case BotGuideAction::Cast:
+                case BotGuideAction::Click:
+                    if (rewindIndex == state.Route->Steps.size())
+                    {
+                        rewindIndex = i - 1;
+                        objectiveOrder = candidate.Order;
+                    }
+                    break;
+                default:
+                    break;
+            }
         }
+        else if (!candidate.QuestId && rewindIndex != state.Route->Steps.size()
+            && candidate.Order == objectiveOrder
+            && (candidate.Action == BotGuideAction::Kill || candidate.Action == BotGuideAction::Mob)
+            && candidate.NpcId
+            && (IsQuestObjectiveCreature(questId, candidate.NpcId)
+                || CreatureCreditsKillObjective(questId, candidate.NpcId)))
+        {
+            rewindIndex = i - 1;
+            break;
+        }
+        if (rewindIndex != state.Route->Steps.size() && candidate.Order != objectiveOrder)
+            break;
     }
 
+    if (rewindIndex == state.Route->Steps.size())
+        return false;
+
+    state.Step = rewindIndex;
+    BotGuideStep const& candidate = state.Route->Steps[state.Step];
+    RefreshStepBudget(state, getMSTime());
+    state.AttackTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    state.DeathCount = 0;   // a new step starts with a clean death count
+    state.RetreatActive = false;
+    state.RetreatCount = 0;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+    ++state.RetryCount;
+
+    TC_LOG_INFO("bots", "Bot '{}' retrying quest {} objectives (step {}, {}, attempt {})",
+        bot->GetName(), questId, state.Step, ActionName(candidate.Action), state.RetryCount);
+    return true;
 }
 
 bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
