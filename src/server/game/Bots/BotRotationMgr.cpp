@@ -145,16 +145,24 @@ namespace
         return labelId == SPELL_LABEL_LETHAL_POISON || labelId == SPELL_LABEL_NON_LETHAL_POISON;
     }
 
+    // Poisons are self-auras in this client, not temporary weapon enchants. The
+    // client distinguishes lethal and non-lethal poisons by SpellLabel; preserve
+    // one of each without replacing the active aura with another of its class.
+    uint32 GetRoguePoisonLabel(SpellInfo const* spellInfo)
     {
         for (uint32 labelId : spellInfo->Labels)
             if (IsRoguePoisonLabel(labelId))
+                return labelId;
 
+        return 0;
     }
 
+    uint32 GetCarriedRoguePoison(Unit* unit, uint32 labelId)
     {
         for (auto const& entry : unit->GetAppliedAuras())
         {
             SpellInfo const* auraInfo = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+            if (auraInfo && GetRoguePoisonLabel(auraInfo) == labelId)
                 return entry.first;
         }
 
