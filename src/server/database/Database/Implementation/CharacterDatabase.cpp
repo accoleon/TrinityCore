@@ -932,6 +932,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CONTENT, "SELECT DISTINCT guide, quest_id, npc_id FROM bot_guide_step WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))", CONNECTION_SYNCH);
 
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
 }
 
 CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo const& connInfo, ConnectionFlags connectionFlags) : MySQLConnection(connInfo, connectionFlags)

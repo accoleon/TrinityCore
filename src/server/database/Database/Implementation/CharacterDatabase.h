@@ -737,6 +737,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_CHARACTER_BOT_ROTATION,
     CHAR_REP_CHARACTER_BOT_ROTATION,
+    // Bots (local): ordered, per-rank combat talent purchases.
+    CHAR_SEL_BOT_TALENT_BUILD,
 
     MAX_CHARACTERDATABASE_STATEMENTS
 };
