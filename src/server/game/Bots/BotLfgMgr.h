@@ -397,6 +397,21 @@ public:
     /// nothing else in this layer runs at all (roadmap item 197).
     void UpdateFinderJanitor();
 
+    /// Take the bots out of a dungeon run through the core's own roll-out
+    /// (`Group::RemoveMember` with `GROUP_REMOVEMETHOD_DEFAULT`, so no deserter is
+    /// cast), clearing the LFG assignment, any in-flight teleport and the two
+    /// dungeon auras of the run they are leaving - the finder leave
+    /// (`LFGGroupScript::OnRemoveMember` -> `LFGMgr::LeaveLfg`) included - and then
+    /// make sure each of them is *out of the instance* too
+    /// (`SendBotOutOfInstance`, patch 0182's return-home path). `why` is carried
+    /// into every member's own leave line.
+    ///
+    /// The finder janitor's teardown of an abandoned run calls this; so does
+    /// `BotDungeonMgr`'s ending phase, which is the same departure for a run that
+    /// *finished* its dungeon (leaving a run is one path, and a completion must not
+    /// need a second one).
+    void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
+
     /// Drop the assignments of bots that are no longer in the finder at all, so a
     /// bot that left a run stops being counted as covering a slot (and stops
     /// showing a `wait fill` marker it no longer holds) - the state that made a
