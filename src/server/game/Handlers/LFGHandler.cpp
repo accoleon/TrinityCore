@@ -267,7 +267,10 @@ void WorldSession::SendLfgUpdateStatus(lfg::LfgUpdateData const& updateData, boo
     {
         return sLFGMgr->GetLFGDungeonEntry(dungeonId);
     });
+    // The queue entry's mask is what this field carries - the same `PLAYER_ROLE_*` layout the client
+    // sends in `CMSG_DF_JOIN` (see the proposal's `Players[].Roles`, which is the same mask).
     lfgUpdateStatus.RequestedRoles = sLFGMgr->GetRoles(_player->GetGUID());
+    TC_LOG_DEBUG("lfg", "SMSG_LFG_UPDATE_STATUS[{}] updatetype {} roles: finder 0x{:02X} ({}), sent 0x{:02X}",
         _player->GetName(), updateData.updateType, uint32(sLFGMgr->GetRoles(_player->GetGUID())),
         lfg::GetRolesString(sLFGMgr->GetRoles(_player->GetGUID())), uint32(lfgUpdateStatus.RequestedRoles));
     //lfgUpdateStatus.SuspendedPlayers;
@@ -481,12 +484,25 @@ void WorldSession::SendLfgUpdateProposal(lfg::LfgProposal const& proposal)
     {
         lfgProposalUpdate.Players.emplace_back();
         auto& proposalPlayer = lfgProposalUpdate.Players.back();
+        // `Players[].Roles` is the client's own **mask** - the same `PLAYER_ROLE_*` layout the client
+        // sends in `CMSG_DF_JOIN` and decodes from `GetLFGRoles()` (leader 0x01, tank 0x02,
+        // healer 0x04, damage 0x08), *not* an id into a role table: measured live on the 12.1.0
+        // client (slice `wlprobe`, 2026-09-28) with one distinct byte per seat -
+        // `1 -> NONE, 2 -> TANK, 3 -> TANK, 4 -> HEALER, 5 -> HEALER, 8 -> DAMAGER, 24 -> DAMAGER`
+        // (`GetLFGProposalMember(i)`, and `GetLFGProposal()`'s own role for the seat flagged `Me`),
+        // i.e. the client shows the one role the byte's bits name, ignores `PLAYER_ROLE_LEADER`, and
+        // answers `NONE` for a byte with no role bit (which the popup then draws as "Damage" -
+        // its own `NONE` fallback). So the finder mask goes out unconverted; the ids the previous
+        // revisions of this line sent turned a healer's 0x04 into `Leader|Tank` and a dps's 0x08
+        // into a bare `Leader`.
+        proposalPlayer.Roles = player.second.role;
         proposalPlayer.Me = player.first == guid;
         proposalPlayer.MyParty = !player.second.group.IsEmpty() && player.second.group == proposal.group;
         proposalPlayer.SameParty = !player.second.group.IsEmpty() && player.second.group == gguid;
         proposalPlayer.Responded = player.second.accept != lfg::LFG_ANSWER_PENDING;
         proposalPlayer.Accepted = player.second.accept == lfg::LFG_ANSWER_AGREE;
 
+        TC_LOG_DEBUG("lfg", "SMSG_LFG_PROPOSAL_UPDATE[{}] member {} (me: {}) roles: finder 0x{:02X} ({}), sent 0x{:02X} (mask)",
             GetPlayer()->GetName(), player.first.ToString(), uint32(proposalPlayer.Me), uint32(player.second.role),
             lfg::GetRolesString(player.second.role), uint32(proposalPlayer.Roles));
     }
