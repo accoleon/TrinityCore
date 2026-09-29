@@ -25,6 +25,7 @@
 #include <array>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -149,7 +150,17 @@ struct BotLfgFillPlan
         uint32 Census = 0;
     };
     std::vector<Generated> ToGenerate;
+    /// True when `ToGenerate` is not empty although the pool sits at or above
+    /// `Bot.AutoLogin.Max`. The cap bounds *idle* pool growth, so it never blocks a
+    /// wait: the created bot is held online for the wait
+    /// (`BotPoolMgr::SetBotHeld`) and the cap takes it back once the wait releases
+    /// its seat. The flag is a note for the command, never a block.
+    bool GeneratingAboveCap = false;
     /// Why the short slots are *not* created although the pool cannot cover them
+    /// (empty when generation is either not needed or what the plan does): no class
+    /// can fill the role (no specialization, no compiled rotation, no race of the
+    /// waiting player's faction), or a bot already created for the slot was never
+    /// seated (a data gap the fill cannot use, so no second one is created for it).
     std::string GenerateBlocked;
     /// Why the plan adds nothing (or fewer slots than it needs); empty when the
     /// current sweep can add everything that was missing.
@@ -197,6 +208,11 @@ struct BotLfgFillPlan
 ///     eligible party of `Bot.Dungeon.PartySize` bots and queues each of them
 ///     individually for `Bot.Dungeon.DungeonId` with 1 tank / 1 healer / rest
 ///     damage, the composition `LFGQueue::CheckGroupRoles` accepts for a 5-man.
+///     The finder itself merges those solo queue entries into one group. "Eligible"
+///     includes the finder's own lock map for that dungeon - the `ContentTuning`
+///     level band and the Chromie Time era mask among its rows - so the party this
+///     half builds is one the join accepts, and the "only N/M are eligible" line
+///     names which gate actually excluded the rest (roadmap item 198).
 ///   * **Handshakes.** Each tick it answers the join proposal
 ///     (`GetActiveProposalIdForPlayer` -> `UpdateProposal`) and any role check a
 ///     bot is pending on (`IsRoleCheckPending` -> `UpdateRoleCheck`): the bots it
@@ -401,6 +417,10 @@ public:
     ///     roster and stays a pool member either way, and the request is what stops a
     ///     second one from being created for the same slot.
     ///
+    /// `Bot.AutoLogin.Max` never stops a wait from being served: the bot created
+    /// at or above the cap is *held* online for the wait
+    /// (`BotPoolMgr::SetBotHeld`) and the cap takes it back when the wait releases
+    /// the seat - see `PlanGeneration`, `SyncPoolHolds`.
     void ProcessGenerations();
     /// Queue one request per planned slot that no request already in flight for the
     /// same wait covers, and log what is being created.
@@ -475,6 +495,11 @@ private:
     void ApplyQueuedRoleSpec(Player* bot);
     /// Answer an outstanding join proposal for the bot, deferred and staggered.
     void AnswerProposal(Player* bot);
+    /// Queue (or re-queue) the party's missing members for `Bot.Dungeon.DungeonId`,
+    /// drawn only from the bots the finder's own lock map accepts for that dungeon
+    /// (`LFGMgr::GetLockedDungeons`: the level band, the era mask, gear, ...), so the
+    /// attempt loop cannot draft-and-refuse the same bots forever and the shortfall
+    /// line names the gate that caused it (roadmap item 198).
     void QueueParty();
     /// The slow sweep of the human side (`BOT_LFG_HUMAN_SWEEP_INTERVAL_MS`).
     void UpdateHumanQueues();
@@ -507,9 +532,26 @@ private:
     static uint8 GenerationClassFor(uint8 role, std::map<uint8, uint32> const& census, TeamId team);
 
     /// Work out what a short wait has to create and put it in \a plan
+    /// (`ToGenerate` / `GenerateBlocked` / `GeneratingAboveCap`): one bot per slot
+    /// `assign` left, with the class from the pool's census and the level of the
+    /// waiting human. `Bot.AutoLogin.Max` never blocks a wait here - it only sets
+    /// `GeneratingAboveCap`, because the bot created for a wait is held online for
+    /// it (`BotPoolMgr::SetBotHeld`) instead of being logged straight out again.
     void PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32 wantTanks, uint32 wantHealers, uint32 wantDamage) const;
 
+    /// Tell the pool which bots a wait holds (`BotPoolMgr::SetBotHeld`), once per
+    /// human sweep: the bots a fill has seated (a wait-fill `Assignment`, never the
+    /// `QueueWithoutPlayer` party's own) and the ones still being created for a wait
+    /// (`_generations`). The hold is what keeps them online while the pool is at
+    /// `Bot.AutoLogin.Max`, and dropping it is what puts the surplus back under the
+    /// cap once no wait needs it - so the set is recomputed here rather than mutated
+    /// at each of the many places an assignment can end.
+    void SyncPoolHolds();
+
     /// How many of \a _generations have no character yet (so the pool's own count of
+    /// what it holds does not include them): what `PlanGeneration`'s note has to add
+    /// to the roster's enabled count when it decides whether the plan is creating
+    /// above `Bot.AutoLogin.Max`.
     uint32 PendingGenerationCount() const;
 
     /// Clear a bot's LFG state when it claims a dungeon run the bot is demonstrably
@@ -700,6 +742,17 @@ private:
     /// `BotLfgGeneration` is defined in the .cpp: it holds a
     /// `BotCharacterCreation`, which carries the two pending commit futures.
     std::vector<std::shared_ptr<BotLfgGeneration>> _generations;
+    /// The bots this sweep asked the pool to hold (`BotPoolMgr::SetBotHeld`), so the
+    /// next sweep can release the ones that stopped qualifying.
+    std::set<ObjectGuid> _heldBots;
+    /// Slots whose generated bot was never seated within
+    /// `BOT_LFG_GENERATION_SEAT_TIMEOUT_MS`, per waiting human, as an
+    /// `lfg::LfgRoles` mask. `PlanGeneration` reports one instead of creating a
+    /// second bot for the same slot: a bot that exists and was never seated is a
+    /// data gap (`CandidateLevelFits`, the era or the finder's locks), and retrying
+    /// it would grow the roster by one bot per timeout without ever filling the
+    /// slot. Cleared when the wait ends (a fresh wait starts clean) and on logout.
+    mutable std::map<ObjectGuid, uint8> _generationGaveUp;
 };
 
 #define sBotLfgMgr BotLfgMgr::instance()

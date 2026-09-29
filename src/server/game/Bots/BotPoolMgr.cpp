@@ -486,6 +486,11 @@ void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabl
 
     if (enabled)
         _logins[guid] = LoginState{};   // a fresh, immediate attempt
+    else
+        // A disabled bot has no seat to hold: `.bots logout` and a park are
+        // administrative decisions, and the wait fill re-holds its bot if it is
+        // still the one serving a wait.
+        _held.erase(guid);
 
     WriteRosterRow(itr->second);
 }
@@ -494,6 +499,28 @@ bool BotPoolMgr::IsBotEnabled(ObjectGuid guid) const
 {
     auto itr = _roster.find(guid);
     return itr != _roster.end() && itr->second.Enabled;
+}
+
+void BotPoolMgr::SetBotHeld(ObjectGuid guid, bool held)
+{
+    if (held)
+        _held.insert(guid);
+    else
+        _held.erase(guid);
+}
+
+bool BotPoolMgr::IsBotHeld(ObjectGuid guid) const
+{
+    return _held.find(guid) != _held.end();
+}
+
+void BotPoolMgr::MarkBotLoginIssued(ObjectGuid guid)
+{
+    // The same grace a login the pool issued gets: the login holder resolves on a
+    // following world tick, and this is the window the reconcile must not touch.
+    LoginState& state = _logins[guid];
+    state.Pending = true;
+    state.PendingIn = LOGIN_GRACE_MS;
 }
 
 void BotPoolMgr::MarkBotLogin(ObjectGuid guid)

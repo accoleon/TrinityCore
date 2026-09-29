@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <set>
 #include <string>
 
 /// One persisted roster entry (`characters.character_bot_roster`): a character
@@ -80,6 +81,14 @@ struct BotPoolStatus
 /// resizes the pool without a restart -- a lower `Max` logs the surplus out, a
 /// higher one brings more bots up -- while `Min`'s creation step only runs at
 /// startup, where creating characters is safe.
+///
+/// `Max` bounds *idle* pool growth, not the bots that are doing work for a real
+/// player. The Dungeon Finder fill (`BotLfgMgr`) therefore *holds* a bot it has
+/// seated in a waiting player's queue -- and the one it is still creating for
+/// that wait -- with `SetBotHeld`: a held bot is beyond the cap but is neither
+/// logged out for it nor left offline (the reconcile logs a held bot with no
+/// session back in, so a seat survives a dropped session). The hold is dropped
+/// with the seat, so the cap takes the surplus back as soon as no wait needs it.
 class TC_GAME_API BotPoolMgr
 {
 public:
@@ -110,6 +119,24 @@ public:
     /// the pool's retry bookkeeping so the bot is logged in immediately.
     void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled);
     bool IsBotEnabled(ObjectGuid guid) const;
+
+    /// Hold (or release) a bot beyond `Bot.AutoLogin.Max`. A held bot is not
+    /// logged out for being outside the desired online set, and, if it has no
+    /// session, is logged back in like one inside it: `Max` bounds idle pool
+    /// growth, and a bot serving a real player's wait is not idle. The caller is
+    /// the Dungeon Finder fill, which holds a bot from the moment it is created
+    /// for a wait until the wait releases its seat; releasing the hold puts the
+    /// bot back under the cap, so the steady state is `Max` again. A bot the
+    /// roster disables (`.bots logout`, a park after repeated login failures)
+    void SetBotHeld(ObjectGuid guid, bool held);
+    bool IsBotHeld(ObjectGuid guid) const;
+
+    /// Record that a login for \a guid has been issued by someone other than the
+    /// pool -- the wait fill's own `BotMgr::LoginBot`, which runs inside the world
+    /// tick -- so the reconcile does not judge the session while it is still
+    /// resolving and issue a second login on top of it. The pool's usual
+    /// grace/retry/backoff then applies to that login like to one it issued.
+    void MarkBotLoginIssued(ObjectGuid guid);
 
     /// Record the login/logout timestamp of a bot in the roster (no-op for a
     /// character the roster does not know).
@@ -169,6 +196,9 @@ private:
     std::map<ObjectGuid, BotRosterEntry> _roster;
     /// Retry bookkeeping per bot the pool tried to log in.
     std::map<ObjectGuid, LoginState> _logins;
+    /// Enabled bots that are kept online beyond `Bot.AutoLogin.Max` because a
+    /// wait's fill holds them (`SetBotHeld`).
+    std::set<ObjectGuid> _held;
     uint32 _min = 0;
     uint32 _max = 0;
     bool _active = false;
