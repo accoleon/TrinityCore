@@ -56,6 +56,7 @@ namespace
     /// how many of its neighbours the party takes on at once. Above this the
     /// cluster is left alone and the next-nearest eligible one is picked, which
     /// is what stops the puller from opening on a whole room.
+    constexpr int32 BOT_DUNGEON_MAX_PACK = 5;
     /// How close the party has to be to the puller before it opens on the next
     /// pack: the pull waits for the party rather than leaving it behind (the
     /// same shape as the quest layer's `Bot.Assist.Leash`, but this one holds the
