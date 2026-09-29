@@ -1622,6 +1622,14 @@ public:
             handler->PSendSysMessage("    to generate: %s", generate.c_str());
         }
 
+        // The cap is a note, never a block: the bot created above is held online for
+        // this wait and the cap takes it back when the wait releases it (roadmap item
+        // 193). Saying so keeps a fleet that briefly reads above `Bot.AutoLogin.Max`
+        // from looking like a broken cap.
+        if (plan.GeneratingAboveCap)
+            handler->PSendSysMessage("    note: the pool is at or above Bot.AutoLogin.Max; the bot(s) above are held online "
+                "for this wait and the cap takes them back once it is served.");
+
         if (!plan.GenerateBlocked.empty())
             handler->PSendSysMessage("    generation blocked: %s", plan.GenerateBlocked.c_str());
 

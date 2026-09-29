@@ -1484,22 +1484,43 @@ void BotLfgMgr::QueueParty()
         TC_LOG_WARN("bots", "Bot.Dungeon.PartySize = {}: the dungeon finder only forms {}-member dungeon groups "
             "(1 tank, 1 healer, {} damage), so this party cannot resolve.", partySize, MAX_GROUP_SIZE, uint32(lfg::LFG_DPS_NEEDED));
 
+    // The pinned dungeon's own entry, which is what the finder's lock map is keyed
+    // by, and its expansion, which is what the era test in that map is about.
+    uint32 const targetEntry = sLFGMgr->GetLFGDungeonEntry(dungeonId);
+    Optional<uint8> const targetExpansion = sLFGMgr->GetLFGDungeonExpansion(dungeonId);
+
     // Candidate pool: every logged-in bot that could queue right now, in a stable
     // (guid) order, so the party does not change between attempts. The gates are
     // the ones LFGMgr::JoinLfg would reject on, applied here so the reject shows as
     // a reason rather than as a silent no-op ("filler queued 4, only 3 in queue -
     // why?").
+    //
+    // The last gate is the finder's own lock map for the pinned dungeon (roadmap
+    // item 198). Without it this list drafted bots the join then refused - the
+    // ContentTuning level band and the Chromie Time era mask are in that map, not in
+    // `AllowedLfgRoles` - so a pinned dungeon the pool's levels or era do not cover
+    // made the attempt loop rotate the same bots in and out forever (`Only 4/5 ...
+    // Only 1/5 ... Only 0/5 ... Only 4/5`), and the "only N/M are eligible" line
+    // blamed the classes for a level band. A candidate the finder will not accept is
+    // not a candidate.
     struct Candidate
     {
         Player* Bot;
         uint8 AllowedRoles;
     };
     std::vector<Candidate> candidates;
+    // What the "only N/M are eligible" line below has to explain: the online bots
+    // this loop passed over, split into the finder's lock-map causes and everything
+    // else, so the line names the real gate instead of guessing at the classes.
+    uint32 onlineBots = 0;
+    uint32 lockedBand = 0, lockedEra = 0, lockedOther = 0;
     for (BotInfo const& info : sBotMgr->GetBotInfos())
     {
         Player* bot = ObjectAccessor::FindConnectedPlayer(info.Guid);
         if (!bot || !bot->IsInWorld())
             continue;
+
+        ++onlineBots;
 
         if (!bot->IsAlive())
         {
@@ -1550,6 +1571,35 @@ void BotLfgMgr::QueueParty()
             }
 
             _refusedUntilMs.erase(refused);
+        }
+
+        if (targetEntry)
+        {
+            lfg::LfgLockMap const locks = sLFGMgr->GetLockedDungeons(info.Guid);
+            lfg::LfgLockMap::const_iterator locked = locks.find(targetEntry);
+            if (locked != locks.end())
+            {
+                uint32 const status = locked->second.lockStatus;
+                if (status == lfg::LFG_LOCKSTATUS_TOO_LOW_LEVEL || status == lfg::LFG_LOCKSTATUS_TOO_HIGH_LEVEL)
+                    ++lockedBand;
+                else
+                {
+                    // The era cause is a pure function of the mask and the dungeon's
+                    // expansion (`LfgLockDetailReason` makes the same test): a mask
+                    // that does not cover it is at least the era one, everything else
+                    // under `HAS_RESTRICTION` is the finder's other two causes.
+                    uint32 const mask = uint32(bot->m_playerData->CtrOptions->ChromieTimeExpansionMask);
+                    if (status == lfg::LFG_LOCKSTATUS_HAS_RESTRICTION && mask && targetExpansion
+                        && !(mask & (1u << *targetExpansion)))
+                        ++lockedEra;
+                    else
+                        ++lockedOther;
+                }
+
+                TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate for dungeon {}: {}.", bot->GetName(),
+                    dungeonId, LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, status));
+                continue;
+            }
         }
 
         candidates.push_back({ bot, AllowedLfgRoles(bot) });
@@ -1604,6 +1654,31 @@ void BotLfgMgr::QueueParty()
     }
 
     if (party.size() < partySize)
+    {
+        // Name the *real* reason (roadmap item 198). "A slot needs a class that can
+        // declare its role" is only one of them, and it was the one this line always
+        // claimed - so a pool drafted and refused for its level band read as a class
+        // problem and sent the operator hunting for hybrids. The three numbers below
+        // separate them: what the candidates the finder accepts can declare, and how
+        // the rest of the online pool was passed over.
+        uint32 canTanks = 0, canHealers = 0, canDamage = 0;
+        for (Candidate const& candidate : candidates)
+        {
+            canTanks += (candidate.AllowedRoles & lfg::PLAYER_ROLE_TANK) ? 1 : 0;
+            canHealers += (candidate.AllowedRoles & lfg::PLAYER_ROLE_HEALER) ? 1 : 0;
+            canDamage += (candidate.AllowedRoles & lfg::PLAYER_ROLE_DAMAGE) ? 1 : 0;
+        }
+
+        uint32 const lockedOut = lockedBand + lockedEra + lockedOther;
+        uint32 const passedOver = onlineBots > candidates.size() + lockedOut
+            ? onlineBots - uint32(candidates.size()) - lockedOut : 0;
+
+        TC_LOG_WARN("bots", "Only {}/{} bots could be seated for the dungeon {} queue: the {} bot(s) the finder accepts can "
+            "declare {} tank, {} healer, {} damage, and {} of the {} online bot(s) were passed over ({} outside its level band, "
+            "{} outside its era, {} locked for another reason, {} by the queue's own gates); waiting for more bots.",
+            party.size(), partySize, dungeonId, uint32(candidates.size()), canTanks, canHealers, canDamage,
+            onlineBots - uint32(candidates.size()), onlineBots, lockedBand, lockedEra, lockedOther, passedOver);
+    }
 
     // Join the members that are not in the finder at all. A member in any LFG
     // state (queued, role check, proposal, in the dungeon) is left alone: that is
@@ -1648,6 +1723,26 @@ void BotLfgMgr::QueueParty()
             continue;
         }
 
+        // `JoinLfg` refuses silently, so the gate is read back from the finder's own
+        // lock map. The candidate filter above already drops the bots that map
+        // refuses, so reaching this line means a gate it does not carry (a deserter
+        // aura, a battleground queue, a random category with no members) - but saying
+        // which one the map *does* name keeps a race between filter and join from
+        // reading as a mystery (roadmap item 198).
+        std::string gate = "no gate of the finder's lock map is set for it (a deserter/cooldown aura, a battleground "
+            "queue, or the join's own bookkeeping)";
+        if (targetEntry)
+        {
+            lfg::LfgLockMap const locks = sLFGMgr->GetLockedDungeons(it->first);
+            if (lfg::LfgLockMap::const_iterator locked = locks.find(targetEntry); locked != locks.end())
+                gate = Trinity::StringFormat("{} - it was drafted anyway because the lock map did not have it at the "
+                    "candidate filter's read (a race, or a gate the map carries only after a state change)",
+                    LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, locked->second.lockStatus));
+        }
+
+        TC_LOG_ERROR("bots", "Bot '{}' was rejected by the dungeon finder for dungeon {} (roles 0x{:02X}, state {} -> {}): {}. "
+            "Its party slot is freed and it is not retried for {} s.",
+            bot->GetName(), dungeonId, roles, LfgStateName(stateBefore), LfgStateName(stateAfter), gate,
             BOT_LFG_REFUSED_BACKOFF_MS / 1000);
         _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
         _assignment.erase(it->first);
@@ -1691,6 +1786,11 @@ void BotLfgMgr::UpdateHumanQueues()
     // are polled here, and a bot that becomes ready in this pass has its wait's retry
     // gate opened so the session loop below seats it in the same pass.
     ProcessGenerations();
+
+    // ... and tell the pool which bots a wait holds, so `Bot.AutoLogin.Max` does not
+    // log out the seat it just created (roadmap item 193). Runs after the step above
+    // so a request that finished with this pass is already released.
+    SyncPoolHolds();
 
     SessionMap const& sessions = sWorld->GetAllSessions();
     for (SessionMap::const_iterator it = sessions.begin(); it != sessions.end(); ++it)
@@ -1776,6 +1876,10 @@ void BotLfgMgr::ReleaseResolvedFills()
         bool const waitJustEnded = !fill.WaitOver;
         if (waitJustEnded)
         {
+            // The wait is over, so nothing about it is worth remembering: a slot whose
+            // generated bot was never seated is not a block for the *next* wait this
+            // player queues (the seat it was short of is re-planned from scratch).
+            _generationGaveUp.erase(humanGuid);
             fill.WaitOver = true;
             fill.WaitEndStateNow = uint8(sLFGMgr->GetState(humanGuid));
             fill.WaitEndStateWas = uint8(sLFGMgr->GetOldState(humanGuid));
@@ -2594,8 +2698,23 @@ uint8 BotLfgMgr::GenerationClassFor(uint8 role, std::map<uint8, uint32> const& c
 
 void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32 wantTanks, uint32 wantHealers, uint32 wantDamage) const
 {
+    // `Bot.AutoLogin.Max` is the pool's cap, and the pool's own reconcile enforces
+    // it: the desired online set is the first `min(Max, enabled)` enabled bots in
+    // roster (guid) order, and everything online beyond it is logged out. A bot
+    // created now has the highest guid of the roster, so it is always one of those.
+    //
+    // It no longer *blocks* a wait. `Max` exists to bound idle pool growth, and a bot
+    // created for a waiting player is not idle: it is held online for the wait
+    // (`BotPoolMgr::SetBotHeld`, maintained by `SyncPoolHolds`) from the moment it is
+    // created until the wait releases its seat, and released to the cap afterwards, so
+    // the steady state is still `Max`. This is the fix for the deadlock roadmap item
+    // 193 measured - the wait was understood, the seat was known, and the cap refused
+    // to create it, so a real player queued as the one role the online pool lacked
+    // waited forever. All that is left of the cap here is the honest note
+    // (`GeneratingAboveCap`) the command prints.
     BotPoolStatus const pool = sBotPoolMgr->GetStatus();
     uint32 const creating = PendingGenerationCount();
+    plan.GeneratingAboveCap = pool.Max && pool.Enabled + creating >= pool.Max;
 
     // The pool's class census (`character_bot_roster` × `characters.class`), grown
     // by the classes the wait's *group* already holds: a bot is generated to even the
@@ -2618,9 +2737,28 @@ void BotLfgMgr::PlanGeneration(BotLfgFillPlan& plan, Player const* human, uint32
     // matched with the wait it was created for.
     TeamId const team = human->GetTeamId();
 
+    // A slot a bot was already created for and never got seated in: creating another
+    // one for it would grow the roster by one bot per seat timeout without ever
+    // filling the slot, so the plan reports it instead. `_generationGaveUp` is what
+    // `AdvanceGeneration` writes when a request gives up on its seat.
+    uint8 const gaveUp = [this, &plan]() -> uint8
+    {
+        std::map<ObjectGuid, uint8>::const_iterator itr = _generationGaveUp.find(plan.HumanGuid);
+        return itr == _generationGaveUp.end() ? 0 : itr->second;
+    }();
+
     {
         while (want--)
         {
+            if (gaveUp & role)
+            {
+                if (plan.GenerateBlocked.empty())
+                    plan.GenerateBlocked = Trinity::StringFormat("a bot was created for the {} slot but the fill never seated "
+                        "it (the finder refused it, or it never fitted the wait's dungeon), so this wait does not create another "
+                        "one for that slot", lfg::GetRolesString(role));
+                return;
+            }
+
             uint8 const charClass = GenerationClassFor(role, census, team);
             if (!charClass)
             {
@@ -2794,6 +2932,8 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
     // sweep re-plans every `BOT_LFG_HUMAN_RETRY_MS` while a character is being
     // created (and the command can be run twice in a row), and a second request for
     // the same slot would create a second bot for it. The requests are also what
+    // holds the created bot online beyond `Bot.AutoLogin.Max` while the fill seats it
+    // (`SyncPoolHolds`).
     std::map<uint8, uint32> inFlight;
     for (std::shared_ptr<BotLfgGeneration> const& request : _generations)
         if (request->HumanGuid == plan.HumanGuid && request->DungeonId == plan.TargetDungeonId)
@@ -2866,6 +3006,36 @@ void BotLfgMgr::ProcessGenerations()
     }
 }
 
+void BotLfgMgr::SyncPoolHolds()
+{
+    // What holds a bot online beyond `Bot.AutoLogin.Max` this sweep: a bot this
+    // manager has seated in a *wait's* queue (never the `QueueWithoutPlayer`
+    // party's own - that party is the pool's business, not a real player's wait),
+    // and one it is still creating for a wait (the request is the hold during the
+    // create -> seat window, before an assignment exists).
+    std::set<ObjectGuid> held;
+    for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
+        if (!entry.second.SelfQueue)
+            held.insert(entry.first);
+
+    for (std::shared_ptr<BotLfgGeneration> const& request : _generations)
+
+    // Release first: a bot that stopped qualifying goes back under the cap, which is
+    // what makes `Bot.AutoLogin.Max` the steady state again once no wait needs it.
+    for (ObjectGuid const& guid : _heldBots)
+        if (held.find(guid) == held.end())
+            sBotPoolMgr->SetBotHeld(guid, false);
+
+    for (ObjectGuid const& guid : held)
+        if (_heldBots.find(guid) == _heldBots.end())
+        {
+            sBotPoolMgr->SetBotHeld(guid, true);
+            TC_LOG_DEBUG("bots", "Holding bot '{}' online beyond Bot.AutoLogin.Max while it serves the wait it was seated in.", guid.ToString());
+        }
+
+    _heldBots = std::move(held);
+}
+
 bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
 {
     switch (request.Step)
@@ -2927,7 +3097,19 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             }
 
             // The roster row (roadmap item 173): the bot is a pool member exactly like
+            // one the pool created itself, so the pool keeps it online after the wait
+            // is over - within `Bot.AutoLogin.Max`, except while a wait holds it (see
+            // the hold below). That hold is the whole reason the cap can stop bounding
+            // *idle* growth without starving a real player's wait (roadmap item 193).
             sBotPoolMgr->RegisterBot(request.Creation.Guid, request.Creation.GameAccountId);
+
+            // Declare the login this manager is about to issue and hold the bot
+            // against the cap *before* the login: the pool's reconcile runs every few
+            // seconds, and a registered-but-not-yet-online bot is otherwise read as
+            // "enabled, beyond Max, no session" - it would issue a second login on top
+            // of this one, or log the bot out again with the seat it was created for.
+            sBotPoolMgr->MarkBotLoginIssued(request.Creation.Guid);
+            sBotPoolMgr->SetBotHeld(request.Creation.Guid, true);
 
             std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
             if (!sBotMgr->LoginBot(request.Creation.GameAccountId, request.Creation.BnetAccountId, email, request.Creation.Guid))
@@ -2936,6 +3118,12 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
                 return true;
             }
 
+            BotPoolStatus const pool = sBotPoolMgr->GetStatus();
+            TC_LOG_INFO("bots", "Created bot '{}' ({}) for the wait of '{}': class {} ({}), level {}, as {}, dungeon {}{}.",
+                request.Creation.GameAccountName, uint32(request.Level), lfg::GetRolesString(request.Role), request.DungeonId,
+                pool.Max && pool.Enabled > pool.Max
+                    ? Trinity::StringFormat(", held online beyond Bot.AutoLogin.Max = {} until this wait releases it", pool.Max)
+                    : std::string());
 
             request.Step = BotLfgGeneration::Phase::Online;
             return false;
@@ -2990,6 +3178,10 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
 
     if (std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid); assigned != _assignment.end())
     {
+        // The slot is covered: a give-up recorded for an earlier slot of this wait
+        // (before it was released and re-queued) does not outlive the seat that
+        // answered it.
+        _generationGaveUp.erase(request.HumanGuid);
         return true;
     }
 
@@ -3003,7 +3195,16 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
     }
 
     {
+        // Remember it, so the next plan reports the slot instead of creating a
+        // second bot for it: the bot exists and the fill simply never picked it (a
+        // dungeon it cannot queue, a gate the finder applies), and a slot retried
+        // every timeout would grow the roster without ever filling the wait. The
+        // hold the bot was created with is dropped with this request
+        // (`SyncPoolHolds`), so it goes back under `Bot.AutoLogin.Max`.
+        _generationGaveUp[request.HumanGuid] |= request.Role;
         TC_LOG_ERROR("bots", "Generated bot '{}' was not seated in the wait of '{}' (dungeon {}) within {} s; it stays a pool "
+            "member, this wait does not create another one for the {} slot, and its plan now reports that slot as blocked.",
+            lfg::GetRolesString(request.Role));
         return true;
     }
 
@@ -3088,6 +3289,12 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     _seenProposals.erase(guid);
     _staleDungeonSinceMs.erase(guid);
     _noFillReasonLogged.erase(guid);
+    _generationGaveUp.erase(guid);
+    // A bot that left the world is not a seat any more; `SyncPoolHolds` would release
+    // it on its next pass, and doing it here keeps the pool's own view current for the
+    // rest of this tick.
+    _heldBots.erase(guid);
+    sBotPoolMgr->SetBotHeld(guid, false);
 
     // A fill must not keep a name that has left, or the release would look for it.
     for (std::map<ObjectGuid, HumanFill>::iterator it = _fills.begin(); it != _fills.end(); ++it)
