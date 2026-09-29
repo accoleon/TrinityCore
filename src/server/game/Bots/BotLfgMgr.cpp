@@ -1263,7 +1263,16 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
     if (!bot->GetMap()->IsDungeon())
         return true;
 
+    // A teleport is already on the way - the roll-out's own way out, its graveyard hop inside the
+    // instance, or the run's entry. Starting a second one here is what aborted the slice's run B
+    // (`Player::TeleportTo` re-enters `Map::RemovePlayerFromMap` for a player the pending transfer
+    // had already dequeued: `Map.cpp:943 ASSERTION FAILED: remove`), and clearing its state would
+    // strand the bot wherever that transfer had got to. So it is left to the bot's own tick
+    // (`BotMgr::AcknowledgeTeleport`) and this returns false: the retry (`CheckBotsSentOut`) asks
+    // again once it has landed - and a transfer that lands the bot back *inside* the instance is
+    // answered by this function's own dungeon branch on that pass.
     if (bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return false;
 
     uint32 const mapId = bot->GetMapId();
 
@@ -1403,6 +1412,16 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         // (`LFGMgr::TeleportPlayer(player, true)`) and clears its LFG state.
         group->RemoveMember(guid, GROUP_REMOVEMETHOD_DEFAULT, ObjectGuid::Empty, why.c_str());
 
+        // A teleport the finder started - the roll-out's own way out, which the `RemoveMember`
+        // above starts - may still be in flight, and it is left alone: the socket-less session
+        // finishes it on the bot's own tick (`BotMgr::AcknowledgeTeleport` drives the
+        // suspend-token and world-port handshakes). Clearing its state is what the pre-fix code
+        // did and what stranded the five bots of the live 2026-09-29 run between maps; starting a
+        // *second* teleport while one is pending is what aborted the slice's run B -
+        // `Player::TeleportTo` re-enters `Map::RemovePlayerFromMap` for a player the pending
+        // transfer had already dequeued, and `Map.cpp:943` asserts on exactly that
+        // (`ASSERTION FAILED: remove`). Waiting is the only safe answer, and
+        // `SendBotOutOfInstance` below re-checks once the transfer has landed.
         bool const wasTeleporting = bot->GetTeleportState() != TeleportState::NotTeleporting;
 
         // The two auras of the run go with it: `LFGMgr::JoinLfg` refuses a join
@@ -1423,6 +1442,7 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         TC_LOG_INFO("bots", "Bot '{}' left the dungeon run {} ({}), without the deserter: deserter aura {} -> removed, "
             "random-dungeon cooldown {} -> removed{}. It is free to be picked by another fill.", bot->GetName(),
             gguid.ToString(), why, hadDeserter ? "yes" : "no", hadCooldown ? "yes" : "no",
+            wasTeleporting ? ", and the teleport the roll-out started is in flight - left for `BotMgr::AcknowledgeTeleport` to finish (`SendBotOutOfInstance` re-checks once it lands)"
                            : std::string());
     }
 }
