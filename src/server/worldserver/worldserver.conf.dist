@@ -5292,6 +5292,23 @@ Bot.Spec.AutoAssign = 1
 Bot.CorpseRecovery.Enabled = 1
 
 #
+#    Bot.CorpseRecovery.InDungeons
+#        Description: Whether the revive above also runs on a dungeon map. It
+#                     is the bots' open-world survival strategy - a dead
+#                     questing bot would otherwise hold its route forever - but
+#                     inside an instance it stands the dead party back up four
+#                     seconds later, so the several *simultaneously* dead
+#                     members a wipe is made of (Bot.Dungeon.WipeDeaths) almost
+#                     never exist and a run can never act on one. 0 keeps a
+#                     dead bot down for as long as it stands on a dungeon map
+#                     (the open world is unaffected); nothing in this tree then
+#                     brings it back on its own, so the run's own wipe policy
+#                     is what ends the attempt.
+#        Default:     1 - (Enabled)
+
+Bot.CorpseRecovery.InDungeons = 1
+
+#
 #    Bot.AutoRepair.Enabled
 #        Description: Keep a bot's equipment repaired. Bots have no vendor to
 #                     visit, so the repair is simulated and free: damaged items
