@@ -523,6 +523,19 @@ void BotAI::UpdateInstanceParty()
     if (UpdateCombatHazardAvoidance())
         return;
 
+    // Roadmap item 218 (R2/R3): a run in wipe recovery has already told the party
+    // to stop. The assist must not re-acquire a target - a bare `StopPartyAssist()`
+    // holds for exactly one tick, and the next tick's pick would put the whole
+    // party straight back on the pack they are dying to - and nobody may follow the
+    // puller deeper in: `BotDungeonMgr::UpdateWipe` owns the movement while the
+    // wipe lasts, and it is the *entrance* the party walks to, not the tank.
+    if (sBotDungeonMgr->IsWipeRecovery(me))
+    {
+        StopPartyAssist();
+        StopFollow();
+        return;
+    }
+
     bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
         FollowPartyAnchor();
@@ -1678,6 +1691,11 @@ void BotAI::StopFollow()
 /// it. The point is `offset` yards from the corpse, along the corpse-to-nearest-live-
 /// hostile line - the reference's "human ghost-walks to the EDGE of aggro range and
 /// rezzes there, mirror that". The bot is still a corpse here, so `NearTeleportTo` is
+/// the only way to move it (and the only one the reference uses either) - and that
+/// teleport is *finished* by `BotMgr::AcknowledgeTeleport` on the bot's own session
+/// tick, so this reports the point it asked for (`outX/Y/Z`) rather than reading the
+/// position back in the same tick. Returns true when the point moved.
+static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& outY, float& outZ)
 {
     struct ThreatCheck
     {
@@ -1736,6 +1754,10 @@ void BotAI::StopFollow()
         me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, offset, x, y, z, me->GetMapId());
 
     me->NearTeleportTo(x, y, z, me->GetOrientation());
+
+    outX = x;
+    outY = y;
+    outZ = z;
     return true;
 }
 
@@ -1769,8 +1791,13 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // first. 0 keeps the old in-place revive.
     me->CombatStop(true);
 
+    float reviveX = me->GetPositionX();
+    float reviveY = me->GetPositionY();
+    float reviveZ = me->GetPositionZ();
+
     float const reviveOffset = std::max(0.0f,
         sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
+    bool const moved = reviveOffset > 0.0f && ReviveAwayFromCamp(me, reviveOffset, reviveX, reviveY, reviveZ);
 
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();
@@ -1778,6 +1805,12 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     me->SetStandState(UNIT_STAND_STATE_STAND);
     me->GetMotionMaster()->Clear();
 
+    // The position is the point the revive puts the bot at: without the R4 move
+    // that is where it fell, and with it, the point the near teleport lands on
+    // (`BotMgr::AcknowledgeTeleport`, the same tick).
+    TC_LOG_INFO("bots", "Bot '{}' resurrected at full health (map {} at {:.1f}, {:.1f}, {:.1f}{})",
+        me->GetName(), me->GetMapId(), reviveX, reviveY, reviveZ,
+        moved ? ", away from the camp that killed it" : "");
 
     _corpseRecoveryStartMs = 0;
     sBotLootMgr->RepairEquipment(me);
