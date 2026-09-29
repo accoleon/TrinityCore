@@ -675,26 +675,106 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
     };
 
 
+    // A tank answers incoming aggro before joining an ally's chosen target - and it answers it by
+    // *coverage*: its next enemy is one that is attacking the party and that it has no threat on
+    // yet, so its threat ends up on every mob of the pull instead of on one. That is the pattern
+    // mod-playerbots' tank picker implements (`TankTargetValue.cpp`'s
+    // `FindTankTargetSmartStrategy::GetIntervalLevel`: "no aggro on it" > "in melee range" > the
+    // rest), and the 2026-09-29 Stockade run is what happens without it: the tank taunted the mob on
+    // its healer, it died, and the tank parked on whatever attacked it next while `'Furybot' has no
+    // threat on it yet` stood in the log beside the mob that killed the healer.
+    //
+    // Covered mobs fall through to the old order (healer attackers first, then every other party
+    // member, then the tank's own - its current pull must not distract it from a mob threatening the
+    // group), which is how the tank joins a fight it has already answered.
     if (sBotLfgMgr->IsPartyTank(me))
     {
+        struct Uncovered
         {
+            Unit* Target;
+            Player* Aided;
+            char const* Reason;
+            bool OnHealer;
+            float Distance;
+        };
+        Uncovered best{ nullptr, nullptr, nullptr, false, 0.0f };
+
+        auto considerUncovered = [&](Player* member, char const* reason, bool onHealer)
+        {
+            if (!member || !member->IsAlive() || member->GetMap() != me->GetMap())
                 return;
 
             for (Unit* attacker : member->getAttackers())
+            {
+                if (!IsAssistTargetInReach(attacker))
+                    continue;
+
+                // The tank already holds it - by threat or as its victim: covered.
+                if (attacker->GetThreatManager().GetThreat(me) > 0.0f || attacker->GetVictim() == me)
+                    continue;
+
+                float const distance = me->GetDistance(attacker);
+                if (!best.Target || (onHealer && !best.OnHealer)
+                    || (onHealer == best.OnHealer && distance < best.Distance))
+                    best = Uncovered{ attacker, member, reason, onHealer, distance };
+            }
         };
 
         for (GroupReference const& reference : group->GetMembers())
         {
             Player* const member = reference.GetSource();
             if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
+                considerUncovered(member, "it is attacking the party healer and no tank holds it yet", true);
         }
 
         for (GroupReference const& reference : group->GetMembers())
         {
             Player* const member = reference.GetSource();
             if (IsPartyMate(member) && !sBotRotationMgr->IsPartyHealer(member))
+                considerUncovered(member, "it is attacking a party member and no tank holds it yet", false);
         }
 
+        considerUncovered(me, "it is attacking the tank itself and no tank holds it yet", false);
+
+        if (best.Target)
+        {
+            pick.Target = best.Target;
+            pick.Aided = best.Aided;
+            pick.Reason = best.Reason;
+        }
+        else
+        {
+            auto considerAttacker = [&](Player* member, char const* reason)
+            {
+                if (pick.Target || !member || !member->IsAlive() || member->GetMap() != me->GetMap())
+                    return;
+
+                for (Unit* attacker : member->getAttackers())
+                    if (IsAssistTargetInReach(attacker))
+                    {
+                        pick.Target = attacker;
+                        pick.Aided = member;
+                        pick.Reason = reason;
+                        return;
+                    }
+            };
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
+                    considerAttacker(member, "it is attacking the party healer");
+            }
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (IsPartyMate(member) && !sBotRotationMgr->IsPartyHealer(member))
+                    considerAttacker(member, "it is attacking a party member");
+            }
+
+            considerAttacker(me, "it is attacking the tank itself");
+        }
     }
 
     // For every other party role, retain the existing victim-first assist order.
@@ -789,6 +869,8 @@ Player* BotAI::ResolveThreatReference(Unit* target)
     {
         Player* const member = reference.GetSource();
         if (!IsPartyFighter(member))
+            continue;
+        if (sBotRotationMgr->IsPartyHealer(member))
             continue;
 
         float const memberThreat = threat.GetThreat(member);
@@ -1074,6 +1156,18 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
             return sBotRotationMgr->IsPartyHealer(victim) ? 2 : 1;
         };
 
+        // Coverage outranks the peel order for a tank: an enemy it holds nothing on is the one its
+        // threat is missing from, whatever the mob it is on is doing (the same interval order the
+        // pick uses - mod-playerbots' `FindTankTargetSmartStrategy`), so the switch cannot be left
+        // to `peelPriority` alone.
+        auto uncoveredForMe = [&](Unit* enemy)
+        {
+            return enemy && enemy->GetThreatManager().GetThreat(me) <= 0.0f && enemy->GetVictim() != me;
+        };
+        bool const betterCoverage = pick.Target && target && uncoveredForMe(pick.Target) && !uncoveredForMe(target);
+
+        if (pick.Target && (!target || betterCoverage
+            || (pick.Target != target && peelPriority(pick.Target) > peelPriority(target))))
         {
             StopPartyAssist();
             target = pick.Target;
