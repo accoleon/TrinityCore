@@ -3221,7 +3221,20 @@ class spell_sha_voltaic_blaze : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::ApplyFlameShock, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        // Effect 0 of 470057 is a Dummy in the client's SpellEffect.db2 (the
+        // tooltip's "Effect #1: Dummy, 10 yd radius, server-side script") - the
+        // Flame Shock application is scripted, not an effect of its own. Bound to
+        // `SPELL_EFFECT_SCHOOL_DAMAGE` the effect mask never matched and the core
+        // said so at startup, so this handler never ran and casting Voltaic Blaze
+        // applied no Flame Shock at all:
+        //   Spell `470057` Effect `Index: EFFECT_0, Effect: SPELL_EFFECT_2` of
+        //   script `spell_sha_voltaic_blaze` did not match dbc effect data -
+        //   handler bound to hook `OnEffectHitTarget` of SpellScript won't be
+        //   executed
+        // Effect 1 is the Dummy whose value is the Maelstrom Weapon stack count
+        // (tooltip: "Generates 1 stack of Maelstrom Weapon"), so its school
+        // damage sibling was the wrong type for effect 0 and the right one here.
+        OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::ApplyFlameShock, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::EnergizeMaelstrom, EFFECT_1, SPELL_EFFECT_DUMMY);
     }
 };
