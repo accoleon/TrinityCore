@@ -163,6 +163,11 @@ BotDungeonMgr* BotDungeonMgr::instance()
     return &instance;
 }
 
+bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
+{
+    return !group.IsEmpty() && _runs.find(group) != _runs.end();
+}
+
 bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 {
     if (!bot || !bot->IsInWorld())

@@ -107,6 +107,15 @@ public:
     /// map it stands on being that group's own dungeon.
     bool IsDrivingRun(Player* bot) const;
 
+    /// Whether `group` is a run this manager is driving right now - the question
+    /// the LFG sweep asks before it calls a party an abandoned, persisted run.
+    /// A group this process drives is not abandoned whatever its `lfg_data` row
+    /// says: the all-bot self-queue forms its own run, a reused LFG-group guid can
+    /// still carry a stale `IsRestoredFromDB` claim, and a party that pauses to
+    /// gather stands still for longer than `Bot.Dungeon.StuckSeconds` without
+    /// being abandoned at all.
+    bool IsDrivingGroup(ObjectGuid group) const;
+
     /// The bot the party's march follows in `bot`'s run: the run's puller (the
     /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
     /// puller (it follows nobody - it is the one that walks), or when the party
