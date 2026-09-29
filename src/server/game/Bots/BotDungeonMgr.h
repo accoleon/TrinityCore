@@ -277,6 +277,21 @@ private:
     /// which case the tick's pull is skipped.
     bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
 
+    /// Announce \a step to the party: hand every tactic line of its order to the
+    /// members holding the role it is addressed to - the line is logged *as that
+    /// bot*, with the mechanic the framework implements for it named when there
+    /// is one (a front arc, a spread, a ground effect) - and kept in
+    /// `run.MemberTips` so the run's state says what each role was told. With
+    /// `Bot.Dungeon.GuideChat` on, the step's own guide line is said to the party
+    /// by \a voice (the puller, i.e. the tank) and each tactic line by the first
+    /// member holding its role, so a human in the group is guided through the
+    /// instance in chat. Called once per step order.
+    void AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice);
+
+    /// Say one guide line to \a group's chat as \a speaker (party, or raid in a
+    /// raid group), and log it - the headless stacks have no chat frame to read
+    /// it from. \a role is the tactic's own role tag, empty for a step's line.
+    void GuideChat(Group* group, Player* speaker, uint32 order, std::string const& role, std::string const& text);
 
     /// The pack of the step's own target: the nearest living creature of the
     /// entry the step names, plus the cluster around it. Returns nullptr when the

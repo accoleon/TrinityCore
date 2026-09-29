@@ -519,6 +519,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.Role            = f[18].IsNull() ? std::string() : f[18].GetString();
             step.Tip             = f[19].IsNull() ? std::string() : f[19].GetString();
             step.OutcomeId       = f[20].IsNull() ? 0u : f[20].GetUInt32();
+            step.GuideText       = f[21].IsNull() ? std::string() : f[21].GetString();
 
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect

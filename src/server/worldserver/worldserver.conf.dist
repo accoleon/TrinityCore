@@ -5551,6 +5551,19 @@ Bot.ChromieTime.Expansion = "df"
 #        watchdog off.
 #        Default:     60
 #
+#    Bot.Dungeon.GuideChat
+#        Whether a guided run *speaks* the compiled guide to the party's chat: the
+#        bot tank (the run's puller, its march anchor) says the step's own guide
+#        line - the compiler's `guide_text`, the guide's words with its directives
+#        stripped - and each tactic line is said by the first member holding the
+#        role it is addressed to (a `TANK`/`HEALER`/`DAMAGE` line, or the tank for
+#        a general or `EVERYONE` one). One speaker per role: three damage bots
+#        repeating the same tactic line is noise, not guidance. This is what lets
+#        a real player grouped with bots (an LFG fill) read the guide they are
+#        running through. It is party chat, or raid chat in a raid group, and
+#        chat only: the run's own behaviour does not change with it.
+#        Default:     1
+#
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
@@ -5565,6 +5578,7 @@ Bot.Dungeon.LootSeconds = 4
 Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
 Bot.Dungeon.GuideWalkTimeoutSeconds = 60
+Bot.Dungeon.GuideChat = 1
 
 
 Bot.AutoRepair.Enabled = 1
