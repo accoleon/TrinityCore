@@ -374,9 +374,16 @@ void BotPoolMgr::Reconcile()
         // idle. Its hold is what the fill drops when the wait releases the seat, so
         // the surplus (and the park) return by themselves.
         //
+        // `index` keeps counting the *enabled* rows only, exactly as before. A held
+        // parked row is an addition to the desired set, not a member of it: it must
+        // neither push an enabled member past `TargetOnline()` (the `else` branch
+        // would log that member out) nor let a fresh *idle* enabled bot come up -
+        // bounding idle growth is what `Max` is for.
         if (!entry.Enabled && !held)
             continue;
 
+        bool const enabledInSet = entry.Enabled && index++ < target;
+        bool const withinCap = enabledInSet || held;
 
         if (withinCap)
         {

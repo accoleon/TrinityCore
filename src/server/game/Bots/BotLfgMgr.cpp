@@ -1631,6 +1631,9 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
     if (!proposalId || !sBotMgr->IsBotLoggedIn(guid))
         return;
 
+    TC_LOG_DEBUG("bots", "The finder sent LFG proposal {} to bot '{}'; the answer is deferred to the bot's own tick.",
+        proposalId, guid.ToString());
+
     // Never answered here: this runs inside `LFGMgr::Update`'s proposal iteration,
     // where the proposals table must not be touched. Recording the sighting is what
     // the per-bot poll used to do one tick later, so the answer's stagger
@@ -3613,6 +3616,9 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
         // answered it.
         _generationGaveUp.erase(request.HumanGuid);
         _reuseTried.erase(request.HumanGuid);
+        TC_LOG_INFO("bots", "{} bot '{}' is seated in the wait of '{}': dungeon {} as {}.",
+            request.ExistingGuid.IsEmpty() ? "Generated" : "Reused", request.Name, request.HumanName,
+            assigned->second.DungeonId, lfg::GetRolesString(assigned->second.Role));
         return true;
     }
 
