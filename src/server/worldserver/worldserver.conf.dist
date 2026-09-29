@@ -5577,6 +5577,68 @@ Bot.ChromieTime.Expansion = "df"
 #        chat only: the run's own behaviour does not change with it.
 #        Default:     1
 #
+#    Bot.Dungeon.WipeDeaths
+#        Roadmap item 218, the run's *wipe* policy. How many members of a run may
+#        be dead on the run's own map at once before the run treats it as a wipe
+#        and stops feeding the fight. The reference counts the *live* roster and
+#        scales the threshold with the group's size (`dead on this map >=
+#        max(3, members / 2)` above five members, `>= 3` at or below), so a
+#        levelling dungeon is unchanged while a raid only flags a wipe when half
+#        of it is down; this key is that threshold for a group of five or fewer,
+#        and the reference's own scaling applies above it. During an encounter in
+#        progress a wipe *disengages* (the party stops attacking - a bot that
+#        keeps swinging at a boss that has already killed three of five is only
+#        feeding it); with no encounter in progress it *regroups* at the run's own
+#        entrance (the position the party was first seen at on that map) so the
+#        corpses come back and re-form the party instead of trickling into the
+#        camp one at a time. The wipe is latched: it opens when the count crosses
+#        the threshold and closes only when nobody is down any more *and* the
+#        party is back at the entrance, because a bot's corpse recovery brings it
+#        back in Bot.CorpseRecovery's 4 s and a single tick's count would flicker
+#        off before anyone could act on it. 0 turns the policy off (the control:
+#        the party fights on whatever the count is).
+#        Default:     3
+#
+#    Bot.Dungeon.WipeRegroupRadius
+#        How close to the run's entrance a member has to be for the wipe's
+#        regroup to count as arrived, in yards. The arrival radius of the retreat
+#        move (the reference's own hardcoded 10 yd). 0 sends the party to the
+#        entrance point itself.
+#        Default:     10
+#
+#    Bot.Dungeon.WipeRecoverySeconds
+#        The bound on a wipe: how long one wipe may hold the run regrouping
+#        before the run stops regrouping and *ends* instead (the ending phase's
+#        own path - every member leaves the finder group and is returned out of
+#        the instance, with the run's summary line). The reference's own wait for
+#        a group resurrection (its `kGroupRezWaitMs`). Without a bound a wipe
+#        whose party can never re-form - a member that cannot reach the entrance,
+#        a corpse that keeps dying on the way - holds the run for ever. 0 means
+#        no bound.
+#
+#    Bot.Dungeon.WipeMaxRecoveries
+#        How many wipes one run may take before it stands down rather than
+#        regrouping again, i.e. the third wipe of a run ends it at 2. This is the
+#        instance-shaped answer to the reference's death-spiral escape: its
+#        spirit-resurrection escape is *instance-excluded by its own design* ("in
+#        a group or instance the bot must follow the normal corpse-run /
+#        battle-rez / instance-regroup flow"), so the only spiral the framework
+#        can break inside an instance is the run itself. The party leaves, and
+#        the run's summary says so. 0 means unlimited.
+#        Default:     2
+#
+#    Bot.Dungeon.WipeReviveOffsetYards
+#        How far from a corpse's own camp a bot is brought back, in yards, when a
+#        live hostile stands within 20 yd of the point it died at. A bot that
+#        revives at full health in the middle of the pack that killed it is
+#        re-aggroed the tick it stands up and dies there again - the same two
+#        coordinates, forever. The revive point is moved this far along the
+#        corpse-to-threat line (the reference's `dead:reclaim_offset_from_camp`:
+#        "a human ghost-walks to the EDGE of aggro range and rezzes there, mirror
+#        that"). It applies to every corpse recovery, in or out of an instance. 0
+#        revives exactly where the bot fell (the old behaviour).
+#        Default:     30
+#
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
@@ -5594,6 +5656,10 @@ Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
 Bot.Dungeon.GuideWalkTimeoutSeconds = 60
 Bot.Dungeon.GuideChat = 1
+Bot.Dungeon.WipeDeaths = 3
+Bot.Dungeon.WipeRegroupRadius = 10
+Bot.Dungeon.WipeMaxRecoveries = 2
+Bot.Dungeon.WipeReviveOffsetYards = 30
 
 
 Bot.AutoRepair.Enabled = 1

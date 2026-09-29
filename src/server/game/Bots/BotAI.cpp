@@ -27,9 +27,11 @@
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
+#include "CellImpl.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "AbstractFollower.h"
+#include "GridNotifiersImpl.h"
 #include "Group.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -71,6 +73,18 @@ namespace
     // How long a bot stays dead before it is resurrected. Short, because a bot
     // has nobody to run back to its corpse; it simply comes back and resumes.
     constexpr uint32 BOT_CORPSE_RECOVERY_DELAY_MS = 4000;
+
+    // Roadmap item 218 (R4), Voidspark's `dead:reclaim_offset_from_camp`: a bot
+    // that comes back at full health *inside* the pack that just killed it is
+    // re-aggroed on the tick it stands up and dies again - its own comment names
+    // the live signature ("Zorinus, 5 deaths at the same spot"), and our Stockade
+    // runs show the same one (deaths 2-7 of a single engagement at the same two
+    // coordinates to 0.1 yd). A *live hostile* this close to the corpse moves the
+    // revive point `Bot.Dungeon.WipeReviveOffsetYards` further along the
+    // corpse-to-threat line, so the bot stands up outside the camp instead of in
+    // it. A dead or pacified creature is not a reason to move.
+    constexpr float BOT_WIPE_REVIVE_THREAT_YARDS = 20.0f;
+    constexpr float BOT_WIPE_REVIVE_OFFSET_YARDS = 30.0f;
 
     // Roadmap item 87: how far from the party's anchor the assist may still hold
     // an enemy. A mob that flees past this is dropped instead of followed, so an
@@ -1660,6 +1674,71 @@ void BotAI::StopFollow()
     }
 }
 
+/// Roadmap item 218 (R4): move a corpse's revive point out of the camp that killed
+/// it. The point is `offset` yards from the corpse, along the corpse-to-nearest-live-
+/// hostile line - the reference's "human ghost-walks to the EDGE of aggro range and
+/// rezzes there, mirror that". The bot is still a corpse here, so `NearTeleportTo` is
+{
+    struct ThreatCheck
+    {
+        Player* Bot;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            return creature && creature->IsAlive() && Bot->IsValidAttackTarget(creature);
+        }
+    } check{ me };
+
+    std::vector<Unit*> nearby;
+    Trinity::UnitListSearcher searcher(me->GetPhaseShift(), nearby, check);
+    Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), searcher,
+        BOT_WIPE_REVIVE_THREAT_YARDS);
+
+    Creature* nearest = nullptr;
+    float nearestDistance = 0.0f;
+    for (Unit* unit : nearby)
+    {
+        Creature* const creature = unit->ToCreature();
+        float const distance = me->GetDistance(creature);
+        if (!nearest || distance < nearestDistance)
+        {
+            nearest = creature;
+            nearestDistance = distance;
+        }
+    }
+
+    if (!nearest)
+        return false;
+
+    float dx = me->GetPositionX() - nearest->GetPositionX();
+    float dy = me->GetPositionY() - nearest->GetPositionY();
+    float const length = std::sqrt(dx * dx + dy * dy);
+    if (length < 0.01f)
+    {
+        // The corpse and the threat share a point (an AoE that killed it in melee):
+        // any direction is as good as another, and one has to be picked.
+        dx = 1.0f;
+        dy = 0.0f;
+    }
+    else
+    {
+        dx /= length;
+        dy /= length;
+    }
+
+    float const x = me->GetPositionX() + dx * offset;
+    float const y = me->GetPositionY() + dy * offset;
+    float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, MAX_HEIGHT);
+    float const z = std::isfinite(height) && height > -10000.0f ? height : me->GetPositionZ();
+
+    TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd to ({:.1f}, {:.1f}, {:.1f}) map {} (Bot.Dungeon.WipeReviveOffsetYards)",
+        me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, offset, x, y, z, me->GetMapId());
+
+    me->NearTeleportTo(x, y, z, me->GetOrientation());
+    return true;
+}
+
 bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 {
     if (me->IsAlive() && !me->HasPlayerFlag(PLAYER_FLAGS_GHOST))
@@ -1683,7 +1762,16 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
 
     // Come back at full health, clear the corpse and the ghost flag, drop
     // combat and reset movement so the next behaviour tick starts clean.
+    // Roadmap item 218 (R4): *where* it comes back is part of that - a revive
+    // inside the camp that killed the bot re-aggroes on the tick it stands up
+    // (the same-two-coordinates death loop), so a live hostile within
+    // BOT_WIPE_REVIVE_THREAT_YARDS of the corpse moves the point away from it
+    // first. 0 keeps the old in-place revive.
     me->CombatStop(true);
+
+    float const reviveOffset = std::max(0.0f,
+        sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeReviveOffsetYards", BOT_WIPE_REVIVE_OFFSET_YARDS));
+
     me->ResurrectPlayer(1.0f);
     me->SpawnCorpseBones();
     me->RemovePlayerFlag(PLAYER_FLAGS_GHOST);
