@@ -115,6 +115,15 @@ namespace
     // threat hold uses below.
     constexpr uint32 BOT_COMBAT_POSTURE_RELOG_MS = 10000;
 
+    // ... and how often a ranged stand-off that the enemy has walked *inside* is
+    // re-issued. The band is a chase range, and a chase generator owns the movement
+    // slot until something replaces it - it does not re-read its range when the
+    // enemy closes, so a band only ever issued while no chase is active can never
+    // be re-established (the live "healer in melee": `fights 'Vicious Thug' from
+    // range (24.0-30.0 yd): 0.5 yd`). Re-issuing is throttled rather than per tick
+    // so the bot is not replanning its way out while it is already walking.
+    constexpr uint32 BOT_COMBAT_BAND_RETRY_MS = 1000;
+
     // ... and how often a *held* swing says so again. The hold is deliberate - a
     // dps rides the tank's threat line and stops swinging - but the rotation has
     // no "nothing castable, so auto-attack" fallback, so a held bot with every
@@ -1209,7 +1218,23 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         ChaseAngle const bearing(slot.Angle, float(M_PI_4));
 
         float const range = me->GetDistance(target);
+
+        // The band a chase generator holds is not re-read: the bot stops where the
+        // band says, and when the enemy closes to melee the generator is still the
+        // active one (`chasing` stays true), so a band that is only ever issued
+        // while *not* chasing can never be re-established - a ranged bot whose mob
+        // walks onto it stands in melee for the rest of the fight while its own
+        // posture line says it fights from 24-30 yd (live: `Bot 'Hadrian' fights
+        // 'Vicious Thug' from range (24.0-30.0 yd): 0.5 yd, threat 2646.9`, the
+        // healer of a Stockade run eating a pack's melee). Too far is the
+        // installed chase's own job; too close is re-issued, throttled.
+        bool const tooClose = range < minRange;
+        uint32 const nowMs = getMSTime();
+        if ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing))
+        {
             motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
+            _nextBandRetryMs = nowMs + BOT_COMBAT_BAND_RETRY_MS;
+        }
     }
 
     // Say where it stands, on a change of posture and then every
