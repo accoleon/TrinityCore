@@ -178,6 +178,10 @@ private:
         /// Every member's alive flag at its last observed tick: death is a
         /// transition, and it is observed from whoever is still alive.
         std::map<ObjectGuid, bool> Alive;
+        /// When each member was last seen dead, so the next pull waits its corpse
+        /// recovery out - and only that (`BOT_DUNGEON_RECOVERY_HOLD_MS`). Written on the
+        /// death transition, erased the tick the member is alive again.
+        std::map<ObjectGuid, uint32> RecoveringSinceMs;
         /// True/False = what the last cohesion line said, -1 = nothing said yet.
         int8 Gathered = -1;
         uint32 CohesionLogMs = 0;
@@ -357,6 +361,7 @@ private:
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
+        uint32& outNear, uint32& outMembers, bool& outRecovering) const;
 
     /// One line per cohesion transition - "gathered" / "strung out" - with the
     /// distances, so "the party stays together" is readable from the log.
