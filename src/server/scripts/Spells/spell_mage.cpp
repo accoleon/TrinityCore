@@ -123,8 +123,60 @@ enum MageSpells
     SPELL_MAGE_CHAIN_REACTION                    = 278310,
     SPELL_MAGE_TOUCH_OF_THE_MAGI_EXPLODE         = 210833,
     SPELL_MAGE_WILDFIRE_TALENT                   = 383489,
-    SPELL_MAGE_WINTERS_CHILL                     = 228358
+    SPELL_MAGE_WINTERS_CHILL                     = 228358,
+
+    // Frost: the Icicles / Freezing / Shatter family (see the section at the end
+    // of this file). Every id was read out of this build's own client data
+    // (`dev-tools/wowdb2`: SpellEffect / SpellAuraOptions / SpellMisc), not
+    // copied from the 12.1 port they are modelled on.
+    SPELL_MAGE_FREEZING                          = 1221389,
+    SPELL_MAGE_FROSTBOLT                         = 116,
+    SPELL_MAGE_FROSTBOLT_DAMAGE                  = 228597,
+    SPELL_MAGE_FROSTFIRE_BOLT                    = 431044,
+    SPELL_MAGE_GLACIAL_SPIKE                     = 199786,
+    SPELL_MAGE_GLACIAL_SPIKE_DAMAGE              = 228600,
+    SPELL_MAGE_ICICLES                           = 1246832,
+    SPELL_MAGE_ICICLES_STACKS                    = 205473,
+    SPELL_MAGE_ICICLES_TRANSFORM                 = 1222865,
+    SPELL_MAGE_MASTERY_FREEZE_SHATTER            = 1246752,
+    SPELL_MAGE_SHATTER                           = 1246769,
+    SPELL_MAGE_SHATTER_DAMAGE                    = 1246949
 };
+
+// --- Frost: the mastery's two bonuses (roadmap item 2, stage D) -------------
+//
+// `Mastery: Freeze and Shatter` (1246752) is granted by the specialization
+// itself (`ChrSpecialization.db2` 64 → `MasterySpellID1` 1246752), so its
+// amounts *are* the bot's mastery in percent: EFFECT_0 is the Freeze bonus
+// (frost damage against a frozen/chilled victim) and EFFECT_1 the Shatter bonus
+// (the damage Ice Lance's stacks pay out). Both are read as percentages and
+// applied by the scripts below - a character with no mastery rating carries the
+// aura with amount 0, which is why the helpers return 0 rather than failing.
+static constexpr uint8 ICICLES_MAX_STACKS = 5;
+
+// Freezing stacks one Ice Lance pays for. The spell shatters what is on the
+// victim; one `Fingers of Frost` charge pays for four of the same, which is why
+// the two paths share the number.
+static constexpr uint8 ICE_LANCE_SHATTER_STACKS = 4;
+
+// Freezing stacks one Glacial Spike leaves behind.
+static constexpr uint8 GLACIAL_SPIKE_FREEZING_STACKS = 3;
+
+static float GetMasteryFreezeBonus(Unit const* caster)
+{
+    if (AuraEffect const* mastery = caster->GetAuraEffect(SPELL_MAGE_MASTERY_FREEZE_SHATTER, EFFECT_0))
+        return mastery->GetAmount();
+
+    return 0.0f;
+}
+
+static float GetMasteryShatterBonus(Unit const* caster)
+{
+    if (AuraEffect const* mastery = caster->GetAuraEffect(SPELL_MAGE_MASTERY_FREEZE_SHATTER, EFFECT_1))
+        return mastery->GetAmount();
+
+    return 0.0f;
+}
 
 // 110909 - Alter Time Aura
 // 342246 - Alter Time Aura
@@ -956,22 +1008,39 @@ class spell_mage_flurry : public SpellScript
     }
 };
 
-// 228354 - Flurry (damage)
+// 228354 - Flurry missile (damage)
+//
+// EFFECT_0 is the missile's school damage; the client data has no effect 1, so
+// the binding this handler used to carry (`EFFECT_1`) never ran - Flurry left no
+// Winter's Chill, and the core said so at boot ("did not match dbc effect data"),
+// the same defect class stage B fixed in the shaman script. It is also where the
+// mastery's Freeze half belongs: the missiles are frost damage on a victim the
+// spec already chilled.
 class spell_mage_flurry_damage : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_MAGE_WINTERS_CHILL });
+        return ValidateSpellInfo({ SPELL_MAGE_WINTERS_CHILL, SPELL_MAGE_FREEZING, SPELL_MAGE_SHATTER });
     }
 
-    void HandleDamage(SpellEffIndex /*effIndex*/) const
+    void HandleDamage(SpellEffIndex /*effIndex*/)
     {
-        GetCaster()->CastSpell(GetHitUnit(), SPELL_MAGE_WINTERS_CHILL, true);
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+
+        caster->CastSpell(target, SPELL_MAGE_WINTERS_CHILL, TRIGGERED_FULL_MASK);
+
+        // Under the Shatter passive the missiles are the combo's second Freezing
+        // source (the first is Frostbolt), which is what Ice Lance shatters.
+        if (caster->HasAura(SPELL_MAGE_SHATTER))
+            caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+
+        }
     }
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_mage_flurry_damage::HandleDamage, EFFECT_1, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_mage_flurry_damage::HandleDamage, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
 
@@ -992,6 +1061,48 @@ class spell_mage_frostbolt : public SpellScript
     void Register() override
     {
         OnHit += SpellHitFn(spell_mage_frostbolt::HandleChilled);
+    }
+};
+
+// 199786 - Glacial Spike (roadmap item 2, stage C)
+//
+// The button only exists while the Icicles transform is up, and the client data
+// gives it nothing but a DUMMY effect: the damage (228600) and the Freezing the
+// spender leaves behind are the server's job. Bound to the real effect 0
+// (DUMMY), the same way stage B had to bind Voltaic Blaze's Flame Shock
+// application to its actual effect - binding a `SPELL_EFFECT_SCHOOL_DAMAGE`
+// this spell does not have is the one mistake that silences a handler.
+class spell_mage_glacial_spike : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_GLACIAL_SPIKE_DAMAGE, SPELL_MAGE_FREEZING, SPELL_MAGE_ICICLES_TRANSFORM });
+    }
+
+    void HandleSpike(SpellEffIndex /*effIndex*/) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+
+        caster->CastSpell(target, SPELL_MAGE_GLACIAL_SPIKE_DAMAGE, TRIGGERED_FULL_MASK);
+
+        for (uint8 stack = 0; stack < GLACIAL_SPIKE_FREEZING_STACKS; ++stack)
+            caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+    }
+
+    // The five Icicles are spent by the cast, so the action-bar override that
+    // made this button castable goes with them (the icicles then build again
+    // from zero; the passive's next tick starts a fresh stack).
+    void HandleAfterCast() const
+    {
+        if (Player* player = GetCaster()->ToPlayer())
+            player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_TRANSFORM);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_mage_glacial_spike::HandleSpike, EFFECT_0, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_mage_glacial_spike::HandleAfterCast);
     }
 };
 
@@ -1283,9 +1394,95 @@ class spell_mage_ice_lance_damage : public SpellScript
         }
     }
 
+    // Freezing is the 12.1 Frost ladder (roadmap item 2, stage D): the Shatter
+    // passive (1246769), Flurry's missiles and Glacial Spike stack it on the
+    // victim, and the Ice Lance shatters what is there - one 1246949 hit per
+    void HandleFreezingShatter(SpellEffIndex /*effIndex*/)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+
+        // The cleave companions carry their target index in EFFECT_1's base
+        // points (the 30455 script puts it there); they take the reduced damage
+        // but shatter nothing - only the primary hit spends stacks.
+        if (GetSpellValue()->EffectBasePoints[EFFECT_1] != 0)
+            return;
+
+        uint8 stacks = 0;
+        {
+            // A Fingers of Frost charge pays for Ice Lance's four stacks without
+            // touching the Freezing the victim is carrying.
+
+            stacks = ICE_LANCE_SHATTER_STACKS;
+        }
+        else if (Aura* freezing = target->GetAura(SPELL_MAGE_FREEZING, caster->GetGUID()))
+        {
+            stacks = uint8(std::min<int32>(freezing->GetStackAmount(), ICE_LANCE_SHATTER_STACKS));
+
+            if (stacks >= freezing->GetStackAmount())
+                target->RemoveAurasDueToSpell(SPELL_MAGE_FREEZING, caster->GetGUID());
+            else
+                freezing->ModStackAmount(-int32(stacks));
+        }
+
+        if (!stacks)
+            return;
+
+
+        for (uint8 stack = 0; stack < stacks; ++stack)
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_mage_ice_lance_damage::ApplyDamageMultiplier, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnEffectHitTarget += SpellEffectFn(spell_mage_ice_lance_damage::HandleFreezingShatter, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
+// 1246832 - Icicles (roadmap item 2, stage C)
+//
+// The Frost talent's passive is the whole icicle generator: its periodic tick
+// (EFFECT_0 is a PERIODIC_DUMMY, every 6 s) is what stacks 205473 - the client
+// data carries no chain from either spell to the other. At five stacks the
+// client swaps the Frostbolt button for Glacial Spike, which is what 1222865 is
+// (aura 332, the action-bar override, pointing at 199786) and what the ladder's
+// Glacial Spike row is gated on, so the stack aura is *consumed* as the
+// transform takes over - the shape of the 12.1 port this is modelled on.
+class spell_mage_icicles : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_ICICLES_STACKS, SPELL_MAGE_ICICLES_TRANSFORM, SPELL_MAGE_GLACIAL_SPIKE });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || !player->IsInCombat())
+            return;
+
+        Aura* icicles = player->GetAura(SPELL_MAGE_ICICLES_STACKS);
+        uint8 stacks = icicles ? icicles->GetStackAmount() : 0;
+
+        if (stacks < ICICLES_MAX_STACKS)
+        {
+            if (icicles)
+                icicles->ModStackAmount(1);
+            else
+                player->CastSpell(player, SPELL_MAGE_ICICLES_STACKS, TRIGGERED_FULL_MASK);
+
+            ++stacks;
+        }
+
+        {
+            player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_STACKS);
+            player->CastSpell(player, SPELL_MAGE_ICICLES_TRANSFORM, TRIGGERED_FULL_MASK);
+        }
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_mage_icicles::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -1953,6 +2150,48 @@ class spell_mage_scorch : public SpellScript
     }
 };
 
+// 1246769 - Shatter (roadmap item 2, stage D)
+//
+// The specialization's own passive (`SpecializationSpells` carries it for spec
+// 64, so every frost mage has it) and the whole of the client data for it is
+// `ProcTypeMask` 0x10000 = `PROC_FLAG_DEAL_HARMFUL_SPELL`: a Frostbolt that
+// lands leaves one Freezing stack, which is what Ice Lance shatters. The
+// default proc action is suppressed - the aura deals no damage of its own - and
+// the whitelist is also what keeps the Shatter damage this same ladder casts
+// from proc'ing Freezing back onto the victim.
+class spell_mage_shatter : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_MAGE_FREEZING, SPELL_MAGE_FROSTBOLT, SPELL_MAGE_FROSTBOLT_DAMAGE, SPELL_MAGE_FROSTFIRE_BOLT });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo) const
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        return spellInfo->Id == SPELL_MAGE_FROSTBOLT
+            || spellInfo->Id == SPELL_MAGE_FROSTBOLT_DAMAGE
+            || spellInfo->Id == SPELL_MAGE_FROSTFIRE_BOLT;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        if (Unit* target = eventInfo.GetActionTarget())
+            GetTarget()->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_mage_shatter::CheckProc);
+        OnProc += AuraProcFn(spell_mage_shatter::HandleProc);
+    }
+};
+
 // 451875 - Spontaneous Combustion (attached to 190319 - Combustion)
 class spell_mage_spontaneous_combustion : public SpellScript
 {
@@ -2152,6 +2391,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_flurry);
     RegisterSpellScript(spell_mage_flurry_damage);
     RegisterSpellScript(spell_mage_frostbolt);
+    RegisterSpellScript(spell_mage_glacial_spike);
     RegisterSpellScript(spell_mage_heat_shimmer);
     RegisterSpellScript(spell_mage_heat_shimmer_remove);
     RegisterSpellScript(spell_mage_hot_streak);
@@ -2161,6 +2401,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellScript(spell_mage_ice_block);
     RegisterSpellScript(spell_mage_ice_lance);
     RegisterSpellScript(spell_mage_ice_lance_damage);
+    RegisterSpellScript(spell_mage_icicles);
     RegisterSpellScript(spell_mage_ignite);
     RegisterSpellScript(spell_mage_ignition_burst);
     RegisterSpellScript(spell_mage_imp_mana_gems);
@@ -2183,6 +2424,7 @@ void AddSC_mage_spell_scripts()
     RegisterSpellAndAuraScriptPair(spell_mage_ring_of_frost_freeze, spell_mage_ring_of_frost_freeze_AuraScript);
     RegisterSpellScript(spell_mage_scald);
     RegisterSpellScript(spell_mage_scorch);
+    RegisterSpellScript(spell_mage_shatter);
     RegisterSpellScript(spell_mage_spontaneous_combustion);
     RegisterSpellScript(spell_mage_supernova);
     RegisterSpellScript(spell_mage_tempest_barrier);
