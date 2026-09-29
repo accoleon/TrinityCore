@@ -5659,6 +5659,33 @@ Bot.ChromieTime.Expansion = "df"
 #        chat only: the run's own behaviour does not change with it.
 #        Default:     1
 #
+#    Bot.Dungeon.KillBookRadius
+#        Roadmap items 205/210, the run's *kill book*. How far from the run's
+#        march anchor (its puller, or the human in the party) the run observes
+#        what the party is fighting, in yards. Every fightable creature seen there
+#        is recorded once and credited when its corpse appears - the run's kill
+#        book is the map-wide set of what the *party* killed, not the pack the
+#        puller committed to. That is the point: an LFG party's assist picks its
+#        own targets, and a boss it picked up used to die uncounted (`kill 8 of
+#        the run` while 9+ creatures died, with no `killed '<name>'` line for the
+#        fight that ended the dungeon). The default is the pull's own reach, so
+#        the book sees at least everything a pull could have committed. 0 turns
+#        the book off, which restores the pack-scoped credit (the control arm).
+#        Default:     60
+#
+#    Bot.Dungeon.CompletionGraceSeconds
+#        How long a run keeps clearing *after* the finder's own completion signal
+#        (the final encounter's killing blow flips every member to
+#        `FINISHED_DUNGEON`) before it leaves without a full clear. The run's
+#        completion is its own decision - a full clear of the map's boss
+#        encounters minus the ones the instance script summons
+#        (`world.instance_event_summoned`) - and the finder's flip is no longer
+#        the trigger, so a boss the party cannot reach would otherwise hold the
+#        instance for ever. With the grace spent the run leaves anyway, names the
+#        encounters it could not finish in its summary, and says it was not a full
+#        clear. 0 disables the bound (hold until the full clear).
+#        Default:     300
+#
 #    Bot.Dungeon.WipeDeaths
 #        Roadmap item 218, the run's *wipe* policy. How many members of a run may
 #        be dead on the run's own map at once before the run treats it as a wipe
@@ -5738,6 +5765,8 @@ Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
 Bot.Dungeon.GuideWalkTimeoutSeconds = 60
 Bot.Dungeon.GuideChat = 1
+Bot.Dungeon.KillBookRadius = 60
+Bot.Dungeon.CompletionGraceSeconds = 300
 Bot.Dungeon.WipeDeaths = 3
 Bot.Dungeon.WipeRegroupRadius = 10
 Bot.Dungeon.WipeMaxRecoveries = 2

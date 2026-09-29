@@ -134,6 +134,11 @@ void BotMgr::Initialize()
     // can put a Questing bot in the world even when auto-spawn is off.
     sBotGuideMgr->Load();
 
+    // The event-summoned bosses a dungeon run's full clear excludes (roadmap
+    // items 205/210): `world.instance_event_summoned`, a fact about instance maps,
+    // so it is loaded once here beside the routes rather than per run.
+    sBotDungeonMgr->LoadEventSummoned();
+
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
     sBotTalentMgr->Load();
