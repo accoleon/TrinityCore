@@ -411,6 +411,14 @@ void BotAI::UpdateAI(uint32 diff)
             // puller's own chase.
             sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
 
+            // Roadmap item 221: the *strategy* owns the out-of-melee rule now.
+            // A tank whose strategy compiles no out-of-melee ladder skips its
+            // whole rotation while it is out of reach (today's behaviour, and the
+            // finding the item is built on); a strategy that carries the ranged
+            // engage and the gap closers - Voidspark's - keeps running and closes
+            // the distance itself. The manager applies it, so the rule is one
+            // place with the ladder that answers it.
+            sBotRotationMgr->UpdateBot(me, diff);
         }
         else
             StopFollow();
@@ -970,10 +978,18 @@ Player* BotAI::ResolveThreatReference(Unit* target)
 
 bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 {
+    // Roadmap item 221: the threat discipline is the *strategy's* now, cached
+    // keeps meaning the `Bot.Assist.*` config key - so the conf still documents
+    // the default the native strategy plays and a strategy overrules it only
+    // where it decided to.
+    BotStrategyPolicy const* const policy = sBotRotationMgr->ResolvePolicy(me);
+
     // The designated tank must build threat on *every* enemy in the pull. Its
     // own AoE may put it on an enemy before the healer has any threat there;
     // comparing that splash threat to a healer's threat on a different target
     // incorrectly parks the tank at exactly the moment it needs to gather mobs.
+    // A strategy that wants the tank held too says so (`hold_tank_swing`).
+    if (sBotLfgMgr->IsPartyTank(me) && !(policy && policy->HoldTankSwing))
     {
         _assistThreatHold = false;
         return false;
@@ -1039,6 +1055,9 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             // that is on somebody is not a pull - the live report is exactly
             // this case ("when i get attacked ... two of the other bots simply
             // stand around").
+            uint32 const waitMs = policy && policy->WaitForAttackMs
+                ? uint32(std::max(0, *policy->WaitForAttackMs))
+                : uint32(sConfigMgr->GetIntDefault("Bot.Assist.WaitForAttack", BOT_ASSIST_WAIT_FOR_ATTACK_MS));
             bool const enemyOnTheParty = IsPartyFighter(target->GetVictim());
             hold = waitMs > 0 && _assistTargetSinceMs
                 && getMSTimeDiff(_assistTargetSinceMs, getMSTime()) < waitMs
@@ -1048,6 +1067,12 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
         }
         else
         {
+            float const single = policy && policy->ThreatCeiling
+                ? *policy->ThreatCeiling
+                : sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeiling", BOT_ASSIST_THREAT_CEILING);
+            float const aoe = policy && policy->ThreatCeilingAoe
+                ? *policy->ThreatCeilingAoe
+                : sConfigMgr->GetFloatDefault("Bot.Assist.ThreatCeilingAoe", BOT_ASSIST_THREAT_CEILING_AOE);
 
             // The worst share of the reference's threat this bot has reached,
             // over the enemies of the party's fight that it is engaged with

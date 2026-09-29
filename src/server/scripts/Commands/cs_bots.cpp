@@ -493,6 +493,7 @@ public:
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
+            { "strategy", HandleBotsStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_STRATEGY, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
@@ -701,6 +702,80 @@ public:
         {
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' rotation set to '{}'.",
                 botName, *spec ? BotRotationMgr::GetSpecName(*spec) : "auto"));
+            return true;
+        }
+
+        handler->SendSysMessage(error);
+        handler->SetSentErrorMessage(true);
+        return false;
+    }
+
+    /// `.bots strategy <botname> [<name>]` - show the strategy a bot plays and
+    /// its combat-policy rules, or set the persisted per-bot override (roadmap
+    /// item 221). `auto` returns the bot to the `Bot.Rotation.Strategy` config
+    /// default. The override is what lets one bot of a party play a different
+    /// strategy from the rest in the same run, so the two can be A/B'd.
+    static bool HandleBotsStrategyCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& strategyArg)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Invalid character name.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        if (!entry)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No character named '{}' exists.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Player* bot = nullptr;
+        if (WorldSession* session = sBotMgr->GetBotSession(entry->Guid))
+            bot = session->GetPlayer();
+
+        if (!strategyArg)
+        {
+            std::string const& stored = sBotRotationMgr->GetStoredBotStrategy(entry->Guid);
+            std::string const name = bot ? sBotRotationMgr->GetStrategyName(bot) : stored;
+            std::string note = !stored.empty() ? " (per-bot override)"
+                : (bot ? std::string(" (the config default)") : std::string());
+
+            handler->PSendSysMessage("Bot '%s' strategy: %s%s", normalized.c_str(),
+                name.empty() ? sBotRotationMgr->GetDefaultStrategyName().c_str() : name.c_str(), note.c_str());
+
+            if (BotStrategy const* strategy = sBotRotationMgr->ResolveStrategy(bot))
+                handler->SendSysMessage(Trinity::StringFormat("  policy: {}",
+                    BotRotationMgr::DescribeStrategyPolicy(strategy->Policy)));
+
+            std::string known;
+            for (std::string const& candidate : sBotRotationMgr->GetStrategyNames())
+            {
+                if (!known.empty())
+                    known.append(", ");
+                known.append(candidate);
+            }
+            handler->SendSysMessage(Trinity::StringFormat("  loaded: {} (default '{}'); '.bots strategy {} <name|auto>'",
+                known.empty() ? std::string("none") : known, sBotRotationMgr->GetDefaultStrategyName(), normalized));
+            return true;
+        }
+
+        std::string error;
+        Optional<std::string> strategy = sBotRotationMgr->ParseStrategyName(*strategyArg, error);
+        if (!strategy)
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (sBotMgr->SetBotStrategyByName(normalized, *strategy, error))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' strategy set to '{}'.",
+                botName, strategy->empty() ? Trinity::StringFormat("auto ({})", sBotRotationMgr->GetDefaultStrategyName()) : *strategy));
             return true;
         }
 
