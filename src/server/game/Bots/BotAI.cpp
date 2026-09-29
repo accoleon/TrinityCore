@@ -1772,6 +1772,16 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (!sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.Enabled", true))
         return true;
 
+    // The recovery is a *survival* strategy: open-world questing depends on it (a
+    // dead questing bot would hold its route forever with nothing to bring it
+    // back). In a dungeon it defeats the run's own wipe detection (item 218): it
+    // stands the dead party back up four seconds later, so the several
+    // *simultaneously* dead members `Bot.Dungeon.WipeDeaths` counts essentially
+    // never exist. The gate is dungeon-scoped on purpose - the open world keeps
+    // the revive.
+    if (me->GetMap()->IsDungeon() && !sConfigMgr->GetBoolDefault("Bot.CorpseRecovery.InDungeons", true))
+        return true;
+
     if (!_corpseRecoveryStartMs)
     {
         _corpseRecoveryStartMs = now;
