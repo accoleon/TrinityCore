@@ -1028,6 +1028,16 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     run.GuideBestDistance = 0.0f;
     run.GuideInPlaceMs = 0;
 
+    // The latch opens when the wipe is over. A bot's corpse recovery stands it up
+    // in four seconds, so after a *regroup* the count alone is not enough - the
+    // party would pull again from inside the camp it is walking out of - and the
+    // survivors have to have re-formed at the entrance first. A *disengage* has no
+    // retreat to finish (that shape never leaves the fight), so a zero count is
+    // the whole of it: insisting on the entrance there would hold a party that is
+    // standing exactly where the encounter needs it.
+    bool const wipeOver = run.WipeShape != 1 || WipeReformed(bot, run);
+
+    if (run.DeadOnMap == 0 && wipeOver)
     {
         float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeRegroupRadius", BOT_DUNGEON_WIPE_REGROUP_RADIUS));
 
