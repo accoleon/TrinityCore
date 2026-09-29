@@ -16,6 +16,7 @@
  */
 
 #include "BotLfgMgr.h"
+#include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
@@ -1002,6 +1003,15 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         ObjectGuid const gguid = group->GetGUID();
         uint32 const dungeonId = sLFGMgr->GetDungeon(gguid, true);
         uint8 const state = uint8(sLFGMgr->GetState(gguid));
+
+        // `Bot.Dungeon.StuckSeconds` looks motionless without being abandoned.
+        // Live 2026-09-29: a healthy all-bot Gnomeregan run was torn down 119 s
+        // in, mid-walk, by exactly this sweep.
+        if (sBotDungeonMgr->IsDrivingGroup(gguid))
+        {
+            _resurrectedRuns.erase(gguid);
+            continue;
+        }
 
         {
             _resurrectedRuns.erase(gguid);
