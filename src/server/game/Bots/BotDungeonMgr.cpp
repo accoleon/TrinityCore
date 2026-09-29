@@ -983,12 +983,36 @@ void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
             continue;
         }
 
-                looter = member;
-
+        // The loot's own gate decides *who* may take a corpse
+        // (`Player::isAllowedToLoot` - a group's round-robin owner, a master looter,
+        // the loot's own recipient), so every member is offered it, nearest first,
+        // and the first the gate lets through takes it. A corpse none of them may
+        // take stays in the list until it despawns (and a corpse with no loot at all
+        // - The Stockade's trash and its two other bosses carry `LootID = 0` in the
+        // shipped data, item 154 - is simply attempted again until it is gone).
+        std::vector<Player*> byDistance = members;
+        std::sort(byDistance.begin(), byDistance.end(), [creature](Player* left, Player* right)
         {
+            return left->GetDistance(creature) < right->GetDistance(creature);
+        });
+
+        Player* looter = nullptr;
+        for (Player* const member : byDistance)
+            if (sBotLootMgr->LootCreature(member, creature))
+            {
+                looter = member;
+                break;
+            }
+
+        if (!looter)
+        {
+            ++it;
             continue;
         }
 
+        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {}) in the dungeon run",
+            looter->GetName(), creature->GetName(), creature->GetEntry());
+        it = run.Lootable.erase(it);
     }
 }
 
