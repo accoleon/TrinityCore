@@ -260,6 +260,9 @@ private:
     uint32 _combatPostureLogMs = 0;
     /// Next retry after a chase is installed but stationary outside melee reach.
     uint32 _nextMeleeChaseRetryMs = 0;
+    /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
+    /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
+    uint32 _nextBandRetryMs = 0;
     /// Roadmap item 139: the hazard the combat avoidance is currently walking out
     /// of (empty when none), and the point it last ordered - kept so a bot that
     /// stays in the effect does not re-issue the same path every tick. The
