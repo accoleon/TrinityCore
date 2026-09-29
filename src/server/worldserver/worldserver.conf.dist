@@ -5725,6 +5725,17 @@ Bot.ChromieTime.Expansion = "df"
 #        a corpse that keeps dying on the way - holds the run for ever. 0 means
 #        no bound.
 #
+#        The reference's 90 s is its *group-resurrection* wait, and it is
+#        shorter than the recovery a dungeon wipe actually takes: a bot's corpse
+#        first holds for its own group-rez wait (`Bot.CorpseRecovery.GroupRezWaitMs`,
+#        at its entrance" (live 2026-09-29, slice `slice-dungeonend`, wipe 2 of
+#        that run), so with the shipped 90 s every wipe *ended* the run instead of
+#        regrouping it - the run's departure is the wrong answer to a recovery
+#        that is still in progress. 600 is that bound with the room a real
+#        recovery needs; a party that can never re-form is still bounded, which is
+#        the whole reason R8 exists.
+#        Default:     600
+#
 #    Bot.Dungeon.WipeMaxRecoveries
 #        How many wipes one run may take before it stands down rather than
 #        regrouping again, i.e. the third wipe of a run ends it at 2. This is the
@@ -5769,6 +5780,7 @@ Bot.Dungeon.KillBookRadius = 60
 Bot.Dungeon.CompletionGraceSeconds = 300
 Bot.Dungeon.WipeDeaths = 3
 Bot.Dungeon.WipeRegroupRadius = 10
+Bot.Dungeon.WipeRecoverySeconds = 600
 Bot.Dungeon.WipeMaxRecoveries = 2
 Bot.Dungeon.WipeReviveOffsetYards = 30
 
