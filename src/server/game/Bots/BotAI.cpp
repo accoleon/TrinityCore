@@ -978,9 +978,28 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             Unit* worstEnemy = nullptr;
             uint32 shared = 0;
 
+            // **The ceiling protects an enemy the reference *holds*.** When the reference is the party's
+            // tank and the enemy is on somebody else - the healer it is about to kill, a damage dealer -
+            // the tank does not hold it yet, and holding the others under its (here near-zero) threat is
+            // what let a mob eat the healer while both damage dealers stood at 7596% of 28 threat:
+            // slice `slice-stockade2` T4, `its threat 2146.0 is 7596% of 'Trailbot's 28.2 (ceiling 50%,
+            // 4 enem(y/ies) in the party's fight)` immediately before `Bot 'Hadrian' DIED: killer 'Petty
+            // Criminal'`. mod-playerbots states the same rule numerically (`ThreatValue` is a percentage
+            // of the *highest tank's* threat and answers "no constraint" when the tank has none) and
+            // Voidspark keys its whole tank side on `untaunted_enemy()`; ours reads the mob's own answer
+            // (`GetVictim()`), which is what "who holds aggro" means.
+            Player* const referencePlayer = readAgainst->ToPlayer();
+            bool const referenceIsTank = referencePlayer && sBotLfgMgr->IsPartyTank(referencePlayer);
+            auto heldByReference = [&](Unit* enemy)
+            {
+                return !referenceIsTank || (enemy && enemy->GetVictim() == readAgainst);
+            };
+
             auto consider = [&](Unit* enemy)
             {
                 if (!enemy || !enemy->IsAlive() || !ThreatManager::CanHaveThreatList(enemy))
+                    return;
+                if (!heldByReference(enemy))
                     return;
 
                 float const enemyHers = enemy->GetThreatManager().GetThreat(readAgainst);
@@ -1008,6 +1027,7 @@ bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
             enemies = shared;
 
             float const targetShare = mine / hers;
+            bool const overSingle = single > 0.0f && targetShare >= single && heldByReference(target);
 
             // The AoE case is several enemies of the party's fight at once:
             // the reference holds a dps to 50% there whatever its share of the
