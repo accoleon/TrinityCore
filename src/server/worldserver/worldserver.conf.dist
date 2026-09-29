@@ -5539,6 +5539,18 @@ Bot.ChromieTime.Expansion = "df"
 #        quest credit and group loot rules stay the core's own.
 #        Default:     4
 #
+#    Bot.Dungeon.EndingSeconds
+#        How long the run's *ending phase* waits after its last pack is done before
+#        the party leaves (the finish half of roadmap item 49). The finder
+#        completes a dungeon by flipping every member to `FINISHED_DUNGEON` in the
+#        same tick as the final encounter's killing blow; the run does not stand
+#        down there - it keeps its own book so the killing blow is credited,
+#        logged and looted (the pack's own Bot.Dungeon.LootSeconds window), and
+#        only then takes every member out of the finder group and out of the
+#        instance. This is the grace on top of that loot window. 0 departs as soon
+#        as the pack's own book is done.
+#        Default:     5
+#
 #    Bot.Dungeon.GuideWalkTimeoutSeconds
 #        How long the guide step a guided run is on may stay unfinished without
 #        the party making any *progress* on it before the run gives the step up,
@@ -5575,6 +5587,7 @@ Bot.Dungeon.PullRange = 60
 Bot.Dungeon.PackRadius = 12
 Bot.Dungeon.PartyGatherRadius = 30
 Bot.Dungeon.LootSeconds = 4
+Bot.Dungeon.EndingSeconds = 5
 Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
 Bot.Dungeon.GuideWalkTimeoutSeconds = 60

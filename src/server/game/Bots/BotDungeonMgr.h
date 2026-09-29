@@ -187,6 +187,25 @@ private:
         bool StartLogged = false;
         uint32 StartedMs = 0;
 
+        // --- the ending phase (the finish half of roadmap item 49) ------------
+        //
+        // The finder *completes* a dungeon by flipping every member to
+        // `LFG_STATE_FINISHED_DUNGEON`, and it does so in the same tick as the
+        // final encounter's killing blow (`LFGMgr::OnDungeonEncounterDone` ->
+        // `FinishDungeon`). Standing the run down on that state - which is what
+        // `IsDrivingRun` did - lost the kill that ended the dungeon (never
+        // credited, never logged, its corpse never looted) and left the party
+        // standing in the instance until the finder janitor tore the claim down.
+        // The ending phase is the fix: the run keeps its own book instead, long
+        // enough to credit, log and loot the last pack, and then takes every
+        // member out of the finder group and out of the instance.
+        bool Ending = false;
+        /// When the phase began (the tick the finished state was first seen).
+        uint32 EndingMs = 0;
+        /// The finder departure (and the return home) has been started for every
+        /// member: the run has nothing left to do but close and write its summary.
+        bool Departed = false;
+
         // --- the compiled *dungeon* guide of this run's map (roadmap item 49's
         // guide slice) -------------------------------------------------------
         //
@@ -246,6 +265,21 @@ private:
     void SyncRun(Player* bot, Run& run, uint32 now);
 
     void UpdatePack(Player* bot, Run& run, uint32 now);
+
+    bool IsRunFinished(Player* bot) const;
+
+
+    /// The ending phase's own tick: hold while the last pack's loot window is
+    /// open, then have every member leave the finder group and be returned out of
+    /// the instance. The departure is started once - by whichever member ticks
+    /// first after the wait is over.
+    void UpdateEnding(Player* bot, Run& run, uint32 now);
+
+    /// Whether `member` is still *in* `run`: on its map and in the finder's dungeon
+    /// state, or - while the run is ending - in the finished state the core flips
+    /// it to the moment the dungeon is completed. This is the question `LeaveRun`
+    /// and `Update` close a run on.
+    bool MemberStillInRun(Player* member, Run const& run) const;
 
     /// The puller's tick: keep it on a live pack member, or pick the next pack
 
