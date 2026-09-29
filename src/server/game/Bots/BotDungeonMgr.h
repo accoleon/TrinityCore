@@ -355,6 +355,19 @@ private:
     /// caller must not touch `run` after that.
     bool UpdateWipe(Player* bot, Run& run, uint32 now, bool movementOverridden);
 
+    /// The half of the wipe cascade a *downed* member's tick owns. The run
+    /// controller used to be ticked from living members only (`BotAI::UpdateAI`
+    /// returns at its corpse-recovery gate before `UpdateBot`), so a party wiped
+    /// to its last member froze: neither the wipe's latch could ever open again
+    /// nor R8's bound (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`)
+    /// could fire, and the death that took the last member went unrecorded.
+    /// A downed member is the only tick the run has at that point, so it runs
+    /// the wipe *policy* - the latch in and out and the bound that ends the run -
+    /// and the ending phase when its pack is already credited. Everything that
+    /// needs a living member (the pack's own book, the puller, the march, the
+    /// disengage and the regroup) stays with the living tick.
+    void UpdateWipeDowned(Player* bot, Run& run, uint32 now);
+
     /// Whether an encounter is in progress on `bot`'s map
     /// (`InstanceScript::IsEncounterInProgress`) - the split the reference makes
     /// between *disengage* (mid-encounter: stop feeding the boss) and *regroup*

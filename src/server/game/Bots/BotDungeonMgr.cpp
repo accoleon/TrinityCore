@@ -498,6 +498,19 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     if (!bot->IsAlive())
     {
+        // A downed member's own tick still drives the run's wipe book (roadmap
+        // item 218's wedge). This used to be a bare return with the comment that a
+        // dead member's tick belongs to the corpse recovery and the death
+        // accounting comes from the members that are still alive - which is exactly
+        // the hole: a party wiped to its *last* member has no living tick at all,
+        // so the wipe's latch could never open again and R8's bound
+        // (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) could never
+        // fire, and the death that took the last member was never counted. The
+        // caller (`BotAI::UpdateAI`) now routes a downed bot here before its
+        // corpse-recovery gate returns; `SyncRun` above has just recorded the
+        // death, and `UpdateWipeDowned` runs the policy that must not depend on
+        // anyone being alive.
+        UpdateWipeDowned(bot, run, now);
         return;
     }
 
@@ -1103,6 +1116,16 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         return true;
     }
 
+    // A downed member's tick owns the policy above and nothing below it (roadmap
+    // item 218's wedge). The latch and R8's bound are exactly what must keep
+    // running when the whole party is down - a wiped party has no living tick
+    // left - but the two *shapes* need what only a living member has: the assist
+    // to stop feeding the fight, and the movement to walk back to the entrance.
+    // `movementOverridden` is true on this path, so the retreat must not be
+    // issued either.
+    if (!bot->IsAlive())
+        return false;
+
     // The reference's two shapes of a wipe, split on the encounter state. While an
     // encounter is in progress the answer is *disengage* - a bot that keeps swinging
     // at a boss which has already killed three of five is only feeding it; with no
@@ -1124,6 +1147,24 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     }
 
     return WipeRegroup(bot, run, now, movementOverridden);
+}
+
+void BotDungeonMgr::UpdateWipeDowned(Player* bot, Run& run, uint32 now)
+{
+    // The wipe's own book first: the latch (in and out) and R8's bound, which is
+    // the whole reason this tick exists - a run whose last member just died must
+    // still be able to reach its summary. `UpdateWipe` stops before the shapes for
+    // a downed caller, so nothing here moves the corpse.
+    if (UpdateWipe(bot, run, now, /*movementOverridden=*/true))
+        return;
+
+    // The ending phase is the other book that used to be reachable only from a
+    // living member. `UpdateEnding` holds while the run's last pack is still being
+    // credited, so this is a no-op for a party that died mid-ending with the pack
+    // still standing - but once that pack is paid (or the run ended without one)
+    // every member must still be taken out, however they are.
+    if (run.Ending)
+        UpdateEnding(bot, run, now);
 }
 
 bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movementOverridden)

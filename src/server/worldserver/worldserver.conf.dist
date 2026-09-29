@@ -2706,6 +2706,34 @@ Death.Bones.World               = 1
 Death.Bones.BattlegroundOrArena = 1
 
 #
+#    Death.DungeonReviveAtEntrance
+#        Description: Put a player who dies on a dungeon map back at the
+#                     dungeon's *entrance* - the point the party came in through
+#                     - instead of at the map's graveyard. Server-wide: it
+#                     governs a human's release (`Player::RepopAtGraveyard`) and
+#                     a bot's own recovery (`BotAI::HandleDungeonDeath`, a bot
+#                     having no client to release with) alike.
+#
+#                     The entrance is resolved per map, in order:
+#                      1. the areatrigger that teleports into the map
+#                         (`areatrigger_teleport`'s port location - the trigger a
+#                         Dungeon Finder run teleports the party through), which
+#                         for The Stockade (map 34) is world_safe_locs 3599,
+#                         "Stormwind Jail Entrance Target";
+#                      2. the instance lock's own entrance
+#                         (`Player::GetInstanceEntrance` / `EntranceWorldSafeLocId`).
+#                     `InstanceScript::GetEntranceLocation()` is deliberately NOT
+#                     used: it is a world_safe_locs id no script in this tree
+#                     sets. A dungeon map whose entrance resolves to neither
+#                     keeps the graveyard it always had.
+#
+#                     A bot holds its corpse first (the reference's death-sticks
+#                     policy: `Bot.CorpseRecovery.ReleaseStallMs`, or
+#        Default:     1 - (Enabled)
+
+Death.DungeonReviveAtEntrance = 1
+
+#
 #    Die.Command.Mode
 #        Description: Do not trigger things like loot from .die command.
 #        Default:     1 - (Enabled)
@@ -5307,6 +5335,34 @@ Bot.CorpseRecovery.Enabled = 1
 #        Default:     1 - (Enabled)
 
 Bot.CorpseRecovery.InDungeons = 1
+
+#
+#    Bot.CorpseRecovery.ReleaseStallMs
+#        Description: How long a bot that died on a dungeon map holds its corpse
+#                     before the dungeon death rule revives it (roadmap item 218),
+#        Default:     20000
+
+Bot.CorpseRecovery.ReleaseStallMs = 20000
+
+#
+#    Bot.CorpseRecovery.GroupRezWaitMs
+#        Default:     90000
+
+Bot.CorpseRecovery.GroupRezWaitMs = 90000
+
+#
+
+
+#
+#    Bot.CorpseRecovery.ReleaseJitterMs
+#        Description: The span of the deterministic per-bot release jitter added
+#                     on top of 3 s (`3000 + guid % span`), so a wiped party does
+#                     not stand up on the same server tick - the reference's
+#                     "instant release was a robot tell". 0 revives exactly at
+#                     the stall, with no jitter.
+#        Default:     4000
+
+Bot.CorpseRecovery.ReleaseJitterMs = 4000
 
 #
 #    Bot.AutoRepair.Enabled
