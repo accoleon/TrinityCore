@@ -29,6 +29,7 @@
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
+#include "MapManager.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Player.h"
@@ -1227,6 +1228,39 @@ void BotLfgMgr::SendBotOutOfInstance(Player* bot, std::string const& when)
 
 bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when)
 {
+    // Between maps: a far teleport is in flight. That is the core's own way out
+    // (`LFGMgr::TeleportPlayer(player, true)`) and a socket-less bot finishes it on
+    // its next tick (`BotMgr::AcknowledgeTeleport` drives the suspend-token and
+    // world-port handshakes), so there is nothing to start - and it must not be
+    // reported as done either, or the caller drops the retry that takes the bot the
+    // rest of the way (`CheckBotsSentOut`). A transfer with no state left at all
+    // (the state was cleared while it was in flight) is completed here instead:
+    // `HandleMoveWorldportAck` is the entry point for both and has no state
+    // precondition, but it logs the player out on an invalid destination
+    // (`MapManager::IsValidMapCoord` -> `LogoutPlayer`), so that is checked first.
+    if (!bot->IsInWorld())
+    {
+        if (bot->GetTeleportState() != TeleportState::NotTeleporting)
+            return false;
+
+        WorldLocation const& dest = bot->GetTeleportDest().Location;
+        if (!MapManager::IsValidMapCoord(dest.GetMapId(), dest))
+        {
+            TC_LOG_ERROR("bots", "Bot '{}' is out of the world {} with no transfer in flight and no usable destination "
+                "recorded (map {}); it stays between maps until it logs in again.", bot->GetName(), when, dest.GetMapId());
+            return true;
+        }
+
+        TC_LOG_INFO("bots", "Bot '{}' is out of the world {} with no teleport state left (the transfer in flight had its "
+            "state cleared); completing it to map {} so the bot lands instead of staying between maps.", bot->GetName(), when,
+            dest.GetMapId());
+        bot->GetSession()->HandleMoveWorldportAck();
+        return false;
+    }
+
+    // In the world and not on an instance map: out of the instance, which is the
+    // whole question.
+    if (!bot->GetMap()->IsDungeon())
         return true;
 
     if (bot->GetTeleportState() != TeleportState::NotTeleporting)
