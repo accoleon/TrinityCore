@@ -368,6 +368,7 @@ void BotGuideMgr::Load()
             key.Guide  = dungeonFields[2].GetString();
             TC_LOG_DEBUG("bots", "Dungeon guide key: instance map {} -> '{}' ({})",
                 dungeonFields[0].GetUInt32(), key.Guide, key.Source);
+            _dungeonGuideKeys[dungeonFields[0].GetUInt32()] = std::move(key);
         } while (dungeonResult->NextRow());
     }
 

@@ -5539,6 +5539,18 @@ Bot.ChromieTime.Expansion = "df"
 #        quest credit and group loot rules stay the core's own.
 #        Default:     4
 #
+#    Bot.Dungeon.GuideWalkTimeoutSeconds
+#        How long the guide step a guided run is on may stay unfinished without
+#        the party making any *progress* on it before the run gives the step up,
+#        named, and moves to the next one the guide names. A point the party
+#        cannot get any closer to (a wall, a floor no path crosses) and a guide
+#        row with no point at all (a target-only `kill`) both end here, so no
+#        compiled guide row can hold a run for ever. Progress, not elapsed time,
+#        is the signal: a long but honest walk (Gnomeregan's own
+#        entrance-to-first-boss leg is 400+ yd) is never cut short. 0 turns the
+#        watchdog off.
+#        Default:     60
+#
 Bot.Dungeon.Enabled = 0
 Bot.Dungeon.QueueWithoutPlayer = 0
 Bot.Dungeon.DungeonId = 0
@@ -5552,6 +5564,7 @@ Bot.Dungeon.PartyGatherRadius = 30
 Bot.Dungeon.LootSeconds = 4
 Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
+Bot.Dungeon.GuideWalkTimeoutSeconds = 60
 
 
 Bot.AutoRepair.Enabled = 1
