@@ -133,6 +133,12 @@ struct BotGuideStep
     /// The scenario outcome the guide names for this step's completion
     /// (`|scenariogoal 24958` / `|scenariostage 1`), 0 = none.
     uint32 OutcomeId = 0;
+    /// The guide's own words on this step, directives stripped by the compiler
+    /// (`Press _I_ and queue for The Stockade`, `kill Randolph Moloch`, a tactic
+    /// line's `|tip` text). What the run's chat voice echoes to the party
+    /// (`Bot.Dungeon.GuideChat`): the bot tank narrates the step, and a role
+    /// holder says its own tactic line. Empty for a leveling step.
+    std::string GuideText;
 
     bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
 };

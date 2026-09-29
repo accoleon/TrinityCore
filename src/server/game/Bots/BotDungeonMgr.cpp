@@ -22,6 +22,7 @@
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
+#include "ChatPackets.h"
 #include "Config.h"
 #include "Creature.h"
 #include "GridNotifiers.h"
@@ -110,8 +111,33 @@ namespace
     /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
     constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
 
+    /// Whether a guide row is one the run can *never* satisfy, and therefore
+    /// skips as done instead of waiting on it:
+    ///
+    ///   * the guide's own quest interactions - the run does not accept, turn in
+    ///     or talk through the guide's quests;
+    ///   * a `click` row whose object the compiler could not resolve. Zygor's
+    ///     informative steps are written for a human reading the viewer
+    ///     (`Click here to skip Bael'Gar |confirm`), so they name nothing the run
+    ///     can click; walking to the point and holding there for the arrival
+    ///     window would spend a step on a button the party cannot press. The row
+    ///     is logged and the cursor moves on; its text is still announced, so a
+    ///     human in the party reads what the guide said.
+    bool IsUncompletableGuideStep(BotGuideStep const& step)
+    {
+        if (step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Accept
+            || step.Action == BotGuideAction::TurnIn)
+            return true;
+
+        return step.Action == BotGuideAction::Click && !step.GameObjectId;
+    }
+
     /// Whether the run can *act on* a guide row: it has a point to walk to, or it
     /// is a `kill`. The guide's own quest interactions (`talk`/`accept`/`turnin`
+    /// - the run does not take the guide's quests), a `click` row with no object
+    /// to click, and its tactic lines (`tip`, which carry a coordinate but are
+    /// not an instruction) are not actionable, and selecting one is exactly how a
+    /// run parked on a step it could not finish (roadmap items 201, 202).
     bool IsActionableGuideStep(BotGuideStep const& step)
     {
         switch (step.Action)
@@ -122,6 +148,9 @@ namespace
             default:
                 break;
         }
+
+        if (IsUncompletableGuideStep(step))
+            return false;
 
         return step.HasWorldCoordinate || step.Action == BotGuideAction::Kill;
     }
@@ -142,6 +171,71 @@ namespace
             case BotGuideAction::Objective: return "objective";
             default:                        return "step";
         }
+    }
+
+    /// The party role a member holds in the run, resolved the way the framework
+    /// already resolves it everywhere else (the finder's own role or the
+    /// specialization behind it): `BotLfgMgr::IsPartyTank` first, then
+    /// `BotRotationMgr::IsPartyHealer`, then damage. Indexed 0/1/2 so a chat line
+    /// can pick one speaker per role without a second classifier.
+    enum GuideRole : uint8
+    {
+        GUIDE_ROLE_TANK = 0,
+        GUIDE_ROLE_HEALER = 1,
+        GUIDE_ROLE_DAMAGE = 2,
+        GUIDE_ROLE_COUNT = 3
+    };
+
+    uint8 GuideRoleIndex(Player* member)
+    {
+        if (sBotLfgMgr->IsPartyTank(member))
+            return GUIDE_ROLE_TANK;
+        if (sBotRotationMgr->IsPartyHealer(member))
+            return GUIDE_ROLE_HEALER;
+        return GUIDE_ROLE_DAMAGE;
+    }
+
+    /// The lower-case role name a member's own log line carries ("tank").
+    char const* GuideRoleName(uint8 role)
+    {
+        switch (role)
+        {
+            case GUIDE_ROLE_TANK:   return "tank";
+            case GUIDE_ROLE_HEALER: return "healer";
+            default:                return "damage";
+        }
+    }
+
+    /// The guide's own upper-case tag for the role, as the compiled `role`
+    /// column spells it (`TANK`, `HEALER`, `DAMAGE`).
+    char const* GuideRoleTag(uint8 role)
+    {
+        switch (role)
+        {
+            case GUIDE_ROLE_TANK:   return "TANK";
+            case GUIDE_ROLE_HEALER: return "HEALER";
+            default:                return "DAMAGE";
+        }
+    }
+
+    /// Which member a chat line goes through when the guide addresses \a role:
+    /// the first member of the party holding that role, and - for a general line
+    /// or Zygor's `EVERYONE` - the tank, which is the run's voice. nullptr when
+    /// nobody holds the role the line is for (the line still reaches the
+    /// members' own logs, it is just not spoken).
+    ///
+    /// One speaker per role on purpose: three damage bots reading the same tactic
+    /// line is noise in a party's chat, not guidance.
+    Player* PickGuideSpeaker(Player* const (&speakers)[GUIDE_ROLE_COUNT], std::string const& role)
+    {
+        if (role.empty() || role.find("EVERYONE") != std::string::npos)
+            return speakers[GUIDE_ROLE_TANK];
+
+        for (uint8 r = GUIDE_ROLE_TANK; r < GUIDE_ROLE_COUNT; ++r)
+            if (role.find(GuideRoleTag(r)) != std::string::npos)
+                return speakers[r];
+
+        return nullptr;
     }
 
     /// The mechanic the framework already implements for a tactic line, or an
@@ -825,7 +919,17 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
 
 void BotDungeonMgr::LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const
 {
+    // Two classes of row the run can never satisfy, each named for what it is: a
+    // quest interaction the run does not take, and a `click` row whose object the
+    // compiler could not resolve (`Click here to skip Bael'Gar |confirm` - an
+    // informative line of the human guide, not a step to walk to and hold).
+    char const* const reason = step.Action == BotGuideAction::Click
+        ? "it names no object this world has, so the run cannot click it"
+        : "the run does not take the guide's quests";
+
+    TC_LOG_INFO("bots", "Bot '{}' skips guide step {} ('{}'{}): {} - the step is done as far as the run is concerned",
         bot->GetName(), step.Order, GuideActionName(step.Action),
+        step.NpcName.empty() ? std::string() : Trinity::StringFormat(" '{}'", step.NpcName), reason);
 }
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
@@ -990,31 +1094,92 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     return true;
 }
 
+void BotDungeonMgr::GuideChat(Group* group, Player* speaker, uint32 order, std::string const& role,
+    std::string const& text)
 {
+    if (!group || !speaker || !speaker->GetSession() || text.empty())
+        return;
+
+    // The same broadcast the bots' `state goal` answer uses (`BotMgr::HandleGroupChat`):
+    // the packet goes to the group's sessions, a socket-less bot's own copy is
+    // dropped by `WorldSession::SendPacket`, and a real player in the party reads
+    // it in their chat frame.
+    WorldPackets::Chat::Chat packet;
+    packet.Initialize(group->isRaidGroup() ? CHAT_MSG_RAID : CHAT_MSG_PARTY, LANG_UNIVERSAL, speaker, nullptr, text);
+    group->BroadcastPacket(packet.Write(), false);
+
+    TC_LOG_INFO("bots", "Bot '{}' ({}) says in the dungeon run's party chat (guide step {}{}): {}",
+        speaker->GetName(), GuideRoleName(GuideRoleIndex(speaker)), order,
+        role.empty() ? std::string() : Trinity::StringFormat(", {} tactic", role), text);
+}
+
+void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice)
+{
+    uint32 const order = step.Order;
     if (!run.Guided || !run.Guide || run.GuideTippedOrder == order)
         return;
 
     run.GuideTippedOrder = order;
 
+    Group* const group = voice ? voice->GetGroup() : nullptr;
     if (!group)
         return;
 
+    bool const chat = sConfigMgr->GetBoolDefault("Bot.Dungeon.GuideChat", true);
 
+    // One speaker per role, chosen once per step: the first member of the party
+    // holding it (see `PickGuideSpeaker`).
+    Player* speakers[GUIDE_ROLE_COUNT] = { nullptr, nullptr, nullptr };
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
         if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
             continue;
 
+        uint8 const role = GuideRoleIndex(member);
+        if (!speakers[role])
+            speakers[role] = member;
+    }
 
+    // The step's own line first, in the run's voice: the puller is the party's
+    // tank (the march anchor), and this is the line a human reading the guide
+    // would go by ("Press _I_ and queue for The Stockade", "kill Randolph
+    // Moloch").
+    if (chat && !step.GuideText.empty())
+        GuideChat(group, voice, order, std::string(), step.GuideText);
+
+    // Which tactic line belongs to which role, for this step only: the tips of a
+    // dungeon block sit at the same step order as the boss they are about.
+    for (BotGuideStep const& tip : run.Guide->Steps)
+    {
+        if (tip.Order != order || tip.Action != BotGuideAction::Tip || tip.Tip.empty())
+            continue;
+
+        // The party's chat: once per line, through the role's own speaker.
+        if (chat)
+            if (Player* const speaker = PickGuideSpeaker(speakers, tip.Role))
+                GuideChat(group, speaker, order, tip.Role, tip.Tip);
+
+        for (GroupReference const& reference : group->GetMembers())
         {
+            Player* const member = reference.GetSource();
+            if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
+                continue;
+
             // A general tip (no role) is the party's; a role-tagged one is only
             // the members holding that role.
+            std::string const roleUpper = GuideRoleTag(GuideRoleIndex(member));
+            bool const addressed = tip.Role.empty()
+                || tip.Role.find(roleUpper) != std::string::npos
+                || tip.Role.find("EVERYONE") != std::string::npos;
             if (!addressed)
                 continue;
 
+            std::string const role = GuideRoleName(GuideRoleIndex(member));
+            run.MemberTips[member->GetGUID()] = Trinity::StringFormat("{}: {}", role, tip.Tip);
 
             TC_LOG_INFO("bots", "Bot '{}' ({}) guide tip (step {}, '{}'): {} [{}]",
+                member->GetName(), role, order, run.Guide->Key, tip.Tip, GuideTipMechanism(tip.Tip));
         }
     }
 }
