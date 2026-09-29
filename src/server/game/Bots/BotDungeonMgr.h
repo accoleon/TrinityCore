@@ -125,6 +125,15 @@ public:
     /// Whether `bot` is the puller of the run it is in.
     bool IsMarchAnchor(Player* bot);
 
+    /// Whether `bot`'s run is in *wipe recovery* (roadmap item 218): the party lost
+    /// its threshold of members on the run's map and the run is regrouping at its
+    /// entrance instead of pulling again. The party layer asks this before it
+    /// re-acquires a target (`BotAI::UpdatePartyAssist`) or walks a member back to
+    /// the puller (`BotAI::UpdateInstanceParty`) - a wipe has to *hold*, and a bare
+    /// `StopPartyAssist()` is one tick only: the next tick's pick would put the
+    /// whole party straight back on the pack it is dying to.
+    bool IsWipeRecovery(Player* bot) const;
+
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
     {
@@ -190,6 +199,53 @@ private:
         /// The run's start line is once-only.
         bool StartLogged = false;
         uint32 StartedMs = 0;
+
+        // --- the wipe cascade (roadmap item 218) ------------------------------
+        //
+        // The reference's wipe test is a *live* roster count, split by the
+        // encounter state (`dead on this map >= 3` in a five-man); its two answers
+        // are "stop feeding the fight" while an encounter is in progress and
+        // "re-form at the entrance" after it. Ours cannot be a tick's count alone:
+        // corpse recovery stands a bot back up in four seconds, so a latch is what
+        // the survivors can actually act on - it closes the tick the count crosses
+        // the threshold and opens again only when nobody is down *and* the party is
+        // back at the run's own entrance.
+        uint32 MembersOnMap = 0;
+        uint32 DeadOnMap = 0;
+        bool Wipe = false;
+        uint32 WipeSinceMs = 0;
+        /// How many wipes this run has taken (latch closures), for
+        /// `Bot.Dungeon.WipeMaxRecoveries`.
+        uint32 WipeRecoveries = 0;
+        /// When the current wipe's own line was last said (transition + relog).
+        uint32 WipeLogMs = 0;
+        /// What the current wipe last said it was: -1 nothing said yet, 0 `wipe
+        /// disengage` (an encounter is in progress), 1 `regroup at the instance
+        /// entrance`.
+        int8 WipeShape = -1;
+        /// The run's own entrance (R5): the position the party was first seen at
+        /// on this map, captured once per run. Never the instance script's
+        /// `GetEntranceLocation()` - that is a `world_safe_locs` id nothing in this
+        /// tree sets (map 34 has no script at all), which is exactly the dead
+        /// accessor the reference had to replace with its own `inside_entrance_*`
+        /// ("audit B36").
+        uint32 EntranceMap = 0;
+        float EntranceX = 0.0f;
+        float EntranceY = 0.0f;
+        float EntranceZ = 0.0f;
+        /// Roadmap item 218, R7: per member, the clock of its walk back to the
+        /// entrance while a wipe lasts - when it last got closer to the entrance,
+        /// when the pathfinder was last asked about it, and the best distance it
+        /// has reached. A member that cannot get there (no path, or a path it
+        /// makes no progress along) is relocated to the entrance point instead of
+        /// being left in the camp for the run's whole recovery bound.
+        struct StrandClock
+        {
+            uint32 ProgressMs = 0;
+            uint32 ProbeMs = 0;
+            float BestYards = 0.0f;
+        };
+        std::map<ObjectGuid, StrandClock> WipeStrand;
 
         // --- the ending phase (the finish half of roadmap item 49) ------------
         //
@@ -286,6 +342,36 @@ private:
     bool MemberStillInRun(Player* member, Run const& run) const;
 
     /// The puller's tick: keep it on a live pack member, or pick the next pack
+
+    // --- the wipe cascade (roadmap item 218) -------------------------------
+
+    /// The wipe cascade of one member's tick: latch the wipe in from the live
+    /// roster count (R1), say which of the reference's two shapes it takes (a
+    /// `wipe disengage` while an encounter is in progress, a `regroup at the
+    /// instance entrance` after it), move the member back to the run's entrance
+    /// (R3) - relocating it there when it cannot walk (R7) - and bound the whole
+    /// thing (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`, R8).
+    /// Returns true when the run has just been handed to the LFG teardown: the
+    /// caller must not touch `run` after that.
+    bool UpdateWipe(Player* bot, Run& run, uint32 now, bool movementOverridden);
+
+    /// Whether an encounter is in progress on `bot`'s map
+    /// (`InstanceScript::IsEncounterInProgress`) - the split the reference makes
+    /// between *disengage* (mid-encounter: stop feeding the boss) and *regroup*
+    /// (after it: re-form at the entrance).
+    bool EncounterInProgress(Player* bot) const;
+
+    /// Move `bot` back to the run's entrance while the wipe lasts - the retreat
+    /// the survivors make so the corpses come back and re-form the party instead
+    /// of trickling into the camp one at a time. Returns true while the bot still
+    /// has to walk (or was relocated there).
+    bool WipeRegroup(Player* bot, Run& run, uint32 now, bool movementOverridden);
+
+    /// Whether every *alive* member of the run already stands within
+    /// `Bot.Dungeon.WipeRegroupRadius` of the run's entrance - the condition the
+    /// wipe latch opens on, so the party really has re-formed before it pulls
+    /// again.
+    bool WipeReformed(Player* bot, Run const& run) const;
 
     /// The nearest creature of the instance the party can fight: alive,
     /// attackable for `bot`, not a critter/totem/non-combat pet, within
