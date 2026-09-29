@@ -5502,6 +5502,7 @@ Bot.ChromieTime.Expansion = "df"
 #        Default:     12
 #
 #    Bot.Dungeon.MaxPackSize
+#        Default:     5
 #
 #    Bot.Dungeon.PartyGatherRadius
 #        How close every other alive member of the run has to stand to the puller
@@ -5585,6 +5586,7 @@ Bot.Dungeon.MaxLevelDelta = 3
 Bot.Dungeon.Goal.Enabled = 1
 Bot.Dungeon.PullRange = 60
 Bot.Dungeon.PackRadius = 12
+Bot.Dungeon.MaxPackSize = 5
 Bot.Dungeon.PartyGatherRadius = 30
 Bot.Dungeon.LootSeconds = 4
 Bot.Dungeon.EndingSeconds = 5
