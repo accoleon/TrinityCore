@@ -23,6 +23,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <vector>
 
 /// One persisted roster entry (`characters.character_bot_roster`): a character
 /// the framework knows to be a bot, the game account it logs in on, and whether
@@ -44,6 +45,19 @@ struct BotPoolStatus
     uint32 Online = 0;
     /// Enabled bots the pool asked to log in that have no player yet.
     uint32 Pending = 0;
+};
+
+/// One offline member of the pool the Dungeon Finder fill can put back online
+/// instead of creating a character (roadmap item 220): the character-cache view of
+/// a roster bot that has no session. The fill matches the three keys itself -
+/// class, race and level - the same three Voidspark's JIT-reuse query matches on.
+struct BotPoolIdleMember
+{
+    ObjectGuid Guid;
+    std::string Name;
+    uint8 Class = 0;
+    uint8 Race = 0;
+    uint8 Level = 0;
 };
 
 /// Persisted bot roster + auto-login pool (roadmap items 5/6).
@@ -89,6 +103,10 @@ struct BotPoolStatus
 /// logged out for it nor left offline (the reconcile logs a held bot with no
 /// session back in, so a seat survives a dropped session). The hold is dropped
 /// with the seat, so the cap takes the surplus back as soon as no wait needs it.
+/// The fill also drafts a bot the pool had parked, not only one it is capped out
+/// of: `WakeMember` holds a character of the roster that has no session and issues
+/// its login, and the hold is what keeps the reconcile from treating a parked row
+/// as an administrative exclusion for as long as a real player's wait needs it.
 class TC_GAME_API BotPoolMgr
 {
 public:
@@ -128,6 +146,10 @@ public:
     /// for a wait until the wait releases its seat; releasing the hold puts the
     /// bot back under the cap, so the steady state is `Max` again. A bot the
     /// roster disables (`.bots logout`, a park after repeated login failures)
+    /// loses the hold: an administrative decision outranks the wait. A hold the
+    /// fill placed on a *parked* bot to serve a wait (`WakeMember`) is the one that
+    /// outlives the row's own `enabled = 0` for as long as the wait needs it, and the
+    /// park applies again the moment the hold is dropped.
     void SetBotHeld(ObjectGuid guid, bool held);
     bool IsBotHeld(ObjectGuid guid) const;
 
@@ -157,6 +179,30 @@ public:
     /// fill can log back in, and `Max` allows exactly as many online as the roster
     /// has enabled.
     std::map<uint8, uint32> ClassCensus() const;
+
+    /// Every roster bot the pool holds *offline* (no session), with the class, race
+    /// and level the character cache reports, in roster (guid) order. The roster is
+    /// the framework's own list of bots, so an offline entry is a character that
+    /// already exists - bags, account and roster row included - and only lacks a
+    /// session: the pool the Dungeon Finder fill reuses before it creates a
+    /// character (roadmap item 220). A bot the pool is bringing online right now (a
+    /// login in flight, or one backing off after a failure) is deliberately absent:
+    /// it is not idle and a wake of it would fail.
+    std::vector<BotPoolIdleMember> IdleMembers() const;
+
+    /// Bring one offline roster member online for a wait, now: hold it against
+    /// `Bot.AutoLogin.Max` and issue its login through the pool's own path. The
+    /// Dungeon Finder fill calls this instead of creating a character (roadmap item
+    /// 220); the hold is a *wait's* hold, so the caller's release (`SetBotHeld`
+    /// false) returns the bot under the cap (and a parked row to parked).
+    ///
+    /// Works for a disabled (parked) roster row too, and never changes the row's
+    /// `enabled` flag: the fill drafts a parked character for the wait and the pool
+    /// parks it again when the wait releases it (the reconcile's disabled-logout and
+    /// its desired-online set both exempt a held bot). False - with the reason in
+    /// \a why - when the roster does not hold it, it is already online, a login for
+    /// it is in flight or backing off, or the login is refused.
+    bool WakeMember(ObjectGuid guid, std::string& why);
 
 private:
     BotPoolMgr() = default;

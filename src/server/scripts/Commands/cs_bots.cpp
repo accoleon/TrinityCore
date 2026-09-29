@@ -1602,6 +1602,27 @@ public:
         // can declare the role *on the waiting player's faction*, the race is already
         // resolved for that faction (the finder queues the two teams separately), and
         // the level is the waiting human's.
+        // The slots no candidate can cover that the *offline* pool can (roadmap item
+        // 220): the member is woken and the ordinary fill pass seats it, so no new
+        // character is created for it.
+        if (!plan.ToWake.empty())
+        {
+            std::string reuse;
+            for (BotLfgFillPlan::Woken const& woken : plan.ToWake)
+            {
+                if (!reuse.empty())
+                    reuse.append(", ");
+
+                std::string const className = sChrClassesStore.LookupEntry(woken.Class)
+                    ? sChrClassesStore.LookupEntry(woken.Class)->Name[sWorld->GetDefaultDbcLocale()]
+                    : Trinity::StringFormat("class {}", uint32(woken.Class));
+
+                reuse.append(Trinity::StringFormat("'{}' as {} (class {}, level {})", woken.Name,
+                    lfg::GetRolesString(woken.Role), className, uint32(woken.Level)));
+            }
+            handler->PSendSysMessage("    to reuse: %s", reuse.c_str());
+        }
+
         if (!plan.ToGenerate.empty())
         {
             std::string generate;
