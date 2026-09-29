@@ -45,6 +45,7 @@ BotGuideAction ParseAction(std::string const& action)
     if (action == "click")     return BotGuideAction::Click;
     if (action == "cast")      return BotGuideAction::Cast;
     if (action == "zone")      return BotGuideAction::Zone;
+    if (action == "tip")       return BotGuideAction::Tip;
     return BotGuideAction::Other;
 }
 
@@ -352,7 +353,81 @@ void BotGuideMgr::Load()
         } while (mapResult->NextRow());
     }
 
+    // The instance-map key of the compiled *dungeon* guides. Only the key is read
+    // here (one row per instance map): a run loads its own map's guide on demand,
+    // because the steps of every dungeon guide are as large a set as the leveling
+    // ones.
+    CharacterDatabasePreparedStatement* dungeonStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_DUNGEON_GUIDE);
+    if (PreparedQueryResult dungeonResult = CharacterDatabase.Query(dungeonStmt))
+    {
+        do
+        {
+            Field* dungeonFields = dungeonResult->Fetch();
+            DungeonGuideKey key;
+            key.Source = dungeonFields[1].GetString();
+            key.Guide  = dungeonFields[2].GetString();
+            TC_LOG_DEBUG("bots", "Dungeon guide key: instance map {} -> '{}' ({})",
+                dungeonFields[0].GetUInt32(), key.Guide, key.Source);
+        } while (dungeonResult->NextRow());
+    }
+
+    TC_LOG_INFO("bots", "Bot guide manager loaded {} route candidate(s), {} quest starter(s), {} gameobject starter(s), {} item starter(s), {} guide chain link(s), {} dungeon guide(s) keyed by instance map",
         uint32(_guideCandidates.size()), uint32(_questStarters.size()), uint32(_questGoStarters.size()),
+        uint32(_questItemStarters.size()), uint32(_nextGuide.size()), uint32(_dungeonGuideKeys.size()));
+}
+
+BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
+{
+    if (!instanceMap)
+        return nullptr;
+
+    auto cached = _dungeonRouteIndex.find(instanceMap);
+    if (cached != _dungeonRouteIndex.end())
+        return &_dungeonRoutes[cached->second];
+
+    auto key = _dungeonGuideKeys.find(instanceMap);
+    if (key == _dungeonGuideKeys.end())
+        return nullptr;
+
+    // Loaded through the same loader a leveling route uses, with faction 0 (a
+    // dungeon guide is compiled as `Both`: its body is the same for either
+    // faction, and the loader's faction filter passes every `Both` row).
+    //
+    // Cache the *miss* too (an empty route) so a map whose guide has no imported
+    // steps is not re-queried every tick: `_dungeonRouteIndex` is the cache, and a
+    // guide with no steps is remembered as an empty route.
+    BotGuideRoute route;
+    route.Source = key->second.Source;
+    route.Key = key->second.Guide;
+    route.MapId = instanceMap;
+    LoadRouteSteps(route, 0);
+
+    std::size_t const index = _dungeonRoutes.size();
+    _dungeonRoutes.push_back(std::move(route));
+    _dungeonRouteIndex.emplace(instanceMap, index);
+
+    BotGuideRoute const& loaded = _dungeonRoutes[index];
+    if (loaded.Steps.empty())
+    {
+        TC_LOG_WARN("bots", "Dungeon guide '{}' is keyed to instance map {} but has no step rows in bot_guide_step",
+            key->second.Guide, instanceMap);
+        return nullptr;
+    }
+
+    uint32 bosses = 0;
+    uint32 tips = 0;
+    for (BotGuideStep const& step : loaded.Steps)
+    {
+        if (step.Action == BotGuideAction::Kill)
+            ++bosses;
+        else if (step.Action == BotGuideAction::Tip)
+            ++tips;
+    }
+
+    TC_LOG_INFO("bots", "Dungeon guide loaded for instance map {}: '{}' ({}), {} step(s), {} kill step(s), {} tactic line(s)",
+        instanceMap, loaded.Key, loaded.Source, uint32(loaded.Steps.size()), bosses, tips);
+
+    return &loaded;
 }
 
 void BotGuideMgr::ReloadLethalGuides()
@@ -428,6 +503,21 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.ItemId         = f[10].IsNull() ? 0u : f[10].GetUInt32();
             step.NoWalk         = !f[11].IsNull() && f[11].GetUInt8() != 0;
             step.GameObjectId   = f[12].IsNull() ? 0u : f[12].GetUInt32();
+
+            // The dungeon half: the instance map, the floor, the world coordinate
+            // the compiler resolved, and - for a `tip` step - the role and text.
+            step.InstanceMap    = f[13].IsNull() ? 0u : f[13].GetUInt32();
+            step.Floor          = f[14].IsNull() ? -1 : f[14].GetInt32();
+            if (!f[15].IsNull() && !f[16].IsNull())
+            {
+                step.HasWorldCoordinate = true;
+                step.WorldX = f[15].GetFloat();
+                step.WorldY = f[16].GetFloat();
+            }
+            step.ArriveRadius    = f[17].IsNull() ? 0.0f : f[17].GetFloat();
+            step.Role            = f[18].IsNull() ? std::string() : f[18].GetString();
+            step.Tip             = f[19].IsNull() ? std::string() : f[19].GetString();
+            step.OutcomeId       = f[20].IsNull() ? 0u : f[20].GetUInt32();
 
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect

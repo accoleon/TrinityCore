@@ -26,6 +26,7 @@ EndScriptData */
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "BotDungeonMgr.h"
+#include "BotGuideMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -1515,12 +1516,30 @@ public:
         // these are the ones its own map agrees about, i.e. the runs the
         // controller actually drives).
         std::vector<BotDungeonMgr::RunStatus> const runs = sBotDungeonMgr->GetRuns();
+        handler->PSendSysMessage("Instance runs driven by Bot.Dungeon.Goal.Enabled = %s: %u (compiled dungeon guides keyed by instance map: %u).",
+            sConfigMgr->GetBoolDefault("Bot.Dungeon.Goal.Enabled", true) ? "1" : "0", uint32(runs.size()),
+            sBotGuideMgr->GetDungeonGuideCount());
 
         for (BotDungeonMgr::RunStatus const& run : runs)
+        {
             handler->PSendSysMessage("| %-24.24s | dungeon %-5u map %-6u | puller %-14.14s | %u member(s) | pack %-30.30s | %u pull(s), %u kill(s), %u death(s) |",
                 run.Group.ToString().c_str(), run.DungeonId, run.MapId,
                 run.Puller.empty() ? "-" : run.Puller.c_str(), run.Members,
                 run.Pack.empty() ? "-" : run.Pack.c_str(), run.Pulls, run.Kills, run.Deaths);
+
+            // Roadmap item 49's guide slice: the guide the run follows, the step
+            // it is on, and what each member holding a role was last told.
+            if (run.Guide.empty())
+                handler->SendSysMessage("    guide: none compiled for this map - advancing by the proximity pack finder");
+            else
+                handler->PSendSysMessage("    guide: %s", run.Guide.c_str());
+
+            if (!run.GuideStep.empty())
+                handler->PSendSysMessage("    step : %s", run.GuideStep.c_str());
+
+            for (std::string const& tip : run.Tips)
+                handler->PSendSysMessage("    tip  : %s", tip.c_str());
+        }
 
         // The human side: the half nothing else server-side reports. Recomputed
         // read-only on every call, so it says what the next sweep would do.

@@ -739,6 +739,9 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_GUIDE_NEXT,
     CHAR_SEL_BOT_GUIDE_MAPS,
     CHAR_SEL_BOT_GUIDE_CONTENT,
+    // Bots (local): the instance-map key of the compiled *dungeon* guides
+    // (`bot_dungeon_guide`) - "which guide is this instance map's?".
+    CHAR_SEL_BOT_DUNGEON_GUIDE,
 
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_CHARACTER_BOT_ROTATION,

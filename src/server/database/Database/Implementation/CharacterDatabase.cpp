@@ -922,6 +922,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // only the bot's own faction's copy of the guide is loaded ('Both' rows always
     // apply). Both copies of one key share a `step_order` space, so an unfiltered
     // load interleaves them and the route's order stops matching the guide's.
+    // The dungeon half of a step (`instance_map` .. `outcome_id`) rides along:
+    // a leveling step carries NULLs there, and one load serves both readers.
+    PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is
     // the majority of these, and knowing it up front lets route selection keep a
