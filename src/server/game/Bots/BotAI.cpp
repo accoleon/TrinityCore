@@ -861,7 +861,39 @@ Player* BotAI::ResolveThreatReference(Unit* target)
 
     ThreatManager& threat = target->GetThreatManager();
 
+    // The reference is whoever the enemy's threat list actually holds: the party's **top threat** on
+    // it (a healer never - see below), with the tank preferred on a tie. It used to be the engaged
+    // tank first, on the argument that the tank is the member everyone must stay under - but
+    // "engaged" includes `GetVictim() == target`, and a **taunt** satisfies that for its whole
+    // duration while the tank may hold almost no threat: slice `slice-stockade3` (the 0206 binary) has
+    // `Tank bot 'Trailbot' taunts 'Petty Criminal' with spell 355`, and seven lines later the damage
+    // dealers are held at `1659%` and `931%` of the tank's `8.0`/`10.5` while that mob killed the
+    // healer - the same window as T4's `7596% of 28.2`. Threat is what decides aggro once a taunt's
+    // force ends, so the top threat is the honest answer, and 0206's own victim test then sees a mob
+    // the tank does not really hold.
     //
+    // Roadmap item 152: the test is `IsPartyFighter`, not `IsPartyMate`. The tank itself has to be
+    // visible *here*, or the one bot that may never be held is held against whoever out-threatens it:
+    // `IsPartyMate` is "another member I can help" and skips `me`, so a prot warrior's own read fell
+    // through to the top-threat member - live, `Thibault` at 95 % of a rogue's threat was told to
+    // hold its swing and walked back into the arc behind the human, which is the report item 152
+    // exists for. `IsPartyFighter` is the ceiling's own definition of "the party" (`IsPartyMate` plus
+    // this bot).
+    //
+    // The follow anchor is *not* a ceiling reference of its own. Roadmap item 96's rule - a follower
+    // that walks behind a human may not out-threaten her - is enforced while she still *holds* the
+    // enemy (she is the top threat then), and once a follower has taken the enemy from her, holding
+    // that follower would only freeze the party. An anchor with no threat read on the enemy at all is
+    // still the reference for the wait-for-attack grace (`AssistHoldsForThreat`), which is the one
+    // thing item 96 asks of it that no threat read can supply.
+    //
+    // A *healer* is never the reference: its threat is a product of its healing, not a line a damage
+    // dealer should stay under, and riding it is what left the mob eating the healer alive (live
+    // 2026-09-29: `Bot 'Hadrian' holds its swing on 'Rowdy Troublemaker': its threat 1199.0 is 14988%
+    // of 'Furybot's 8.0 (ceiling 80%)` - the healer was both the reference *and* told to stop
+    // swinging). mod-playerbots' own `ThreatValue` reads the highest *tank's* threat and answers "no
+    // constraint" when no tank holds the mob; returning nullptr is that same answer - an enemy on the
+    // healer is one to kill, not one to preserve.
     Player* best = nullptr;
     float bestThreat = 0.0f;
 
@@ -874,6 +906,10 @@ Player* BotAI::ResolveThreatReference(Unit* target)
             continue;
 
         float const memberThreat = threat.GetThreat(member);
+        bool const tankWinsTie = memberThreat > 0.0f && memberThreat == bestThreat
+            && sBotLfgMgr->IsPartyTank(member) && !(best && sBotLfgMgr->IsPartyTank(best));
+
+        if (memberThreat > bestThreat || tankWinsTie)
         {
             best = member;
             bestThreat = memberThreat;
