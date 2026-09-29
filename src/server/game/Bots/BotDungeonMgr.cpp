@@ -100,6 +100,49 @@ namespace
     /// How often the "walking to the guide's step N" line repeats while the walk
     /// lasts.
     constexpr uint32 BOT_DUNGEON_GUIDE_WALK_RELOG_MS = 20000;
+    /// How long a guide row may stay un-finished without the party making any
+    /// progress on it before the run gives it up, named
+    /// (`Bot.Dungeon.GuideWalkTimeoutSeconds`). It is the bounded half of the
+    /// step policy (roadmap item 201): a point the party cannot get any closer to
+    /// (a wall, a floor no path crosses) and a row with no point at all (a
+    /// target-only `kill`) both end here - a guide row may never hold the run for
+    /// ever. Progress, not elapsed time, is the signal, so a long but honest walk
+    /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
+    constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
+
+    /// Whether the run can *act on* a guide row: it has a point to walk to, or it
+    /// is a `kill`. The guide's own quest interactions (`talk`/`accept`/`turnin`
+    bool IsActionableGuideStep(BotGuideStep const& step)
+    {
+        switch (step.Action)
+        {
+            case BotGuideAction::Tip:
+            case BotGuideAction::None:
+                return false;
+            default:
+                break;
+        }
+
+        return step.HasWorldCoordinate || step.Action == BotGuideAction::Kill;
+    }
+
+    /// The guide vocabulary's own name for a row's action, for the log lines that
+    /// name a skipped row.
+    char const* GuideActionName(BotGuideAction action)
+    {
+        switch (action)
+        {
+            case BotGuideAction::Talk:      return "talk";
+            case BotGuideAction::Accept:    return "accept";
+            case BotGuideAction::TurnIn:    return "turnin";
+            case BotGuideAction::Kill:      return "kill";
+            case BotGuideAction::Click:     return "click";
+            case BotGuideAction::Use:       return "use";
+            case BotGuideAction::Goto:      return "goto";
+            case BotGuideAction::Objective: return "objective";
+            default:                        return "step";
+        }
+    }
 
     /// The mechanic the framework already implements for a tactic line, or an
     /// empty string. Zygor's tips are prose; the ones that name a mechanic the
@@ -375,6 +418,7 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     // guide named is in `run.GuideKilled`; an event or a door step has had its
     // fight), so the next step becomes the current one.
     if (run.Guided)
+        AdvanceGuide(bot, run);
 }
 
 {
@@ -447,13 +491,66 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     if (run.Guided)
     {
         BotGuideStep const* step = CurrentGuideStep(run);
+        uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
 
+        // Several rows can be disposed of in one tick (a row the party already
+        // stands on whose arrive-hold has run out, a row whose point cannot be
+        // reached), so the selection loops - bounded, so a broken guide can never
+        // chase the run down its whole length in a single tick.
+        for (uint32 guard = 0; step && guard < 8; ++guard)
         {
+            // Entering an order starts its give-up clocks, and says the rows of
+            // the order the run can never satisfy (the guide's own quest
+            // interactions) once - skipped as done, named, not waited on.
+            if (run.GuideClockOrder != step->Order)
+            {
+                for (BotGuideStep const& row : run.Guide->Steps)
+                    if (row.Order == step->Order && IsUncompletableGuideStep(row))
+                        LogSkippedGuideRow(bot, row);
 
+                run.GuideClockOrder = step->Order;
+                run.GuideStepMs = now;
+                run.GuideProgressMs = now;
+                run.GuideBestDistance = 0.0f;
+            }
 
+            if (GuideStepDone(run, *step, now))
+            {
+                TC_LOG_INFO("bots", "Bot '{}' finished guide step {} ('{}') - the run moves to the next step the guide names",
+                    bot->GetName(), step->Order, step->NpcName.empty() ? "objective" : step->NpcName);
+
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+
+            // The bounded give-ups (roadmap item 201): a point the party cannot
+            // get any closer to, and a row with no point at all (a target-only
+            // `kill`), after `Bot.Dungeon.GuideWalkTimeoutSeconds` without
+            // progress. Named, and the cursor moves on - a guide row may never
+            // hold the run for ever.
+            if (walkTimeoutMs && run.GuideStepMs)
+            {
+                bool const noPoint = !step->HasWorldCoordinate || step->InstanceMap != run.MapId;
+                uint32 const idleSince = noPoint ? run.GuideStepMs : run.GuideProgressMs;
+
+                if (idleSince && now - idleSince >= walkTimeoutMs)
+                {
+                    TC_LOG_INFO("bots", "Bot '{}' gives up guide step {} ('{}') after {:.0f} s: {} - the run moves on rather than holding on a step it cannot finish",
+                        bot->GetName(), step->Order, step->NpcName.empty() ? "objective" : step->NpcName,
+                        (now - idleSince) / 1000.0f,
+                        noPoint ? "it has no point to walk to and its named target never turns up"
+                                : "the party cannot get any closer to its point");
+
+                    AdvanceGuide(bot, run);
+                    step = CurrentGuideStep(run);
+                    continue;
+                }
+            }
 
             if (WalkToGuideStep(bot, run, *step, now, movementOverridden))
 
+            break;
         }
     }
 
@@ -641,14 +738,32 @@ BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
     if (!run.Guided || !run.Guide)
         return nullptr;
 
+    // The first order at or after the cursor that carries a row the run can *act
+    // on*, and within it the row to act on: a point to walk to beats a
+    // target-only `kill`, and a `kill` that names its creature entry beats one
+    // that does not (the run can observe the former finishing). The guide's own
+    // quest interactions (`talk`/`accept`/`turnin`) and its tactic lines (`tip`)
+    // are never selected, whatever else they carry: acting on the `talk` row of
+    // Gnomeregan's order 1 walked nowhere and pulled nothing, because it names a
+    // friendly NPC and no point, while the order's own objective (200+ yd inside)
+    // has the coordinate the party has to reach (roadmap item 201).
     BotGuideStep const* best = nullptr;
+    int bestScore = -1;
     for (BotGuideStep const& step : run.Guide->Steps)
     {
+        if (step.Order < run.GuideOrder || !IsActionableGuideStep(step))
             continue;
 
+        int score = 0;
+        if (step.HasWorldCoordinate)
+            score += 4;
+        if (step.Action == BotGuideAction::Kill)
+            score += step.NpcId ? 3 : 2;
 
+        if (!best || step.Order < best->Order || (step.Order == best->Order && score > bestScore))
         {
             best = &step;
+            bestScore = score;
         }
     }
 
@@ -673,6 +788,7 @@ bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint
     return false;
 }
 
+void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
 {
     if (!run.Guided || !run.Guide)
         return;
@@ -680,6 +796,7 @@ bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint
     uint32 const from = run.GuideOrder;
     uint32 next = UINT32_MAX;
     for (BotGuideStep const& step : run.Guide->Steps)
+        if (step.Order > from && step.Order < next && IsActionableGuideStep(step))
             next = step.Order;
 
     if (next == UINT32_MAX)
@@ -690,9 +807,25 @@ bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint
         return;
     }
 
+    // The orders the cursor steps over carry nothing the run can act on: say
+    // each of their un-completable rows (the guide's own quest interactions), so
+    // a skipped guide block is visible in the log instead of silent. The filter
+    // above is what stops a `talk` row from being the next step merely because it
+    // names an NPC (roadmap item 201).
+    for (BotGuideStep const& step : run.Guide->Steps)
+        if (step.Order > from && step.Order < next && IsUncompletableGuideStep(step))
+            LogSkippedGuideRow(bot, step);
+
     run.GuideOrder = next;
     run.GuideInPlaceMs = 0;
     run.GuideMoveLogOrder = UINT32_MAX;
+    // The new order's give-up clocks start when the run first acts on it.
+    run.GuideClockOrder = UINT32_MAX;
+}
+
+void BotDungeonMgr::LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const
+{
+        bot->GetName(), step.Order, GuideActionName(step.Action),
 }
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
@@ -814,6 +947,17 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     }
 
     run.GuideInPlaceMs = 0;
+
+    // The walk's own progress clock: the give-up watchdog
+    // (`Bot.Dungeon.GuideWalkTimeoutSeconds`) ends a point the party cannot get
+    // any closer to - a wall, a floor no path crosses - while a party still
+    // closing on a far point is not stuck, however long its walk (roadmap item
+    // 201).
+    if (run.GuideBestDistance <= 0.0f || distance < run.GuideBestDistance - 0.5f)
+    {
+        run.GuideBestDistance = distance;
+        run.GuideProgressMs = now;
+    }
 
     if (run.GuideMoveLogOrder != step.Order || !run.GuideMoveLogMs
         || getMSTimeDiff(run.GuideMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)

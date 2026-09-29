@@ -215,6 +215,19 @@ private:
         /// Creature entries the run has killed, so a `kill` step the guide names
         /// is recognised as done.
         std::set<uint32> GuideKilled;
+        /// The order the three give-up clocks below belong to; they reset when
+        /// the run starts acting on a new one. `GuideStepMs` is when the run
+        /// began acting on the order's step, `GuideProgressMs` when the walk to
+        /// its point last got closer, and `GuideBestDistance` how close the party
+        /// has got (0 = not measured yet). They are the bounded give-ups of
+        /// roadmap item 201: a point the party cannot get any closer to, and a
+        /// row with no point at all (a target-only `kill`), are both given up on
+        /// after `Bot.Dungeon.GuideWalkTimeoutSeconds` - no guide row may hold
+        /// the run for ever.
+        uint32 GuideClockOrder = UINT32_MAX;
+        uint32 GuideStepMs = 0;
+        uint32 GuideProgressMs = 0;
+        float GuideBestDistance = 0.0f;
         /// bot guid -> the last tactic line handed to it (inspectable state).
         std::map<ObjectGuid, std::string> MemberTips;
     };
@@ -249,6 +262,14 @@ private:
     void ResolveGuide(Player* bot, Run& run);
 
     /// The step the guide says the party is on: the first step at or after
+    /// `run.GuideOrder` that the run can *act on* - a row with a world
+    /// coordinate, or a `kill` row. The guide's own quest interactions
+    /// (`talk`/`accept`/`turnin`) and its tactic lines (`tip`) are not steps of
+    /// the march and are never returned, whatever else they carry: a `talk` row
+    /// names a friendly NPC and has no point, so acting on it walks nowhere and
+    /// pulls nothing (roadmap item 201). Within one order a pointed row beats a
+    /// target-only `kill`, and a `kill` that names its creature entry beats one
+    /// that does not (the run can observe the former finishing).
     BotGuideStep const* CurrentGuideStep(Run const& run) const;
 
     /// Walk the puller (and so the party behind it) to the current step's
@@ -266,6 +287,16 @@ private:
     /// `Bot.Dungeon.PackRadius` of \a anchor, capped by `Bot.Dungeon.MaxPackSize`
     bool CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const;
 
+    /// Advance `run.GuideOrder` to the next order that carries a row the run can
+    /// act on (a point to walk to, or a `kill`), say so, and name the rows of the
+    /// orders the cursor steps over that the run can never satisfy (the guide's
+    /// own `talk`/`accept`/`turnin` interactions - it does not take the guide's
+    /// quests), so a skipped guide block is visible in the log.
+    void AdvanceGuide(Player* bot, Run& run);
+
+    /// One line naming a guide row the run can never satisfy (`talk`, `accept`,
+    /// `turnin`) and is therefore skipping as done, rather than waiting on it.
+    void LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const;
 
     /// Whether the current step is finished: a `kill` step whose creature entry
     /// the run has killed, or a step whose outcome the run cannot observe (an
