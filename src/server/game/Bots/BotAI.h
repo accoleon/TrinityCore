@@ -228,6 +228,28 @@ private:
     /// dead/a ghost (the caller must skip everything else); false once alive.
     bool HandleCorpseRecovery(uint32 diff);
 
+    /// Roadmap item 218's second half: the server-wide dungeon death rule
+    /// (`Death.DungeonReviveAtEntrance`). A bot has no client to release with, so
+    /// its recovery performs the release itself: it holds its corpse for the
+    /// reference's stall (`Bot.CorpseRecovery.ReleaseStallMs`, or
+    /// then put back at the dungeon's entrance - `Player::GetDungeonEntrance`,
+    /// the same resolve a human's release uses - instead of at the map's
+    /// graveyard. It is not a bug-questing strategy and so is not under
+    /// `Bot.CorpseRecovery.Enabled`: the rule is about *where a dungeon death puts
+    /// a player back*, for a human exactly as for a bot. Returns true while the bot
+    /// is still down; false when it has been revived or the rule does not apply
+    /// (no entrance resolvable for the map - the caller then keeps the old
+    /// behaviour).
+    bool HandleDungeonDeath(uint32 now);
+
+    /// The revive the rule above performs: put the bot at the dungeon's entrance
+    /// (`Player::GetDungeonEntrance`) at full health and clear the corpse, the ghost
+    /// flag and movement - the same near teleport plus `ResurrectPlayer` shape the
+    /// framework revive uses. Returns false when no entrance resolves for this map
+    /// (the caller then keeps the old behaviour).
+    bool ReviveAtDungeonEntrance(uint32 now);
+
+
     ObjectGuid _followTarget;
     bool _following = false;
     /// The chase angle the running follow was started with (`StartFollow`). The
@@ -279,6 +301,10 @@ private:
     float _hazardMoveY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
+    /// The dungeon death rule's own clock (roadmap item 218): when this death was
+    /// first seen and how long the policy decided to hold the corpse for.
+    uint32 _dungeonDeathSinceMs = 0;
+    uint32 _dungeonDeathHoldMs = 0;
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).

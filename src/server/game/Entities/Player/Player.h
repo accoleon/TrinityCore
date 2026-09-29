@@ -2814,6 +2814,16 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CheckInstanceValidity(bool /*isLogin*/);
         WorldSafeLocsEntry const* GetInstanceEntrance(uint32 targetMapId);
 
+        /// Roadmap item 218: the *dungeon entrance* of the map this player stands on,
+        /// or nullptr when it cannot be resolved. The point a party comes in through,
+        /// not the map's graveyard: first the areatrigger that teleports into the map
+        /// (`areatrigger_teleport`'s port location, which `LFGMgr::TeleportPlayer`
+        /// sends a party to), then the instance lock's own entrance
+        /// (`GetInstanceEntrance`). The instance script's `GetEntranceLocation()` is
+        /// deliberately not consulted: it is a `world_safe_locs` id that nothing in
+        /// this tree's scripts sets. nullptr on a non-dungeon map.
+        WorldSafeLocsEntry const* GetDungeonEntrance() const;
+
         // last used pet number (for BG's)
         uint32 GetLastPetNumber() const { return m_lastpetnumber; }
         void SetLastPetNumber(uint32 petnumber) { m_lastpetnumber = petnumber; }

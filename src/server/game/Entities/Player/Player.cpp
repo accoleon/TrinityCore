@@ -48,6 +48,7 @@
 #include "CombatLogPackets.h"
 #include "CombatPackets.h"
 #include "Common.h"
+#include "Config.h"
 #include "ConditionMgr.h"
 #include "Containers.h"
 #include "CreatureAI.h"
@@ -4723,8 +4724,15 @@ void Player::RepopAtGraveyard()
     WorldSafeLocsEntry const* closestGrave = nullptr;
     if (Battlefield* bf = sBattlefieldMgr->GetBattlefieldToZoneId(GetMap(), GetZoneId()))
         closestGrave = bf->GetClosestGraveyard(this);
-    else if (InstanceScript* instance = GetInstanceScript())
-        closestGrave = sObjectMgr->GetWorldSafeLoc(instance->GetEntranceLocation());
+    // Roadmap item 218: a player who dies on a dungeon map comes back at the
+    // dungeon's *entrance* - the point the party came in through - not at the map's
+    // graveyard. Server-wide and not a bot policy: a human's release and a bot's
+    // recovery (`BotAI::HandleDungeonDeath`, a bot having no client to release with)
+    // are the same rule and the same resolve (`Player::GetDungeonEntrance`). A map
+    // whose entrance cannot be resolved keeps the graveyard it always had.
+    if (sConfigMgr->GetBoolDefault("Death.DungeonReviveAtEntrance", true) && GetMap()->IsDungeon())
+        if (WorldSafeLocsEntry const* entrance = GetDungeonEntrance())
+            closestGrave = entrance;
 
     if (!closestGrave)
         closestGrave = sObjectMgr->GetClosestGraveyard(*this, GetTeam(), this);
@@ -20354,6 +20362,26 @@ WorldSafeLocsEntry const* Player::GetInstanceEntrance(uint32 targetMapId)
         }
     }
     return entranceLocation;
+}
+
+WorldSafeLocsEntry const* Player::GetDungeonEntrance() const
+{
+    Map const* const map = GetMap();
+    if (!map || !map->IsDungeon())
+        return nullptr;
+
+    // 1. The areatrigger that teleports into this map: its port location is the
+    //    point a party lands at when it enters - `LFGMgr::TeleportPlayer` uses this
+    //    very trigger for a finder run, so it is the dungeon's own front door. For
+    //    map 34 (The Stockade) it resolves to `world_safe_locs` 3599, "Stormwind
+    //    Jail Entrance Target" (56.7, 0.6, -19.3).
+    if (WorldSafeLocsEntry const* const entrance = sObjectMgr->GetMapEntranceTrigger(map->GetId()))
+        if (entrance->Loc.GetMapId() == map->GetId())
+            return entrance;
+
+    // 2. The instance lock's own entrance (`EntranceWorldSafeLocId`), which the
+    //    core's release path already prefers when a script sets one.
+    return const_cast<Player*>(this)->GetInstanceEntrance(map->GetId());
 }
 
 bool Player::_LoadHomeBind(PreparedQueryResult result)
