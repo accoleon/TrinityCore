@@ -608,6 +608,14 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
                 run.GuideBestDistance = 0.0f;
             }
 
+            // Say the step *before* asking whether it is already done: an order
+            // the run arrives at already satisfied (the kill happened while the
+            // cursor sat on an earlier order) is still the guide's next
+            // instruction, and would otherwise be finished silently - observed
+            // live, the duplicated `kill Lord Overheat` order whose objective was
+            // complete announced nothing while every other order did.
+            AnnounceGuideStep(run, *step, bot);
+
             if (GuideStepDone(run, *step, now))
             {
                 TC_LOG_INFO("bots", "Bot '{}' finished guide step {} ('{}') - the run moves to the next step the guide names",
