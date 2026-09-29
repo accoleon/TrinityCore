@@ -16,6 +16,7 @@
  */
 
 #include "LFGMgr.h"
+#include "BotLfgMgr.h"
 #include "Conditions/ConditionMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -418,6 +419,13 @@ void LFGMgr::Update(uint32 diff)
                 else
                     SendLfgUpdateStatus(guid, LfgUpdateData(LFG_UPDATETYPE_PROPOSAL_BEGIN, GetSelectedDungeons(guid)), false);
                 SendLfgUpdateProposal(guid, proposal);
+
+                // The instant the finder sends a proposal to a candidate: a
+                // server-side bot has no socket to answer `CMSG_LFG_PROPOSAL_RESPONSE`
+                // with, and this is the point the popup would reach a real client's
+                // UI. The bot layer only *records* the sighting here and answers from
+                // its own tick - never inline, the proposal table is mid-iteration.
+                sBotLfgMgr->OnProposalReceived(guid, proposalId);
             }
 
             if (proposal.state == LFG_PROPOSAL_SUCCESS)

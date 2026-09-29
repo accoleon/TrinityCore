@@ -342,6 +342,10 @@ void BotPoolMgr::Reconcile()
     // logout (or a bot parked after repeated login failures).
     for (auto const& entry : std::ranges::views::values(_roster))
     {
+        // A held bot is exempt: the Dungeon Finder fill drafts a parked character
+        // for a real player's wait (`WakeMember`) and holds it until the wait
+        // releases it, and dropping the hold is what parks it again here.
+        if (!entry.Enabled && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
         {
             TC_LOG_INFO("bots", "Bot '{}' is disabled in the roster but online; logging it out", BotName(entry.Guid));
             sBotMgr->LogoutBot(entry.Guid);
@@ -361,6 +365,16 @@ void BotPoolMgr::Reconcile()
 
     for (auto const& [guid, entry] : _roster)
     {
+        bool const held = IsBotHeld(guid);
+
+        // A held bot (`SetBotHeld`) is wanted even when the roster has it disabled:
+        // `Max` bounds idle pool growth, and a bot the Dungeon Finder fill has
+        // seated in a real player's wait -- or is still creating for one, or woke
+        // from the parked pool for one (`WakeMember`, roadmap item 220) -- is not
+        // idle. Its hold is what the fill drops when the wait releases the seat, so
+        // the surplus (and the park) return by themselves.
+        //
+        if (!entry.Enabled && !held)
             continue;
 
 
@@ -612,4 +626,68 @@ std::map<uint8, uint32> BotPoolMgr::ClassCensus() const
             ++census[cached->Class];
 
     return census;
+}
+
+std::vector<BotPoolIdleMember> BotPoolMgr::IdleMembers() const
+{
+    std::vector<BotPoolIdleMember> members;
+    for (auto const& [guid, entry] : _roster)
+    {
+        if (sBotMgr->IsBotLoggedIn(guid))
+            continue;
+
+        auto state = _logins.find(guid);
+        if (state != _logins.end() && (state->second.Pending || state->second.RetryIn))
+            continue;
+
+        CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(guid);
+        if (!cached || cached->IsDeleted)
+            continue;
+
+        members.push_back(BotPoolIdleMember{ guid, cached->Name, cached->Class, cached->Race, cached->Level });
+    }
+
+    return members;
+}
+
+bool BotPoolMgr::WakeMember(ObjectGuid guid, std::string& why)
+{
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
+    {
+        why = "the roster does not hold it";
+        return false;
+    }
+
+    if (sBotMgr->IsBotLoggedIn(guid))
+    {
+        why = "it is already online";
+        return false;
+    }
+
+    LoginState& state = _logins[guid];
+    if (state.Pending)
+    {
+        why = "a login for it is already in flight";
+        return false;
+    }
+
+    if (state.RetryIn)
+    {
+        why = Trinity::StringFormat("its login is backing off for {} ms after a failure", state.RetryIn);
+        return false;
+    }
+
+    // Held *before* the login: the reconcile runs on its own clock and would
+    // otherwise log a bot outside the desired online set (a parked row, a pool at
+    // Bot.AutoLogin.Max) straight back out with the seat it was woken for.
+    SetBotHeld(guid, true);
+
+    if (!AttemptLogin(itr->second))
+    {
+        why = "the login was refused";
+        return false;
+    }
+
+    return true;
 }

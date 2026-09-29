@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "LFG.h"
 #include "ObjectGuid.h"
+#include "BotPoolMgr.h"
 #include "SharedDefines.h"
 #include <array>
 #include <map>
@@ -149,6 +150,22 @@ struct BotLfgFillPlan
         /// for a class the pool holds none of, which is what item 174 asks for.
         uint32 Census = 0;
     };
+    /// The offline pool members this plan would put back online instead of creating
+    /// a character (roadmap item 220): one per short slot no *online* candidate
+    /// could cover, carrying the member and the slot it is drafted for. Only a slot
+    /// no offline member matches reaches `ToGenerate`, and a member already tried
+    /// for this wait (`_reuseTried`) is never drafted twice.
+    struct Woken
+    {
+        ObjectGuid Guid;
+        std::string Name;
+        /// The slot it is drafted for (one `lfg::PLAYER_ROLE_*` bit).
+        uint8 Role = 0;
+        uint8 Class = 0;
+        uint8 Race = 0;
+        uint8 Level = 0;
+    };
+    std::vector<Woken> ToWake;
     std::vector<Generated> ToGenerate;
     /// True when `ToGenerate` is not empty although the pool sits at or above
     /// `Bot.AutoLogin.Max`. The cap bounds *idle* pool growth, so it never blocks a
@@ -260,6 +277,16 @@ public:
 
     /// Forget a bot's per-bot state on logout.
     void StopBot(ObjectGuid guid);
+
+    /// The finder has just *sent* a join proposal to \a guid (roadmap item 220):
+    /// called from `LFGMgr::Update` at the moment `SendLfgUpdateProposal` would
+    /// reach a real client, for every candidate of a new proposal. A server-side
+    /// bot has no socket to answer with, so this is where its manager learns of the
+    /// proposal - the same sighting the per-bot poll used to make one tick later, so
+    /// the answer's stagger (`ProposalAnswerDelayMs`) now counts from the send. It
+    /// never answers here: the proposal table is mid-iteration. Only a bot's guid is
+    /// recorded; a real player's own client answers for them.
+    void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
 
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
@@ -559,6 +586,22 @@ private:
     /// classes the wait's group already holds and by every bot the caller has already
     /// decided to create, so a wait several slots short gets several *different*
     /// classes instead of three more warriors.
+    /// The offline pool member to draft for \a role before a character is created
+    /// (roadmap item 220): the member whose class can declare the role with a
+    /// compiled rotation (`ChrSpecialization.Role` + `BotRotationMgr::GetRoleSpec`),
+    /// whose race is on the waiting player's team (the finder queues the two teams
+    /// separately), whose level passes both of `CandidateLevelFits`' gates read from
+    /// the character cache, and which this wait has not tried yet (\a tried) nor the
+    /// finder refused recently. The lowest census count wins and the lowest class id
+    /// breaks a tie, exactly like `GenerationClassFor`, so a wait several slots
+    /// short gets several different classes.
+    ///
+    /// False - with the reason in \a why for the plan's `passed:` lines - when no
+    /// offline member matches, which is what sends the slot to character creation.
+    bool ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> const& idle,
+        std::map<uint8, uint32> const& census, TeamId team, Player const* human, uint32 dungeonId,
+        std::set<ObjectGuid> const& tried, uint32 now, BotLfgFillPlan::Woken& out, std::string& why) const;
+
     static uint8 GenerationClassFor(uint8 role, std::map<uint8, uint32> const& census, TeamId team);
 
     /// Work out what a short wait has to create and put it in \a plan
@@ -786,6 +829,12 @@ private:
     /// it would grow the roster by one bot per timeout without ever filling the
     /// slot. Cleared when the wait ends (a fresh wait starts clean) and on logout.
     mutable std::map<ObjectGuid, uint8> _generationGaveUp;
+    /// Offline pool members a wait has already drafted for reuse (roadmap item 220),
+    /// per waiting human: a member a reuse request woke and the fill never seated is
+    /// not drafted again for the same wait - the next sweep drafts the next match,
+    /// and a character is created only once the matches run out. Cleared with
+    /// `_generationGaveUp` when the wait ends.
+    std::map<ObjectGuid, std::set<ObjectGuid>> _reuseTried;
 };
 
 #define sBotLfgMgr BotLfgMgr::instance()
