@@ -17,8 +17,10 @@
 
 #include "BotDungeonMgr.h"
 #include "AbstractFollower.h"
+#include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
+#include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "Config.h"
 #include "Creature.h"
@@ -38,6 +40,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace
@@ -84,6 +87,47 @@ namespace
     /// ends when no member is still in it; the check is a map lookup per run, so
     /// it does not need to run more often than this.
     constexpr uint32 BOT_DUNGEON_PRUNE_INTERVAL_MS = 2000;
+
+    /// Roadmap item 49's guide slice: how close the puller has to be to a guide
+    /// step's own point to count as "there" when the guide names no arrival
+    /// tolerance of its own (Zygor writes one on most `|goto` lines - `< 8` - and
+    /// a *floor change* carries a loose `< 200`).
+    constexpr float BOT_DUNGEON_GUIDE_ARRIVE_RADIUS = 8.0f;
+    /// ... and how long the party holds a step's point whose outcome the run
+    /// cannot observe (an event spawn, a door click, a talk) before moving on.
+    /// Long enough for the event to start and its wave to be pulled.
+    constexpr uint32 BOT_DUNGEON_GUIDE_ARRIVE_HOLD_MS = 25000;
+    /// How often the "walking to the guide's step N" line repeats while the walk
+    /// lasts.
+    constexpr uint32 BOT_DUNGEON_GUIDE_WALK_RELOG_MS = 20000;
+
+    /// The mechanic the framework already implements for a tactic line, or an
+    /// empty string. Zygor's tips are prose; the ones that name a mechanic the
+    /// server actually models are worth pointing at the code that runs it, and
+    /// the rest are carried to the bot's own log as the data they are.
+    char const* GuideTipMechanism(std::string const& tip)
+    {
+        std::string const lower = [&tip]
+        {
+            std::string s = tip;
+            std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+            return s;
+        }();
+
+        if (lower.find("in front") != std::string::npos || lower.find("frontal") != std::string::npos
+            || lower.find("cone") != std::string::npos)
+            return "the front-arc avoidance (Bot.Avoid.CombatHazards) is the mechanic for it";
+        if (lower.find("spread") != std::string::npos || lower.find("spread out") != std::string::npos)
+            return "the party's own spread (the follow/posture arcs) is the mechanic for it";
+        if (lower.find("avoid standing") != std::string::npos || lower.find("dodge") != std::string::npos
+            || lower.find("ground") != std::string::npos)
+            return "the ground-hazard avoidance (Bot.Avoid.CombatHazards) is the mechanic for it";
+        if (lower.find("interrupt") != std::string::npos)
+            return "not implemented: the rotation has no interrupt gate";
+        if (lower.find("range") != std::string::npos)
+            return "partly implemented: the ranged posture (Bot.Combat.RangedDistance) holds the distance";
+        return "carried to the bot's own log only";
+    }
 
     /// Whether a player is a *real* player rather than another bot - the same
     /// predicate `BotAI.cpp` keeps (`BotAI::IsRealPlayer` is file-local there):
@@ -212,6 +256,11 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     SyncRun(bot, run, now);
 
+    // The guide of the instance map the party is running (once per run): the
+    // whole guide-driven branch hangs on it, and a map without one keeps the
+    // proximity pack finder.
+    ResolveGuide(bot, run);
+
     if (!bot->IsAlive())
     {
         return;
@@ -315,6 +364,12 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     run.PackClearedLogged = false;
     run.PackClearedMs = 0;
     run.PackStartedMs = 0;
+
+    // A guided run advances its cursor with the pack it just finished: the step
+    // that was being worked is behind the party whatever it was (the kill the
+    // guide named is in `run.GuideKilled`; an event or a door step has had its
+    // fight), so the next step becomes the current one.
+    if (run.Guided)
 }
 
 {
@@ -376,6 +431,28 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
 
     // No pack: pick the next one.
     std::vector<ObjectGuid> pack;
+    Creature* target = nullptr;
+
+    // Roadmap item 49's guide slice: a guided run takes its next step - and then
+    // its next target - from the compiled dungeon guide. The party walks to the
+    // step's own point (the coordinate the compiler resolved onto this instance
+    // map) and pulls the creature the step names; a step that names none, or one
+    // no spawn of which is in range, falls through to the proximity picker, so a
+    // guide step can never stop the run dead.
+    if (run.Guided)
+    {
+        BotGuideStep const* step = CurrentGuideStep(run);
+
+        {
+
+
+
+            if (WalkToGuideStep(bot, run, *step, now, movementOverridden))
+
+        }
+    }
+
+    if (!target)
 
     if (!target)
     {
@@ -529,6 +606,268 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     }
 
     return nullptr;
+}
+
+void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
+{
+    if (run.GuideResolved)
+        return;
+
+    run.GuideResolved = true;
+    run.Guide = sBotGuideMgr->GetDungeonRoute(run.MapId);
+    run.Guided = run.Guide != nullptr;
+
+    if (!run.Guided)
+    {
+        // The control case, stated so a run's log says *which* case it is: this
+        // instance map has no compiled dungeon guide, so the party advances by
+        // the proximity pack finder exactly as it did before the guide existed.
+        TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run on map {} with no compiled dungeon guide: the puller advances by the proximity pack finder (Bot.Dungeon.Goal.*)",
+            bot->GetName(), run.MapId);
+        return;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run driven by the compiled dungeon guide '{}' on map {} ({} step(s)): the guide's boss order and coordinates take the party, the role-tagged tactics go to the members holding that role",
+        bot->GetName(), run.Guide->Key, run.MapId, uint32(run.Guide->Steps.size()));
+}
+
+BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
+{
+    if (!run.Guided || !run.Guide)
+        return nullptr;
+
+    BotGuideStep const* best = nullptr;
+    for (BotGuideStep const& step : run.Guide->Steps)
+    {
+            continue;
+
+
+        {
+            best = &step;
+        }
+    }
+
+    return best;
+}
+
+bool BotDungeonMgr::GuideStepDone(Run const& run, BotGuideStep const& step, uint32 now) const
+{
+    // A kill the run can see: the creature entry the guide names has died in this
+    // run (the counter is fed by `UpdatePack`'s own kill lines).
+    if (step.Action == BotGuideAction::Kill && step.NpcId)
+        return run.GuideKilled.count(step.NpcId) != 0;
+
+    // Everything else the guide names - an event spawn (`Defeat Grubbis`), a door
+    // (`click The Final Chamber`), a talk - is not something a headless bot party
+    // can satisfy, and the run must not hold at its point for ever. The step is
+    // given up on once the party has held the point long enough for the fight it
+    // triggers to happen.
+    if (step.HasWorldCoordinate && run.GuideInPlaceMs && now - run.GuideInPlaceMs >= BOT_DUNGEON_GUIDE_ARRIVE_HOLD_MS)
+        return true;
+
+    return false;
+}
+
+{
+    if (!run.Guided || !run.Guide)
+        return;
+
+    uint32 const from = run.GuideOrder;
+    uint32 next = UINT32_MAX;
+    for (BotGuideStep const& step : run.Guide->Steps)
+            next = step.Order;
+
+    if (next == UINT32_MAX)
+    {
+        run.GuideOrder = UINT32_MAX;
+        TC_LOG_INFO("bots", "The run of group {} has reached the end of the compiled dungeon guide '{}' (map {}): no further step the guide names",
+            run.Group.ToString(), run.Guide->Key, run.MapId);
+        return;
+    }
+
+    run.GuideOrder = next;
+    run.GuideInPlaceMs = 0;
+    run.GuideMoveLogOrder = UINT32_MAX;
+}
+
+bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
+{
+    float const packRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PackRadius", BOT_DUNGEON_PACK_RADIUS));
+    uint32 const maxPack = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.MaxPackSize", BOT_DUNGEON_MAX_PACK)));
+
+    struct AroundCheck
+    {
+        Player* Bot;
+        float X;
+        float Y;
+        float RadiusSq;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            if (!IsFightableHostile(Bot, creature))
+                return false;
+
+            float const dx = creature->GetPositionX() - X;
+            float const dy = creature->GetPositionY() - Y;
+            return dx * dx + dy * dy <= RadiusSq;
+        }
+    } check{ bot, anchor->GetPositionX(), anchor->GetPositionY(), packRadius * packRadius };
+
+    std::vector<Unit*> nearby;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), nearby, check);
+    Cell::VisitAllObjects(anchor->GetPositionX(), anchor->GetPositionY(), bot->GetMap(), searcher, packRadius);
+
+    outPack.clear();
+    outPack.push_back(anchor->GetGUID());
+    for (Unit* unit : nearby)
+    {
+        Creature* const creature = unit->ToCreature();
+        if (!creature || creature == anchor)
+            continue;
+    }
+
+
+    return true;
+}
+
+    std::vector<ObjectGuid>& outPack)
+{
+    if (!step.NpcId)
+        return nullptr;
+
+    float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
+    float const anchorX = step.HasWorldCoordinate ? step.WorldX : bot->GetPositionX();
+    float const anchorY = step.HasWorldCoordinate ? step.WorldY : bot->GetPositionY();
+
+    struct TargetCheck
+    {
+        Player* Bot;
+        uint32 Entry;
+        float X;
+        float Y;
+        float RadiusSq;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            if (!creature || creature->GetEntry() != Entry)
+                return false;
+            if (!IsFightableHostile(Bot, creature))
+                return false;
+
+            float const dx = creature->GetPositionX() - X;
+            float const dy = creature->GetPositionY() - Y;
+            return dx * dx + dy * dy <= RadiusSq;
+        }
+    } check{ bot, step.NpcId, anchorX, anchorY, range * range };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(anchorX, anchorY, bot->GetMap(), searcher, range);
+
+    if (found.empty())
+        return nullptr;
+
+    // The nearest of the guide's own target, so a party that has already killed
+    // one spawn of it takes the next one it can reach.
+    Creature* best = nullptr;
+    float bestDistance = 0.0f;
+    for (Unit* unit : found)
+    {
+        Creature* const creature = unit->ToCreature();
+        float const distance = bot->GetDistance(creature);
+        if (!best || distance < bestDistance)
+        {
+            best = creature;
+            bestDistance = distance;
+        }
+    }
+
+    if (!best || !CollectPackAround(bot, best, outPack))
+        return nullptr;
+
+    return best;
+}
+
+bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
+    bool movementOverridden)
+{
+    if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
+        return false;
+
+    float const arrive = std::max(step.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
+    float const dx = bot->GetPositionX() - step.WorldX;
+    float const dy = bot->GetPositionY() - step.WorldY;
+    float const distance = std::sqrt(dx * dx + dy * dy);
+
+    if (distance <= arrive)
+    {
+        if (!run.GuideInPlaceMs)
+            run.GuideInPlaceMs = now;
+        return false;
+    }
+
+    run.GuideInPlaceMs = 0;
+
+    if (run.GuideMoveLogOrder != step.Order || !run.GuideMoveLogMs
+        || getMSTimeDiff(run.GuideMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
+    {
+        run.GuideMoveLogOrder = step.Order;
+        run.GuideMoveLogMs = now;
+
+        std::string const name = step.NpcName.empty()
+            ? (step.Action == BotGuideAction::Click ? std::string("click target")
+                                                    : std::string("objective"))
+            : step.NpcName;
+        TC_LOG_INFO("bots", "Bot '{}' walks the party to guide step {} ('{}', {} floor {}) at ({:.1f}, {:.1f}) - {:.0f} yd to go ({} step(s) of the guide's order followed so far)",
+            bot->GetName(), step.Order, name,
+            step.Action == BotGuideAction::Kill ? "kill" : (step.Action == BotGuideAction::Click ? "click" : "objective"),
+            step.Floor, step.WorldX, step.WorldY, distance, uint32(run.GuideKilled.size()));
+    }
+
+    if (movementOverridden)
+        return true;
+
+    float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
+    float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
+
+    bool const samePath = run.GuideMoveLogOrder == step.Order
+        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+
+    if (!samePath)
+        bot->GetMotionMaster()->MovePoint(0, step.WorldX, step.WorldY, destZ);
+
+    return true;
+}
+
+{
+    if (!run.Guided || !run.Guide || run.GuideTippedOrder == order)
+        return;
+
+    run.GuideTippedOrder = order;
+
+    if (!group)
+        return;
+
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId)
+            continue;
+
+
+        {
+            // A general tip (no role) is the party's; a role-tagged one is only
+            // the members holding that role.
+            if (!addressed)
+                continue;
+
+
+            TC_LOG_INFO("bots", "Bot '{}' ({}) guide tip (step {}, '{}'): {} [{}]",
+        }
+    }
 }
 
 bool BotDungeonMgr::PartyFightingPack(Player* bot, Run& run) const
@@ -811,6 +1150,26 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
             line.Pack = Trinity::StringFormat("{} (entry {}, {} of {} alive)",
                 head ? head->GetName() : std::string("<gone>"), head ? head->GetEntry() : 0,
                 alive, uint32(run.Pack.size()));
+        }
+
+        // The guide the run follows and the step it is on, plus what each member
+        // was last told: the run's state, readable without the log.
+        if (run.Guided && run.Guide)
+        {
+            line.Guide = run.Guide->Key;
+
+            if (BotGuideStep const* step = CurrentGuideStep(run))
+                line.GuideStep = Trinity::StringFormat("step {}: {} '{}'{} at ({:.1f}, {:.1f}), floor {}",
+                    step->Order, step->Action == BotGuideAction::Kill ? "kill" : "objective",
+                    step->NpcName.empty() ? "-" : step->NpcName,
+                    step->NpcId ? Trinity::StringFormat(" (entry {})", step->NpcId) : std::string(),
+                    step->WorldX, step->WorldY, step->Floor);
+        }
+
+        for (std::pair<ObjectGuid const, std::string> const& tip : run.MemberTips)
+        {
+            Player* const member = ObjectAccessor::FindConnectedPlayer(tip.first);
+            line.Tips.push_back(Trinity::StringFormat("{} {}", member ? member->GetName() : tip.first.ToString(), tip.second));
         }
 
         status.push_back(std::move(line));

@@ -41,6 +41,7 @@
 #include "SpellMgr.h"
 #include "ThreatManager.h"
 #include "Timer.h"
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -1236,6 +1237,83 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             me->GetName(), target->GetName(), target->GetEntry(), minRange, maxRange, range, threat);
 }
 
+namespace
+{
+    /// The tolerance the melee band's own movement carries when a bot closes in
+    /// (`MoveChase`'s melee range is the game's, and a bot at the edge of it is
+    /// still attacking): a bot in melee has to stay inside the reach plus this.
+    constexpr float BOT_HAZARD_KEEP_VICTIM_TOLERANCE = 0.5f;
+
+    /// Roadmap item 195: whether a hazard's escape point still leaves the bot able
+    /// to attack the victim it already holds.
+    ///
+    /// `BotHazard::Collect` reports a creature-carried periodic-trigger aura as a
+    /// ground hazard of `MIN_RADIUS` (2.0) yd around the creature - and in a
+    /// leveling dungeon that creature is very often the party's own pull, so the
+    /// escape point is `radius + MARGIN(4) + BUFFER(6)` = 12 yd away from it.
+    /// Leaving it is what a live run measured: the *tank* stepped out of
+    /// `Irradiated Pillager` 2 021 times against ~24 of its own casts, stood out
+    /// of melee with no threat, and the whole party stopped casting. But
+    /// `Irradiation` is a debuff *on the tank* that ticks damage wherever the
+    /// tank stands - moving does not remove it - so the mechanic must not break
+    /// the fight that the debuff is part of.
+    ///
+    /// The rule is the fight's own geometry, not a special case:
+    ///   * a bot that is *inside* melee range must stay within
+    ///     `Player::GetMeleeRange(victim)` (plus the chase's own tolerance) - it
+    ///     may shift aside inside the band, but it must not leave it;
+    ///   * a bot that fights from range must not end up further from the victim
+    ///     than it already is.
+    /// A hazard whose escape fails this is *not* consumed: the caller drops it
+    /// from the candidate list and asks the next one, and a bot with nothing left
+    /// to avoid hands the tick back to the assist.
+    ///
+    /// An area trigger or a cone being cast at the bot is unaffected: a cone's
+    /// escape slides *sideways* at the distance the bot already stands (so a
+    /// melee bot stays in melee, a ranged bot at range), and a real ground
+    /// effect under a ranged bot escapes outward without exceeding its stand-off.
+    ///
+    /// \a loggedSource names the hazard one refusal line has already reported, so
+    /// a bot standing in a mechanic it must not leave says so once.
+    bool HazardEscapeKeepsVictim(Player* bot, BotHazard::Hazard const& hazard, float x, float y,
+        ObjectGuid& loggedSource)
+    {
+        Unit* const victim = bot->GetVictim();
+        if (!victim || !victim->IsAlive() || victim->GetMap() != bot->GetMap()
+            || !bot->IsValidAttackTarget(victim))
+            return true;
+
+        float const meleeBand = bot->GetMeleeRange(victim) + BOT_HAZARD_KEEP_VICTIM_TOLERANCE;
+        bool const inMelee = bot->IsWithinMeleeRange(victim);
+        float const current = bot->GetDistance(victim);
+
+        // Inside melee: the hold is the melee band and nothing wider. At range:
+        // the hold is the distance the bot is already fighting at.
+        float const limit = inMelee ? meleeBand : std::max(current, meleeBand);
+
+        float const dx = x - victim->GetPositionX();
+        float const dy = y - victim->GetPositionY();
+        float const escaped = std::sqrt(dx * dx + dy * dy);
+        if (escaped <= limit)
+            return true;
+
+        if (hazard.Source && loggedSource != hazard.Source->GetGUID())
+        {
+            loggedSource = hazard.Source->GetGUID();
+
+            std::string const source = BotHazard::GetSourceName(hazard);
+            std::string const spell = BotHazard::GetSpellName(hazard.SpellId);
+            TC_LOG_INFO("bots", "Bot '{}' keeps attacking '{}' (entry {}): the escape from '{}' ('{}', radius {:.1f} yd) "
+                "would leave it {:.1f} yd away from its victim, past the {:.1f} yd it fights at ({}) - the hazard is "
+                "not left, the assist keeps the tick",
+                bot->GetName(), victim->GetName(), victim->GetEntry(), source.c_str(), spell.c_str(), hazard.Radius,
+                escaped, limit, inMelee ? "it is in melee range" : "it fights from range");
+        }
+
+        return false;
+    }
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
@@ -1251,13 +1329,71 @@ bool BotAI::UpdateCombatHazardAvoidance()
 
     std::vector<BotHazard::Hazard> const hazards = BotHazard::Collect(me, BotHazard::SEARCH_RANGE);
 
+    // This tick's candidates: the hazards `Worst` can rank, plus - while a
+    // manoeuvre is already under way - the one it is leaving, whose own cause ends
+    // it (a front arc the caster is still holding keeps the bot out of it for the
+    // whole cast, and a ground effect keeps it out while it stands inside one).
+    //
+    // The list is worked through in order of how deeply the bot stands in each:
+    // a hazard whose escape the bot must refuse (roadmap item 195) is *dropped*
+    // and the next candidate asked, so the tick is not consumed by a mechanic the
+    // bot cannot honour.
+    std::vector<BotHazard::Hazard> candidates;
+    candidates.reserve(hazards.size());
+    for (BotHazard::Hazard const& hazard : hazards)
+        if (hazard.Source)
+            candidates.push_back(hazard);
+
+    BotHazard::Hazard const* threat = nullptr;
+    float x = 0.0f;
+    float y = 0.0f;
+    ObjectGuid refusedSource;
+
+    while (!candidates.empty())
     {
+        float clearance = 0.0f;
+        BotHazard::Hazard const* candidate = BotHazard::Worst(me, candidates, BotHazard::MARGIN, clearance);
+
+        // A manoeuvre already under way is ended by its own cause, not by the
+        // bot's current position (see above).
+        if (!candidate && _hazardAvoidActive && !_hazardSource.IsEmpty())
         {
+            for (BotHazard::Hazard const& hazard : candidates)
             {
+                if (hazard.Source->GetGUID() == _hazardSource
+                    && BotHazard::StillThreatens(me, hazard, BotHazard::MARGIN))
+                {
+                    candidate = &hazard;
+                    break;
+                }
             }
         }
+
+        if (!candidate)
+            break;
+
+        ObjectGuid const source = candidate->Source->GetGUID();
+        float escapeX = 0.0f;
+        float escapeY = 0.0f;
+
+        if (BotHazard::GetEscapePoint(me, *candidate, BotHazard::MARGIN, BotHazard::BUFFER, escapeX, escapeY)
+            && HazardEscapeKeepsVictim(me, *candidate, escapeX, escapeY, refusedSource))
+        {
+            threat = candidate;
+            x = escapeX;
+            y = escapeY;
+            break;
+        }
+
+        // This one cannot be left: drop it and ask the next candidate.
+        candidates.erase(std::remove_if(candidates.begin(), candidates.end(),
+            [source](BotHazard::Hazard const& hazard) { return hazard.Source->GetGUID() == source; }),
+            candidates.end());
     }
 
+    _hazardRefusedSource = refusedSource;
+
+    if (!threat)
     {
         if (_hazardAvoidActive)
         {

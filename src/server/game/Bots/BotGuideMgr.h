@@ -51,6 +51,12 @@ enum class BotGuideAction : uint8
     Click,
     Cast,
     Zone,
+    /// A *tactic* line of a dungeon guide: Zygor's `|tip ...`, with the role it
+    /// is addressed to (`|grouprole TANK or DAMAGE`, `_HEALER_`) in `Role` and
+    /// the text in `Tip` (roadmap item 49's guide slice). It is not an
+    /// interaction: the run's consumer reads it to say what the bot holding that
+    /// role has to watch out for at this step.
+    Tip,
     Other
 };
 
@@ -98,6 +104,35 @@ struct BotGuideStep
     /// treated exactly as it was before the content level existed.
     uint16 ContentMinLevel = 0;
     uint16 ContentMaxLevel = 0;
+
+    /// The *dungeon* half (roadmap item 49's guide slice). A leveling step
+    /// carries none of it: `InstanceMap` is 0 and `WorldX/WorldY` are unused.
+    ///
+    /// The instance map the step belongs to (90 for Gnomeregan), and Zygor's floor
+    /// index inside it (`|goto Gnomeregan/3` is floor 3 - the floors are separate
+    /// client maps over the one instance map, which is why the compiler keeps the
+    /// index).
+    uint32 InstanceMap = 0;
+    int32 Floor = -1;
+    /// The `|goto` percentage already converted to *world* coordinates on
+    /// `InstanceMap` by the compiler (from the client's `UiMapAssignment` rects,
+    /// through dev-tools/wowdb2): the run walks here directly, with no coordinate
+    /// math at runtime and no dependency on the bot's zone resolving.
+    bool HasWorldCoordinate = false;
+    float WorldX = 0.0f;
+    float WorldY = 0.0f;
+    /// The arrival tolerance Zygor writes after the coordinate
+    /// (`|goto Gnomeregan/1 72.60,69.50 < 8`); 0 = the guide names none.
+    float ArriveRadius = 0.0f;
+    /// A `Tip` step's role set, comma-separated from the guide's own vocabulary:
+    /// `TANK`, `HEALER`, `DAMAGE` (Zygor's `DPS`), `EVERYONE` - or empty for a
+    /// general tip.
+    std::string Role;
+    /// A `Tip` step's text, verbatim from the guide.
+    std::string Tip;
+    /// The scenario outcome the guide names for this step's completion
+    /// (`|scenariogoal 24958` / `|scenariostage 1`), 0 = none.
+    uint32 OutcomeId = 0;
 
     bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
 };
@@ -361,6 +396,19 @@ public:
     /// route that has no steps.
     BotGuideRoute const* GetRouteByKey(std::string const& key, uint8 faction = 0);
 
+    /// The *dungeon* guide of the instance map \a instanceMap - "which guide is
+    /// this instance's?" - loaded on demand from `bot_dungeon_guide` (the
+    /// instance-map key compiled from the guide's own `|goto` coordinates and the
+    /// client's `UiMapAssignment` rows). Returns nullptr when the map has no
+    /// compiled dungeon guide, which is the control case: the run falls back to
+    /// the proximity pack finder. The returned pointer is stable for the lifetime
+    /// of the manager.
+    BotGuideRoute const* GetDungeonRoute(uint32 instanceMap);
+
+    /// How many instance maps have a compiled dungeon guide (`.bots dungeon
+    /// status` and the startup line report it).
+    uint32 GetDungeonGuideCount() const { return uint32(_dungeonGuideKeys.size()); }
+
     bool IsLoaded() const { return _loaded; }
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
 
@@ -444,6 +492,19 @@ private:
     /// per race/class the deaths were observed for. Loaded by `Load`; a guide
     /// absent here has killed no bot and is selected exactly as before.
     std::map<std::string, std::vector<BotGuideDeathRecord>> _lethalGuides;
+    /// instance map -> the (source, guide) of the dungeon guide compiled for it
+    /// (`bot_dungeon_guide`). Loaded by `Load`; a map absent here has no dungeon
+    /// guide and keeps the proximity-pack behaviour.
+    struct DungeonGuideKey
+    {
+        std::string Source;
+        std::string Guide;
+    };
+    std::map<uint32, DungeonGuideKey> _dungeonGuideKeys;
+    /// instance map -> the loaded dungeon route. A `std::deque` so the pointers
+    /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
+    std::deque<BotGuideRoute> _dungeonRoutes;
+    std::map<uint32, std::size_t> _dungeonRouteIndex;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).

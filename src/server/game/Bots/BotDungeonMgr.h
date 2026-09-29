@@ -29,6 +29,8 @@ class Creature;
 class Group;
 class Player;
 class Unit;
+struct BotGuideRoute;
+struct BotGuideStep;
 
 /// Roadmap item 49, the first slice of `BotGoal::Dungeoning`: a party that is
 /// *inside* a dungeon run runs the instance.
@@ -127,6 +129,14 @@ public:
         uint32 Pulls = 0;
         uint32 Kills = 0;
         uint32 Deaths = 0;
+        /// The compiled dungeon guide the run follows, or empty (a map with no
+        /// guide runs the proximity pack finder). `GuideStep` is the step the
+        /// party is on ("step 7: kill 'Electrocutioner 6000' (entry 6235) at
+        /// (-551.3, 509.5), floor 2").
+        std::string Guide;
+        std::string GuideStep;
+        /// The tactic line each member was last handed, "Bot (role): tip".
+        std::vector<std::string> Tips;
     };
     std::vector<RunStatus> GetRuns() const;
 
@@ -167,6 +177,37 @@ private:
         /// The run's start line is once-only.
         bool StartLogged = false;
         uint32 StartedMs = 0;
+
+        // --- the compiled *dungeon* guide of this run's map (roadmap item 49's
+        // guide slice) -------------------------------------------------------
+        //
+        // A run whose instance map has a compiled dungeon guide (`bot_dungeon_guide`
+        // -> `bot_guide_step.instance_map`) is *guide-driven*: the guide's boss
+        // order and its `|goto` coordinates (already resolved to world points by
+        // the compiler) decide where the puller takes the party, and the current
+        // step's role-tagged `|tip` lines go to the members holding that role. A
+        // map with no guide keeps the proximity pack finder - that is the control.
+        bool GuideResolved = false;
+        bool Guided = false;
+        BotGuideRoute const* Guide = nullptr;
+        /// The `step_order` the party is working on.
+        uint32 GuideOrder = 0;
+        /// The order whose tactic lines have already been handed out.
+        uint32 GuideTippedOrder = UINT32_MAX;
+        /// The order a "walking to the guide point" line has already named, and
+        /// when - so a long walk is stated on a transition and then periodically.
+        uint32 GuideMoveLogOrder = UINT32_MAX;
+        uint32 GuideMoveLogMs = 0;
+        /// When the party first stood at the current step's point, for the steps
+        /// whose outcome the run cannot observe (an event, a talk, a click): the
+        /// step is given up on after `GUIDE_STEP_ARRIVE_HOLD_MS` so the run keeps
+        /// moving instead of holding at a door for ever.
+        uint32 GuideInPlaceMs = 0;
+        /// Creature entries the run has killed, so a `kill` step the guide names
+        /// is recognised as done.
+        std::set<uint32> GuideKilled;
+        /// bot guid -> the last tactic line handed to it (inspectable state).
+        std::map<ObjectGuid, std::string> MemberTips;
     };
 
     /// The party's tank in `bot`'s run: the finder's role for this run, else the
@@ -188,6 +229,40 @@ private:
 
     /// The nearest creature of the instance the party can fight: alive,
     /// attackable for `bot`, not a critter/totem/non-combat pet, within
+
+    // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
+
+    /// Resolve the run's compiled dungeon guide, once, and say what it is: the
+    /// guide keyed to the instance map the party is standing on
+    /// (`BotGuideMgr::GetDungeonRoute`). Sets `GuideResolved` whatever the
+    /// answer, so a map with no guide is asked about once and then keeps the
+    /// proximity pack finder.
+    void ResolveGuide(Player* bot, Run& run);
+
+    /// The step the guide says the party is on: the first step at or after
+    BotGuideStep const* CurrentGuideStep(Run const& run) const;
+
+    /// Walk the puller (and so the party behind it) to the current step's
+    /// compiled world point. Returns true while the bot still has to walk, in
+    /// which case the tick's pull is skipped.
+    bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
+
+
+    /// The pack of the step's own target: the nearest living creature of the
+    /// entry the step names, plus the cluster around it. Returns nullptr when the
+    /// `PickNextPack`, so a guide step never stops the run dead.
+        std::vector<ObjectGuid>& outPack);
+
+    /// Fill \a outPack with the fightable creatures within
+    /// `Bot.Dungeon.PackRadius` of \a anchor, capped by `Bot.Dungeon.MaxPackSize`
+    bool CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const;
+
+
+    /// Whether the current step is finished: a `kill` step whose creature entry
+    /// the run has killed, or a step whose outcome the run cannot observe (an
+    /// event, a talk, a click) once the party has held its point for
+    /// `GUIDE_ARRIVE_HOLD_MS`.
+    bool GuideStepDone(Run const& run, BotGuideStep const& step, uint32 now) const;
 
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
