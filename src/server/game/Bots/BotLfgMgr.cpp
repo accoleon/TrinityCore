@@ -1370,6 +1370,8 @@ void BotLfgMgr::AnswerRoleCheck(Player* bot)
         // `Tank|Dps`. The finder's own backtracking still accepted that round and
         // stripped three of them back to damage at the proposal, but until then
         // the finder held a two-role mask for each of them: the whole party read
+        // as four tanks (that is the tank of a `Tank|Dps` mask, and what the client's
+        // role check shows), and this manager's
         // own human-side fill read the same masks through `CountDeclaredRoles` -
         // tank first - so it kept queueing damage bots onto a party that already
         // had its composition. The fitted declaration is the role each bot will
