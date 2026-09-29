@@ -158,6 +158,13 @@ public:
     };
     std::vector<RunStatus> GetRuns() const;
 
+    /// Load `world.instance_event_summoned` (map, entry, source_script): the bosses
+    /// a run's full clear excludes, because the instance script summons them and no
+    /// static spawn places them. Called once at world init (`BotMgr::Initialize`,
+    /// beside the guide routes, for the same reason - the table is a fact about
+    /// instance maps, not about a run), public for that call.
+    void LoadEventSummoned();
+
 private:
     BotDungeonMgr() = default;
     ~BotDungeonMgr() = default;
@@ -177,6 +184,30 @@ private:
         /// transition, so the kill is logged once).
         std::vector<ObjectGuid> Pack;
         std::map<ObjectGuid, bool> PackAlive;
+        /// The run's *kill book* (roadmap items 205/210): what the party actually
+        /// killed in this instance, by guid - and not only what the puller
+        /// committed to. `CreditKillBook` credits the book, so a boss the *assist*
+        /// picked up is counted like one the pull opened on (item 210's recorded
+        /// defect: `kill 8 of the run` while 9+ creatures died, the boss with no
+        /// `killed '<name>'` line). `BookCounted` is what `run.Kills` has already
+        /// credited - a creature that respawns under the party is reaped again but
+        /// is still one kill - and `Lootable` is the credited corpses the party has
+        /// not looted yet (the loot half of item 205's credit → loot → leave, on
+        /// the corpses the book saw die rather than on the committed pack alone).
+        struct BookEntry
+        {
+            uint32 Entry = 0;
+            std::string Name;
+        };
+        std::map<ObjectGuid, BookEntry> Book;
+        std::set<ObjectGuid> BookCounted;
+        std::set<ObjectGuid> Lootable;
+        /// When the book last observed the party's surroundings and when the loot
+        /// pass last ran (`BOT_DUNGEON_BOOK_SCAN_MS` /
+        /// `BOT_DUNGEON_LOOT_INTERVAL_MS`). Both are per *run*, so a five-member
+        /// party scans and loots once a second, not five times a tick.
+        uint32 BookScanMs = 0;
+        uint32 LootScanMs = 0;
         bool PackClearedLogged = false;
         uint32 PackClearedMs = 0;
         /// When the current pack was pulled, for the close-in watchdog.
@@ -265,6 +296,20 @@ private:
         /// The finder departure (and the return home) has been started for every
         /// member: the run has nothing left to do but close and write its summary.
         bool Departed = false;
+        /// *Why* the ending phase started, in its own words - carried into the run's
+        /// summary and into the finder departure's reason. A full clear (the run's
+        /// own decision, roadmap items 205/210) and the finder's own completion (the
+        /// fallback, and the bound below) are different facts and the record has to
+        /// say which one happened.
+        std::string EndingReason;
+        /// When the *finder's* own completion signal was first seen: the final
+        /// encounter's killing blow flips every member to `FINISHED_DUNGEON`. It is
+        /// no longer the trigger - a run whose final encounter died first keeps
+        /// clearing - but it is the clock for `Bot.Dungeon.CompletionGraceSeconds`,
+        /// the bound on a full clear that never comes.
+        uint32 FinderFinishedMs = 0;
+        /// The "keeps advancing" line is once per run.
+        bool FinderFinishedLogged = false;
 
         // --- the compiled *dungeon* guide of this run's map (roadmap item 49's
         // guide slice) -------------------------------------------------------
@@ -324,10 +369,75 @@ private:
     /// deaths the party took, and log the run's start line once.
     void SyncRun(Player* bot, Run& run, uint32 now);
 
+    /// The pack's own book: the "cleared the pack, moving to the next" line and
+    /// the loot window that then ends the pack - plus the run's *kill book*
+    /// (roadmap items 205/210), which is credited whatever pack is open.
     void UpdatePack(Player* bot, Run& run, uint32 now);
 
+    /// Observe what the party is fighting into the run's kill book (roadmap item
+    /// 210): every fightable creature of the instance within
+    /// `Bot.Dungeon.KillBookRadius` of the run's march anchor is recorded once, by
+    /// guid, with the entry and name it was first seen with. Throttled per run.
+    void ScanKillBook(Player* bot, Run& run, uint32 now);
+
+    /// Credit the book's dead creatures: `run.Kills`, the `killed '<name>'` line,
+    /// the guide's own `GuideKilled` entry, and the loot list. This *is* the kill
+    /// book of item 210 - the committed pack is credited like anything else in the
+    /// book, and the assist's own pickups with it.
+    void CreditKillBook(Player* bot, Run& run);
+
+    /// The party's own "everyone loots" over the book's credited corpses
+    /// (`BotLootMgr::LootCreature`), throttled per run. A corpse the *assist's*
+    /// fight left behind is looted like a pulled pack's, which is what makes item
+    /// 205's credit → loot → leave cover the last kill whatever killed it.
+    void LootKillBook(Player* bot, Run& run, uint32 now);
+
+    /// The finder's own completion signal: the `LFG_STATE_FINISHED_DUNGEON` every
+    /// member is flipped to on the tick of the final encounter's killing blow. No
+    /// longer the trigger of the ending phase (that is `FullClear`) - it is the
+    /// fallback for a map whose instance script has no boss list, and the clock for
+    /// `Bot.Dungeon.CompletionGraceSeconds`.
     bool IsRunFinished(Player* bot) const;
 
+    /// Whether the run's dungeon is a *full clear* (roadmap items 205/210): every
+    /// boss encounter the map's instance script knows is DONE, minus the ones the
+    /// script summons - the map's `world.instance_event_summoned` rows, bosses
+    /// whose creature no static spawn places and which a clientless party can never
+    /// trigger. \a outDone, \a outTotal and \a outExcluded carry the numbers the
+    /// decision was made on, for the log. False when the map's script has no boss
+    /// list at all (the run cannot decide) and false while any required encounter
+    /// is unfinished.
+    bool FullClear(Player* bot, uint32& outDone, uint32& outTotal, uint32& outExcluded) const;
+
+    /// The run's completion decision (roadmap items 205/210): a full clear minus
+    /// the script's event-summoned bosses starts the ending phase. The finder's own
+    /// completion is the fallback (a map with no boss list) and the clock for the
+    /// grace that bounds a full clear that never comes, so a boss the party cannot
+    /// reach cannot hold the instance for ever either.
+    void UpdateCompletion(Player* bot, Run& run, uint32 now);
+
+    /// One event-summoned boss of a map: the creature entry and the source that
+    /// summons it (a script path and class, a `smart_scripts` row, or the reason
+    /// the boss cannot be reached at all) - the provenance that makes the row
+    /// checkable, the way every `local_sql_fixes` row carries its own.
+    struct EventSummonedBoss
+    {
+        uint32 Entry = 0;
+        std::string Source;
+    };
+
+    /// The event-summoned bosses of `mapId`, empty for a map with none.
+    std::vector<EventSummonedBoss> const& EventSummoned(uint32 mapId) const;
+
+    /// ... and their one-line rendering, for the completion lines: the map's own
+    /// set, named, or the fact that the map has no row at all.
+    std::string EventSummonedText(uint32 mapId) const;
+
+    /// Start the ending phase: the run stops advancing but keeps its book alive, so
+    /// the kill that completed the dungeon is still credited, logged and looted
+    /// before the party leaves. \a reason is the completion's own words - it is
+    /// what the summary and the finder departure carry.
+    void EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason);
 
     /// The ending phase's own tick: hold while the last pack's loot window is
     /// open, then have every member leave the finder group and be returned out of
@@ -481,8 +591,17 @@ private:
     void LeaveRun(ObjectGuid guid, Player* bot);
     void EndRun(Run& run, std::string const& why);
 
+    /// What a run's summary line and its finder departure carry as the reason it
+    /// ended: the ending phase's own words when it has them (a full clear, or the
+    /// grace's bound on one), and the generic completion text otherwise.
+    static std::string const& EndedReason(Run const& run);
+
     std::map<ObjectGuid, Run> _runs;          // group guid -> the run
     std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
+    /// The event-summoned bosses of every map that has rows in
+    /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
+    /// `FullClear`.
+    std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
     uint32 _nextPruneMs = 0;
 };
 
