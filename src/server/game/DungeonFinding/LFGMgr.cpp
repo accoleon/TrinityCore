@@ -1016,6 +1016,11 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
     GuidList players, tankPlayers, healPlayers, dpsPlayers;
     GuidList playersToTeleport;
 
+    // The run's own record, needed before the member loop: whether a member still
+    // has to be moved is a question about the map it stands on (below).
+    LFGDungeonData const* dungeon = GetLFGDungeon(proposal.dungeonId);
+    ASSERT(dungeon);
+
     for (LfgProposalPlayerContainer::const_iterator it = proposal.players.begin(); it != proposal.players.end(); ++it)
     {
         ObjectGuid guid = it->first;
@@ -1038,17 +1043,37 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
                     break;
             }
 
-        if (proposal.isNew || GetGroup(guid) != proposal.group)
+        // Who has to move: a member the finder is newly adding to this group
+        // (`proposal.isNew`, or a member of another group), and - for a proposal
+        // that continues one existing LFG group - a member of that group that is
+        // *not* standing on the run's own map. "Already in the proposal's group" is
+        // not the same question as "already inside the run": `proposal.isNew ==
+        // false` is `LFGQueue::CheckCompatibility`'s answer to "one existing LFG
+        // group whose old state is DUNGEON re-queued" (the group branch of
+        // `JoinLfg`, `isContinue`), and that claim is written *before* the teleport
+        // lands and outlives a member that never arrived in the run - one a refused
+        // teleport rolled back out, one that logged in where it was saved on the
+        // mainland, a run resurrected from `lfg_data`. Handing such a party
+        // `LFG_STATE_DUNGEON` with an empty teleport list left it on the world map
+        // for good (roadmap item 199): the state is what keeps the finder from
+        // offering the run again, and nothing else moves a member into it. Ask the
+        // map, the same test `TeleportPlayer` makes before it skips a member that
+        // is already there (and before its own refusal roll-out, which keeps a
+        // member that is already inside the run).
+        bool needsTeleport = proposal.isNew || GetGroup(guid) != proposal.group;
+        if (!needsTeleport)
+        {
+            Player const* member = ObjectAccessor::FindConnectedPlayer(guid);
+            needsTeleport = !member || member->GetMapId() != uint32(dungeon->map);
+        }
+
+        if (needsTeleport)
             playersToTeleport.push_back(guid);
     }
 
     players.splice(players.end(), tankPlayers);
     players.splice(players.end(), healPlayers);
     players.splice(players.end(), dpsPlayers);
-
-    // Set the dungeon difficulty
-    LFGDungeonData const* dungeon = GetLFGDungeon(proposal.dungeonId);
-    ASSERT(dungeon);
 
     Group* grp = !proposal.group.IsEmpty() ? sGroupMgr->GetGroupByGUID(proposal.group) : nullptr;
     for (GuidList::const_iterator it = players.begin(); it != players.end(); ++it)
