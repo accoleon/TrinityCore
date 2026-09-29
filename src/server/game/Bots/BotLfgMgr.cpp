@@ -616,6 +616,12 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
+    // The finder's own stale records are cleaned whichever way the queueing half
+    // is configured (see `UpdateFinderJanitor`): a persisted run whose human never
+    // came back blocks the finder - and pins its bots - even with the queueing
+    // half off, which is exactly when nothing else in this layer runs.
+    UpdateFinderJanitor();
+
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
         return;
 
@@ -1004,6 +1010,10 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         uint32 const dungeonId = sLFGMgr->GetDungeon(gguid, true);
         uint8 const state = uint8(sLFGMgr->GetState(gguid));
 
+        // A run this process is driving is not an abandoned one, whatever its
+        // claim's author. The all-bot self-queue forms its own run (and a reused
+        // LFG-group guid can still carry a persisted claim from an earlier
+        // process), and a party that pauses to gather for longer than
         // `Bot.Dungeon.StuckSeconds` looks motionless without being abandoned.
         // Live 2026-09-29: a healthy all-bot Gnomeregan run was torn down 119 s
         // in, mid-walk, by exactly this sweep.
@@ -1013,6 +1023,16 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
             continue;
         }
 
+        // Only the finder's own record of a run is this sweep's business, and only
+        // one in the two states that claim the run exists (a queued group, a role
+        // check or a proposal is a live wait). Whether that record came from a
+        // persisted `lfg_data` row is deliberately *not* asked: `IsRestoredFromDB`
+        // is erased by any later claim write for the group, so a net keyed on it
+        // silently passes over the very rows it exists to clean (roadmap item 197).
+        // What the sweep has to know - can this run be live? - is recomputed below
+        // from the members themselves (a session in the party, their place on the
+        // run's map, and whether they move).
+        if (!dungeonId || (state != lfg::LFG_STATE_DUNGEON && state != lfg::LFG_STATE_FINISHED_DUNGEON))
         {
             _resurrectedRuns.erase(gguid);
             continue;
@@ -1022,6 +1042,7 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         std::vector<ObjectGuid> bots;
         std::map<ObjectGuid, std::array<float, 3>> positions;
         std::string humanName;
+        bool humanSession = false;
         bool anyOnDungeonMap = false;
         for (Group::MemberSlot const& slot : group->GetMemberSlots())
         {
@@ -1033,6 +1054,13 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
                 if (humanName.empty())
                     humanName = slot.name;
 
+                // A real player *connected* to the party owns the run, wherever
+                // they stand: their run - live, or resurrected and about to be
+                // rejoined - is `CheckHumanDungeonRuns`' business, not this
+                // sweep's. Only a claim whose human never came back (no session
+                // for the member at all) is the abandoned one torn down here.
+                if (member)
+                    humanSession = true;
             }
 
             if (member)
@@ -1042,6 +1070,10 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
             }
         }
 
+        // A real player's session in the party, or a group with no bot member of
+        // this manager's to free (nothing to send out, and nothing this process
+        // drives).
+        if (humanSession || bots.empty())
         {
             _resurrectedRuns.erase(gguid);
             continue;
@@ -1072,6 +1104,8 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         if (!watch.SinceMs)
         {
             watch.SinceMs = now;
+            TC_LOG_DEBUG("bots", "The dungeon {} run of group {} has no session in it (the member '{}' never logged back in, "
+                "or the group holds no real player at all) and no driver owns it: its {} bot member(s) are "
                 "{} - watching it for {} s before the run is called abandoned and torn down. "
                 "Bot.Dungeon.StuckSeconds = {}.",
                 dungeonId, gguid.ToString(), humanName, uint32(bots.size()),
@@ -1086,11 +1120,17 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
 
         _resurrectedRuns.erase(gguid);
 
+        TC_LOG_INFO("bots", "The dungeon {} run of group {} carries the finder's `lfg_data` claim (state {}) but no real player "
+            "session is in it (the member '{}' never came back), no driver owns it, and its {} bot member(s) are {}. "
+            "Tearing the run down through the core (the rows, and every member's LFG state, go with it) so the finder cannot "
+            "match a waiting player into a run no session is in and the bots return to the fill pool. "
+            "Bot.Dungeon.StuckSeconds = {}.",
             dungeonId, gguid.ToString(), LfgStateName(state), humanName, uint32(bots.size()),
             anyOnDungeonMap ? Trinity::StringFormat("parked on its map {} ({}), out of every fill's candidate pool", dungeonMapId, bot->GetName())
                             : std::string("not on its map at all"),
             stuckSeconds);
 
+        LeaveDungeonRun(gguid, bots, "no real player session is in its run");
     }
 
     // ... and make sure the bots the sweeps above took out of a run are out of its
@@ -1758,6 +1798,26 @@ void BotLfgMgr::QueueParty()
         _assignment.erase(it->first);
         it = party.erase(it);
     }
+}
+
+void BotLfgMgr::UpdateFinderJanitor()
+{
+    uint32 const now = getMSTime();
+    if (_nextJanitorSweepMs && now < _nextJanitorSweepMs)
+        return;
+
+    _nextJanitorSweepMs = now + BOT_LFG_HUMAN_SWEEP_INTERVAL_MS;
+
+    // The runs a restart resurrected, which no session was ever seen in: the
+    // finder would match a waiting player into one of them (item 177) while its
+    // bots stand inside the run's map holding a claim nothing clears (item 175).
+    // This is *not* a queueing decision, so it runs before the
+    // `Bot.Dungeon.Enabled` gate: with the queueing half off, nothing else in
+    // this layer runs, and a run whose human never came back pinned its bots and
+    // the finder for as long as the flag stayed off - the shape the live stack
+    // showed (in-dungeon bots, zero instance runs, not one sweep line) and the
+    // one roadmap item 197 reports.
+    CheckResurrectedLfgRuns();
 }
 
 void BotLfgMgr::UpdateHumanQueues()

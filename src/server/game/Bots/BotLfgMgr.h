@@ -361,6 +361,9 @@ public:
   ///    backed by the map it is standing on).
     void CheckHumanDungeonRuns();
 
+    /// Tear down the dungeon runs a restart resurrected, and any other run the
+    /// finder still claims but no session is in (roadmap items 175, 177 and 197).
+    /// `GroupMgr::LoadGroups` + `LFGMgr::_LoadFromDB` bring back the
     /// `groups` / `group_member` / `lfg_data` rows of a run whose teardown never
     /// ran, and `Group::LoadMemberFromDB`'s `SetupGroupMember` hands every member
     /// the `DUNGEON` state the row was written with. Two faces of one row:
@@ -376,11 +379,23 @@ public:
     ///    path that queues this group for the dungeon its `lfg_data` row names and
     ///    teleports its members into it (item 177).
     ///
+    /// The runs this acts on are decided from evidence the sweep can recompute,
+    /// never from a bookkeeping flag: every member is a bot this process drives,
+    /// the finder's state is `DUNGEON`/`FINISHED_DUNGEON`, no driver owns the group
+    /// (`BotDungeonMgr::IsDrivingGroup`), and no real player *session* is in the
+    /// party. A run a real player is connected to - live, or a restored one they
+    /// are rejoining - is left alone, wherever they stand; the rest are torn down
     /// through the core's own roll-out (`LeaveDungeonRun`, which also sends the
     /// bots out of the instance) once `Bot.Dungeon.StuckSeconds` has passed with
     /// no member moving on the run's map, which deletes the rows, clears every
     /// member's state and puts the bots back on the mainland.
     void CheckResurrectedLfgRuns();
+
+    /// The throttled sweep of the finder's own stale records (`CheckResurrectedLfgRuns`),
+    /// run whichever way `Bot.Dungeon.Enabled` is set: a persisted run whose human
+    /// never came back is not a queueing decision, and with the queueing half off
+    /// nothing else in this layer runs at all (roadmap item 197).
+    void UpdateFinderJanitor();
 
     /// Drop the assignments of bots that are no longer in the finder at all, so a
     /// bot that left a run stops being counted as covering a slot (and stops
@@ -714,6 +729,9 @@ private:
         std::map<ObjectGuid, std::array<float, 3>> Positions;
     };
     std::map<ObjectGuid, ResurrectedRun> _resurrectedRuns;
+    /// The throttled sweep of the finder's own stale records (`UpdateFinderJanitor`),
+    /// which runs even with `Bot.Dungeon.Enabled` off.
+    uint32 _nextJanitorSweepMs = 0;
     /// Bots a roll-out took out of a run that were still inside its instance at
     /// that moment, and when the manager first tried to send them out
     /// (`CheckBotsSentOut` retries every sweep until they are off the map).
