@@ -5279,6 +5279,15 @@ Bot.Rotation.Enabled = 1
 Bot.Rotation.LearnSpells = 1
 
 #
+#    Bot.Rotation.Strategy
+#        Description: The combat strategy a bot plays - one interface over its
+#                     rotation ladder and the combat-policy rules (threat
+#                     discipline, the tank's peel chain, out-of-melee behaviour).
+#        Default:     native
+
+Bot.Rotation.Strategy = native
+
+#
 #    Bot.Rotation.Debug
 #        Description: Log every successful rotation cast (and failed attempts at
 #        Default:     0 - (Disabled)

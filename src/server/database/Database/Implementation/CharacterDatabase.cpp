@@ -938,7 +938,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // are DB2 data, not a world table.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CONTENT, "SELECT DISTINCT guide, quest_id, npc_id FROM bot_guide_step WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))", CONNECTION_SYNCH);
 
+    // The combat *policy* half of a strategy (roadmap item 221). Every column
+    // except the three flags is NULL-able, and NULL means "the strategy does not
+    // overrule this, take the `Bot.Assist.*` config key" - so the config keeps
+    // meaning what the conf documents and a strategy overrides it only where it
+    // decided to.
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
 }
 

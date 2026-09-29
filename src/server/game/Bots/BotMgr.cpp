@@ -1222,6 +1222,11 @@ bool BotMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::s
     return sBotRotationMgr->SetBotRotationByName(name, specId, error);
 }
 
+bool BotMgr::SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error)
+{
+    return sBotRotationMgr->SetBotStrategyByName(name, strategy, error);
+}
+
 void BotMgr::LoadBotGoal(ObjectGuid guid)
 {
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_GOAL);

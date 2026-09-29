@@ -29,6 +29,7 @@
 #include "LFG.h"
 #include "Log.h"
 #include "MotionMaster.h"
+#include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "SharedDefines.h"
@@ -37,6 +38,7 @@
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
+#include "ThreatManager.h"
 #include "Timer.h"
 #include "Util.h"
 #include <algorithm>
@@ -267,6 +269,48 @@ void BotRotationMgr::Load()
         } while (specResult->NextRow());
     }
 
+    if (PreparedQueryResult strategyResult = CharacterDatabase.Query(strategyStmt))
+    {
+        do
+        {
+            Field* f = strategyResult->Fetch();
+                continue;
+
+
+        } while (strategyResult->NextRow());
+    }
+
+    // does not carry (the table is empty, a typo, an older data set) falls back to
+    // the first strategy rather than leaving every bot without a ladder.
+    std::string configured = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
+    TrimLowerInPlace(configured);
+    if (!configured.empty() && _strategies.find(configured) != _strategies.end())
+        _defaultStrategy = configured;
+    else if (!_strategyOrder.empty())
+        _defaultStrategy = _strategyOrder.front();
+
+    // One line per strategy: what the strategy is, and how much of it there is.
+    // The policy is printed verbatim because it is what the two strategies are
+    // A/B'd on, and the ladder sizes are what says a strategy is not a stub.
+    for (std::string const& name : _strategyOrder)
+    {
+        BotStrategy const& strategy = _strategies[name];
+        uint32 const specs = uint32(strategy.StepsBySpec.size());
+        uint32 const rows = [&strategy]
+        {
+            uint32 count = 0;
+            for (auto const& specEntry : strategy.StepsBySpec)
+                count += uint32(specEntry.second.size());
+            return count;
+        }();
+
+        TC_LOG_INFO("bots", "Bot rotation manager strategy '{}'{}: {} step(s) over {} spec(s) - {}",
+            name, name == _defaultStrategy ? " (config default)" : "", rows, specs,
+            DescribeStrategyPolicy(strategy.Policy));
+    }
+
+    uint32 ladderCount = 0;
+    for (auto const& strategyEntry : _strategies)
 
 
     // The role -> spec map is derived from `ChrSpecialization.db2` + the class
@@ -305,11 +349,279 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _nextActionMs.erase(guid);
     _skipLogLevel.erase(guid);
     _skipLogged.erase(guid);
+    _meleePosture.erase(guid);
+    _healLog.erase(guid);
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
 {
     _storedRotation.erase(guid);
+}
+
+// --- strategies (roadmap item 221) -----------------------------------------
+
+std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& policy)
+{
+    auto flag = [](bool value) { return value ? "yes" : "no"; };
+
+    // "ceiling config" when the strategy leaves the column NULL: the number then
+    // comes from the `Bot.Assist.*` key the conf documents.
+    std::string ceiling = policy.ThreatCeiling && policy.ThreatCeilingAoe
+        ? Trinity::StringFormat("ceiling {:.0f}%/{:.0f}%", *policy.ThreatCeiling * 100.0f, *policy.ThreatCeilingAoe * 100.0f)
+        : std::string("ceiling config");
+    std::string wait = policy.WaitForAttackMs
+        ? Trinity::StringFormat("wait {} ms", *policy.WaitForAttackMs)
+        : std::string("wait config");
+
+}
+
+BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
+{
+    if (bot)
+    {
+        auto stored = _storedStrategy.find(bot->GetGUID());
+        if (stored != _storedStrategy.end() && !stored->second.empty())
+        {
+            auto itr = _strategies.find(stored->second);
+            if (itr != _strategies.end())
+                return &itr->second;
+        }
+    }
+
+    auto def = _strategies.find(_defaultStrategy);
+    if (def != _strategies.end())
+        return &def->second;
+
+    return _strategies.empty() ? nullptr : &_strategies.begin()->second;
+}
+
+std::string BotRotationMgr::GetStrategyName(Player* bot) const
+{
+    BotStrategy const* strategy = ResolveStrategy(bot);
+    return strategy ? strategy->Name : "none";
+}
+
+std::vector<std::string> BotRotationMgr::GetStrategyNames() const
+{
+    return _strategyOrder;
+}
+
+std::string const& BotRotationMgr::GetStoredBotStrategy(ObjectGuid guid) const
+{
+    static std::string const none;
+    auto itr = _storedStrategy.find(guid);
+    return itr == _storedStrategy.end() ? none : itr->second;
+}
+
+Optional<std::string> BotRotationMgr::ParseStrategyName(std::string_view text, std::string& error) const
+{
+    std::string value(text);
+    TrimLowerInPlace(value);
+
+    if (value.empty() || value == "auto" || value == "default" || value == "none")
+        return std::string();
+
+    auto itr = _strategies.find(value);
+    if (itr != _strategies.end())
+        return itr->first;
+
+    std::string known;
+    for (std::string const& name : _strategyOrder)
+    {
+        if (!known.empty())
+            known.append(", ");
+        known.append(name);
+    }
+
+    error = Trinity::StringFormat("Unknown strategy '{}'. Loaded strategies: {}. Use 'auto' for the config default.",
+        text, known.empty() ? std::string("none") : known);
+    return {};
+}
+
+bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error)
+{
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    // A strategy with no ladder for the spec the bot plays would trade a working
+    // rotation for a bot that only auto-attacks: refuse it up front, the same bar
+    // `HasRotationForSpec` sets for the role map. A bot below the specialization
+    // unlock level plays the class baseline, which only the compiled data has.
+    auto strategyItr = _strategies.find(strategy);
+    if (!strategy.empty())
+    {
+        if (strategyItr == _strategies.end())
+        {
+            error = Trinity::StringFormat("Unknown strategy '{}'.", strategy);
+            return false;
+        }
+
+        // The rotation the bot *actually plays*: a live bot's own resolution
+        // (its specialization, then the class default), and the offline path only
+        // for a parked one - the class's default spec (warrior Fury) is not what a
+        // live protector plays, and validating against it refused a protection
+        // tank the tank strategy.
+        Player* const live = ObjectAccessor::FindConnectedPlayer(entry->Guid);
+        uint8 const charClass = entry->Class;
+        uint8 const level = entry->Level;
+        uint32 const spec = live ? GetRotationSpec(live)
+                                 : GetRotationSpecForClass(entry->Guid, charClass, level);
+        if (!spec || !strategyItr->second.HasSpec(spec))
+        {
+            error = Trinity::StringFormat(
+                "Strategy '{}' compiles no ladder for '{}'s rotation '{}' (class {}, level {}): it would leave the bot auto-attacking only.",
+                strategy, entry->Name, GetSpecName(spec), uint32(charClass), uint32(level));
+            return false;
+        }
+    }
+
+    _storedStrategy[entry->Guid] = strategy;
+    SaveBotRotation(entry->Guid, GetStoredBotRotation(entry->Guid), strategy);
+
+    TC_LOG_INFO("bots", "Bot '{}' strategy set to '{}'", entry->Name,
+        strategy.empty() ? Trinity::StringFormat("{} (the config default)", _defaultStrategy) : strategy);
+    return true;
+}
+
+bool BotRotationMgr::RunsOutOfMeleeLadder(Player* bot) const
+{
+    BotStrategy const* strategy = ResolveStrategy(bot);
+    return strategy && strategy->Policy.OutOfMeleeLadder;
+}
+
+void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
+{
+    // Only the party's tank: it is the member whose role is to be in reach, so
+    // "how much of the fight did it spend out of melee" is a property of its
+    // tanking, not of every bot's movement.
+    if (!sBotLfgMgr->IsPartyTank(bot))
+        return;
+
+    // The out-of-melee re-statement, and the interval the account is written on.
+    constexpr uint32 MELEE_POSTURE_RELOG_MS = 10000;
+
+    ObjectGuid const guid = bot->GetGUID();
+    auto itr = _meleePosture.find(guid);
+
+    // No victim (or out of combat): the fight is over. Report the book once, then
+    // forget it, so the next fight starts from zero and the A/B gets one line per
+    // fight rather than a running total it cannot attribute.
+    if (!victim || !bot->IsInCombat())
+    {
+        if (itr == _meleePosture.end())
+            return;
+
+        MeleePosture const& posture = itr->second;
+        if (posture.LastMs && posture.CombatMs)
+            TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
+                bot->GetName(), GetStrategyName(bot), posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f,
+                posture.Closes, posture.EnemyName.empty() ? "the enemy" : posture.EnemyName);
+
+        _meleePosture.erase(itr);
+        return;
+    }
+
+    if (itr == _meleePosture.end() || itr->second.Enemy != victim->GetGUID())
+    {
+        // A fresh fight: flush the previous book first (a pull that ends by
+        // switching target, not by leaving combat).
+        if (itr != _meleePosture.end())
+        {
+            MeleePosture const& previous = itr->second;
+            if (previous.LastMs && previous.CombatMs)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
+                    bot->GetName(), GetStrategyName(bot), previous.OutMs / 1000.0f, previous.CombatMs / 1000.0f,
+                    previous.Closes, previous.EnemyName.empty() ? "the enemy" : previous.EnemyName);
+            itr->second = MeleePosture{};
+        }
+        else
+            itr = _meleePosture.emplace(guid, MeleePosture{}).first;
+
+        itr->second.Enemy = victim->GetGUID();
+        itr->second.EnemyName = victim->GetName();
+        itr->second.LastMs = now;
+        itr->second.WasOut = false;
+    }
+
+    MeleePosture& posture = itr->second;
+    // Clamped: a long stall (a debugger, a paused server) is not a fight.
+    uint32 const elapsed = std::min<uint32>(getMSTimeDiff(posture.LastMs, now), 5000);
+    posture.LastMs = now;
+    posture.CombatMs += elapsed;
+
+    bool const out = !bot->IsWithinMeleeRange(victim);
+    if (out)
+        posture.OutMs += elapsed;
+
+    if (!out && posture.WasOut)
+    {
+        ++posture.Closes;
+        TC_LOG_INFO("bots", "Bot '{}' [{}] closed on '{}' (entry {}): out of melee for {:.1f} s of this fight's {:.1f} s",
+            bot->GetName(), GetStrategyName(bot), victim->GetName(), victim->GetEntry(),
+            posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f);
+        posture.LastLogMs = now;
+    }
+    else if (out && (!posture.WasOut || getMSTimeDiff(posture.LastLogMs, now) >= MELEE_POSTURE_RELOG_MS))
+    {
+        posture.LastLogMs = now;
+        TC_LOG_INFO("bots", "Bot '{}' [{}] is out of melee with '{}' (entry {}): {:.1f} yd, {:.1f} s of this fight's {:.1f} s",
+            bot->GetName(), GetStrategyName(bot), victim->GetName(), victim->GetEntry(),
+            bot->GetDistance(victim), posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f);
+    }
+
+    posture.WasOut = out;
+}
+
+BotStrategyPolicy const* BotRotationMgr::ResolvePolicy(Player* bot) const
+{
+    BotStrategy const* strategy = ResolveStrategy(bot);
+    return strategy ? &strategy->Policy : nullptr;
+}
+
+bool BotRotationMgr::AnyStrategyHasSpec(uint32 specId) const
+{
+    for (auto const& strategyEntry : _strategies)
+        if (strategyEntry.second.HasSpec(specId))
+            return true;
+
+    return false;
+}
+
+bool BotRotationMgr::HasRotationForSpec(uint32 specId) const
+{
+    // The strategy the bot would play comes first: a spec it compiles no ladder
+    // for is not covered even when another strategy compiles one (that bot would
+    // fall back to the default strategy's ladder, see `ResolveLadder`).
+    auto def = _strategies.find(_defaultStrategy);
+    if (def != _strategies.end() && def->second.HasSpec(specId))
+        return true;
+
+    return AnyStrategyHasSpec(specId);
+}
+
+std::vector<BotRotationStep> const* BotRotationMgr::ResolveLadder(Player* bot, uint32 specId) const
+{
+    // The bot's strategy's own ladder first: that is what "play this strategy"
+    // means. `VoidSparkStrategy` only compiles the tank specs (the ladder is the
+    // tank port), so a bot that is not the tank - or a spec the port does not
+    // cover - keeps the config-default strategy's ladder instead of standing
+    // still. A strategy that could silently empty a bot's rotation would be worse
+    // than one that plays the default for a spec it does not own.
+    if (BotStrategy const* strategy = ResolveStrategy(bot))
+
+
+    return nullptr;
 }
 
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
@@ -325,6 +637,7 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
     if (bot->GetLevel() < BASELINE_MAX_LEVEL)
     {
         uint32 const baseline = GetBaselineSpec(bot->GetClass());
+        if (HasRotationForSpec(baseline))
             return baseline;
     }
 
@@ -333,9 +646,11 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
         return stored->second;
 
     uint32 const primary = uint32(bot->GetPrimarySpecialization());
+    if (HasRotationForSpec(primary))
         return primary;
 
     auto def = _classDefaultSpec.find(bot->GetClass());
+    if (def != _classDefaultSpec.end() && HasRotationForSpec(def->second))
         return def->second;
 
     return 0;
@@ -378,13 +693,16 @@ uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass,
     if (level && level < BASELINE_MAX_LEVEL)
     {
         uint32 const baseline = GetBaselineSpec(charClass);
+        if (HasRotationForSpec(baseline))
             return baseline;
     }
 
     uint32 const stored = GetStoredBotRotation(guid);
+    if (stored && HasRotationForSpec(stored))
         return stored;
 
     auto def = _classDefaultSpec.find(charClass);
+    if (def != _classDefaultSpec.end() && HasRotationForSpec(def->second))
         return def->second;
 
     return 0;
@@ -420,6 +738,7 @@ uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
 
         // No compiled rotation for that spec: taking it would leave the bot with
         // no priority list at all.
+        if (!HasRotationForSpec(spec->ID))
             continue;
 
         if (spec->ID == defaultSpec)
@@ -437,6 +756,9 @@ void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.LearnSpells", true))
         return;
 
+    std::vector<BotRotationStep> const* steps = ResolveLadder(bot, specId);
+    if (steps && !steps->empty())
+        EnsureSpellsKnown(bot, *steps);
 }
 
 uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
@@ -617,6 +939,8 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
     }
 
     _storedRotation[entry->Guid] = specId;
+    auto storedStrategy = _storedStrategy.find(entry->Guid);
+    SaveBotRotation(entry->Guid, specId, storedStrategy == _storedStrategy.end() ? std::string() : storedStrategy->second);
 
     TC_LOG_INFO("bots", "Bot '{}' rotation set to '{}'", entry->Name, GetSpecName(specId));
     return true;
@@ -630,16 +954,30 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         _storedRotation[guid] = (*result)[0].GetUInt32();
+        // The strategy override lives in the same row (roadmap item 221): the
+        // operator's "play this bot differently" is one decision, not two.
+        std::string strategy = (*result)[1].GetString();
+        if (!strategy.empty() && _strategies.find(strategy) == _strategies.end())
+        {
+                guid.ToString(), strategy);
+            strategy.clear();
+        }
+        _storedStrategy[guid] = strategy;
+        if (!strategy.empty())
+            TC_LOG_INFO("bots", "Bot {} logs in on strategy '{}' (per-bot override)", guid.ToString(), strategy);
         return;
     }
 
     _storedRotation[guid] = 0;
+    _storedStrategy[guid].clear();
 }
 
+void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy)
 {
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt32(1, specId);
+    stmt->setString(2, strategy);
     CharacterDatabase.Execute(stmt);
 }
 
@@ -729,6 +1067,74 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
             : "there is nobody else in the party on this map";
 
     return pick;
+}
+
+{
+
+    {
+            continue;
+
+            continue;
+
+    }
+
+}
+
+Unit* BotRotationMgr::ResolvePeelTarget(Player* bot) const
+{
+    // Voidspark's `untaunted_enemy()`: an enemy that is on a party member and
+    // that this bot neither holds by threat nor is the victim of. The interval
+    // order is its own - a mob on the healer is the one to take first, then the
+    // other members', then whatever is on the bot.
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return nullptr;
+
+    struct Candidate
+    {
+        Unit* Target = nullptr;
+        bool OnHealer = false;
+        float Distance = 0.0f;
+    };
+    Candidate best;
+
+    auto consider = [&](Player* member, bool onHealer)
+    {
+        for (Unit* attacker : member->getAttackers())
+        {
+            if (!attacker || !attacker->IsAlive() || attacker->GetMap() != bot->GetMap())
+                continue;
+            if (attacker == bot->GetVictim() || attacker->GetVictim() == bot)
+                continue;
+            if (!bot->IsValidAttackTarget(attacker))
+                continue;
+            if (!ThreatManager::CanHaveThreatList(attacker) || attacker->GetThreatManager().GetThreat(bot) > 0.0f)
+                continue;
+
+            float const distance = bot->GetDistance(attacker);
+            if (!best.Target || (onHealer && !best.OnHealer)
+                || (onHealer == best.OnHealer && distance < best.Distance))
+                best = Candidate{ attacker, onHealer, distance };
+        }
+    };
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap() && IsPartyHealer(member))
+            consider(member, true);
+    }
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap() && !IsPartyHealer(member))
+            consider(member, false);
+    }
+
+    consider(bot, false);
+
+    return best.Target;
 }
 
 bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
@@ -890,6 +1296,16 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
+    uint32 const now = getMSTime();
+
+    // Roadmap item 221's out-of-melee book: it runs for the party's tank on every
+    // tick, before anything below can return, because the number it keeps *is*
+    // the comparison between the two strategies (a strategy whose ladder closes
+    // the gap spends less of the fight out of reach). A tank's ladder is where
+    // the strategy acts on it, below.
+    if (bot->IsAlive())
+        TrackOutOfMelee(bot, bot->GetVictim(), now);
+
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;
 
@@ -909,9 +1325,15 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // The bot's strategy (roadmap item 221): its ladder, else the config
+    // default's ladder for this spec (logged once per bot, because a bot playing
+    BotStrategy const* const strategy = ResolveStrategy(bot);
     {
         return;
     }
+
+        && _skipLogged[bot->GetGUID()].insert(0xF0000020u).second)
+        TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no ladder for it: the '{}' ladder of the config default is used instead",
 
     uint32& nextAction = _nextActionMs[bot->GetGUID()];
     if (now < nextAction)
@@ -962,4 +1384,15 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
 
+    // Roadmap item 221's out-of-melee behaviour, as a policy instead of a
+    // call-site test: a tank inside an instance whose strategy does not ask for
+    // the out-of-melee rows runs no ladder step while it is out of reach of its
+    // victim (today's rule - the finding the item is built on). A strategy that
+    // *does* ask for them - Voidspark's, whose ladder carries the ranged engage
+    // and the gap closers - keeps running, which is the whole point of the row.
+    if (!RunsOutOfMeleeLadder(bot) && victim && bot->GetMap() && bot->GetMap()->Instanceable()
+        && sBotLfgMgr->IsPartyTank(bot) && !bot->IsWithinMeleeRange(victim))
+    {
+        diag(5, "the tank is out of melee reach (its strategy runs no out-of-melee ladder)");
+        return;
 }

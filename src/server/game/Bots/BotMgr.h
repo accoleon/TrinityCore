@@ -336,6 +336,12 @@ public:
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool SetBotRotationByName(std::string const& name, uint32 specId, std::string& error);
 
+    /// Persist a strategy override for the named bot ("" = the config default),
+    /// roadmap item 221. Validated against the bot's rotation: a strategy that
+    /// compiles no ladder for it is refused.
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error);
+
     WorldSession* GetBotSession(ObjectGuid guid) const;
     bool IsBotLoggedIn(ObjectGuid guid) const;
 

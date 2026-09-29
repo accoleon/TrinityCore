@@ -35,6 +35,51 @@ struct BotRotationStep
     uint32 MinLevel = 1;
 };
 
+/// The **combat-policy** half of a strategy (roadmap item 221): the rules a bot
+///
+/// The policy is what makes the two strategies A/B-able without a second code
+/// path: the ladder decides *what* to cast, this decides how the bot treats the
+/// party's threat and how it behaves while it cannot reach its victim.
+struct BotStrategyPolicy
+{
+    /// `Bot.Assist.ThreatCeiling` - the share of the threat reference's threat a
+    /// damage dealer may reach on one enemy before it stops swinging.
+    Optional<float> ThreatCeiling;
+    /// `Bot.Assist.ThreatCeilingAoe` - the same share when several enemies of the
+    /// party's fight are engaged at once.
+    Optional<float> ThreatCeilingAoe;
+    /// `Bot.Assist.WaitForAttack` - the grace before a follower opens on an enemy
+    /// the party's reference has no threat on (the pull).
+    Optional<int32> WaitForAttackMs;
+    /// Whether the threat ceiling also holds the **reference itself** (the tank).
+    /// Today's answer is no - the tank is the last member that may stand still -
+    /// and a strategy that wanted a symmetric discipline says so here.
+    bool HoldTankSwing = false;
+    /// Whether the ladder is evaluated while the bot is **out of melee range** of
+    /// its victim. Off is today's rule for a tank - its whole rotation is skipped
+    /// out of reach, so the ranged/gap-closing steps of a ladder never run.
+    bool OutOfMeleeLadder = false;
+};
+
+/// One **strategy** (roadmap item 221): a named ladder per specialization plus
+/// the combat-policy rules it plays by. Both halves come from SQL and are cached
+/// here at startup (`BotRotationMgr::Load`); a bot is resolved to one strategy by
+/// the `Bot.Rotation.Strategy` config default, overridden per bot by
+/// `.bots strategy` (`character_bot_rotation.strategy`).
+///
+/// This is the one interface over the rotation ladder *and* the combat policy:
+/// every consumer (the per-tick rotation, the party assist's threat discipline,
+/// the tank's peel) asks the manager for the bot's strategy instead of reading a
+/// constant or a table of its own.
+struct BotStrategy
+{
+    std::string Name;
+    BotStrategyPolicy Policy;
+    std::map<uint32, std::vector<BotRotationStep>> StepsBySpec;
+
+    bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
+};
+
 /// Server-side ability rotation for bots (M4).
 ///
 /// Blizzard's Single Button Assistant is a client feature: the client reads the
@@ -89,6 +134,50 @@ public:
 
     /// The baseline rotation spec id for a class (`BASELINE_SPEC_BASE + class`).
     static uint32 GetBaselineSpec(uint8 charClass) { return BASELINE_SPEC_BASE + charClass; }
+
+    // --- strategies (roadmap item 221) ------------------------------------
+    //
+
+    /// The strategy a bot plays: the per-bot override
+    /// (`character_bot_rotation.strategy`, `.bots strategy`), else the
+    /// `Bot.Rotation.Strategy` config default, else the first loaded strategy.
+    /// Never null once `Load` has run and `bot_strategy` has a row.
+    BotStrategy const* ResolveStrategy(Player* bot) const;
+
+    /// The name of the strategy a bot plays, or "none" when nothing is loaded.
+    std::string GetStrategyName(Player* bot) const;
+
+    /// The strategy the config default asks for (the `.bots strategy` read path
+    /// uses it for an offline bot; every online bot resolves the same way).
+    std::string const& GetDefaultStrategyName() const { return _defaultStrategy; }
+
+    /// Every strategy name loaded from `bot_strategy` (in load order).
+    std::vector<std::string> GetStrategyNames() const;
+
+    std::vector<BotRotationStep> const* ResolveLadder(Player* bot, uint32 specId) const;
+
+    /// The persisted per-bot strategy override (`""` when the bot has none, i.e.
+    /// it follows the config default).
+    std::string const& GetStoredBotStrategy(ObjectGuid guid) const;
+
+    /// Parse a `.bots strategy` argument: a loaded strategy's name, or
+    /// "auto"/"default"/"none" for "follow the config default" (`""`).
+    Optional<std::string> ParseStrategyName(std::string_view text, std::string& error) const;
+
+    /// Change/reset a bot's persisted strategy by character name. \a strategy is
+    /// `""` for the config default. The next tick plays it; a strategy with no
+    /// ladder for the bot's spec is refused (it would trade a working rotation
+    /// for a bot that auto-attacks).
+    bool SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error);
+
+    /// The policy of the bot's strategy, resolved against the `Bot.Assist.*`
+    /// config keys (the party assist's threat discipline reads it). Never null.
+    BotStrategyPolicy const* ResolvePolicy(Player* bot) const;
+
+    /// One line describing a strategy's policy, for the load line and
+    /// `.bots strategy`: "ceiling 80%/50%, wait 3000 ms, tank held no, peel taunt
+    /// yes, out-of-melee ladder no".
+    static std::string DescribeStrategyPolicy(BotStrategyPolicy const& policy);
 
     /// The specialization that performs one Dungeon Finder role for a class
     /// (roadmap item 94): tank -> the class's tank spec (warrior Protection),
@@ -212,6 +301,22 @@ public:
     /// rather than a spec change that did not happen.
     BotSpecTake TakeSpecialization(Player* bot, uint32 specId);
 
+    bool HasRotationForSpec(uint32 specId) const;
+
+    /// Whether any loaded strategy compiles a ladder for \a specId.
+    bool AnyStrategyHasSpec(uint32 specId) const;
+
+    /// Whether the bot's strategy evaluates its ladder while the bot is out of
+    /// melee range of its victim (the `OutOfMeleeLadder` policy column).
+    /// `UpdateBot` reads it: a tank's whole ladder is skipped out of reach under a
+    /// strategy that does not ask for the out-of-melee rows - that skip *is* the
+    /// native out-of-melee behaviour, now a policy instead of a call-site test.
+    bool RunsOutOfMeleeLadder(Player* bot) const;
+
+    /// The out-of-melee book one bot's fight is kept in (roadmap item 221): the
+    /// counter the two strategies are A/B'd on. `UpdateBot` calls it on every
+    /// tick, whatever stops the ladder below.
+    void TrackOutOfMelee(Player* bot, Unit* victim, uint32 now);
 
     /// The class's default rotation spec from `bot_rotation_spec` (0 when the
     /// class has no row). The diversity policy's tie-break, and the same value
@@ -224,11 +329,19 @@ private:
     BotRotationMgr() = default;
     ~BotRotationMgr() = default;
 
+    /// Persist a bot's rotation override (spec + strategy; the row is the one
+    /// override interface, roadmap item 221).
+    void SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy);
 
     /// Teach the bot the spells of its rotation (bots have no talent UI, so
     /// they never learn a real spec kit). Gated by `Bot.Rotation.LearnSpells`.
     void EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps);
 
+    /// Teach \a bot the compiled rotation of \a specId under its strategy (no-op
+    /// when no list is compiled for it or `Bot.Rotation.LearnSpells` is off). The
+    /// single place that pairs a spec with its rotation's spells, so a spec
+    /// change (`ApplyRoleSpec`) and the per-tick upkeep (`UpdateBot`) cannot
+    /// drift.
     void LearnRotationSpells(Player* bot, uint32 specId);
     /// One `PartyMember` step's answer: the member to heal and the words for the
     /// log - why it was that one, or, when there is none, why there was none.
@@ -242,7 +355,15 @@ private:
     };
 
 
+    /// enemy attacking a party member that this bot neither holds (no threat on
+    /// it) nor is the victim of - Voidspark's `untaunted_enemy()`. Healer
+    /// attackers first, then the other members', then the bot's own, nearest
+    /// first within each group. Null when every enemy of the fight is already
+    /// held by this bot.
+    Unit* ResolvePeelTarget(Player* bot) const;
+
     /// Whether someone else in the bot's party is already casting a heal at
+    ///  target: the "a heal is in flight on them" half of the anti-overheal
     /// gate, for the heals that leave no aura to test (a direct heal). The same
     /// test `mod-playerbots`' `IsTargetOfSpellCast` makes; a real player's cast
     /// counts, so a bot healer does not double-heal what the human is healing.
@@ -261,8 +382,38 @@ private:
     };
     std::map<ObjectGuid, HealLogState> _healLog;
 
+    /// Roadmap item 221's out-of-melee accounting: what one bot's current fight
+    /// spent out of melee reach of its victim. The number the A/B compares (the
+    /// native tank's ladder is skipped out of reach; a strategy whose rows close
+    /// the gap spends less of the fight there), so it is kept per bot and logged
+    /// on the transitions - into reach, and out of the fight - plus a periodic
+    /// re-statement while the bot stays out.
+    struct MeleePosture
+    {
+        ObjectGuid Enemy;      // the victim this reading belongs to
+        std::string EnemyName; // ... and its name, for the book's closing line
+        uint32 LastMs = 0;     // the last tick that contributed
+        uint32 CombatMs = 0;   // time spent in combat with it
+        uint32 OutMs = 0;      // ... of which out of melee reach
+        uint32 Closes = 0;     // times it came back into reach
+        uint32 LastLogMs = 0;  // the out-of-melee relog throttle
+        bool WasOut = false;   // whether the last tick was out of reach
+    };
+    std::map<ObjectGuid, MeleePosture> _meleePosture;
+
+    /// The ladders, one per strategy (roadmap item 221): the SQL rows are cached
+    /// here at startup, keyed by `bot_strategy.name`.
+    std::map<std::string, BotStrategy> _strategies;
+    /// Load order, so the loader line and the first-strategy fallback are stable.
+    std::vector<std::string> _strategyOrder;
+    /// The config default (`Bot.Rotation.Strategy`), resolved against what is
+    /// loaded: a name the table does not carry falls back to the first strategy.
+    std::string _defaultStrategy;
+
     std::map<uint8, uint32> _classDefaultSpec;
     std::map<ObjectGuid, uint32> _storedRotation;
+    /// Per-bot strategy override (`""` = the config default), `character_bot_rotation.strategy`.
+    std::map<ObjectGuid, std::string> _storedStrategy;
     /// Throttle state: earliest next action time per bot.
     std::map<ObjectGuid, uint32> _nextActionMs;
 
