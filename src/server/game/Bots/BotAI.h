@@ -265,9 +265,13 @@ private:
             Carrier,        ///< an alive party member in reach carries a resurrection
             NoCarrier,      ///< no alive party member carries one at all
             CarrierTooFar,  ///< a carrier is alive, but the corpse is past the reach bound
+            OtherInstance,  ///< the only carrier stands in another instance of the corpse's map
         };
 
         Shape Reason = Shape::NoCarrier;
+        /// The nearest alive carrier in the corpse's *own* map (map identity, not the
+        /// map id: a second instance of the same map shares the id) - the member the
+        /// decision's log line names. Only set when somebody carries a resurrection.
         Player* Carrier = nullptr;
         /// The carrier's resurrection spell (its out-of-combat one, else its battle
         /// res); 0 when there is no carrier.
@@ -284,6 +288,9 @@ private:
 
     /// Roadmap item 251's capability test, replacing the reference's
     /// `group_can_rez` class list: is there an alive group member *other than the
+    /// corpse*, in the corpse's own map (map identity, the `ResolvePartyAnchor`
+    /// test - a map id is equal across two instances of the same map, roadmap item
+    /// 265), that carries a resurrection spell at all - either its
     /// class's out-of-combat resurrection or its battle res
     /// (`BotRotationMgr::ResurrectSpellOf`, the same spellbook-by-effect scan item
     /// 247's assistant casts from) - and stands within

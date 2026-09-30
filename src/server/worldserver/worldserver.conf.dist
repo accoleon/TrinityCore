@@ -5404,6 +5404,10 @@ Bot.CorpseRecovery.ReleaseStallMs = 20000
 #    Bot.CorpseRecovery.GroupRezWaitMs
 #        Description: The same hold when a resurrection is *actually possible*
 #                     (`kGroupRezWaitMs`): an alive group member other than the
+#                     corpse, in the corpse's own map *instance* (map identity, the
+#                     `ResolvePartyAnchor` test - not the map id, which two
+#                     instances of the same map share), that carries a
+#                     resurrection spell at all
 #                     - its class's out-of-combat one or its battle res, read off
 #                     its own spellbook by the same effect scan the resurrect
 #                     assistant casts from (Bot.Resurrect.Enabled) - and stands
