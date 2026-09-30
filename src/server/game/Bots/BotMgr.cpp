@@ -17,6 +17,7 @@
 
 #include "BotMgr.h"
 #include "BotAI.h"
+#include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
@@ -144,6 +145,12 @@ void BotMgr::Initialize()
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
     sBotTalentMgr->Load();
+
+    // Resolve the damage/threat metrics logger (Bot.Debug.CombatMetrics, roadmap
+    // item 221's measurement gap): the key is read here so a boot says whether
+    // the run's own numbers will be in the log at all - and with it off nothing
+    // this manager owns is ever written.
+    sBotCombatMetrics->Load();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
     // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
