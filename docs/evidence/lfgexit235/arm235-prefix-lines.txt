@@ -1,0 +1,20 @@
+# arm 235 (pre-fix binary), slice lfgexit235 - verbatim lines, extracted from the captured windows
+# source: stacks/lfgexit235/evidence-windows/*.log (copies of logs/worldserver/Server.log + the container stdout)
+# captured tags: r1-preexit (before the leave), r1-exit (6 s after it)
+
+== r1-exit.log ==
+7179:LFGScripts::OnRemoveMember [Party-0-000000000001]: remove [Player-1-00000002] Method: 2 Kicker: [0000000000000000] Reason: 
+7185:Player Amelia is being teleported out. Current Map 43 - Expected Map 43
+
+== windows for the *pre-fix party* arm (previous binary rev 3e7cabbcb4b8, WIP EVIDENCE section 1.1) ==
+10823:Player Amelia is being teleported out. Current Map 43 - Expected Map 43
+10844:Player Nolen is being teleported out. Current Map 43 - Expected Map 43
+10855:Player Thorin is being teleported out. Current Map 43 - Expected Map 43
+10867:Player Dallin is being teleported out. Current Map 43 - Expected Map 43
+10880:Player Quiver is being teleported out. Current Map 43 - Expected Map 43
+
+== counts, per captured window ==
+server-r1-queue.log: Result6=0  heals=3  teleport_out=5  teleport_in=5
+server-r1-enter.log: Result6=0  heals=3  teleport_out=5  teleport_in=10
+server-r1-preexit.log: Result6=0  heals=0  teleport_out=0  teleport_in=0
+server-r1-exit.log: Result6=0  heals=0  teleport_out=1  teleport_in=0
