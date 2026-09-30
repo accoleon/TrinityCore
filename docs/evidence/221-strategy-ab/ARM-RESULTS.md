@@ -42,3 +42,15 @@ cursor: Bot 'Trailbot' walks the party to guide step 1 ('objective', objective f
 SUMMARY: 
 ```
 
+
+### run B1 (whole boot, after the 150 s window - the window above caught the walk-in, not the fight)
+```
+RUN arm=voidspark strategy=voidspark pulls=0 kills=1 deaths=1 wipes=0 holds=0 resumes=0
+RAW  pulls='grep -c pull [0-9]+ of the run' kills='grep -c kill [0-9]+ of the run' deaths='grep -c death [0-9]+ of the run' wipes='grep -c wipe [0-9]+ of the run'
+CEIL holds=0 resumes=0 holders=[]
+OOM  tagged=[ 18 [voidspark]] native_outofmelee=0 void_outofmelee=18 peel_events=2
+PULL1 line=
+CURSOR Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (1 step(s) of the guide's order followed so far)
+SUMMARY 
+strategy tags:  18 [voidspark] 
+```
