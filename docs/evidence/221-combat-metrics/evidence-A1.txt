@@ -1,0 +1,172 @@
+TrinityCore rev. 48ef2669a8c8+ 2026-09-29 21:10:03 -0700 (slice/combatmetrics branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+Bot combat metrics on (Bot.Debug.CombatMetrics = 1): every hit through Unit::DealDamage for a dungeon run's party, one threat block per enemy every 15 s, one summary per run at its end
+TrinityCore rev. 48ef2669a8c8+ 2026-09-29 21:10:03 -0700 (slice/combatmetrics branch) (Linux, x86_64, Release, Static) (worldserver-daemon) ready...
+Bot 'Thibault' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 1 of the run
+Bot 'Jeremiah' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 2 of the run
+Bot 'Kuthbert' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 3 of the run
+Bot 'Kuthbert' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 4 of the run
+Bot 'Kuthbert' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 5 of the run
+Bot 'Jeremiah' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 6 of the run
+Bot 'Thibault' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 7 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 8 of the run
+Bot 'Jeremiah' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 9 of the run
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 8619.3, 'Jeremiah' (guid 31) [native] 3303.2, 'Kuthbert' (guid 24) [native] 2516.3, 'Thibault' (guid 27) [native] 2340.1, 'Hadrian' (guid 11) [native] 434.0
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 8451.3, 'Jeremiah' (guid 31) [native] 4189.8, 'Kuthbert' (guid 24) [native] 2838.5, 'Thibault' (guid 27) [native] 2295.2, 'Hadrian' (guid 11) [native] 434.0
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3351.0, 'Jeremiah' (guid 31) [native] 1137.2, 'Kuthbert' (guid 24) [native] 749.8, 'Thibault' (guid 27) [native] 708.0
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 8493.3, 'Jeremiah' (guid 31) [native] 4699.7, 'Kuthbert' (guid 24) [native] 3814.7, 'Thibault' (guid 27) [native] 3086.0, 'Hadrian' (guid 11) [native] 515.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3256.5, 'Kuthbert' (guid 24) [native] 1302.8, 'Jeremiah' (guid 31) [native] 1151.2, 'Thibault' (guid 27) [native] 724.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3235.5, 'Jeremiah' (guid 31) [native] 981.2, 'Kuthbert' (guid 24) [native] 762.7, 'Thibault' (guid 27) [native] 512.3
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3319.5, 'Kuthbert' (guid 24) [native] 1373.2, 'Jeremiah' (guid 31) [native] 1046.4, 'Thibault' (guid 27) [native] 640.8
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Jeremiah' (guid 31) [native]; totals: 'Trailbot' (guid 6) [native] 6766.7, 'Jeremiah' (guid 31) [native] 2544.8, 'Thibault' (guid 27) [native] 1252.6, 'Kuthbert' (guid 24) [native] 1203.6, 'Hadrian' (guid 11) [native] 102.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 10053.2, 'Jeremiah' (guid 31) [native] 2523.3, 'Thibault' (guid 27) [native] 2182.3, 'Kuthbert' (guid 24) [native] 1917.8, 'Hadrian' (guid 11) [native] 407.9
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3319.5, 'Jeremiah' (guid 31) [native] 1663.9, 'Kuthbert' (guid 24) [native] 742.2, 'Thibault' (guid 27) [native] 512.3
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3298.5, 'Jeremiah' (guid 31) [native] 954.3, 'Kuthbert' (guid 24) [native] 760.9, 'Thibault' (guid 27) [native] 566.4
+combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 23) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3361.5, 'Jeremiah' (guid 31) [native] 1054.6, 'Kuthbert' (guid 24) [native] 762.6, 'Thibault' (guid 27) [native] 715.2
+combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 24) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3256.5, 'Jeremiah' (guid 31) [native] 1130.1, 'Kuthbert' (guid 24) [native] 760.9, 'Thibault' (guid 27) [native] 737.4
+combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 94) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 3354.2, 'Kuthbert' (guid 24) [native] 814.7, 'Thibault' (guid 27) [native] 716.9, 'Jeremiah' (guid 31) [native] 209.8, 'Hadrian' (guid 11) [native] 102.4
+Bot 'Thibault' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 10 of the run
+Bot 'Thibault' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 11 of the run
+Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 12 of the run
+Bot 'Trailbot' died in the dungeon run (death 1 of the run, 32.980824 yd from 'Hadrian') at (137.9, 1.7, -24.9) map 34; corpse recovery brings it back at full health
+Bot 'Jeremiah' died in the dungeon run (death 2 of the run, 32.19439 yd from 'Hadrian') at (137.1, 1.7, -24.9) map 34; corpse recovery brings it back at full health
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 222.7, 'Thibault' (guid 27) [native] 158.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2070.9, 'Thibault' (guid 27) [native] 884.4
+combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 75) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 694.9, 'Kuthbert' (guid 24) [native] 353.3
+combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 103) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 788.4, 'Kuthbert' (guid 24) [native] 528.5
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4875.4, 'Kuthbert' (guid 24) [native] 4280.0, 'Hadrian' (guid 11) [native] 1048.2
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4631.3, 'Thibault' (guid 27) [native] 4246.1, 'Hadrian' (guid 11) [native] 1047.2
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 2743.9, 'Kuthbert' (guid 24) [native] 2463.1, 'Hadrian' (guid 11) [native] 616.0
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5848.3, 'Thibault' (guid 27) [native] 5460.4, 'Hadrian' (guid 11) [native] 3124.2
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3053.7, 'Thibault' (guid 27) [native] 2707.8, 'Hadrian' (guid 11) [native] 613.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 2973.6, 'Kuthbert' (guid 24) [native] 2590.1, 'Hadrian' (guid 11) [native] 613.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3138.9, 'Thibault' (guid 27) [native] 2651.6, 'Hadrian' (guid 11) [native] 1259.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3240.2, 'Kuthbert' (guid 24) [native] 2947.2, 'Hadrian' (guid 11) [native] 736.6
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4540.9, 'Kuthbert' (guid 24) [native] 3667.4, 'Hadrian' (guid 11) [native] 1036.1
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2526.1, 'Thibault' (guid 27) [native] 2441.3, 'Hadrian' (guid 11) [native] 621.0
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Kuthbert' (guid 24) [native]; totals: 'Thibault' (guid 27) [native] 2494.6, 'Kuthbert' (guid 24) [native] 2451.7, 'Hadrian' (guid 11) [native] 624.0
+Bot 'Kuthbert' died in the dungeon run (death 3 of the run, 28.04056 yd from 'Hadrian') at (136.3, -1.5, -25.0) map 34; corpse recovery brings it back at full health
+Bot 'Hadrian' wipe detection: 3 of 5 member(s) are dead on map 34, encounter=0 (Bot.Dungeon.WipeDeaths = 3) - the run holds the pull and the party re-forms at the run's entrance (wipe 1 of the run)
+Bot 'Hadrian' regroups at the instance entrance (66.8, 0.8, -23.0) map 34: 3 of 5 member(s) are dead on the map and no encounter is in progress - 38 yd to go, arriving within 10 yd (wipe 1 of the run)
+Bot 'Hadrian' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 13 of the run
+Bot 'Thibault' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 14 of the run
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 1118.5, 'Hadrian' (guid 11) [native] 332.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 1778.1, 'Hadrian' (guid 11) [native] 332.5
+combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 75) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 1597.8, 'Hadrian' (guid 11) [native] 340.5
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 5816.8, 'Hadrian' (guid 11) [native] 1380.7
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 5254.8, 'Hadrian' (guid 11) [native] 1379.7
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3707.8, 'Hadrian' (guid 11) [native] 962.6
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3741.0, 'Hadrian' (guid 11) [native] 945.6
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3936.2, 'Hadrian' (guid 11) [native] 945.6
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3701.1, 'Hadrian' (guid 11) [native] 1591.6
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4222.8, 'Hadrian' (guid 11) [native] 1083.1
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 5965.0, 'Hadrian' (guid 11) [native] 1368.6
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3413.9, 'Hadrian' (guid 11) [native] 953.6
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 3452.9, 'Hadrian' (guid 11) [native] 956.6
+Bot 'Hadrian' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 15 of the run
+Bot 'Thibault' died in the dungeon run (death 4 of the run, 0 yd from 'Hadrian') at (66.8, 0.8, -22.0) map 34; corpse recovery brings it back at full health
+Bot 'Hadrian' died in the dungeon run (death 5 of the run, 0 yd from 'Hadrian') at (66.8, 0.8, -23.0) map 34; corpse recovery brings it back at full health
+Bot 'Trailbot' regroups at the instance entrance (66.8, 0.8, -23.0) map 34: 2 of 5 member(s) are dead on the map and no encounter is in progress - 71 yd to go, arriving within 10 yd (wipe 1 of the run)
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Trailbot' (guid 6) [native]; totals: nobody has threat on it
+instance run: 0 pull(s), 5 death(s) - group Party-0-000000000001 on LFG dungeon 12 map 34, 121 s, 15 creature(s) killed (the group is gone); the party is out of the run
+combatmetrics run: group Party-0-000000000001 map 34 (LFG dungeon 12): 0 pull(s), 15 kill(s), 5 death(s) in 121 s; the group is gone
+combatmetrics bot: 'Trailbot' guid 6 [native] dealt 22829 (67 hit(s)) to 19 victim(s), taken 13451 (62 hit(s)) from 18 attacker(s), deaths 1
+combatmetrics split: 'Trailbot' [native] dealt to 'Vicious Thug' (entry 46379): 3382 (15 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Vicious Thug' (entry 46379): 2080 (4 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Vicious Thug' (entry 46379): 2011 (7 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 1903 (5 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 1876 (5 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 1771 (5 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Shifty Thief' (entry 46381): 1759 (4 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 1383 (4 hit(s))
+combatmetrics split: 'Trailbot' [native] dealt to 11 more counterpart(s)
+combatmetrics split: 'Trailbot' [native] took from 'Shifty Thief' (entry 46381): 1490 (7 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Rowdy Troublemaker' (entry 46375): 1424 (6 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Vicious Thug' (entry 46379): 1389 (7 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Vicious Thug' (entry 46379): 1379 (6 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Vicious Thug' (entry 46379): 1324 (6 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Shifty Thief' (entry 46381): 1181 (6 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Rowdy Troublemaker' (entry 46375): 852 (4 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 'Petty Criminal' (entry 46382): 687 (3 hit(s))
+combatmetrics split: 'Trailbot' [native] took from 10 more counterpart(s)
+combatmetrics bot: 'Hadrian' guid 11 [native] dealt 12988 (169 hit(s)) to 19 victim(s), taken 7207 (23 hit(s)) from 12 attacker(s), deaths 1
+combatmetrics split: 'Hadrian' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 3305 (7 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Vicious Thug' (entry 46379): 1402 (12 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Vicious Thug' (entry 46379): 805 (12 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 796 (14 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 783 (14 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Shifty Thief' (entry 46381): 778 (12 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 773 (12 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 'Vicious Thug' (entry 46379): 771 (12 hit(s))
+combatmetrics split: 'Hadrian' [native] dealt to 11 more counterpart(s)
+combatmetrics split: 'Hadrian' [native] took from 'Vicious Thug' (entry 46379): 906 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Rowdy Troublemaker' (entry 46375): 848 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Rowdy Troublemaker' (entry 46375): 682 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Vicious Thug' (entry 46379): 679 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Vicious Thug' (entry 46379): 617 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Rowdy Troublemaker' (entry 46375): 587 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Shifty Thief' (entry 46381): 549 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 'Vicious Thug' (entry 46379): 545 (2 hit(s))
+combatmetrics split: 'Hadrian' [native] took from 4 more counterpart(s)
+combatmetrics bot: 'Kuthbert' guid 24 [native] dealt 43626 (785 hit(s)) to 27 victim(s), taken 6584 (26 hit(s)) from 10 attacker(s), deaths 1
+combatmetrics split: 'Kuthbert' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 5573 (83 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 4031 (76 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 3710 (72 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Vicious Thug' (entry 46379): 3115 (60 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Vicious Thug' (entry 46379): 2667 (57 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Vicious Thug' (entry 46379): 2609 (45 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Vicious Thug' (entry 46379): 2544 (45 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 'Vicious Thug' (entry 46379): 2327 (45 hit(s))
+combatmetrics split: 'Kuthbert' [native] dealt to 19 more counterpart(s)
+combatmetrics split: 'Kuthbert' [native] took from 'Rowdy Troublemaker' (entry 46375): 1039 (4 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Searing Destroyer' (entry 46260): 971 (4 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Shifty Thief' (entry 46381): 889 (3 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Shifty Thief' (entry 46381): 850 (3 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Rowdy Troublemaker' (entry 46375): 799 (3 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Vicious Thug' (entry 46379): 545 (3 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Vicious Thug' (entry 46379): 477 (2 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 'Searing Destroyer' (entry 46260): 462 (2 hit(s))
+combatmetrics split: 'Kuthbert' [native] took from 2 more counterpart(s)
+combatmetrics bot: 'Thibault' guid 27 [native] dealt 56586 (1127 hit(s)) to 27 victim(s), taken 19021 (66 hit(s)) from 19 attacker(s), deaths 1
+combatmetrics split: 'Thibault' [native] dealt to 'Vicious Thug' (entry 46379): 5536 (90 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 4955 (96 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 4789 (89 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 4643 (98 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Vicious Thug' (entry 46379): 3862 (83 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 3675 (71 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Vicious Thug' (entry 46379): 3395 (71 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 'Vicious Thug' (entry 46379): 3378 (69 hit(s))
+combatmetrics split: 'Thibault' [native] dealt to 19 more counterpart(s)
+combatmetrics split: 'Thibault' [native] took from 'Rowdy Troublemaker' (entry 46375): 2563 (8 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Vicious Thug' (entry 46379): 1939 (6 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Vicious Thug' (entry 46379): 1772 (6 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Vicious Thug' (entry 46379): 1494 (4 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Rowdy Troublemaker' (entry 46375): 1335 (5 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Searing Destroyer' (entry 46260): 1317 (5 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Searing Destroyer' (entry 46260): 1103 (4 hit(s))
+combatmetrics split: 'Thibault' [native] took from 'Rowdy Troublemaker' (entry 46375): 1061 (4 hit(s))
+combatmetrics split: 'Thibault' [native] took from 11 more counterpart(s)
+combatmetrics bot: 'Jeremiah' guid 31 [native] dealt 52614 (721 hit(s)) to 24 victim(s), taken 8581 (31 hit(s)) from 18 attacker(s), deaths 1
+combatmetrics split: 'Jeremiah' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 7089 (83 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 5103 (72 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 5060 (70 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Vicious Thug' (entry 46379): 4201 (58 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Vicious Thug' (entry 46379): 4171 (56 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Rowdy Troublemaker' (entry 46375): 3207 (43 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Shifty Thief' (entry 46381): 3014 (39 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 'Shifty Thief' (entry 46381): 2999 (39 hit(s))
+combatmetrics split: 'Jeremiah' [native] dealt to 16 more counterpart(s)
+combatmetrics split: 'Jeremiah' [native] took from 'Rowdy Troublemaker' (entry 46375): 895 (2 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Rowdy Troublemaker' (entry 46375): 769 (3 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Rowdy Troublemaker' (entry 46375): 720 (2 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Vicious Thug' (entry 46379): 718 (3 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Petty Criminal' (entry 46382): 588 (2 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Petty Criminal' (entry 46382): 588 (1 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Rowdy Troublemaker' (entry 46375): 531 (2 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 'Shifty Thief' (entry 46381): 480 (2 hit(s))
+combatmetrics split: 'Jeremiah' [native] took from 10 more counterpart(s)

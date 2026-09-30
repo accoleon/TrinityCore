@@ -119,6 +119,12 @@ BotCombatMetrics::RunMetrics* BotCombatMetrics::RunOf(ObjectGuid botGuid)
 
 void BotCombatMetrics::OnDamage(Unit* attacker, Unit* victim, uint32 damage, DamageEffectType /*damagetype*/, SpellInfo const* /*spell*/)
 {
+    // The gate lives here as well as at the call site (`Unit.cpp` checks it before
+    // the call, so the off cost there is one bool read and no call): a public
+    // entry point of this manager may never write anything while the key is off.
+    if (!_enabled)
+        return;
+
     ObjectGuid const attackerGuid = TrackedBot(attacker);
     ObjectGuid const victimGuid = TrackedBot(victim);
 
@@ -161,6 +167,14 @@ void BotCombatMetrics::OnDamage(Unit* attacker, Unit* victim, uint32 damage, Dam
 
 void BotCombatMetrics::UpdateRun(Player* bot)
 {
+    // Gated here, not only at the call site: this is the tick that registers the
+    // run's members *and* emits the threat block, so an ungated call would keep
+    // writing threat lines (with zero dealt/taken behind them, because
+    // `OnDamage` is gated) while the key is off - measured on 2026-09-30, and the
+    // reason every entry point of this manager checks the gate itself.
+    if (!_enabled)
+        return;
+
     if (!bot || !bot->IsInWorld())
         return;
 
@@ -318,6 +332,9 @@ void BotCombatMetrics::PrintSplit(RunMetrics& run, char const* direction, std::s
 void BotCombatMetrics::EndRun(ObjectGuid group, uint32 mapId, uint32 dungeonId, uint32 pulls,
     uint32 kills, uint32 deaths, uint32 seconds, std::string const& why)
 {
+    if (!_enabled)
+        return;
+
     std::map<ObjectGuid, RunMetrics>::iterator it = _runs.find(group);
     if (it == _runs.end())
         return;
