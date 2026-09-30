@@ -1546,6 +1546,10 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         float y = dungeon->y;
         float z = dungeon->z;
         float orientation = dungeon->o;
+        // The instance the destination lies in, when a member already inside one
+        // named the position (see the loop below): empty means "the pair alone",
+        // which is the fresh-instance path this teleport always took.
+        Optional<uint32> instanceId;
 
         if (!fromOpcode)
         {
@@ -1560,6 +1564,22 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
                     y = plrg->GetPositionY();
                     z = plrg->GetPositionZ();
                     orientation = plrg->GetOrientation();
+                    // The member found is on the run's own (map, difficulty), but
+                    // that pair does not name an *instance*: a party that is still
+                    // standing in the instance it never left (a run whose group
+                    // dissolved, bots logged out inside it) is on the same pair as
+                    // the fresh one the group is about to mint, and the position
+                    // copied above is where that member stands in *its* instance.
+                    // Without the instance the worldport resolves the pair through
+                    // `MapManager::CreateMap`, which finds no recent instance for
+                    // this group and generates a new one - so the joining member
+                    // lands alone in a second copy of the dungeon while the rest of
+                    // the party stays where it was: the party splits, the follow
+                    // anchor (`BotAI::ResolvePartyAnchor` compares the map objects)
+                    // is nobody, and the member holds position for the whole run
+                    // (roadmap item 265: the LFG-crowned healer never healed once
+                    // and the party wiped at 3 of 5).
+                    instanceId = plrg->GetInstanceId();
                     break;
                 }
             }
@@ -1580,7 +1600,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
             TC_LOG_DEBUG("lfg.teleport", "{} cannot enter map {} of dungeon {}: transfer abort reason {}, arg {}, map difficulty condition {}.",
                 player->GetName(), mapid, dungeon->id, uint32(entryDenial.Reason), uint32(entryDenial.Arg), entryDenial.MapDifficultyXConditionId);
 
-        if (!player->TeleportTo({ .Location = WorldLocation(mapid, x, y, z, orientation), .LfgDungeonsId = dungeon->id }))
+        if (!player->TeleportTo({ .Location = WorldLocation(mapid, x, y, z, orientation), .InstanceId = instanceId, .LfgDungeonsId = dungeon->id }))
         {
             error = LFG_TELEPORT_RESULT_NO_RETURN_LOCATION;
             entryRefused = entryDenial.Reason != TRANSFER_ABORT_NONE;
