@@ -66,6 +66,16 @@ namespace
     // not walk to a target that is out of range (it follows the party instead).
     constexpr float BOT_HEAL_RANGE = 30.0f;
 
+    // Roadmap item 232 (the heal swap policy). The three numbers its round
+    // decided (r22): the in-flight cast must still have at least this much left
+    // before abandoning it can buy anything (a cast about to land is never
+    // cancelled - "never below the floor"), the emergency member must be at least
+    // this many percentage points below the member the cast is aimed at, and two
+    // cancels by one bot must never follow each other closer than this.
+    constexpr uint32 BOT_HEAL_SWAP_FLOOR_MS = 1000;
+    constexpr uint8 BOT_HEAL_SWAP_DELTA_PCT = 30;
+    constexpr uint32 BOT_HEAL_SWAP_INTERVAL_MS = 1500;
+
     // Roadmap item 247: how far from the bot a dead party member may be and still
     // be picked as a resurrection target. Conservative under every resurrection's
     // own range, like BOT_HEAL_RANGE is under the heals - the cast re-checks the
@@ -207,6 +217,37 @@ namespace
         }
 
         return false;
+    }
+
+    // Roadmap item 232: the bot's own in-flight *cast-time* heal - the spell it
+    // is preparing that puts health back on a party member. Exactly this is what
+    // the swap policy may cancel: an instant heal leaves no window to act in, a
+    // channel is a stream of ticks rather than one cast, and a non-heal cast is
+    // none of the healer's business.
+    Spell* InFlightHealCast(Player* bot)
+    {
+        if (!bot->IsNonMeleeSpellCast(false))
+            return nullptr;
+
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+        {
+            Spell* const spell = bot->GetCurrentSpell(CurrentSpellTypes(i));
+            if (!spell || !spell->m_spellInfo)
+                continue;
+
+            // Only a cast in PREPARING has a remaining time to weigh against the
+            // floor, and only a cast-time one has a window at all.
+            if (spell->getState() != SPELL_STATE_PREPARING || spell->GetCastTime() <= 0)
+                continue;
+            if (!IsHealingSpell(spell->m_spellInfo))
+                continue;
+
+            return spell;
+        }
+
+        return nullptr;
+    }
+
     char const* WeaponSlotName(WeaponAttackType attackType)
     {
         switch (attackType)
@@ -460,6 +501,8 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _meleePosture.erase(guid);
     _healLog.erase(guid);
     _resurrectSpells.erase(guid);
+    _lastSwapCastId.erase(guid);
+    _nextSwapMs.erase(guid);
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
@@ -1302,6 +1345,162 @@ bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
     return false;
 }
 
+bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
+{
+    // Roadmap item 232, the heal swap policy - and the one piece of the rotation
+    // that runs *while the bot is casting*. The healer is committed to a
+    // cast-time heal on one member, and a second member falls far enough below
+    // that one that finishing the cast is the wrong thing to do. The block sits
+    // at the top of `UpdateBot`, ahead of the `UNIT_STATE_CASTING` early-return:
+    // that return is exactly what otherwise freezes the healer on its original
+    // target for the whole cast. Cancelling here lets the ordinary ladder run in
+    // the same tick, and it re-aims at the member that now needs it.
+    //
+    // Off by default (`Bot.Heal.SwapEnabled = 0`): the policy ships behind the
+    // A/B its round decided, so an unmodified server heals exactly as before.
+    if (!sConfigMgr->GetBoolDefault("Bot.Heal.SwapEnabled", false))
+        return false;
+
+    // The in-instance healer's two halves (items 96/231): the bot is the party's
+    // healer, the switch that can turn the healer off is on, and the party stands
+    // inside an instance - the same gate every `PartyMember` rung has.
+    if (!sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
+        return false;
+    if (!bot->GetMap() || !bot->GetMap()->Instanceable() || !IsPartyHealer(bot))
+        return false;
+
+    Spell* const cast = InFlightHealCast(bot);
+    if (!cast)
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    ObjectGuid const guid = bot->GetGUID();
+
+    // Never twice for one cast instance: the cast a swap was already spent on.
+    // The cast is gone once it is cancelled, but a refused cancel (an immune or
+    // uninterruptible cast) leaves it running, and this is what stops the tick
+    // that follows from trying again.
+    if (_lastSwapCastId[guid] == cast->m_castId)
+        return false;
+
+    // Never chain cancels: two swaps by the same bot stay an interval apart.
+    if (now < _nextSwapMs[guid])
+        return false;
+
+    // Never below the floor: a cast with less than `SwapFloorMs` left is about to
+    // land, so abandoning it trades a heal that is nearly in for one that has not
+    // started.
+    uint32 const floorMs = uint32(sConfigMgr->GetIntDefault("Bot.Heal.SwapFloorMs", BOT_HEAL_SWAP_FLOOR_MS));
+    if (cast->GetRemainingCastTime() < int32(floorMs))
+        return false;
+
+    // The member the cast is aimed at - the *old* target of the swap. Only a
+    // party member is a comparison base: a self cast, an untargeted cast or a
+    // friendly non-member is not the run's business.
+    Unit* const from = cast->m_targets.GetUnitTarget();
+    if (!from || !from->IsPlayer())
+        return false;
+
+    float const delta = float(sConfigMgr->GetIntDefault("Bot.Heal.SwapDeltaPct", BOT_HEAL_SWAP_DELTA_PCT));
+    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    float const fromPct = from->GetHealthPct();
+
+    // One pass over the party: prove the cast's target is one of them, and find
+    // the member at least `SwapDeltaPct` further down that is not already covered
+    // - "a heal is in flight on them" is the selector's own anti-overheal test,
+    // so a swap never lands a second heal where one is already coming.
+    bool fromIsMember = (from == bot);
+    Player* to = nullptr;
+    float worst = 101.0f;
+    uint32 notFarEnough = 0, outOfRange = 0, covered = 0;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member->GetMap() != bot->GetMap())
+            continue;
+
+        if (member == from)
+        {
+            fromIsMember = true;
+            continue;
+        }
+
+        if (member == bot || !member->IsAlive())
+            continue;
+        if (member->GetHealthPct() > fromPct - delta)
+        {
+            ++notFarEnough;
+            continue;
+        }
+        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
+        {
+            ++outOfRange;
+            continue;
+        }
+        if (IsHealInFlightOn(bot, member))
+        {
+            ++covered;
+            continue;
+        }
+
+        if (member->GetHealthPct() < worst)
+        {
+            worst = member->GetHealthPct();
+            to = member;
+        }
+    }
+
+    bool const debug = sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false);
+
+    if (!fromIsMember)
+        return false;
+
+    if (!to)
+    {
+        // Declining is invisible from the outside - "the healer never swapped" and
+        // "it never had a cast worth swapping" read the same in the log - so say
+        // which half held, once per bot (the skip log's throttle, like the rest of
+        // the manager's diagnostics), behind the same `Bot.Rotation.Debug` switch.
+        if (debug && _skipLogged[guid].insert(0xF0000050u).second)
+            TC_LOG_DEBUG("bots", "Bot '{}' heal swap: it casts heal {} at '{}' ({:.0f}%), but no member is {} point(s) or more below that ({} not that far down, {} out of range, {} already covered) - the cast is kept",
+                bot->GetName(), cast->m_spellInfo->Id, from->GetName(), fromPct, uint32(delta),
+                notFarEnough, outOfRange, covered);
+        return false;
+    }
+
+        return false;
+
+    if (!replacement || replacement->IsChanneled() || replacement->CalcCastTime() > 0)
+    {
+        if (debug && _skipLogged[guid].insert(0xF0000051u).second)
+        return false;
+    }
+
+    // Everything the log line and the two state fields need, read *before* the
+    // interrupt: `InterruptNonMeleeSpells` ends the cast and the `Spell` object
+    // is freed by the time it returns.
+    uint32 const cancelledId = cast->m_spellInfo->Id;
+    ObjectGuid const castId = cast->m_castId;
+
+    // The cast this swap is spent on, and the throttle that stops the next one.
+    // The gap since the *previous* cancel is `next - interval` (the field the
+    // last swap stored), which the log line carries so the "never chain cancels"
+    // bound is checkable from the log and not only by construction.
+    uint32 const intervalMs = uint32(sConfigMgr->GetIntDefault("Bot.Heal.SwapIntervalMs", BOT_HEAL_SWAP_INTERVAL_MS));
+    uint32 const sinceLastMs = _nextSwapMs[guid] ? now - (_nextSwapMs[guid] - intervalMs) : 0;
+    _lastSwapCastId[guid] = castId;
+    _nextSwapMs[guid] = now + intervalMs;
+
+    bot->InterruptNonMeleeSpells(false, cancelledId, false);
+
+        bot->GetName(), castId.ToString(), to->GetName(), to->GetHealthPct(), uint32(delta), from->GetName(), fromPct,
+
+    return true;
+}
+
 BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player* bot)
 {
     ObjectGuid const guid = bot->GetGUID();
@@ -1657,6 +1856,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;
+
+    // Roadmap item 232 (the heal swap policy) runs here, ahead of the return
+    // below, because it is the one decision that has to be made *while the bot is
+    // casting*: the `UNIT_STATE_CASTING` early-return is otherwise what freezes
+    // the healer on its original target for the whole cast. When it swaps it
+    // cancels that cast, so the ordinary ladder below re-aims in the same tick; a
+    // swap that does not fire leaves everything exactly as it was.
+    TryHealSwap(bot, now);
 
     // Never interrupt an in-flight cast/channel: the questing controller uses
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
