@@ -1088,6 +1088,9 @@ class spell_mage_glacial_spike : public SpellScript
 
         for (uint8 stack = 0; stack < GLACIAL_SPIKE_FREEZING_STACKS; ++stack)
             caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+
+        TC_LOG_DEBUG("spells", "Glacial Spike: {} on '{}' -> {} + {} x {}", uint32(SPELL_MAGE_GLACIAL_SPIKE), target->GetName(),
+            uint32(SPELL_MAGE_GLACIAL_SPIKE_DAMAGE), uint32(GLACIAL_SPIKE_FREEZING_STACKS), uint32(SPELL_MAGE_FREEZING));
     }
 
     // The five Icicles are spent by the cast, so the action-bar override that
@@ -1428,6 +1431,7 @@ class spell_mage_ice_lance_damage : public SpellScript
         if (!stacks)
             return;
 
+            uint32(SPELL_MAGE_ICE_LANCE_TRIGGER), target->GetName(), uint32(stacks), uint32(SPELL_MAGE_FREEZING),
 
         for (uint8 stack = 0; stack < stacks; ++stack)
     }
@@ -1461,6 +1465,12 @@ class spell_mage_icicles : public AuraScript
         if (!player || !player->IsInCombat())
             return;
 
+        // While the five are held the transform *is* the state: nothing stacks
+        // until Glacial Spike spends them (its own script takes the transform
+        // down again), or the transform expires and the ladder starts over.
+        if (player->HasAura(SPELL_MAGE_ICICLES_TRANSFORM))
+            return;
+
         Aura* icicles = player->GetAura(SPELL_MAGE_ICICLES_STACKS);
         uint8 stacks = icicles ? icicles->GetStackAmount() : 0;
 
@@ -1471,12 +1481,17 @@ class spell_mage_icicles : public AuraScript
             else
                 player->CastSpell(player, SPELL_MAGE_ICICLES_STACKS, TRIGGERED_FULL_MASK);
 
+            TC_LOG_DEBUG("spells", "Icicles: {} at x{} on '{}'", SPELL_MAGE_ICICLES_STACKS, uint32(stacks + 1), player->GetName());
             ++stacks;
         }
 
+        if (stacks >= ICICLES_MAX_STACKS)
         {
             player->RemoveAurasDueToSpell(SPELL_MAGE_ICICLES_STACKS);
             player->CastSpell(player, SPELL_MAGE_ICICLES_TRANSFORM, TRIGGERED_FULL_MASK);
+
+            TC_LOG_DEBUG("spells", "Icicles: {} x{} spent for the {} transform on '{}'",
+                SPELL_MAGE_ICICLES_STACKS, uint32(ICICLES_MAX_STACKS), SPELL_MAGE_ICICLES_TRANSFORM, player->GetName());
         }
     }
 
@@ -2182,7 +2197,12 @@ class spell_mage_shatter : public AuraScript
         PreventDefaultAction();
 
         if (Unit* target = eventInfo.GetActionTarget())
+        {
             GetTarget()->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
+
+            TC_LOG_DEBUG("spells", "Shatter: {} on '{}' applies {} from {}", uint32(SPELL_MAGE_SHATTER), target->GetName(),
+                uint32(SPELL_MAGE_FREEZING), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+        }
     }
 
     void Register() override
