@@ -5350,6 +5350,9 @@ Bot.Travel.Teleport = 1
 #
 #    Bot.Rotation.Enabled
 #        Description: Execute the bot's class ability rotation in combat. The
+#                     `characters.bot_rotation_strategies` - DSL text, one rule per
+#                     line (`when <expr> -> <action>`), parsed once at startup
+#                     (roadmap item 267; the grammar is tools/voidspark-compiler's
 #        Default:     1 - (Enabled)
 
 Bot.Rotation.Enabled = 1
@@ -5370,6 +5373,22 @@ Bot.Rotation.LearnSpells = 1
 #        Description: The combat strategy a bot plays - one interface over its
 #                     rotation ladder and the combat-policy rules (threat
 #                     discipline, the tank's peel chain, out-of-melee behaviour).
+#                     Both halves are SQL, cached at startup:
+#                     `characters.bot_rotation_strategies` carries one row per
+#                     (strategy, spec) whose `ladder` column is the compiled DSL,
+#                     plus one `spec_id = 0` row per strategy carrying the policy
+#                     (NULLs mean "take the `Bot.Assist.*` config key"). The
+#                     ladder is resolved as exact `(name, spec)`, else the
+#                     strategy's `(name, 0)` row's **policy** (an empty ladder
+#                     never shadows the fallback), else the other strategies'
+#                     ladders, else nothing. `native` is the compiled Single
+#                     Button Assistant ladder plus the config's own rules;
+#                     `voidspark` is the port of Voidspark's hand-written tank
+#                     ladder (panic cooldowns, a Taunt/Challenging Shout/Intervene
+#                     peel chain, active mitigation, then damage, with ranged
+#                     engages and gap closers for the out-of-melee half). A single
+#                     bot overrides it with `.bots strategy <bot> <name>` - that is
+#                     how the two are A/B'd in one run.
 #        Default:     native
 
 Bot.Rotation.Strategy = native
@@ -5382,6 +5401,19 @@ Bot.Rotation.Strategy = native
 Bot.Rotation.Debug = 0
 
 #
+#    Bot.Rotation.AoePreference
+#        Description: The rotation DSL's `aoe_preference` gate (roadmap item 267,
+#                     `tools/voidspark-compiler/aplmap.py`'s GATES): the family's
+#                     "this bot is willing to spend an area ability" switch, read
+#                     by rules of the shape "`aoe_preference or enemies_within(10)
+#                     >= 3`". 1 lets those rules fire on a single target as well;
+#                     0 (the family's conservative half) keeps their own target
+#                     count as the only trigger.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.AoePreference = 1
+
+#
 #    Bot.Spec.AutoAssign
 #        Description: Give a bot that never chose one a real damage specialization.
 #                     A bot levelled by the framework keeps its class's `Initial`
@@ -5390,6 +5422,7 @@ Bot.Rotation.Debug = 0
 #                     bot falls back to the class baseline rotation forever.
 #                     When enabled, a bot still on that placeholder is given one
 #                     of its class's damage specializations (ChrSpecialization
+#                     Role = Dps, compiled in the strategy's ladder) at login/level-up -
 #                     once, through Player::ActivateTalentGroup, so the spec kit
 #                     and the rotation come with it. The pick is the eligible
 #                     spec carried by the fewest bots of the class right now (the

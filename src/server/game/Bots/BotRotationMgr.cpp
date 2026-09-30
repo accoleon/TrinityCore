@@ -1069,6 +1069,8 @@ namespace BotRotationDsl
             }
         }
 
+        // A ladder is all-or-nothing: every *rule* line must parse (a comment-only document is a
+        // policy-only row, not an error - see the loader).
         out = std::move(program);
         return true;
     }
@@ -1655,6 +1657,13 @@ void BotRotationMgr::Load()
             {
                 TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a ladder on its policy row (spec 0) - refused, a ladder belongs to a spec", name);
                 ++refusedLadders;
+                continue;
+            }
+
+            // A ladder with no rules is a **policy-only row**, not a refusal: `native`'s baseline
+            if (program.Empty())
+            {
+                TC_LOG_DEBUG("bots", "Bot rotation: strategy '{}' spec {} carries no rule - its policy applies, its ladder is empty (the spec keeps the fallback)", name, specId);
                 continue;
             }
 
@@ -3368,8 +3377,22 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // gates (`target_hp_pct`, `target_aura`, `target_enemies_within`, `dot_still_running`)
         // read it - the row walker's `gateTarget`. A kind that resolves to nothing this tick is
         Unit* target = ctx.UnitFor(action.Target);
+        Unit* castTarget = target;
+        if (action.Target == BotRotationDsl::TargetKind::None)
+        {
+            // `cast <id>` with no target: the engine's derived default - the bot when the spell is
+            // positive, else the current victim (the row walker's own derivation for a step with no
+            // condition row). A hostile spell with nothing to cast it on is not a match.
+            castTarget = spellInfo->IsPositive()
+                ? static_cast<Unit*>(bot)
+                : ctx.UnitFor(BotRotationDsl::TargetKind::Victim);
+            if (!castTarget)
+                continue;
+        }
+        else if (!target)
             continue;
 
+        // `StepTarget` stays null for an action that named no target: the target-side gates then
         ctx.StepTarget = target;
 
         if (!BotRotationDsl::Program::Match(rule, ctx))
@@ -3381,8 +3404,11 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (!pet)
                 continue;
             if (Unit* const petTarget = pet->GetVictim())
+                castTarget = petTarget;
         }
 
+        if (!castTarget)
+            castTarget = bot;
 
         if (!bot->GetSpellHistory()->IsReady(spellInfo))
             continue;
