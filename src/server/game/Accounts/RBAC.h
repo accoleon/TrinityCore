@@ -756,25 +756,10 @@ enum RBACPermissions
     //
     // IF YOU ADD NEW PERMISSIONS, ADD THEM IN 3.3.5 BRANCH AS WELL!
     //
-    // custom permissions 1000+
-    RBAC_PERM_COMMAND_BOTS_LOGIN                             = 1000,
-    RBAC_PERM_COMMAND_BOTS_LOGOUT                            = 1001,
-    RBAC_PERM_COMMAND_BOTS_INVITE                            = 1002,
-    RBAC_PERM_COMMAND_BOTS_CREATE                            = 1003,
-    RBAC_PERM_COMMAND_BOTS_LIST                              = 1004,
-    RBAC_PERM_COMMAND_BOTS_GOAL                              = 1005,
-    RBAC_PERM_COMMAND_BOTS_ROTATION                          = 1006,
-    RBAC_PERM_COMMAND_BOTS_PROBLEMS                          = 1007,
-    RBAC_PERM_COMMAND_BOTS_GEAR                              = 1008,
-    RBAC_PERM_COMMAND_BOTS_TELEPORT                          = 1009,
-    RBAC_PERM_COMMAND_BOTS_POSITION                          = 1010,
-    RBAC_PERM_COMMAND_BOTS_SAVE                              = 1011,
-    RBAC_PERM_COMMAND_CHROMIE_TIME                           = 1012,
-    RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME                      = 1013,
-    RBAC_PERM_COMMAND_BOTS_SCALING                           = 1014,
-    RBAC_PERM_COMMAND_BOTS_DUNGEON                           = 1015,
-    RBAC_PERM_COMMAND_BOTS_SPEC                              = 1016,
-    RBAC_PERM_COMMAND_BOTS_STRATEGY                          = 1017,
+    // custom permissions 1000+ are the bot framework's: see `src/server/game/Bots/BotRbac.h`, which
+    // owns ids 1000-1017 (they are `constexpr` values here rather than enumerators so that upstream's
+    // enum stays untouched - both sides used to append at this exact spot, the framework's only
+    // genuine merge collision).
     RBAC_PERM_MAX
 };
 

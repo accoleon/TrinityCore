@@ -18,6 +18,7 @@
 #include "ScriptMgr.h"
 #include "AccountMgr.h"
 #include "ArenaTeamMgr.h"
+#include "BotRbac.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
