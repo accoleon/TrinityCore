@@ -215,6 +215,12 @@ $ grep -c "strung out - 'Amelia'"                 = 0
 ```
 
 The run's live record at teardown (the leash still holding her at the entrance, the run pinned on
+guide step 1). The four calls span ~2 minutes rather than the 10 s cadence: at this entrance the tank
+repeatedly has to close on the human to peel the entrance mobs off her (`taunts 'Petty Criminal' … to
+peel it from 'Amelia'`), and every re-approach drops her back inside `HumanLeashYards = 15`, which
+resets the hold — so the wait that ends in a give-up never accumulated in this run (no
+`giving up after …` line exists). That is a property of the landing pocket, not a missing rule; the
+give-up needs a stretch in which the puller can actually leave her behind.
 
 ## 5. Arm hygiene (the rule item 265's slice measured)
 
