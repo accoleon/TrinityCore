@@ -95,12 +95,37 @@ still running when the accept landed, which is exactly what the new
 the `HandleDungeonDeath` branch) buys. The second death in the same run shows the hold line again
 (`Bot 'Levelbot' died on dungeon map 34: ... holds its corpse for 95.9 s ...`).
 
+### Out of combat — landed
 
+After the fight that killed it ended, the paladin used its *out-of-combat* slot (7328) on the second
+member to die:
+
+```
+Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.9 s because an alive healer groupmate is within range of the corpse before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+Bot 'Hadrian' raises 'Levelbot' with spell 7328 (out of combat; 13.7 yd away, map 34)
+Bot 'Levelbot' accepts the resurrection of 'Hadrian' (Player-1-0000000B): the resurrecter was out of combat
+Bot 'Levelbot' stands up by the resurrection of 'Hadrian' at (129.9, -8.1, -24.9) map 34: in place, at the resurrecter's spot (not the dungeon entrance)
+```
+
+Same ordering and same absence: `Levelbot` has no `came back by the dungeon death rule` and no
+`resurrected at full health` line either (`grep -c` = 0 for both bots), so neither member's 94.9 s /
+95.9 s hold ever expired — the accept landed inside it, at the corpse (129.9, -8.1, -24.9), not at
+the entrance (56.7, 0.6, -19.3).
+
+One refused attempt is logged once (the throttle), and did not stop either raise:
+`Bot 'Hadrian' could not raise 'Furybot' with spell 7328: cast result 71` — the numeric
+`SpellCastResult` of that attempt, left unresolved here (it is one retried attempt, not a path the
+feature depends on).
 
 ### The no-rezzer fallback (item 214/218's entrance path) — NOT exercised
 
 This party had a rezzer (Hadrian) for every death, so the entrance revive never had to run for a
 member the assistant could reach. The path itself is untouched: the only change near it is the hold
+above, which is skipped when no request is pending. The evidence for "unchanged" is the other half
+of the same run: the mage/warrior bots, which know no resurrection, still take the dungeon-death
+hold (`Bot 'Furybot' has dead groupmate ... but knows no resurrecting spell`) and would walk into
+`ReviveAtDungeonEntrance` exactly as before — that branch is not on the resurrected members' path
+because their corpse rule is held, never because it was changed.
 
 ## 4. The shapes chosen, and why
 
@@ -149,3 +174,6 @@ member the assistant could reach. The path itself is untouched: the only change 
   `Bot 'Everard' resurrects with, out of its 163 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)`
   followed by
   `Bot 'Everard' has dead groupmate 'Trailbot' but knows no resurrecting spell: no spell it has learned carries a resurrect effect`.
+* The `cast result 71` refusal above is worth one look: the numeric code maps to a
+  `SpellCastResult` in `src/server/game/Spells/SpellDefines.h` and this slice did not resolve which
+  one, because the raise paths it gates are the two that already worked.
