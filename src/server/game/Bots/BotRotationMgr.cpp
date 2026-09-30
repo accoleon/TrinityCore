@@ -119,6 +119,36 @@ namespace
         }
 
         return false;
+    }
+
+    // Whether a spell puts health back: the direct-heal effect set
+    // `BotRotationMgr::IsHealInFlightOn` tests, plus the heal-over-time aura a
+    // HoT rung casts. Roadmap item 228's load-time guard reads it.
+    bool IsHealingSpell(SpellInfo const* spellInfo)
+    {
+        return spellInfo->HasEffect(SPELL_EFFECT_HEAL)
+            || spellInfo->HasEffect(SPELL_EFFECT_HEAL_PCT)
+            || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH)
+            || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL)
+            || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    // The target kinds a heal can land on: the two party selectors the engine
+    {
+    }
+
+    // `GetRoleSpec` can seat as the party's healer without one casts nothing but
+    // damage when it is seated, which is the holy-paladin failure the load-time
+    // guard names.
+    {
+        {
+            if (!spellInfo || !IsHealingSpell(spellInfo))
+                continue;
+
+                return true;
+        }
+
+        return false;
     char const* WeaponSlotName(WeaponAttackType attackType)
     {
         switch (attackType)
@@ -342,6 +372,26 @@ void BotRotationMgr::Load()
     }
 
     TC_LOG_INFO("bots", "Bot role -> spec map (class: role->spec): {}", roleMap);
+
+    // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
+    // whose ladder carries no heal rung is a healer that does nothing. The live
+    for (uint32 charClass = 1; charClass < MAX_CLASSES; ++charClass)
+    {
+        uint32 const specId = GetRoleSpec(uint8(charClass), uint8(lfg::PLAYER_ROLE_HEALER));
+        if (!specId)
+            continue;
+
+        BotStrategy const* const owner = FindLadderStrategy(specId);
+        if (!owner)
+            continue;
+
+        auto const ladder = owner->StepsBySpec.find(specId);
+            continue;
+
+        TC_LOG_WARN("bots", "Bot rotation: healer spec '{}' (class {}, spec {}) is seatable as the party's healer but its '{}' ladder ({} step(s)) has no heal rung - a run it heals takes damage unhealed",
+            GetSpecName(specId), charClass, specId, owner->Name,
+            ladder == owner->StepsBySpec.end() ? 0 : uint32(ladder->second.size()));
+    }
 }
 
 void BotRotationMgr::StopBot(ObjectGuid guid)
@@ -610,6 +660,24 @@ bool BotRotationMgr::HasRotationForSpec(uint32 specId) const
     return AnyStrategyHasSpec(specId);
 }
 
+BotStrategy const* BotRotationMgr::FindLadderStrategy(uint32 specId) const
+{
+    // Which ladder a bot that follows the config default plays: the default
+    // strategy's when it compiles the spec, else any strategy that does. Shared
+    // by `ResolveLadder` and the load-time heal guard (roadmap item 228), so the
+    // guard can never disagree with the engine about *which* ladder a spec the
+    // finder can seat as a healer would actually play.
+    auto def = _strategies.find(_defaultStrategy);
+    if (def != _strategies.end() && def->second.HasSpec(specId))
+        return &def->second;
+
+    for (auto const& strategyEntry : _strategies)
+        if (strategyEntry.second.HasSpec(specId))
+            return &strategyEntry.second;
+
+    return nullptr;
+}
+
 std::vector<BotRotationStep> const* BotRotationMgr::ResolveLadder(Player* bot, uint32 specId) const
 {
     // The bot's strategy's own ladder first: that is what "play this strategy"
@@ -619,7 +687,11 @@ std::vector<BotRotationStep> const* BotRotationMgr::ResolveLadder(Player* bot, u
     // still. A strategy that could silently empty a bot's rotation would be worse
     // than one that plays the default for a spec it does not own.
     if (BotStrategy const* strategy = ResolveStrategy(bot))
+        if (strategy->HasSpec(specId))
+            return &strategy->StepsBySpec.find(specId)->second;
 
+    if (BotStrategy const* fallback = FindLadderStrategy(specId))
+        return &fallback->StepsBySpec.find(specId)->second;
 
     return nullptr;
 }
