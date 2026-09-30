@@ -5586,6 +5586,12 @@ Bot.ChromieTime.Expansion = "df"
 #        The party's tank is the march anchor - every other member follows the
 #        puller, and the puller follows nobody because it is the one that walks -
 #        and it picks the next pack of the instance's own creatures: the nearest
+#        alive, attackable cluster within Bot.Dungeon.PullRange that the *density
+#        gate* allows (Bot.Dungeon.PullMaxEngaged / PullMaxNearby /
+#        PullMinHealthPct, measured with Bot.Dungeon.PackRadius - roadmap item
+#        226). It waits until the party is gathered
+#        (Bot.Dungeon.PartyGatherRadius, bounded by
+#        Bot.Dungeon.GatherTimeoutSeconds), opens on the pack and walks it
 #        role's posture and loots. When the pack is down the party loots it for
 #        Bot.Dungeon.LootSeconds and the puller picks the next one, so the party
 #        keeps moving instead of idling at the entrance. There is no instance
@@ -5614,7 +5620,48 @@ Bot.ChromieTime.Expansion = "df"
 #        Default:     12
 #
 #    Bot.Dungeon.MaxPackSize
+#        The most creatures one pull *commits* to: the candidate plus the nearest
+#        of its neighbours within Bot.Dungeon.PackRadius. The cap no longer
+#        refuses a pull (roadmap item 226): Bot.Dungeon.PackRadius = 12 makes a
+#        boss's whole room one cluster, so refusing on the cluster size left the
+#        bosses unpulled - at cap 6 a Stockade run passed over 95 693 candidates
+#        in 951 s, never reached Hogger and killed no boss. What passes a
+#        candidate over is the density gate below. 0 commits the whole cluster.
 #        Default:     5
+#
+#    Bot.Dungeon.PullMaxEngaged
+#        Roadmap item 226, the density-paced pull. How many fightable creatures
+#        may already be *fighting the party* before the run stops opening new
+#        pulls: a party that is busy with this many does not open on a fourth
+#        candidate, whatever the room's size, and opens as soon as they are down.
+#        The count is live (the attackers the core itself tracks), which is the
+#        difference from the room skip it replaces. It paces *new* engagement
+#        only: a candidate that is itself already in the party's fight is not an
+#        addition and is always fair game (without that the puller stalls in the
+#        first room a dungeon aggros on sight). The reference mine's own
+#        number (Voidspark's `fightable_attackers_count() < 3`). 0 disables this
+#        half of the gate.
+#        Default:     3
+#
+#    Bot.Dungeon.PullMaxNearby
+#        How many *un-engaged* fightable hostiles may stand within
+#        Bot.Dungeon.PackRadius of a candidate - the cluster the pull would drag
+#        in - before it is passed over as too dense and the next candidate is
+#        tried. Because it counts only what is *not* already fighting, the number
+#        falls as the party clears the room, so a crowded room opens later instead
+#        of never. The default is measured: over the run the room skip produced,
+#        clusters of 7/8/9/10/11 creatures appeared 289/399/470/938/819 times and
+#        are the honest trash pulls and boss rooms (Randolph Moloch's room is 7,
+#        Hogger's 6), while 13/14 appeared 190/1233 times and are the blobs a party
+#        should not open on - 12 is the top of the honest range. 0 disables this
+#        half of the gate.
+#        Default:     12
+#
+#    Bot.Dungeon.PullMinHealthPct
+#        The puller's own health percent below which the run opens no new pull: a
+#        hurt party finishes healing before it takes a fresh room (the reference
+#        mine's own floor, `hp_pct() > 35`). 0 disables the floor.
+#        Default:     35
 #
 #    Bot.Dungeon.PartyGatherRadius
 #        How close every other alive member of the run has to stand to the puller
@@ -5622,7 +5669,25 @@ Bot.ChromieTime.Expansion = "df"
 #        instead of leaving it behind; a member that has fallen off the back is
 #        named with its distance in the run's log. A dead member is recovering
 #        (corpse recovery), not falling behind: it never blocks the pull and the
+#        cohesion line counts it separately. The wait is bounded by
+#        Bot.Dungeon.GatherTimeoutSeconds. 0 pulls as soon as a pack is seen.
 #        Default:     30
+#
+#    Bot.Dungeon.GatherTimeoutSeconds
+#        How long one pull may hold for the party before it opens *without* the
+#        straggler (roadmap item 227). The hold had no bound: a run wedged ~30
+#        minutes re-stating `holds the pull for the party: 3 of 5 member(s) within
+#        30 yd ('Levelbot' is 50 yd back)` - 119 re-statements, 0 pulls, 0 kills,
+#        0 deaths in the last ten minutes - while two members were frozen by the
+#        questing layer. When the bound is spent the run says so once, naming the
+#        straggler and its distance, opens the pull anyway, and the follower assist
+#        re-acquires the member where it catches up. 45 s is three re-statements of
+#        the hold's own 15 s relog: more than an honest walk back (a member 50 yd
+#        out covers it in ~7 s) and more than the corpse-recovery hold it may be
+#        waiting on (8 s), and under the guide step's 60 s bound
+#        (Bot.Dungeon.GuideWalkTimeoutSeconds), so a held gather never costs the
+#        run the step it is on. 0 holds for ever (the pre-227 behaviour).
+#        Default:     45
 #
 #    Bot.Dungeon.PackProbes
 #        How many of the nearest candidates one pack pick probes with the core's
@@ -5825,7 +5890,11 @@ Bot.Dungeon.Goal.Enabled = 1
 Bot.Dungeon.PullRange = 60
 Bot.Dungeon.PackRadius = 12
 Bot.Dungeon.MaxPackSize = 5
+Bot.Dungeon.PullMaxEngaged = 3
+Bot.Dungeon.PullMaxNearby = 12
+Bot.Dungeon.PullMinHealthPct = 35
 Bot.Dungeon.PartyGatherRadius = 30
+Bot.Dungeon.GatherTimeoutSeconds = 45
 Bot.Dungeon.LootSeconds = 4
 Bot.Dungeon.EndingSeconds = 5
 Bot.Dungeon.PackProbes = 8
