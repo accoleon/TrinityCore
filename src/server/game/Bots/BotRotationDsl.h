@@ -48,6 +48,7 @@ class WorldObject;
 ///     and the reason a typo can never silently drop a rule from a ladder, nor a
 ///   * a *gate* that is false, or an action whose target cannot be resolved on
 ///     this tick (no untaunted enemy to taunt, no ally to intervene on), skips the
+///     rule and moves to the next one.
 namespace BotRotationDsl
 {
     /// Where an action puts its spell / where a `start_attack` chain looks. The
@@ -73,7 +74,10 @@ namespace BotRotationDsl
         /// `party_member`: the member a heal lands on - the party's tank while it is inside the
         /// rule's band, else the member with the lowest health, skipping anyone not actually hurt,
         /// who carries the rule's aura-missing aura, or who is already the target of a heal in
+        /// flight (`BotRotationMgr::ResolvePartyHealTarget`, which native's healer ladders reach
+        /// through this same kind).
         PartyMember,
+        // Gate-only kinds (not grammar targets): the two selectors the engine resolves
         // for `dead_member`/`dead_member_priority` and `dispel_candidate`.
         DeadMember,
         DispelCandidate
@@ -147,6 +151,8 @@ namespace BotRotationDsl
 
     /// The engine facts the gates read. One implementation exists
     /// (`BotRotationMgr`): a gate whose answer needs the group, the grid or the
+    /// threat manager asks here rather than re-implementing the scan, so one
+    /// ladder's gate and another's cannot read different facts.
     class TargetSource
     {
     public:
@@ -159,6 +165,8 @@ namespace BotRotationDsl
         /// engine's `target_hp_max` column reaches the selection.
         virtual Unit* UnitFor(Player* bot, Unit* victim, TargetKind kind, uint8 healBandPct = 100) const = 0;
 
+        /// How many hostile units stand within \a range of \a center: the count
+        /// `enemies_within` and `target_enemies_within` read.
         virtual uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const = 0;
 
         /// The units/auras of one aggregate set.
@@ -180,9 +188,14 @@ namespace BotRotationDsl
         TargetSource const& Source;
 
         /// The unit the rule's *action* targets, resolved before its guard is
+        /// evaluated: the `target_*` gates read it (`StepTarget ? StepTarget
         /// : Victim`). Null for an action with no explicit target (`cast <id>`),
+        /// whose target-side gates then read the victim.
         Unit* StepTarget = nullptr;
         /// The `party_member` selection's band, taken from the rule's own
+        /// `target_hp_pct <= N` gate when it has one (native's healer ladders carry
+        /// their band there) and handed to `ResolvePartyHealTarget` as the health
+        /// percent the member must be below to be picked.
         uint8 HealBandPct = 100;
 
         /// The pointer-shaped gate's answer, asked at most once per tick.

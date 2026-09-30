@@ -123,6 +123,7 @@ struct BotStrategy
 class TC_GAME_API BotRotationMgr : private BotRotationDsl::TargetSource
 {
 public:
+    /// Synthetic `bot_rotation_strategies.spec_id` base for the pre-specialization class
     /// baseline rotation (one per class: `BASELINE_SPEC_BASE + class`). Real
     /// ChrSpecialization ids are in the low thousands, so the range cannot
     /// collide with a real spec.
@@ -171,6 +172,11 @@ public:
 
     // --- strategies (roadmap item 221) ------------------------------------
     //
+    // One interface over the rotation ladder *and* the combat-policy rules. Both
+    // come from `bot_rotation_strategies`: a strategy is one `spec_id = 0` policy
+    // row plus one ladder per spec (`ladder`, DSL text). Both are cached here at
+    // startup, and every consumer asks this manager for the bot's strategy instead
+    // of owning a rule of its own.
 
     /// The strategy a bot plays: the per-bot override
     /// (`character_bot_rotation.strategy`, `.bots strategy`), else the
@@ -250,6 +256,8 @@ public:
     /// candidates - the existing "which dps spec does this class use" decision,
     /// which is also what keeps the class default's rotation in place for a
     /// damage bot - and to the first candidate in `OrderIndex` order otherwise.
+    /// A candidate with no compiled ladder is skipped (`HasRotationForSpec`):
+    /// taking a spec whose ladder is missing would trade a working rotation for a
     /// bot that only auto-attacks.
     ///
     /// @param lfgRole one `lfg::PLAYER_ROLE_*` bit (tank/healer/damage).
@@ -353,6 +361,11 @@ public:
     /// rather than a spec change that did not happen.
     BotSpecTake TakeSpecialization(Player* bot, uint32 specId);
 
+    /// Whether a ladder covers \a specId **under the strategy the bot would play**
+    /// (the config default / the first loaded strategy), or - when that strategy
+    /// compiles nothing for the spec - under any strategy. A spec without a ladder
+    /// would trade a working rotation for a bot that only auto-attacks, which is
+    /// why the role map and the spec policy ask here.
     bool HasRotationForSpec(uint32 specId) const;
 
     /// Whether any loaded strategy compiles a ladder for \a specId.

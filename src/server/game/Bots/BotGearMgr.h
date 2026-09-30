@@ -30,6 +30,7 @@ class ItemTemplate;
 class Player;
 
 /// One Zygor gear ruleset: the stat weights and the usable item types for a
+/// class/spec (same spec ids as `bot_rotation_strategies`, `100000 + class` = pre-spec).
 struct BotGearRuleset
 {
     uint8 Class = 0;
