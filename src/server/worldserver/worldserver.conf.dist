@@ -2729,6 +2729,11 @@ Death.Bones.BattlegroundOrArena = 1
 #
 #                     A bot holds its corpse first (the reference's death-sticks
 #                     policy: `Bot.CorpseRecovery.ReleaseStallMs`, or
+#                     `GroupRezWaitMs` when a resurrection is actually possible -
+#                     roadmap item 251's capability test, see
+#                     `Bot.CorpseRecovery.RezReachYards` - and not at all while
+#                     the run is wiping); a human releases when she chooses, and
+#                     the destination is this rule either way.
 #        Default:     1 - (Enabled)
 
 Death.DungeonReviveAtEntrance = 1
@@ -4684,6 +4689,12 @@ Bot.Heal.Range = 30.0
 #                     member accepts. The raised member answers the request itself
 #                     (there is no client to), so it stands up where its
 #                     resurrecter stands - in place in the dungeon, never at the
+#                     entrance. The dungeon death rule's own release-vs-wait
+#                     decision reads the *same* per-member scan (roadmap item 251),
+#                     so a corpse waits only when a member that carries a
+#                     resurrection is alive and in reach; only a socket-less bot is
+#                     taught its class's ability by this switch, never a human
+#                     member. 0 disables the assistant.
 #        Default:     1 - (Enabled)
 
 Bot.Resurrect.Enabled = 1
@@ -5379,18 +5390,45 @@ Bot.CorpseRecovery.InDungeons = 1
 #    Bot.CorpseRecovery.ReleaseStallMs
 #        Description: How long a bot that died on a dungeon map holds its corpse
 #                     before the dungeon death rule revives it (roadmap item 218),
+#                     when no resurrection is in sight - nobody alive carries one
+#                     at all, or the only carrier cannot reach the corpse
+#                     (`kPreReleaseStallMs` in the reference: death sticks, then
+#                     the player stands up). A run that is wiping short-circuits
+#                     the stall entirely (roadmap item 251): the wipe's cascade is
+#                     going to the entrance anyway.
 #        Default:     20000
 
 Bot.CorpseRecovery.ReleaseStallMs = 20000
 
 #
 #    Bot.CorpseRecovery.GroupRezWaitMs
+#        Description: The same hold when a resurrection is *actually possible*
+#                     (`kGroupRezWaitMs`): an alive group member other than the
+#                     - its class's out-of-combat one or its battle res, read off
+#                     its own spellbook by the same effect scan the resurrect
+#                     assistant casts from (Bot.Resurrect.Enabled) - and stands
+#                     within Bot.CorpseRecovery.RezReachYards of it. A spent
+#                     battle-res charge is *not* a reason to release: the fight can
+#                     end and the out-of-combat resurrection still applies.
 #        Default:     90000
 
 Bot.CorpseRecovery.GroupRezWaitMs = 90000
 
 #
+#    Bot.CorpseRecovery.RezReachYards
+#        Description: The reach bound of the death rule's capability test
+#                     (roadmap item 251): how far the corpse may lie from its
+#                     nearest carrier for the 90 s wait above to be worth anything.
+#                     Past it the carrier cannot reach the corpse - it sits outside
+#                     the party's own area of the instance, it fell through the
+#                     world, or the corpse died in a wing the party has left - and
+#                     the corpse releases after ReleaseStallMs instead. Deliberately
+#                     not the assistant's own cast range (Bot.Resurrect.Range): a
+#                     carrier that can walk over to the corpse is worth waiting for,
+#                     and a *bare* distance to it is not a release condition.
+#        Default:     150.0
 
+Bot.CorpseRecovery.RezReachYards = 150.0
 
 #
 #    Bot.CorpseRecovery.ReleaseJitterMs
@@ -5849,6 +5887,13 @@ Bot.ChromieTime.Expansion = "df"
 #        The reference's 90 s is its *group-resurrection* wait, and it is
 #        shorter than the recovery a dungeon wipe actually takes: a bot's corpse
 #        first holds for its own group-rez wait (`Bot.CorpseRecovery.GroupRezWaitMs`,
+#        default 90 s) - unless the run is already wiping, when roadmap item 251's
+#        short-circuit releases the corpse at once, the wipe's cascade being what
+#        takes the party to the entrance anyway - then the run's dungeon death rule
+#        holds it again before it stands the bot at the entrance
+#        (`Death.DungeonReviveAtEntrance`), and the survivor walks back to it. A
+#        Stockade wipe measured 135 s from the wipe's start to "nobody is dead on
+#        map 34 any more and the party is back
 #        at its entrance" (live 2026-09-29, slice `slice-dungeonend`, wipe 2 of
 #        that run), so with the shipped 90 s every wipe *ended* the run instead of
 #        regrouping it - the run's departure is the wrong answer to a recovery

@@ -1326,6 +1326,12 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
     // is therefore taught here, the way `LearnRotationSpells` teaches a ladder's
     // spells: from the core's own class-ability data (`SkillLineAbility`, the table
     // the client's spellbook is built from), gated by the ability's own level and
+    // never by a list of ids. Bots only: the scan below answers for any spellbook
+    // (roadmap item 251 asks it of every party member, humans included), but only a
+    // socket-less bot is *taught* its class ability here - a human learns hers at a
+    // trainer, and a corpse's policy must not hand her one.
+    if (sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true)
+        && bot->GetSession() && bot->GetSession()->IsBotSession())
     {
         int32 const classBit = int32(1) << (bot->GetClass() - 1);
 
@@ -1377,9 +1383,19 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
             slot = spellId;
     }
 
+    TC_LOG_DEBUG("bots", "'{}' resurrects with, out of its {} known spell(s): out of combat {} (0 = none), battle res {} (0 = none)",
         bot->GetName(), bot->GetSpellMap().size(), known.OutOfCombat, known.BattleRes);
 
     return known;
+}
+
+uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
+{
+    if (!player)
+        return 0;
+
+    ResurrectSpells const& spells = GetResurrectSpells(player);
+    return spells.OutOfCombat ? spells.OutOfCombat : spells.BattleRes;
 }
 
 bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
