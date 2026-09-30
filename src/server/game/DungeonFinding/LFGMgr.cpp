@@ -1628,6 +1628,8 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         MapEntry const* entryMap = sMapStore.LookupEntry(entry.GetMapId());
         if (!entryMap || entryMap->Instanceable())
         {
+            AreaTriggerTeleport const* back = sObjectMgr->GetGoBackTrigger(player->GetMapId());
+            if (back)
                 player->SetBattlegroundEntryPoint(back->Loc);
             else
                 player->SetBattlegroundEntryPoint(player->m_homebind);
