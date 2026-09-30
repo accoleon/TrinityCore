@@ -134,6 +134,31 @@ public:
     /// whole party straight back on the pack it is dying to.
     bool IsWipeRecovery(Player* bot) const;
 
+    /// Roadmap item 261, the leash's *suspension* of the follow layer: whether the
+    /// human leash is holding for the run `bot` is in right now - the party's real
+    /// player stands past `Bot.Dungeon.HumanLeashYards` behind the run's puller
+    /// (or the entry settle has not seen her move from her landing point yet), and
+    /// the run is calling her back and waiting.
+    ///
+    /// `BotAI::ResolveFollowTarget` asks this before it hands out the party's real
+    /// player as the follow anchor: with the shipped `Bot.Follow.Enabled = 1` that
+    /// anchor is the party's *leader*, the human included, so the layer walks the
+    /// whole party - the puller with it - back onto her every tick. Each
+    /// re-approach drops her inside the leash, and `ResetHumanLeash` clears the
+    /// wait *silently*: the hold never accumulates and the leash's calls, its
+    /// announcement, its grace and its departure are all unreachable (measured: 8
+    /// 535 `starts following` lines and 0 pulls in one Stockade run). While the
+    /// leash holds, the layer is inert - every member holds where it stands,
+    /// exactly as it does with `Bot.Follow.Enabled = 0`, which is the state the
+    /// arms of item 261 were first measured in.
+    ///
+    /// It is the leash's *own* state and not a second measurement: `HoldHumanLeash`
+    /// sets it on the tick the hold begins and `ResetHumanLeash` clears it the tick
+    /// neither of the leash's two shapes applies (she is back inside the leash, or
+    /// the settle saw her move). A bot outside a run this manager drives has no run
+    /// entry at all, so nothing outside a dungeon run can be suspended.
+    bool HumanLeashHolds(Player* bot) const;
+
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
     {

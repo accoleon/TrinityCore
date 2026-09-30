@@ -61,6 +61,14 @@ private:
     /// manager drives (roadmap item 49) - the run's puller, the party's tank
     /// (nullptr for the puller itself: it is the one that walks), else the leader
     /// even for an all-bot party, else nullptr.
+    ///
+    /// One state comes before all of them (roadmap item 261): while the run's
+    /// *human leash* holds - the party's real player stands outside
+    /// `Bot.Dungeon.HumanLeashYards`, measured by `BotDungeonMgr` - nobody is the
+    /// anchor at all. The leash exists to stop the party for someone who cannot
+    /// follow, and with the shipped `Bot.Follow.Enabled = 1` the branch below
+    /// would walk everyone (the puller included) back onto her and reset the very
+    /// wait it is keeping. See that branch's own comment.
     Player* ResolveFollowTarget();
 
     /// Follow `ResolveFollowTarget()` when it is online and on the bot's own
