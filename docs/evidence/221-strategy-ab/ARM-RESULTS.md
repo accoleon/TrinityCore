@@ -27,3 +27,18 @@ arm B: 6  0  voidspark
 
 <!-- one block per run: the RUN line, then the raw commands and their output -->
 
+
+### run B1 (arm voidspark, direct pass)
+```
+RUN arm=voidspark strategy=voidspark pulls=0 kills=0 deaths=1 wipes=0 holds=0 resumes=0
+window: PULL1_TS .. 03:55:57, 150 s from the first 'of the run' line
+threat holders: 
+strategy tags whole log:  17 [voidspark] 
+voidspark out-of-melee ladder lines: 17
+native out-of-melee lines: 0
+boss1: none
+boss2: none
+cursor: Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (0 step(s) of the guide's order followed so far)
+SUMMARY: 
+```
+
