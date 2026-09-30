@@ -1,0 +1,214 @@
+1300:Bot 'Dallin' DIED: killer 'Brack' (entry 520, level 30), map 0 at (-11334.0, 1855.0, 10.2)
+1380:Bot 'Hadrian' queued for dungeon 12 as Tank (roles 0x03, state queued).
+1387:Bot 'Nolen' queued for dungeon 12 as Healer (roles 0x05, state queued).
+1394:Bot 'Dallin' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1401:Bot 'Dyrius' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1408:Bot 'Quiver' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1754:Player Hadrian is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+1755:Player Nolen is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+1756:Player Dallin is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+1757:Player Dyrius is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+1758:Player Quiver is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+1762:Bot 'Quiver' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' at step 0/48 - no step skips, no cursor write, no moves
+1765:Bot 'Quiver' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+1786:Bot 'Dyrius' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' at step 0/48 - no step skips, no cursor write, no moves
+1789:Bot 'Dyrius' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+1790:Bot 'Dallin' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Starter Guides\Human Starter' at step 14/185 - no step skips, no cursor write, no moves
+1793:Bot 'Dallin' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+1794:Bot 'Nolen' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' at step 286/286 - no step skips, no cursor write, no moves
+1797:Bot 'Nolen' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+1798:Bot 'Hadrian' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Burning Steppes (15-70)' at step 198/224 - no step skips, no cursor write, no moves
+1799:Bot 'Hadrian' is inside instance map 34 and is the run's puller (the party's tank): it follows nobody and advances the party into the instance (guide route held)
+1809:Bot 'Hadrian' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (0 step(s) of the guide's order followed so far)
+1811:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+1881:Bot 'Nolen' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 1 of the run
+1888:Bot 'Nolen' heals 'Hadrian' with rotation spell 115151 (band 95%; it is the party's tank; 1 member(s) below the band; 'Hadrian' at 38%)
+1891:Bot 'Quiver' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 2 of the run
+1898:Tank bot 'Hadrian' [native] taunts 'Petty Criminal' (entry 46382) with spell 62124 to peel it from 'Dyrius'
+1906:Bot 'Dyrius' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 365.7 is 365650% of 'Hadrian's 0.1 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+2056:Bot 'Dallin' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 3 of the run
+2062:Bot 'Quiver' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 4 of the run
+2066:Bot 'Nolen' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 5 of the run
+2078:Bot 'Dallin' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 2826.0 is 53% of 'Hadrian's 5305.6 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+2091:Bot 'Hadrian' DIED: killer 'Rowdy Troublemaker' (entry 46375, level 31), map 34 at (114.2, 0.8, -24.9) (instance)
+2093:Bot 'Dyrius' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+2094:Bot 'Hadrian' died in the dungeon run (death 1 of the run, 0 yd from 'Dyrius') at (114.2, 0.8, -24.9) map 34; corpse recovery brings it back at full health
+2098:Bot 'Dallin' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+2101:Bot 'Nolen' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+2103:Bot 'Quiver' is inside instance map 34 with nobody to follow (it leads the group itself and the party holds no real player); holding position, its guide route stays frozen
+2107:Bot 'Dyrius' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 6906.0 is 244% of 'Dallin's 2826.0 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2109:Bot 'Dallin' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 6 of the run
+2112:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2134:Bot 'Nolen' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 7 of the run
+2138:Bot 'Dyrius' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 8 of the run
+2139:Bot 'Nolen' heals 'Dyrius' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 68%)
+2140:Bot 'Dallin' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 9 of the run
+2145:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 4671.0 is 86% of 'Dyrius's 5417.5 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2147:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2148:Bot 'Nolen' heals 'Dyrius' with rotation spell 115151 (band 95%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 63%)
+2149:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2150:Bot 'Dallin' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 10 of the run
+2151:Bot 'Nolen' heals 'Dyrius' with rotation spell 116670 (band 60%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 46%)
+2172:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 11573.4, 'Dallin' (guid 17) [native] 2248.2, 'Nolen' (guid 12) [native] 69.2
+2173:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 11731.6, 'Dallin' (guid 17) [native] 2826.2, 'Nolen' (guid 12) [native] 69.2
+2174:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Nolen' (guid 12) [native]; totals: 'Dyrius' (guid 28) [native] 3534.4, 'Nolen' (guid 12) [native] 23.1
+2175:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Nolen' (guid 12) [native]; totals: 'Dyrius' (guid 28) [native] 1721.4, 'Nolen' (guid 12) [native] 23.1
+2176:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Quiver' (guid 35) [native]; totals: nobody has threat on it
+2177:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Nolen' (guid 12) [native]; totals: 'Dyrius' (guid 28) [native] 1799.1, 'Nolen' (guid 12) [native] 23.1
+2178:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 6939.9, 'Nolen' (guid 12) [native] 84.4
+2179:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 8557.9, 'Dallin' (guid 17) [native] 4671.0, 'Quiver' (guid 35) [native] 1773.0, 'Nolen' (guid 12) [native] 92.4
+2180:combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Quiver' (guid 35) [native]; totals: nobody has threat on it
+2181:combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Quiver' (guid 35) [native]; totals: nobody has threat on it
+2182:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 23) holder 'Nolen' (guid 12) [native]; totals: 'Dyrius' (guid 28) [native] 1998.9, 'Nolen' (guid 12) [native] 23.1
+2184:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 7891.0 is 83% of 'Dyrius's 9534.9 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2185:Bot 'Dallin' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 11 of the run
+2191:Bot 'Quiver' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 12 of the run
+2195:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2196:Bot 'Nolen' heals 'Quiver' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Quiver' at 50%)
+2224:Bot 'Dyrius' holds its swing on 'Vicious Thug' (entry 46379): its threat 10082.3 is 16945% of 'Quiver's 59.5 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2225:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 2564.0 is 4309% of 'Quiver's 59.5 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2226:Bot 'Nolen' holds its swing on 'Vicious Thug' (entry 46379): its threat 128.1 is 215% of 'Quiver's 59.5 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2231:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2232:Bot 'Dallin' holds its swing on 'Shifty Thief' (entry 46381): its threat 1537.0 is 93% of 'Dyrius's 1657.6 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Quiver'
+2236:Bot 'Nolen' holds its swing on 'Searing Destroyer' (entry 46260): its threat 30.1 is 3312% of 'Dyrius's 0.9 (ceiling 50%, 10 enem(y/ies) in the party's fight); threat holder: 'Quiver'
+2237:Bot 'Quiver' holds its swing on 'Searing Destroyer' (entry 46260): its threat 64.7 is 7119% of 'Dyrius's 0.9 (ceiling 50%, 8 enem(y/ies) in the party's fight); threat holder: 'Quiver'
+2242:Bot 'Dyrius' holds its swing on 'Vicious Thug' (entry 46379): its threat 12158.3 is 534% of 'Dallin's 2275.0 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2243:Bot 'Nolen' heals 'Dyrius' with rotation spell 115151 (band 95%; it is the lowest-health member; 3 member(s) below the band; 'Dyrius' at 72%)
+2244:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2265:Bot 'Nolen' heals 'Dyrius' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 56%)
+2267:Bot 'Nolen' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 13 of the run
+2271:Bot 'Dallin' holds its swing on 'Shifty Thief' (entry 46381): its threat 5026.0 is 83% of 'Dyrius's 6051.9 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2272:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2273:Bot 'Dyrius' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 14 of the run
+2294:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 2955.4, 'Nolen' (guid 12) [native] 23.8
+2295:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 5767.1, 'Quiver' (guid 35) [native] 75.2, 'Nolen' (guid 12) [native] 73.5
+2296:combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 103) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 424.4, 'Nolen' (guid 12) [native] 47.5, 'Quiver' (guid 35) [native] 15.7
+2297:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 22332.4, 'Dallin' (guid 17) [native] 4523.5, 'Nolen' (guid 12) [native] 167.9
+2298:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 21003.9, 'Dallin' (guid 17) [native] 5147.5, 'Nolen' (guid 12) [native] 167.9
+2299:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 12365.1, 'Dallin' (guid 17) [native] 2293.1, 'Nolen' (guid 12) [native] 171.5, 'Quiver' (guid 35) [native] 75.2
+2300:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 10738.1, 'Dallin' (guid 17) [native] 2564.1, 'Nolen' (guid 12) [native] 171.5, 'Quiver' (guid 35) [native] 75.2
+2301:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 7514.6, 'Nolen' (guid 12) [native] 96.6, 'Quiver' (guid 35) [native] 75.2
+2302:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 12710.8, 'Dallin' (guid 17) [native] 2331.1, 'Nolen' (guid 12) [native] 171.5, 'Quiver' (guid 35) [native] 75.2
+2303:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 15843.7, 'Dallin' (guid 17) [native] 2275.1, 'Nolen' (guid 12) [native] 232.8, 'Quiver' (guid 35) [native] 75.2
+2304:combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 7376.2, 'Dallin' (guid 17) [native] 5026.0, 'Quiver' (guid 35) [native] 2182.2, 'Nolen' (guid 12) [native] 206.2
+2305:Bot 'Dyrius' DIED: killer 'Searing Destroyer' (entry 46260, level 31), map 34 at (125.2, 0.9, -24.9) (instance)
+2307:Bot 'Dyrius' died in the dungeon run (death 2 of the run, 0 yd from 'Dyrius') at (125.2, 0.9, -24.9) map 34; corpse recovery brings it back at full health
+2313:Bot 'Nolen' holds its swing on 'Rumbling Earth' (entry 46262): its threat 48.5 is 310% of 'Quiver's 15.7 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Nolen'
+2314:Bot 'Nolen' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 15 of the run
+2317:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 2564.1 is 3411% of 'Quiver's 75.2 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2319:Bot 'Quiver' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 16 of the run
+2321:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 2564.1 is 3411% of 'Quiver's 75.2 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2323:Bot 'Nolen' heals 'Dallin' with rotation spell 115151 (band 95%; it is the lowest-health member; 1 member(s) below the band; 'Dallin' at 71%)
+2324:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2325:Bot 'Nolen' heals 'Dallin' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Dallin' at 44%)
+2327:Bot 'Nolen' holds its swing on 'Vicious Thug' (entry 46379): its threat 171.5 is 228% of 'Quiver's 75.2 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2328:Bot 'Nolen' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 17 of the run
+2349:Bot 'Nolen' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 18 of the run
+2351:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2352:Bot 'Nolen' heals 'Dallin' with rotation spell 116670 (band 60%; it is the lowest-health member; 1 member(s) below the band; 'Dallin' at 57%)
+2354:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2355:Bot 'Nolen' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 19 of the run
+2376:Bot 'Nolen' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 20 of the run
+2377:Bot 'Nolen' heals 'Dallin' with rotation spell 115151 (band 95%; it is the lowest-health member; 3 member(s) below the band; 'Dallin' at 77%)
+2378:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2379:Bot 'Nolen' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 21 of the run
+2381:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 3482.3 is 4633% of 'Quiver's 75.2 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2382:Bot 'Nolen' heals 'Nolen' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Nolen' at 67%)
+2383:Bot 'Nolen' holds its swing on 'Vicious Thug' (entry 46379): its threat 453.5 is 603% of 'Quiver's 75.2 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Nolen'
+2404:combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 5) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 33.9
+2405:combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 42) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 46.2
+2406:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 55.6
+2407:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 8190.2, 'Nolen' (guid 12) [native] 139.4
+2408:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Dallin' (guid 17) [native]; totals: 'Dallin' (guid 17) [native] 13218.3, 'Nolen' (guid 12) [native] 392.7, 'Quiver' (guid 35) [native] 75.2
+2409:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 453.5, 'Quiver' (guid 35) [native] 75.2
+2410:Bot 'Nolen' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 22 of the run
+2414:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2415:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 2294.0 is 3052% of 'Quiver's 75.2 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Nolen'
+2416:Bot 'Nolen' heals 'Nolen' with rotation spell 116670 (band 60%; it is the lowest-health member; 1 member(s) below the band; 'Nolen' at 38%)
+2417:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2418:Bot 'Nolen' heals 'Nolen' with rotation spell 115151 (band 95%; it is the lowest-health member; 3 member(s) below the band; 'Nolen' at 53%)
+2419:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2441:Bot 'Nolen' killed 'Searing Destroyer' (entry 46260) in the dungeon run - kill 23 of the run
+2442:Bot 'Nolen' heals 'Dallin' with rotation spell 124682 (band 70%; it is the lowest-health member; 3 member(s) below the band; 'Dallin' at 47%)
+2443:Bot 'Nolen' holds its swing on 'Vicious Thug' (entry 46379): its threat 968.7 is 1289% of 'Quiver's 75.2 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2465:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2467:Bot 'Quiver' killed 'Searing Destroyer' (entry 46260) in the dungeon run - kill 24 of the run
+2471:Bot 'Nolen' holds its swing on 'Vicious Thug' (entry 46379): its threat 1276.9 is 56% of 'Dallin's 2294.2 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2474:Bot 'Nolen' heals 'Nolen' with rotation spell 115151 (band 95%; it is the lowest-health member; 3 member(s) below the band; 'Nolen' at 68%)
+2475:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2486:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+2497:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+2498:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+2499:combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 5) holder 'Dallin' (guid 17) [native]; totals: 'Dallin' (guid 17) [native] 2322.4, 'Nolen' (guid 12) [native] 415.7
+2500:combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 42) holder 'Dallin' (guid 17) [native]; totals: 'Dallin' (guid 17) [native] 19850.4, 'Nolen' (guid 12) [native] 428.1, 'Quiver' (guid 35) [native] 321.0
+2501:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Dallin' (guid 17) [native]; totals: 'Dallin' (guid 17) [native] 8435.2, 'Nolen' (guid 12) [native] 1486.6, 'Quiver' (guid 35) [native] 75.2
+2502:Bot 'Nolen' heals 'Nolen' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Nolen' at 68%)
+2503:Bot 'Dallin' killed 'Riverpaw Poacher' (entry 46250) in the dungeon run - kill 25 of the run
+2507:Bot 'Nolen' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 26 of the run
+2510:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2531:Bot 'Quiver' killed 'Riverpaw Poacher' (entry 46250) in the dungeon run - kill 27 of the run
+2581:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+2625:Bot 'Nolen' heals 'Dyrius' with rotation spell 115151 (band 95%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 42%)
+2630:Bot 'Quiver' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+2634:Bot 'Dyrius' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+2637:Bot 'Dallin' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+2640:Bot 'Nolen' is inside instance map 34; following 'Hadrian' (the party's real player; guide route held)
+2643:Bot 'Hadrian' still holds guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Burning Steppes (15-70)' inside instance map 34 at step 198/224 (LFG state 'dungeon')
+2647:Bot 'Hadrian' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 50 yd to go (7 step(s) of the guide's order followed so far)
+2649:Bot 'Nolen' heals 'Hadrian' with rotation spell 116849 (band 35%; it is the party's tank; 1 member(s) below the band; 'Hadrian' at 35%)
+2650:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2651:Bot 'Nolen' heals 'Hadrian' with rotation spell 115151 (band 95%; it is the party's tank; 2 member(s) below the band; 'Hadrian' at 36%)
+2652:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2737:Tank bot 'Hadrian' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 62124 (result 71)
+2738:Bot 'Nolen' heals 'Hadrian' with rotation spell 124682 (band 70%; it is the party's tank; 2 member(s) below the band; 'Hadrian' at 39%)
+2741:Tank bot 'Hadrian' [native] taunts 'Rowdy Troublemaker' (entry 46375) with spell 62124 to peel it from 'Quiver'
+2743:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+2755:Bot 'Dallin' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 15506.0 is 99% of 'Hadrian's 15686.0 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+2759:Bot 'Dyrius' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 28 of the run
+2776:Bot 'Nolen' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 29 of the run
+2784:Bot 'Hadrian': the run's party is strung out - 'Nolen' is 30 yd back, 4 of 5 member(s) within 30 yd (map 34)
+2791:Bot 'Dyrius' holds its swing on 'Randolph Moloch' (entry 46383): its threat 2682.5 is 81% of 'Hadrian's 3308.0 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+2805:combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 11260.0, 'Dallin' (guid 17) [native] 6408.5, 'Dyrius' (guid 28) [native] 4416.5, 'Quiver' (guid 35) [native] 2536.0, 'Nolen' (guid 12) [native] 287.0
+2806:Bot 'Dallin' holds its swing on 'Randolph Moloch' (entry 46383): its threat 9129.5 is 81% of 'Hadrian's 11260.0 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+4018:Bot 'Nolen' heals 'Hadrian' with rotation spell 115151 (band 95%; it is the party's tank; 2 member(s) below the band; 'Hadrian' at 28%)
+4039:Bot 'Nolen' heals 'Hadrian' with rotation spell 124682 (band 70%; it is the party's tank; 2 member(s) below the band; 'Hadrian' at 23%)
+4290:Bot 'Nolen' heals 'Dyrius' with rotation spell 124682 (band 70%; it is the lowest-health member; 1 member(s) below the band; 'Dyrius' at 64%)
+5087:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+5088:Bot 'Nolen' heals 'Hadrian' with rotation spell 116670 (band 60%; it is the party's tank; 1 member(s) below the band; 'Hadrian' at 38%)
+5366:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5373:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+5375:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+5396:combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 77323.5, 'Dallin' (guid 17) [native] 47063.5, 'Dyrius' (guid 28) [native] 29108.5, 'Quiver' (guid 35) [native] 11781.0, 'Nolen' (guid 12) [native] 2279.5
+5677:Bot 'Hadrian' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 8 yd to go (7 step(s) of the guide's order followed so far)
+5685:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+5686:Bot 'Nolen' heals 'Hadrian' with rotation spell 115151 (band 95%; it is the party's tank; 2 member(s) below the band; 'Hadrian' at 47%)
+5687:Bot 'Nolen' heals nothing: nobody in the party is below its band (rotation spell 116849, band 35%)
+5705:Bot 'Hadrian': the run's party is strung out - 'Quiver' is 30 yd back, 4 of 5 member(s) within 30 yd (map 34)
+5713:Tank bot 'Hadrian' [native] taunts 'Riverpaw Basher' (entry 46248) with spell 62124 to peel it from 'Dyrius'
+5729:Bot 'Dallin' holds its swing on 'Randolph Moloch' (entry 46383): its threat 51194.0 is 160% of 'Dyrius's 32042.4 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+5735:Bot 'Dyrius' holds its swing on 'Riverpaw Basher' (entry 46248): its threat 2577.4 is 276% of 'Hadrian's 933.8 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+5742:Bot 'Dallin' holds its swing on 'Randolph Moloch' (entry 46383): its threat 51194.0 is 66% of 'Hadrian's 77785.5 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+5748:Bot 'Hadrian' killed 'Riverpaw Basher' (entry 46248) in the dungeon run - kill 30 of the run
+5779:combatmetrics threat: enemy 'Riverpaw Basher' (entry 46248, guid 32) holder 'Hadrian' (guid 11) [native]; totals: 'Dyrius' (guid 28) [native] 3800.2, 'Hadrian' (guid 11) [native] 933.9
+5780:combatmetrics threat: enemy 'Riverpaw Slayer' (entry 46249, guid 19) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 5922.1, 'Dyrius' (guid 28) [native] 1918.1, 'Dallin' (guid 17) [native] 0.1
+5781:combatmetrics threat: enemy 'Riverpaw Looter' (entry 46251, guid 6) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 3272.3, 'Dallin' (guid 17) [native] 0.1
+5782:combatmetrics threat: enemy 'Riverpaw Looter' (entry 46251, guid 18) holder 'Hadrian' (guid 11) [native]; totals: 'Dyrius' (guid 28) [native] 2807.5, 'Hadrian' (guid 11) [native] 2572.6, 'Dallin' (guid 17) [native] 0.1
+5783:combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 77785.6, 'Dallin' (guid 17) [native] 51194.1, 'Dyrius' (guid 28) [native] 33482.0, 'Quiver' (guid 35) [native] 11781.0, 'Nolen' (guid 12) [native] 2847.5
+5784:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5786:Tank bot 'Hadrian' [native] taunts 'Riverpaw Looter' (entry 46251) with spell 62124 to peel it from 'Dyrius'
+5811:Bot 'Hadrian' DIED: killer 'Riverpaw Looter' (entry 46251, level 30), map 34 at (146.3, 45.1, -34.2) (instance)
+5812:Bot 'Dyrius' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+5813:Bot 'Hadrian' died in the dungeon run (death 3 of the run, 2.9772682 yd from 'Dyrius') at (146.3, 45.1, -34.2) map 34; corpse recovery brings it back at full health
+5816:Bot 'Dallin' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+5818:Bot 'Nolen' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+5820:Bot 'Quiver' is inside instance map 34 with nobody to follow (it leads the group itself and the party holds no real player); holding position, its guide route stays frozen
+5821:Bot 'Dallin' holds its swing on 'Randolph Moloch' (entry 46383): its threat 57099.2 is 153% of 'Dyrius's 37295.0 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+6631:Bot 'Dallin' killed 'Riverpaw Basher' (entry 46248) in the dungeon run - kill 31 of the run
+6632:Bot 'Nolen' killed 'Randolph Moloch' (entry 46383) in the dungeon run - kill 32 of the run
+6645:combatmetrics threat: enemy 'Riverpaw Slayer' (entry 46249, guid 19) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 14157.1, 'Dallin' (guid 17) [native] 3016.3
+6646:combatmetrics threat: enemy 'Riverpaw Looter' (entry 46251, guid 6) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 15407.1, 'Dallin' (guid 17) [native] 3028.3
+6647:combatmetrics threat: enemy 'Riverpaw Looter' (entry 46251, guid 18) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 20958.9, 'Dallin' (guid 17) [native] 3821.3
+6649:Bot 'Dyrius' killed 'Riverpaw Looter' (entry 46251) in the dungeon run - kill 33 of the run
+6655:Bot 'Nolen' killed 'Riverpaw Looter' (entry 46251) in the dungeon run - kill 34 of the run
+6659:Bot 'Nolen' killed 'Riverpaw Slayer' (entry 46249) in the dungeon run - kill 35 of the run
+## 'passes over': 0 lines
