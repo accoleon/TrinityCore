@@ -1,0 +1,245 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_ROTATION_DSL_H
+#define TRINITYCORE_BOT_ROTATION_DSL_H
+
+#include "Define.h"
+#include <memory>
+#include <string>
+#include <string_view>
+#include <vector>
+
+class Aura;
+class Player;
+class Unit;
+class WorldObject;
+
+/// Roadmap item 267: the rotation DSL of roadmap item 264, parsed and evaluated.
+///
+/// The ladder of a `characters.bot_rotation_strategies` row is **text**: one rule
+/// per line, `when <expr> -> <action>`, first match wins, `#` starts a comment.
+/// The grammar is `tools/voidspark-compiler/dslcheck.py` (the reference parser,
+/// which also checks every rule the compiler publishes) and the gate vocabulary
+/// is `tools/voidspark-compiler/aplmap.py` (`GATES`); this module is the one
+/// reader of that text - parse once at load into a compact tree, evaluate per
+/// tick, no per-strategy C++ class and no re-parsing.
+///
+/// Two shapes of "no answer" are kept apart, because they read very differently
+/// in the log:
+///   * a rule the *parser* cannot read (a stray token, an action verb the grammar
+///     does not carry, a gate or symbol no engine predicate answers) is refused at
+///     load with the line number and the strategy/spec it came from - the
+///     all-or-nothing discipline the voidspark compiler's `refusals.md` follows,
+///     and the reason a typo can never silently drop a rule from a ladder, nor a
+///   * a *gate* that is false, or an action whose target cannot be resolved on
+///     this tick (no untaunted enemy to taunt, no ally to intervene on), skips the
+namespace BotRotationDsl
+{
+    /// Where an action puts its spell / where a `start_attack` chain looks. The
+    /// names are the grammar's own `target` production (`dslcheck.py`'s
+    /// `TARGETS`); the resolution of each kind against the game is the engine's
+    /// (`TargetSource`), so the parser stays free of the game and there is still
+    /// exactly one resolver.
+    enum class TargetKind : uint8
+    {
+        None,            // no explicit target: the action casts on the caster
+        Victim,          // the bot's current victim
+        CurrentTarget,   // ... the same unit under the grammar's other name
+        Untaunted,       // an enemy on a party member this bot holds no threat on
+        Interruptible,   // the victim, while it casts something interruptible
+        Kick,            // the kick target (the victim, when it is interruptible)
+        LowestAlly,      // the party's lowest-health member below the ladder's band
+        LowestManaAlly,  // the party's lowest-mana caster
+        GroupTank,       // the party's tank
+        Attacker,        // a hostile unit already attacking the bot (nearest first)
+        NearbyEnemy,     // a hostile unit nearby (nearest first)
+        Self,            // the bot itself
+        Focus,           // the bot's selected target, when it is attackable
+        /// `party_member`: the member a heal lands on - the party's tank while it is inside the
+        /// rule's band, else the member with the lowest health, skipping anyone not actually hurt,
+        /// who carries the rule's aura-missing aura, or who is already the target of a heal in
+        PartyMember,
+        // for `dead_member`/`dead_member_priority` and `dispel_candidate`.
+        DeadMember,
+        DispelCandidate
+    };
+
+    /// The four action verbs of the grammar (`dslcheck.py`'s `ACTIONS`), which is
+    /// the Voidspark family's whole action surface: `cast`, `cast_at`, `pet_cast`,
+    /// `start_attack`.
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack };
+
+    struct Action
+    {
+        ActionKind Kind = ActionKind::Cast;
+        uint32 SpellId = 0;
+        /// The action's target. `cast_at <id> at <target>` keeps the grammar's
+        /// position form and is played as a plain `cast` (the fallback the
+        /// grammar documents): a position is not a unit, and the engine's cast
+        /// machinery takes units.
+        TargetKind Target = TargetKind::None;
+        /// `start_attack a else b else c`: the ordered chain; the first kind that
+        /// resolves to a unit wins.
+        std::vector<TargetKind> Chain;
+    };
+
+    /// One AST node. The tree is owned by the `Program` that parsed it and is
+    /// read-only once loading is done (`Expr` holds pointers into the pool).
+    struct Expr
+    {
+        enum class Kind : uint8
+        {
+            Number,   // an integer literal
+            Symbol,   // an enum constant (`unknown`, `tank`, ...), in Number
+            Gate,     // a gate, called or bare; Args holds the call's arguments
+            Not,
+            Or,
+            And,
+            Cmp,      // Args[0] <op> Args[1]; Op holds the comparison
+            Add, Sub, Mul, Div,
+            Ternary,  // Args[0] ? Args[1] : Args[2]
+            Any,      // Args[0]: the set name (a Gate node), Args[1]: the element expression
+            Count
+        };
+
+        Kind Type;
+        int64 Number = 0;
+        uint32 Op = 0;        // the Cmp/Add/... operator, a `CmpOp` value
+        uint32 Gate = 0;      // a `GateId` value
+        std::vector<Expr const*> Args;
+    };
+
+    /// The aggregate sets `any(<set>, <expr>)` / `count(<set>, <expr>)` iterate -
+    /// the family's loop shapes (`dslcheck.py`: the set is a bare name, the element
+    /// expression's fields are unqualified). A set name outside this list is
+    /// refused at parse time.
+    enum class Set : uint8
+    {
+        Attackers,           // the units currently attacking the bot
+        AliveAttackers,      // ... the living ones
+        FightableAttackers,  // ... the ones this bot may attack
+        AliveNearbyEnemies,  // hostile units near the bot
+        OwnAuras,            // the bot's own auras
+        TargetAuras          // the victim's auras
+    };
+
+    /// One element of an aggregate set: a unit, or an aura (an aura set's).
+    struct Element
+    {
+        Unit* Unit = nullptr;
+        Aura* Aura = nullptr;
+    };
+
+    /// The engine facts the gates read. One implementation exists
+    /// (`BotRotationMgr`): a gate whose answer needs the group, the grid or the
+    class TargetSource
+    {
+    public:
+        virtual ~TargetSource() = default;
+
+        /// The unit a pointer-shaped gate or an action target names (`nullptr`
+        /// when there is none this tick). \a healBandPct is the `party_member`
+        /// selection's band: the health percent the member must be below to be
+        /// picked (`100` = "anyone not at full health"), which is how the row
+        /// engine's `target_hp_max` column reaches the selection.
+        virtual Unit* UnitFor(Player* bot, Unit* victim, TargetKind kind, uint8 healBandPct = 100) const = 0;
+
+        virtual uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const = 0;
+
+        /// The units/auras of one aggregate set.
+        virtual void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const = 0;
+    };
+
+    /// Everything one tick's evaluation needs, plus the per-tick cache that keeps
+    /// a ladder's repeated pointer gates (the published Protection ladder asks
+    /// `lowest_hp_on_map.*` five times per pass) from re-scanning the group.
+    /// Built once per tick, by value; nothing here allocates.
+    class Context
+    {
+    public:
+        Context(Player* bot, Unit* victim, TargetSource const& source)
+            : Bot(bot), Victim(victim), Source(source) { }
+
+        Player* const Bot;
+        Unit* const Victim;
+        TargetSource const& Source;
+
+        /// The unit the rule's *action* targets, resolved before its guard is
+        /// : Victim`). Null for an action with no explicit target (`cast <id>`),
+        Unit* StepTarget = nullptr;
+        /// The `party_member` selection's band, taken from the rule's own
+        uint8 HealBandPct = 100;
+
+        /// The pointer-shaped gate's answer, asked at most once per tick.
+        Unit* UnitFor(TargetKind kind) const;
+
+    private:
+        static constexpr size_t CACHE_SLOTS = 16;
+        mutable bool _asked[CACHE_SLOTS] = { };
+        mutable Unit* _units[CACHE_SLOTS] = { };
+    };
+
+    /// One compiled rule: the guard and the action, in text order.
+    struct Rule
+    {
+        Expr const* Guard = nullptr;
+        Action Action;
+        uint32 Line = 0;
+    };
+
+    /// A parsed ladder. Move-only; the AST lives in `_pool`.
+    class Program
+    {
+    public:
+        Program() = default;
+        Program(Program&&) = default;
+        Program& operator=(Program&&) = default;
+        Program(Program const&) = delete;
+        Program& operator=(Program const&) = delete;
+
+        bool Empty() const { return _rules.empty(); }
+        std::vector<Rule> const& Rules() const { return _rules; }
+
+        /// Every spell id the ladder casts (`cast`/`cast_at`/`pet_cast`): the
+        /// spells the bot must know for the ladder to be playable at all, and the
+        void CollectSpellIds(std::vector<uint32>& out) const;
+
+        /// Whether \a rule's guard is true for \a ctx right now.
+        static bool Match(Rule const& rule, Context& ctx);
+
+        /// The parser's write path: `BotRotationDsl::Parse` is its only caller (the `Parser` class
+        /// lives beside the manager, not inside this header). A ladder is immutable once `Parse`
+        /// has returned - nothing else ever writes these.
+        void AddRule(Rule&& rule) { _rules.push_back(std::move(rule)); }
+        Expr* Alloc(Expr&& expr) { return New(std::move(expr)); }
+
+    private:
+        friend bool Parse(std::string_view text, Program& out, std::string& error);
+
+        std::vector<std::unique_ptr<Expr>> _pool;
+        std::vector<Rule> _rules;
+        Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
+    };
+
+    /// Parse one ladder's text. On failure \a error is "line N: <what>", the
+    /// shape the loader logs (the strategy and the spec are added by the caller).
+    /// Every non-comment, non-blank line must parse: a ladder is all-or-nothing.
+    bool Parse(std::string_view text, Program& out, std::string& error);
+}
+
+#endif // TRINITYCORE_BOT_ROTATION_DSL_H
