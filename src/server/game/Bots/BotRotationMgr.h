@@ -156,6 +156,12 @@ public:
 
     std::vector<BotRotationStep> const* ResolveLadder(Player* bot, uint32 specId) const;
 
+    /// The strategy whose ladder a bot with no per-bot override plays for \a
+    /// specId: the config default's when it compiles the spec, else any loaded
+    /// strategy's. Null when no strategy compiles it. `ResolveLadder` and the
+    /// load-time heal guard (roadmap item 228) share it.
+    BotStrategy const* FindLadderStrategy(uint32 specId) const;
+
     /// The persisted per-bot strategy override (`""` when the bot has none, i.e.
     /// it follows the config default).
     std::string const& GetStoredBotStrategy(ObjectGuid guid) const;
