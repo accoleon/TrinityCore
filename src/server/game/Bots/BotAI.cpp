@@ -996,6 +996,7 @@ Player* BotAI::ResolveThreatReference(Unit* target)
 bool BotAI::AssistHoldsForThreat(Unit* target, Player* anchor)
 {
     // Roadmap item 221: the threat discipline is the *strategy's* now, cached
+    // from `bot_rotation_strategies` at startup. Every column is optional, and an unset one
     // keeps meaning the `Bot.Assist.*` config key - so the conf still documents
     // the default the native strategy plays and a strategy overrules it only
     // where it decided to.

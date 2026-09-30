@@ -1664,6 +1664,7 @@ void BotRotationMgr::Load()
             }
 
             // The policy is the strategy's own row (`spec_id = 0`): a strategy is described once,
+            // not once per spec, and the columns are the ones `bot_rotation_strategies` carries.
             if (specId == 0)
             {
                 if (!f[3].IsNull())
@@ -1741,6 +1742,7 @@ void BotRotationMgr::Load()
         if (policySeen.find(strategyEntry.first) == policySeen.end())
             TC_LOG_WARN("bots", "Bot rotation: strategy '{}' has no policy row (spec 0) - its combat rules fall back to the `Bot.Assist.*` config keys", strategyEntry.first);
 
+    // The config default, resolved against what is loaded: a name `bot_rotation_strategies`
     // does not carry (the table is empty, a typo, an older data set) falls back to
     // the first strategy rather than leaving every bot without a ladder.
     std::string configured = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
@@ -2503,6 +2505,7 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
         std::string strategy = (*result)[1].GetString();
         if (!strategy.empty() && _strategies.find(strategy) == _strategies.end())
         {
+            TC_LOG_ERROR("bots", "Bot {} has strategy override '{}', which bot_rotation_strategies does not carry - it plays the config default instead",
                 guid.ToString(), strategy);
             strategy.clear();
         }
