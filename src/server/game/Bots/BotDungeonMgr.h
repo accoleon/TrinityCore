@@ -560,6 +560,30 @@ private:
     /// `turnin`) and is therefore skipping as done, rather than waiting on it.
     void LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const;
 
+    /// Roadmap item 249: whether a guide row's own point lies inside the instance
+    /// the run stands in. A row that does not is *not* walked to and does not
+    /// become what the party marches to - the run names it and moves on, exactly
+    /// like the un-satisfiable rows above.
+    ///
+    /// Two facts of the row are used, each cheap: the map the compiler filed it
+    /// under (`instance_map`, which must be the map the run is on - the guide is
+    /// keyed by instance map, so a mismatch is a row from another map's body), and
+    /// its distance from the run's own entrance, bounded by
+    /// `Bot.Dungeon.GuideStepMaxDistanceYards`. The distance is a squared compare
+    /// against an already-captured point (`Run::EntranceX/Y`, the first position
+    /// this party was seen at on this map - where the finder put it in, and where
+    /// a wipe re-forms); no pathfinder, no `GetHeight`, no DB2 lookup, so it
+    /// cannot be confused by an instance whose navmesh is incomplete (Wailing
+    /// Caverns' is, roadmap item 241).
+    ///
+    /// \a outYards is the measured distance, for the log line.
+    bool GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards) const;
+
+    /// One line naming the step, its target and the distance that put it outside
+    /// the instance - the shape of the skip lines above, so a run's log says what
+    /// it refused to do and why.
+    void LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards) const;
+
     /// Whether the current step is finished: a `kill` step whose creature entry
     /// the run has killed, or a step whose outcome the run cannot observe (an
     /// event, a talk, a click) once the party has held its point for

@@ -190,6 +190,14 @@ namespace
     /// (Gnomeregan's own entrance-to-first-boss leg is 400+ yd) is not cut short.
     constexpr int32 BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS = 60;
 
+    /// Roadmap item 249: how far from the run's own entrance a guide step's point
+    /// may lie before the run calls it *not in this instance* and skips it
+    /// (`Bot.Dungeon.GuideStepMaxDistanceYards`). The number is measured, not
+    /// (Naxxramas, map 533, whose instance is 1260 x 2326 yd), so the honest
+    /// not a localisation: a step the party is genuinely meant to walk that far
+    /// is out of this instance's league, and the run moves on instead of crossing
+    /// the map.
+
     /// Whether a guide row is one the run can *never* satisfy, and therefore
     /// skips as done instead of waiting on it:
     ///
@@ -1316,6 +1324,27 @@ void BotDungeonMgr::LoadEventSummoned()
                 run.GuideBestDistance = 0.0f;
             }
 
+            // Roadmap item 249: the orders of a compiled guide are its
+            // instructions, and an instruction whose point is not in *this*
+            // instance cannot be followed - the party would be walked across the
+            // map to a coordinate that belongs to another one (or to a
+            // pre-instance placeholder resolved onto the wrong map). It is named
+            // and stepped over exactly like the un-satisfiable rows above, and
+            // *before* the step is announced or walked, so it never becomes what
+            // the party marches to and never becomes the point the target search
+            // probes from. Whole orders are stepped over together: a compiled
+            // order's actionable rows and its tactics all carry the one `|goto`
+            // the compiler resolved, so a row outside the instance speaks for its
+            // order.
+            float outOfInstanceYards = 0.0f;
+            if (!GuideStepInsideInstance(run, *step, outOfInstanceYards))
+            {
+                LogOutOfInstanceGuideRow(bot, run, *step, outOfInstanceYards);
+                AdvanceGuide(bot, run);
+                step = CurrentGuideStep(run);
+                continue;
+            }
+
             // Say the step *before* asking whether it is already done: an order
             // the run arrives at already satisfied (the kill happened while the
             // cursor sat on an earlier order) is still the guide's next
@@ -1976,6 +2005,55 @@ void BotDungeonMgr::LogSkippedGuideRow(Player* bot, BotGuideStep const& step) co
     TC_LOG_INFO("bots", "Bot '{}' skips guide step {} ('{}'{}): {} - the step is done as far as the run is concerned",
         bot->GetName(), step.Order, GuideActionName(step.Action),
         step.NpcName.empty() ? std::string() : Trinity::StringFormat(" '{}'", step.NpcName), reason);
+}
+
+bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards) const
+{
+    outYards = 0.0f;
+
+    // A row with no point has nothing to walk to: which step to take *because* of
+    // that is the give-up watchdog's question (and `PickGuideTarget`'s), not this
+    // one.
+    if (!step.HasWorldCoordinate)
+        return true;
+
+    // The run has not captured its own entrance yet (the first ticks on the map);
+    // it cannot judge a step's distance before it knows where the party came in.
+    if (run.EntranceMap != run.MapId)
+        return true;
+
+    float const dx = step.WorldX - run.EntranceX;
+    float const dy = step.WorldY - run.EntranceY;
+    float const yardsSq = dx * dx + dy * dy;
+
+    // A row the compiler filed under another map, *with* a point: the guide is
+    // keyed by instance map, so this is a row out of a different map's body -
+    // walked to it would be a cross-map teleport (the `walk` refuses it already,
+    // but the step's point would still be the anchor the target search probes
+    // from). It is out of this instance by construction, whatever its distance.
+    if (step.InstanceMap != run.MapId)
+    {
+        outYards = std::sqrt(yardsSq);
+        return false;
+    }
+
+    float const maxYards = float(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideStepMaxDistanceYards", BOT_DUNGEON_GUIDE_MAX_DISTANCE_YARDS)));
+    if (!maxYards || yardsSq <= maxYards * maxYards)
+        return true;
+
+    outYards = std::sqrt(yardsSq);
+    return false;
+}
+
+void BotDungeonMgr::LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards) const
+{
+    std::string const name = step.NpcName.empty()
+        ? (step.Action == BotGuideAction::Click ? std::string("click target") : std::string("objective"))
+        : Trinity::StringFormat("'{}'", step.NpcName);
+
+    TC_LOG_INFO("bots", "Bot '{}' skips guide step {} ('{}', {}) at ({:.1f}, {:.1f}) floor {}: its point is {:.0f} yd from the run's entrance ({:.1f}, {:.1f}) on map {} - the step is not inside this instance, so the party is not walked to it and the run moves on to the next step the guide names",
+        bot->GetName(), step.Order, GuideActionName(step.Action), name,
+        step.WorldX, step.WorldY, step.Floor, yards, run.EntranceX, run.EntranceY, run.MapId);
 }
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
