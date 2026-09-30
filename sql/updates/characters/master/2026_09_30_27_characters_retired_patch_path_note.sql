@@ -1,0 +1,22 @@
+-- This file changes nothing. It exists because four migrations in this directory cannot be annotated
+-- and a reader of this stream is where the note is needed.
+--
+-- `2026_09_24_00_characters.sql`, `2026_09_25_01_characters.sql`, `2026_09_25_02_characters.sql` and
+-- `2026_09_25_03_characters.sql` each say in their header that the file is "carried by the local C++
+-- patch series (local_sql_fixes/cpp/patches/)". That directory no longer exists: on 2026-09-30 the
+-- framework's 312-patch out-of-tree series was retired in favour of a thin git bundle of the `bots`
+-- branch (`local_sql_fixes/cpp/bots.bundle`), and the retired numbering - `patch 00NN`, which this
+-- repo's docs and the framework's own source comments still cite - resolves through
+-- `local_sql_fixes/cpp/patch-map.tsv`.
+--
+-- They are deliberately NOT edited. The updater compares an applied migration's recorded content hash
+-- and re-applies a file whose bytes changed, so adding a line to any of those four would re-run its
+-- `CREATE TABLE IF NOT EXISTS` + INSERTs - exactly how `bot_rotation` (24 rows) and
+-- `bot_rotation_condition` (29 rows) came back after `2026_09_30_23`'s tail had dropped them. An edit
+-- to an applied migration is a live edit: the truth for such a file lives in `AGENTS.md` (the
+-- packaging trap) and in `docs/history/framework-log.md` (2026-09-30), not in the file itself.
+--
+-- A comment-only file is still recorded in `updates` - the updater calls `UpdateEntry` after `Apply`
+-- whatever the statement count - so this note applies once and never re-runs. `DO 0` is here to make
+-- that plain rather than to do anything.
+DO 0;
