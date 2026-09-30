@@ -5910,6 +5910,36 @@ Bot.Dungeon.WipeRecoverySeconds = 600
 Bot.Dungeon.WipeMaxRecoveries = 2
 Bot.Dungeon.WipeReviveOffsetYards = 30
 
+#
+#    Bot.Debug.CombatMetrics
+#        Description: Write a dungeon run's own damage and threat account to the
+#                     `bots` logger, so two strategies can be compared on real
+#                     numbers instead of on a ratio and a death count.
+#                     With the key off nothing this logger owns is written at all
+#                     (not even a line at load) and every hit costs one bool read
+#                     in `Unit::DealDamage`; with it on:
+#
+#                       * `combatmetrics threat:` - one block every 15 s of a live
+#                         run, per enemy the party has engaged: every member's
+#                         absolute threat total on it (the ceiling lines print a
+#                         ratio, `its threat X is N% of Y's`, never a total) and
+#                         the enemy's own current victim, the holder;
+#                       * `combatmetrics run:` / `combatmetrics bot:` /
+#                         `combatmetrics split:` - the per-run summary, written at
+#                         the run's own end beside its `instance run:` line: each
+#                         bot's damage dealt and taken, attributed through the
+#                         core's damage funnel (`Unit::DealDamage`) and split per
+#                         victim and per attacker, plus the party's deaths and the
+#                         run's kills.
+#
+#                     Every line carries the bot's name, its guid and the
+#                     strategy it is playing (the same resolution the run's own
+#                     `[native]`/`[voidspark]` tag uses), so a run can be grouped
+#                     by arm from the log alone.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.CombatMetrics = 0
+
 
 Bot.AutoRepair.Enabled = 1
 #

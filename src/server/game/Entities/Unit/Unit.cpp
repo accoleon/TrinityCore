@@ -23,6 +23,7 @@
 #include "BattlegroundPackets.h"
 #include "BattlegroundScore.h"
 #include "BattlePetMgr.h"
+#include "BotCombatMetrics.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharmInfo.h"
@@ -1066,6 +1067,16 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
             damageTaken = damageInfo.GetDamage();
         }
     }
+
+    // The damage funnel's own account of the hit (roadmap item 221's measurement
+    // gap, `Bot.Debug.CombatMetrics`). This is the one place every hit passes, so
+    // a bot's dealt/taken is the number the server really applied and not a cast
+    // count - and `damageTaken` is final here: the absorb-overkill block above is
+    // the last thing that moves it, and a killing blow can only credit the
+    // victim's remaining health (the number the core's own `TotalDamageTaken`
+    // criteria credits). With the key off this costs one bool read.
+    if (sBotCombatMetrics->IsEnabled())
+        sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
 
     if (spellProto && spellProto->HasAttribute(SPELL_ATTR3_NO_DURABILITY_LOSS))
         durabilityLoss = false;

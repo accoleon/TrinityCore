@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotCombatMetrics.h"
 #include "AbstractFollower.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
@@ -583,6 +584,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
 
     uint32 const now = getMSTime();
     Run& run = EnsureRun(bot, group);
+
+    // The run's own damage/threat account (Bot.Debug.CombatMetrics): a no-op
+    // with the key off, and only ever ticked for a bot inside a driven run.
+    sBotCombatMetrics->UpdateRun(bot);
 
     SyncRun(bot, run, now);
 
@@ -2812,6 +2817,9 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 
     TC_LOG_INFO("bots", "instance run: {} pull(s), {} death(s) - group {} on LFG dungeon {} map {}, {} s, {} creature(s) killed ({}); the party is out of the run",
         run.Pulls, run.Deaths, run.Group.ToString(), run.DungeonId, run.MapId, ranSeconds, run.Kills, why);
+
+    // The run's own end is the metrics report's boundary too (roadmap item 221,
+    // Bot.Debug.CombatMetrics): one summary per run, written exactly where the
 
     for (std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.begin(); it != _botRun.end();)
     {
