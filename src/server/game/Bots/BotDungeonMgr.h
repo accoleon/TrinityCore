@@ -235,6 +235,39 @@ private:
         /// once, however many pulls it covers.
         uint32 GatherHoldSinceMs = 0;
         bool GatherTimedOut = false;
+        /// Roadmap item 261, the *human leash* - the hold the team owes a person
+        /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
+        /// (0 = the leash is not holding: no real player in the run on its map,
+        /// or she stands within `Bot.Dungeon.HumanLeashYards` of the puller);
+        /// `LeashCallMs` is when the run last called her back in party chat and
+        /// `LeashCallToggle` which of the two lines the next call is.
+        /// `LeashAnnounced` is the give-up's own announcement - the wait is spent
+        /// and the party has been told the player looks away - and `LeashGraceMs`
+        /// is the grace that then runs, with `LeashGraceX`/`Y` where she stood
+        /// the moment it was announced: *any* real move away from that point
+        /// voids the give-up (a player who is moving is not an absent one), and
+        /// only a grace that passes with her exactly where she was ends the run.
+        /// All of it resets the moment she is inside the leash again.
+        uint32 LeashHoldSinceMs = 0;
+        uint32 LeashCallMs = 0;
+        uint8 LeashCallToggle = 0;
+        bool LeashAnnounced = false;
+        uint32 LeashGraceMs = 0;
+        float LeashGraceX = 0.0f;
+        float LeashGraceY = 0.0f;
+        /// Roadmap item 263, the *entry settle*: the run has just landed and
+        /// waits for its party to arrive and show it is there before the tank
+        /// walks or pulls anything. `Entry` is the phase itself (false for good
+        /// once it releases), `EntrySinceMs` its own clock (the safety net's
+        /// bound), `EntryLogMs` the throttle on the phase's line, and `EntrySeen`
+        /// where each member was first seen on the map - the movement yardstick
+        /// the *human*'s awareness is read against, because a client that has
+        /// finished loading is a client that posts its position, while a bot is
+        /// awake the moment its session ticks on the map.
+        bool Entry = false;
+        uint32 EntrySinceMs = 0;
+        uint32 EntryLogMs = 0;
+        std::map<ObjectGuid, std::pair<float, float>> EntrySeen;
         /// The run's start line is once-only.
         bool StartLogged = false;
         uint32 StartedMs = 0;
@@ -460,6 +493,10 @@ private:
     bool MemberStillInRun(Player* member, Run const& run) const;
 
     /// The puller's tick: keep it on a live pack member, or pick the next pack
+    /// and open on it once the party is gathered. Returns true when this tick
+    /// *left the run* (the human leash's own end, roadmap item 261): the caller
+    /// must not touch \a run again - a member's next tick may close it.
+    bool UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden);
 
     // --- the wipe cascade (roadmap item 218) -------------------------------
 
@@ -681,8 +718,143 @@ private:
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
     /// name the member furthest away (the one being waited for, dead or not), for
     /// the log, and \a outRecovering says the hold is a member's corpse recovery
+    /// rather than a straggler. The hold's *policy* - its bound
+    /// (`Bot.Dungeon.GatherTimeoutSeconds`) and the stricter human leash
+    /// (roadmap item 261) - lives in `PartyHoldHolds`: this predicate stays the
+    /// party's honest state, the decision is the caller's.
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
         uint32& outNear, uint32& outMembers, bool& outRecovering) const;
+
+    /// What the run's party hold decided (roadmap items 227 and 261).
+    enum class PartyHoldDecision
+    {
+        /// Nobody relevant is behind: the run advances.
+        Advance,
+        /// The run holds where it is - the walk and/or the pull.
+        Hold,
+        /// The leash's own end: this tick took the party out of the instance and
+        /// the caller must not touch `run` again.
+        Left,
+    };
+
+    /// The run's *party hold*, in one place: who of the party is behind, by how
+    /// much, and what the run does about it. Both places the run can *advance*
+    /// ask it - the guide walk (before `WalkToGuideStep`, \a beforeWalk) and the
+    /// pull (where the item-227 gather hold has always sat) - and it is the same
+    /// measurement and the same clocks for both.
+    ///
+    /// Two rules, selected by *who* is behind:
+    ///
+    ///   * a **real player** in the run, on its map (roadmap item 261, the human
+    ///     leash): held at `Bot.Dungeon.HumanLeashYards` - tighter than any bot,
+    ///     because she has to be close enough to *follow* - called back in party
+    ///     chat every `Bot.Dungeon.HumanLeashCallSeconds`, and waited out for
+    ///     `Bot.Dungeon.HumanLeashWaitSeconds` before the give-up is *announced*
+    ///     and `Bot.Dungeon.HumanLeashGraceSeconds` more before the run leaves.
+    ///     It holds the *walk* as well as the pull: the anchor does not advance
+    ///     ("not move anymore until the player comes closer").
+    ///   * a **bot**: the item-227 gather hold, untouched - radius
+    ///     `Bot.Dungeon.PartyGatherRadius`, deadline `Bot.Dungeon.GatherTimeoutSeconds`
+    ///     - and only the *pull* is held by it. A bot straggler has never held
+    ///     the walk and does not start now, which is why \a beforeWalk returns
+    ///     `Advance` for it.
+    ///
+    /// The human rule is asked first and wins whenever it applies: her leash is
+    /// stricter than the gather radius, so a held leash *is* an ungathered party,
+    /// and the item-227 line can never name a real player.
+    ///
+    /// It is also where the run's **entry settle** sits (roadmap item 263): before
+    /// either of the two rules above, a run that has just landed holds everything
+    /// until its whole party is on the map and awake. See that block's own comment.
+    PartyHoldDecision PartyHoldHolds(Player* bot, Run& run, uint32 now, bool beforeWalk,
+        bool movementOverridden);
+
+    /// The human leash's own hold (roadmap item 261): the throttled call, the
+    /// wait, the announced give-up, its grace - and, when they are all spent, the
+    /// departure. \a human is the party's real player, \a distance how far behind
+    /// the puller she stands, and \a reason *why* the run is holding for her, in
+    /// its own words for the log ("'Amelia' is 68 yd behind the puller, past
+    /// Bot.Dungeon.HumanLeashYards = 15" / "the run has landed and she has not
+    /// moved from her landing point yet") - the leash's two shapes differ only in
+    /// that sentence and in which of them releases when.
+    ///
+    /// While it holds, the puller's own walk is stopped where it stands (unless
+    /// it is fighting, or the tick's movement belongs to someone else), and the
+    /// guide's give-up clocks are kept fresh: a party standing still for its
+    /// player is not a walk with no progress.
+    PartyHoldDecision HoldHumanLeash(Player* bot, Run& run, uint32 now, Player* human, float distance,
+        std::string const& reason, bool movementOverridden);
+
+    /// The leash's end: say why in the run's voice, and take the party out
+    /// through the run's existing exit (the same `LeaveDungeonRun` the wipe bound
+    /// and the ending phase use - the finder group is left, the human is returned
+    /// to her `joinPos`, and every bot is put back on its own route). \a run must
+    /// not be touched by the caller after this.
+    PartyHoldDecision LeaveOnHumanLeash(Player* bot, Run& run, uint32 now, Player* human, float distance);
+
+    /// Say one line in the run's party chat as the run's own voice (the puller),
+    /// actually broadcasting it to the group's sessions so a real player reads it
+    /// - and logging it as *the leash's* call to the human, never as a
+    /// compiled-guide tip (`GuideChat`'s own form, with the leash's reason in the
+    /// parenthetical). \a what is that reason: the call and the distance behind
+    /// it, or the give-up.
+    void LeashChat(Group* group, Player* speaker, std::string const& what, std::string const& text);
+
+    /// The human leash's *case* is one question in two shapes - she is beyond the
+    /// leash, or (roadmap item 263) she landed and has not moved yet - so the
+    /// hold's own state is set up by `HoldHumanLeash` and torn down here, the tick
+    /// neither shape applies any more. Calling it is idempotent.
+    void ResetHumanLeash(Run& run);
+
+    /// Stop the puller's own walk where it stands. `WalkToGuideStep` re-issues its
+    /// point motion every tick, so a hold that only skips the *next* call would
+    /// still let the one in flight finish - and "the party stays at the landing
+    /// point" (roadmap item 263) and "not move anymore until the player comes
+    /// closer" (item 261) are both about the walk already running. Never while the
+    /// puller is fighting (a fight in progress is never abandoned) and never while
+    /// this tick's movement belongs to someone else (a hazard escape).
+    void HoldAnchor(Player* bot, bool movementOverridden);
+
+    /// What the entry settle measured (roadmap item 263).
+    struct EntrySettle
+    {
+        /// Every live member of the run is on its map and awake.
+        bool Ready = false;
+        /// The party's real player, when the run has one - the leash's own
+        /// subject.
+        Player* Human = nullptr;
+        /// She is on the run's map, alive and not still transferring, but has not
+        /// moved from where she landed. Her *awareness* is the one thing a
+        /// session cannot show, so this is the case the leash's own machinery
+        /// (the calls, the wait, the announcement, the grace) answers - never the
+        /// settle's safety net, which is for a member that never arrived.
+        bool HumanSleeping = false;
+        /// How far she stands behind the puller, and how far she has moved from
+        /// her landing point (the release line's own number).
+        float HumanYards = 0.0f;
+        float HumanMovedYards = 0.0f;
+        /// What the settle is still waiting for, already written as a log clause
+        /// ("'Quiver' to land on map 34"), and how many live members are on the map
+        /// out of how many there are. Empty / equal when `Ready`.
+        std::string Waiting;
+        uint32 Landed = 0;
+        uint32 Members = 0;
+    };
+
+    /// Measure the entry settle: every live member on the run's map, awake. A
+    /// *bot* is awake the moment its session ticks on the map (it is not asked to
+    /// move - the party is supposed to stand still, so a movement rule would trip
+    /// the bound on every entry); the *human* is awake once her position has moved
+    /// from where she landed (the loading screen is exactly what this waits out).
+    /// A member with no session is not in the run at all and is not waited for.
+    void MeasureEntrySettle(Player* bot, Run& run, EntrySettle& out) const;
+
+    /// One line naming the landing point and every fightable creature whose own
+    /// aggro radius already contains it (roadmap item 263's diagnostic): with one
+    /// of those, "nobody aggros on entry" cannot be achieved by behaviour at all
+    /// and the entrance coordinate is what has to change - the log says so rather
+    /// than implying the settle covers it.
+    void LogEntryPocket(Player* bot, Run const& run) const;
 
     /// One line per cohesion transition - "gathered" / "strung out" - with the
     /// distances, so "the party stays together" is readable from the log.

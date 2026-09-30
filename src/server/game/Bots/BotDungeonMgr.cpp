@@ -109,6 +109,66 @@ namespace
     /// step's own 60 s bound (`BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS`) so a held
     /// gather never costs the run the step it is on.
     constexpr int32 BOT_DUNGEON_GATHER_TIMEOUT_SECONDS = 45;
+    /// Roadmap item 261, the *human leash*. The gather hold above waits for the
+    /// *party*; a person inside it is a different fact with a different rule,
+    /// because she has no compiled route to fall back on and no server-side
+    /// pathfinder walking her: the run has to be close enough for her to
+    /// *follow*. The user's own number - "probably less than 15 yards away" -
+    /// and much tighter than the 30 yd the bots are held at. While it holds, the
+    /// run calls her back in chat instead of standing there silently.
+    constexpr float BOT_DUNGEON_HUMAN_LEASH_YARDS = 15.0f;
+    /// How long the leash waits for the human before it says out loud what it is
+    /// about to do (`Bot.Dungeon.HumanLeashWaitSeconds`). The user's own number:
+    /// "after 3 minutes, give up" - long enough for a person to notice a chat
+    /// line, read it and walk back, and short enough that a run is not held for
+    /// ever by someone who left. It is the wait *before* the announcement, not
+    /// the run's patience: the pull, the walk and the run itself are all still
+    /// there, and coming back inside the leash undoes everything this clock did.
+    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS = 180;
+    /// The grace between the announcement and the departure
+    /// (`Bot.Dungeon.HumanLeashGraceSeconds`). The announcement is the run's
+    /// last word, and this is the room a person gets to answer it - a full 30 s
+    /// of it, *refreshed* for as long as she is coming back: the user's own
+    /// refinement, "a player who is walking back is not an absent one". Only a
+    /// player who is neither inside the leash nor closing for a whole grace is
+    /// an absent one, and only then does the run leave.
+    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS = 30;
+    /// How often the leash says its call while it waits
+    /// (`Bot.Dungeon.HumanLeashCallSeconds`). Ten seconds is one chat line the
+    /// party can read without it becoming noise, and it sits under the hold's
+    /// own 15 s relog (`BOT_DUNGEON_HOLD_RELOG_MS`): the call is the one line a
+    /// human is expected to act on, so it is the livelier of the two, and the
+    /// throttle is what keeps it to one line per interval however fast the world
+    /// ticks.
+    constexpr int32 BOT_DUNGEON_HUMAN_LEASH_CALL_SECONDS = 10;
+    /// What counts as a *move* between the give-up's announcement and the end of
+    /// its grace, in yards. The player's position is sampled against where she
+    /// stood the moment the announcement was made, and any real delta voids the
+    /// give-up - the user's own trigger, "one step is enough": movement is what a
+    /// person answers a chat line with, and a player who is *trying* is not an
+    /// absent one whatever her distance. A client that is not moving reports the
+    /// same position, so the floor only has to clear a synced position's own
+    /// rounding; it is not a speed, so even the shortest step clears it.
+    constexpr float BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS = 0.5f;
+    /// Roadmap item 263, the *entry settle*: how long the run may stand at its
+    /// landing point waiting for a member that has not landed and woken up
+    /// (`Bot.Dungeon.EntrySettleTimeoutSeconds`). It is a **safety net, not the
+    /// normal path**: the LFG teleport lands a five-man within a second or two
+    /// and a member that joins the map is awake by definition (a bot's AI ticks,
+    /// the player has to move), so a healthy entry releases long before this. The
+    /// bound exists for the member that never arrives at all - a transfer that
+    /// never completes, a session that dropped between the proposal and the
+    /// teleport - so the run is not held at the door for ever. 60 s is forty
+    /// times the honest landing and comfortably under the finder's own patience.
+    constexpr int32 BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS = 60;
+    /// How far from the landing point the entry settle *looks* for a creature
+    /// that would aggro it (`Creature::GetAttackDistance` clamps every aggro
+    /// radius at 45 yd, so a scan this wide cannot miss the one that matters).
+    /// The scan is a diagnostic, not a gate: what it finds is a fact about the
+    /// instance's entrance coordinate (item 245's point), which no behaviour can
+    /// fix - the run says so instead of pretending the settle keeps a party out
+    /// of a fight it never had a choice about.
+    constexpr float BOT_DUNGEON_ENTRY_POCKET_YARDS = 45.0f;
     /// How long the party loots a cleared pack before the puller moves on.
     constexpr uint32 BOT_DUNGEON_LOOT_SECONDS = 4;
     /// How far from the run's march anchor the kill book *observes* what the
@@ -648,6 +708,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     }
 
     if (run.Tank == bot->GetGUID())
+        // The leash's own end takes the whole tick: the run has been left and
+        // `run` must not be touched again (the cohesion line below reads it).
+        if (UpdatePuller(bot, run, now, movementOverridden))
+            return;
 
     LogPartyCohesion(bot, run, now);
 }
@@ -837,6 +901,22 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         else
             TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run: group {}, LFG dungeon {}, map {}, {} member(s), but no member is a tank (the finder's role or its specialization) - the party has nobody to pull with",
                 bot->GetName(), run.Group.ToString(), run.DungeonId, run.MapId, members);
+
+        // Roadmap item 263: the run has just landed, so the entry settle opens
+        // with it - the tank walks and pulls nothing until every live member of
+        // the party is on this map and awake (see `PartyHoldHolds`), which keeps
+        // the party at the landing point instead of marching away from the
+        // members who are still on the loading screen. Whether that point is even
+        // *safe* is the other half of the item, and it is a fact about the
+        // entrance coordinate rather than about behaviour, so it is measured and
+        // said out loud here.
+        run.Entry = true;
+        run.EntrySinceMs = now ? now : 1;
+
+        LogEntryPocket(bot, run);
+
+        TC_LOG_INFO("bots", "Bot '{}': the run's *entry settle* is open - the party holds at its landing point until every live member has landed and woken up (a bot when its session stands on the map, the party's player when she has moved from where she landed); a member that is attacked still fights back. It is bounded by Bot.Dungeon.EntrySettleTimeoutSeconds = {} as a safety net, not as the normal path",
+            bot->GetName(), uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))));
     }
 }
 
@@ -1279,8 +1359,10 @@ void BotDungeonMgr::LoadEventSummoned()
             map.first, uint32(map.second.size()), EventSummonedText(map.first));
 }
 
+bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
     if (!bot->IsAlive())
+        return false;
 
     // Roadmap item 218, R6: the pull does not restart the wipe. While the party is
     // regrouping, the run opens no new pack, does not re-open the one it lost, and
@@ -1291,6 +1373,7 @@ void BotDungeonMgr::LoadEventSummoned()
     // bounded (`Bot.Dungeon.WipeRecoverySeconds` / `WipeMaxRecoveries`) and the
     // run *ends* when the bound is spent.
     if (run.Wipe)
+        return false;
 
     uint32 const pullRange = uint32(std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE)));
 
@@ -1299,10 +1382,12 @@ void BotDungeonMgr::LoadEventSummoned()
         // A pack is being fought or looted. `run.PackClearedLogged` says the
         // loot window is on: the puller holds where it is.
         if (run.PackClearedLogged)
+            return false;
 
         bool const anyAlive = std::any_of(run.PackAlive.begin(), run.PackAlive.end(),
             [](std::pair<ObjectGuid const, bool> const& entry) { return entry.second; });
         if (!anyAlive)
+            return false;
 
         // The close-in watchdog: the puller has to be *in* the fight by now. A
         // pack it never reaches (a mob behind a wall, a navmesh that changed
@@ -1328,6 +1413,7 @@ void BotDungeonMgr::LoadEventSummoned()
                 run.PackClearedLogged = false;
                 run.PackClearedMs = 0;
                 run.PackStartedMs = 0;
+                return false;
             }
         }
 
@@ -1338,12 +1424,14 @@ void BotDungeonMgr::LoadEventSummoned()
         {
             if (Creature* const target = NearestAlivePackMember(bot, run))
                 OpenOn(bot, target, movementOverridden);
+            return false;
         }
 
         if (!movementOverridden)
             if (Creature* const target = NearestAlivePackMember(bot, run))
                 OpenOn(bot, target, false);
 
+        return false;
     }
 
     // No pack: pick the next one.
@@ -1451,7 +1539,24 @@ void BotDungeonMgr::LoadEventSummoned()
                 }
             }
 
+            // Roadmap item 261: the run asks its *party hold* before it walks. A
+            // real player who cannot follow stops the march where it stands -
+            // the walk is as much an advance as the pull is, and "not move
+            // anymore until the player comes closer" is about exactly this -
+            // while a *bot* straggler has never held the walk and still does not
+            // (`PartyHoldHolds`' own `beforeWalk` rule).
+            switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/true, movementOverridden))
+            {
+                case PartyHoldDecision::Advance:
+                    break;
+                case PartyHoldDecision::Hold:
+                    return false;
+                case PartyHoldDecision::Left:
+                    return true;
+            }
+
             if (WalkToGuideStep(bot, run, *step, now, movementOverridden))
+                return false;
 
             target = PickGuideTarget(bot, *step, density, pack);
             break;
@@ -1480,9 +1585,24 @@ void BotDungeonMgr::LoadEventSummoned()
                     bot->GetName(), pullRange, run.MapId);
         }
 
+        return false;
     }
 
+    // The run's *party hold*, in one place (roadmap items 227 and 261): the pull
+    // waits for the party. A person in it is waited for on her own terms - closer
+    // (she has to be able to follow), called back in party chat, and waited out
+    // for minutes before the run gives up - and a bot straggler on the item-227
+    // terms it has always had: 30 yd and 45 s, after which the pull opens without
+    // it and the assist re-acquires whoever catches up. Both live in
+    // `PartyHoldHolds`, asked here exactly where the old gather check sat.
+    switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/false, movementOverridden))
     {
+        case PartyHoldDecision::Advance:
+            break;
+        case PartyHoldDecision::Hold:
+            return false;
+        case PartyHoldDecision::Left:
+            return true;
     }
 
     run.WaitLogMs = 0;
@@ -1502,6 +1622,7 @@ void BotDungeonMgr::LoadEventSummoned()
         target->GetPositionX(), target->GetPositionY(), run.MapId, run.Pulls);
 
     OpenOn(bot, target, movementOverridden);
+    return false;
 }
 
 bool BotDungeonMgr::EncounterInProgress(Player* bot) const
@@ -2687,6 +2808,506 @@ bool BotDungeonMgr::PartyGathered(Player* bot, Run& run, std::string& outWorstNa
     }
 
     return !outRecovering && outWorstDistance <= 0.0f;
+}
+
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run& run, uint32 now,
+    bool beforeWalk, bool movementOverridden)
+{
+    // --- the party's real player, whenever the run has one (roadmap item 261) --
+    //
+    // A *real player* is her own subject, because she is a person and not a bot
+    // with a route: she has to be close enough to *follow* (the user's own 15 yd),
+    // the run calls her back in party chat while it waits, and it waits far longer
+    // than it would for a bot before it gives up. "In the run" is the same
+    // question `PickNextPack` asks for its own search centre - a member of this
+    // group, in the world, on this run's map - and the same predicate
+    // `BotAI::ResolveFollowTarget` uses to find the person the party walks behind.
+    // A *bot* is never measured here: it is the item-227 rule at the bottom.
+    float const leashYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.HumanLeashYards", BOT_DUNGEON_HUMAN_LEASH_YARDS));
+
+    Player* human = nullptr;
+    float humanYards = 0.0f;
+    if (leashYards > 0.0f)
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsInWorld() || member->GetMapId() != run.MapId)
+                    continue;
+                if (!IsRealPlayer(member))
+                    continue;
+
+                float const yards = bot->GetDistance(member);
+                if (!human || yards > humanYards)
+                {
+                    human = member;
+                    humanYards = yards;
+                }
+            }
+
+    // --- the entry settle (roadmap item 263) --------------------------------
+    //
+    // The run has just landed, and the one thing it may *not* do is walk: the
+    // live Stockade run whose party marched out of the landing pocket while its
+    // last members were still loading in bought itself a nineteen-creature fight
+    // at the door (item 256's run 1). So the phase holds the walk and the pull -
+    // and with them the tank's own engage - until every live member of the run is
+    // on the map and awake. A member who is *attacked* still fights back: this
+    // gates starting a fight, not defending in one, which is why the assist and
+    // the rotation are left alone.
+    if (run.Entry)
+    {
+        EntrySettle settle;
+        MeasureEntrySettle(bot, run, settle);
+
+        if (settle.Ready)
+        {
+            run.Entry = false;
+            run.EntrySeen.clear();
+            run.EntryLogMs = 0;
+
+            TC_LOG_INFO("bots", "Bot '{}': the run's entry settle is over - {} of {} live member(s) are on map {} and awake{}; the party may advance now",
+                bot->GetName(), settle.Landed, settle.Members, run.MapId,
+                settle.Human && settle.HumanMovedYards > 0.0f
+                    ? Trinity::StringFormat(", the party's player '{}' having moved {:.1f} yd from her landing point", settle.Human->GetName(), settle.HumanMovedYards)
+                    : std::string());
+        }
+        else if (settle.HumanSleeping && settle.Human)
+        {
+            // The one member a session cannot vouch for is the person: whether she
+            // is *there* is only visible in her position. Her case is the leash's
+            // own machinery - the calls, the wait, the announcement, the grace -
+            // and never the settle's safety net, which exists for a member that
+            // never arrived and would name her as one.
+            return HoldHumanLeash(bot, run, now, settle.Human, settle.HumanYards,
+                "the run has landed and she has not moved from her landing point yet", movementOverridden);
+        }
+        else
+        {
+            // A member that has not landed, or is still on the way in. The settle
+            // holds *silently* (there is nothing to say to someone whose client is
+            // still loading) and is bounded by its own safety net, so a transfer
+            // that never completes cannot hold the run at the door for ever.
+            uint32 const settleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))) * 1000u;
+
+            if (settleMs && run.EntrySinceMs && getMSTimeDiff(run.EntrySinceMs, now) >= settleMs)
+            {
+                run.Entry = false;
+                run.EntrySeen.clear();
+                run.EntryLogMs = 0;
+
+                TC_LOG_INFO("bots", "Bot '{}': the run's entry settle *safety net* is spent after {:.0f} s - it was still waiting for {} ({} of {} live member(s) on map {}) - the run proceeds without it (Bot.Dungeon.EntrySettleTimeoutSeconds = {})",
+                    bot->GetName(), getMSTimeDiff(run.EntrySinceMs, now) / 1000.0f, settle.Waiting,
+                    settle.Landed, settle.Members, run.MapId, settleMs / 1000);
+            }
+            else
+            {
+                HoldAnchor(bot, movementOverridden);
+
+                if (!run.EntryLogMs || getMSTimeDiff(run.EntryLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+                {
+                    run.EntryLogMs = now;
+                    TC_LOG_INFO("bots", "Bot '{}' holds the run at its landing point ({:.1f}, {:.1f}) on map {}: waiting for {} ({} of {} live member(s) here) - it walks and pulls nothing until the party has landed and woken up (Bot.Dungeon.EntrySettleTimeoutSeconds = {})",
+                        bot->GetName(), run.EntranceX, run.EntranceY, run.MapId, settle.Waiting,
+                        settle.Landed, settle.Members, settleMs / 1000);
+                }
+
+                return PartyHoldDecision::Hold;
+            }
+        }
+    }
+
+    // --- the human leash by distance (roadmap item 261) ---------------------
+    if (human && humanYards > leashYards)
+        return HoldHumanLeash(bot, run, now, human, humanYards,
+            Trinity::StringFormat("'{}' is {:.0f} yd behind the puller, past Bot.Dungeon.HumanLeashYards = {:.0f}",
+                human->GetName(), humanYards, leashYards),
+            movementOverridden);
+
+    // Neither shape of the leash holds any more: the run resumes exactly as it was
+    // before the leash existed, and an announcement already made is *void*
+    // (nothing further is said and nobody leaves).
+    ResetHumanLeash(run);
+
+    // And the walk's own hold is the human's alone: a *bot* straggler has never
+    // held the walk - only the pull - and it must not start now, so the item-227
+    // rule below is not even measured for a walk.
+    if (beforeWalk)
+        return PartyHoldDecision::Advance;
+
+    // --- the item-227 gather hold: a *bot* straggler (or nobody at all) ------
+    std::string worstName;
+    float worstDistance = 0.0f;
+    uint32 near = 0, members = 0;
+    bool recovering = false;
+
+    if (PartyGathered(bot, run, worstName, worstDistance, near, members, recovering))
+    {
+        run.GatherHoldSinceMs = 0;
+        run.GatherTimedOut = false;
+        return PartyHoldDecision::Advance;
+    }
+
+    float const gatherRadius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+
+    // Roadmap item 227: the hold is *bounded*. It had no bound at all, and
+    // run 1 of item 211's measurement sat on it for ~30 minutes - 119
+    // re-statements of this one line, 0 pulls, 0 kills and 0 deaths over the
+    // last ten - while two members were frozen by the questing layer. The
+    // bound does not make the party gather: when it is spent the pull opens
+    // *without* the straggler, and the follower assist re-acquires whoever
+    // catches up (a member that closes on the puller is already walked to it
+    // by `BotAI::FollowPartyAnchor` and joins the fight like any other).
+    uint32 const gatherTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GatherTimeoutSeconds", BOT_DUNGEON_GATHER_TIMEOUT_SECONDS))) * 1000u;
+
+    if (!run.GatherHoldSinceMs)
+        run.GatherHoldSinceMs = now;
+
+    bool const expired = gatherTimeoutMs && getMSTimeDiff(run.GatherHoldSinceMs, now) >= gatherTimeoutMs;
+
+    if (!expired)
+    {
+        if (!run.WaitLogMs || getMSTimeDiff(run.WaitLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
+        {
+            run.WaitLogMs = now;
+            std::string const why = recovering
+                ? Trinity::StringFormat("'{}' is recovering from corpse recovery, {:.0f} yd back", worstName, worstDistance)
+                : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
+            TC_LOG_INFO("bots", "Bot '{}' holds the pull for the party: {} of {} member(s) within {:.0f} yd ({}) - the hold gives up after {} s",
+                bot->GetName(), near, members, gatherRadius, why, gatherTimeoutMs / 1000);
+        }
+
+        return PartyHoldDecision::Hold;
+    }
+
+    // The bound is spent: say so once, naming the straggler and its distance,
+    // and let the caller open the pull.
+    if (!run.GatherTimedOut)
+    {
+        run.GatherTimedOut = true;
+        TC_LOG_INFO("bots", "Bot '{}' waited {} s for the party: {} of {} member(s) within {:.0f} yd ({} is {:.0f} yd back) - the pull opens without it and the assist re-acquires whoever catches up (Bot.Dungeon.GatherTimeoutSeconds = {})",
+            bot->GetName(), gatherTimeoutMs / 1000, near, members, gatherRadius,
+            worstName, worstDistance, gatherTimeoutMs / 1000);
+    }
+
+    return PartyHoldDecision::Advance;
+}
+
+void BotDungeonMgr::ResetHumanLeash(Run& run)
+{
+    run.LeashHoldSinceMs = 0;
+    run.LeashCallMs = 0;
+    run.LeashCallToggle = 0;
+    run.LeashAnnounced = false;
+    run.LeashGraceMs = 0;
+    run.LeashGraceX = 0.0f;
+    run.LeashGraceY = 0.0f;
+}
+
+void BotDungeonMgr::HoldAnchor(Player* bot, bool movementOverridden)
+{
+    if (movementOverridden || bot->GetVictim())
+        return;
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        bot->GetMotionMaster()->MoveIdle();
+        bot->StopMoving();
+    }
+}
+
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run& run, uint32 now,
+    Player* human, float distance, std::string const& reason, bool movementOverridden)
+{
+    uint32 const waitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashWaitSeconds", BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS))) * 1000u;
+    uint32 const graceMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashGraceSeconds", BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS))) * 1000u;
+    uint32 const callMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashCallSeconds", BOT_DUNGEON_HUMAN_LEASH_CALL_SECONDS))) * 1000u;
+
+    if (!run.LeashHoldSinceMs)
+    {
+        run.LeashHoldSinceMs = now;
+        run.LeashCallMs = now;            // the first line goes out one interval later
+        run.LeashCallToggle = 0;          // ... and it is the "Follow me, <name>" one
+        run.LeashAnnounced = false;
+        run.LeashGraceMs = 0;
+        run.LeashGraceX = 0.0f;
+        run.LeashGraceY = 0.0f;
+    }
+
+    // The guide's own clocks are a bound on a walk that gets *nowhere*, and a hold
+    // is not a failed walk: while the party stands still for its player the step
+    // it is on keeps its whole budget, instead of being given up - and stepped
+    // over - by the 60 s watchdog mid-leash. It is the same reset `UpdateWipe`
+    // makes for the same reason.
+    run.GuideStepMs = now;
+    run.GuideProgressMs = now;
+    run.GuideBestDistance = 0.0f;
+    run.GuideInPlaceMs = 0;
+
+    // The anchor does not advance. `WalkToGuideStep` re-issues the puller's point
+    // motion every tick, so returning before it only stops the *next* one - the
+    // one already in flight is stopped here.
+    HoldAnchor(bot, movementOverridden);
+
+    // The calls, throttled to one line per interval and only until the
+    // announcement: after it the run has said its last word, and a further
+    // "Follow me" would argue with it. The first line goes out one *interval*
+    // after the hold begins (`LeashCallMs` starts at the hold's own clock), so a
+    // player who moves promptly - the entry settle's own case, or a step aside to
+    // loot - never hears a call at all.
+    if (!run.LeashAnnounced && callMs && (!run.LeashCallMs || getMSTimeDiff(run.LeashCallMs, now) >= callMs))
+    {
+        run.LeashCallMs = now;
+
+        std::string const text = run.LeashCallToggle
+            ? Trinity::StringFormat("This way, {}", human->GetName())
+            : Trinity::StringFormat("Follow me, {}", human->GetName());
+        run.LeashCallToggle ^= 1;
+
+        LeashChat(bot->GetGroup(), bot,
+            Trinity::StringFormat("calling her back - {}", reason),
+            text);
+    }
+
+    // The leash's own end. The wait is *before* the announcement - nothing is
+    // given up at this point, the run is still standing there with everything it
+    // had - and the announcement buys the player one more interval, the grace, in
+    // which a *move* is the whole answer (the user's trigger: one step is
+    // enough). 0 waits for ever: no announcement, no departure.
+    if (waitMs && getMSTimeDiff(run.LeashHoldSinceMs, now) >= waitMs)
+    {
+        if (!run.LeashAnnounced)
+        {
+            run.LeashAnnounced = true;
+            run.LeashGraceMs = now;
+            run.LeashGraceX = human->GetPositionX();
+            run.LeashGraceY = human->GetPositionY();
+
+            // Both facts the user asked for, in the party's own chat: the player
+            // is named as away *and* the run as giving up - and it is said before
+            // anything is left.
+            LeashChat(bot->GetGroup(), bot,
+                Trinity::StringFormat("giving up after {:.0f} s of holding ({}) - her grace of Bot.Dungeon.HumanLeashGraceSeconds = {} s starts now",
+                    getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, reason, graceMs / 1000),
+                Trinity::StringFormat("{} appears to be away - I am giving up and leaving the dungeon.", human->GetName()));
+
+            return PartyHoldDecision::Hold;
+        }
+
+        // The grace, and it is movement-gated: the only question is whether the
+        // player has *moved* from where she stood when the announcement was made.
+        // One step voids the give-up (a person answering is not an absent one,
+        // whatever her distance) and puts the run back into the wait it was in -
+        // a fresh, full one, because the run's patience is not a punishment. A
+        // grace that passes with her exactly where she was is the absent player
+        // the announcement named, and the run leaves.
+        float const dx = human->GetPositionX() - run.LeashGraceX;
+        float const dy = human->GetPositionY() - run.LeashGraceY;
+        if (dx * dx + dy * dy > BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS * BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS)
+        {
+            TC_LOG_INFO("bots", "Bot '{}': the run's human leash give-up is *void* - '{}' moved {:.1f} yd from where she stood when the announcement was made, so she is not away and the run keeps holding and calling for her (Bot.Dungeon.HumanLeashWaitSeconds = {} starts again)",
+                bot->GetName(), human->GetName(), std::sqrt(dx * dx + dy * dy), waitMs / 1000);
+
+            run.LeashHoldSinceMs = now;
+            run.LeashCallMs = now;            // the calls resume with the hold
+            run.LeashCallToggle = 0;
+            run.LeashAnnounced = false;
+            run.LeashGraceMs = 0;
+            run.LeashGraceX = 0.0f;
+            run.LeashGraceY = 0.0f;
+            return PartyHoldDecision::Hold;
+        }
+
+        if (!graceMs || getMSTimeDiff(run.LeashGraceMs, now) >= graceMs)
+            return LeaveOnHumanLeash(bot, run, now, human, distance);
+
+        return PartyHoldDecision::Hold;
+    }
+
+    return PartyHoldDecision::Hold;
+}
+
+BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, Run& run, uint32 now,
+    Player* human, float distance)
+{
+    float const leashYards = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.HumanLeashYards", BOT_DUNGEON_HUMAN_LEASH_YARDS));
+    uint32 const waitSeconds = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashWaitSeconds", BOT_DUNGEON_HUMAN_LEASH_WAIT_SECONDS)));
+    uint32 const graceSeconds = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.HumanLeashGraceSeconds", BOT_DUNGEON_HUMAN_LEASH_GRACE_SECONDS)));
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return PartyHoldDecision::Advance;
+
+    ObjectGuid const groupGuid = run.Group;
+    uint32 const mapId = run.MapId;
+
+    std::vector<ObjectGuid> present;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (member && member->IsInWorld() && member->GetMapId() == mapId)
+            present.push_back(member->GetGUID());
+    }
+
+    if (present.empty())
+        return PartyHoldDecision::Advance;
+
+    std::string const why = Trinity::StringFormat(
+        "the run stood down on its human leash: '{}' stayed more than Bot.Dungeon.HumanLeashYards = {:.0f} yd behind the puller (she was {:.0f} yd back when the grace ended) for {:.0f} s and did not move at all during the {:.0f} s grace that followed the announcement (Bot.Dungeon.HumanLeashWaitSeconds = {}, HumanLeashGraceSeconds = {})",
+        human->GetName(), leashYards, distance, getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, float(graceSeconds), waitSeconds, graceSeconds);
+
+    TC_LOG_INFO("bots", "Bot '{}': {} - its {} member(s) leave the finder group and are sent out of instance map {}",
+        bot->GetName(), why, uint32(present.size()), mapId);
+
+    // The run's *existing* exit, taken exactly as the wipe bound (R8) and the
+    // ending phase take it: the core's own roll-out out of the finder group. The
+    // human is returned to her `joinPos` and the bots are sent out of the
+    // instance and back onto their own routes (`BotLfgMgr::LeaveDungeonRun`).
+    // `run` must not be touched after this call - a member's next tick may close
+    // the run.
+    sBotLfgMgr->LeaveDungeonRun(groupGuid, present, why);
+    return PartyHoldDecision::Left;
+}
+
+void BotDungeonMgr::LeashChat(Group* group, Player* speaker, std::string const& what, std::string const& text)
+{
+    if (!group || !speaker || !speaker->GetSession() || text.empty())
+        return;
+
+    // The same broadcast `GuideChat` uses: the packet goes to the group's
+    // sessions, a socket-less bot's own copy is dropped by
+    // `WorldSession::SendPacket`, and the real player in the party reads it in
+    // her chat frame. The log form is *deliberately* not the guide's: this is the
+    // run calling its human, not a compiled-guide tip, and a log has to be able
+    // to tell the two apart.
+    WorldPackets::Chat::Chat packet;
+    packet.Initialize(group->isRaidGroup() ? CHAT_MSG_RAID : CHAT_MSG_PARTY, LANG_UNIVERSAL, speaker, nullptr, text);
+    group->BroadcastPacket(packet.Write(), false);
+
+    TC_LOG_INFO("bots", "Bot '{}' ({}) says in the dungeon run's party chat (the human leash: {}): {}",
+        speaker->GetName(), GuideRoleName(GuideRoleIndex(speaker)), what, text);
+}
+
+void BotDungeonMgr::MeasureEntrySettle(Player* bot, Run& run, EntrySettle& out) const
+{
+    Group* const group = bot->GetGroup();
+    if (!group)
+    {
+        out.Ready = true;
+        return;
+    }
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+
+        // A member with no session is not in the run at all (a character that is
+        // offline is not one the party can wait for, and it cannot be moved).
+        if (!member || !member->GetSession())
+            continue;
+
+        ++out.Members;
+
+        bool const real = IsRealPlayer(member);
+        if (real && !out.Human)
+            out.Human = member;
+
+        // Landed: in the world, on this run's map, alive, and not still on the way
+        // in. For a bot this *is* awake - its AI ticks from the moment its session
+        // stands on the map - and no bot is asked to move: the party is supposed to
+        // stand still, so a movement rule would trip the safety net on every
+        // entry. That is exactly why the bound is a safety net and not the path.
+        bool const here = member->IsInWorld() && member->GetMapId() == run.MapId;
+        bool const transferring = member->IsBeingTeleported();
+        if (!here || transferring || !member->IsAlive())
+        {
+            if (out.Waiting.empty())
+                out.Waiting = Trinity::StringFormat("'{}' to {} on map {}", member->GetName(),
+                    !here ? "land" : (transferring ? "finish its teleport" : "stand up (it is down)"),
+                    run.MapId);
+            continue;
+        }
+
+        ++out.Landed;
+
+        if (!real)
+            continue;
+
+        // The party's player is *there* only once she has moved: the loading
+        // screen is exactly what this waits out, and a client that has finished
+        // loading is a client that posts its own position. Where she was first
+        // seen on this map is the yardstick - the same movement floor the leash's
+        // grace uses, so one predicate serves both.
+        std::map<ObjectGuid, std::pair<float, float>>::iterator const seen = run.EntrySeen.find(member->GetGUID());
+        float moved = 0.0f;
+
+        if (seen == run.EntrySeen.end())
+            run.EntrySeen[member->GetGUID()] = std::make_pair(member->GetPositionX(), member->GetPositionY());
+        else
+        {
+            float const dx = member->GetPositionX() - seen->second.first;
+            float const dy = member->GetPositionY() - seen->second.second;
+            moved = std::sqrt(dx * dx + dy * dy);
+        }
+
+        if (moved <= BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS)
+        {
+            out.HumanSleeping = true;
+            out.HumanYards = bot->GetDistance(member);
+
+            if (out.Waiting.empty())
+                out.Waiting = Trinity::StringFormat("'{}' (the party's player) to move from her landing point", member->GetName());
+            continue;
+        }
+
+        out.HumanYards = bot->GetDistance(member);
+        if (moved > out.HumanMovedYards)
+            out.HumanMovedYards = moved;
+    }
+
+    out.Ready = out.Waiting.empty();
+}
+
+void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
+{
+    struct PocketCheck
+    {
+        Player* Bot;
+        float X;
+        float Y;
+        float Z;
+
+        bool operator()(Unit* unit) const
+        {
+            Creature* const creature = unit ? unit->ToCreature() : nullptr;
+            if (!IsFightableHostile(Bot, creature))
+                return false;
+
+            // The creature's *own* aggro radius (`Creature::GetAttackDistance`,
+            // the same number `CanStartAttack` compares against, clamped by the
+            // core at 45 yd): this is the range in which the party cannot avoid
+            // being seen, whatever they do.
+            return creature->GetDistance(X, Y, Z) <= creature->GetAttackDistance(Bot);
+        }
+    } check{ bot, run.EntranceX, run.EntranceY, run.EntranceZ };
+
+    std::vector<Unit*> found;
+    Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), found, check);
+    Cell::VisitAllObjects(run.EntranceX, run.EntranceY, bot->GetMap(), searcher, BOT_DUNGEON_ENTRY_POCKET_YARDS);
+
+    if (found.empty())
+    {
+        TC_LOG_INFO("bots", "Bot '{}': the run's landing point is ({:.1f}, {:.1f}, {:.1f}) on map {} - no fightable creature has it inside its own aggro radius, so holding the party there keeps it out of a fight it did not choose (roadmap item 263)",
+            bot->GetName(), run.EntranceX, run.EntranceY, run.EntranceZ, run.MapId);
+        return;
+    }
+
+    std::string names;
+    for (Unit* unit : found)
+        names += Trinity::StringFormat("{}{} (entry {})", names.empty() ? "" : ", ", unit->GetName(), unit->GetEntry());
+
+    TC_LOG_INFO("bots", "Bot '{}': the run's landing point is ({:.1f}, {:.1f}, {:.1f}) on map {} - {} fightable creature(s) DO have it inside their aggro radius ({}), so 'nobody aggroes on entry' cannot be achieved by behaviour alone at this coordinate (roadmap item 263)",
+        bot->GetName(), run.EntranceX, run.EntranceY, run.EntranceZ, run.MapId, uint32(found.size()), names);
 }
 
 void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
