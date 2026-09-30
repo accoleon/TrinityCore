@@ -756,10 +756,7 @@ enum RBACPermissions
     //
     // IF YOU ADD NEW PERMISSIONS, ADD THEM IN 3.3.5 BRANCH AS WELL!
     //
-    // custom permissions 1000+ are the bot framework's: see `src/server/game/Bots/BotRbac.h`, which
-    // owns ids 1000-1017 (they are `constexpr` values here rather than enumerators so that upstream's
-    // enum stays untouched - both sides used to append at this exact spot, the framework's only
-    // genuine merge collision).
+    // custom permissions 1000+
     RBAC_PERM_MAX
 };
 
