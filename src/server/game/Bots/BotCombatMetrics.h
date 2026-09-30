@@ -74,6 +74,11 @@ public:
     void Load();
 
     /// The gate every call site reads first. One bool: with the key off a hit
+    /// costs nothing but this, and nothing is ever written. Every public entry
+    /// point of this manager checks it itself as well, so the invariant does not
+    /// depend on a call site remembering - `UpdateRun` (which emits the threat
+    /// blocks) is the one that made that a measured requirement, not a rule of
+    /// thumb.
     bool IsEnabled() const { return _enabled; }
 
     /// One hit of the server's damage funnel. Called for *every* damage event,

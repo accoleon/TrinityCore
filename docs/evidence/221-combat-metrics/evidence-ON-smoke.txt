@@ -1,0 +1,85 @@
+TrinityCore rev. 3f9dcb4e7483+ 2026-09-29 21:45:03 -0700 (slice/combatmetrics branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+Bot combat metrics on (Bot.Debug.CombatMetrics = 1): every hit through Unit::DealDamage for a dungeon run's party, one threat block per enemy every 15 s, one summary per run at its end
+TrinityCore rev. 3f9dcb4e7483+ 2026-09-29 21:45:03 -0700 (slice/combatmetrics branch) (Linux, x86_64, Release, Static) (worldserver-daemon) ready...
+Bot 'Kuthbert' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 1 of the run
+Bot 'Thibault' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 2 of the run
+Bot 'Hadrian' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 3 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 4 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 5 of the run
+Bot 'Jeremiah' died in the dungeon run (death 1 of the run, 0 yd from 'Hadrian') at (148.4, -0.1, -24.9) map 34; corpse recovery brings it back at full health
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 6 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 7 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 8 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 9 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 10 of the run
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 11 of the run
+Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 12 of the run
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Thibault' (guid 27) [native]; totals: 'Kuthbert' (guid 24) [native] 2901.0, 'Thibault' (guid 27) [native] 2108.2, 'Trailbot' (guid 6) [voidspark] 19.6
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 98) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 9282.3, 'Thibault' (guid 27) [native] 1838.5, 'Kuthbert' (guid 24) [native] 1186.8
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 102) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5623.6, 'Thibault' (guid 27) [native] 1885.4, 'Kuthbert' (guid 24) [native] 1420.0
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 20472.5, 'Kuthbert' (guid 24) [native] 4163.3, 'Thibault' (guid 27) [native] 1697.6
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 77) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2453.0, 'Thibault' (guid 27) [native] 15.8
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 81) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 1050.4, 'Trailbot' (guid 6) [voidspark] 19.6
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 84) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5735.1, 'Kuthbert' (guid 24) [native] 3770.2, 'Thibault' (guid 27) [native] 2462.3
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 100) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5507.0, 'Thibault' (guid 27) [native] 3362.9, 'Kuthbert' (guid 24) [native] 1353.6
+combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 75) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5732.6, 'Thibault' (guid 27) [native] 2071.5, 'Kuthbert' (guid 24) [native] 714.0
+combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 106) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5774.0, 'Kuthbert' (guid 24) [native] 593.7
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 82) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2121.6, 'Trailbot' (guid 6) [voidspark] 19.6
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 83) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5545.9, 'Thibault' (guid 27) [native] 1760.4, 'Kuthbert' (guid 24) [native] 1313.2
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 85) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5713.2, 'Kuthbert' (guid 24) [native] 2738.0, 'Thibault' (guid 27) [native] 2606.8
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 97) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 14955.4, 'Thibault' (guid 27) [native] 1685.5, 'Kuthbert' (guid 24) [native] 1654.8
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 101) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5584.7, 'Thibault' (guid 27) [native] 1820.5, 'Kuthbert' (guid 24) [native] 1196.6
+combatmetrics threat: enemy 'Lord Overheat' (entry 46264, guid 95) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 5623.6, 'Thibault' (guid 27) [native] 1878.9, 'Kuthbert' (guid 24) [native] 354.7
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 1053.6, 'Hadrian' (guid 11) [native] 308.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 2034.1, 'Hadrian' (guid 11) [native] 283.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 27) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 589.5
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Hadrian' (guid 11) [native]; totals: 'Trailbot' (guid 6) [voidspark] 2637.6, 'Thibault' (guid 27) [native] 1062.9, 'Hadrian' (guid 11) [native] 603.5
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 1061.0, 'Hadrian' (guid 11) [native] 281.1
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 2065.6, 'Hadrian' (guid 11) [native] 589.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 589.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 2061.9, 'Hadrian' (guid 11) [native] 589.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 52) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 1048.1, 'Hadrian' (guid 11) [native] 589.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 1033.3, 'Hadrian' (guid 11) [native] 283.1
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 28) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 507.0
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Hadrian' (guid 11) [native]; totals: 'Hadrian' (guid 11) [native] 1243.5
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Hadrian' (guid 11) [native]; totals: 'Trailbot' (guid 6) [voidspark] 4275.6, 'Thibault' (guid 27) [native] 1038.8, 'Hadrian' (guid 11) [native] 575.5
+combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 90) holder 'Hadrian' (guid 11) [native]; totals: 'Thibault' (guid 27) [native] 1072.1, 'Hadrian' (guid 11) [native] 275.1
+Bot 'Hadrian' died in the dungeon run (death 2 of the run, 0 yd from 'Hadrian') at (146.9, -0.1, -24.9) map 34; corpse recovery brings it back at full health
+Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 13 of the run
+Bot 'Kuthbert' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 14 of the run
+Bot 'Trailbot' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 15 of the run
+Bot 'Trailbot' pulling 'Rowdy Troublemaker' (entry 46375) with 3 in the pack, at (162.0, 5.8) map 34 - pull 1 of the run
+Bot 'Trailbot' died in the dungeon run (death 3 of the run, 11.877706 yd from 'Hadrian') at (160.7, 5.4, -24.9) map 34; corpse recovery brings it back at full health
+Bot 'Hadrian' wipe detection: 3 of 5 member(s) are dead on map 34, encounter=1 (Bot.Dungeon.WipeDeaths = 3) - the run holds the pull and the party stops feeding the fight (wipe 1 of the run)
+Bot 'Kuthbert' wipe disengage: 3 of 5 member(s) are dead on map 34 while an encounter is in progress - the party stops attacking instead of feeding it (0 s in the wipe, 1 of the run)
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 8694.1, 'Thibault' (guid 27) [native] 3922.9
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 98) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3924.9, 'Thibault' (guid 27) [native] 3139.2
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 102) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4947.1, 'Thibault' (guid 27) [native] 3163.0
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 9660.3, 'Thibault' (guid 27) [native] 3185.4
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 77) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 6342.6, 'Thibault' (guid 27) [native] 1447.2
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 81) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5039.2, 'Thibault' (guid 27) [native] 1390.6
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 84) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 6581.5, 'Thibault' (guid 27) [native] 3748.0
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 100) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4668.4, 'Kuthbert' (guid 24) [native] 4264.4
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 82) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 6886.0, 'Thibault' (guid 27) [native] 1333.5
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 83) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3948.9, 'Thibault' (guid 27) [native] 3482.1
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 85) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5506.1, 'Thibault' (guid 27) [native] 3941.7
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 97) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4392.1, 'Thibault' (guid 27) [native] 2998.8
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 101) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3898.4, 'Thibault' (guid 27) [native] 3109.8
+combatmetrics threat: enemy 'Lord Overheat' (entry 46264, guid 95) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 2551.8, 'Kuthbert' (guid 24) [native] 1479.6
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5914.8, 'Thibault' (guid 27) [native] 3854.8
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4723.2, 'Kuthbert' (guid 24) [native] 3920.2
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 27) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 995.7, 'Thibault' (guid 27) [native] 481.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4011.5, 'Thibault' (guid 27) [native] 3813.0
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4938.5, 'Kuthbert' (guid 24) [native] 3921.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 4858.5, 'Kuthbert' (guid 24) [native] 3998.5
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4732.7, 'Thibault' (guid 27) [native] 2804.3
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 5236.7, 'Kuthbert' (guid 24) [native] 5059.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 52) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5036.6, 'Thibault' (guid 27) [native] 4188.0
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 5471.0, 'Thibault' (guid 27) [native] 1316.9
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 6670.6, 'Thibault' (guid 27) [native] 4163.0
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 28) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 764.0, 'Thibault' (guid 27) [native] 437.6
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2950.1, 'Thibault' (guid 27) [native] 1456.1
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 3991.9, 'Thibault' (guid 27) [native] 3790.8
+combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 983.5, 'Thibault' (guid 27) [native] 481.5
+Bot 'Kuthbert' died in the dungeon run (death 4 of the run, 6.483281 yd from 'Hadrian') at (154.8, 5.1, -24.9) map 34; corpse recovery brings it back at full health
+Bot 'Thibault' died in the dungeon run (death 5 of the run, 4.5684342 yd from 'Hadrian') at (153.9, 2.7, -24.9) map 34; corpse recovery brings it back at full health

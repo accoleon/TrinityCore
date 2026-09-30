@@ -2820,6 +2820,9 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 
     // The run's own end is the metrics report's boundary too (roadmap item 221,
     // Bot.Debug.CombatMetrics): one summary per run, written exactly where the
+    // run's own summary is, before the book is dropped. The manager gates itself,
+    // so this call is one line with the key off.
+    sBotCombatMetrics->EndRun(run.Group, run.MapId, run.DungeonId, run.Pulls, run.Kills, run.Deaths, ranSeconds, why);
 
     for (std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.begin(); it != _botRun.end();)
     {
