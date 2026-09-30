@@ -19,42 +19,55 @@ INSERT INTO `bot_rotation_strategies`
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 64;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/65_holy.dsl (15 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 65;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/66_protection.dsl (12 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 66;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/70_retribution.dsl (12 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 70;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/71_arms.dsl (18 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 71;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/72_fury.dsl (16 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 72;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/73_protection.dsl (15 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 73;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/102_balance.dsl (18 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 102;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/103_feral.dsl (19 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 103;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/104_guardian.dsl (13 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 104;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/105_restoration.dsl (19 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 105;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/250_blood.dsl (12 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 250;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/251_frost.dsl (16 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 251;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/252_unholy.dsl (14 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 252;
 INSERT INTO `bot_rotation_strategies`
 
@@ -118,18 +131,23 @@ INSERT INTO `bot_rotation_strategies`
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 267;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/268_brewmaster.dsl (12 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 268;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/269_windwalker.dsl (17 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 269;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/270_mistweaver.dsl (14 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 270;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/577_havoc.dsl (16 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 577;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/581_vengeance.dsl (13 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 581;
 INSERT INTO `bot_rotation_strategies`
 
@@ -149,9 +167,11 @@ INSERT INTO `bot_rotation_strategies`
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 1480;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/100001_warrior_baseline.dsl (5 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100001;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/100002_paladin_baseline.dsl (3 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100002;
 INSERT INTO `bot_rotation_strategies`
 
@@ -167,6 +187,7 @@ INSERT INTO `bot_rotation_strategies`
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100005;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/100006_death_knight_baseline.dsl (5 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100006;
 INSERT INTO `bot_rotation_strategies`
 
@@ -182,9 +203,11 @@ INSERT INTO `bot_rotation_strategies`
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100009;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/100010_monk_baseline.dsl (3 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100010;
 INSERT INTO `bot_rotation_strategies`
 
+-- bot_rotations_dsl/native/100011_druid_baseline.dsl (5 rules)
 DELETE FROM `bot_rotation_strategies` WHERE `name` = 'native' AND `spec_id` = 100011;
 INSERT INTO `bot_rotation_strategies`
 
