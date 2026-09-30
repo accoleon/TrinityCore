@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_ROTATION_MGR_H
 #define TRINITYCORE_BOT_ROTATION_MGR_H
 
+#include "BotRotationDsl.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Optional.h"
@@ -76,8 +77,16 @@ struct BotStrategy
     std::string Name;
     BotStrategyPolicy Policy;
     std::map<uint32, std::vector<BotRotationStep>> StepsBySpec;
+    /// Roadmap item 267: the spec's ladder as **text** (`bot_rotation_strategies.ladder`), parsed
+    std::map<uint32, BotRotationDsl::Program> DslBySpec;
 
     bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
+
+    BotRotationDsl::Program const* DslFor(uint32 specId) const
+    {
+        auto const itr = DslBySpec.find(specId);
+        return itr == DslBySpec.end() ? nullptr : &itr->second;
+    }
 };
 
 /// Server-side ability rotation for bots (M4).
@@ -89,6 +98,7 @@ struct BotStrategy
 /// The engine is ticked from `BotAI::UpdateAI` (the normal
 /// `Player::Update()` -> `Unit::AIUpdateTick()` path) for every bot, whatever
 /// its goal, so any bot that ends up in combat fights with its abilities.
+class TC_GAME_API BotRotationMgr : private BotRotationDsl::TargetSource
 {
 public:
     /// baseline rotation (one per class: `BASELINE_SPEC_BASE + class`). Real
@@ -344,6 +354,19 @@ public:
 private:
     BotRotationMgr() = default;
     ~BotRotationMgr() = default;
+
+    // --- the DSL's engine facts (roadmap item 267, `BotRotationDsl::TargetSource`) -----------
+    //
+    // One resolver for both ladder kinds: a pointer-shaped DSL gate asks here, and so does the
+    // row-based walker's `switch (targetType)`, so a `lowest_ally` rule and a `lowest_ally` row
+    // cannot pick different members.
+    Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct = 100) const override;
+    uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const override;
+    void CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const override;
+
+    /// Play one DSL ladder: the first rule whose guard is true and whose action resolves acts, and
+    /// the tick ends with it (roadmap item 267). `false` when no rule acted.
+    bool RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug);
 
     /// Persist a bot's rotation override (spec + strategy; the row is the one
     /// override interface, roadmap item 221).

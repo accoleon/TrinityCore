@@ -951,6 +951,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // overrule this, take the `Bot.Assist.*` config key" - so the config keeps
     // meaning what the conf documents and a strategy overrides it only where it
     // decided to.
+    // Roadmap item 267: the strategy rows carry the ladder itself (DSL text). One row per
+    // (strategy, spec); `spec_id = 0` is the strategy's policy row (and its "any" ladder).
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);

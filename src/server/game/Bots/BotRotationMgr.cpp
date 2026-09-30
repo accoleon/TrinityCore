@@ -88,6 +88,12 @@ namespace
     // change, not per tick.
     constexpr uint32 BOT_RESURRECT_RESCAN_MS = 60000;
 
+    // Roadmap item 267 (the DSL): the two radii the grammar's own gate vocabulary names - the
+    // family's `lowest_hp_on_map(map_id, unknown, x, y, z, 45)` reach (the target of `Intervene`,
+    // and of the Rallying Cry guard) and the head of its `nearby_enemies` set.
+    constexpr float BOT_DSL_ALLY_RANGE = 45.0f;
+    constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
+
     // Whether the spell is one of the two the core answers with a resurrection
     // *request*: `Spell::EffectResurrect` (`SPELL_EFFECT_RESURRECT`) and
     // `Spell::EffectResurrectWithAura` (`SPELL_EFFECT_RESURRECT_WITH_AURA`). The
@@ -376,6 +382,1210 @@ namespace
 
 }
 
+// ---------------------------------------------------------------------------------------------
+// Roadmap item 267: the rotation DSL - the parser, the gate table and the evaluator.
+//
+// The ladder of a `bot_rotation_strategies` row is text (grammar:
+// `tools/voidspark-compiler/dslcheck.py`, the reference parser; gate vocabulary:
+// `tools/voidspark-compiler/aplmap.py`'s `GATES`). Everything below is read once per ladder at
+// load and evaluated per rotation tick: no per-strategy C++ class, no re-parsing, and the engine
+// facts the gates read are the ones the row-based ladders read (`TargetSource` is implemented by
+// `BotRotationMgr` with the same helpers the per-tick loop uses).
+//
+// A ladder is all-or-nothing: every rule line must parse and every gate/symbol name must have an
+// engine predicate here, or the loader refuses the ladder and names the line (see `Load`). A gate
+// *absent* from this table is therefore engine surface to add - never a silently false rule.
+// ---------------------------------------------------------------------------------------------
+namespace BotRotationDsl
+{
+    // The comparison operators, in the grammar's precedence shape (`dslcheck.py`: `cmp := add
+    // ( ('<='|'>='|'<'|'>'|'=='|'!=') add )?`).
+    enum : uint32 { OpLt = 0, OpLe, OpGt, OpGe, OpEq, OpNe };
+
+    // One id per gate name. The names are `aplmap.py`'s `GATES` plus the gates the mapper derives
+    // from the family's pointer fields (`victim_hp`, `lowest_hp_on_map_hp`, ...) and the element
+    // fields of a quantifier (`hp`, `max_hp`, ...).
+    enum GateId : uint32
+    {
+        G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HasPet, G_SelfDispellable, G_MapId,
+        G_AoePreference, G_Role, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
+        G_SelfPosX, G_SelfPosY, G_SelfPosZ,
+        G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_HasAura, G_AuraStacks, G_FindAura,
+        G_HasMechanic, G_BuffsOnSelf,
+        G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
+        G_AttackerMaxHp, G_EnemyWithoutMyAura,
+        G_Victim, G_VictimInfo, G_VictimHp, G_VictimMaxHp, G_TargetDispellable,
+        G_InterruptibleCaster, G_KickTarget, G_UntauntedEnemy,
+        G_GroupTank, G_GroupMembers, G_GroupLowestHpPct, G_LowestHpOnMap, G_LowestHpOnMapOnline,
+        G_LowestHpOnMapHp, G_LowestHpOnMapMaxHp, G_LowestHpOnMapHpPct, G_LowestHpOnMapGuid,
+        G_DeadMember, G_DeadMemberPriority, G_DispelCandidate, G_LowestManaCaster,
+        G_InBattleground, G_InArena, G_UnderPlayerAttack,
+        // The gates `native`'s ladders carry (roadmap item 266's emitter): the engine's old
+        // *derived* defaults written out explicitly, the level gate, and the target-side readings.
+        // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
+        G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
+        G_ElemRemainingMs, G_ElemDurationMs
+    };
+
+
+    // The gate vocabulary. `aplmap.py`'s `GATES` table declares 51 of these names; the rest are
+    // the field-derived names the mapper emits (`victim_hp`/`victim_max_hp` off `victim_info`,
+    // `lowest_hp_on_map_hp`/`_max_hp`/`_hp_pct`/`_guid`/`_online` off its own call, `kick_target`,
+    // `dead_member_priority`, `dispel_candidate`) and the quantifier element fields.
+    constexpr GateInfo GATES[] =
+    {
+        { "in_combat",               G_InCombat,             false },
+        { "is_alive",                G_IsAlive,              false },
+        { "self_hp_pct",             G_SelfHpPct,            false },
+        { "is_moving",               G_IsMoving,             false },
+        { "has_pet",                 G_HasPet,               false },
+        { "self_dispellable",        G_SelfDispellable,      false },
+        { "map_id",                  G_MapId,                false },
+        { "aoe_preference",          G_AoePreference,        false },
+        { "role",                    G_Role,                 false },
+        { "can_cast_while_moving",   G_CanCastWhileMoving,   false },
+        { "last_cast_spell_id",      G_LastCastSpellId,      false },
+        { "self_guid",               G_SelfGuid,             false },
+        { "self_pos_x",              G_SelfPosX,             false },
+        { "self_pos_y",              G_SelfPosY,             false },
+        { "self_pos_z",              G_SelfPosZ,             false },
+        { "power",                   G_Power,                false },
+        { "power_pct",               G_PowerPct,             false },
+        { "max_power",               G_MaxPower,             false },
+        { "buffs_on_self",           G_BuffsOnSelf,          false },
+        { "enemies_within",          G_EnemiesWithin,        false },
+        { "attackers",               G_Attackers,            false },
+        { "fightable_attackers",     G_FightableAttackers,   false },
+        { "alive_nearby_enemies",    G_AliveNearbyEnemies,   false },
+        { "alive_attackers",         G_AliveAttackers,       false },
+        { "attacker_max_hp",         G_AttackerMaxHp,        false },
+        { "victim",                  G_Victim,               false },
+        { "victim_info",             G_VictimInfo,           false },
+        { "victim_hp",               G_VictimHp,             false },
+        { "victim_max_hp",           G_VictimMaxHp,          false },
+        { "target_dispellable",      G_TargetDispellable,    false },
+        { "interruptible_caster",    G_InterruptibleCaster,  false },
+        { "kick_target",             G_KickTarget,           false },
+        { "untaunted_enemy",         G_UntauntedEnemy,       false },
+        { "group_tank",              G_GroupTank,            false },
+        { "group_members",           G_GroupMembers,         false },
+        { "group_lowest_hp_pct",     G_GroupLowestHpPct,     false },
+        { "lowest_hp_on_map",        G_LowestHpOnMap,        false },
+        { "lowest_hp_on_map_online", G_LowestHpOnMapOnline,  false },
+        { "lowest_hp_on_map_hp",     G_LowestHpOnMapHp,      false },
+        { "lowest_hp_on_map_max_hp", G_LowestHpOnMapMaxHp,   false },
+        { "lowest_hp_on_map_hp_pct", G_LowestHpOnMapHpPct,   false },
+        { "lowest_hp_on_map_guid",   G_LowestHpOnMapGuid,    false },
+        { "dead_member",             G_DeadMember,           false },
+        { "dead_member_priority",    G_DeadMemberPriority,   false },
+        { "dispel_candidate",        G_DispelCandidate,      false },
+        { "lowest_mana_caster",      G_LowestManaCaster,     false },
+        { "in_battleground",         G_InBattleground,       false },
+        { "in_arena",                G_InArena,              false },
+        { "under_player_attack",     G_UnderPlayerAttack,    false },
+        { "self_level",              G_SelfLevel,            false },
+        { "self_power",              G_SelfPower,            false },
+        { "target_hp_pct",           G_TargetHpPct,          false },
+        { "target_enemies_within",   G_TargetEnemiesWithin,  false },
+        { "hp",                      G_ElemHp,               true  },
+        { "max_hp",                  G_ElemMaxHp,            true  },
+        { "hp_pct",                  G_ElemHpPct,            true  },
+        { "guid",                    G_ElemGuid,             true  },
+        { "alive",                   G_ElemAlive,            true  },
+        { "spell_id",                G_ElemSpellId,          true  },
+        { "stacks",                  G_ElemStacks,           true  },
+        { "remaining_ms",            G_ElemRemainingMs,      true  },
+        { "duration_ms",             G_ElemDurationMs,       true  }
+    };
+
+    // The enum constants a bare name may be: the family's globals plus the inner-enum values its
+    // own vocabulary compares against. `unknown` is the family's "no such thing" rank (the second
+    // argument of `lowest_hp_on_map(map_id, unknown, ...)`); `tank`/`healer`/`damage` are the
+    // three values `role` answers with (their numbers are the family's own role order, spelled
+    // here once: 1 tank, 2 healer, 3 damage).
+    struct SymbolInfo { char const* Name; int64 Value; };
+    constexpr SymbolInfo SYMBOLS[] =
+    {
+        { "true", 1 }, { "false", 0 }, { "unknown", 0 }, { "none", 0 }, { "self", 0 },
+        { "tank", 1 }, { "healer", 2 }, { "damage", 3 }, { "dps", 3 },
+        { "POWER_MANA", 0 }, { "POWER_RAGE", 1 }, { "POWER_FOCUS", 2 }, { "POWER_ENERGY", 3 },
+        { "POWER_COMBO_POINTS", 4 }, { "POWER_RUNES", 5 }, { "POWER_RUNIC_POWER", 6 },
+        { "POWER_SOUL_SHARDS", 7 }, { "POWER_LUNAR_POWER", 8 }, { "POWER_HOLY_POWER", 9 },
+        { "POWER_ALTERNATE", 10 }, { "POWER_MAELSTROM", 11 }, { "POWER_CHI", 12 },
+        { "POWER_INSANITY", 13 }, { "POWER_ARCANE_CHARGES", 16 }, { "POWER_FURY", 17 },
+        { "POWER_PAIN", 18 }, { "POWER_ESSENCE", 19 }
+    };
+
+    // The aggregate sets (`any(<set>, <expr>)`): the family's loop shapes.
+    struct SetInfo { char const* Name; Set Id; };
+    constexpr SetInfo SETS[] =
+    {
+        { "attackers",              Set::Attackers },
+        { "alive_attackers",        Set::AliveAttackers },
+        { "fightable_attackers",    Set::FightableAttackers },
+        { "alive_nearby_enemies",   Set::AliveNearbyEnemies },
+        { "nearby_enemies",         Set::AliveNearbyEnemies },
+        { "own_auras",              Set::OwnAuras },
+        { "target_auras",           Set::TargetAuras }
+    };
+
+    // The grammar's action targets (`dslcheck.py`'s `TARGETS`).
+    struct TargetInfo { char const* Name; TargetKind Kind; };
+    constexpr TargetInfo TARGET_TABLE[] =
+    {
+        { "victim",          TargetKind::Victim },
+        { "current_target",  TargetKind::CurrentTarget },
+        { "untaunted",       TargetKind::Untaunted },
+        { "interruptible",   TargetKind::Interruptible },
+        { "kick",            TargetKind::Kick },
+        { "lowest_ally",     TargetKind::LowestAlly },
+        { "lowest_mana_ally", TargetKind::LowestManaAlly },
+        { "group_tank",      TargetKind::GroupTank },
+        { "attacker",        TargetKind::Attacker },
+        { "nearby_enemy",    TargetKind::NearbyEnemy },
+        { "self",            TargetKind::Self },
+        { "focus",           TargetKind::Focus },
+        { "party_member",    TargetKind::PartyMember }
+    };
+
+    Unit* Context::UnitFor(TargetKind kind) const
+    {
+        // The `party_member` selection depends on the rule's own band, so it is asked fresh per
+        // rule (it is the same group scan the row-based walker makes per tick).
+        if (kind == TargetKind::PartyMember)
+            return Source.UnitFor(Bot, Victim, kind, HealBandPct);
+
+        size_t const idx = size_t(kind);
+        if (idx >= CACHE_SLOTS)
+            return Source.UnitFor(Bot, Victim, kind);
+
+        if (!_asked[idx])
+        {
+            _asked[idx] = true;
+            _units[idx] = Source.UnitFor(Bot, Victim, kind);
+        }
+
+        return _units[idx];
+    }
+
+    void Program::CollectSpellIds(std::vector<uint32>& out) const
+    {
+        for (Rule const& rule : _rules)
+            if (rule.Action.Kind != ActionKind::StartAttack && rule.Action.SpellId)
+                out.push_back(rule.Action.SpellId);
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // The parser: `dslcheck.py`'s productions, token for token.
+    // -----------------------------------------------------------------------------------------
+    namespace
+    {
+        struct ParseError { std::string What; };
+
+        struct Token
+        {
+            enum class Kind : uint8 { Name, Num, Arrow, Question, Colon, Op, Punct, End };
+            Kind Type = Kind::End;
+            std::string Text;
+            int64 Number = 0;
+        };
+
+        bool IsNameStart(char c) { return std::isalpha(static_cast<unsigned char>(c)) || c == '_'; }
+        bool IsNameChar(char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; }
+        bool IsDigit(char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; }
+
+        class Parser
+        {
+        public:
+            explicit Parser(Program& out) : _out(out) { }
+
+            /// Parse one rule line into \a _out. Throws ParseError.
+            void ParseLine(std::string_view line, uint32 lineNumber)
+            {
+                Tokenize(line);
+                _index = 0;
+
+                Expect("when");
+                Expr const* const guard = ParseExpr();
+                Expect("->");
+                Action action = ParseAction();
+                if (!AtEnd())
+                    throw ParseError{ Trinity::StringFormat("trailing token '{}' after the action", Current().Text) };
+
+                Rule rule;
+                rule.Guard = guard;
+                rule.Action = std::move(action);
+                rule.Line = lineNumber;
+                _out.AddRule(std::move(rule));
+            }
+
+        private:
+            Token const& Current() const { return _tokens[std::min(_index, _tokens.size() - 1)]; }
+            bool AtEnd() const { return _index >= _tokens.size() || Current().Type == Token::Kind::End; }
+
+            void Expect(char const* text)
+            {
+                if (AtEnd() || Current().Text != text)
+                    throw ParseError{ Trinity::StringFormat("expected '{}', got '{}'", text,
+                        AtEnd() ? "<end of rule>" : Current().Text) };
+                ++_index;
+            }
+
+            void Tokenize(std::string_view line)
+            {
+                _tokens.clear();
+                size_t i = 0;
+                while (i < line.size())
+                {
+                    char const c = line[i];
+                    if (std::isspace(static_cast<unsigned char>(c)))
+                    {
+                        ++i;
+                        continue;
+                    }
+
+                    if (c == '-')
+                    {
+                        if (i + 1 < line.size() && line[i + 1] == '>')
+                        {
+                            _tokens.push_back({ Token::Kind::Arrow, "->", 0 });
+                            i += 2;
+                            continue;
+                        }
+                        _tokens.push_back({ Token::Kind::Op, "-", 0 });
+                        ++i;
+                        continue;
+                    }
+                    if (c == '?') { _tokens.push_back({ Token::Kind::Question, "?", 0 }); ++i; continue; }
+                    if (c == ':') { _tokens.push_back({ Token::Kind::Colon, ":", 0 }); ++i; continue; }
+                    if (c == '(' || c == ')' || c == ',')
+                    {
+                        _tokens.push_back({ Token::Kind::Punct, std::string(1, c), 0 });
+                        ++i;
+                        continue;
+                    }
+                    if (c == '<' || c == '>' || c == '=' || c == '!')
+                    {
+                        std::string op(1, c);
+                        if (i + 1 < line.size() && line[i + 1] == '=')
+                        {
+                            op.push_back('=');
+                            i += 2;
+                        }
+                        else
+                        {
+                            if (c == '=')
+                                throw ParseError{ "unexpected '=' (the comparison operators are ==, !=, <, <=, >, >=)" };
+                            ++i;
+                        }
+                        _tokens.push_back({ Token::Kind::Op, op, 0 });
+                        continue;
+                    }
+                    if (c == '+' || c == '*') { _tokens.push_back({ Token::Kind::Op, std::string(1, c), 0 }); ++i; continue; }
+                    if (c == '/') { _tokens.push_back({ Token::Kind::Op, "/", 0 }); ++i; continue; }
+                    if (IsDigit(c))
+                    {
+                        size_t const begin = i;
+                        while (i < line.size() && IsDigit(line[i]))
+                            ++i;
+                        int64 const value = std::strtoll(std::string(line.substr(begin, i - begin)).c_str(), nullptr, 10);
+                        _tokens.push_back({ Token::Kind::Num, std::string(line.substr(begin, i - begin)), value });
+                        continue;
+                    }
+                    if (IsNameStart(c))
+                    {
+                        size_t const begin = i;
+                        while (i < line.size() && IsNameChar(line[i]))
+                            ++i;
+                        _tokens.push_back({ Token::Kind::Name, std::string(line.substr(begin, i - begin)), 0 });
+                        continue;
+                    }
+
+                    throw ParseError{ Trinity::StringFormat("no token at offset {}: '{}'", i, line.substr(i, 24)) };
+                }
+
+                _tokens.push_back({ Token::Kind::End, "", 0 });
+            }
+
+            // expr := ternary
+            Expr const* ParseExpr()
+            {
+                Expr const* node = ParseOr();
+                if (!AtEnd() && Current().Type == Token::Kind::Question)
+                {
+                    ++_index;
+                    Expr const* const yes = ParseExpr();
+                    if (AtEnd() || Current().Type != Token::Kind::Colon)
+                        throw ParseError{ Trinity::StringFormat("expected ':', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+                    Expr const* const no = ParseExpr();
+                    Expr expr;
+                    expr.Type = Expr::Kind::Ternary;
+                    expr.Args = { node, yes, no };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseOr()
+            {
+                Expr const* node = ParseAnd();
+                while (!AtEnd() && Current().Text == "or")
+                {
+                    ++_index;
+                    Expr expr;
+                    expr.Type = Expr::Kind::Or;
+                    expr.Args = { node, ParseAnd() };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseAnd()
+            {
+                Expr const* node = ParseNot();
+                while (!AtEnd() && Current().Text == "and")
+                {
+                    ++_index;
+                    Expr expr;
+                    expr.Type = Expr::Kind::And;
+                    expr.Args = { node, ParseNot() };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseNot()
+            {
+                if (!AtEnd() && Current().Text == "not")
+                {
+                    ++_index;
+                    Expr expr;
+                    expr.Type = Expr::Kind::Not;
+                    expr.Args = { ParseNot() };
+                    return _out.Alloc(std::move(expr));
+                }
+
+                return ParseComparison();
+            }
+
+            Expr const* ParseComparison()
+            {
+                Expr const* node = ParseSum();
+                while (!AtEnd() && Current().Type == Token::Kind::Op)
+                {
+                    uint32 op = 0;
+                    if (!ComparisonOp(Current().Text, op))
+                        break;
+                    ++_index;
+                    Expr expr;
+                    expr.Type = Expr::Kind::Cmp;
+                    expr.Op = op;
+                    expr.Args = { node, ParseSum() };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseSum()
+            {
+                Expr const* node = ParseProduct();
+                while (!AtEnd() && Current().Type == Token::Kind::Op
+                    && (Current().Text == "+" || Current().Text == "-"))
+                {
+                    bool const add = Current().Text == "+";
+                    ++_index;
+                    Expr expr;
+                    expr.Type = add ? Expr::Kind::Add : Expr::Kind::Sub;
+                    expr.Args = { node, ParseProduct() };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseProduct()
+            {
+                Expr const* node = ParseAtom();
+                while (!AtEnd() && Current().Type == Token::Kind::Op
+                    && (Current().Text == "*" || Current().Text == "/"))
+                {
+                    bool const mul = Current().Text == "*";
+                    ++_index;
+                    Expr expr;
+                    expr.Type = mul ? Expr::Kind::Mul : Expr::Kind::Div;
+                    expr.Args = { node, ParseAtom() };
+                    node = _out.Alloc(std::move(expr));
+                }
+                return node;
+            }
+
+            Expr const* ParseAtom()
+            {
+                if (AtEnd())
+                    throw ParseError{ "unexpected end of rule in an expression" };
+
+                if (Current().Type == Token::Kind::Punct && Current().Text == "(")
+                {
+                    ++_index;
+                    Expr const* const inner = ParseExpr();
+                    if (AtEnd() || Current().Text != ")")
+                        throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+                    return inner;
+                }
+
+                if (Current().Type == Token::Kind::Num)
+                {
+                    Expr expr;
+                    expr.Type = Expr::Kind::Number;
+                    expr.Number = Current().Number;
+                    ++_index;
+                    return _out.Alloc(std::move(expr));
+                }
+
+                if (Current().Type != Token::Kind::Name)
+                    throw ParseError{ Trinity::StringFormat("unexpected '{}' in an expression", Current().Text) };
+
+                std::string const name = Current().Text;
+                ++_index;
+
+                bool const called = !AtEnd() && Current().Type == Token::Kind::Punct && Current().Text == "(";
+
+                // any(<set>, <expr>) / count(<set>, <expr>)
+                if (called && (name == "any" || name == "count"))
+                {
+                    ++_index;   // '('
+                    if (AtEnd() || Current().Type != Token::Kind::Name)
+                        throw ParseError{ Trinity::StringFormat("'{}'() needs a set name, got '{}'", name,
+                            AtEnd() ? "<end of rule>" : Current().Text) };
+
+                    uint32 set = 0;
+                    if (!SetNamed(Current().Text, set))
+                        throw ParseError{ Trinity::StringFormat("unknown set '{}'", Current().Text) };
+                    ++_index;
+
+                    if (AtEnd() || Current().Text != ",")
+                        throw ParseError{ Trinity::StringFormat("'{}'() needs ',' after its set, got '{}'", name,
+                            AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+
+                    Expr const* const element = ParseExpr();
+                    if (AtEnd() || Current().Text != ")")
+                        throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+
+                    Expr setExpr;
+                    setExpr.Type = Expr::Kind::Number;
+                    setExpr.Number = set;
+
+                    Expr expr;
+                    expr.Type = name == "any" ? Expr::Kind::Any : Expr::Kind::Count;
+                    expr.Args = { _out.Alloc(std::move(setExpr)), element };
+                    return _out.Alloc(std::move(expr));
+                }
+
+                // A name that is no gate at all: an enum constant (`unknown`, `tank`) when it is
+                // bare, engine surface to add when it is called - refused by name, never read as
+                // false (`dslcheck.py` is permissive about names, this evaluator is not).
+                GateInfo const* const gateInfo = GateNamed(name);
+                if (!gateInfo)
+                {
+                    if (called)
+                        throw ParseError{ Trinity::StringFormat("unknown gate '{}' (engine surface to add)", name) };
+
+                    Expr symbol;
+                    symbol.Type = Expr::Kind::Symbol;
+                    symbol.Number = LookupSymbol(name);
+                    return _out.Alloc(std::move(symbol));
+                }
+
+                Expr expr;
+                expr.Type = Expr::Kind::Gate;
+                expr.Gate = uint32(gateInfo->Id);
+                if (called)
+                {
+                    ++_index;   // '('
+                    if (!AtEnd() && Current().Text != ")")
+                    {
+                        expr.Args.push_back(ParseExpr());
+                        while (!AtEnd() && Current().Text == ",")
+                        {
+                            ++_index;
+                            expr.Args.push_back(ParseExpr());
+                        }
+                    }
+                    if (AtEnd() || Current().Text != ")")
+                        throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+                }
+
+                return _out.Alloc(std::move(expr));
+            }
+
+            Action ParseAction()
+            {
+                if (AtEnd() || Current().Type != Token::Kind::Name)
+                    throw ParseError{ Trinity::StringFormat("expected an action, got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+
+                std::string const verb = Current().Text;
+                ++_index;
+
+                Action action;
+                if (verb == "start_attack")
+                {
+                    action.Kind = ActionKind::StartAttack;
+                    action.Chain.push_back(ParseTarget());
+                    while (!AtEnd() && Current().Text == "else")
+                    {
+                        ++_index;
+                        action.Chain.push_back(ParseTarget());
+                    }
+                    return action;
+                }
+
+                if (verb == "cast")         action.Kind = ActionKind::Cast;
+                else if (verb == "pet_cast") action.Kind = ActionKind::PetCast;
+                else if (verb == "cast_at")  action.Kind = ActionKind::CastAt;
+                else
+                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at or start_attack)", verb) };
+
+
+                if (action.Kind == ActionKind::CastAt)
+                {
+                    Expect("at");
+                    action.Target = ParseTarget();
+                    return action;
+                }
+
+                if (!AtEnd())
+                    action.Target = ParseTarget();
+
+                return action;
+            }
+
+            TargetKind ParseTarget()
+            {
+                if (AtEnd() || Current().Type != Token::Kind::Name)
+                    throw ParseError{ Trinity::StringFormat("expected a target, got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+
+                std::string const name = Current().Text;
+                for (TargetInfo const& info : TARGET_TABLE)
+                {
+                    if (name == info.Name)
+                    {
+                        ++_index;
+                        return info.Kind;
+                    }
+                }
+
+                throw ParseError{ Trinity::StringFormat("unknown target '{}'", name) };
+            }
+
+            static bool ComparisonOp(std::string const& text, uint32& op)
+            {
+                if (text == "<")  { op = OpLt; return true; }
+                if (text == "<=") { op = OpLe; return true; }
+                if (text == ">")  { op = OpGt; return true; }
+                if (text == ">=") { op = OpGe; return true; }
+                if (text == "==") { op = OpEq; return true; }
+                if (text == "!=") { op = OpNe; return true; }
+                return false;
+            }
+
+            static GateInfo const* GateNamed(std::string const& name)
+            {
+                for (GateInfo const& info : GATES)
+                    if (name == info.Name)
+                        return &info;
+                return nullptr;
+            }
+
+            static SymbolInfo const* SymbolNamed(std::string const& name)
+            {
+                for (SymbolInfo const& info : SYMBOLS)
+                    if (name == info.Name)
+                        return &info;
+                return nullptr;
+            }
+
+            static int64 LookupSymbol(std::string const& name)
+            {
+                if (SymbolInfo const* const info = SymbolNamed(name))
+                    return info->Value;
+
+                throw ParseError{ Trinity::StringFormat("unknown symbol '{}'", name) };
+            }
+
+            static bool SetNamed(std::string const& name, uint32& set)
+            {
+                for (SetInfo const& info : SETS)
+                {
+                    if (name == info.Name)
+                    {
+                        set = uint32(info.Id);
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            std::vector<Token> _tokens;
+            size_t _index = 0;
+            Program& _out;
+        };
+    }
+
+    bool Parse(std::string_view text, Program& out, std::string& error)
+    {
+        Program program;
+        Parser parser(program);
+
+        uint32 lineNumber = 0;
+        std::string textCopy(text);
+        std::string line;
+        std::istringstream stream(textCopy);
+        while (std::getline(stream, line))
+        {
+            ++lineNumber;
+
+            std::string::size_type const begin = line.find_first_not_of(" \t\r\n");
+            if (begin == std::string::npos)
+                continue;
+            std::string::size_type const end = line.find_last_not_of(" \t\r\n");
+            std::string const trimmed = line.substr(begin, end - begin + 1);
+            if (trimmed[0] == '#')
+                continue;
+
+            // Every rule's line number is stamped into the tree, so a refused ladder, a run-time
+            // skip and the SQL row all name the same line.
+            try
+            {
+                parser.ParseLine(trimmed, lineNumber);
+            }
+            catch (ParseError const& parseError)
+            {
+                error = Trinity::StringFormat("line {}: {}", lineNumber, parseError.What);
+                return false;
+            }
+        }
+
+        out = std::move(program);
+        return true;
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // The evaluator.
+    // -----------------------------------------------------------------------------------------
+    namespace
+    {
+        struct Value
+        {
+            enum class Kind : uint8 { Number, Unit, Aura };
+
+            Kind Type = Kind::Number;
+            int64 Number = 0;
+            Unit* UnitPtr = nullptr;
+            Aura* AuraPtr = nullptr;
+
+            bool Truthy() const
+            {
+                if (Type == Kind::Number)
+                    return Number != 0;
+                if (Type == Kind::Unit)
+                    return UnitPtr != nullptr;
+                return AuraPtr != nullptr;
+            }
+
+            int64 Int() const
+            {
+                if (Type == Kind::Number)
+                    return Number;
+                if (Type == Kind::Unit)
+                    return UnitPtr ? int64(UnitPtr->GetGUID().GetRawValue(0)) : 0;
+                return 0;
+            }
+
+            static Value Num(int64 value) { Value value_; value_.Number = value; return value_; }
+            static Value Unit_(Unit* unit) { Value value; value.Type = Kind::Unit; value.UnitPtr = unit; return value; }
+        };
+
+        Value Evaluate(Expr const& node, Context& ctx, Element const* element);
+
+        int64 EvalNumber(Expr const& node, Context& ctx, Element const* element)
+        {
+            return Evaluate(node, ctx, element).Int();
+        }
+
+        bool EvalTruth(Expr const& node, Context& ctx, Element const* element)
+        {
+            return Evaluate(node, ctx, element).Truthy();
+        }
+
+        Powers PowerArg(Expr const& node, Context& ctx, Element const* element)
+        {
+            if (node.Args.empty())
+                return ctx.Bot->GetPowerType();
+
+            Powers const power = Powers(EvalNumber(*node.Args[0], ctx, element));
+            if (power < POWER_MANA || power >= MAX_POWERS)
+                return ctx.Bot->GetPowerType();
+            return power;
+        }
+
+        Aura* FindAura(Unit* unit, uint32 spellId)
+        {
+            return unit ? unit->GetAura(spellId) : nullptr;
+        }
+
+        bool AnyAuraWith(Unit* unit, uint32 spellId)
+        {
+            return FindAura(unit, spellId) != nullptr;
+        }
+
+        bool HasDispellableDebuff(Unit* unit)
+        {
+            if (!unit)
+                return false;
+
+            for (auto const& entry : unit->GetAppliedAuras())
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (info && !info->IsPositive() && info->Dispel != DISPEL_NONE)
+                    return true;
+            }
+
+            return false;
+        }
+
+        bool HasMechanic(Unit* unit, uint32 mechanic)
+        {
+            if (!unit)
+                return false;
+
+            for (auto const& entry : unit->GetAppliedAuras())
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (!info)
+                    continue;
+
+                for (SpellEffectInfo const& effect : info->GetEffects())
+                    if (effect.IsEffect() && uint32(effect.Mechanic) == mechanic)
+                        return true;
+            }
+
+            return false;
+        }
+
+        /// The element a quantifier's expression is evaluated against: its unit fields, or its
+        /// aura's (`spell_id`, `stacks`, `remaining_ms`, `duration_ms`).
+        Value ElementField(GateId gate, Element const& element)
+        {
+            Unit* const unit = element.Unit;
+            Aura* const aura = element.Aura;
+
+            switch (gate)
+            {
+                case G_ElemHp:           return Value::Num(unit ? int64(unit->GetHealth()) : 0);
+                case G_ElemMaxHp:        return Value::Num(unit ? int64(unit->GetMaxHealth()) : 0);
+                case G_ElemHpPct:        return Value::Num(unit ? int64(unit->GetHealthPct()) : 0);
+                case G_ElemGuid:         return Value::Num(unit ? int64(unit->GetGUID().GetRawValue(0)) : 0);
+                case G_ElemAlive:        return Value::Num(unit && unit->IsAlive() ? 1 : 0);
+                case G_ElemSpellId:      return Value::Num(aura ? int64(aura->GetId()) : 0);
+                case G_ElemStacks:       return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
+                case G_ElemRemainingMs:  return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
+                default:                 return Value::Num(0);
+            }
+        }
+
+        /// One gate. The mapping of each name onto an engine fact is the table above; the pointer
+        /// gates ask the manager (`TargetSource`), so both ladder kinds read the same scan.
+        Value GateValue(GateId gate, Expr const& node, Context& ctx, Element const* element)
+        {
+            Player* const bot = ctx.Bot;
+            Unit* const victim = ctx.Victim;
+            // The `target_*` gates read the rule's own target, falling back to the victim when the
+            // action named none - the row walker's `gateTarget` rule, unchanged.
+            Unit* const stepTarget = ctx.StepTarget ? ctx.StepTarget : victim;
+
+            switch (gate)
+            {
+                case G_InCombat:            return Value::Num(bot->IsInCombat() ? 1 : 0);
+                case G_IsAlive:             return Value::Num(bot->IsAlive() ? 1 : 0);
+                case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
+                case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
+                case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
+                case G_SelfDispellable:     return Value::Num(HasDispellableDebuff(bot) ? 1 : 0);
+                case G_MapId:               return Value::Num(int64(bot->GetMapId()));
+                case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", false) ? 1 : 0);
+                case G_Role:
+                {
+                    // The family's own role order: 1 tank, 2 healer, 3 damage.
+                    if (sBotLfgMgr->IsPartyTank(bot))
+                        return Value::Num(1);
+                    if (sBotRotationMgr->IsPartyHealer(bot))
+                        return Value::Num(2);
+                    return Value::Num(3);
+                }
+                case G_CanCastWhileMoving:
+                {
+                    // This fork's spell attributes carry no "castable while moving" flag (the
+                    // engine answers it through the spell's own cast time and channel state), so
+                    // the gate reads the same fact the cast machinery does: nothing is being cast,
+                    // or what is being cast is instant/channeled and so does not root the bot.
+                    if (!bot->HasUnitState(UNIT_STATE_CASTING))
+                        return Value::Num(1);
+
+                    for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+                    {
+                        Spell* const spell = bot->GetCurrentSpell(CurrentSpellTypes(i));
+                        if (spell && spell->m_spellInfo
+                            && (spell->GetCastTime() <= 0 || spell->m_spellInfo->IsChanneled()))
+                            return Value::Num(1);
+                    }
+                    return Value::Num(0);
+                }
+                case G_LastCastSpellId:
+                {
+                    for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+                    {
+                        Spell* const spell = bot->GetCurrentSpell(CurrentSpellTypes(i));
+                        if (spell && spell->m_spellInfo)
+                            return Value::Num(int64(spell->m_spellInfo->Id));
+                    }
+                    return Value::Num(0);
+                }
+                case G_SelfGuid:            return Value::Num(int64(bot->GetGUID().GetRawValue(0)));
+                case G_SelfPosX:            return Value::Num(int64(bot->GetPositionX()));
+                case G_SelfPosY:            return Value::Num(int64(bot->GetPositionY()));
+                case G_SelfPosZ:            return Value::Num(int64(bot->GetPositionZ()));
+                case G_Power:               return Value::Num(bot->GetPower(PowerArg(node, ctx, element)));
+                case G_PowerPct:            return Value::Num(int64(bot->GetPowerPct(PowerArg(node, ctx, element))));
+                case G_MaxPower:            return Value::Num(bot->GetMaxPower(PowerArg(node, ctx, element)));
+                case G_Knows:               return Value::Num(node.Args.empty() ? 0 : (bot->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_Ready:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    if (!info)
+                        return Value::Num(0);
+
+                    SpellHistory* const history = bot->GetSpellHistory();
+                }
+                case G_HasAura:
+                case G_FindAura:            return Value::Num(node.Args.empty() ? 0 : (AnyAuraWith(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_AuraStacks:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
+                }
+                case G_HasMechanic:         return Value::Num(node.Args.empty() ? 0 : (HasMechanic(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_BuffsOnSelf:
+                {
+                    uint32 count = 0;
+                    for (auto const& entry : bot->GetAppliedAuras())
+                    {
+                        SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                        if (info && info->IsPositive())
+                            ++count;
+                    }
+                    return Value::Num(count);
+                }
+                case G_EnemiesWithin:
+                {
+                    float const range = node.Args.empty() ? 10.0f : float(EvalNumber(*node.Args[0], ctx, element));
+                    return Value::Num(ctx.Source.EnemiesWithin(bot, bot, range));
+                }
+                case G_Attackers:
+                case G_AliveAttackers:
+                case G_FightableAttackers:
+                {
+                    uint32 count = 0;
+                    for (Unit* attacker : bot->getAttackers())
+                    {
+                        if (!attacker)
+                            continue;
+                        if (gate != G_Attackers && !attacker->IsAlive())
+                            continue;
+                        if (gate == G_FightableAttackers && !bot->IsValidAttackTarget(attacker))
+                            continue;
+                        ++count;
+                    }
+                    return Value::Num(count);
+                }
+                case G_AliveNearbyEnemies:
+                {
+                    std::vector<Element> units;
+                    ctx.Source.CollectSet(bot, victim, Set::AliveNearbyEnemies, units);
+                    return Value::Num(units.size());
+                }
+                case G_AttackerMaxHp:
+                {
+                    int64 maxHp = 0;
+                    for (Unit* attacker : bot->getAttackers())
+                        if (attacker && attacker->IsAlive())
+                            maxHp = std::max(maxHp, int64(attacker->GetMaxHealth()));
+                    return Value::Num(maxHp);
+                }
+                case G_EnemyWithoutMyAura:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    uint32 const aura = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    std::vector<Element> units;
+                    ctx.Source.CollectSet(bot, victim, Set::AliveNearbyEnemies, units);
+                    for (Element const& candidate : units)
+                        if (candidate.Unit && !candidate.Unit->HasAura(aura))
+                            return Value::Num(1);
+                    return Value::Num(0);
+                }
+                case G_Victim:
+                case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
+                case G_VictimHp:            return Value::Num(victim ? int64(victim->GetHealth()) : 0);
+                case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
+                case G_TargetDispellable:   return Value::Num(victim && HasDispellableDebuff(victim) ? 1 : 0);
+                case G_InterruptibleCaster: return Value::Unit_(ctx.UnitFor(TargetKind::Interruptible));
+                case G_KickTarget:          return Value::Unit_(ctx.UnitFor(TargetKind::Kick));
+                case G_UntauntedEnemy:      return Value::Unit_(ctx.UnitFor(TargetKind::Untaunted));
+                case G_GroupTank:           return Value::Unit_(ctx.UnitFor(TargetKind::GroupTank));
+                case G_GroupMembers:
+                {
+                    Group* const group = bot->GetGroup();
+                    return Value::Num(group ? group->GetMembersCount() : 1);
+                }
+                case G_GroupLowestHpPct:
+                {
+                    float lowest = 101.0f;
+                    if (Group* const group = bot->GetGroup())
+                        for (GroupReference const& reference : group->GetMembers())
+                            if (Player* const member = reference.GetSource())
+                                if (member->IsAlive() && member->GetMap() == bot->GetMap())
+                                    lowest = std::min(lowest, member->GetHealthPct());
+                    return Value::Num(lowest > 100.0f ? 0 : int64(lowest));
+                }
+                case G_LowestHpOnMap:        return Value::Unit_(ctx.UnitFor(TargetKind::LowestAlly));
+                case G_LowestHpOnMapOnline:
+                {
+                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    return Value::Num(ally && ally->IsInWorld() ? 1 : 0);
+                }
+                case G_LowestHpOnMapHp:
+                {
+                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    return Value::Num(ally ? int64(ally->GetHealth()) : 0);
+                }
+                case G_LowestHpOnMapMaxHp:
+                {
+                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    return Value::Num(ally ? int64(ally->GetMaxHealth()) : 0);
+                }
+                case G_LowestHpOnMapHpPct:
+                {
+                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    return Value::Num(ally ? int64(ally->GetHealthPct()) : 0);
+                }
+                case G_LowestHpOnMapGuid:
+                {
+                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    return Value::Num(ally ? int64(ally->GetGUID().GetRawValue(0)) : 0);
+                }
+                case G_DeadMember:
+                case G_DeadMemberPriority:  return Value::Unit_(ctx.UnitFor(TargetKind::DeadMember));
+                case G_DispelCandidate:     return Value::Unit_(ctx.UnitFor(TargetKind::DispelCandidate));
+                case G_LowestManaCaster:    return Value::Unit_(ctx.UnitFor(TargetKind::LowestManaAlly));
+                case G_InBattleground:      return Value::Num(bot->InBattleground() ? 1 : 0);
+                case G_InArena:             return Value::Num(bot->InArena() ? 1 : 0);
+                case G_UnderPlayerAttack:
+                {
+                    for (Unit* attacker : bot->getAttackers())
+                        if (attacker && attacker->IsPlayer())
+                            return Value::Num(1);
+                    return Value::Num(0);
+                }
+                // --- the gates `native`'s ladders carry ---------------------------------------
+                //
+                // The five derived defaults are the *existing* engine helpers, not a rewrite: the
+                case G_SelfLevel:     return Value::Num(bot->GetLevel());
+                case G_SelfPower:     return Value::Num(bot->GetPower(bot->GetPowerType()));
+                case G_OwnAuraUp:
+                    return Value::Num(node.Args.empty() ? 0
+                        : (bot->HasAura(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_WeaponImbued:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    if (!info)
+                        return Value::Num(0);
+
+                    WeaponEnchants const enchants = GetSpellWeaponEnchants(info);
+                    uint32 found = 0;
+                    char const* slot = "";
+                    return Value::Num(WeaponCarriesEnchant(bot, enchants, found, slot) ? 1 : 0);
+                }
+                case G_PoisonClassUp:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    if (!info)
+                        return Value::Num(0);
+
+                    uint32 const label = GetRoguePoisonLabel(info);
+                    return Value::Num(label && GetCarriedRoguePoison(bot, label) ? 1 : 0);
+                }
+                case G_HealNotNeeded:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    if (!info || !IsHealingSpell(info))
+                        return Value::Num(0);
+
+                    return Value::Num(bot->GetHealthPct() >= DEFAULT_HEAL_HP_PCT ? 1 : 0);
+                }
+                case G_DotStillRunning:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    Unit* const dotTarget = ctx.StepTarget ? ctx.StepTarget : victim;
+                    if (!info || !dotTarget)
+                        return Value::Num(0);
+
+                    return Value::Num(IsPeriodicDamageSpell(info) && !ShouldRefreshDot(dotTarget, spellId) ? 1 : 0);
+                }
+                // --- target-side gates: the rule's own target (`gateTarget` in the row walker) ---
+                case G_TargetAura:
+                    return Value::Num(node.Args.empty() || !stepTarget
+                        ? 0 : (stepTarget->HasAura(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_TargetAuraRemaining:
+                {
+                    if (node.Args.empty() || !stepTarget)
+                        return Value::Num(0);
+
+                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                }
+                case G_TargetHpPct:   return Value::Num(stepTarget ? int64(stepTarget->GetHealthPct()) : 0);
+                case G_TargetEnemiesWithin:
+                {
+                    if (!stepTarget)
+                        return Value::Num(0);
+
+                    float const range = node.Args.empty() ? AOE_COUNT_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
+                    return Value::Num(ctx.Source.EnemiesWithin(bot, stepTarget, range));
+                }
+                default:
+                    return Value::Num(0);
+            }
+        }
+
+        Value Evaluate(Expr const& node, Context& ctx, Element const* element)
+        {
+            switch (node.Type)
+            {
+                case Expr::Kind::Number:
+                case Expr::Kind::Symbol:
+                    return Value::Num(node.Number);
+                case Expr::Kind::Gate:
+                {
+                    GateId const gate = GateId(node.Gate);
+                    if (element && gate >= G_ElemHp && gate <= G_ElemDurationMs && node.Args.empty())
+                        return ElementField(gate, *element);
+
+                    return GateValue(gate, node, ctx, element);
+                }
+                case Expr::Kind::Not:
+                    return Value::Num(EvalTruth(*node.Args[0], ctx, element) ? 0 : 1);
+                case Expr::Kind::Or:
+                    return Value::Num((EvalTruth(*node.Args[0], ctx, element) || EvalTruth(*node.Args[1], ctx, element)) ? 1 : 0);
+                case Expr::Kind::And:
+                    return Value::Num((EvalTruth(*node.Args[0], ctx, element) && EvalTruth(*node.Args[1], ctx, element)) ? 1 : 0);
+                case Expr::Kind::Ternary:
+                    return EvalTruth(*node.Args[0], ctx, element)
+                        ? Evaluate(*node.Args[1], ctx, element)
+                        : Evaluate(*node.Args[2], ctx, element);
+                case Expr::Kind::Cmp:
+                {
+                    int64 const left = EvalNumber(*node.Args[0], ctx, element);
+                    int64 const right = EvalNumber(*node.Args[1], ctx, element);
+                    switch (node.Op)
+                    {
+                        case OpLt: return Value::Num(left < right ? 1 : 0);
+                        case OpLe: return Value::Num(left <= right ? 1 : 0);
+                        case OpGt: return Value::Num(left > right ? 1 : 0);
+                        case OpGe: return Value::Num(left >= right ? 1 : 0);
+                        case OpEq: return Value::Num(left == right ? 1 : 0);
+                        default:   return Value::Num(left != right ? 1 : 0);
+                    }
+                }
+                case Expr::Kind::Add:
+                    return Value::Num(EvalNumber(*node.Args[0], ctx, element) + EvalNumber(*node.Args[1], ctx, element));
+                case Expr::Kind::Sub:
+                    return Value::Num(EvalNumber(*node.Args[0], ctx, element) - EvalNumber(*node.Args[1], ctx, element));
+                case Expr::Kind::Mul:
+                    return Value::Num(EvalNumber(*node.Args[0], ctx, element) * EvalNumber(*node.Args[1], ctx, element));
+                case Expr::Kind::Div:
+                {
+                    int64 const divisor = EvalNumber(*node.Args[1], ctx, element);
+                    return Value::Num(divisor == 0 ? 0 : EvalNumber(*node.Args[0], ctx, element) / divisor);
+                }
+                case Expr::Kind::Any:
+                case Expr::Kind::Count:
+                {
+                    std::vector<Element> elements;
+                    ctx.Source.CollectSet(ctx.Bot, ctx.Victim, Set(node.Args[0]->Number), elements);
+
+                    int64 count = 0;
+                    for (Element const& candidate : elements)
+                        if (EvalTruth(*node.Args[1], ctx, &candidate))
+                            ++count;
+
+                    return Value::Num(node.Type == Expr::Kind::Any ? (count ? 1 : 0) : count);
+                }
+            }
+
+            return Value::Num(0);
+        }
+    }
+
+    /// The `party_member` band a rule's own guard names (`target_hp_pct <= N`): the same number
+    /// the row engine hands `ResolvePartyHealTarget` as `condition.TargetHpMax`. Without it the
+    /// candidate list would be filtered *after* the pick instead of before it, and a healer would
+    /// aim at the lowest member rather than at the lowest member below its band.
+    void FindHealBand(Expr const& node, uint8& band)
+    {
+        if (node.Type == Expr::Kind::Cmp && node.Op == OpLe && node.Args.size() == 2
+            && node.Args[0]->Type == Expr::Kind::Gate && node.Args[0]->Gate == G_TargetHpPct
+            && node.Args[1]->Type == Expr::Kind::Number)
+        {
+            band = uint8(std::min<int64>(100, std::max<int64>(0, node.Args[1]->Number)));
+            return;
+        }
+
+        for (Expr const* const arg : node.Args)
+            FindHealBand(*arg, band);
+    }
+
+    bool Program::Match(Rule const& rule, Context& ctx)
+    {
+        return rule.Guard && EvalTruth(*rule.Guard, ctx, nullptr);
+    }
+}
+
 BotRotationMgr* BotRotationMgr::instance()
 {
     static BotRotationMgr instance;
@@ -398,16 +1608,80 @@ void BotRotationMgr::Load()
         } while (specResult->NextRow());
     }
 
+    // The strategies and their ladders (roadmap item 267): `bot_rotation_strategies` carries one
+    // **policy** row per strategy (`spec_id = 0`) and one **ladder** row per (strategy, spec),
+    // the ladder being the DSL text `BotRotationDsl` parses here - once, at load.
+    uint32 dslLadders = 0;
+    uint32 dslRules = 0;
+    uint32 refusedLadders = 0;
+    std::set<std::string> policySeen;
+
+    CharacterDatabasePreparedStatement* strategyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROTATION_STRATEGIES);
     if (PreparedQueryResult strategyResult = CharacterDatabase.Query(strategyStmt))
     {
+        // `ORDER BY name, spec_id` puts each strategy's policy row first, so a ladder row never
+        // creates a strategy the policy is then missing from.
         do
         {
             Field* f = strategyResult->Fetch();
+            std::string const name = f[0].GetString();
+            if (name.empty())
                 continue;
 
+            uint32 const specId = f[1].GetUInt32();
 
+            BotStrategy& strategy = _strategies[name];
+            if (strategy.Name.empty())
+            {
+                strategy.Name = name;
+                _strategyOrder.push_back(name);
+            }
+
+            // The policy is the strategy's own row (`spec_id = 0`): a strategy is described once,
+            if (specId == 0)
+            {
+                if (!f[3].IsNull())
+                    strategy.Policy.ThreatCeiling = f[3].GetFloat();
+                if (!f[4].IsNull())
+                    strategy.Policy.ThreatCeilingAoe = f[4].GetFloat();
+                strategy.Policy.HoldTankSwing = f[5].GetUInt8() != 0;
+                if (!f[6].IsNull())
+                    strategy.Policy.WaitForAttackMs = int32(f[6].GetInt32());
+                policySeen.insert(name);
+            }
+
+
+            if (specId == 0)
+            {
+                TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a ladder on its policy row (spec 0) - refused, a ladder belongs to a spec", name);
+                ++refusedLadders;
+                continue;
+            }
+
+            // The ladder's own spell list, in the shape every other consumer already reads
+            // (`HasSpec`, the spell teaching, the healer guard): the DSL is the executable ladder,
+            // the list is the spells it can cast.
+            std::vector<uint32> spellIds;
+            program.CollectSpellIds(spellIds);
+
+            std::vector<BotRotationStep>& steps = strategy.StepsBySpec[specId];
+            steps.clear();
+            for (uint32 spellId : spellIds)
+            {
+                BotRotationStep step;
+                step.SpellId = spellId;
+                steps.push_back(step);
+            }
+
+            dslRules += uint32(program.Rules().size());
+            ++dslLadders;
+            strategy.DslBySpec[specId] = std::move(program);
         } while (strategyResult->NextRow());
     }
+
+    for (auto const& strategyEntry : _strategies)
+        if (policySeen.find(strategyEntry.first) == policySeen.end())
+            TC_LOG_WARN("bots", "Bot rotation: strategy '{}' has no policy row (spec 0) - its combat rules fall back to the `Bot.Assist.*` config keys", strategyEntry.first);
 
     // does not carry (the table is empty, a typo, an older data set) falls back to
     // the first strategy rather than leaving every bot without a ladder.
@@ -1818,6 +3092,321 @@ namespace
     }
 }
 
+namespace
+{
+    // The nearest hostile unit near the bot: the DSL's `nearby_enemy` action target and the
+    // head of the family's `nearby_enemies` set (`attacker` is `FindNearbyAttacker`, above).
+    Unit* FindNearbyEnemy(Player* bot, float range)
+    {
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, range };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, range);
+
+        Unit* best = nullptr;
+        float bestDistance = 0.0f;
+        for (Unit* unit : units)
+        {
+            if (!bot->IsValidAttackTarget(unit))
+                continue;
+
+            float const distance = bot->GetDistance(unit);
+            if (!best || distance < bestDistance)
+            {
+                best = unit;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+}
+
+// The DSL's engine facts (roadmap item 267). Every one of these is the *existing* resolver or
+// scan the row-based walker uses, so a `lowest_ally` rule and a `lowest_ally` row cannot pick
+// different members, and a `party_member` heal goes through `ResolvePartyHealTarget` itself.
+Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const
+{
+    switch (kind)
+    {
+        case BotRotationDsl::TargetKind::None:
+            return nullptr;
+        case BotRotationDsl::TargetKind::Self:
+            return bot;
+        case BotRotationDsl::TargetKind::Victim:
+        case BotRotationDsl::TargetKind::CurrentTarget:
+            return victim && victim->IsAlive() ? victim : nullptr;
+        case BotRotationDsl::TargetKind::Untaunted:
+            return ResolvePeelTarget(bot);
+        case BotRotationDsl::TargetKind::Interruptible:
+        case BotRotationDsl::TargetKind::Kick:
+            return victim && victim->IsAlive() && IsCastingInterruptible(victim, bot) ? victim : nullptr;
+        case BotRotationDsl::TargetKind::PartyMember:
+        {
+        }
+        case BotRotationDsl::TargetKind::LowestAlly:
+        {
+            // Voidspark's `lowest_hp_on_map(...)`: the living member of the bot's party on the
+            // bot's own map with the lowest health, in range and in line of sight. Never the bot
+            // itself, and never a member at full health ("not actually hurt") - the ladder's own
+            // `lowest_hp_on_map_guid != self_guid` clause and the family's own guard say the same.
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            Unit* best = nullptr;
+            float bestPct = 101.0f;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                    continue;
+                if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
+                    continue;
+
+                float const pct = member->GetHealthPct();
+                if (pct >= 100.0f)
+                    continue;
+                if (!best || pct < bestPct)
+                {
+                    best = member;
+                    bestPct = pct;
+                }
+            }
+
+            return best;
+        }
+        case BotRotationDsl::TargetKind::LowestManaAlly:
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            Unit* best = nullptr;
+            float bestPct = 101.0f;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                    continue;
+                if (member->GetPowerType() != POWER_MANA)   // a *mana* caster is who this gate means
+                    continue;
+                if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
+                    continue;
+
+                float const pct = member->GetPowerPct(member->GetPowerType());
+                if (!best || pct < bestPct)
+                {
+                    best = member;
+                    bestPct = pct;
+                }
+            }
+
+            return best;
+        }
+        case BotRotationDsl::TargetKind::GroupTank:
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member->IsAlive() && member->GetMap() == bot->GetMap() && sBotLfgMgr->IsPartyTank(member))
+                    return member;
+            }
+
+            return nullptr;
+        }
+        case BotRotationDsl::TargetKind::Attacker:
+            return FindNearbyAttacker(bot);
+        case BotRotationDsl::TargetKind::NearbyEnemy:
+            return FindNearbyEnemy(bot, BOT_DSL_ENEMY_RANGE);
+        case BotRotationDsl::TargetKind::Focus:
+        {
+            // The bot's selected target is a GUID here, so the unit is looked up the way every
+            // other selection in this file does.
+            ObjectGuid const guid = bot->GetTarget();
+            Unit* const target = !guid.IsEmpty() ? ObjectAccessor::GetUnit(*bot, guid) : nullptr;
+            return target && target->IsAlive() && target->GetMap() == bot->GetMap() && bot->IsValidAttackTarget(target) ? target : nullptr;
+        }
+        case BotRotationDsl::TargetKind::DeadMember:
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member != bot && !member->IsAlive() && member->GetMap() == bot->GetMap()
+                    && bot->IsWithinDistInMap(member, BOT_RESURRECT_RANGE))
+                    return member;
+            }
+
+            return nullptr;
+        }
+        case BotRotationDsl::TargetKind::DispelCandidate:
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member->IsAlive() && member->GetMap() == bot->GetMap()
+                    && bot->IsWithinDistInMap(member, BOT_HEAL_RANGE) && BotRotationDsl::HasDispellableDebuff(member))
+                    return member;
+            }
+
+            return nullptr;
+        }
+    }
+
+    return nullptr;
+}
+
+uint32 BotRotationMgr::EnemiesWithin(Player* bot, WorldObject* center, float range) const
+{
+    return CountNearbyEnemies(bot, center, range);
+}
+
+void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const
+{
+    out.clear();
+
+    switch (set)
+    {
+        case BotRotationDsl::Set::Attackers:
+        case BotRotationDsl::Set::AliveAttackers:
+        case BotRotationDsl::Set::FightableAttackers:
+        {
+            for (Unit* attacker : bot->getAttackers())
+            {
+                if (!attacker)
+                    continue;
+                if (set != BotRotationDsl::Set::Attackers && !attacker->IsAlive())
+                    continue;
+                if (set == BotRotationDsl::Set::FightableAttackers && !bot->IsValidAttackTarget(attacker))
+                    continue;
+
+                out.push_back(BotRotationDsl::Element{ attacker, nullptr });
+            }
+            return;
+        }
+        case BotRotationDsl::Set::AliveNearbyEnemies:
+        {
+            std::vector<Unit*> units;
+            EnemyCountCheck check{ bot, bot, AOE_COUNT_RANGE };
+            Trinity::UnitListSearcher searcher(bot, units, check);
+            Cell::VisitGridObjects(bot, searcher, AOE_COUNT_RANGE);
+
+            for (Unit* unit : units)
+                if (bot->IsValidAttackTarget(unit))
+                    out.push_back(BotRotationDsl::Element{ unit, nullptr });
+            return;
+        }
+        case BotRotationDsl::Set::OwnAuras:
+        case BotRotationDsl::Set::TargetAuras:
+        {
+            Unit* const owner = set == BotRotationDsl::Set::OwnAuras ? static_cast<Unit*>(bot) : victim;
+            if (!owner)
+                return;
+
+            for (auto const& entry : owner->GetAppliedAuras())
+                out.push_back(BotRotationDsl::Element{ nullptr, entry.second->GetBase() });
+            return;
+        }
+    }
+}
+
+bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug)
+{
+    BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
+    BotStrategy const* const strategy = ResolveStrategy(bot);
+    std::string const strategyName = strategy ? strategy->Name : _defaultStrategy;
+
+    for (BotRotationDsl::Rule const& rule : program.Rules())
+    {
+        if (!BotRotationDsl::Program::Match(rule, ctx))
+            continue;
+
+        BotRotationDsl::Action const& action = rule.Action;
+
+        if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
+        {
+            // `start_attack a else b else c`: the first kind that resolves wins (the grammar's own
+            // chain), and the bot then swings at it - the same `Attack` + `MoveChase` the row-based
+            // walker's engage does, including the mount gate (`Unit::Attack` refuses a mounted bot).
+            Unit* target = nullptr;
+            for (BotRotationDsl::TargetKind kind : action.Chain)
+            {
+                target = ctx.UnitFor(kind);
+                if (target)
+                    break;
+            }
+            if (!target)
+                continue;
+
+            if (bot->IsMounted())
+                bot->Dismount();
+            bot->Attack(target, true);
+            bot->GetMotionMaster()->MoveChase(target);
+            if (debug)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation start_attack on '{}' (ladder line {})",
+                    bot->GetName(), strategyName, target->GetName(), rule.Line);
+            return true;
+        }
+
+        if (!spellInfo || spellInfo->IsPassive())
+            continue;
+            continue;
+
+        // The action's own target: resolved *before* the guard, because the rule's target-side
+        // gates (`target_hp_pct`, `target_aura`, `target_enemies_within`, `dot_still_running`)
+        // read it - the row walker's `gateTarget`. A kind that resolves to nothing this tick is
+        Unit* target = ctx.UnitFor(action.Target);
+            continue;
+
+        ctx.StepTarget = target;
+
+        if (!BotRotationDsl::Program::Match(rule, ctx))
+            continue;
+
+        if (action.Kind == BotRotationDsl::ActionKind::PetCast)
+        {
+            Pet* const pet = bot->GetPet();
+            if (!pet)
+                continue;
+            if (Unit* const petTarget = pet->GetVictim())
+        }
+
+
+        if (!bot->GetSpellHistory()->IsReady(spellInfo))
+            continue;
+        if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+            continue;
+
+        if (castTarget != bot)
+            bot->SetInFront(castTarget);
+        if (bot->IsMounted())
+            bot->Dismount();
+
+        if (result == SPELL_CAST_OK)
+        {
+            if (debug)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
+            return true;
+        }
+
+            TC_LOG_DEBUG("bots", "Bot '{}' [{}] rotation spell {} failed with result {} (ladder line {})",
+    }
+
+    return false;
+}
+
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
     // Say *why* the rotation is not running for a bot, once per bot + reason per
@@ -1951,4 +3540,6 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         diag(5, "the tank is out of melee reach (its strategy runs no out-of-melee ladder)");
         return;
+    }
+
 }

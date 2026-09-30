@@ -747,6 +747,7 @@ enum CharacterDatabaseStatements : uint32
     // (`bot_dungeon_guide`) - "which guide is this instance map's?".
     CHAR_SEL_BOT_DUNGEON_GUIDE,
 
+    CHAR_SEL_BOT_ROTATION_STRATEGIES,
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_CHARACTER_BOT_ROTATION,
     CHAR_REP_CHARACTER_BOT_ROTATION,
