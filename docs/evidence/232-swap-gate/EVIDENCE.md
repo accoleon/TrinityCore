@@ -112,6 +112,13 @@ past it was reached, because the fixture never got a health spread to work with:
 
 * `swaps its heal` = **0**, `heal swap:` = **0** - there was no decision to make.
 * The damage stream that was supposed to hold the spread never landed: the `SwapDamage` addon
+  (written for this slice into `client/_retail_/Interface/AddOns/SwapDamage/`) was **parked by the
+  launcher** - it is in `client/_retail_/Interface/AddOns.disabled/SwapDamage` (the file and its
+  `.toc` are in `assets/`, `assets/addon-parking.txt` names the directory) - because `client.sh launch`
+  parks the third-party addon set (`addons: parked 166 third-party addon(s) ->
+  Interface/AddOns.disabled`) and the parking sweep takes everything that was not there before. A
+  parked addon cannot answer `/sd`, and `/run LoadAddOn…` printed nothing that reached the server. And
+  after ~14:29 the client's typed input stopped reaching
   the server altogether: `logs/worldserver/GM.log` holds exactly two commands for the whole session
   (`go xyz …` and `cheat god on`), and neither `/sd on` nor the `/run TargetByName(…) … .damage …`
   recipe that followed them left a single `Command: damage` line. So the "living member at least
