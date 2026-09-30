@@ -1,0 +1,403 @@
+Using enUS DBC Locale
+Will clear `logs` table of entries older than 1209600 seconds every 10 minutes.
+Client cache version set to: 26091
+WORLD: MMap data directory is: /trinity/data/mmaps
+VMap support included. LineOfSight: true, getHeight: true, indoorCheck: true
+VMap data directory is: /trinity/data/vmaps
+Bot 'Morlune' came back by the dungeon death rule: it was dead for 23.1 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Morlune' repaired damaged equipment
+Bot 'Morlune' resurrected at guide step 198 (turnin) - death 1 of 3 there
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Bot 'Morlune' rotation cast spell 21562 on 'Morlune'
+Bot 'Morlune' heals 'Morlune' with rotation spell 139 (band 90%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 90%)
+Bot 'Morlune' rotation cast spell 139 on 'Morlune'
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Bot 'Morlune' rotation cast spell 589 on 'Petty Criminal'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Trailbot' came back by the dungeon death rule: it was dead for 94.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Trailbot' repaired damaged equipment
+Bot 'Trailbot' resurrected at guide step 234 (kill) - death 1 of 3 there
+Bot 'Trailbot' still holds guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Blasted Lands (15-70)' inside instance map 34 at step 234/256 (LFG state 'none')
+Bot 'Trailbot' assists 'Morlune': attacking 'Petty Criminal' (entry 46382) - it is attacking the party healer and no tank holds it yet
+Bot 'Trailbot' is in melee range of 'Petty Criminal' (entry 46382): 32.9 yd (its melee reach 5.0), threat 0.0
+Tank bot 'Trailbot' could not taunt 'Petty Criminal' (entry 46382) with spell 355 (result 71)
+Bot 'Trailbot' [native] was out of melee for 0.0 s of 24.3 s in combat (0 close(s) on 'Vicious Thug')
+Bot 'Trailbot' [native] is out of melee with 'Petty Criminal' (entry 46382): 32.9 yd, 0.0 s of this fight's 0.0 s
+Bot 'Morlune' assists 'Trailbot': attacking 'Petty Criminal' (entry 46382) - the party tank's victim
+Bot 'Morlune' fights 'Petty Criminal' (entry 46382) from range (24.0-30.0 yd): 3.8 yd, threat 50.0
+Bot 'Trailbot' resurrects with, out of its 187 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+Bot 'Morlune' heals 'Morlune' with rotation spell 17 (band 85%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 78%)
+Bot 'Morlune' rotation cast spell 17 on 'Morlune'
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Tank bot 'Trailbot' [native] taunts 'Petty Criminal' (entry 46382) with spell 355 to peel it from 'Morlune'
+Bot 'Trailbot' assists 'Morlune': attacking 'Petty Criminal' (entry 46382) - it is attacking the party healer and no tank holds it yet
+Bot 'Trailbot' [native] was out of melee for 1.0 s of 1.0 s in combat (0 close(s) on 'Petty Criminal')
+Bot 'Trailbot' [native] is out of melee with 'Petty Criminal' (entry 46382): 13.2 yd, 0.0 s of this fight's 0.0 s
+Bot 'Morlune' holds its swing on 'Petty Criminal' (entry 46382): its threat 75.7 is 100% of 'Trailbot's 75.7 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Trailbot'
+Bot 'Morlune' rotation cast spell 589 on 'Petty Criminal'
+Bot 'Trailbot' [native] closed on 'Petty Criminal' (entry 46382): out of melee for 1.6 s of this fight's 1.6 s
+Bot 'Trailbot' assists 'Morlune': attacking 'Petty Criminal' (entry 46382) - it is attacking the party healer and no tank holds it yet
+Bot 'Trailbot' [native] was out of melee for 1.6 s of 1.7 s in combat (1 close(s) on 'Petty Criminal')
+Bot 'Trailbot' rotation cast spell 6673 on 'Trailbot'
+Bot 'Trailbot' teleported to (112.0, -58.0, -34.9) map 34
+Bot 'Morlune' assists 'Morlune': attacking 'Petty Criminal' (entry 46382) - it is attacking the bot itself
+Bot 'Trailbot' [native] is out of melee with 'Petty Criminal' (entry 46382): 59.8 yd, 0.0 s of this fight's 0.1 s
+Bot 'Morlune' rotation cast spell 47540 on 'Petty Criminal'
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it fights from range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' rotation cast spell 32379 on 'Petty Criminal'
+Bot 'Everard' came back by the dungeon death rule: it was dead for 26.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Everard' repaired damaged equipment
+Bot 'Everard' resurrected at guide step 52 (turnin) - death 1 of 3 there
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Everard' assists 'Trailbot': attacking 'Petty Criminal' (entry 46382) - the party tank's victim
+Bot 'Everard' fights 'Petty Criminal' (entry 46382) from range (20.0-25.0 yd): 7.8 yd, threat 0.0
+Bot 'Everard' rotation cast spell 1459 on 'Everard'
+Bot 'Morlune' rotation cast spell 132157 on 'Petty Criminal'
+Bot 'Everard' rotation cast spell 205021 on 'Petty Criminal'
+Bot 'Morlune' holds its swing on 'Petty Criminal' (entry 46382): its threat 1115.8 is 55788% of 'Everard's 2.0 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Morlune'
+Bot 'Morlune' DIED: killer 'Petty Criminal' (entry 46382, level 30), map 34 at (107.3, -1.9, -24.8) (instance)
+Bot 'Morlune' died on dungeon map 34: the dungeon death rule holds its corpse for 23.1 s with no group resurrection in sight before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+Bot 'Trailbot' assists 'Trailbot': attacking 'Enraged Fire Elemental' (entry 46261) - it is attacking the tank itself
+Bot 'Trailbot' [native] was out of melee for 4.5 s of 4.7 s in combat (0 close(s) on 'Petty Criminal')
+Bot 'Trailbot' [native] is out of melee with 'Enraged Fire Elemental' (entry 46261): 11.8 yd, 0.0 s of this fight's 0.0 s
+Bot 'Everard' assists 'Trailbot': attacking 'Enraged Fire Elemental' (entry 46261) - the party tank's victim
+Bot 'Everard' resurrects with, out of its 163 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+Bot 'Trailbot' [native] closed on 'Enraged Fire Elemental' (entry 46261): out of melee for 0.8 s of this fight's 0.8 s
+Bot 'Trailbot' rotation cast spell 107574 on 'Trailbot'
+Bot 'Trailbot' rotation cast spell 228920 on 'Enraged Fire Elemental'
+Bot 'Trailbot' is in melee range of 'Enraged Fire Elemental' (entry 46261): 0.1 yd (its melee reach 5.3), threat 4886.4
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Trailbot' rotation cast spell 436358 on 'Enraged Fire Elemental'
+Bot 'Morlune' teleported to (113.5, -58.5, -34.9) map 34
+Bot 'Trailbot' rotation cast spell 435222 on 'Enraged Fire Elemental'
+Bot 'Trailbot' rotation cast spell 184364 on 'Trailbot'
+Bot 'Trailbot' rotation cast spell 23922 on 'Enraged Fire Elemental'
+Bot 'Everard' still holds guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Blasted Lands (15-70)' inside instance map 34 at step 52/256 (LFG state 'none')
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Everard' fights 'Enraged Fire Elemental' (entry 46261) from range (20.0-25.0 yd): 72.1 yd, threat 0.0
+Bot 'Trailbot' rotation cast spell 435222 on 'Enraged Fire Elemental'
+AreaTrigger (AreaTriggerCreatePropertiesId: (Id: 34996, IsCustom: 0)) not created. Invalid areatrigger create properties id
+Bot 'Everard' rotation cast spell 84714 on 'Everard'
+Bot 'Trailbot' DIED: killer 'Rumbling Earth' (entry 46262, level 30), map 34 at (131.4, -44.0, -34.0) (instance)
+Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 24.9 s with no group resurrection in sight before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+Bot 'Everard' teleported to (113.0, -57.5, -34.9) map 34
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Everard' rotation cast spell 30455 on 'Rumbling Earth'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' came back by the dungeon death rule: it was dead for 23.1 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Morlune' repaired damaged equipment
+Bot 'Morlune' resurrected at guide step 198 (turnin) - death 1 of 3 there
+Bot 'Morlune' keeps item 81579 (Faded Forest Satin Hood): shadow gear for its Dps set (score 30.20).
+Bot 'Morlune' keeps item 82632 (Mountainscaler Satin Robe): shadow gear for its Dps set (score 30.16).
+Bot 'Morlune' keeps item 81610 (Faded Forest Silk Trousers): shadow gear for its Dps set (score 29.96).
+Bot 'Morlune' keeps item 82668 (Mountainscaler Satin Gloves): shadow gear for its Dps set (score 22.61).
+Bot 'Morlune' still holds guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Burning Steppes (15-70)' inside instance map 34 at step 198/224 (LFG state 'none')
+Bot 'Morlune' assists 'Everard': attacking 'Vicious Thug' (entry 46379) - a party member's victim
+Bot 'Morlune' fights 'Vicious Thug' (entry 46379) from range (24.0-30.0 yd): 1.4 yd, threat 0.0
+Bot 'Morlune' heals 'Everard' with rotation spell 17 (band 85%; it is the lowest-health member; 1 member(s) below the band; 'Everard' at 37%)
+Bot 'Morlune' rotation cast spell 17 on 'Everard'
+Bot 'Everard' assists 'Morlune': attacking 'Vicious Thug' (entry 46379) - a party member's victim
+Bot 'Everard' fights 'Vicious Thug' (entry 46379) from range (20.0-25.0 yd): 0.0 yd, threat 9113.0
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' rotation cast spell 21562 on 'Morlune'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' rotation spell 589 failed with result 71
+Bot 'Morlune' rotation spell 47540 failed with result 71
+Bot 'Morlune' rotation spell 32379 failed with result 71
+Bot 'Morlune' rotation cast spell 132157 on 'Vicious Thug'
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' heals 'Morlune' with rotation spell 139 (band 90%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 86%)
+Bot 'Morlune' rotation cast spell 139 on 'Morlune'
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Everard' repaired damaged equipment
+Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' rotation cast spell 132157 on 'Vicious Thug'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Everard' rotation cast spell 30455 on 'Vicious Thug'
+Bot 'Morlune' heals 'Morlune' with rotation spell 17 (band 85%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 24%)
+Bot 'Morlune' rotation cast spell 17 on 'Morlune'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Everard' DIED: killer 'Slag Fury' (entry 46263, level 30), map 34 at (128.2, -47.5, -33.4) (instance)
+Bot 'Everard' died on dungeon map 34: the dungeon death rule holds its corpse for 96.2 s because an alive healer groupmate is within range of the corpse before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+Bot 'Morlune' heals 'Morlune' with rotation spell 2061 (band 60%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 7%)
+Bot 'Morlune' rotation cast spell 2061 on 'Morlune'
+Bot 'Morlune' heal swap: it casts heal 2061 at 'Morlune' (7%), but no member is 5 point(s) or more below that (0 not that far down, 0 out of range, 0 already covered) - the cast is kept
+Bot 'Morlune' DIED: killer 'Petty Criminal' (entry 46382, level 30), map 34 at (116.8, -1.8, -24.6) (instance)
+Bot 'Morlune' died on dungeon map 34: the dungeon death rule holds its corpse for 23.1 s with no group resurrection in sight before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+Bot 'Trailbot' came back by the dungeon death rule: it was dead for 24.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Trailbot' repaired damaged equipment
+Bot 'Trailbot' resurrected at guide step 234 (kill) - death 1 of 3 there
+Bot 'Trailbot' [native] was out of melee for 0.8 s of 9.2 s in combat (1 close(s) on 'Enraged Fire Elemental')
+Bot 'Trailbot' rotation cast spell 6673 on 'Trailbot'
+Bot 'Trailbot' [native] is out of melee with 'Enraged Fire Elemental' (entry 46261): 77.3 yd, 0.0 s of this fight's 0.0 s
+Bot 'Trailbot' [native] closed on 'Enraged Fire Elemental' (entry 46261): out of melee for 7.0 s of this fight's 7.0 s
+Bot 'Trailbot' rotation cast spell 436358 on 'Enraged Fire Elemental'
+Bot 'Trailbot' rotation cast spell 435222 on 'Enraged Fire Elemental'
+Bot 'Trailbot' rotation cast spell 23922 on 'Enraged Fire Elemental'
+Bot 'Trailbot' DIED: killer 'Riverpaw Basher' (entry 46248, level 31), map 34 at (116.0, -1.5, -24.6) (instance)
+Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 24.9 s with no group resurrection in sight before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+Bot 'Morlune' came back by the dungeon death rule: it was dead for 23.1 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+Bot 'Morlune' repaired damaged equipment
+Bot 'Morlune' resurrected at guide step 198 (turnin) - death 1 of 3 there
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 17, band 85%)
+Bot 'Morlune' rotation cast spell 21562 on 'Morlune'
+Bot 'Morlune' rotation cast spell 589 on 'Petty Criminal'
+Bot 'Morlune' rotation cast spell 47540 on 'Petty Criminal'
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' keeps attacking 'Petty Criminal' (entry 46382): the escape from 'Petty Criminal' ('', radius 2.0 yd) would leave it 12.0 yd away from its victim, past the 5.5 yd it fights at (it is in melee range) - the hazard is not left, the assist keeps the tick
+Bot 'Morlune' heals 'Morlune' with rotation spell 17 (band 85%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 81%)
+Bot 'Morlune' rotation cast spell 17 on 'Morlune'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals 'Morlune' with rotation spell 139 (band 90%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 81%)
+Bot 'Morlune' rotation cast spell 139 on 'Morlune'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' rotation cast spell 8092 on 'Petty Criminal'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' rotation cast spell 585 on 'Petty Criminal'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 139, band 90%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' rotation cast spell 585 on 'Petty Criminal'
+Bot 'Morlune' heals 'Morlune' with rotation spell 17 (band 85%; it is the lowest-health member; 1 member(s) below the band; 'Morlune' at 80%)
+Bot 'Morlune' rotation cast spell 17 on 'Morlune'
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
+Bot 'Morlune' heals nothing: every hurt member already carries this heal (rotation spell 17, band 85%)
+Bot 'Morlune' heals nothing: nobody in the party is below its band (rotation spell 2061, band 60%)
