@@ -4675,6 +4675,52 @@ Bot.Heal.Enabled = 1
 Bot.Heal.Range = 30.0
 
 #
+#    Bot.Heal.SwapEnabled
+#        Description: Enable the healer's mid-cast swap policy (roadmap item 232).
+#                     A healer committed to a cast-time heal on one party member
+#                     cancels it when a second member has fallen far enough below
+#                     that one *and* the ladder's next heal for that member is an
+#                     with less than Bot.Heal.SwapFloorMs of it left, never
+#                     cancelled twice for one cast instance and never cancelled
+#                     twice inside Bot.Heal.SwapIntervalMs; the emergency member
+#                     must be at least Bot.Heal.SwapDeltaPct below the member the
+#                     cast is aimed at and must not already have a heal in flight
+#                     on it. Shipped off until the policy has been A/B'd - the
+#                     three bounds below are the A/B's knobs.
+#        Default:     0 - (Disabled)
+
+Bot.Heal.SwapEnabled = 0
+
+#
+#    Bot.Heal.SwapFloorMs
+#        Description: How much of the in-flight cast must still be left (in
+#                     milliseconds) before the swap may abandon it. A cast about
+#                     to land is never cancelled: the heal it is carrying would
+#                     otherwise be traded for one that has not started.
+#        Default:     1000
+
+Bot.Heal.SwapFloorMs = 1000
+
+#
+#    Bot.Heal.SwapDeltaPct
+#        Description: How far (in percentage points) below the member the
+#                     in-flight heal is aimed at the emergency member must be for
+#                     the swap to fire. 30 means "a member that is 30 points
+#                     worse off", not "30% of its health".
+#        Default:     30
+
+Bot.Heal.SwapDeltaPct = 30
+
+#
+#    Bot.Heal.SwapIntervalMs
+#        Description: The minimum time (in milliseconds) between two swap cancels
+#                     by the same healer, so cancels can never chain into a
+#                     stutter of abandoned casts.
+#        Default:     1500
+
+Bot.Heal.SwapIntervalMs = 1500
+
+#
 #    Bot.Resurrect.Enabled
 #        Description: Enable the party-resurrection assistant (roadmap item 247):
 #                     a bot inside an instance party raises a dead groupmate with a

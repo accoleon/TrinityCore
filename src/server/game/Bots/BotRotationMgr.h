@@ -385,6 +385,16 @@ private:
     /// counts, so a bot healer does not double-heal what the human is healing.
     bool IsHealInFlightOn(Player* bot, Unit* target) const;
 
+    /// Roadmap item 232's heal swap policy: the healer's in-flight cast-time heal
+    /// is cancelled when a party member has fallen at least
+    /// `Bot.Heal.SwapDeltaPct` percentage points below the member that cast is
+    /// aimed at and the ladder's next heal for it is an instant one - the healer
+    /// re-aims in the same tick instead of finishing a heal the party no longer
+    /// `Bot.Heal.SwapEnabled` (default 0), and bounded by `Bot.Heal.SwapFloorMs`
+    /// (how much of the cast must be left), `Bot.Heal.SwapDeltaPct` and
+    /// `Bot.Heal.SwapIntervalMs` (the minimum gap between two cancels).
+    bool TryHealSwap(Player* bot, uint32 now);
+
     /// Roadmap item 247: the party member a resurrection is cast on.
     ///
     /// A new target *kind* was the wrong shape for this one: every ladder target
@@ -503,6 +513,13 @@ private:
     std::map<ObjectGuid, std::string> _storedStrategy;
     /// Throttle state: earliest next action time per bot.
     std::map<ObjectGuid, uint32> _nextActionMs;
+
+    /// Roadmap item 232 (the heal swap policy), per bot: the in-flight heal cast
+    /// a swap was already spent on (`Spell::m_castId` - one cast instance is
+    /// cancelled at most once), and the earliest time (`getMSTime`) that bot's
+    /// next cancel may fire, so two cancels never chain.
+    std::map<ObjectGuid, ObjectGuid> _lastSwapCastId;
+    std::map<ObjectGuid, uint32> _nextSwapMs;
 
     // Skip-reason log throttle: patch 0042 logged one line per rotation tick for
     // every gated step (thousands of lines a minute for a handful of bots), which
