@@ -1,0 +1,31 @@
+### guideguard249 (roadmap item 249) - BEFORE arm: the slice binary at de3911538d (no guard), the Stockade guide's order-1 row moved to (47.5, 2400.7)
+### source: stacks/guideguard249/logs/worldserver/Server.log, read 2026-09-29T19:45:19-07:00, line numbers in that file (the appender is mode 'w', so a restart truncates it - this copy is the pre-rebuild window)
+
+1763:Bot 'Levelbot': the run of group Party-0-000000000001 is on map 34 - its entrance (the point a wipe re-forms the party at) is (66.8, 0.8, -23.0)
+1769:Bot 'Hadrian' is in a dungeon run: group Party-0-000000000001, LFG dungeon 12, map 34, 5 member(s), puller 'Furybot' (Bot.Dungeon.Goal.Enabled = 1)
+1771:Bot 'Hadrian' is in a dungeon run driven by the compiled dungeon guide 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade' on map 34 (54 step(s)): the guide's boss order and coordinates take the party, the role-tagged tactics go to the members holding that role
+1799:Bot 'Trailbot' walks the party to guide step 0 ('objective', objective floor 1) at (48.7, 0.4) - 18 yd to go (0 step(s) of the guide's order followed so far)
+1969:Bot 'Trailbot' pulling 'Petty Criminal' (entry 46382) with 5 in the pack, at (100.5, -28.8) map 34 - pull 1 of the run
+2027:Bot 'Trailbot': the run's party is strung out - 'Everard' is 30 yd back, 4 of 5 member(s) within 30 yd (map 34)
+2055:Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 1 of the run
+2057:Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 2 of the run
+2058:Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 3 of the run
+2059:Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 4 of the run
+2066:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 5 of the run
+2067:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 6 of the run
+2068:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 7 of the run
+2069:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 8 of the run
+2071:Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 9 of the run
+2081:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 10 of the run
+2082:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 11 of the run
+2083:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 12 of the run
+2113:Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 13 of the run
+2139:Bot 'Everard' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 14 of the run
+2155:Bot 'Trailbot': the run's party is strung out - 'Hadrian' is 30 yd back, 4 of 5 member(s) within 30 yd (map 34)
+2194:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (47.5, 2400.7) - 2427 yd to go (2 step(s) of the guide's order followed so far)
+2197:Bot 'Trailbot': the run's party is strung out - 'Hadrian' is recovering from corpse recovery, 4 of 5 member(s) within 30 yd (map 34)
+2240:Bot 'Furybot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 15 of the run
+2298:Bot 'Trailbot' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 16 of the run
+2375:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (47.5, 2400.7) - 2249 yd to go (2 step(s) of the guide's order followed so far)
+2376:Bot 'Trailbot': the run's party is strung out - 'Hadrian' is recovering from corpse recovery, 1 of 5 member(s) within 30 yd (map 34)
+2510:Bot 'Hadrian' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 17 of the run

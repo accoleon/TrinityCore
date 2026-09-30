@@ -1,0 +1,33 @@
+### guideguard249 (roadmap item 249) - CONTROL arm: the slice binary at 25752c427b (the guard, bound
+### 2200 yd), the Stockade guide exactly as the compiler wrote it - the order-0 row back at
+### (48.6991, 0.367353), the order-1 row back at (145.5, 0.7) (synthetic/002)
+### source: stacks/guideguard249/logs/worldserver/Server.log, read 2026-09-29T19:59-07:00, line
+### numbers in that file; the whole 3 488-line window is kept beside this file as
+### evidence/control-arm-run.log
+### counts over that whole window (grep -c):
+###   guard skip lines ........................... 0
+###   `holds the run: no fightable creature` ..... 0
+###   `killed ... in the dungeon run - kill` .... 0  (the window ends while the run is still on
+###                                                   order 3; the after arm's own window carries
+###                                                   the kill - this arm's claim is that the
+###                                                   guard does not fire and the guide's steps
+###                                                   execute, which the walks below show)
+
+2658:Bot 'Trailbot' is in a dungeon run driven by the compiled dungeon guide 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade' on map 34 (54 step(s)): the guide's boss order and coordinates take the party, the role-tagged tactics go to the members holding that role
+2669:Bot 'Trailbot' walks the party to guide step 0 ('objective', objective floor 1) at (48.7, 0.4) - 18 yd to go (0 step(s) of the guide's order followed so far)
+2714:Bot 'Trailbot' pulling 'Petty Criminal' (entry 46382) with 5 in the pack, at (100.5, -28.8) map 34 - pull 1 of the run
+2880:Bot 'Morlune' resurrected at full health (map 0 at -7771.3, -2781.4, 141.9, away from the camp that killed it)
+2994:Bot 'Trailbot' finished guide step 0 ('objective') - the run moves to the next step the guide names
+2995:Bot 'Trailbot' skips guide step 1 ('talk' 'Rifle Commander Coe'): the run does not take the guide's quests - the step is done as far as the run is concerned
+2996:Bot 'Trailbot' skips guide step 1 ('accept' 'The Good Ol' Switcheroo'): the run does not take the guide's quests - the step is done as far as the run is concerned
+3004:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (0 step(s) of the guide's order followed so far)
+3066:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (0 step(s) of the guide's order followed so far)
+3129:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (0 step(s) of the guide's order followed so far)
+3226:Bot 'Trailbot' skips guide step 2 ('talk' 'Warden Thelwater'): the run does not take the guide's quests - the step is done as far as the run is concerned
+3227:Bot 'Trailbot' skips guide step 2 ('accept' 'The Gnoll King'): the run does not take the guide's quests - the step is done as far as the run is concerned
+3247:Bot 'Trailbot' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (0 step(s) of the guide's order followed so far)
+3307:Bot 'Trailbot' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (0 step(s) of the guide's order followed so far)
+3364:Bot 'Trailbot' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (0 step(s) of the guide's order followed so far)
+3451:Bot 'Trailbot' skips guide step 3 ('talk' 'Nurse Lillian'): the run does not take the guide's quests - the step is done as far as the run is concerned
+3452:Bot 'Trailbot' skips guide step 3 ('accept' 'By Fire Be Saved!'): the run does not take the guide's quests - the step is done as far as the run is concerned
+3460:Bot 'Trailbot' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (0 step(s) of the guide's order followed so far)

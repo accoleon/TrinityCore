@@ -1,0 +1,32 @@
+### guideguard249 (roadmap item 249) - AFTER arm: the slice binary at 25752c427b (the guard,
+### Bot.Dungeon.GuideStepMaxDistanceYards = 2200), the Stockade guide's order-0 positional row moved
+### to (48.7, 2400.4) - 2400 yd from the run's entrance (66.8, 0.8)
+### source: stacks/guideguard249/logs/worldserver/Server.log, read 2026-09-29T19:54-07:00, line
+### numbers in that file; the whole 25 756-line window is kept beside this file as
+### evidence/after-arm-run.log
+### counts over that whole window (grep -c):
+###   guard skip lines ........................... 1
+###   `walks the party to guide step 0 ('objective', objective floor 1) at (48.7, 2400.4)` ... 0
+###   `holds the run: no fightable creature` ..... 0
+###   `killed ... in the dungeon run - kill` .... 1  (the run's first kill, ~100 s into the arm)
+
+2649:Bot 'Everard': the run of group Party-0-000000000001 is on map 34 - its entrance (the point a wipe re-forms the party at) is (66.8, 0.8, -23.0)
+2679:Bot 'Trailbot' skips guide step 0 ('objective', objective) at (48.7, 2400.4) floor 1: its point is 2400 yd from the run's entrance (66.8, 0.8) on map 34 - the step is not inside this instance, so the party is not walked to it and the run moves on to the next step the guide names
+2680:Bot 'Trailbot' skips guide step 1 ('talk' 'Rifle Commander Coe'): the run does not take the guide's quests - the step is done as far as the run is concerned
+2681:Bot 'Trailbot' skips guide step 1 ('accept' 'The Good Ol' Switcheroo'): the run does not take the guide's quests - the step is done as far as the run is concerned
+2689:Bot 'Trailbot' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 54 yd to go (0 step(s) of the guide's order followed so far)
+4888:Bot 'Hadrian' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 1 of the run
+
+### What the window says
+* the out-of-instance step is *skipped*, named with the step, its target and the distance (2679) -
+  and the very next lines are the run's own skip family (2680/2681, the guide's quest
+  interactions) and the walk to the next step the guide names, at its own compiled point (2689);
+* the far target is never walked to: 0 such lines in the window, so it never became what the party
+  marched to, and the puller never left the instance (no `holds the run` line, and the party's
+  cohesion never degrades past `4 of 5 member(s) within 30 yd` - contrast the before arm's
+  `1 of 5 member(s) within 30 yd` behind a puller walking 2400 yd away);
+* the run *continues* instead of wedging: the walk to step 1's point (145.5, 0.7) - the same step
+  the unguarded arm reached - and the run's first kill at 4888;
+* the guard's answer costs the run nothing it can act on: step 1 is the next actionable order, so
+  the skipped order 0 is exactly the "pre-instance placeholder / wrong-frame row" the run must not
+  walk to, and the guide's own course resumes at the next real instruction.

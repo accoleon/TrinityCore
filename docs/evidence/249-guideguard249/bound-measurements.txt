@@ -1,0 +1,84 @@
+### guideguard249 (roadmap item 249) - the bound's measurement
+### Read on the slice's own DB (characters.bot_guide_step x world.world_safe_locs x
+### world.areatrigger_teleport x world.creature, and hotfixes.lfg_dungeons for the map set),
+### 2026-09-29 19:4x, stack guideguard249.
+###
+### datum per map: the entrance = `world_safe_locs` row that `areatrigger_teleport.PortLocID`
+### names (the same resolve `Player::GetDungeonEntrance`/`ObjectMgr::GetMapEntranceTrigger` does),
+### taken as MIN(PortLocID) per MapID where several triggers port into one map.
+### oracle of "the point is inside the instance's content": the map's own `world.creature`
+### bounding box, generously widened by 200 yd (the box is coarse: the Stockade's own guide step 0
+### sits 18 yd outside its box).
+
+-- 1. the legitimate envelope: instance-like maps (creature box < 2500 x 2500 yd), the largest
+--    entrance-to-step distance among steps within 200 yd of the box.
+SELECT t.instance_map, ROUND(t.w,0) box_w, ROUND(t.h,0) box_h, COUNT(*) n,
+       ROUND(MAX(CASE WHEN t.near200=1 THEN t.d END),0) max_near200
+FROM (SELECT s.instance_map, b.x2-b.x1 w, b.y2-b.y1 h,
+             SQRT(POW(s.world_x-e.sx,2)+POW(s.world_y-e.sy,2)) d,
+             (s.world_x BETWEEN b.x1-200 AND b.x2+200
+              AND s.world_y BETWEEN b.y1-200 AND b.y2+200) near200
+      FROM bot_guide_step s
+      JOIN (SELECT MIN(t.PortLocID) id, w.MapID, MIN(w.LocX) sx, MIN(w.LocY) sy
+              FROM world.areatrigger_teleport t JOIN world.world_safe_locs w ON w.ID=t.PortLocID
+             GROUP BY w.MapID) e ON e.MapID=s.instance_map
+      JOIN (SELECT map, MIN(position_x) x1, MAX(position_x) x2, MIN(position_y) y1, MAX(position_y) y2
+              FROM world.creature GROUP BY map) b ON b.map=s.instance_map
+     WHERE s.world_x IS NOT NULL) t
+WHERE t.w < 2500 AND t.h < 2500 GROUP BY t.instance_map, t.w, t.h
+ORDER BY max_near200 DESC LIMIT 12;
+
+instance_map	box_w	box_h	n	max_near200
+533	1260	2326	287	1958     <- the largest legitimate entrance-to-step distance measured
+429	1077	1718	278	1880
+732	1965	1487	18	1737
+560	1890	1588	31	1403
+940	1565	767	10	1380
+938	1824	1978	39	1324
+595	1034	873	59	1285
+230	1213	1033	167	1265
+1530	928	853	244	1132
+531	1351	1271	205	1085
+1458	726	1086	22	1065
+48	727	894	61	906
+
+-- 2. the cross-frame class: the first positional step of every guide item 242 named, plus the two
+--    the item-248 defect is measured on, with its distance from its own map's entrance.
+SELECT s.instance_map, s.step_order, s.action, ROUND(s.world_x,1) wx, ROUND(s.world_y,1) wy,
+       ROUND(SQRT(POW(s.world_x-e.sx,2)+POW(s.world_y-e.sy,2)),0) d, s.guide
+  FROM bot_guide_step s JOIN (entrance) e ON e.MapID=s.instance_map
+ WHERE s.world_x IS NOT NULL AND s.instance_map IN
+       (1594,1754,1762,1763,1771,1841,1861,1862,1877,2097,2164,43,34)
+   AND s.step_order = (SELECT MIN(s2.step_order) FROM bot_guide_step s2
+                        WHERE s2.instance_map=s.instance_map AND s2.world_x IS NOT NULL)
+ ORDER BY d DESC;
+
+43	0	objective	-716.9	-2164.1	2363	Dungeon Guides\Classic Dungeons\Wailing Caverns
+2164	0	objective	355.0	1610.0	1721	Dungeon Guides\Battle for Azeroth Raids\The Eternal Palace - Depths of the Devoted
+1594	0	objective	1470.8	-2877.1	1135	Dungeon Guides\Battle for Azeroth Dungeons\The MOTHERLODE!!
+1877	0	objective	3937.5	3916.7	1064	Dungeon Guides\Battle for Azeroth Dungeons\Temple of Sethraliss
+1754	0	objective	-1277.1	-129.2	927	Dungeon Guides\Battle for Azeroth Dungeons\Freehold
+2097	0	objective	505.0	357.5	872	Dungeon Guides\Battle for Azeroth Dungeons\Operation: Mechagon
+1763	0	objective	-508.3	2867.6	856	Dungeon Guides\Battle for Azeroth Dungeons\Atal'Dazar
+1762	0	objective	-679.7	3280.9	783	Dungeon Guides\Battle for Azeroth Dungeons\Kings' Rest
+1841	0	objective	1227.1	1718.8	752	Dungeon Guides\Battle for Azeroth Dungeons\The Underrot
+1771	0	objective	364.6	-2372.9	626	Dungeon Guides\Battle for Azeroth Dungeons\Tol Dagor
+1862	0	objective	-365.0	-27.5	350	Dungeon Guides\Battle for Azeroth Dungeons\Waycrest Manor
+1861	0	objective	-220.0	-126.2	183	Dungeon Guides\Battle for Azeroth Raids\Uldir - Heart of Corruption
+34	0	objective	48.7	0.4	18	Dungeon Guides\Classic Dungeons\The Stockwind Stockade
+
+-- 3. Maraudon (349), the second map whose whole guide compiled onto another map's frame - the
+--    first positional step of each of its three bodies, against the entrance (1016.8, -458.5):
+--    3946-4130 yd (its creature box is -147.7..1130.4 x -558.6..267.8, i.e. the rows are ~1000 yd
+--    outside the instance's own content in x alone).
+
+### The window, and the number
+###   largest legitimate walk measured          1958 yd  (Naxxramas, map 533)
+###   smallest cross-frame defect measured      2363 yd  (Wailing Caverns, map 43)
+###   the bound                                2200 yd  (Bot.Dungeon.GuideStepMaxDistanceYards)
+###   margins                                  242 yd above the legit maximum, 163 yd below the defect
+###
+### Not separable by any distance: the 11 pre-instance placeholder guides (2164 down to 1861 in
+### table 2) sit 183-1721 yd from *their* entrances, i.e. inside the legitimate range of a large
+### instance. That shape is the compiler's half (item 248's agent); the guard here is the runtime
+### half for the next data shape and does not read the row's text.
