@@ -338,6 +338,18 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // is in progress. A request that charge cannot pay for is *declined* (the
     // state a client reaches when its request timer expires) rather than held:
     // the corpse rules must not wait behind a request that cannot be answered.
+    //
+    // Keep this test identical to the handler's own refusal
+    // (`WorldSession::HandleResurrectResponse`: `IsEncounterInProgress() &&
+    // !GetCombatResurrectionCharges()`) and do NOT narrow it - not to
+    // `caster->IsInCombat()`, not to "the caster is in the encounter". The
+    // handler bare-returns on that path *without* clearing the request, so a
+    // request it refuses would sit pending for ever with nothing able to answer
+    // it; the `ClearResurrectRequestData()` below is what closes that hole and
+    // is therefore load-bearing, not defensive. And it now has a second
+    // consequence: `BotAI::HandleCorpseRecovery` holds any corpse whose bot has
+    // a pending request, so a request that can never be answered strands that
+    // bot in the instance for good. Change either half only together.
     if (caster)
         if (InstanceScript* instance = caster->GetInstanceScript())
             if (instance->IsEncounterInProgress() && !instance->GetCombatResurrectionCharges())
