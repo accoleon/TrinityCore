@@ -1,0 +1,35 @@
+# Raw evidence, slice 'stranded' (bs 2026-09-30, binary TrinityCore rev. cae655b06ce0)
+
+## Arm 1 - Bot.Dungeon.StuckSeconds = 900 (slice conf), bot put inside instance map 34
+## (captured from the running process with 'wow_stack logs' before the restart: the appender
+##  truncates Server.log at boot, so this line is not in the file any more)
+
+$ .bots teleport Furybot 66.84 0.82 -22.98 34
+Bot 'Furybot' teleported from (-8895.2, -79.6) map 0 to (66.8, 0.8, -23.0) map 34 (the given coordinates).
+Bot 'Furybot' is inside instance map 34 (LFG state 'none'); holding guide route 'Leveling Guides\Legion (10-70)\Legion Intro' at step 0/159 - no step skips, no cursor write, no moves
+Bot 'Furybot' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+Bot 'Furybot' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 900 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 900.
+
+$ .bots save Furybot   then   SELECT characters / character_battleground_data
+guid name      map instance_id zone position_x position_y position_z online
+7    Furybot   34  1           717  66.84      0.82       -22.98     1
+guid instanceId joinMapId joinX     joinY      joinZ
+7    0          0         -11450.1  -3794.12   -9.1628
+
+$ .bots logout Furybot   then the same row
+7    Furybot   34  1           717  66.84      0.82       -22.98     0
+character_bot_roster: 7 enabled 0
+
+## Arm 2 - op=down / op=up (conf now Bot.Dungeon.StuckSeconds = 15), then
+
+Bot 'Furybot' is inside instance map 34 (LFG state 'none'); holding guide route 'Leveling Guides\Legion (10-70)\Legion Intro' at step 0/159 - no step skips, no cursor write, no moves
+Bot 'Furybot' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+Bot 'Hadrian' is online beyond Bot.AutoLogin.Max = 4; logging it out
+Bot 'Furybot' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 15 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 15.
+Bot 'Furybot' has been parked on instance map 34 in no group and in no LFG state for 15 s at (66.8, 0.8, -23.0); nothing drives it there (a run whose roll-out never moved it, or a group removed without it). Sending it to its homebind so it rejoins the mainland, the fill pool and its route.
+Bot 'Furybot' was still inside instance map 34 while parked inside it (nothing started the core's own teleport out of it); teleported to the entry point it entered the run through so it rejoins the mainland and its guide route resumes.
+Bot 'Furybot' is back on world map 0; resuming guide route 'Leveling Guides\Legion (10-70)\Legion Intro' at step 0/159 (the instance left the cursor untouched)
+
+$ .bots save Furybot   then the row
+7    Furybot   0   0           4    -11405.8  -3774.67   0          1
+7    0          0         -11450.1  -3794.12   -9.1628   (unchanged)
