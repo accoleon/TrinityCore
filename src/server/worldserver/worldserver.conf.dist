@@ -5676,6 +5676,21 @@ Bot.ChromieTime.Expansion = "df"
 #        watchdog off.
 #        Default:     60
 #
+#    Bot.Dungeon.GuideStepMaxDistanceYards
+#        How far from the run's own entrance (the point the finder puts the party
+#        in at, which a wipe also re-forms it at) a compiled guide step's own point
+#        may lie before the run calls the step *not in this instance* and skips it,
+#        named, with the distance - and moves on to the next step the guide names.
+#        The guard is what stops a guide row whose coordinates were resolved
+#        against the wrong map (a zone percentage read against the outdoor zone's
+#        rectangle, a pre-instance placeholder, a row filed under another
+#        instance's map) from walking the party across the world out of its
+#        instance: the run's puller is the party's march anchor, so a bad target
+#        does not just waste a walk - it leads the whole party out. The check is a
+#        squared distance against an already-captured point: no pathfinder and no
+#        height lookup, so a map with an incomplete navmesh (Wailing Caverns') is
+#        0 turns the guard off.
+#
 #    Bot.Dungeon.GuideChat
 #        Whether a guided run *speaks* the compiled guide to the party's chat: the
 #        bot tank (the run's puller, its march anchor) says the step's own guide
