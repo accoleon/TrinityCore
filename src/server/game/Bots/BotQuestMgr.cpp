@@ -3336,6 +3336,17 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     if (resumed)
         RestoreGivenUpQuests(bot, state);
 
+    // A *selected* route replaces whatever the row still said - including a guide
+    // this bot cannot walk, which is exactly why the cursor was refused above
+    // (roadmap item 250). Without this the old key survives until the bot advances
+    // a step, and a route that opens with a long trip holds that step for minutes:
+    // the row is what the next login resumes, so it has to name the guide the bot
+    // is actually on. `EnterRoute` persists the same way when the guide changes
+    // mid-session, and the selection is deterministic, so this is only the write
+    // the throttle would otherwise defer.
+    if (!resumed)
+        SaveRouteCursor(bot, state);
+
     // A resumed route on another continent: the trip comes first (the route
     // travel picks the mode, so the guide is executable when the bot lands).
     // This decision is taken even inside an instance - the hold returns before
@@ -4106,6 +4117,24 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     }
 
     route = stored;
+
+    // The stored key must be a route this bot can walk *at all*: the class the
+    // guide belongs to and the level band it is for are the guide's own, and a
+    // cursor written before the fit gate existed (or written while the bot was
+    // inside a band it has since left) is not evidence that they match. Measured
+    // live (item 248's session): a level-15 Warrior resuming `...\Warlock\Warlock
+    // Intro & Artifacts` and a level-17 Mage resuming `...\Rogue Pickpocketing
+    // Quest Line` walked them to their last step, doing nothing at every step the
+    // guide's class cannot execute. Refusing the cursor here costs one selection;
+    // keeping it costs the rest of the session (roadmap item 250).
+    std::string why;
+    if (!sBotGuideMgr->GuideFitsBot(cursor->GuideKey, bot->GetClass(), bot->GetLevel(), &why))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not a route for it ({}); leaving it and selecting a route that fits",
+            bot->GetName(), cursor->GuideKey, why);
+        route = nullptr;      // the caller falls back to SelectRoute()
+        return false;
+    }
 
     // The bot's *content* level - not Zygor's guide label - decides whether this
     // guide is still the one for it, because the label is wide and per guide

@@ -24,6 +24,7 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "Util.h"
+#include "World.h"
 #include <cmath>
 #include <cstdlib>
 
@@ -47,6 +48,14 @@ BotGuideAction ParseAction(std::string const& action)
     if (action == "zone")      return BotGuideAction::Zone;
     if (action == "tip")       return BotGuideAction::Tip;
     return BotGuideAction::Other;
+}
+
+/// The class name the client uses for \a charClass, for a log line ("it is a
+/// Warlock guide and this bot is a Warrior"). Empty when the id is not a class.
+std::string GuideClassName(uint8 charClass)
+{
+    ChrClassesEntry const* entry = sChrClassesStore.LookupEntry(charClass);
+    return entry ? entry->Name[sWorld->GetDefaultDbcLocale()] : std::string();
 }
 
 /// The content-tuning id a *world spawn* of \a creatureInfo resolves: the
@@ -330,6 +339,33 @@ void BotGuideMgr::Load()
 
     ReloadLethalGuides();
 
+    // The class each compiled guide belongs to, when it belongs to one (roadmap
+    // item 250). The compiler carries the guide's level band but **no class**, so
+    // a route could be handed to a bot that cannot execute a step of it - a
+    // Warrior on `...\Warlock\Warlock Intro & Artifacts`, a Mage on
+    // `...\Rogue Pickpocketing Quest Line` (both measured live, item 248's
+    // session). `bot_guide_class` holds what the guide's own metadata says (a
+    // class-named key folder, its `RegisterGuide` class gate, or a class condition
+    // on its steps); a guide absent from it is not class-restricted and stays
+    // available to every class. Read *before* the selection rows because it is
+    // merged into them below.
+    CharacterDatabasePreparedStatement* classStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CLASS);
+    if (PreparedQueryResult classResult = CharacterDatabase.Query(classStmt))
+    {
+        do
+        {
+            Field* classFields = classResult->Fetch();
+
+            std::string const guide = classFields[0].GetString();
+            uint8 const guideClass = classFields[1].GetUInt8();
+            if (!guide.empty() && guideClass)
+                _guideClasses.emplace(guide, guideClass);
+        } while (classResult->NextRow());
+
+        TC_LOG_INFO("bots", "Bot guide classes: {} guide(s) are restricted to one class (bot_guide_class)",
+            uint32(_guideClasses.size()));
+    }
+
     CharacterDatabasePreparedStatement* mapStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAP);
     if (PreparedQueryResult mapResult = CharacterDatabase.Query(mapStmt))
     {
@@ -349,6 +385,18 @@ void BotGuideMgr::Load()
             candidate.Faction  = mapFields[4].GetUInt8();
             candidate.Source   = mapFields[5].GetString();
             candidate.Key      = mapFields[6].GetString();
+
+            // The guide's own class wins over the row's column: the band rows are
+            // re-derived by `import-routes.sh` with `class = 0` on every client
+            // update, so a class kept in `bot_guide_map` would be lost on the next
+            // import while `bot_guide_class` survives it.
+            if (auto classItr = _guideClasses.find(candidate.Key); classItr != _guideClasses.end())
+                candidate.Class = classItr->second;
+
+            // First row wins: the query is ordered by `priority DESC, id ASC`, so
+            // the index names the same row selection reads first when a key has
+            // more than one (a race starter expanded per race).
+            _candidateByKey.emplace(candidate.Key, _guideCandidates.size());
             _guideCandidates.push_back(std::move(candidate));
         } while (mapResult->NextRow());
     }
@@ -693,6 +741,23 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
         return nullptr;
     }
 
+    // A chain successor this bot cannot walk - a class guide it is not that class
+    // for, or a band it has left - is not walked into either, for the same reason it
+    // is not selected: the chain is Zygor's zone order, and the order does not know
+    // which class may follow it (roadmap item 250).
+    std::string why;
+    if (!GuideFitsBot(next->Key, bot->GetClass(), bot->GetLevel(), &why))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' is not a route for it ({}); leaving it for later",
+            bot->GetName(), next->Key, why);
+
+        if (BotGuideRoute const* onMap = SelectRoute(bot))
+            if (onMap->Key != currentKey)
+                return onMap;
+
+        return nullptr;
+    }
+
     // A chain successor whose content starts above the bot is not walked into:
     // the chain is Zygor's zone order, and it assumes a level the bot has not
     // reached. The successor is left for later and the bot takes the best route
@@ -965,6 +1030,19 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(std::string const& key, 
         if (!route)
             continue;
 
+        // A successor is a guide like any other: the chain says which zone follows,
+        // not which class may walk it - the edge's own condition (`|next "...\Warlock
+        // Intro & Artifacts" |only Warlock`) is not part of the compiled chain data,
+        // so `...\Legion (10-70)\Warlock\Warlock Intro & Artifacts` used to be handed
+        // to any class that finished the zone before it (roadmap item 250).
+        std::string why;
+        if (!GuideFitsBot(route->Key, botClass, botLevel, &why))
+        {
+            TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a level {} class {} bot: {}",
+                current, uint32(botLevel), uint32(botClass), why);
+            continue;
+        }
+
         if (!route->ContentFitsLevel(botLevel))
         {
             TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a level-{} bot (content starts at level {})",
@@ -982,6 +1060,46 @@ uint16 BotGuideMgr::GetGuideContentMinLevel(std::string const& key) const
 {
     auto itr = _guideContentLevels.find(key);
     return itr == _guideContentLevels.end() ? 0 : itr->second.first;
+}
+
+uint8 BotGuideMgr::GuideClass(std::string const& key) const
+{
+    auto itr = _guideClasses.find(key);
+    return itr == _guideClasses.end() ? 0 : itr->second;
+}
+
+bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason) const
+{
+    uint8 guideClass = GuideClass(key);
+
+    uint16 minLevel = 0;
+    uint16 maxLevel = 0;
+    if (auto itr = _candidateByKey.find(key); itr != _candidateByKey.end())
+    {
+        BotGuideCandidate const& row = _guideCandidates[itr->second];
+        if (!guideClass)
+            guideClass = row.Class;
+        minLevel = row.MinLevel;
+        maxLevel = row.MaxLevel;
+    }
+
+    if (guideClass && guideClass != botClass)
+    {
+        if (reason)
+            *reason = Trinity::StringFormat("it is a {} guide and this bot is a {}",
+                GuideClassName(guideClass), GuideClassName(botClass));
+        return false;
+    }
+
+    if ((minLevel && botLevel < minLevel) || (maxLevel && botLevel > maxLevel))
+    {
+        if (reason)
+            *reason = Trinity::StringFormat("its own level band is {}-{} and this bot is level {}",
+                minLevel, maxLevel, botLevel);
+        return false;
+    }
+
+    return true;
 }
 
 BotGuideDeathRecord const* BotGuideMgr::GuideDeathRecord(std::string const& key, uint8 race, uint8 botClass) const

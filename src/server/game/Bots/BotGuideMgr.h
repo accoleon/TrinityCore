@@ -299,6 +299,29 @@ public:
     /// 0 = the guide has no resolvable content level, or is not imported.
     uint16 GetGuideContentMinLevel(std::string const& key) const;
 
+    /// The class \a key belongs to, 0 = any class. Built at Load from
+    /// `bot_guide_class` (roadmap item 250).
+    uint8 GuideClass(std::string const& key) const;
+
+    /// Whether \a key is a guide a bot of \a botClass / \a botLevel may walk, with
+    /// the reason it may not copied into \a reason for the caller's log line.
+    ///
+    /// Two facts decide it, and both are the guide's own: the class it belongs to
+    /// (`bot_guide_class`, derived from the guide's class marker) and the level
+    /// band it is for (`bot_guide_map`: Zygor's `(<min>-<max>)` label, else the
+    /// band its steps carry). `0` on either means "any" and admits every bot - a
+    /// guide with no class marker is *not* a class guide, which matters because
+    /// the compiled data carries no class field at all and a key that merely
+    /// mentions a class (`Mage Tower`, `The Warlock`) must stay open to everyone.
+    ///
+    /// Every site that hands a route to a bot consults it: a fresh selection
+    /// already matches the selection row itself (`CandidateMatchesBot`), and the
+    /// two sites that load a route *by key* - a chain successor (Zygor's `next`,
+    /// `FindChainedRouteOnMap` / `GetNextRoute`) and a persisted cursor
+    /// (`BotQuestMgr::ResumeRouteCursor`, which used to trust the stored key for
+    /// its own sake) - ask here. Roadmap item 250.
+    bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr) const;
+
     /// Resolve one step's content level: the `ContentTuning` band of \a questId
     /// when it has one, else of \a npcId's default creature difficulty. Returns
     /// false when neither resolves to a level-bearing band (no tuning id, no
@@ -474,6 +497,16 @@ private:
     /// In the loader's own order (`priority DESC, id ASC`): the most advanced band
     /// first, the hand-authored race starter guides first of all.
     std::vector<BotGuideCandidate> _guideCandidates;
+    /// guide key -> the index of its selection row in `_guideCandidates` (the
+    /// first row wins). A route loaded *by key* - a chain successor, a persisted
+    /// cursor - is not one of the candidates, so this is how it is still asked
+    /// for the band its selection row declares.
+    std::map<std::string, std::size_t> _candidateByKey;
+    /// guide key -> the class the guide belongs to (`bot_guide_class`, roadmap item
+    /// 250), derived from the guide's own class marker. Merged into the candidate's
+    /// `Class` at load, and consulted for a key no selection row covers. A key
+    /// absent here has no class marker and is available to every class.
+    std::map<std::string, uint8> _guideClasses;
 
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.
