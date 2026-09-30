@@ -1033,8 +1033,12 @@ class spell_mage_flurry_damage : public SpellScript
         // Under the Shatter passive the missiles are the combo's second Freezing
         // source (the first is Frostbolt), which is what Ice Lance shatters.
         if (caster->HasAura(SPELL_MAGE_SHATTER))
+        {
             caster->CastSpell(target, SPELL_MAGE_FREEZING, TRIGGERED_FULL_MASK);
 
+            TC_LOG_DEBUG("spells", "Flurry missile: {} on '{}' under {} applies {} (mastery live +{:.2f}% via the aura's spell mods)",
+                GetSpellInfo()->Id, target->GetName(), uint32(SPELL_MAGE_SHATTER),
+                uint32(SPELL_MAGE_FREEZING), GetMasteryFreezeBonus(caster));
         }
     }
 
@@ -1400,6 +1404,14 @@ class spell_mage_ice_lance_damage : public SpellScript
     // Freezing is the 12.1 Frost ladder (roadmap item 2, stage D): the Shatter
     // passive (1246769), Flurry's missiles and Glacial Spike stack it on the
     // victim, and the Ice Lance shatters what is there - one 1246949 hit per
+    // stack.
+    //
+    // The mastery is *not* re-applied here: 1246752's effects are
+    // `SPELL_AURA_ADD_PCT_MODIFIER` (and the by-spell-label variant), which the
+    // core turns into spell mods on its own (`AuraEffect::CalculateSpellMod`),
+    // so a percentage added by this script would be the bonus twice. Its live
+    // amount is only reported, which is what makes the line usable as evidence
+    // that the mastery is up.
     void HandleFreezingShatter(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
@@ -1412,11 +1424,19 @@ class spell_mage_ice_lance_damage : public SpellScript
             return;
 
         uint8 stacks = 0;
+        char const* source = nullptr;
+
+        if (Aura* fingers = caster->GetAura(SPELL_MAGE_FINGERS_OF_FROST))
         {
             // A Fingers of Frost charge pays for Ice Lance's four stacks without
             // touching the Freezing the victim is carrying.
+            if (fingers->GetStackAmount() <= 1)
+                caster->RemoveAurasDueToSpell(SPELL_MAGE_FINGERS_OF_FROST);
+            else
+                fingers->ModStackAmount(-1);
 
             stacks = ICE_LANCE_SHATTER_STACKS;
+            source = "Fingers of Frost";
         }
         else if (Aura* freezing = target->GetAura(SPELL_MAGE_FREEZING, caster->GetGUID()))
         {
@@ -1426,14 +1446,19 @@ class spell_mage_ice_lance_damage : public SpellScript
                 target->RemoveAurasDueToSpell(SPELL_MAGE_FREEZING, caster->GetGUID());
             else
                 freezing->ModStackAmount(-int32(stacks));
+
+            source = "Freezing";
         }
 
         if (!stacks)
             return;
 
+        TC_LOG_DEBUG("spells", "Ice Lance: {} on '{}' shatters {} x {} outward ({}) -> {} x {} (mastery live +{:.2f}%)",
             uint32(SPELL_MAGE_ICE_LANCE_TRIGGER), target->GetName(), uint32(stacks), uint32(SPELL_MAGE_FREEZING),
+            source, uint32(stacks), uint32(SPELL_MAGE_SHATTER_DAMAGE), GetMasteryShatterBonus(caster));
 
         for (uint8 stack = 0; stack < stacks; ++stack)
+            caster->CastSpell(target, SPELL_MAGE_SHATTER_DAMAGE, TRIGGERED_FULL_MASK);
     }
 
     void Register() override
