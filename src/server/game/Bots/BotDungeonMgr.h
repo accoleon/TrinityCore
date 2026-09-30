@@ -227,6 +227,14 @@ private:
         uint32 CohesionLogMs = 0;
         uint32 WaitLogMs = 0;
         uint32 NoPackLogMs = 0;
+        /// Roadmap item 227, the gather hold's bound. When the current hold
+        /// began (the tick the pull waited for the party) and whether its bound
+        /// (`Bot.Dungeon.GatherTimeoutSeconds`) has already been spent - after it
+        /// the pull proceeds *without* the straggler, and the clock stays spent
+        /// until the party gathers again, so one hold gives up once and says so
+        /// once, however many pulls it covers.
+        uint32 GatherHoldSinceMs = 0;
+        bool GatherTimedOut = false;
         /// The run's start line is once-only.
         bool StartLogged = false;
         uint32 StartedMs = 0;
@@ -496,8 +504,79 @@ private:
     /// again.
     bool WipeReformed(Player* bot, Run const& run) const;
 
+    /// Roadmap item 226, the *density gate*: the one decision both pull paths
+    /// (the compiled guide's own target and the proximity finder) ask before a
+    /// candidate is opened on. It replaces the room skip (`MaxPackSize`) as the
+    /// reason a candidate is *passed over*, because that was a property of the
+    /// room and never became false: at cap 6 a Stockade run passed over 95 693
+    /// candidates in 951 s - `passes over 'Randolph Moloch' (entry 46383): its
+    /// pack is 7 creature(s), over Bot.Dungeon.MaxPackSize = 6` 289x - and never
+    /// reached Hogger.
+    ///
+    /// What it paces on instead is the party's *live* engagement, which is the
+    /// reference mine's own pull segmentation (`Voidspark`'s `State_Idle.cpp`
+    /// `pack_clear_0c = fightable_attackers_count() < 3 && near_real_hostiles < 4
+    /// && hp_pct() > 35`):
+    ///
+    ///   * `Engaged` - fightable creatures already fighting the run's party -
+    ///     is capped by `Bot.Dungeon.PullMaxEngaged` (the reference's 3): a party
+    ///     that is already busy does not open the next pull;
+    ///   * the *un-engaged* fightable hostiles around the candidate are capped by
+    ///     `Bot.Dungeon.PullMaxNearby` (a bigger cap, the reference's
+    ///     `near_real_hostiles`): the count falls as the room's trash dies, so a
+    ///     crowded room opens *later* instead of never;
+    ///   * the puller's own health floor is `Bot.Dungeon.PullMinHealthPct` (the
+    ///     reference's 35 %): a hurt party does not open on a fresh room.
+    ///
+    /// Both counts and the health are live per tick, so the gate is re-evaluated
+    /// as the fight goes on.
+    struct PullDensity
+    {
+        /// Fightable creatures already attacking a member of the run's party on
+        /// the run's map (the reference's `fightable_attackers_count()`).
+        uint32 Engaged = 0;
+        /// The puller's own health percent (the reference's `hp_pct()`).
+        float HealthPct = 100.0f;
+        uint32 MaxEngaged = 0;
+        uint32 MaxNearby = 0;
+        float MinHealthPct = 0.0f;
+        /// The radius the density is measured in: the pull's own reach
+        /// (`Bot.Dungeon.PackRadius`, the cluster the pull drags in).
+        float Radius = 0.0f;
+        /// The guids counted in `Engaged`, so the nearby scan can leave those out
+        /// (they are already in the fight).
+        std::set<ObjectGuid> EngagedGuids;
+        /// How many candidates this measurement's gate has refused so far, so the
+        /// caller can say *why* the run holds when the whole pick was passed over
+        /// (mutable: the gate is a query, and this is its own tally).
+        mutable uint32 Refused = 0;
+
+        /// Why `candidate` may not be opened on right now - empty when it may.
+        /// A candidate that is itself one of `EngagedGuids` is never refused: it
+        /// is the fight the run is already in, not an addition to it.
+        /// The reason names the count, the cap and the key that set it, so the
+        /// run's log answers "why is the party not pulling" on its own.
+        std::string Refusal(Player* bot, Creature const* candidate) const;
+    };
+
+    /// Measure the run's live engagement (the gate above) - once per pull
+    /// decision, not once per candidate: the counts the gate reads are the same
+    /// for every candidate of one tick.
+    PullDensity MeasurePullDensity(Player* bot, Run const& run) const;
+
+    /// The gate's own line, shared by both pull paths so `passes over` remains
+    /// the one counter a run's log is read with: the candidate, its entry, and
+    /// the gate's reason.
+    void LogPullRefusal(Player* bot, Creature const* creature, std::string const& why) const;
+
     /// The nearest creature of the instance the party can fight: alive,
     /// attackable for `bot`, not a critter/totem/non-combat pet, within
+    /// `Bot.Dungeon.PullRange` of the run's search point, the head of a cluster
+    /// whose *un-engaged* density the gate allows, and one the pathfinder
+    /// reaches. The cluster's living members - the nearest
+    /// `Bot.Dungeon.MaxPackSize` of them - are returned in \a outPack.
+    Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
+        std::vector<ObjectGuid>& outPack) const;
 
     // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
 
@@ -542,11 +621,18 @@ private:
 
     /// The pack of the step's own target: the nearest living creature of the
     /// entry the step names, plus the cluster around it. Returns nullptr when the
+    /// step names no entry, none is in range, or the density gate (roadmap item
+    /// 226) refuses it as too dense - the caller then falls back to
     /// `PickNextPack`, so a guide step never stops the run dead.
+    Creature* PickGuideTarget(Player* bot, BotGuideStep const& step, PullDensity const& density,
         std::vector<ObjectGuid>& outPack);
 
     /// Fill \a outPack with the fightable creatures within
     /// `Bot.Dungeon.PackRadius` of \a anchor, capped by `Bot.Dungeon.MaxPackSize`
+    /// (the same cluster rule `PickNextPack` applies). The cap *bounds the pack*
+    /// - the nearest `MaxPackSize` creatures of the cluster, the anchor among
+    /// them - instead of refusing the pull (roadmap item 226: the room skip is
+    /// the gate's business now). False when \a anchor is not fightable at all.
     bool CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const;
 
     /// Advance `run.GuideOrder` to the next order that carries a row the run can
@@ -593,6 +679,8 @@ private:
     /// Whether every other alive member of the run stands within
     /// `Bot.Dungeon.PartyGatherRadius` of `bot` - what the puller waits for
     /// before it opens on the next pack. \a outWorstName / \a outWorstDistance
+    /// name the member furthest away (the one being waited for, dead or not), for
+    /// the log, and \a outRecovering says the hold is a member's corpse recovery
     bool PartyGathered(Player* bot, Run& run, std::string& outWorstName, float& outWorstDistance,
         uint32& outNear, uint32& outMembers, bool& outRecovering) const;
 
