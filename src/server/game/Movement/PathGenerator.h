@@ -138,6 +138,12 @@ class TC_GAME_API PathGenerator
         void BuildPointPath(float const* startPoint, float const* endPoint);
         void BuildShortcut();
 
+        // Net-progress gate for a point path that ran to its budget: true when the last point it
+        // produced is closer to the destination than the start is, i.e. the truncated walk is a
+        // usable partial one rather than the loop FindSmoothPath's own cap comment warns about.
+        // Roadmap item 246.
+        bool TruncatedPathClosesDistance(float const* pathPoints, uint32 pointCount, float const* startPoint, float const* endPoint) const;
+
         // Drop near-coincident consecutive path points (< 0.1y) before they reach a MoveSplineInit.
         // A sub-0.1y segment makes MoveSplineInitArgs::_checkPathLengths() reject the ENTIRE
         // spline (the unit never moves), so the complete path and the INCOMPLETE (partial

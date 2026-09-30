@@ -569,6 +569,31 @@ void PathGenerator::RemoveNearCoincidentPathPoints()
         _pathPoints.resize(w);
 }
 
+// The smoother stops when it has produced `_pointPathLimit` points, whether it was still advancing
+// along the corridor or had wedged on a corner of its geometry - one Stockade window's own traces
+// show both halves of the same walk (52.7 yd of a ~70 yd corridor closed, then a long stall at the
+// corner). A truncated path is worth keeping only when it genuinely closed the distance to the
+// destination: that one is a partial walk the caller follows and re-paths from, while a truncated
+// path that closed nothing is the loop FindSmoothPath's own comment warns about (roadmap item 246).
+bool PathGenerator::TruncatedPathClosesDistance(float const* pathPoints, uint32 pointCount, float const* startPoint, float const* endPoint) const
+{
+    if (pointCount < 2)
+        return false;
+
+    float const* const last = &pathPoints[(pointCount - 1) * VERTEX_SIZE];
+    float toEnd = 0.0f, fromEnd = 0.0f;
+    for (uint32 i = 0; i < VERTEX_SIZE; ++i)
+    {
+        // detour's axis order is (y, z, x); the permutation is irrelevant to the comparison
+        float const dl = last[i] - endPoint[i];
+        float const ds = startPoint[i] - endPoint[i];
+        toEnd += dl * dl;
+        fromEnd += ds * ds;
+    }
+
+    return toEnd < fromEnd;
+}
+
 void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoint)
 {
     float pathPoints[MAX_POINT_PATH_LENGTH*VERTEX_SIZE];
@@ -614,7 +639,26 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
         dtVcopy(&pathPoints[1 * VERTEX_SIZE], endPoint);
         pointCount++;
     }
-    else if ( pointCount < 2 || dtStatusFailed(dtResult))
+    // A point path that ran to its budget is *truncated*, not broken. FindSmoothPath cannot say
+    // "partial" - it returns DT_FAILURE once it has produced exactly `_pointPathLimit` points (its
+    // own comment on that return is "this is most likely a loop") - so the points it did produce
+    // are a real walk the caller can follow. This arm used to be tested *after* the failure arm,
+    // which meant every capped smooth path was reported PATHFIND_NOPATH and its points were thrown
+    // away for BuildShortcut()'s two-point straight line through the instance's geometry. The
+    // Stockade's pack probes from the run's entrance (a WMO corridor whose geometry stalls the
+    // walker at a corner) built exactly those capped walks and turned every one of them into a
+    // "the pathfinder finds no walk" pass-over - 2991 discards / 659 pass-overs in one window
+    // (roadmap item 246). The budget itself must not be raised: PathGenerator.h records that a
+    // 256-point probe froze the world thread for longer than the FreezeDetector allows (roadmap
+    // item 57). Keep the truncated path instead - `PATHFIND_SHORT` is accepted by every movement
+    // generator that rejects `PATHFIND_NOPATH`, so the unit walks what it got and re-paths from
+    // where it ends, which is what that header comment prescribes for a long path.
+    else if (pointCount >= 2 && pointCount >= _pointPathLimit && TruncatedPathClosesDistance(pathPoints, pointCount, startPoint, endPoint))
+    {
+        TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath FAILED! path sized {} returned, lower than limit set to {}", pointCount, _pointPathLimit);
+        _type = PathType(_type | PATHFIND_SHORT);
+    }
+    else if ( pointCount < 2 || dtStatusFailed(dtResult) || pointCount >= _pointPathLimit)
     {
         // only happens if pass bad data to findStraightPath or navmesh is broken
         // single point paths can be generated here
@@ -622,13 +666,6 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
         TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath FAILED! path sized {} returned\n", pointCount);
         BuildShortcut();
         _type = PathType(_type | PATHFIND_NOPATH);
-        return;
-    }
-    else if (pointCount >= _pointPathLimit)
-    {
-        TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath FAILED! path sized {} returned, lower than limit set to {}", pointCount, _pointPathLimit);
-        BuildShortcut();
-        _type = PathType(_type | PATHFIND_SHORT);
         return;
     }
 
