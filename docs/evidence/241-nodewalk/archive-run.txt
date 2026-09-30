@@ -1,0 +1,29 @@
+# archive: stacks/stockade-logs-20260929-072122/worldserver/Server.log (the run that produced the 'no walk' symptom)
+# binary banner and config in that run:
+# distinct no-walk lines:
+    359 Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+    180 Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+# total no-walk lines / all pass-overs:
+539
+21984
+# the first search tick, verbatim (context of the first no-walk line):
+Bot 'Furybot' is inside instance map 34; following 'Trailbot' (the party's real player; guide route held)
+Bot 'Trailbot' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Blasted Lands (15-70)' at step 232/256 - no step skips, no cursor write, no moves
+Bot 'Trailbot' is inside instance map 34 and is the run's puller (the party's tank): it follows nobody and advances the party into the instance (guide route held)
+Missing name Bot.Dungeon.GuideWalkTimeoutSeconds in config file /configs/worldserver.conf, add "Bot.Dungeon.GuideWalkTimeoutSeconds = 60" to this file
+Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' holds the run: no fightable creature within 60 yd of the party on map 34 (the search is a radius around the party, not a route through the instance)
+Bot 'Trailbot': the run's party is gathered - 5 of 5 member(s) within 30 yd (map 34, pack none)
+Missing name Bot.Dungeon.GuideWalkTimeoutSeconds in config file /configs/worldserver.conf, add "Bot.Dungeon.GuideWalkTimeoutSeconds = 60" to this file
+Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+# the pack cap and the probe radius that run used:
+Missing name Bot.Dungeon.GuideWalkTimeoutSeconds in config file /configs/worldserver.conf, add "Bot.Dungeon.GuideWalkTimeoutSeconds = 60" to this file
+Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
+Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is 4 creature(s), over Bot.Dungeon.MaxPackSize = 3
