@@ -1231,6 +1231,10 @@ void LFGMgr::UpdateProposal(uint32 proposalId, ObjectGuid guid, bool accept)
 
     bool sendUpdate = proposal.state != LFG_PROPOSAL_SUCCESS;
     proposal.state = LFG_PROPOSAL_SUCCESS;
+    // The counterpart of `RemoveProposal`'s `state FAILED` line: the two are how a re-queue's
+    // outcome is read out of the log (item 236), so the completion names the dungeon and the count.
+    TC_LOG_DEBUG("lfg.proposal.update", "Proposal {} is complete (dungeon {}): {} member(s) accepted, the group is made.",
+        proposalId, proposal.dungeonId, uint32(proposal.players.size()));
     time_t joinTime = GameTime::GetGameTime();
 
     LFGQueue& queue = GetQueue(guid);
@@ -1514,10 +1518,34 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
 
     if (out)
     {
-        TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported out. Current Map {} - Expected Map {}",
-            player->GetName(), player->GetMapId(), uint32(dungeon->map));
+        // The way out of an instance resolves through the map's *own* exit trigger - the parent
+        // map's `areatrigger_teleport` row, `ObjectMgr::GetGoBackTrigger(map)`, the same trigger the
+        // loader and the login path relocate a player with. The stored entry point (where the member
+        // entered the run from) is the fallback for a map that carries no such row, and both rungs
+        // are off-instance: the entry half below never leaves one that is not.
+        //
+        // Asking the map is what fixes the dead exit roadmap item 209 reports: a party whose entry
+        // point was captured *on the dungeon map* (`Player::SetBGData` at login for a member saved
+        // inside one, or the instance's own graveyard) is sent by `TeleportToBGEntryPoint` to the
+        // spot it already stands on - the `Current Map 34 - Expected Map 34` the log below used to
+        // print, with no move at all. The pair now names where the member is actually sent.
+        AreaTriggerTeleport const* exit = player->GetMap()->IsDungeon()
+            ? sObjectMgr->GetGoBackTrigger(player->GetMapId()) : nullptr;
+        WorldLocation const target = exit ? exit->Loc : player->GetBattlegroundEntryPoint();
+
+        TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported out. Current Map {} - Expected Map {} "
+            "({} at {}, {}, {})",
+            player->GetName(), player->GetMapId(), target.GetMapId(),
+            exit ? "the map's own exit trigger" : "the entry point it entered the run through",
+            target.GetPositionX(), target.GetPositionY(), target.GetPositionZ());
+
         if (player->GetMapId() == uint32(dungeon->map))
-            player->TeleportToBGEntryPoint();
+        {
+            if (exit)
+                player->TeleportTo(exit->Loc);
+            else
+                player->TeleportToBGEntryPoint();
+        }
 
         return;
     }
@@ -1587,6 +1615,30 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
 
         if (!player->GetMap()->IsDungeon())
             player->SetBattlegroundEntryPoint();
+
+        // ... and never leave one that is *on an instance map*: the `out` half above hands it to
+        // `Player::TeleportToBGEntryPoint`, so an entry point captured on an instance map is the
+        // no-op exit this item exists for. Two ways it comes out that way - `SetBattlegroundEntryPoint`
+        // answers the question for the map the member *stands on* and its dungeon branch returns the
+        // closest graveyard of that very instance, and a member that logged in where it was saved
+        // inside one carries that spot already (`Player::SetBGData` at login). The off-instance
+        // target for a member standing on an instance map is that map's own exit trigger (the parent
+        // map's row - the same one the exit half resolves), and its homebind when there is none.
+        WorldLocation const& entry = player->GetBattlegroundEntryPoint();
+        MapEntry const* entryMap = sMapStore.LookupEntry(entry.GetMapId());
+        if (!entryMap || entryMap->Instanceable())
+        {
+                player->SetBattlegroundEntryPoint(back->Loc);
+            else
+                player->SetBattlegroundEntryPoint(player->m_homebind);
+
+            WorldLocation const& fixed = player->GetBattlegroundEntryPoint();
+            TC_LOG_DEBUG("lfg.teleport", "Player {} entered the run from an instance map, so the entry point it "
+                "would leave through (map {}, {}, {}, {}) is not a way out: it is map {} ({}) at {}, {}, {} instead.",
+                player->GetName(), entry.GetMapId(), entry.GetPositionX(), entry.GetPositionY(), entry.GetPositionZ(),
+                fixed.GetMapId(), back ? "the map's own exit trigger" : "its homebind",
+                fixed.GetPositionX(), fixed.GetPositionY(), fixed.GetPositionZ());
+        }
 
         player->FinishTaxiFlight();
 

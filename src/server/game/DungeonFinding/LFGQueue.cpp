@@ -597,6 +597,32 @@ LfgCompatibility LFGQueue::CheckCompatibility(GuidList check)
             data.accept = LFG_ANSWER_AGREE;
     }
 
+    // A re-queue of one existing LFG group (`!isNew`) auto-accepts every member of that group
+    // (`LFG_ANSWER_AGREE` above), and a proposal nobody has to answer can never complete: it is
+    // answered with `CMSG_LFG_PROPOSAL_RESPONSE`, and `GetActiveProposalIdForPlayer` only finds a
+    // proposal the player is still *pending* on - so a fully auto-accepted proposal is invisible to
+    // every answer path and dies as `Proposal N, state FAILED, UpdateType 9` at `cancelTime` without
+    // ever re-matching (the dead loop roadmap item 236 measured on a full group's re-queue). A
+    // client's own behaviour is one member answering, so exactly one member is left pending here:
+    // the proposal's leader, whose client is the one that asked for the run. A member that is pending
+    // anyway (a candidate the finder is newly adding, one from another group) already is that one.
+    if (!proposal.isNew && !proposal.leader.IsEmpty())
+    {
+        LfgProposalPlayerContainer::iterator itPending = proposal.players.find(proposal.leader);
+        bool anyPending = false;
+        for (LfgProposalPlayerContainer::const_iterator it = proposal.players.begin();
+            it != proposal.players.end() && !anyPending; ++it)
+            anyPending = it->second.accept == LFG_ANSWER_PENDING;
+
+        if (itPending != proposal.players.end() && !anyPending)
+        {
+            itPending->second.accept = LFG_ANSWER_PENDING;
+            TC_LOG_DEBUG("lfg.queue.match.compatibility.check", "Guids: ({}) re-queued group: exactly one member stays "
+                "pending, the leader {} - a proposal every member had already accepted has nobody to answer it",
+                strGuids, proposal.leader.ToString());
+        }
+    }
+
     // Mark proposal members as not queued (but not remove queue data)
     for (GuidList::const_iterator itQueue = proposal.queues.begin(); itQueue != proposal.queues.end(); ++itQueue)
     {

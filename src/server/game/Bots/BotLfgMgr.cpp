@@ -1425,6 +1425,23 @@ bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<Ob
     if (!roles)
         return false;
 
+    // The run's *own* dungeon, passed explicitly. An empty set was here on the reading that
+    // `isContinue` replaces it - and it does (`JoinLfg` clears and re-inserts it for a group whose
+    // LFG state is not FINISHED_DUNGEON) - but `JoinLfg` returns on the empty set *before* that
+    // branch (`if (!player || !player->GetSession() || dungeons.empty()) return;`), so the re-queue
+    // this function exists for queued nothing at all and its caller's fallback took the bots out of
+    // the run. `dungeonId` is the id the run recorded (`sLFGMgr::GetDungeon(gguid, true)`), which is
+    // what the role check and the queue entry are built from.
+    if (!dungeonId)
+    {
+        TC_LOG_ERROR("bots", "The dungeon run of group {} carries no LFG dungeon id, so there is nothing to "
+            "re-queue for. Its bots are taken out of the run instead.", group->GetGUID().ToString());
+        return false;
+    }
+
+    lfg::LfgDungeonSet dungeons;
+    dungeons.insert(dungeonId);
+
     uint8 const declared = uint8(roles | lfg::PLAYER_ROLE_LEADER);
     sLFGMgr->JoinLfg(leader, declared, dungeons);
 
@@ -1438,6 +1455,9 @@ bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<Ob
         return false;
     }
 
+    TC_LOG_INFO("bots", "The dungeon {} run of group {} re-queued in the finder as {} (state {}) for its own dungeon(s) "
+        "{} to find the roles the party is missing; its bots keep their seats.", dungeonId, group->GetGUID().ToString(),
+        lfg::GetRolesString(roles), LfgStateName(after), lfg::ConcatenateDungeons(dungeons));
     return true;
 }
 
