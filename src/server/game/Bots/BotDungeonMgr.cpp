@@ -193,10 +193,19 @@ namespace
     /// Roadmap item 249: how far from the run's own entrance a guide step's point
     /// may lie before the run calls it *not in this instance* and skips it
     /// (`Bot.Dungeon.GuideStepMaxDistanceYards`). The number is measured, not
+    /// picked. Over every compiled dungeon guide, the largest entrance-to-step
+    /// distance whose point is inside its own map's content is 1958 yd
     /// (Naxxramas, map 533, whose instance is 1260 x 2326 yd), so the honest
+    /// in-instance walks stay below ~2000; the defect this guard closes sits at
+    /// 2363 yd for the Wailing Caverns rows (the guide's percentages resolved
+    /// against the Barrens' own map rectangle instead of the instance's - roadmap
+    /// item 248) and 3946-4130 for Maraudon's. 2200 is the round number inside
+    /// that window [1958, 2363]: 242 yd above the largest legitimate walk
+    /// measured, 163 yd below the defect. It is a sanity bound,
     /// not a localisation: a step the party is genuinely meant to walk that far
     /// is out of this instance's league, and the run moves on instead of crossing
     /// the map.
+    constexpr int32 BOT_DUNGEON_GUIDE_MAX_DISTANCE_YARDS = 2200;
 
     /// Whether a guide row is one the run can *never* satisfy, and therefore
     /// skips as done instead of waiting on it:

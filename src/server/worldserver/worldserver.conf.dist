@@ -5689,7 +5689,18 @@ Bot.ChromieTime.Expansion = "df"
 #        does not just waste a walk - it leads the whole party out. The check is a
 #        squared distance against an already-captured point: no pathfinder and no
 #        height lookup, so a map with an incomplete navmesh (Wailing Caverns') is
+#        not mistaken for a bad step. 2200 yd is measured: the largest
+#        entrance-to-step distance among compiled dungeon guides whose point sits
+#        inside its own map's content is 1958 yd (Naxxramas), while the
+#        mis-converted rows sit at 2363 (Wailing Caverns) and 3946+ (Maraudon) -
+#        so the bound is the round number inside that window, 242 yd above the
+#        largest legitimate walk measured and 163 yd below the defect. Note what a
+#        distance alone cannot catch: a pre-instance placeholder (`Press _I_ and
+#        Queue`, a `|goto 0,0` compiled onto a corner of the *correct* rectangle)
+#        lands 183-1721 yd from its own entrance, inside the legitimate range -
+#        that shape belongs to the compiler (roadmap item 248), not here.
 #        0 turns the guard off.
+#        Default:     2200
 #
 #    Bot.Dungeon.GuideChat
 #        Whether a guided run *speaks* the compiled guide to the party's chat: the
@@ -5820,6 +5831,7 @@ Bot.Dungeon.EndingSeconds = 5
 Bot.Dungeon.PackProbes = 8
 Bot.Dungeon.PullTimeoutSeconds = 25
 Bot.Dungeon.GuideWalkTimeoutSeconds = 60
+Bot.Dungeon.GuideStepMaxDistanceYards = 2200
 Bot.Dungeon.GuideChat = 1
 Bot.Dungeon.KillBookRadius = 60
 Bot.Dungeon.CompletionGraceSeconds = 300
