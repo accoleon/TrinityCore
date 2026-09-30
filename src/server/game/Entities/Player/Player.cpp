@@ -24467,6 +24467,11 @@ void Player::SetBattlegroundEntryPoint()
         m_bgData.joinPos.WorldRelocate(m_homebind);
 }
 
+void Player::SetBattlegroundEntryPoint(WorldLocation const& where)
+{
+    m_bgData.joinPos = where;
+}
+
 void Player::SetBGTeam(Team team)
 {
     m_bgData.bgTeam = team;

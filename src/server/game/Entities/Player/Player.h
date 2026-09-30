@@ -2648,6 +2648,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool IsMercenaryForBattlegroundQueueType(BattlegroundQueueTypeId bgQueueTypeId) const;
         WorldLocation const& GetBattlegroundEntryPoint() const { return m_bgData.joinPos; }
         void SetBattlegroundEntryPoint();
+        /// Park an explicit entry point - the world location a later `TeleportToBGEntryPoint`
+        /// sends the player back to. `LFGMgr::TeleportPlayer` uses it to keep a *finder* entry
+        /// point off-instance (see the comment there); the parameterless overload answers the
+        /// question for the map the player stands on instead.
+        void SetBattlegroundEntryPoint(WorldLocation const& where);
 
         void SetBGTeam(Team team);
         Team GetBGTeam() const;
