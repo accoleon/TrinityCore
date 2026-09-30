@@ -442,6 +442,10 @@ namespace BotRotationDsl
         G_InBattleground, G_InArena, G_UnderPlayerAttack,
         // The gates `native`'s ladders carry (roadmap item 266's emitter): the engine's old
         // *derived* defaults written out explicitly, the level gate, and the target-side readings.
+        G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_WeaponImbued, G_PoisonClassUp,
+        G_HealNotNeeded,
+        G_DotStillRunning, G_TargetAura, G_TargetAuraRemaining, G_TargetAuraStacks, G_TargetHpPct,
+        G_TargetDistance, G_TargetEnemiesWithin,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs, G_ElemDurationMs
@@ -506,6 +510,7 @@ namespace BotRotationDsl
         { "self_level",              G_SelfLevel,            false },
         { "self_power",              G_SelfPower,            false },
         { "target_hp_pct",           G_TargetHpPct,          false },
+        { "target_distance",         G_TargetDistance,       false },  // emitter column `min_range`
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
         { "hp",                      G_ElemHp,               true  },
         { "max_hp",                  G_ElemMaxHp,            true  },
@@ -1443,6 +1448,18 @@ namespace BotRotationDsl
                 case G_OwnAuraUp:
                     return Value::Num(node.Args.empty() ? 0
                         : (bot->HasAura(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                // The bot's own aura, read the way `G_TargetAuraRemaining` reads the target's:
+                // 0 ms when the aura is absent, so `self_aura_remaining(id) <= N` is the
+                // "refresh it before it lapses" test the emitter's `self_aura_remaining_max_ms`
+                // column means.
+                case G_SelfAuraRemaining:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+
+                    Aura* const aura = FindAura(bot, uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                }
                 case G_WeaponImbued:
                 {
                     if (node.Args.empty())
@@ -1505,7 +1522,19 @@ namespace BotRotationDsl
                     Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
                 }
+                // The same aura read as `G_TargetAuraRemaining`, answering stacks instead of ms
+                // (`target_aura_stacks`).
+                case G_TargetAuraStacks:
+                {
+                    if (node.Args.empty() || !stepTarget)
+                        return Value::Num(0);
+
+                    Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
+                }
                 case G_TargetHpPct:   return Value::Num(stepTarget ? int64(stepTarget->GetHealthPct()) : 0);
+                // Yards to the rule's own target, 0 when it has none (`min_range`).
+                case G_TargetDistance: return Value::Num(stepTarget ? int64(bot->GetDistance(stepTarget)) : 0);
                 case G_TargetEnemiesWithin:
                 {
                     if (!stepTarget)
