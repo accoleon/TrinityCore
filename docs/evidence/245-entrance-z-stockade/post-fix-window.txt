@@ -1,0 +1,30 @@
+# POST-FIX window - same slice, binary 16489982b995+ (slice/entrancez245), after the hand-applied migration
+# world_safe_locs 3599 = (66.8395, 0.820416, -22.9799) + restarted worldserver (LoadWorldSafeLocs is startup-only)
+# same state as the pre-fix arm: no compiled dungeon guide, MaxPackSize = 3, all bots cata
+# source: stacks/entrancez245/evidence/post-fix-run.log (snapshot taken with the run still in progress)
+
+## the run's own entrance line - the NEW point
+Bot 'Everard': the run of group Party-0-000000000001 is on map 34 - its entrance (the point a wipe re-forms the party at) is (66.8, 0.8, -23.0)
+
+## what the pathfinder found at the NEW point's own column
+++ MESHPROBE game=(66.84,0.82,-22.98) box=3x5x3 FOUND dist=0.431 closest_game=(66.84,0.82,-22.55)
+
+## the run advances (every pull line in the window)
+Bot 'Trailbot' pulling 'Petty Criminal' (entry 46382) with 1 in the pack, at (120.9, 0.5) map 34 - pull 1 of the run
+Bot 'Trailbot' pulling 'Petty Criminal' (entry 46382) with 2 in the pack, at (112.5, -18.2) map 34 - pull 2 of the run
+Bot 'Trailbot' pulling 'Searing Destroyer' (entry 46260) with 2 in the pack, at (131.4, -8.9) map 34 - pull 3 of the run
+
+## every 'passes over' line in the window is the PACK SIZE cap, never a path failure
+     10 Bot 'Trailbot' passes over 'Rowdy Troublemaker' (entry 46375): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+      9 Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+      9 Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+      2 Bot 'Trailbot' passes over 'Shifty Thief' (entry 46381): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+      2 Bot 'Trailbot' passes over 'Rumbling Earth' (entry 46262): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+      1 Bot 'Trailbot' passes over 'Searing Destroyer' (entry 46260): its pack is N creature(s), over Bot.Dungeon.MaxPackSize = 3
+
+## COUNTS (post-fix window)
+lines: 277394
+finds no walk (total): 0
+no-walk lines of any from-coordinate: 0
+BuildPointPath FAILED! path sized 74 returned (run-wide, incl. open-world questing traffic): 345
+pulls: 3  kills: 18

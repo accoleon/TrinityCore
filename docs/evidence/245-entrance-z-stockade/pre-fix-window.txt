@@ -1,0 +1,57 @@
+# PRE-FIX window - slice entrancez245, binary 16489982b995+ (slice/entrancez245), world_safe_locs 3599 UNCHANGED
+# state: no compiled dungeon guide (bot_dungeon_guide emptied), Bot.Dungeon.MaxPackSize = 3,
+#        QueueWithoutPlayer = 1, DungeonId = 12, PartySize = 5, every bot in Chromie Time 5 (cata)
+# source: stacks/entrancez245/logs/worldserver/Server.log, snapshot stacks/entrancez245/evidence/pre-fix-run.log
+# loggers: Logger.maps.mmaps=1,Server  Logger.mmaps.tiles=1,Server  Logger.maps=3,Server  Logger.bots=2,Console Server
+
+## the run's own entrance line (the point the LFG entry teleports to and a wipe re-forms at)
+Bot 'Everard': the run of group Party-0-000000000001 is on map 34 - its entrance (the point a wipe re-forms the party at) is (56.7, 0.6, -19.3)
+
+## run start: unguided -> proximity pack finder
+Bot 'Hadrian' is in a dungeon run on map 34 with no compiled dungeon guide: the puller advances by the proximity pack finder (Bot.Dungeon.Goal.*)
+
+## the pathfinder's own decomposition of a failing probe (first 12 no-walk lines, verbatim)
+Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Vicious Thug' (entry 46379): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+Bot 'Trailbot' passes over 'Petty Criminal' (entry 46382): the pathfinder finds no walk from (56.7, 0.6, -19.3) to it
+
+## what the pathfinder found at the entrance point's own column (throwaway probe of GetPolyByLocation's two search boxes)
+++ MESHPROBE game=(56.68,0.62,-19.27) box=3x5x3 FOUND dist=0.374 closest_game=(56.68,0.62,-18.90)
+
+## the build that failed, verbatim, from the same window (BuildShortcut -> no walk)
+++ PathGenerator::BuildPointPath FAILED! path sized 74 returned
+++ BuildShortcut :: making shortcut
+
+## the run wedges
+Bot 'Trailbot' holds the run: no fightable creature within 60 yd of the party on map 34 (the search is a radius around the party, not a route through the instance)
+Bot 'Everard' regroups at the instance entrance (56.7, 0.6, -19.3) map 34: 3 of 5 member(s) are dead on the map and no encounter is in progress - 34 yd to go, arriving within 10 yd (wipe 1 of the run)
+
+## COUNTS (pre-fix window, whole Server.log)
+lines: 1453848
+finds no walk (total): 659
+finds no walk from (56.7, 0.6, -19.3): 659
+distinct from-coordinates: 1
+startPoly == 0 || endPoly == 0 (the branch item 241 read as 'no start polygon'): 7
+   -> not the entrance's own column: that column answers FOUND dist=0.374 on every one of the 670
+      probes made from it (the MESHPROBE line above is the first); the 7 are other points (e.g. the
+      two NOT_FOUND probes at (68.44,-23.70,-26.44) and (81.10,-54.83,-26.44), pack spots in a
+      mesh hole).
+   -> and it is NOT the branch the failing probes take: a fresh `PathGenerator` (the pull probe
+      builds one per probe) always logs (!startPolyFound && !endPolyFound), because both flags
+      describe membership in the *previous* path array, which a fresh generator has not got.
+farFromPoly lines: 1493
+BuildPointPath FAILED! path sized 74 returned: 2991
+   -> this is the failing build: FindSmoothPath returned DT_FAILURE with its 74-point budget full
+      (`return nsmoothPath < MAX_POINT_PATH_LENGTH ? DT_SUCCESS : DT_FAILURE;` - the function's own
+      comment for that exit: "this is most likely a loop"), so BuildPolyPath falls back to
+      BuildShortcut -> PATHFIND_NOPATH -> the probe's "finds no walk".
+pulls: 1  kills: 13
