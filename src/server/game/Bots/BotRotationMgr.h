@@ -44,6 +44,9 @@ struct BotRotationStep
 };
 
 /// The **combat-policy** half of a strategy (roadmap item 221): the rules a bot
+/// plays by that are not a spell in the ladder. `bot_rotation_strategies` stores
+/// one row per (strategy, spec); every column but the three flags is NULL-able, and
+/// NULL means "this strategy does not overrule it, take the `Bot.Assist.*` config key".
 ///
 /// The policy is what makes the two strategies A/B-able without a second code
 /// path: the ladder decides *what* to cast, this decides how the bot treats the
