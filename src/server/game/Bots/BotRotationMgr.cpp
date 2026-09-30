@@ -208,17 +208,33 @@ namespace
     }
 
     // The target kinds a heal can land on: the two party selectors the engine
+    // resolves (`party_member`'s tank-first/lowest-health pick and `lowest_ally`)
+    // and `self`. Everything else aims at an enemy and cannot heal a member.
+    bool IsFriendlyHealTargetKind(BotRotationDsl::TargetKind target)
     {
+        return target == BotRotationDsl::TargetKind::Self
+            || target == BotRotationDsl::TargetKind::PartyMember
+            || target == BotRotationDsl::TargetKind::LowestAlly;
     }
 
+    // Whether a ladder carries a rung that can heal a party member: a rule whose
+    // action casts a heal at a friendly selector. Roadmap item 228 - a spec
     // `GetRoleSpec` can seat as the party's healer without one casts nothing but
     // damage when it is seated, which is the holy-paladin failure the load-time
     // guard names.
+    bool LadderHasHealRung(BotRotationDsl::Program const& program)
     {
+        for (BotRotationDsl::Rule const& rule : program.Rules())
         {
+            BotRotationDsl::Action const& action = rule.Action;
+            if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
+                continue;
+
+            SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
             if (!spellInfo || !IsHealingSpell(spellInfo))
                 continue;
 
+            if (IsFriendlyHealTargetKind(action.Target))
                 return true;
         }
 
@@ -254,6 +270,10 @@ namespace
         return nullptr;
     }
 
+    // The weapon-imbue and rogue-poison facts the DSL gates `weapon_imbued` /
+    // `poison_class_up` ask for (the emitter writes them out for every ladder step
+    // whose positive spell needed a gate): an enchant lives on the weapon and a
+    // poison's aura carries only its own spell id, so both need the scans here.
     char const* WeaponSlotName(WeaponAttackType attackType)
     {
         switch (attackType)
@@ -1414,6 +1434,10 @@ namespace BotRotationDsl
                 // --- the gates `native`'s ladders carry ---------------------------------------
                 //
                 // The five derived defaults are the *existing* engine helpers, not a rewrite: the
+                // emitter writes out, per step, exactly what the retired row path decided for a
+                // step with no condition row (`own_aura_up`, `weapon_imbued`, `poison_class_up`,
+                // `heal_not_needed`, `dot_still_running`), so the ladder answers them with the same
+                // code the rows did.
                 case G_SelfLevel:     return Value::Num(bot->GetLevel());
                 case G_SelfPower:     return Value::Num(bot->GetPower(bot->GetPowerType()));
                 case G_OwnAuraUp:
@@ -1652,9 +1676,29 @@ void BotRotationMgr::Load()
                 policySeen.insert(name);
             }
 
+            // The ladder text is parsed first: a policy row's ladder is its own comment block
+            // (the compiler keeps a file's `#` lines), so whether a row *carries a ladder* is
+            // `program.Empty()`, not "the text is empty".
+            BotRotationDsl::Program program;
+            if (!ladder.empty())
+            {
+                std::string error;
+                if (!BotRotationDsl::Parse(ladder, program, error))
+                {
+                    // All-or-nothing per ladder: the line is named, the strategy and the spec are
+                    // named, and the ladder is not played at all. A rule the evaluator cannot read
+                    // is never a rule that silently reads false.
+                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} ladder refused at load - {} (the ladder is not played; its rules are not half-read)", name, specId, error);
+                    ++refusedLadders;
+                    continue;
+                }
+            }
 
             if (specId == 0)
             {
+                if (program.Empty())
+                    continue;   // the policy row: comments and no rule
+
                 TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a ladder on its policy row (spec 0) - refused, a ladder belongs to a spec", name);
                 ++refusedLadders;
                 continue;
@@ -1722,8 +1766,17 @@ void BotRotationMgr::Load()
     }
 
     uint32 ladderCount = 0;
+    uint32 stepCount = 0;
     for (auto const& strategyEntry : _strategies)
+        for (auto const& specEntry : strategyEntry.second.StepsBySpec)
+        {
+            ++ladderCount;
+            stepCount += uint32(specEntry.second.size());
+        }
 
+    TC_LOG_INFO("bots", "Bot rotation manager loaded {} strategy(ies), {} spec ladder(s), {} step(s), {} class default(s); {} DSL ladder(s) of {} rule(s) and {} refused; default strategy '{}'",
+        uint32(_strategies.size()), ladderCount, stepCount, uint32(_classDefaultSpec.size()),
+        dslLadders, dslRules, refusedLadders, _defaultStrategy);
 
     // The role -> spec map is derived from `ChrSpecialization.db2` + the class
     // defaults + the compiled rotations (roadmap item 94), so print it once: a
@@ -1757,6 +1810,14 @@ void BotRotationMgr::Load()
 
     // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
     // whose ladder carries no heal rung is a healer that does nothing. The live
+    // case was a holy paladin whose ladder was a stale clone (the compiler emits
+    // it, so a stack that imported an older `rotations.sql` had the SBA damage
+    // buttons and none of the heals): it is seated, follows the party and casts
+    // no heal all run, which nothing else in the log names - the healer's own
+    // "heals nothing: ..." line is only reached from a rung that exists. One line
+    // per offending spec, at load, so the hole is loud before a run depends on
+    // it. A class that cannot fill the healer role at all has no spec here to warn
+    // about (`GetRoleSpec` returns 0 for it by construction).
     for (uint32 charClass = 1; charClass < MAX_CLASSES; ++charClass)
     {
         uint32 const specId = GetRoleSpec(uint8(charClass), uint8(lfg::PLAYER_ROLE_HEALER));
@@ -1768,6 +1829,8 @@ void BotRotationMgr::Load()
             continue;
 
         auto const ladder = owner->StepsBySpec.find(specId);
+        BotRotationDsl::Program const* const program = owner->DslFor(specId);
+        if (program && LadderHasHealRung(*program))
             continue;
 
         TC_LOG_WARN("bots", "Bot rotation: healer spec '{}' (class {}, spec {}) is seatable as the party's healer but its '{}' ladder ({} step(s)) has no heal rung - a run it heals takes damage unhealed",
@@ -2079,6 +2142,25 @@ std::vector<BotRotationStep> const* BotRotationMgr::ResolveLadder(Player* bot, u
         return &fallback->StepsBySpec.find(specId)->second;
 
     return nullptr;
+}
+
+BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot, uint32 specId, BotStrategy const** owner) const
+{
+    // The same choice `ResolveLadder` makes, on the ladder itself: the bot's own strategy's, else
+    // the config-default strategy's, else any strategy's. The spell list and the rules are two
+    // halves of one row, so the two cannot disagree about *which* strategy a spec plays.
+    if (BotStrategy const* strategy = ResolveStrategy(bot))
+        if (BotRotationDsl::Program const* program = strategy->DslFor(specId))
+        {
+            if (owner)
+                *owner = strategy;
+            return program;
+        }
+
+    BotStrategy const* const fallback = FindLadderStrategy(specId);
+    if (owner)
+        *owner = fallback;
+    return fallback ? fallback->DslFor(specId) : nullptr;
 }
 
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
@@ -2461,6 +2543,7 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     return entry && entry->Role == uint8(ChrSpecializationRole::Healer);
 }
 
+BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const
 {
     HealPick pick;
 
@@ -2472,8 +2555,12 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     }
 
     float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    // The rule's band: 100 means the rule asks for no band at all, which is how a
+    // "keep this up on everyone" rule (a HoT whose aura gate is the real rule)
     // says so.
+    float const band = float(healBandPct);
 
+    bool healthy = false, inFlight = false, outOfRange = false;
     float bestPct = 101.0f;
     bool bestIsTank = false;
 
@@ -2489,6 +2576,11 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
             continue;
         }
 
+        // "A heal is already on them": a heal some other party member - the human
+        // included - is already casting at them, or the rule's own aura gate said
+        // so (that half is the rule's guard now, `not own_aura_up(...)`), so a
+        // second heal here lands as overheal, which is the one thing this gate
+        // exists to stop.
         if (IsHealInFlightOn(bot, member))
         {
             inFlight = true;
@@ -2527,14 +2619,50 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
 }
 
 {
+    //
+    // The caller requires the answer to be an instant cast, so a swap never trades a
+    // nearly-finished cast-time heal for another cast-time heal. The heal ladders are authored
+    // instant-first (the `HEALER_STEPS` comment in `tools/rotation-compiler/compile_rotations.py`
+    // and the rows it emitted into `bot_rotations_dsl/native/*` spell the order out: the cheap
+    // instant heals first, the slow fillers behind them), which is what makes the rung this
+    // returns the one the loop's next tick picks.
+    float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
+    BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
 
+    for (BotRotationDsl::Rule const& rule : program.Rules())
     {
+        BotRotationDsl::Action const& action = rule.Action;
+        if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
             continue;
 
+        // The rung has to be one the loop could aim at *this* member: the two party selectors are
+        // the heal-target kinds, `self`/`none` and the enemy kinds cannot land on another member.
+        if (action.Target != BotRotationDsl::TargetKind::PartyMember
+            && action.Target != BotRotationDsl::TargetKind::LowestAlly)
             continue;
 
+        SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
+        if (!spellInfo || spellInfo->IsPassive() || !IsHealingSpell(spellInfo))
+            continue;
+        if (!bot->HasSpell(action.SpellId))
+            continue;
+
+        // The rule is evaluated for *this* member: `StepTarget` is what the rule's own target-side
+        // gates read, and the band its `target_hp_pct` gate names is the party selection's band.
+        ctx.StepTarget = target;
+        ctx.HealBandPct = 100;
+        if (rule.Guard)
+            BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
+
+
+        if (!bot->IsWithinDistInMap(target, range) || !bot->IsWithinLOSInMap(target))
+            continue;
+            continue;
+
+        return spellInfo;
     }
 
+    return nullptr;
 }
 
 Unit* BotRotationMgr::ResolvePeelTarget(Player* bot) const
@@ -2754,6 +2882,8 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         return false;
     }
 
+    BotRotationDsl::Program const* const ladder = ResolveLadderProgram(bot, GetRotationSpec(bot));
+    if (!ladder)
         return false;
 
     if (!replacement || replacement->IsChanneled() || replacement->CalcCastTime() > 0)
@@ -3152,6 +3282,21 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             return victim && victim->IsAlive() && IsCastingInterruptible(victim, bot) ? victim : nullptr;
         case BotRotationDsl::TargetKind::PartyMember:
         {
+            // The in-instance healer's gate (roadmap items 96 and 231), on the selection itself so
+            // no caller can reach the kind without it: the bot *is* the party's healer, the party
+            // stands inside an instance, and `Bot.Heal.Enabled` (documented and, before item 231,
+            // never read) is on - off means the operator who turned the healer off gets no heal
+            // cast at all, not a healer that heals through a disabled switch.
+            //
+            // Then the member itself: the party's tank while it is inside the rule's band, else the
+            // lowest-health member, skipping anyone not actually hurt or already the target of a
+            // heal in flight - `ResolvePartyHealTarget` is the authority (native's
+            // `target_type = 3` rows reach the same selection), and the rule's own gates then apply
+            // on top of the member it picked.
+            if (!bot->GetMap() || !bot->GetMap()->Instanceable() || !IsPartyHealer(bot)
+                || !sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
+                return nullptr;
+            return ResolvePartyHealTarget(bot, healBandPct).Target;
         }
         case BotRotationDsl::TargetKind::LowestAlly:
         {
@@ -3376,6 +3521,15 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // The action's own target: resolved *before* the guard, because the rule's target-side
         // gates (`target_hp_pct`, `target_aura`, `target_enemies_within`, `dot_still_running`)
         // read it - the row walker's `gateTarget`. A kind that resolves to nothing this tick is
+        // not a match (the next rule gets its chance), which is the row walker's `continue` for
+        // every target kind it could not fill either.
+        //
+        // `party_member` is the one kind whose *selection* needs the rule's own band
+        // (`target_hp_pct <= N`, native's healer rules carry theirs there), so the band is read
+        // off the guard before the member is picked.
+        if (action.Target == BotRotationDsl::TargetKind::PartyMember && rule.Guard)
+            BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
+
         Unit* target = ctx.UnitFor(action.Target);
         Unit* castTarget = target;
         if (action.Target == BotRotationDsl::TargetKind::None)
@@ -3390,9 +3544,28 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 continue;
         }
         else if (!target)
+        {
+            // A `party_member` rule with nobody to heal is the healer's own "heals nothing" line
+            // (roadmap items 96/231), logged on *change* rather than once per tick: it is the one
+            // place both halves of the anti-overheal gate are visible ("nobody is below the band",
+            // "a heal is already in flight"), which a human watching the party frame cannot see
+            // any other way.
+            if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+            {
+                HealPick const pick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
+                HealLogState& log = _healLog[bot->GetGUID()];
+                if (log.Reason != pick.Reason)
+                {
+                    log.Target.Clear();
+                    log.Reason = pick.Reason;
+                    TC_LOG_INFO("bots", "Bot '{}' heals nothing: {} (ladder spell {}, band {}%)",
+                }
+            }
             continue;
+        }
 
         // `StepTarget` stays null for an action that named no target: the target-side gates then
+        // read the victim, exactly as they do for a `self`/no-target action.
         ctx.StepTarget = target;
 
         if (!BotRotationDsl::Program::Match(rule, ctx))
@@ -3422,6 +3595,30 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
         if (result == SPELL_CAST_OK)
         {
+            // The party heal gets its own line, once per decision change (roadmap item 96): who
+            // healed whom is what a human in the dungeon looks for in the log, and the ladder's
+            // generic cast line is behind `Bot.Rotation.Debug`.
+            if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+            {
+                HealLogState& log = _healLog[bot->GetGUID()];
+                {
+                    log.Target = castTarget->GetGUID();
+                    log.Reason = std::string_view();
+                    TC_LOG_INFO("bots", "Bot '{}' heals '{}' with ladder spell {} (band {}%; '{}' at {:.0f}%)",
+                        castTarget->GetName(), castTarget->GetHealthPct());
+                }
+            }
+
+            // The peel chain gets its own line (roadmap item 221): a `Taunt` on the enemy that is
+            // on a party member, or an `Intervene`-style peel onto the dying member, is exactly
+            // what the strategy A/B counts.
+            if ((action.Target == BotRotationDsl::TargetKind::Untaunted
+                 || action.Target == BotRotationDsl::TargetKind::LowestAlly) && castTarget)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] peels with ladder spell {}: '{}' (entry {}) at {:.0f}% hp{}",
+                    castTarget->GetHealthPct(),
+                    action.Target == BotRotationDsl::TargetKind::Untaunted && castTarget->GetVictim()
+                        ? Trinity::StringFormat(", it is on '{}'", castTarget->GetVictim()->GetName()) : std::string());
+
             if (debug)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
             return true;
@@ -3498,13 +3695,20 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // The bot's strategy (roadmap item 221): its ladder, else the config
     // default's ladder for this spec (logged once per bot, because a bot playing
+    // another strategy's ladder is otherwise invisible).
     BotStrategy const* const strategy = ResolveStrategy(bot);
+    BotStrategy const* ladderOwner = nullptr;
+    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec, &ladderOwner);
+    if (!program)
     {
+        diag(3, "spec has no ladder");
         return;
     }
 
+    if (strategy && ladderOwner != strategy
         && _skipLogged[bot->GetGUID()].insert(0xF0000020u).second)
         TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no ladder for it: the '{}' ladder of the config default is used instead",
+            bot->GetName(), GetSpecName(spec), strategy->Name, ladderOwner ? ladderOwner->Name : _defaultStrategy);
 
     uint32& nextAction = _nextActionMs[bot->GetGUID()];
     if (now < nextAction)
@@ -3568,4 +3772,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // Roadmap item 267: the ladder plays from the parsed DSL rules. One loader, one evaluator -
+    // the row-based walker this replaces (`bot_rotation` + `bot_rotation_condition`) is gone with
+    // its tables, so a ladder that is not DSL text has no representation left.
+    if (!inCombat)
+        diag(6, "out of combat (the ladder's own in_combat gates decide)");
+    RunDslLadder(bot, *program, debug);
 }
+
+
+
+

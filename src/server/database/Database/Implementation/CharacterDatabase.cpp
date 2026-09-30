@@ -953,6 +953,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // decided to.
     // Roadmap item 267: the strategy rows carry the ladder itself (DSL text). One row per
     // (strategy, spec); `spec_id = 0` is the strategy's policy row (and its "any" ladder).
+    // It is the only rotation representation there is: `bot_rotation` and
+    // `bot_rotation_condition` were retired with the row reader (their migrations drop them).
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);

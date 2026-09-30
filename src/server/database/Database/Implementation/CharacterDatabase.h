@@ -747,6 +747,10 @@ enum CharacterDatabaseStatements : uint32
     // (`bot_dungeon_guide`) - "which guide is this instance map's?".
     CHAR_SEL_BOT_DUNGEON_GUIDE,
 
+    // Bots (local): ability rotations (M4). One loader: the strategy rows carry
+    // the policy *and* the ladder (`bot_rotation_strategies`); the retired
+    // `bot_rotation`/`bot_rotation_condition` statement pairs are gone with the
+    // tables (roadmap item 267).
     CHAR_SEL_BOT_ROTATION_STRATEGIES,
     CHAR_SEL_BOT_ROTATION_SPEC,
     CHAR_SEL_CHARACTER_BOT_ROTATION,
