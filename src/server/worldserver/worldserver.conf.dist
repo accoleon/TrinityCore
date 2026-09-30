@@ -4658,6 +4658,11 @@ Bot.Assist.WaitForAttack = 3000
 #                     healer role, or it is specced into a healer specialization -
 #                     heals the party it stands in: the tank first, else the
 #                     member with the lowest health. Which heals it can cast and
+#                     how hurt a member has to be are the `party_member` rules of
+#                     its ladder (`bot_rotations_dsl/<strategy>/<spec>_*.dsl`, the
+#                     healer ladders under `native/`; roadmap item 96's authored
+#                     lists). 0 disables the behaviour: the selection refuses, so
+#                     no ladder heal is cast at all.
 #        Default:     1 - (Enabled)
 
 Bot.Heal.Enabled = 1
@@ -5350,9 +5355,16 @@ Bot.Travel.Teleport = 1
 #
 #    Bot.Rotation.Enabled
 #        Description: Execute the bot's class ability rotation in combat. The
+#                     rotation is the bot's strategy ladder in
 #                     `characters.bot_rotation_strategies` - DSL text, one rule per
 #                     line (`when <expr> -> <action>`), parsed once at startup
 #                     (roadmap item 267; the grammar is tools/voidspark-compiler's
+#                     dslcheck.py and the committed source is `bot_rotations_dsl/`,
+#                     compiled into the table by tools/rotation-dsl/compile_dsl.py).
+#                     That table is the engine's **only** rotation representation:
+#                     the retired `bot_rotation` / `bot_rotation_condition` rows
+#                     have no reader and no rows. 0 disables the rotation, leaving
+#                     bots on auto-attack only.
 #        Default:     1 - (Enabled)
 
 Bot.Rotation.Enabled = 1
@@ -5396,6 +5408,9 @@ Bot.Rotation.Strategy = native
 #
 #    Bot.Rotation.Debug
 #        Description: Log every successful rotation cast (and failed attempts at
+#                     debug level). A cast names the strategy it came from and the
+#                     ladder line it read, because the ladder is the only
+#                     representation a rotation has. Useful when tuning a ladder.
 #        Default:     0 - (Disabled)
 
 Bot.Rotation.Debug = 0

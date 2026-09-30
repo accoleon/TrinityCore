@@ -1705,6 +1705,11 @@ void BotRotationMgr::Load()
             }
 
             // A ladder with no rules is a **policy-only row**, not a refusal: `native`'s baseline
+            // 100012 carries a header and zero rules (`bot_rotations_dsl/native/100012_*.dsl`),
+            // and that empty ladder is the truth about that spec. The row contributes nothing
+            // here, so the spec keeps walking the resolution chain (its own strategy's spec 0
+            // policy, then the fallback) instead of being served an empty ladder - the difference
+            // between "no rotation of its own" and "no rotation at all".
             if (program.Empty())
             {
                 TC_LOG_DEBUG("bots", "Bot rotation: strategy '{}' spec {} carries no rule - its policy applies, its ladder is empty (the spec keeps the fallback)", name, specId);
@@ -2935,6 +2940,9 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
     known.LastScanMs = now;
 
     // A bot's spellbook carries only what its rotation taught it, and the rotation
+    // ladders carry no resurrection at all (item 247's measurement: not one of the
+    // `native` ladders' spells has a resurrect effect, so no bot had ever learned
+    // its class's). The class's own resurrection
     // is therefore taught here, the way `LearnRotationSpells` teaches a ladder's
     // spells: from the core's own class-ability data (`SkillLineAbility`, the table
     // the client's spellbook is built from), gated by the ability's own level and
