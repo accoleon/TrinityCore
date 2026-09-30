@@ -5680,6 +5680,10 @@ Bot.ChromieTime.Expansion = "df"
 #        226). It waits until the party is gathered
 #        (Bot.Dungeon.PartyGatherRadius, bounded by
 #        Bot.Dungeon.GatherTimeoutSeconds), opens on the pack and walks it
+#        in; a *real player* in that party is held to a tighter leash of her own
+#        and called back in chat while the run waits (Bot.Dungeon.HumanLeashYards
+#        and the three Bot.Dungeon.HumanLeash* keys, roadmap item 261);
+#        everyone else joins the fight with the existing assist, fights in its
 #        role's posture and loots. When the pack is down the party loots it for
 #        Bot.Dungeon.LootSeconds and the puller picks the next one, so the party
 #        keeps moving instead of idling at the entrance. There is no instance
@@ -5776,6 +5780,78 @@ Bot.ChromieTime.Expansion = "df"
 #        (Bot.Dungeon.GuideWalkTimeoutSeconds), so a held gather never costs the
 #        run the step it is on. 0 holds for ever (the pre-227 behaviour).
 #        Default:     45
+#
+#    Bot.Dungeon.HumanLeashYards
+#        How close a *real player* in the run has to stand to the puller for the
+#        run to keep advancing, in yards (roadmap item 261, the human leash). The
+#        gather radius above waits for the *party*; a person in it is a different
+#        fact with a different rule - she has no compiled route to fall back on
+#        and no server-side pathfinder walking her, so the run has to be close
+#        enough for her to *follow* (the user's "probably less than 15 yards").
+#        While she is further out the run holds the guide walk *and* new pulls:
+#        the anchor does not advance and the run calls her back in party chat
+#        (Bot.Dungeon.HumanLeashCallSeconds). A fight already in progress is
+#        never abandoned, and a *bot* straggler is not this leash's business - it
+#        keeps Bot.Dungeon.PartyGatherRadius / Bot.Dungeon.GatherTimeoutSeconds
+#        exactly as before. 0 disables the leash (the pre-261 behaviour).
+#        Default:     15
+#
+#    Bot.Dungeon.HumanLeashWaitSeconds
+#        How long the human leash waits for its player before it says out loud
+#        what it is about to do (roadmap item 261). The user's own number -
+#        "after 3 minutes, give up" - and it is the wait *before* the
+#        announcement: at the end of it the run tells the party in chat that the
+#        player appears away and that it is giving up, and then gives one more
+#        interval (Bot.Dungeon.HumanLeashGraceSeconds) before it leaves. Nothing
+#        is given up before then, and coming inside the leash at any point -
+#        wait or grace - resumes the run exactly as it was. 0 waits for ever (no
+#        announcement and no departure).
+#        Default:     180
+#
+#    Bot.Dungeon.HumanLeashGraceSeconds
+#        The grace between the human leash's announcement and the departure
+#        (roadmap item 261): the room a person gets to answer "Follow me, her" -
+#        and the grace is *movement-gated*, which is the user's own choice. The
+#        player's position is sampled against where she stood the moment the
+#        announcement was made, and *any* real move away from it voids the
+#        give-up ("one step is enough"): a person who is moving is not an absent
+#        one, whatever her distance, and the run goes back to holding and calling
+#        for her - with a fresh, full
+#        Bot.Dungeon.HumanLeashWaitSeconds, because the run's patience is not a
+#        punishment. Only a grace that passes with her exactly where she was is
+#        the absent player the announcement named, and only then does the run
+#        leave through the same exit the wipe bound uses: the party leaves the
+#        finder group, the human is returned to her joinPos and the bots go back
+#        to their own routes. 0 leaves at once, with the announcement as its only
+#        word.
+#        Default:     30
+#
+#    Bot.Dungeon.HumanLeashCallSeconds
+#        How often the human leash says its call while it waits, in seconds
+#        (roadmap item 261): one party-chat line per interval, alternating
+#        "Follow me, <player>" and "This way, <player>", said by the run's own
+#        voice (the puller) and logged as the leash's call to the human rather
+#        than as a compiled-guide tip. Ten seconds is one line the party can read
+#        without it becoming noise, and it sits under the hold's own 15 s relog.
+#        0 says nothing (the leash holds silently).
+#        Default:     10
+#
+#    Bot.Dungeon.EntrySettleTimeoutSeconds
+#        The *safety net* on the entry settle (roadmap item 263), in seconds - not
+#        the phase's normal end. From the moment the run lands, the party holds at
+#        its landing point and the tank walks and pulls nothing until every live
+#        member of the run is on the map and awake: a bot is awake once its
+#        session stands on the map (its AI ticks from there, and it is never asked
+#        to move - the party is supposed to stand still), a real player once she
+#        has moved from where she landed (the loading screen is what this waits
+#        out). The bound is for the member that never arrives at all - a transfer
+#        that never completes, a session that dropped between the proposal and the
+#        teleport - so a run is not held at the door for ever: when it is spent
+#        the run names the member it was still waiting for and proceeds without
+#        it. A player who is on the map and *not moving* is not this clock's
+#        business: she is the human leash's (the calls, the wait, the
+#        announcement, the grace). 60 s is forty times an honest landing.
+#        Default:     60
 #
 #    Bot.Dungeon.PackProbes
 #        How many of the nearest candidates one pack pick probes with the core's
@@ -5990,6 +6066,11 @@ Bot.Dungeon.PullMaxNearby = 12
 Bot.Dungeon.PullMinHealthPct = 35
 Bot.Dungeon.PartyGatherRadius = 30
 Bot.Dungeon.GatherTimeoutSeconds = 45
+Bot.Dungeon.HumanLeashYards = 15
+Bot.Dungeon.HumanLeashWaitSeconds = 180
+Bot.Dungeon.HumanLeashGraceSeconds = 30
+Bot.Dungeon.HumanLeashCallSeconds = 10
+Bot.Dungeon.EntrySettleTimeoutSeconds = 60
 Bot.Dungeon.LootSeconds = 4
 Bot.Dungeon.EndingSeconds = 5
 Bot.Dungeon.PackProbes = 8
