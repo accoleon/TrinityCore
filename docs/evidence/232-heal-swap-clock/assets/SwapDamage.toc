@@ -1,0 +1,7 @@
+## Interface: 120100
+## Title: SwapDamage
+## Notes: Item 232 A/B fixture driver: keeps a fixed health spread on the party with GM `.damage`, so the healer's cast-time heal has a live emergency below its target.
+## Author: wowmidnight slice swapgate232
+## Version: 1.0.0
+## X-Slice: stacks/swapgate232 (item 232 heal-swap A/B); not part of the shipped client tree.
+SwapDamage.lua

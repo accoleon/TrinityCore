@@ -173,6 +173,29 @@ namespace BotRotationDsl
         virtual void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const = 0;
     };
 
+    /// Roadmap item 232's clock half, as the one override a `ready()` gate accepts: the *global*
+    /// cooldown of \a SpellId is not an obstacle (`IgnoreGcd`).
+    ///
+    /// Every instant heal shares its *global* cooldown category with the cast-time heals of the
+    /// same ladder (133, started when the cast started), so a healer mid-cast has every instant rung
+    /// of its ladder on that cooldown - and the heal swap weighs cancelling the cast for exactly
+    /// such a rung. The swap's walk needs the cooldown out of the way to answer its two questions:
+    /// "is the clock the *only* thing holding this rung back?" (so that a band, an aura, a power
+    /// gate or the spell's own cooldown is still seen to fail - none of those is a clock the swap
+    /// can beat, and the decline line must not blame one of them on the clock), and "does that
+    /// cooldown end before the in-flight cast would have landed?" (read off the spell's own history,
+    /// where that margin lives - the walk admits the rung on a strict `<`).
+    ///
+    /// The clause names exactly one spell (the rung the walk is asking about) because the walk asks
+    /// one rung at a time, and it never forgives a spell's *own* cooldown. The per-tick loop leaves
+    /// it empty, so `ready()` there is exactly the rule it always was - a running global cooldown is
+    /// "not next" - which is what makes a ladder's next rung the one that loop would pick.
+    struct GcdClause
+    {
+        uint32 SpellId = 0;
+        bool IgnoreGcd = false;
+    };
+
     /// Everything one tick's evaluation needs, plus the per-tick cache that keeps
     /// a ladder's repeated pointer gates (the published Protection ladder asks
     /// `lowest_hp_on_map.*` five times per pass) from re-scanning the group.
@@ -197,6 +220,10 @@ namespace BotRotationDsl
         /// their band there) and handed to `ResolvePartyHealTarget` as the health
         /// percent the member must be below to be picked.
         uint8 HealBandPct = 100;
+
+        /// The clock clause `ready()` reads, which only the heal swap's ladder walk
+        /// sets (empty = the loop's own rule, `GcdClause` above).
+        GcdClause Clock;
 
         /// The pointer-shaped gate's answer, asked at most once per tick.
         Unit* UnitFor(TargetKind kind) const;

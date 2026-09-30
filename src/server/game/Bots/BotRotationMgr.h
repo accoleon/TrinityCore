@@ -472,15 +472,48 @@ private:
     /// counts, so a bot healer does not double-heal what the human is healing.
     bool IsHealInFlightOn(Player* bot, Unit* target) const;
 
+    /// What the swap's ladder walk refused the member it asked about (roadmap item
+    /// 232's clock half): the first rung the *global* cooldown alone held back, and
+    /// how much of that cooldown was still running. A rung held back by its own
+    /// cooldown, a band, an aura or a power gate is not recorded - none of those is
+    /// a clock a swap can beat - so a non-zero `SpellId` here means exactly "the
+    /// ladder did have a rung for it, and the clock is what refused it", which is
+    /// what the decline line prints instead of the bare `spell 0` that read as "no
+    /// rung of the ladder at all" (`docs/evidence/232-heal-swap-verify-b`).
+    struct LadderHealRefusal
+    {
+        uint32 SpellId = 0;
+        uint32 GcdLeftMs = 0;
+    };
+
     /// Roadmap item 232's heal swap policy: the healer's in-flight cast-time heal
     /// is cancelled when a party member has fallen at least
     /// `Bot.Heal.SwapDeltaPct` percentage points below the member that cast is
     /// aimed at and the ladder's next heal for it is an instant one - the healer
     /// re-aims in the same tick instead of finishing a heal the party no longer
+    /// needs. An instant whose *own* global cooldown is still running counts as
+    /// available while that cooldown ends before the in-flight cast would have
+    /// landed: every instant heal shares the cast's cooldown category, so the
+    /// "off the global cooldown" test alone refuses all of them until the cast is
+    /// nearly in, while a 2000 ms cast leaves 500 ms of room. Returns true when a
+    /// cast was cancelled. Gated by
     /// `Bot.Heal.SwapEnabled` (default 0), and bounded by `Bot.Heal.SwapFloorMs`
     /// (how much of the cast must be left), `Bot.Heal.SwapDeltaPct` and
     /// `Bot.Heal.SwapIntervalMs` (the minimum gap between two cancels).
     ///
+    /// `NextLadderHeal` is its instant-only half and its clock half: the rung
+    /// \a program would put on \a target next - the first rule whose action is a
+    /// heal that can land on another party member and whose own guard (band, aura,
+    /// power, combat) is true with that member as its target, in range and in line
+    /// of sight, and ready: off the spell's own cooldown, and off the *global*
+    /// cooldown or - for a swap (\a gcdBeforeMs > 0, the in-flight cast's remaining
+    /// time) - within it, i.e. an instant whose cooldown ends before that cast would
+    /// have landed still puts its heal in earlier. 0 keeps the per-tick loop's own
+    /// rule (a running global cooldown is "not next"). Null when no rung of the
+    /// ladder can; \a refusal then names the rung the clock alone held back, if that
+    /// is what it came to.
+    SpellInfo const* NextLadderHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
+        uint32 gcdBeforeMs = 0, LadderHealRefusal* refusal = nullptr) const;
 
     bool TryHealSwap(Player* bot, uint32 now);
 
