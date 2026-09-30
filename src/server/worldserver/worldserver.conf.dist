@@ -4670,6 +4670,36 @@ Bot.Heal.Enabled = 1
 Bot.Heal.Range = 30.0
 
 #
+#    Bot.Resurrect.Enabled
+#        Description: Enable the party-resurrection assistant (roadmap item 247):
+#                     a bot inside an instance party raises a dead groupmate with a
+#                     resurrection it has *learned* - the spells whose effects are
+#                     the core's two answerable ones (`SPELL_EFFECT_RESURRECT`,
+#                     `SPELL_EFFECT_RESURRECT_WITH_AURA`), split by the spell's own
+#                     Not-In-Combat flag into the class's out-of-combat
+#                     resurrection and its battle res. In combat only the battle
+#                     res is considered; the encounter's own single
+#                     combat-resurrection charge *is* the "one battle res per
+#                     encounter" the game grants, and it is spent when the dead
+#                     member accepts. The raised member answers the request itself
+#                     (there is no client to), so it stands up where its
+#                     resurrecter stands - in place in the dungeon, never at the
+#        Default:     1 - (Enabled)
+
+Bot.Resurrect.Enabled = 1
+
+#
+#    Bot.Resurrect.Range
+#        Description: How far (in yards) a dead party member may be from the bot
+#                     and still be picked as a resurrection target. Conservative
+#                     under every resurrection's own range, like Bot.Heal.Range is
+#                     under the heals - the cast re-checks the real range. A bot
+#                     does not walk to a corpse.
+#        Default:     30.0
+
+Bot.Resurrect.Range = 30.0
+
+#
 #    Bot.Questing.Enabled
 #        Description: Enable the bot questing controller (BotGoal: questing).
 #                     A questing bot walks a server-side quest route: accept a

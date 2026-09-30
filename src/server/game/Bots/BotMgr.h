@@ -530,6 +530,25 @@ private:
     /// no later teleport is accepted.
     void AcknowledgeTeleport(Player* bot, WorldSession* session);
 
+    /// Answer the resurrection request a bot is carrying (no-op when it has none,
+    /// or when the one it has was already used).
+    ///
+    /// This is the third member of the "the client never says X" family the two
+    /// helpers above belong to: a resurrection request is handed to the *client*
+    /// (`Spell::SendResurrectRequest` -> `CMSG_RESURRECT_RESPONSE`) and a
+    /// socket-less session never answers it, so the bot would lie dead with the
+    /// request pending forever - and the corpse rules would hold its corpse
+    /// behind it (`BotAI::HandleCorpseRecovery`). The answer is fed through the
+    /// core's own handler on the bot's session (`WorldSession::
+    /// HandleResurrectResponse`), so the guards are the core's own: the player
+    /// must be dead, the request must be *by* the resurrecter it names, and the
+    /// encounter's single combat-resurrection charge is spent by that same path
+    /// (`InstanceScript::UseCombatResurrection`, the game's one-battle-res-per-
+    /// encounter allowance). It ends in `Player::ResurrectUsingRequestData()`,
+    /// which moves the bot onto the resurrecter's own stored location - the
+    /// in-place dungeon resurrection, never the entrance.
+    void AcceptResurrectRequest(Player* bot, WorldSession* session);
+
     /// Continue a taxi flight that has reached a map boundary.
     ///
     /// A flight whose path changes maps ends its spline at the map end, and the
@@ -566,6 +585,14 @@ private:
     /// resurrected, and the guid leaves the set on logout so the next login
     /// re-runs the pass (which is idempotent - that is what makes a relog safe).
     std::set<ObjectGuid> _bagsEnsured;
+    /// Bots whose resurrect request was answered but whose stand-up has not landed
+    /// yet: `Player::ResurrectUsingRequestData` starts the world port (or the near
+    /// teleport) first and the revive follows when it completes, so the guid is
+    /// held from the answer (`BotMgr::AcceptResurrectRequest`) until the bot is
+    /// actually alive - that transition is where the stand-up line is printed
+    /// once. It never outlives the request: a bot that is alive, or whose request
+    /// is gone, leaves the set.
+    std::set<ObjectGuid> _resurrectAnswered;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.

@@ -2101,6 +2101,15 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         }
 
         bool IsResurrectRequested() const { return _resurrectionData.get() != nullptr; }
+        /// Who offered the resurrection that is waiting for this player's answer
+        /// (`_resurrectionData->GUID`, stored by `SetResurrectRequestData`): the
+        /// guid a client echoes back in `CMSG_RESURRECT_RESPONSE`. Empty when no
+        /// request is pending. A socket-less bot session answers its own request
+        /// with it (`BotMgr::AcceptResurrectRequest`).
+        ObjectGuid GetResurrectRequestCasterGUID() const
+        {
+            return _resurrectionData ? _resurrectionData->GUID : ObjectGuid::Empty;
+        }
         void ResurrectUsingRequestData();
         void ResurrectUsingRequestDataImpl();
 

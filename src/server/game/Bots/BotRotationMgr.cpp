@@ -66,6 +66,18 @@ namespace
     // not walk to a target that is out of range (it follows the party instead).
     constexpr float BOT_HEAL_RANGE = 30.0f;
 
+    // Roadmap item 247: how far from the bot a dead party member may be and still
+    // be picked as a resurrection target. Conservative under every resurrection's
+    // own range, like BOT_HEAL_RANGE is under the heals - the cast re-checks the
+    // real range and reports the refusal. A bot does not walk to a corpse.
+    constexpr float BOT_RESURRECT_RANGE = 30.0f;
+
+    // How often the resurrection spell of a bot that knows none is looked for
+    // again: the scan walks the whole spellbook, and "this class has not learned
+    // its resurrection yet" is a state that changes with a level-up or a spec
+    // change, not per tick.
+    constexpr uint32 BOT_RESURRECT_RESCAN_MS = 60000;
+
     // How close to expiry a damage-over-time aura has to be before the rotation
     // re-applies it, capped at a quarter of the aura's own duration so a short
     // DoT (or a channel) cannot be refreshed on every tick.
@@ -401,6 +413,7 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _skipLogged.erase(guid);
     _meleePosture.erase(guid);
     _healLog.erase(guid);
+    _resurrectSpells.erase(guid);
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
@@ -1243,6 +1256,159 @@ bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
     return false;
 }
 
+BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player* bot)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    ResurrectSpells& known = _resurrectSpells[guid];
+
+    uint32 const now = getMSTime();
+    bool scan = !known.Scanned
+        || (known.OutOfCombat && !bot->HasSpell(known.OutOfCombat))
+        || (known.BattleRes && !bot->HasSpell(known.BattleRes));
+    if (!scan && !known.OutOfCombat && !known.BattleRes
+        && getMSTimeDiff(known.LastScanMs, now) >= BOT_RESURRECT_RESCAN_MS)
+        scan = true;
+
+    if (!scan)
+        return known;
+
+    known = ResurrectSpells{};
+    known.Scanned = true;
+    known.LastScanMs = now;
+
+    // The bot's *own* spellbook, not a table of ids: whatever class and spec it
+    // is, its resurrection - the right rank, the spec variant, a future class's -
+    // is exactly what this bot has learned. The effect list is the same data the
+    // core's two answerable handlers switch on.
+    for (auto const& [spellId, playerSpell] : bot->GetSpellMap())
+    {
+        if (playerSpell.state == PLAYERSPELL_REMOVED || !playerSpell.active)
+            continue;
+
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+            continue;
+
+        // The spell's own combat-usability flag, not a hand list: the flagged one
+        // is the class's out-of-combat resurrection, the unflagged one its battle
+        // res. The lowest id wins each slot so the pick is stable.
+        uint32& slot = info->CanBeUsedInCombat(bot) ? known.BattleRes : known.OutOfCombat;
+        if (!slot || spellId < slot)
+            slot = spellId;
+    }
+
+        bot->GetName(), bot->GetSpellMap().size(), known.OutOfCombat, known.BattleRes);
+
+    return known;
+}
+
+bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true))
+        return false;
+
+    // The in-instance party behaviour, the same gate the healer and peel kinds use
+    // (roadmap items 96/221): outside an instance a dead groupmate is the corpse
+    // recovery's business, not a cast this assistant makes.
+    if (!bot->GetMap() || !bot->GetMap()->Instanceable())
+        return false;
+
+    // A resurrect is a cast like any other: nothing is started on top of an
+    // in-flight cast or channel.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return false;
+
+    float const range = sConfigMgr->GetFloatDefault("Bot.Resurrect.Range", BOT_RESURRECT_RANGE);
+
+    Player* target = nullptr;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == bot || member->IsAlive() || !member->IsInWorld()
+            || member->GetMap() != bot->GetMap())
+            continue;
+
+        // One pending request at a time - the core's own guard on all three
+        // resurrect effects - so a member that already carries one is skipped
+        // rather than cast at (the cast would be refused and the slot burnt).
+        if (member->IsResurrectRequested())
+            continue;
+
+        if (!bot->IsWithinDistInMap(member, range))
+            continue;
+
+        target = member;
+        break;
+    }
+
+    if (!target)
+        return false;
+
+    ResurrectSpells const& spells = GetResurrectSpells(bot);
+
+    // The dead member is worth a line when the bot has nothing to raise it with:
+    // a class that never learned its resurrection (a bot created before its spec
+    // kit was taken, or below the ability's level) is otherwise indistinguishable
+    // from a party with nobody dead.
+    if (!spells.OutOfCombat && !spells.BattleRes)
+    {
+        if (_skipLogged[bot->GetGUID()].insert(0xF0000040u).second)
+            TC_LOG_INFO("bots", "Bot '{}' has dead groupmate '{}' but knows no resurrecting spell: no spell it has learned carries a resurrect effect",
+                bot->GetName(), target->GetName());
+        return false;
+    }
+
+    // In combat only a spell the game allows there is considered at all
+    // (`Spell::CheckCast` refuses a `SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL` spell
+    // mid-fight): that is the battle res. Out of combat the class's own
+    // out-of-combat resurrection comes first - it is the one that is *for* this -
+    // and the battle res is the fallback for a bot whose only resurrection is that
+    // one (a druid's Rebirth works out of combat too).
+    uint32 const attempts[2] = { inCombat ? spells.BattleRes : spells.OutOfCombat,
+                                 inCombat ? 0u : spells.BattleRes };
+
+    for (uint32 const spellId : attempts)
+    {
+        if (!spellId)
+            continue;
+
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info)
+            continue;
+        if (!bot->GetSpellHistory()->IsReady(info) || bot->GetSpellHistory()->HasGlobalCooldown(info))
+            continue;
+
+        // The same two cast preconditions the ladder applies: a mounted caster can
+        // cast nothing that is not mount-allowed, and the target must be in front.
+        if (bot->IsMounted())
+            bot->Dismount();
+        bot->SetInFront(target);
+
+        SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(target), spellId);
+        if (result == SPELL_CAST_OK)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' raises '{}' with spell {} ({}; {:.1f} yd away, map {})",
+                bot->GetName(), target->GetName(), spellId,
+                inCombat ? "a battle res, in combat" : "out of combat",
+                bot->GetDistance(target), bot->GetMapId());
+            return true;
+        }
+
+        // Throttled like the ladder's own refusals: this is attempted on every tick
+        // the party has a corpse, and the structural refusals are the interesting
+        // ones to see once (out of the spell's own reach, or an encounter whose
+        // battle-res charge is spent - SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED).
+        if (_skipLogged[bot->GetGUID()].insert(spellId).second)
+            TC_LOG_INFO("bots", "Bot '{}' could not raise '{}' with spell {}: cast result {}",
+                bot->GetName(), target->GetName(), spellId, uint32(result));
+    }
+
+    return false;
+}
+
 void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)
 {
     ObjectGuid const guid = bot->GetGUID();
@@ -1377,6 +1543,15 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the strategy acts on it, below.
     if (bot->IsAlive())
         TrackOutOfMelee(bot, bot->GetVictim(), now);
+
+    // Roadmap item 247: the party's dead come before the ladder. Every ladder
+    // target kind skips a corpse (the healer and peel kinds are alive-only), so a
+    // dead member is invisible to the rotation however its rows are authored; the
+    // assistant beside the rotation raises them. It is not a ladder step and has
+    // its own switch (`Bot.Resurrect.Enabled`), so it runs before the rotation's
+    // own one - a bot with its ladder turned off still brings its party back.
+    if (TryResurrectPartyMember(bot, bot->IsInCombat()))
+        return;
 
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Enabled", true))
         return;

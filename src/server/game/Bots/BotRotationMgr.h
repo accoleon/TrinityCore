@@ -375,6 +375,59 @@ private:
     /// counts, so a bot healer does not double-heal what the human is healing.
     bool IsHealInFlightOn(Player* bot, Unit* target) const;
 
+    /// Roadmap item 247: the party member a resurrection is cast on.
+    ///
+    /// A new target *kind* was the wrong shape for this one: every ladder target
+    /// kind is a unit the rotation then casts at (`Enemy`, `PartyMember`,
+    /// `LowAlly`, ...) and the ladder's vocabulary is the compiled Single Button
+    /// Assistant data, which carries no resurrection - and which class can raise
+    /// whom is not per-spec data to author per class either. What *is* per-bot data
+    /// is the bot's own spellbook, so the two halves the feature needs are read off
+    /// it instead: the spells the bot has learned whose effects are the core's two
+    /// answerable resurrect effects (`SPELL_EFFECT_RESURRECT` -
+    /// `Spell::EffectResurrect`, `SpellEffects.cpp:3675`; `SPELL_EFFECT_RESURRECT_WITH_AURA`
+    /// - `Spell::EffectResurrectWithAura`, `:5394`; `EffectResurrectNew` has no
+    /// entry in the effect table in this revision, so it cannot be reached), split
+    /// by the spell's own `SPELL_ATTR0_NOT_IN_COMBAT_ONLY_PEACEFUL` flag
+    /// (`SpellInfo::CanBeUsedInCombat`): the flagged one is the class's
+    /// out-of-combat resurrection, the unflagged one its battle res (druid
+    /// Rebirth, death knight Raise Ally, ...). No spell id is written down
+    /// anywhere, so a class's rank, spec variant and future spells come for free.
+    struct ResurrectSpells
+    {
+        uint32 OutOfCombat = 0;    // the class's out-of-combat resurrection (the game refuses it in combat)
+        uint32 BattleRes = 0;      // a resurrection the game allows in combat
+        bool Scanned = false;
+        uint32 LastScanMs = 0;     // throttle for the rescan of a bot that knows none
+    };
+
+    ResurrectSpells const& GetResurrectSpells(Player* bot);
+
+    /// Roadmap item 247: raise a dead party member with a resurrection the bot
+    /// itself knows, at most one cast per tick - "the rotation cannot reach a
+    /// corpse" was the whole defect (every friendly target kind of the ladder skips
+    /// the dead), and a battle res mid-fight is the same gap on the other side of
+    /// combat.
+    ///
+    /// Only inside an instance party, like the healer and peel kinds (roadmap items
+    /// 96/221): outside one, a dead groupmate is the corpse recovery's business.
+    /// The bot is alive by construction (`UpdateBot` returns for a dead one), never
+    /// its own target, and the member picked is on the bot's map, inside
+    /// `Bot.Resurrect.Range` and not already carrying a request the core would
+    /// refuse (`Player::IsResurrectRequested` - one pending request at a time).
+    /// \a inCombat is the bot's own combat state: in combat only a spell the game
+    /// allows there is considered (the battle res), while out of combat the class's
+    /// out-of-combat resurrection comes first and a battle res is the fallback for
+    /// a class that has nothing else (a druid's Rebirth works out of combat too).
+    /// The encounter's battle-res allowance is deliberately *not* re-implemented
+    /// here: the core's own `SPELL_ATTR8_ENFORCE_IN_COMBAT_RESSURECTION_LIMIT`
+    /// check refuses the cast once the instance's charge is spent, and
+    /// `BotMgr::AcceptResurrectRequest` spends it - "one battle res per encounter"
+    /// is the game's rule, not a second one beside it.
+    ///
+    /// @return true when a resurrection was cast this tick.
+    bool TryResurrectPartyMember(Player* bot, bool inCombat);
+
     /// What the last heal decision each bot logged was, so the decision is logged
     /// when it *changes* (a new target, a new reason) rather than once per
     /// rotation tick - and so both halves of the anti-overheal gate ("nobody is
@@ -387,6 +440,11 @@ private:
         std::string_view Reason;    // empty while a cast was the last thing logged
     };
     std::map<ObjectGuid, HealLogState> _healLog;
+
+    /// Roadmap item 247: each bot's resurrect spell cache, from its own spellbook
+    /// (`GetResurrectSpells`). Keyed by guid so a parked bot's entry is dropped on
+    /// logout like the other per-bot state.
+    std::map<ObjectGuid, ResurrectSpells> _resurrectSpells;
 
     /// Roadmap item 221's out-of-melee accounting: what one bot's current fight
     /// spent out of melee reach of its victim. The number the A/B compares (the
