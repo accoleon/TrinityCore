@@ -1,0 +1,15 @@
+-- Roadmap item 269's cleanup: `bot_rotation_strategies.peel_taunt` has no reader left.
+--
+-- The column switched the engine-side peel on: `BotAI::TryTankTaunt` cast a class taunt from a
+-- six-class table on whatever enemy was on a party fighter. Item 269 deleted that path and moved
+-- the peel into the strategies' own ladders (`when in_combat and role(tank) and untaunted_enemy
+-- and ready(taunt) -> cast taunt untaunted`, with `taunt` a derived DSL token resolved per class),
+-- so `native` and `voidspark` both decide it as data now - and the engine stopped reading the
+-- column in the same landing as this drop.
+--
+-- The order matters and is the reason this is one migration with the code: the DDL kept the column
+-- (`2026_09_30_22`), `2026_09_30_23` stopped inserting it, and the worldserver that prepares
+-- `CHAR_SEL_BOT_ROTATION_STRATEGIES` no longer names it. A binary from before that change would
+-- fail to prepare its own SELECT against this schema, so this migration must never be applied
+-- ahead of the code that goes with it.
+ALTER TABLE `bot_rotation_strategies` DROP COLUMN `peel_taunt`;

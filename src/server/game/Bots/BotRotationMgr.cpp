@@ -1839,6 +1839,7 @@ void BotRotationMgr::Load()
                 strategy.Policy.HoldTankSwing = f[5].GetUInt8() != 0;
                 if (!f[6].IsNull())
                     strategy.Policy.WaitForAttackMs = int32(f[6].GetInt32());
+                strategy.Policy.OutOfMeleeLadder = f[7].GetUInt8() != 0;
                 policySeen.insert(name);
             }
 
@@ -1846,6 +1847,7 @@ void BotRotationMgr::Load()
             // (the compiler keeps a file's `#` lines), so whether a row *carries a ladder* is
             // `program.Empty()`, not "the text is empty".
             BotRotationDsl::Program program;
+            std::string const ladder = f[8].GetString();
             if (!ladder.empty())
             {
                 std::string error;
@@ -2044,6 +2046,8 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
         ? Trinity::StringFormat("wait {} ms", *policy.WaitForAttackMs)
         : std::string("wait config");
 
+    return Trinity::StringFormat("{}, {}; tank held {}, out-of-melee ladder {}",
+        ceiling, wait, flag(policy.HoldTankSwing), flag(policy.OutOfMeleeLadder));
 }
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
