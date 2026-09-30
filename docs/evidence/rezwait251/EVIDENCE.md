@@ -11,6 +11,7 @@ worldserver, and the client cannot influence it.
 | `33ea5c419f` | **the inherited work, unmodified** — item 251 as the killed agent left it in the worktree (5 files, +383/−92: `BotAI.cpp`, `BotAI.h`, `BotRotationMgr.cpp`, `BotRotationMgr.h`, `worldserver.conf.dist`) |
 | `696f02f4de` | `ResolveRezWait`'s cross-instance identity fix (`GetMap()`, not the map id) + the dist line that names the instance |
 | `4fec74ac17` | this evidence, started early so a kill could not lose the measured windows |
+| `d8d6c64a55` | the finished evidence + `raw-window.txt` (all four arms) |
 
 Raw lines: **`docs/evidence/rezwait251/raw-window.txt`** — every line quoted here, verbatim, in
 order, with the docker log's UTC timestamps (Part 1) and the file-only DEBUG scan with its snapshot
@@ -153,6 +154,9 @@ Bot 'Furybot' died on dungeon map 34: the dungeon death rule holds its corpse fo
 Bot 'Furybot' came back by the dungeon death rule: it was dead for 95.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
 ```
 
+Every arm-A hold whose release ran to its end (A1–A5) was *measured* by that release, and the
+announced hold and the measured hold agree to the tenth of a second in all five (the last two,
+A6/A7, are the corpses arm D's wipe cut short — §5). The design's point holds against the dead
 class-list rule: the carrier here is the **paladin's** resurrection, and the wait follows the
 *spellbook*, not the class.
 
@@ -165,7 +169,14 @@ single one either).
 
 | # | corpse (class) | why no carrier | line's hold | released after | wall clock |
 |---|---|---|---|---|---|
+| B1 | `Hadrian` (paladin — *the* carrier, killed by `Lord Overheat`) | the only carrier is the corpse | 26.5 s | **26.5 s** | 07:25:39 → 07:26:05 |
+| B2 | `Hadrian` again (death 11 of the run, killed by `Riverpaw Looter`) | the only carrier is the corpse | 26.5 s | **26.5 s** | 07:27:05 → 07:27:31 |
 | B3 | `Furybot` (warrior) | `Hadrian` is still dead at that tick | 25.2 s | **25.2 s** | 07:27:10 → 07:27:36 |
+| B4 | `Hadrian` again (killed by `Riverpaw Slayer`) | the only carrier is the corpse | 26.5 s | **26.5 s** | 07:29:35 → 07:30:01 |
+
+All four deaths are the instance's mobs' (`Bot 'Hadrian' DIED: killer 'Lord Overheat' (entry 46264,
+level 32), map 34 at (131.5, 53.1, -33.4) (instance)` for B1) — the run killed the party's healer
+inside its own fight, and the corpse was the only member that carried anything.
 
 **B2, verbatim — the log names NoCarrier as the reason, and the hold is the *stall*, not the wait:**
 
@@ -270,6 +281,11 @@ produce the shape**, and the gates are specific — do not repeat the search:
 * **`.bots teleport` cannot cross an instance.** `HandleBotsTeleportCommand` builds a
   `WorldLocation` with **no** `InstanceId`, and `Player::TeleportTo` takes the same-map/no-InstanceId
   branch at `Player.cpp:1384` (`GetMapId() == loc.GetMapId() && (!loc.InstanceId || …)`) — a near
+  teleport *inside the bot's current instance*. Observed live: after the one teleport this fixture
+  used, `Hadrian` logs `Bot 'Hadrian' is inside instance map 34; following 'Trailbot' (the party's
+  real player; guide route held)` — a line only `ResolvePartyAnchor`'s `anchor->GetMap() == me->GetMap()`
+  identity test can produce, and the opposite of the `nobody to follow … holding position` a
+  cross-instance member logs (item 265 §2's baseline, where the same fix's sibling check drops it).
 * **LFG cannot split the group any more.** Item 0265's fix (`LFGMgr::TeleportPlayer` passing
   `InstanceId = plrg->GetInstanceId()` of the member already on the map) makes a joiner land in the
   instance of the member it is sent to; a member already on the map is refused (`Result: 6`) and
@@ -309,6 +325,9 @@ placed **before** the distance test, the same test `BotAI::ResolvePartyAnchor` a
 
 ## 8. Handed back
 
+* **Nothing is owed for the four acceptance arms** — each is measured above: its decision line names
+  the reason, and the release that follows measures the hold it bought (for arm D, the shorter hold
+  the wipe bought instead). In arms A/B/C the announced and the measured hold agree to the tenth.
 * **Owed: the cross-instance arm** (§6), with the three gates that stop a reader reproducing it in
   this stack. The fix itself is committed and deployed, and the string is in the binary, but this
   slice could not produce a *live* corpse/carrier pair split across two instances of map 34.
