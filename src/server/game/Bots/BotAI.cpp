@@ -1895,6 +1895,19 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
         return false;
     }
 
+    // Roadmap item 247: a resurrect request outranks the corpse rules below. The
+    // framework answers it on the bot's own session tick (`BotMgr::
+    // AcceptResurrectRequest`), which runs *before* this AI tick in the same world
+    // update, so a request can still be pending here only when the cast landed
+    // later in the previous update - precisely the window in which the entrance
+    // rule must not put the bot back at the dungeon's door or the four-second
+    // recovery must not stand it up somewhere else: either would race the
+    // resurrect and leave the request unanswered (a stale request the next death
+    // clears). Holding costs nothing when the request is answered: the bot is then
+    // alive and the early return above resets both timers.
+    if (me->IsResurrectRequested())
+        return true;
+
     uint32 const now = getMSTime();
 
     // Roadmap item 218's second half: the server-wide dungeon death rule. A player

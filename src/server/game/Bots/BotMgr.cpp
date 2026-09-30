@@ -38,8 +38,10 @@
 #include "DB2Stores.h"
 #include "FlightPathMovementGenerator.h"
 #include "Group.h"
+#include "InstanceScript.h"
 #include "Log.h"
 #include "MapManager.h"
+#include "MiscPackets.h"
 #include "MotionMaster.h"
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
@@ -227,6 +229,14 @@ void BotMgr::Update(uint32 diff)
         if (player->IsInWorld() || player->GetTeleportState() != TeleportState::NotTeleporting)
             AcknowledgeTeleport(player, session);
 
+        // A resurrection request is the same "the client never says X" defect: the
+        // core asks the *client* whether it accepts (`SendResurrectRequest` ->
+        // `CMSG_RESURRECT_RESPONSE`), and a socket-less session never sends one, so
+        // the bot would lie dead with the request pending forever (and the corpse
+        // rules would hold its corpse behind it). The helper answers it on the
+        // bot's own request data.
+        AcceptResurrectRequest(player, session);
+
         // A taxi flight's *map change* is the same "the client never says X"
         // defect: the spline ends at the map boundary and only
         // `CMSG_MOVE_SPLINE_DONE` continues it, so a cross-map flight would stand
@@ -287,6 +297,72 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
     TeleportState const state = bot->GetTeleportState();
     if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
         session->HandleMoveWorldportAck();
+}
+
+void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
+{
+    // The stand-up of a request answered on an earlier tick: `ResurrectUsingRequestData`
+    // starts the port (or the near teleport) first and revives when it completes, so
+    // "the answer landed" is this transition - and it is the line that says *where*.
+    if (bot->IsAlive())
+    {
+        if (_resurrectAnswered.erase(bot->GetGUID()))
+        {
+            ObjectGuid const casterGuid = bot->GetResurrectRequestCasterGUID();
+            Player* const caster = casterGuid.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(*bot, casterGuid);
+            TC_LOG_INFO("bots", "Bot '{}' stands up by the resurrection of '{}' at ({:.1f}, {:.1f}, {:.1f}) map {}: in place, at the resurrecter's spot (not the dungeon entrance)",
+                bot->GetName(), caster ? caster->GetName() : casterGuid.ToString(),
+                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId());
+        }
+        return;
+    }
+
+    // Nothing to answer: no request at all, or a guid left over from an answer
+    // that never landed (the request went away - a decline, or the player died
+    // again - and a stale entry must never mask a *new* request).
+    if (!bot->IsResurrectRequested())
+    {
+        _resurrectAnswered.erase(bot->GetGUID());
+        return;
+    }
+
+    ObjectGuid const casterGuid = bot->GetResurrectRequestCasterGUID();
+    if (casterGuid.IsEmpty())
+        return;
+
+    Player* const caster = ObjectAccessor::GetPlayer(*bot, casterGuid);
+    std::string const casterName = caster ? caster->GetName() : casterGuid.ToString();
+
+    // The game's own one-battle-res-per-encounter allowance is the encounter's
+    // combat-resurrection charge, spent by the handler below while the encounter
+    // is in progress. A request that charge cannot pay for is *declined* (the
+    // state a client reaches when its request timer expires) rather than held:
+    // the corpse rules must not wait behind a request that cannot be answered.
+    if (caster)
+        if (InstanceScript* instance = caster->GetInstanceScript())
+            if (instance->IsEncounterInProgress() && !instance->GetCombatResurrectionCharges())
+            {
+                TC_LOG_INFO("bots", "Bot '{}' declines the resurrection of '{}' ({}): the encounter has spent its combat-resurrection charge",
+                    bot->GetName(), casterName, casterGuid.ToString());
+                bot->ClearResurrectRequestData();
+                return;
+            }
+
+    // Whether this was a battle res is the *resurrecter's* state: a dead player
+    // leaves combat on death, so the bot's own flag cannot tell the two apart.
+    TC_LOG_INFO("bots", "Bot '{}' accepts the resurrection of '{}' ({}): the resurrecter was {}",
+        bot->GetName(), casterName, casterGuid.ToString(),
+        caster && caster->IsInCombat() ? "in combat (a battle res)" : "out of combat");
+
+    // The core's own answer path, on the bot's own session: it re-checks the
+    // guards (the player must be dead, the request must be by *this* resurrecter),
+    // spends the encounter's charge, and ends in `Player::ResurrectUsingRequestData`.
+    WorldPackets::Misc::ResurrectResponse response((WorldPacket(CMSG_RESURRECT_RESPONSE)));
+    response.Resurrecter = casterGuid;
+    response.Response = 0;                             // Accept = 0, Decline = 1, Timeout = 2
+    session->HandleResurrectResponse(response);
+
+    _resurrectAnswered.insert(bot->GetGUID());
 }
 
 void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
