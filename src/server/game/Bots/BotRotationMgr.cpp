@@ -78,6 +78,52 @@ namespace
     // change, not per tick.
     constexpr uint32 BOT_RESURRECT_RESCAN_MS = 60000;
 
+    // Whether the spell is one of the two the core answers with a resurrection
+    // *request*: `Spell::EffectResurrect` (`SPELL_EFFECT_RESURRECT`) and
+    // `Spell::EffectResurrectWithAura` (`SPELL_EFFECT_RESURRECT_WITH_AURA`). The
+    // third handler, `Spell::EffectResurrectNew`, has no entry in the effect table
+    // in this revision, so nothing can reach it.
+    bool HasResurrectEffect(SpellInfo const* spell)
+    {
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect()
+                && (effect.Effect == SPELL_EFFECT_RESURRECT || effect.Effect == SPELL_EFFECT_RESURRECT_WITH_AURA))
+                return true;
+        return false;
+    }
+
+    // Whether one of the bot's *other* party members is already casting a
+    // resurrection at \a target. A resurrection's cast takes seconds and only
+    // leaves a request when it lands, so the "already has a request" test does not
+    // cover a healer mid-cast: without this two healers raise the same corpse, and
+    // the core refuses the second request (the cast is wasted). The same
+    // suppression `mod-playerbots` makes in `IsTargetOfResurrectSpell`.
+    bool IsResurrectInFlightOn(Group* group, Player* bot, Player* target)
+    {
+        if (!group || !target)
+            return false;
+
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member == bot || !member->IsNonMeleeSpellCast(false))
+                continue;
+
+            for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            {
+                Spell* const spell = member->GetCurrentSpell(CurrentSpellTypes(i));
+                if (!spell || !spell->m_spellInfo)
+                    continue;
+                if (spell->m_targets.GetUnitTargetGUID() != target->GetGUID())
+                    continue;
+                if (HasResurrectEffect(spell->m_spellInfo))
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
     // How close to expiry a damage-over-time aura has to be before the rotation
     // re-applies it, capped at a quarter of the aura's own duration so a short
     // DoT (or a channel) cannot be refreshed on every tick.
@@ -1276,6 +1322,40 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
     known.Scanned = true;
     known.LastScanMs = now;
 
+    // A bot's spellbook carries only what its rotation taught it, and the rotation
+    // is therefore taught here, the way `LearnRotationSpells` teaches a ladder's
+    // spells: from the core's own class-ability data (`SkillLineAbility`, the table
+    // the client's spellbook is built from), gated by the ability's own level and
+    {
+        int32 const classBit = int32(1) << (bot->GetClass() - 1);
+
+        // A row without a class mask takes its class from its skill line (measured:
+        // druid Rebirth 20484 has ClassMask 0), so the class's skill lines come from
+        // the rows that do carry the mask - the same derivation `GetRoleSpec` makes
+        // from `ChrSpecialization`.
+        std::set<uint16> classSkillLines;
+        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
+            if (ability->ClassMask & classBit)
+                classSkillLines.insert(ability->SkillLine);
+
+        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
+        {
+            if (!ability->Spell || bot->HasSpell(ability->Spell))
+                continue;
+            if (!(ability->ClassMask & classBit)
+                && !(!ability->ClassMask && classSkillLines.count(ability->SkillLine)))
+                continue;
+
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(ability->Spell), DIFFICULTY_NONE);
+            if (!info || info->IsPassive() || info->BaseLevel > bot->GetLevel() || !HasResurrectEffect(info))
+                continue;
+
+            bot->LearnSpell(uint32(ability->Spell), false, 0, true);
+            TC_LOG_INFO("bots", "Bot '{}' learns its class resurrection {} from the class-ability data: no rotation ladder carries one",
+                bot->GetName(), ability->Spell);
+        }
+    }
+
     // The bot's *own* spellbook, not a table of ids: whatever class and spec it
     // is, its resurrection - the right rank, the spec variant, a future class's -
     // is exactly what this bot has learned. The effect list is the same data the
@@ -1286,6 +1366,7 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
             continue;
 
         SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+        if (!info || info->IsPassive() || !HasResurrectEffect(info))
             continue;
 
         // The spell's own combat-usability flag, not a hand list: the flagged one
@@ -1335,6 +1416,11 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         // resurrect effects - so a member that already carries one is skipped
         // rather than cast at (the cast would be refused and the slot burnt).
         if (member->IsResurrectRequested())
+            continue;
+
+        // ... and nobody else is already *casting* at it (a cast leaves no request
+        // until it lands), or two healers burn a ten-second cast on one corpse.
+        if (IsResurrectInFlightOn(group, bot, member))
             continue;
 
         if (!bot->IsWithinDistInMap(member, range))
