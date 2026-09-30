@@ -937,6 +937,14 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // (`BotGuideMgr::ResolveStepContentLevels`), because the client's tuning rows
     // are DB2 data, not a world table.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CONTENT, "SELECT DISTINCT guide, quest_id, npc_id FROM bot_guide_step WHERE quest_id IS NOT NULL OR (npc_id IS NOT NULL AND action IN ('kill', 'collect', 'mob'))", CONNECTION_SYNCH);
+    // The class a compiled guide belongs to, when it belongs to one: the guide's
+    // own class marker (a class-named key folder, its `RegisterGuide` class gate,
+    // or a class condition on its steps), derived into `bot_guide_class` because
+    // the compiler emits no class at all (roadmap item 250). A guide with no row
+    // here is not class-restricted and stays available to every class; the table
+    // is loaded once and merged into the selection rows, so a guide re-imported by
+    // `import-routes.sh` (which rewrites `bot_guide_map.class` as 0) keeps its gate.
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_CLASS, "SELECT guide, `class`, source FROM bot_guide_class", CONNECTION_SYNCH);
 
     // The combat *policy* half of a strategy (roadmap item 221). Every column
     // except the three flags is NULL-able, and NULL means "the strategy does not

@@ -739,6 +739,10 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_GUIDE_NEXT,
     CHAR_SEL_BOT_GUIDE_MAPS,
     CHAR_SEL_BOT_GUIDE_CONTENT,
+    // Bots (local): the class each compiled guide belongs to (`bot_guide_class`,
+    // derived from the guide's own metadata - roadmap item 250). A guide absent
+    // from the table has no class restriction.
+    CHAR_SEL_BOT_GUIDE_CLASS,
     // Bots (local): the instance-map key of the compiled *dungeon* guides
     // (`bot_dungeon_guide`) - "which guide is this instance map's?".
     CHAR_SEL_BOT_DUNGEON_GUIDE,
