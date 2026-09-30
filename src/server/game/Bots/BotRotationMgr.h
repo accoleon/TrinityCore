@@ -30,9 +30,16 @@
 
 class Player;
 
+/// One spell of a spec's ladder. The ladder itself is DSL text
+/// (`bot_rotation_strategies.ladder`, parsed into a `BotRotationDsl::Program`);
+/// this is the *spell list* derived from it at load - who the ladder teaches
+/// spells to (`EnsureSpellsKnown`) and the coverage every consumer asks
+/// (`BotStrategy::HasSpec`) - so a per-tick path never has to walk the rules.
 struct BotRotationStep
 {
     uint32 SpellId = 0;
+    /// Character level at which the spell becomes available (the DSL carries no
+    /// per-rule level, so a ladder's spells are taught from level 1).
     uint32 MinLevel = 1;
 };
 
@@ -76,12 +83,19 @@ struct BotStrategy
 {
     std::string Name;
     BotStrategyPolicy Policy;
+    /// spec id -> the spells of its ladder under this strategy (see `BotRotationStep`), in the
+    /// order the rules first cast them.
     std::map<uint32, std::vector<BotRotationStep>> StepsBySpec;
     /// Roadmap item 267: the spec's ladder as **text** (`bot_rotation_strategies.ladder`), parsed
+    /// once at load. It is the ladder: `StepsBySpec` is the same ladder's spell list, so a spec
+    /// either appears in both or in neither (the two policy-only rows - `(name, 0)` and the empty
+    /// baseline - carry a policy and no ladder, and appear in neither).
     std::map<uint32, BotRotationDsl::Program> DslBySpec;
 
     bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
 
+    /// The parsed DSL ladder for \a specId, or null when this strategy compiles none for it (a
+    /// strategy's policy row, or a spec the strategy does not cover).
     BotRotationDsl::Program const* DslFor(uint32 specId) const
     {
         auto const itr = DslBySpec.find(specId);
@@ -94,6 +108,14 @@ struct BotStrategy
 /// Blizzard's Single Button Assistant is a client feature: the client reads the
 /// `AssistedCombat*` DB2 files (an ordered, condition-gated spell priority list
 /// per specialization) and casts whatever the client-side rule engine selects.
+/// Bots have no client, so the same priority lists are compiled offline into a
+/// `characters.bot_rotation_strategies` row - the strategy's policy plus a
+/// **ladder** of DSL text, one rule per line (see `bot_rotations_dsl/`, whose
+/// `tools/rotation-dsl/compile_dsl.py` turns it into those rows) - and replayed
+/// here with TrinityCore's own spell APIs by `BotRotationDsl`::`Program`. Because
+/// the rotation runs server-side there is no SBA throttling and no client
+/// round-trip, and because the ladder is data there is one evaluator, not one
+/// per strategy: `bot_rotation`/`bot_rotation_condition` have no reader left.
 ///
 /// The engine is ticked from `BotAI::UpdateAI` (the normal
 /// `Player::Update()` -> `Unit::AIUpdateTick()` path) for every bot, whatever
@@ -117,6 +139,8 @@ public:
     BotRotationMgr& operator=(BotRotationMgr const&) = delete;
     BotRotationMgr& operator=(BotRotationMgr&&) = delete;
 
+    /// Load `bot_rotation_strategies` (the strategies, their policies and their
+    /// DSL ladders) and `bot_rotation_spec` (the class -> default spec map).
     /// Called once from BotMgr::Initialize (idempotent).
     void Load();
 
@@ -164,7 +188,19 @@ public:
     /// Every strategy name loaded from `bot_strategy` (in load order).
     std::vector<std::string> GetStrategyNames() const;
 
+    /// The spell list of the ladder a bot plays for one spec: its own strategy's
+    /// ladder, else the config-default strategy's, else any strategy's (a
+    /// strategy that covers only some specs - the tank port covered by
+    /// `VoidSparkStrategy` - never empties a bot's rotation). Null when nothing
+    /// compiles the spec at all. The list is what the bot is taught; the ladder
+    /// itself is `ResolveLadderProgram`.
     std::vector<BotRotationStep> const* ResolveLadder(Player* bot, uint32 specId) const;
+
+    /// The **parsed ladder** a bot plays for \a specId, resolved exactly the way
+    /// `ResolveLadder` resolves the spell list. When \a owner is given it receives
+    /// the strategy the ladder came from (so a caller can name it in a log line).
+    /// Null when no strategy compiles a ladder for the spec.
+    BotRotationDsl::Program const* ResolveLadderProgram(Player* bot, uint32 specId, BotStrategy const** owner = nullptr) const;
 
     /// The strategy whose ladder a bot with no per-bot override plays for \a
     /// specId: the config default's when it compiles the spec, else any loaded
@@ -393,7 +429,19 @@ private:
         uint32 Candidates = 0;     // how many members passed every gate
     };
 
+    /// The party member a `party_member`-targeted rule should be cast on (roadmap
+    /// item 96; the DSL target `BotRotationDsl::TargetKind::PartyMember`, formerly
+    /// native's `target_type = 3` rows). Skips dead and other-map members, anyone
+    /// at or above the rule's band (\a healBandPct, taken from the rule's own
+    /// `target_hp_pct <= N` gate - a heal on a unit that is not hurt is the
+    /// overheal the band exists to prevent), anyone already the target of a heal
+    /// in flight (the reference's anti-overheal gate), and anyone out of
+    /// `Bot.Heal.Range`. Among what is left the party's *tank* wins
+    /// (`BotLfgMgr::IsPartyTank`), else the lowest health; the bot itself is a
+    /// party member like any other.
+    HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const;
 
+    /// The enemy a `untaunted`-targeted rule is cast on (roadmap item 221): an
     /// enemy attacking a party member that this bot neither holds (no threat on
     /// it) nor is the victim of - Voidspark's `untaunted_enemy()`. Healer
     /// attackers first, then the other members', then the bot's own, nearest
@@ -416,6 +464,8 @@ private:
     /// `Bot.Heal.SwapEnabled` (default 0), and bounded by `Bot.Heal.SwapFloorMs`
     /// (how much of the cast must be left), `Bot.Heal.SwapDeltaPct` and
     /// `Bot.Heal.SwapIntervalMs` (the minimum gap between two cancels).
+    ///
+
     bool TryHealSwap(Player* bot, uint32 now);
 
     /// Roadmap item 247: the party member a resurrection is cast on.
