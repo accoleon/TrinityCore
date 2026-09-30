@@ -4685,6 +4685,14 @@ Bot.Heal.Range = 30.0
 #                     A healer committed to a cast-time heal on one party member
 #                     cancels it when a second member has fallen far enough below
 #                     that one *and* the ladder's next heal for that member is an
+#                     instant cast - one that is ready, or one whose own global
+#                     cooldown ends before the in-flight cast would have landed
+#                     (every instant heal shares the cast's cooldown category, so
+#                     without that clause no instant rung of a shipped ladder is
+#                     ever available mid-cast: a 2.0 s cast leaves 0.5 s of room, a
+#                     1.5 s one none) - then re-aims on the next rotation tick
+#                     instead of finishing a heal the party no longer needs. A cast
+#                     is never traded for another cast-time heal, never cancelled
 #                     with less than Bot.Heal.SwapFloorMs of it left, never
 #                     cancelled twice for one cast instance and never cancelled
 #                     twice inside Bot.Heal.SwapIntervalMs; the emergency member

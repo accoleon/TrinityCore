@@ -1336,6 +1336,20 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     SpellHistory* const history = bot->GetSpellHistory();
+                    if (!history || !history->IsReady(info))
+                        return Value::Num(0);
+
+                    // A spell's *own* cooldown is never forgiven - it was asked about
+                    // above. The *global* cooldown is the clock the swap's walk asks to
+                    // have out of the way (roadmap item 232), and only for the one spell
+                    // it named: with the clause set the cooldown is no obstacle, so the
+                    // walk sees what *else* the rule's guard says; empty clause = the
+                    // loop's rule, where a running cooldown is "not next".
+                    if (history->HasGlobalCooldown(info)
+                        && !(ctx.Clock.IgnoreGcd && ctx.Clock.SpellId == spellId))
+                        return Value::Num(0);
+
+                    return Value::Num(1);
                 }
                 case G_HasAura:
                 case G_FindAura:            return Value::Num(node.Args.empty() ? 0 : (AnyAuraWith(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
@@ -2690,7 +2704,32 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     return pick;
 }
 
+SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
+    uint32 gcdBeforeMs, LadderHealRefusal* refusal) const
 {
+    // Roadmap item 232's instant-only half and its clock half, over the DSL ladder: the first rule
+    // whose action is a heal that can land on *another* party member and whose own guard is true
+    // **with \a target as its target** - the rule's `target_hp_pct` band, its aura gates and its
+    // power gate read the member the swap is re-aiming at, which is what "the rung the ladder would
+    // use on the new member" means. Inside `Bot.Heal.Range` with line of sight, and ready: off the
+    // spell's own cooldown, and off the *global* cooldown or - for a swap, \a gcdBeforeMs > 0 -
+    // within \a gcdBeforeMs of it. Null when no rung of the ladder can.
+    //
+    // The clock half exists because the two clocks are not the same thing. The per-tick path leaves
+    // \a gcdBeforeMs at 0 and keeps the loop's own rule (a rung whose global cooldown has not come
+    // up is not "next"), but the rung a swap weighs is one whose cooldown is the *in-flight cast's*:
+    // every instant heal shares the cast's cooldown category (133, started when the cast started),
+    // so "off the global cooldown" alone refuses every instant rung of every shipped ladder until
+    // the cast has all but landed - the unreachability the first A/B measured
+    // (`docs/evidence/232-heal-swap-verify-b`). An instant whose cooldown ends before the cast would
+    // have landed is a heal that arrives earlier, not a stutter: the two 2000 ms heals a shipped
+    // ladder carries (Holy Light 82326, Enveloping Mist 124682) leave 500 ms of room.
+    //
+    // A rung held back by its own cooldown, a band, an aura or a power gate is *not* recorded in
+    // \a refusal - none of those is a clock the swap can beat. \a refusal names the first rung the
+    // global cooldown alone held back, and how much of that cooldown was still running, which is
+    // what lets the swap's decline line say which clock refused it instead of the bare `spell 0`
+    // ("no rung of the ladder at all") the first A/B measured.
     //
     // The caller requires the answer to be an instant cast, so a swap never trades a
     // nearly-finished cast-time heal for another cast-time heal. The heal ladders are authored
@@ -2726,10 +2765,47 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (rule.Guard)
             BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
 
+        // A shipped heal rule carries `ready(<spell>)` *inside* its guard, so the readiness test is
+        // the guard and the clock clause has to reach it through the context rather than through a
+        // test beside it. First the loop's own rule (empty clause). Then - for a swap - the same
+        // guard with this rule's rung's cooldown out of the way, which is what tells "the clock held
+        // it back" apart from "a band, an aura, the power gate or its own cooldown held it back".
+        ctx.Clock = {};
+        bool const guardHolds = BotRotationDsl::Program::Match(rule, ctx);
+        if (!guardHolds)
+        {
+            if (!gcdBeforeMs)
+                continue;
+
+            ctx.Clock.SpellId = action.SpellId;
+            ctx.Clock.IgnoreGcd = true;
+            bool const clockIsTheOnlyObstacle = BotRotationDsl::Program::Match(rule, ctx);
+            ctx.Clock = {};
+            if (!clockIsTheOnlyObstacle)
+                continue;
+        }
 
         if (!bot->IsWithinDistInMap(target, range) || !bot->IsWithinLOSInMap(target))
             continue;
+
+        // The clock the swap buys time on, and the one it never can: the spell's *own* cooldown is
+        // asked first and refused whatever \a gcdBeforeMs says.
+        if (!bot->GetSpellHistory()->IsReady(spellInfo))
             continue;
+        if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+        {
+            uint32 const gcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(spellInfo).count());
+            if (!gcdBeforeMs || gcdLeftMs >= gcdBeforeMs)
+            {
+                // The rung is held back by the clock, not by its own cooldown (asked above), and not
+                // by a band, an aura, the power gate or another cooldown either - the guard held as
+                // it stands, or held once this cooldown was out of the way - so the swap's decline
+                // line can name it.
+                if (refusal && !refusal->SpellId)
+                    *refusal = LadderHealRefusal{ action.SpellId, gcdLeftMs };
+                continue;
+            }
+        }
 
         return spellInfo;
     }
@@ -2954,13 +3030,45 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         return false;
     }
 
+    // Instant-only, with the clock clause that makes it reachable. The rung the ladder would use on
+    // the new member must be an instant cast - the cancel must never trade a nearly-finished
+    // cast-time heal for another cast-time heal - and, when that instant's own *global* cooldown is
+    // still running, the cooldown must end before the cast this would abandon had landed. The
+    // second half is the margin `NextLadderHeal` is given: that rung's category (133, every instant
+    // heal's) is the in-flight cast's own, started when that cast started, so "off the GCD" alone
+    // refuses every instant rung of every shipped ladder until the cast has all but landed - the
+    // unreachability the first A/B measured (`docs/evidence/232-heal-swap-verify-b`). An instant
+    // whose cooldown ends before the cast does is a heal that arrives earlier, not a stutter: for
+    // the 2000 ms casts a shipped ladder carries (Holy Light 82326, Enveloping Mist 124682), the
+    // cooldown is over 500 ms before they land.
     BotRotationDsl::Program const* const ladder = ResolveLadderProgram(bot, GetRotationSpec(bot));
     if (!ladder)
         return false;
 
+    int32 const remainingMs = cast->GetRemainingCastTime();
+    LadderHealRefusal refusal;
+    SpellInfo const* const replacement = NextLadderHeal(bot, *ladder, to, uint32(remainingMs), &refusal);
     if (!replacement || replacement->IsChanneled() || replacement->CalcCastTime() > 0)
     {
         if (debug && _skipLogged[guid].insert(0xF0000051u).second)
+        {
+            // Which half of the gate held, in the policy's own terms: a rung that is not an
+            // instant, a rung on a global cooldown that outlasts the cast's own landing time, or
+            // nothing the ladder can put on the member at all. The middle one is the case the
+            // clock clause turns into a swap whenever the cooldown ends *first*, and it is why the
+            // line no longer prints a bare `spell 0`, which reads as "no rung of the ladder at all".
+            std::string why;
+            if (replacement)
+                why = fmt::format("the ladder's next heal for it (spell {}) is not an instant cast", replacement->Id);
+            else if (refusal.SpellId)
+                why = fmt::format("the ladder's next heal for it (spell {}) is on its global cooldown for another {} ms - past the {} ms the in-flight cast has left",
+                    refusal.SpellId, refusal.GcdLeftMs, uint32(remainingMs));
+            else
+                why = "no rung of its ladder can reach it";
+
+            TC_LOG_DEBUG("bots", "Bot '{}' heal swap: '{}' ({:.0f}%) is far enough below '{}' ({:.0f}%), but {} - the in-flight {} is kept",
+                bot->GetName(), to->GetName(), to->GetHealthPct(), from->GetName(), fromPct, why, cast->m_spellInfo->Id);
+        }
         return false;
     }
 
@@ -2969,6 +3077,14 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // is freed by the time it returns.
     uint32 const cancelledId = cast->m_spellInfo->Id;
     ObjectGuid const castId = cast->m_castId;
+
+    // The admitted rung's own global cooldown, read here for the same reason as the rest of this
+    // block - and because interrupting a PREPARING cast clears the global cooldown it started
+    // (`Spell::cancel` -> `CancelGlobalCooldown`), which is also why the re-aimed instant goes out
+    // at once rather than at the end of the cooldown this reads. Non-zero means the rung was
+    // admissible *because* that cooldown ends before the cast would have landed, i.e. the clock
+    // clause is what fired; a rung that was simply ready reads 0.
+    uint32 const replacementGcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(replacement).count());
 
     // The cast this swap is spent on, and the throttle that stops the next one.
     // The gap since the *previous* cancel is `next - interval` (the field the
@@ -2981,7 +3097,17 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
 
     bot->InterruptNonMeleeSpells(false, cancelledId, false);
 
+    // The tail of the line names the clock clause when it is what fired: the rung was on the global
+    // cooldown the in-flight cast owns, and it was taken anyway because that cooldown ends before
+    // the cast would have landed. A rung that was simply ready reads exactly as it did before.
+    TC_LOG_INFO("bots", "Bot '{}' swaps its heal mid-cast (cast {}): '{}' at {:.0f}% is at least {}% below '{}' at {:.0f}%, so it cancels spell {} with {:.1f} s left and re-aims with instant spell {}{} ({} ms since its last cancel)",
         bot->GetName(), castId.ToString(), to->GetName(), to->GetHealthPct(), uint32(delta), from->GetName(), fromPct,
+        cancelledId, float(remainingMs) / 1000.0f, replacement->Id,
+        replacementGcdLeftMs
+            ? fmt::format(", whose own global cooldown still has {} ms to run - it ends {} ms before the {} ms cast would have landed",
+                replacementGcdLeftMs, uint32(remainingMs) - replacementGcdLeftMs, uint32(remainingMs))
+            : std::string(),
+        sinceLastMs);
 
     return true;
 }
