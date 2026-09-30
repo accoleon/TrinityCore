@@ -499,6 +499,32 @@ Player* BotAI::ResolveFollowTarget()
     if (!group)
         return nullptr;
 
+    // Roadmap item 261, the human leash's *suspension* of this layer. `BotDungeonMgr`
+    // holds its party for the real player inside the run who cannot follow: she
+    // stands past `Bot.Dungeon.HumanLeashYards` behind the puller, the run calls
+    // her back in party chat and waits `Bot.Dungeon.HumanLeashWaitSeconds` for her.
+    // With the shipped `Bot.Follow.Enabled = 1` the first branch below hands that
+    // *same person* out as everyone's anchor - she queued with the leader role, so
+    // the fill crowns her the group's leader - and the layer walks the whole party,
+    // the puller included, back onto her every tick. Every re-approach closes the
+    // distance the leash measures and `ResetHumanLeash` clears the wait silently,
+    // so nothing the leash does can ever accumulate: measured live, 8 535
+    // `starts following` lines, ten `walks the party` lines frozen at 48-49 yd and
+    // 0 pulls in one Stockade run.
+    //
+    // While the hold lasts the layer is therefore *inert*: nobody is handed out as
+    // an anchor, every member holds where it stands, and the leash's wait is free
+    // to run out into its calls, its announcement, its grace and its departure -
+    // which is exactly how the layer behaves with `Bot.Follow.Enabled = 0`, the
+    // state item 261's arms were first measured in. It is deliberately narrower
+    // than "do not follow her": the anchor is withheld for the *whole party*,
+    // because the party's own in-run rule is to walk behind the puller, and the
+    // puller is the one standing still for her. Nothing outside a driven dungeon
+    // run reaches this: `HumanLeashHolds` answers from the run's own leash state,
+    // which only exists while `BotDungeonMgr` is driving the party's run.
+    if (sBotDungeonMgr->HumanLeashHolds(me))
+        return nullptr;
+
     ObjectGuid const leaderGuid = group->GetLeaderGUID();
 
     // The group's leader is the party's anchor whenever it is a real player: the
@@ -591,8 +617,22 @@ void BotAI::UpdateInstanceParty()
     // walks, and `BotDungeonMgr` moves it to the next pack. Its state is its own
     // so the log says which of the two "no anchor" cases is true, instead of
     // blaming a missing real player for it.
+    //
+    // Roadmap item 261: while the run holds on its *human leash* the follow layer
+    // is suspended and every member's anchor resolution is nobody (`anchor` above
+    // is null for the whole party, the puller included) - the layer is inert for
+    // exactly as long as the leash holds, which is the state the leash's arms were
+    // first measured in with `Bot.Follow.Enabled = 0`. That case is its own state
+    // and *says nothing here*: the run's line for it is written once per hold, by
+    // `BotDungeonMgr::HoldHumanLeash`, and this log is per bot - five copies of one
+    // run-level fact. It exists so that the two "no anchor" lines below cannot
+    // blame the suspension on a missing real player (there is one: she is the
+    // reason the layer is standing down).
+    bool const suspended = sBotDungeonMgr->HumanLeashHolds(me);
     bool const puller = sBotDungeonMgr->IsMarchAnchor(me);
+    int8 const partyState = suspended ? 3 : (anchor ? 1 : (puller ? 2 : 0));
 
+    // The quad-state (nothing logged yet) is why this is not a plain bool: the
     // *first* tick in an instance must log the state as it is, including "no
     // member to follow" - an all-bot party has no human to walk behind, and that
     // is exactly the case a log has to name.
@@ -600,6 +640,11 @@ void BotAI::UpdateInstanceParty()
     {
         _instancePartyState = partyState;
 
+        if (suspended)
+        {
+            // The leash's own line, once per hold (see above).
+        }
+        else if (anchor)
         {
             Group* group = me->GetGroup();
             char const* relation = (group && group->GetLeaderGUID() == anchor->GetGUID())

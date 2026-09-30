@@ -610,6 +610,25 @@ bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
     return entry != _runs.end() && entry->second.Wipe;
 }
 
+bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
+{
+    if (!bot)
+        return false;
+
+    // The run's own leash state - the flag `HoldHumanLeash` sets when the hold
+    // begins and `ResetHumanLeash` clears when it is over - and never a second
+    // measurement of the same distance: the follow layer must be suspended for
+    // exactly as long as the leash holds, no longer and no shorter. A bot that has
+    // no run here (outside a driven run, or before its first tick in one) is not
+    // suspended by anything.
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
+    if (run == _botRun.end())
+        return false;
+
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
+    return entry != _runs.end() && entry->second.LeashHoldSinceMs != 0;
+}
+
 BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
 {
     ObjectGuid const groupGuid = group->GetGUID();
@@ -2927,6 +2946,16 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     // Neither shape of the leash holds any more: the run resumes exactly as it was
     // before the leash existed, and an announcement already made is *void*
     // (nothing further is said and nobody leaves).
+    if (run.LeashHoldSinceMs)
+        // The suspension's other end, and the same one-line-per-transition
+        // throttle as its start: the follow layer's anchor is hers again from this
+        // tick on, which every member's own `UpdateInstanceParty` line then shows
+        // as "following '<name>'". \a human is named when she is still around to
+        // be walked behind - a leash that ends because she left the group or the
+        // map has nobody to name.
+        TC_LOG_INFO("bots", "Bot '{}': the run's human leash has released - the follow layer's anchor on '{}' is *back* and the party walks behind her again (Bot.Follow.Enabled = {})",
+            bot->GetName(), human ? human->GetName() : "the party's player", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true));
+
     ResetHumanLeash(run);
 
     // And the walk's own hold is the human's alone: a *bot* straggler has never
@@ -3032,6 +3061,15 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
         run.LeashGraceMs = 0;
         run.LeashGraceX = 0.0f;
         run.LeashGraceY = 0.0f;
+
+        // The hold and the follow layer's suspension are the same moment, so this
+        // is where the suspension is said out loud (once per hold, the state's own
+        // transition): `BotAI::ResolveFollowTarget` withholds the party's real
+        // player as the anchor for exactly as long as `LeashHoldSinceMs` is set.
+        // The layer is named with the value the process is actually running, so a
+        // log read later says whether there was anything to suspend.
+        TC_LOG_INFO("bots", "Bot '{}': the run's human leash has the follow layer's anchor on '{}' *suspended* - for as long as the hold lasts the party holds where it stands instead of walking back onto her, so the leash's wait can accumulate (Bot.Follow.Enabled = {})",
+            bot->GetName(), human->GetName(), sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true));
     }
 
     // The guide's own clocks are a bound on a walk that gets *nowhere*, and a hold
