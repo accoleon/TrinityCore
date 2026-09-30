@@ -232,6 +232,8 @@ private:
     /// (`Death.DungeonReviveAtEntrance`). A bot has no client to release with, so
     /// its recovery performs the release itself: it holds its corpse for the
     /// reference's stall (`Bot.CorpseRecovery.ReleaseStallMs`, or
+    /// `GroupRezWaitMs` when a resurrection is *actually possible* - roadmap item
+    /// 251's `ResolveRezWait` - plus the deterministic release jitter) and is
     /// then put back at the dungeon's entrance - `Player::GetDungeonEntrance`,
     /// the same resolve a human's release uses - instead of at the map's
     /// graveyard. It is not a bug-questing strategy and so is not under
@@ -249,6 +251,47 @@ private:
     /// (the caller then keeps the old behaviour).
     bool ReviveAtDungeonEntrance(uint32 now);
 
+    /// Clear the dungeon death rule's clocks (roadmap items 218/251): the bot is
+    /// alive again, so its next death decides from scratch.
+    void ResetDungeonDeath();
+
+    /// Roadmap item 251: what the corpse's own release-vs-wait decision came out
+    /// as - whether a resurrection is *actually possible*, not whether some healer
+    /// class happens to be alive.
+    struct RezWait
+    {
+        enum class Shape
+        {
+            Carrier,        ///< an alive party member in reach carries a resurrection
+            NoCarrier,      ///< no alive party member carries one at all
+            CarrierTooFar,  ///< a carrier is alive, but the corpse is past the reach bound
+        };
+
+        Shape Reason = Shape::NoCarrier;
+        Player* Carrier = nullptr;
+        /// The carrier's resurrection spell (its out-of-combat one, else its battle
+        /// res); 0 when there is no carrier.
+        uint32 SpellId = 0;
+        /// How far the carrier stands from the corpse, in yards.
+        float Distance = 0.0f;
+        /// `Bot.CorpseRecovery.RezReachYards` - the bound the decision was taken
+        /// against, echoed for the caller's log line.
+        float ReachYards = 0.0f;
+
+        /// Whether a resurrection is actually possible: the corpse waits.
+        bool Waits() const { return Reason == Shape::Carrier; }
+    };
+
+    /// Roadmap item 251's capability test, replacing the reference's
+    /// `group_can_rez` class list: is there an alive group member *other than the
+    /// class's out-of-combat resurrection or its battle res
+    /// (`BotRotationMgr::ResurrectSpellOf`, the same spellbook-by-effect scan item
+    /// 247's assistant casts from) - and stands within
+    /// `Bot.CorpseRecovery.RezReachYards` of it? The nearest carrier is returned so
+    /// the caller can name it. Anything else - nobody carries one, or the carrier
+    /// cannot reach the corpse - is a *release*, never a wait; a bare distance to a
+    /// carrier that can walk over, and a spent battle-res charge, are not.
+    RezWait ResolveRezWait(Player* corpse) const;
 
     ObjectGuid _followTarget;
     bool _following = false;
@@ -305,6 +348,13 @@ private:
     /// first seen and how long the policy decided to hold the corpse for.
     uint32 _dungeonDeathSinceMs = 0;
     uint32 _dungeonDeathHoldMs = 0;
+    /// Roadmap item 251's wipe short-circuit: when the run this corpse is in was
+    /// seen wiping (0 = it has not), and how long the release holds from there.
+    /// It is re-read every tick - a corpse a reachable carrier had already bought
+    /// a wait for must not sit out that wait once the party is wiping, because the
+    /// wipe's own cascade is going to the entrance anyway.
+    uint32 _dungeonDeathWipeMs = 0;
+    uint32 _dungeonDeathWipeHoldMs = 0;
     /// Next scheduled equipment repair check.
     uint32 _nextRepairCheckMs = 0;
     /// Next scheduled "sell what we do not wear" sweep (`Bot.AutoSell.Interval`).

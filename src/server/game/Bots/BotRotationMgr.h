@@ -329,6 +329,16 @@ public:
     /// `GetRotationSpec` falls back to.
     uint32 GetClassDefaultSpec(uint8 charClass) const;
 
+    /// Roadmap item 251: the resurrection spell \a player carries, or 0 when it
+    /// carries none at all - its class's out-of-combat resurrection, else its battle
+    /// res (the spellbook-by-effect scan of roadmap item 247's assistant, see
+    /// `ResurrectSpells`). The assistant's own query, in the shape the dungeon death
+    /// rule's release-vs-wait decision asks it of every *alive* party member: the id
+    /// is the carrier the decision's log names, and whether it is non-zero is the
+    /// whole capability test ("a corpse waits only while a resurrection is actually
+    /// possible").
+    uint32 ResurrectSpellOf(Player* player);
+
     bool IsLoaded() const { return _loaded; }
 
 private:
@@ -401,6 +411,19 @@ private:
         uint32 LastScanMs = 0;     // throttle for the rescan of a bot that knows none
     };
 
+    /// The resurrection spells a player carries (see `ResurrectSpells`), scanned
+    /// from its spellbook on first use and rescanned when a cached one is no longer
+    /// known (a level-up, a spec change, or a `.bots` grant) - or, for one that
+    /// knows none, at most once a minute.
+    ///
+    /// Two callers ask, for two different reasons: the assistant casts from it, and
+    /// the dungeon death rule's release-vs-wait decision asks it of every alive
+    /// party member (roadmap item 251) - a human member exactly as a bot, since a
+    /// party may hold both and the corpse must wait for whichever of them can
+    /// actually raise it. The *teaching* half below (a bot's class ability, which no
+    /// rotation ladder carries) is therefore bot-only: it runs for a socket-less bot
+    /// session and never for a human, who learns her spells at a trainer and must
+    /// not be handed one by a corpse's policy.
     ResurrectSpells const& GetResurrectSpells(Player* bot);
 
     /// Roadmap item 247: raise a dead party member with a resurrection the bot

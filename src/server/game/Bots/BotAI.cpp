@@ -41,6 +41,7 @@
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
@@ -90,8 +91,24 @@ namespace
     // (`Death.DungeonReviveAtEntrance`), with the reference's own *timing*
     // (`State_Dead`): death sticks for a while, then the player stands at the
     // dungeon's entrance. `kPreReleaseStallMs` is how long a corpse with no group
+    // resurrection in sight holds; `kGroupRezWaitMs` is the same wait when a
+    // resurrection is *actually possible* - roadmap item 251's capability test
+    // (`BotAI::ResolveRezWait`: an alive group member that carries a resurrection
+    // spell at all within `Bot.CorpseRecovery.RezReachYards` of the corpse, not the
+    // reference's alive-healer-class list) - and the release jitter is the
+    // reference's own ("instant release was a robot tell"), 3 s plus a
+    // deterministic per-bot slice of 4 s.
     constexpr uint32 BOT_DUNGEON_DEATH_STALL_MS = 20000;
     constexpr uint32 BOT_DUNGEON_DEATH_GROUP_REZ_WAIT_MS = 90000;
+    // Roadmap item 251: how far the carrier may stand from the corpse for the wait
+    // above to mean anything. Past it the carrier cannot reach the corpse - it is
+    // outside the party's own area of the instance (item 249's containment shape),
+    // it fell through the world, or it is parked at the entrance of a dungeon whose
+    // corpse died in the far wing - and the corpse releases instead of waiting. A
+    // *bare* distance to a carrier that can walk over is explicitly not a release
+    // condition, which is why this is a bound on the whole instance's scale rather
+    // than the assistant's own cast range (`Bot.Resurrect.Range`).
+    constexpr float BOT_CORPSE_REZ_REACH_YARDS = 150.0f;
     constexpr uint32 BOT_DUNGEON_DEATH_JITTER_MIN_MS = 3000;
     constexpr uint32 BOT_DUNGEON_DEATH_JITTER_SPAN_MS = 4000;
 
@@ -1808,24 +1825,106 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     return true;
 }
 
+/// Roadmap item 218's release jitter ("instant release was a robot tell") - and
+/// here it matters twice over: a wiped party whose five members stand up on the
+/// same server tick is the loudest robot tell of all. Deterministic per bot (its
+/// guid), so the same death reproduces.
+static uint32 DungeonReleaseJitter(Player* me)
+{
+    uint32 const spanMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
+        "Bot.CorpseRecovery.ReleaseJitterMs", BOT_DUNGEON_DEATH_JITTER_SPAN_MS)));
+
+    return spanMs
+        ? BOT_DUNGEON_DEATH_JITTER_MIN_MS
+            + uint32((me->GetGUID().GetCounter() * 2654435761ull) % (spanMs + 1))
+        : 0;
+}
+
 bool BotAI::HandleDungeonDeath(uint32 now)
 {
     if (!_dungeonDeathSinceMs)
     {
         _dungeonDeathSinceMs = now ? now : 1;
 
+        // Roadmap item 251's release-vs-wait tree - "a corpse waits only while a
+        // resurrection is actually possible". The reference's split was a class
+        // list (`group_can_rez`: an alive healer-class groupmate within 80 yd of the
+        // corpse is worth `Bot.CorpseRecovery.GroupRezWaitMs`, its
+        // `kGroupRezWaitMs`; anybody else is worth only the
+        // `Bot.CorpseRecovery.ReleaseStallMs` stall, `kPreReleaseStallMs`) - and it
+        // held corpses nobody could raise for 90 s while it would *not* have waited
+        // for the one resurrection a death knight brings. `ResolveRezWait` asks the
+        // capability instead, through the same spellbook-by-effect scan item 247's
+        // assistant casts from.
+        RezWait const rez = ResolveRezWait(me);
         uint32 const stallMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
             "Bot.CorpseRecovery.ReleaseStallMs", BOT_DUNGEON_DEATH_STALL_MS)));
         uint32 const rezWaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(
             "Bot.CorpseRecovery.GroupRezWaitMs", BOT_DUNGEON_DEATH_GROUP_REZ_WAIT_MS)));
+        _dungeonDeathHoldMs = (rez.Waits() ? rezWaitMs : stallMs) + DungeonReleaseJitter(me);
 
+        // The wait names the carrier it is waiting on: which member, with which
+        // spell, at what distance is the whole of the evidence for the decision.
+        // Each release names the half that failed instead.
+        std::string why;
+        switch (rez.Reason)
+        {
+            case RezWait::Shape::Carrier:
+                why = Trinity::StringFormat(
+                    "because '{}' carries resurrection {} and stands {:.1f} yd away (Bot.CorpseRecovery.RezReachYards = {:.0f})",
+                    rez.Carrier->GetName(), rez.SpellId, rez.Distance, rez.ReachYards);
+                break;
+            case RezWait::Shape::CarrierTooFar:
+                why = Trinity::StringFormat(
+                    "with no resurrection in sight: the nearest carrier '{}' (resurrection {}) stands {:.1f} yd away, past Bot.CorpseRecovery.RezReachYards = {:.0f}, and a carrier that cannot reach the corpse is not worth waiting for",
+                    rez.Carrier->GetName(), rez.SpellId, rez.Distance, rez.ReachYards);
+                break;
+            case RezWait::Shape::NoCarrier:
+                why = Trinity::StringFormat(
+                    "with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = {:.0f})",
+                    rez.ReachYards);
+                break;
+        }
 
         TC_LOG_INFO("bots", "Bot '{}' died on dungeon map {}: the dungeon death rule holds its corpse for {:.1f} s {} before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = {})",
+            me->GetName(), me->GetMapId(), _dungeonDeathHoldMs / 1000.0f, why, rez.Waits() ? 1 : 0);
     }
 
+    // Roadmap item 251's third release condition, and the only one re-read every
+    // tick: while the run is wiping, the cascade is taking the party to the
+    // entrance anyway (item 218), so a corpse must not sit out the rest of its own
+    // hold first - neither the 90 s a carrier had bought it nor the release stall.
+    // A corpse that dies *during* an existing wipe takes this at its first tick
+    // already: `UpdateAI` gives a downed bot its run's tick before the
+    // corpse-recovery gate, so the latch is on before the decision above reads it.
+    if (!_dungeonDeathWipeMs && sBotDungeonMgr->IsWipeRecovery(me))
+    {
+        _dungeonDeathWipeMs = now ? now : 1;
+
+        // Whichever release comes first: a wipe that latches at the very end of a
+        // hold must not push the corpse's release back past that hold.
+        uint32 const elapsedMs = _dungeonDeathWipeMs - _dungeonDeathSinceMs;
+        uint32 const leftMs = _dungeonDeathHoldMs > elapsedMs ? _dungeonDeathHoldMs - elapsedMs : 0;
+        _dungeonDeathWipeHoldMs = std::min(leftMs, DungeonReleaseJitter(me));
+
+        TC_LOG_INFO("bots", "Bot '{}': the run it is in is wiping, so the corpse releases in {:.1f} s instead of sitting out the {:.1f} s hold its own death decision set - the wipe's cascade goes to the entrance anyway (roadmap item 251, Bot.Dungeon.WipeDeaths)",
+            me->GetName(), _dungeonDeathWipeHoldMs / 1000.0f, _dungeonDeathHoldMs / 1000.0f);
+    }
+
+    uint32 const sinceMs = _dungeonDeathWipeMs ? _dungeonDeathWipeMs : _dungeonDeathSinceMs;
+    uint32 const holdMs = _dungeonDeathWipeMs ? _dungeonDeathWipeHoldMs : _dungeonDeathHoldMs;
+    if (now - sinceMs < holdMs)
         return true;
 
     return !ReviveAtDungeonEntrance(now);
+}
+
+void BotAI::ResetDungeonDeath()
+{
+    _dungeonDeathSinceMs = 0;
+    _dungeonDeathHoldMs = 0;
+    _dungeonDeathWipeMs = 0;
+    _dungeonDeathWipeHoldMs = 0;
 }
 
 bool BotAI::ReviveAtDungeonEntrance(uint32 now)
@@ -1840,6 +1939,7 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
     {
         TC_LOG_INFO("bots", "Bot '{}' died on dungeon map {} but no dungeon entrance resolves for it - the dungeon death rule does not apply and the bot keeps its own recovery",
             me->GetName(), me->GetMapId());
+        ResetDungeonDeath();
         return false;
     }
 
@@ -1864,27 +1964,78 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
         me->GetName(), getMSTimeDiff(_dungeonDeathSinceMs, now) / 1000.0f, me->GetMapId(),
         x, y, z, entrance->ID);
 
+    ResetDungeonDeath();
     sBotLootMgr->RepairEquipment(me);
     sBotQuestMgr->OnBotResurrected(me);
     return true;
 }
 
+BotAI::RezWait BotAI::ResolveRezWait(Player* corpse) const
 {
+    RezWait rez;
+    rez.ReachYards = std::max(0.0f,
+        sConfigMgr->GetFloatDefault("Bot.CorpseRecovery.RezReachYards", BOT_CORPSE_REZ_REACH_YARDS));
+
+        return rez;
 
     Group* const group = corpse->GetGroup();
     if (!group)
+        return rez;
 
+    float nearest = 0.0f;
 
     for (GroupReference const& reference : group->GetMembers())
     {
         Player* const member = reference.GetSource();
             continue;
 
+        // The capability, not a class list: `ResurrectSpellOf` is item 247's
+        // spellbook-by-effect scan, and it answers exactly the user's rule - "does
+        // this member have the ability to resurrect others" - with the id of
+        // either its class's out-of-combat resurrection or the battle res it
+        // brings. A member that carries none (a hunter, or a healer class whose
+        // ability it never learned) is not a carrier, while a death knight's Raise
+        // Ally is. It is also the *same* query that decides whether item 247's
+        // assistant can actually raise the corpse, so the wait cannot promise
+        // something the cast path will not deliver.
+        uint32 const spellId = sBotRotationMgr->ResurrectSpellOf(member);
+        if (!spellId)
+            continue;
 
         float const dx = member->GetPositionX() - corpse->GetPositionX();
         float const dy = member->GetPositionY() - corpse->GetPositionY();
+        float const distance = std::sqrt(dx * dx + dy * dy);
+
+        // The nearest carrier is the one the decision log names, and the one the
+        // bound is measured against: a carrier that can reach the corpse is worth
+        // the wait even when a second carrier stands further off.
+        if (rez.Carrier && distance >= nearest)
+            continue;
+
+        rez.Carrier = member;
+        rez.SpellId = spellId;
+        rez.Distance = distance;
+        nearest = distance;
     }
 
+    if (!rez.Carrier)
+    {
+        rez.Reason = RezWait::Shape::NoCarrier;
+        return rez;
+    }
+
+    // Roadmap item 251's reach bound: a carrier that is alive but cannot reach the
+    // corpse buys nothing. This is *not* a bare distance - a carrier that can walk
+    // over is worth the wait, which is why the bound is the instance's own scale
+    // (`Bot.CorpseRecovery.RezReachYards`) rather than the assistant's cast range.
+    if (rez.Distance > rez.ReachYards)
+    {
+        rez.Reason = RezWait::Shape::CarrierTooFar;
+        return rez;
+    }
+
+    rez.Reason = RezWait::Shape::Carrier;
+    return rez;
 }
 
 bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
@@ -1892,6 +2043,7 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (me->IsAlive() && !me->HasPlayerFlag(PLAYER_FLAGS_GHOST))
     {
         _corpseRecoveryStartMs = 0;
+        ResetDungeonDeath();
         return false;
     }
 
