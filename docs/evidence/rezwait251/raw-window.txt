@@ -1,0 +1,89 @@
+# Roadmap item 251 raw window - the slice worldserver's own lines, verbatim, in order.
+#
+# Part 1: the arm lines with the docker log's UTC timestamps (every line the arms quote).
+#   harvested with:
+#     docker logs -t --since 22m wow-rezwait251-worldserver | grep -aE 'resurrects with|dungeon death rule holds|is wiping, so the corpse releases|wipe detection|came back by the dungeon death rule'
+
+2026-09-30T07:21:23.455361678Z Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 94.9 s because 'Hadrian' carries resurrection 7328 and stands 61.0 yd away (Bot.CorpseRecovery.RezReachYards = 150) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:22:09.220347575Z Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.9 s because 'Hadrian' carries resurrection 7328 and stands 56.6 yd away (Bot.CorpseRecovery.RezReachYards = 150) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:22:50.502951892Z Bot 'Furybot' died on dungeon map 34: the dungeon death rule holds its corpse for 25.2 s with no resurrection in sight: the nearest carrier 'Hadrian' (resurrection 7328) stands 57.0 yd away, past Bot.CorpseRecovery.RezReachYards = 20, and a carrier that cannot reach the corpse is not worth waiting for before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:22:58.370579599Z Bot 'Trailbot' came back by the dungeon death rule: it was dead for 94.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:23:15.732674534Z Bot 'Furybot' came back by the dungeon death rule: it was dead for 25.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:23:27.132125263Z Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 24.9 s with no resurrection in sight: the nearest carrier 'Hadrian' (resurrection 7328) stands 95.0 yd away, past Bot.CorpseRecovery.RezReachYards = 20, and a carrier that cannot reach the corpse is not worth waiting for before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:23:45.085664981Z Bot 'Levelbot' came back by the dungeon death rule: it was dead for 95.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:23:52.047447023Z Bot 'Trailbot' came back by the dungeon death rule: it was dead for 24.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:24:53.085047374Z Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 24.9 s with no resurrection in sight: the nearest carrier 'Hadrian' (resurrection 7328) stands 24.1 yd away, past Bot.CorpseRecovery.RezReachYards = 20, and a carrier that cannot reach the corpse is not worth waiting for before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:25:07.118985888Z Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 25.9 s with no resurrection in sight: the nearest carrier 'Hadrian' (resurrection 7328) stands 24.1 yd away, past Bot.CorpseRecovery.RezReachYards = 20, and a carrier that cannot reach the corpse is not worth waiting for before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:25:11.033863066Z Bot 'Furybot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.2 s because 'Hadrian' carries resurrection 7328 and stands 18.7 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:25:17.998677451Z Bot 'Trailbot' came back by the dungeon death rule: it was dead for 24.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:25:32.985084010Z Bot 'Levelbot' came back by the dungeon death rule: it was dead for 25.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:25:39.068047940Z Bot 'Hadrian' died on dungeon map 34: the dungeon death rule holds its corpse for 26.5 s with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:26:05.566648219Z Bot 'Hadrian' came back by the dungeon death rule: it was dead for 26.5 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:26:46.263409044Z Bot 'Furybot' came back by the dungeon death rule: it was dead for 95.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:27:00.299384579Z Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 94.9 s because 'Hadrian' carries resurrection 7328 and stands 4.5 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:27:02.803880865Z Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.9 s because 'Hadrian' carries resurrection 7328 and stands 5.7 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:27:05.167063010Z Bot 'Hadrian' died on dungeon map 34: the dungeon death rule holds its corpse for 26.5 s with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:27:10.812851410Z Bot 'Furybot' died on dungeon map 34: the dungeon death rule holds its corpse for 25.2 s with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+2026-09-30T07:27:31.669408606Z Bot 'Hadrian' came back by the dungeon death rule: it was dead for 26.5 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:27:36.039430199Z Bot 'Furybot' came back by the dungeon death rule: it was dead for 25.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:28:35.212100074Z Bot 'Trailbot' came back by the dungeon death rule: it was dead for 94.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:28:38.671039661Z Bot 'Levelbot' came back by the dungeon death rule: it was dead for 95.9 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:29:18.223902611Z Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 94.9 s because 'Hadrian' carries resurrection 7328 and stands 6.8 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:29:25.271233934Z Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.9 s because 'Hadrian' carries resurrection 7328 and stands 11.9 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:29:28.660319755Z Bot 'Everard' wipe detection: 3 of 5 member(s) are dead on map 34, encounter=1 (Bot.Dungeon.WipeDeaths = 3) - the run holds the pull and the party stops feeding the fight (wipe 1 of the run)
+2026-09-30T07:29:28.660336908Z Bot 'Levelbot': the run it is in is wiping, so the corpse releases in 5.9 s instead of sitting out the 95.9 s hold its own death decision set - the wipe's cascade goes to the entrance anyway (roadmap item 251, Bot.Dungeon.WipeDeaths)
+2026-09-30T07:29:28.660338641Z Bot 'Furybot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.2 s because 'Hadrian' carries resurrection 7328 and stands 10.4 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+2026-09-30T07:29:28.660339933Z Bot 'Furybot': the run it is in is wiping, so the corpse releases in 5.2 s instead of sitting out the 95.2 s hold its own death decision set - the wipe's cascade goes to the entrance anyway (roadmap item 251, Bot.Dungeon.WipeDeaths)
+2026-09-30T07:29:28.660342909Z Bot 'Trailbot': the run it is in is wiping, so the corpse releases in 4.9 s instead of sitting out the 94.9 s hold its own death decision set - the wipe's cascade goes to the entrance anyway (roadmap item 251, Bot.Dungeon.WipeDeaths)
+2026-09-30T07:29:33.572442993Z Bot 'Trailbot' came back by the dungeon death rule: it was dead for 15.3 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:29:33.895424724Z Bot 'Furybot' came back by the dungeon death rule: it was dead for 5.2 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:29:34.529008541Z Bot 'Levelbot' came back by the dungeon death rule: it was dead for 9.3 s on map 34 and stands at the dungeon entrance (66.8, 0.8, -23.0) world_safe_loc 3599 (Death.DungeonReviveAtEntrance)
+2026-09-30T07:29:35.353976858Z Bot 'Hadrian' died on dungeon map 34: the dungeon death rule holds its corpse for 26.5 s with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+
+# Part 2: the per-member carrier scan - TC_LOG_DEBUG, so it goes to the Server log FILE only
+#   (the console appender stops at INFO). Source: stacks/rezwait251/logs/worldserver/Server.log,
+#   a snapshot copied out of the live slice while the run was in flight (the server re-writes
+#   that file by its own rotation, so the snapshot - not the live file - is what the quoted
+#   line numbers refer to). The block below is the scan the decision at 07:27:00 made, plus
+#   the two deaths it decided, verbatim with the snapshot's line numbers.
+
+386: Bot 'Trailbot' died in the dungeon run (death 9 of the run, 93.55527 yd from 'Everard') at (143.6, 86.2, -33.3) map 34; corpse recovery brings it back at full health
+387: Bot 'Levelbot' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+388: Bot 'Furybot' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+389: 'Everard' resurrects with, out of its 163 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+390: 'Levelbot' resurrects with, out of its 185 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+391: 'Furybot' resurrects with, out of its 185 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+392: Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 94.9 s because 'Hadrian' carries resurrection 7328 and stands 4.5 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+393: BotAI: 'Hadrian' stops following
+394: Bot 'Hadrian' is inside instance map 34 with nobody to follow (it leads the group itself and the party holds no real player); holding position, its guide route stays frozen
+395: Bot 'Trailbot' is not a dungeon-queue candidate: dead.
+396: Bot 'Furybot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+397: Bot 'Levelbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+398: Bot 'Everard' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+399: Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+400: Bot 'Nolen' is not queued for dungeon 12: the party already holds 5/5 slot(s), so it is surplus to this queue, not ineligible.
+401: Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+402: Bot 'Furybot' is already in LFG state dungeon (5); not joining again.
+403: Bot 'Levelbot' is already in LFG state dungeon (5); not joining again.
+404: Bot 'Everard' is already in LFG state dungeon (5); not joining again.
+405: Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+406: Bot 'Everard' cannot equip item 82282 (MISCARM): result 13
+407: Bot 'Levelbot' DIED: killer 'Riverpaw Looter' (entry 46251, level 31), map 34 at (144.7, 85.2, -33.3) (instance)
+408: Bot 'Levelbot' died in the dungeon run (death 10 of the run, 92.57008 yd from 'Everard') at (144.7, 85.2, -33.3) map 34; corpse recovery brings it back at full health
+409: Bot 'Levelbot' died on dungeon map 34: the dungeon death rule holds its corpse for 95.9 s because 'Hadrian' carries resurrection 7328 and stands 5.7 yd away (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
+410: Bot 'Hadrian' resumes attacking 'Riverpaw Basher' (entry 46248): the wait-for-attack window for 'nobody' is over; threat holder: 'Hadrian'
+411: Bot 'Hadrian' fights 'Riverpaw Basher' (entry 46248) from range (24.0-30.0 yd): 0.3 yd, threat 11207.8
+412: Bot 'Hadrian' holds its swing on 'Riverpaw Basher' (entry 46248): its threat 14486.9 is 266086% of 'Furybot's 5.4 (ceiling 50%, 9 enem(y/ies) in the party's fight); threat holder: 'Hadrian'
+413: Bot 'Hadrian' DIED: killer 'Riverpaw Looter' (entry 46251, level 30), map 34 at (141.4, 85.0, -33.3) (instance)
+414: Bot 'Hadrian' died in the dungeon run (death 11 of the run, 92.3402 yd from 'Everard') at (141.4, 85.0, -33.3) map 34; corpse recovery brings it back at full health
+415: Bot 'Hadrian' died on dungeon map 34: the dungeon death rule holds its corpse for 26.5 s with no resurrection in sight: no alive party member carries a resurrection spell at all (Bot.CorpseRecovery.RezReachYards = 20) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 0)
+
+# Part 3: the scan of the FIRST decision of the window (the block Part 2 does not cover): the
+#   four alive members at Trailbot's death, the Carrier hold it produced, and - one death
+#   later - the corpse that becomes arm B. Source: the same slice Server.log snapshot taken
+#   before that file's rotation, lines 7531-7535.
+7531: 'Everard' resurrects with, out of its 163 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+7532: 'Levelbot' resurrects with, out of its 185 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+7533: 'Furybot' resurrects with, out of its 185 known spell(s): out of combat 0 (0 = none), battle res 0 (0 = none)
+7534: 'Hadrian' resurrects with, out of its 174 known spell(s): out of combat 7328 (0 = none), battle res 391054 (0 = none)
+7535: Bot 'Trailbot' died on dungeon map 34: the dungeon death rule holds its corpse for 94.9 s because 'Hadrian' carries resurrection 7328 and stands 61.0 yd away (Bot.CorpseRecovery.RezReachYards = 150) before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = 1)
