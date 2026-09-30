@@ -451,6 +451,14 @@ namespace BotRotationDsl
         G_ElemRemainingMs, G_ElemDurationMs
     };
 
+    // `Arity` is the minimum number of arguments the gate's *body* reads (`0` = none, which is the
+    // column's default, so only the rows whose body reads arguments carry the fourth initializer).
+    // It is what stops a short call from being a rule that reads silently false: every body below
+    // answers `node.Args.empty() ? 0`, so `has_aura()` - the same shape as the typo'd gate the
+    // parser already refuses - would load as a condition that can never be true. The parser
+    // refuses a call with fewer arguments than this column declares, and the ladder is refused
+    // all-or-nothing exactly like an unknown gate.
+    struct GateInfo { char const* Name; GateId Id; bool ElementField; uint8 Arity = 0; };
 
     // The gate vocabulary. `aplmap.py`'s `GATES` table declares 51 of these names; the rest are
     // the field-derived names the mapper emits (`victim_hp`/`victim_max_hp` off `victim_info`,
@@ -476,6 +484,12 @@ namespace BotRotationDsl
         { "power",                   G_Power,                false },
         { "power_pct",               G_PowerPct,             false },
         { "max_power",               G_MaxPower,             false },
+        { "knows",                   G_Knows,                false, 1 },
+        { "ready",                   G_Ready,                false, 1 },
+        { "has_aura",                G_HasAura,              false, 1 },
+        { "aura_stacks",             G_AuraStacks,           false, 1 },
+        { "find_aura",               G_FindAura,             false, 1 },
+        { "has_mechanic",            G_HasMechanic,          false, 1 },
         { "buffs_on_self",           G_BuffsOnSelf,          false },
         { "enemies_within",          G_EnemiesWithin,        false },
         { "attackers",               G_Attackers,            false },
@@ -483,6 +497,7 @@ namespace BotRotationDsl
         { "alive_nearby_enemies",    G_AliveNearbyEnemies,   false },
         { "alive_attackers",         G_AliveAttackers,       false },
         { "attacker_max_hp",         G_AttackerMaxHp,        false },
+        { "enemy_without_my_aura",   G_EnemyWithoutMyAura,   false, 1 },
         { "victim",                  G_Victim,               false },
         { "victim_info",             G_VictimInfo,           false },
         { "victim_hp",               G_VictimHp,             false },
@@ -509,6 +524,15 @@ namespace BotRotationDsl
         { "under_player_attack",     G_UnderPlayerAttack,    false },
         { "self_level",              G_SelfLevel,            false },
         { "self_power",              G_SelfPower,            false },
+        { "own_aura_up",             G_OwnAuraUp,            false, 1 },
+        { "self_aura_remaining",     G_SelfAuraRemaining,    false, 1 },  // emitter column `self_aura_remaining_max_ms`
+        { "weapon_imbued",           G_WeaponImbued,         false, 1 },
+        { "poison_class_up",         G_PoisonClassUp,        false, 1 },
+        { "heal_not_needed",         G_HealNotNeeded,        false, 1 },
+        { "dot_still_running",       G_DotStillRunning,      false, 1 },
+        { "target_aura",             G_TargetAura,           false, 1 },
+        { "target_aura_remaining",   G_TargetAuraRemaining,  false, 1 },
+        { "target_aura_stacks",      G_TargetAuraStacks,     false, 1 },  // emitter column `target_aura_stacks`
         { "target_hp_pct",           G_TargetHpPct,          false },
         { "target_distance",         G_TargetDistance,       false },  // emitter column `min_range`
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
@@ -942,6 +966,17 @@ namespace BotRotationDsl
                     if (AtEnd() || Current().Text != ")")
                         throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
                     ++_index;
+
+                    // Every gate body answers `node.Args.empty() ? 0` (or reads `Args[0]` behind
+                    // that test), so a call with fewer arguments than the body reads is a rule
+                    // that is silently always false - the typo'd-gate failure class again. The
+                    // table's fourth column is the body's own minimum: the body sets it, never the
+                    // call sites (a declared arity that is too high would refuse a ladder the
+                    // engine plays today). `Load` stamps the line onto this and refuses the
+                    // ladder all-or-nothing, exactly like the unknown gate above.
+                    if (expr.Args.size() < gateInfo->Arity)
+                        throw ParseError{ Trinity::StringFormat("gate '{}' needs {} argument(s), got {}",
+                            name, uint32(gateInfo->Arity), uint32(expr.Args.size())) };
                 }
 
                 return _out.Alloc(std::move(expr));
