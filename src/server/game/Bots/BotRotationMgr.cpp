@@ -334,12 +334,37 @@ namespace
         bool Empty() const { return Count == 0; }
     };
 
+    // The temporary weapon-enchant ids a positive spell would apply: **its own**
+    // SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY effects, and nothing else. This is the
+    // observable that makes an imbue visible to a server-side rotation, and it is
+    // why a ladder names the spell that *carries* the enchant effect.
+    //
+    // Roadmap item 269 measured the two scripted shaman imbues and deleted the
+    // bridge that used to stand here: **33757 Windfury Weapon and 318038
+    // Flametongue Weapon each carry one SPELL_EFFECT_DUMMY and nothing else** (no
+    // EffectTriggerSpell), and the enchant is applied by a core `SpellScript` -
+    // `spell_sha_windfury_weapon` / `spell_sha_flametongue_weapon` in
+    // spell_shaman.cpp - casting **334302 / 334294**, which each carry
+    // SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY (EffectMiscValue1 5401 / 5400 in this
+    // client build). There is **no DB2 relation from the cast spell to the enchant
+    // spell**: the script is registered by name, the imbue's SpellEffect row is
+    // that single DUMMY, and the enchant entry links back only to the aura it
+    // grants (319773/319778), which carries no id of the cast spell. Nothing was
+    // therefore discoverable, and the 2-row id map that stood here was the last
+    // hard-coded bridge in the engine: a ladder asks `weapon_imbued(334302)` /
+    // `weapon_imbued(334294)` - the enchant spell - and this reader answers.
     WeaponEnchants GetSpellWeaponEnchants(SpellInfo const* spellInfo)
     {
         WeaponEnchants enchants;
 
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
         {
+            if (effect.Effect != SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY || effect.MiscValue <= 0)
+                continue;
 
+            if (enchants.Count < MAX_SPELL_WEAPON_ENCHANTS)
+                enchants.Ids[enchants.Count++] = uint32(effect.MiscValue);
+        }
 
         return enchants;
     }
@@ -563,6 +588,21 @@ namespace BotRotationDsl
         { "POWER_ALTERNATE", 10 }, { "POWER_MAELSTROM", 11 }, { "POWER_CHI", 12 },
         { "POWER_INSANITY", 13 }, { "POWER_ARCANE_CHARGES", 16 }, { "POWER_FURY", 17 },
         { "POWER_PAIN", 18 }, { "POWER_ESSENCE", 19 }
+    };
+
+    // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
+    // a constant but a fact about the bot that parses the ladder (`BotRotationMgr::
+    // ResolveDerivedSpellId`). The reference grammar (`tools/voidspark-compiler/dslcheck.py`) reads
+    // this table through `--check-engine` and declares the same names, so a derived token cannot
+    // exist on one side only. `taunt` is deliberately NOT in `SYMBOLS[]` above: that table is
+    // compile-time constants - the same value in every bot's evaluation - while a derived value is
+    // resolved per bot, per evaluation.
+    struct DerivedSpellInfo { char const* Name; BotRotationDsl::DerivedSpell Id; };
+    constexpr DerivedSpellInfo DERIVED_SPELLS[] =
+    {
+        // The bot's class taunt: discovered from the class-ability data (`SkillLineAbility` +
+        // `SPELL_EFFECT_ATTACK_ME`), never written down per class - see `ResolveDerivedSpellId`.
+        { "taunt", BotRotationDsl::DerivedSpell::Taunt }
     };
 
     // The aggregate sets (`any(<set>, <expr>)`): the family's loop shapes.
@@ -942,6 +982,19 @@ namespace BotRotationDsl
                     if (called)
                         throw ParseError{ Trinity::StringFormat("unknown gate '{}' (engine surface to add)", name) };
 
+                    // A **derived** spell before a constant symbol: `ready(taunt)` is how a ladder
+                    // asks whether the bot's own class taunt is up, and a ladder that names one is
+                    // recorded as referencing it (the id is resolved and taught per bot at runtime).
+                    if (DerivedSpellInfo const* const derived = DerivedNamed(name))
+                    {
+                        _out.NoteDerived(derived->Id);
+
+                        Expr node;
+                        node.Type = Expr::Kind::Derived;
+                        node.Derived = derived->Id;
+                        return _out.Alloc(std::move(node));
+                    }
+
                     Expr symbol;
                     symbol.Type = Expr::Kind::Symbol;
                     symbol.Number = LookupSymbol(name);
@@ -1009,6 +1062,26 @@ namespace BotRotationDsl
                 else
                     throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at or start_attack)", verb) };
 
+                // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
+                // latter is stored as the kind, because its id depends on the bot and cannot be a
+                // literal in a ladder row that every class plays. The ladder records the reference
+                // so the resolved id can be taught at runtime (`LearnRotationSpells`).
+                if (!AtEnd() && Current().Type == Token::Kind::Name)
+                    if (DerivedSpellInfo const* const derived = DerivedNamed(Current().Text))
+                    {
+                        action.Derived = derived->Id;
+                        _out.NoteDerived(derived->Id);
+                        ++_index;
+                    }
+
+                if (action.Derived == DerivedSpell::None)
+                {
+                    if (AtEnd() || Current().Type != Token::Kind::Num)
+                        throw ParseError{ Trinity::StringFormat("'{}' needs a spell id, got '{}'", verb,
+                            AtEnd() ? "<end of rule>" : Current().Text) };
+                    action.SpellId = uint32(Current().Number);
+                    ++_index;
+                }
 
                 if (action.Kind == ActionKind::CastAt)
                 {
@@ -1055,6 +1128,14 @@ namespace BotRotationDsl
             static GateInfo const* GateNamed(std::string const& name)
             {
                 for (GateInfo const& info : GATES)
+                    if (name == info.Name)
+                        return &info;
+                return nullptr;
+            }
+
+            static DerivedSpellInfo const* DerivedNamed(std::string const& name)
+            {
+                for (DerivedSpellInfo const& info : DERIVED_SPELLS)
                     if (name == info.Name)
                         return &info;
                 return nullptr;
@@ -1604,6 +1685,12 @@ namespace BotRotationDsl
                 case Expr::Kind::Number:
                 case Expr::Kind::Symbol:
                     return Value::Num(node.Number);
+                // A derived spell atom (`ready(taunt)`, `knows(taunt)`): the id is the bot's, so
+                // it is resolved here, through the same one resolver the cast path uses. The
+                // resolution is cached per bot (one ability-store walk per bot, not one per gate),
+                // so this is a map lookup in the steady state.
+                case Expr::Kind::Derived:
+                    return Value::Num(sBotRotationMgr->ResolveDerivedSpellId(ctx.Bot, node.Derived));
                 case Expr::Kind::Gate:
                 {
                     GateId const gate = GateId(node.Gate);
@@ -1932,6 +2019,7 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _meleePosture.erase(guid);
     _healLog.erase(guid);
     _resurrectSpells.erase(guid);
+    _derivedSpells.erase(guid);
     _lastSwapCastId.erase(guid);
     _nextSwapMs.erase(guid);
 }
@@ -2383,6 +2471,31 @@ void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
     std::vector<BotRotationStep> const* steps = ResolveLadder(bot, specId);
     if (steps && !steps->empty())
         EnsureSpellsKnown(bot, *steps);
+
+    // A **derived** spell has no id at load (`CollectSpellIds` cannot list one), so it is not in the
+    // ladder's spell list; the ladder records that it names one (`Program::ReferencesDerived`) and
+    // the id is resolved for *this* bot and taught here. This is what replaces the `LearnSpell`
+    // `BotAI::TryTankTaunt` used to do on its way to casting - a bot never visits a class trainer,
+    // and the SBA ladders carry no taunt step, so without this the `cast taunt` rule would never be
+    // castable. Idempotent and cheap: the resolution is cached per bot, `LearnSpell` is a no-op once
+    // it is known, and a spec whose ladder names none (the overwhelming majority) walks no table.
+    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, specId);
+    if (!program)
+        return;
+
+    for (BotRotationDsl::DerivedSpellInfo const& derived : BotRotationDsl::DERIVED_SPELLS)
+    {
+        if (!program->ReferencesDerived(derived.Id))
+            continue;
+
+        uint32 const spellId = ResolveDerivedSpellId(bot, derived.Id);
+        if (!spellId || bot->HasSpell(spellId))
+            continue;
+
+        bot->LearnSpell(spellId, false, 0, true);
+        TC_LOG_DEBUG("bots", "Bot '{}' learned derived rotation spell {} (the ladder '{}' names the derived '{}')",
+            bot->GetName(), spellId, GetSpecName(specId), derived.Name);
+    }
 }
 
 uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
@@ -3112,6 +3225,111 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     return true;
 }
 
+namespace
+{
+    char const* DerivedSpellName(BotRotationDsl::DerivedSpell spell)
+    {
+        for (BotRotationDsl::DerivedSpellInfo const& info : BotRotationDsl::DERIVED_SPELLS)
+            if (info.Id == spell)
+                return info.Name;
+        return "?";
+    }
+
+    /// The class taunt of \a bot, discovered from the class-ability data.
+    ///
+    /// The measurement that decides its shape (client DB2 build 69933, `dev-tools/wowdb2`): five of
+    /// the six class taunts are class abilities that carry `SPELL_EFFECT_ATTACK_ME` themselves - 355
+    /// warrior, 62124 paladin, 56222 death knight, 6795 druid, 185245 demon hunter - so the walk
+    /// below finds them with no id written down anywhere.
+    ///
+    /// **Monk Provoke (115546) is the one exception**, and it is measured, not assumed: 115546 IS the
+    /// class ability (its `SkillLineAbility` row carries class mask 0x200) but its *only* effect is
+    /// `SPELL_EFFECT_DUMMY` with no `EffectTriggerSpell`, while the taunt effect
+    /// (`SPELL_EFFECT_ATTACK_ME`) lives on **116189**, which the core's monk script casts and which
+    /// has **no `SkillLineAbility` row at all**. There is no data relation from the monk's ability to
+    /// its taunt, so the walk finds nothing for a monk: the constant below is that gap, said once,
+    /// instead of 115546 pasted into the monk's ladders where it would read as a fact about the
+    /// ladder rather than about the client data.
+    constexpr uint32 MONK_PROVOKE = 115546;
+
+    uint32 DiscoverClassTaunt(Player* bot)
+    {
+        if (bot->GetClass() == CLASS_MONK)
+            return MONK_PROVOKE;
+
+        int32 const classBit = int32(1) << (bot->GetClass() - 1);
+
+        // A row without a class mask takes its class from its skill line, so the class's skill
+        // lines come from the rows that do carry the mask - the same derivation
+        // `GetResurrectSpells` makes from `SkillLineAbility`.
+        std::set<uint16> classSkillLines;
+        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
+            if (ability->ClassMask & classBit)
+                classSkillLines.insert(ability->SkillLine);
+
+        uint32 found = 0;
+        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
+        {
+            if (!ability->Spell)
+                continue;
+            if (!(ability->ClassMask & classBit)
+                && !(!ability->ClassMask && classSkillLines.count(ability->SkillLine)))
+                continue;
+
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(ability->Spell), DIFFICULTY_NONE);
+            if (!info || info->IsPassive() || info->BaseLevel > bot->GetLevel()
+                || !info->HasEffect(SPELL_EFFECT_ATTACK_ME))
+                continue;
+
+            // The lowest id wins, so the pick is stable across builds and rows.
+            if (!found || uint32(ability->Spell) < found)
+                found = uint32(ability->Spell);
+        }
+
+        return found;
+    }
+}
+
+uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell)
+{
+    if (!bot || uint8(spell) == 0 || uint8(spell) >= uint8(BotRotationDsl::DerivedSpell::Count))
+        return 0;
+
+    ObjectGuid const guid = bot->GetGUID();
+    DerivedSpells& known = _derivedSpells[guid];
+
+    if (!known.Scanned || known.Level != bot->GetLevel())
+    {
+        // First ask, or the bot's level moved: the ability-level gate is part of the answer, so
+        // every slot is recomputed (`EnsureSpellsKnown` resets its own throttle on a level change
+        // for the same reason). The walk is a per-bot cost, not a per-tick one.
+        known = DerivedSpells{};
+        known.Level = bot->GetLevel();
+        known.Scanned = true;
+
+        switch (spell)
+        {
+            case BotRotationDsl::DerivedSpell::Taunt:
+                known.Id[uint8(spell)] = DiscoverClassTaunt(bot);
+                break;
+            default:
+                break;
+        }
+    }
+
+    uint32 const resolved = known.Id[uint8(spell)];
+
+    // `Bot.Rotation.Debug`: one line per (bot, derived spell, level) - the level resets the
+    // throttle with the answer, since a level-up can move the resolved id. This is what makes the
+    // per-class matrix provable from the log without a single fight.
+    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
+        && _skipLogged[guid].insert(0xF0000030u | uint8(spell)).second)
+        TC_LOG_INFO("bots", "bot {} resolves derived spell {} -> {}",
+            bot->GetName(), DerivedSpellName(spell), resolved);
+
+    return resolved;
+}
+
 BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player* bot)
 {
     ObjectGuid const guid = bot->GetGUID();
@@ -3715,8 +3933,20 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             return true;
         }
 
+        // The action's spell: a literal id, or the derived one resolved for *this* bot (a ladder's
+        // `cast taunt` is the warrior's 355, the monk's 115546, ... - one rule, every class). A
+        // derived spell the bot does not resolve (below the ability's level, a class with no taunt)
+        // is not a match, exactly like an unknown literal id.
+        uint32 const spellId = action.Derived == BotRotationDsl::DerivedSpell::None
+            ? action.SpellId
+            : sBotRotationMgr->ResolveDerivedSpellId(bot, action.Derived);
+        if (!spellId)
+            continue;
+
+        SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!spellInfo || spellInfo->IsPassive())
             continue;
+        if (!bot->HasSpell(spellId))
             continue;
 
         // The action's own target: resolved *before* the guard, because the rule's target-side
@@ -3757,9 +3987,11 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 HealLogState& log = _healLog[bot->GetGUID()];
                 if (log.Reason != pick.Reason)
                 {
+                    log.SpellId = spellId;
                     log.Target.Clear();
                     log.Reason = pick.Reason;
                     TC_LOG_INFO("bots", "Bot '{}' heals nothing: {} (ladder spell {}, band {}%)",
+                        bot->GetName(), pick.Reason, spellId, uint32(ctx.HealBandPct));
                 }
             }
             continue;
@@ -3794,6 +4026,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (bot->IsMounted())
             bot->Dismount();
 
+        SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
         if (result == SPELL_CAST_OK)
         {
             // The party heal gets its own line, once per decision change (roadmap item 96): who
@@ -3802,10 +4035,13 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (action.Target == BotRotationDsl::TargetKind::PartyMember)
             {
                 HealLogState& log = _healLog[bot->GetGUID()];
+                if (log.SpellId != spellId || log.Target != castTarget->GetGUID() || !log.Reason.empty())
                 {
+                    log.SpellId = spellId;
                     log.Target = castTarget->GetGUID();
                     log.Reason = std::string_view();
                     TC_LOG_INFO("bots", "Bot '{}' heals '{}' with ladder spell {} (band {}%; '{}' at {:.0f}%)",
+                        bot->GetName(), castTarget->GetName(), spellId, uint32(ctx.HealBandPct),
                         castTarget->GetName(), castTarget->GetHealthPct());
                 }
             }
@@ -3816,16 +4052,20 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if ((action.Target == BotRotationDsl::TargetKind::Untaunted
                  || action.Target == BotRotationDsl::TargetKind::LowestAlly) && castTarget)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] peels with ladder spell {}: '{}' (entry {}) at {:.0f}% hp{}",
+                    bot->GetName(), strategyName, spellId, castTarget->GetName(), castTarget->GetEntry(),
                     castTarget->GetHealthPct(),
                     action.Target == BotRotationDsl::TargetKind::Untaunted && castTarget->GetVictim()
                         ? Trinity::StringFormat(", it is on '{}'", castTarget->GetVictim()->GetName()) : std::string());
 
             if (debug)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
+                    bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
             return true;
         }
 
+        if (debug && _skipLogged[bot->GetGUID()].insert(spellId).second)
             TC_LOG_DEBUG("bots", "Bot '{}' [{}] rotation spell {} failed with result {} (ladder line {})",
+                bot->GetName(), strategyName, spellId, uint32(result), rule.Line);
     }
 
     return false;

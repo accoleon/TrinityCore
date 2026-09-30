@@ -401,6 +401,24 @@ public:
     /// possible").
     uint32 ResurrectSpellOf(Player* player);
 
+    /// The spell id a **derived** DSL token stands for on \a bot right now - `taunt` is the one
+    /// name in the vocabulary (`BotRotationDsl::DerivedSpell`, whose table `DERIVED_SPELLS[]` the
+    /// root-repo `dslcheck.py --check-engine` reads). 0 when the bot has no such spell (a class
+    /// with no taunt at all, or nothing at or below its level), which is the same "not a match"
+    /// the evaluator gives an unknown literal id.
+    ///
+    /// `taunt` is *discovered*, not tabulated: the bot's class abilities (`SkillLineAbility`
+    /// ClassMask, plus the class's own skill lines for mask-0 rows - the derivation
+    /// `GetResurrectSpells` makes) at or below the bot's level whose `SpellInfo` reports
+    /// `SPELL_EFFECT_ATTACK_ME`, lowest id first so the pick is stable. `CLASS_MONK` is the one
+    /// documented exception, for the measured reason in the implementation.
+    ///
+    /// The answer is cached per bot and recomputed when its level changes (the ability-level gate
+    /// is part of the answer); a resolution also logs once per bot under `Bot.Rotation.Debug`
+    /// (`bot <name> resolves derived spell taunt -> <id>`), which is what makes the per-class
+    /// matrix provable without combat.
+    uint32 ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell);
+
     bool IsLoaded() const { return _loaded; }
 
 private:
@@ -600,6 +618,18 @@ private:
     /// (`GetResurrectSpells`). Keyed by guid so a parked bot's entry is dropped on
     /// logout like the other per-bot state.
     std::map<ObjectGuid, ResurrectSpells> _resurrectSpells;
+
+    /// Roadmap item 269: each bot's resolved **derived** DSL spells (`ResolveDerivedSpellId`).
+    /// One slot per `BotRotationDsl::DerivedSpell` so a new token needs no new field, and the level
+    /// the answer was computed at - the resolution reads an ability-level gate, so a level-up
+    /// invalidates it. Keyed by guid, dropped on logout like the other per-bot state.
+    struct DerivedSpells
+    {
+        uint32 Id[uint8(BotRotationDsl::DerivedSpell::Count)] = { };
+        uint8 Level = 0;
+        bool Scanned = false;
+    };
+    std::map<ObjectGuid, DerivedSpells> _derivedSpells;
 
     /// Roadmap item 221's out-of-melee accounting: what one bot's current fight
     /// spent out of melee reach of its victim. The number the A/B compares (the
