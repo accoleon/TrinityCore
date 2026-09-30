@@ -46,9 +46,15 @@ class WorldObject;
 ///     load with the line number and the strategy/spec it came from - the
 ///     all-or-nothing discipline the voidspark compiler's `refusals.md` follows,
 ///     and the reason a typo can never silently drop a rule from a ladder, nor a
+/// gate quietly read as "false";
 ///   * a *gate* that is false, or an action whose target cannot be resolved on
 ///     this tick (no untaunted enemy to taunt, no ally to intervene on), skips the
 ///     rule and moves to the next one.
+///
+/// The vocabulary has three tables on the engine side, and the root-repo
+/// `dslcheck.py --check-engine` compares its declared copy against all three: `GATES[]`,
+/// `SYMBOLS[]`/`SETS[]`, and `DERIVED_SPELLS[]` - the last one for the names whose value is a
+/// function of the bot (`DerivedSpell`) rather than a constant.
 namespace BotRotationDsl
 {
     /// Where an action puts its spell / where a `start_attack` chain looks. The
@@ -88,10 +94,32 @@ namespace BotRotationDsl
     /// `start_attack`.
     enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack };
 
+    /// A **derived** spell: a name in spell-id position whose value is not a constant but a fact
+    /// about the bot casting it, resolved per bot at evaluation time (`BotRotationMgr::
+    /// ResolveDerivedSpellId`, which the engine's `DERIVED_SPELLS[]` table names). `taunt` is the
+    /// first one: the bot's own class taunt, discovered from the class-ability data instead of
+    /// written down per class, exactly the way the resurrect assistant discovers its spell.
+    ///
+    /// A derived name is *not* a `Symbol`: `SYMBOLS[]` is compile-time constants (the same value for
+    /// every bot), a derived value is a function of the bot. Nothing in the tree may assume the
+    /// two are interchangeable - `CollectSpellIds` cannot see a derived id at load (it does not
+    /// exist yet), which is why a ladder that uses one records the reference (`Program::
+    /// ReferencesDerived`) and the id is resolved and taught at runtime instead.
+    enum class DerivedSpell : uint8
+    {
+        None = 0,
+        Taunt,      // the bot's class taunt (the id the ladder's `cast taunt` action casts)
+        Count
+    };
+
     struct Action
     {
         ActionKind Kind = ActionKind::Cast;
+        /// The literal spell id, or 0 when \a Derived names the spell instead (`cast taunt`): the
+        /// parser stores one or the other, never both.
         uint32 SpellId = 0;
+        /// The derived spell this action casts (`DerivedSpell::None` for a literal id).
+        DerivedSpell Derived = DerivedSpell::None;
         /// The action's target. `cast_at <id> at <target>` keeps the grammar's
         /// position form and is played as a plain `cast` (the fallback the
         /// grammar documents): a position is not a unit, and the engine's cast
@@ -110,6 +138,7 @@ namespace BotRotationDsl
         {
             Number,   // an integer literal
             Symbol,   // an enum constant (`unknown`, `tank`, ...), in Number
+            Derived,  // a derived spell name (`taunt`), resolved per bot in Derived
             Gate,     // a gate, called or bare; Args holds the call's arguments
             Not,
             Or,
@@ -125,6 +154,7 @@ namespace BotRotationDsl
         int64 Number = 0;
         uint32 Op = 0;        // the Cmp/Add/... operator, a `CmpOp` value
         uint32 Gate = 0;      // a `GateId` value
+        DerivedSpell Derived = DerivedSpell::None;  // a `Derived` node's spell
         std::vector<Expr const*> Args;
     };
 
@@ -257,7 +287,19 @@ namespace BotRotationDsl
 
         /// Every spell id the ladder casts (`cast`/`cast_at`/`pet_cast`): the
         /// spells the bot must know for the ladder to be playable at all, and the
+        /// list `BotRotationMgr` teaches. A **derived** spell contributes nothing
+        /// here - its id is not known at load - so a ladder that uses one is asked
+        /// `ReferencesDerived` instead and the id is taught at runtime.
         void CollectSpellIds(std::vector<uint32>& out) const;
+
+        /// Whether the ladder names the derived spell \a spell anywhere - as an action's id
+        /// (`cast taunt`) or as an expression atom (`ready(taunt)`, `knows(taunt)`). The loader
+        /// records the reference while parsing, because `CollectSpellIds` cannot: the resolved id
+        /// does not exist until a bot asks for it.
+        bool ReferencesDerived(DerivedSpell spell) const
+        {
+            return (_derivedRefs & (1u << uint8(spell))) != 0;
+        }
 
         /// Whether \a rule's guard is true for \a ctx right now.
         static bool Match(Rule const& rule, Context& ctx);
@@ -267,12 +309,16 @@ namespace BotRotationDsl
         /// has returned - nothing else ever writes these.
         void AddRule(Rule&& rule) { _rules.push_back(std::move(rule)); }
         Expr* Alloc(Expr&& expr) { return New(std::move(expr)); }
+        /// Record that the ladder being parsed names \a spell (see `ReferencesDerived`); `Parse`
+        /// is its only caller, at every place the derived token is read.
+        void NoteDerived(DerivedSpell spell) { _derivedRefs |= (1u << uint8(spell)); }
 
     private:
         friend bool Parse(std::string_view text, Program& out, std::string& error);
 
         std::vector<std::unique_ptr<Expr>> _pool;
         std::vector<Rule> _rules;
+        uint32 _derivedRefs = 0;
         Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
     };
 
