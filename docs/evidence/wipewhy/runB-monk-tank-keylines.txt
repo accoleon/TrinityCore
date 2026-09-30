@@ -1,0 +1,142 @@
+1231:Bot 'Nolen' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 60 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 60.
+1232:Bot 'Dallin' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 60 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 60.
+1233:Bot 'Dyrius' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 60 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 60.
+1234:Bot 'Quiver' is parked on instance map 34 in no group and in no LFG state (nothing drives it, its guide route is frozen 'with nobody to follow'): watching it for 60 s before it is sent to its homebind. Bot.Dungeon.StuckSeconds = 60.
+1241:Bot 'Nolen' queued for dungeon 12 as Tank (roles 0x03, state queued).
+1248:Bot 'Dallin' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1255:Bot 'Dyrius' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1262:Bot 'Quiver' queued for dungeon 12 as Dps (roles 0x09, state queued).
+1269:Bot 'Flannan' queued for dungeon 12 as Healer (roles 0x05, state queued).
+1454:Bot 'Nolen' is inside instance map 34 (LFG state 'queued'); holding guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' at step 286/286 - no step skips, no cursor write, no moves
+1455:Bot 'Nolen' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+1457:Bot 'Nolen' heals nothing: it is not in a party (rotation spell 116849, band 35%)
+1749:Bot 'Dallin' is inside instance map 34 (LFG state 'queued'); holding guide route 'Leveling Guides\Starter Guides\Human Starter' at step 14/185 - no step skips, no cursor write, no moves
+1750:Bot 'Dallin' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+1776:Bot 'Dyrius' is inside instance map 34 (LFG state 'queued'); holding guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' at step 0/48 - no step skips, no cursor write, no moves
+1777:Bot 'Dyrius' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+1782:Bot 'Quiver' is inside instance map 34 (LFG state 'queued'); holding guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' at step 0/48 - no step skips, no cursor write, no moves
+1783:Bot 'Quiver' is inside instance map 34 with nobody to follow (it is not grouped); holding position, its guide route stays frozen
+2118:Player Nolen is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 6
+2122:Player Dallin is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 6
+2126:Player Dyrius is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 6
+2130:Player Quiver is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 6
+2131:Player Flannan is being teleported in to map 34 (x: 66.8395, y: 0.820416, z: -22.9799) Result: 0
+2135:Bot 'Quiver' is inside instance map 34; following 'Nolen' (the party's real player; guide route held)
+2170:Bot 'Flannan' is inside instance map 34 (LFG state 'dungeon'); holding guide route 'Leveling Guides\The Burning Crusade (10-70)\Nagrand (15-70)' at step 1/439 - no step skips, no cursor write, no moves
+2171:Bot 'Nolen' is inside instance map 34 and is the run's puller (the party's tank): it follows nobody and advances the party into the instance (guide route held)
+2172:Bot 'Flannan' is inside instance map 34 with nobody to follow (it leads the group itself and the party holds no real player); holding position, its guide route stays frozen
+2184:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 15 yd to go (0 step(s) of the guide's order followed so far)
+2185:Bot 'Nolen': the run's party is strung out - 'Quiver' is 61 yd back, 3 of 5 member(s) within 30 yd (map 34)
+2188:Bot 'Dallin' is inside instance map 34; following 'Nolen' (the party's real player; guide route held)
+2191:Bot 'Dyrius' is inside instance map 34; following 'Nolen' (the party's real player; guide route held)
+2192:Bot 'Flannan' heals nothing: nobody in the party is below its band (rotation spell 61295, band 85%)
+2206:Tank bot 'Nolen' [native] taunts 'Rowdy Troublemaker' (entry 46375) with spell 115546 to peel it from 'Dallin'
+2212:Bot 'Dyrius' holds its swing on 'Petty Criminal' (entry 46382): its threat 196.2 is 353250% of 'Dallin's 0.1 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Dallin'
+2215:Bot 'Nolen' holds the pull for the party: 3 of 5 member(s) within 30 yd ('Flannan' is 68 yd back) - the hold gives up after 45 s
+2244:Bot 'Dyrius' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 1 of the run
+2248:Bot 'Quiver' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 2 of the run
+2249:Bot 'Quiver' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 3 of the run
+2251:Bot 'Dyrius' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 4 of the run
+2258:Bot 'Dyrius' holds its swing on 'Vicious Thug' (entry 46379): its threat 4208.7 is 3030294% of 'Dallin's 0.1 (ceiling 50%, 5 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2278:Bot 'Dyrius' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 5 of the run
+2405:Bot 'Dyrius' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 6 of the run
+2409:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 4981.1 is 62% of 'Dyrius's 8005.3 (ceiling 50%, 4 enem(y/ies) in the party's fight); threat holder: 'Dyrius'
+2412:Bot 'Dyrius' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 7 of the run
+2415:Tank bot 'Nolen' [native] taunts 'Vicious Thug' (entry 46379) with spell 115546 to peel it from 'Dyrius'
+2417:Bot 'Dyrius' holds its swing on 'Vicious Thug' (entry 46379): its threat 8278.9 is 100% of 'Nolen's 8278.9 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Nolen'
+2421:Bot 'Dallin' holds its swing on 'Vicious Thug' (entry 46379): its threat 8013.1 is 97% of 'Nolen's 8278.9 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Nolen'
+2452:Bot 'Quiver' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 8 of the run
+2477:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 3432.5
+2478:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2479:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 13601.2, 'Dallin' (guid 17) [native] 4306.3, 'Nolen' (guid 12) [native] 2017.0
+2480:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2481:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 14568.4, 'Dallin' (guid 17) [native] 3885.0, 'Nolen' (guid 12) [native] 588.0
+2482:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 12671.3, 'Dallin' (guid 17) [native] 3885.3, 'Nolen' (guid 12) [native] 1512.0
+2483:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Dallin' (guid 17) [native]; totals: 'Dallin' (guid 17) [native] 3821.1, 'Dyrius' (guid 28) [native] 632.5
+2484:combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Dyrius' (guid 28) [native]; totals: 'Dyrius' (guid 28) [native] 12528.4, 'Dallin' (guid 17) [native] 3792.0, 'Nolen' (guid 12) [native] 588.0
+2485:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 47) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2486:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 48) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2487:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 91) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2488:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 115) holder 'Quiver' (guid 35) [native]; totals: 'Quiver' (guid 35) [native] 91.5
+2489:Bot 'Nolen' holds the pull for the party: 3 of 5 member(s) within 30 yd ('Flannan' is 68 yd back) - the hold gives up after 45 s
+2490:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+2491:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+2492:Bot 'Quiver' killed 'Petty Criminal' (entry 46382) in the dungeon run - kill 9 of the run
+2493:Bot 'Dyrius' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 3803.7 is 4010% of 'Quiver's 94.9 (ceiling 50%, 6 enem(y/ies) in the party's fight); threat holder: 'Quiver'
+2499:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+2532:Bot 'Dyrius' DIED: killer 'Vicious Thug' (entry 46379, level 31), map 34 at (97.6, 0.7, -24.9) (instance)
+2533:Bot 'Dyrius' died in the dungeon run (death 1 of the run, 0 yd from 'Dallin') at (97.6, 0.7, -24.9) map 34; corpse recovery brings it back at full health
+2571:Bot 'Dallin' holds its swing on 'Rowdy Troublemaker' (entry 46375): its threat 8116.0 is 94% of 'Quiver's 8671.9 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Quiver'
+2592:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+2646:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 8 yd to go (3 step(s) of the guide's order followed so far)
+2647:Bot 'Nolen': the run's party is strung out - 'Flannan' is recovering from corpse recovery, 1 of 5 member(s) within 30 yd (map 34)
+2796:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+2803:Bot 'Quiver' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 10 of the run
+3136:Tank bot 'Nolen' could not taunt 'Rowdy Troublemaker' (entry 46375) with spell 115546 (result 118)
+3349:Bot 'Quiver' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 11 of the run
+3523:Tank bot 'Nolen' [native] taunts 'Vicious Thug' (entry 46379) with spell 115546 to peel it from 'Dallin'
+3674:Bot 'Quiver' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 12 of the run
+3782:Bot 'Quiver' DIED: killer 'Petty Criminal' (entry 46382, level 30), map 34 at (87.4, 0.8, -24.9) (instance)
+3783:Bot 'Quiver' died in the dungeon run (death 2 of the run, 21.029053 yd from 'Dallin') at (87.4, 0.8, -24.9) map 34; corpse recovery brings it back at full health
+4822:Bot 'Nolen' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 13 of the run
+4931:Bot 'Dallin' DIED: killer 'Vicious Thug' (entry 46379, level 31), map 34 at (111.4, 1.4, -24.9) (instance)
+4932:Bot 'Dallin' died in the dungeon run (death 3 of the run, 0 yd from 'Dallin') at (111.4, 1.4, -24.9) map 34; corpse recovery brings it back at full health
+4933:Bot 'Dallin' wipe detection: 3 of 5 member(s) are dead on map 34, encounter=0 (Bot.Dungeon.WipeDeaths = 3) - the run holds the pull and the party re-forms at the run's entrance (wipe 1 of the run)
+4935:Bot 'Nolen' regroups at the instance entrance (66.8, 0.8, -23.0) map 34: 3 of 5 member(s) are dead on the map and no encounter is in progress - 71 yd to go, arriving within 10 yd (wipe 1 of the run)
+4962:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 186.1
+4963:combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 590.4
+4964:combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 75) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 186.1
+4965:combatmetrics threat: enemy 'Rumbling Earth' (entry 46262, guid 103) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 511.6
+4966:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 28.6
+4967:combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 448.6
+4968:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 7477.9
+4969:combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 2102.4
+4970:combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 1178.4
+4971:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 47) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 28.6
+4972:combatmetrics threat: enemy 'Petty Criminal' (entry 46382, guid 48) holder 'Nolen' (guid 12) [native]; totals: 'Nolen' (guid 12) [native] 28.6
+4977:Bot 'Nolen' DIED: killer 'Vicious Thug' (entry 46379, level 31), map 34 at (97.1, 0.8, -24.9) (instance)
+4978:Bot 'Nolen' died in the dungeon run (death 4 of the run, 11.375806 yd from 'Dallin') at (97.1, 0.8, -24.9) map 34; corpse recovery brings it back at full health
+5103:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+5109:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+5113:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5124:Bot 'Flannan' still holds guide route 'Leveling Guides\The Burning Crusade (10-70)\Nagrand (15-70)' inside instance map 34 at step 1/439 (LFG state 'dungeon')
+5128:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5134:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5177:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5218:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5259:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+5260:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+5264:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5268:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5279:Bot 'Flannan' still holds guide route 'Leveling Guides\The Burning Crusade (10-70)\Nagrand (15-70)' inside instance map 34 at step 1/439 (LFG state 'dungeon')
+5280:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5311:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5352:Bot 'Nolen' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 79 yd to go (4 step(s) of the guide's order followed so far)
+5403:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+5404:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+5408:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5431:Bot 'Nolen' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (4 step(s) of the guide's order followed so far)
+5432:Bot 'Flannan' still holds guide route 'Leveling Guides\The Burning Crusade (10-70)\Nagrand (15-70)' inside instance map 34 at step 1/439 (LFG state 'dungeon')
+5433:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5474:Bot 'Nolen' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (4 step(s) of the guide's order followed so far)
+5515:Bot 'Nolen' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (4 step(s) of the guide's order followed so far)
+5566:Bot 'Nolen' still holds guide route 'Leveling Guides\Pandaria (10-70)\Operation: Shieldwall' inside instance map 34 at step 286/286 (LFG state 'dungeon')
+5567:Bot 'Dallin' still holds guide route 'Leveling Guides\Starter Guides\Human Starter' inside instance map 34 at step 14/185 (LFG state 'dungeon')
+5571:Bot 'Dyrius' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5582:Bot 'Nolen' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (4 step(s) of the guide's order followed so far)
+5583:Bot 'Flannan' still holds guide route 'Leveling Guides\The Burning Crusade (10-70)\Nagrand (15-70)' inside instance map 34 at step 1/439 (LFG state 'dungeon')
+5584:Bot 'Quiver' still holds guide route 'Leveling Guides\Legion (10-70)\Rogue Pickpocketing Quest Line' inside instance map 34 at step 0/48 (LFG state 'dungeon')
+5625:Bot 'Nolen' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (4 step(s) of the guide's order followed so far)
+## 'passes over' (the pull-refusal spam): 2322 lines; the first 12:
+2496:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2497:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2498:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2500:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2501:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2503:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2506:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2507:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2508:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2509:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2510:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
+2511:Bot 'Nolen' passes over 'Searing Destroyer' (entry 46260): 12 creature(s) are already fighting the party, at Bot.Dungeon.PullMaxEngaged = 3 (the pull opens once they are down)
