@@ -145,6 +145,7 @@ public:
     * @param phase The phase in which the event can occur. Has to be between 1 and 8. 0 means it can occur in all phases.
     */
     void ScheduleEvent(EventId eventId, Milliseconds time, GroupIndex group = 0u, PhaseIndex phase = 0u);
+    void ScheduleEvent(EventId eventId, uint32 time, GroupIndex group = 0u, PhaseIndex phase = 0u) { ScheduleEvent(eventId, Milliseconds(time), group, phase); }
 
     /**
     * @name ScheduleEvent
@@ -156,6 +157,7 @@ public:
     * @param phase The phase in which the event can occur. Has to be between 1 and 8. 0 means it can occur in all phases.
     */
     void ScheduleEvent(EventId eventId, Milliseconds minTime, Milliseconds maxTime, GroupIndex group = 0u, PhaseIndex phase = 0u);
+    void ScheduleEvent(EventId eventId, uint32 minTime, uint32 maxTime, GroupIndex group = 0u, PhaseIndex phase = 0u) { ScheduleEvent(eventId, Milliseconds(minTime), Milliseconds(maxTime), group, phase); }
 
     /**
     * @name RescheduleEvent
@@ -166,6 +168,7 @@ public:
     * @param phase The phase in which the event can occur. Has to be between 1 and 8. 0 means it can occur in all phases.
     */
     void RescheduleEvent(EventId eventId, Milliseconds time, GroupIndex group = 0u, PhaseIndex phase = 0u);
+    void RescheduleEvent(EventId eventId, uint32 time, GroupIndex group = 0u, PhaseIndex phase = 0u) { RescheduleEvent(eventId, Milliseconds(time), group, phase); }
 
     /**
     * @name RescheduleEvent
@@ -177,6 +180,7 @@ public:
     * @param phase The phase in which the event can occur. Has to be between 1 and 8. 0 means it can occur in all phases.
     */
     void RescheduleEvent(EventId eventId, Milliseconds minTime, Milliseconds maxTime, GroupIndex group = 0u, PhaseIndex phase = 0u);
+    void RescheduleEvent(EventId eventId, uint32 minTime, uint32 maxTime, GroupIndex group = 0u, PhaseIndex phase = 0u) { RescheduleEvent(eventId, Milliseconds(minTime), Milliseconds(maxTime), group, phase); }
 
     /**
     * @name RepeatEvent
