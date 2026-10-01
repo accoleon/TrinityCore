@@ -1,0 +1,69 @@
+-- ---------------------------------------------------------------------------
+-- Creature faction templates: replace the invalid `creature_template.faction = 0`
+-- TDB ships. Roadmap item 314 (the DBErrors boot flood: "the fix is the DATA the
+-- loader rejects, not the appender").
+--
+-- ROOT CAUSE. `FactionTemplate.db2` has no row 0 (`dev-tools/wowdb2 get
+-- FactionTemplate --id 0` -> "FactionTemplate has no row with id 0 (id table +
+-- 48 record copies, 1817 rows)"), so every `creature_template` row whose faction
+-- is 0 is rejected by `ObjectMgr::CheckCreatureTemplate`
+-- (src/server/game/Globals/ObjectMgr.cpp:1023-1027):
+--
+--   FactionTemplateEntry const* factionTemplate = sFactionTemplateStore.LookupEntry(cInfo->faction);
+--   if (!factionTemplate)
+--   {
+--       TC_LOG_ERROR("sql.sql", "Creature (Entry: {}) has non-existing faction template ({}). This can lead to crashes, set to faction 35.", cInfo->Entry, cInfo->faction);
+--       const_cast<CreatureTemplate*>(cInfo)->faction = sFactionTemplateStore.AssertEntry(35)->ID;
+--   }
+--
+-- which writes one error line per row into `logs/worldserver/DBErrors.log`
+-- (`Logger.sql.sql=5,DBErrors`) and repairs the *in-memory* template to 35.
+--
+-- THE AUTHOR IS THE BASE WORLD DUMP, not a migration: no file under
+-- `sql/updates/world/master/` inserts `creature_template` rows (grep `INSERT
+-- INTO \`creature_template\`` = 0 hits across all of them), while
+-- `tdb/TDB_full_world_1210.26091_2026_09_09.sql` inserts all 227,633 of them and
+-- carries the zero itself, e.g. its own tuple for entry 120122 (field 11 = faction):
+--
+--   INSERT INTO `creature_template` VALUES (120122,0,0,'Lady Jaina Proudmoore','',NULL,NULL,NULL,0,0,0,0,1,1.14286,...)
+--
+-- 83,724 of the 227,633 rows are `faction = 0` (measured in this slice's `world`
+-- DB: `SELECT COUNT(*) FROM creature_template WHERE faction = 0`), and the
+-- loader checks every stored template, so all 83,724 log.
+--
+-- MEASURED FLOOD (one boot, slice `dberrors`, 2026-10-01; the appender rotates at
+-- 10 MiB so the boot spans `DBErrors.log.2026-10-01_15-02-39` 10,587,425 B plus
+-- `DBErrors.log` 8,105,272 B): 18,692,697 bytes / 176,721 lines total, of which
+--
+--   9,125,916 B  83,724 x  Creature (Entry: N) has non-existing faction template (0). This can lead to crashes, set to faction 35.
+--
+-- i.e. this single class is 48.8 % of the bytes (47.4 % of the lines) of the flood.
+--
+-- WHY 35. 35 is exactly the value the loader already forces on every one of these
+-- templates at load, so writing it into the row changes no gameplay: these
+-- entries keep FactionTemplate 35 (Faction 31, FriendGroup 1 - friendly to both
+-- teams) precisely as they behave today, and only the diagnostic stops firing.
+-- It is also this repo's established repair for this defect - see
+-- `2026_09_27_08_world_azure_vault_crystal_fury_faction.sql` (196116 -> faction
+-- 14 on the same evidence, A/B verified) - and the rule
+-- `2026_09_30_05_world_cosmetic_barrier_stalker.sql` states for authoring new
+-- rows: "Do not write `faction = 0` for 'none': FactionTemplate.db2 has no row 0
+-- and `ObjectMgr::CheckCreatureTemplate` rewrites it to 35 with an error per row."
+--
+-- SCOPE / IMPACT. 135 of the 83,724 templates are actually spawned (`creature`
+-- join); the remaining 83,589 are unused TDB templates kept as data. Nothing else
+-- about the rows changes: no name, flags, AI, model or spawn is touched.
+--
+-- NOT the schema default (`sql/base/dev/world_database.sql` also says
+-- `DEFAULT '0'`): the dump specifies every column, so the default is not what
+-- produces these rows, and an ALTER would diverge from the tree's own schema.
+--
+-- RE-CHECK AFTER A TDB RE-IMPORT: re-importing the base dump reintroduces
+-- `faction = 0`, and the flood returns until this file is re-run (the `updates`
+-- row is keyed to the dump import, so a fresh import would need the file
+-- re-applied). Rows authored from now on must carry a real faction id.
+--
+-- Idempotent by construction: the WHERE matches nothing once applied.
+-- ---------------------------------------------------------------------------
+
+UPDATE `creature_template` SET `faction` = 35 WHERE `faction` = 0;
