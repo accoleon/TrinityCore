@@ -46,7 +46,9 @@ void AggressorAI::UpdateAI(uint32 /*diff*/)
 {
     // Unscripted scenery must not acquire victims through assistance or threat
     // either. Keep this AI so a later revival/reveal can restore normal combat.
-    if (!CanAIAttack(nullptr))
+    // AggressorAI:: is deliberate: CanAIAttack is virtual, and the derived DK pet
+    // AIs override it and dereference their target argument.
+    if (!AggressorAI::CanAIAttack(nullptr))
     {
         me->CombatStop(true);
         me->GetThreatManager().ClearAllThreat();

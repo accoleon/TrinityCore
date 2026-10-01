@@ -897,7 +897,7 @@ void Player::Update(uint32 p_time)
     if (!IsInWorld())
         return;
 
-    // Urlatek: PlayerScript::OnUpdate was declared but never called (approach lines, 2026-09-25).
+    // Ported from RoleplayCore (item 320): the PlayerScript update hook.
     sScriptMgr->OnPlayerUpdate(this, p_time);
     if (!IsInWorld())
         return;
