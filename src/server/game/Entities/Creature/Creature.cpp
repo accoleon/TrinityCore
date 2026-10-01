@@ -2099,7 +2099,9 @@ bool Creature::CanAlwaysSee(WorldObject const* obj) const
 
 bool Creature::CanStartAttack(Unit const* who, bool force) const
 {
-    if (IsCivilian())
+    // Automatic aggro is not an activation mechanism for scenery. Explicit
+    // scripted engagement and spell casting remain available to hidden casters.
+    if (IsCivilian() || IsFeigningDeath() || !IsVisible() || HasInvisibleModel())
         return false;
 
     // This set of checks is should be done only for creatures
@@ -2833,6 +2835,34 @@ void Creature::SendZoneUnderAttackMessage(Player* attacker)
         sWorld->SendGlobalMessage(packet.GetRawPacket(), nullptr, ALLIANCE);
     if (enemyTeam != HORDE)
         sWorld->SendGlobalMessage(packet.GetRawPacket(), nullptr, HORDE);
+}
+
+bool Creature::IsFeigningDeath() const
+{
+    return GetStandState() == UNIT_STAND_STATE_DEAD || HasUnitFlag2(UNIT_FLAG2_FEIGN_DEATH)
+        || HasUnitFlag3(UNIT_FLAG3_FAKE_DEAD) || HasAuraType(SPELL_AURA_FEIGN_DEATH);
+}
+
+bool Creature::HasInvisibleModel() const
+{
+    if (CreatureModelInfo const* model = sObjectMgr->GetCreatureModelInfo(GetDisplayId()))
+        if (model->is_trigger)
+            return true;
+
+    if (CreatureDisplayInfoEntry const* display = sCreatureDisplayInfoStore.LookupEntry(GetDisplayId()))
+        return display->CreatureModelAlpha == 0;
+
+    return false;
+}
+
+bool Creature::CanMelee() const
+{
+    // Evaluate the current presentation: scripted revivals and model changes can
+    // resume melee without replacing their AI. Stealth/invisibility auras on a
+    // normal model are not invisible scenery models.
+    return !_staticFlags.HasFlag(CREATURE_STATIC_FLAG_NO_MELEE_FLEE)
+        && !_staticFlags.HasFlag(CREATURE_STATIC_FLAG_4_NO_MELEE_APPROACH)
+        && IsVisible() && !IsFeigningDeath() && !HasInvisibleModel();
 }
 
 void Creature::SetCanMelee(bool canMelee, bool fleeFromMelee /*= false*/)

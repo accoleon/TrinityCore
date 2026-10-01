@@ -26,6 +26,7 @@
 #include "Player.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "ThreatManager.h"
 #include "Vehicle.h"
 
 /////////////////
@@ -43,7 +44,21 @@ int32 AggressorAI::Permissible(Creature const* creature)
 
 void AggressorAI::UpdateAI(uint32 /*diff*/)
 {
+    // Unscripted scenery must not acquire victims through assistance or threat
+    // either. Keep this AI so a later revival/reveal can restore normal combat.
+    if (!CanAIAttack(nullptr))
+    {
+        me->CombatStop(true);
+        me->GetThreatManager().ClearAllThreat();
+        return;
+    }
+
     UpdateVictim();
+}
+
+bool AggressorAI::CanAIAttack(Unit const* /*who*/) const
+{
+    return me->IsVisible() && !me->IsFeigningDeath() && !me->HasInvisibleModel();
 }
 
 /////////////////

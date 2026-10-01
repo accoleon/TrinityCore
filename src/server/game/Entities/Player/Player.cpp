@@ -897,6 +897,11 @@ void Player::Update(uint32 p_time)
     if (!IsInWorld())
         return;
 
+    // Urlatek: PlayerScript::OnUpdate was declared but never called (approach lines, 2026-09-25).
+    sScriptMgr->OnPlayerUpdate(this, p_time);
+    if (!IsInWorld())
+        return;
+
     // undelivered mail
     if (m_nextMailDelivereTime && m_nextMailDelivereTime <= GameTime::GetGameTime())
     {

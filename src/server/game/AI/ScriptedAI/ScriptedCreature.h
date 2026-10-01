@@ -193,6 +193,8 @@ struct TC_GAME_API ScriptedAI : public CreatureAI
         // Stops combat, ignoring restrictions, for the found creatures
         void ForceCombatStopForCreatureEntry(std::vector<uint32> creatureEntries, float maxSearchRange = 250.0f, bool samePhase = true, bool reset = true);
 
+        void DoMeleeAttackIfReady() { me->DoMeleeAttackIfReady(); }
+
         void DoTeleportTo(float x, float y, float z, uint32 time = 0);
         void DoTeleportTo(float const pos[4]);
 

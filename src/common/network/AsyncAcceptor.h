@@ -25,7 +25,12 @@
 #include "Socket.h"
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/asio/ip/v6_only.hpp>
-#include <atomic>
+#include <memory>
+#include <mutex>
+#include <utility>
+#if TRINITY_PLATFORM != TRINITY_PLATFORM_WINDOWS
+#include <unistd.h>
+#endif
 
 #define TRINITY_MAX_LISTEN_CONNECTIONS boost::asio::socket_base::max_listen_connections
 
@@ -41,25 +46,58 @@ class AsyncAcceptor
 {
 public:
     AsyncAcceptor(Asio::IoContext& ioContext, std::string const& bindIp, uint16 port) :
-        _acceptor(ioContext), _endpoint(make_address(bindIp), port), _closed(false)
+        _acceptor(ioContext), _endpoint(make_address(bindIp), port)
     {
     }
+
+    ~AsyncAcceptor() { Close(); }
 
     template <SelectIoContextForNewSocketFn SelectIoContextForNewSocket, AcceptCallback Callback>
     void AsyncAccept(SelectIoContextForNewSocket&& selectIoContext, Callback&& acceptCallback)
     {
-        Asio::IoContext* context = selectIoContext();
-        _acceptor.async_accept(context->get_executor(), [this,
+        std::scoped_lock lock(_state->Mutex);
+        if (!_state->Closed)
+            AsyncAcceptLocked(std::forward<SelectIoContextForNewSocket>(selectIoContext), std::forward<Callback>(acceptCallback));
+    }
+
+private:
+    template <SelectIoContextForNewSocketFn SelectIoContextForNewSocket, AcceptCallback Callback>
+    void AsyncAcceptLocked(SelectIoContextForNewSocket&& selectIoContext, Callback&& acceptCallback)
+    {
+        // A pending accept must own a socket on the listener context. Worker
+        // contexts can be destroyed by StopNetwork before its cancellation
+        // callback runs; a pending socket on a worker context then dereferences
+        // an already destroyed IOCP service during shutdown.
+        _acceptor.async_accept(_acceptor.get_executor(), [this, state = _state,
             selectIoContext = std::forward<SelectIoContextForNewSocket>(selectIoContext),
             acceptCallback = std::forward<Callback>(acceptCallback)](boost::system::error_code const& error, IoContextTcpSocket&& socket) mutable
         {
+            // Close waits for an active callback and marks queued callbacks
+            // closed before the acceptor or worker threads can be destroyed.
+            std::scoped_lock lock(state->Mutex);
+            if (state->Closed)
+                return;
+
             if (!error)
             {
                 try
                 {
-                    socket.non_blocking(true);
+                    IoContextTcpSocket peer(selectIoContext()->get_executor());
+                    auto handle = socket.release();
+                    boost::system::error_code assignError;
+                    peer.assign(_endpoint.protocol(), handle, assignError);
+                    if (assignError)
+                    {
+#if TRINITY_PLATFORM == TRINITY_PLATFORM_WINDOWS
+                        ::closesocket(handle);
+#else
+                        ::close(handle);
+#endif
+                        throw boost::system::system_error(assignError);
+                    }
+                    peer.non_blocking(true);
 
-                    acceptCallback(std::move(socket));
+                    acceptCallback(std::move(peer));
                 }
                 catch (boost::system::system_error const& err)
                 {
@@ -67,11 +105,11 @@ public:
                 }
             }
 
-            if (!_closed)
-                this->AsyncAccept(std::move(selectIoContext), std::move(acceptCallback));
+            AsyncAcceptLocked(std::move(selectIoContext), std::move(acceptCallback));
         });
     }
 
+public:
     bool Bind()
     {
         boost::system::error_code errorCode;
@@ -122,7 +160,8 @@ public:
 
     void Close()
     {
-        if (_closed.exchange(true))
+        std::scoped_lock lock(_state->Mutex);
+        if (std::exchange(_state->Closed, true))
             return;
 
         boost::system::error_code err;
@@ -130,9 +169,14 @@ public:
     }
 
 private:
+    struct AcceptState
+    {
+        std::mutex Mutex;
+        bool Closed = false;
+    };
     boost::asio::basic_socket_acceptor<boost::asio::ip::tcp, IoContextTcpSocket::executor_type> _acceptor;
     boost::asio::ip::tcp::endpoint _endpoint;
-    std::atomic<bool> _closed;
+    std::shared_ptr<AcceptState> _state = std::make_shared<AcceptState>();
 };
 }
 

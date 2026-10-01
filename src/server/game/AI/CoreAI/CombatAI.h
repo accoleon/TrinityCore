@@ -29,6 +29,7 @@ class TC_GAME_API AggressorAI : public CreatureAI
         using CreatureAI::CreatureAI;
 
         void UpdateAI(uint32) override;
+        bool CanAIAttack(Unit const* who) const override;
         static int32 Permissible(Creature const* creature);
 };
 
