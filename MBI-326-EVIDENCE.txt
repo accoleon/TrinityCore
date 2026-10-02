@@ -98,8 +98,28 @@ daemon holds the read end) - byte-identical delivery:
 
   grep -c 'CMSG_DF_JOIN ' logs/worldserver/Server.log  ->  0
 
-Focus: `wl_pointer#25.enter` occurs exactly once (t=768006.937, wl_surface#3, the launcher's), never for
-the game toplevel wl_surface#31; leave=0. Keyboard enter=1 (keys do reach the app: Enter, /camp, /run).
+Focus / geometry, raw facts only:
+
+  * Both `get_xdg_surface` calls bind `wl_surface#3`, so `wl_surface#3` IS the game toplevel, not a
+    launcher surface:
+      [ 767800.542] -> xdg_wm_base#9.get_xdg_surface(new id xdg_surface#42, wl_surface#3)
+      [ 767800.548] -> xdg_toplevel#39.set_title("World of Warcraft")
+      [ 767802.081] -> xdg_wm_base#9.get_xdg_surface(new id xdg_surface#47, wl_surface#3)   (replaces #42)
+    `wl_surface#31` has NO toplevel - it is a render surface (attach/damage_buffer/damage/frame/commit,
+    set_input_region, and `wp_content_type_v1#34.set_content_type(3)`).
+  * `wl_pointer#25.enter` occurs exactly once in the whole trace -
+    `[ 768006.937] {winewayland} wl_pointer#25.enter(20, wl_surface#3, 100.00000000, 100.00000000)` -
+    i.e. for the game toplevel, with `leave` count 0. Keyboard enter=1 (keys do reach the app: Enter,
+    /camp, /run).
+  * The app-side mechanism is NOT established by this run: the trace shows delivery, not why the game
+    ignores the clicks.
+
+Observation + lead (not a proven cause): the toplevel's early geometry is 1288x732 against a 1280x720
+buffer - `[ 767804.121] -> xdg_surface#47.set_window_geometry(0, 0, 1288, 732)`,
+`[ 767804.133] -> wp_viewport#28.set_source(0.00000000, 0.00000000, 1280.00000000, 732.00000000)`,
+`[ 767804.127] -> wp_viewport#28.set_destination(1288, 732)` - and is then corrected to 1280x720 at
+t=768769 (`set_window_geometry(0, 0, 1280, 720)`, `wp_viewport#28.set_destination(1280, 720)`). The
+client's UI space is 1365.33x768 (ratio 0.9375). Worth the next instrument, not a proven cause.
 
 Verdict: decision rule 1 fired. wine receives wl_pointer.motion at exactly the commanded coordinates
 (640,650 glue; 383,495 in world) and a wl_pointer.button(272,1)/(272,0) follows - delivery IS proven,
