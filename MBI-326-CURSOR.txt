@@ -95,3 +95,15 @@ clicktrace slice already proved arrives at the exact commanded coordinate.
 
 Raw shots: client-evidence/{q-all.png (oracle lines), b-all.png/x-all.png (probe), c-all.png}.
 They die with the reap; this file and the readings above survive.
+
+
+== Follow-up (same slice) ==
+
+See MBI-326-MOUSE.txt: wine's MouseSpeed/thresholds were zeroed and the flat SmoothMouse curves
+added, and the readings did not change at all (the absolute `click 640 650` still reads back
+(460,581) screen and still does not enter the world). Wine's pointer acceleration is not the
+cause. winewayland binds `zwp_relative_pointer_manager_v1` and creates a `zwp_relative_pointer_v1`
+on the game's `wl_pointer#25` (no `confine_pointer`), which matches the delta-driven behaviour
+measured here. A closed-loop relative placement can be walked onto the LFG button's rect but the
+response gain varies 0.1-6.6 for equal steps (the loop oscillates), and a press made with the
+oracle reporting the cursor inside the control sends no `CMSG_DF_JOIN`.
