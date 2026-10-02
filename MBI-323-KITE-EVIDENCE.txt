@@ -1,0 +1,231 @@
+MBI-323-KITE-EVIDENCE.txt - roadmap item 323's two remaining residuals, live
+slice `mbai323kite`, branch `slice/mbai323kite`, head 2a43124eb5
+====================================================================================
+
+The two residuals the earlier run (MBI-323-EVIDENCE.txt, slice `slice-mbai323`) left open:
+
+  (A) the post-cast FAILED line naming the *core's own* miss reason - implemented
+      (`NoteSpellMiss`/`TakeObservedMiss`, called from `Spell::TargetInfo::PreprocessTarget`)
+      but never exercised live, because the first slice never produced a missed unit;
+  (B) the caster retreat (`BotAI::UpdateSpacing`, commit 381a55f5a1) - implemented but never
+      seen to fire, because the first slice's pool held no Ranged-posture bot
+      (`BotAI::ResolveCombatPosture` returns `Ranged` only for a real specialization whose
+      `SpecFightsInMelee` is false).
+
+Both fire in this slice, on the WIP binary. EVERY line quoted below was read out of
+`logs/worldserver/Bots.log` during *this* run. The scratch `[MISSDBG]` logger that the
+interrupted session left in `BotRotationMgr.cpp` was reverted before this run's build, so
+nothing below comes from it (see section 0).
+
+RECIPE
+  slice : adopted, not re-created (`wow_stack op=status slice=mbai323kite` shows the worktree
+          at `slice/mbai323kite @ 2a43124eb5`, 4 bots online)
+  pool  : Trailbot (protection), Furybot (arms - see below), Levelbot (fury), Everard (frost).
+          Everard is the Ranged-posture bot: a Mage with the `frost` rotation, so
+          `ResolveCombatPosture` answers Ranged and the retreat is in scope for him.
+  fight : the Fargodeep camp in Elwynn (Kobold Miner 40 / Kobold Tunneler 475, both level 42
+          against a level-43 Everard). The bots were kept in it with
+          `.bots teleport <bot> -9743 96 13 0` and `.bots teleport <bot> creature 40|475`,
+          which drops the bot straight onto a spawn so the mob engages it.
+  console: `wow_stack op=console slice=mbai323kite command="..."` (one command per call)
+
+
+--------------------------------------------------------------------------------
+0. BUILD - the scratch revert, then a clean binary
+--------------------------------------------------------------------------------
+The interrupted session's uncommitted `[MISSDBG]` debug lines were reverted first, so the
+binary under test carries no debug:
+
+  $ git -C stacks/active/mbai323kite/tree checkout -- src/server/game/Bots/BotRotationMgr.cpp
+  $ git -C stacks/active/mbai323kite/tree status --short
+  ?? MBI-323-KITE-EVIDENCE.txt
+
+The slices' own builder (`wow_stack op=build slice=mbai323kite`, = `./dev-loop.sh --stack
+mbai323kite`) then rebuilt incrementally, deployed and restarted:
+
+  [ 75%] Building CXX object src/server/game/CMakeFiles/game.dir/Bots/BotRotationMgr.cpp.o
+  [100%] Linking CXX executable ../../../bin/Release/bin/worldserver
+  build: 1s
+  worldserver: deployed to wow-mbai323kite-worldserver (49M)
+  === Restarting wow-mbai323kite-worldserver ===
+  wow-mbai323kite-worldserver ready again after 11s
+
+The binary under test is this branch's and carries no debug:
+
+  $ docker exec wow-mbai323kite-worldserver grep -ac MISSDBG /usr/local/bin/worldserver
+  0
+  $ docker exec wow-mbai323kite-worldserver md5sum /usr/local/bin/worldserver
+  726eb3b2e92e713e9c9c81eb350ce302  /usr/local/bin/worldserver
+
+  $ head -1 logs/worldserver/Server.log
+  TrinityCore rev. 2a43124eb519 2026-10-01 19:58:56 -0700 (slice/mbai323kite branch) (Linux, x86_64, Release, Static) (worldserver-daemon)
+
+  $ grep -ac "the core's hit result for this cast" stacks/active/mbai323kite/deploy/worldserver
+  1
+
+  $ grep -c MISSDBG logs/worldserver/Bots.log
+  0
+
+=> NO FIX COMMIT. 2a43124eb5 builds clean and runs clean; the only thing this run adds to
+the branch is this evidence file (`git status --short` above).
+
+
+--------------------------------------------------------------------------------
+1. (A) THE MISS REASON - both branches of the FAILED line, live, in one fight
+--------------------------------------------------------------------------------
+`Logger.bots` is level 2 (debug) and has its own appender, so the check's lines land in
+`logs/worldserver/Bots.log`. Both branches appear, same bot, same spell (772 Rend, an arms
+melee-table ability), same target type, seconds apart:
+
+# the core named the miss - a legitimate no-effect, NOT the silent no-op class (Bots.log:1148)
+Bot 'Furybot' rotation cast verification FAILED: spell 772 did NOT land on 'Kobold Tunneler' - the core's hit result for this cast was SPELL_MISS_BLOCK - a legitimate no-effect, not a silent no-op (hp 2289 -> 2289, no aura); site BotRotationMgr.cpp:4324
+
+# ... and two lines earlier, the same bot/spell/target with NO record: the check still says
+# what it always said, so the no-record branch was not relabelled (Bots.log:1146)
+Bot 'Furybot' rotation cast verification FAILED: spell 772 did NOT land on 'Kobold Tunneler' - the core applied nothing measurable (no health change and no aura) (hp 2648 -> 2648, no aura); site BotRotationMgr.cpp:4324
+
+# the other two no-record wordings still reachable in the same run (Bots.log:498, 734)
+Bot 'Furybot' rotation cast verification FAILED: spell 6343 did NOT land on 'Kobold Tunneler' - the core applied nothing measurable (no health change and no aura): the target is dead (hp 0 -> 0, no aura); site BotRotationMgr.cpp:4324
+Bot 'Trailbot' rotation cast verification FAILED: spell 435222 did NOT land on 'Kobold Tunneler' - the core applied nothing measurable (no health change and no aura): the target is at full health (hp 4379 -> 4379, no aura); site BotRotationMgr.cpp:4324
+
+# and the hit path, for contrast (no record is stored on a hit) (Bots.log:1307, 1339)
+Bot 'Furybot' rotation cast verified: spell 184364 landed on 'Furybot' (hp 2883 -> 2883, aura applied); site BotRotationMgr.cpp:4324
+Bot 'Levelbot' rotation cast verified: spell 1719 landed on 'Levelbot' (hp 8686 -> 8686, aura applied); site BotRotationMgr.cpp:4324
+
+Counts over this run (raw `grep -c` on logs/worldserver/Bots.log at 21:19:27, 1335 lines):
+  the core's hit result for this cast      1
+  applied nothing measurable             111
+  rotation cast verification FAILED      112   (= 111 no-record + 1 named miss)
+  rotation cast verified                  72
+  MISSDBG                                  0
+
+HOW THE MISS WAS OBTAINED - and what was tried first
+  * Not forced by any creature immunity: the two frost-immune strains with map-0 spawns
+    (`691` Lesser Water Elemental, 24 spawns in Westfall; `2761` Cresting Exile, 14 spawns
+    in Arathi - both `SchoolMask 16`) were each tried twice with
+    `.bots teleport Everard creature 691` / `.bots teleport Everard -884.68 -3282.01 82.59 0`;
+    the bot landed exactly on the spawn row in both and `bots position` showed `in combat 0`
+    - neither strain engaged, so neither could be used as the forcing target.
+  * Not forced by level disparity: with the slice's content scaling the mobs answer
+    `GetLevelForTarget` at the bot's own level (`Bots.log` prints `Kobold Miner (entry 40,
+    level 42, ...)` for a level-43 Everard), so `GetUnitBlockChance`'s
+    `1.5 * (victimLevel - attackerLevel)` bonus is ~0 for every bot/mob pair in reach.
+  * Forced by THROUGHPUT instead: Furybot's rotation was switched to `arms`
+    (`.bots rotation Furybot arms`) - which is what puts the avoidable melee-table ability
+    772 Rend on the bar, the same spell family that produced the earlier run's BLOCK - and
+    all four bots were teleported back onto the Fargodeep spawns every ~40 s (dozens of
+    teleports over ~12 minutes), taking the check count from 16 to 184. The miss is one roll
+    of that table.
+
+Note on the mechanism: `Spell::TargetInfo::PreprocessTarget` (Spell.cpp:2792-2793) hands
+`missInfo != SPELL_MISS_NONE ? missInfo : MissCondition` to `NoteSpellMiss`; for 772 the
+avoidance table answered `MeleeSpellHitResult` -> `SPELL_MISS_BLOCK`, the m_damage was zeroed,
+and the post-cast check (`VerifyPendingCasts`) found no health change and no aura - so it
+asked the record and got BLOCK back. Same rule, other branch: with no record it prints the
+`applied nothing measurable (no health change and no aura)` wording this check has always
+printed. Observed spell ids in the run: 772 (Rend), 845 (Cleave), 6343 (Thunder Clap), 23881
+(Bloodthirst), 6572 (Revenge), 435222, 184364, 1719, 107574, 1464-adjacent melee set.
+
+
+--------------------------------------------------------------------------------
+2. (B) THE CASTER RETREAT FIRES
+--------------------------------------------------------------------------------
+`Bot.Spacing.Unstack` is on in the slice's live config (the pass reads it with `quiet = true`):
+
+  $ grep -n "^Bot.Spacing.Unstack" stacks/active/mbai323kite/configs/bots.d/bots.conf
+  175:Bot.Spacing.Unstack = 1
+  $ grep -n "^Bot.Combat.RangedDistance" stacks/active/mbai323kite/configs/bots.d/bots.conf
+  1783:Bot.Combat.RangedDistance = 25.0
+
+The pool at the time (rotation column = what `ResolveCombatPosture` reads for Everard):
+
+  $ wow_stack op=console slice=mbai323kite command="bots list"
+  Bot pool: active, 23 enabled of 35 rostered, 4 online, 0 loading (Bot.AutoLogin.Min = 4, Max = 4).
+  Logged-in bots (4):
+  | Trailbot       | Player-1-00000006        | 2#2          | questing   | protection   | Blueprint: Hundred-Fathom Lu | in world |
+  | Furybot        | Player-1-00000007        | 2#3          | questing   | arms         | Legion Intro@159/159         | in world |
+  | Levelbot       | Player-1-00000009        | 2#4          | questing   | fury         | Legion Intro@159/159         | in world |
+  | Everard        | Player-1-0000000A        | 2#5          | questing   | frost        | Badlands (15-70)@28/233      | in world |
+
+Every `[spacing] retreats from` line this run produced (all ten are `'Everard'`, ten for ten;
+the band each one re-issues is 20-25 yd = `Bot.Combat.RangedDistance 25.0` x
+`BOT_COMBAT_BAND_MIN 0.8`):
+
+  Bots.log:383  Bot 'Everard' [spacing] retreats from 'Kobold Miner' (entry 40): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:393  Bot 'Everard' [spacing] retreats from 'Kobold Miner' (entry 40): it is 0.1 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:395  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.3 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:432  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 2.1 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:446  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.3 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:505  Bot 'Everard' [spacing] retreats from 'Bloodscalp Witch Doctor' (entry 660): it is 0.5 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:525  Bot 'Everard' [spacing] retreats from 'Kobold Miner' (entry 40): it is 0.4 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:527  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:529  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.2 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:595  Bot 'Everard' [spacing] retreats from 'Bloodscalp Witch Doctor' (entry 660): it is 0.5 yd away and on the bot, which fights from range (20-25 yd)
+
+Both halves of the predicate are visible in the line itself: the mob is "on the bot"
+(`victim->GetVictim() == me` - the bot was tanking it in melee) and the bot "fights from
+range" (`ResolveCombatPosture() != Melee`). That is the Ranged posture the first slice never
+had.
+
+POSITION BLOCK - `.bots position Everard` around the fires, so the band, not the melee trade
+  The fire and the placement come out of ONE console call, which is what makes the pair
+  unambiguous: the teleport puts the bot exactly where the mob is, and the core's own line
+  then measures that mob at 0.0 yd and *on the bot*.
+
+  $ wow_stack op=console slice=mbai323kite command="bots teleport Everard -9743 96 13 0"
+  Bot 'Everard' teleported to (-9743.0, 96.0, 13.0) map 0
+  Bot 'Everard' teleported from (-9451.6, -56.2) map 0 to (-9743.0, 96.0, 13.0) map 0 (the given coordinates).
+  TC>
+  TC>
+  TC> Bot 'Furybot' [native] rotation spell 6343 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4337 (ladder line 18)
+  Bot 'Everard' [spacing] retreats from 'Kobold Miner' (entry 40): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+
+  # BEFORE = the bot is on the mob (mob distance 0.0 yd, and the mob has the bot as *its* victim)
+  # AFTER  = where `.bots position Everard` reads a moment later:
+  $ wow_stack op=console slice=mbai323kite command="bots position Everard"
+  Bot 'Everard' is online at (-9752.0, 129.4, 18.2) map 0, orientation 1.63.
+  # -> 35.0 yd from (-9743, 96, 13): out of melee, at/behind the far edge of the 20-25 yd band
+  #    (the mob is chasing, so the measured separation is an upper bound).
+
+  The same pair repeats later in the run, tighter to the band:
+  $ wow_stack op=console slice=mbai323kite command="bots teleport Everard -9743 96 13 0"
+  Bot 'Everard' teleported to (-9743.0, 96.0, 13.0) map 0
+  ...
+  $ wow_stack op=console slice=mbai323kite command="bots position Everard"
+  Bot 'Everard' is online at (-9751.7, 122.3, 16.3) map 0, orientation 0.39.
+  # -> 27.9 yd from the spot the mob was standing on: the bot is back off the mob, not trading
+  #    hits in melee. A later sample on the same kite, (-9701.7, 43.2, 17.9), shows it is still
+  #    retreating rather than drifting back in.
+
+  Nowhere in the run does a `[spacing]` fire appear together with the bot standing on the mob:
+  the 0.0-2.1 yd figures in the ten lines above are the *decision* time, and every position
+  read taken after one is tens of yards away.
+
+
+--------------------------------------------------------------------------------
+3. NO FABRICATION (the acceptance grep)
+--------------------------------------------------------------------------------
+$ grep -rn 'ModifyHealth' stacks/active/mbai323kite/tree/src/server/game/Bots/
+(no output; exit 1)
+
+No forced damage/heal, no triggered-cast masks, no synthetic kill: `NoteSpellMiss` stores a
+`SpellMissInfo` and `VerifyPendingCasts` only *reads* health/auras to compare them. The miss
+line above is a roll of the core's own attack table, read back out of the record the core
+wrote; the retreat line is the core's own distance, printed by `BotAI::UpdateSpacing`.
+
+
+--------------------------------------------------------------------------------
+4. WHAT THIS CLOSES
+--------------------------------------------------------------------------------
+* (1b) the FAILED line can now tell a legitimate miss from a silent no-op: `the core's hit
+  result for this cast was SPELL_MISS_<X> - a legitimate no-effect, not a silent no-op`
+  (SPELL_MISS_BLOCK observed live, on spell 772 Rend; the mapping covers the whole
+  `SpellMissInfo` enum), while the no-record branch still prints `the core applied nothing
+  measurable (no health change and no aura)` in all three of its wordings.
+* (2b) the caster retreat runs live for a Ranged-posture bot: ten fires, all `'Everard'`
+  (frost Mage), each naming the mob that was on the bot and the 20-25 yd band it re-issued,
+  with `.bots position` showing the bot displaced out of melee afterwards.
+* invariants unchanged and visible in the run history: a hit path pays the two cheap tests
+  (nothing is stored on `SPELL_MISS_NONE`), the record is erased on read, the queue is capped
+  at 16, the window is `getMSTimeDiff`-compared, and no `[MISSDBG]` reached the binary or the
+  log (`grep -ac MISSDBG` = 0 in both).
