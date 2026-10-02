@@ -386,3 +386,166 @@ WHAT THIS SECTION LEAVES OPEN (for the next slice on this branch)
     comes to it) would put (1) on the board in one line. The 157 refusals show the facing gate is
     real and is what makes the frost ladder's own `116` unreachable while it kites;
   * the post-fix retreat's position pair, on the same one-console-call recipe section 2 used.
+
+
+====================================================================================
+6. THE TWO MISSING OBSERVATIONS - A/B ON ONE SLICE, SAME RECIPE (second session)
+====================================================================================
+Slice `kiteobs` (a fresh worktree of `slice/mbai323kite`), 4 bots - the pool the earlier
+arms used (Trailbot/protection, Furybot/arms, Levelbot/fury, Everard/frost = the roster's
+first four enabled guids 6,7,9,10).  `Bot.Spacing.Unstack = 1` and
+`Bot.Combat.RangedDistance = 25.0` are live in the slice's own `configs/bots.d/bots.conf`
+(lines 175 and 1783).  BOTH ARMS ARE THE SAME SLICE REBUILT, as `docs/dev-stacks.md`
+requires for an A/B: the pre-fix arm's banner is
+  TrinityCore rev. 6a1f5f770507 2026-10-01 21:20:08 -0700 (6a1f5f770507 branch)
+and the post-fix arm's is the same tree plus this branch's fix commit `f18060acb2`.
+Every line below comes from that arm's `logs/worldserver/Bots.log`; both runs used the
+identical recipe.
+
+RECIPE (both arms)
+  the Fargodeep camp in Elwynn - `.bots teleport Everard -9743 96 13 0` every ~6 s (the
+  camp-hold: the questing route drags the bot east and up the hill within seconds of each
+  teleport otherwise), with `.bots position Everard` sampled between the teleports.  One
+  `docker attach` session per run, console lines fed on a timer (the console idiom of
+  `docs/dev-stacks.md`), so each fire and the placement around it share one command stream.
+  The camp's own spawns (`world.creature`, map 0, within 60 yd of the teleport point):
+    280130  entry 40  (-9743.12,  95.96, 12.64) orientation 5.630   <- the teleport target
+    280131  entry 475 (-9759.50,  87.67, 12.52) orientation 5.532
+    280137  entry 475 (-9751.98, 122.00, 16.17) orientation 0.298
+    280142  entry 475 (-9761.75, 106.76, 26.45) orientation 0.396
+
+
+--------------------------------------------------------------------------------
+6.1 (A) A LANDED RANGED CAST - NOT OBTAINED; the blocker is named
+--------------------------------------------------------------------------------
+THE FIX'S OWN TARGET SPELL IS REACHED - AND REFUSED BEFORE ANY CAST IS QUEUED.  The frost
+ladder does walk to step 8 (116 Frostbolt, `bot_rotations_dsl/native/64_frost.dsl` line 24);
+in this arm the core refused that cast outright, so `QueueCastVerification` was never
+entered and no check line exists in either arm:
+
+# Bots.log:427 (pre-fix arm; the sibling refusals are :425 30455, :426 190356, :428 44614,
+# :473 199786 - the whole projectile set, all the same result)
+Bot 'Everard' [native] rotation spell 116 REFUSED by the core: SPELL_FAILED_LINE_OF_SIGHT (71) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4337 (ladder line 24)
+
+  (157 = not the blocker this time.  The earlier arm saw `unmapped result (157)`; 157 is
+  `SPELL_FAILED_UNIT_NOT_INFRONT`, confirmed from the core's own table
+  (`enuminfo_SharedDefines.cpp`, "case 157: return SPELL_FAILED_UNIT_NOT_INFRONT") and by a
+  strict 1:1 count of the `SpellCastResult` enum.  This arm's blocker is 71 LINE_OF_SIGHT,
+  which is upstream of the defect in exactly the same way: the core refuses the cast, so the
+  post-cast verification never runs.)
+
+WHY THE LADDER IS REFUSED RATHER THAN CAST FROM RANGE
+  * the frost ladder's one step the core *accepts* while the bot is running is the one step
+    with no facing requirement AND no missile: 205021 (Ray of Frost) has **no
+    `SpellCastingRequirements` row at all** (`wow_db2 find SpellCastingRequirements
+    --where SpellID=205021` -> `[]`), so `FacingCasterFlags` is 0, while 116 and 133 are both
+    flagged `FacingCasterFlags 1` on this client data.  205021's `SpellMisc` Speed is 0.0 -
+    no missile, so `MissileTravelMs` is 0 for it and it cannot show the defect either way.
+  * the projectiles are refused for LINE_OF_SIGHT while the bot is where its route takes it;
+    the camp sits on a slope and the routed bot stands tens of yards above it.  Measured
+    positions during the arm: `(-9716.0, 119.1, 46.1)` and `(-9695.4, 117.8, 48.9)` - ~30 yd
+    of elevation above the camp at `z 13`.
+
+WHAT WAS TRIED (and what each cost, in order)
+  1. the camp-hold above (re-teleport every ~6 s): keeps the bot in combat (12-20 retreat
+     fires per arm) but the casts it wins are the Speed-0 instant and self-buffs.
+  2. pinning Everard to the mage *baseline* ladder (`bot_rotations_dsl/native/100008_...`,
+     whose only offensive step is `cast 116`): REFUSED by the engine -
+       `Spec 100008 is not valid for 'Everard' (class 8).`
+     `BotRotationMgr::ParseRotationSpec`/`SetBotRotationByName` validate a pinned rotation
+     against the bot's class, so a synthetic baseline id cannot be pinned.
+  3. the client-data table below, which is what makes the choice of spell non-negotiable:
+       spell 116 Frostbolt   Speed 35.0  CastingTimeIndex 213 (1750 ms)  RangeIndex 5  FacingCasterFlags 1
+       spell 133 Fireball    Speed 45.0  CastingTimeIndex 213 (1750 ms)  RangeIndex 5  FacingCasterFlags 1
+       spell  75 Auto Shot   Speed 60.0  CastingTimeIndex 1   (instant)   RangeIndex 5
+       spell 686 Shadow Bolt Speed 20.0
+       spell 585 Smite       Speed  0.0  (and FacingCasterFlags 1)
+     (`wow_db2 find SpellMisc --where SpellID=<id> --where DifficultyID=0`; note the table is
+     keyed by SpellID, not by row id.)  Every Speed>0 spell reachable from this pool's ladders
+     is a cast-time projectile behind the named gate above.
+
+ARM CENSUS (raw `grep -c` on that arm's `Bots.log`)
+  pre-fix  `6a1f5f770507` (719-line snapshot, before the second run's additions):
+    rotation cast verified 19 | rotation cast verification FAILED 4 | any line naming 116: 1
+    (the REFUSED line above) | `[spacing] retreats from` 12 | REFUSED by the core 8
+    (5 of them LINE_OF_SIGHT)
+  The second (camp-hold) run took the retreat count to 20; the log is truncated by the
+  post-fix restart (`Appender.Bots=...,w`), so the pre-fix counts above are the snapshot.
+  post-fix `f18060acb2` (the 12-iteration camp-hold run, the arm's whole life):
+    rotation cast verified 8 | rotation cast verification FAILED 3 |
+    `[spacing] retreats from` 3 | REFUSED by the core 7 (LINE_OF_SIGHT **0**) |
+    any line naming 116: 1 - and it is still a *refusal*, with a different result than the
+    pre-fix arm's:
+      Bots.log:492  Bot 'Everard' [native] rotation spell 116 REFUSED by the core: unmapped result (172) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4374 (ladder line 24)
+    (the refusal's site shifts 4337 -> 4374 with the fix's added lines, as expected.  172 is
+    `SPELL_FAILED_PREVENTED_BY_MECHANIC` in the core's own table
+    (`enuminfo_SharedDefines.cpp`, "case 172: return SPELL_FAILED_PREVENTED_BY_MECHANIC" -
+    the same table that gives 71 LINE_OF_SIGHT and 157 UNIT_NOT_INFRONT).  Both arms
+    therefore refuse 116 *before* the cast: neither produced a `QueueCastVerification` for a
+    Speed>0 spell, so the ticket's pre/post pair for (A) is not in this file, on either bin.)
+
+
+--------------------------------------------------------------------------------
+6.2 (B) THE RETREAT'S DIRECTION
+--------------------------------------------------------------------------------
+NOT OBTAINED as a direction contrast.  Both binaries fire the retreat, and the position
+pairs around the fires are recorded below - but the pairs cannot tell the two demanded
+sectors apart, and the reason is in the fire's own numbers.
+
+THE FIRES.  Post-fix arm, all three, verbatim (`logs/worldserver/Bots.log`):
+
+  Bots.log:418  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.2 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:486  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bots.log:522  Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 1.1 yd away and on the bot, which fights from range (20-25 yd)
+
+The pre-fix arm fired twenty times over its two runs (every one `'Everard'`; the twelve of the
+first run at `Bots.log:410..910`), at 0.0-4.6 yd.  That *is* the problem the ticket's (B)
+asks to resolve:
+
+  the fire's own gate is `me->GetDistance(victim) < BOT_SPACING_MELEE_ON_CASTER_YARDS`
+  (6.0 yd, `BotAI.cpp`) *and* `victim->GetVictim() == me` *and* the bot already chasing.  So
+  every fire is taken with the mob **on** the bot - the whole population of both arms is
+  0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.9, 1.0, 1.1, 1.5, 2.7, 4.6 yd.  At 0.0-1 yd the bot's
+  bearing as seen from the mob (`victim->GetRelativeAngle(me)`, the expression this fix
+  changed) is origin-degenerate: there is no side to stand on, and the two binaries' demanded
+  sectors differ only by the mob's own `GetOrientation()`, which the `.bots` console cannot
+  read.  A position pair therefore cannot separate the mirrored demand from the radial one.
+
+THE POSITION PAIRS (one command stream each; the fire sits between the samples)
+
+  PRE-FIX `6a1f5f770507`, the run's first fire (the fire line is Bots.log:410's sibling):
+    teleport to : (-9743.0,  96.0, 13.0)
+    after       : (-9751.1, 104.5, 13.1) orientation 1.61
+    after       : (-9751.6, 117.4, 15.3) orientation 1.61   (+12.9 yd, heading ~N)
+    after       : (-9750.9, 121.8, 16.1) orientation 1.67
+  PRE-FIX, a later teleport -> fire -> samples triple:
+    teleport to : (-9743.0,  96.0, 13.0) orientation 6.15
+    after       : (-9740.1, 100.2, 12.8) orientation 2.96
+    after       : (-9750.9, 117.7, 15.5) orientation 2.06
+    after       : (-9752.3, 128.3, 17.5) orientation 4.91
+
+  POST-FIX `f18060acb2`, around the fire at Bots.log:418 (before / fire / after, one stream):
+    before : (-9751.8, 127.8, 17.5) orientation 4.72
+    fire   : Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.2 yd away and on the bot, which fights from range (20-25 yd)
+    after  : (-9751.8, 126.6, 17.1) orientation 1.57
+  POST-FIX, the fires at :486 and :522, sampled in the same stream:
+    (-9749.9, 115.4, 15.3) -> (-9751.8, 128.9, 18.1) -> (-9755.2, 141.4, 20.5)   heading ~NNW
+    teleport to (-9743.0, 96.0, 13.0) -> (-9746.8, 106.8, 13.9) -> (-9751.1, 119.9, 15.7) -> (-9752.2, 133.2, 19.7)   heading ~N, drift ~W
+
+  => BOTH arms drift north-north-west, 8-40 yd out of the camp at the same heading within the
+  sampling error, and both end tens of yards out of melee.  The trajectory is dominated by
+  the chase feedback (the mob follows the bot, so the next sweep recomputes
+  `victim->GetRelativeAngle(me)` along the bot's own escape line) and by the questing route,
+  not by the demanded side.  NOT OBTAINED as a direction contrast: what this session adds to
+  section 2 is the *post-fix* fires and their position pairs (3 fires, positions above),
+  which section 2 could not get at all - not the mirrored-side demonstration.
+
+WHAT A (B) OBSERVATION WOULD NEED (for the next slice on this branch)
+  a fire taken with the bot 3-5 yd from the mob (still inside the 6 yd gate) *and* the mob's
+  facing known and not equal to the bot's bearing - exactly the geometry the fix's comment
+  describes (`Position::ToAbsoluteAngle(rel) = rel + orientation`, rotated a second time).
+  This recipe cannot produce it: the mob closes to 0-1 yd and stays there (the bot's own kite
+  is what re-establishes 20-25 yd), and `.bots position` prints only the bot, so the mob's
+  live facing is not readable from the console in this stack.  A root/snare on the mob, or a
+  second bot holding its aggro while this one stands off, would give the missing
+  non-degenerate pair.
