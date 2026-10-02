@@ -95,6 +95,14 @@ ours plays the gear it actually earned.
   design, works an owner's targets in the open world. So "owner pulls in Elwynn, bots join" is not a
   scenario our framework can run today: it is an **instance** behaviour for us and an **open-world**
   one for them.
+* **The instance path needs a real player *in the instance* too.** Teleporting `Trailbot` alone into
+  The Stockade (map 34) with nobody else there, the console answered:
+  ```
+  Bot 'Trailbot' is inside instance map 34 (LFG state 'none'); holding guide route '...' at step 21/21 - no step skips, no cursor write, no moves
+  Bot 'Trailbot' is inside instance map 34 with nobody to follow (its group has no real player on this map); holding position, its guide route stays frozen
+  ```
+  so even where `UpdatePartyAssist` exists it is gated on a *real player* being on that map; a
+  bot-only instance is idle, and the owner could not be moved there (see §5).
 
 ### 2.4 Power, cooldowns, stacking/movement
 
@@ -140,10 +148,11 @@ to live hostile kobolds; they do not document bot combat, because none happened 
 
 * The harness overlay (default `launch`) draws a 1180x300 box at TOPLEFT over every frame;
   `/wth overlay` typed in-game toggles it off, which is cheaper than a `--no-harness` relaunch.
-* Typing the owner's chat commands through `keyinject type` is unreliable for **long** strings: a
+* Typing the owner's chat commands through `keyinject type` is unreliable in general: a
   34-character `.go xyz ...` line arrived scrambled (`[Amelia] says: he pla .gyo xyez -9 743 9a6
-  13c 0tual`), while short ones (`/invite Trailbot`) went through. Verification must be a *server*
-  read (console/log), never the client's own echo.
+  13c 0tual`), a second `.go xyz 128 -23 0 34` (19 characters) never executed at all, while
+  `/invite Trailbot` went through. Verification must be a *server* read (console/log), never the
+  client's own echo.
 * `.bots teleport <bot> x y z` **without** a map argument keeps the bot on its current map
   (Trailbot was teleported to map-0 coordinates *on map 1107* and stayed there); pass the map.
 * The headless client lands on a **modal** character-select overlay: the button at the standard
