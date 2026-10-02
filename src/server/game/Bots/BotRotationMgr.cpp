@@ -43,6 +43,7 @@
 #include "Util.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdlib>
 
 // Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
@@ -197,6 +198,35 @@ namespace
         }
 
         return false;
+    }
+
+    // Roadmap item 323 (follow-up): the missile-travel half of the core's own landing time, mirrored
+    // from `Spell::AddUnitTarget` (`Spell.cpp`). The core stores `TimeDelay = floor(hitDelay * 1000)`
+    // on the target, and `Spell::handle_delayed` applies the effect - and with it the hit that
+    // `NoteSpellMiss` records - only once that delay has run out, with
+    //   hitDelay = LaunchDelay + max(max(dist, 5) / Speed, MinDuration)  for Speed > 0, and
+    //   hitDelay = LaunchDelay + max(Speed, MinDuration)                 for
+    //                                                                    SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC.
+    // A self-cast has `TimeDelay` 0; a bouncy-chain missile's later targets also inherit their
+    // predecessors' delays (a rotation cast never queues a separate target for one, so that arm is
+    // not mirrored). At the ranged band this term is not slack: Frostbolt 116 (Speed 35) flies 20 yd
+    // in 571 ms and Fireball 133 (Speed 45) in 444 ms - every one past a bare 300 ms, which is why a
+    // landed ranged cast read as "the core applied nothing measurable".
+    uint32 MissileTravelMs(WorldObject const* caster, WorldObject const* target, SpellInfo const* spellInfo)
+    {
+        if (!spellInfo || caster == target)
+            return 0;
+
+        float hitDelay = spellInfo->LaunchDelay;
+        if (spellInfo->HasAttribute(SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC))
+            hitDelay += std::max(spellInfo->Speed, spellInfo->MinDuration);
+        else if (spellInfo->Speed > 0.0f)
+        {
+            float const dist = std::max(caster->GetDistance(target->GetPositionX(), target->GetPositionY(), target->GetPositionZ()), 5.0f);
+            hitDelay += std::max(dist / spellInfo->Speed, spellInfo->MinDuration);
+        }
+
+        return hitDelay > 0.0f ? uint32(std::floor(hitDelay * 1000.0f)) : 0;
     }
 
     // Whether the spell is one of the two the core answers with a resurrection
@@ -4012,11 +4042,13 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
         return;
 
-    // An instant effect lands on the next tick; a cast-time spell lands when its cast finishes.
+    // An instant effect lands on the next tick; a cast-time spell lands when its cast finishes, and a
+    // spell with a missile speed lands later still - `MissileTravelMs` is the core's own `TimeDelay`
+    // term, mirrored above, and without it a ranged cast is always read before its effect lands.
     // 300 ms of slack on top lets the core's own effect application run before the check reads.
     int32 const castTime = spellInfo->CalcCastTime();
     uint32 const castMs = castTime > 0 ? uint32(castTime) : 0;
-    uint32 const delay = castMs + 300;
+    uint32 const delay = castMs + MissileTravelMs(bot, target, spellInfo) + 300;
 
     std::deque<PendingCast>& queue = _pendingCasts[bot->GetGUID()];
     if (queue.size() >= 16)
@@ -4106,6 +4138,11 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
         if (healthMoved || auraLanded)
         {
+            // Consume the record this cast's own hit path may have written: a *partial* block still
+            // delivers `PreprocessTarget`'s `MissCondition` into `NoteSpellMiss` *and* moves health,
+            // so leaving it queued lets the next check for the same (target, spellId) read it back
+            // as this later cast's reason. The record is per cast, so both branches resolve it.
+            TakeObservedMiss(bot->GetGUID(), pending.Target, pending.SpellId);
             TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}",
                 bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
                 auraLanded ? ", aura applied" : "", pending.Site);

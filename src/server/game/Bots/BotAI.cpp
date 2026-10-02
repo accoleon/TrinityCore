@@ -545,7 +545,15 @@ void BotAI::UpdateSpacing(uint32 now)
         {
             float const maxRange = sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
             float const minRange = maxRange * BOT_COMBAT_BAND_MIN;
-            float const bearing = victim->GetAbsoluteAngle(me) + std::cos(SpacingAngleForGuid(me->GetGUID())) * 0.6f;
+            // `ChaseAngle` is *relative to the victim's orientation*: `ChaseMovementGenerator`
+            // resolves it as `target->ToAbsoluteAngle(angle->RelativeAngle)` (`ChaseMovementGenerator
+            // .cpp:191`, and its arrival test uses `target->GetRelativeAngle(owner)`, `:50`), and
+            // `Position::ToAbsoluteAngle(rel) = rel + orientation`. An absolute bearing here - what
+            // this line carried - is therefore rotated by the mob's facing a second time, and with the
+            // mob facing the bot (`victim->GetVictim() == me`) that sends it to the mirrored side
+            // instead of backing it off along the side it already stands on. Every other slot in this
+            // file is relative too (`BOT_FOLLOW_ANGLE`).
+            float const bearing = victim->GetRelativeAngle(me) + std::cos(SpacingAngleForGuid(me->GetGUID())) * 0.6f;
 
             me->GetMotionMaster()->MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, float(M_PI_4)));
             _nextBandRetryMs = now + BOT_COMBAT_BAND_RETRY_MS;
