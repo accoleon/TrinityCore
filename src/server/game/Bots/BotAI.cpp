@@ -46,6 +46,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <list>
 
 namespace
 {
@@ -70,6 +71,25 @@ namespace
     // where the slot itself is 2.6 yd wide - so the middle of the arc does not
     // bunch up while the outside slots stay free to walk.
     constexpr float BOT_FOLLOW_SLOT_TOLERANCE = 0.05f;
+
+    // Roadmap item 323, part 2 (the de-stack / caster-kite pass; the reference's
+    // `SpacingAngleForGuid` + 2 s sweep, `MidnightBotMgr.cpp:1064,5389-5425`): the sweep's cadence,
+    // the radius below which two parked bots count as "on one spot", the step to the side, and the
+    // range a mob must come inside for a ranged member to back off instead of trading hits.
+    constexpr uint32 BOT_SPACING_SWEEP_MS = 2000;
+    constexpr float BOT_SPACING_OVERLAP_YARDS = 1.2f;
+    constexpr float BOT_SPACING_STEP_YARDS = 1.6f;
+    constexpr float BOT_SPACING_MELEE_ON_CASTER_YARDS = 6.0f;
+
+    // The deterministic side a bot steps to when it yields an overlap (the reference's
+    // `SpacingAngleForGuid`): a golden-angle spread over the guid, so two bots never pick the same
+    // direction and the choice is stable across logins. `[0, 2pi)`.
+    float SpacingAngleForGuid(ObjectGuid guid)
+    {
+        constexpr float goldenAngle = 2.39996323f;   // pi * (3 - sqrt(5))
+        float const angle = std::fmod(float(guid.GetCounter()) * goldenAngle, float(2.0 * M_PI));
+        return angle < 0.0f ? angle + float(2.0 * M_PI) : angle;
+    }
 
     // How long a bot stays dead before it is resurrected. Short, because a bot
     // has nobody to run back to its corpse; it simply comes back and resumes.
@@ -376,6 +396,11 @@ void BotAI::UpdateAI(uint32 diff)
     // after the queue drops it - whatever the goal is doing otherwise.
     sBotLfgMgr->UpdateBot(me, diff);
 
+    // Roadmap item 323, part 2: the de-stack / caster-kite sweep, before the goal dispatch so it
+    // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
+    // It only ever moves a *parked* bot or re-issues the chase a fighting one already holds.
+    UpdateSpacing(now);
+
     // The bot's overarching goal dictates what it does:
     //   * Questing  -> BotQuestMgr walks a quest route;
     //   * Leveling  -> follow the party's real player (below);
@@ -491,6 +516,105 @@ Player* BotAI::FollowPartyAnchor()
         StartFollow(anchor);
 
     return anchor;
+}
+
+void BotAI::UpdateSpacing(uint32 now)
+{
+    if (now < _nextSpacingSweepMs)
+        return;
+
+    _nextSpacingSweepMs = now + BOT_SPACING_SWEEP_MS;
+
+    // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
+    // file a slice must not write; reading quietly keeps the worldserver from flooding
+    // "Missing name" until the canonical config carries the key.
+    if (!sConfigMgr->GetBoolDefault("Bot.Spacing.Unstack", true, true))
+        return;
+
+    // (b) The caster's retreat (roadmap item 323): a ranged-posture member whose victim has walked
+    // inside its band backs off instead of trading hits. Only while it is *already chasing* a
+    // victim - a route walker is in POINT motion and is left alone - which is what gives a
+    // *questing* caster the same stand-off the in-instance assist already gets from
+    // `UpdateCombatPosture` (that one only runs for the assist).
+    if (Unit* const victim = me->GetVictim())
+    {
+        if (ResolveCombatPosture() != CombatPosture::Melee
+            && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE
+            && victim->GetVictim() == me
+            && me->GetDistance(victim) < BOT_SPACING_MELEE_ON_CASTER_YARDS)
+        {
+            float const maxRange = sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+            float const minRange = maxRange * BOT_COMBAT_BAND_MIN;
+            float const bearing = victim->GetAbsoluteAngle(me) + std::cos(SpacingAngleForGuid(me->GetGUID())) * 0.6f;
+
+            me->GetMotionMaster()->MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, float(M_PI_4)));
+            _nextBandRetryMs = now + BOT_COMBAT_BAND_RETRY_MS;
+
+            // One line per mob, not one per sweep.
+            if (_kiteVictim != victim->GetGUID())
+            {
+                _kiteVictim = victim->GetGUID();
+                TC_LOG_INFO("bots", "Bot '{}' [spacing] retreats from '{}' (entry {}): it is {:.1f} yd away and on the bot, which fights from range ({:.0f}-{:.0f} yd)",
+                    me->GetName(), victim->GetName(), victim->GetEntry(), me->GetDistance(victim), minRange, maxRange);
+            }
+        }
+        else if (_kiteVictim != victim->GetGUID())
+            _kiteVictim.Clear();
+    }
+    else
+        _kiteVictim.Clear();
+
+    // (a) The overlap step-aside (roadmap item 323): when another parked bot stands on essentially
+    // one spot, the higher guid yields. Both bots must be *parked* - no victim, not casting, an
+    // idle/follow motion - so this can never pull a bot off its quest route (a route walker is in
+    // POINT motion) or out of a chase.
+    // The framework's own roster is a shared team, and the auto-login pool is *not* grouped
+    // (measured: `characters.group_member` is empty for the pool), so a party-only search would
+    // never see the second bot at a camp. Any other *bot* player on the same map counts - the
+    // overlap is the same defect whether or not a group exists.
+    std::list<Player*> nearby;
+    me->GetPlayerListInGrid(nearby, BOT_SPACING_OVERLAP_YARDS + 0.5f, false);
+
+    MovementGeneratorType const myMotion = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+
+    if (me->GetVictim() || me->HasUnitState(UNIT_STATE_CASTING))
+        return;
+    // `MAX_MOTION_TYPE` is what `MotionMaster` answers for an *empty* active slot - a bot that is
+    // not moving at all is exactly the parked case this pass is for (measured: a teleported, idle
+    // bot reports it).
+    if (myMotion != IDLE_MOTION_TYPE && myMotion != FOLLOW_MOTION_TYPE && myMotion != MAX_MOTION_TYPE)
+        return;
+
+    for (Player* const other : nearby)
+    {
+        if (!other || other == me || !other->IsInWorld())
+            continue;
+        if (IsRealPlayer(other))
+            continue;
+        if (other->GetGUID().GetCounter() >= me->GetGUID().GetCounter())
+            continue;                       // the higher guid yields; a lower guid pushes this bot
+        if (other->GetVictim() || other->HasUnitState(UNIT_STATE_CASTING))
+            continue;
+        if (me->GetDistance(other) > BOT_SPACING_OVERLAP_YARDS)
+            continue;
+
+        MovementGeneratorType const otherMotion = other->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        if (otherMotion != IDLE_MOTION_TYPE && otherMotion != FOLLOW_MOTION_TYPE
+            && otherMotion != POINT_MOTION_TYPE && otherMotion != MAX_MOTION_TYPE)
+            continue;
+
+        float const angle = SpacingAngleForGuid(me->GetGUID());
+        float const x = other->GetPositionX() + std::cos(angle) * BOT_SPACING_STEP_YARDS;
+        float const y = other->GetPositionY() + std::sin(angle) * BOT_SPACING_STEP_YARDS;
+        float z = other->GetPositionZ();
+        me->UpdateGroundPositionZ(x, y, z);
+        me->GetMotionMaster()->MovePoint(0, x, y, z);
+
+        TC_LOG_INFO("bots", "Bot '{}' [spacing] steps aside from '{}' (both parked {:.2f} yd apart; bot {}-{})",
+            me->GetName(), other->GetName(), me->GetDistance(other),
+            me->GetGUID().GetCounter(), other->GetGUID().GetCounter());
+        break;
+    }
 }
 
 Player* BotAI::ResolveFollowTarget()
