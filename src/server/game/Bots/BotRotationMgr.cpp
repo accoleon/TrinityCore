@@ -106,6 +106,16 @@ namespace
     constexpr float BOT_DSL_ALLY_RANGE = 45.0f;
     constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
 
+    // Roadmap item 323 (follow-up): how long the core's own hit result for a missed cast stays
+    // usable by the post-cast verification of that cast. The check resolves `cast time + 300 ms`
+    // after the cast, and the core records the result when the spell reaches its target, so a
+    // generous window costs nothing (one small record) and keeps a missile's travel time from
+    // throwing the answer away.
+    constexpr uint32 BOT_CAST_MISS_WINDOW_MS = 10000;
+
+    // Cap on the records kept per bot, exactly like the pending-cast queue's.
+    constexpr size_t BOT_CAST_MISS_QUEUE_MAX = 16;
+
     // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
     // rotation cast actually hits; anything else prints numerically, which is still the core's
@@ -134,6 +144,30 @@ namespace
             case SPELL_FAILED_DONT_REPORT:                     return "SPELL_FAILED_DONT_REPORT";
             default:                                           return nullptr;
         }
+    }
+
+    // Roadmap item 323 (follow-up): the name of the core's own *hit* result, for the verification
+    // line that has to tell a legitimate no-effect (a miss, a resist, an immunity) from a cast
+    // that applied nothing. The value comes from the core's own computation
+    // (`Spell::TargetInfo::PreprocessTarget`, `Spell.cpp`), never from a second roll.
+    char const* SpellMissInfoName(SpellMissInfo miss)
+    {
+        switch (miss)
+        {
+            case SPELL_MISS_NONE:    return "SPELL_MISS_NONE";
+            case SPELL_MISS_MISS:    return "SPELL_MISS_MISS (the hit roll missed the target)";
+            case SPELL_MISS_RESIST:  return "SPELL_MISS_RESIST (the target resisted the mechanic)";
+            case SPELL_MISS_DODGE:   return "SPELL_MISS_DODGE";
+            case SPELL_MISS_PARRY:   return "SPELL_MISS_PARRY";
+            case SPELL_MISS_BLOCK:   return "SPELL_MISS_BLOCK";
+            case SPELL_MISS_EVADE:   return "SPELL_MISS_EVADE (the target is evading attacks)";
+            case SPELL_MISS_IMMUNE:  return "SPELL_MISS_IMMUNE (the target is immune to this spell)";
+            case SPELL_MISS_IMMUNE2: return "SPELL_MISS_IMMUNE2 (the target is immune to this spell)";
+            case SPELL_MISS_DEFLECT: return "SPELL_MISS_DEFLECT";
+            case SPELL_MISS_ABSORB:  return "SPELL_MISS_ABSORB";
+            case SPELL_MISS_REFLECT: return "SPELL_MISS_REFLECT (the spell was reflected)";
+        }
+        return "an unmapped SpellMissInfo";
     }
 
     // Roadmap item 323, part 1: whether a spell's effect is observable by the post-cast check - a
@@ -2094,6 +2128,7 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _resurrectSpells.erase(guid);
     _derivedSpells.erase(guid);
     _pendingCasts.erase(guid);
+    _observedMisses.erase(guid);
     _refusalLogged.erase(guid);
     _lastSwapCastId.erase(guid);
     _nextSwapMs.erase(guid);
@@ -3991,6 +4026,58 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
         spellInfo->IsPositive(), getMSTime(), delay, site });
 }
 
+void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss)
+{
+    // Called from the core's hit path for every unit of every cast that missed; the two cheap
+    // tests below are the whole cost of a non-bot, so nothing here is on the hot path.
+    if (miss == SPELL_MISS_NONE || !caster || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+
+    Player* const bot = caster->ToPlayer();
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+
+    std::deque<ObservedMiss>& queue = _observedMisses[bot->GetGUID()];
+    if (queue.size() >= BOT_CAST_MISS_QUEUE_MAX)
+        queue.pop_front();
+
+    queue.push_back(ObservedMiss{ target, spellId, miss, getMSTime() });
+}
+
+SpellMissInfo BotRotationMgr::TakeObservedMiss(ObjectGuid bot, ObjectGuid target, uint32 spellId)
+{
+    auto const itr = _observedMisses.find(bot);
+    if (itr == _observedMisses.end())
+        return SPELL_MISS_NONE;
+
+    uint32 const now = getMSTime();
+    std::deque<ObservedMiss>& queue = itr->second;
+    SpellMissInfo found = SPELL_MISS_NONE;
+
+    for (auto entry = queue.begin(); entry != queue.end();)
+    {
+        if (getMSTimeDiff(entry->Ms, now) > BOT_CAST_MISS_WINDOW_MS)
+        {
+            entry = queue.erase(entry);
+            continue;
+        }
+
+        if (found == SPELL_MISS_NONE && entry->Target == target && entry->SpellId == spellId)
+        {
+            found = entry->Miss;
+            entry = queue.erase(entry);
+            continue;
+        }
+
+        ++entry;
+    }
+
+    if (queue.empty())
+        _observedMisses.erase(itr);
+
+    return found;
+}
+
 void BotRotationMgr::VerifyPendingCasts(Player* bot)
 {
     auto const itr = _pendingCasts.find(bot->GetGUID());
@@ -4025,14 +4112,24 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             continue;
         }
 
-        // The cast was accepted and applied nothing: the class of silent no-op this check exists
-        // to expose. Say what the core's own state was, so the line is a diagnosis and not a repeat
-        // of the cast.
-        char const* why = "the core applied nothing measurable (no health change and no aura)";
-        if (target->GetHealth() == target->GetMaxHealth())
-            why = "the target is at full health";
+        // The cast was accepted and applied nothing. Before that reads as the silent no-op this
+        // check exists to expose, ask the record the *core's own* hit path wrote for this cast
+        // (`NoteSpellMiss`, called from `Spell::TargetInfo::PreprocessTarget`): a roll that missed,
+        // a resist or an immunity is a legitimate no-effect and must not look like the defect. No
+        // record means the core concluded a hit and the effect still moved nothing - the class the
+        // check is for.
+        SpellMissInfo const coreMiss = TakeObservedMiss(bot->GetGUID(), pending.Target, pending.SpellId);
+
+        std::string why;
+        if (coreMiss != SPELL_MISS_NONE)
+            why = Trinity::StringFormat("the core's hit result for this cast was {} - a legitimate no-effect, not a silent no-op",
+                SpellMissInfoName(coreMiss));
+        else if (target->GetHealth() == target->GetMaxHealth())
+            why = "the core applied nothing measurable (no health change and no aura): the target is at full health";
         else if (!target->IsAlive())
-            why = "the target is dead";
+            why = "the core applied nothing measurable (no health change and no aura): the target is dead";
+        else
+            why = "the core applied nothing measurable (no health change and no aura)";
 
         TC_LOG_INFO("bots", "Bot '{}' rotation cast verification FAILED: spell {} did NOT land on '{}' - {} (hp {} -> {}, no aura); site {}",
             bot->GetName(), pending.SpellId, target->GetName(), why,

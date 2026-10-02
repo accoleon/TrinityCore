@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Optional.h"
+#include "SharedDefines.h"
 #include <map>
 #include <deque>
 #include <set>
@@ -155,6 +156,14 @@ public:
 
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
+
+    /// Record the core's own hit result for \a caster's cast on \a target (roadmap item 323,
+    /// follow-up). Called from the core's hit path (`Spell::TargetInfo::PreprocessTarget`,
+    /// `Spell.cpp`), only when the core decided the target was missed and only for a bot session;
+    /// `VerifyPendingCasts` reads the record back so its FAILED line can name
+    /// `SPELL_MISS_MISS`/`SPELL_MISS_RESIST`/`SPELL_MISS_IMMUNE` instead of guessing. Nothing is
+    /// stored on a hit, so the normal path pays only two cheap tests.
+    void NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss);
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
     /// BotMgr::LoginBot before the bot enters the world.
@@ -458,6 +467,22 @@ private:
         uint32 DelayMs = 0;           // getMSTimeDiff, so the 49-day wrap cannot strand a check
         char const* Site = nullptr;   // the file:line the cast was issued from
     };
+
+    /// Roadmap item 323 (follow-up) - **the core's own outcome for a cast it decided to miss on
+    /// one unit**. `Spell::TargetInfo::PreprocessTarget` (`Spell.cpp`) has the answer already
+    /// computed: the roll `AddUnitTarget` made (`MissCondition`, `Spell.h`) as refined by
+    /// `PreprocessSpellHit`'s immunity/evade. It hands that one value here, so the verification
+    /// line above can name `SPELL_MISS_MISS`/`SPELL_MISS_RESIST`/`SPELL_MISS_IMMUNE` instead of
+    /// lumping a legitimate miss in with "the core applied nothing measurable". One small record
+    /// per *missed* target, nothing at all on a hit, and no work at all for a non-bot caster.
+    struct ObservedMiss
+    {
+        ObjectGuid Target;
+        uint32 SpellId = 0;
+        SpellMissInfo Miss = SPELL_MISS_NONE;
+        uint32 Ms = 0;                // getMSTime at the record; the window is compared with getMSTimeDiff
+    };
+
     /// Queue the ground-truth check for one accepted rotation cast (roadmap item 323). \a site is
     /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
     void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site);
@@ -647,6 +672,16 @@ private:
     /// Roadmap item 323, part 1: the post-cast ground-truth checks still owed, per bot (see
     /// `PendingCast`). Dropped for a bot when it logs out with the rest of its per-bot state.
     std::map<ObjectGuid, std::deque<PendingCast>> _pendingCasts;
+
+    /// Roadmap item 323 (follow-up): the core's own hit result for casts that missed (see
+    /// `ObservedMiss`), keyed by the casting bot. Read once by `TakeObservedMiss` when the
+    /// matching post-cast check comes due; dropped with the rest of a bot's state.
+    std::map<ObjectGuid, std::deque<ObservedMiss>> _observedMisses;
+
+    /// The core's recorded hit result for one queued cast, if it named one (see `ObservedMiss`).
+    /// Erases the record it returns so a later check cannot read it twice; entries older than the
+    /// window are dropped here, so the map cannot grow without the casts that feed it.
+    SpellMissInfo TakeObservedMiss(ObjectGuid bot, ObjectGuid target, uint32 spellId);
 
     /// Roadmap item 247: each bot's resurrect spell cache, from its own spellbook
     /// (`GetResurrectSpells`). Keyed by guid so a parked bot's entry is dropped on

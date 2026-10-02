@@ -21,6 +21,7 @@
 #include "BattlefieldMgr.h"
 #include "Battleground.h"
 #include "BattlePetMgr.h"
+#include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "CharmInfo.h"
 #include "CollectionMgr.h"
@@ -2763,9 +2764,10 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
         && unit->IsPvP() && spell->m_caster->IsPlayer() && spell->m_caster->GetGUID() != unit->GetGUID()
         && (unit->IsInCombat() || unit->IsCharmedOwnedByPlayerOrPlayer()); // need to check PvP state before spell effects, but act on it afterwards
 
+    SpellMissInfo missInfo = SPELL_MISS_NONE;
     if (_spellHitTarget)
     {
-        SpellMissInfo missInfo = spell->PreprocessSpellHit(_spellHitTarget, *this);
+        missInfo = spell->PreprocessSpellHit(_spellHitTarget, *this);
         if (missInfo != SPELL_MISS_NONE)
         {
             if (missInfo != SPELL_MISS_MISS)
@@ -2775,6 +2777,14 @@ void Spell::TargetInfo::PreprocessTarget(Spell* spell)
             _spellHitTarget = nullptr;
         }
     }
+
+    // Roadmap item 323 (follow-up): the core has just fixed this unit's outcome - the roll it made
+    // in `AddUnitTarget` (`MissCondition`) or the immunity/evade `PreprocessSpellHit` added - and a
+    // bot's post-cast verification needs exactly that value to tell a legitimate miss from a cast
+    // that landed nowhere. Only a missed target reaches the call (a hit passes the first test), so
+    // nothing on the normal path pays for it.
+    if (SpellMissInfo const coreMiss = missInfo != SPELL_MISS_NONE ? missInfo : MissCondition; coreMiss != SPELL_MISS_NONE)
+        sBotRotationMgr->NoteSpellMiss(spell->m_caster, TargetGUID, spell->m_spellInfo->Id, coreMiss);
 
     spell->CallScriptOnHitHandlers();
 
