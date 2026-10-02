@@ -45,6 +45,18 @@
 #include <cctype>
 #include <cstdlib>
 
+// Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
+// post-cast verification line carries the `file:line` it was emitted from, so "the bot cast
+// nothing and the log says nothing" is diagnosable from `Bots.log` alone, without a rebuild and
+// without stepping through the ladder. `__FILE_NAME__` is the compiler's trimmed source name
+// (GCC/Clang); the fallback keeps other compilers building.
+#ifndef __FILE_NAME__
+#define __FILE_NAME__ __FILE__
+#endif
+#define BOT_ROTATION_STR2(x) #x
+#define BOT_ROTATION_STR(x) BOT_ROTATION_STR2(x)
+#define BOT_ROTATION_SITE __FILE_NAME__ ":" BOT_ROTATION_STR(__LINE__)
+
 namespace
 {
     // How often the rotation is allowed to run per bot (Player::Update ticks far
@@ -93,6 +105,65 @@ namespace
     // and of the Rallying Cry guard) and the head of its `nearby_enemies` set.
     constexpr float BOT_DSL_ALLY_RANGE = 45.0f;
     constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
+
+    // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
+    // refusal line reads as the core's reason rather than a bare number. Covers the results a
+    // rotation cast actually hits; anything else prints numerically, which is still the core's
+    // value from `Spell::CheckCast`.
+    char const* SpellCastResultName(SpellCastResult result)
+    {
+        switch (result)
+        {
+            case SPELL_CAST_OK:                                return "SPELL_CAST_OK";
+            case SPELL_FAILED_NOT_READY:                       return "SPELL_FAILED_NOT_READY";
+            case SPELL_FAILED_OUT_OF_RANGE:                    return "SPELL_FAILED_OUT_OF_RANGE";
+            case SPELL_FAILED_LINE_OF_SIGHT:                   return "SPELL_FAILED_LINE_OF_SIGHT";
+            case SPELL_FAILED_NO_POWER:                        return "SPELL_FAILED_NO_POWER";
+            case SPELL_FAILED_ALREADY_AT_FULL_HEALTH:          return "SPELL_FAILED_ALREADY_AT_FULL_HEALTH";
+            case SPELL_FAILED_BAD_TARGETS:                     return "SPELL_FAILED_BAD_TARGETS";
+            case SPELL_FAILED_TARGETS_DEAD:                    return "SPELL_FAILED_TARGETS_DEAD";
+            case SPELL_FAILED_CASTER_DEAD:                     return "SPELL_FAILED_CASTER_DEAD";
+            case SPELL_FAILED_AFFECTING_COMBAT:                return "SPELL_FAILED_AFFECTING_COMBAT";
+            case SPELL_FAILED_SPELL_IN_PROGRESS:               return "SPELL_FAILED_SPELL_IN_PROGRESS";
+            case SPELL_FAILED_MOVING:                          return "SPELL_FAILED_MOVING";
+            case SPELL_FAILED_TARGET_AURASTATE:                return "SPELL_FAILED_TARGET_AURASTATE";
+            case SPELL_FAILED_IMMUNE:                          return "SPELL_FAILED_IMMUNE";
+            case SPELL_FAILED_TARGET_AFFECTING_COMBAT:         return "SPELL_FAILED_TARGET_AFFECTING_COMBAT";
+            case SPELL_FAILED_TARGET_IN_COMBAT:                return "SPELL_FAILED_TARGET_IN_COMBAT";
+            case SPELL_FAILED_NOT_IN_CONTROL:                  return "SPELL_FAILED_NOT_IN_CONTROL";
+            case SPELL_FAILED_DONT_REPORT:                     return "SPELL_FAILED_DONT_REPORT";
+            default:                                           return nullptr;
+        }
+    }
+
+    // Roadmap item 323, part 1: whether a spell's effect is observable by the post-cast check - a
+    // health change or an aura. A summon, a teleport, a dispel or a quest cast moves neither, so
+    // those are *not* verified rather than reported as "did nothing": the check must not lie.
+    bool SpellEffectIsObservable(SpellInfo const* info)
+    {
+        for (SpellEffectInfo const& effect : info->GetEffects())
+        {
+            if (!effect.IsEffect())
+                continue;
+
+            if (effect.ApplyAuraName != SPELL_AURA_NONE)
+                return true;
+
+            switch (effect.Effect)
+            {
+                case SPELL_EFFECT_SCHOOL_DAMAGE:
+                case SPELL_EFFECT_HEAL:
+                case SPELL_EFFECT_HEAL_MAX_HEALTH:
+                case SPELL_EFFECT_HEALTH_LEECH:
+                case SPELL_EFFECT_INSTAKILL:
+                    return true;
+                default:
+                    break;
+            }
+        }
+
+        return false;
+    }
 
     // Whether the spell is one of the two the core answers with a resurrection
     // *request*: `Spell::EffectResurrect` (`SPELL_EFFECT_RESURRECT`) and
@@ -2022,6 +2093,8 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _healLog.erase(guid);
     _resurrectSpells.erase(guid);
     _derivedSpells.erase(guid);
+    _pendingCasts.erase(guid);
+    _refusalLogged.erase(guid);
     _lastSwapCastId.erase(guid);
     _nextSwapMs.erase(guid);
 }
@@ -3899,6 +3972,77 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
     }
 }
 
+void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site)
+{
+    if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
+        return;
+
+    // An instant effect lands on the next tick; a cast-time spell lands when its cast finishes.
+    // 300 ms of slack on top lets the core's own effect application run before the check reads.
+    int32 const castTime = spellInfo->CalcCastTime();
+    uint32 const castMs = castTime > 0 ? uint32(castTime) : 0;
+    uint32 const delay = castMs + 300;
+
+    std::deque<PendingCast>& queue = _pendingCasts[bot->GetGUID()];
+    if (queue.size() >= 16)
+        queue.pop_front();
+
+    queue.push_back(PendingCast{ target->GetGUID(), spellId, target->GetHealth(),
+        spellInfo->IsPositive(), getMSTime(), delay, site });
+}
+
+void BotRotationMgr::VerifyPendingCasts(Player* bot)
+{
+    auto const itr = _pendingCasts.find(bot->GetGUID());
+    if (itr == _pendingCasts.end() || itr->second.empty())
+        return;
+
+    uint32 const now = getMSTime();
+    std::deque<PendingCast>& queue = itr->second;
+
+    while (!queue.empty() && getMSTimeDiff(queue.front().EnqueueMs, now) >= queue.front().DelayMs)
+    {
+        PendingCast const pending = queue.front();
+        queue.pop_front();
+
+        Unit* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
+        if (!target)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} target gone before the check; site {}",
+                bot->GetName(), pending.SpellId, pending.Site);
+            continue;
+        }
+
+        uint64 const healthAfter = target->GetHealth();
+        bool const auraLanded = target->HasAura(pending.SpellId);
+        bool const healthMoved = pending.Positive ? healthAfter > pending.HealthBefore : healthAfter < pending.HealthBefore;
+
+        if (healthMoved || auraLanded)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}",
+                bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
+                auraLanded ? ", aura applied" : "", pending.Site);
+            continue;
+        }
+
+        // The cast was accepted and applied nothing: the class of silent no-op this check exists
+        // to expose. Say what the core's own state was, so the line is a diagnosis and not a repeat
+        // of the cast.
+        char const* why = "the core applied nothing measurable (no health change and no aura)";
+        if (target->GetHealth() == target->GetMaxHealth())
+            why = "the target is at full health";
+        else if (!target->IsAlive())
+            why = "the target is dead";
+
+        TC_LOG_INFO("bots", "Bot '{}' rotation cast verification FAILED: spell {} did NOT land on '{}' - {} (hp {} -> {}, no aura); site {}",
+            bot->GetName(), pending.SpellId, target->GetName(), why,
+            pending.HealthBefore, healthAfter, pending.Site);
+    }
+
+    if (queue.empty())
+        _pendingCasts.erase(itr);
+}
+
 bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
@@ -4020,10 +4164,24 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (!castTarget)
             castTarget = bot;
 
+        // Roadmap item 323, part 3: a refusal names the `file:line` that made it, once per
+        // (bot, spell, reason). The two checks below are the engine's own gates - the spell's own
+        // cooldown and the global cooldown - and the cast-result line below carries the core's
+        // own result. Without the citation a rotation that casts nothing is a silent no-op.
         if (!bot->GetSpellHistory()->IsReady(spellInfo))
+        {
+            if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 1u).second)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'ready' refused it (the core's SpellHistory::IsReady said the spell's own cooldown is running); site {}",
+                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
             continue;
+        }
         if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+        {
+            if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 2u).second)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'gcd' refused it (SpellHistory::HasGlobalCooldown); site {}",
+                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
             continue;
+        }
 
         if (castTarget != bot)
             bot->SetInFront(castTarget);
@@ -4064,12 +4222,23 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (debug)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
                     bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
+
+            // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
+            QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE);
             return true;
         }
 
-        if (debug && _skipLogged[bot->GetGUID()].insert(spellId).second)
-            TC_LOG_DEBUG("bots", "Bot '{}' [{}] rotation spell {} failed with result {} (ladder line {})",
-                bot->GetName(), strategyName, spellId, uint32(result), rule.Line);
+        // Roadmap item 323, part 3: the core's own refusal, named. The result is the core's
+        // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
+        // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a ladder that
+        // keeps asking for an impossible cast does not flood.
+        if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 3u).second)
+        {
+            char const* const resultName = SpellCastResultName(result);
+            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (ladder line {})",
+                bot->GetName(), strategyName, spellId, resultName ? resultName : "unmapped result", uint32(result),
+                BOT_ROTATION_SITE, rule.Line);
+        }
     }
 
     return false;
@@ -4091,6 +4260,11 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
+
+    // Roadmap item 323, part 1: resolve the post-cast ground-truth checks this bot is owed before
+    // anything below can return, so a cast that landed nowhere is reported even on a tick the
+    // ladder is skipped (out of combat, no spec, a channel in progress).
+    VerifyPendingCasts(bot);
 
     uint32 const now = getMSTime();
 

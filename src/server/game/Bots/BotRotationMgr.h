@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <deque>
 #include <set>
 #include <string>
 #include <string_view>
@@ -438,6 +439,35 @@ private:
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
     bool RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug);
 
+    /// Roadmap item 323, part 1 - **post-cast verification**. `Unit::CastSpell` returning
+    /// `SPELL_CAST_OK` means the *cast* was accepted, not that the effect landed: an immune
+    /// target, a heal on a full-health member or an effect the core swallows all return `OK` and
+    /// change nothing, which from the log looks exactly like a working rotation. One check is
+    /// queued per successful cast and resolved a few hundred ms later against the same ground
+    /// truth MidnightBotAI's `ND DAMAGE` probe read - a health delta or an aura - so "the cast
+    /// landed" and "the cast silently did nothing" stop looking identical. Cheap and off the hot
+    /// path: one small record per pending cast, one `ObjectAccessor::GetUnit` when it comes due,
+    /// no DB and no packet work.
+    struct PendingCast
+    {
+        ObjectGuid Target;
+        uint32 SpellId = 0;
+        uint64 HealthBefore = 0;
+        bool Positive = false;
+        uint32 EnqueueMs = 0;         // getMSTime at the cast; the delay below is compared with
+        uint32 DelayMs = 0;           // getMSTimeDiff, so the 49-day wrap cannot strand a check
+        char const* Site = nullptr;   // the file:line the cast was issued from
+    };
+    /// Queue the ground-truth check for one accepted rotation cast (roadmap item 323). \a site is
+    /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
+    void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site);
+
+    /// Resolve the checks that came due for \a bot and log each one: the effect landed (a health
+    /// delta, or the aura), or it did not - naming the spell, the target and the `file:line` that
+    /// issued the cast. The landing case logs at debug (it reaches `Bots.log`), the silent no-op
+    /// at info.
+    void VerifyPendingCasts(Player* bot);
+
     /// Persist a bot's rotation override (spec + strategy; the row is the one
     /// override interface, roadmap item 221).
     void SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy);
@@ -614,6 +644,10 @@ private:
     };
     std::map<ObjectGuid, HealLogState> _healLog;
 
+    /// Roadmap item 323, part 1: the post-cast ground-truth checks still owed, per bot (see
+    /// `PendingCast`). Dropped for a bot when it logs out with the rest of its per-bot state.
+    std::map<ObjectGuid, std::deque<PendingCast>> _pendingCasts;
+
     /// Roadmap item 247: each bot's resurrect spell cache, from its own spellbook
     /// (`GetResurrectSpells`). Keyed by guid so a parked bot's entry is dropped on
     /// logout like the other per-bot state.
@@ -679,6 +713,11 @@ private:
     // when the bot's level changes (a level-up ungates steps) or it logs out.
     std::map<ObjectGuid, uint8> _skipLogLevel;
     std::map<ObjectGuid, std::set<uint32>> _skipLogged;
+
+    /// Roadmap item 323, part 3: one refusal line per (bot, spell, reason), so naming the refusing
+    /// `file:line` costs one bounded line per spell instead of one per rotation tick. Key is
+    /// `(spellId << 8) | reasonTag`; dropped with the rest of the per-bot state on logout.
+    std::map<ObjectGuid, std::set<uint64>> _refusalLogged;
     bool _loaded = false;
 };
 
