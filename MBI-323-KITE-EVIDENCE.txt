@@ -229,3 +229,160 @@ wrote; the retreat line is the core's own distance, printed by `BotAI::UpdateSpa
   (nothing is stored on `SPELL_MISS_NONE`), the record is erased on read, the queue is capped
   at 16, the window is `getMSTimeDiff`-compared, and no `[MISSDBG]` reached the binary or the
   log (`grep -ac MISSDBG` = 0 in both).
+
+
+--------------------------------------------------------------------------------
+5. THREE DEFECTS IN THIS BRANCH'S OWN CODE - FIXED 2026-10-01 (second session)
+--------------------------------------------------------------------------------
+A read-only review of `slice/mbai323kite @ 6a1f5f7705` - the very code sections 0-4 above
+measured - found three defects *in that code*. All three are fixed in the commit carrying this
+section. What each was, what changed, and what the run before/after it does and does not show:
+the entry for (1) and (3) each name the live line that would prove it and say, without hedging,
+whether this session got it.
+
+BINARYS UNDER TEST
+  pre-fix  `6a1f5f770507` (the branch head, unmodified) - `./stack.sh status` banner:
+    "TrinityCore rev. 6a1f5f770507 2026-10-01 21:20:08 -0700 (slice/kitefix branch)"
+  post-fix the same tree plus the three fixes below, deployed by `dev-loop --stack`:
+    "TrinityCore rev. 6a1f5f770507+ 2026-10-01 21:20:08 -0700 (slice/kitefix branch)"
+  Both arms: slice `kitefix` (a fresh worktree of this branch, 4 bots, the same cloned roster -
+  Trailbot/protection, Furybot/fury, Levelbot/fury, Everard/frost), `Bot.Spacing.Unstack = 1`,
+  `Bot.Combat.RangedDistance = 25.0`.
+
+
+(1) `QueueCastVerification` scheduled the check too early for a projectile - FIXED
+    `BotRotationMgr.cpp::QueueCastVerification` scheduled `delay = CalcCastTime() + 300`. That is
+    the *cast*, not the *landing*: for a spell with `Speed > 0` the core applies the effect only
+    after the missile travels. `Spell::AddUnitTarget` (`Spell.cpp:2504-2521`) stores
+    `TimeDelay = floor(hitDelay * 1000)` on the target, `hitDelay` starting at `LaunchDelay` plus
+    either `max(max(dist, 5) / Speed, MinDuration)` or, with `SPELL_ATTR9_MISSILE_SPEED_IS_DELAY_IN_SEC`,
+    `max(Speed, MinDuration)`; the hit - and therefore `NoteSpellMiss`'s write - happens from
+    `Spell::handle_delayed` only when `t_offset >= TimeDelay` (`Spell.cpp:4134`).
+
+    The fix mirrors that term instead of inventing a constant: a file-local `MissileTravelMs`
+    (next to `SpellEffectIsObservable`) reproduces `LaunchDelay + max(max(dist, 5) / Speed,
+    MinDuration)` and the `SPELL_ATTR9` variant, self-cast returns 0 (the core's own
+    `m_caster != target` guard), and the comment names `Spell::AddUnitTarget` as the source. The
+    300 ms slack is kept: `delay = calcCastTime + MissileTravelMs(...) + 300`.
+
+    CLIENT DATA - measured, and why the term is not slack (`dev-tools/wowdb2`, and note the table
+    is keyed by `SpellID`, not by row id: `get SpellMisc --id 116` reads *another spell's* row and
+    answers Speed 0.0; `find SpellMisc --where SpellID=116 --where DifficultyID=0` is the query):
+      116 Frostbolt   Speed 35.0  CastingTimeIndex 213 -> 1750 ms   RangeIndex 5
+      133 Fireball    Speed 45.0  CastingTimeIndex 213
+      686 Shadow Bolt Speed 20.0 ... (the ticket's band)
+      205021 Ray of Frost  Speed 0.0 (absent)  CastingTimeIndex 1 (instant)
+    At the 20-25 yd band (the core floors the distance at 5 yd) that is 571-714 ms of travel for
+    116 and 444-556 ms for 133 - every value past the 300 ms slack, so *every landed ranged cast*
+    read `the core applied nothing measurable`, and a ranged miss's `NoteSpellMiss` record did not
+    exist yet when the check ran.
+
+    LIVE, PRE-FIX ARM - what this session did get, verbatim from `logs/worldserver/Bots.log`
+    (binary 6a1f5f770507, ~30 minutes, the same teleport recipe section 2 used):
+
+# the frost ladder *does* reach step 8 - and the core refuses the cast, so no check is ever queued
+Bot 'Everard' [native] rotation spell 116 REFUSED by the core: unmapped result (157) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4337 (ladder line 24)
+      (157 = `SPELL_FAILED_UNIT_NOT_INFRONT`: `Spell::CheckCast` refuses an infront-flagged spell
+      when `!m_caster->HasInArc(M_PI, target)`, `Spell.cpp:7305`. A bot has no client to face the
+      target for it, and a kiting bot faces its *movement* direction, so 116/44614/199786/30455 -
+      all infront-flagged - are refused whenever the bot is running; 205021 (Ray of Frost) is the
+      one offensive step *not* infront-flagged, and it is instant and has no cooldown row
+      (`SpellCooldowns` for 205021 holds only `StartRecoveryTime=1500`), so when the ladder does
+      run it wins step 4 and step 8 is never reached.)
+
+# what the pre-fix arm actually cast and verified (Everard)
+Bot 'Everard' rotation cast verified: spell 205021 landed on 'Kobold Tunneler' (hp 4379 -> 4379, aura applied); site BotRotationMgr.cpp:4324
+Bot 'Everard' rotation cast verified: spell 45438 landed on 'Everard' (hp 924 -> 924, aura applied); site BotRotationMgr.cpp:4324
+Bot 'Everard' rotation cast verified: spell 1459 landed on 'Everard' (hp 10608 -> 10608, aura applied); site BotRotationMgr.cpp:4324
+
+# the Speed == 0 miss path, unchanged in this arm (Furybot, Rend 772 family - the note below)
+Bot 'Furybot' rotation cast verification FAILED: spell 23881 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp ..., no aura); site BotRotationMgr.cpp:4324
+
+# the caster retreat fired five times in the pre-fix arm, all on Everard
+Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+Bot 'Everard' [spacing] retreats from 'Kobold Tunneler' (entry 475): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+Bot 'Everard' [spacing] retreats from 'Kobold Miner' (entry 40): it is 0.1 yd away and on the bot, which fights from range (20-25 yd)
+
+    Pre-fix arm counts over its whole life (`Bots.log`, binary 6a1f5f770507):
+      rotation cast verified            9   (205021, 45438, 1459, and the other bots' 107574/1719)
+      rotation cast verification FAILED 4
+      spell 116 (any line)              1   - the REFUSED line above, no cast, no check
+      [spacing] retreats from           5   (all Everard)
+      the core's hit result for this cast 0
+
+    NOT OBTAINED, and this is the honest gap: **no landed 116 cast exists in either arm**, so the
+    ticket's before/after pair (`FAILED: spell 116 ... applied nothing measurable` ->
+    `verified: spell 116 landed ... (hp X -> Y)`) is *not* in this file. The blocker is upstream of
+    the defect: a landed ranged cast needs the ladder to reach step 8 *and* the bot to face its
+    target, and in ~30 minutes of the section-2 recipe (teleporting Everard onto the Fargodeep
+    spawns every few seconds, `.bots teleport Everard creature 40|475` and explicit coordinates)
+    the frost mage produced one 116 attempt, refused for facing, and no accepted cast; the questing
+    AI pulls it back onto its Badlands route within seconds of each teleport
+    (`.bots position Everard` -> `online at (-9691.7, -3.1, 19.5) map 0, orientation 5.19` after a
+    teleport to (-9743, 96, 13)), and the 2-minute budget left after the fix's rebuild produced two
+    verified casts in the post-fix arm, neither of them 116, and no spacing fire. What *is* proved
+    live here is the premise: 116 is `Speed 35` on this client data and the core's own `TimeDelay`
+    arm is the only thing between the check and the effect.
+
+
+(2) A miss record was not consumed when its own check resolved as landed - FIXED (code-level; no
+    live oracle exists for it)
+    `VerifyPendingCasts`' landed branch (`if (healthMoved || auraLanded) { ...; continue; }`) never
+    called `TakeObservedMiss`. A *partial* block both writes a record (`PreprocessTarget` hands
+    `missInfo != SPELL_MISS_NONE ? missInfo : MissCondition` to `NoteSpellMiss`, and a partially
+    blocked cast is still delivered) *and* moves health, so the record survived
+    `BOT_CAST_MISS_WINDOW_MS` (10 s); the next check for the same `(target, spellId)` - a repeated
+    cast, which the ladder does - read it back via `TakeObservedMiss` (which matches on
+    `(target, spellId)` alone and returns the oldest) and either excused a cast that truly applied
+    nothing as `the core's hit result for this cast was SPELL_MISS_...` or attributed an earlier
+    cast's reason to it. The header's "read once, when the matching post-cast check comes due" was
+    therefore true per *record*, not per cast.
+
+    The fix consumes the record on the landed branch too - `TakeObservedMiss(bot->GetGUID(),
+    pending.Target, pending.SpellId);` before the `verified` log line - so both branches that
+    resolve a `PendingCast` retire that cast's record, and the next check cannot inherit it.
+
+    No cheap live oracle: `NoteSpellMiss` is only called when `MissCondition != SPELL_MISS_NONE`,
+    and the case that needs the record consumed (a partial block that still moved health) neither
+    reports a `SPELL_MISS_*` on its own FAILED line nor leaves a check that fails at all - it takes
+    two casts of the same spell at the same target inside 10 s with the first partially blocked to
+    see the wrong attribution. The argument above is the proof; the fix is one call.
+
+
+(3) The caster retreat passed an absolute bearing where the core wants a relative one - FIXED
+    `BotAI::UpdateSpacing`'s retreat built
+    `bearing = victim->GetAbsoluteAngle(me) + cos(SpacingAngleForGuid(me)) * 0.6` and handed it to
+    `MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, M_PI_4))`. `ChaseAngle`
+    is *relative to the target's orientation*: `ChaseMovementGenerator` resolves it with
+    `target->ToAbsoluteAngle(angle->RelativeAngle)` (`ChaseMovementGenerator.cpp:191`) and its
+    arrival test uses `target->GetRelativeAngle(owner)` (`:50`), where
+    `Position::ToAbsoluteAngle(rel) = rel + orientation` (`Position.h:144-149`). The demanded sector
+    was therefore the bot's bearing *plus the mob's facing*: with the mob facing the bot
+    (`victim->GetVictim() == me` is one of the retreat's own tests) that rotates the destination by
+    the bot's own bearing again, so the bot circles to the opposite side instead of backing off
+    along the side it already stands on. The distance band still held, which is why section 2's
+    `.bots position` evidence looked right.
+
+    The fix passes the relative bearing the core's own pair defines: `victim->GetRelativeAngle(me)`
+    (everything else on the line is unchanged, and every other slot in this file is relative too -
+    `BOT_FOLLOW_ANGLE`, "0 = in front of the anchor").
+
+    LIVE: the pre-fix arm's five `[spacing] retreats from` fires and their `.bots position` pair are
+    the observation; the arm's samples around one are recorded above in section 2's shape
+    (`bots teleport Everard -9743 96 13 0` -> the core's own `it is 0.0 yd away and on the bot`
+    line -> `bots position Everard` a moment later). What this session did *not* get is the
+    post-fix counterpart: after the rebuild the same recipe produced **zero** `[spacing]` fires in
+    its remaining minutes (post-fix arm census: `verified 2, FAILED 2, spacing 0, 116 0`), because
+    Everard re-seats on its Badlands route within seconds of each teleport and no longer has the
+    mob on it when the 2 s sweep runs. The demanded-side difference is therefore argued from the
+    core's own resolution (`ChaseMovementGenerator.cpp:191`/`:50`, `Position.h:144-149`) rather
+    than shown in a post-fix position pair.
+
+
+WHAT THIS SECTION LEAVES OPEN (for the next slice on this branch)
+  * a landed `Speed > 0` cast: the recipe needs a target the bot will actually fight (a mob that
+    keeps it in combat, or a bot whose route step is a kill) *and* the bot facing its target when
+    step 8 runs - a melee-posture bot with a projectile (or a frost mage parked against a mob that
+    comes to it) would put (1) on the board in one line. The 157 refusals show the facing gate is
+    real and is what makes the frost ladder's own `116` unreachable while it kites;
+  * the post-fix retreat's position pair, on the same one-console-call recipe section 2 used.
