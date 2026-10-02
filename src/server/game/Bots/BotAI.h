@@ -78,6 +78,18 @@ private:
     /// @return the player it follows, or nullptr when there is none on this map.
     Player* FollowPartyAnchor();
 
+    /// Roadmap item 323, part 2 - the **de-stack / caster-kite** pass, a 2 s sweep that keeps out
+    /// of the route's way:
+    ///   (a) when this bot and another parked bot stand on essentially one spot, the higher guid
+    ///       steps aside to a deterministic per-guid offset (the reference's
+    ///       `SpacingAngleForGuid` + 2 s sweep, `MidnightBotMgr.cpp:1064,5389-5425`);
+    ///   (b) a ranged-posture bot whose victim has walked into melee on it backs off to its own
+    ///       band instead of trading hits.
+    /// Both halves are gated on the bot being *parked* (idle/following, no victim) or already
+    /// chasing, so a bot walking its quest route is never pulled off it. `Bot.Spacing.Unstack`
+    /// (default on) turns the pass off.
+    void UpdateSpacing(uint32 now);
+
     /// The in-instance party's anchor: `ResolveFollowTarget()` validated (the
     /// follow layer is enabled, the anchor is online and on the bot's own map),
     /// **without** touching the movement generator. `FollowPartyAnchor()` and the
@@ -376,6 +388,12 @@ private:
     uint32 _nextSurplusSweepMs = 0;
     /// Next scheduled Chromie Time check (`Bot.ChromieTime.Expansion`).
     uint32 _nextChromieTimeCheckMs = 0;
+    /// Roadmap item 323, part 2: next run of the de-stack / caster-kite sweep
+    /// (`UpdateSpacing`). The reference's own 2 s cadence.
+    uint32 _nextSpacingSweepMs = 0;
+    /// The mob a retreat line was last written for, so the caster-kite logs once per mob rather
+    /// than once per sweep.
+    ObjectGuid _kiteVictim;
 };
 
 #endif // TRINITYCORE_BOT_AI_H
