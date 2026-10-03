@@ -382,3 +382,73 @@ authored from the build-66263 sniff (§3.4 / §5), ids and order both: 260254, 2
 260256, 260257, 260260, 260261, 260262, 260263, 260264 — so the retail list and the sniff now corroborate
 each other on an independent, owner-supplied source. (The wowhead page is JS-rendered and cannot be read
 from this host; the paste is the owner's own reading of it.)
+
+## 10. HubFinish slice (2026-10-03): vendor stocks, Sanctum duplicate fix, floor re-walk
+
+### 10.1 Vendor stocks authored (migration section 4)
+* **247804 Innkeeper Delaniel** - `npcflag` 65665 (GOSSIP|VENDOR|INNKEEPER, same as Jovia) + 11
+  `npc_vendor` rows copied from 239630 (same slots/items/prices). Source: wowhead live (owner) - the
+  same 11 items as Jovia; the build-66263 sniff and the owner's Sells paste agree id-for-id.
+* **264056 Disguised Decor Duel Vendor** - `npcflag` **129** (GOSSIP|VENDOR; the parent corrected the
+  originally-given 65664, which is 0x10080 = VENDOR|INNKEEPER per `UnitDefines.h:336`) + 12
+  `npc_vendor` rows, slots 1..12 in list order: 268457, 269613, 269614, 269636, 269641, 271162,
+  272441, 272442, 272443, 272444, 272445, 272446. Source: wowhead live (owner). **Caveat recorded
+  in the migration:** these items have BuyPrice 0 in the client DB2 and `npc_vendor` has no price
+  column, so they sell at the item's own BuyPrice = 0 (free); the retail cost is a currency/gold this
+  schema cannot express. No `ExtendedCost` is invented.
+* Read back after the real updater re-applied the file: `npc_vendor` 239630 = 11, 247804 = 11,
+  264056 = 12; `creature_template.npcflag` 247804 = 65665, 264056 = 129.
+
+### 10.2 Sanctum duplicate dropped
+The authored `11800217` (235787, Sanctum of Light 16333, PhaseId 27428) duplicated the shipped TDB
+row **11000754** (same entry/area/phase). The INSERT row is dropped and the header says why; the
+`DELETE` range still covers `11800217` so the row an earlier revision of this file inserted is
+removed too. Read back: `creature WHERE id=235787 AND zoneId=15969` = **1** (only 11000754);
+`creature WHERE guid=11800217` = 0; the 17 spawned rows 11800200-11800216 are present.
+
+### 10.3 Floor re-walk (client) - 4 columns re-measured, FloorZ == authored z
+Two input-path defects found while re-running the walk:
+* `client.sh type` (keyinject's `type` action) does **not** deliver characters in this image; the
+  edit box stayed empty. `client.sh key` (raw evdev keycodes) **does** land - `key m` opened the
+  World Map and `key h e l l o` put `Say: hello` in the chat edit box.
+* Escape **toggles** the ESC Game Menu, so the roster's `Escape Escape Escape` (an odd count) leaves
+  the menu OPEN; every later typed command is then swallowed. That - not a lost input capability -
+  is what stalled the 17-column walk in section 9.5 (crop: `probe-b/input-menu-open-blocker.jpg`,
+  the menu "Exit Game / Return to Game" visible over the chat).
+
+Measured this slice at the z=100 probe (`.gps` reply; crops `probe-b/walk-<entry>-gps.jpg`):
+
+| entry | authored z | client landed Z | FloorZ | area | verdict |
+|---|---|---|---|---|---|
+| 239621 Auctioneer Vynna | 73.08827 | 73.088287 | **73.088966** | 16079 The Bazaar | match (0.0007) |
+| 239625 Auctioneer Jenath | 72.057625 | 72.057625 | **72.058450** | 16079 The Bazaar | match (0.0008) |
+| 239628 Auctioneer Feynna | 72.05968 | 72.059677 | **72.058350** | 16079 The Bazaar | match (0.001) |
+| 243111 Auctioneer Caidori | 64.77604 | 78.297501 (mid-fall) | **64.775896** | 16084 The Royal Exchange | match (0.0001) |
+
+All four confirm the authored `position_z` is the walkable **FloorZ**, not a roof. The other 12
+columns could not be re-measured before the cap (the open menu swallowed their replies; the 16
+teleports did execute - every shot has a distinct md5); their authored z comes from the same z=100
+method in `332-hub-floor-probe` section 5 and **no correction is made without a measurement** (a
+guessed z is never written).
+
+### 10.4 DBErrors delta: 0
+The edited file was re-applied through the **real updater** twice (`op=build sqlOnly=true`; sql/ is
+the container's read-only mount): `updates` -> `2026_10_02_05_world_silvermoon_hub_spawns.sql
+RELEASED` after each. `logs/worldserver/DBErrors.log`: 3568 lines, `grep -c` for the 12 decor ids,
+247804, 264056, `118002*`, `silvermoon_hub`, 235787 = **0**. The 12 decor ids are absent from the
+hotfix `item`/`item_sparse` override tables (563 rows there - not the 12.x catalog); the client DB2
+is the source, and the load-time DBErrors delta is the existence check.
+
+### 10.5 Report-only gaps (no invention)
+* **239639 Skymaster Skyles (taxi):** the taxi menu is DB2-driven (`sTaxiNodesStore`/`TaxiPathGraph`
+  + the player's taximask, `GossipOptionNpc::Taxinode` -> `SendTaxiMenu`); there is **no per-NPC or
+  SQL taxi network to author**. GOSSIP|FLIGHTMASTER is set. If the menu is empty in-client the
+  measurable cause is `curloc == 0` (no `TaxiNodes.db2` node near the hub) - reported, not authored.
+* **239673 Magistrix Narinth / 261304 Archmage Celindra:** a trainer/vendor list **is sourceable**
+  (wowhead listview, same method as the vendors) - *sourceable, not fetched; main session will
+  fetch it*. Not a "no source" gap. Their gossip menu text is authored; no trainer rows invented.
+* **240936 Guard Captain Goldblade:** quest **88720 does not exist** in this world DB (the query
+  returns nothing); the only neighbouring quest is 88719 "A Voice from the Light"
+  (`AllowableRaces` = all). No guard script (`npc_guard` ScriptName) authored.
+* **249174 Sin'dorei Fruit Vendor:** no stock exists in any source; left inert (`npcflag` 0) - the
+  service is answered as absent, not fabricated.
