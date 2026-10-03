@@ -4,10 +4,13 @@
 -- (UiMapAssignment 68573) - docs/evidence/332-hub-floor-probe/EVIDENCE.md, local://332-hub-spawns.md.
 -- z values are the client-measured floors from that probe slice; 239630 uses the owner's in-client
 -- .gps reading (Z 53.474922, orientation 1.630142, subzone 16645 Wayfarer's Rest).
--- Phasing mirrors the shipped zone-15969 siblings: The Bazaar (16079) uses 27731, Sanctum of Light
--- (16333) 27428 for the Lor'themar variant; the districts with no shipped row use 0.
+-- Phasing (owner decision 2026-10-03): every new hub spawn is in the PLAIN phase (PhaseId 0) so a
+-- character past the phased intro sees it too; only 235787 (Sanctum of Light) keeps 27428, mirroring
+-- shipped row 11000754, and the shipped scene actors keep 27731.
 -- Functional content is mined from
 -- third-party-cores/stefalwow/sql/custom/world/Misc/2026_06_26_01_custom_sniffs.sql (build 66263).
+-- Vendor stocks: 239630 mined there and corroborated by the owner's wowhead Sells paste; 247804
+-- (Innkeeper Delaniel) = the same 11 items (wowhead live); 264056 = 12 decor items (wowhead live).
 
 -- ---------------------------------------------------------------------------------------------
 -- 1. Spawns (custom guid range 11xxxxxx; free from 11800200 upward)
@@ -40,7 +43,7 @@ INSERT INTO `creature`
 --    BANKER 0x20000 | AUCTIONEER 0x200000 | STABLEMASTER 0x400000
 -- ---------------------------------------------------------------------------------------------
 UPDATE `creature_template` SET `npcflag`=65665 WHERE `entry`=239630;  -- GOSSIP|VENDOR|INNKEEPER (Innkeeper Jovia; vendor list below)
-UPDATE `creature_template` SET `npcflag`=65537 WHERE `entry`=247804;  -- GOSSIP|INNKEEPER (Innkeeper Delaniel; no vendor list sourced)
+UPDATE `creature_template` SET `npcflag`=65665 WHERE `entry`=247804;  -- GOSSIP|VENDOR|INNKEEPER (Innkeeper Delaniel; vendor list below = Jovia's)
 UPDATE `creature_template` SET `npcflag`=2097152 WHERE `entry` IN (239621,239625,239628,243111,243113,243114); -- AUCTIONEER
 UPDATE `creature_template` SET `npcflag`=8193    WHERE `entry`=239639;  -- GOSSIP|FLIGHTMASTER (Skymaster Skyles)
 UPDATE `creature_template` SET `npcflag`=131073  WHERE `entry`=239664;  -- GOSSIP|BANKER (Ceera)
@@ -99,7 +102,8 @@ INSERT INTO `gossip_menu_option` (`MenuID`,`GossipOptionID`,`OptionID`,`OptionNp
 
 -- ---------------------------------------------------------------------------------------------
 -- 4. npc_vendor - Innkeeper Jovia (owner-supplied reference: wowhead npc=239630; list from the
---    build-66263 sniff). All eleven items exist in the client's ItemSparse (ExpansionID 11).
+--    build-66263 sniff, corroborated by the owner's wowhead Sells paste) and Innkeeper Delaniel
+--    (wowhead live: the same 11 items, same slots/prices).
 -- ---------------------------------------------------------------------------------------------
 DELETE FROM `npc_vendor` WHERE `entry`=239630;
 INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`,`PlayerConditionID`,`IgnoreFiltering`,`VerifiedBuild`) VALUES
@@ -114,12 +118,17 @@ INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`
 (239630,9,260262,0,0,1,0,0,66263),  -- Fairbreeze Feast
 (239630,10,260263,0,0,1,0,0,66263), -- Silvermoon Soiree Spread
 (239630,11,260264,0,0,1,0,0,66263); -- Quel'Danas Rations
--- Phasing (owner decision 2026-10-03): the hub's service NPCs are in the PLAIN phase (PhaseId 0) so a
--- post-quest character sees them as well - phase_area puts a player in 27731 only while quest 88719 is
--- NOT rewarded (and only inside 16079), so a character past that quest is in the plain set.  The shipped
--- scene rows keep 27731 (they are scene actors); 235787 keeps 27428, mirroring shipped row 11000754.
--- Phasing (owner decision 2026-10-03): every hub spawn is in the PLAIN phase (PhaseId 0) so a character
--- past the phased intro sees them too - phase_area puts a player in 27731 only while quest 88719 is NOT
--- rewarded, and only inside 16079, so a post-quest character is in the plain set (PhaseShift::CanSee
--- intersects phase sets).  The shipped scene rows keep 27731 (scene actors); 235787 keeps 27428,
--- mirroring shipped Sanctum row 11000754.
+
+DELETE FROM `npc_vendor` WHERE `entry`=247804;
+INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`,`PlayerConditionID`,`IgnoreFiltering`,`VerifiedBuild`) VALUES
+(247804,1,260254,0,0,1,0,0,66263),  -- Kale'thas Sunsalad
+(247804,2,260255,0,0,1,0,0,66263),  -- Managi Roll
+(247804,3,260258,0,0,1,0,0,66263),  -- Purified Cordial
+(247804,4,260259,0,0,1,0,0,66263),  -- Everspring Water
+(247804,5,260256,0,0,1,0,0,66263),  -- Luxurious Omelette
+(247804,6,260257,0,0,1,0,0,66263),  -- Ghostlands Pepper
+(247804,7,260260,0,0,1,0,0,66263),  -- Springrunner Sparkling
+(247804,8,260261,0,0,1,0,0,66263),  -- Bloom Nectar
+(247804,9,260262,0,0,1,0,0,66263),  -- Fairbreeze Feast
+(247804,10,260263,0,0,1,0,0,66263), -- Silvermoon Soiree Spread
+(247804,11,260264,0,0,1,0,0,66263); -- Quel'Danas Rations
