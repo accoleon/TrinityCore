@@ -39,6 +39,46 @@
 #include <boost/multi_index/hashed_index.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index_container.hpp>
+#include <map>
+#include <set>
+#include <string>
+
+namespace
+{
+// Item 317: DBErrors residual families. The per-row finding stays at DEBUG (so it is not lost,
+// only filtered by the stock `Logger.sql.sql=5,DBErrors`), and the load phase flushes one ERROR
+// summary per family carrying the occurrence count, the distinct affected ids and a few samples.
+struct DberrorsFamilyAggregate
+{
+    std::map<uint32, uint32> Counts; // affected id -> occurrences
+
+    void Add(uint32 id) { ++Counts[id]; }
+
+    void Flush(char const* family)
+    {
+        if (Counts.empty())
+            return;
+
+        uint64 occurrences = 0;
+        std::string samples;
+        std::size_t shown = 0;
+        for (auto const& [id, count] : Counts)
+        {
+            occurrences += count;
+            if (shown < 5)
+            {
+                if (shown)
+                    samples += ", ";
+                samples += std::to_string(id);
+                ++shown;
+            }
+        }
+
+        TC_LOG_ERROR("sql.sql", "{}: {} occurrence(s) over {} distinct id(s), skipped (sample ids: {})", family, occurrences, Counts.size(), samples);
+        Counts.clear();
+    }
+};
+}
 
 namespace
 {
@@ -1506,6 +1546,11 @@ void SpellMgr::LoadSpellProcs()
         "ProcFlags, ProcFlags2, SpellTypeMask, SpellPhaseMask, HitMask, AttributesMask, DisableEffectsMask, ProcsPerMinute, Chance, Cooldown, Charges FROM spell_proc");
 
     uint32 count = 0;
+    DberrorsFamilyAggregate spellTypeMaskUnused;
+    DberrorsFamilyAggregate spellPhaseMaskUnused;
+    DberrorsFamilyAggregate hitMaskUnused;
+    DberrorsFamilyAggregate nonProcAuraSpells;
+    DberrorsFamilyAggregate infiniteProcLoopSpells;
     if (result)
     {
         do
@@ -1600,19 +1645,28 @@ void SpellMgr::LoadSpellProcs()
                 if (procEntry.SpellTypeMask & ~PROC_SPELL_TYPE_MASK_ALL)
                     TC_LOG_ERROR("sql.sql", "`spell_proc` table entry for spellId {} has wrong `SpellTypeMask` set: {}", spellInfo->Id, procEntry.SpellTypeMask);
                 if (procEntry.SpellTypeMask && !(procEntry.ProcFlags & SPELL_PROC_FLAG_MASK))
-                    TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value.", spellInfo->Id);
+                {
+                    TC_LOG_DEBUG("sql.sql", "The `spell_proc` table entry for spellId {} has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value.", spellInfo->Id);
+                    spellTypeMaskUnused.Add(spellInfo->Id);
+                }
                 if (!procEntry.SpellPhaseMask && procEntry.ProcFlags & REQ_SPELL_PHASE_PROC_FLAG_MASK)
                     TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} doesn't have any `SpellPhaseMask` value defined, but it is required for the defined `ProcFlags` value. Proc will not be triggered.", spellInfo->Id);
                 if (procEntry.SpellPhaseMask & ~PROC_SPELL_PHASE_MASK_ALL)
                     TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has wrong `SpellPhaseMask` set: {}", spellInfo->Id, procEntry.SpellPhaseMask);
                 if (procEntry.SpellPhaseMask && !(procEntry.ProcFlags & REQ_SPELL_PHASE_PROC_FLAG_MASK))
-                    TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value.", spellInfo->Id);
+                {
+                    TC_LOG_DEBUG("sql.sql", "The `spell_proc` table entry for spellId {} has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value.", spellInfo->Id);
+                    spellPhaseMaskUnused.Add(spellInfo->Id);
+                }
                 if (!procEntry.SpellPhaseMask && !(procEntry.ProcFlags & REQ_SPELL_PHASE_PROC_FLAG_MASK) && procEntry.ProcFlags & PROC_FLAG_2_CAST_SUCCESSFUL)
                     procEntry.SpellPhaseMask = PROC_SPELL_PHASE_CAST; // set default phase for PROC_FLAG_2_CAST_SUCCESSFUL
                 if (procEntry.HitMask & ~PROC_HIT_MASK_ALL)
                     TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has wrong `HitMask` set: {}", spellInfo->Id, procEntry.HitMask);
                 if (procEntry.HitMask && !(procEntry.ProcFlags & TAKEN_HIT_PROC_FLAG_MASK || (procEntry.ProcFlags & DONE_HIT_PROC_FLAG_MASK && (!procEntry.SpellPhaseMask || procEntry.SpellPhaseMask & (PROC_SPELL_PHASE_HIT | PROC_SPELL_PHASE_FINISH)))))
-                    TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has `HitMask` value defined, but it will not be used for defined `ProcFlags` and `SpellPhaseMask` values.", spellInfo->Id);
+                {
+                    TC_LOG_DEBUG("sql.sql", "The `spell_proc` table entry for spellId {} has `HitMask` value defined, but it will not be used for defined `ProcFlags` and `SpellPhaseMask` values.", spellInfo->Id);
+                    hitMaskUnused.Add(spellInfo->Id);
+                }
                 for (SpellEffectInfo const& spellEffectInfo : spellInfo->GetEffects())
                     if ((procEntry.DisableEffectsMask & (1u << spellEffectInfo.EffectIndex)) && !spellEffectInfo.IsAura())
                         TC_LOG_ERROR("sql.sql", "The `spell_proc` table entry for spellId {} has DisableEffectsMask with effect {}, but effect {} is not an aura effect", spellInfo->Id, static_cast<uint32>(spellEffectInfo.EffectIndex), static_cast<uint32>(spellEffectInfo.EffectIndex));
@@ -1810,8 +1864,9 @@ void SpellMgr::LoadSpellProcs()
             {
                 if (spellEffectInfo.IsAura())
                 {
-                    TC_LOG_ERROR("sql.sql", "Spell Id {} has DBC ProcFlags 0x{:X} 0x{:X}, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.",
+                    TC_LOG_DEBUG("sql.sql", "Spell Id {} has DBC ProcFlags 0x{:X} 0x{:X}, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.",
                         spellInfo.Id, uint32(spellInfo.ProcFlags[0]), uint32(spellInfo.ProcFlags[1]));
+                    nonProcAuraSpells.Add(spellInfo.Id);
                     break;
                 }
             }
@@ -1895,9 +1950,10 @@ void SpellMgr::LoadSpellProcs()
                 | PROC_FLAG_DEAL_HELPFUL_PERIODIC)
             && triggersSpell)
         {
-            TC_LOG_ERROR("sql.sql", "Spell Id {} has SPELL_ATTR3_CAN_PROC_FROM_PROCS attribute and no restriction on what spells can cause it to proc and no cooldown. "
+            TC_LOG_DEBUG("sql.sql", "Spell Id {} has SPELL_ATTR3_CAN_PROC_FROM_PROCS attribute and no restriction on what spells can cause it to proc and no cooldown. "
                 "This spell can cause infinite proc loops. Proc data for this spell was not generated, data in `spell_proc` table is required for it to function!",
                 spellInfo.Id);
+            infiniteProcLoopSpells.Add(spellInfo.Id);
             continue;
         }
 
@@ -1906,6 +1962,12 @@ void SpellMgr::LoadSpellProcs()
     }
 
     mSpellProcMap.merge(generatedSpellProcMap);
+
+    spellTypeMaskUnused.Flush("The `spell_proc` table entry has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value");
+    spellPhaseMaskUnused.Flush("The `spell_proc` table entry has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value");
+    hitMaskUnused.Flush("The `spell_proc` table entry has `HitMask` value defined, but it will not be used for defined `ProcFlags` and `SpellPhaseMask` values");
+    nonProcAuraSpells.Flush("Spell has DBC ProcFlags, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly");
+    infiniteProcLoopSpells.Flush("Spell has SPELL_ATTR3_CAN_PROC_FROM_PROCS attribute and no restriction on what spells can cause it to proc and no cooldown; proc data was not generated and `spell_proc` data is required");
 
     TC_LOG_INFO("server.loading", ">> Generated spell proc data for {} spells in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }

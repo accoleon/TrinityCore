@@ -21,6 +21,44 @@
 #include "ObjectMgr.h"
 #include "Player.h"
 #include "SpellMgr.h"
+#include <map>
+#include <string>
+
+namespace
+{
+// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; the loader flushes one
+// ERROR summary with the occurrence count, the distinct affected ids and a few samples.
+struct DberrorsFamilyAggregate
+{
+    std::map<uint32, uint32> Counts;
+
+    void Add(uint32 id) { ++Counts[id]; }
+
+    void Flush(char const* family)
+    {
+        if (Counts.empty())
+            return;
+
+        uint64 occurrences = 0;
+        std::string samples;
+        std::size_t shown = 0;
+        for (auto const& [id, count] : Counts)
+        {
+            occurrences += count;
+            if (shown < 5)
+            {
+                if (shown)
+                    samples += ", ";
+                samples += std::to_string(id);
+                ++shown;
+            }
+        }
+
+        TC_LOG_ERROR("sql.sql", "{}: {} occurrence(s) over {} distinct id(s), skipped (sample ids: {})", family, occurrences, Counts.size(), samples);
+        Counts.clear();
+    }
+};
+}
 
 // some type definitions
 // no use putting them in the header file, they're only used in this .cpp
@@ -64,6 +102,7 @@ void LoadSkillPerfectItemTable()
     }
 
     uint32 count = 0;
+    DberrorsFamilyAggregate nonExistingSpellIds;
 
     do /* fetch data and run sanity checks */
     {
@@ -73,7 +112,8 @@ void LoadSkillPerfectItemTable()
 
         if (!sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE))
         {
-            TC_LOG_ERROR("sql.sql", "Skill perfection data for spell {} has a non-existing spell id in the `skill_perfect_item_template`!", spellId);
+            TC_LOG_DEBUG("sql.sql", "Skill perfection data for spell {} has a non-existing spell id in the `skill_perfect_item_template`!", spellId);
+            nonExistingSpellIds.Add(spellId);
             continue;
         }
 
@@ -107,6 +147,8 @@ void LoadSkillPerfectItemTable()
         ++count;
     }
     while (result->NextRow());
+
+    nonExistingSpellIds.Flush("Skill perfection data references a non-existing spell id in the `skill_perfect_item_template`");
 
     TC_LOG_INFO("server.loading", ">> Loaded {} spell perfection definitions in {} ms.", count, GetMSTimeDiffToNow(oldMSTime));
 }

@@ -37,6 +37,50 @@
 #include "WaypointDefines.h"
 #include "WaypointManager.h"
 #include <algorithm>
+#include <map>
+#include <set>
+#include <string>
+
+namespace
+{
+// Item 317: DBErrors residual families. The per-entry finding stays at DEBUG (so it is not lost,
+// only filtered by the stock `Logger.sql.sql=5,DBErrors`); LoadSmartAIFromDB flushes one ERROR
+// summary per family with the occurrence count, the distinct affected ids and a few samples.
+struct DberrorsFamilyAggregate
+{
+    std::map<uint32, uint32> Counts; // affected id -> occurrences
+
+    void Add(uint32 id) { ++Counts[id]; }
+    void Clear() { Counts.clear(); }
+
+    void Flush(char const* family)
+    {
+        if (Counts.empty())
+            return;
+
+        uint64 occurrences = 0;
+        std::string samples;
+        std::size_t shown = 0;
+        for (auto const& [id, count] : Counts)
+        {
+            occurrences += count;
+            if (shown < 5)
+            {
+                if (shown)
+                    samples += ", ";
+                samples += std::to_string(id);
+                ++shown;
+            }
+        }
+
+        TC_LOG_ERROR("sql.sql", "{}: {} occurrence(s) over {} distinct id(s), skipped (sample ids: {})", family, occurrences, Counts.size(), samples);
+        Counts.clear();
+    }
+};
+
+DberrorsFamilyAggregate g_smartAiMissingSpellRefs;
+DberrorsFamilyAggregate g_smartAiNotUsingSmartAI;
+}
 
 #define TC_SAI_IS_BOOLEAN_VALID(e, value) \
 { \
@@ -62,6 +106,9 @@ void SmartAIMgr::LoadSmartAIFromDB()
     LoadHelperStores();
 
     uint32 oldMSTime = getMSTime();
+
+    g_smartAiMissingSpellRefs.Clear();
+    g_smartAiNotUsingSmartAI.Clear();
 
     for (SmartAIEventMap& eventmap : mEventMap)
         eventmap.clear();  //Drop Existing SmartAI List
@@ -111,7 +158,8 @@ void SmartAIMgr::LoadSmartAIFromDB()
 
                     if (creatureInfo->AIName != "SmartAI")
                     {
-                        TC_LOG_ERROR("sql.sql", "SmartAIMgr::LoadSmartAIFromDB: Creature entry ({}) is not using SmartAI, skipped loading.", uint32(temp.entryOrGuid));
+                        TC_LOG_DEBUG("sql.sql", "SmartAIMgr::LoadSmartAIFromDB: Creature entry ({}) is not using SmartAI, skipped loading.", uint32(temp.entryOrGuid));
+                        g_smartAiNotUsingSmartAI.Add(uint32(temp.entryOrGuid));
                         continue;
                     }
                     break;
@@ -402,6 +450,9 @@ void SmartAIMgr::LoadSmartAIFromDB()
         }
     }
 
+    g_smartAiMissingSpellRefs.Flush("SmartAIMgr: entries using a non-existent Spell entry");
+    g_smartAiNotUsingSmartAI.Flush("SmartAIMgr::LoadSmartAIFromDB: creature entries that are not using SmartAI");
+
     TC_LOG_INFO("server.loading", ">> Loaded {} SmartAI scripts in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 
     UnLoadHelperStores();
@@ -691,7 +742,8 @@ bool SmartAIMgr::IsSpellValid(SmartScriptHolder const& e, uint32 entry)
 {
     if (!sSpellMgr->GetSpellInfo(entry, DIFFICULTY_NONE))
     {
-        TC_LOG_ERROR("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), entry);
+        TC_LOG_DEBUG("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), entry);
+        g_smartAiMissingSpellRefs.Add(entry);
         return false;
     }
     return true;
@@ -1243,7 +1295,8 @@ bool SmartAIMgr::IsEventValid(SmartScriptHolder& e)
                     SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(e.event.spellHit.spell, DIFFICULTY_NONE);
                     if (!spellInfo)
                     {
-                        TC_LOG_ERROR("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), e.event.spellHit.spell);
+                        TC_LOG_DEBUG("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), e.event.spellHit.spell);
+                        g_smartAiMissingSpellRefs.Add(e.event.spellHit.spell);
                         return false;
                     }
                     if (e.event.spellHit.school && (e.event.spellHit.school & spellInfo->SchoolMask) != spellInfo->SchoolMask)
@@ -1321,7 +1374,8 @@ bool SmartAIMgr::IsEventValid(SmartScriptHolder& e)
             case SMART_EVENT_VICTIM_CASTING:
                 if (e.event.targetCasting.spellId > 0 && !sSpellMgr->GetSpellInfo(e.event.targetCasting.spellId, DIFFICULTY_NONE))
                 {
-                    TC_LOG_ERROR("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), e.event.spellHit.spell);
+                    TC_LOG_DEBUG("sql.sql", "SmartAIMgr: Entry {} SourceType {} Event {} Action {} uses non-existent Spell entry {}, skipped.", e.entryOrGuid, e.GetScriptType(), e.event_id, e.GetActionType(), e.event.spellHit.spell);
+                    g_smartAiMissingSpellRefs.Add(e.event.spellHit.spell);
                     return false;
                 }
 

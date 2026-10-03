@@ -458,6 +458,8 @@ void PoolMgr::LoadFromDB()
         else
         {
             uint32 count = 0;
+            uint32 missingTemplateRefs = 0;
+            std::set<uint32> missingTemplatePoolIds;
             do
             {
                 Field* fields = result->Fetch();
@@ -475,7 +477,9 @@ void PoolMgr::LoadFromDB()
                 auto it = mPoolTemplate.find(pool_id);
                 if (it == mPoolTemplate.end())
                 {
-                    TC_LOG_ERROR("sql.sql", "`pool_creature` pool id ({}) is not in `pool_template`, skipped.", pool_id);
+                    TC_LOG_DEBUG("sql.sql", "`pool_creature` pool id ({}) is not in `pool_template`, skipped.", pool_id);
+                    ++missingTemplateRefs;
+                    missingTemplatePoolIds.insert(pool_id);
                     continue;
                 }
                 if (chance < 0 || chance > 100)
@@ -503,6 +507,22 @@ void PoolMgr::LoadFromDB()
                 ++count;
             }
             while (result->NextRow());
+
+            if (missingTemplateRefs)
+            {
+                std::string sampleIds;
+                std::size_t shown = 0;
+                for (uint32 poolId : missingTemplatePoolIds)
+                {
+                    if (shown == 5)
+                        break;
+                    if (shown)
+                        sampleIds += ", ";
+                    sampleIds += std::to_string(poolId);
+                    ++shown;
+                }
+                TC_LOG_ERROR("sql.sql", "`pool_creature` references {} occurrence(s) over {} distinct pool id(s) not in `pool_template`, skipped (sample ids: {})", missingTemplateRefs, missingTemplatePoolIds.size(), sampleIds);
+            }
 
             TC_LOG_INFO("server.loading", ">> Loaded {} creatures in pools in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
         }
@@ -678,14 +698,34 @@ void PoolMgr::LoadFromDB()
         }
     }
 
-    for (auto const& [poolId, templateData] : mPoolTemplate)
     {
-        if (IsEmpty(poolId))
+        std::set<uint32> emptyPoolIds;
+        for (auto const& [poolId, templateData] : mPoolTemplate)
         {
-            TC_LOG_ERROR("sql.sql", "Pool Id {} is empty (has no creatures and no gameobects and either no child pools or child pools are all empty. The pool will not be spawned", poolId);
-            continue;
+            if (IsEmpty(poolId))
+            {
+                TC_LOG_DEBUG("sql.sql", "Pool Id {} is empty (has no creatures and no gameobects and either no child pools or child pools are all empty. The pool will not be spawned", poolId);
+                emptyPoolIds.insert(poolId);
+                continue;
+            }
+            ASSERT(templateData.MapId != -1);
         }
-        ASSERT(templateData.MapId != -1);
+
+        if (!emptyPoolIds.empty())
+        {
+            std::string sampleIds;
+            std::size_t shown = 0;
+            for (uint32 poolId : emptyPoolIds)
+            {
+                if (shown == 5)
+                    break;
+                if (shown)
+                    sampleIds += ", ";
+                sampleIds += std::to_string(poolId);
+                ++shown;
+            }
+            TC_LOG_ERROR("sql.sql", "{} empty pool(s) are empty (has no creatures and no gameobects and either no child pools or child pools are all empty), they will not be spawned (sample ids: {})", emptyPoolIds.size(), sampleIds);
+        }
     }
 
     // The initialize method will spawn all pools not in an event and not in another pool, this is why there is 2 left joins with 2 null checks
