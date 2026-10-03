@@ -1549,7 +1549,6 @@ void SpellMgr::LoadSpellProcs()
     DberrorsFamilyAggregate spellTypeMaskUnused;
     DberrorsFamilyAggregate spellPhaseMaskUnused;
     DberrorsFamilyAggregate hitMaskUnused;
-    DberrorsFamilyAggregate nonProcAuraSpells;
     DberrorsFamilyAggregate infiniteProcLoopSpells;
     if (result)
     {
@@ -1864,9 +1863,8 @@ void SpellMgr::LoadSpellProcs()
             {
                 if (spellEffectInfo.IsAura())
                 {
-                    TC_LOG_DEBUG("sql.sql", "Spell Id {} has DBC ProcFlags 0x{:X} 0x{:X}, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.",
+                    TC_LOG_ERROR("sql.sql", "Spell Id {} has DBC ProcFlags 0x{:X} 0x{:X}, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.",
                         spellInfo.Id, uint32(spellInfo.ProcFlags[0]), uint32(spellInfo.ProcFlags[1]));
-                    nonProcAuraSpells.Add(spellInfo.Id);
                     break;
                 }
             }
@@ -1966,7 +1964,6 @@ void SpellMgr::LoadSpellProcs()
     spellTypeMaskUnused.Flush("The `spell_proc` table entry has `SpellTypeMask` value defined, but it will not be used for the defined `ProcFlags` value");
     spellPhaseMaskUnused.Flush("The `spell_proc` table entry has a `SpellPhaseMask` value defined, but it will not be used for the defined `ProcFlags` value");
     hitMaskUnused.Flush("The `spell_proc` table entry has `HitMask` value defined, but it will not be used for defined `ProcFlags` and `SpellPhaseMask` values");
-    nonProcAuraSpells.Flush("Spell has DBC ProcFlags, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly");
     infiniteProcLoopSpells.Flush("Spell has SPELL_ATTR3_CAN_PROC_FROM_PROCS attribute and no restriction on what spells can cause it to proc and no cooldown; proc data was not generated and `spell_proc` data is required");
 
     TC_LOG_INFO("server.loading", ">> Generated spell proc data for {} spells in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
