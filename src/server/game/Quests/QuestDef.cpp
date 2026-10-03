@@ -22,6 +22,7 @@
 #include "GameTables.h"
 #include "Log.h"
 #include "ObjectMgr.h"
+#include "SqlErrorAggregator.h"
 #include "Player.h"
 #include "QueryResult.h"
 #include "QueryResultStructured.h"
@@ -229,7 +230,7 @@ void Quest::LoadQuestOfferReward(Field* fields)
     {
         if (!sEmotesStore.LookupEntry(fields[1 + i].GetUInt16()))
         {
-            TC_LOG_ERROR("sql.sql", "Table `quest_offer_reward` has non-existing Emote{} ({}) set for quest {}. Skipped.", 1+i, fields[1+i].GetUInt16(), fields[0].GetUInt32());
+            TC_LOG_ERROR_AGG("quest_offer_reward", "Table `quest_offer_reward` has non-existing Emote{} ({}) set for quest {}. Skipped.", 1+i, fields[1+i].GetUInt16(), fields[0].GetUInt32());
             continue;
         }
 
