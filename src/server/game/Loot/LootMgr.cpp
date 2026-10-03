@@ -238,7 +238,37 @@ void LootStore::ReportUnusedIds(LootIdSet const& lootIdSet) const
 
 void LootStore::ReportNonExistingId(uint32 lootId, char const* ownerType, uint32 ownerId) const
 {
-    TC_LOG_ERROR("sql.sql", "Table '{}' Entry {} does not exist but it is used by {} {}", GetName(), lootId, ownerType, ownerId);
+    // The raw finding stays in Server.log at debug level so existing greps still match it.
+    TC_LOG_DEBUG("sql.sql", "Table '{}' Entry {} does not exist but it is used by {} {}", GetName(), lootId, ownerType, ownerId);
+
+    // Aggregate per owner type; the single summary is emitted once by ReportNonExistingIdsSummary().
+    NonExistingIdRefs& refs = m_nonExistingIdRefs[ownerType];
+    ++refs.Count;
+    refs.LootIds.insert(lootId);
+}
+
+void LootStore::ReportNonExistingIdsSummary() const
+{
+    static constexpr std::size_t MaxSampleIds = 5;
+
+    for (auto const& [ownerType, refs] : m_nonExistingIdRefs)
+    {
+        std::string sampleIds;
+        std::size_t shown = 0;
+        for (uint32 lootId : refs.LootIds)
+        {
+            if (shown == MaxSampleIds)
+                break;
+            if (shown)
+                sampleIds += ", ";
+            sampleIds += std::to_string(lootId);
+            ++shown;
+        }
+
+        TC_LOG_ERROR("sql.sql", "Table '{}': {} reference(s) by {} to {} distinct loot id(s) that do not exist (sample ids: {})", GetName(), refs.Count, ownerType, refs.LootIds.size(), sampleIds);
+    }
+
+    m_nonExistingIdRefs.clear();
 }
 
 //
@@ -1472,4 +1502,18 @@ void LoadLootTables()
     LoadLootTemplates_Spell();
 
     LoadLootTemplates_Reference();
+
+    // Flush the aggregated "does not exist" reports once, after every loader above has run.
+    LootTemplates_Creature.ReportNonExistingIdsSummary();
+    LootTemplates_Disenchant.ReportNonExistingIdsSummary();
+    LootTemplates_Fishing.ReportNonExistingIdsSummary();
+    LootTemplates_Gameobject.ReportNonExistingIdsSummary();
+    LootTemplates_Item.ReportNonExistingIdsSummary();
+    LootTemplates_Mail.ReportNonExistingIdsSummary();
+    LootTemplates_Milling.ReportNonExistingIdsSummary();
+    LootTemplates_Pickpocketing.ReportNonExistingIdsSummary();
+    LootTemplates_Prospecting.ReportNonExistingIdsSummary();
+    LootTemplates_Reference.ReportNonExistingIdsSummary();
+    LootTemplates_Skinning.ReportNonExistingIdsSummary();
+    LootTemplates_Spell.ReportNonExistingIdsSummary();
 }

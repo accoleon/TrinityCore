@@ -21,8 +21,10 @@
 #include "Define.h"
 #include "ConditionMgr.h"
 #include "ObjectGuid.h"
+#include <map>
 #include <memory>
 #include <set>
+#include <string>
 #include <unordered_map>
 #include <vector>
 
@@ -88,6 +90,7 @@ class TC_GAME_API LootStore
         void CheckLootRefs(LootIdSet* ref_set = nullptr) const; // check existence reference and remove it from ref_set
         void ReportUnusedIds(LootIdSet const& lootIdSet) const;
         void ReportNonExistingId(uint32 lootId, char const* ownerType, uint32 ownerId) const;
+        void ReportNonExistingIdsSummary() const;
 
         bool HaveLootFor(uint32 loot_id) const { return m_LootTemplates.contains(loot_id); }
         bool HaveQuestLootFor(uint32 loot_id) const;
@@ -103,10 +106,19 @@ class TC_GAME_API LootStore
         uint32 LoadLootTable();
         void Clear();
     private:
+        struct NonExistingIdRefs
+        {
+            uint32 Count = 0;                              // number of owner references to missing ids
+            LootIdSet LootIds;                             // distinct loot ids that are missing
+        };
+
         LootTemplateMap m_LootTemplates;
         char const* m_name;
         char const* m_entryName;
         bool m_ratesAllowed;
+        // Findings are accumulated during the (single-threaded) startup loaders and flushed once
+        // by ReportNonExistingIdsSummary(); mutable so the const per-id call sites can record them.
+        mutable std::map<std::string, NonExistingIdRefs> m_nonExistingIdRefs;
 };
 
 class TC_GAME_API LootTemplate
