@@ -565,12 +565,16 @@ void ObjectMgr::CheckCreatureTemplateGossip(CreatureTemplate const& cInfo)
     // and the reload path runs while the whole world is already up.
     if (!cInfo.GossipMenuIds.empty() && !(cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP))
         TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo.Entry);
-    else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP)
+    else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag == UNIT_NPC_FLAG_GOSSIP)
     {
-        // A menu-less questgiver is correct, not a defect: the quest window is built from the
-        // creature_queststarter/creature_questender relations and never from gossip_menu
-        // (Player::PrepareQuestMenu, Player.cpp:14353, and HandleQuestgiverHelloOpcode). Only a
-        // template with no such relation can open nothing but the empty gossip frame.
+        // Only a template whose sole npcflag is GOSSIP can open nothing at all. The gossip frame is
+        // built solely from the resolved menu (Player::PrepareGossipMenu, Player.cpp:13905-13998) and,
+        // for a questgiver, the quest relations (Player.cpp:13910-13911 -> PrepareQuestMenu,
+        // Player.cpp:14353; the other entry point, HandleQuestgiverHelloOpcode, never reads
+        // gossip_menu). Every other bit (vendor, trainer, banker, auctioneer, ...) drives its own
+        // interaction entry point and never reads gossip_menu. So a menu-less questgiver is correct,
+        // and so is a menu-less template that carries any other bit - neither opens the empty frame
+        // this check exists to catch.
         QuestRelationResult questStarters = GetCreatureQuestRelations(cInfo.Entry);
         QuestRelationResult questEnder    = GetCreatureQuestInvolvedRelations(cInfo.Entry);
         if (questStarters.begin() == questStarters.end() && questEnder.begin() == questEnder.end())
