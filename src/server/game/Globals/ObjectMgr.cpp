@@ -503,43 +503,58 @@ void ObjectMgr::LoadCreatureTemplateGossip()
     //                                               0           1
     QueryResult result = WorldDatabase.Query("SELECT CreatureID, MenuID FROM creature_template_gossip");
 
+    uint32 count = 0;
+
     if (!result)
     {
         TC_LOG_INFO("server.loading", ">> Loaded 0 creature template gossip definitions. DB table `creature_template_gossip` is empty.");
-        return;
+    }
+    else
+    {
+        do
+        {
+            Field* fields = result->Fetch();
+
+            uint32 creatureID = fields[0].GetUInt32();
+            uint32 menuID = fields[1].GetUInt32();
+
+            CreatureTemplateContainer::iterator itr = _creatureTemplateStore.find(creatureID);
+            if (itr == _creatureTemplateStore.end())
+            {
+                TC_LOG_ERROR_AGG("creature_template_gossip", "creature_template_gossip has gossip definitions for creature {} but this creature doesn't exist", creatureID);
+                continue;
+            }
+
+            GossipMenusMapBounds menuBounds = sObjectMgr->GetGossipMenusMapBounds(menuID);
+            if (menuBounds.first == menuBounds.second)
+            {
+                TC_LOG_ERROR_AGG("creature_template_gossip", "creature_template_gossip has gossip definitions for menu id {} but this menu doesn't exist", menuID);
+                continue;
+            }
+
+            CreatureTemplate& creatureTemplate = itr->second;
+            creatureTemplate.GossipMenuIds.push_back(menuID);
+
+            ++count;
+
+        } while (result->NextRow());
+
+        TC_LOG_INFO("server.loading", ">> Loaded {} creature template gossip menus in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
     }
 
-    uint32 count = 0;
-
-    do
+    // This gossip menu/flag pairing can only be validated here: LoadCreatureTemplates runs
+    // CheckCreatureTemplate (see World.cpp) before creature_template_gossip is read, so
+    // GossipMenuIds is still empty at that point and the check would false-positive. Every row
+    // has now been assigned, so run it once over all templates.
+    for (auto const& itr : _creatureTemplateStore)
     {
-        Field* fields = result->Fetch();
+        CreatureTemplate const& cInfo = itr.second;
 
-        uint32 creatureID = fields[0].GetUInt32();
-        uint32 menuID = fields[1].GetUInt32();
-
-        CreatureTemplateContainer::iterator itr = _creatureTemplateStore.find(creatureID);
-        if (itr == _creatureTemplateStore.end())
-        {
-            TC_LOG_ERROR_AGG("creature_template_gossip", "creature_template_gossip has gossip definitions for creature {} but this creature doesn't exist", creatureID);
-            continue;
-        }
-
-        GossipMenusMapBounds menuBounds = sObjectMgr->GetGossipMenusMapBounds(menuID);
-        if (menuBounds.first == menuBounds.second)
-        {
-            TC_LOG_ERROR_AGG("creature_template_gossip", "creature_template_gossip has gossip definitions for menu id {} but this menu doesn't exist", menuID);
-            continue;
-        }
-
-        CreatureTemplate& creatureTemplate = itr->second;
-        creatureTemplate.GossipMenuIds.push_back(menuID);
-
-        ++count;
-
-    } while (result->NextRow());
-
-    TC_LOG_INFO("server.loading", ">> Loaded {} creature template gossip menus in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
+        if (!cInfo.GossipMenuIds.empty() && !(cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP))
+            TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo.Entry);
+        else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP)
+            TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo.Entry);
+    }
 }
 
 void ObjectMgr::LoadCreatureTemplateResistances()
@@ -1189,11 +1204,6 @@ void ObjectMgr::CheckCreatureTemplate(CreatureTemplate const* cInfo)
         TC_LOG_ERROR("sql.sql", "Table `creature_template` lists creature (Entry: {}) with disallowed `unit_flags3` {}, removing incorrect flag.", cInfo->Entry, disallowedUnitFlags3);
         const_cast<CreatureTemplate*>(cInfo)->unit_flags3 &= UNIT_FLAG3_ALLOWED;
     }
-
-    if (!cInfo->GossipMenuIds.empty() && !(cInfo->npcflag & UNIT_NPC_FLAG_GOSSIP))
-        TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo->Entry);
-    else if (cInfo->GossipMenuIds.empty() && cInfo->npcflag & UNIT_NPC_FLAG_GOSSIP)
-        TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo->Entry);
 
     if (cInfo->VignetteID && !sVignetteStore.HasRecord(cInfo->VignetteID))
     {
