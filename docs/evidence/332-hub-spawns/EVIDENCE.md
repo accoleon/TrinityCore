@@ -326,10 +326,11 @@ No z was guessed and none written; for these 16 the topmost-surface z stands unv
 * **Bazaar vendor / Royal Exchange auctioneer / another district — not taken** (same blocker + cap).
   `DBErrors.log`: no line names `118002*`, `silvermoon_hub`, or any of the 18 entries.
 
-### 9.7 Migration unchanged, and the phase measurement
+### 9.7 Migration state at the time of the floor probe, and the phase measurement
 
-`sql/updates/world/master/2026_10_02_05_world_silvermoon_hub_spawns.sql` is byte-identical to
-`slice/332-hub-spawns`; `world.updates` reads back
+`sql/updates/world/master/2026_10_02_05_world_silvermoon_hub_spawns.sql` **was** byte-identical to
+`slice/332-hub-spawns` while the floor probe ran — the positions it carries are untouched; the phasing
+change is §9.8 below. `world.updates` read back
 `EA021A14532B83B6A2EEC96324E84F3E5CE319F3 … RELEASED` in this slice. 239630 keeps the owner's `.gps`
 (8459.59, -4912.53, 53.474922, o 1.630142, areaId 16645), re-measured to 0.0001 yd. Correcting a z on this
 evidence would have been a guess, so nothing was edited.
@@ -341,3 +342,43 @@ at the Sanctum of Light)`, i.e. the zone-wide `phase_area 15969 → 27428`. Whet
 16079 before the cap); the 16079 row's conditions are `47 88719 64 1` (quest **not** rewarded) plus
 `47 26965 64 1`. The stefalwow sniff carries **no** Silvermoon `creature` rows (0 rows with zone 15969 in
 its three `creature` inserts), so there is no retail phase authority to quote — PhaseIds left untouched.
+
+### 9.8 Owner decision applied: `PhaseId 0` for every hub spawn (2026-10-03)
+
+Owner, verbatim: *"Plain phase (PhaseId 0) - visible in both quest states"*. The 8 rows that carried
+`PhaseId 27731` (11800202/11800203/11800204 Auctioneer Vynna/Jenath/Feynna, 11800208 Skymaster Skyles,
+11800209 Ceera, 11800210 Magistrix Narinth, 11800213 General Amias Bellamy, 11800214 Sin'dorei Fruit
+Vendor) are now `0`; the other 9 were already `0`; **235787 (Sanctum Lor'themar) keeps `27428`**,
+mirroring shipped row 11000754. Reason: `phase_area` puts a player in `27731` only while quest **88719 is
+NOT rewarded** (and only inside area 16079), so a post-quest character — the owner's case — sits in the
+plain set and `PhaseShift::CanSee` intersects phase sets, hiding a 27731-only creature from it.
+The measurement from §9.7 is the confirming evidence, not a gate. The shipped scene actors (Turalyon,
+Lor'themar, the Generic Bunny) stay `27731`.
+
+Re-applied through the **real updater** (`wow_stack op=build sqlOnly=true` → worldserver restart, `sql/`
+is the container's read-only mount): the edited file is re-applied at boot and its hash changed —
+
+```
+before: EA021A14532B83B6A2EEC96324E84F3E5CE319F3  RELEASED
+after : 2A66047193024D9C4D42C7B0D1577A7B1E6CCB03  RELEASED
+```
+
+read back from `world.creature`: all 17 non-Sanctum guids `PhaseId 0` (11800200…11800216), 11800217
+`27428`; `wow_sql_migration check --tree stacks/active/hub-probe/tree` → `verdict: ok` before the apply.
+
+*Cleanliness note for the integrator:* this file's head comment still reads "Phasing mirrors the shipped
+zone-15969 siblings … 27731" (stale — the rows below it are `0`), and a duplicate of the new phasing note
+sits at the tail. Both are comment-only; the patch tool cannot delete a line that itself begins with
+`--` (the `---` deletion marker collides with the diff header), so the fix is a manual two-line edit. The
+SQL is unaffected.
+
+### 9.9 Jovia's vendor list: owner-supplied second source (2026-10-03)
+
+The owner pasted wowhead's Sells table for `npc=239630` verbatim: items **260254-260264** — Kale'thas
+Sunsalad, Managi Roll, Luxurious Omelette, Ghostlands Pepper, Purified Cordial, Everspring Water,
+Springrunner Sparkling, Bloom Nectar, Fairbreeze Feast, Silvermoon Soiree Spread, Quel'Danas Rations;
+stack 5, level 80-90, "Food or Drink", 3g50s-4g50s. That is **exactly** the 11 rows this migration
+authored from the build-66263 sniff (§3.4 / §5), ids and order both: 260254, 260255, 260258, 260259,
+260256, 260257, 260260, 260261, 260262, 260263, 260264 — so the retail list and the sniff now corroborate
+each other on an independent, owner-supplied source. (The wowhead page is JS-rendered and cannot be read
+from this host; the paste is the owner's own reading of it.)
