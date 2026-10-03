@@ -11,11 +11,14 @@
 -- third-party-cores/stefalwow/sql/custom/world/Misc/2026_06_26_01_custom_sniffs.sql (build 66263).
 -- Vendor stocks: 239630 mined there and corroborated by the owner's wowhead Sells paste; 247804
 -- (Innkeeper Delaniel) = the same 11 items (wowhead live); 264056 = 12 decor items (wowhead live).
+-- 235787 (Lor'themar Theron at the Sanctum of Light, 16333) is NOT spawned here: the shipped TDB row
+-- 11000754 already places him there (same area/phase and guid 11000754), so a second row would show two
+-- Lor'themars.  Only the gossip rows below are authored for him; they key on the template.
 
 -- ---------------------------------------------------------------------------------------------
 -- 1. Spawns (custom guid range 11xxxxxx; free from 11800200 upward)
 -- ---------------------------------------------------------------------------------------------
-DELETE FROM `creature` WHERE `guid` BETWEEN 11800200 AND 11800217;
+DELETE FROM `creature` WHERE `guid` BETWEEN 11800200 AND 11800216;
 INSERT INTO `creature`
 (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`VerifiedBuild`) VALUES
 (11800200,239630,0,15969,16645,'0',0,0,0,-1,0,0,8459.59,-4912.53,53.474922,1.630142,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Innkeeper Jovia (owner .gps)
@@ -34,8 +37,7 @@ INSERT INTO `creature`
 (11800213,248629,0,15969,16079,'0',0,0,0,-1,0,0,8594.29,-4615.07,18.751549,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- General Amias Bellamy (ground-level pin)
 (11800214,249174,0,15969,16079,'0',0,0,0,-1,0,0,8657.90,-4654.35,18.752056,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Sin'dorei Fruit Vendor
 (11800215,251062,0,15969,16088,'0',0,0,0,-1,0,0,8268.76,-4182.90,44.1,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Rugged Stablehand (mid pin; z 44.1 = console ResolveGroundHeight)
-(11800216,264056,0,15969,16088,'0',0,0,0,-1,0,0,8339.86,-4216.58,61.41779,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Disguised Decor Duel Vendor
-(11800217,235787,0,15969,16333,'0',0,27428,0,-1,0,0,8452.11,-4609.45,48.25809,0,120,0,0,0,NULL,NULL,NULL,NULL,66198); -- Lor'themar Theron (Sanctum variant)
+(11800216,264056,0,15969,16088,'0',0,0,0,-1,0,0,8339.86,-4216.58,61.41779,0,120,0,0,0,NULL,NULL,NULL,NULL,66198); -- Disguised Decor Duel Vendor
 
 -- ---------------------------------------------------------------------------------------------
 -- 2. creature_template: npcflag by role (enum names in the evidence table) + missing subnames
@@ -51,6 +53,7 @@ UPDATE `creature_template` SET `npcflag`=1       WHERE `entry` IN (239673,261304
 UPDATE `creature_template` SET `npcflag`=1       WHERE `entry`=240936;  -- GOSSIP (Guard Captain Goldblade)
 UPDATE `creature_template` SET `npcflag`=1       WHERE `entry`=248629;  -- GOSSIP (General Amias Bellamy)
 UPDATE `creature_template` SET `npcflag`=4194304 WHERE `entry`=251062;  -- STABLEMASTER (Rugged Stablehand)
+UPDATE `creature_template` SET `npcflag`=129     WHERE `entry`=264056;  -- GOSSIP|VENDOR (Disguised Decor Duel Vendor; 12-item decor list below)
 UPDATE `creature_template` SET `subname`='Stable Master' WHERE `entry`=251062 AND `subname` IS NULL;
 
 -- ---------------------------------------------------------------------------------------------
@@ -132,3 +135,26 @@ INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`
 (247804,9,260262,0,0,1,0,0,66263),  -- Fairbreeze Feast
 (247804,10,260263,0,0,1,0,0,66263), -- Silvermoon Soiree Spread
 (247804,11,260264,0,0,1,0,0,66263); -- Quel'Danas Rations
+
+DELETE FROM `npc_vendor` WHERE `entry`=264056;
+INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`,`PlayerConditionID`,`IgnoreFiltering`,`VerifiedBuild`) VALUES
+(264056,1,268457,0,0,1,0,0,66198),
+(264056,2,269613,0,0,1,0,0,66198),
+(264056,3,269614,0,0,1,0,0,66198),
+(264056,4,269636,0,0,1,0,0,66198),
+(264056,5,269641,0,0,1,0,0,66198),
+(264056,6,271162,0,0,1,0,0,66198),
+(264056,7,272441,0,0,1,0,0,66198),
+(264056,8,272442,0,0,1,0,0,66198),
+(264056,9,272443,0,0,1,0,0,66198),
+(264056,10,272444,0,0,1,0,0,66198),
+(264056,11,272445,0,0,1,0,0,66198),
+(264056,12,272446,0,0,1,0,0,66198);
+-- Disguised Decor Duel Vendor: 12 decor items (wowhead live, Source = the NPC, Decor).  These items
+-- carry BuyPrice 0 in the client DB2 and npc_vendor has no price column, so they sell at the item's own
+-- BuyPrice = 0 (free); the retail cost is a currency/gold this schema cannot express.  No ExtendedCost
+-- is invented.
+-- 4. npc_vendor - Innkeeper Jovia (owner-supplied reference: wowhead npc=239630; list from the
+--    build-66263 sniff, corroborated by the owner's wowhead Sells paste), Innkeeper Delaniel
+--    (wowhead live: the same 11 items, same slots/prices) and the Disguised Decor Duel Vendor
+--    (wowhead live: 12 decor items).
