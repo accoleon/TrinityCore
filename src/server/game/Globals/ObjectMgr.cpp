@@ -81,6 +81,18 @@
 #include <limits>
 #include <numeric>
 
+// FileDataIDs that the client treats as invisible stalker models
+static constexpr uint32 TriggerCreatureModelFileIDs[5] = { 124640, 124641, 124642, 343863, 439302 };
+
+static bool IsTriggerCreatureModelFileID(uint32 fileDataID)
+{
+    for (uint32 triggerFileDataID : TriggerCreatureModelFileIDs)
+        if (fileDataID == triggerFileDataID)
+            return true;
+
+    return false;
+}
+
 ScriptMapMap sEventScripts;
 
 std::string GetScriptsTableNameByType(ScriptsType type)
@@ -656,9 +668,31 @@ void ObjectMgr::LoadCreatureTemplateModels()
             continue;
         }
 
-        CreatureModelInfo const* modelInfo = GetCreatureModelInfo(creatureDisplayId);
-        if (!modelInfo)
-            TC_LOG_ERROR("sql.sql", "No model data exist for `CreatureDisplayID` = {} listed by creature (Entry: {}).", creatureDisplayId, creatureId);
+        if (!GetCreatureModelInfo(creatureDisplayId))
+        {
+            // The client no longer ships CreatureModelInfo; synthesize a fallback from DB2 rather than
+            // logging one error per (creature, display) pair.
+            CreatureModelInfo& modelInfo = _creatureModelStore[creatureDisplayId];
+
+            modelInfo.bounding_radius        = DEFAULT_PLAYER_BOUNDING_RADIUS;
+            modelInfo.combat_reach           = DEFAULT_PLAYER_COMBAT_REACH;
+            modelInfo.gender                 = displayEntry->Gender;
+            modelInfo.displayId_other_gender = 0;
+            modelInfo.is_trigger             = false;
+
+            if (modelInfo.gender == GENDER_UNKNOWN)
+                modelInfo.gender = GENDER_MALE;
+
+            if (CreatureModelDataEntry const* modelData = sCreatureModelDataStore.LookupEntry(displayEntry->ModelID))
+            {
+                modelInfo.bounding_radius = modelData->CollisionWidth / 2.0f;
+                modelInfo.is_trigger = IsTriggerCreatureModelFileID(modelData->FileDataID);
+            }
+
+            // Logged on `server.loading` (Info) rather than `sql.sql`: the repo's Logger.sql.sql is Error-only, so an
+            // INFO line there is dropped and the synthesis would be unauditable.
+            TC_LOG_INFO("server.loading", "No `creature_model_info` row for `CreatureDisplayID` = {} (creature Entry: {}). Synthesized fallback from client DB2: BoundingRadius {}, CombatReach {}, trigger {}.", creatureDisplayId, creatureId, modelInfo.bounding_radius, modelInfo.combat_reach, modelInfo.is_trigger);
+        }
 
         if (displayScale <= 0.0f)
             displayScale = 1.0f;
@@ -1714,9 +1748,6 @@ void ObjectMgr::LoadCreatureModelInfo()
     _creatureModelStore.reserve(result->GetRowCount());
     uint32 count = 0;
 
-    // List of model FileDataIDs that the client treats as invisible stalker
-    uint32 trigggerCreatureModelFileID[5] = { 124640, 124641, 124642, 343863, 439302 };
-
     do
     {
         Field* fields = result->Fetch();
@@ -1758,16 +1789,7 @@ void ObjectMgr::LoadCreatureModelInfo()
             modelInfo.combat_reach = DEFAULT_PLAYER_COMBAT_REACH;
 
         if (CreatureModelDataEntry const* modelData = sCreatureModelDataStore.LookupEntry(creatureDisplay->ModelID))
-        {
-            for (uint32 i = 0; i < 5; ++i)
-            {
-                if (modelData->FileDataID == trigggerCreatureModelFileID[i])
-                {
-                    modelInfo.is_trigger = true;
-                    break;
-                }
-            }
-        }
+            modelInfo.is_trigger = IsTriggerCreatureModelFileID(modelData->FileDataID);
 
         ++count;
     }
