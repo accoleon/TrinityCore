@@ -452,3 +452,65 @@ is the source, and the load-time DBErrors delta is the existence check.
   (`AllowableRaces` = all). No guard script (`npc_guard` ScriptName) authored.
 * **249174 Sin'dorei Fruit Vendor:** no stock exists in any source; left inert (`npcflag` 0) - the
   service is answered as absent, not fabricated.
+
+## 11. The input question settled (2026-10-02, slice `hubwalk`, branch `slice/hubwalk`)
+
+### 11.1 Setup, and a trap found first
+
+`client.sh <slice> launch` **does not replace a client that is already running**: after `op=new …
+launch=true` had started one, a later `launch --no-harness` left **two** `Wow.exe` in the container
+(`pgrep -a Wow.exe` -> PIDs 222 and 698). The compositor then showed the *new* client's login form
+while the old one was still in world, so three "arm" shots of a first attempt went into the login
+form's e-mail/password fields (and `Escape` opened the *launcher's* Game Menu) - a null result, not an
+input defect. Recovery that worked: `./client.sh hubwalk restart` (the container restart kills both),
+`launch --no-harness`, then `enter-world`. Two facts for the next run: `enter-world` needed **two**
+Returns (the first is consumed by the login form / character screen: *"Return did not enter the world
+yet - sending it again"*), and `in world: Amelia is online` is a **DB** check that precedes the render -
+a shot right after it shows the loading screen, so wait ~10 s before reading a frame.
+
+Fresh client, **no `Escape` before arm 1**, all five arms run back-to-back (one ~18 s sequence), a `shot`
+1 s after each; the chat frame accumulates, so one frame per arm carries the whole series. The client
+shows its own local time in the chat stamp (`02:43` while the host clock read 19:43).
+
+### 11.2 The five arms, verbatim
+
+| arm | command | chat frame (verbatim lines added by that arm) | committed crop |
+|---|---|---|---|
+| -- | fresh, in world, nothing open | (only the server welcome text) | `probe-b/arm1-type-menu-closed.jpg` (contains arm 1) |
+| 1 | `type "test one"`, nothing open | `02:43 [Amelia] says: test one` | `probe-b/arm1-type-menu-closed.jpg` |
+| 2a | `key Escape` | the **Game Menu** is up (Options / What's New / Edit Mode / Support / Macros / Log Out / Exit Game / Return to Game) | `probe-b/arm2-esc-menu-open.jpg` |
+| 2b | `type "test two"`, menu still open | `02:43 [Amelia] says: test one` + `02:43 [Amelia] says: test two` | `probe-b/arm2-type-lands-with-menu-open.jpg` |
+| 3a | `key Escape` again | menu **closed**, the world is visible again | `probe-b/arm3-esc-menu-closed.jpg` |
+| 3b | `type "test three"` | + `02:43 [Amelia] says: test three` | `probe-b/arm3-chat-test-three.jpg` |
+| 4 | `exec 'keyinject -d 50 -D 60 key k:28 sleep 600 type "test four" sleep 250 key k:28'` | + `02:43 [Amelia] says: test four` | `probe-b/arm4-chat-raw-pacing-test-four.jpg` |
+| 5 | `type "test one"` again (repeat of arm 1) | + `02:43 [Amelia] says: test one` | `probe-b/arm5-chat-repeat-test-one.jpg` |
+
+The arm-5 frame reads, top to bottom:
+
+```
+02:43 [Amelia] says: test one
+02:43 [Amelia] says: test two
+02:43 [Amelia] says: test three
+02:43 [Amelia] says: test four
+02:43 [Amelia] says: test one
+```
+
+### 11.3 Verdict
+
+* **`type` is reliable on a clean UI state** - arms 1, 3b, 5 landed first try, and arm 4 (the same
+  string through raw `keyinject` at `-d 50 -D 60`) landed too, so the failure is not pacing and not the
+  `type` wrapper.
+* **The ESC Game Menu is *not* the blocker** - measured, not inferred: arm 2b's frame shows the menu
+  still up *and* `test two` in the chat at the same time (`probe-b/arm2-type-lands-with-menu-open.jpg`).
+  `Escape` is a plain toggle (arm 2a open, arm 3a closed from the same key), so an odd count leaves it
+  open, but typing still lands while it is open.
+* **The string path is not broken.** Section 10.3's "the open menu swallows typed commands" reading was
+  an *ordering/UI-focus* artifact: the failing state in section 9.3 is one where a **UI panel holds
+  keyboard focus** (the Spellbook, opened by the stray letter of a garbled string); in that state the
+  next `type`'s opening `Return` no longer opens the chat box. That state was **not** reproduced here
+  (our arms 1-5 never opened a panel), so the correct statement is: *a focused UI panel blocks `type`;
+  the ESC Game Menu alone does not*, and the 17-column walk below was run with a shot-verified clear
+  state before each command.
+* Side finding: there is **no `WoWChatLog.txt`** (chat logging off - `logs/` holds 0-byte
+  `General.log`/`Connection.log`), so the file oracle needs `/chatlog` typed first; not needed, the
+  screenshots carry the text.
