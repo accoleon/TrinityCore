@@ -154,3 +154,59 @@ SmartAIMgr: Entry 1046 SourceType 0 Event 3 Action 11 uses non-existent Spell en
   `AreaTrigger.dbc`, quest data classes — all emit from `Globals/ObjectMgr.cpp` -> slice `aggobj`.
 - `conversation_actors` invalid guid, `conversation_line_template` missing template —
   `DataStores/ConversationDataStore.cpp` -> slice `aggobj`.
+
+---
+
+## Revert of family #3 — `Spell Id N has DBC ProcFlags … of non-proc aura type` (2026-10-02)
+
+User decision D4 (verbatim): *"Leave it - client data, changes with the client"* — the
+"log once with a count" option was rejected, so this family stays per-row at ERROR. The
+`TC_LOG_DEBUG` + `DberrorsFamilyAggregate nonProcAuraSpells` accumulator and its `Flush` were
+removed from `Spells/SpellMgr.cpp`; the per-row line at `SpellMgr.cpp:1866` is back to
+`TC_LOG_ERROR` with its text unchanged. The other 12 families are untouched.
+
+### Per-row detail gets a dedicated rotating appender (repo `configs/worldserver.conf`, not committed here)
+
+| conf line | value |
+|---|---|
+| `Appender.SqlDetail` | `2,2,0,/logs/SqlDetail.log,w,10485760` |
+| `Appender.DBErrors` | `2,5,0,/logs/DBErrors.log,w,10485760` (error-only) |
+| `Logger.sql.sql` | `2,DBErrors SqlDetail` |
+
+The slice's own `configs/worldserver.conf` (never committed) carries these; stock config also
+yields the same DBErrors counts (DBErrors is error-only either way).
+
+### A/B before-revert vs after-revert (same tree = `bots` @ `3189db5724`, only the ProcFlags family differs)
+
+Binary A `3189db5724` (ProcFlags aggregated) vs binary B `3189db5724+` (ProcFlags reverted).
+DBErrors.log:
+
+| metric | A (before revert) | B (after revert) | delta |
+|---|---|---|---|
+| total lines | 10,780 | 12,197 | **+1,417** |
+| distinct normalised classes | 663 | 675 | **+12** |
+| ProcFlags family lines / classes | 1 / 1 (summary) | 1,418 / 13 | +1,418 / +12 |
+| summary lines (aggregated families) | 15 | 14 | -1 |
+| classes risen | — | **none** | 0 |
+| classes appeared | — | exactly the 13 ProcFlags per-row classes | +13 |
+| classes gone | — | exactly the 1 ProcFlags summary class | -1 |
+
+`+1,417 = 1,418 per-row lines - 1 removed summary line`; `+12 = 13 per-row classes - 1 summary
+class`. Nothing else moved (`join | awk '$3>$5'` empty; `comm` shows only the ProcFlags shapes).
+
+### Plumbing proof (dedicated `SqlDetail.log`)
+
+- `SqlDetail.log` exists, **41,109 lines**; `DBErrors.log` **12,197 lines**.
+- per-row detail in `SqlDetail.log`, verbatim:
+
+```
+Spell Id 277706 has DBC ProcFlags 0x0 0x4, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.
+Spell Id 278543 has DBC ProcFlags 0x255514 0x0, but it's of non-proc aura type, it probably needs an entry in `spell_proc` table to be handled correctly.
+Pool Id 3522 is empty (has no creatures and no gameobects and either no child pools or child pools are all empty. The pool will not be spawned
+Pool Id 3521 is empty (has no creatures and no gameobects and either no child pools or child pools are all empty. The pool will not be spawned
+SmartAIMgr: Entry 1046 SourceType 0 Event 0 Action 11 uses non-existent Spell entry 15242, skipped.
+SmartAIMgr: Entry 1046 SourceType 0 Event 2 Action 11 uses non-existent Spell entry 14145, skipped.
+```
+
+- `DBErrors.log` per-row lines for the 12 still-aggregated families: **0** (only their summaries).
+- ProcFlags per-row lines in `DBErrors.log`: **1,418** (reverted to ERROR, as required).
