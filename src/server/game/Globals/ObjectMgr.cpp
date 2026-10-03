@@ -558,10 +558,24 @@ void ObjectMgr::CheckCreatureTemplateGossip(CreatureTemplate const& cInfo)
     //  - HandleReloadCreatureTemplateCommand (`reload creature_template`, cs_reload.cpp), where
     //    LoadCreatureTemplate updates the template in place and the retained GossipMenuIds is
     //    judgeable immediately.
+    //
+    // Both callers run after the quest relations are in memory: World.cpp loads them at
+    // `LoadQuestStartersAndEnders()` (World.cpp:1601, -> _creatureQuestRelations /
+    // _creatureQuestInvolvedRelations) well before `LoadCreatureTemplateGossip()` (World.cpp:1835),
+    // and the reload path runs while the whole world is already up.
     if (!cInfo.GossipMenuIds.empty() && !(cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP))
         TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo.Entry);
     else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP)
-        TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo.Entry);
+    {
+        // A menu-less questgiver is correct, not a defect: the quest window is built from the
+        // creature_queststarter/creature_questender relations and never from gossip_menu
+        // (Player::PrepareQuestMenu, Player.cpp:14353, and HandleQuestgiverHelloOpcode). Only a
+        // template with no such relation can open nothing but the empty gossip frame.
+        QuestRelationResult questStarters = GetCreatureQuestRelations(cInfo.Entry);
+        QuestRelationResult questEnder    = GetCreatureQuestInvolvedRelations(cInfo.Entry);
+        if (questStarters.begin() == questStarters.end() && questEnder.begin() == questEnder.end())
+            TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo.Entry);
+    }
 }
 
 void ObjectMgr::LoadCreatureTemplateResistances()
