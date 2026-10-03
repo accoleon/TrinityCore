@@ -454,6 +454,7 @@ public:
             Field* fields = result->Fetch();
             sObjectMgr->LoadCreatureTemplate(fields);
             sObjectMgr->CheckCreatureTemplate(cInfo);
+            sObjectMgr->CheckCreatureTemplateGossip(*cInfo);
         }
 
         sObjectMgr->InitializeQueriesData(QUERY_DATA_CREATURES);
