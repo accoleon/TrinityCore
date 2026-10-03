@@ -17,19 +17,19 @@ INSERT INTO `creature`
 (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`VerifiedBuild`) VALUES
 (11800200,239630,0,15969,16645,'0',0,0,0,-1,0,0,8459.59,-4912.53,53.474922,1.630142,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Innkeeper Jovia (owner .gps)
 (11800201,247804,0,15969,16644,'0',0,0,0,-1,0,0,8609.26,-5215.60,78.15481,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Innkeeper Delaniel
-(11800202,239621,0,15969,16079,'0',0,27731,0,-1,0,0,8351.08,-4766.60,73.08827,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Vynna
-(11800203,239625,0,15969,16079,'0',0,27731,0,-1,0,0,8354.82,-4772.22,72.057625,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Jenath
-(11800204,239628,0,15969,16079,'0',0,27731,0,-1,0,0,8343.60,-4760.99,72.05968,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Feynna
+(11800202,239621,0,15969,16079,'0',0,0,0,-1,0,0,8351.08,-4766.60,73.08827,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Vynna
+(11800203,239625,0,15969,16079,'0',0,0,0,-1,0,0,8354.82,-4772.22,72.057625,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Jenath
+(11800204,239628,0,15969,16079,'0',0,0,0,-1,0,0,8343.60,-4760.99,72.05968,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Feynna
 (11800205,243111,0,15969,16084,'0',0,0,0,-1,0,0,8418.43,-5238.05,64.77604,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Caidori
 (11800206,243113,0,15969,16084,'0',0,0,0,-1,0,0,8418.43,-5226.83,64.77434,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Ithillan
 (11800207,243114,0,15969,16084,'0',0,0,0,-1,0,0,8418.43,-5221.22,64.74633,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Auctioneer Tandron
-(11800208,239639,0,15969,16079,'0',0,27731,0,-1,0,0,8440.88,-4766.60,49.00751,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Skymaster Skyles
-(11800209,239664,0,15969,16079,'0',0,27731,0,-1,0,0,8553.13,-4760.99,90.22427,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Ceera
-(11800210,239673,0,15969,16079,'0',0,27731,0,-1,0,0,8553.13,-4811.50,45.546204,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Magistrix Narinth
+(11800208,239639,0,15969,16079,'0',0,0,0,-1,0,0,8440.88,-4766.60,49.00751,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Skymaster Skyles
+(11800209,239664,0,15969,16079,'0',0,0,0,-1,0,0,8553.13,-4760.99,90.22427,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Ceera
+(11800210,239673,0,15969,16079,'0',0,0,0,-1,0,0,8553.13,-4811.50,45.546204,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Magistrix Narinth
 (11800211,240936,0,15969,15969,'0',0,0,0,-1,0,0,8459.59,-5019.17,66.850464,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Guard Captain Goldblade
 (11800212,261304,0,15969,16082,'0',0,0,0,-1,0,0,8564.36,-4817.12,71.762436,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Archmage Celindra
-(11800213,248629,0,15969,16079,'0',0,27731,0,-1,0,0,8594.29,-4615.07,18.751549,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- General Amias Bellamy (ground-level pin)
-(11800214,249174,0,15969,16079,'0',0,27731,0,-1,0,0,8657.90,-4654.35,18.752056,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Sin'dorei Fruit Vendor
+(11800213,248629,0,15969,16079,'0',0,0,0,-1,0,0,8594.29,-4615.07,18.751549,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- General Amias Bellamy (ground-level pin)
+(11800214,249174,0,15969,16079,'0',0,0,0,-1,0,0,8657.90,-4654.35,18.752056,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Sin'dorei Fruit Vendor
 (11800215,251062,0,15969,16088,'0',0,0,0,-1,0,0,8268.76,-4182.90,44.1,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Rugged Stablehand (mid pin; z 44.1 = console ResolveGroundHeight)
 (11800216,264056,0,15969,16088,'0',0,0,0,-1,0,0,8339.86,-4216.58,61.41779,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Disguised Decor Duel Vendor
 (11800217,235787,0,15969,16333,'0',0,27428,0,-1,0,0,8452.11,-4609.45,48.25809,0,120,0,0,0,NULL,NULL,NULL,NULL,66198); -- Lor'themar Theron (Sanctum variant)
@@ -114,3 +114,12 @@ INSERT INTO `npc_vendor` (`entry`,`slot`,`item`,`maxcount`,`ExtendedCost`,`type`
 (239630,9,260262,0,0,1,0,0,66263),  -- Fairbreeze Feast
 (239630,10,260263,0,0,1,0,0,66263), -- Silvermoon Soiree Spread
 (239630,11,260264,0,0,1,0,0,66263); -- Quel'Danas Rations
+-- Phasing (owner decision 2026-10-03): the hub's service NPCs are in the PLAIN phase (PhaseId 0) so a
+-- post-quest character sees them as well - phase_area puts a player in 27731 only while quest 88719 is
+-- NOT rewarded (and only inside 16079), so a character past that quest is in the plain set.  The shipped
+-- scene rows keep 27731 (they are scene actors); 235787 keeps 27428, mirroring shipped row 11000754.
+-- Phasing (owner decision 2026-10-03): every hub spawn is in the PLAIN phase (PhaseId 0) so a character
+-- past the phased intro sees them too - phase_area puts a player in 27731 only while quest 88719 is NOT
+-- rewarded, and only inside 16079, so a post-quest character is in the plain set (PhaseShift::CanSee
+-- intersects phase sets).  The shipped scene rows keep 27731 (scene actors); 235787 keeps 27428,
+-- mirroring shipped Sanctum row 11000754.
