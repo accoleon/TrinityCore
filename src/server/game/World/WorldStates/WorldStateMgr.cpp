@@ -27,10 +27,46 @@
 #include "Util.h"
 #include "World.h"
 #include "WorldStatePackets.h"
+#include <map>
+#include <string>
 
 namespace
 {
 constexpr int32 WORLDSTATE_ANY_MAP = -1;
+
+// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; LoadFromDB flushes one
+// ERROR summary with the occurrence count, the distinct affected ids and a few samples.
+struct DberrorsFamilyAggregate
+{
+    std::map<uint32, uint32> Counts;
+
+    void Add(uint32 id) { ++Counts[id]; }
+
+    void Flush(char const* family)
+    {
+        if (Counts.empty())
+            return;
+
+        uint64 occurrences = 0;
+        std::string samples;
+        std::size_t shown = 0;
+        for (auto const& [id, count] : Counts)
+        {
+            occurrences += count;
+            if (shown < 5)
+            {
+                if (shown)
+                    samples += ", ";
+                samples += std::to_string(id);
+                ++shown;
+            }
+        }
+
+        TC_LOG_ERROR("sql.sql", "{}: {} occurrence(s) over {} distinct id(s), ignored (sample ids: {})", family, occurrences, Counts.size(), samples);
+        Counts.clear();
+    }
+};
+
 struct Data
 {
     std::unordered_map<int32, WorldStateTemplate> WorldStateTemplates;
@@ -59,6 +95,7 @@ void WorldStateMgr::LoadFromDB()
 
     Data& data = GetData();
 
+    DberrorsFamilyAggregate invalidMapIds;
     do
     {
         Field* fields = result->Fetch();
@@ -81,8 +118,9 @@ void WorldStateMgr::LoadFromDB()
 
             if (!sMapStore.LookupEntry(*mapId) && mapId != WORLDSTATE_ANY_MAP)
             {
-                TC_LOG_ERROR("sql.sql", "Table `world_state` contains a world state {} with invalid MapID ({}), map ignored",
+                TC_LOG_DEBUG("sql.sql", "Table `world_state` contains a world state {} with invalid MapID ({}), map ignored",
                     id, *mapId);
+                invalidMapIds.Add(id);
                 continue;
             }
 
@@ -151,6 +189,8 @@ void WorldStateMgr::LoadFromDB()
             data.RealmWorldStateValues[id] = worldState.DefaultValue;
 
     } while (result->NextRow());
+
+    invalidMapIds.Flush("Table `world_state` contains a world state with invalid MapID");
 
     TC_LOG_INFO("server.loading", ">> Loaded {} world state templates {} ms", data.WorldStateTemplates.size(), GetMSTimeDiffToNow(oldMSTime));
 

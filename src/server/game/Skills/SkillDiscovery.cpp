@@ -26,6 +26,43 @@
 #include "World.h"
 #include <map>
 #include <sstream>
+#include <string>
+
+namespace
+{
+// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; the loader flushes one
+// ERROR summary with the occurrence count, the distinct affected ids and a few samples.
+struct DberrorsFamilyAggregate
+{
+    std::map<uint32, uint32> Counts;
+
+    void Add(uint32 id) { ++Counts[id]; }
+
+    void Flush(char const* family)
+    {
+        if (Counts.empty())
+            return;
+
+        uint64 occurrences = 0;
+        std::string samples;
+        std::size_t shown = 0;
+        for (auto const& [id, count] : Counts)
+        {
+            occurrences += count;
+            if (shown < 5)
+            {
+                if (shown)
+                    samples += ", ";
+                samples += std::to_string(id);
+                ++shown;
+            }
+        }
+
+        TC_LOG_ERROR("sql.sql", "{}: {} occurrence(s) over {} distinct id(s) (sample ids: {})", family, occurrences, Counts.size(), samples);
+        Counts.clear();
+    }
+};
+}
 
 struct SkillDiscoveryEntry
 {
@@ -139,6 +176,7 @@ void LoadSkillDiscoveryTable()
         TC_LOG_ERROR("sql.sql", "Some items can't be successfully discovered, their chance field value is < 0.000001 in the `skill_discovery_template` DB table. List:\n{}", ssNonDiscoverableEntries.str());
 
     // report about empty data for explicit discovery spells
+    DberrorsFamilyAggregate missingDiscoveryData;
     for (SpellNameEntry const* spellNameEntry : sSpellNameStore)
     {
         SpellInfo const* spellEntry = sSpellMgr->GetSpellInfo(spellNameEntry->ID, DIFFICULTY_NONE);
@@ -150,8 +188,13 @@ void LoadSkillDiscoveryTable()
             continue;
 
         if (SkillDiscoveryStore.find(int32(spellEntry->Id)) == SkillDiscoveryStore.end())
-            TC_LOG_ERROR("sql.sql", "Spell (ID: {}) has got 100% chance random discovery ability, but does not have data in the `skill_discovery_template` table.", spellEntry->Id);
+        {
+            TC_LOG_DEBUG("sql.sql", "Spell (ID: {}) has got 100% chance random discovery ability, but does not have data in the `skill_discovery_template` table.", spellEntry->Id);
+            missingDiscoveryData.Add(spellEntry->Id);
+        }
     }
+
+    missingDiscoveryData.Flush("Spell has 100% chance random discovery ability, but does not have data in the `skill_discovery_template` table");
 
     TC_LOG_INFO("server.loading", ">> Loaded {} skill discovery definitions in {} ms.", count, GetMSTimeDiffToNow(oldMSTime));
 }

@@ -56,7 +56,25 @@
 #include "WorldSession.h"
 #include "WorldStateMgr.h"
 #include "WowTime.h"
+#include <map>
 #include <random>
+#include <set>
+#include <string>
+#include <tuple>
+
+namespace
+{
+// Item 317: DBErrors residual family. The per-row finding stays at DEBUG; LoadConditions flushes
+// one ERROR summary per (source type, condition type, value index) with the occurrence count, the
+// distinct values and a few samples.
+struct UselessConditionValueAgg
+{
+    uint32 Count = 0;
+    std::set<uint32> Values;
+};
+
+std::map<std::tuple<uint32, uint32, uint8>, UselessConditionValueAgg> g_uselessConditionValues;
+}
 
 char const* const ConditionMgr::StaticSourceTypeData[CONDITION_SOURCE_TYPE_MAX_DB_ALLOWED] =
 {
@@ -1343,6 +1361,7 @@ void ConditionMgr::LoadConditions(bool isReload)
     uint32 oldMSTime = getMSTime();
 
     Clean();
+    g_uselessConditionValues.clear();
 
     //must clear all custom handled cases (groupped types) before reload
     if (isReload)
@@ -1564,6 +1583,25 @@ void ConditionMgr::LoadConditions(bool isReload)
             conditions->clear();
         }
     }
+
+    for (auto const& [key, agg] : g_uselessConditionValues)
+    {
+        std::string samples;
+        std::size_t shown = 0;
+        for (uint32 value : agg.Values)
+        {
+            if (shown == 5)
+                break;
+            if (shown)
+                samples += ", ";
+            samples += std::to_string(value);
+            ++shown;
+        }
+
+        TC_LOG_ERROR("sql.sql", "Conditions have useless data in ConditionValue: {} occurrence(s) over {} distinct value(s) for SourceType {} ConditionType {} index {} (sample values: {})",
+            agg.Count, agg.Values.size(), std::get<0>(key), std::get<1>(key), uint32(std::get<2>(key)), samples);
+    }
+    g_uselessConditionValues.clear();
 
     TC_LOG_INFO("server.loading", ">> Loaded {} conditions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
@@ -2804,7 +2842,11 @@ bool ConditionMgr::isConditionTypeValid(Condition* cond) const
 
 void ConditionMgr::LogUselessConditionValue(Condition const* cond, uint8 index, uint32 value)
 {
-    TC_LOG_ERROR("sql.sql", "{} has useless data in ConditionValue{} ({})!", *cond, index, value);
+    TC_LOG_DEBUG("sql.sql", "{} has useless data in ConditionValue{} ({})!", *cond, index, value);
+
+    UselessConditionValueAgg& agg = g_uselessConditionValues[std::make_tuple(uint32(cond->SourceType), uint32(cond->ConditionType), index)];
+    ++agg.Count;
+    agg.Values.insert(value);
 }
 
 void ConditionMgr::LogUselessConditionValue(Condition const* cond, uint8 index, std::string const& value)
