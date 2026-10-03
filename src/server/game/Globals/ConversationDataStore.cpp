@@ -19,6 +19,7 @@
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "Log.h"
+#include "SqlErrorAggregator.h"
 #include "MapUtils.h"
 #include "ObjectMgr.h"
 #include "Timer.h"
@@ -48,7 +49,7 @@ void ConversationDataStore::LoadConversationTemplates()
 
             if (!sConversationLineStore.LookupEntry(id))
             {
-                TC_LOG_ERROR("sql.sql", "Table `conversation_line_template` has template for non existing ConversationLine (ID: {}), skipped", id);
+                TC_LOG_ERROR_AGG("conversation_line", "Table `conversation_line_template` has template for non existing ConversationLine (ID: {}), skipped", id);
                 continue;
             }
 
@@ -86,7 +87,7 @@ void ConversationDataStore::LoadConversationTemplates()
             {
                 if (!sObjectMgr->GetCreatureData(SpawnId))
                 {
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_actors` references an invalid creature guid (GUID: {}) for Conversation {} and Idx {}, skipped.", SpawnId, ConversationId, ActorIndex);
+                    TC_LOG_ERROR_AGG("conversation_actors", "Table `conversation_actors` references an invalid creature guid (GUID: {}) for Conversation {} and Idx {}, skipped.", SpawnId, ConversationId, ActorIndex);
                     return false;
                 }
 
@@ -104,13 +105,13 @@ void ConversationDataStore::LoadConversationTemplates()
             {
                 if (!sObjectMgr->GetCreatureTemplate(CreatureId))
                 {
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_actors` references an invalid creature id ({}) for Conversation {} and Idx {}, skipped.", CreatureId, ConversationId, ActorIndex);
+                    TC_LOG_ERROR_AGG("conversation_actors", "Table `conversation_actors` references an invalid creature id ({}) for Conversation {} and Idx {}, skipped.", CreatureId, ConversationId, ActorIndex);
                     return false;
                 }
 
                 if (CreatureDisplayInfoId && !sCreatureDisplayInfoStore.LookupEntry(CreatureDisplayInfoId))
                 {
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_actors` references an invalid creature display id ({}) for Conversation {} and Idx {}, skipped.", CreatureDisplayInfoId, ConversationId, ActorIndex);
+                    TC_LOG_ERROR_AGG("conversation_actors", "Table `conversation_actors` references an invalid creature display id ({}) for Conversation {} and Idx {}, skipped.", CreatureDisplayInfoId, ConversationId, ActorIndex);
                     return false;
                 }
 
@@ -140,13 +141,13 @@ void ConversationDataStore::LoadConversationTemplates()
             {
                 if (!sObjectMgr->GetCreatureTemplate(CreatureId))
                 {
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_actors` references an invalid creature id ({}) for Conversation {} and Idx {}, skipped.", CreatureId, ConversationId, ActorIndex);
+                    TC_LOG_ERROR_AGG("conversation_actors", "Table `conversation_actors` references an invalid creature id ({}) for Conversation {} and Idx {}, skipped.", CreatureId, ConversationId, ActorIndex);
                     return false;
                 }
 
                 if (CreatureDisplayInfoId && !sCreatureDisplayInfoStore.LookupEntry(CreatureDisplayInfoId))
                 {
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_actors` references an invalid creature display id ({}) for Conversation {} and Idx {}, skipped.", CreatureDisplayInfoId, ConversationId, ActorIndex);
+                    TC_LOG_ERROR_AGG("conversation_actors", "Table `conversation_actors` references an invalid creature display id ({}) for Conversation {} and Idx {}, skipped.", CreatureDisplayInfoId, ConversationId, ActorIndex);
                     return false;
                 }
 
@@ -262,7 +263,7 @@ void ConversationDataStore::LoadConversationTemplates()
                 if (ConversationLineTemplate const* conversationLineTemplate = Trinity::Containers::MapGetValuePtr(_conversationLineTemplateStore, currentConversationLine->ID))
                     conversationTemplate.Lines.push_back(conversationLineTemplate);
                 else
-                    TC_LOG_ERROR("sql.sql", "Table `conversation_line_template` has missing template for line (ID: {}) in Conversation {}, skipped", currentConversationLine->ID, conversationTemplate.Id);
+                    TC_LOG_ERROR_AGG("conversation_line", "Table `conversation_line_template` has missing template for line (ID: {}) in Conversation {}, skipped", currentConversationLine->ID, conversationTemplate.Id);
 
                 uint32 nextConversationLineId = getNextConversationLineId(currentConversationLine);
                 if (!nextConversationLineId)
