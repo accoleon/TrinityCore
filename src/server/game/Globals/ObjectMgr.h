@@ -1232,6 +1232,7 @@ class TC_GAME_API ObjectMgr
         void LoadCreatureTemplateModels();
         void LoadCreatureSummonedData();
         void CheckCreatureTemplate(CreatureTemplate const* cInfo);
+        void CheckCreatureTemplateGossip(CreatureTemplate const& cInfo);
         void CheckCreatureMovement(char const* table, uint64 id, CreatureMovementData& creatureMovement);
         void LoadGameObjectQuestItems();
         void LoadCreatureQuestItems();

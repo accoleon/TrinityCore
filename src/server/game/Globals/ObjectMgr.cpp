@@ -542,19 +542,26 @@ void ObjectMgr::LoadCreatureTemplateGossip()
         TC_LOG_INFO("server.loading", ">> Loaded {} creature template gossip menus in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
     }
 
-    // This gossip menu/flag pairing can only be validated here: LoadCreatureTemplates runs
-    // CheckCreatureTemplate (see World.cpp) before creature_template_gossip is read, so
-    // GossipMenuIds is still empty at that point and the check would false-positive. Every row
-    // has now been assigned, so run it once over all templates.
+    // The boot-time pairing check must run here rather than in CheckCreatureTemplate:
+    // LoadCreatureTemplates validates the templates (see World.cpp) before creature_template_gossip
+    // is read, so GossipMenuIds is still empty at that point. Every row has now been assigned. The
+    // reload path calls the same helper; see CheckCreatureTemplateGossip.
     for (auto const& itr : _creatureTemplateStore)
-    {
-        CreatureTemplate const& cInfo = itr.second;
+        CheckCreatureTemplateGossip(itr.second);
+}
 
-        if (!cInfo.GossipMenuIds.empty() && !(cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP))
-            TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo.Entry);
-        else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP)
-            TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo.Entry);
-    }
+void ObjectMgr::CheckCreatureTemplateGossip(CreatureTemplate const& cInfo)
+{
+    // Two callers:
+    //  - LoadCreatureTemplateGossip (boot), after creature_template_gossip has been read, because
+    //    LoadCreatureTemplates validated the templates earlier, when GossipMenuIds was still empty.
+    //  - HandleReloadCreatureTemplateCommand (`reload creature_template`, cs_reload.cpp), where
+    //    LoadCreatureTemplate updates the template in place and the retained GossipMenuIds is
+    //    judgeable immediately.
+    if (!cInfo.GossipMenuIds.empty() && !(cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP))
+        TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has assigned gossip menu, but npcflag does not include UNIT_NPC_FLAG_GOSSIP.", cInfo.Entry);
+    else if (cInfo.GossipMenuIds.empty() && cInfo.npcflag & UNIT_NPC_FLAG_GOSSIP)
+        TC_LOG_INFO("sql.sql", "Creature (Entry: {}) has npcflag UNIT_NPC_FLAG_GOSSIP, but gossip menu is unassigned.", cInfo.Entry);
 }
 
 void ObjectMgr::LoadCreatureTemplateResistances()
