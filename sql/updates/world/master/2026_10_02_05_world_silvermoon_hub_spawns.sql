@@ -18,7 +18,9 @@
 -- ---------------------------------------------------------------------------------------------
 -- 1. Spawns (custom guid range 11xxxxxx; free from 11800200 upward)
 -- ---------------------------------------------------------------------------------------------
-DELETE FROM `creature` WHERE `guid` BETWEEN 11800200 AND 11800216;
+-- The range still covers 11800217: an earlier revision of this file inserted a Sanctum Lor'themar row
+-- there, and the DELETE must remove that stale row as well as the 17 spawned below.
+DELETE FROM `creature` WHERE `guid` BETWEEN 11800200 AND 11800217;
 INSERT INTO `creature`
 (`guid`,`id`,`map`,`zoneId`,`areaId`,`spawnDifficulties`,`phaseUseFlags`,`PhaseId`,`PhaseGroup`,`terrainSwapMap`,`modelid`,`equipment_id`,`position_x`,`position_y`,`position_z`,`orientation`,`spawntimesecs`,`wander_distance`,`currentwaypoint`,`MovementType`,`npcflag`,`unit_flags`,`unit_flags2`,`unit_flags3`,`VerifiedBuild`) VALUES
 (11800200,239630,0,15969,16645,'0',0,0,0,-1,0,0,8459.59,-4912.53,53.474922,1.630142,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Innkeeper Jovia (owner .gps)
