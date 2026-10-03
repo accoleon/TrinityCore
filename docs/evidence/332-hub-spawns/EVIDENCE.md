@@ -196,6 +196,148 @@ exactly two Silvermoon rows — `15969 → 27428` ("Lor'themar Theron at the San
 `16079 → 27731` ("Cosmetic: See Liadrin, Turalyon & Theron in The Bazaar"). The new rows mirror the
 shipped sibling for their district (16079 → 27731, 235787 → 27428) and use 0 elsewhere. Which player
 phase actually *sees* a row could not be measured (the client proof is blocked), so the phase set is
-mirrored, not proven. `unit_flags/2/3` were checked: only 235787 carries them (256/18432 — the
+the phase set is mirrored, not proven. `unit_flags/2/3` were checked: only 235787 carries them (256/18432 — the
 untargetable Sanctum variant), so a `/target` proof on it would be impossible by design; it is not
 among the proof targets.
+
+## 9. Headless-client input path + floor re-probe (2026-10-02, slice `hub-probe`, branch `slice/332-hub-spawns-b`)
+
+Stack `hub-probe` (`op=new … withClient=true from=slice/332-hub-spawns`, parent worktree tip `f2118c6a27`);
+bots 2/2, client `Amelia` (account 1, `account_access.SecurityLevel 3`) in world. **The migration is
+unchanged** (§9.7); the images live in `docs/evidence/332-hub-spawns/probe-b/`.
+
+### 9.1 The input path works on a fresh client — oracle sequence (a)–(e), all green
+
+Inside the client container (`docker exec -i -e HOME=/state/home -e XDG_RUNTIME_DIR=/state/xdg
+-e WAYLAND_DISPLAY=wayland-1 wow-hub-probe-client …`, `SWAYSOCK` discovered as `sway_cx` does):
+
+```
+--- get_seats ---
+[{"name":"seat0","capabilities":2,"focus":5,"devices":[{"identifier":"0:0:wlr_virtual_keyboard_v1",
+  "name":"wlr_virtual_keyboard_v1","type":"keyboard","repeat_delay":600,"repeat_rate":25,
+  "xkb_layout_names":["English (US)"],"xkb_active_layout_index":0,"xkb_active_layout_name":"English (US)"}]}]
+--- get_inputs ---
+[{"identifier":"0:0:wlr_virtual_keyboard_v1","name":"wlr_virtual_keyboard_v1","type":"keyboard", …}]
+--- fuser ---  Specified filename /dev/input/event* does not exist.   fuser_exit=1   (empty, as documented)
+--- pgrep ---  85 client-inputd   pgrep_exit=0
+--- inputd.log ---  ready
+```
+
+`./client.sh hub-probe status`: `seat : … "capabilities":2 … wlr_virtual_keyboard_v1` ·
+`inputs : 1 device(s) - no /dev/input; client-inputd holds the keyboard capability` ·
+`inputd : ready  1280x720` · `processes: Wow.exe client-inputd sway swaybg wineserver`.
+
+Typing proven with a known string: `type "/s hubprobe"` → shot `20261002-190744-hubprobe.png` shows
+`02:07 [Amelia] says: hubprobe`. A server command executes end to end: `type ".gps"` → the client's own
+answer (crop `probe-b/02-gps-dot-at-restockade.jpg`):
+
+```
+You are indoors.
+Map: 34 (Stormwind Stockade) Zone: 717 (The Stockade) Area: 717 (The Stockade)
+X: 66.839500 Y: 0.820416 Z: -23.063246 Orientation: 6.271404
+grid[32,32]cell[1,0]InstanceID: 1
+```
+
+`read` also decoded once `addon install` + `/reload` re-loaded WowTestHarness:
+`{"version": 1, "sequence": 26, "checksum_ok": true, "field_count": 24, "fields": {"health_max": 3280,
+"power_max": 1605, "aura_count": 2, "bag_free": 155, "bag_items": 13, "lfg_state": 3,
+"lfg_role_queued": 4, "lfg_role_drawn": 2}}`.
+**Correction:** the brief's `type "/gps"` is the wrong verb — `/gps` is a client slash command this build
+does not have (it answers `Type /help for a listing of a few commands.`); the core's command is the chat
+message **`.gps`**. And `read` cannot be the position oracle in this build: the encoder drops *secret*
+values, so `x`/`y`/`z` and `health`/`power` are absent from the 24-field bar — positions come from `.gps`.
+
+### 9.2 The documented failure mode did **not** reproduce, and `restart` was not its remedy
+
+Induced directly (the previous slice's containers were reaped, so this is the strongest statement
+available):
+
+```
+docker exec wow-hub-probe-client pkill -9 -x client-inputd ; sleep 1
+--- seats after kill ---  [{"name":"seat0","capabilities":0,"focus":5,"devices":[]}]
+--- inputs ---            []
+--- pgrep ---             85 [client-inputd] <defunct>   pgrep_exit=0
+=== client.sh key Return (guard) ===  injected / sent (evdev keycodes through keyinject): Return   exit=0
+docker exec … keyinject key k:28 sleep 600 type "/s ghostprobe" sleep 250 key k:28   → injected
+```
+
+The injected text **landed**: `02:09 [Amelia] says: ghostprobe` (`probe-b/03-ghostprobe-after-holder-kill.jpg`).
+So with the holder dead and the seat reading `capabilities 0 / devices []`, a *per-invocation* `keyinject`
+re-created a virtual keyboard and **wine bound it and delivered the keys** — i.e.
+`docs/client-input-isolation.md`'s rule ("no capability … **restart the client** — sending more keys
+cannot recover it") **did not hold as measured here**. That is a documentation defect, not a client one.
+Second measured defect: `inputd_ready()` is `pgrep -x client-inputd`, which still matches the SIGKILLed
+**zombie** (`85 [client-inputd] <defunct>`) — so `client.sh`'s guard does not fire in the very state it
+was written for.
+
+The documented remedy was still run to get back to the documented state:
+`./client.sh hub-probe restart` → `seat: "capabilities":2 … wlr_virtual_keyboard_v1` · `inputs: 1
+device(s)` · `inputd: ready` · `processes: client-inputd sway swaybg`; then `launch --no-harness` +
+`enter-world` → `in world: Amelia is online`.
+
+### 9.3 The garbling was per-invocation ordering, then **UI keyboard focus**
+
+Two `type` calls run **concurrently** (`( ./client.sh hub-probe type "/s alpha" & ./client.sh hub-probe
+type "/s beta" & wait )` — the previous slice's "batched `type` calls") produced **no chat line at all**
+(`probe-b/04-concurrent-type-no-chat.jpg`); the same two run sequentially both land. Two per-invocation
+virtual keyboards interleave each other's open-chat `Return`, text and closing `Return`. The previous
+reading (`.....gggggoooo xxxxxn yyyyy 8888346335150414893 08264`; held keys repeating at
+`repeat_rate 25`) is that class: overlapping keyinject devices on one seat — **not** a missing capability.
+
+The follow-on damage explains the rest of the previous slice's log: once a **UI panel takes keyboard
+focus**, the next `type`'s opening `Return` no longer opens the chat box, the rest of the string is
+delivered as *UI hotkeys*, and a letter opens a panel (`p` → Spellbook, which is what the probe crops
+show) — from then on every typed command is a no-op ("~20 `.go xyz` attempts left the GM character in the
+Stockade"). Recovery that worked: `./client.sh <slice> key Escape Escape Escape` before re-typing.
+
+### 9.4 `.go xyz` from inside an instance: the 4th argument is the **map id**
+
+`cs_go.cpp:376-401` — `HandleGoXYZCommand(handler, x, y, Optional<float> z, Optional<uint32> id,
+Optional<float> o)`, `mapId = id.value_or(player->GetMapId())`. The probe character logs out in the
+Stockade (**map 34**), so every `.go xyz <x> <y> <z>` without a map id is bounds-checked against the
+Stockade (`LANG_INVALID_TARGET_COORD`) — a no-op. The working form is **`.go xyz <x> <y> <z> 0`**; with it
+the same coordinate landed in Silvermoon immediately (`probe-b/05-gps-at-jovia-z54.jpg`). This supersedes
+item 332's note "`.go xyz <x> <y>` (z omitted) is a no-op": the no-op is the missing **map id**.
+
+### 9.5 Floor verdicts from live client readings — 2 of 18 measured, 16 not measurable
+
+| guid | entry | asked z | landed Z | FloorZ | client area | verdict |
+|---|---|---|---|---|---|---|
+| 11800200 | 239630 Innkeeper Jovia | 53.6 | **53.474899** (o 1.630140) | 53.527210 | **16645 Wayfarer's Rest** | authored row exact: owner's spot reproduced to 0.0001 yd, z is on the floor, subzone = district |
+| 11800200 | 239630 (second probe) | 54 | 53.528797 (o 0.000000) | 53.527210 | 16645 Wayfarer's Rest | same column, agrees |
+| 11800201 | 247804 Innkeeper Delaniel | 78.15481 | 78.77040 (`characters` after `saveall`) | — | not read | landed 0.62 yd above the authored z — a real surface; roof-vs-floor unresolved (its `authored−4` probe never ran, §9.3) |
+
+**Not measurable — 16 entries** (239621, 239625, 239628, 243111, 243113, 243114, 239639, 239664, 239673,
+240936, 261304, 248629, 249174, 251062, 264056, 235787), blocked by §9.3: the 17-column walk was scripted
+(34 `.go xyz … 0` + `.gps` pairs, each shot cropped) and it did execute teleports, but the chat box lost
+keyboard focus to the Spellbook panel after the first column, so only column 01 moved —
+`characters.position` for guid 2 after a final `saveall` is still `(8607.27, -5215.60, 78.7704)` map 0.
+No z was guessed and none written; for these 16 the topmost-surface z stands unverified, as §1 already flags.
+
+### 9.6 Client proofs — 1 of 4
+
+* **Innkeeper Jovia (239630) — done.** `key Escape Escape Escape` → `type ".go xyz 8459.59 -4912.53 53.6 0"`
+  → `type "/target Innkeeper Jovia"` → `type ".npc info"` → `type ".gps"`; shot
+  `20261002-191715-prova-jovia.png`, crop `probe-b/01-prova-jovia-gps-npcinfo.jpg`. Client's answers,
+  verbatim: `.gps` → `X: 8459.592773 Y: -4912.529785 Z: 53.474899 Orientation: 1.630140` ·
+  `Map: 0 (Eastern Kingdoms) Zone: 15969 (Silvermoon City) Area: 16645 (Wayfarer's Rest)` ·
+  `FloorZ: 53.527210`; `.npc info` → `is Innkeeper (0x10000)` (the authored
+  `npcflag=65665 = GOSSIP|VENDOR|INNKEEPER`). The frame shows the Wayfarer's Rest interior (banners) there.
+* **Bazaar vendor / Royal Exchange auctioneer / another district — not taken** (same blocker + cap).
+  `DBErrors.log`: no line names `118002*`, `silvermoon_hub`, or any of the 18 entries.
+
+### 9.7 Migration unchanged, and the phase measurement
+
+`sql/updates/world/master/2026_10_02_05_world_silvermoon_hub_spawns.sql` is byte-identical to
+`slice/332-hub-spawns`; `world.updates` reads back
+`EA021A14532B83B6A2EEC96324E84F3E5CE319F3 … RELEASED` in this slice. 239630 keeps the owner's `.gps`
+(8459.59, -4912.53, 53.474922, o 1.630142, areaId 16645), re-measured to 0.0001 yd. Correcting a z on this
+evidence would have been a guess, so nothing was edited.
+
+**Phase (parent's question):** `character_queststatus_rewarded` has **no row** for quest 88719 on `Amelia`
+(guid 2) — *not rewarded*; at Jovia's spot the client reports `Phases: 27428 (Cosmetic - Lor'themar Theron
+at the Sanctum of Light)`, i.e. the zone-wide `phase_area 15969 → 27428`. Whether the Bazaar rows
+(PhaseId 27731) are visible in that state was **not settled** (the character could not be walked into area
+16079 before the cap); the 16079 row's conditions are `47 88719 64 1` (quest **not** rewarded) plus
+`47 26965 64 1`. The stefalwow sniff carries **no** Silvermoon `creature` rows (0 rows with zone 15969 in
+its three `creature` inserts), so there is no retail phase authority to quote — PhaseIds left untouched.
