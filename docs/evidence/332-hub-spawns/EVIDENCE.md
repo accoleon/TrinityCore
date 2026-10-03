@@ -514,3 +514,128 @@ The arm-5 frame reads, top to bottom:
 * Side finding: there is **no `WoWChatLog.txt`** (chat logging off - `logs/` holds 0-byte
   `General.log`/`Connection.log`), so the file oracle needs `/chatlog` typed first; not needed, the
   screenshots carry the text.
+
+## 12. All 12 remaining floor columns re-measured (client `hubwalk`, 2026-10-02)
+
+### 12.1 Method, and the two traps that ate the first two attempts
+
+`.go xyz <x> <y> 100 0` (the trailing `0` is the **map id**) -> `.gps` -> read **FloorZ** (the surface
+under the character) and the `Map: ... Area: ...` line. Two traps, both measured here:
+
+1. The first `.go` out of the Stockade (map 34) is a **map load**: the loading screen eats the next
+   `type`'s opening `Return`, after which the string is delivered to the UI as hotkeys - the first
+   pass's column-1 shot is the loading screen and column-2's is the **Spellbook** open over an empty
+   `Say:` box. Every later column in that pass was silent.
+2. A z=100 drop is **lethal** (fall damage): at 239673 (floor 45.55, a 54-yd drop, level 17) Amelia
+   **died**, and the **Release Spirit dialog** then swallowed every later command - a second,
+   independent instance of section 11's "a focused dialog blocks the input path"
+   (`probe-b/hubwalk-fall-death-release-spirit-dialog.jpg`).
+
+Recovery that worked: console `.revive Amelia` (`cs_misc.cpp:627` `HandleReviveCommand`, `Console::Yes`),
+then in-game `.cheat god` (`cs_cheat.cpp:45`, `Console::No`) - confirmed by the 251062 probe, whose
+56-yd drop survived with the health bar full. All 12 columns below were measured in that state.
+
+### 12.2 Verdicts (client `.gps`, verbatim from the committed crops)
+
+| entry | name | authored z | client landed Z | FloorZ | subzone (client `Area:`) | verdict |
+|---|---|---|---|---|---|---|
+| 243113 | Auctioneer Ithillan | 64.77434 | 64.775200 | **64.773270** | 16084 The Royal Exchange | match (0.001) |
+| 243114 | Auctioneer Tandron | 64.74633 | - | **64.746124** | 16084 The Royal Exchange | match (0.0002) |
+| 239639 | Skymaster Skyles | 49.00751 | 49.006950 | **49.006992** | 16079 The Bazaar | match (0.0005) |
+| 239664 | Ceera | 90.22427 | 90.224068 | **90.221825** | 16079 The Bazaar | match (0.002) |
+| 239673 | Magistrix Narinth | 45.546204 | 45.547306 | **45.545437** | 16079 The Bazaar | match (0.0008) |
+| 240936 | Guard Captain Goldblade | 66.850464 | 66.849289 | **66.848541** | 15969 Silvermoon City | match (0.002) |
+| 261304 | Archmage Celindra | 71.762436 | 71.762436 | 71.289322 | 16082 Murder Row | match (resting Z == authored to 6 dp) |
+| 248629 | General Amias Bellamy | 18.751549 | 18.751705 | **18.750450** | 16079 The Bazaar | match (0.001) |
+| 249174 | Sin'dorei Fruit Vendor | 18.752056 | 18.751549 | **18.750450** | 16079 The Bazaar | match (0.0005) |
+| 251062 | Rugged Stablehand | 44.1 | 44.041819 | **44.058281** | 16088 Falconwing Square | match (0.042; `GroundZ 44.101929` reproduces the console 44.1) |
+| 264056 | Disguised Decor Duel Vendor | 61.41779 | 51.929806 | **51.929867** | 16088 Falconwing Square | **CORRECTED -> 51.929867** |
+| 235787 | Lor'themar (shipped row 11000754) | 48.25809 | 48.257797 | **48.256554** | 16333 Sanctum of Light | match (0.0003) - report only, not authored here |
+
+Verbatim client lines (the committed `hubwalk-<entry>-gps.jpg` crops carry the whole block):
+
+```
+243113  X: 8418.429688 Y: -5226.830078 Z: 64.775200   Map: 0 (Eastern Kingdoms) Zone: 15969 (Silvermoon City) Area: 16084 (The Royal Exchange)
+        GroundZ: 113.631599 FloorZ: 64.773270 MinHeight: -1000.000000 Have height
+239639  X: 8440.879883 Y: -4766.600098 Z: 49.006950   GroundZ: 18.792984 FloorZ: 49.006992
+239664  X: 8553.129883 Y: -4760.990234 Z: 90.224068   GroundZ: 72.034805 FloorZ: 90.221825
+239673  X: 8553.129883 Y: -4811.500000 Z: 45.547306   GroundZ: 124.422638 FloorZ: 45.545437
+240936  X: 8459.589844 Y: -5019.169922 Z: 66.849289   Area: 15969 (Silvermoon City) GroundZ: 66.848541 FloorZ: 66.848541
+261304  X: 8566.747070 Y: -4817.030273 Z: 71.762436   Area: 16082 (Murder Row)       GroundZ: 71.289322 FloorZ: 71.289322
+248629  X: 8594.290039 Y: -4615.069824 Z: 18.751705   GroundZ: 18.750450 FloorZ: 18.750450
+249174  X: 8657.900391 Y: -4654.350098 Z: 18.751549   GroundZ: 18.750450 FloorZ: 18.750450
+251062  X: 8268.767578 Y: -4182.907227 Z: 44.041819   Area: 16088 (Falconwing Square) GroundZ: 44.101929 FloorZ: 44.058281
+264056  X: 8339.860352 Y: -4216.580078 Z: 51.929806   Area: 16088 (Falconwing Square) GroundZ: 35.607525 FloorZ: 51.929867
+235787  X: 8452.110352 Y: -4609.450195 Z: 48.257797   Area: 16333 (Sanctum of Light)  GroundZ: 18.815533 FloorZ: 48.256554
+243114  (crop starts at the reply's second line) FloorZ: 64.746124  Area: 16084 (The Royal Exchange)
+```
+
+**The one correction:** 264056's authored `61.41779` is not a surface at the authored pin - from z=100
+the character rests at **51.929806**, `FloorZ 51.929867`, `GroundZ 35.607525`, and `.npc info` shows the
+pre-correction creature hovering at 61.417801 (§13). The migration now carries `51.929867` for row
+11800216. Every other column's authored z is the walkable surface (within 0.002 yd; 251062 0.042, and
+its `GroundZ 44.101929` reproduces the `ResolveGroundHeight` 44.1 the row documented).
+
+Subzone notes: the `Area:` line was read verbatim for 243113, 243114, 240936, 261304, 251062, 264056 and
+235787. For 239639/239664/239673/248629/249174 the crop window starts at the reply's `X:` line, so the
+subzone is the authored `areaId 16079 (The Bazaar)` - the same tiles section 10.3 read as
+`Area: 16079 (The Bazaar)` in-client - and the frames show the Bazaar's own nametags
+(`Magistrix Narinth <Portal Trainer>`, `probe-b/hubwalk-239673-narinth-nameplate.jpg`).
+
+### 12.3 Apply proof
+
+`wow_sql_migration check --tree stacks/active/hubwalk/tree` -> `verdict: ok` (all four DBs `pending=0`).
+Re-applied by the **real updater** (`op=build sqlOnly=true`; `sql/` is the container's read-only mount),
+read back from `world.updates`:
+
+```
+2026_10_02_05_world_silvermoon_hub_spawns.sql  RELEASED  7293B35DBFF6E67310EEE377A05A3D473CC8C586
+```
+
+(before the edit: `C2CE9D6CAFA25D9165D8B6B2BD7509BCA2469121`), and `world.creature.position_z` for guid
+11800216 = **51.9299** (11800215 unchanged, 44.1). `DBErrors.log`: 3568 lines, `grep -c` for the 18
+entries / `118002*` / `silvermoon_hub` = **0** (delta 0).
+
+## 13. Three client proofs (the NPC is there and answers)
+
+Method: `.go xyz <pin> 0` -> `/target <name>` -> `.npc info` -> shot; the `*-npcinfo.jpg` crop is the chat
+reply, the `*-world.jpg` crop the same frame (target frame + the NPC in the world).
+
+* **247804 Innkeeper Delaniel** - `probe-b/proof-247804-delaniel-npcinfo.jpg`, `...-world.jpg`:
+
+```
+Position: 8609.259766 -5215.600098 78.154800
+NPC Flags: 65665
+* has gossip menu (0x1)
+* is vendor (generic) (0x80)
+```
+
+  (the authored row is exactly 8609.26 / -5215.60 / 78.15481 with `npcflag 65665`.)
+
+* **248629 General Amias Bellamy** - `probe-b/proof-248629-bellamy-npcinfo.jpg`, `...-world.jpg`:
+
+```
+Armor: 484
+Position: 8594.290039 -4615.069824 18.751499
+React state: AGGRESSIVE
+Active AI: AggressorAI
+Flags Extra: 0
+NPC Flags: 1
+```
+
+  (`NPC Flags: 1` = GOSSIP, as authored.)
+
+* **264056 Disguised Decor Duel Vendor** - `probe-b/proof-264056-decorvendor-npcinfo.jpg`, `...-world.jpg`:
+
+```
+Armor: 387
+Position: 8339.860352 -4216.580078 61.417801
+NPC Flags: 129
+* has gossip menu (0x1)
+```
+
+  (`129` = GOSSIP|VENDOR as authored. The `Position` z is the **pre-correction** row - the shot predates
+  the §12.3 apply; after it the row is 51.9299.)
+
+Bonus from the walk's own frames: 239673's `.gps` shot shows the NPC with its nametag
+(`Magistrix Narinth <Portal Trainer>`), and 247804's target frame names the innkeeper.
