@@ -39,7 +39,7 @@ INSERT INTO `creature`
 (11800213,248629,0,15969,16079,'0',0,0,0,-1,0,0,8594.29,-4615.07,18.751549,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- General Amias Bellamy (ground-level pin)
 (11800214,249174,0,15969,16079,'0',0,0,0,-1,0,0,8657.90,-4654.35,18.752056,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Sin'dorei Fruit Vendor
 (11800215,251062,0,15969,16088,'0',0,0,0,-1,0,0,8268.76,-4182.90,44.1,0,120,0,0,0,NULL,NULL,NULL,NULL,66198), -- Rugged Stablehand (mid pin; z 44.1 = console ResolveGroundHeight)
-(11800216,264056,0,15969,16088,'0',0,0,0,-1,0,0,8339.86,-4216.58,61.41779,0,120,0,0,0,NULL,NULL,NULL,NULL,66198); -- Disguised Decor Duel Vendor
+(11800216,264056,0,15969,16088,'0',0,0,0,-1,0,0,8339.86,-4216.58,51.929867,0,120,0,0,0,NULL,NULL,NULL,NULL,66198); -- Disguised Decor Duel Vendor (z corrected 2026-10-02: client FloorZ 51.929867 / resting Z 51.929806 at the authored pin; 61.41779 was not a surface there)
 
 -- ---------------------------------------------------------------------------------------------
 -- 2. creature_template: npcflag by role (enum names in the evidence table) + missing subnames
