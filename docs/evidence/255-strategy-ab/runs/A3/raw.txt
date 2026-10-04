@@ -1,0 +1,32 @@
+# run A3 (native) — window: Bots.log 1085..9335 (first 'pull 1' + 150s; waited 150s)
+# commands: docker stop/start wow-strategy255-worldserver; stack.sh db strategy255 'USE characters; ...' (LFG reset + level clamp + strategy row)
+#   arm native -> character_bot_rotation guid 6 = (no row)
+
+## run registration
+## counts (window)
+pull=4 kill=28 death=4 wipe=1 threat_blocks=69
+## threat holder census
+      2 holder 'Hadrian' (guid 11)
+     14 holder 'Jeremiah' (guid 31)
+      5 holder 'Kuthbert' (guid 24)
+      5 holder 'Thibault' (guid 27)
+     43 holder 'Trailbot' (guid 6)
+## strategy tag census
+    425 [native]
+     11 [spacing]
+## threat math
+tank_holder_share=0.623 (43/69)  tank_threat_share=0.594 (1.84509e+06/3.10551e+06)
+## first 6 + last 6 threat blocks
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 9479.3, 'Jeremiah' (guid 31) [native] 6834.0, 'Thibault' (guid 27) [native] 6130.0, 'Kuthbert' (guid 24) [native] 2301.2, 'Hadrian' (guid 11) [native] 1348.4
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 11390.2, 'Thibault' (guid 27) [native] 4007.8, 'Kuthbert' (guid 24) [native] 2249.7, 'Hadrian' (guid 11) [native] 1320.4, 'Trailbot' (guid 6) [native] 39.8
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 4629.7, 'Thibault' (guid 27) [native] 2171.6, 'Hadrian' (guid 11) [native] 250.1, 'Trailbot' (guid 6) [native] 24.9
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 116) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 10149.3, 'Thibault' (guid 27) [native] 4430.3, 'Hadrian' (guid 11) [native] 3607.4, 'Kuthbert' (guid 24) [native] 1424.1, 'Trailbot' (guid 6) [native] 39.8
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 2771.7, 'Thibault' (guid 27) [native] 2220.4, 'Hadrian' (guid 11) [native] 250.1, 'Trailbot' (guid 6) [native] 24.9
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Thibault' (guid 27) [native]; totals: 'Thibault' (guid 27) [native] 2.7
+...
+combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Trailbot' (guid 6) [native]; totals: 'Trailbot' (guid 6) [native] 176066.8, 'Jeremiah' (guid 31) [native] 38959.7, 'Thibault' (guid 27) [native] 18108.9, 'Kuthbert' (guid 24) [native] 10961.5, 'Hadrian' (guid 11) [native] 4070.3
+combatmetrics threat: enemy 'Riverpaw Basher' (entry 46248, guid 32) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 6741.6, 'Jeremiah' (guid 31) [native] 979.3
+combatmetrics threat: enemy 'Riverpaw Basher' (entry 46248, guid 41) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 12271.8
+combatmetrics threat: enemy 'Riverpaw Slayer' (entry 46249, guid 19) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 11035.1
+combatmetrics threat: enemy 'Riverpaw Looter' (entry 46251, guid 6) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 7021.2, 'Jeremiah' (guid 31) [native] 346.8
+combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 41383.8, 'Kuthbert' (guid 24) [native] 12355.1, 'Hadrian' (guid 11) [native] 4070.3
