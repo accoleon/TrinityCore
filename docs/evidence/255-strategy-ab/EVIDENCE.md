@@ -40,3 +40,6 @@ and the tank's share of the party's absolute threat are measured.
 
 n valid native = 4; n valid voidspark = 4.
 Per-run raw windows: `runs/<id>/raw.txt` (holder census + verbatim threat blocks).
+Runner: `run_ab.sh` (this directory) — one invocation produced the whole table above; the runs are
+chronological A1, B1, A2, B2, A3, B3, then A4, B4, A5, B5, A6, B6. `MIN_SNAPS=15 MIN_PULLS=2`
+decide validity; a run is called with `FRESH=1` to start a table from scratch.
