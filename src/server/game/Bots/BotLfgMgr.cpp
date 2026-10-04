@@ -3802,8 +3802,18 @@ bool BotLfgMgr::IsPartyTank(Player const* member) const
     if (!member)
         return false;
 
-    if (GetRole(member->GetGUID()) & lfg::PLAYER_ROLE_TANK)
-        return true;
+    // An explicit role - the finder's for this run, or the seat a fill put the
+    // member in - decides on its own, and it decides *both* ways: a member a role
+    // is held for is a tank when that role carries the tank bit and is not one
+    // when it does not. The specialization is the fallback for a member no role
+    // is held for (an all-bot party, a solo run), never a second opinion that can
+    // override the seat: a hybrid class may declare tank while specced damage,
+    // and a damage-seated member specced into tank is not this run's tank.
+    // `PLAYER_ROLE_LEADER` is queue bookkeeping, not a role, so it is masked out
+    // before the role is asked whether it says anything at all.
+    uint8 const role = uint8(GetRole(member->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    if (role)
+        return (role & lfg::PLAYER_ROLE_TANK) != 0;
 
     // The specialization's own role - the same `ChrSpecialization` column
     // `AllowedLfgRoles` and the finder's seating read. A member with no

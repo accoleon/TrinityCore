@@ -2873,11 +2873,18 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     if (!sBotLfgMgr->ClassCanFillHealer(bot))
         return false;
 
-    // The finder's role for *this* run comes first: it is what the fill decided,
-    // and the spec follows it (a separated roadmap item). The specialization is
-    // the ground truth for a bot nobody queued - an all-bot party, a solo run.
-    if (sBotLfgMgr->GetRole(bot->GetGUID()) & lfg::PLAYER_ROLE_HEALER)
-        return true;
+    // An explicit role - the finder's for this run, or the seat a fill put the
+    // bot in - decides on its own, and it decides *both* ways: a bot a role is
+    // held for is the party's healer when that role carries the healer bit and is
+    // not one when it does not. The specialization is the fallback for a bot no
+    // role is held for (an all-bot party, a solo run), never a second opinion
+    // that can override the seat: a hybrid class may declare healer while specced
+    // damage, and a damage-seated bot specced into a healer is not this run's
+    // healer. `PLAYER_ROLE_LEADER` is queue bookkeeping, not a role, so it is
+    // masked out before the role is asked whether it says anything at all.
+    uint8 const role = uint8(sBotLfgMgr->GetRole(bot->GetGUID()) & uint8(~lfg::PLAYER_ROLE_LEADER));
+    if (role)
+        return (role & lfg::PLAYER_ROLE_HEALER) != 0;
 
     uint32 const spec = uint32(bot->GetPrimarySpecialization());
     ChrSpecializationEntry const* const entry = sChrSpecializationStore.LookupEntry(spec);
