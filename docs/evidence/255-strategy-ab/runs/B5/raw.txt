@@ -1,0 +1,32 @@
+# run B5 (voidspark) — window: Bots.log 1481..6986 (first 'pull 1' + 150s; waited 150s)
+# commands: docker stop/start wow-strategy255-worldserver; stack.sh db strategy255 'USE characters; ...' (LFG reset + level clamp + strategy row)
+#   arm voidspark -> character_bot_rotation guid 6 = voidspark
+
+## run registration
+## counts (window)
+pull=4 kill=24 death=1 wipe=0 threat_blocks=96
+## threat holder census
+      5 holder 'Hadrian' (guid 11)
+      4 holder 'Jeremiah' (guid 31)
+      2 holder 'Thibault' (guid 27)
+     85 holder 'Trailbot' (guid 6)
+## strategy tag census
+    276 [native]
+      1 [spacing]
+    220 [voidspark]
+## threat math
+tank_holder_share=0.885 (85/96)  tank_threat_share=0.658 (2.64472e+06/4.02194e+06)
+## first 6 + last 6 threat blocks
+combatmetrics threat: enemy 'Riverpaw Basher' (entry 46248, guid 40) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 19764.8, 'Jeremiah' (guid 31) [native] 2212.1, 'Thibault' (guid 27) [native] 1372.0, 'Hadrian' (guid 11) [native] 1114.1
+combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 5) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 22654.6, 'Jeremiah' (guid 31) [native] 4003.6, 'Thibault' (guid 27) [native] 2373.5, 'Hadrian' (guid 11) [native] 462.0
+combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 42) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 19332.4, 'Jeremiah' (guid 31) [native] 2925.4, 'Thibault' (guid 27) [native] 2397.2, 'Hadrian' (guid 11) [native] 477.0
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 11315.1, 'Jeremiah' (guid 31) [native] 8199.0, 'Thibault' (guid 27) [native] 4865.0, 'Hadrian' (guid 11) [native] 1977.3
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 23158.8, 'Jeremiah' (guid 31) [native] 1538.4, 'Thibault' (guid 27) [native] 1221.9, 'Hadrian' (guid 11) [native] 270.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 21) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 9704.9, 'Jeremiah' (guid 31) [native] 4709.8, 'Thibault' (guid 27) [native] 2554.7, 'Hadrian' (guid 11) [native] 459.5
+...
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 98) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 9999.6
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 102) holder 'Trailbot' (guid 6) [voidspark]; totals: nobody has threat on it
+combatmetrics threat: enemy 'Enraged Fire Elemental' (entry 46261, guid 84) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 19272.7, 'Jeremiah' (guid 31) [native] 1764.7
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 85) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Jeremiah' (guid 31) [native] 4159.8, 'Trailbot' (guid 6) [voidspark] 12.8
+combatmetrics threat: enemy 'Slag Fury' (entry 46263, guid 97) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 14856.3, 'Jeremiah' (guid 31) [native] 421.6
+combatmetrics threat: enemy 'Randolph Moloch' (entry 46383, guid 118) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Trailbot' (guid 6) [voidspark] 113342.1, 'Jeremiah' (guid 31) [native] 37232.9, 'Thibault' (guid 27) [native] 28258.9, 'Hadrian' (guid 11) [native] 8576.9
