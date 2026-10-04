@@ -1,0 +1,16 @@
+# run B3 (voidspark) — window: Bots.log 1393..2597 (first 'pull 1' + 150s; waited 150s)
+# commands: docker stop/start wow-strategy255-worldserver; stack.sh db strategy255 'USE characters; ...' (LFG reset + level clamp + strategy row)
+#   arm voidspark -> character_bot_rotation guid 6 = voidspark
+
+## run registration
+## counts (window)
+pull=1 kill=0 death=0 wipe=0 threat_blocks=0
+## threat holder census
+## strategy tag census
+      1 [native]
+    213 [spacing]
+     45 [voidspark]
+## threat math
+tank_holder_share=NA (0/0)  tank_threat_share=NA (0/0)
+## first 6 + last 6 threat blocks
+...
