@@ -2456,8 +2456,10 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         // The era a timeline's ExpansionMask selects, taken from its highest bit (the Cataclysm
         // timeline carries the Classic bit as well, so the mask alone is ambiguous at its low end).
         static char const* GetChromieTimeEraName(uint32 expansionMask);
-        // Resolves an era keyword (classic, tbc, wotlk, cata, mop, wod, legion, bfa, sl, df) or a
-        // timeline record id to that record's id. Returns nothing when no loaded record matches.
+        // Resolves an era keyword - the era of a *loaded* timeline record, so `classic` does not
+        // resolve on this build (no shipped record is Classic-only; the Cataclysm record carries the
+        // Classic bit) - or a timeline record id to that record's id. Returns nothing when no loaded
+        // record matches.
         static Optional<uint32> ResolveChromieTimeExpansion(std::string_view name);
         Team GetTeam() const { return m_team; }
         TeamId GetTeamId() const { return GetTeamIdForTeam(m_team); }

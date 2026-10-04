@@ -1365,7 +1365,7 @@ public:
             Optional<uint32> resolved = Player::ResolveChromieTimeExpansion(*timeline);
             if (!resolved)
             {
-                handler->PSendSysMessage("Unknown Chromie Time timeline '%s': use an era (classic, tbc, wotlk, cata, mop, wod, legion, bfa, sl, df), a timeline record id, or `off`. `.chromietime list` lists this client's records.",
+                handler->PSendSysMessage("Unknown Chromie Time timeline '%s': use a timeline record id, an era keyword this client's records actually carry (`.chromietime list` prints each record's era and mask), or `off`.",
                     std::string(*timeline).c_str());
                 handler->SetSentErrorMessage(true);
                 return false;
