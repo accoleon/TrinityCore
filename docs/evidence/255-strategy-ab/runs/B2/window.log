@@ -1,0 +1,1149 @@
+Bot 'Kuthbert' pulling 'Shifty Thief' (entry 46381) with 5 in the pack, at (136.9, -0.4) map 34 - pull 1 of the run
+Bot 'Kuthbert': the run's party is gathered - 5 of 5 member(s) within 30 yd (map 34, pack engaged)
+Bot 'Kuthbert' [native] was out of melee for 2.4 s of 2.4 s in combat (0 close(s) on 'Searing Destroyer')
+Bot 'Hadrian' [native] peels with ladder spell 62124: 'Rumbling Earth' (entry 46262) at 77% hp, it is on 'Trailbot'
+Bot 'Hadrian' holds its swing on 'Rumbling Earth' (entry 46262): its threat 925.0 is 100% of 'Trailbot's 925.0 (ceiling 50%, 12 enem(y/ies) in the party's fight); threat holder: 'Trailbot'
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' [native] rotation spell 355 REFUSED by the core: SPELL_FAILED_LINE_OF_SIGHT (71) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4374 (ladder line 11)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 53%)
+Bot 'Hadrian' rotation cast verified: spell 62124 landed on 'Rumbling Earth' (hp 1690 -> 1690, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' [native] peels with ladder spell 355: 'Searing Destroyer' (entry 46260) at 97% hp, it is on 'Thibault'
+Bot 'Thibault' resumes attacking 'Searing Destroyer' (entry 46260): its threat 1084.9 is 100% of 'Kuthbert's 1084.9 (ceiling 80%), back under the line; threat holder: 'Thibault'
+Bot 'Thibault' is in melee range of 'Searing Destroyer' (entry 46260): 10.5 yd (its melee reach 5.0), threat 1084.9
+Bot 'Hadrian' resumes attacking 'Searing Destroyer' (entry 46260): its threat 3.8 is 0% of 'Kuthbert's 1084.9 (ceiling 80%), back under the line; threat holder: 'Thibault'
+Bot 'Kuthbert' assists 'Trailbot': attacking 'Rumbling Earth' (entry 46262) - it is attacking a party member and no tank holds it yet
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' rotation cast verification FAILED: spell 6343 did NOT land on 'Rowdy Troublemaker' - the core applied nothing measurable (no health change and no aura) (hp 9114 -> 9114, no aura); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 184364 landed on 'Kuthbert' (hp 3322 -> 4547, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 355 landed on 'Searing Destroyer' (hp 21853 -> 21090, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' [native] peels with ladder spell 355: 'Rumbling Earth' (entry 46262) at 74% hp, it is on 'Hadrian'
+Bot 'Kuthbert' rotation cast verified: spell 435222 landed on 'Shifty Thief' (hp 14310 -> 14129); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' rotation cast verified: spell 355 landed on 'Rumbling Earth' (hp 1622 -> 1441, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 53563 (band 100%; 'Kuthbert' at 39%)
+Bot 'Hadrian' rotation cast verified: spell 53563 landed on 'Kuthbert' (hp 3747 -> 3798, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' fights 'Searing Destroyer' (entry 46260) from range (24.0-30.0 yd): 24.5 yd, threat 9.3
+Bot 'Kuthbert' is in melee range of 'Rumbling Earth' (entry 46262): 9.5 yd (its melee reach 5.0), threat 0.0
+Bot 'Jeremiah' is in melee range of 'Searing Destroyer' (entry 46260): 1.5 yd (its melee reach 5.0), threat 2506.8
+Bot 'Jeremiah' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 18512 -> 17951); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 23922 landed on 'Shifty Thief' (hp 12319 -> 11824); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 17951 -> 17770); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 14 of the run
+Bot 'Kuthbert' assists 'Trailbot': attacking 'Searing Destroyer' (entry 46260) - it is attacking a party member and no tank holds it yet
+Bot 'Thibault' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 17466 -> 17281); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' killed 'Rumbling Earth' (entry 46262) in the dungeon run - kill 15 of the run
+Bot 'Kuthbert' rotation cast verified: spell 435222 landed on 'Shifty Thief' (hp 10952 -> 10586); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 275773 landed on 'Searing Destroyer' (hp 17770 -> 15708); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 38%)
+Bot 'Jeremiah' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 14773 -> 14713); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' repaired damaged equipment
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Shifty Thief' (hp 8926 -> 8654); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 14318 -> 14208); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 19750 (band 70%; 'Kuthbert' at 29%)
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Shifty Thief' (hp 7404 -> 7246); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 85673 (band 60%; 'Kuthbert' at 63%)
+Bot 'Trailbot' is in melee range of 'Searing Destroyer' (entry 46260): 2.3 yd (its melee reach 5.0), threat 3980.6
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Kuthbert' (hp 2803 -> 6092); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 85673 landed on 'Kuthbert' (hp 6041 -> 6092); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' rotation cast verification FAILED: spell 6343 did NOT land on 'Searing Destroyer' - the core applied nothing measurable (no health change and no aura) (hp 12607 -> 12607, no aura); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Shifty Thief' (hp 5429 -> 5269); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' [native] rotation spell 85673 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4374 (ladder line 26)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 19750 (band 70%; 'Kuthbert' at 46%)
+Bot 'Trailbot' repaired damaged equipment
+Bot 'Thibault' rotation cast verification FAILED: spell 6343 did NOT land on 'Searing Destroyer' - the core applied nothing measurable (no health change and no aura) (hp 10752 -> 10752, no aura); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 16 of the run
+Bot 'Thibault' is in melee range of 'Searing Destroyer' (entry 46260): 0.0 yd (its melee reach 5.0), threat 4314.8
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 4324.7, 'Trailbot' (guid 6) [voidspark] 3402.7, 'Thibault' (guid 27) [native] 2555.2, 'Hadrian' (guid 11) [native] 2.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 16416.7, 'Jeremiah' (guid 31) [native] 6128.8, 'Trailbot' (guid 6) [voidspark] 4404.0, 'Thibault' (guid 27) [native] 4314.8, 'Hadrian' (guid 11) [native] 1025.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 48729.0, 'Thibault' (guid 27) [native] 11863.4, 'Trailbot' (guid 6) [voidspark] 8888.4, 'Jeremiah' (guid 31) [native] 6567.5, 'Hadrian' (guid 11) [native] 795.3
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 56677.5, 'Thibault' (guid 27) [native] 7895.9, 'Trailbot' (guid 6) [voidspark] 6931.3, 'Jeremiah' (guid 31) [native] 4194.4, 'Hadrian' (guid 11) [native] 478.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 52813.5, 'Thibault' (guid 27) [native] 7522.8, 'Trailbot' (guid 6) [voidspark] 6935.7, 'Jeremiah' (guid 31) [native] 4112.5, 'Hadrian' (guid 11) [native] 478.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 31182.3, 'Thibault' (guid 27) [native] 6667.9, 'Trailbot' (guid 6) [voidspark] 4655.3, 'Jeremiah' (guid 31) [native] 3216.1, 'Hadrian' (guid 11) [native] 473.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 45) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 43944.4, 'Thibault' (guid 27) [native] 14284.2, 'Trailbot' (guid 6) [voidspark] 5144.8, 'Jeremiah' (guid 31) [native] 4875.1, 'Hadrian' (guid 11) [native] 478.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 109) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 67426.9, 'Thibault' (guid 27) [native] 9835.1, 'Trailbot' (guid 6) [voidspark] 8020.4, 'Jeremiah' (guid 31) [native] 4082.9, 'Hadrian' (guid 11) [native] 744.2
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 66093.4, 'Trailbot' (guid 6) [voidspark] 10051.8, 'Thibault' (guid 27) [native] 9487.8, 'Jeremiah' (guid 31) [native] 4150.5, 'Hadrian' (guid 11) [native] 749.3
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 61489.7, 'Trailbot' (guid 6) [voidspark] 6538.6, 'Thibault' (guid 27) [native] 5514.7, 'Jeremiah' (guid 31) [native] 4084.6, 'Hadrian' (guid 11) [native] 473.4
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 86031.2, 'Trailbot' (guid 6) [voidspark] 6158.0, 'Thibault' (guid 27) [native] 5771.9, 'Jeremiah' (guid 31) [native] 4177.7, 'Hadrian' (guid 11) [native] 475.8
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 74%)
+Bot 'Kuthbert' rotation cast verified: spell 435222 landed on 'Shifty Thief' (hp 3752 -> 3541); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Kuthbert' (hp 4473 -> 6558); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 19750 (band 70%; 'Kuthbert' at 62%)
+Bot 'Kuthbert' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 17 of the run
+Bot 'Kuthbert' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 18 of the run
+Bot 'Kuthbert' rotation cast verified: spell 23922 landed on 'Shifty Thief' (hp 1954 -> 1456); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 9017 -> 8863); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' fights 'Searing Destroyer' (entry 46260) from range (24.0-30.0 yd): 24.5 yd, threat 1199.5
+Bot 'Kuthbert' is in melee range of 'Searing Destroyer' (entry 46260): 7.0 yd (its melee reach 5.0), threat 0.0
+Bot 'Jeremiah' is in melee range of 'Searing Destroyer' (entry 46260): 0.9 yd (its melee reach 5.0), threat 6725.5
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 85673 (band 60%; 'Kuthbert' at 94%)
+Bot 'Jeremiah' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 7626 -> 7438); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 19 of the run
+Bot 'Kuthbert' [native] was out of melee for 0.0 s of 13.6 s in combat (0 close(s) on 'Shifty Thief')
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Kuthbert' (hp 5960 -> 9096); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 85673 landed on 'Kuthbert' (hp 9045 -> 9096); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Shifty Thief' (hp 379 -> 0); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 20 of the run
+Bot 'Hadrian' heals 'Jeremiah' with ladder spell 19750 (band 70%; 'Jeremiah' at 57%)
+Bot 'Jeremiah' holds its swing on 'Searing Destroyer' (entry 46260): its threat 8219.8 is 50% of 'Kuthbert's 16436.1 (ceiling 50%, 6 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Kuthbert' [native] peels with ladder spell 355: 'Searing Destroyer' (entry 46260) at 55% hp, it is on 'Jeremiah'
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' rotation cast verification FAILED: spell 6572 did NOT land on 'Vicious Thug' - the core applied nothing measurable (no health change and no aura) (hp 5009 -> 5009, no aura); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 355 landed on 'Searing Destroyer' (hp 12439 -> 12210, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' holds its swing on 'Searing Destroyer' (entry 46260): its threat 4635.2 is 69% of 'Kuthbert's 6752.0 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+Bot 'Thibault' holds its swing on 'Searing Destroyer' (entry 46260): its threat 4463.9 is 66% of 'Kuthbert's 6752.0 (ceiling 50%, 7 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 99%)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Thibault' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 5109 -> 5013); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Jeremiah' (hp 3840 -> 4611); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' rotation cast verified: spell 436358 landed on 'Vicious Thug' (hp 3875 -> 3875, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Trailbot' with ladder spell 19750 (band 70%; 'Trailbot' at 61%)
+Bot 'Thibault' resumes attacking 'Searing Destroyer' (entry 46260): its threat 6379.6 is 29% of 'Kuthbert's 21680.6 (ceiling 80%), back under the line; threat holder: 'Kuthbert'
+Bot 'Trailbot' resumes attacking 'Searing Destroyer' (entry 46260): its threat 6157.8 is 28% of 'Kuthbert's 21680.6 (ceiling 80%), back under the line; threat holder: 'Kuthbert'
+Bot 'Trailbot' is in melee range of 'Searing Destroyer' (entry 46260): 0.0 yd (its melee reach 5.0), threat 6157.8
+Bot 'Kuthbert' killed 'Rowdy Troublemaker' (entry 46375) in the dungeon run - kill 21 of the run
+Bot 'Kuthbert' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 22 of the run
+Bot 'Kuthbert' rotation cast verified: spell 435222 landed on 'Vicious Thug' (hp 3030 -> 2282); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 3608 -> 2883); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Hadrian' heals 'Thibault' with ladder spell 19750 (band 70%; 'Thibault' at 67%)
+Bot 'Jeremiah' rotation cast verified: spell 6343 landed on 'Searing Destroyer' (hp 9226 -> 9044); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' assists 'Hadrian': attacking 'Riverpaw Poacher' (entry 46250) - it is attacking the party healer and no tank holds it yet
+Bot 'Jeremiah' [native] peels with ladder spell 355: 'Riverpaw Poacher' (entry 46250) at 100% hp, it is on 'Hadrian'
+Bot 'Thibault' [native] peels with ladder spell 355: 'Riverpaw Poacher' (entry 46250) at 100% hp, it is on 'Hadrian'
+Bot 'Trailbot' [voidspark] peels with ladder spell 355: 'Riverpaw Poacher' (entry 46250) at 100% hp, it is on 'Hadrian'
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Trailbot' (hp 5109 -> 5864); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' rotation cast verified: spell 355 landed on 'Riverpaw Poacher' (hp 21894 -> 21894, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Thibault' rotation cast verified: spell 355 landed on 'Riverpaw Poacher' (hp 21894 -> 21894, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 355 landed on 'Riverpaw Poacher' (hp 21894 -> 21894, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Thibault' is in melee range of 'Searing Destroyer' (entry 46260): 0.0 yd (its melee reach 5.0), threat 7071.8
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' repaired damaged equipment
+Bot 'Kuthbert' rotation cast verified: spell 23922 landed on 'Vicious Thug' (hp 1555 -> 1110); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 100%)
+Bot 'Trailbot' killed 'Shifty Thief' (entry 46381) in the dungeon run - kill 23 of the run
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Hadrian' rotation cast verified: spell 19750 landed on 'Thibault' (hp 4518 -> 5279); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 24 of the run
+Bot 'Jeremiah' cleared the pack, moving to the next: 24 creature(s) killed in the run so far (1 pull(s), 0 death(s))
+Bot 'Kuthbert' [native] was out of melee for 0.0 s of 8.4 s in combat (0 close(s) on 'Vicious Thug')
+Bot 'Kuthbert' [native] is out of melee with 'Riverpaw Poacher' (entry 46250): 10.5 yd, 0.0 s of this fight's 0.0 s
+Bot 'Hadrian' fights 'Searing Destroyer' (entry 46260) from range (24.0-30.0 yd): 24.5 yd, threat 2093.4
+Bot 'Kuthbert' is in melee range of 'Riverpaw Poacher' (entry 46250): 5.7 yd (its melee reach 5.0), threat 0.0
+Bot 'Kuthbert' rotation cast verification FAILED: spell 6572 did NOT land on 'Vicious Thug' - the core applied nothing measurable (no health change and no aura): the target is dead (hp 0 -> 0, no aura); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' heals 'Jeremiah' with ladder spell 19750 (band 70%; 'Jeremiah' at 100%)
+Bot 'Kuthbert' [native] closed on 'Riverpaw Poacher' (entry 46250): out of melee for 0.5 s of this fight's 0.5 s
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 633, band 25%)
+Bot 'Jeremiah' assists 'Kuthbert': attacking 'Riverpaw Poacher' (entry 46250) - the anchor's victim
+Bot 'Jeremiah' is in melee range of 'Riverpaw Poacher' (entry 46250): 1.1 yd (its melee reach 5.0), threat 390.7
+Bot 'Jeremiah' killed 'Searing Destroyer' (entry 46260) in the dungeon run - kill 25 of the run
+Bot 'Thibault' assists 'Kuthbert': attacking 'Riverpaw Poacher' (entry 46250) - the anchor's victim
+Bot 'Thibault' holds its swing on 'Vicious Thug' (entry 46379): its threat 9049.8 is 142% of 'Jeremiah's 6380.3 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+Bot 'Hadrian' assists 'Kuthbert': attacking 'Riverpaw Poacher' (entry 46250) - the anchor's victim
+Bot 'Hadrian' holds its swing on 'Riverpaw Poacher' (entry 46250): its threat 332.3 is 85% of 'Jeremiah's 390.7 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Trailbot'
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' assists 'Kuthbert': attacking 'Riverpaw Poacher' (entry 46250) - the anchor's victim
+Bot 'Trailbot' holds its swing on 'Vicious Thug' (entry 46379): its threat 6364.7 is 100% of 'Jeremiah's 6380.3 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+Bot 'Jeremiah' holds its swing on 'Searing Destroyer' (entry 46260): its threat 10270.3 is 86% of 'Kuthbert's 11965.4 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+Bot 'Thibault' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 232.6 is 6% of 'Kuthbert's 3612.0 (ceiling 80%), back under the line; threat holder: 'Trailbot'
+Bot 'Hadrian' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 332.3 is 9% of 'Kuthbert's 3612.0 (ceiling 80%), back under the line; threat holder: 'Trailbot'
+Bot 'Trailbot' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 319.6 is 9% of 'Kuthbert's 3612.0 (ceiling 80%), back under the line; threat holder: 'Trailbot'
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Riverpaw Poacher' (hp 20150 -> 19635); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' holds its swing on 'Searing Destroyer' (entry 46260): its threat 6068.8 is 51% of 'Kuthbert's 11965.4 (ceiling 50%, 2 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+Bot 'Thibault' rotation cast verified: spell 6343 landed on 'Riverpaw Poacher' (hp 19751 -> 19306); site BotRotationMgr.cpp:4361
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+Bot 'Hadrian' rotation cast verification FAILED: spell 19750 did NOT land on 'Jeremiah' - the core applied nothing measurable (no health change and no aura): the target is at full health (hp 6748 -> 6748, no aura); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' rotation cast verified: spell 26573 landed on 'Hadrian' (hp 6459 -> 6459, aura applied); site BotRotationMgr.cpp:4361
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+Bot 'Trailbot' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 862.8 is 6% of 'Kuthbert's 13752.7 (ceiling 80%), back under the line; threat holder: 'Trailbot'
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 5) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Kuthbert' (guid 24) [native] 13752.7, 'Trailbot' (guid 6) [voidspark] 1885.8, 'Thibault' (guid 27) [native] 987.1, 'Jeremiah' (guid 31) [native] 620.1, 'Hadrian' (guid 11) [native] 332.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 18193.0, 'Jeremiah' (guid 31) [native] 10389.9, 'Trailbot' (guid 6) [voidspark] 6572.0, 'Thibault' (guid 27) [native] 6046.9, 'Hadrian' (guid 11) [native] 880.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 50272.7, 'Thibault' (guid 27) [native] 9729.9, 'Trailbot' (guid 6) [voidspark] 7631.7, 'Jeremiah' (guid 31) [native] 6617.7, 'Hadrian' (guid 11) [native] 1818.4
+Bot 'Kuthbert' rotation cast verified: spell 435222 landed on 'Riverpaw Poacher' (hp 18721 -> 18005); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verified: spell 6343 landed on 'Riverpaw Poacher' (hp 18168 -> 18005); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' skips guide step 1 ('talk' 'Rifle Commander Coe'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' skips guide step 1 ('accept' 'The Good Ol' Switcheroo'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' walks the party to guide step 1 ('objective', objective floor 1) at (145.5, 0.7) - 13 yd to go (6 step(s) of the guide's order followed so far)
+Bot 'Hadrian' rotation cast verified: spell 275773 landed on 'Riverpaw Poacher' (hp 19306 -> 16831); site BotRotationMgr.cpp:4361
+Bot 'Kuthbert' [native] is out of melee with 'Riverpaw Poacher' (entry 46250): 2.1 yd, 0.5 s of this fight's 4.2 s
+Bot 'Kuthbert' pulling 'Vicious Thug' (entry 46379) with 3 in the pack, at (136.0, -0.5) map 34 - pull 2 of the run
+Bot 'Kuthbert' [native] was out of melee for 0.8 s of 4.6 s in combat (1 close(s) on 'Riverpaw Poacher')
+Bot 'Hadrian' heals 'Trailbot' with ladder spell 20473 (band 85%; 'Trailbot' at 86%)
+Bot 'Jeremiah' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 620.1 is 3% of 'Kuthbert's 21525.0 (ceiling 80%), back under the line; threat holder: 'Kuthbert'
+Bot 'Jeremiah' holds its swing on 'Searing Destroyer' (entry 46260): its threat 11085.5 is 50% of 'Kuthbert's 22038.4 (ceiling 50%, 3 enem(y/ies) in the party's fight); threat holder: 'Kuthbert'
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Vicious Thug' (hp 1492 -> 846); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' rotation cast verified: spell 6343 landed on 'Riverpaw Poacher' (hp 14996 -> 14631); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' killed 'Vicious Thug' (entry 46379) in the dungeon run - kill 26 of the run
+Bot 'Kuthbert' [native] was out of melee for 0.0 s of 1.9 s in combat (0 close(s) on 'Vicious Thug')
+Bot 'Jeremiah' resumes attacking 'Riverpaw Poacher' (entry 46250): its threat 1608.6 is 7% of 'Kuthbert's 21558.3 (ceiling 80%), back under the line; threat holder: 'Kuthbert'
+Bot 'Kuthbert' rotation cast verified: spell 23922 landed on 'Vicious Thug' (hp 76 -> 0); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' is in melee range of 'Riverpaw Poacher' (entry 46250): 0.0 yd (its melee reach 5.0), threat 2635.5
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
+Bot 'Thibault' is in melee range of 'Riverpaw Poacher' (entry 46250): 0.0 yd (its melee reach 5.0), threat 3273.4
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Searing Destroyer' (hp 1482 -> 540); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' rotation cast verified: spell 6343 landed on 'Riverpaw Poacher' (hp 11515 -> 11161); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' [native] rotation spell 275773 REFUSED by the core: SPELL_FAILED_LINE_OF_SIGHT (71) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4374 (ladder line 36)
+Bot 'Jeremiah' killed 'Searing Destroyer' (entry 46260) in the dungeon run - kill 27 of the run
+Bot 'Kuthbert' [native] was out of melee for 0.0 s of 3.2 s in combat (0 close(s) on 'Searing Destroyer')
+Bot 'Kuthbert' rotation cast verification FAILED: spell 435222 did NOT land on 'Searing Destroyer' - the core applied nothing measurable (no health change and no aura): the target is dead (hp 0 -> 0, no aura); site BotRotationMgr.cpp:4361
+Bot 'Hadrian' fights 'Riverpaw Poacher' (entry 46250) from range (24.0-30.0 yd): 24.5 yd, threat 1344.8
+Bot 'Kuthbert' is in melee range of 'Riverpaw Poacher' (entry 46250): 0.5 yd (its melee reach 5.0), threat 31703.3
+Bot 'Jeremiah' is in melee range of 'Riverpaw Poacher' (entry 46250): 0.0 yd (its melee reach 5.0), threat 3709.6
+Bot 'Kuthbert' rotation cast verified: spell 6572 landed on 'Riverpaw Poacher' (hp 6330 -> 5207); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' killed 'Riverpaw Poacher' (entry 46250) in the dungeon run - kill 28 of the run
+Bot 'Jeremiah' cleared the pack, moving to the next: 28 creature(s) killed in the run so far (2 pull(s), 0 death(s))
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' [native] was out of melee for 0.0 s of 2.8 s in combat (0 close(s) on 'Riverpaw Poacher')
+Bot 'Kuthbert' keeps item 8308 (Hero's Band): fury gear for its Dps set (score 7.65).
+Bot 'Kuthbert' keeps item 10374 (Imbued Plate Pauldrons): fury gear for its Dps set (score 6.30).
+Bot 'Kuthbert' keeps item 8303 (Hero's Breastplate): fury gear for its Dps set (score 9.71).
+Bot 'Kuthbert' keeps item 14796 (Protector Legguards): fury gear for its Dps set (score 9.95).
+Bot 'Kuthbert' keeps item 8284 (Arcane Boots): fury gear for its Dps set (score 7.22).
+Bot 'Kuthbert' keeps item 14810 (Warstrike Armsplints): fury gear for its Dps set (score 5.64).
+Bot 'Kuthbert' keeps item 25135 (Clefthoof Mace): fury gear for its Dps set (score 54.74).
+Bot 'Kuthbert' keeps item 25136 (Blood Stained Hammer): fury gear for its Dps set (score 54.74).
+Bot 'Kuthbert' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+Bot 'Thibault' keeps item 14830 (Symbolic Pauldrons): protection gear for its Tank set (score 10.93).
+Bot 'Thibault' keeps item 8278 (Valorous Greaves): protection gear for its Tank set (score 11.09).
+Bot 'Thibault' keeps item 14832 (Symbolic Vambraces): protection gear for its Tank set (score 8.33).
+Bot 'Thibault' keeps item 14777 (Ravager's Shield): protection gear for its Tank set (score 36.36).
+Bot 'Thibault' keeps item 1608 (Skullcrusher Mace): protection gear for its Tank set (score 37.33).
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 31-6)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 27-6)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' heals 'Kuthbert' with ladder spell 20473 (band 85%; 'Kuthbert' at 100%)
+Bot 'Jeremiah' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 31-6)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 27-6)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
+Bot 'Hadrian' heals 'Thibault' with ladder spell 20473 (band 85%; 'Thibault' at 100%)
+Bot 'Kuthbert' skips guide step 2 ('talk' 'Warden Thelwater'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' skips guide step 2 ('accept' 'The Gnoll King'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' (tank) says in the dungeon run's party chat (guide step 2): kill Randolph Moloch
+Bot 'Kuthbert' (tank) says in the dungeon run's party chat (guide step 2): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit
+Bot 'Jeremiah' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit [carried to the bot's own log only]
+Bot 'Trailbot' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit [carried to the bot's own log only]
+Bot 'Hadrian' (healer) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit [carried to the bot's own log only]
+Bot 'Kuthbert' (tank) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit [carried to the bot's own log only]
+Bot 'Thibault' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): Randolph will start Wildly Stabbing occasionally, attacking significanly faster but at a reduced chance to hit [carried to the bot's own log only]
+Bot 'Kuthbert' (tank) says in the dungeon run's party chat (guide step 2): He will use Sweep, attacking both the tank and the closest additional party member
+Bot 'Jeremiah' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): He will use Sweep, attacking both the tank and the closest additional party member [carried to the bot's own log only]
+Bot 'Trailbot' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): He will use Sweep, attacking both the tank and the closest additional party member [carried to the bot's own log only]
+Bot 'Hadrian' (healer) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): He will use Sweep, attacking both the tank and the closest additional party member [carried to the bot's own log only]
+Bot 'Kuthbert' (tank) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): He will use Sweep, attacking both the tank and the closest additional party member [carried to the bot's own log only]
+Bot 'Thibault' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): He will use Sweep, attacking both the tank and the closest additional party member [carried to the bot's own log only]
+Bot 'Kuthbert' (tank) says in the dungeon run's party chat (guide step 2): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them
+Bot 'Jeremiah' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them [carried to the bot's own log only]
+Bot 'Trailbot' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them [carried to the bot's own log only]
+Bot 'Hadrian' (healer) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them [carried to the bot's own log only]
+Bot 'Kuthbert' (tank) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them [carried to the bot's own log only]
+Bot 'Thibault' (damage) guide tip (step 2, 'Dungeon Guides\Classic Dungeons\The Stormwind Stockade'): At around 65% and 35% health, Randolph will Vanish, reappearing behind a random player and attacking them [carried to the bot's own log only]
+Bot 'Kuthbert' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 34 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
+Bot 'Trailbot' keeps item 14812 (Warstrike Buckler): protection gear for its Tank set (score 37.28).
+Bot 'Hadrian' keeps item 40956 (Reinforced Cobalt Shoulders): protection gear for its Tank set (score 10.16).
+Bot 'Hadrian' keeps item 14864 (Warleader's Belt): protection gear for its Tank set (score 9.99).
+Bot 'Hadrian' keeps item 36338 (Grizzlemaw Vambraces): protection gear for its Tank set (score 6.55).
+Bot 'Hadrian' keeps item 36334 (Grizzlemaw Gauntlets): protection gear for its Tank set (score 7.67).
+Bot 'Hadrian' keeps item 14867 (Warleader's Leggings): protection gear for its Tank set (score 13.96).
+Bot 'Hadrian' keeps item 1680 (Headchopper): retribution gear for its Dps set (score 95.18).
+Bot 'Hadrian' keeps item 36493 (Furbolg Truncheon): protection gear for its Tank set (score 52.23).
+Bot 'Jeremiah' keeps item 781 (Stone Gnoll Hammer): protection gear for its Tank set (score 5.20).
+Bot 'Jeremiah' [spacing] steps aside from 'Trailbot' (both parked 0.58 yd apart; bot 31-6)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Trailbot' (both parked 0.07 yd apart; bot 27-6)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Thibault' assists 'Jeremiah': attacking 'Rowdy Troublemaker' (entry 46375) - it is attacking a party member
+Bot 'Hadrian' assists 'Thibault': attacking 'Rowdy Troublemaker' (entry 46375) - a party member's victim
+Bot 'Trailbot' assists 'Hadrian': attacking 'Rowdy Troublemaker' (entry 46375) - a party member's victim
+Bot 'Trailbot' is in melee range of 'Rowdy Troublemaker' (entry 46375): 15.0 yd (its melee reach 5.0), threat 0.0
+Bot 'Kuthbert' assists 'Jeremiah': attacking 'Rowdy Troublemaker' (entry 46375) - it is attacking a party member and no tank holds it yet
+Bot 'Kuthbert' [native] is out of melee with 'Rowdy Troublemaker' (entry 46375): 7.2 yd, 0.0 s of this fight's 0.0 s
+Bot 'Jeremiah' assists 'Kuthbert': attacking 'Rowdy Troublemaker' (entry 46375) - the anchor's victim
+Bot 'Thibault' is in melee range of 'Rowdy Troublemaker' (entry 46375): 12.3 yd (its melee reach 5.0), threat 0.0
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+Bot 'Thibault' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' still holds guide route 'Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Mechagon Island\Blueprints\Blueprint: Hundred-Fathom Lure' inside instance map 34 at step 21/21 (LFG state 'dungeon')
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' still holds guide route 'Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Mechagon Island\Blueprints\Blueprint: Hundred-Fathom Lure' inside instance map 34 at step 21/21 (LFG state 'dungeon')
+BotAI: 'Trailbot' starts following 'Kuthbert' (distance 2)
+BotAI: 'Trailbot' follows in slot 1/4 (chase angle 2.88 rad, tolerance 0.026)
+Bot 'Kuthbert' [native] was out of melee for 0.2 s of 0.2 s in combat (0 close(s) on 'Rowdy Troublemaker')
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Jeremiah' rotation cast verification FAILED: spell 6343 did NOT land on 'Rowdy Troublemaker' - the core applied nothing measurable (no health change and no aura) (hp 22155 -> 22155, no aura); site BotRotationMgr.cpp:4361
+Bot 'Trailbot' rotation cast verification FAILED: spell 6343 did NOT land on 'Rowdy Troublemaker' - the core applied nothing measurable (no health change and no aura) (hp 22155 -> 22155, no aura); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' rotation cast verified: spell 200652 landed on 'Hadrian' (hp 6713 -> 6713, aura applied); site BotRotationMgr.cpp:4361
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' keeps item 8308 (Hero's Band): fury gear for its Dps set (score 7.65).
+Bot 'Kuthbert' keeps item 10374 (Imbued Plate Pauldrons): fury gear for its Dps set (score 6.30).
+Bot 'Kuthbert' keeps item 8303 (Hero's Breastplate): fury gear for its Dps set (score 9.71).
+Bot 'Kuthbert' keeps item 14796 (Protector Legguards): fury gear for its Dps set (score 9.95).
+Bot 'Kuthbert' keeps item 8284 (Arcane Boots): fury gear for its Dps set (score 7.22).
+Bot 'Kuthbert' keeps item 14810 (Warstrike Armsplints): fury gear for its Dps set (score 5.64).
+Bot 'Kuthbert' keeps item 25135 (Clefthoof Mace): fury gear for its Dps set (score 54.74).
+Bot 'Kuthbert' keeps item 25136 (Blood Stained Hammer): fury gear for its Dps set (score 54.74).
+Bot 'Kuthbert' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+Bot 'Thibault' keeps item 14830 (Symbolic Pauldrons): protection gear for its Tank set (score 10.93).
+Bot 'Thibault' keeps item 8278 (Valorous Greaves): protection gear for its Tank set (score 11.09).
+Bot 'Thibault' keeps item 14832 (Symbolic Vambraces): protection gear for its Tank set (score 8.33).
+Bot 'Thibault' keeps item 14777 (Ravager's Shield): protection gear for its Tank set (score 36.36).
+Bot 'Thibault' keeps item 1608 (Skullcrusher Mace): protection gear for its Tank set (score 37.33).
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' walks the party to guide step 2 ('Randolph Moloch', kill floor 1) at (172.2, -2.3) - 105 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Trailbot' keeps item 14812 (Warstrike Buckler): protection gear for its Tank set (score 37.28).
+Bot 'Hadrian' keeps item 40956 (Reinforced Cobalt Shoulders): protection gear for its Tank set (score 10.16).
+Bot 'Hadrian' keeps item 14864 (Warleader's Belt): protection gear for its Tank set (score 9.99).
+Bot 'Hadrian' keeps item 36338 (Grizzlemaw Vambraces): protection gear for its Tank set (score 6.55).
+Bot 'Hadrian' keeps item 36334 (Grizzlemaw Gauntlets): protection gear for its Tank set (score 7.67).
+Bot 'Hadrian' keeps item 14867 (Warleader's Leggings): protection gear for its Tank set (score 13.96).
+Bot 'Hadrian' keeps item 1680 (Headchopper): retribution gear for its Dps set (score 95.18).
+Bot 'Hadrian' keeps item 36493 (Furbolg Truncheon): protection gear for its Tank set (score 52.23).
+Bot 'Jeremiah' keeps item 781 (Stone Gnoll Hammer): protection gear for its Tank set (score 5.20).
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' gives up guide step 2 ('Randolph Moloch') after 60 s: the party cannot get any closer to its point - the run moves on rather than holding on a step it cannot finish
+Bot 'Kuthbert' skips guide step 3 ('talk' 'Nurse Lillian'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' skips guide step 3 ('accept' 'By Fire Be Saved!'): the run does not take the guide's quests - the step is done as far as the run is concerned
+Bot 'Kuthbert' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Jeremiah' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+Bot 'Thibault' still holds guide route 'Leveling Guides\Legion (10-70)\Legion Intro' inside instance map 34 at step 159/159 (LFG state 'dungeon')
+Bot 'Hadrian' still holds guide route 'Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Mechagon Island\Blueprints\Blueprint: Hundred-Fathom Lure' inside instance map 34 at step 21/21 (LFG state 'dungeon')
+Bot 'Trailbot' still holds guide route 'Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Mechagon Island\Blueprints\Blueprint: Hundred-Fathom Lure' inside instance map 34 at step 21/21 (LFG state 'dungeon')
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Kuthbert' walks the party to guide step 3 ('objective', objective floor 1) at (113.0, -91.1) - 103 yd to go (7 step(s) of the guide's order followed so far)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Jeremiah' [spacing] steps aside from 'Thibault' (both parked 0.00 yd apart; bot 31-27)
+BotAI: 'Jeremiah' starts following 'Kuthbert' (distance 2)
+BotAI: 'Jeremiah' follows in slot 0/4 (chase angle 2.36 rad, tolerance 0.026)
+Bot 'Thibault' [spacing] steps aside from 'Kuthbert' (both parked 0.00 yd apart; bot 27-24)
+BotAI: 'Thibault' starts following 'Kuthbert' (distance 2)
+BotAI: 'Thibault' follows in slot 3/4 (chase angle 3.93 rad, tolerance 0.026)
+Bot 'Hadrian' [spacing] steps aside from 'Trailbot' (both parked 0.00 yd apart; bot 11-6)
+BotAI: 'Hadrian' starts following 'Kuthbert' (distance 2)
+BotAI: 'Hadrian' follows in slot 2/4 (chase angle 3.40 rad, tolerance 0.026)
+Bot 'Trailbot' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Hadrian' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Kuthbert' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Thibault' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Jeremiah' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).
+Bot 'Trailbot' is already in LFG state dungeon (5); not joining again.
+Bot 'Hadrian' is already in LFG state dungeon (5); not joining again.
+Bot 'Kuthbert' is already in LFG state dungeon (5); not joining again.
+Bot 'Thibault' is already in LFG state dungeon (5); not joining again.
+Bot 'Jeremiah' is already in LFG state dungeon (5); not joining again.

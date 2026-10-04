@@ -1,0 +1,31 @@
+# run B2 (voidspark) — window: Bots.log 897..2045 (first 'pull 1' + 150s; waited 150s)
+# commands: docker stop/start wow-strategy255-worldserver; stack.sh db strategy255 'USE characters; ...' (LFG reset + level clamp + strategy row)
+#   arm voidspark -> character_bot_rotation guid 6 = voidspark
+
+## run registration
+## counts (window)
+pull=2 kill=15 death=0 wipe=0 threat_blocks=14
+## threat holder census
+      1 holder 'Jeremiah' (guid 31)
+     12 holder 'Kuthbert' (guid 24)
+      1 holder 'Trailbot' (guid 6)
+## strategy tag census
+     89 [native]
+    170 [spacing]
+     16 [voidspark]
+## threat math
+tank_holder_share=0.071 (1/14)  tank_threat_share=0.099 (87220.5/879469)
+## first 6 + last 6 threat blocks
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Jeremiah' (guid 31) [native]; totals: 'Jeremiah' (guid 31) [native] 4324.7, 'Trailbot' (guid 6) [voidspark] 3402.7, 'Thibault' (guid 27) [native] 2555.2, 'Hadrian' (guid 11) [native] 2.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 105) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 16416.7, 'Jeremiah' (guid 31) [native] 6128.8, 'Trailbot' (guid 6) [voidspark] 4404.0, 'Thibault' (guid 27) [native] 4314.8, 'Hadrian' (guid 11) [native] 1025.1
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 22) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 48729.0, 'Thibault' (guid 27) [native] 11863.4, 'Trailbot' (guid 6) [voidspark] 8888.4, 'Jeremiah' (guid 31) [native] 6567.5, 'Hadrian' (guid 11) [native] 795.3
+combatmetrics threat: enemy 'Rowdy Troublemaker' (entry 46375, guid 44) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 56677.5, 'Thibault' (guid 27) [native] 7895.9, 'Trailbot' (guid 6) [voidspark] 6931.3, 'Jeremiah' (guid 31) [native] 4194.4, 'Hadrian' (guid 11) [native] 478.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 26) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 52813.5, 'Thibault' (guid 27) [native] 7522.8, 'Trailbot' (guid 6) [voidspark] 6935.7, 'Jeremiah' (guid 31) [native] 4112.5, 'Hadrian' (guid 11) [native] 478.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 31182.3, 'Thibault' (guid 27) [native] 6667.9, 'Trailbot' (guid 6) [voidspark] 4655.3, 'Jeremiah' (guid 31) [native] 3216.1, 'Hadrian' (guid 11) [native] 473.4
+...
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 117) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 66093.4, 'Trailbot' (guid 6) [voidspark] 10051.8, 'Thibault' (guid 27) [native] 9487.8, 'Jeremiah' (guid 31) [native] 4150.5, 'Hadrian' (guid 11) [native] 749.3
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 110) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 61489.7, 'Trailbot' (guid 6) [voidspark] 6538.6, 'Thibault' (guid 27) [native] 5514.7, 'Jeremiah' (guid 31) [native] 4084.6, 'Hadrian' (guid 11) [native] 473.4
+combatmetrics threat: enemy 'Shifty Thief' (entry 46381, guid 111) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 86031.2, 'Trailbot' (guid 6) [voidspark] 6158.0, 'Thibault' (guid 27) [native] 5771.9, 'Jeremiah' (guid 31) [native] 4177.7, 'Hadrian' (guid 11) [native] 475.8
+combatmetrics threat: enemy 'Riverpaw Poacher' (entry 46250, guid 5) holder 'Trailbot' (guid 6) [voidspark]; totals: 'Kuthbert' (guid 24) [native] 13752.7, 'Trailbot' (guid 6) [voidspark] 1885.8, 'Thibault' (guid 27) [native] 987.1, 'Jeremiah' (guid 31) [native] 620.1, 'Hadrian' (guid 11) [native] 332.5
+combatmetrics threat: enemy 'Searing Destroyer' (entry 46260, guid 72) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 18193.0, 'Jeremiah' (guid 31) [native] 10389.9, 'Trailbot' (guid 6) [voidspark] 6572.0, 'Thibault' (guid 27) [native] 6046.9, 'Hadrian' (guid 11) [native] 880.4
+combatmetrics threat: enemy 'Vicious Thug' (entry 46379, guid 43) holder 'Kuthbert' (guid 24) [native]; totals: 'Kuthbert' (guid 24) [native] 50272.7, 'Thibault' (guid 27) [native] 9729.9, 'Trailbot' (guid 6) [voidspark] 7631.7, 'Jeremiah' (guid 31) [native] 6617.7, 'Hadrian' (guid 11) [native] 1818.4
