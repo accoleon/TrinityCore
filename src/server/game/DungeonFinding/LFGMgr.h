@@ -386,6 +386,10 @@ class TC_GAME_API LFGMgr
         /// is private to this manager, and rebuilding the value from the DB2 table
         /// would silently disagree about a row the loader skipped.
         Optional<uint8> GetLFGDungeonExpansion(uint32 id);
+        /// The finder's own record for a dungeon id (name, expansion, ...) - the public
+        /// counterpart of the private `GetLFGDungeon`, for a caller outside this manager that
+        /// must explain a lock from exactly what the lock gate read.
+        LFGDungeonData const* GetLFGDungeonData(uint32 id) { return GetLFGDungeon(id); }
 
         // cs_lfg
         /// Get current player roles
