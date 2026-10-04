@@ -38,6 +38,20 @@ and the tank's share of the party's absolute threat are measured.
 | tank_threat_total | 1598440.000 | 2720670.000 | voidspark +70.2% vs native |
 | party_threat_total | 2462310.000 | 3907795.000 | voidspark +58.7% vs native |
 
+## Reading (n = 4 per arm, uncontrolled content)
+
+- Only the two **normalised** rows compare like-for-like, and they point opposite ways:
+  `tank_holder_share` **+24.8%** (the enemy picks the tank on more snapshots) while
+  `tank_threat_share` is **flat at -2.9%**. The defensible statement is *voidspark leaves the tank's
+  share of the party's absolute threat unchanged while making it the enemy's chosen target more often* —
+  neither "voidspark raises the tank's threat" nor any single-row comparison.
+- `tank_threat_total` (+70%) and `party_threat_total` (+59%) are **volume artifacts, not strategy
+  effects**: the window is a fixed 150 s and the voidspark windows hold more combat (kills 23.5 vs 21,
+  blocks 79.5 vs 66), so raw sums scale with enemy volume.
+- `deaths`/`wipes` are **descriptive only** — 4 independent LFG runs per arm, and Stockade content
+  drives them (native A4 took 8 deaths / 4 wipes yet still logged a 0.743 tank threat share). n = 4 of
+  uncontrolled content cannot carry "voidspark keeps the party alive".
+
 n valid native = 4; n valid voidspark = 4.
 Per-run raw windows: `runs/<id>/raw.txt` (holder census + verbatim threat blocks).
 Runner: `run_ab.sh` (this directory) — one invocation produced the whole table above; the runs are
