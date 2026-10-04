@@ -186,10 +186,9 @@ void WorldSession::SendLfgPlayerLockInfo()
 
             TC_LOG_INFO("lfg", "{}: {} dungeon(s) locked by a Chromie Time timeline outside its era "
                 "(era '{}', record {}, mask 0x{:X}), so the Dungeon Finder greys them out: {}; "
-                "re-select the timeline with `.chromietime {}` then relog",
+                "select a timeline that covers the dungeon you want (`.chromietime list` prints each record's mask; `off` leaves Chromie Time), then relog",
                 _player->GetName(), eraLockedCount, Player::GetChromieTimeEraName(chromieTimeMask),
-                int32(_player->m_activePlayerData->UiChromieTimeExpansionID), chromieTimeMask, eraLockedDungeons,
-                Player::GetChromieTimeEraName(chromieTimeMask));
+                int32(_player->m_activePlayerData->UiChromieTimeExpansionID), chromieTimeMask, eraLockedDungeons);
         }
     }
 
