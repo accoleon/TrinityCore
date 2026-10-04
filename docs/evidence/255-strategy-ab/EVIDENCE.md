@@ -14,23 +14,29 @@ and the tank's share of the party's absolute threat are measured.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | A1 | native | yes | 4 | 20 | 2 | 0 | 63 | 0.651 | 0.764 | 2.66943e+06 | 3.49323e+06 |
 | B1 | voidspark | yes | 5 | 16 | 4 | 1 | 94 | 0.596 | 0.754 | 3.35539e+06 | 4.44777e+06 |
-| A2 | native | yes | 1 | 0 | 3 | 1 | 20 | 0.550 | 0.564 | 83061.5 | 147294 |
-| B2 | voidspark | yes | 2 | 15 | 0 | 0 | 14 | 0.071 | 0.099 | 87220.5 | 879469 |
+| A2 | native | no | 1 | 0 | 3 | 1 | 20 | 0.550 | 0.564 | 83061.5 | 147294 |
+| B2 | voidspark | no | 2 | 15 | 0 | 0 | 14 | 0.071 | 0.099 | 87220.5 | 879469 |
 | A3 | native | yes | 4 | 28 | 4 | 1 | 69 | 0.623 | 0.594 | 1.84509e+06 | 3.10551e+06 |
-| B3 | voidspark | yes | 1 | 0 | 0 | 0 | 0 | NA | NA | 0 | 0 |
+| B3 | voidspark | no | 1 | 0 | 0 | 0 | 0 | NA | NA | 0 | 0 |
+| A4 | native | yes | 3 | 12 | 8 | 4 | 109 | 0.486 | 0.743 | 1.35179e+06 | 1.81911e+06 |
+| B4 | voidspark | yes | 4 | 24 | 0 | 0 | 48 | 0.729 | 0.727 | 2.15551e+06 | 2.96666e+06 |
+| A5 | native | no | 1 | 1 | 3 | 1 | 29 | 0.379 | 0.495 | 198711 | 401715 |
+| B5 | voidspark | yes | 4 | 24 | 1 | 0 | 96 | 0.885 | 0.658 | 2.64472e+06 | 4.02194e+06 |
+| A6 | native | yes | 5 | 22 | 0 | 0 | 33 | 0.788 | 0.793 | 1.03909e+06 | 1.31007e+06 |
+| B6 | voidspark | yes | 4 | 23 | 0 | 0 | 65 | 0.862 | 0.737 | 2.79662e+06 | 3.79365e+06 |
 
 ## Verdicts per metric (median over valid runs per arm)
 | metric | native | voidspark | verdict |
 |---|---|---|---|
-| pulls | NA | NA | n/a |
-| kills | NA | NA | n/a |
-| deaths | NA | NA | n/a |
-| wipes | NA | NA | n/a |
-| threat_snaps | NA | NA | n/a |
-| tank_holder_share | NA | NA | n/a |
-| tank_threat_share | NA | NA | n/a |
-| tank_threat_total | NA | NA | n/a |
-| party_threat_total | NA | NA | n/a |
+| pulls | 4.000 | 4.000 | voidspark +0.0% vs native |
+| kills | 21.000 | 23.500 | voidspark +11.9% vs native |
+| deaths | 3.000 | 0.500 | voidspark -83.3% vs native |
+| wipes | 0.500 | 0.000 | voidspark -100.0% vs native |
+| threat_snaps | 66.000 | 79.500 | voidspark +20.5% vs native |
+| tank_holder_share | 0.637 | 0.795 | voidspark +24.8% vs native |
+| tank_threat_share | 0.754 | 0.732 | voidspark -2.9% vs native |
+| tank_threat_total | 1598440.000 | 2720670.000 | voidspark +70.2% vs native |
+| party_threat_total | 2462310.000 | 3907795.000 | voidspark +58.7% vs native |
 
-n native = 3; n voidspark = 3.
+n valid native = 4; n valid voidspark = 4.
 Per-run raw windows: `runs/<id>/raw.txt` (holder census + verbatim threat blocks).
