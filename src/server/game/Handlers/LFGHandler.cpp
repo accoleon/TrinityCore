@@ -150,8 +150,48 @@ void WorldSession::SendLfgPlayerLockInfo()
     WorldPackets::LFG::LfgPlayerInfo lfgPlayerInfo;
 
     // Get player locked Dungeons
-    for (auto const& lock : sLFGMgr->GetLockedDungeons(_player->GetGUID()))
+    auto const& lockedDungeons = sLFGMgr->GetLockedDungeons(_player->GetGUID());
+    for (auto const& lock : lockedDungeons)
         lfgPlayerInfo.BlackList.Slot.emplace_back(lock.first, lock.second.lockStatus, lock.second.requiredItemLevel, lock.second.currentItemLevel, 0);
+
+    // The finder greys out a dungeon the player's Chromie Time timeline does not cover, but the
+    // client shows that as the same generic restriction the teleport-target/MapDifficulty gate
+    // returns. Say which it is, in the bot fill's own words, so an operator can tell them apart.
+    if (uint32 const chromieTimeMask = uint32(_player->m_playerData->CtrOptions->ChromieTimeExpansionMask))
+    {
+        std::string eraLockedDungeons;
+        uint32 eraLockedCount = 0;
+        for (auto const& lock : lockedDungeons)
+        {
+            if (lock.second.lockStatus != lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
+                continue;
+
+            lfg::LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeonData(lock.first & 0x00FFFFFF);
+            if (!dungeon || (chromieTimeMask & (1u << dungeon->expansion)))
+                continue;
+
+            ++eraLockedCount;
+            if (eraLockedCount <= 10)
+            {
+                if (!eraLockedDungeons.empty())
+                    eraLockedDungeons += ", ";
+                eraLockedDungeons += Trinity::StringFormat("{} ({})", dungeon->name, dungeon->id);
+            }
+        }
+
+        if (eraLockedCount)
+        {
+            if (eraLockedCount > 10)
+                eraLockedDungeons += ", ...";
+
+            TC_LOG_INFO("lfg", "{}: {} dungeon(s) locked by a Chromie Time timeline outside its era "
+                "(era '{}', record {}, mask 0x{:X}), so the Dungeon Finder greys them out: {}; "
+                "re-select the timeline with `.chromietime {}` then relog",
+                _player->GetName(), eraLockedCount, Player::GetChromieTimeEraName(chromieTimeMask),
+                int32(_player->m_activePlayerData->UiChromieTimeExpansionID), chromieTimeMask, eraLockedDungeons,
+                Player::GetChromieTimeEraName(chromieTimeMask));
+        }
+    }
 
     for (uint32 slot : randomDungeons)
     {
