@@ -107,6 +107,12 @@ namespace
     constexpr float BOT_DSL_ALLY_RANGE = 45.0f;
     constexpr float BOT_DSL_ENEMY_RANGE = 30.0f;
 
+    // Item 266: `WoundedFriendCount`'s solo survival floor (Voidspark audit B22, patch
+    // `208033-208049`). Ungrouped, a "wounded friend" is the bot itself, but only below this
+    // percent - without the clamp a scratched solo healer's `count(party_members, hp_pct <= 92)`
+    // stays 1 and freezes all its damage.
+    constexpr uint8 BOT_DSL_SOLO_WOUNDED_CLAMP_PCT = 45;
+
     // Roadmap item 323 (follow-up): how long the core's own hit result for a missed cast stays
     // usable by the post-cast verification of that cast. The check resolves `cast time + 300 ms`
     // after the cast, and the core records the result when the spell reaches its target, so a
@@ -606,9 +612,25 @@ namespace BotRotationDsl
         G_HealNotNeeded,
         G_DotStillRunning, G_TargetAura, G_TargetAuraRemaining, G_TargetAuraStacks, G_TargetHpPct,
         G_TargetDistance, G_TargetEnemiesWithin,
+        // Item 266: Voidspark's demanded value gates and the value-helper pointer selectors.
+        G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
+        G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsCasting, G_IsInInstance,
+        G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
+        G_MovementIsMounted, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
+        G_PetHasSpell, G_PetAuraRemaining, G_Charges,
+        G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
+        G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
+        G_LowestFriendGuid, G_LowestFriendValid, G_LowestFriendHpPct,
+        G_CcTarget, G_DispelTarget, G_DispelCurse, G_DispelCursePoison, G_DispelDiseasePoison,
+        G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
+        G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
-        G_ElemRemainingMs, G_ElemDurationMs
+        G_ElemRemainingMs,
+        // item 266 element fields (the `party_members` and `own_auras` elements)
+        G_ElemMana, G_ElemMaxMana, G_ElemManaPct, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
+        G_ElemDispellable,
+        G_ElemDurationMs
     };
 
     // `Arity` is the minimum number of arguments the gate's *body* reads (`0` = none, which is the
@@ -696,6 +718,61 @@ namespace BotRotationDsl
         { "target_hp_pct",           G_TargetHpPct,          false },
         { "target_distance",         G_TargetDistance,       false },  // emitter column `min_range`
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
+        // --- item 266: Voidspark's demanded gate surface (mapper emits; engine answers) ---------
+        { "cd_remaining",            G_CdRemaining,          false, 1 },
+        { "find_pet_aura",           G_FindPetAura,          false, 1 },
+        { "group_has_mechanic",      G_GroupHasMechanic,     false, 1 },
+        { "group_tank_guid",         G_GroupTankGuid,        false },
+        { "group_tank_hp",           G_GroupTankHp,          false },
+        { "group_tank_max_hp",       G_GroupTankMaxHp,       false },
+        { "interruptible_caster_guid", G_InterruptibleCasterGuid, false },
+        { "is_casting",              G_IsCasting,            false },
+        { "is_in_instance",          G_IsInInstance,         false },
+        { "lowest_hp_on_map_role",   G_LowestHpOnMapRole,    false },
+        { "lowest_mana_caster_hp",   G_LowestManaCasterHp,   false },
+        { "melee_attackers_within",  G_MeleeAttackersWithin, false, 1 },
+        { "movement",                G_Movement,             false },
+        { "movement_is_mounted",     G_MovementIsMounted,    false },
+        { "movement_is_flying",      G_MovementIsFlying,     false },
+        { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
+        { "pet_guid",                G_PetGuid,              false },
+        { "pet_hp_pct",              G_PetHpPct,             false },
+        { "pet_has_spell",           G_PetHasSpell,          false, 1 },
+        { "pet_aura_remaining",      G_PetAuraRemaining,     false, 1 },
+        { "charges",                 G_Charges,              false, 1 },
+        { "victim_info_x",           G_VictimInfoX,          false },
+        { "victim_info_y",           G_VictimInfoY,          false },
+        { "victim_info_z",           G_VictimInfoZ,          false },
+        { "kick_target_guid",        G_KickTargetGuid,       false },
+        { "hamstring_target_hp",     G_HamstringTargetHp,    false },
+        { "lowest_mana_caster_guid", G_LowestManaCasterGuid, false },
+        { "lowest_mana_caster_mana", G_LowestManaCasterMana, false },
+        { "lowest_mana_caster_max_mana", G_LowestManaCasterMaxMana, false },
+        { "lowest_friend_guid",      G_LowestFriendGuid,     false },
+        { "lowest_friend_valid",     G_LowestFriendValid,    false },
+        { "lowest_friend_hp_pct",    G_LowestFriendHpPct,    false },
+        // the value-helper pointer selectors (mapper spec §1.2); as expressions they are their own
+        // truthiness, as targets they go through the generic `at <pointer-gate>` path.
+        { "cc_target",               G_CcTarget,             false },
+        { "dispel_target",           G_DispelTarget,         false },
+        { "dispel_curse",            G_DispelCurse,          false },
+        { "dispel_curse_poison",     G_DispelCursePoison,    false },
+        { "dispel_disease_poison",   G_DispelDiseasePoison,  false },
+        { "dispel_magic_curse",      G_DispelMagicCurse,     false },
+        { "dispel_magic_disease_poison", G_DispelMagicDiseasePoison, false },
+        { "dispel_magic_poison",     G_DispelMagicPoison,    false },
+        { "hammer_of_justice_target", G_HammerOfJusticeTarget, false },
+        { "hamstring_target",        G_HamstringTarget,      false },
+        { "lowest_friend",           G_LowestFriend,         false },
+        { "prescience_target",       G_PrescienceTarget,     false },
+        // --- item 266 element fields ---------------------------------------------------------
+        { "mana",                    G_ElemMana,             true  },
+        { "max_mana",                G_ElemMaxMana,          true  },
+        { "mana_pct",                G_ElemManaPct,          true  },
+        { "is_self",                 G_ElemIsSelf,           true  },
+        { "is_harmful",              G_ElemIsHarmful,        true  },
+        { "dispel_type",             G_ElemDispelType,       true  },
+        { "dispellable",             G_ElemDispellable,      true, 1 },
         { "hp",                      G_ElemHp,               true  },
         { "max_hp",                  G_ElemMaxHp,            true  },
         { "hp_pct",                  G_ElemHpPct,            true  },
@@ -737,7 +814,22 @@ namespace BotRotationDsl
     {
         // The bot's class taunt: discovered from the class-ability data (`SkillLineAbility` +
         // `SPELL_EFFECT_ATTACK_ME`), never written down per class - see `ResolveDerivedSpellId`.
-        { "taunt", BotRotationDsl::DerivedSpell::Taunt }
+        { "taunt", BotRotationDsl::DerivedSpell::Taunt },
+        // Item 266 value-helper picks (mapper spec §1.3): each resolves per bot to the first of an
+        // ordered variant pair the bot knows (see `ResolveDerivedSpellId`'s variant table).
+        { "demon_spikes",    BotRotationDsl::DerivedSpell::DemonSpikes },
+        { "fiery_brand",     BotRotationDsl::DerivedSpell::FieryBrand },
+        { "fel_devastation", BotRotationDsl::DerivedSpell::FelDevastation },
+        { "sigil_of_flame",  BotRotationDsl::DerivedSpell::SigilOfFlame },
+        { "throw_glaive",    BotRotationDsl::DerivedSpell::ThrowGlaive },
+        { "corruption",      BotRotationDsl::DerivedSpell::Corruption },
+        { "soulstone",       BotRotationDsl::DerivedSpell::Soulstone },
+        { "immolate",        BotRotationDsl::DerivedSpell::Immolate },
+        { "shadowstep",      BotRotationDsl::DerivedSpell::Shadowstep },
+        { "roll_the_bones",  BotRotationDsl::DerivedSpell::RollTheBones },
+        { "shuriken_storm",  BotRotationDsl::DerivedSpell::ShurikenStorm },
+        { "bloodlust",       BotRotationDsl::DerivedSpell::Bloodlust },
+        { "blade_dance",     BotRotationDsl::DerivedSpell::BladeDance }
     };
 
     // The aggregate sets (`any(<set>, <expr>)`): the family's loop shapes.
@@ -750,7 +842,8 @@ namespace BotRotationDsl
         { "alive_nearby_enemies",   Set::AliveNearbyEnemies },
         { "nearby_enemies",         Set::AliveNearbyEnemies },
         { "own_auras",              Set::OwnAuras },
-        { "target_auras",           Set::TargetAuras }
+        { "target_auras",           Set::TargetAuras },
+        { "party_members",          Set::PartyMembers }
     };
 
     // The grammar's action targets (`dslcheck.py`'s `TARGETS`).
@@ -769,7 +862,32 @@ namespace BotRotationDsl
         { "nearby_enemy",    TargetKind::NearbyEnemy },
         { "self",            TargetKind::Self },
         { "focus",           TargetKind::Focus },
-        { "party_member",    TargetKind::PartyMember }
+        { "party_member",    TargetKind::PartyMember },
+        // Item 266: the pointer gates are resolvable `at <pointer-gate>` action targets too. They
+        // carry no `TargetKind` of their own - `ParseTarget` stores the gate expression on the
+        // action and the play path resolves it through `ResolveUnitGate`.
+        { "victim_info",             TargetKind::PointerGate },
+        { "untaunted_enemy",         TargetKind::PointerGate },
+        { "interruptible_caster",    TargetKind::PointerGate },
+        { "kick_target",             TargetKind::PointerGate },
+        { "lowest_hp_on_map",        TargetKind::PointerGate },
+        { "dead_member",             TargetKind::PointerGate },
+        { "dead_member_priority",    TargetKind::PointerGate },
+        { "dispel_candidate",        TargetKind::PointerGate },
+        { "lowest_mana_caster",      TargetKind::PointerGate },
+        { "enemy_without_my_aura",   TargetKind::PointerGate },
+        { "cc_target",               TargetKind::PointerGate },
+        { "dispel_target",           TargetKind::PointerGate },
+        { "dispel_curse",            TargetKind::PointerGate },
+        { "dispel_curse_poison",     TargetKind::PointerGate },
+        { "dispel_disease_poison",   TargetKind::PointerGate },
+        { "dispel_magic_curse",      TargetKind::PointerGate },
+        { "dispel_magic_disease_poison", TargetKind::PointerGate },
+        { "dispel_magic_poison",     TargetKind::PointerGate },
+        { "hammer_of_justice_target", TargetKind::PointerGate },
+        { "hamstring_target",        TargetKind::PointerGate },
+        { "lowest_friend",           TargetKind::PointerGate },
+        { "prescience_target",       TargetKind::PointerGate }
     };
 
     Unit* Context::UnitFor(TargetKind kind) const
@@ -1075,8 +1193,8 @@ namespace BotRotationDsl
 
                 bool const called = !AtEnd() && Current().Type == Token::Kind::Punct && Current().Text == "(";
 
-                // any(<set>, <expr>) / count(<set>, <expr>)
-                if (called && (name == "any" || name == "count"))
+                // any(<set>, <expr>) / count(<set>, <expr>) / first(<set>, <expr>)
+                if (called && (name == "any" || name == "count" || name == "first"))
                 {
                     ++_index;   // '('
                     if (AtEnd() || Current().Type != Token::Kind::Name)
@@ -1103,7 +1221,9 @@ namespace BotRotationDsl
                     setExpr.Number = set;
 
                     Expr expr;
-                    expr.Type = name == "any" ? Expr::Kind::Any : Expr::Kind::Count;
+                    expr.Type = name == "any" ? Expr::Kind::Any
+                        : name == "count" ? Expr::Kind::Count
+                        : Expr::Kind::First;
                     expr.Args = { _out.Alloc(std::move(setExpr)), element };
                     return _out.Alloc(std::move(expr));
                 }
@@ -1179,14 +1299,19 @@ namespace BotRotationDsl
                 ++_index;
 
                 Action action;
+                // Item 266: the two id-less, target-less verbs (the mapper's `DoNothing` and
+                // `DoCancelHealForSwap`), handled before the spell-id block below.
+                if (verb == "noop")         { action.Kind = ActionKind::Noop; return action; }
+                if (verb == "cancel_cast")  { action.Kind = ActionKind::CancelCast; return action; }
+
                 if (verb == "start_attack")
                 {
                     action.Kind = ActionKind::StartAttack;
-                    action.Chain.push_back(ParseTarget());
+                    action.Chain.push_back(ParseTarget(nullptr));
                     while (!AtEnd() && Current().Text == "else")
                     {
                         ++_index;
-                        action.Chain.push_back(ParseTarget());
+                        action.Chain.push_back(ParseTarget(nullptr));
                     }
                     return action;
                 }
@@ -1195,7 +1320,7 @@ namespace BotRotationDsl
                 else if (verb == "pet_cast") action.Kind = ActionKind::PetCast;
                 else if (verb == "cast_at")  action.Kind = ActionKind::CastAt;
                 else
-                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at or start_attack)", verb) };
+                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, noop or cancel_cast)", verb) };
 
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
@@ -1221,17 +1346,21 @@ namespace BotRotationDsl
                 if (action.Kind == ActionKind::CastAt)
                 {
                     Expect("at");
-                    action.Target = ParseTarget();
+                    action.Target = ParseTarget(&action.TargetExpr);
                     return action;
                 }
 
                 if (!AtEnd())
-                    action.Target = ParseTarget();
+                    action.Target = ParseTarget(&action.TargetExpr);
 
                 return action;
             }
 
-            TargetKind ParseTarget()
+            /// A target position. A named `TARGET_TABLE` row returns its `TargetKind`; a
+            /// `PointerGate` row (or a `first(...)`/`any(...)`/`count(...)` quantifier) is stored
+            /// as a gate expression in \a gateExpr (when the caller carries one) and returns
+            /// `TargetKind::None` - the play path resolves it through `ResolveUnitGate`.
+            TargetKind ParseTarget(Expr const** gateExpr)
             {
                 if (AtEnd() || Current().Type != Token::Kind::Name)
                     throw ParseError{ Trinity::StringFormat("expected a target, got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
@@ -1239,11 +1368,25 @@ namespace BotRotationDsl
                 std::string const name = Current().Text;
                 for (TargetInfo const& info : TARGET_TABLE)
                 {
-                    if (name == info.Name)
+                    if (name != info.Name)
+                        continue;
+
+                    if (info.Kind == TargetKind::PointerGate)
                     {
-                        ++_index;
-                        return info.Kind;
+                        if (!gateExpr)
+                            throw ParseError{ Trinity::StringFormat("target '{}' is not allowed in an attack chain", name) };
+                        *gateExpr = ParseExpr();
+                        return TargetKind::None;
                     }
+
+                    ++_index;
+                    return info.Kind;
+                }
+
+                if (gateExpr && (name == "first" || name == "any" || name == "count"))
+                {
+                    *gateExpr = ParseExpr();
+                    return TargetKind::None;
                 }
 
                 throw ParseError{ Trinity::StringFormat("unknown target '{}'", name) };
@@ -1454,9 +1597,134 @@ namespace BotRotationDsl
             return false;
         }
 
+        // --- item 266 value-helper selectors ------------------------------------------------
+        //
+        // Each mirrors one Voidspark picker (mapper spec §1.2). They reuse the same group walk
+        // `UnitFor`/`CollectSet` use, so a pointer gate and the row engine cannot pick differently.
+
+        /// Whether \a unit carries a harmful aura of \a type (the `dispel_candidate(DispelType::X)`
+        /// step of a dispel walk).
+        bool HasDebuffOfType(Unit* unit, DispelType type)
+        {
+            if (!unit)
+                return false;
+
+            for (auto const& entry : unit->GetAppliedAuras())
+            {
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(entry.first, DIFFICULTY_NONE);
+                if (info && !info->IsPositive() && info->Dispel == type)
+                    return true;
+            }
+            return false;
+        }
+
+        /// The first party member in \a order's dispel walk that carries a debuff of that type
+        /// (`DispelTarget`/`DispelTargetWithPriority`): the ordered `dispel_candidate` scan.
+        Unit* FindDispelTarget(Player* bot, std::initializer_list<DispelType> order)
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            for (DispelType const type : order)
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                        continue;
+                    if (!bot->IsWithinDistInMap(member, BOT_HEAL_RANGE))
+                        continue;
+                    if (HasDebuffOfType(member, type))
+                        return member;
+                }
+            return nullptr;
+        }
+
+        /// `LowestFriendOrSelf`/`PickHealTarget`: the lower of the bot and its lowest-health member
+        /// in reach (never null - the family defaults to self).
+        Unit* FindLowestFriendOrSelf(Player* bot)
+        {
+            Unit* best = bot;
+            float bestPct = bot->GetHealthPct();
+
+            if (Group* const group = bot->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    Player* const member = reference.GetSource();
+                    if (!member || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                        continue;
+                    if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
+                        continue;
+
+                    float const pct = member->GetHealthPct();
+                    if (pct < bestPct)
+                    {
+                        best = member;
+                        bestPct = pct;
+                    }
+                }
+            return best;
+        }
+
+        /// `PrescienceTarget`: the first non-self DPS member (the tank fallback is applied by the
+        /// gate itself through `TargetKind::GroupTank`).
+        Unit* FindPrescienceTarget(Player* bot)
+        {
+            Group* const group = bot->GetGroup();
+            if (!group)
+                return nullptr;
+
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+                    continue;
+                if (sBotLfgMgr->IsPartyTank(member) || sBotRotationMgr->IsPartyHealer(member))
+                    continue;
+                return member;
+            }
+            return nullptr;
+        }
+
+        /// `PickOffTargetCC`: a genuine multi-attacker pull on the bot, preferring a casting
+        /// attacker (the PvE half; the PvP healer/caster scan needs the snapshot's enemy roles).
+        Unit* FindCcTarget(Player* bot)
+        {
+            std::vector<Unit*> attackers;
+            for (Unit* attacker : bot->getAttackers())
+                if (attacker && attacker->IsAlive())
+                    attackers.push_back(attacker);
+
+            if (attackers.size() < 2)
+                return nullptr;
+
+            for (Unit* attacker : attackers)
+                if (IsCastingInterruptible(attacker, bot))
+                    return attacker;
+            return attackers.front();
+        }
+
+        /// The `lowest_hp_on_map(...)` selection with its optional trailing arguments
+        /// (`(map_id, role, range)`; the map id is accepted and ignored - the scan is always on the
+        /// bot's own map). Reuses the `TargetSource` scan `TargetKind::LowestAlly` resolves through.
+        Unit* LowestHpOnMapUnit(Expr const& node, Context& ctx, Element const* element)
+        {
+            uint8 const role = node.Args.size() > 1 ? uint8(EvalNumber(*node.Args[1], ctx, element)) : 0;
+            float const range = node.Args.size() > 2 ? float(EvalNumber(*node.Args[2], ctx, element)) : BOT_DSL_ALLY_RANGE;
+            return ctx.Source.LowestHpOnMapFiltered(ctx.Bot, role, range);
+        }
+
+        /// `PickHamstringTarget`: the flag-carrier peel in a battleground, else `victim_info` - the
+        /// engine's stand-in is the victim when there is one, else a unit already attacking the bot.
+        Unit* HamstringTarget(Context& ctx)
+        {
+            Unit* const victim = ctx.UnitFor(TargetKind::Victim);
+            return victim ? victim : ctx.UnitFor(TargetKind::Attacker);
+        }
+
         /// The element a quantifier's expression is evaluated against: its unit fields, or its
         /// aura's (`spell_id`, `stacks`, `remaining_ms`, `duration_ms`).
-        Value ElementField(GateId gate, Element const& element)
+        Value ElementField(GateId gate, Element const& element, Context& ctx)
         {
             Unit* const unit = element.Unit;
             Aura* const aura = element.Aura;
@@ -1471,6 +1739,21 @@ namespace BotRotationDsl
                 case G_ElemSpellId:      return Value::Num(aura ? int64(aura->GetId()) : 0);
                 case G_ElemStacks:       return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 case G_ElemRemainingMs:  return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                // Item 266: the `party_members` / `own_auras` element fields.
+                case G_ElemMana:         return Value::Num(unit ? int64(unit->GetPower(POWER_MANA)) : 0);
+                case G_ElemMaxMana:      return Value::Num(unit ? int64(unit->GetMaxPower(POWER_MANA)) : 0);
+                case G_ElemManaPct:      return Value::Num(unit ? int64(unit->GetPowerPct(POWER_MANA)) : 0);
+                case G_ElemIsSelf:       return Value::Num(unit && unit == static_cast<Unit*>(ctx.Bot) ? 1 : 0);
+                case G_ElemIsHarmful:
+                {
+                    SpellInfo const* const info = aura ? aura->GetSpellInfo() : nullptr;
+                    return Value::Num(info && !info->IsPositive() ? 1 : 0);
+                }
+                case G_ElemDispelType:
+                {
+                    SpellInfo const* const info = aura ? aura->GetSpellInfo() : nullptr;
+                    return Value::Num(info ? int64(info->Dispel) : 0);
+                }
                 case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
                 default:                 return Value::Num(0);
             }
@@ -1567,7 +1850,17 @@ namespace BotRotationDsl
 
                     return Value::Num(1);
                 }
+                // `has_aura(id)` is element-aware (roadmap item 266): inside a quantifier it asks
+                // the element's unit (the beacon rule's "the member does not already carry it"),
+                // outside one it is the bot's own aura exactly as before. `find_aura` stays
+                // bot-scoped - the gathering/stack idiom reads the bot's own aura.
                 case G_HasAura:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    Unit* const holder = (element && element->Unit) ? element->Unit : bot;
+                    return Value::Num(AnyAuraWith(holder, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
                 case G_FindAura:            return Value::Num(node.Args.empty() ? 0 : (AnyAuraWith(bot, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
                 case G_AuraStacks:
                 {
@@ -1635,8 +1928,8 @@ namespace BotRotationDsl
                     ctx.Source.CollectSet(bot, victim, Set::AliveNearbyEnemies, units);
                     for (Element const& candidate : units)
                         if (candidate.Unit && !candidate.Unit->HasAura(aura))
-                            return Value::Num(1);
-                    return Value::Num(0);
+                            return Value::Unit_(candidate.Unit);
+                    return Value::Unit_(nullptr);
                 }
                 case G_Victim:
                 case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
@@ -1662,30 +1955,30 @@ namespace BotRotationDsl
                                     lowest = std::min(lowest, member->GetHealthPct());
                     return Value::Num(lowest > 100.0f ? 0 : int64(lowest));
                 }
-                case G_LowestHpOnMap:        return Value::Unit_(ctx.UnitFor(TargetKind::LowestAlly));
+                case G_LowestHpOnMap:        return Value::Unit_(LowestHpOnMapUnit(node, ctx, element));
                 case G_LowestHpOnMapOnline:
                 {
-                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     return Value::Num(ally && ally->IsInWorld() ? 1 : 0);
                 }
                 case G_LowestHpOnMapHp:
                 {
-                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     return Value::Num(ally ? int64(ally->GetHealth()) : 0);
                 }
                 case G_LowestHpOnMapMaxHp:
                 {
-                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     return Value::Num(ally ? int64(ally->GetMaxHealth()) : 0);
                 }
                 case G_LowestHpOnMapHpPct:
                 {
-                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     return Value::Num(ally ? int64(ally->GetHealthPct()) : 0);
                 }
                 case G_LowestHpOnMapGuid:
                 {
-                    Unit* const ally = ctx.UnitFor(TargetKind::LowestAlly);
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     return Value::Num(ally ? int64(ally->GetGUID().GetRawValue(0)) : 0);
                 }
                 case G_DeadMember:
@@ -1808,6 +2101,204 @@ namespace BotRotationDsl
                     float const range = node.Args.empty() ? AOE_COUNT_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
                     return Value::Num(ctx.Source.EnemiesWithin(bot, stepTarget, range));
                 }
+                // --- item 266: Voidspark's demanded value gates ---------------------------------
+                case G_CdRemaining:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    SpellHistory* const history = bot->GetSpellHistory();
+                    return Value::Num((info && history) ? std::max<int32>(0, history->GetRemainingCooldown(info).count()) : 0);
+                }
+                case G_Charges:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
+                    return Value::Num(info ? bot->GetSpellHistory()->GetCharges(info->ChargeCategoryId) : 0);
+                }
+                case G_FindPetAura:
+                {
+                    Pet* const pet = bot->GetPet();
+                    if (!pet || node.Args.empty())
+                        return Value::Num(0);
+                    return Value::Num(AnyAuraWith(pet, uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_PetAuraRemaining:
+                {
+                    Pet* const pet = bot->GetPet();
+                    if (!pet || node.Args.empty())
+                        return Value::Num(0);
+                    Aura* const aura = pet->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Num(aura ? int64(std::max<int32>(0, aura->GetDuration())) : 0);
+                }
+                case G_PetHasSpell:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    Pet* const pet = bot->GetPet();
+                    return Value::Num(pet && pet->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_PetCanBloodlust:
+                {
+                    Pet* const pet = bot->GetPet();
+                    return Value::Num(pet && pet->HasSpell(264667) ? 1 : 0);
+                }
+                case G_PetGuid:             return Value::Unit_(bot->GetPet());
+                case G_PetHpPct:
+                {
+                    Pet* const pet = bot->GetPet();
+                    return Value::Num((pet && pet->GetMaxHealth() > 0) ? int64(pet->GetHealthPct()) : 0);
+                }
+                case G_GroupHasMechanic:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    uint32 const mechanic = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    if (Group* const group = bot->GetGroup())
+                        for (GroupReference const& reference : group->GetMembers())
+                            if (Player* const member = reference.GetSource())
+                                if (member->IsAlive() && member->GetMap() == bot->GetMap() && HasMechanic(member, mechanic))
+                                    return Value::Num(1);
+                    return Value::Num(0);
+                }
+                case G_GroupTankGuid:
+                {
+                    Unit* const tank = ctx.UnitFor(TargetKind::GroupTank);
+                    return Value::Num(tank ? int64(tank->GetGUID().GetRawValue(0)) : 0);
+                }
+                case G_GroupTankHp:
+                {
+                    Unit* const tank = ctx.UnitFor(TargetKind::GroupTank);
+                    return Value::Num(tank ? int64(tank->GetHealth()) : 0);
+                }
+                case G_GroupTankMaxHp:
+                {
+                    Unit* const tank = ctx.UnitFor(TargetKind::GroupTank);
+                    return Value::Num(tank ? int64(tank->GetMaxHealth()) : 0);
+                }
+                case G_InterruptibleCasterGuid:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
+                    return Value::Num(caster ? int64(caster->GetGUID().GetRawValue(0)) : 0);
+                }
+                case G_IsCasting:
+                    return Value::Num((bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                        || bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
+                        || bot->HasUnitState(UNIT_STATE_CASTING)) ? 1 : 0);
+                case G_IsInInstance:
+                    return Value::Num(bot->GetMap() && bot->GetMap()->Instanceable() ? 1 : 0);
+                case G_LowestHpOnMapRole:
+                {
+                    Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
+                    if (!ally)
+                        return Value::Num(0);
+                    if (sBotLfgMgr->IsPartyTank(ally))
+                        return Value::Num(1);
+                    if (sBotRotationMgr->IsPartyHealer(ally))
+                        return Value::Num(2);
+                    return Value::Num(3);
+                }
+                case G_LowestManaCasterHp:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::LowestManaAlly);
+                    return Value::Num(caster ? int64(caster->GetHealth()) : 0);
+                }
+                case G_LowestManaCasterGuid:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::LowestManaAlly);
+                    return Value::Num(caster ? int64(caster->GetGUID().GetRawValue(0)) : 0);
+                }
+                case G_LowestManaCasterMana:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::LowestManaAlly);
+                    return Value::Num(caster ? int64(caster->GetPower(POWER_MANA)) : 0);
+                }
+                case G_LowestManaCasterMaxMana:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::LowestManaAlly);
+                    return Value::Num(caster ? int64(caster->GetMaxPower(POWER_MANA)) : 0);
+                }
+                case G_MeleeAttackersWithin:
+                {
+                    float const range = node.Args.empty() ? 0.0f : float(EvalNumber(*node.Args[0], ctx, element));
+                    uint32 count = 0;
+                    for (Unit* attacker : bot->getAttackers())
+                    {
+                        if (!attacker || !attacker->IsAlive())
+                            continue;
+                        if (!bot->IsValidAttackTarget(attacker))
+                            continue;
+                        if (bot->GetDistance(attacker) > range)
+                            continue;
+                        ++count;
+                    }
+                    return Value::Num(count);
+                }
+                case G_Movement:
+                {
+                    int64 mask = 0;
+                    if (bot->isMoving())  mask |= 1;
+                    if (bot->IsMounted()) mask |= 2;
+                    if (bot->IsFlying())  mask |= 4;
+                    if (bot->IsInWater()) mask |= 8;
+                    if (bot->IsInFlight()) mask |= 16;
+                    return Value::Num(mask);
+                }
+                case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
+                case G_MovementIsFlying:    return Value::Num(bot->IsFlying() ? 1 : 0);
+                case G_VictimInfoX:         return Value::Num(victim ? int64(victim->GetPositionX()) : 0);
+                case G_VictimInfoY:         return Value::Num(victim ? int64(victim->GetPositionY()) : 0);
+                case G_VictimInfoZ:         return Value::Num(victim ? int64(victim->GetPositionZ()) : 0);
+                case G_KickTargetGuid:
+                {
+                    Unit* const target = ctx.UnitFor(TargetKind::Kick);
+                    return Value::Num(target ? int64(target->GetGUID().GetRawValue(0)) : 0);
+                }
+                case G_HamstringTarget:     return Value::Unit_(HamstringTarget(ctx));
+                case G_HamstringTargetHp:
+                {
+                    Unit* const target = HamstringTarget(ctx);
+                    return Value::Num(target ? int64(target->GetHealth()) : 0);
+                }
+                case G_LowestFriend:        return Value::Unit_(FindLowestFriendOrSelf(bot));
+                case G_LowestFriendGuid:    return Value::Num(int64(FindLowestFriendOrSelf(bot)->GetGUID().GetRawValue(0)));
+                case G_LowestFriendHpPct:   return Value::Num(int64(FindLowestFriendOrSelf(bot)->GetHealthPct()));
+                case G_LowestFriendValid:   return Value::Num(1);
+                case G_CcTarget:            return Value::Unit_(FindCcTarget(bot));
+                case G_PrescienceTarget:
+                {
+                    Unit* const dps = FindPrescienceTarget(bot);
+                    return Value::Unit_(dps ? dps : ctx.UnitFor(TargetKind::GroupTank));
+                }
+                case G_HammerOfJusticeTarget:
+                {
+                    Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
+                    return Value::Unit_(caster ? caster : ctx.UnitFor(TargetKind::Attacker));
+                }
+                case G_DispelTarget:        return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE, DISPEL_POISON }));
+                case G_DispelCurse:         return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE }));
+                case G_DispelCursePoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE, DISPEL_POISON }));
+                case G_DispelDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON }));
+                case G_DispelMagicCurse:    return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE }));
+                case G_DispelMagicDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_DISEASE, DISPEL_POISON }));
+                case G_DispelMagicPoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_POISON }));
+                // `max_hp` overload: with no element it is the bot's own (the element's is
+                // `ElementField`, which `Evaluate` reaches first inside `any`/`count`).
+                case G_ElemMaxHp:           return Value::Num(int64(bot->GetMaxHealth()));
+                case G_ElemDispellable:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    uint32 const type = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    if (element && element->Aura)
+                    {
+                        SpellInfo const* const info = element->Aura->GetSpellInfo();
+                        return Value::Num(info && !info->IsPositive() && uint32(info->Dispel) == type ? 1 : 0);
+                    }
+                    Unit* const holder = (element && element->Unit) ? element->Unit : bot;
+                    return Value::Num(HasDebuffOfType(holder, DispelType(type)) ? 1 : 0);
+                }
                 default:
                     return Value::Num(0);
             }
@@ -1830,7 +2321,7 @@ namespace BotRotationDsl
                 {
                     GateId const gate = GateId(node.Gate);
                     if (element && gate >= G_ElemHp && gate <= G_ElemDurationMs && node.Args.empty())
-                        return ElementField(gate, *element);
+                        return ElementField(gate, *element, ctx);
 
                     return GateValue(gate, node, ctx, element);
                 }
@@ -1847,7 +2338,16 @@ namespace BotRotationDsl
                 case Expr::Kind::Cmp:
                 {
                     int64 const left = EvalNumber(*node.Args[0], ctx, element);
-                    int64 const right = EvalNumber(*node.Args[1], ctx, element);
+                    int64 right = EvalNumber(*node.Args[1], ctx, element);
+                    // Item 266's solo clamp: `WoundedFriendCount`'s ungrouped branch caps a
+                    // `hp_pct <= N` threshold at the 45% survival floor. Restricted to that exact
+                    // shape (a `<=` against the element's `hp_pct`), so an unrelated comparison in
+                    // the same element expression is untouched.
+                    if (ctx.SoloWoundedClamp && node.Op == OpLe && element && node.Args.size() == 2
+                        && node.Args[0]->Type == Expr::Kind::Gate && node.Args[0]->Gate == G_ElemHpPct
+                        && node.Args[1]->Type == Expr::Kind::Number
+                        && right > BOT_DSL_SOLO_WOUNDED_CLAMP_PCT)
+                        right = BOT_DSL_SOLO_WOUNDED_CLAMP_PCT;
                     switch (node.Op)
                     {
                         case OpLt: return Value::Num(left < right ? 1 : 0);
@@ -1871,21 +2371,45 @@ namespace BotRotationDsl
                 }
                 case Expr::Kind::Any:
                 case Expr::Kind::Count:
+                case Expr::Kind::First:
                 {
                     std::vector<Element> elements;
                     ctx.Source.CollectSet(ctx.Bot, ctx.Victim, Set(node.Args[0]->Number), elements);
 
+                    // Item 266: the `party_members` quantifier arms the solo clamp when the bot is
+                    // ungrouped (the set then collects the bot alone) and restores it afterwards.
+                    bool const saved = ctx.SoloWoundedClamp;
+                    ctx.SoloWoundedClamp = Set(node.Args[0]->Number) == Set::PartyMembers && !ctx.Bot->GetGroup();
+
                     int64 count = 0;
                     for (Element const& candidate : elements)
                         if (EvalTruth(*node.Args[1], ctx, &candidate))
+                        {
+                            if (node.Type == Expr::Kind::First)
+                            {
+                                ctx.SoloWoundedClamp = saved;
+                                return Value::Unit_(candidate.Unit);
+                            }
                             ++count;
+                        }
 
+                    ctx.SoloWoundedClamp = saved;
+
+                    if (node.Type == Expr::Kind::First)
+                        return Value::Unit_(nullptr);
                     return Value::Num(node.Type == Expr::Kind::Any ? (count ? 1 : 0) : count);
                 }
             }
 
             return Value::Num(0);
         }
+    }
+
+    // The generic `at <pointer-gate>` / `at first(...)` target resolver (roadmap item 266): the
+    // expression's `Value::Unit_`. Reuses the evaluator's pointer-gate cases verbatim.
+    Unit* ResolveUnitGate(Expr const& node, Context& ctx)
+    {
+        return Evaluate(node, ctx, nullptr).UnitPtr;
     }
 
     /// The `party_member` band a rule's own guard names (`target_hp_pct <= N`): the same number
@@ -3437,6 +3961,60 @@ namespace
 
         return found;
     }
+
+    /// Item 266: the ordered variant pair a derived value-helper pick resolves through (mapper spec
+    /// §1.3). `Mode` mirrors the helper's own body: 0 = `knows(primary) ? primary : knows(secondary)
+    /// ? secondary : 0` (`PickKnown`, `KnownCorruption`, ...); 1 = primary when known **and** ready,
+    /// else secondary when known (`DoBladeDance`); 2 = the first of the pair that is known **and**
+    /// ready (`BestShadowstepSpell`/`BestRollTheBonesSpell`/`BestShurikenStormSpell`).
+    struct DerivedSpec { uint32 Primary; uint32 Secondary; uint8 Mode; };
+    constexpr DerivedSpec DERIVED_SPECS[] =
+    {
+        { 0, 0, 0 },                 // None
+        { 0, 0, 0 },                 // Taunt (discovered separately)
+        { 321028, 203720, 0 },       // demon_spikes: Vengeance variant, legacy 203720
+        { 320962, 204021, 0 },       // fiery_brand
+        { 320639, 212084, 0 },       // fel_devastation
+        { 320794, 204596, 0 },       // sigil_of_flame
+        { 204157, 185123, 0 },       // throw_glaive
+        { 146739, 172, 0 },          // corruption: modern, legacy
+        { 231811, 20707, 0 },        // soulstone
+        { 193541, 348, 0 },          // immolate: Destro, generic
+        { 394932, 36554, 2 },        // shadowstep: Assassination, base (known && ready)
+        { 1214909, 315508, 2 },      // roll_the_bones: modern, classic (known && ready)
+        { 1279401, 197835, 2 },      // shuriken_storm: modern, classic (known && ready)
+        { 2825, 32182, 0 },          // bloodlust: Bloodlust, Heroism
+        { 320402, 188499, 1 }        // blade_dance: Havoc when known && ready, else base
+    };
+
+    uint32 ResolveDerivedVariant(Player* bot, DerivedSpec const& spec)
+    {
+        auto known = [&](uint32 id) { return id != 0 && bot->HasSpell(id); };
+        auto ready = [&](uint32 id)
+        {
+            SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+            SpellHistory* const history = bot->GetSpellHistory();
+            return info && history && history->IsReady(info);
+        };
+
+        switch (spec.Mode)
+        {
+            case 2:
+                if (known(spec.Primary) && ready(spec.Primary))
+                    return spec.Primary;
+                if (known(spec.Secondary) && ready(spec.Secondary))
+                    return spec.Secondary;
+                return 0;
+            case 1:
+                if (known(spec.Primary) && ready(spec.Primary))
+                    return spec.Primary;
+                return known(spec.Secondary) ? spec.Secondary : 0;
+            default:
+                if (known(spec.Primary))
+                    return spec.Primary;
+                return known(spec.Secondary) ? spec.Secondary : 0;
+        }
+    }
 }
 
 uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell)
@@ -3447,26 +4025,27 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     ObjectGuid const guid = bot->GetGUID();
     DerivedSpells& known = _derivedSpells[guid];
 
-    if (!known.Scanned || known.Level != bot->GetLevel())
+    // A ready-dependent pick (`Mode` 1/2) answers about *this* tick, so it is never cached: the
+    // cache only holds the known-spell picks, whose answer moves with a level-up.
+    bool const readyDependent = DERIVED_SPECS[uint8(spell)].Mode != 0;
+    if (!readyDependent && (!known.Scanned || known.Level != bot->GetLevel()))
     {
         // First ask, or the bot's level moved: the ability-level gate is part of the answer, so
-        // every slot is recomputed (`EnsureSpellsKnown` resets its own throttle on a level change
-        // for the same reason). The walk is a per-bot cost, not a per-tick one.
+        // every slot is recomputed in one scan (`EnsureSpellsKnown` resets its own throttle on a
+        // level change for the same reason). The walk is a per-bot cost, not a per-tick one.
         known = DerivedSpells{};
         known.Level = bot->GetLevel();
         known.Scanned = true;
 
-        switch (spell)
-        {
-            case BotRotationDsl::DerivedSpell::Taunt:
-                known.Id[uint8(spell)] = DiscoverClassTaunt(bot);
-                break;
-            default:
-                break;
-        }
+        known.Id[uint8(BotRotationDsl::DerivedSpell::Taunt)] = DiscoverClassTaunt(bot);
+        for (uint8 slot = 1; slot < uint8(BotRotationDsl::DerivedSpell::Count); ++slot)
+            if (DERIVED_SPECS[slot].Mode == 0)
+                known.Id[slot] = ResolveDerivedVariant(bot, DERIVED_SPECS[slot]);
     }
 
-    uint32 const resolved = known.Id[uint8(spell)];
+    uint32 const resolved = readyDependent
+        ? ResolveDerivedVariant(bot, DERIVED_SPECS[uint8(spell)])
+        : known.Id[uint8(spell)];
 
     // `Bot.Rotation.Debug`: one line per (bot, derived spell, level) - the level resets the
     // throttle with the answer, since a level-up can move the resolved id. This is what makes the
@@ -3837,6 +4416,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
     switch (kind)
     {
         case BotRotationDsl::TargetKind::None:
+        case BotRotationDsl::TargetKind::PointerGate:
             return nullptr;
         case BotRotationDsl::TargetKind::Self:
             return bot;
@@ -3867,37 +4447,9 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             return ResolvePartyHealTarget(bot, healBandPct).Target;
         }
         case BotRotationDsl::TargetKind::LowestAlly:
-        {
-            // Voidspark's `lowest_hp_on_map(...)`: the living member of the bot's party on the
-            // bot's own map with the lowest health, in range and in line of sight. Never the bot
-            // itself, and never a member at full health ("not actually hurt") - the ladder's own
-            // `lowest_hp_on_map_guid != self_guid` clause and the family's own guard say the same.
-            Group* const group = bot->GetGroup();
-            if (!group)
-                return nullptr;
-
-            Unit* best = nullptr;
-            float bestPct = 101.0f;
-            for (GroupReference const& reference : group->GetMembers())
-            {
-                Player* const member = reference.GetSource();
-                if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
-                    continue;
-                if (!bot->IsWithinDistInMap(member, BOT_DSL_ALLY_RANGE) || !bot->IsWithinLOSInMap(member))
-                    continue;
-
-                float const pct = member->GetHealthPct();
-                if (pct >= 100.0f)
-                    continue;
-                if (!best || pct < bestPct)
-                {
-                    best = member;
-                    bestPct = pct;
-                }
-            }
-
-            return best;
-        }
+            // Voidspark's `lowest_hp_on_map(...)`: the role/range-filtered scan below, with the
+            // engine's own defaults (`role` 0 = any, the family's 45-yard reach).
+            return LowestHpOnMapFiltered(bot, 0, BOT_DSL_ALLY_RANGE);
         case BotRotationDsl::TargetKind::LowestManaAlly:
         {
             Group* const group = bot->GetGroup();
@@ -3990,6 +4542,48 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
     return nullptr;
 }
 
+Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range) const
+{
+    // Voidspark's `lowest_hp_on_map(map_id, role, range)`: the living member of the bot's party on
+    // the bot's own map with the lowest health, inside \a range and in line of sight, optionally
+    // restricted to \a role (0 = any), never the bot itself and never a member at full health
+    // ("not actually hurt" - the ladder's own `lowest_hp_on_map_guid != self_guid` clause and the
+    // family's guard say the same). `role` follows the family's order: 1 tank, 2 healer, 3 damage.
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return nullptr;
+
+    Unit* best = nullptr;
+    float bestPct = 101.0f;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+            continue;
+        if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
+            continue;
+
+        if (role)
+        {
+            uint8 const memberRole = sBotLfgMgr->IsPartyTank(member) ? 1
+                : (sBotRotationMgr->IsPartyHealer(member) ? 2 : 3);
+            if (memberRole != role)
+                continue;
+        }
+
+        float const pct = member->GetHealthPct();
+        if (pct >= 100.0f)
+            continue;
+        if (!best || pct < bestPct)
+        {
+            best = member;
+            bestPct = pct;
+        }
+    }
+
+    return best;
+}
+
 uint32 BotRotationMgr::EnemiesWithin(Player* bot, WorldObject* center, float range) const
 {
     return CountNearbyEnemies(bot, center, range);
@@ -4039,6 +4633,25 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
 
             for (auto const& entry : owner->GetAppliedAuras())
                 out.push_back(BotRotationDsl::Element{ nullptr, entry.second->GetBase() });
+            return;
+        }
+        case BotRotationDsl::Set::PartyMembers:
+        {
+            // Item 266: the family's `ctx.group.members()` - the bot's party on its own map, the
+            // bot included (a group's member list carries it), and the bot alone when ungrouped
+            // (the solo branches). Dead members are skipped, exactly as the family's own loops do.
+            bool grouped = false;
+            if (Group* const group = bot->GetGroup())
+                for (GroupReference const& reference : group->GetMembers())
+                {
+                    grouped = true;
+                    Player* const member = reference.GetSource();
+                    if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive())
+                        continue;
+                    out.push_back(BotRotationDsl::Element{ member, nullptr });
+                }
+            if (!grouped)
+                out.push_back(BotRotationDsl::Element{ bot, nullptr });
             return;
         }
     }
@@ -4197,6 +4810,17 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
         BotRotationDsl::Action const& action = rule.Action;
 
+        // Item 266: `noop` (the mapper's `DoNothing`) is an idle rung that consumes the tick, and
+        // `cancel_cast` (the heal swap's `DoCancelHealForSwap`) drops the in-flight cast; both are
+        // id-less and target-less, and both block later rules exactly like a cast.
+        if (action.Kind == BotRotationDsl::ActionKind::Noop)
+            return true;
+        if (action.Kind == BotRotationDsl::ActionKind::CancelCast)
+        {
+            bot->InterruptNonMeleeSpells(false);
+            return true;
+        }
+
         if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
         {
             // `start_attack a else b else c`: the first kind that resolves wins (the grammar's own
@@ -4250,9 +4874,12 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (action.Target == BotRotationDsl::TargetKind::PartyMember && rule.Guard)
             BotRotationDsl::FindHealBand(*rule.Guard, ctx.HealBandPct);
 
-        Unit* target = ctx.UnitFor(action.Target);
+        // A generic `at <pointer-gate>` / `at first(...)` target carries its gate expression on the
+        // action; a named target resolves through the cached `UnitFor`.
+        Unit* target = action.TargetExpr ? BotRotationDsl::ResolveUnitGate(*action.TargetExpr, ctx)
+                                         : ctx.UnitFor(action.Target);
         Unit* castTarget = target;
-        if (action.Target == BotRotationDsl::TargetKind::None)
+        if (action.Target == BotRotationDsl::TargetKind::None && !action.TargetExpr)
         {
             // `cast <id>` with no target: the engine's derived default - the bot when the spell is
             // positive, else the current victim (the row walker's own derivation for a step with no
