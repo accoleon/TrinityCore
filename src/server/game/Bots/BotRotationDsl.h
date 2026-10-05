@@ -100,6 +100,8 @@ namespace BotRotationDsl
     /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
     enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast };
 
+    struct Expr;   // defined below; `Action` carries a gate expression for `at <pointer-gate>`
+
     /// A **derived** spell: a name in spell-id position whose value is not a constant but a fact
     /// about the bot casting it, resolved per bot at evaluation time (`BotRotationMgr::
     /// ResolveDerivedSpellId`, which the engine's `DERIVED_SPELLS[]` table names). `taunt` is the
