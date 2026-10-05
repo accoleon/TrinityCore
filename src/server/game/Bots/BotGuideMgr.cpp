@@ -420,9 +420,43 @@ void BotGuideMgr::Load()
         } while (dungeonResult->NextRow());
     }
 
+    // The authored instance-route skeleton (roadmap item 49). Loaded once, all
+    // maps, in `ordinal` order. Harmless when the table is empty - the compiler
+    // has not emitted rows yet - and read with a plain query, not a prepared
+    // statement: it is load-time data, not a hot path, and a table that does not
+    // exist yet must not fail the prepared-statement pass.
+    uint32 routeMaps = 0;
+    uint32 routePoints = 0;
+    if (QueryResult routeResult = CharacterDatabase.Query(
+        "SELECT instance_map, ordinal, world_x, world_y, arrive_radius, label, source FROM bot_instance_route ORDER BY instance_map, ordinal"))
+    {
+        do
+        {
+            Field* routeFields = routeResult->Fetch();
+
+            BotInstanceRoutePoint point;
+            point.Ordinal      = routeFields[1].GetUInt32();
+            point.WorldX       = routeFields[2].GetFloat();
+            point.WorldY       = routeFields[3].GetFloat();
+            point.ArriveRadius = routeFields[4].GetFloat();
+            point.Label        = routeFields[5].GetString();
+            point.Source       = routeFields[6].GetString();
+
+            uint32 const mapId = routeFields[0].GetUInt32();
+            if (_instanceRoutes[mapId].empty())
+                ++routeMaps;
+            _instanceRoutes[mapId].push_back(std::move(point));
+            ++routePoints;
+        } while (routeResult->NextRow());
+    }
+
     TC_LOG_INFO("bots", "Bot guide manager loaded {} route candidate(s), {} quest starter(s), {} gameobject starter(s), {} item starter(s), {} guide chain link(s), {} dungeon guide(s) keyed by instance map",
         uint32(_guideCandidates.size()), uint32(_questStarters.size()), uint32(_questGoStarters.size()),
         uint32(_questItemStarters.size()), uint32(_nextGuide.size()), uint32(_dungeonGuideKeys.size()));
+
+    if (routePoints)
+        TC_LOG_INFO("bots", "Instance route layer loaded: {} waypoint(s) over {} instance map(s) (bot_instance_route)",
+            routePoints, routeMaps);
 }
 
 BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
@@ -477,6 +511,12 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
         instanceMap, loaded.Key, loaded.Source, uint32(loaded.Steps.size()), bosses, tips);
 
     return &loaded;
+}
+
+std::vector<BotInstanceRoutePoint> const* BotGuideMgr::GetInstanceRoute(uint32 instanceMap) const
+{
+    auto const itr = _instanceRoutes.find(instanceMap);
+    return itr == _instanceRoutes.end() ? nullptr : &itr->second;
 }
 
 void BotGuideMgr::ReloadLethalGuides()

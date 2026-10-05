@@ -143,6 +143,21 @@ struct BotGuideStep
     bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
 };
 
+/// One waypoint of the *instance route* layer (roadmap item 49): a row of
+/// `characters.bot_instance_route`, the authored skeleton a dungeon run follows
+/// when the compiled guide has no actionable order left, or the map has no
+/// compiled guide at all. z is deliberately not stored - the runtime samples it
+/// from the terrain, exactly as it does for the compiled guide's own points.
+struct BotInstanceRoutePoint
+{
+    uint32 Ordinal = 0;          // order along the route, 0-based
+    float WorldX = 0.0f;         // world x on the instance map
+    float WorldY = 0.0f;         // world y on the instance map
+    float ArriveRadius = 6.0f;   // how close counts as arrived
+    std::string Label;           // the boss/step name the point came from
+    std::string Source;          // compiled | boss | entrance
+};
+
 /// A route selected from `characters.bot_guide_map` plus the steps of the
 /// referenced `bot_guide_step` guide.
 struct BotGuideRoute
@@ -438,6 +453,15 @@ public:
     /// status` and the startup line report it).
     uint32 GetDungeonGuideCount() const { return uint32(_dungeonGuideKeys.size()); }
 
+    /// The instance-route waypoints of \a instanceMap (`bot_instance_route`), in
+    /// `ordinal` order - the authored skeleton a run follows when its compiled
+    /// guide has no actionable order left (roadmap item 49). Loaded once by
+    /// `Load`, all maps; a map absent here has none (the compiler has not emitted
+    /// rows for it), which is the normal case, and the runtime then falls back to
+    /// the map-wide nearest live spawn anchor. Returns nullptr when the map has
+    /// no rows. The pointer is stable for the manager's lifetime.
+    std::vector<BotInstanceRoutePoint> const* GetInstanceRoute(uint32 instanceMap) const;
+
     bool IsLoaded() const { return _loaded; }
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
 
@@ -544,6 +568,11 @@ private:
     /// handed to `BotDungeonMgr` stay valid when another map's guide is loaded.
     std::deque<BotGuideRoute> _dungeonRoutes;
     std::map<uint32, std::size_t> _dungeonRouteIndex;
+    /// instance map -> the authored instance-route waypoints
+    /// (`bot_instance_route`, roadmap item 49). Loaded once by `Load`; a map
+    /// absent here has none and the runtime falls back to the map-wide nearest
+    /// live spawn anchor.
+    std::map<uint32, std::vector<BotInstanceRoutePoint>> _instanceRoutes;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).

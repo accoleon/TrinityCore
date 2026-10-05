@@ -420,6 +420,37 @@ private:
         float GuideBestDistance = 0.0f;
         /// bot guid -> the last tactic line handed to it (inspectable state).
         std::map<ObjectGuid, std::string> MemberTips;
+
+        // --- the instance-route fallback (roadmap item 49) --------------------
+        //
+        // When the compiled guide has no actionable order left (or the map has
+        // none at all) and `PickNextPack` finds nothing within
+        // `Bot.Dungeon.PullRange`, the run advances along the instance route
+        // instead of holding where it stands. The route is the authored
+        // `bot_instance_route` rows of this map (a cursor) plus, where they run
+        // out, the map-wide nearest live attackable spawn anchor.
+        /// The ordinal of the first `bot_instance_route` row not yet consumed.
+        uint32 RouteOrder = 0;
+        /// The anchor the walk is currently on: a table row's ordinal, or a
+        /// spawn's guid low word (`RouteKeyIsRow` says which). The clocks below
+        /// belong to it and reset when it changes.
+        ObjectGuid::LowType RouteKey = 0;
+        bool RouteKeyIsRow = false;
+        bool RouteKeySet = false;
+        uint32 RouteProgressMs = 0;
+        float RouteBestDistance = 0.0f;
+        /// When the walk to the current anchor last re-stated itself, so a long
+        /// walk is neither silent nor one line per tick.
+        uint32 RouteMoveLogMs = 0;
+        /// The anchor key the last point move was issued for (the walk is
+        /// re-issued only when this anchor changes, exactly as
+        /// `WalkToGuideStep` keys its `samePath` on the step's own order - a
+        /// point motion the destack sweep installed is not ours to keep).
+        ObjectGuid::LowType RouteMoveKey = 0;
+        bool RouteMoveKeySet = false;
+        /// The spawn anchors this run has given up on (unreachable), so the
+        /// nearest-live pick does not choose the same one for ever.
+        std::set<ObjectGuid::LowType> RouteSkippedSpawns;
     };
 
     /// The party's tank in `bot`'s run: the finder's role for this run, else the
@@ -664,6 +695,29 @@ private:
     /// compiled world point. Returns true while the bot still has to walk, in
     /// which case the tick's pull is skipped.
     bool WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now, bool movementOverridden);
+
+    // --- the instance-route fallback (roadmap item 49, F1) ----------------
+
+    /// Whether the instance-route fallback is on (`Bot.Dungeon.Route.Enabled`,
+    /// default 1). The control arm turns it off, which reproduces the pre-route
+    /// hold exactly.
+    static bool RouteFallbackEnabled();
+
+    /// The route fallback itself, called where a run would otherwise hold: the
+    /// compiled guide has no actionable order (`CurrentGuideStep` is null - the
+    /// guide is exhausted, or the map has none) and `PickNextPack` found nothing
+    /// within `Bot.Dungeon.PullRange`. Picks the next anchor - the next
+    /// unconsumed `bot_instance_route` row, else the map-wide nearest live,
+    /// attackable instance spawn (an unfinished instance encounter first) - and
+    /// walks the puller to it with the same point-move and `Map::GetHeight`
+    /// mechanics `WalkToGuideStep` uses. Returns true when the tick was consumed
+    /// (walking, arrived, held for the party, or a stuck anchor given up on);
+    /// false only when there is no anchor at all, which is when the caller's old
+    /// "holds the run" line runs. \a leftRun is set when the tick's hold was the
+    /// human leash *leaving* the run (`PartyHoldDecision::Left`), so the caller
+    /// stops before it reads the run again - exactly what the guided path's own
+    /// `Left` return does.
+    bool AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun);
 
     /// Announce \a step to the party: hand every tactic line of its order to the
     /// members holding the role it is addressed to - the line is logged *as that
