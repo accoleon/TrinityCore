@@ -90,6 +90,14 @@ struct BotGuideStep
     /// following step, because the hop's own coordinate is what it starts from
     /// (`Fly to Goldshire |goto Stormwind 70.9,72.5 > 30`).
     bool NoWalk = false;
+    /// Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a
+    /// client scene to carry the bot (`Begin the Mind Vision |invehicle`,
+    /// `Begin Flying to Suramar |invehicle`). The framework drives no vehicle and
+    /// runs no scene, so the controller *skips* such a step instead of walking to
+    /// its point - a leg the guide meant to be ridden is not a leg to walk, and
+    /// walking it spent a whole travel budget on a target the bot never had to
+    /// reach.
+    bool InVehicle = false;
     BotGuideCoordFrame CoordFrame = BotGuideCoordFrame::None;
     uint32 UiMapId = 0;
     std::string ZoneName;
