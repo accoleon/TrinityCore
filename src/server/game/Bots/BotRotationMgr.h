@@ -514,7 +514,7 @@ private:
     struct HealPick
     {
         Unit* Target = nullptr;
-        std::string_view Why;      // "it is the party's tank" / "it is the lowest-health member"
+        std::string_view Why;      // "it is the party's tank" / "it is a player" / "it is a healer" / "it has the highest urgency score"
         std::string_view Reason;   // set when Target is null: what ruled everyone out
         uint32 Candidates = 0;     // how many members passed every gate
     };
@@ -526,9 +526,11 @@ private:
     /// `target_hp_pct <= N` gate - a heal on a unit that is not hurt is the
     /// overheal the band exists to prevent), anyone already the target of a heal
     /// in flight (the reference's anti-overheal gate), and anyone out of
-    /// `Bot.Heal.Range`. Among what is left the party's *tank* wins
-    /// (`BotLfgMgr::IsPartyTank`), else the lowest health; the bot itself is a
-    /// party member like any other.
+    /// `Bot.Heal.Range`. Among what is left the highest urgency score wins
+    /// (roadmap item 207): `rolePriority + (100 - health%)`, where the role
+    /// priority is 100 for the tank (`BotLfgMgr::IsPartyTank`), 90 for a real
+    /// player, 80 for a healer and 50 otherwise; ties keep the first member the
+    /// group walk reached. The bot itself is a party member like any other.
     HealPick ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const;
 
     /// The enemy a `untaunted`-targeted rule is cast on (roadmap item 221): an
