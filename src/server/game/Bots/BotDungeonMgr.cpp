@@ -46,6 +46,8 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <mutex>
+#include <unordered_map>
 
 namespace
 {
@@ -505,6 +507,72 @@ namespace
                 return false;
 
         return true;
+    }
+
+    /// One `creature` spawn row of an instance map, for the runtime spawn-anchor
+    /// fallback of roadmap item 49. The live creature is resolved from the map's
+    /// spawn store by id, so a dead, despawned or off-phase spawn simply does not
+    /// resolve and is skipped.
+    struct BotMapSpawnPoint
+    {
+        ObjectGuid::LowType SpawnId;
+        uint32 Entry;
+        float X;
+        float Y;
+    };
+
+    /// The `creature` spawn table of \a mapId, read once per process (the same
+    /// guarded lookup-and-fill as `BotQuestMgr::GetCreatureSpawnPoints`): the
+    /// cached vector is immutable once published, so a reader outside the lock
+    /// holds a stable reference.
+    std::vector<BotMapSpawnPoint> const& GetMapSpawnPoints(uint32 mapId)
+    {
+        static std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> cache;
+        static std::mutex cacheMutex;
+
+        std::lock_guard<std::mutex> lock(cacheMutex);
+
+        auto itr = cache.find(mapId);
+        if (itr == cache.end())
+        {
+            std::vector<BotMapSpawnPoint> spawns;
+
+            std::string const sql = "SELECT guid, id, position_x, position_y FROM creature WHERE map = "
+                + std::to_string(mapId) + " ORDER BY guid";
+            if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+                do
+                {
+                    Field* fields = result->Fetch();
+                    spawns.push_back({ fields[0].GetUInt64(), fields[1].GetUInt32(),
+                        fields[2].GetFloat(), fields[3].GetFloat() });
+                } while (result->NextRow());
+
+            itr = cache.emplace(mapId, std::move(spawns)).first;
+        }
+
+        return itr->second;
+    }
+
+    /// Whether \a creature is an encounter boss whose instance script still has
+    /// it unfinished (`GetBossState != DONE`) - the cheap "encounter-directed"
+    /// preference of roadmap item 49's spawn-anchor fill. A creature that is not
+    /// a dungeon boss, a map with no instance script (map 34 has none), or a boss
+    /// whose script does not map it to an encounter answers false: the anchor is
+    /// then just another creature, which is correct.
+    bool IsUnfinishedEncounterBoss(InstanceScript* script, Creature* creature)
+    {
+        if (!script || !creature || !creature->IsDungeonBoss())
+            return false;
+
+        DungeonEncounterEntry const* const encounter = script->GetBossDungeonEncounter(creature);
+        if (!encounter)
+            return false;
+
+        for (uint32 id = 0; id < script->GetEncounterCount(); ++id)
+            if (script->GetBossDungeonEncounter(id) == encounter)
+                return script->GetBossState(id) != DONE;
+
+        return false;
     }
 }
 
@@ -1585,6 +1653,18 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     if (!target)
         target = PickNextPack(bot, run, density, pack);
 
+    // Roadmap item 49's route fallback (F1): with no compiled guide order left -
+    // the guide is exhausted, or the map has none - and no fightable creature
+    // within `Bot.Dungeon.PullRange`, the run advances along the instance route
+    // instead of holding where it stands. Once a hostile comes within the pull
+    // range, the proximity picker above takes over again. The key's off arm
+    // (Bot.Dungeon.Route.Enabled = 0) skips this entirely and reproduces the old
+    // hold exactly.
+    bool leftRun = false;
+    if (!target && !CurrentGuideStep(run) && RouteFallbackEnabled()
+        && AdvanceRoute(bot, run, now, movementOverridden, leftRun))
+        return leftRun;
+
     if (!target)
     {
         if (!run.NoPackLogMs || getMSTimeDiff(run.NoPackLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
@@ -2627,6 +2707,217 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
 
     if (!samePath)
         bot->GetMotionMaster()->MovePoint(0, step.WorldX, step.WorldY, destZ);
+
+    return true;
+}
+
+bool BotDungeonMgr::RouteFallbackEnabled()
+{
+    return sConfigMgr->GetBoolDefault("Bot.Dungeon.Route.Enabled", true);
+}
+
+bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
+{
+    // The next anchor (roadmap item 49, hybrid): the authored route's next
+    // unconsumed row, else the map-wide nearest live attackable spawn.
+    float anchorX = 0.0f;
+    float anchorY = 0.0f;
+    float arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
+    std::string label;
+    std::string source;
+    ObjectGuid::LowType key = 0;
+    bool keyIsRow = false;
+
+    if (std::vector<BotInstanceRoutePoint> const* rows = sBotGuideMgr->GetInstanceRoute(run.MapId))
+    {
+        for (BotInstanceRoutePoint const& row : *rows)
+        {
+            if (row.Ordinal < run.RouteOrder)
+                continue;
+
+            float const rowArrive = std::max(row.ArriveRadius, BOT_DUNGEON_GUIDE_ARRIVE_RADIUS);
+            float const rdx = bot->GetPositionX() - row.WorldX;
+            float const rdy = bot->GetPositionY() - row.WorldY;
+            if (rdx * rdx + rdy * rdy <= rowArrive * rowArrive)
+            {
+                // Consumed: the party already stands on it.
+                run.RouteOrder = row.Ordinal + 1;
+                continue;
+            }
+
+            anchorX = row.WorldX;
+            anchorY = row.WorldY;
+            arrive = rowArrive;
+            label = row.Label.empty() ? std::string("route point") : row.Label;
+            source = row.Source;
+            key = row.Ordinal;
+            keyIsRow = true;
+            break;
+        }
+    }
+
+    if (!keyIsRow)
+    {
+        // No table row left (or none at all): the runtime spawn-anchor fill -
+        // the map-wide nearest live, attackable spawn, an unfinished instance
+        // encounter first. `GetCreatureBySpawnId` resolves a spawn only while it
+        // is live on this map, so a dead, despawned or off-phase spawn is skipped
+        // and the next-nearest is tried.
+        Map* const map = bot->GetMap();
+        if (!map)
+            return false;
+
+        InstanceMap* const instance = map->ToInstanceMap();
+        InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+
+        // The party's centre, exactly as `PickNextPack` measures from: a human in
+        // the party is the point the pull must not drag the party away from.
+        float sx = bot->GetPositionX();
+        float sy = bot->GetPositionY();
+        if (Group* const group = bot->GetGroup())
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member != bot && member->IsInWorld() && member->GetMapId() == run.MapId && IsRealPlayer(member))
+                {
+                    sx = member->GetPositionX();
+                    sy = member->GetPositionY();
+                    break;
+                }
+            }
+
+        Creature* boss = nullptr;
+        float bossDistSq = 0.0f;
+        Creature* nearest = nullptr;
+        float nearestDistSq = 0.0f;
+
+        for (BotMapSpawnPoint const& spawn : GetMapSpawnPoints(run.MapId))
+        {
+            if (run.RouteSkippedSpawns.count(spawn.SpawnId))
+                continue;
+
+            Creature* const creature = map->GetCreatureBySpawnId(spawn.SpawnId);
+            if (!IsFightableHostile(bot, creature))
+                continue;
+
+            float const cdx = creature->GetPositionX() - sx;
+            float const cdy = creature->GetPositionY() - sy;
+            float const distSq = cdx * cdx + cdy * cdy;
+
+            if (IsUnfinishedEncounterBoss(script, creature))
+            {
+                if (!boss || distSq < bossDistSq)
+                {
+                    boss = creature;
+                    bossDistSq = distSq;
+                }
+            }
+            else if (!nearest || distSq < nearestDistSq)
+            {
+                nearest = creature;
+                nearestDistSq = distSq;
+            }
+        }
+
+        Creature* const chosen = boss ? boss : nearest;
+        if (!chosen)
+            return false;
+
+        anchorX = chosen->GetPositionX();
+        anchorY = chosen->GetPositionY();
+        arrive = BOT_DUNGEON_GUIDE_ARRIVE_RADIUS;
+        label = chosen->GetName();
+        source = "spawn";
+        key = chosen->GetSpawnId();
+        keyIsRow = false;
+    }
+
+    // A new anchor resets its own clocks.
+    if (!run.RouteKeySet || run.RouteKey != key || run.RouteKeyIsRow != keyIsRow)
+    {
+        run.RouteKeySet = true;
+        run.RouteKey = key;
+        run.RouteKeyIsRow = keyIsRow;
+        run.RouteProgressMs = now ? now : 1;
+        run.RouteBestDistance = 0.0f;
+        run.RouteMoveLogMs = 0;
+    }
+
+    float const dx = bot->GetPositionX() - anchorX;
+    float const dy = bot->GetPositionY() - anchorY;
+    float const distance = std::sqrt(dx * dx + dy * dy);
+
+    // Arrived on a table row: consume it, and let the next tick pick on.
+    if (distance <= arrive)
+    {
+        if (keyIsRow)
+            run.RouteOrder = uint32(key) + 1;
+        run.RouteKeySet = false;
+        return true;
+    }
+
+    // The same progress clock `WalkToGuideStep` keeps: a point the party cannot
+    // get any closer to is given up on rather than walked at for ever.
+    if (run.RouteBestDistance <= 0.0f || distance < run.RouteBestDistance - 0.5f)
+    {
+        run.RouteBestDistance = distance;
+        run.RouteProgressMs = now;
+    }
+
+    uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
+    if (walkTimeoutMs && run.RouteProgressMs && now - run.RouteProgressMs >= walkTimeoutMs)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' gives up the instance route anchor '{}' ({}) at ({:.1f}, {:.1f}) after {:.0f} s: the party cannot get any closer - looking for the next one",
+            bot->GetName(), label, source, anchorX, anchorY, (now - run.RouteProgressMs) / 1000.0f);
+
+        if (keyIsRow)
+            run.RouteOrder = uint32(key) + 1;
+        else
+            run.RouteSkippedSpawns.insert(key);
+        run.RouteKeySet = false;
+        return true;
+    }
+
+    // The party's hold, before the walk: a real player who cannot follow stops
+    // the march where it stands, exactly as it does before `WalkToGuideStep`.
+    switch (PartyHoldHolds(bot, run, now, /*beforeWalk=*/true, movementOverridden))
+    {
+        case PartyHoldDecision::Advance:
+            break;
+        case PartyHoldDecision::Hold:
+            return true;
+        case PartyHoldDecision::Left:
+            leftRun = true;
+            return true;
+    }
+
+    if (!run.RouteMoveLogMs || getMSTimeDiff(run.RouteMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
+    {
+        run.RouteMoveLogMs = now;
+        TC_LOG_INFO("bots", "Bot '{}' advances along the instance route to '{}' ({}) at ({:.1f}, {:.1f}) - {:.0f} yd to go",
+            bot->GetName(), label, source, anchorX, anchorY, distance);
+    }
+
+    if (movementOverridden)
+        return true;
+
+    // The same walk `WalkToGuideStep` uses: a point move and a terrain-sampled z,
+    // re-issued only when this anchor is not the one already being walked.
+    // `WalkToGuideStep` keys this on the step's own order, and the route must
+    // too: the destack sweep installs its own point motions on a parked party,
+    // so testing only the motion *type* makes the walk never leave the landing
+    // point (the party steps aside for ever instead of advancing).
+    bool const samePath = run.RouteMoveKeySet && run.RouteMoveKey == key
+        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+
+    if (!samePath)
+    {
+        run.RouteMoveKey = key;
+        run.RouteMoveKeySet = true;
+        float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
+        float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
+        bot->GetMotionMaster()->MovePoint(0, anchorX, anchorY, destZ);
+    }
 
     return true;
 }
