@@ -594,7 +594,7 @@ namespace BotRotationDsl
     enum GateId : uint32
     {
         G_InCombat = 0, G_IsAlive, G_SelfHpPct, G_IsMoving, G_HasPet, G_SelfDispellable, G_MapId,
-        G_AoePreference, G_Role, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
+        G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_HasAura, G_AuraStacks, G_FindAura,
         G_HasMechanic, G_BuffsOnSelf,
@@ -614,7 +614,7 @@ namespace BotRotationDsl
         G_TargetDistance, G_TargetEnemiesWithin,
         // Item 266: Voidspark's demanded value gates and the value-helper pointer selectors.
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
-        G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsCasting, G_IsInInstance,
+        G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
         G_MovementIsMounted, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetAuraRemaining, G_Charges,
@@ -630,6 +630,11 @@ namespace BotRotationDsl
         // item 266 element fields (the `party_members` and `own_auras` elements)
         G_ElemMana, G_ElemMaxMana, G_ElemManaPct, G_ElemIsSelf, G_ElemIsHarmful, G_ElemDispelType,
         G_ElemDispellable,
+        // `role` and `is_casting` are element fields too (`party_members` carries both): the name
+        // maps to the element kind and `GateValue` answers the bot's own value with no element,
+        // exactly like `max_hp`/`G_ElemMaxHp`. Without this a `role`/`is_casting` inside
+        // `any(party_members, ...)` silently read the bot's own fact (the name collision).
+        G_ElemRole, G_ElemIsCasting,
         G_ElemDurationMs
     };
 
@@ -656,7 +661,7 @@ namespace BotRotationDsl
         { "self_dispellable",        G_SelfDispellable,      false },
         { "map_id",                  G_MapId,                false },
         { "aoe_preference",          G_AoePreference,        false },
-        { "role",                    G_Role,                 false },
+        { "role",                    G_ElemRole,             true  },
         { "can_cast_while_moving",   G_CanCastWhileMoving,   false },
         { "last_cast_spell_id",      G_LastCastSpellId,      false },
         { "self_guid",               G_SelfGuid,             false },
@@ -726,7 +731,7 @@ namespace BotRotationDsl
         { "group_tank_hp",           G_GroupTankHp,          false },
         { "group_tank_max_hp",       G_GroupTankMaxHp,       false },
         { "interruptible_caster_guid", G_InterruptibleCasterGuid, false },
-        { "is_casting",              G_IsCasting,            false },
+        { "is_casting",              G_ElemIsCasting,        true  },
         { "is_in_instance",          G_IsInInstance,         false },
         { "lowest_hp_on_map_role",   G_LowestHpOnMapRole,    false },
         { "lowest_mana_caster_hp",   G_LowestManaCasterHp,   false },
@@ -1754,6 +1759,26 @@ namespace BotRotationDsl
                     SpellInfo const* const info = aura ? aura->GetSpellInfo() : nullptr;
                     return Value::Num(info ? int64(info->Dispel) : 0);
                 }
+                case G_ElemRole:
+                {
+                    // The element unit's role, classified like `G_LowestHpOnMapRole` and spelled in
+                    // the family's own order (1 tank, 2 healer, 3 damage). `party_members` is the
+                    // set that reads it, so the element is a party member.
+                    Player* const member = unit ? unit->ToPlayer() : nullptr;
+                    if (!member)
+                        return Value::Num(0);
+                    if (sBotLfgMgr->IsPartyTank(member))
+                        return Value::Num(1);
+                    if (sBotRotationMgr->IsPartyHealer(member))
+                        return Value::Num(2);
+                    return Value::Num(3);
+                }
+                case G_ElemIsCasting:
+                    // The element unit's own cast state - the party member a `party_members` rule
+                    // is looking at, not the bot's (the collision this overload removes).
+                    return Value::Num((unit && (unit->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                        || unit->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
+                        || unit->HasUnitState(UNIT_STATE_CASTING))) ? 1 : 0);
                 case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
                 default:                 return Value::Num(0);
             }
@@ -1779,7 +1804,9 @@ namespace BotRotationDsl
                 case G_SelfDispellable:     return Value::Num(HasDispellableDebuff(bot) ? 1 : 0);
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
                 case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", false) ? 1 : 0);
-                case G_Role:
+                // `role` as an element field: with no element the name answers the bot's own
+                // role (`ElementField` handles the element inside `any`/`count`).
+                case G_ElemRole:
                 {
                     // The family's own role order: 1 tank, 2 healer, 3 damage.
                     if (sBotLfgMgr->IsPartyTank(bot))
@@ -2182,7 +2209,9 @@ namespace BotRotationDsl
                     Unit* const caster = ctx.UnitFor(TargetKind::Interruptible);
                     return Value::Num(caster ? int64(caster->GetGUID().GetRawValue(0)) : 0);
                 }
-                case G_IsCasting:
+                // `is_casting` as an element field: with no element the name answers the bot's
+                // own cast state (`ElementField` on the element unit inside `any`/`count`).
+                case G_ElemIsCasting:
                     return Value::Num((bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
                         || bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
                         || bot->HasUnitState(UNIT_STATE_CASTING)) ? 1 : 0);
