@@ -2193,9 +2193,11 @@ namespace BotRotationDsl
                     Unit* const ally = LowestHpOnMapUnit(node, ctx, element);
                     if (!ally)
                         return Value::Num(0);
-                    if (sBotLfgMgr->IsPartyTank(ally))
+                    // `LowestHpOnMapFiltered` only ever returns a party member.
+                    Player* const member = static_cast<Player*>(ally);
+                    if (sBotLfgMgr->IsPartyTank(member))
                         return Value::Num(1);
-                    if (sBotRotationMgr->IsPartyHealer(ally))
+                    if (sBotRotationMgr->IsPartyHealer(member))
                         return Value::Num(2);
                     return Value::Num(3);
                 }

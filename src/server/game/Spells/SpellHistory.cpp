@@ -994,7 +994,8 @@ int32 SpellHistory::GetCharges(uint32 chargeCategoryId) const
     // collection's size against the maximum), so the banked count is the difference.
     auto const itr = _categoryCharges.find(chargeCategoryId);
     int32 const recharging = itr == _categoryCharges.end() ? 0 : int32(itr->second.size());
-    return std::max(0, maxCharges - recharging);
+    int32 const banked = maxCharges - recharging;
+    return banked > 0 ? banked : 0;
 }
 
 int32 SpellHistory::GetChargeRecoveryTime(uint32 chargeCategoryId) const
