@@ -3464,8 +3464,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     float const band = float(healBandPct);
 
     bool healthy = false, inFlight = false, outOfRange = false;
-    float bestPct = 101.0f;
-    bool bestIsTank = false;
+    float bestScore = -1.0f;
 
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -3498,17 +3497,42 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
 
         ++pick.Candidates;
 
-        // Tank first, then the lowest health. The tank wins whenever it is below
-        // the band at all: it is the unit the pull is being held against, and the
-        // rest of the ladder reaches the next member on the following global
-        // cooldown.
-        bool const tank = sBotLfgMgr->IsPartyTank(member);
-        if (!pick.Target || (tank && !bestIsTank) || (tank == bestIsTank && member->GetHealthPct() < bestPct))
+        // Roadmap item 207: the member with the highest urgency score wins, so a
+        // tank at 70% no longer outranks a damage dealer at 15% (which the old
+        // tank-first rule healed over and over). The role priority is what the
+        // position is worth - 100 tank, 90 a real player, 80 a healer, 50 the
+        // rest - and `(100 - health%)` is how hurt the member is. A tie keeps the
+        // first member the group walk reached (strict `>`), so the loop order
+        // stays deterministic.
+        uint8 rolePriority;
+        char const* why;
+        if (sBotLfgMgr->IsPartyTank(member))
+        {
+            rolePriority = 100;
+            why = "it is the party's tank";
+        }
+        else if (!sBotMgr->IsBotLoggedIn(member->GetGUID()))
+        {
+            rolePriority = 90;
+            why = "it is a player";
+        }
+        else if (IsPartyHealer(member))
+        {
+            rolePriority = 80;
+            why = "it is a healer";
+        }
+        else
+        {
+            rolePriority = 50;
+            why = "it has the highest urgency score";
+        }
+
+        float const score = float(rolePriority) + (100.0f - member->GetHealthPct());
+        if (!pick.Target || score > bestScore)
         {
             pick.Target = member;
-            pick.Why = tank ? "it is the party's tank" : "it is the lowest-health member";
-            bestIsTank = tank;
-            bestPct = member->GetHealthPct();
+            pick.Why = why;
+            bestScore = score;
         }
     }
 
@@ -4465,14 +4489,17 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             // no caller can reach the kind without it: the bot *is* the party's healer, the party
             // stands inside an instance, and `Bot.Heal.Enabled` (documented and, before item 231,
             // never read) is on - off means the operator who turned the healer off gets no heal
-            // cast at all, not a healer that heals through a disabled switch.
+            // cast at all, not a healer that heals through a disabled switch. Roadmap item 207's
+            // `Bot.Heal.OpenWorld` lifts only the instance term (default 0 keeps the old gate
+            // byte-for-byte), so a healer can be asked to heal the party outdoors as well.
             //
-            // Then the member itself: the party's tank while it is inside the rule's band, else the
-            // lowest-health member, skipping anyone not actually hurt or already the target of a
-            // heal in flight - `ResolvePartyHealTarget` is the authority (native's
+            // Then the member itself: the one with the highest urgency score among those inside
+            // the rule's band (roadmap item 207), skipping anyone not actually hurt or already the
+            // target of a heal in flight - `ResolvePartyHealTarget` is the authority (native's
             // `target_type = 3` rows reach the same selection), and the rule's own gates then apply
             // on top of the member it picked.
-            if (!bot->GetMap() || !bot->GetMap()->Instanceable() || !IsPartyHealer(bot)
+            bool const openWorld = sConfigMgr->GetBoolDefault("Bot.Heal.OpenWorld", false);
+            if ((!openWorld && (!bot->GetMap() || !bot->GetMap()->Instanceable())) || !IsPartyHealer(bot)
                 || !sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
                 return nullptr;
             return ResolvePartyHealTarget(bot, healBandPct).Target;
