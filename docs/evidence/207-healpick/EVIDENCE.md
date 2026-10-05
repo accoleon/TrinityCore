@@ -1,4 +1,4 @@
-# Item 207 — C++ halves (slice `healpick207a`, commit `491b9e8705`)
+# Item 207 — C++ halves (slice `healpick207a`)
 
 Roadmap item 207, the two C++ halves only (the AoE-ladder SQL and the heal-swap
 enablement belong to the sibling slice):
@@ -12,51 +12,86 @@ enablement belong to the sibling slice):
    `Bot.Heal.OpenWorld` is 1; `= 0` (default) is the old gate byte-for-byte, and
    `IsPartyHealer(bot)`, the empty-map guard and `Bot.Heal.Enabled` are kept.
 
-Files touched (only these, plus this file):
-`src/server/game/Bots/BotRotationMgr.cpp`, `src/server/game/Bots/BotRotationMgr.h`.
+Files touched: `src/server/game/Bots/BotRotationMgr.cpp`, `BotRotationMgr.h`.
 
-## What was verified live
+## Build seed (2026-10-05, second spawn)
 
-The slice's worldserver booted the **arm-A binary** — the unmodified `bots` tip:
-
-```
-TrinityCore rev. 1ffd013bd82a 2026-10-05 14:49:29 -0700 (bots branch) (Linux, x86_64, Release, Static)
-```
-
-Roster (`wow_stack op=console command="bots list"`): `Trailbot` protection (tank),
-`Hadrian` holy (healer), `Furybot`/`Levelbot` fury, `Everard` frost. A client slice was
-stood up and the GM character `Amelia` entered the world; the in-game GM path works
-(a server-visible effect proved it):
+The first spawn's `build/` was empty, so its build was a full from-scratch compile
+that blew the cap. This spawn used the prepared host build tree:
 
 ```
-Bot 'Furybot' accepting group invite
-Bot 'Hadrian' goal set to 'none'.
-Bot 'Trailbot' teleported to (128.0, -23.0, -30.0) map 34
-Bot 'Trailbot' is inside instance map 34 (LFG state 'none'); holding guide route ...
+cp -a --reflink=always /home/accoleon/wowmidnight/build/warm-207 \
+   /home/accoleon/wowmidnight/stacks/active/healpick207a/build
+find /home/accoleon/wowmidnight/stacks/active/healpick207a/tree \
+   -exec touch -d '2026-10-01 00:00:00' {} +
 ```
 
-The addon state bar (`./client.sh healpick207a read`) exposes health and LFG state and
-was confirmed working:
+- Arm A (`1ffd013bd82a`, detached): `op=build` recompiled 10 TUs and linked in
+  **2 s** — the seed's binary *is* arm A, so this was effectively a deploy.
+- Arm B (`slice/healpick207a`): **4 s** after the include fix below (one TU + link).
+  The seed recipe was therefore essential: the real build wall-clock was seconds,
+  not the ~40 min a fresh tree costs.
+
+## Compile defect found in the committed branch (and fixed)
+
+`491b9e8705` did **not** compile:
 
 ```
-{"version": 1, "sequence": 122, "checksum_ok": true, "field_count": 24,
- "fields": {"health_max": 3280, "power_max": 1605, "aura_count": 2,
- "bag_free": 155, "bag_items": 13, "lfg_state": 3, "lfg_role_queued": 4, "lfg_role_drawn": 2}}
+/src/src/server/game/Bots/BotRotationMgr.cpp:3514:19: fatal error:
+  use of undeclared identifier 'sBotMgr'
 ```
 
-## Blockers (not run within the 50-minute cap)
+`BotRotationMgr.cpp` used `sBotMgr->IsBotLoggedIn(...)` without including
+`BotMgr.h` (the header that declares the global and the method — every other
+`Bot*.cpp` that uses it includes it). Minimal fix, no semantic change:
 
-- **Compilation not observed.** The slice's `build/` was empty, so `wow_stack op=build`
-  started a *full* TrinityCore build (`cmake configure (first-build)`, from 0 %), not the
-  ~30 s incremental the brief assumed; it did not finish before the cap. The change is
-  therefore committed but not yet compiled.
-- **Picker probe (arm A vs arm B), open-world probe (OpenWorld 0 vs 1) and the
-  ~450-500 s LFG regression run per arm were all not run.** The setup was mid-flight:
-  the party formed and the tank reached map 34, but the GM (`Amelia`) was apparently not
-  on the same instance (the teleported bot reported "its group has no real player on this
-  map"), so the deterministic wound could not be placed before the build/cap. The
-  compiled binary that must run these arms is the one this commit needs to produce.
+```
+ #include "BotRotationMgr.h"
+ #include "BotLfgMgr.h"
++#include "BotMgr.h"
+ #include "CellImpl.h"
+```
 
-The source diff is the deliverable; the verification recipe is unchanged and should be
-run against the built arm B (and arm A = `bots` tip) in a fresh spawn with a warm build
-directory.
+The previous spawn's build never reached compilation, so this was not caught.
+
+## Open-world probe — VERIFIED (half 2)
+
+Arm B. Party: `Amelia` (client, real player) + `Trailbot` (tank) + `Furybot`
+(fury) + `Hadrian` (holy paladin, `IsPartyHealer`). All at ElwynnForest
+`(-9617.1, -288.9, 57.3) map 0`, out of combat, healer parked 2 yd away.
+
+- **`Bot.Heal.OpenWorld = 0`** — tank and dps wounded via the client GM
+  (`/target` + `.damage`); `Bots.log` gained **no** `heals '...'` line.
+- **`Bot.Heal.OpenWorld = 1`** (`.reload config` after the slice conf flip) —
+  healed:
+
+```
+Bot 'Hadrian' heals 'Trailbot' with ladder spell 20473 (band 85%; 'Trailbot' at 96%)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 20473, band 85%)
+Bot 'Hadrian' heals 'Furybot' with ladder spell 20473 (band 85%; 'Furybot' at 100%)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
+```
+
+So `= 1` lifts the instance-only gate for `party_member` outdoors, and `= 0`
+keeps it (no outdoor heal). The `heals nothing` lines are
+`ResolvePartyHealTarget`'s own refusal reason.
+
+Wound ground-truth (`characters.health` after `.bots save`): `Trailbot` 11624
+max → 10403, `Furybot` 8768 max → 3199 (bots regenerate out of combat, so the
+sampled values drifted above the intended 70 % / 17 %).
+
+## Half 1 (urgency score) — NOT verified live (blocker)
+
+The heal burst above is *sequential* (Trailbot wounded, healed, then Furybot
+wounded, healed), so it does **not** discriminate tank-first from the score:
+at no logged instant were the tank and the dps both inside the band. The
+simultaneous probe (tank ≈70 %, dps ≈17 % → arm A tank, arm B dps) and the
+~450-500 s LFG regression per arm were not reached before the 50-minute cap.
+Arm A (the old tank-first rule) can only be observed in an instance, which that
+probe still needs.
+
+## Snapshot
+
+- Arm A bin: `TrinityCore rev. 1ffd013bd82a ... (bots branch)` — deployed, 5 bots online.
+- Arm B bin: same banner after `op=build` on `slice/healpick207a`.
+- `RestartCount` / flood markers: not measured (regression not run).
