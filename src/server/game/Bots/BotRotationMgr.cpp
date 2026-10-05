@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotLfgMgr.h"
+#include "BotMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
