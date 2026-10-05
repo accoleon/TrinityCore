@@ -3734,6 +3734,21 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     DiagEnterStep(bot, state, step);
 
+    // Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a
+    // client scene to carry the bot (`Begin the Mind Vision |invehicle`,
+    // `Begin Flying to Suramar |invehicle`). The framework drives no vehicle and
+    // runs no scene, so the leg is not walked - it is skipped. Walking a leg the
+    // guide meant to be ridden is what spent a whole travel budget on a point the
+    // bot never had to reach (the Cape vision chain's 1 868 yd walk is the worst
+    // case). The step's own action cannot complete it either, so it is advanced
+    // past like a satisfied one rather than entered.
+    if (step.InVehicle)
+    {
+        DiagStep(bot, state, "guide marks this leg `|invehicle`: a vehicle/scene the framework cannot drive, skipping");
+        Advance(bot, state);
+        return;
+    }
+
     // Price the step's travel target (estimation only, patch 0043): the same
     // place the step-entry diagnostic above reports the guide point from. It also
     // runs the travel executor, which may start a hearthstone cast - a spell with
