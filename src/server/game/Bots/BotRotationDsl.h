@@ -86,13 +86,19 @@ namespace BotRotationDsl
         // Gate-only kinds (not grammar targets): the two selectors the engine resolves
         // for `dead_member`/`dead_member_priority` and `dispel_candidate`.
         DeadMember,
-        DispelCandidate
+        DispelCandidate,
+        /// A generic `at <pointer-gate>` target (roadmap item 266): the action carries the gate
+        /// expression in `Action::TargetExpr` and the play path resolves it through
+        /// `ResolveUnitGate`. This is **not** a unit selection of its own, so `TargetKind` stays a
+        /// cache index the `Context` knows nothing new about.
+        PointerGate
     };
 
-    /// The four action verbs of the grammar (`dslcheck.py`'s `ACTIONS`), which is
-    /// the Voidspark family's whole action surface: `cast`, `cast_at`, `pet_cast`,
-    /// `start_attack`.
-    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack };
+    /// The action verbs of the grammar (`dslcheck.py`'s `ACTIONS`): `cast`, `cast_at`, `pet_cast`,
+    /// `start_attack` (the family's original surface) plus item 266's `noop` (the mapper's
+    /// `DoNothing`, an idle rung that consumes the tick and blocks later rules) and `cancel_cast`
+    /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast };
 
     /// A **derived** spell: a name in spell-id position whose value is not a constant but a fact
     /// about the bot casting it, resolved per bot at evaluation time (`BotRotationMgr::
@@ -109,6 +115,22 @@ namespace BotRotationDsl
     {
         None = 0,
         Taunt,      // the bot's class taunt (the id the ladder's `cast taunt` action casts)
+        // Roadmap item 266: the value-helper picks (mapper spec §1.3). Each name resolves per bot
+        // to the first variant of an ordered pair the bot actually knows (`ResolveDerivedSpellId`),
+        // the way `taunt` resolves the class ability.
+        DemonSpikes,
+        FieryBrand,
+        FelDevastation,
+        SigilOfFlame,
+        ThrowGlaive,
+        Corruption,
+        Soulstone,
+        Immolate,
+        Shadowstep,      // known && ready, else 0
+        RollTheBones,    // known && ready, else 0
+        ShurikenStorm,   // known && ready, else 0
+        Bloodlust,       // Bloodlust else Heroism
+        BladeDance,      // Havoc variant when known && ready, else base
         Count
     };
 
@@ -128,6 +150,9 @@ namespace BotRotationDsl
         /// `start_attack a else b else c`: the ordered chain; the first kind that
         /// resolves to a unit wins.
         std::vector<TargetKind> Chain;
+        /// A generic `at <pointer-gate>` target (roadmap item 266): the gate expression the action
+        /// points at, null for a named `Target` kind. Resolved by `ResolveUnitGate`.
+        Expr const* TargetExpr = nullptr;
     };
 
     /// One AST node. The tree is owned by the `Program` that parsed it and is
@@ -147,7 +172,9 @@ namespace BotRotationDsl
             Add, Sub, Mul, Div,
             Ternary,  // Args[0] ? Args[1] : Args[2]
             Any,      // Args[0]: the set name (a Gate node), Args[1]: the element expression
-            Count
+            Count,
+            First     // Args[0]: the set name, Args[1]: the element expression; the first matching
+                      // element's unit (`Value::Unit_`), or a null unit when none matches
         };
 
         Kind Type;
@@ -169,7 +196,10 @@ namespace BotRotationDsl
         FightableAttackers,  // ... the ones this bot may attack
         AliveNearbyEnemies,  // hostile units near the bot
         OwnAuras,            // the bot's own auras
-        TargetAuras          // the victim's auras
+        TargetAuras,         // the victim's auras
+        /// `party_members` (roadmap item 266): the bot's group members, the bot itself included
+        /// (the family's `ctx.group.members()` counts self, which is what the solo branches read).
+        PartyMembers
     };
 
     /// One element of an aggregate set: a unit, or an aura (an aura set's).
@@ -201,6 +231,12 @@ namespace BotRotationDsl
 
         /// The units/auras of one aggregate set.
         virtual void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const = 0;
+
+        /// Voidspark's `lowest_hp_on_map(role, range)` (roadmap item 266): the living party member
+        /// on the bot's map with the lowest health inside \a range, optionally restricted to \a role
+        /// (0 = any), in line of sight, never the bot itself. The bare `lowest_hp_on_map` call and
+        /// its companions (`_hp`, `_max_hp`, `_guid`, ...) resolve through this one selection.
+        virtual Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range) const = 0;
     };
 
     /// Roadmap item 232's clock half, as the one override a `ready()` gate accepts: the *global*
@@ -257,6 +293,11 @@ namespace BotRotationDsl
 
         /// The pointer-shaped gate's answer, asked at most once per tick.
         Unit* UnitFor(TargetKind kind) const;
+
+        /// Armed by the `party_members` quantifier when the bot has no group: the family's
+        /// `WoundedFriendCount` clamps its solo `hp_pct <= N` threshold to a 45% survival floor
+        /// (Voidspark audit B22, patch `208033-208049`).
+        mutable bool SoloWoundedClamp = false;
 
     private:
         static constexpr size_t CACHE_SLOTS = 16;
@@ -326,6 +367,11 @@ namespace BotRotationDsl
     /// shape the loader logs (the strategy and the spec are added by the caller).
     /// Every non-comment, non-blank line must parse: a ladder is all-or-nothing.
     bool Parse(std::string_view text, Program& out, std::string& error);
+
+    /// The unit a generic `at <pointer-gate>` / `at first(...)` target expression names this tick
+    /// (`nullptr` when none): the expression's `Value::Unit_`, resolved through the same evaluator
+    /// the guards use.
+    Unit* ResolveUnitGate(Expr const& gateNode, Context& ctx);
 }
 
 #endif // TRINITYCORE_BOT_ROTATION_DSL_H

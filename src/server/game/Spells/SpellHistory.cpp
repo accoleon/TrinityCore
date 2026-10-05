@@ -984,6 +984,19 @@ int32 SpellHistory::GetMaxCharges(uint32 chargeCategoryId) const
     return charges;
 }
 
+int32 SpellHistory::GetCharges(uint32 chargeCategoryId) const
+{
+    int32 const maxCharges = GetMaxCharges(chargeCategoryId);
+    if (maxCharges <= 0)
+        return 0;   // not charge-limited
+
+    // `_categoryCharges` holds one entry per not-yet-recovered charge (`HasCharge` compares the
+    // collection's size against the maximum), so the banked count is the difference.
+    auto const itr = _categoryCharges.find(chargeCategoryId);
+    int32 const recharging = itr == _categoryCharges.end() ? 0 : int32(itr->second.size());
+    return std::max(0, maxCharges - recharging);
+}
+
 int32 SpellHistory::GetChargeRecoveryTime(uint32 chargeCategoryId) const
 {
     SpellCategoryEntry const* chargeCategoryEntry = sSpellCategoryStore.LookupEntry(chargeCategoryId);
