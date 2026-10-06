@@ -167,3 +167,162 @@ post-`ConvertToSoulbound` `:218-220` gate, and the plain "does a send happen at 
 The single remaining blocker is mechanical: getting one protected `SendMail` call to carry a hardware
 event - either a bound macro invoked by a key press, or the compose frame driven at rectangles read back
 from the client instead of measured from a screenshot.
+
+## Retry 3 (SavedVariables read channel + tooltip trace + key-bound macro) - the mechanism is now DRIVEN
+
+No source change (this is still an acceptance slice): the only edits are to the *slice's own copy* of
+the harness addon and to SQL fixture rows. Everything below is read back from the client itself.
+
+### 1. The read channel that finally works: a harness module + SavedVariables
+
+`stacks/active/<slice>/client/_retail_/Interface/AddOns/WowTestHarness/` is the slice's own reflinked
+copy, so it can be edited: add `Modules/WBMail.lua`, list it in `WowTestHarness.toc`, and the client
+picks it up on the next `/reload` (no client restart, no new addon - `client.sh launch` parks every
+non-harness addon in `Interface/AddOns.disabled`, so a *new* addon directory would never load).
+The module registers `/wth mail <sub>` and **accumulates every line into `WowTestHarnessDB.mailprobe`**
+from a second `PLAYER_LOGOUT` handler (Core's handler runs first and builds the table; the client
+writes the global to disk after the handlers return). Read it out of the host copy directly:
+
+```
+python3 - <<'PY'
+import re
+p='stacks/active/<slice>/client/_retail_/WTF/Account/1#1/SavedVariables/WowTestHarness.lua'
+t=open(p,encoding='utf-8',errors='replace').read()
+m=re.search(r'\["mailprobe"\]\s*=\s*"(.*?)",?\s*\n\}', t, re.S)
+print(m.group(1).replace('\\n','\n').replace('\\"','"').replace('\\\\','\\'))
+PY
+```
+
+Chat prints from the same module *are* legible in a capture, but only in a crop: a whole 1280x720 PNG
+is refused by the read tool (~1 MB), and a >~100 KB JPEG too - `magick <shot>.png -crop 760x250+0+400
++repage -resize 1200x -quality 62 /tmp/chat.jpg` gives a readable chat crop at ~40 KB.
+
+### 2. Exact client geometry, read back instead of measured (this closes round 2's aiming failure)
+
+`GetLeft()/GetTop()/GetCenter()` are **nil** for the mail frames (they are anchored point-to-point),
+but `Region:GetBoundsRect()` returns `left,bottom,width,height` in UIParent root coordinates. Mapping
+to compositor pixels, calibrated with two seat warps (`client.sh move X Y` then `/wth mail cursor`):
+
+| seat warp | `GetCursorPosition()` |
+|---|---|
+| 60,60 | 64.00, 704.00 |
+| 1220,660 | 1301.33, 64.00 |
+
+so `UIParent` is 1365.33x768 UI units for the 1280x720 output and
+**`pixel = cursorUI * 0.9375`, `pixel_y = 720 - cursorUI_y * 0.9375`**. `UIParent:GetEffectiveScale()`
+is 1 and every mail frame's own scale is 1, so a frame's pixel rect is just its `GetBoundsRect()`
+scaled and y-flipped. `MailFrameTab1`/`Tab2` for reference: `BR=27,188,83,42` / `BR=102,194,82,27`.
+
+### 3. The mailbox: `showmail` is not enough; a right-click near pixel (190,145) opens it
+
+`/wth mail showmail` (`ShowUIPanel(MailFrame)`) makes the frame **visible client-side**, but the server
+then refuses the send: `MailHandler.cpp:72` is `if (!CanOpenMailBox(sendMail.Info.Mailbox)) return;` and
+the packet's `Mailbox` is the GUID the client only gets from a real mailbox interaction - `showmail`
+alone silently drops the packet (`CanOpenMailBox` returns false for a zero/unknown GUID).
+
+The mailbox object was located with a **tooltip trace**: the module runs an `OnUpdate` poller that
+records `GameTooltipTextLeft1..3` + `GetCursorPosition()` + `MailFrame:IsVisible()` whenever the tuple
+changes, so a host-side cursor sweep (with and without right-clicks) leaves a map in the accumulator.
+The first `mail=true` transition was logged at cursorUI `213,609` = **pixel (200,149)**; right-clicking
+around pixel (165..200, 145..150) re-opens the frame reliably (the harness overlay is drawn over that
+corner but does not eat clicks).
+
+### 4. A key-bound macro *is* a hardware event - `MACRO <n>` is a real binding action
+
+Driven, all from the addon (`/wth mail macro ...`):
+
+```
+CreateMacro ok=true idx=121          (or EditMacro(121) once it exists)
+SetBinding F9 MACRO 121 ok=true
+GetBindingAction F9=MACRO 121        <- read back
+GetMacroBody=<the body>              <- read back
+RunMacro (from addon) ok=true err=nil
+```
+
+`CreateMacro`/`SetBinding`/`RunMacro` are all callable from an addon, and **pressing F9 through
+keyinject executes the macro body** (its `print()` appears in the chat frame) - so `MACRO <index>` is
+the valid binding command these three rounds were looking for. The client persists an addon-created
+character macro to `WTF/Account/1#1/Trinity/Kath/macros-cache.txt` as
+`VER 3 0100000000000001 "wbmailsend" "134331"` + body + `END`, but it did **not** persist the F9 line
+into `bindings-cache.wtf` (that happens at logout), so the binding must be re-set per session (which
+`/wth mail macro` does).
+
+**The remaining blocker is taint, not aiming or enablement:** the block popup names the addon
+("WowTestHarness has been blocked from an action"), and with the body
+`/run print("WBM-RAN") C_Container.PickupContainerItem(0,36) ...` only `WBM-RAN` printed - execution
+stops at the first restricted call. A macro *created by* insecure code is tainted, so the hardware key
+press does not launder it. Next-session fix (not tried here): write the macro into
+`WTF/Account/<acct>/<realm>/<char>/macros-cache.txt` **while the client is stopped** (untainted, the
+client's own file) and press the key - the binding half is proven above.
+
+### 5. Fixture state found broken, and repaired (SQL only)
+
+* The client never had the fixture item: `find 247776` scanned containers 0..12 and reported
+  `bag 0 slots=16 items: 1:6948` - container 0 held only the hearthstone. DB-to-client mapping for
+  the backpack is `client (0, N) <= DB (bag 0, slot N+34)` (hearthstone: DB slot 35 -> client slot 1),
+  so the old fixture's "bag 0 slot 36" was client slot 2 - and the prior round's
+  `PickupContainerItem(0,2)` did address the item, while this round's macro used `(0,36)`, an
+  out-of-range slot, and silently did nothing.
+* Worse, `item_instance.guid 822453` (entry 247776, owner 3, flags 2097152) **existed at 10:31 and was
+  gone by 10:36** - `SELECT ... WHERE itemEntry IN (247776,197795)` returns nothing now, its
+  `character_inventory` row is gone too, and `mail` is still `MAX(id)=63` with no new row
+  (`mail_items` 61). No server log line explains it. Whatever removed it was *not* a dispatch.
+* Repair (SQL, no source change): fresh `item_instance` rows `830001` = 197795 and `830002` = 247776
+  (`count 1`, `flags 0`, i.e. not soulbound) with `character_inventory` rows for the sender;
+  `DELETE FROM account_access WHERE AccountID=1` was also run so the sender is **not** a GM
+  (`RBAC_PERM_TWO_SIDE_INTERACTION_MAIL` would otherwise make case (a) prove nothing).
+
+### 6. Trap: a fresh launch of this slice's client lands on **Amelia**, not Kath
+
+`client.sh launch` + the login flow of 2026-10-06 10:40 came up on the **license picker** for battle.net
+1; `key Down` + `key Return` selects the *second* game account (id 3 = **Amelia**), then a
+**Realm Selection** dialog appears that needs a click on the realm row and on `Okay`
+(`click 648 186` twice, then `click 741 568`), and only then is `:8185` live and `enter-world` works.
+`client.sh status`'s "in world" line reads `characters.online` for `CLIENT_ACCOUNT_ID=1` (Kath's
+account), so it stays `NULL` even while Amelia is in the world - do not read that as "not in world".
+
+### 7. Outcome of this round: no dispatch; all four cases still NOT-DRIVEN
+
+The last attempt (2026-10-06 10:47) came up in the world on **Rayna** (guid 8, account 1 - the
+non-GM account after the repair), while the repaired items were still on **Amelia** (the previous
+launch's license choice), so `find 197795` found nothing and the macro sent nothing:
+`mail` stayed at `MAX(id)=63`, `item_instance` 830001/830002 unmoved. The client was then stopped and
+the fixture put in a state that no longer depends on which character the licence picker lands on:
+
+| char | account / bnet | game acc | items (entry -> item_instance guid) | client slot |
+|---|---|---|---|---|
+| Amelia (2) | 3 / bnet 1 | `1#2` | 197795 -> 830001, 247776 -> 830002 | (0,10), (0,11) |
+| Rayna (8) | 1 / bnet 1 | `1#1` | 197795 -> 830003, 247776 -> 830004 | (0,2), (0,3) |
+
+Both are Alliance-side (`race 1`), non-GM (`account_access` has no row for account 1), and Havoctest
+(guid 20, account 16, bnet 2, `race 10` Blood Elf / Horde) is cross-faction - so case (a) is a
+one-step test once a send works at all.
+
+Prepared but **not yet verified** (the client is stopped):
+`WTF/Account/1#1/Trinity/<char>/macros-cache.txt` for **Rayna** and **Amelia** each hold
+`VER 3 0100000000000001 "wbmail" "134331"` + body + `END`, with the body
+`/run local p=C_Container.PickupContainerItem p(<slot>) ClickSendMailItemButton(1) SendMail("Havoctest","wbtest","x")`,
+and `WTF/Account/1#1/bindings-cache.wtf` ends with `bind F9 MACRO 121`. The macro index 121 is the
+client's own first *character* macro (that is what `CreateMacro(..., true)` returned and what
+`SetBinding("F9","MACRO 121")` + a hardware F9 executed in-session); the file id scheme is
+`0100000000000001`. A file-loaded macro is the one thing that should be untainted.
+
+Recipe for the next session, in order (all steps except the last need no reload, and a `/reload`
+closes the mail frame, so do not reload between the click and the key press):
+
+1. `./client.sh slice346-warbound launch`; at the **licence picker** `key Down` + `key Return`; at
+   **Realm Selection** `click 648 186` twice and `click 741 568`; then `enter-world`.
+2. Note which character the client landed on (`client.sh status` -> "in world", or the unit tooltip);
+   the items exist for Amelia and Rayna only.
+3. Right-click around pixel (190,145) to open a real mailbox - verify with a shot (the frame's
+   Inbox/Send Mail tabs must be drawn); `showmail` alone is not enough (`CanOpenMailBox`).
+4. `./client.sh slice346-warbound key F9` (the key-bound macro), then read the server:
+   `wow_stack op=logs slice=slice346-warbound grep='sending mail to|MAIL_ERR' match=count` and
+   `SELECT id,sender,receiver,subject,has_items FROM mail ORDER BY id DESC LIMIT 3`.
+5. Same flow for the other cases: 247776 -> Amelia (same bnet) is case (b); 197795 to Havoctest
+   cross-faction is case (a); the simulated soulbound state for case (c) is
+   `UPDATE item_instance SET flags = flags | 1 | 16 WHERE guid IN (830002,830004)` (still simulated,
+   no equippable Bonding-9 item exists - `ItemSparse` Bonding 9 = 247776/253455/253473, all
+   `InventoryType 0`).
+
+What is still not driven: **any** `CMSG_SEND_MAIL` at all, therefore (a), (b) and (c).
