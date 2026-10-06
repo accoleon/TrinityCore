@@ -338,9 +338,24 @@ static bool TryAutoDepositItem(Player* player, BankType bank, Item* item)
         if (attemptStore(bagStart + uint8(preferred)))
             return true;
 
+    // A tab the player flagged "Cleanup: Ignore this tab" is not a destination, not even here:
+    // the fallback scan honours the same filter PickAutoDepositTab does.
+    auto tabDisabled = [&](uint8 tab) -> bool
+    {
+        auto disabled = [](auto const& tabs, uint8 index) -> bool
+        {
+            return index < tabs.size() &&
+                (static_cast<BagSlotFlags>(int32(*tabs[index].DepositFlags)) & BagSlotFlags::DisableAutoSort) != BagSlotFlags::None;
+        };
+
+        return (bank == BankType::Account)
+            ? disabled(player->m_activePlayerData->AccountBankTabSettings, tab)
+            : disabled(player->m_activePlayerData->CharacterBankTabSettings, tab);
+    };
+
     // Fall back to scanning all other tabs in order.
     for (uint8 i = 0; i < tabCount; ++i)
-        if (attemptStore(bagStart + i))
+        if (!tabDisabled(i) && attemptStore(bagStart + i))
             return true;
 
     return false;
