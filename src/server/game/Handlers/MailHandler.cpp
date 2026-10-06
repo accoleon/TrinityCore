@@ -160,7 +160,7 @@ void WorldSession::HandleSendMail(WorldPackets::Mail::SendMail& sendMail)
             if (Item* item = player->GetItemByGuid(att.ItemGUID))
             {
                 ItemTemplate const* itemProto = item->GetTemplate();
-                if (!itemProto || !itemProto->HasFlag(ITEM_FLAG_IS_BOUND_TO_ACCOUNT))
+                if (!itemProto || !(itemProto->HasFlag(ITEM_FLAG_IS_BOUND_TO_ACCOUNT) || item->IsWarbandBound()))
                 {
                     accountBound = false;
                     break;
@@ -212,9 +212,9 @@ void WorldSession::HandleSendMail(WorldPackets::Mail::SendMail& sendMail)
                 return;
             }
 
-            if (item->IsBoundAccountWide() && item->IsSoulBound() && GetAccountId() != receiverAccountId)
+            if ((item->IsBoundAccountWide() || item->IsWarbandBound()) && item->IsSoulBound() && GetAccountId() != receiverAccountId)
             {
-                if (!item->IsBattlenetAccountBound() || !GetBattlenetAccountId() || GetBattlenetAccountId() != receiverBnetAccountId)
+                if (!(item->IsBattlenetAccountBound() || item->IsWarbandBound()) || !GetBattlenetAccountId() || GetBattlenetAccountId() != receiverBnetAccountId)
                 {
                     player->SendMailResult(0, MAIL_SEND, MAIL_ERR_EQUIP_ERROR, EQUIP_ERR_NOT_SAME_ACCOUNT);
                     return;
