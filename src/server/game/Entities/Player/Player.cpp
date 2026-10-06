@@ -4163,6 +4163,13 @@ void Player::DeleteFromDB(ObjectGuid playerguid, uint32 accountId, bool updateRe
             stmt->setUInt64(0, guid);
             trans->Append(stmt);
 
+            // warband group membership lives in the auth database - it cannot ride
+            // this character-database transaction
+            loginStmt = LoginDatabase.GetPreparedStatement(LOGIN_DEL_ACCOUNT_WARBAND_MEMBER_BY_GUID);
+            loginStmt->setUInt32(0, accountId);
+            loginStmt->setUInt64(1, guid);
+            loginTransaction->Append(loginStmt);
+
             sCharacterCache->DeleteCharacterCacheEntry(playerguid, name);
             break;
         }

@@ -454,6 +454,81 @@ void WorldSession::HandleCharEnum(CharacterDatabaseQueryHolder const& holder)
         } while (professionsResult->NextRow());
     }
 
+    if (!charEnum.IsDeletedCharacters)
+    {
+        // warband groups are account-wide; the deleted-character list has no warband UI
+        LoginDatabasePreparedStatement* groupsStmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_ACCOUNT_WARBAND_GROUPS);
+        groupsStmt->setUInt32(0, GetAccountId());
+
+        if (PreparedQueryResult groupsResult = LoginDatabase.Query(groupsStmt))
+        {
+            do
+            {
+                Field* fields = groupsResult->Fetch();
+                WorldPackets::Character::WarbandGroup group;
+                group.GroupID = fields[0].GetUInt64();
+                group.OrderIndex = fields[1].GetUInt8();
+                group.Name = fields[2].GetString();
+                group.WarbandSceneID = fields[3].GetUInt32();
+                group.Flags = fields[4].GetUInt32();
+
+                charEnum.WarbandGroups.push_back(std::move(group));
+            } while (groupsResult->NextRow());
+
+            std::unordered_map<uint64, WorldPackets::Character::WarbandGroup*> groupMap;
+            for (WorldPackets::Character::WarbandGroup& group : charEnum.WarbandGroups)
+                groupMap[group.GroupID] = &group;
+
+            LoginDatabasePreparedStatement* membersStmt = LoginDatabase.GetPreparedStatement(LOGIN_SEL_ACCOUNT_WARBAND_GROUP_MEMBERS);
+            membersStmt->setUInt32(0, GetAccountId());
+
+            if (PreparedQueryResult membersResult = LoginDatabase.Query(membersStmt))
+            {
+                do
+                {
+                    Field* fields = membersResult->Fetch();
+                    uint64 groupId = fields[0].GetUInt64();
+
+                    WorldPackets::Character::WarbandGroup* group = Trinity::Containers::MapGetValuePtr(groupMap, groupId);
+                    if (!group)
+                        continue;
+
+                    ObjectGuid::LowType characterGuid = fields[1].GetUInt64();
+                    if (!characterGuid)
+                        continue;
+
+                    WorldPackets::Character::WarbandGroupMember member;
+                    member.Guid = ObjectGuid::Create<HighGuid::Player>(characterGuid);
+                    member.WarbandScenePlacementID = fields[2].GetUInt32();
+                    member.Type = fields[3].GetUInt32();
+                    group->Members.push_back(member);
+                } while (membersResult->NextRow());
+            }
+        }
+        else
+        {
+            // group ids are scoped to the account (the client picks new ids counting from the
+            // highest id it was sent); the default group uses the fixed id 1 so a late-inserting
+            // default cannot show up next to a renamed first group. The name is the enUS literal -
+            // this tree has no sGlobalStringsStore.
+            std::string const defaultGroupName = "Favorites";
+
+            WorldPackets::Character::WarbandGroup defaultGroup;
+            defaultGroup.GroupID = 1;
+            defaultGroup.OrderIndex = 0;
+            defaultGroup.Name = defaultGroupName;
+            defaultGroup.WarbandSceneID = 1;
+            defaultGroup.Flags = 1;
+
+            charEnum.WarbandGroups.push_back(std::move(defaultGroup));
+
+            LoginDatabasePreparedStatement* insertStmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_ACCOUNT_WARBAND_GROUP_DEFAULT);
+            insertStmt->setUInt32(0, GetAccountId());
+            insertStmt->setString(1, defaultGroupName);
+            LoginDatabase.Execute(insertStmt);
+        }
+    }
+
     if (PreparedQueryResult result = holder.GetPreparedResult(EnumCharactersQueryHolder::CHARACTERS))
     {
         // c.money is the last column of every character select statement
@@ -692,6 +767,70 @@ void WorldSession::HandleCharUndeleteEnumOpcode(WorldPackets::Character::EnumCha
     {
         HandleCharEnum(static_cast<EnumCharactersQueryHolder const&>(result));
     });
+}
+
+void WorldSession::HandleSetupWarbandGroups(WorldPackets::Character::SetupWarbandGroups& setupWarbandGroups)
+{
+    TC_LOG_DEBUG("network", "CMSG_SETUP_WARBAND_GROUPS: Received {} warband groups from account {}",
+        setupWarbandGroups.Groups.size(), GetAccountId());
+
+    uint32 accountId = GetAccountId();
+    LoginDatabaseTransaction trans = LoginDatabase.BeginTransaction();
+    // the client saves the merged account-wide list, so the previous rows are replaced
+    LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_DEL_ACCOUNT_WARBAND_GROUPS);
+    stmt->setUInt32(0, accountId);
+    trans->Append(stmt);
+
+    for (auto const& group : setupWarbandGroups.Groups)
+    {
+        if (group.Name.size() > 256) // account_warband_groups.name is varchar(257)
+        {
+            TC_LOG_ERROR("network", "WorldSession::HandleSetupWarbandGroups: account {} sent group name too long ({}), skipping group",
+                accountId, group.Name.size());
+            continue;
+        }
+
+        if (group.WarbandSceneID != 0 && !sWarbandSceneStore.LookupEntry(group.WarbandSceneID))
+        {
+            TC_LOG_ERROR("network", "WorldSession::HandleSetupWarbandGroups: account {} sent invalid WarbandSceneID {}, skipping group",
+                accountId, group.WarbandSceneID);
+            continue;
+        }
+
+        stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_ACCOUNT_WARBAND_GROUP);
+        stmt->setUInt64(0, group.GroupID);
+        stmt->setUInt32(1, accountId);
+        stmt->setUInt8(2, group.OrderIndex);
+        stmt->setString(3, group.Name);
+        stmt->setUInt32(4, group.WarbandSceneID);
+        stmt->setUInt32(5, group.Flags);
+        trans->Append(stmt);
+
+        for (auto const& member : group.Members)
+        {
+            // non-character members carry no guid on the wire - storing them would resurrect
+            // a phantom member pointing at characterGuid 0 on the next enumeration
+            if (member.Type != 0)
+                continue;
+
+            if (!_legitCharacters.count(member.Guid))
+            {
+                TC_LOG_ERROR("network", "WorldSession::HandleSetupWarbandGroups: account {} sent unowned character guid {} in group {}, skipping member",
+                    accountId, member.Guid.ToString(), group.GroupID);
+                continue;
+            }
+
+            stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_ACCOUNT_WARBAND_GROUP_MEMBER);
+            stmt->setUInt32(0, accountId);
+            stmt->setUInt64(1, group.GroupID);
+            stmt->setUInt64(2, member.Guid.GetCounter());
+            stmt->setUInt32(3, member.WarbandScenePlacementID);
+            stmt->setUInt32(4, member.Type);
+            trans->Append(stmt);
+        }
+    }
+
+    LoginDatabase.CommitTransaction(trans);
 }
 
 bool WorldSession::MeetsChrCustomizationReq(ChrCustomizationReqEntry const* req, Races race, Classes playerClass,
