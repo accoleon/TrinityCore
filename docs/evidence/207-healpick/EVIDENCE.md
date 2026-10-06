@@ -95,3 +95,55 @@ probe still needs.
 - Arm A bin: `TrinityCore rev. 1ffd013bd82a ... (bots branch)` — deployed, 5 bots online.
 - Arm B bin: same banner after `op=build` on `slice/healpick207a`.
 - `RestartCount` / flood markers: not measured (regression not run).
+
+## Picker probe (half 1) — second pass 2026-10-06
+
+Party (Amelia's Stockade instance, map 34): `Amelia` (client, real player) +
+`Trailbot` (tank, protection) + `Furybot` (dps, fury) + `Hadrian` (holy paladin,
+`IsPartyHealer`). Wounds applied with the client GM (`/target` + `.damage`),
+pre-heal state read back from `characters.health` after `.bots save` (the healer
+was parked out of `Bot.Heal.Range` on map 34 while the wounds were set, so they
+persisted). Out of combat, so the `633` Lay-on-Hands rung (`in_combat and
+hp<=25`) is skipped and `20473` Holy Shock (band 85) is the first party-heal
+rung.
+
+### Arm B (the branch) — discriminating
+
+Pre-heal state (both inside the 85 % band):
+
+| member | role | health / max | % | score = role + (100-pct) |
+|---|---|---|---|---|
+| Trailbot | tank | 7904 / 11624 | 68.0 | 100 + 32 = 132 |
+| Furybot  | dps  | 263 / 8768   | 3.0  | 50 + 97 = 147 |
+
+Cast (Bots.log):
+
+```
+Bot 'Hadrian' heals 'Furybot' with ladder spell 20473 (band 85%; 'Furybot' at 91%)
+```
+
+The healer picked the **damage member**, not the tank, with both eligible —
+which the tank-first rule cannot do (it would have healed Trailbot). This is the
+scored picker choosing correctly.
+
+### Arm A (the unmodified `bots` tip, tank-first) — NOT captured cleanly (blocker)
+
+With `1ffd013bd82a` checked out (`op=build`, 1 s) the same party was re-seated
+and re-wounded. The tank heal that appears —
+
+```
+Bot 'Hadrian' heals 'Trailbot' with ladder spell 20473 (band 85%; 'Trailbot' at 95%)
+```
+
+— came from a *sequential* wound (the tank was damaged first while the healer was
+already adjacent), so it does not distinguish tank-first from the score. A state
+with the tank and the dps **simultaneously** in band could not be held on arm A:
+the tank's wound (aimed at ~84 %) regenerates ~0.1 %/s and drifts back above the
+85 % band over the seconds-to-minutes the `docker attach` console teleport and
+the `reload config` take, and whenever `20473` was on its ~9 s cooldown the only
+remaining party-heal rungs were the lower-band ones (60/50 %) that only the
+deeply-wounded dps qualified for — so the observed casts named the dps either
+way.
+
+Net: arm B shows the scored picker beats tank-first; arm A's own "tank" cast is
+not a controlled simultaneous comparison and is reported as such.
