@@ -218,3 +218,179 @@ the interact path could be re-established.
   (`Player.cpp:20749`), which is the only way a `PriorityReagents` tab arises in
   practice. A UI *purchase* was not performed (`bankTabs` is already 1, so the
   next purchase would have added tab 2).
+
+## 8. Retry: the positive reagent deposit, with the chord fixed (2026-10-06, session 7)
+
+Slice `slice346-deposit` (branch `slice/slice346-deposit`, based on `bots` `df0caa40f3e4` — the
+currently integrated 346 tip, and the live image revision). Goal: close §7's open cell — an
+*actual* reagent deposit into a tab flagged `PriorityReagents`. No source change was made or is
+committed; the deliverable is this evidence.
+
+### 8.1 The two prefix traps hit on the way to the client
+
+Both are already known (`trap client-prefix-win-build`, §6 above) and both cost time again on a
+fresh slice:
+
+* first `launch` (cold prefix) → the launcher exited with
+  `Unsupported (End of Service) Windows version: Microsoft Windows 11, 22000` and
+  `Failed to open /etc/machine-id, error No such file or directory.`; the repo's `client.sh` does
+  not stamp either. Fixed **in the slice's own prefix** (never a repo file): the four version values
+  (`CurrentBuild`/`CurrentBuildNumber` = `26100`, `ProductName` = `Microsoft Windows 11`,
+  `DisplayVersion` = `24H2`) on both
+  `HKLM\Software\Microsoft\Windows NT\CurrentVersion` and `…\Wow6432Node\…` in
+  `client-prefix/pfx/system.reg`, plus `printf … > /etc/machine-id` inside the client container,
+  then relaunch. Nothing else about the client changed.
+* `client.sh launch` on the repaired prefix reached the character list in 20 s.
+
+### 8.2 Seed SQL (characters DB, Chana guid 1 offline; verbatim)
+
+```sql
+-- unlock the reagent bank + park next to Kirsten Westmill (creature entry 43819, map 0, zone 1519)
+UPDATE characters SET playerFlagsEx = playerFlagsEx | 1, bankTabs = 1, bankSlots = 0, online = 0,
+  map = 0, zone = 1519, position_x = -8894.4, position_y = 622.2, position_z = 99.589,
+  orientation = 0.0 WHERE guid = 1;
+
+-- the tab bag (ITEM_CHARACTER_BANK_TAB_BAG 242709) at bank bag slot 63, mirroring HandleBuyBankTab
+INSERT INTO item_instance (guid,itemEntry,owner_guid,creatorGuid,giftCreatorGuid,count,duration,
+  charges,flags,enchantments,randomBonusListId,durability,playedTime,createTime,text,
+  battlePetSpeciesId,battlePetBreedData,battlePetLevel,battlePetDisplayId,context,bonusListIDs) VALUES
+ (9000020,242709,1,0,0,1,0,NULL,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,NULL,0,0,0,0,0,NULL);
+
+-- the two crafting reagents (ItemSparse.Flags2 = -2147475456 = 0x80002000, so IsCraftingReagent())
+INSERT INTO item_instance (guid,itemEntry,owner_guid,creatorGuid,giftCreatorGuid,count,duration,
+  charges,flags,enchantments,randomBonusListId,durability,playedTime,createTime,text,
+  battlePetSpeciesId,battlePetBreedData,battlePetLevel,battlePetDisplayId,context,bonusListIDs) VALUES
+ (9000011,2589,1,0,0,3,0,NULL,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,NULL,0,0,0,0,0,NULL),
+ (9000012,2592,1,0,0,2,0,NULL,0,'0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ',0,0,0,0,NULL,0,0,0,0,0,NULL);
+
+INSERT INTO character_inventory (guid,bag,slot,item) VALUES
+ (1,0,39,9000011),(1,0,40,9000012),(1,0,63,9000020);
+
+REPLACE INTO character_bank_tab_settings (characterGuid,tabId,name,icon,description,depositFlags)
+  VALUES (1,0,'Tab 1','','',128);   -- 128 = BagSlotFlags::PriorityReagents (0x0080)
+```
+
+Read-back before the login (the "before" state):
+
+```
+bag  slot  item     itemEntry  count
+0    35    34       41751      10
+0    36    28       34657      1
+0    37    37       142320     1
+0    38    38       142320     1
+0    39    9000011  2589       3
+0    40    9000012  2592       2
+0    63    9000020  242709     1
+
+characterGuid  tabId  name   ...  depositFlags
+1              0      Tab 1       128
+
+guid     itemEntry  owner_guid  count
+9000011  2589       1           3
+9000012  2592       1           2
+9000020  242709     1           1
+```
+
+### 8.3 Build / boot
+
+* `./dev-loop.sh --stack slice346-deposit` → `build: 7s` (then `3s` on the reverted tree),
+  worldserver "ready again after 10s".
+* `op=logs grep="Missing name|DBErrors" match=count` → `0` / `0`.
+* Binary banner: `TrinityCore rev. df0caa40f3e4 … (slice/slice346-deposit branch)`.
+
+### 8.4 The client path that worked (verbatim)
+
+`INTERACTTARGET` was bound in the slice's own
+`client/_retail_/WTF/Account/1#1/bindings-cache.wtf` (**before** the launch, so no `/reload` was
+needed) — the account the client logs in as is auth account id 1, username `1#1`:
+
+```
+bind SHIFT-I INTERACTTARGET
+```
+
+```bash
+./client.sh slice346-deposit launch --no-harness --wait 120
+./client.sh slice346-deposit enter-world
+./client.sh slice346-deposit type '/target Kirsten Westmill'
+./client.sh slice346-deposit key shift+i          # the chord: ONE keyinject spec k:42+k:23
+./client.sh slice346-deposit shot --name A-before-deposit
+./client.sh slice346-deposit click 360 490        # "Deposit All Reagents", measured centre
+./client.sh slice346-deposit shot --name A-after-deposit
+```
+
+`key shift+i` (the trap's whole point — `SHIFT-I` is a bare `i`) opened the Bank frame on the first
+try; the frame is screenshot-verified (`20261006-112347-A-bank-open-with-chord.png`, title "Bank",
+tab "Tab 1", the red **Deposit All Reagents** button). Click delivery was independently verified in
+this session by switching the frame's Warband Bank tab with `click 170 550` and back with
+`click 85 550`.
+
+### 8.5 The handler's own decision (temporary ERROR probe, reverted)
+
+A `TC_LOG_ERROR("server.loading", "DBGRAUTO …")` probe around the upstream body (build with the probe
+in, then clicked once, then **reverted** — the committed tree is probe-free, `git diff --stat`
+empty). Verbatim Server.log lines for the single clicking round:
+
+```
+DBGRAUTO inbox banker=Creature-0-1-0-0-43819-0000000383 tabCount=1 bankBagSlots=0
+DBGRAUTO bag63 entry=242709 containerSlots=98 isBag=1
+DBGRAUTO reagents=2 invSlots=16
+DBGRAUTO tpl2589 flags0=0 flags1=-2147475456 flags2=0 flags3=16384 isReagent=1 class=7 quality=1
+DBGRAUTO tpl2592 flags0=0 flags1=-2147475456 flags2=0 flags3=16384 isReagent=1 class=7 quality=1
+DBGRAUTO item entry=2589 count=3 bag=255 slot=39 msg=0 destSize=1
+DBGRAUTO item entry=2592 count=2 bag=255 slot=40 msg=0 destSize=1
+```
+
+* the packet **arrives**, `CanUseBank` passes, `NumCharacterBankTabs = 1`, and the slot-63 item is
+  entry 242709 with 98 container slots (`isBag=1`);
+* `GetCraftingReagentItemsToDeposit()` returns **both** reagents (templates `isReagent=1`);
+* `CanBankItem(NULL_BAG, NULL_SLOT, dest, item, false, true, true)` returns **`msg = 0`
+  (`EQUIP_ERR_OK`)** with `destSize = 1` for each — i.e. the `PriorityReagents` filter on the
+  loaded `character_bank_tab_settings` row accepts them. This is §7.3's code-derived expectation,
+  now observed.
+
+Note on reading the probe: after a successful deposit the reagents live in the **bank**, and
+`GetCraftingReagentItemsToDeposit()` scans `ItemSearchLocation::Inventory` only, so a *second*
+click in the same session logs `reagents=0` with no item lines — that is the post-success state, not
+a refusal.
+
+### 8.6 SQL after `/saveall` (the "after" state)
+
+```
+bag      slot  item     itemEntry  count
+0        35    34       41751      10
+0        36    28       34657      1
+0        37    37       142320     1
+0        38    38       142320     1
+9000020  0     9000011  2589       3     <-- Linen Cloth x3, inside the tab bag
+9000020  1     9000012  2592       2     <-- Wool Cloth  x2, inside the tab bag
+0        63    9000020  242709     1     <-- the tab bag itself: UNCHANGED position
+
+copies_2589 = 1
+copies_2592 = 1
+orphans     = 0        -- no item_instance row of guid 1 without a character_inventory row
+```
+
+Slots 39/40 are empty for Chana; the tab-bag guid is unchanged (9000020, still at bag 0 slot 63);
+the `item_instance` rows survive with the right counts; exactly one copy of each item exists (no D1
+echo); no orphan `item_instance` row (no D2 echo). **PASS.**
+
+### 8.7 Screenshots (client-area-exact 1280x720, undecorated at 0,0)
+
+| file | what it shows |
+| --- | --- |
+| `20261006-112347-A-bank-open-with-chord.png` | Bank frame opened by `key shift+i`; tab "Tab 1"; red **Deposit All Reagents** button; both reagents in the backpack |
+| `20261006-112347-A-before-deposit.png` | the same frame immediately before the click |
+| `20261006-112349-A-after-deposit.png` | immediately after `click 360 490` |
+| `crop-A-before-backpack.jpg` / `crop-A-after-backpack.jpg` | the backpack region before/after (the two reagents leave it) |
+
+### 8.8 Honestly: what was and was not proven
+
+* **Proven (new)**: with one character bank tab whose `depositFlags = 128`
+  (`PriorityReagents`), the client's red **Deposit All Reagents** button sends
+  `CMSG_AUTO_DEPOSIT_CHARACTER_BANK`, and the upstream handler deposits **both** crafting reagents
+  into the tab bag at bag 63 (slots 0 and 1), `msg = 0` for each — closing §7's open cell. The
+  chord form `key shift+i` is what makes the frame openable headlessly.
+* **Not proven / left open**: the same proof for a tab whose `depositFlags` combines
+  `PriorityReagents` with other priority bits (only `128` was exercised); a UI-driven
+  `CMSG_UPDATE_BANK_TAB_SETTINGS` round-trip (the flag was seeded); and the *negative* case with a
+  general `depositFlags = 0` tab was not re-tested here (§4 covers it).
