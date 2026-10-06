@@ -43,6 +43,7 @@
 #include "Item.h"
 #include "Language.h"
 #include "Log.h"
+#include "Mail.h"
 #include "Map.h"
 #include "MapUtils.h"
 #include "Metric.h"
@@ -372,6 +373,7 @@ public:
     {
         CHARACTERS,
         CUSTOMIZATIONS,
+        PROFESSIONS,
 
         MAX
     };
@@ -400,6 +402,10 @@ public:
         stmt->setUInt32(0, accountId);
         result &= SetPreparedQuery(CUSTOMIZATIONS, stmt);
 
+        stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_ENUM_PROFESSIONS);
+        stmt->setUInt32(0, accountId);
+        result &= SetPreparedQuery(PROFESSIONS, stmt);
+
         return result;
     }
 
@@ -414,6 +420,7 @@ void WorldSession::HandleCharEnum(CharacterDatabaseQueryHolder const& holder)
     WorldPackets::Character::EnumCharactersResult charEnum;
     charEnum.Success = true;
     charEnum.IsDeletedCharacters = static_cast<EnumCharactersQueryHolder const&>(holder).IsDeletedCharacters();
+    charEnum.Realmless = !charEnum.IsDeletedCharacters;
     charEnum.ClassDisableMask = sWorld->getIntConfig(CONFIG_CHARACTER_CREATING_DISABLED_CLASSMASK);
 
     if (!charEnum.IsDeletedCharacters)
@@ -432,48 +439,82 @@ void WorldSession::HandleCharEnum(CharacterDatabaseQueryHolder const& holder)
         } while (customizationsResult->NextRow());
     }
 
-    if (PreparedQueryResult result = holder.GetPreparedResult(EnumCharactersQueryHolder::CHARACTERS))
+    // primary professions (SkillLine.CategoryID == 11), ascending skill id per character
+    std::unordered_map<ObjectGuid::LowType, std::vector<uint32>> professions;
+    if (PreparedQueryResult professionsResult = holder.GetPreparedResult(EnumCharactersQueryHolder::PROFESSIONS))
     {
         do
         {
-            charEnum.Characters.emplace_back(result->Fetch());
+            Field* fields = professionsResult->Fetch();
+            uint32 const skill = fields[1].GetUInt32();
+            if (SkillLineEntry const* skillLine = sSkillLineStore.LookupEntry(skill))
+                if (skillLine->CategoryID == 11)
+                    professions[fields[0].GetUInt64()].push_back(skill);
 
-            WorldPackets::Character::EnumCharactersResult::CharacterInfoBasic& charInfo = charEnum.Characters.back().Basic;
+        } while (professionsResult->NextRow());
+    }
 
-            if (std::vector<UF::ChrCustomizationChoice>* customizationsForChar = Trinity::Containers::MapGetValuePtr(customizations, charInfo.Guid.GetCounter()))
-                charInfo.Customizations = std::move(*customizationsForChar);
+    if (PreparedQueryResult result = holder.GetPreparedResult(EnumCharactersQueryHolder::CHARACTERS))
+    {
+        // c.money is the last column of every character select statement
+        std::size_t const moneyFieldIndex = result->GetFieldCount() - 1;
 
-            TC_LOG_INFO("network", "Loading char guid {} from account {}.", charInfo.Guid.ToString(), GetAccountId());
+        do
+        {
+            Field* fields = result->Fetch();
+
+            WorldPackets::Character::EnumCharactersResult::CharacterInfoBasic* charInfo;
+            if (charEnum.IsDeletedCharacters)
+                charInfo = &charEnum.Characters.emplace_back(fields).Basic;
+            else
+            {
+                WorldPackets::Character::EnumCharactersResult::RegionwideCharacterListEntry& entry = charEnum.RegionwideCharacters.emplace_back(fields);
+                entry.Money = fields[moneyFieldIndex].GetUInt64();
+                entry.Basic.RealmInfoFound = true;
+                charInfo = &entry.Basic;
+            }
+
+            if (std::vector<UF::ChrCustomizationChoice>* customizationsForChar = Trinity::Containers::MapGetValuePtr(customizations, charInfo->Guid.GetCounter()))
+                charInfo->Customizations = std::move(*customizationsForChar);
+
+            TC_LOG_INFO("network", "Loading char guid {} from account {}.", charInfo->Guid.ToString(), GetAccountId());
 
             if (!charEnum.IsDeletedCharacters)
             {
-                if (!ValidateAppearance(Races(charInfo.RaceID), Classes(charInfo.ClassID), Gender(charInfo.SexID), MakeChrCustomizationChoiceRange(charInfo.Customizations)))
+                if (!ValidateAppearance(Races(charInfo->RaceID), Classes(charInfo->ClassID), Gender(charInfo->SexID), MakeChrCustomizationChoiceRange(charInfo->Customizations)))
                 {
-                    TC_LOG_ERROR("entities.player.loading", "Player {} has wrong Appearance values (Hair/Skin/Color), forcing recustomize", charInfo.Guid.ToString());
+                    TC_LOG_ERROR("entities.player.loading", "Player {} has wrong Appearance values (Hair/Skin/Color), forcing recustomize", charInfo->Guid.ToString());
 
-                    charInfo.Customizations.clear();
+                    charInfo->Customizations.clear();
 
-                    if (!(charInfo.Flags2 & (CHARACTER_FLAG_2_CUSTOMIZE | CHARACTER_FLAG_2_FACTION_CHANGE | CHARACTER_FLAG_2_RACE_CHANGE)))
+                    if (!(charInfo->Flags2 & (CHARACTER_FLAG_2_CUSTOMIZE | CHARACTER_FLAG_2_FACTION_CHANGE | CHARACTER_FLAG_2_RACE_CHANGE)))
                     {
                         CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_ADD_AT_LOGIN_FLAG);
                         stmt->setUInt16(0, uint16(AT_LOGIN_CUSTOMIZE));
-                        stmt->setUInt64(1, charInfo.Guid.GetCounter());
+                        stmt->setUInt64(1, charInfo->Guid.GetCounter());
                         CharacterDatabase.Execute(stmt);
-                        charInfo.Flags2 = CHARACTER_FLAG_2_CUSTOMIZE;
+                        charInfo->Flags2 = CHARACTER_FLAG_2_CUSTOMIZE;
                     }
                 }
 
                 // Do not allow locked characters to login
-                if (!(charInfo.Flags & (CHARACTER_FLAG_LOCKED_FOR_TRANSFER | CHARACTER_FLAG_LOCKED_BY_BILLING)))
-                    _legitCharacters.insert(charInfo.Guid);
+                if (!(charInfo->Flags & (CHARACTER_FLAG_LOCKED_FOR_TRANSFER | CHARACTER_FLAG_LOCKED_BY_BILLING)))
+                    _legitCharacters.insert(charInfo->Guid);
             }
 
-            if (!sCharacterCache->HasCharacterCacheEntry(charInfo.Guid)) // This can happen if characters are inserted into the database manually. Core hasn't loaded name data yet.
-                sCharacterCache->AddCharacterCacheEntry(charInfo.Guid, GetAccountId(), charInfo.Name, charInfo.SexID, charInfo.RaceID, charInfo.ClassID, charInfo.ExperienceLevel, false);
+            if (!sCharacterCache->HasCharacterCacheEntry(charInfo->Guid)) // This can happen if characters are inserted into the database manually. Core hasn't loaded name data yet.
+                sCharacterCache->AddCharacterCacheEntry(charInfo->Guid, GetAccountId(), charInfo->Name, charInfo->SexID, charInfo->RaceID, charInfo->ClassID, charInfo->ExperienceLevel, false);
 
-            charEnum.MaxCharacterLevel = std::max<int32>(charEnum.MaxCharacterLevel, charInfo.ExperienceLevel);
+            charEnum.MaxCharacterLevel = std::max<int32>(charEnum.MaxCharacterLevel, charInfo->ExperienceLevel);
         }
-        while (result->NextRow() && charEnum.Characters.size() < MAX_CHARACTERS_PER_REALM);
+        while (result->NextRow() && (charEnum.IsDeletedCharacters ? charEnum.Characters.size() : charEnum.RegionwideCharacters.size()) < MAX_CHARACTERS_PER_REALM);
+    }
+
+    for (WorldPackets::Character::EnumCharactersResult::RegionwideCharacterListEntry& entry : charEnum.RegionwideCharacters)
+    {
+        if (std::vector<uint32> const* skills = Trinity::Containers::MapGetValuePtr(professions, entry.Basic.Guid.GetCounter()))
+            for (std::size_t i = 0; i < skills->size() && i < 2; ++i)
+                entry.Basic.ProfessionIds[i] = int32((*skills)[i]);
     }
 
     for (RaceClassAvailability const& requirement : sObjectMgr->GetRaceClassRequirements())
@@ -504,8 +545,117 @@ void WorldSession::HandleCharEnum(CharacterDatabaseQueryHolder const& holder)
 
     SendPacket(charEnum.Write());
 
+    if (charEnum.Realmless && !charEnum.IsDeletedCharacters)
+    {
+        GuidVector characterGuids;
+        characterGuids.reserve(charEnum.RegionwideCharacters.size());
+        for (WorldPackets::Character::EnumCharactersResult::RegionwideCharacterListEntry const& entry : charEnum.RegionwideCharacters)
+            characterGuids.push_back(entry.Basic.Guid);
+
+        // retail pushes only the restrictions data after the enum, the client asks for mail itself
+        SendRegionwideCharacterRestrictionsData(characterGuids);
+    }
+
     if (!charEnum.IsDeletedCharacters)
         _collectionMgr->SendWarbandSceneCollectionData();
+}
+
+static std::string GetRegionwideMailSenderName(uint32 messageType, ObjectGuid::LowType sender, std::string_view playerName)
+{
+    switch (messageType)
+    {
+        case MAIL_NORMAL:
+            return std::string(playerName);
+        case MAIL_CREATURE:
+        case MAIL_BLACKMARKET:
+            if (CreatureTemplate const* creatureTemplate = sObjectMgr->GetCreatureTemplate(sender))
+                return creatureTemplate->Name;
+            break;
+        case MAIL_GAMEOBJECT:
+            if (GameObjectTemplate const* gameObjectTemplate = sObjectMgr->GetGameObjectTemplate(sender))
+                return gameObjectTemplate->name;
+            break;
+        default:
+            break;
+    }
+
+    return { };
+}
+
+void WorldSession::SendRegionwideCharacterRestrictionsData(GuidVector const& characterGuids)
+{
+    WorldPackets::Character::RegionwideCharacterRestrictionsData restrictions;
+    restrictions.Characters.reserve(characterGuids.size());
+    for (ObjectGuid const& guid : characterGuids)
+    {
+        WorldPackets::Character::RegionwideCharacterRestrictionsData::RestrictionEntry& entry = restrictions.Characters.emplace_back();
+        entry.Guid = guid;
+        // Flags and RestrictionID stay 0 - no trial boost/expansion/catch-up restrictions on this server
+    }
+    SendPacket(restrictions.Write());
+}
+
+void WorldSession::SendRegionwideCharacterMailData(GuidVector const& characterGuids)
+{
+    // single-realm: only the local account's characters are queried, asynchronously
+    int64 const now = GameTime::GetGameTime();
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_ACCOUNT_UNREAD_MAIL);
+    stmt->setUInt32(0, GetAccountId());
+    stmt->setInt64(1, now);
+    stmt->setInt64(2, now);
+
+    _queryProcessor.AddCallback(CharacterDatabase.AsyncQuery(stmt).WithPreparedCallback(
+        [this, characterGuids](PreparedQueryResult result)
+    {
+        std::unordered_map<ObjectGuid, std::map<std::pair<uint32, ObjectGuid::LowType>, std::string>> sendersByGuid;
+        if (result)
+        {
+            do
+            {
+                Field* fields = result->Fetch();
+                uint32 messageType = fields[1].GetUInt8();
+                ObjectGuid::LowType sender = fields[2].GetUInt64();
+                std::string_view senderName = fields[3].IsNull() ? std::string_view() : fields[3].GetStringView();
+
+                sendersByGuid[ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64())].try_emplace(std::make_pair(messageType, sender),
+                    GetRegionwideMailSenderName(messageType, sender, senderName));
+            } while (result->NextRow());
+        }
+
+        WorldPackets::Character::RegionwideCharacterMailData mailData;
+        mailData.Characters.reserve(characterGuids.size());
+        for (ObjectGuid const& guid : characterGuids)
+        {
+            WorldPackets::Character::RegionwideCharacterMailData::MailEntry& entry = mailData.Characters.emplace_back();
+            entry.Guid = guid;
+
+            if (auto itr = sendersByGuid.find(guid); itr != sendersByGuid.end())
+            {
+                entry.Type = 1;
+                entry.MailSenders.reserve(itr->second.size());
+                entry.MailSenderTypes.reserve(itr->second.size());
+                for (auto const& [key, name] : itr->second)
+                {
+                    entry.MailSenderTypes.push_back(key.first);
+                    entry.MailSenders.push_back(name);
+                }
+            }
+        }
+
+        SendPacket(mailData.Write());
+    }));
+}
+
+void WorldSession::HandleGetRegionwideCharacterRestrictionAndMailData(WorldPackets::Character::GetRegionwideCharacterRestrictionAndMailData& packet)
+{
+    GuidVector characterGuids;
+    characterGuids.reserve(packet.CharacterGuids.size());
+    for (ObjectGuid const& guid : packet.CharacterGuids)
+        if (_legitCharacters.find(guid) != _legitCharacters.end())
+            characterGuids.push_back(guid);
+
+    SendRegionwideCharacterRestrictionsData(characterGuids);
+    SendRegionwideCharacterMailData(characterGuids);
 }
 
 void WorldSession::HandleCharEnumOpcode(WorldPackets::Character::EnumCharacters& /*enumCharacters*/)
@@ -1109,7 +1259,13 @@ void WorldSession::HandleCharDeleteOpcode(WorldPackets::Character::CharDelete& c
     sCalendarMgr->RemoveAllPlayerEventsAndInvites(charDelete.Guid);
     Player::DeleteFromDB(charDelete.Guid, accountId);
 
+    _legitCharacters.erase(charDelete.Guid);
+
     SendCharDelete(CHAR_DELETE_SUCCESS);
+
+    // refresh the client's regionwide character data now that the list changed
+    if (!_legitCharacters.empty())
+        SendRegionwideCharacterRestrictionsData(GuidVector(_legitCharacters.begin(), _legitCharacters.end()));
 }
 
 void WorldSession::HandlePlayerLoginOpcode(WorldPackets::Character::PlayerLogin& playerLogin)
