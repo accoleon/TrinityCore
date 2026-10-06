@@ -315,10 +315,59 @@ screen on its own —
 `launcher.log`) were reported to the main session, which landed them in
 `client.sh`; this slice did not re-verify that revision end to end.
 
-### 8.6 Not proven / left as-is
+### 8.6 B2 after the fix: both tabs still flagged -> nothing moves
 
-* The **after** arms of B1/B2 were not run in this slice's budget — see §9.
-* The priority-category arm (C) was not attempted.
+With Chana offline the item was put back in the backpack and the account-bank
+rows cleared; both tabs stayed `depositFlags = 1`. Confirmed **before** the
+deposit:
+
+```
+SELECT name,online FROM characters WHERE guid=1;            -> Chana 0
+SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.guid=1 AND ci.slot>=39;
+  0 39 9000001 / 0 100 822454 / 0 101 822455
+SELECT * FROM auth.account_bank_item;                       -> (empty)
+SELECT * FROM auth.account_bank_tab_settings;
+  1 0 Tab 1  1
+  1 1 Tab 2  1
+```
+
+She re-entered the world, the Warband Bank was opened and **Deposit All
+Warbound Items** clicked (`enter-world`, then `click 454 358 right`,
+`click 164 554`, `click 365 489`). After `saveall`:
+
+```
+SELECT * FROM auth.account_bank_item;                       -> (empty)
+SELECT ci.bag,ci.slot,ci.item ... WHERE ci.guid=1 AND ci.slot>=39;
+  0 39 9000001      -- the candidate, still in the backpack
+  0 100 822454      -- tab bags, stable
+  0 101 822455
+SELECT guid,itemEntry,owner_guid,count,flags FROM item_instance WHERE guid=9000001;
+guid     itemEntry  owner_guid  count  flags
+9000001  197795     1           5      1
+```
+
+Nothing moved: the D3 defect is gone. Screenshot
+`20261006-120356-d3-after.png` (and a 1000x563 `…-d3-after-small.jpg`): Warband
+Bank Tab 1 open and empty, the stack still in the backpack.
+
+### 8.7 Build / boot after the fix
+
+* `./dev-loop.sh --stack slice346-d3` (incremental): `build: 2s` (one object
+  file, `Handlers/BankHandler.cpp.o`), worldserver deployed + `ready again
+  after 11s`, bnetserver `0s`; banner `TrinityCore rev. 739974e54279 … (slice/slice346-d3 branch)`.
+* `op=logs grep="Missing name|DBGRAUTO|EQUIP_ERR" match=count` over the whole
+  `Server.log` -> `0  0  0` (no config-key flood, no probe, no equip-error
+  flood).
+* The `sql/updates/world/master/` id-reuse warning (`2026_10_03_01 2026_10_03_02`)
+  is the template's; this slice changes no SQL.
+
+### 8.8 Not proven / left as-is
+
+* **B1 after the fix was not re-run**: the Tab 1-flagged/Tab 2-clean arm was
+  taken before the fix (`bag = 1`), and the fallback change can only remove
+  destinations, never add one, so Tab 2 remains the only unflagged tab — but
+  that is an argument, not an observation, and the arm was not re-measured.
+* The priority-category arm (C) was not attempted (budget).
 * `HandleSortAccountBankBags` is still the `ItemHandler.cpp` TODO stub.
 * No config key, no migration, phases 4/5 untouched; `grep -r DBGRAUTO tree/src/`
   is empty (this slice's tree never carried a probe).
