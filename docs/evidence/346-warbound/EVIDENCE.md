@@ -140,3 +140,30 @@ protected Send action never emitted a packet, and the compose tab is not reliabl
 acceptance, and (c) the simulated post-`ConvertToSoulbound` `:218-220` gate
 (`UPDATE item_instance SET flags = flags | 1 | 16`) were therefore **all NOT-DRIVEN**. Main's disabled-button
 diagnosis is plausible but unverified.
+
+## Retry 2 (macro / hardware-event route) - stopped at the timebox, but the diagnosis is now CONFIRMED
+
+The `/run SendMail(...)` block is the protected-call-without-hardware-event block; the macro route was
+attempted via the client's own WTF files (`WTF/Account/ACCOLEON/bindings-cache.wtf` +
+`macros-cache.txt`) but could not be completed inside the timebox.
+
+What this round did establish, from screenshots:
+
+* **The compose frame's `Send` button is genuinely DISABLED** when the recipient was set only by
+  `EditBox:SetText` - `20261006-101836-focus1.png` shows `Send` greyed beside an active red `Cancel`, and
+  `20261006-101900-toamelia.png` shows the compose tab with an empty `To:` and the whole body box holding
+  stray typed text. This confirms Main's disabled-button diagnosis: `SetText` never fires the client's
+  name resolution, so the button never enables and a click on it emits nothing.
+* **Hardware keyboard input cannot be aimed at the mail edit boxes.** A click at the visually-measured
+  `To:` box centre (full framebuffer y~132) either landed in the *body* edit box (the typed text appeared
+  there) or closed the frame outright; the mail frame's own on-screen geometry does not match the
+  coordinates the screenshots imply, so the frames' rectangles must be read back from the client
+  (`GetMouseFocus()`/`GetCenter()`) rather than measured off a screenshot. The one frame-geometry probe
+  that was sent did not render its chat output in any captured shot.
+
+Net: the dispatch never left the client, so `characters.mail` / `mail_items` are unchanged and the four
+cases (a the `:166` cross-faction allowance, b the same-battle.net acceptance, c the simulated
+post-`ConvertToSoulbound` `:218-220` gate, and the plain "does a send happen at all") remain **NOT-DRIVEN**.
+The single remaining blocker is mechanical: getting one protected `SendMail` call to carry a hardware
+event - either a bound macro invoked by a key press, or the compose frame driven at rectangles read back
+from the client instead of measured from a screenshot.
