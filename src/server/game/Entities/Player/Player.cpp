@@ -21549,36 +21549,49 @@ void Player::_SaveInventory(CharacterDatabaseTransaction trans)
         }
 
         // Items stored INSIDE an account bank tab bag are persisted per-Bnet in
-        // _SaveAccountBankItems, so skip the per-character inventory position write
-        // for them. The tab bag itself (sitting in INVENTORY_SLOT_BAG_0 at slots
-        // ACCOUNT_BANK_SLOT_BAG_START..END) is per-character and MUST go through
+        // _SaveAccountBankItems and must never hold a per-character inventory
+        // position: _LoadInventory runs before _LoadAccountBankItems, so a leftover
+        // character_inventory row would load the item into the backpack as well and
+        // it would exist twice. NOTE: the fork only skips the write here, which
+        // leaves the row of the slot the item was moved FROM behind - the delete
+        // below is ours (map 8.3's invariant, made real).
+        // The tab bag itself (sitting in INVENTORY_SLOT_BAG_0 at slots
+        // ACCOUNT_BANK_SLOT_BAG_START..END) has no container and MUST go through
         // the normal character_inventory save path so it can be restored on relog.
         bool isAccountBankItem = container && IsAccountBankPos(INVENTORY_SLOT_BAG_0, container->GetSlot());
 
-        switch (item->GetState())
+        if (isAccountBankItem)
         {
-            case ITEM_NEW:
-            case ITEM_CHANGED:
-                if (!isAccountBankItem)
-                {
+            // a brand-new item never had a position; anything else may still carry
+            // the row of its previous slot and that row has to go
+            if (item->GetState() != ITEM_NEW)
+            {
+                stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_INVENTORY_BY_ITEM);
+                stmt->setUInt64(0, item->GetGUID().GetCounter());
+                trans->Append(stmt);
+            }
+        }
+        else
+        {
+            switch (item->GetState())
+            {
+                case ITEM_NEW:
+                case ITEM_CHANGED:
                     stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_INVENTORY_ITEM);
                     stmt->setUInt64(0, GetGUID().GetCounter());
                     stmt->setUInt64(1, container ? container->GetGUID().GetCounter() : UI64LIT(0));
                     stmt->setUInt8 (2, item->GetSlot());
                     stmt->setUInt64(3, item->GetGUID().GetCounter());
                     trans->Append(stmt);
-                }
-                break;
-            case ITEM_REMOVED:
-                if (!isAccountBankItem)
-                {
+                    break;
+                case ITEM_REMOVED:
                     stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_CHAR_INVENTORY_BY_ITEM);
                     stmt->setUInt64(0, item->GetGUID().GetCounter());
                     trans->Append(stmt);
-                }
-                break;
-            case ITEM_UNCHANGED:
-                break;
+                    break;
+                case ITEM_UNCHANGED:
+                    break;
+            }
         }
 
         item->SaveToDB(trans);                                   // item have unchanged inventory record and can be save standalone
@@ -25590,6 +25603,12 @@ void Player::SendInitialPacketsBeforeAddToMap()
     WorldPackets::Character::InitialSetup initialSetup;
     initialSetup.ServerExpansionLevel = sWorld->getIntConfig(CONFIG_EXPANSION);
     SendDirectMessage(initialSetup.Write());
+
+    // Account-wide bank lock: grant it to this session if no other session for the same
+    // Bnet account already holds it. Without this flag the client shows the
+    // "The bank is being used by another member of your Warband" prompt instead of the bank.
+    if (!sWorld->IsAccountInventoryLockAcquired(GetSession()->GetBattlenetAccountGUID(), GetSession()))
+        SetPlayerLocalFlag(PLAYER_LOCAL_FLAG_HAS_ACCOUNT_BANK_LOCK);
 
     // SMSG_SET_CTR_OPTIONS is sent to every player on login whatever their Chromie Time state,
     // and the first send of a session carries an empty previous block (a [previous, current]
