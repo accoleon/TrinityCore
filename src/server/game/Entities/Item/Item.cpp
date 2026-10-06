@@ -1769,6 +1769,16 @@ Item* Item::CloneItem(uint32 count, Player const* player /*= nullptr*/) const
     return newItem;
 }
 
+bool Item::IsWarbandBound() const
+{
+    ItemBondingType bonding = GetBonding();
+    if (bonding == BIND_WOW_ACCOUNT || bonding == BIND_BNET_ACCOUNT)
+        return true;
+    if (bonding == BIND_BNET_ACCOUNT_UNTIL_EQUIPPED && !HasItemFlag(ITEM_FIELD_FLAG_CONVERTED_WARBOUND))
+        return true;
+    return false;
+}
+
 bool Item::IsBindedNotWith(Player const* player) const
 {
     // not binded item
