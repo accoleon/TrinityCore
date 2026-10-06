@@ -98,3 +98,43 @@ evidence.)
 The gate is the compiled `count(party_members, hp_pct <= 75) >= 2` plus `self_power >= 3`; neither
 member band nor Holy Power was force-fed here — the Stockade's own mobs wound the party and Hadrian's
 Holy Shock (`20473`) generates the power.
+
+## Correction pass (review 2026-10-05): the `band` gate + the 7th spec (discipline)
+
+The first cut of the migration carried only the count gate on the `party_member` AoE rungs; with no
+`target_hp_pct` band `ResolvePartyHealTarget`'s band stays 100 and the rung would aim at the *tank*.
+The recompiled source (`build/rotation/207_native_heal_aoe.sql`, md5 `80b45a977a87912d0d2ed66ef37c7523`)
+adds `and target_hp_pct <= N` to every `party_member` rung and adds a 7th spec, **256 (discipline)**:
+
+```
+count(party_members, hp_pct <= 75) >= 2                                              -> cast 85222        (65, self-cone)
+count(party_members, hp_pct <= 80) >= 3 and target_hp_pct <= 80                      -> cast 48438 party_member   (105)
+count(party_members, hp_pct <= 80) >= 3 and target_hp_pct <= 80                      -> cast 194509 party_member  (256)
+count(party_members, hp_pct <= 80) >= 3 and target_hp_pct <= 80                      -> cast 204883/596 party_member (257)
+count(party_members, hp_pct <= 75) >= 2 and target_hp_pct <= 75                      -> cast 1064 party_member    (264)
+count(party_members, hp_pct <= 80) >= 2 and target_hp_pct <= 80                      -> cast 116670 party_member  (270)
+count(party_members, hp_pct <= 80) >= 2 and target_hp_pct <= 80                      -> cast 355913 party_member  (1468)
+```
+
+Re-applied through the real updater (overwrote the slice-tree copy; content hash differs → re-runs):
+`wow-sql-migration ledger`: `characters newest=2026_10_05_03_characters_bot_rotation_native_heal_aoe.sql rows=55 pending=0`.
+
+Rows landed (7 specs, band text present):
+
+```
+spec_id  len   LOCATE 85222  116670  194509   'target_hp_pct <= 80'  'target_hp_pct <= 75'
+65       3413  1918         0       0        0                      0
+105      5027  0            0       0        1594                   0
+256      3282  0            0       1138     1424                   0
+257      2945  0            0       0        988                    0
+264      3440  0            0       0        0                      1088
+270      3978  0            1723    0        1995                   0
+1468     2425  0            0       0        1410                   0
+```
+
+### Discipline (256) is inert live — recorded, by design
+
+The roster's discipline bot is **Morlune** (level 39); its `character_spell` rows are
+`139,458,15487,19236,32379,120644,132157,221883` — **no `194509`** — so `knows(194509)` is false and
+the discipline AoE rung correctly never fires for it. That is why 256's live A/B is not observable
+today; Hadrian (holy paladin 65) remains the live AoE-rung observation.
