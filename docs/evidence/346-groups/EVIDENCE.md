@@ -204,6 +204,21 @@ Environment note (not a port effect): after two rapid `./client.sh restart`s the
 with 0 compositor globals and the launcher exited before login; a second restart restored it (48 globals, a
 seat and both input devices) and the launch then reached the character list normally.
 
+### 2f. Two further negative experiments (and one by-product)
+
+* **Distinct scenes.** Fixture 3 = fixture 1 but with `Alts.warbandSceneId = 2` instead of the shared `1`
+  (`charsel-groups-scene2-test.png` / `-zoom.png`) — the panel still drew its own membership.
+  **By-product:** the client rewrote what it received — the saved row is
+  `(2, 1, 1, 'Alts', warbandSceneId = 29, 0)` and Kath's member row `placementId = 148`. So the client
+  substitutes its own scene/placement when the ones it was sent are not ones it knows, and the handler
+  accepted `29` (`sWarbandSceneStore.LookupEntry(29)` passes — no `invalid WarbandSceneID` line in
+  `Server.log`): **scene id 2 is not in the client's `WarbandScene.db2`**, 29 is.
+* **Moving a row.** `move 1050 232` (the Kath row) → `button left press` → `move 990 155`
+  (the `Favorites` header) → `release` only selected the row (gold highlight,
+  `charsel-groups-row-drag-attempt.png`); no move, no save. The management UI is reachable (headers
+  collapse/expand, rows select) but the available pointer input did not move a character between groups
+  within this run's budget.
+
 ---
 
 ## 3. The save path — **EXERCISED** (client-initiated); the create/rename/move UI was **NOT** driven
@@ -269,6 +284,8 @@ that it stayed true.
 | `charsel-groups-alts.png` / `-zoom.png` | 01:39:46 — **`Favorites` (collapsed) + `Alts` header + Kath row** ← headline acceptance |
 | `charsel-groups-inverted-fixture.png` / `-zoom.png` | 01:41:28 — fixture 2 loaded: the client again draws its own membership |
 | `charsel-groups-local-state-cleared.png` / `-zoom.png` | 01:48:41 — both the local file and the `account_data` blob removed: the client re-derives the same membership |
+| `charsel-groups-scene2-test.png` / `-zoom.png` | 01:50:49 — distinct scene ids: same client membership, plus the client's scene rewrite `2 → 29` |
+| `charsel-groups-row-drag-attempt.png` | 01:49:49 — dragging the Kath row onto the `Favorites` header selects the row, moves nothing |
 
 ## Reproduce
 
