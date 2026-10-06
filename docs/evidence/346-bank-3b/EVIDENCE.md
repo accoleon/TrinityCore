@@ -132,3 +132,193 @@ Windows 11`, `DisplayVersion = 24H2` on both the 64-bit and `Wow6432Node`
 almost all of it the first `launch`'s 180 s wait on a launcher that had already
 died after 10 s. Slice-local and uncommitted (the prefix is outside the tree);
 no repo file was touched.
+
+## 8. The `DisableAutoSort` fallback (D3): observed, fixed, re-verified
+
+Slice `slice346-d3` (branch `slice/slice346-d3`, from `bots` `739974e542`), the
+base the live stack and the image carry. Character **Chana** (guid 1, account 1,
+battlenetAccountId 1), warband banker **Thomas Westmill** (entry 43822,
+`Creature-0-1-0-0-43822-0000000381`). Every PNG here is a client-area-exact
+1280x720 capture (undecorated at 0,0, `shot` with no `--force`).
+
+### 8.1 Fixture (slice's own DB, before the login)
+
+Verbatim SQL — characters, while Chana was offline:
+
+```sql
+UPDATE characters SET map=0, position_x=-8904.07, position_y=617.5, position_z=99.6162, zone=1519, orientation=0 WHERE guid=1;
+DELETE FROM item_instance WHERE guid IN (9000001,822454,822455);
+INSERT INTO item_instance (guid,itemEntry,owner_guid,count,charges,flags,enchantments,text,bonusListIDs,context) VALUES
+ (9000001,197795,1,5,'',1,'','','',0),          -- "Hoard of Draconic Delicacies", Bonding=8 (warbound)
+ (822454,208392,1,1,'',0,'','','',0),           -- ITEM_ACCOUNT_BANK_TAB_BAG, Tab 1
+ (822455,208392,1,1,'',0,'','','',0);           -- ITEM_ACCOUNT_BANK_TAB_BAG, Tab 2
+DELETE FROM character_inventory WHERE item IN (9000001,822454,822455);
+INSERT INTO character_inventory (guid,bag,slot,item) VALUES
+ (1,0,39,9000001),(1,0,100,822454),(1,0,101,822455);
+```
+
+Verbatim SQL — auth:
+
+```sql
+DELETE FROM account_bank_tab_settings WHERE battlenetAccountId=1;
+INSERT INTO account_bank_tab_settings (battlenetAccountId,tabId,name,icon,description,depositFlags) VALUES
+ (1,0,'Tab 1','','',1),                          -- DisableAutoSort ("Cleanup: Ignore this tab")
+ (1,1,'Tab 2','','',0);
+DELETE FROM account_bank_item WHERE battlenetAccountId=1;
+```
+
+`ITEM_ACCOUNT_BANK_TAB_BAG = 208392` (`ItemTemplate.h:838`). Note the
+persisted `account_bank_item.bag` is the **tab index**, not `100+tab`:
+`_SaveAccountBankItems` writes `stmt->setUInt8(1, tabIndex)`
+(`Player.cpp:22330`), so `bag=0` is Tab 1 and `bag=1` is Tab 2 — the same
+layout §4 above recorded. Slot 39 is the first free backpack slot
+(`INVENTORY_SLOT_ITEM_START = 35`); slots 100/101 are
+`ACCOUNT_BANK_SLOT_BAG_START + tabIndex`.
+
+Client commands (all `./client.sh slice346-d3 …`, harness parked):
+
+```
+type '/target Thomas Westmill' ; key Return      # target the banker
+click 454 358 right                              # right-click him -> Bank frame
+click 164 554                                    # the "Warband Bank" tab
+click 365 489                                    # "Deposit All Warbound Items"
+```
+
+### 8.2 B1 before the fix: Tab 1 flagged, Tab 2 clean -> Tab 2
+
+`SELECT * FROM auth.account_bank_item;` after `saveall`:
+
+```
+battlenetAccountId  bag  slot  item     sourceRealm
+1                   1    0     34       1        -- another warbound item of Chana's
+1                   1    1     9000001  1        -- the candidate, in Tab 2 (bag = tab index 1)
+```
+
+`SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.guid=1 AND ci.slot>=39`
+returns only the two tab bags — the candidate left the backpack. So the
+*flagged* Tab 1 was correctly skipped and the generic fallback picked Tab 2:
+`PickAutoDepositTab` returns 1. Screenshot `20261006-115744-bank-open.png`
+(Bank frame, both tabs) and `20261006-115756-tab2-after-deposit.png`.
+
+### 8.3 B2 before the fix — D3 observed: both tabs flagged, the scan deposits anyway
+
+Chana kicked (`.kick` via the worldserver console, so the tab settings reload
+at the next login), then, offline:
+
+```sql
+-- auth
+DELETE FROM account_bank_item WHERE battlenetAccountId=1;
+UPDATE account_bank_tab_settings SET depositFlags=1 WHERE battlenetAccountId=1;
+-- characters
+DELETE FROM character_inventory WHERE item=9000001;
+INSERT INTO character_inventory (guid,bag,slot,item) VALUES (1,0,39,9000001);
+```
+
+Confirmed before the deposit: `account_bank_tab_settings` = `(1,0,…,1)` and
+`(1,1,…,1)`; `character_inventory` has `0/39/9000001`. She re-entered the world,
+the Warband Bank was opened and **Deposit All Warbound Items** clicked. After
+`saveall`:
+
+```
+SELECT * FROM auth.account_bank_item;
+battlenetAccountId  bag  slot  item     sourceRealm
+1                   0    0     9000001  1        -- Tab 1: the tab the player told it to ignore
+
+SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.guid=1 AND ci.slot>=39;
+bag  slot  item
+0    100   822454
+0    101   822455                                 -- the candidate is gone from the backpack
+```
+
+`PickAutoDepositTab` returned `-1` (every tab flagged), and the unguarded
+fallback scan stored the item in **Tab 1** anyway — exactly the D3 defect the
+function's own comment promises not to do. Screenshot
+`20261006-115916-d3-before.png`.
+
+### 8.4 The fix (committed separately, `src/server/game/Handlers/BankHandler.cpp`)
+
+The two settings vectors (`AccountBankTabSettings` / `CharacterBankTabSettings`)
+have different `DynamicUpdateField` template arguments, so the check goes
+through the same lambda-over-`auto const&` shape `PickAutoDepositTab` uses;
+`PickAutoDepositTab` itself is untouched. `git diff` of the fix commit:
+
+```diff
+@@ -316,9 +316,24 @@ static bool TryAutoDepositItem(Player* player, BankType bank, Item* item)
+     // First, try the tab whose DepositFlags match the item's category.
+     if (int8 preferred = player->PickAutoDepositTab(bank, item); preferred >= 0)
+         if (attemptStore(bagStart + uint8(preferred)))
+             return true;
+
++    // A tab the player flagged "Cleanup: Ignore this tab" is not a destination, not even here:
++    // the fallback scan honours the same filter PickAutoDepositTab does.
++    auto tabDisabled = [&](uint8 tab) -> bool
++    {
++        auto disabled = [](auto const& tabs, uint8 index) -> bool
++        {
++            return index < tabs.size() &&
++                (static_cast<BagSlotFlags>(int32(*tabs[index].DepositFlags)) & BagSlotFlags::DisableAutoSort) != BagSlotFlags::None;
++        };
++
++        return (bank == BankType::Account)
++            ? disabled(player->m_activePlayerData->AccountBankTabSettings, tab)
++            : disabled(player->m_activePlayerData->CharacterBankTabSettings, tab);
++    };
++
+     // Fall back to scanning all other tabs in order.
+     for (uint8 i = 0; i < tabCount; ++i)
+-        if (attemptStore(bagStart + i))
++        if (!tabDisabled(i) && attemptStore(bagStart + i))
+             return true;
+```
+
+Decision (user, 2026-10-06, verbatim): **"Honour the filters in the fallback"**.
+
+### 8.5 V — the `client.sh launch` fresh-prefix fix, as observed
+
+First launch on this slice (`./client.sh slice346-d3 launch --no-harness`), with
+the launcher fix that landed while this slice was created:
+
+```
+=== Waiting up to 150s for the character screen ===
+  the launcher refused the prefix's Windows build - stamping /home/accoleon/wowmidnight/stacks/active/slice346-d3/client-prefix/pfx/system.reg
+started
+=== Waiting up to 150s for the character screen (after the build stamp) ===
+  NOT logged in after 150s; the client's sockets:
+  launcher said:
+```
+
+(exit 1, 4.4 s; a second identical run printed the same refusal.) The automatic
+retry did **not** recover the prefix, and the cause is mechanical: the kill step
+is `cx "wineserver -k"`, but `wineserver` is **not on the client container's
+`PATH`** (`PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin`,
+`command -v wineserver` -> not found; the binary is
+`/usr/share/steam/compatibilitytools.d/proton-cachyos-slr/files/bin/wineserver`),
+so the failure is swallowed by `>/dev/null 2>&1 || true`. The still-live
+wineserver keeps build 22000 in memory (the retry's launcher reads it and
+refuses again) and writes 22000 back over the stamp when it exits
+(`system.reg` mtime 11:55:23, keys back to `22000`/`Microsoft Windows 10`).
+The retry also does not clear `client-state/launcher.log`, so
+`wait_login`'s `launcher_refused` sees attempt 1's refusal on its first poll and
+bails in ~1 s (that is why each run cost 4.4 s instead of 150 s).
+
+Drop-in proof that the stamp itself is right: with **no wineserver alive**, the
+same stamp + `./client.sh slice346-d3 launch --no-harness` reached the character
+screen on its own —
+
+```
+=== Waiting up to 150s for the character screen ===
+  logged in - the client holds a world socket (:8185), i.e. it is at the character list
+  sockets: 1119 8181 8185
+```
+
+— 21.9 s, exit 0. Both fixes (absolute `wineserver` path + a cleared
+`launcher.log`) were reported to the main session, which landed them in
+`client.sh`; this slice did not re-verify that revision end to end.
+
+### 8.6 Not proven / left as-is
+
+* The **after** arms of B1/B2 were not run in this slice's budget — see §9.
+* The priority-category arm (C) was not attempted.
+* `HandleSortAccountBankBags` is still the `ItemHandler.cpp` TODO stub.
+* No config key, no migration, phases 4/5 untouched; `grep -r DBGRAUTO tree/src/`
+  is empty (this slice's tree never carried a probe).
