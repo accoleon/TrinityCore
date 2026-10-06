@@ -109,8 +109,8 @@ item emit `CHAR_DEL_CHAR_INVENTORY_BY_ITEM` instead of skipping the write, so
 the item can never hold a per-character position. The tab bag itself has no
 container (`_StoreItem` sets `SetContainer(nullptr)` for `INVENTORY_SLOT_BAG_0`
 slots) so it is untouched by this branch. **This fix compiles and the server
-boots with it, but the move -> save -> relog cycle was not re-fired before the
-run budget ran out; it is the first thing to re-verify.**
+boots with it, and was re-fired and verified on 2026-10-06 07:25 (see
+"Session 2 re-fire" below).**
 
 **D2 - the tab bag is never restored from `character_inventory`.**
 `_LoadInventory`'s not-in-bag branch handles a row only when
@@ -128,9 +128,9 @@ DBG_ACCTAB tab 0 bagSlot 100 bagfound false bagguid none bagcontainer -2
 before that login and is gone after it, while `item_instance 822454`
 (entry 208392) survives unattached). The tab bag therefore has no stable
 identity across logins; the bank still works because the bag is re-created,
-but each login leaks an orphaned `item_instance` row. Not fixed here - the fix
-is either a `workSlot`-style account-bank branch in `_LoadInventory` or adding
-100-104 to the loader's position test, and it must be A/B'd.
+but each login leaks an orphaned `item_instance` row. **Fixed in
+`623e1ede45`** (an account-bank-tab-bag branch in `_LoadInventory`); re-fired
+and verified on 2026-10-06 07:26 (see "Session 2 re-fire" below).
 
 **Unexplained, same area:** at some point between the first and second
 observed relogs the `character_inventory` row for the tab bag disappeared
@@ -141,12 +141,75 @@ values`, no mail was produced for item 822454.
 
 ## 5. Not fired (honest list)
 
-- gold deposit/withdraw (acceptance step 4): the handlers are wired
-  (`HandleAccountBankDepositMoney` / `HandleAccountBankWithdrawMoney`,
-  `CMSG_*` opcodes bound) and the client shows the coinage bar and the
-  Withdraw/Deposit buttons (`20261006-065856-tab-bought.png`), but the two
-  clicks were not driven, so `account_bank_coinage` was never seen moving
-  (it stayed `0` for bnet 1 and 2).
+- gold deposit/withdraw (acceptance step 4): **frame driven, movement not
+  observed.** Both directions were driven through the client's own popup this
+  session:
+  * the popup is reached by clicking `Deposit` in the warband money row
+    (`20261006-072839-r2-dep0.png` -> "Amount to deposit:"), then the gold
+    coin (`20261006-072854-r2-amount1.png`, the box then reads `1`) then
+    `Accept` (`20261006-072858-r2-deposited.png`);
+  * the panel's coinage display *does* follow the server:
+    `UPDATE auth.account_bank_coinage SET coinage=10000 WHERE battlenetAccountId=1`
+    then relog makes the money row render `1 0 0` with `Withdraw` enabled and
+    `Deposit` greyed (`20261006-073109-r2-withdrawn.png`);
+  * but neither direction moved anything. After the deposit drive the coinage
+    read back `0` after a logout save and `money` stayed `190000000`; after
+    the withdraw drive the client still showed `19,000` and the panel `1 0 0`.
+  * Both handlers are wired and identical to the fork's
+    (`BankHandler.cpp:327-372`, `Opcodes.cpp:152-153`, ids `0x3D02E0` /
+    `0x3D02E1` equal to the fork's `Opcodes.h:44-45`), `CanUseBank` passes for
+    Thomas Westmill (he carries `0x4`), and the same panel's other opcodes
+    work (tab purchase, `CMSG_AUTOBANK_ITEM`). Cause not isolated within the
+    budget: either the client's `Accept` does not emit the packet, or the guid
+    it sends makes `CanUseBank` fail - both handlers fail identically, which
+    fits a shared guid/guard. Separating the two needs a one-line ERROR probe
+    at the top of each handler (the `network` logger is at its default level,
+    so the existing `TC_LOG_DEBUG` guards are invisible in `Server.log`).
 - `HandleSortAccountBankBags` stays the TODO stub (as instructed).
 - auto-deposit (phase 3b) not ported, on purpose; "Deposit All Warbound
   Items" was therefore not exercised.
+
+## 6. Session 2 re-fire (2026-10-06 07:2x) - D1 and D2 verified live
+
+Fresh character state: Chana seeded next to Thomas Westmill `<Banker>` in the
+Stormwind Trade District (`UPDATE characters SET map=0, zone=1519,
+position_x=-8904.07, position_y=617.0, position_z=99.6162, orientation=0`).
+Tab 1 bought through the UI (`20261006-072452-r2-tabbought.png`, money
+`200000000 -> 190000000`), then item 41751 (count 10) right-clicked into
+Tab 1 slot 0 (`20261006-072505-r2-itemmoved.png`).
+
+After the logout save (D1 - no stale per-character row for a banked item):
+
+```
+SELECT bag,slot,item FROM character_inventory WHERE guid=1 AND slot>=100;
+bag  slot  item
+0    100   822454            -- the tab bag, normal path
+SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.item=34;
+(empty)                      -- the moved item holds NO per-character position
+SELECT * FROM auth.account_bank_item;
+battlenetAccountId  bag  slot  item  sourceRealm
+1                   0    0     34    1
+SELECT guid,itemEntry,count FROM item_instance WHERE itemEntry IN (41751,208392);
+guid  itemEntry  count
+34    41751      10          -- the item row survives
+822454 208392    1
+```
+
+After the relog (`enter-world`) and reopening the bank
+(`20261006-072601-r2-relog-bank.png` - item 10 in Tab 1, backpack slot empty):
+
+```
+SELECT bag,slot,item FROM character_inventory WHERE guid=1 AND slot>=100;
+bag  slot  item
+0    100   822454            -- D2: SAME bag guid restored, not re-created
+SELECT COUNT(*) AS bag_item_instances FROM item_instance WHERE itemEntry=208392;
+bag_item_instances
+1                            -- no orphaned tab-bag item row per login
+SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.item=34;
+(empty)                      -- D1: still no backpack row, so it cannot double-load
+SELECT * FROM auth.account_bank_item;
+1    0    0    34    1       -- exactly one copy, in the bank
+```
+
+Both defects are therefore fixed and re-verified end to end; the build running
+this is `623e1ede45` plus the uncommitted EVIDENCE.md/PNG update.
