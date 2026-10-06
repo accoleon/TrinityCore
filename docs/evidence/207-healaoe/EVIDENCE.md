@@ -157,3 +157,84 @@ the item-323 verification and can also be named as refused (`SPELL_FAILED_NO_POW
 live ladder and firing. For the `party_member` rungs the band fix is asserted at the row level
 (`locate('target_hp_pct <= 80'|'<= 75')` above); a live target observation needs a healer of
 105/257/264/270/1468, and the only live healer this slice seated is Hadrian (65).
+
+## Pass 3 (2026-10-05): the `party_member` band LIVE + the corrected 256 comment
+
+### The corrected migration, committed
+
+`sql/updates/characters/master/2026_10_05_03_characters_bot_rotation_native_heal_aoe.sql` was
+overwritten with the corrected source (`build/rotation/207_native_heal_aoe.sql`, md5
+`aa3c050ffd5cf888b5570005bf10b9c8`) and committed — the sole content delta vs the previous commit
+was the 256 comment. Through the real updater on the next boot:
+
+```
+characters.updates: 2026_10_05_03_characters_bot_rotation_native_heal_aoe.sql  state=RELEASED  ts=2026-10-06 00:30:12
+```
+
+and the 256 ladder row now carries the corrected wording (read back from the DB):
+
+```
+# step 3b (item 207): Power Word: Radiance - the AoE heal, 3+ party members at <= 80%.
+# (`knows(194509)` holds because Bot.Rotation.LearnSpells, default 1, teaches a bot the spells
+#  of its selected ladder - the bot never visits a class trainer, so `character_spell` alone is
+#  not the runtime spellbook.)
+when knows(194509) ... -> cast 194509 party_member
+```
+
+### The AoE band's TARGET — live, on a `party_member` healer (mistweaver 270)
+
+Roster monk **Nolen** (guid 12, class 10, level 21) is the mistweaver: `.bots rotation Nolen
+mistweaver` runs the spec-270 ladder (its casts name `115151 Renewing Mist`, `116849 Life Cocoon`,
+`124466 Enveloping Mist` — mistweaver-only). Seated in The Stockade (map 34) with `Bot.Rotation.Debug
+= 1`, in a party with the party's tank **Trailbot** (protection) and the DPS members Furybot and
+Levelbot. Health set with GM `.damage`; the exact per-member health read straight off the client at
+the cast moment (`/run UnitHealth`):
+
+```
+HPC Trailbot 11624/11624      # the tank, 100%
+HPC Furybot 5409/8768         # 62%
+HPC Levelbot 6010/8936        # 67%
+HPC Nolen 5190/5190           # the healer, 100%
+```
+
+The rung (ladder line 23) fires **on the wounded non-tank members**, and the tank is NOT the target:
+
+```
+Bot 'Nolen' heals 'Furybot' with ladder spell 116670 (band 80%; 'Furybot' at 62%)
+Bot 'Nolen' [native] rotation cast spell 116670 on 'Furybot' (ladder line 23)
+Bot 'Nolen' heals 'Levelbot' with ladder spell 116670 (band 80%; 'Levelbot' at 69%)
+Bot 'Nolen' [native] rotation cast spell 116670 on 'Levelbot' (ladder line 23)
+```
+
+**The control that the BAND is what excludes the tank.** Earlier in the same run, while the tank was
+wounded (its own line `heals 'Trailbot' ... (band 80%; 'Trailbot' at 40%)`), the *same* rung picked
+the tank — `rotation cast spell 116670 on 'Trailbot'` — i.e. tank-first, exactly as
+`ResolvePartyHealTarget` documents ("the tank wins whenever it is below the band"). Once the tank
+was healed back to full (Nolen's Renewing Mist, last line `band 95%; 'Trailbot' at 87%`) it left the
+band and every subsequent 116670 went to a DPS member. Whole-run split: **20** `116670` casts, **11**
+on the tank (all while it sat below 80%), **9** on Furybot/Levelbot (tank at/near full).
+
+### Arm A (stock 270) — NOT RUN
+
+Blocker: the slice DB was cloned from the template and the migration applied on boot; the branch is
+SQL+docs only (no C++ delta vs `1ffd013bd82a`), so `git checkout 1ffd013bd82a` leaves the
+already-applied rows in place — there is no un-apply. The stock rung text is not recoverable from
+the mutated DB. Recorded mechanism (from the migration's own comment): stock 270's step 5 was
+`cast 116670 self` (a self-cast filler), so the arm-A observable is `on 'Nolen'`, not a party member.
+
+### The swap policy (probe 4) — NOT RUN
+
+Blocker: budget spent on the target probe. `Bot.Heal.SwapEnabled` stayed 0 for probe 3, so the
+`cancels spell <id> ... re-aims with instant spell <id>` (item-232) line has no observation here.
+
+### Method notes worth keeping
+
+* `.damage` (permission id 498 `Command: damage`) was linked to role **196**, not the sec-3 role
+  **192** the slice GM holds — the command was silently rejected. `INSERT INTO
+  rbac_linked_permissions (192, 498)` + `.reload rbac` made it bite (health then stayed low).
+* The GM client was parked in a different instance than the bots: group instance sharing only
+  matched after the GM was teleported *into* the bots' instance. Adding a `game_tele` row at the
+  instance coords + `.reload game_tele` + `.tele name Amelia bot207` did it (the game_tele row is
+  slice-world-DB only, not committed).
+* Keyinject silently stopped delivering GM chat mid-run (the recorded known failure); `./client.sh
+  restart` + `launch` + `enter-world` recovered it.
