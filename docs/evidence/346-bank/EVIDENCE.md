@@ -213,3 +213,151 @@ SELECT * FROM auth.account_bank_item;
 
 Both defects are therefore fixed and re-verified end to end; the build running
 this is `623e1ede45` plus the uncommitted EVIDENCE.md/PNG update.
+
+## 7. Session 3 (2026-10-06 07:4x-07:5x) - acceptance step 4 (account gold) WORKS; the opcodes were never silent
+
+**Verdict: the two money opcodes work end to end, driven from the client's own
+Warband Bank money row.** `auth.account_bank_coinage` 0 -> 10000 -> 0 with
+`characters.money` 190000000 -> 189990000 -> 190000000 (and, in the same
+session, a 0 -> 100000000 -> 0 cycle with `characters.money`
+190000000 -> 90000000 -> 190000000). The wire layout `Banker` then `Money` of
+`AccountBankDepositMoney::Read()` / `AccountBankWithdrawMoney::Read()` is now
+**verified against this 12.1.0.69933 client for the first time** (both forks
+only asserted it).
+
+### 7.1 Why session 2 saw nothing: the coin icons do not set an amount
+
+The "Amount to deposit:" / "Amount to withdraw:" popup shows **one edit box and
+three coin icons**. The icons are a *denomination selector* (gold / silver /
+copper), not a value: clicking the gold coin only highlights the gold column.
+Session 2 clicked the gold coin and then `Accept` with an **empty** box - their
+own `20261006-072854-r2-amount1.png`, zoomed on the box, shows the field empty
+with a caret (the note "the box then reads `1`" in section 5 was a misread).
+With an empty box the client sends nothing, so nothing moved and the handlers
+looked silent.
+
+The working gesture is: click `Deposit` (or `Withdraw`), **click into the box
+and type the amount** (`client.sh <slice> exec keyinject type <digits>`, i.e.
+without the chat-opening Return that `client.sh type` wraps around the text),
+then `Accept`. The selected coin column is the unit: with the gold column
+selected, `10000` deposits **10,000 gold** (100,000,000 copper) and `1`
+deposits 1 gold (10,000 copper) - which is exactly the `10000` of acceptance
+step 4.
+
+### 7.2 Probes used (and reverted; the commit is probe-free)
+
+Three ERROR-level probes, because this stack runs the root logger at level 5
+(`Logger.root=5,Console Server`) so every `TC_LOG_DEBUG` guard in the two
+handlers is invisible in `Server.log`:
+
+(a) `Opcodes.cpp::CallHandlerWrapper` / `WorldSession::Update` - a file-local
+    `DbGLogInboundOpcode(uint32 opcode, uint32 size)` logging every inbound
+    opcode once per process (`first=true`) plus every repeat inside
+    `0x3D02C0..0x3D0320`, called right after
+    `ClientOpcodeHandler const* opHandle = opcodeTable[opcode];` in
+    `WorldSession::Update` with `uint32(packet->wpos())` as the size.
+(b) the top of both money handlers - printed the *parsed* `Banker`, `Money`,
+    the `CanUseBank` result and the interaction source guid:
+    `TC_LOG_ERROR("server.loading", "DBGMONEY deposit parsed banker={} money={} canUseBank={} interactionSource={}", ...)`.
+(c) `CanUseBank`'s false branch - covered by (b)'s `canUseBank=` field rather
+    than a second edit.
+
+No config key was added; the only environment change was slice-local and is not
+committed (`stacks/active/<slice>/client-prefix`, see 7.5).
+
+### 7.3 The verbatim log lines (probe-free tree run is identical minus these)
+
+```
+DBGOPCODE opcode=0x3E0128 size=13 first=true                  <- CMSG_BUY_ACCOUNT_BANK_TAB (a UI click IS seen)
+DBGOPCODE opcode=0x3D02E0 size=20 first=true                  <- CMSG_ACCOUNT_BANK_DEPOSIT_MONEY
+DBGMONEY deposit parsed banker=Creature-0-1-0-0-43822-0000000094 money=100000000 canUseBank=true interactionSource=Creature-0-1-0-0-43822-0000000094
+DBGOPCODE opcode=0x3D02E1 size=20 first=true                  <- CMSG_ACCOUNT_BANK_WITHDRAW_MONEY
+DBGMONEY withdraw parsed banker=Creature-0-1-0-0-43822-0000000094 money=100000000 canUseBank=true interactionSource=Creature-0-1-0-0-43822-0000000094
+DBGOPCODE opcode=0x3D02E0 size=20 first=false
+DBGMONEY deposit parsed banker=Creature-0-1-0-0-43822-0000000094 money=10000 canUseBank=true interactionSource=Creature-0-1-0-0-43822-0000000094
+DBGOPCODE opcode=0x3D02E1 size=20 first=false
+DBGMONEY withdraw parsed banker=Creature-0-1-0-0-43822-0000000094 money=10000 canUseBank=true interactionSource=Creature-0-1-0-0-43822-0000000094
+```
+
+`banker=Creature-0-1-0-0-43822-0000000094` is Thomas Westmill (creature entry
+43822, spawn guid 314003, `npcflag = 131077 = 0x20005`), and
+`interactionSource` is the *same* guid - so the guid the client sends, the
+guid the action was started on and `CanUseBank`'s lookup all agree. `size=20`
+for a packet whose `Read()` consumes 8 + 8 = 16 bytes: four trailing bytes go
+unread (`LogUnprocessedTail` reports that at DEBUG, i.e. invisibly here). The
+handlers never consult them and every field this port needs parses correctly,
+so it is an observation, not a defect.
+
+### 7.4 SQL before/after (each row is one UI gesture, `saveall` then read)
+
+```
+SELECT guid,name,money FROM characters.characters WHERE guid=1;
+guid  name   money
+1     Chana  190000000                 -- seeded fixture, 19,000g
+1     Chana  90000000                  -- after deposit "10000" in the GOLD column (10,000g)
+1     Chana  190000000                 -- after withdraw "10000" in the GOLD column
+1     Chana  189990000                 -- after deposit "1" in the GOLD column (1g = 10000c)
+1     Chana  190000000                 -- after withdraw "1" in the GOLD column
+
+SELECT * FROM auth.account_bank_coinage;
+battlenetAccountId  coinage
+1                   0                 -- seeded
+1                   100000000         -- after the 10,000g deposit
+1                   0                 -- after the 10,000g withdraw
+1                   10000             -- after the 1g deposit      <- acceptance step 4's 10000
+1                   0                 -- after the 1g withdraw
+```
+
+`account_bank_coinage` is written by the handler itself; `characters.money` is
+read after `saveall`. The coinage panel's own render follows the same numbers:
+the row reads `1 0 0` (screenshots `20261006-075457-dep4.png`), `0`
+(`20261006-075518-wd4.png`), and `10,000 0 0`
+(`20261006-075327-acc2.png`).
+
+### 7.5 Screenshots committed with this section (client-area-exact 1280x720)
+
+| file | what it proves |
+| --- | --- |
+| `20261006-075124-i2.png` | the Warband Bank frame open (via `SHIFT-I` = `INTERACTTARGET` on Thomas Westmill) |
+| `20261006-075319-amt2.png` | "Amount to deposit:" with `10000` **typed into the box** (gold column selected) |
+| `20261006-075327-acc2.png` | after `Accept`: the warband money row reads `10,000 0 0`, `Withdraw` enabled |
+| `20261006-075410-wd1.png` | "Amount to withdraw:" with `10000` typed |
+| `20261006-075419-wd2.png` | after `Accept`: the row is back to `0`, `Deposit` enabled |
+| `20261006-075447-dep3.png` | "Amount to deposit:" with `1` typed |
+| `20261006-075457-dep4.png` | after `Accept`: the row reads `1 0 0` (10,000 copper) |
+| `20261006-075516-wd3.png` | "Amount to withdraw:" with `1` typed |
+| `20261006-075518-wd4.png` | after `Accept`: the row is back to `0` |
+
+### 7.6 Environment trap hit before any of this (and how it was cleared)
+
+`./client.sh <slice> launch` failed for ~3 minutes with the launcher's own words
+in `client-state/launcher.log`:
+
+```
+Unsupported (End of Service) Windows version: Microsoft Windows 11, 22000
+These are the supported Windows versions:
+Windows 11: 28000 (26H1), 26200 (25H2), 26100 (24H2)
+Windows 10: 19045 (22H2)
+Windows 11 LTSC: 26100 (24H2)
+Windows 10 LTSC: 19044 (21H2)
+Closing in 10 seconds...
+```
+
+The Burralis launcher reads the Windows version from the prefix registry
+(`HKLM\Software\Microsoft\Windows NT\CurrentVersion`: `ProductName` +
+`CurrentBuild`). The slice's reflinked prefix starts at the template's 19045,
+but the first `wine` start stamps wine's own default (`win11` -> 22000). It was
+cleared in-slice with a host-side edit + `wineserver -k`
+(`stacks/active/slice346-bank-core/client-state/fixwin.sh`), which sets
+`CurrentBuild`/`CurrentBuildNumber` = 26100, `ProductName` = "Microsoft Windows
+11", `DisplayVersion` = "24H2" on both the 64-bit and `Wow6432Node` keys; after
+that `launch` reaches the character screen. Both the launcher and the game are
+unaffected by driving the client this way. It is a slice/client-image
+environment note, **not** a change of this port (no repo file was touched).
+
+### 7.7 Not fired / left as-is
+
+- Phase 3b auto-deposit, `HandleSortAccountBankBags` (still the stub), phase
+  4/5 as before - untouched.
+- The four probes are removed; `git diff --stat -- src/` on the committed tree
+  is empty.
