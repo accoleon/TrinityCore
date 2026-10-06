@@ -371,3 +371,184 @@ Bank Tab 1 open and empty, the stack still in the backpack.
 * `HandleSortAccountBankBags` is still the `ItemHandler.cpp` TODO stub.
 * No config key, no migration, phases 4/5 untouched; `grep -r DBGRAUTO tree/src/`
   is empty (this slice's tree never carried a probe).
+
+## 9. V re-verified, the D3 guard, and the category arm (slice346-deposit2)
+
+Slice `slice346-deposit2` (branch `slice/slice346-deposit2`, from `bots`
+`cd50bdf9b5`). **No source change** — verification only. Client commands are
+`./client.sh slice346-deposit2 …`; the harness overlay was ON (the brief's
+plain `launch`, no `--no-harness`), so its 1180x300 top-left box is in the
+captures (the bank frame and buttons are below it). Character **Chana**
+(guid 1, account 1, battlenetAccountId 1), banker **Thomas Westmill**
+(entry 43822).
+
+### 9.1 V — the launcher repair, end to end
+
+**First launch on the slice's untouched fresh prefix** (template build `19045`,
+mtime 2026-09-27; `/etc/machine-id` created first, as the brief required — no
+manual stamp, no manual `wineserver -k`), `./client.sh slice346-deposit2 launch`:
+
+```
+=== Launching the game client -> 127.0.0.1 ===
+started
+
+=== Waiting up to 300s for the character screen ===
+  the launcher refused the prefix's Windows build - stamping /home/accoleon/wowmidnight/stacks/active/slice346-deposit2/client-prefix/pfx/system.reg
+  the prefix's wineserver would not stop - the stamp may not stick
+started
+
+=== Waiting up to 300s for the character screen (after the build stamp) ===
+  NOT logged in after 300s; the client's sockets: 
+  launcher said:
+  full launcher log: …/client-state/launcher.log   (screenshot: ./client.sh … shot)
+```
+exit 1, 4.3 s. The stamp line printed, but the retry did not recover. Root
+cause, measured directly: the kill ran as **root** and the prefix is owned by
+uid 1000 —
+```
+$ WINEPREFIX=/prefix/pfx … /usr/share/steam/compatibilitytools.d/proton-cachyos-slr/files/bin/wineserver -k
+wineserver: /prefix/pfx is not owned by you
+kill rc=1
+```
+— swallowed by `>/dev/null 2>&1 || true`, so the live wineserver kept build
+`22000` in memory through the retry (the relaunched launcher refused again) and
+then wrote `22000` back over the correct stamp on exit (`CurrentBuild` read
+`22000` right after). The absolute-path fix alone was necessary but not
+sufficient; reported to the main session, which landed the uid fix in
+`client.sh` (root repo, commit `8496a98`): the kill and its `-w` wait now run
+through `setpriv --reuid=${CLIENT_UID:-1000} --regid=${CLIENT_GID:-1000}
+--clear-groups` and their output is no longer discarded.
+
+**Fabricated-trap re-verify of the fixed `client.sh`** (per the main session):
+
+1. with no wineserver alive for the prefix, the four keys were set back to the
+   trap's values (`CurrentBuild`/`CurrentBuildNumber` = `22000` in both the
+   `[Software\\Microsoft\\Windows NT\\CurrentVersion]` and the `Wow6432Node`
+   stanza; `DisplayVersion` = `21H1`);
+2. asserted: `22000` x2, `21H1` x2, `(no wine procs)`;
+3. `./client.sh slice346-deposit2 launch --wait 200`, verbatim:
+
+```
+=== Launching the game client -> 127.0.0.1 ===
+started
+
+=== Waiting up to 200s for the character screen ===
+  the launcher refused the prefix's Windows build - stamping /home/accoleon/wowmidnight/stacks/active/slice346-deposit2/client-prefix/pfx/system.reg
+started
+
+=== Waiting up to 200s for the character screen (after the build stamp) ===
+  logged in - the client holds a world socket (:8185), i.e. it is at the character list
+  sockets: 1119 8181 8185 
+  next: ./client.sh slice346-deposit2 enter-world   (or shot / addon dump)
+```
+exit 0, **23 s**. The retry's launcher read the stamped build
+(`launcher.log`: `Operating System: Wine/Microsoft Windows 10.0.26100`, then
+`Starting WoW client...`), and the kill printed **nothing** (no "would not
+stop"); the registry read `26100` x2 *after* the kill — the write-back bug is
+gone.
+
+One environment note worth keeping: killing the wineserver of an in-flight
+client can leave the **container's compositor stale** — two later launches died
+right after `D3d12 Device Create Successful` (gx.log stops there, no window,
+no world socket, exit 1 after the full wait). `./client.sh slice346-deposit2
+restart` (the prefix and `/etc/machine-id` both survive a container restart)
+cleared it, and the next launch reached the character list in **21 s**.
+
+### 9.2 B1_after — the D3 regression guard
+
+Chana offline; fixture (verbatim):
+
+```sql
+-- characters
+UPDATE characters SET map=0,position_x=-8904.07,position_y=617.5,position_z=99.6162,zone=1519,orientation=0 WHERE guid=1;
+INSERT INTO item_instance (guid,itemEntry,owner_guid,count,charges,flags,enchantments,text,bonusListIDs,context) VALUES
+ (9000001,197795,1,5,'',1,'','','',0),(822454,208392,1,1,'',0,'','','',0),(822455,208392,1,1,'',0,'','','',0);
+INSERT INTO character_inventory (guid,bag,slot,item) VALUES (1,0,39,9000001),(1,0,100,822454),(1,0,101,822455);
+-- auth
+INSERT INTO account_bank_tab_settings (battlenetAccountId,tabId,name,icon,description,depositFlags) VALUES
+ (1,0,'Tab 1','','',1),(1,1,'Tab 2','','',0);   -- Tab 1 = DisableAutoSort
+DELETE FROM account_bank_item WHERE battlenetAccountId=1;
+```
+
+Commands: `enter-world`; `click 454 358 right` (Thomas Westmill →
+Bank frame); `click 164 554` (Warband Bank tab); `click 365 489` (**Deposit All
+Warbound Items**); `saveall`. Screenshot
+`20261006-121846-section9-B1-after-deposit.png`.
+
+After `saveall`:
+```
+SELECT * FROM auth.account_bank_item;
+battlenetAccountId  bag  slot  item     sourceRealm
+1                   1    0     34       1        -- another warbound item of Chana's
+1                   1    1     9000001  1        -- the candidate, in Tab 2 (bag = tab index 1)
+SELECT ci.bag,ci.slot,ci.item FROM character_inventory ci WHERE ci.guid=1 AND ci.slot>=39;
+0    100   822454
+0    101   822455                                 -- candidate left the backpack
+```
+**PASS**: the flagged Tab 1 was skipped, the warbound item landed in Tab 2
+(`bag = 1`).
+
+### 9.3 C1 — the priority-category arm with an unbound BoE reagent
+
+Chana kicked (`.kick Chana`) so the tab settings reload at the next login; then
+offline:
+```sql
+-- auth
+UPDATE account_bank_tab_settings SET depositFlags=128 WHERE battlenetAccountId=1 AND tabId=0;  -- Tab 1 = PriorityReagents
+UPDATE account_bank_tab_settings SET depositFlags=0   WHERE battlenetAccountId=1 AND tabId=1;
+DELETE FROM account_bank_item WHERE battlenetAccountId=1;
+-- characters
+INSERT INTO item_instance (guid,itemEntry,owner_guid,count,charges,flags,enchantments,text,bonusListIDs,context) VALUES
+ (9000001,197795,1,5,'',1,'','','',0),(9000011,2589,1,3,'',0,'','','',0);  -- 2589 Linen Cloth, flags=0 (unbound)
+INSERT INTO character_inventory (guid,bag,slot,item) VALUES (1,0,38,9000001),(1,0,39,9000011);
+```
+(No warbound crafting reagent exists in this build: `ItemSparse` has exactly
+one `Bonding=8` row, 197795, whose `Flags2 = 0x6000`, so an **unbound** BoE
+reagent drives the arm — `CanAccountBankItem`/`GetItemsForBankAutoDeposit`
+accept it.)
+
+Same three clicks. After `saveall`:
+```
+SELECT abi.battlenetAccountId,abi.bag,abi.slot,abi.item,ii.itemEntry,ii.flags
+  FROM account_bank_item abi LEFT JOIN characters.item_instance ii ON ii.guid=abi.item
+  WHERE abi.battlenetAccountId=1 ORDER BY abi.bag,abi.slot;
+battlenetAccountId  bag  slot  item     itemEntry  flags
+1                   0    0     9000011  2589       0        -- reagent -> Tab 1 (PriorityReagents)
+1                   1    0     9000001  197795     1        -- non-reagent -> Tab 2 (generic fallback)
+SELECT ci.bag,ci.slot,ci.item … WHERE ci.guid=1 AND ci.slot>=38;
+0    100   822454
+0    101   822455                                 -- both candidates left the backpack
+```
+**PASS**: the split follows the category — the reagent took the
+`PriorityReagents` tab (`bag = 0`) and the non-reagent candidate took the
+generic tab (`bag = 1`). Screenshots
+`20261006-123111-section9-C1-warband-tab.png`,
+`20261006-123124-section9-C1-after-deposit.png`.
+
+### 9.4 Build / boot
+
+`op=logs grep="Missing name|DBErrors|ERROR|Exception" match=count` over the
+whole `Server.log` -> `0 0 0 0`. No build was run in this slice.
+
+### 9.5 What was and was not proven
+
+* **Proven.** V: the fixed `client.sh` detects the refusal, kills the prefix's
+  wineserver **as its owner** (silently, no "would not stop"), stamps, and the
+  retry reaches the character list (23 s), the stamp surviving the kill
+  (`26100` after). B1_after: the flagged Tab 1 is skipped and the warbound item
+  lands in Tab 2 (`bag = 1`). C1: a `PriorityReagents` Tab 1 takes the unbound
+  reagent (`bag = 0`) while the non-reagent candidate falls through to Tab 2
+  (`bag = 1`).
+* **NOT proven — the banner mismatch.** The slice's worldserver ran the shared
+  artifact banner `TrinityCore rev. df0caa40f3e4 … (bots branch)`, which is an
+  **ancestor of `bots` tip `cd50bdf9b5`** and therefore **predates the D3
+  fallback fix `50a78590b4`** (no `./dev-loop.sh --stack` was run in this
+  slice). Neither arm above executes the fallback's changed code: B1_after
+  resolves through `PickAutoDepositTab`'s *preferred* tab (Tab 2), and C1's
+  tabs carry no `DisableAutoSort` bit. So B1_after is **not** a regression
+  guard for the D3 fix on this binary, and a build at `cd50bdf9` + a re-run is
+  required to make it one. (Compare §8.2, where the same B1 result was recorded
+  *before* the fix.)
+* **NOT run — C2.** Budget; needs a second relog.
+* `HandleSortAccountBankBags` is still the `ItemHandler.cpp` TODO stub; no
+  config key, no migration, phases 4/5 untouched.
