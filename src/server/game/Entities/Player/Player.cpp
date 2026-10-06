@@ -19546,6 +19546,19 @@ void Player::_LoadInventory(PreparedQueryResult result, PreparedQueryResult arti
                         if (err == EQUIP_ERR_OK)
                             item = BankItem(dest, item, true);
                     }
+                    else if (IsAccountBankPos(INVENTORY_SLOT_BAG_0, slot))
+                    {
+                        // The account bank tab bag sits at a fixed slot of the backpack
+                        // (ACCOUNT_BANK_SLOT_BAG_START..END, one slot per tab), so there is
+                        // nothing to search for: store it back where it was, exactly like the
+                        // pre-creation loop in _LoadAccountBankItems does. None of the position
+                        // tests above covers those slots, so without this branch the bag is
+                        // never restored: _LoadAccountBankItems builds a fresh one on every
+                        // login and the row the bag was saved under orphans its item_instance.
+                        ItemPosCountVec dest;
+                        dest.emplace_back(uint16((INVENTORY_SLOT_BAG_0 << 8) | slot), 1);
+                        item = StoreItem(dest, item, true);
+                    }
 
                     // Remember bags that may contain items in them
                     if (err == EQUIP_ERR_OK)
