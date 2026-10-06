@@ -117,3 +117,26 @@ read-and-compile fidelity.
 
 Screenshots: `screens/` (`…-mailui.png` inbox, `…-att4.png` attached + To set, `…-mailprobe.png` the API probe,
 `…-sendclicked.png` the Send button with no packet).
+
+## Retry (Main's diagnosis: the Send button was disabled because `EditBox:SetText` never resolved the
+recipient name, so the click hit a disabled button)
+
+Tested, and it did **not** yield a verdict either. The concrete findings:
+
+* Frame introspection and the name-resolution fix could not be driven: the `/run` outputs did not come back
+  (the compose frame's edit boxes steal keyboard focus; the world-click used to defocus closes the mail frame).
+* A hardware-typed recipient was attempted but the click at the measured To:-box coordinate landed on the
+  Friends micro-button because the mail frame had already closed.
+* After reopening the mailbox, the **Inbox ↔ Send Mail tab did not switch** on three measured clicks
+  (`click 131 517`, `click 90 523`, `click 138 518`), so the compose frame (obtained once earlier) could not be
+  re-entered reliably.
+* No attempt produced a `CMSG_SEND_MAIL`: `characters.mail` stayed at max id 63, `mail_items` unchanged,
+  and the worldserver log held no `sending mail to` line. Item 822453 stayed in Kath's backpack
+  (`item_instance.flags 2097152`).
+
+Conclusion: **the mail path is not drivable with this headless client harness within the timebox** — the
+protected Send action never emitted a packet, and the compose tab is not reliably clickable. Cases (a) the
+`:166` cross-faction allowance (non-GM sender, warbound-not-soulbound 197795), (b) the same-battle.net
+acceptance, and (c) the simulated post-`ConvertToSoulbound` `:218-220` gate
+(`UPDATE item_instance SET flags = flags | 1 | 16`) were therefore **all NOT-DRIVEN**. Main's disabled-button
+diagnosis is plausible but unverified.
