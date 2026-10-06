@@ -775,4 +775,6 @@ public:
     void DoPrepareStatements() override;
 };
 
+TC_DATABASE_API std::string GetAccountBankItemsQuery(std::string const& authSchema, uint32 battlenetAccountId);
+
 #endif

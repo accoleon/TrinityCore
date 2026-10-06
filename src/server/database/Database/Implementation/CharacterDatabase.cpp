@@ -965,6 +965,19 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
 }
 
+std::string GetAccountBankItemsQuery(std::string const& authSchema, uint32 battlenetAccountId)
+{
+    // the warband bank slot map lives in the auth database, the item rows travel in this
+    // realm's own item_instance tables (single realm: no cross-realm pull is involved)
+    std::string query = "SELECT " SelectItemInstanceContent ", abi.bag, abi.slot FROM `" + authSchema + "`.account_bank_item abi "
+        "JOIN item_instance ii ON abi.item = ii.guid "
+        "LEFT JOIN item_instance_gems ig ON ii.guid = ig.itemGuid "
+        "LEFT JOIN item_instance_transmog iit ON ii.guid = iit.itemGuid "
+        "LEFT JOIN item_instance_modifiers im ON ii.guid = im.itemGuid "
+        "WHERE abi.battlenetAccountId = " + std::to_string(battlenetAccountId) + " ORDER BY abi.bag ASC, abi.slot ASC";
+    return query;
+}
+
 CharacterDatabaseConnection::CharacterDatabaseConnection(MySQLConnectionInfo const& connInfo, ConnectionFlags connectionFlags) : MySQLConnection(connInfo, connectionFlags)
 {
 }
