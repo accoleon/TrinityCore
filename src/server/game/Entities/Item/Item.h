@@ -235,6 +235,7 @@ class TC_GAME_API Item : public Object
         bool IsBattlenetAccountBound() const { return GetTemplate()->HasFlag(ITEM_FLAG2_BNET_ACCOUNT_TRADE_OK); }
         bool IsWarbandBound() const;
         bool IsAccountBound() const { return IsBoundAccountWide() || IsWarbandBound(); }
+        void ConvertToSoulbound();
         bool IsBindedNotWith(Player const* player) const;
         bool IsBoundByEnchant() const;
         virtual void SaveToDB(CharacterDatabaseTransaction trans);

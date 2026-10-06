@@ -1779,6 +1779,18 @@ bool Item::IsWarbandBound() const
     return false;
 }
 
+void Item::ConvertToSoulbound()
+{
+    if (GetBonding() != BIND_BNET_ACCOUNT_UNTIL_EQUIPPED)
+        return;
+    if (HasItemFlag(ITEM_FIELD_FLAG_CONVERTED_WARBOUND))
+        return;
+
+    SetBinding(true);
+    SetItemFlag(ITEM_FIELD_FLAG_CONVERTED_WARBOUND);
+    SetState(ITEM_CHANGED, GetOwner());
+}
+
 bool Item::IsBindedNotWith(Player const* player) const
 {
     // not binded item
@@ -1794,7 +1806,7 @@ bool Item::IsBindedNotWith(Player const* player) const
             return false;
 
     // BOA item case
-    if (IsBoundAccountWide())
+    if (IsAccountBound())
         return false;
 
     return true;
