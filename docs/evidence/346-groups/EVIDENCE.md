@@ -168,6 +168,42 @@ character list, so the server's member rows are replaced by it; the mechanism it
 the server side and the client's Lua is not available. **So: the group list is verified end to end; the
 member→group assignment is not, and a client-side layout exists that overrides it.**
 
+### 2e. The same layout survives deleting *both* stores, and the stores are mirrors of one blob
+
+The client's layout also lives outside the auth tables, in the account-wide data blob: the local file
+`client/_retail_/WTF/Account/1#1/character-list-order.txt` and its server mirror
+`characters.account_data` `type = 16` hold the byte-identical blob
+
+```
+Version: 2
+0 1-00000002 1
+0 1-00000008 2
+0 1-00000004 3
+0 1-00000001 4
+0 1-00000003 5
+```
+
+(characters `2, 8, 4, 1, 3` — the order the list draws them in — with 1..5). Two further runs:
+
+* `DELETE FROM characters.account_data WHERE accountId = 1 AND type = 16` (verified 0 rows left) + fixture 1
+  + restart (`exp-cleared-localblob`) — the client still drew its own layout.
+* then the local file removed **and** the container restarted so nothing could rewrite it, **and** the
+  `account_data` row verified gone, fixture 1 re-applied (`exp-clean-alts`, capture
+  `charsel-groups-local-state-cleared.png` / `-zoom.png`) — the panel again drew
+  **Favorites = Amelia, Rayna, Andra, Chana**, re-created `character-list-order.txt` with the same
+  content, re-uploaded the `account_data` row (`time 1791276516`) and re-saved the same auth rows.
+
+So the layout is not a mirrored server value the client reads back — the client **derives** it. [INFERENCE]
+the rule looks like "characters in list order, the first group's scene taking the first four, the fifth
+spilling into the second group"; the blob's leading field is `0` for all five entries, so it does not record
+the group ids the panel drew. Untested explanations for why the server's member rows are ignored: the client
+fills a group's scene slots itself and only persists explicit user moves, and/or `flags = 1` marks the
+default group as the auto-populated one. Neither was proven within this run's budget.
+
+Environment note (not a port effect): after two rapid `./client.sh restart`s the client container came back
+with 0 compositor globals and the launcher exited before login; a second restart restored it (48 globals, a
+seat and both input devices) and the launch then reached the character list normally.
+
 ---
 
 ## 3. The save path — **EXERCISED** (client-initiated); the create/rename/move UI was **NOT** driven
@@ -232,6 +268,7 @@ that it stayed true.
 | `charsel-groups-favorites-only.png` / `-zoom.png` | 01:37:01 — fixture 1 loaded: same visible header; `Alts` below the fold |
 | `charsel-groups-alts.png` / `-zoom.png` | 01:39:46 — **`Favorites` (collapsed) + `Alts` header + Kath row** ← headline acceptance |
 | `charsel-groups-inverted-fixture.png` / `-zoom.png` | 01:41:28 — fixture 2 loaded: the client again draws its own membership |
+| `charsel-groups-local-state-cleared.png` / `-zoom.png` | 01:48:41 — both the local file and the `account_data` blob removed: the client re-derives the same membership |
 
 ## Reproduce
 
