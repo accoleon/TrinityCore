@@ -354,21 +354,28 @@ void WorldSession::HandleAutoDepositCharacterBank(WorldPackets::Bank::AutoDeposi
         return;
     }
 
-    if (_player->GetCharacterBankTabCount() == 0)
-    {
-        _player->SendEquipError(EQUIP_ERR_BANK_FULL);
-        return;
-    }
-
+    // query all reagents from player's inventory
     bool anyDeposited = false;
     for (Item* item : _player->GetCraftingReagentItemsToDeposit())
     {
-        if (!TryAutoDepositItem(_player, BankType::Character, item))
+        ItemPosCountVec dest;
+        InventoryResult msg = _player->CanBankItem(NULL_BAG, NULL_SLOT, dest, item, false, true, true);
+        if (msg != EQUIP_ERR_OK)
         {
-            if (!anyDeposited)
-                _player->SendEquipError(EQUIP_ERR_BANK_FULL, item, nullptr);
+            if (msg != EQUIP_ERR_REAGENT_BANK_FULL || !anyDeposited)
+                _player->SendEquipError(msg, item, nullptr);
             break;
         }
+
+        if (dest.size() == 1 && dest[0].pos == item->GetPos())
+        {
+            _player->SendEquipError(EQUIP_ERR_CANT_SWAP, item, nullptr);
+            continue;
+        }
+
+        // store reagent
+        _player->RemoveItem(item->GetBagSlot(), item->GetSlot(), true);
+        _player->BankItem(dest, item, true);
         anyDeposited = true;
     }
 }
