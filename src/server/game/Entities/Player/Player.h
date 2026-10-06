@@ -1021,6 +1021,7 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_DATA_ELEMENTS,
     PLAYER_LOGIN_QUERY_LOAD_DATA_FLAGS,
     PLAYER_LOGIN_QUERY_LOAD_BANK_TAB_SETTINGS,
+    PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_MASK,
     MAX_PLAYER_LOGIN_QUERY
 };
 
@@ -3260,6 +3261,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void _SaveAccountBankTabSettings(LoginDatabaseTransaction trans) const;
         void _SaveAccountBankItems(LoginDatabaseTransaction trans);
         void _SaveAccountBankCoinage(LoginDatabaseTransaction trans) const;
+        void _SaveAccountTaxiMask(CharacterDatabaseTransaction trans) const;
 
         /*********************************************************/
         /***              ENVIRONMENTAL SYSTEM                 ***/
