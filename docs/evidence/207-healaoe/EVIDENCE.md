@@ -138,3 +138,22 @@ The roster's discipline bot is **Morlune** (level 39); its `character_spell` row
 `139,458,15487,19236,32379,120644,132157,221883` — **no `194509`** — so `knows(194509)` is false and
 the discipline AoE rung correctly never fires for it. That is why 256's live A/B is not observable
 today; Hadrian (holy paladin 65) remains the live AoE-rung observation.
+
+### Arm B re-run on the corrected rows (live)
+
+Fresh stack, corrected migration applied, same GM-driven in-instance party; the 65 rung fires (its
+compiled rung is at ladder line 26):
+
+```
+Bot 'Hadrian' rotation cast verification FAILED: spell 85222 did NOT land on 'Hadrian' - the core applied nothing measurable (no health change and no aura) (hp 2995 -> 2191, no aura); site BotRotationMgr.cpp:5026
+Bot 'Hadrian' [native] rotation spell 85222 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:5039 (ladder line 26)
+Bot 'Hadrian' rotation cast verification FAILED: spell 85222 did NOT land on 'Hadrian' - the core applied nothing measurable (no health change and no aura) (hp 5978 -> 5978, no aura); site BotRotationMgr.cpp:5026
+Bot 'Hadrian' heals 'Hadrian' with ladder spell 20473 (band 85%; 'Hadrian' at 72%)
+Bot 'Hadrian' heals 'Hadrian' with ladder spell 19750 (band 70%; 'Hadrian' at 36%)
+```
+
+`85222` (Light of Dawn, the 65 self-cone) is the item-207 observable: the rung is accepted, queued for
+the item-323 verification and can also be named as refused (`SPELL_FAILED_NO_POWER`) — it is in the
+live ladder and firing. For the `party_member` rungs the band fix is asserted at the row level
+(`locate('target_hp_pct <= 80'|'<= 75')` above); a live target observation needs a healer of
+105/257/264/270/1468, and the only live healer this slice seated is Hadrian (65).
