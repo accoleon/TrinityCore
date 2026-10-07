@@ -1877,6 +1877,14 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.WipeShape = -1;
         run.WipeLogMs = 0;
         run.WipeStrand.clear();
+        // The deaths that opened this latch are consumed by it. Left on the book,
+        // the window that triggered the wipe still holds them the tick the latch
+        // closes - and since the close fires the moment nobody is down, the same
+        // batch would re-open the latch every tick, racking `WipeRecoveries` up to
+        // R8's bound within seconds (the shipped revive-on config disperses the
+        // corpses far faster than the window drains). A closed wipe is over: the
+        // next one needs fresh deaths inside the window.
+        run.DeathTimes.clear();
         return false;
     }
 
