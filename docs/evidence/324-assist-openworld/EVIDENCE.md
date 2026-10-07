@@ -148,5 +148,62 @@ explanation. Not proven beyond that.
 
 ## Commit
 
-Branch tip: `6b06f69603da2fa2ae72198e781b62c3b1eb0a97`
+Code: `6b06f69603da2fa2ae72198e781b62c3b1eb0a97`
 `Bots: open-world party assist for Leveling bots (roadmap item 324)`
+Evidence doc: this commit.
+
+## Arm B retry 2 — the harness bar (raw reads, no restart)
+
+Main's retry-2 recipe, same session, no worldserver restart, no rebuild. The test addon was
+installed (`addon install` → `WowTestHarness`) and the *client* container restarted so the bar
+loads; `Bot.Assist.OpenWorld = 1` was already loaded in the running worldserver.
+
+The bar works (`checksum_ok: true`, 30 cells). Verbatim reads (fields not listed are absent,
+i.e. the encoder dropped them):
+
+```
+# no target
+{"sequence": 11, "fields": {"health_max": 4270, "power_max": 1715, "x": -10217, "y": 1117,
+ "z": 0.0, "facing": 0.0, "aura_count": 2, ...}}
+
+# /target Harvest Watcher -> a target exists
+{"sequence": 48, "fields": {..., "x": -10217, "y": 1117, "target_level": 18, "aura_count": 2, ...}}
+
+# /wth ui select TargetFrame -> the target frame's rect
+{"sequence": 122, "fields": {..., "ui_sel_x": 921, "ui_sel_y": 392, "ui_sel_w": 218,
+ "ui_sel_h": 94, "ui_sel_enabled": 1}}
+
+# two clicks at the portrait corner (941, 412): target gone, still no target_health
+{"sequence": 170, "fields": {..., "ui_sel_x": 921, ...}}
+
+# /target Harvest Watcher again -> target_level 17, pointer over the frame
+{"sequence": 216, "fields": {..., "target_level": 17, "ui_sel_hover": 1, ...}}
+
+# /startattack -> no target_health, aura_count back to 2 (nothing engaged)
+{"sequence": 263, "fields": {..., "target_level": 17, ...}}
+
+# key 1 2 3 4 5 6 -> cooldown_d 86.5 (an ability fired) and the target was lost
+{"sequence": 312, "fields": {..., "cooldown_d": 86.5, ...}}
+
+# .gm on + autorun 2.5 s -> she walked 38 yd east (x -10217 -> -10179)
+{"sequence": 415, "fields": {..., "x": -10179, "y": 1117, "target_level": 17, "cooldown_d": 59.1, ...}}
+
+# /cast Attack -> target lost again, nothing engaged
+{"sequence": 461, "fields": {..., "x": -10179, "y": 1117, "cooldown_d": 46.8, ...}}
+```
+
+`target_health` / `target_health_max` (fields 9-10) never appeared in any read — the target's
+health is a *secret* value until she is in combat, so their absence says she never entered combat.
+At `x=-10179, y=1117` the world DB has a Harvest Watcher spawn at `(-10184, 1116)` — about 5 yd
+away — so proximity was not the missing piece on that last attempt either.
+
+Verdict reads over the whole log after the retry: `0 assists`, `0 Sparky`, `0 Shank`,
+`0 rotation start_attack`, `0 rotation cast`, `0 Missing name`. Fresh capture at the end of the
+retry: `client-evidence/20261007-012257-armB-final.png` (note: that shot was taken with the
+harness overlay on, so it is not usable as evidence; the arm A captures were taken with
+`--no-harness`).
+
+`RestartCount` per container: `db 0`, `worldserver 0`, `bnetserver 0`, `client 0`.
+
+No attack approach produced a victim, so NO pick line was produced: arm B remains unverified and
+the stack is left running for a further retry.
