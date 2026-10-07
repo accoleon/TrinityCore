@@ -17,8 +17,12 @@
 
 // This is where scripts' loading functions should be declared:
 
+// ==================== Spells Scripts ======================= //
+void AddSC_archaeology_spell_scripts();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddCustomScripts()
 {
+    AddSC_archaeology_spell_scripts();
 }
