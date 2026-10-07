@@ -145,6 +145,10 @@ class TC_GAME_API ArchaeologyMgr
         std::vector<std::pair<int32, int32>> const& currencyCosts,
         std::vector<std::pair<int32, int32>> const& reagents) const;
 
+    // Item 361: the fragment currency and keystone item a solve spell's branch expects (0 when the
+    // spell is not a solve of a known branch), for the refusal diagnostic.
+    void GetSolveResourceIds(uint32 spellId, uint32& fragmentCurrencyId, uint32& keystoneItemId) const;
+
         // Branch/find-count for a dig site, or nullptr if the site has no mapping.
         ArchaeologyDigSiteInfo const* GetDigSiteInfo(uint32 researchSiteId) const;
 

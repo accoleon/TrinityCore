@@ -31,6 +31,7 @@
 #include "SpellScript.h"
 #include <any>
 #include <optional>
+#include <string>
 #include <vector>
 
 struct go_archaeology_find : public GameObjectAI
@@ -91,6 +92,51 @@ class spell_archaeology_solve : public SpellScript
     bool _resourcesConsumed = false;
     bool _completed = false;
 
+    // The instrument a live Solve-button attempt needs (item 361): one line per refusal, naming the
+    // exit that refused and every value the request actually carried - each Weight entry, each extra
+    // currency cost, each crafting reagent - beside the fragment currency and keystone item this
+    // spell's branch expects. Off by default (logger `scripts`, level 2).
+    void LogRefusal(char const* gate, Player* player, std::vector<WorldPackets::Spells::SpellWeight> const* weights,
+        std::vector<std::pair<int32, int32>> const& currencyCosts, std::vector<std::pair<int32, int32>> const& reagents)
+    {
+        uint32 fragmentCurrencyId = 0;
+        uint32 keystoneItemId = 0;
+        sArchaeologyMgr->GetSolveResourceIds(GetSpellInfo()->Id, fragmentCurrencyId, keystoneItemId);
+
+        std::string weightList;
+        if (weights)
+            for (WorldPackets::Spells::SpellWeight const& weight : *weights)
+                weightList += Trinity::StringFormat("[type={} id={} qty={}]", weight.Type, weight.ID, weight.Quantity);
+
+        std::string costList;
+        for (std::pair<int32, int32> const& cost : currencyCosts)
+            costList += Trinity::StringFormat("[currency={} count={}]", cost.first, cost.second);
+
+        std::string reagentList;
+        for (std::pair<int32, int32> const& reagent : reagents)
+            reagentList += Trinity::StringFormat("[item={} count={}]", reagent.first, reagent.second);
+
+        TC_LOG_DEBUG("scripts",
+            "Spell {}: archaeology solve refused (gate={}, expected fragmentCurrency={} keystoneItem={}, weights={}, currencyCosts={}, reagents={}), player={}",
+            GetSpellInfo()->Id, gate, fragmentCurrencyId, keystoneItemId, weightList, costList, reagentList, player->GetGUID().ToString());
+    }
+
+    // Item 361 fallback seam: the server-chosen plan, reached only when no plan could be read from
+    // the cast at all (a plain /cast, a bot that cannot drive the archaeology UI, or a client plan
+    // this port's mapping rejects). It is deliberately one function plus the one call site below, so
+    // that reverting it - this function, its call, and ArchaeologyMgr::BuildDefaultSolvePlans -
+    // leaves the client payload read untouched, should a live retest show the client path suffices.
+    std::optional<ArchaeologySolvePlan> ChooseDefaultPlan(Player* player)
+    {
+        // The store orders the candidates fragments-first: 45, then 33 + 1 keystone, then
+        // 21 + 2 keystones; the first plan the player can actually afford wins.
+        for (ArchaeologySolvePlan const& plan : sArchaeologyMgr->BuildDefaultSolvePlans(GetSpellInfo()->Id))
+            if (player->CanSolveResearchProject(plan))
+                return plan;
+
+        return std::nullopt;
+    }
+
     SpellCastResult CheckCast()
     {
         Player* player = GetCaster()->ToPlayer();
@@ -123,58 +169,33 @@ class spell_archaeology_solve : public SpellScript
             }
         }
 
-        // Instrument for the next live Solve-button attempt (item 361): names the gate that refused
-        // this cast and what the cast actually carried. Off by default.
-        auto refuse = [&](char const* gate)
-        {
-            TC_LOG_DEBUG("scripts", "Spell {}: archaeology solve refused (gate={}, weights={}, currencyCosts={}, reagents={})",
-                GetSpellInfo()->Id, gate, weights ? weights->size() : 0, currencyCosts.size(), reagents.size());
-        };
-
         if (!_solvePlan)
         {
+            // A plan the client sent (item 361: either a SpellWeight list, or the crafting payload
+            // the archaeology UI actually sends) is used when the store accepts it. Anything this
+            // port's mapping rejects falls through to the server-side choice, so a client that
+            // speaks a slightly different dialect still solves instead of refusing silently.
             if (weights)
-            {
-                // Client-driven path (fork behaviour, unchanged): a non-empty CastRequest.Weight
-                // arrives as m_customArg and stays authoritative, and a plan it cannot validate
-                // refuses exactly as before.
                 _solvePlan = sArchaeologyMgr->BuildSolvePlan(GetSpellInfo()->Id, *weights);
-                if (!_solvePlan)
-                    refuse("client-weights");
-            }
-            else if (!currencyCosts.empty() || !reagents.empty())
-            {
-                // Item 361: the client's own plan, sent without a SpellWeight list. Read it through
-                // the same validator, so its branch/project/category rules apply unchanged.
-                _solvePlan = sArchaeologyMgr->BuildSolvePlanFromCraftRequest(GetSpellInfo()->Id, currencyCosts, reagents);
-                if (!_solvePlan)
-                    refuse("client-payload");
-            }
-            else
-            {
-                // Item 361 server-side fallback: a cast that carried nothing - a plain /cast, or a
-                // bot that cannot drive the archaeology UI - gets a plan chosen from what the
-                // player owns. The store orders the candidates fragments-first (45, then 33 + 1
-                // keystone, then 21 + 2 keystones) and the first affordable one wins; none
-                // affordable means the same refusal as before.
-                for (ArchaeologySolvePlan const& plan : sArchaeologyMgr->BuildDefaultSolvePlans(GetSpellInfo()->Id))
-                    if (player->CanSolveResearchProject(plan))
-                    {
-                        _solvePlan = plan;
-                        break;
-                    }
 
-                if (!_solvePlan)
-                    refuse("unaffordable");
-            }
+            if (!_solvePlan && (!currencyCosts.empty() || !reagents.empty()))
+                _solvePlan = sArchaeologyMgr->BuildSolvePlanFromCraftRequest(GetSpellInfo()->Id, currencyCosts, reagents);
+
+            // Last resort (item 361): only reached when no client plan could be built at all.
+            if (!_solvePlan)
+                _solvePlan = ChooseDefaultPlan(player);
 
             if (!_solvePlan)
+            {
+                bool const clientSentSomething = weights != nullptr || !currencyCosts.empty() || !reagents.empty();
+                LogRefusal(clientSentSomething ? "unparseable-rejected" : "empty", player, weights, currencyCosts, reagents);
                 return SPELL_FAILED_DONT_REPORT;
+            }
         }
 
         if (!player->CanSolveResearchProject(*_solvePlan))
         {
-            refuse("not-affordable");
+            LogRefusal("CanSolve-failed", player, weights, currencyCosts, reagents);
             return SPELL_FAILED_DONT_REPORT;
         }
 
