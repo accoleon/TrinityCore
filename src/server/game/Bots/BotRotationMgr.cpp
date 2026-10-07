@@ -567,6 +567,12 @@ namespace
         text = ToLower(text.substr(begin, end - begin + 1));
     }
 
+    // Roadmap item 344: the pointer-selection scans whose bodies live further down (they need the
+    // grid searcher's `EnemyCountCheck`), reached from the DSL evaluator's gate bodies above them.
+    Unit* FindCastingEnemyHealer(Player* bot, float range);
+    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range);
+    Player* FindDeadMember(Player* bot, uint32 mapId, bool priority);
+
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -692,7 +698,7 @@ namespace BotRotationDsl
         { "victim_max_hp",           G_VictimMaxHp,          false },
         { "target_dispellable",      G_TargetDispellable,    false },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
-        { "kick_target",             G_KickTarget,           false },
+        { "kick_target",             G_KickTarget,           false, 1 },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
         { "group_tank",              G_GroupTank,            false },
         { "group_members",           G_GroupMembers,         false },
@@ -705,7 +711,7 @@ namespace BotRotationDsl
         { "lowest_hp_on_map_guid",   G_LowestHpOnMapGuid,    false },
         { "dead_member",             G_DeadMember,           false },
         { "dead_member_priority",    G_DeadMemberPriority,   false },
-        { "dispel_candidate",        G_DispelCandidate,      false },
+        { "dispel_candidate",        G_DispelCandidate,      false, 1 },
         { "lowest_mana_caster",      G_LowestManaCaster,     false },
         { "in_battleground",         G_InBattleground,       false },
         { "in_arena",                G_InArena,              false },
@@ -1710,14 +1716,15 @@ namespace BotRotationDsl
             return attackers.front();
         }
 
-        /// The `lowest_hp_on_map(...)` selection with its optional trailing arguments
-        /// (`(map_id, role, range)`; the map id is accepted and ignored - the scan is always on the
-        /// bot's own map). Reuses the `TargetSource` scan `TargetKind::LowestAlly` resolves through.
+        /// The `lowest_hp_on_map(...)` selection with its leading arguments (`(map_id, role,
+        /// range)`): the map id (0 = any) filters the member, as does the role (0 = any). Reuses the
+        /// `TargetSource` scan `TargetKind::LowestAlly` resolves through.
         Unit* LowestHpOnMapUnit(Expr const& node, Context& ctx, Element const* element)
         {
+            uint32 const mapId = node.Args.empty() ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element));
             uint8 const role = node.Args.size() > 1 ? uint8(EvalNumber(*node.Args[1], ctx, element)) : 0;
             float const range = node.Args.size() > 2 ? float(EvalNumber(*node.Args[2], ctx, element)) : BOT_DSL_ALLY_RANGE;
-            return ctx.Source.LowestHpOnMapFiltered(ctx.Bot, role, range);
+            return ctx.Source.LowestHpOnMapFiltered(ctx.Bot, role, range, mapId);
         }
 
         /// `PickHamstringTarget`: the flag-carrier peel in a battleground, else `victim_info` - the
@@ -1952,12 +1959,13 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     uint32 const aura = uint32(EvalNumber(*node.Args[0], ctx, element));
-                    std::vector<Element> units;
-                    ctx.Source.CollectSet(bot, victim, Set::AliveNearbyEnemies, units);
-                    for (Element const& candidate : units)
-                        if (candidate.Unit && !candidate.Unit->HasAura(aura))
-                            return Value::Unit_(candidate.Unit);
-                    return Value::Unit_(nullptr);
+                    // Roadmap item 344: read the search radius the rung carries. It used to be the
+                    // fixed `AOE_COUNT_RANGE` set through `Set::AliveNearbyEnemies`, so an
+                    // off-target DoT rung could never pick a hostile past 10 yards; the family's own
+                    // `enemy_without_my_aura(id, range)` searches at its radius.
+                    float const range = node.Args.size() > 1
+                        ? float(EvalNumber(*node.Args[1], ctx, element)) : AOE_COUNT_RANGE;
+                    return Value::Unit_(FindEnemyWithoutAura(bot, aura, range));
                 }
                 case G_Victim:
                 case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
@@ -1965,8 +1973,28 @@ namespace BotRotationDsl
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
                 case G_TargetDispellable:   return Value::Num(victim && HasDispellableDebuff(victim) ? 1 : 0);
                 case G_InterruptibleCaster: return Value::Unit_(ctx.UnitFor(TargetKind::Interruptible));
-                case G_KickTarget:          return Value::Unit_(ctx.UnitFor(TargetKind::Kick));
-                case G_UntauntedEnemy:      return Value::Unit_(ctx.UnitFor(TargetKind::Untaunted));
+                case G_KickTarget:
+                {
+                    // Voidspark's `kick_target(pvp, range)`: with the pvp flag, the nearest enemy
+                    // player who can fill the healer role and is casting something interruptible
+                    // (roadmap item 344, answer 1); outside pvp - and when that scan finds no one -
+                    // the engine's own victim-while-interruptible pick, so PvE kicks are unchanged.
+                    bool const inPvp = !node.Args.empty() && EvalNumber(*node.Args[0], ctx, element) != 0;
+                    float const range = node.Args.size() > 1
+                        ? float(EvalNumber(*node.Args[1], ctx, element)) : BOT_DSL_ENEMY_RANGE;
+                    if (inPvp)
+                        if (Unit* const healer = FindCastingEnemyHealer(bot, range))
+                            return Value::Unit_(healer);
+                    return Value::Unit_(ctx.UnitFor(TargetKind::Kick));
+                }
+                case G_UntauntedEnemy:
+                {
+                    // Voidspark's `untaunted_enemy(range)`: the peel pick inside the rung's radius
+                    // (roadmap item 344, answer 2 - the family's own default is 30 yards).
+                    float const range = node.Args.empty()
+                        ? BOT_DSL_ENEMY_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
+                    return Value::Unit_(ctx.Source.PeelTargetFiltered(bot, range));
+                }
                 case G_GroupTank:           return Value::Unit_(ctx.UnitFor(TargetKind::GroupTank));
                 case G_GroupMembers:
                 {
@@ -2010,8 +2038,25 @@ namespace BotRotationDsl
                     return Value::Num(ally ? int64(ally->GetGUID().GetRawValue(0)) : 0);
                 }
                 case G_DeadMember:
-                case G_DeadMemberPriority:  return Value::Unit_(ctx.UnitFor(TargetKind::DeadMember));
-                case G_DispelCandidate:     return Value::Unit_(ctx.UnitFor(TargetKind::DispelCandidate));
+                case G_DeadMemberPriority:
+                {
+                    // Voidspark's `dead_member(map_id)` / `dead_member_priority(map_id)` (roadmap
+                    // item 344, answer 5): the map id filters the corpses (0 = any) and the priority
+                    // form orders the pick tank -> healer -> the rest.
+                    uint32 const mapId = node.Args.empty()
+                        ? 0 : uint32(EvalNumber(*node.Args[0], ctx, element));
+                    return Value::Unit_(FindDeadMember(bot, mapId, gate == G_DeadMemberPriority));
+                }
+                case G_DispelCandidate:
+                {
+                    // Voidspark's `dispel_candidate(type)` (roadmap item 344, answer 4): the
+                    // argument is the core `DispelType` the rung wants; the bare call keeps the
+                    // any-dispellable-debuff scan Detox's 3-type picker target needs.
+                    if (node.Args.empty())
+                        return Value::Unit_(ctx.UnitFor(TargetKind::DispelCandidate));
+                    DispelType const type = DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)));
+                    return Value::Unit_(FindDispelTarget(bot, { type }));
+                }
                 case G_LowestManaCaster:    return Value::Unit_(ctx.UnitFor(TargetKind::LowestManaAlly));
                 case G_InBattleground:      return Value::Num(bot->InBattleground() ? 1 : 0);
                 case G_InArena:             return Value::Num(bot->InArena() ? 1 : 0);
@@ -3655,12 +3700,13 @@ SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Pro
     return nullptr;
 }
 
-Unit* BotRotationMgr::ResolvePeelTarget(Player* bot) const
+Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
 {
     // Voidspark's `untaunted_enemy()`: an enemy that is on a party member and
     // that this bot neither holds by threat nor is the victim of. The interval
     // order is its own - a mob on the healer is the one to take first, then the
-    // other members', then whatever is on the bot.
+    // other members', then whatever is on the bot - and every candidate must be
+    // inside the rung's radius (roadmap item 344, answer 2).
     Group* const group = bot->GetGroup();
     if (!group)
         return nullptr;
@@ -3682,6 +3728,8 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot) const
             if (attacker == bot->GetVictim() || attacker->GetVictim() == bot)
                 continue;
             if (!bot->IsValidAttackTarget(attacker))
+                continue;
+            if (!bot->IsWithinDistInMap(attacker, range))
                 continue;
             if (!ThreatManager::CanHaveThreatList(attacker) || attacker->GetThreatManager().GetThreat(bot) > 0.0f)
                 continue;
@@ -3710,6 +3758,13 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot) const
     consider(bot, false);
 
     return best.Target;
+}
+
+// Roadmap item 344: the `TargetSource` seam for `untaunted_enemy(range)`, so the gate body reaches
+// the same peel scan `TargetKind::Untaunted` resolves through.
+Unit* BotRotationMgr::PeelTargetFiltered(Player* bot, float range) const
+{
+    return ResolvePeelTarget(bot, range);
 }
 
 bool BotRotationMgr::IsHealInFlightOn(Player* bot, Unit* target) const
@@ -4410,6 +4465,86 @@ namespace
         return count;
     }
 
+    // Roadmap item 344, answer 3: a real hostile search at the rung's own radius, the first
+    // attackable unit (grid order, as the old fixed-radius set walk) that is not already carrying
+    // \a aura. The id filter is the family's `enemy_without_my_aura(id, range)`.
+    Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range)
+    {
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, range };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, range);
+
+        for (Unit* unit : units)
+            if (bot->IsValidAttackTarget(unit) && !unit->HasAura(aura))
+                return unit;
+        return nullptr;
+    }
+
+    // Roadmap item 344, answer 1: the nearest ENEMY player who can fill the healer role
+    // (`IsPartyHealer` answers for any player, its class/LFG-role/spec chain deciding) and is
+    // casting something interruptible, inside \a range. The `kick_target` pvp pick.
+    Unit* FindCastingEnemyHealer(Player* bot, float range)
+    {
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, range };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, range);
+
+        Unit* best = nullptr;
+        float bestDistance = 0.0f;
+        for (Unit* unit : units)
+        {
+            Player* const player = unit->ToPlayer();
+            if (!player || !player->IsAlive() || !bot->IsValidAttackTarget(player))
+                continue;
+            if (!sBotRotationMgr->IsPartyHealer(player) || !IsCastingInterruptible(player, bot))
+                continue;
+
+            float const distance = bot->GetDistance(player);
+            if (!best || distance < bestDistance)
+            {
+                best = player;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    // Roadmap item 344, answer 5: the party's dead in the bot's resurrect reach, filtered by
+    // \a mapId (0 = any); \a priority orders the pick tank -> healer -> the rest (the family's own
+    // `dead_member_priority`).
+    Player* FindDeadMember(Player* bot, uint32 mapId, bool priority)
+    {
+        Group* const group = bot->GetGroup();
+        if (!group)
+            return nullptr;
+
+        Player* first = nullptr;
+        Player* firstTank = nullptr;
+        Player* firstHealer = nullptr;
+        for (GroupReference const& reference : group->GetMembers())
+        {
+            Player* const member = reference.GetSource();
+            if (!member || member == bot || member->IsAlive() || member->GetMap() != bot->GetMap())
+                continue;
+            if (!bot->IsWithinDistInMap(member, BOT_RESURRECT_RANGE))
+                continue;
+            if (mapId != 0 && member->GetMapId() != mapId)
+                continue;
+            if (!first)
+                first = member;
+            if (!firstTank && sBotLfgMgr->IsPartyTank(member))
+                firstTank = member;
+            if (!firstHealer && sBotRotationMgr->IsPartyHealer(member))
+                firstHealer = member;
+        }
+
+        if (!priority)
+            return first;
+        return firstTank ? firstTank : (firstHealer ? firstHealer : first);
+    }
+
     Unit* FindNearbyAttacker(Player* bot)
     {
         Unit* best = nullptr;
@@ -4480,7 +4615,7 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
         case BotRotationDsl::TargetKind::CurrentTarget:
             return victim && victim->IsAlive() ? victim : nullptr;
         case BotRotationDsl::TargetKind::Untaunted:
-            return ResolvePeelTarget(bot);
+            return ResolvePeelTarget(bot, BOT_DSL_ENEMY_RANGE);
         case BotRotationDsl::TargetKind::Interruptible:
         case BotRotationDsl::TargetKind::Kick:
             return victim && victim->IsAlive() && IsCastingInterruptible(victim, bot) ? victim : nullptr;
@@ -4507,8 +4642,8 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
         }
         case BotRotationDsl::TargetKind::LowestAlly:
             // Voidspark's `lowest_hp_on_map(...)`: the role/range-filtered scan below, with the
-            // engine's own defaults (`role` 0 = any, the family's 45-yard reach).
-            return LowestHpOnMapFiltered(bot, 0, BOT_DSL_ALLY_RANGE);
+            // engine's own defaults (`map_id` 0 = any, `role` 0 = any, the family's 45-yard reach).
+            return LowestHpOnMapFiltered(bot, 0, BOT_DSL_ALLY_RANGE, 0);
         case BotRotationDsl::TargetKind::LowestManaAlly:
         {
             Group* const group = bot->GetGroup();
@@ -4564,22 +4699,6 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
             Unit* const target = !guid.IsEmpty() ? ObjectAccessor::GetUnit(*bot, guid) : nullptr;
             return target && target->IsAlive() && target->GetMap() == bot->GetMap() && bot->IsValidAttackTarget(target) ? target : nullptr;
         }
-        case BotRotationDsl::TargetKind::DeadMember:
-        {
-            Group* const group = bot->GetGroup();
-            if (!group)
-                return nullptr;
-
-            for (GroupReference const& reference : group->GetMembers())
-            {
-                Player* const member = reference.GetSource();
-                if (member && member != bot && !member->IsAlive() && member->GetMap() == bot->GetMap()
-                    && bot->IsWithinDistInMap(member, BOT_RESURRECT_RANGE))
-                    return member;
-            }
-
-            return nullptr;
-        }
         case BotRotationDsl::TargetKind::DispelCandidate:
         {
             Group* const group = bot->GetGroup();
@@ -4601,13 +4720,14 @@ Unit* BotRotationMgr::UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetK
     return nullptr;
 }
 
-Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range) const
+Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const
 {
     // Voidspark's `lowest_hp_on_map(map_id, role, range)`: the living member of the bot's party on
     // the bot's own map with the lowest health, inside \a range and in line of sight, optionally
-    // restricted to \a role (0 = any), never the bot itself and never a member at full health
-    // ("not actually hurt" - the ladder's own `lowest_hp_on_map_guid != self_guid` clause and the
-    // family's guard say the same). `role` follows the family's order: 1 tank, 2 healer, 3 damage.
+    // restricted to \a role (0 = any) and to \a mapId (0 = any - the emitted argument is the bot's
+    // own map id, so this is behaviour-preserving), never the bot itself and never a member at full
+    // health ("not actually hurt" - the ladder's own `lowest_hp_on_map_guid != self_guid` clause and
+    // the family's guard say the same). `role` follows the family's order: 1 tank, 2 healer, 3 damage.
     Group* const group = bot->GetGroup();
     if (!group)
         return nullptr;
@@ -4618,6 +4738,8 @@ Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range
     {
         Player* const member = reference.GetSource();
         if (!member || member == bot || !member->IsAlive() || member->GetMap() != bot->GetMap())
+            continue;
+        if (mapId != 0 && member->GetMapId() != mapId)
             continue;
         if (!bot->IsWithinDistInMap(member, range) || !bot->IsWithinLOSInMap(member))
             continue;
