@@ -18,6 +18,7 @@
 #include "ArchaeologyMgr.h"
 #include "GameObject.h"
 #include "GameObjectAI.h"
+#include "Loot.h"
 #include "LootMgr.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -46,8 +47,18 @@ struct go_archaeology_find : public GameObjectAI
         if (state != GO_JUST_DEACTIVATED)
             return;
 
-        if (Player* owner = ObjectAccessor::GetPlayer(*me, me->GetOwnerGUID()))
+        Player* owner = ObjectAccessor::GetPlayer(*me, me->GetOwnerGUID());
+        if (!owner)
+            return;
+
+        // GO_JUST_DEACTIVATED is not a loot-only signal: GameObject.cpp also sets it when a summoned
+        // GO expires (the 2-minute find) or is removed. Only a real loot leaves the find's own loot
+        // object behind and emptied; a despawn/expiry has none (or a non-empty one). Reward only the
+        // real loot and let the owner release the token + swap a completed site on the others.
+        if (Loot* loot = me->GetLootForPlayer(owner); loot && loot->isLooted())
             owner->OnArchaeologyFindLooted(me);
+        else
+            owner->OnArchaeologyFindExpired(me);
     }
 };
 
