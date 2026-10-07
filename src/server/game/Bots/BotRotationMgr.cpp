@@ -665,7 +665,7 @@ namespace BotRotationDsl
         { "self_hp_pct",             G_SelfHpPct,            false },
         { "is_moving",               G_IsMoving,             false },
         { "has_pet",                 G_HasPet,               false },
-        { "self_dispellable",        G_SelfDispellable,      false },
+        { "self_dispellable",        G_SelfDispellable,      false, 1 },
         { "map_id",                  G_MapId,                false },
         { "aoe_preference",          G_AoePreference,        false },
         { "role",                    G_ElemRole,             true  },
@@ -696,7 +696,7 @@ namespace BotRotationDsl
         { "victim_info",             G_VictimInfo,           false },
         { "victim_hp",               G_VictimHp,             false },
         { "victim_max_hp",           G_VictimMaxHp,          false },
-        { "target_dispellable",      G_TargetDispellable,    false },
+        { "target_dispellable",      G_TargetDispellable,    false, 1 },
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
@@ -1809,7 +1809,7 @@ namespace BotRotationDsl
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
-                case G_SelfDispellable:     return Value::Num(HasDispellableDebuff(bot) ? 1 : 0);
+                case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
                 case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", false) ? 1 : 0);
                 // `role` as an element field: with no element the name answers the bot's own
@@ -1971,7 +1971,7 @@ namespace BotRotationDsl
                 case G_VictimInfo:          return Value::Unit_(ctx.UnitFor(TargetKind::Victim));
                 case G_VictimHp:            return Value::Num(victim ? int64(victim->GetHealth()) : 0);
                 case G_VictimMaxHp:         return Value::Num(victim ? int64(victim->GetMaxHealth()) : 0);
-                case G_TargetDispellable:   return Value::Num(victim && HasDispellableDebuff(victim) ? 1 : 0);
+                case G_TargetDispellable:   return Value::Num(node.Args.empty() ? 0 : (victim && HasDebuffOfType(victim, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_InterruptibleCaster: return Value::Unit_(ctx.UnitFor(TargetKind::Interruptible));
                 case G_KickTarget:
                 {
