@@ -1436,15 +1436,28 @@ void LoadLootTemplates_Spell()
         if (!spellInfo->IsLootCrafting())
             return;
 
-        if (!lootIdSet.contains(spellInfo->Id))
+        // A loot-crafting spell's table is keyed by its spell id (legacy
+        // SPELL_EFFECT_CREATE_RANDOM_ITEM data) or, for SPELL_EFFECT_CREATE_LOOT, by the
+        // effect's MiscValue (e.g. archaeology solve spells share one loot table per project
+        // family).
+        bool hasLootEntry = lootIdSet.contains(spellInfo->Id);
+        if (hasLootEntry)
+            lootIdSetUsed.insert(spellInfo->Id);
+
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.Effect == SPELL_EFFECT_CREATE_LOOT && effect.MiscValue && lootIdSet.contains(uint32(effect.MiscValue)))
+            {
+                hasLootEntry = true;
+                lootIdSetUsed.insert(uint32(effect.MiscValue));
+            }
+
+        if (!hasLootEntry)
         {
             // not report about not trainable spells (optionally supported by DB)
             // ignore 61756 (Northrend Inscription Research (FAST QA VERSION) for example
             if (!spellInfo->HasAttribute(SPELL_ATTR0_NOT_SHAPESHIFTED) || spellInfo->HasAttribute(SPELL_ATTR0_IS_TRADESKILL))
                 LootTemplates_Spell.ReportNonExistingId(spellInfo->Id, "Spell", spellInfo->Id);
         }
-        else
-            lootIdSetUsed.insert(spellInfo->Id);
     });
 
     for (uint32 lootId : lootIdSetUsed)
