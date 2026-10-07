@@ -124,6 +124,20 @@ class TC_GAME_API ArchaeologyMgr
         // or nullptr if none. Called only for the archaeology solve spells the script is bound to.
         ResearchProjectEntry const* GetProjectBySpellId(uint32 spellId) const;
 
+        // The Survey spell (`spell_archaeology_survey` in `spell_script_names`), cast by the client's
+        // archaeology profession button.
+        static constexpr uint32 ARCHAEOLOGY_SURVEY_SPELL = 80451;
+
+        // True for the spells the archaeology UI itself casts: Survey, and one solve spell per
+        // ResearchProject.db2 entry. The player never learns them and no data path grants them (retail
+        // grants them through the profession journal, which this fork's data does not carry), so the
+        // known-spell check in Player::CanRequestSpellCast has to exempt them - otherwise every
+        // Survey/Solve cast is refused silently (SPELL_FAILED_DONT_REPORT) before any script runs.
+        // The profession is the client's own licence for these casts: the archaeology pane appears (and
+        // with it the buttons that cast them) only once the player has learned SKILL_ARCHAEOLOGY, so the
+        // server keys the exemption on the same thing.
+        bool IsArchaeologyClientSpell(uint32 spellId) const;
+
         // Build the immutable resource plan represented by a research-project cast. Every accepted
         // quantity and compatibility rule comes from the cast and the loaded Research/item/currency
         // DB2 rows; player ownership is checked separately immediately before consumption.

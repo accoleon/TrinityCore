@@ -419,6 +419,16 @@ ResearchProjectEntry const* ArchaeologyMgr::GetProjectBySpellId(uint32 spellId) 
     return nullptr;
 }
 
+bool ArchaeologyMgr::IsArchaeologyClientSpell(uint32 spellId) const
+{
+    if (spellId == ARCHAEOLOGY_SURVEY_SPELL)
+        return true;
+
+    // The client casts the project's own SpellID to solve it; the same DB2 lookup the solve script
+    // uses decides whether this is one of them.
+    return GetProjectBySpellId(spellId) != nullptr;
+}
+
 std::optional<ArchaeologySolvePlan> ArchaeologyMgr::BuildSolvePlan(
     uint32 spellId, std::vector<WorldPackets::Spells::SpellWeight> const& weights) const
 {
