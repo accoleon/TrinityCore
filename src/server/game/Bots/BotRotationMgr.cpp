@@ -630,6 +630,7 @@ namespace BotRotationDsl
         G_LowestFriendGuid, G_LowestFriendValid, G_LowestFriendHpPct,
         G_CcTarget, G_DispelTarget, G_DispelCurse, G_DispelCursePoison, G_DispelDiseasePoison,
         G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
+        G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
@@ -712,6 +713,7 @@ namespace BotRotationDsl
         { "dead_member",             G_DeadMember,           false },
         { "dead_member_priority",    G_DeadMemberPriority,   false },
         { "dispel_candidate",        G_DispelCandidate,      false, 1 },
+        { "dispel_disease_poison_magic", G_DispelDiseasePoisonMagic, false },
         { "lowest_mana_caster",      G_LowestManaCaster,     false },
         { "in_battleground",         G_InBattleground,       false },
         { "in_arena",                G_InArena,              false },
@@ -886,6 +888,7 @@ namespace BotRotationDsl
         { "dead_member",             TargetKind::PointerGate },
         { "dead_member_priority",    TargetKind::PointerGate },
         { "dispel_candidate",        TargetKind::PointerGate },
+        { "dispel_disease_poison_magic", TargetKind::PointerGate },
         { "lowest_mana_caster",      TargetKind::PointerGate },
         { "enemy_without_my_aura",   TargetKind::PointerGate },
         { "cc_target",               TargetKind::PointerGate },
@@ -2357,6 +2360,7 @@ namespace BotRotationDsl
                 case G_DispelCurse:         return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE }));
                 case G_DispelCursePoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_CURSE, DISPEL_POISON }));
                 case G_DispelDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON }));
+                case G_DispelDiseasePoisonMagic: return Value::Unit_(FindDispelTarget(bot, { DISPEL_DISEASE, DISPEL_POISON, DISPEL_MAGIC }));
                 case G_DispelMagicCurse:    return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_CURSE }));
                 case G_DispelMagicDiseasePoison: return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_DISEASE, DISPEL_POISON }));
                 case G_DispelMagicPoison:   return Value::Unit_(FindDispelTarget(bot, { DISPEL_MAGIC, DISPEL_POISON }));
