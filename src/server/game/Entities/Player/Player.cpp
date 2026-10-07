@@ -28089,7 +28089,9 @@ void Player::HandleArchaeologySurvey()
             if (pendingFind->isSpawned())
                 return;
 
+        uint32 const expiredSiteId = _pendingArchaeologyFind->ResearchSiteId;
         _pendingArchaeologyFind.reset();
+        _TrySwapCompletedResearchSite(expiredSiteId);
     }
 
     uint32 const mapId = GetMapId();
@@ -28222,10 +28224,12 @@ void Player::HandleArchaeologySurvey()
     survey.SuccessfulFind = found;
     SendDirectMessage(survey.Write());
 
-    // Exhaust and replace once every find is collected (retail single-slot replacement).
+    // Exhaust with a single-slot replacement once every find is collected (retail). The swap is
+    // deferred: the find just placed at the player's feet is still pending, and ReplaceResearchSite
+    // would despawn it unlooted. _TrySwapCompletedResearchSite runs once that find is gone.
     if (found && progress >= info->FindCount)
     {
-        ReplaceResearchSite(siteIndex, mapId);
+        _archaeologySitePendingSwap = siteId;
         UpdateCriteria(CriteriaType::ExhaustAnyResearchSite);
     }
 }
@@ -28247,6 +28251,7 @@ void Player::OnArchaeologyFindLooted(GameObject* find)
         return;
 
     uint32 const branchId = _pendingArchaeologyFind->ResearchBranchId;
+    uint32 const researchSiteId = _pendingArchaeologyFind->ResearchSiteId;
     _pendingArchaeologyFind.reset();
 
     // PROVISIONAL-FROM-FORK (evry/master-track/archaeology 24a970f7c7): the first successful
@@ -28257,6 +28262,44 @@ void Player::OnArchaeologyFindLooted(GameObject* find)
     // The normal chest loot path has already granted the branch currency (+ optional provisional
     // keystone). Surface the branch's current project immediately; login remains the disconnect fallback.
     EnsureResearchProject(branchId);
+
+    // The find that completed this site is consumed; its deferred site swap may now run.
+    _TrySwapCompletedResearchSite(researchSiteId);
+}
+
+void Player::OnArchaeologyFindExpired(GameObject* find)
+{
+    // The pending find is gone without a loot: the 2-minute ARCHAEOLOGY_FIND_DURATION expiry or an
+    // explicit despawn/removal. GameObject.cpp sets GO_JUST_DEACTIVATED on those paths too, so the
+    // loot hook cannot tell them from a real loot - release the token and let a site the find
+    // completed swap, but grant nothing (no skill-up, no project).
+    if (!_pendingArchaeologyFind || _pendingArchaeologyFind->GameObjectGuid != find->GetGUID())
+        return;
+
+    uint32 const researchSiteId = _pendingArchaeologyFind->ResearchSiteId;
+    _pendingArchaeologyFind.reset();
+    _TrySwapCompletedResearchSite(researchSiteId);
+}
+
+void Player::_TrySwapCompletedResearchSite(uint32 researchSiteId)
+{
+    // HandleArchaeologySurvey records a site here instead of swapping it the moment its last find is
+    // revealed; the swap runs only once that find is really finished with (looted or expired), so
+    // the find left at the player's feet is never despawned unlooted.
+    if (!_archaeologySitePendingSwap || *_archaeologySitePendingSwap != researchSiteId)
+        return;
+
+    _archaeologySitePendingSwap.reset();
+
+    uint32 const siteCount = m_activePlayerData->ResearchSites[0].size();
+    for (uint32 i = 0; i < siteCount; ++i)
+    {
+        if (m_activePlayerData->ResearchSites[0][i] == researchSiteId)
+        {
+            ReplaceResearchSite(i, GetMapId());
+            return;
+        }
+    }
 }
 
 bool Player::_EnsureResearchSiteFindLocation(uint32 researchSiteId, float& x, float& y)
@@ -28297,7 +28340,9 @@ void Player::_UpdateArchaeologySurveyIndicator()
                 }
             }
 
+            uint32 const expiredSiteId = _pendingArchaeologyFind->ResearchSiteId;
             _pendingArchaeologyFind.reset();
+            _TrySwapCompletedResearchSite(expiredSiteId);
         }
 
         uint32 const mapId = GetMapId();

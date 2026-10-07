@@ -2518,6 +2518,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CanUseArchaeologyFind(GameObject const* find) const;
         void OnArchaeologyFindLooted(GameObject* find);
 
+        // Archaeology find GameObject callback for an unlooted end: the 2-minute expiry or a
+        // despawn/removal. Releases the pending-find token and lets a site the find completed swap;
+        // grants nothing (only OnArchaeologyFindLooted rewards a real loot).
+        void OnArchaeologyFindExpired(GameObject* find);
+
         // Archaeology: swap one active dig-site slot for a fresh surveyable site on the same continent
         // (progress reset), used when a site is exhausted or found already complete.
         void ReplaceResearchSite(uint32 siteIndex, uint32 mapId);
@@ -3258,6 +3263,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void _LoadResearchSites(PreparedQueryResult result);
         bool _EnsureResearchSiteFindLocation(uint32 researchSiteId, float& x, float& y);
         void _UpdateArchaeologySurveyIndicator();
+        void _TrySwapCompletedResearchSite(uint32 researchSiteId);
         void _LoadResearchProjects(PreparedQueryResult result);
         void _LoadResearchHistory(PreparedQueryResult result);
         void RecordCompletedProject(uint32 projectId);
@@ -3538,6 +3544,9 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
             uint32 ResearchBranchId = 0;
         };
         Optional<PendingArchaeologyFind> _pendingArchaeologyFind;
+        // A completed dig site whose last find is still pending: it is swapped only once that find is
+        // gone (looted or expired), so the find is never despawned unlooted.
+        Optional<uint32> _archaeologySitePendingSwap;
         std::unordered_map<uint32 /*researchSiteId*/, std::pair<float, float>> _researchSiteFindLocations;
 
         uint32 _activeCheats;
