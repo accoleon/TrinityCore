@@ -111,6 +111,29 @@ private:
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssist(Player* anchor);
 
+    /// Roadmap item 324: the open-world half of the party assist, for a bot on
+    /// the `Leveling` goal grouped with a real player outdoors. Its one enemy is
+    /// the victim of the real player this bot follows (`ResolveFollowTarget`, a
+    /// per-bot anchor) - never its own find, never another member's - so a
+    /// follower never pulls. The target is kept in `_assistTarget` and the
+    /// engage itself is the shared tail (`AssistEngageTarget`), so the leash,
+    /// the wait-for-attack grace and the threat ceiling all apply unchanged.
+    /// @return true while it holds a target: the caller must not re-issue the
+    ///         follow then, because the chase owns the movement generator.
+    bool UpdatePartyAssistOpenWorld();
+
+    /// The engage the in-instance and the open-world assists share: apply the
+    /// threat ceiling (`AssistHoldsForThreat`), dismount if mounted, start the
+    /// attack and put the bot into combat with the enemy, face it, and take the
+    /// role's posture (`UpdateCombatPosture`). A faithful move out of
+    /// `UpdatePartyAssist` (roadmap item 324), so both callers behave the same.
+    /// @param target the enemy to engage
+    /// @param anchor the followed player, the threat ceiling's wait-for-attack
+    ///        reference
+    /// @return true while the bot is on the target; false when it must hold and
+    ///         the caller must re-issue the follow
+    bool AssistEngageTarget(Unit* target, Player* anchor);
+
     /// What `ResolvePartyAssistTarget` decided: the enemy, the member whose
     /// fight it is (the assist's log line names it, and it is the member the
     /// enemy was picked for), and why that enemy was picked.

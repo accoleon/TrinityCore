@@ -414,6 +414,13 @@ void BotAI::UpdateAI(uint32 diff)
     // behaves as a party member instead, whatever its goal is.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
+    // Roadmap item 324: the open-world party assist. Leveling bots only - the Questing half is its
+    // own roadmap item (the route owns its own target and its own walk, and pausing it is a
+    // `BotQuestMgr` hold this slice does not build). Read quietly: the key's comment block lives in
+    // `configs/bots.d/bots.conf`, a root-repo file a slice must not write (same reason as
+    // `Bot.Spacing.Unstack`).
+    bool const openWorldAssist = !inInstance && goal == BotGoal::Leveling
+        && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
     // In an instance the tank first claims an endangered party member's
     // attacker and taunts it. Rotation runs afterwards, so an ordinary damage
     // step cannot consume the global cooldown immediately before the taunt.
@@ -425,8 +432,12 @@ void BotAI::UpdateAI(uint32 diff)
         _instancePartyState = -1;
         // The assist is the in-instance party's behaviour: leaving the instance
         // (or losing the route hold) ends it, and it lets go of the enemy it was
-        // attacking rather than following it onto the world map.
-        StopPartyAssist();
+        // attacking rather than following it onto the world map. Roadmap item
+        // 324: while the open-world assist is armed it owns the assist state,
+        // so this teardown must not clear the pick it just made - it would
+        // re-log one pick per tick and never hold a fight.
+        if (!openWorldAssist)
+            StopPartyAssist();
 
         // Roadmap item 49: outside an instance this call is only the bot's own
         // exit from a run it was part of (the finder's teardown, a teleport out,
@@ -479,6 +490,13 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+
+    // Roadmap item 324: outside an instance the Leveling follower's strategy is
+    // the open-world assist - join the fight of the real player it follows, and
+    // only that. With the key off (or no real player grouped) the call returns
+    // false at once and this tick is exactly the follow it always was.
+    if (openWorldAssist && UpdatePartyAssistOpenWorld())
+        return;
 
     FollowPartyAnchor();
 }
@@ -1503,6 +1521,11 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         }
     }
 
+    return AssistEngageTarget(target, anchor);
+}
+
+bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
+{
     // Roadmap item 96 rank 2: the ceiling sits on top of the three-target rule -
     // the enemy stays picked (the assist must not re-decide it every tick), the
     // bot just does not swing at it while it is over the line. `false` here means
@@ -1556,6 +1579,50 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     UpdateCombatPosture(target, anchor);
 
     return true;
+}
+
+bool BotAI::UpdatePartyAssistOpenWorld()
+{
+    if (!me->IsAlive())
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    Group* const group = me->GetGroup();
+    if (!group || !HasPartyMate())
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    // The one target: the victim of the real player this bot follows (per-bot
+    // anchor). An all-bot outdoor group is inert: `IsRealPlayer` refuses every
+    // bot session, so a bot never assists another bot out here.
+    Player* const anchor = ResolveFollowTarget();
+    if (!anchor || !IsRealPlayer(anchor))
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    Unit* const wanted = anchor->GetVictim();
+    if (!IsAssistTargetInReach(wanted))
+    {
+        StopPartyAssist();
+        return false;
+    }
+
+    if (_assistTarget != wanted->GetGUID())
+    {
+        StopPartyAssist();
+        _assistTarget = wanted->GetGUID();
+        _assistTargetSinceMs = getMSTime();
+        TC_LOG_INFO("bots", "Bot '{}' assists '{}': attacking '{}' (entry {}) - the followed player's victim",
+            me->GetName(), anchor->GetName(), wanted->GetName(), wanted->GetEntry());
+    }
+
+    return AssistEngageTarget(wanted, anchor);
 }
 
 BotAI::CombatPosture BotAI::ResolveCombatPosture()
