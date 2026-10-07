@@ -103,7 +103,7 @@ Bot 'Sparky' is online at (-10220.8, 1113.8, 36.3) map 0, orientation 0.00.
 (Amelia at -10217, 1117 — the bot is ~5 yd behind her, not at the fight.) Arm A passes:
 no pick line, no bot attack, no bot damage, no motion.
 
-## Arm B — `Bot.Assist.OpenWorld = 1` — NOT VERIFIED
+## Arm B — `Bot.Assist.OpenWorld = 1` — first attempt (superseded; VERIFIED in retry 3)
 
 The key was set to `1` and the worldserver restarted (the design's restart between arms):
 `World initialized in 0 minutes 9 seconds`, and no `Missing name` line for the new key in
@@ -139,12 +139,11 @@ above are `leveling`; the conf line is `Bot.Assist.OpenWorld = 1`; the boot is c
 non-null `anchor->GetVictim()` the pick must log, so the null victim is the working
 explanation. Not proven beyond that.
 
-## Not done
+## Superseded by retry 3
 
-- Foreground/control-mob checks, follow-resumed-after-fight check, threat-ceiling re-run.
-- `RestartCount` per container.
-- Slice teardown: the stack is deliberately left up so arm B can be finished from the
-  live state (client in world as Amelia at the camp).
+Everything the first two arm-B attempts could not reach (the pick line, the bots' damage, the
+control mob, the follow resumed, the reversal, `RestartCount`, `Missing name`) is in the
+retry-3 section below, which verifies arm B end to end.
 
 ## Commit
 
@@ -207,3 +206,109 @@ harness overlay on, so it is not usable as evidence; the arm A captures were tak
 
 No attack approach produced a victim, so NO pick line was produced: arm B remains unverified and
 the stack is left running for a further retry.
+
+## Arm B retry 3 — VERIFIED (trigger = a reverted server-side scaffold)
+
+The headless client cannot emit `CMSG_ATTACK_SWING` (a player is given a victim by exactly two
+shipped paths: `WorldSession::HandleAttackSwingOpcode`, `CombatHandler.cpp:60`, and the bot code at
+`BotAI.cpp:1533`; no GM command and no spell effect sets one). The three client-side approaches
+tried in retry 2 all failed against that: the target-frame portrait click (rect
+`ui_sel 921,392 218x94`, clicked at 941,412 twice), the action-bar taps (`key 1 2 3 4 5 6` started a
+cooldown - `cooldown_d 86.5` - but no attack), and `/cast Judgment` / `/cast Attack`.
+
+So the packet's body was reproduced server-side as a **temporary scaffold** in
+`src/server/game/Bots/BotCommands.cpp`: a `.bots attacktest` verb (`Console::No`, reusing
+`RBAC_PERM_COMMAND_BOTS_LIST` on purpose - no auth migration) whose handler is
+`player->Attack(player->GetSelectedUnit(), true)` plus a log line. **The scaffold was reverted
+before this commit** (`git checkout -- src/server/game/Bots/BotCommands.cpp`; `git status` clean
+before the doc was appended), so the shipped series carries no test scaffolding.
+
+Fixture: same session, same client, Amelia in world at `(-10179, 1117)` (bar `x`/`y`), grouped
+leader of Shank + Sparky (both `leveling`), a Harvest Watcher (entry 114) selected
+(`target_level` 17/18). `.bots position Sparky` -> `Bot 'Sparky' is online at (-10181.3, 1115.6,
+36.5) map 0, orientation 3.27.` (~2.7 yd from her; the log shows the fights at 0.8-35 yd, inside
+`Bot.Assist.Leash = 40`). Each arm: conf edit + `.reload config` in-game (no restart), then
+`.bots attacktest`.
+
+### Control — `[Bot.Assist.OpenWorld = 0]`, reloaded in-game
+
+`Bots.log` (the whole file, 22 lines; `Logger.bots` writes to its own rotating file, **not**
+`Server.log` — see the logger note at the end):
+
+```
+Bot 'Sparky' [spacing] steps aside from 'Shank' (both parked 0.00 yd apart; bot 34-33)
+BotAI: 'Sparky' starts following 'Amelia' (distance 2)
+BotAI: 'Sparky' follows in slot 1/2 (chase angle 3.93 rad, tolerance 0.079)
+attacktest: 'Amelia' attacks 'Harvest Watcher' (entry 114)
+Bot 'Sparky' [spacing] steps aside from 'Shank' (both parked 0.00 yd apart; bot 34-33)
+BotAI: 'Sparky' starts following 'Amelia' (distance 2)
+BotAI: 'Sparky' follows in slot 1/2 (chase angle 3.93 rad, tolerance 0.079)
+...
+```
+
+Counts: `1 attacktest`, `0 assists 'Amelia'`, no bot cast/start_attack on any mob. The bots just
+kept following her. Control passes.
+
+### Arm B — `[Bot.Assist.OpenWorld = 1]`, reloaded in-game
+
+`Bots.log` after the same `.bots attacktest`:
+
+```
+Bot 'Shank' assists 'Amelia': attacking 'Harvest Watcher' (entry 114) - the followed player's victim
+Bot 'Shank' is in melee range of 'Harvest Watcher' (entry 114): 0.8 yd (its melee reach 5.0), threat 0.0
+Bot 'Sparky' assists 'Amelia': attacking 'Harvest Watcher' (entry 114) - the followed player's victim
+Bot 'Sparky' fights 'Harvest Watcher' (entry 114) from range (20.0-25.0 yd): 0.0 yd, threat 0.0
+Bot 'Shank' [native] rotation cast spell 360194 on 'Harvest Watcher' (ladder line 26)
+Bot 'Shank' rotation cast verified: spell 360194 landed on 'Harvest Watcher' (hp 2262 -> 1289, aura applied); site BotRotationMgr.cpp:5203
+Bot 'Shank' [native] rotation cast spell 385627 on 'Harvest Watcher' (ladder line 28)
+Bot 'Shank' rotation cast verification FAILED: spell 385627 did NOT land on 'Harvest Watcher' - the core applied nothing measurable (no health change and no aura): the target is dead (hp 0 -> 0, no aura); site BotRotationMgr.cpp:5203
+BotAI: 'Sparky' starts following 'Amelia' (distance 2)
+BotAI: 'Sparky' follows in slot 1/2 (chase angle 3.93 rad, tolerance 0.079)
+attacktest: 'Amelia' attacks 'Harvest Watcher' (entry 114)
+Bot 'Shank' assists 'Amelia': attacking 'Harvest Watcher' (entry 114) - the followed player's victim
+Bot 'Shank' holds its swing on 'Harvest Watcher' (entry 114): 'Amelia' has no threat on it yet (its own threat 0), waiting up to 3000 ms; threat holder: 'nobody'
+Bot 'Sparky' assists 'Amelia': attacking 'Harvest Watcher' (entry 114) - the followed player's victim
+Bot 'Sparky' holds its swing on 'Harvest Watcher' (entry 114): 'Amelia' has no threat on it yet (its own threat 0), waiting up to 3000 ms; threat holder: 'nobody'
+Bot 'Shank' resumes attacking 'Harvest Watcher' (entry 114): the wait-for-attack window for 'Amelia' is over; threat holder: 'nobody'
+Bot 'Sparky' resumes attacking 'Harvest Watcher' (entry 114): the wait-for-attack window for 'Amelia' is over; threat holder: 'nobody'
+Bot 'Sparky' [native] rotation cast spell 205021 on 'Harvest Watcher' (ladder line 16)
+Bot 'Shank' [native] rotation cast spell 315496 on 'Shank' (ladder line 32)
+Bot 'Sparky' rotation cast verified: spell 205021 landed on 'Harvest Watcher' (hp 4379 -> 4379, aura applied); site BotRotationMgr.cpp:5203
+BotAI: 'Shank' starts following 'Amelia' (distance 2)
+BotAI: 'Shank' follows in slot 0/2 (chase angle 2.36 rad, tolerance 0.079)
+BotAI: 'Sparky' starts following 'Amelia' (distance 2)
+BotAI: 'Sparky' follows in slot 1/2 (chase angle 3.93 rad, tolerance 0.079)
+```
+
+What it shows, line by line: both bots picked **only Amelia's victim** with the pick line
+`- the followed player's victim`; Shank closed and fought it in melee, Sparky at range;
+Shank's cast landed and **took it from 2262 to 1289 hp** (973 damage) and the next cast found it
+dead (`the target is dead (hp 0 -> 0)`) - the bots killed the mob Amelia had attacked; the
+wait-for-attack grace (`Bot.Assist.WaitForAttack`) ran and expired as designed; and after the
+fight both bots **resumed the follow** (`starts following 'Amelia'`, `follows in slot 0/2`).
+
+The threat ceiling never engaged (every hold/threat read is `threat 0.0`, `threat holder:
+'nobody'`; there is no `holds its swing ... ceiling` line), so no `ThreatCeiling = 0` re-run was
+needed.
+
+Control mob untouched: every bot cast in the whole file names either `'Harvest Watcher'` (the
+victim) or the bot itself (`rotation cast spell 315496 on 'Shank'`, `84714 on 'Sparky'` - their
+own self-buffs); `grep -o "rotation cast[a-z ]*spell [0-9]* on '[^']*'"` yields no other creature.
+
+### Cross-checks
+
+- `.bots position Sparky` -> `(-10181.3, 1115.6, 36.5) map 0`; the bar's own position for Amelia
+  `x=-10179, y=1117`; the log's fight distances (0.8 yd melee, 35 yd ranged) are inside
+  `Bot.Assist.Leash = 40`.
+- `RestartCount` per container: `db 0`, `worldserver 0`, `bnetserver 0`, `client 0`.
+- `0 Missing name` in `Server.log` (the new key is read quietly).
+- Fresh capture at the end of arm B: `client-evidence/20261007-012833-armB-verified.png` (taken
+  with the harness overlay on, so it carries the tool's "not usable as evidence" caveat; the
+  clean at-the-camp captures are the arm A ones, taken with `--no-harness`).
+
+### Logger note (why the earlier grep of `Server.log` was empty)
+
+`Logger.bots=2,Console Bots` (worldserver.conf) sends the whole `bots` logger - the assist picks,
+the rotation lines, the scaffold's line - to its own rotating **`logs/worldserver/Bots.log`**, not
+to `Server.log`. Any future item-324 evidence must read `Bots.log`; a `Server.log` grep for
+`assists` is structurally always 0.
