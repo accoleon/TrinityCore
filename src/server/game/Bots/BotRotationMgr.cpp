@@ -124,6 +124,17 @@ namespace
     // Cap on the records kept per bot, exactly like the pending-cast queue's.
     constexpr size_t BOT_CAST_MISS_QUEUE_MAX = 16;
 
+    // Roadmap item 352 - the interrupt timing/pacing band (the family's
+    // `interruptible_caster()`): skip a cast about to finish (the kick would land
+    // after it) and one that has barely started (a human reads the cast bar
+    // first). The per-bot jitter decorrelates a group's kicks so they stagger
+    // across the cast instead of all firing on the first tick. The rank schedule
+    // the family layers on top of this is not here: our engine has no rank source
+    // (roadmap item 355), so this is the plan-less default.
+    constexpr int64 BOT_INTERRUPT_MIN_REMAINING_MS = 350;
+    constexpr int64 BOT_INTERRUPT_MAX_REMAINING_MS = 1200;
+    constexpr uint64 BOT_INTERRUPT_JITTER_SPAN_MS = 800;
+
     // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
     // rotation cast actually hits; anything else prints numerically, which is still the core's
@@ -320,8 +331,15 @@ namespace
     // is the same test the interrupt effect itself performs (Spell::
     // EffectInterruptCast): a spell in the CHANNELING state, or one still
     // PREPARING with a cast time, that its own attributes allow interrupting.
+    // Roadmap item 352 bands it in time on top of that test: a cast with less than
+    // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after
+    // it) and one with more than the per-bot cap left is left alone (a human reads
+    // the cast bar first), so a group's kicks stagger across the cast.
     bool IsCastingInterruptible(Unit* victim, Unit* bot)
     {
+        int64 const maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
+            + int64((uint64(bot->GetGUID().GetCounter()) * 2654435761ull) % BOT_INTERRUPT_JITTER_SPAN_MS);
+
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
         {
             Spell* spell = victim->GetCurrentSpell(CurrentSpellTypes(i));
@@ -331,7 +349,12 @@ namespace
             if ((spell->getState() == SPELL_STATE_CHANNELING
                 || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0.0f))
                 && spell->m_spellInfo->CanBeInterrupted(bot, victim))
+            {
+                int64 const remainingMs = int64(spell->GetRemainingCastTime());
+                if (remainingMs < BOT_INTERRUPT_MIN_REMAINING_MS || remainingMs > maxRemainingMs)
+                    continue;
                 return true;
+            }
         }
 
         return false;
