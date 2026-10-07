@@ -20,10 +20,12 @@
 #include "GameObjectAI.h"
 #include "Loot.h"
 #include "LootMgr.h"
+#include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
+#include "SpellCastRequest.h"
 #include "SpellInfo.h"
 #include "SpellPackets.h"
 #include "SpellScript.h"
@@ -92,41 +94,91 @@ class spell_archaeology_solve : public SpellScript
     SpellCastResult CheckCast()
     {
         Player* player = GetCaster()->ToPlayer();
-        TC_LOG_ERROR("server", "ARCH361 DEBUG solve CheckCast reached spell={} player={} hasCustomArg={}", GetSpellInfo()->Id, player ? 1 : 0, GetSpell()->m_customArg.has_value());
         if (!player)
             return SPELL_FAILED_DONT_REPORT;
 
+        std::vector<WorldPackets::Spells::SpellWeight> const* weights =
+            std::any_cast<std::vector<WorldPackets::Spells::SpellWeight>>(&GetSpell()->m_customArg);
+
+        // The payload a real client's archaeology Solve button sends: it carries no SpellWeight
+        // list, only the fragments as an extra currency cost and the keystone as a crafting
+        // reagent (item 361).
+        std::vector<std::pair<int32, int32>> currencyCosts;
+        std::vector<std::pair<int32, int32>> reagents;
+        if (SpellCastRequest const* request = player->GetPendingSpellCastRequest())
+        {
+            for (WorldPackets::Spells::SpellExtraCurrencyCost const& cost : request->CastRequest.ExtraCurrencyCosts)
+                if (cost.CurrencyID > 0 && cost.Count > 0)
+                    currencyCosts.emplace_back(cost.CurrencyID, cost.Count);
+
+            for (WorldPackets::Spells::SpellCraftingReagent const& reagent : request->CastRequest.CraftingReagents)
+            {
+                if (reagent.Quantity <= 0)
+                    continue;
+
+                if (reagent.Reagent.ItemID && *reagent.Reagent.ItemID > 0)
+                    reagents.emplace_back(*reagent.Reagent.ItemID, reagent.Quantity);
+                else if (reagent.Reagent.CurrencyID && *reagent.Reagent.CurrencyID > 0)
+                    currencyCosts.emplace_back(*reagent.Reagent.CurrencyID, reagent.Quantity);
+            }
+        }
+
+        // Instrument for the next live Solve-button attempt (item 361): names the gate that refused
+        // this cast and what the cast actually carried. Off by default.
+        auto refuse = [&](char const* gate)
+        {
+            TC_LOG_DEBUG("scripts", "Spell {}: archaeology solve refused (gate={}, weights={}, currencyCosts={}, reagents={})",
+                GetSpellInfo()->Id, gate, weights ? weights->size() : 0, currencyCosts.size(), reagents.size());
+        };
+
         if (!_solvePlan)
         {
-            std::vector<WorldPackets::Spells::SpellWeight> const* weights =
-                std::any_cast<std::vector<WorldPackets::Spells::SpellWeight>>(&GetSpell()->m_customArg);
             if (weights)
             {
-                // Client-driven path (fork behaviour, unchanged): the crafted plan the client sent is
-                // authoritative and is normalized exactly as before.
+                // Client-driven path (fork behaviour, unchanged): a non-empty CastRequest.Weight
+                // arrives as m_customArg and stays authoritative, and a plan it cannot validate
+                // refuses exactly as before.
                 _solvePlan = sArchaeologyMgr->BuildSolvePlan(GetSpellInfo()->Id, *weights);
+                if (!_solvePlan)
+                    refuse("client-weights");
+            }
+            else if (!currencyCosts.empty() || !reagents.empty())
+            {
+                // Item 361: the client's own plan, sent without a SpellWeight list. Read it through
+                // the same validator, so its branch/project/category rules apply unchanged.
+                _solvePlan = sArchaeologyMgr->BuildSolvePlanFromCraftRequest(GetSpellInfo()->Id, currencyCosts, reagents);
+                if (!_solvePlan)
+                    refuse("client-payload");
             }
             else
             {
-                // Item 361: a cast with no crafting weights - a plain /cast, or a bot that cannot
-                // drive the archaeology UI - gets a plan chosen server-side from what the player
-                // owns. The store orders the candidates fragments-first (45, then 33 + 1 keystone,
-                // then 21 + 2 keystones) and the first affordable one wins; none affordable means
-                // the same refusal as before. A non-empty CastRequest.Weight still arrives as
-                // m_customArg, so the branch above keeps the client-supplied path authoritative.
+                // Item 361 server-side fallback: a cast that carried nothing - a plain /cast, or a
+                // bot that cannot drive the archaeology UI - gets a plan chosen from what the
+                // player owns. The store orders the candidates fragments-first (45, then 33 + 1
+                // keystone, then 21 + 2 keystones) and the first affordable one wins; none
+                // affordable means the same refusal as before.
                 for (ArchaeologySolvePlan const& plan : sArchaeologyMgr->BuildDefaultSolvePlans(GetSpellInfo()->Id))
                     if (player->CanSolveResearchProject(plan))
                     {
                         _solvePlan = plan;
                         break;
                     }
+
+                if (!_solvePlan)
+                    refuse("unaffordable");
             }
 
             if (!_solvePlan)
                 return SPELL_FAILED_DONT_REPORT;
         }
 
-        return player->CanSolveResearchProject(*_solvePlan) ? SPELL_CAST_OK : SPELL_FAILED_DONT_REPORT;
+        if (!player->CanSolveResearchProject(*_solvePlan))
+        {
+            refuse("not-affordable");
+            return SPELL_FAILED_DONT_REPORT;
+        }
+
+        return SPELL_CAST_OK;
     }
 
     void HandleOnCast()

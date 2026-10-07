@@ -135,6 +135,16 @@ class TC_GAME_API ArchaeologyMgr
         // result means the spell has no plan at all (wrong spell, or a branch with no policy).
         std::vector<ArchaeologySolvePlan> BuildDefaultSolvePlans(uint32 spellId) const;
 
+        // Item 361: the plan a real client's solve cast carries. The archaeology UI sends no
+        // SpellWeight list; it sends the fragments as an extra currency cost and the keystone as a
+        // crafting reagent. Translate that payload into the store's weight representation and validate
+        // it through BuildSolvePlan, so every branch/project/category rule stays in one place.
+        // The pairs are (currency id, count) and (item id, count); a count <= 0 is ignored, and a
+        // non-empty entry naming something the branch does not accept makes the whole plan invalid.
+        std::optional<ArchaeologySolvePlan> BuildSolvePlanFromCraftRequest(uint32 spellId,
+        std::vector<std::pair<int32, int32>> const& currencyCosts,
+        std::vector<std::pair<int32, int32>> const& reagents) const;
+
         // Branch/find-count for a dig site, or nullptr if the site has no mapping.
         ArchaeologyDigSiteInfo const* GetDigSiteInfo(uint32 researchSiteId) const;
 
