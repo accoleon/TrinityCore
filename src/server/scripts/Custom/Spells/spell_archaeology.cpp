@@ -99,10 +99,28 @@ class spell_archaeology_solve : public SpellScript
         {
             std::vector<WorldPackets::Spells::SpellWeight> const* weights =
                 std::any_cast<std::vector<WorldPackets::Spells::SpellWeight>>(&GetSpell()->m_customArg);
-            if (!weights)
-                return SPELL_FAILED_DONT_REPORT;
+            if (weights)
+            {
+                // Client-driven path (fork behaviour, unchanged): the crafted plan the client sent is
+                // authoritative and is normalized exactly as before.
+                _solvePlan = sArchaeologyMgr->BuildSolvePlan(GetSpellInfo()->Id, *weights);
+            }
+            else
+            {
+                // Item 361: a cast with no crafting weights - a plain /cast, or a bot that cannot
+                // drive the archaeology UI - gets a plan chosen server-side from what the player
+                // owns. The store orders the candidates fragments-first (45, then 33 + 1 keystone,
+                // then 21 + 2 keystones) and the first affordable one wins; none affordable means
+                // the same refusal as before. A non-empty CastRequest.Weight still arrives as
+                // m_customArg, so the branch above keeps the client-supplied path authoritative.
+                for (ArchaeologySolvePlan const& plan : sArchaeologyMgr->BuildDefaultSolvePlans(GetSpellInfo()->Id))
+                    if (player->CanSolveResearchProject(plan))
+                    {
+                        _solvePlan = plan;
+                        break;
+                    }
+            }
 
-            _solvePlan = sArchaeologyMgr->BuildSolvePlan(GetSpellInfo()->Id, *weights);
             if (!_solvePlan)
                 return SPELL_FAILED_DONT_REPORT;
         }
