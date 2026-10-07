@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <deque>
 #include <map>
 #include <set>
 #include <string>
@@ -309,6 +310,11 @@ private:
         // back at the run's own entrance.
         uint32 MembersOnMap = 0;
         uint32 DeadOnMap = 0;
+        /// The timestamps (ms) of the run's deaths that fall inside the wipe
+        /// window (`Bot.Dungeon.WipeWindowSeconds`) - roadmap item 218, decision
+        /// w1's windowed death rate. Appended on every death transition and
+        /// pruned to the window, so its size is the deaths inside it.
+        std::deque<uint32> DeathTimes;
         bool Wipe = false;
         uint32 WipeSinceMs = 0;
         /// How many wipes this run has taken (latch closures), for
