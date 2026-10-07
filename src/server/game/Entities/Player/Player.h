@@ -3581,6 +3581,12 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void CancelPendingCastRequest();
         bool CanRequestSpellCast(SpellInfo const* spell, Unit const* castingUnit) const;
 
+        // Item 361: the client cast request the spell currently being prepared is resolving, or null
+        // when the cast did not come from the client (a bot, or `.cast`). The archaeology solve
+        // script reads it to see the crafting payload a real client sends instead of a SpellWeight
+        // list.
+        SpellCastRequest const* GetPendingSpellCastRequest() const { return _pendingSpellCastRequest.get(); }
+
     private:
         std::unique_ptr<SpellCastRequest> _pendingSpellCastRequest;
         void ExecutePendingSpellCastRequest();

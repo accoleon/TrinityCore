@@ -546,3 +546,44 @@ std::vector<ArchaeologySolvePlan> ArchaeologyMgr::BuildDefaultSolvePlans(uint32 
 
     return plans;
 }
+
+std::optional<ArchaeologySolvePlan> ArchaeologyMgr::BuildSolvePlanFromCraftRequest(uint32 spellId,
+    std::vector<std::pair<int32, int32>> const& currencyCosts,
+    std::vector<std::pair<int32, int32>> const& reagents) const
+{
+    ResearchProjectEntry const* project = GetProjectBySpellId(spellId);
+    if (!project)
+        return std::nullopt;
+
+    ResearchBranchEntry const* branch = sResearchBranchStore.LookupEntry(project->ResearchBranchID);
+    if (!branch)
+        return std::nullopt;
+
+    std::vector<WorldPackets::Spells::SpellWeight> weights;
+    for (std::pair<int32, int32> const& cost : currencyCosts)
+    {
+        if (cost.first <= 0 || cost.second <= 0)
+            continue;
+
+        if (branch->CurrencyID <= 0 || uint32(cost.first) != branch->CurrencyID)
+            return std::nullopt;
+
+        weights.push_back({ 1, cost.first, uint32(cost.second) });
+    }
+
+    for (std::pair<int32, int32> const& reagent : reagents)
+    {
+        if (reagent.first <= 0 || reagent.second <= 0)
+            continue;
+
+        if (branch->ItemID <= 0 || reagent.first != branch->ItemID)
+            return std::nullopt;
+
+        weights.push_back({ 2, reagent.first, uint32(reagent.second) });
+    }
+
+    if (weights.empty())
+        return std::nullopt;
+
+    return BuildSolvePlan(spellId, weights);
+}
