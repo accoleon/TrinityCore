@@ -1,14 +1,21 @@
 # Item 344 (engine half) - the pointer selections read their arguments
 
-Branch `slice/pointerargs344b`, based on `bots` @ `fcc06ab50c`.
+Branch `slice/pointerargs344b` (base `bots` @ `fcc06ab50c`), continued on
+`slice/pointerargs344c` (base `slice/pointerargs344b`).
 
-Commit under test: `ebe6b36646` — "BotRotation: item 344 - the pointer selections read their arguments".
+## Commits
+
+* `ebe6b36646` — "BotRotation: item 344 - the pointer selections read their arguments"
+  (the six selector bodies + `GATES[]` arity 1 + the migration).
+* `59cb8aa760` — "docs(evidence): item 344 engine half - ..." (evidence).
+* this branch adds the A/B section and the `self_dispellable`/`target_dispellable` fix.
 
 ## What changed (engine)
 
 `src/server/game/Bots/BotRotationMgr.cpp`:
 
-* `GATES[]`: `kick_target` and `dispel_candidate` now carry arity 1 (their bodies read `Args[0]`).
+* `GATES[]`: `kick_target`, `dispel_candidate`, `self_dispellable`, `target_dispellable`
+  now carry arity 1 (their bodies read `Args[0]`).
 * `GateValue` bodies:
   * `kick_target(pvp, range)`: reads the pvp flag and range; in pvp, scans the nearest
     enemy player that `IsPartyHealer` answers for, in range, interruptible
@@ -21,32 +28,73 @@ Commit under test: `ebe6b36646` — "BotRotation: item 344 - the pointer selecti
   * `dead_member(map_id)` / `dead_member_priority(map_id)`: read the map filter;
     priority picks tank -> healer -> rest.
   * `lowest_hp_on_map(map_id, role, range)`: reads `Args[0]` as the map id and passes it
-    through `TargetSource::LowestHpOnMapFiltered` (new map-id parameter; `TargetKind::LowestAlly`
-    passes 0 = the bot's own map).
+    through `TargetSource::LowestHpOnMapFiltered`.
+  * `self_dispellable(type)` / `target_dispellable(type)`: read the argument and filter with
+    `HasDebuffOfType` (the helper `HasDispellableDebuff` stays, still used by
+    `ResolvePeelTarget`/`PartyHealTarget`).
 * Migration `sql/updates/characters/master/2026_10_06_02_characters_bot_rotation_pointer_selection_args.sql`
   (236623 bytes; md5 `c81483e9d69e6e2bdb052014baef42c2`, byte-identical to
   `build/rotation/344-voidspark-pointer-args.sql`).
+
+## The `self_dispellable` / `target_dispellable` finding (the premise's own residual)
+
+The published tree carries **84 argument-carrying calls** the six-selector enumeration missed:
+
+```
+self_dispellable(1)  x28   self_dispellable(2)  x16
+self_dispellable(3)  x13   self_dispellable(4)  x18      -> 75
+target_dispellable(1) x5   target_dispellable(9) x4      -> 9
+```
+
+and `grep` confirms **zero bare forms** (`grep -E "self_dispellable\(\)|target_dispellable\(\)"`
+over `bot_rotations_dsl/` is empty). Both bodies ignored the argument (`HasDispellableDebuff`,
+any type). The family's semantics
+
+```cpp
+self_dispellable(DispelType t)   { ... a.is_harmful && a.dispel_type == t ... }
+target_dispellable(DispelType t) { ... same, over target_auras ... }
+```
+
+are a 1:1 match with `HasDebuffOfType(Unit*, DispelType)` (`!info->IsPositive() && info->Dispel ==
+type`), and the numbering is the core's (`1` magic, `2` curse, `3` disease, `4` poison, `9` enrage).
+No republish and no migration: the text already carried the arguments.
 
 ## Build
 
 ```
 === Building (incremental, -j28) ===
+[ 75%] Building CXX object src/server/game/CMakeFiles/game.dir/Bots/BotRotationMgr.cpp.o
+[100%] Linking CXX executable ../../../bin/Release/bin/worldserver
 [100%] Built target worldserver
-build: 2s
-worldserver: unchanged
+build: 5s
+worldserver: deployed to wow-pointerargs344c-worldserver (51M)
+=== Restarting wow-pointerargs344c-worldserver ===
+wow-pointerargs344c-worldserver ready again after 11s
 ```
 
-(The full compile of this commit ran earlier in the same slice; this forced rebuild reports the
-tree already up to date.)
+## Boot: the ladder load line (and the 84 calls passing a declared minimum of 1)
 
-## Vocabulary guard (home tooling, against THIS worktree)
+`logs/worldserver/Bots.log`:
+
+```
+Bot rotation manager strategy 'voidspark': 1046 step(s) over 39 spec(s) - ceiling config, wait 0 ms; tank held no, out-of-melee ladder yes
+Bot rotation manager loaded 2 strategy(ies), 91 spec ladder(s), 1629 step(s), 13 class default(s); 91 DSL ladder(s) of 1716 rule(s) and 0 refused; default strategy 'native'
+```
+
+`0 refused` — no ladder was dropped, so every argument-carrying call (including the 84
+`*_dispellable(N)`) passes the new declared minimum.
+
+## Vocabulary guard (home tooling, against this worktree)
 
 ```
 $ python3 tools/rotation-dsl/dslcheck.py --check-engine \
-    stacks/active/pointerargs344b/tree/src/server/game/Bots/BotRotationMgr.cpp
-check-engine: arity declared on 26 of 130 gate(s)
-check-engine: stacks/active/pointerargs344b/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
+    stacks/active/pointerargs344c/tree/src/server/game/Bots/BotRotationMgr.cpp
+check-engine: arity declared on 28 of 130 gate(s)
+check-engine: stacks/active/pointerargs344c/tree/src/server/game/Bots/BotRotationMgr.cpp - the declared vocabulary agrees
 ```
+
+(28 arity rows; before this change 26 — `self_dispellable` and `target_dispellable` are the two
+new ones.)
 
 ## Migration applied (live updater row + content)
 
@@ -64,38 +112,36 @@ SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='voidspark';         -> 
   ladder LIKE '%untaunted_enemy(%'                                           -> 3
 ```
 
-No runtime refusal / unknown-gate line was found in the boot log (`grep -E 'refus|Unknown gate'`
-over Server.log returned nothing), so the 39 ladders load all-or-nothing without a refusal.
+## Behaviour probe (4a, `enemy_without_my_aura` radius) — A/B could NOT be made to differ
 
-## Behaviour probe (4a, `enemy_without_my_aura` radius) - AFTER-only, not fully decisive
+Spot: the single isolated spawn of a `Vicious Ember Worg` in the slice's world DB
+(guid 9003911 at `(-8359.73, -2378, 197.771)` map 0; the only neighbours in the DB clone are
+guid 9003912 at 36.2 yd and guid 9003913 at 38 yd; nothing within 10 yd).
 
-Setup: overwrote the slice's `voidspark` spec 64 (frost mage, Everard) ladder with a two-rule probe
-so the rung is reached without the native priority ladder preempting it:
+Probe ladder (spec 64 of the slice's local `voidspark` row; the bot is Everard, frost mage):
 
 ```
 when victim and ready(122) -> cast 122 victim
-when in_combat and enemy_without_my_aura(122, 40) -> cast 30455 enemy_without_my_aura(122, 40)
+when in_combat and target_aura(122) and enemy_without_my_aura(122, R) -> cast 30455 enemy_without_my_aura(122, R)
 ```
 
-Everard teleported onto the Dustbelcher pair at `(-7140.7, -2414.9, 240.6)` map 0 (Mauler 295455,
-Shaman 295456 ~35.5 yd away, i.e. outside the old fixed 10-yd set and inside the rung's 40).
+`target_aura(122)` confines rule 2 to the Frost Nova root window, during which every hostile
+within the 12 yd nova radius carries aura 122 — so the only possible pick is a hostile beyond it.
 
-Observed (radius 40):
+* **ARM A, `R = 10`**, `bots teleport Everard -8359.73 -2378 197.771 0`, 75 s window:
+  `grep -c 30455` over `Bots.log` = **0**; `spell 122 landed on 'Black Wyrmkin'` = 1 → the gate
+  found no candidate within 10 yd.
+* **ARM B, `R = 40`**, same bot, same spot, same ladder except `10` -> `40`, 80 s window:
+  `grep -c 30455` = **0**; `spell 122 landed on 'Black Wyrmkin'` = 1 → the gate found no candidate
+  within 40 yd either.
 
-```
-Bot 'Everard' rotation cast verified: spell 122 landed on 'Dustbelcher Mauler' (hp 5248 -> 5248, aura applied); site BotRotationMgr.cpp:5176
-Bot 'Everard' [voidspark] rotation spell 30455 REFUSED by the core: SPELL_FAILED_MOVING (75) ... at site BotRotationMgr.cpp:5189 (ladder line 2)
-Bot 'Everard' [voidspark] rotation spell 30455 REFUSED by the core: SPELL_FAILED_LINE_OF_SIGHT (71) ... at site BotRotationMgr.cpp:5189 (ladder line 2)
-```
+The two arms therefore did **not** differ: at this spot the runtime world has no hostile in the
+10–40 yd band at all (the DB clone's two far worgs are not present at runtime — the creature the
+bot actually fights there is a `Black Wyrmkin`, not the cloned worg), so ARM B had nothing to pick
+and produced no attempt. This is a staging blocker, not a difference.
 
-So the rung's rule (ladder line 2) was reached and the gate returned a unit (a cast was attempted),
-and rule 1's Frost Nova landed on the victim — but the picked unit's NAME is never printed on a
-refused cast, and the only landed spell (122) is the victim. The attempted 30455 was refused on
-line-of-sight, i.e. the picked unit was NOT the adjacent victim.
+Supporting (earlier slice, only indicative): with a rung whose candidate could not be the victim,
+the gate returned a unit and the cast was refused `SPELL_FAILED_LINE_OF_SIGHT` — i.e. a unit other
+than the adjacent victim — but the refused cast does not name it, so it is not an A/B either.
 
-An A/B against radius 10 was attempted (same ladder with `enemy_without_my_aura(122, 10)`): a 30455
-attempt still occurred immediately (gate 'gcd' refused it), because other hostiles within 10 yd
-remained candidates, so radius 10 vs 40 could not be discriminated this way.
-
-Not run: 4b (`dispel_candidate` type), 4c (`dead_member_priority`), 4d (`kick_target` pvp / enemy
-healer scan). See the report's `blockers`.
+Not run: 4b (`dispel_candidate` type), 4c (`dead_member_priority`), 4d (`kick_target` pvp).
