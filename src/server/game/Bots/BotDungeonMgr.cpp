@@ -256,11 +256,19 @@ namespace
     // `dead on this map >= max(3, members / 2)` above five members and `>= 3` at
     // or below (Voidspark, State_Idle.cpp: "3 dead in a 5-man = 60% gone (wipe),
     // but 3 dead in a 25-man raid = 12%"), a 10 yd arrival radius, and its
-    // `kGroupRezWaitMs` of 90 s as the bound on waiting for a party to re-form.
+    // `kGroupRezWaitMs` of 90 s as the bound on waiting for a party to re-form -
+    // which decision w1 raises to 600 s, a measured Stockade wipe taking 135 s
+    // to re-form, and amends with the windowed death rate below.
     constexpr int32 BOT_DUNGEON_WIPE_DEATHS = 3;
     constexpr float BOT_DUNGEON_WIPE_REGROUP_RADIUS = 10.0f;
-    constexpr int32 BOT_DUNGEON_WIPE_RECOVERY_SECONDS = 90;
+    constexpr int32 BOT_DUNGEON_WIPE_RECOVERY_SECONDS = 600;
     constexpr int32 BOT_DUNGEON_WIPE_MAX_RECOVERIES = 2;
+    /// Roadmap item 218, decision w1: how many seconds of deaths count as one
+    /// wipe. The reference's test is a live count, which the shipped revive-on
+    /// config disperses as fast as it forms; `Bot.Dungeon.WipeDeaths` members
+    /// dying *within* this window open the latch too. 0 measures no window and
+    /// leaves the count alone (the pre-w1 behaviour).
+    constexpr uint32 BOT_DUNGEON_WIPE_WINDOW_SECONDS = 30;
 
     /// Roadmap item 218, R7 (the reference's `kStrandStuckMs`): how long a member
     /// of a wipe may stand without a path back to the entrance before it is
@@ -945,6 +953,19 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         if (wasAlive && !alive)
         {
             ++run.Deaths;
+            // The windowed death rate (roadmap item 218, decision w1) reads the
+            // deaths inside `Bot.Dungeon.WipeWindowSeconds`; the new death is
+            // recorded and everything that has fallen out of the window is
+            // pruned here, so the book never grows past the window's own rate.
+            uint32 const deathMs = now ? now : 1;
+            run.DeathTimes.push_back(deathMs);
+            int32 const wipeWindowSeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeWindowSeconds", BOT_DUNGEON_WIPE_WINDOW_SECONDS);
+            if (wipeWindowSeconds > 0)
+            {
+                uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
+                while (!run.DeathTimes.empty() && getMSTimeDiff(run.DeathTimes.front(), deathMs) > windowMs)
+                    run.DeathTimes.pop_front();
+            }
             run.RecoveringSinceMs[member->GetGUID()] = now ? now : 1;
             // The death's own position is on the line (roadmap item 218): the whole
             // item is about a party dying at the *same* two coordinates over and
@@ -1776,7 +1797,23 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.Wipe = false;
         run.WipeShape = -1;
         run.WipeStrand.clear();
+        run.DeathTimes.clear();
         return false;
+    }
+
+    // Decision w1's second half: the deaths inside a rolling window, kept on
+    // `run.DeathTimes` by the death transition. Pruned here as well as there, so
+    // a window narrowed by a `.reload config` takes effect on the next tick. 0
+    // measures no window at all: `windowDeaths` stays 0 and the trigger is the
+    // live count alone (the pre-w1 behaviour).
+    int32 const wipeWindowSeconds = sConfigMgr->GetIntDefault("Bot.Dungeon.WipeWindowSeconds", BOT_DUNGEON_WIPE_WINDOW_SECONDS);
+    uint32 windowDeaths = 0;
+    if (wipeWindowSeconds > 0)
+    {
+        uint32 const windowMs = uint32(wipeWindowSeconds) * 1000u;
+        while (!run.DeathTimes.empty() && getMSTimeDiff(run.DeathTimes.front(), now ? now : 1) > windowMs)
+            run.DeathTimes.pop_front();
+        windowDeaths = uint32(run.DeathTimes.size());
     }
 
     uint32 const members = run.MembersOnMap;
@@ -1791,7 +1828,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
 
     if (!run.Wipe)
     {
-        if (members < 3 || run.DeadOnMap < threshold)
+        if (members < 3 || (run.DeadOnMap < threshold && windowDeaths < threshold))
             return false;
 
         bool const encounter = EncounterInProgress(bot);
@@ -1803,8 +1840,8 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.WipeStrand.clear();
         ++run.WipeRecoveries;
 
-        TC_LOG_INFO("bots", "Bot '{}' wipe detection: {} of {} member(s) are dead on map {}, encounter={} (Bot.Dungeon.WipeDeaths = {}) - the run holds the pull and the party {} (wipe {} of the run)",
-            bot->GetName(), run.DeadOnMap, members, run.MapId, encounter ? 1 : 0, wipeDeaths,
+        TC_LOG_INFO("bots", "Bot '{}' wipe detection: {} of {} member(s) are dead on map {}, and {} died within Bot.Dungeon.WipeWindowSeconds = {} s, encounter={} (Bot.Dungeon.WipeDeaths = {}) - the run holds the pull and the party {} (wipe {} of the run)",
+            bot->GetName(), run.DeadOnMap, members, run.MapId, windowDeaths, wipeWindowSeconds, encounter ? 1 : 0, wipeDeaths,
             encounter ? "stops feeding the fight" : "re-forms at the run's entrance",
             run.WipeRecoveries);
     }
