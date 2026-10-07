@@ -587,3 +587,23 @@ std::optional<ArchaeologySolvePlan> ArchaeologyMgr::BuildSolvePlanFromCraftReque
 
     return BuildSolvePlan(spellId, weights);
 }
+
+void ArchaeologyMgr::GetSolveResourceIds(uint32 spellId, uint32& fragmentCurrencyId, uint32& keystoneItemId) const
+{
+    fragmentCurrencyId = 0;
+    keystoneItemId = 0;
+
+    ResearchProjectEntry const* project = GetProjectBySpellId(spellId);
+    if (!project)
+        return;
+
+    ResearchBranchEntry const* branch = sResearchBranchStore.LookupEntry(project->ResearchBranchID);
+    if (!branch)
+        return;
+
+    if (branch->CurrencyID > 0)
+        fragmentCurrencyId = uint32(branch->CurrencyID);
+
+    if (branch->ItemID > 0)
+        keystoneItemId = uint32(branch->ItemID);
+}
