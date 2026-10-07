@@ -33032,6 +33032,11 @@ void Player::ExecutePendingSpellCastRequest()
 
     Unit* castingUnit = _pendingSpellCastRequest->CastingUnitGUID == GetGUID() ? this : ObjectAccessor::GetUnit(*this, _pendingSpellCastRequest->CastingUnitGUID);
 
+    if (_pendingSpellCastRequest->CastRequest.SpellID == 91782)
+        TC_LOG_ERROR("server", "ARCH361 DEBUG cast request arrived spell={} known={} passive={}", _pendingSpellCastRequest->CastRequest.SpellID,
+            castingUnit->ToPlayer() ? castingUnit->ToPlayer()->HasActiveSpell(91782) : -1,
+            sSpellMgr->AssertSpellInfo(91782, GetMap()->GetDifficultyID())->IsPassive());
+
     // client provided targets
     SpellCastTargets targets(castingUnit, _pendingSpellCastRequest->CastRequest);
 
@@ -33124,6 +33129,8 @@ void Player::ExecutePendingSpellCastRequest()
     std::ranges::copy(_pendingSpellCastRequest->CastRequest.Misc, std::ranges::begin(spell->m_misc.Raw.Data));
     if (!_pendingSpellCastRequest->CastRequest.Weight.empty())
         spell->m_customArg = std::move(_pendingSpellCastRequest->CastRequest.Weight);
+    if (spellInfo->Id == 91782)
+        TC_LOG_ERROR("server", "ARCH361 DEBUG ProcessSpellCast spell={} weightCount={}", spellInfo->Id, _pendingSpellCastRequest->CastRequest.Weight.size());
     spell->prepare(targets);
 
     _pendingSpellCastRequest = nullptr;

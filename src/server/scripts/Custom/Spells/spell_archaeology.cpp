@@ -92,6 +92,7 @@ class spell_archaeology_solve : public SpellScript
     SpellCastResult CheckCast()
     {
         Player* player = GetCaster()->ToPlayer();
+        TC_LOG_ERROR("server", "ARCH361 DEBUG solve CheckCast reached spell={} player={} hasCustomArg={}", GetSpellInfo()->Id, player ? 1 : 0, GetSpell()->m_customArg.has_value());
         if (!player)
             return SPELL_FAILED_DONT_REPORT;
 
