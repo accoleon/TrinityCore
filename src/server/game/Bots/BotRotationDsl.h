@@ -83,9 +83,9 @@ namespace BotRotationDsl
         /// flight (`BotRotationMgr::ResolvePartyHealTarget`, which native's healer ladders reach
         /// through this same kind).
         PartyMember,
-        // Gate-only kinds (not grammar targets): the two selectors the engine resolves
-        // for `dead_member`/`dead_member_priority` and `dispel_candidate`.
-        DeadMember,
+        // A gate-only kind (not a grammar target): the selector the engine resolves for the
+        // bare `dispel_candidate` (roadmap item 344 keeps `dead_member`/`dead_member_priority`
+        // out of this enum - their map-aware scans live in `GateValue`).
         DispelCandidate,
         /// A generic `at <pointer-gate>` target (roadmap item 266): the action carries the gate
         /// expression in `Action::TargetExpr` and the play path resolves it through
@@ -234,11 +234,18 @@ namespace BotRotationDsl
         /// The units/auras of one aggregate set.
         virtual void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const = 0;
 
-        /// Voidspark's `lowest_hp_on_map(role, range)` (roadmap item 266): the living party member
-        /// on the bot's map with the lowest health inside \a range, optionally restricted to \a role
-        /// (0 = any), in line of sight, never the bot itself. The bare `lowest_hp_on_map` call and
-        /// its companions (`_hp`, `_max_hp`, `_guid`, ...) resolve through this one selection.
-        virtual Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range) const = 0;
+        /// Voidspark's `lowest_hp_on_map(map_id, role, range)` (roadmap items 266/344): the living
+        /// party member on the bot's map with the lowest health inside \a range, optionally
+        /// restricted to \a role (0 = any) and to \a mapId (0 = any; the emitted argument is the
+        /// bot's own map id), in line of sight, never the bot itself. The bare `lowest_hp_on_map`
+        /// call and its companions (`_hp`, `_max_hp`, `_guid`, ...) resolve through this one
+        /// selection.
+        virtual Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const = 0;
+
+        /// Voidspark's `untaunted_enemy(range)` (roadmap item 344, answer 2): the peel pick
+        /// (`ResolvePeelTarget`) inside \a range. The bare `untaunted` target asks through
+        /// `UnitFor` with the family's own 30-yard default, so both reach the same scan.
+        virtual Unit* PeelTargetFiltered(Player* bot, float range) const = 0;
     };
 
     /// Roadmap item 232's clock half, as the one override a `ready()` gate accepts: the *global*

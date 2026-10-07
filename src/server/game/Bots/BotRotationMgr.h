@@ -443,7 +443,8 @@ private:
     Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct = 100) const override;
     uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const override;
     void CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const override;
-    Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range) const override;
+    Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const override;
+    Unit* PeelTargetFiltered(Player* bot, float range) const override;
 
     /// Play one DSL ladder: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
@@ -535,11 +536,11 @@ private:
 
     /// The enemy a `untaunted`-targeted rule is cast on (roadmap item 221): an
     /// enemy attacking a party member that this bot neither holds (no threat on
-    /// it) nor is the victim of - Voidspark's `untaunted_enemy()`. Healer
+    /// it) nor is the victim of - Voidspark's `untaunted_enemy(range)`. Healer
     /// attackers first, then the other members', then the bot's own, nearest
-    /// first within each group. Null when every enemy of the fight is already
-    /// held by this bot.
-    Unit* ResolvePeelTarget(Player* bot) const;
+    /// first within each group, and never one outside `range` (roadmap item 344,
+    /// answer 2). Null when every enemy of the fight is already held by this bot.
+    Unit* ResolvePeelTarget(Player* bot, float range) const;
 
     /// Whether someone else in the bot's party is already casting a heal at
     ///  target: the "a heal is in flight on them" half of the anti-overheal
