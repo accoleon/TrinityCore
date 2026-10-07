@@ -33064,6 +33064,12 @@ void Player::ExecutePendingSpellCastRequest()
             triggerFlag = TRIGGERED_FULL_MASK;
         }
 
+        // allow casting of the archaeology client spells (Survey, and the research-project solves):
+        // the archaeology UI casts them itself, the player never learns them, and no data path grants
+        // them, so without this the cast is refused silently before the archaeology script runs.
+        if (!allow && plrCaster->HasSkill(SKILL_ARCHAEOLOGY) && sArchaeologyMgr->IsArchaeologyClientSpell(spellInfo->Id))
+            allow = true;
+
         if (!allow)
         {
             CancelPendingCastRequest();
