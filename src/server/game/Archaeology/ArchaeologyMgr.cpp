@@ -493,3 +493,56 @@ std::optional<ArchaeologySolvePlan> ArchaeologyMgr::BuildSolvePlan(
     plan.RequiredWeight = project->RequiredWeight;
     return plan;
 }
+
+std::vector<ArchaeologySolvePlan> ArchaeologyMgr::BuildDefaultSolvePlans(uint32 spellId) const
+{
+    std::vector<ArchaeologySolvePlan> plans;
+
+    ResearchProjectEntry const* project = GetProjectBySpellId(spellId);
+    if (!project || !IsResearchBranchEnabled(project->ResearchBranchID))
+        return plans;
+
+    ResearchBranchEntry const* branch = sResearchBranchStore.LookupEntry(project->ResearchBranchID);
+    if (!branch || !branch->CurrencyID)
+        return plans;
+
+    CurrencyTypesEntry const* fragments = sCurrencyTypesStore.LookupEntry(branch->CurrencyID);
+    if (!fragments || !fragments->SpellWeight)
+        return plans;
+
+    // The keystone only contributes weight when the client treats it as a socket reagent of the
+    // branch's fragment category; otherwise no keystone plan exists (matches BuildSolvePlan).
+    uint32 keystoneWeight = 0;
+    if (branch->ItemID > 0)
+        if (ItemSparseEntry const* keystone = sItemSparseStore.LookupEntry(uint32(branch->ItemID)))
+            if (keystone->SpellWeightCategory == fragments->SpellCategory)
+                keystoneWeight = uint32(keystone->SpellWeight);
+
+    // Fewest keystones first: fragments before the rarer keystones. For Tol'vir's 45-weight project
+    // that is 45 fragments, then 33 + 1 keystone, then 21 + 2 keystones.
+    for (uint32 keystoneCount = 0; keystoneCount <= project->NumSockets; ++keystoneCount)
+    {
+        if (keystoneCount && !keystoneWeight)
+            break; // no usable keystone weight: later iterations would repeat the fragment-only plan
+
+        uint64 const used = uint64(keystoneCount) * keystoneWeight;
+        if (used > project->RequiredWeight)
+            break;
+
+        uint64 const remaining = project->RequiredWeight - used;
+        if (remaining % fragments->SpellWeight)
+            continue;
+
+        ArchaeologySolvePlan plan;
+        plan.ProjectID = project->ID;
+        plan.BranchID = project->ResearchBranchID;
+        plan.FragmentCurrencyID = branch->CurrencyID;
+        plan.FragmentCount = uint32(remaining / fragments->SpellWeight);
+        plan.KeystoneItemID = branch->ItemID > 0 ? uint32(branch->ItemID) : 0;
+        plan.KeystoneCount = keystoneCount;
+        plan.RequiredWeight = project->RequiredWeight;
+        plans.push_back(plan);
+    }
+
+    return plans;
+}

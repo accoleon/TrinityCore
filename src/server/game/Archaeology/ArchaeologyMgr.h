@@ -129,6 +129,12 @@ class TC_GAME_API ArchaeologyMgr
         // DB2 rows; player ownership is checked separately immediately before consumption.
         std::optional<ArchaeologySolvePlan> BuildSolvePlan(uint32 spellId, std::vector<WorldPackets::Spells::SpellWeight> const& weights) const;
 
+        // Item 361: the resource plans a solve cast may use when it carried no client weights,
+        // ordered fewest-keystones-first - the branch's fragments are spent before its rarer
+        // keystones. The caller picks the first plan the player can actually afford; an empty
+        // result means the spell has no plan at all (wrong spell, or a branch with no policy).
+        std::vector<ArchaeologySolvePlan> BuildDefaultSolvePlans(uint32 spellId) const;
+
         // Branch/find-count for a dig site, or nullptr if the site has no mapping.
         ArchaeologyDigSiteInfo const* GetDigSiteInfo(uint32 researchSiteId) const;
 
