@@ -455,3 +455,112 @@ gate refusal nor an `out of combat` idle line for Everard is a phase in which th
 but no victim (its `bot->getAttackers()` set was cleared by the teleport and never repopulated -
 `FindNearbyAttacker` at `:4575` walks exactly that set). Handing the bot its victim from the ladder
 itself (`start_attack`, rule 1) is the recipe change that ends it: 35 casts, 33 of them verified.
+
+====================================================================================
+9. ADDENDUM 2: THE PRE-FIX ARM ON THE SAME TWO-RULE SCAFFOLD (the strict A/B)
+====================================================================================
+Section 8's post-fix half and section 4's pre-fix half used different scaffolds; this closes that
+gap. Same slice, same branch, same two-rule scaffold BYTE FOR BYTE, same conf, same recipe, and the
+one-file scratch revert back in the binary - so the two arms of the pair now differ in exactly the
+`QueueCastVerification` delay term and nothing else.
+
+--------------------------------------------------------------------------------
+9.1 THE ARM
+--------------------------------------------------------------------------------
+Worktree re-attached to the same branch (`reusing branch 'slice/missile327barrage' (2 commit(s) not
+yet in bots)`), scaffolded with section 8.2's ladder (read back identical; boot line again
+`... 91 DSL ladder(s) of 1761 rule(s) and 0 refused ...`), conf identical to section 8.1, and the
+tree detached at `936ed8d4e4` for the build so the banner names it. The one uncommitted file,
+exactly as in section 2 (`git status --short` = `M src/server/game/Bots/BotRotationMgr.cpp`):
+
+  * `QueueCastVerification`: `uint32 const delay = castMs + MissileTravelMs(bot, target,
+    spellInfo) + 300;` -> `uint32 const delay = castMs + 300;`
+  * `[[maybe_unused]]` on the then-dead `MissileTravelMs` (`-Wunused-function` is an error here),
+    which is why this arm's site literals read `:5160`/`:5205` against the clean tree's
+    `:5158`/`:5203`.
+
+  banner, live (`docker exec wow-missile327barrage-worldserver /usr/local/bin/worldserver --version`):
+  TrinityCore rev. 936ed8d4e4f9+ 2026-10-07 23:00:44 -0700 (bots branch) (Linux, x86_64, Release, Static)
+
+  (the `+` is the scratch revert; `(bots branch)` is the detached checkout of `936ed8d4e4`, the
+  branch the slice's work sits on. After the phase:
+  `git checkout slice/missile327barrage` + `git checkout -- src/server/game/Bots/BotRotationMgr.cpp`,
+  `git status --short` empty, HEAD = 715defe89f.)
+
+  recipe, lifted verbatim from section 8.3 - one pty stream: `reload config`; `bots goal
+  {Trailbot,Furybot,Levelbot,Everard} none`; park the three others in Stormwind once; then Everard
+  stands off ~22 yd from a Howler spawn at `(-16.4,-3531.5)`, `(13.8,-3361.0)`, `(-47.8,-3424.1)`,
+  16-17 s each with `.bots position Everard` between legs.
+
+--------------------------------------------------------------------------------
+9.2 THE PHASE, VERBATIM
+--------------------------------------------------------------------------------
+`arm4-Bots.log` (315 lines). Census, whole file (`grep -c`):
+
+  `rotation cast spell 44425`                        45
+  `rotation cast verification FAILED: spell 44425`   43   <- 38 of them the plain wording
+  `rotation cast verified: spell 44425`               2   (section 9.3)
+  `rotation start_attack`                             6
+  `44425 REFUSED by the core`                         0
+  `rotation spell 44425 not cast: gate 'gcd'`         1
+
+The opening pairs, with the rule-1 line that hands the bot its victim (exactly as in section 8.4,
+and the same `(ladder line 2)` cast site):
+
+  43:Bot 'Everard' [native] rotation start_attack on 'Silvermane Howler' (ladder line 1)
+  44:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  46:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura): the target is at full health (hp 5474 -> 5474, no aura); site BotRotationMgr.cpp:5205
+  55:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  56:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 5333 -> 5333, no aura); site BotRotationMgr.cpp:5205
+  59:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  60:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 5068 -> 5068, no aura); site BotRotationMgr.cpp:5205
+  61:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  64:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 4932 -> 4932, no aura); site BotRotationMgr.cpp:5205
+  66:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  67:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 4801 -> 4801, no aura); site BotRotationMgr.cpp:5205
+
+... and later, on the mob that killed him and then re-engaging a third (`Vilebranch Axe Thrower`
+entry 2639, then `Vilebranch Scalper` entry 4466):
+
+  Bot 'Everard' [native] rotation cast spell 44425 on 'Vilebranch Axe Thrower' (ladder line 2)
+  Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Vilebranch Axe Thrower' - the core applied nothing measurable (no health change and no aura) (hp 4013 -> 4013, no aura); site BotRotationMgr.cpp:5205
+  Bot 'Everard' [native] rotation cast spell 44425 on 'Vilebranch Scalper' (ladder line 2)
+  Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Vilebranch Scalper' - the core applied nothing measurable (no health change and no aura) (hp 5474 -> 5474, no aura); site BotRotationMgr.cpp:5205
+
+THE HEALTH COLUMN, ONE MORE TIME, PRE-FIX: every check reads `hp X -> X`, and X drains between
+consecutive casts - 5474, 5333, 5068, 4932, 4801, 4670, 4537, 4401, 4270 (the first mob), then
+5469, 5335, 5202, 5066 ... (the next). The missiles land (~900 ms to 1.5 s of flight at 22 yd);
+the pre-fix check reads 300 ms after the cast; the delta therefore shows up in the *next* cast's
+`HealthBefore`, never in its own check. Fifteen such `X -> X` pairs on `Silvermane Howler` alone,
+against section 8.4's eight consecutive `X -> Y` pairs on the same mob at the same stand-off
+points with the same scaffold.
+
+--------------------------------------------------------------------------------
+9.3 THE TWO PRE-FIX `verified` LINES (reported, not hidden)
+--------------------------------------------------------------------------------
+
+  203:Bot 'Everard' rotation cast verified: spell 44425 landed on 'Vilebranch Axe Thrower' (hp 4379 -> 4251); site BotRotationMgr.cpp:5205
+  270:Bot 'Everard' rotation cast verified: spell 44425 landed on 'Vilebranch Scalper' (hp 5474 -> 5345); site BotRotationMgr.cpp:5205
+
+[INFERENCE, with the arithmetic in section 9.2: this arm casts every ~1 s and the flight to a 22 yd
+target is ~0.9 s, so a check 300 ms after cast N lands inside the window of cast N-1's missile -
+the check reads a health move it did not cause and calls it `verified`. It is the same defect from
+the other side: the window is placed too early. That is why the pair's evidence is the *counts*
+(pre-fix 43/45 read no change while the mob drained; post-fix 33/36 read the delta) and the hp
+columns, not "post-fix never prints FAILED".]
+
+--------------------------------------------------------------------------------
+9.4 WHAT THE STRICT A/B SAYS
+--------------------------------------------------------------------------------
+Same slice, same DB scaffold (byte-identical ladder, section 8.2), same conf, same recipe, same
+caster, same mobs, same stand-off geometry; one binary carries `delay = castMs + 300` and the other
+`delay = castMs + MissileTravelMs(...) + 300`.
+
+  pre-fix   (936ed8d4e4f9+)  45 casts of 44425 at 14-35 yd: 43 checks read no change while the
+                             target's health fell ~135 hp per cast, 2 read a move (9.3)
+  post-fix  (clean tree)     35 casts of 44425 at 14-35 yd: 33 checks read the delta (hp X -> Y),
+                             2 read a legitimate no-effect (`SPELL_MISS_EVADE`), 1 read no change
+
+That is roadmap item 327 observation (1): the missile-travel half of the post-cast verification is
+the difference between "the core applied nothing measurable" for a cast that did land and the
+verified line, on one and the same live recipe.
