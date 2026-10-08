@@ -84,11 +84,92 @@ shows the trainer frame; pinned `ClassTrainerFrame`:
 (before the selection the pin read 0,720,0,0 = hidden). Screenshots: `gossip-open.png`, `trainer-frame.png` - **archived outside the tree** (the tree's `docs/evidence/` may not gain raw windows), cited by repo-relative path and md5 in `RAW-WINDOWS.md`.
 
 ## Not proven (blockers)
-- The trainer spell LIST for a Mage (Tier 2): the client character (Rayna, account 1) is a Warrior and
-  no Mage character exists on the client's game account; the Mage routes were not completed before
-  the time box.
+- ~~The trainer spell LIST for a Mage (Tier 2)~~ - **closed by Tier 2 below** (2026-10-08, slice
+  `slice-332-portal-mage`): a Mage was logged in and the client read 27 rows at Narinth and exactly 2
+  at Celindra.
 - A literal mouse click on the gossip option button: the option-list child's rect was obtained
   (`GossipFrame` child 5 = `18.75,165,307.5,384.4`), but clicks at `(169,185)` and `(169,530)`
   left the frame open (`ui_sel_hover` = 1 both times, so the cursor was over the frame, not on the
   button). The frame was driven with `SelectGossipOption(1)` instead - the same call the option
-  button's OnClick makes - and the trainer frame opened from it.
+  button's OnClick makes) and the trainer frame opened from it.
+
+## Tier 2 - the Mage list (2026-10-08, slice `slice-332-portal-mage`)
+
+The last unproven link: `Trainer::SendSpells` (`src/server/game/Entities/Creature/Trainer.cpp`) drops
+every spell failing `player->IsSpellFitByClassAndRace(spellId)`, so the earlier slice's Warrior saw an
+empty frame. A Mage must see the whole set.
+
+### How the Mage was put in world
+1. `UPDATE characters.characters SET account=1, level=90, map=0, position_x=..., WHERE guid=10` -
+   **Everard** (the world's only Mage, class 8, race 1) was moved onto the client's game account
+   (`1`) and raised to 90 so no row is greyless-but-unusable. The account-1 Warrior characters were
+   moved to account 7 so Everard is the account's only character and the list auto-selects him.
+2. Parked on Narinth's terrace (8553.13 -4816.5 45.5462) by SQL while offline, then `enter-world`.
+3. Gossip: the account carries **no** `INTERACTTARGET` binding, so `/run SetBinding("F","INTERACTTARGET")
+   SaveBindings(2)` first (the binding is in `bindings-cache.wtf` from then on;
+   `GetBindingAction('F')` -> `INTERACTTARGET`, checked). `/target Magistrix Narinth` +
+   a single `f` key press opens `GossipFrame`; `SelectGossipOption(1)` is the option button's own
+   OnClick path and opens the trainer frame.
+   **Trap found:** the harness overlay (`/wth overlay`, on after every launch) is a 1180x300 box at
+   TOOLTIP strata anchored TOPLEFT, i.e. exactly over the gossip frame; while it is on, a click on the
+   gossip option is swallowed (the option never fires). `/wth overlay off` first.
+
+### The read method
+The trainer frame is a scrolling list and renders only ~4 rows at a time, so the *frame* alone can
+never show 27 rows. The read is the client's own trainer API, printed to the chat frame and captured
+from the screen with `grim` (the client is headless; a crop is the read):
+
+```lua
+GetNumTrainerServices()                        -- the count
+select(1, GetTrainerServiceInfo(i))            -- the row's drawn name, i = 1..count
+```
+
+Full-window captures: `narinth-mage-list.png` (the frame), `celindra-mage-list.png`; the chat row dumps
+are `rows1.png` (rows 1-14), `r1_10.png` (1-10), `r20_27.png` (20-27), `r23_26.png` (23-26),
+`all27.png`. All archived outside the tree (see `RAW-WINDOWS.md`).
+
+### Magistrix Narinth (239673, trainer 900001) - **27 rows**
+
+`GetNumTrainerServices()` = **27**. Rows as drawn:
+
+| # | name | # | name | # | name |
+|---|---|---|---|---|---|
+| 1 | Portal: Orgrimmar | 10 | Teleport: Undercity | 19 | Portal: Dazar'alor |
+| 2 | Portal: Silvermoon (Burning Crusade) | 11 | Teleport: Dalaran - Broken Isles | 20 | Portal: Shattrath |
+| 3 | Portal: Stonard | 12 | Teleport: Dalaran - Northrend | 21 | Portal: Tol Barad |
+| 4 | Portal: Thunder Bluff | 13 | Teleport: Dazar'alor | 22 | Portal: Vale of Eternal Blossoms |
+| 5 | Portal: Undercity | 14 | Teleport: Shattrath | 23 | Portal: Warspear |
+| 6 | Teleport: Orgrimmar | 15 | Teleport: Tol Barad | 24 | Teleport: Oribos |
+| 7 | Teleport: Silvermoon (Burning Crusade) | 16 | Teleport: Vale of Eternal Blossoms | 25 | Portal: Oribos |
+| 8 | Teleport: Stonard | 17 | Teleport: Warspear | 26 | **Portal: Silvermoon City** |
+| 9 | Teleport: Thunder Bluff | 18 | Portal: Dalaran - Northrend | 27 | **Teleport: Silvermoon City** |
+
+Row 26 read `16g 80s Requires: Level 68`, row 27 `16g 80s Requires: Level 80` (both bought with the
+level-90 character). Set-equal to the retail expectation of 27 (the two Silvermoon City spells,
+1259190 / 1259194, are present as rows 26/27).
+
+### Archmage Celindra (261304, trainer 900002) - **exactly 2 rows**
+
+`GetNumTrainerServices()` = **2**, and the frame draws exactly those two:
+
+```
+Portal: Silvermoon City     16g 80s   Requires: Level 68
+Teleport: Silvermoon City   16g 80s   Requires: Level 80
+```
+
+Matches the retail expectation of exactly {1259190, 1259194}.
+
+### Finding: 261304's spawn is not reachable in game
+
+The spawn the migration writes for Celindra (8564.36 -4817.12 **71.7624**) has **no floor** at that
+x,y: a character teleported there falls to **z = 45.6458** (`characters` row after `saveall`), i.e.
+~26 yd below her, outside `INTERACTTANCE` - `INTERACTTARGET` then does nothing while her nameplate
+still draws (within 40 yd) and the target frame is fine. That is why the first attempt to interact
+with her at the authored position failed; Narinth (z 45.5462, on the terrace) interacted first try.
+
+To finish the read, Celindra was moved to the terrace next to Narinth
+(8553.13 -4819.5 45.5462) with a **slice-local** `creature` UPDATE + a worldserver restart
+(`creature` spawns are only loaded at boot; `.reload` has no spawn reload). The trainer rows come from
+`creature_trainer` / `trainer_spell`, not the spawn, so the client list read is unaffected - but the
+authored spawn itself is worth a follow-up: at 71.7624 the NPC is 26 yd above anything a player can
+stand on.
