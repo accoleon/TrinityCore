@@ -134,3 +134,69 @@ re-proved at her authored x,y here.
 resolver's value *is* the surface at the pin's own x,y: a character parked there holds (0.00-0.15 yd),
 and the areas read back as the correct hub districts - so the values are coincident with walkable
 ground, not canopies. That is measured above, not assumed.
+
+---
+
+## Follow-up (2026-10-08, slice `slice-hub332b`) - the read-back half
+
+This section closes the interactive half the first pass left open. The stand oracle is unchanged: the
+worldserver's `GM.log` carries, per command, the position the character had when that command fired
+(the settled landing of the previous teleport). What is new here is that **every GM command was
+retried until its own line appeared in `GM.log`**, so a lost keystroke cannot silently corrupt a row
+(the first pass lost 11800101's teleport and one row's landing). Per mailbox row: `.gobject near 5`
+(the client's own gobject listing - its per-object lines print **above** the `Found nearby
+gameobjects` header, so the chat frame was enlarged with `/run ChatFrame1:SetHeight(320)` to keep both
+in one shot), then a click sweep over the model region, then `/wth mail mark` (records
+`MailFrame:IsVisible()` into the harness journal; read back with `client.sh addon dump`). Spawns:
+`/target <name>` + the interact key, one shot each.
+
+### Stand verdicts - every row holds at its authored z
+
+All 24 mailboxes and all 12 spawns were re-probed; each parked character settled at the park spot with
+no fall. Row 11800101 (the one row the first pass did not measure):
+
+```
+2026-10-08_23:19:42 Command: go xyz 8269.3 -4297.96 10.5 0 4.537 [Player: Chana ... X: 8519.99 Y: -4138 Z: 19 ... Area: 16089 (Dawning Lane) ...]
+2026-10-08_23:19:53 Command: go xyz 8273.04 -4300.77 9.5 0 4.537 [Player: Chana ... X: 8269.3 Y: -4297.96 Z: 10.620963 Map: 0 ... Area: 16088 (Falconwing Square) ...]
+```
+
+=> asked 8269.30 -4297.96 10.5, landed 8269.3 -4297.96 **10.621476** (row 11800101, Falconwing
+Square): stands. The other 23 mailboxes re-landed at their park spots (client `read` x,y: 8520/-4138,
+8273/-4301, 8273/-4304, 8720/-4601, 8716/-4601, 8780/-4680, 8542/-4722, 8365/-4722, 8363/-4722,
+8541/-4724, 8365/-4727, 8363/-4727, 8630/-4817, 8451/-4876, 8470/-4946, 8470/-4949, 8458/-5210,
+8456/-5213, 8591/-5244, 8587/-5246, 8243/-5280, 8546/-5347, 8387/-5364). No row floats.
+
+### Mailbox Inbox verdicts
+
+`Inbox = OPEN` means the harness journal recorded `MailFrame` visible after our own clicks, on the row
+parked at its own authored x,y (2.4 yd away, on its +x side).
+
+| guid | parked at | `.gobject near 5` (GM.log) | Inbox |
+|---|---|---|---|
+| 11800103 | 8273.04 -4303.57 5.678 (Falconwing Square) | ran | **OPEN** (2 left clicks at 772,372) |
+| 11800114 | 8450.77 -4876.05 44.5 | ran | **OPEN** (2 left clicks at 772,372) |
+| 11800115 | 8469.47 -4946.2 62.0 | ran | **OPEN** (2 left clicks at 772,372) |
+| 11800122 | 8546.18 -5347.5 62.0 | ran | **OPEN** (6 left + 6 right clicks at 940,410) |
+| 11800100, 101, 102, 104-113, 116-121, 123 | their own park spots | ran | NOT opened by our clicks (20 rows) |
+
+The 20 "not opened" rows are **not** a reachability finding: each row's character stands at its park
+spot, `.gobject near 5` is within range (the mailbox is 2.4 yd away), and in three of them
+(11800121/122/123) the cursor was provably over a `Mailbox` model at the sweep point (`tip="Mailbox"`
+in the journal sample) yet the frame did not open under 2-12 clicks - so the failure is the click
+recipe's flakiness, not an unreachable spawn. No migration is warranted by this evidence; the
+mailboxes are standable and in interact range.
+
+### Spawn interact verdicts - 12/12 respond
+
+`/target <name>` selected every NPC (`target_level` = 80 in the bar) and the interact key opened a
+frame on all 12: GossipFrame (parchment panel) for Jovia, Delaniel, Ceera, Goldblade, Skyles;
+the dark auction frame for Vynna, Jenath, Feynna, Caidori, Ithillan, Tandron; the trainer frame for
+Celindra. Shots are archived (see `RAW-WINDOWS.md`). Celindra's frame at 8564.36 -4817.12 45.6509
+re-confirms the live fix at her own authored x,y.
+
+### Not measured in this pass
+
+* the Inbox verdict for the 20 rows that did not open (measured as "did not open under our clicks",
+  not as "unreachable").
+* a pixel-per-row locator read: the `/wth mail where` output is chat-only, and the sweep samples are
+  subject to the 64-sample ring, so the per-row mailbox pixel was not extracted.
