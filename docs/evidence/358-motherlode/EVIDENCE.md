@@ -210,3 +210,27 @@ Consistent with that, no boot printed a `DungeonEncounter` line at all (`grep -c
 Server.log DBErrors.log` = 0/0), and no DBErrors line mentions map 1594 apart from the difficulty lines
 fixed above. (Bare `2105`/`2107` substrings do occur, but in unrelated rows: `spell_proc` spell 210607,
 the Battle for Darkshore LFG rows, Torghast dungeon ids, etc. — none reference map 1594.)
+
+## Phase B — the client half (partial)
+
+Run on a second slice `slice-motherlode-client` (branch off `slice/slice-motherlode`, `withClient`),
+because a stack cannot gain a client after creation. In-world (`Chana is online`), as a GM:
+
+```
+.go xyz 593.956 -3581.68 0.984246 1594
+```
+
+was typed in-game and accepted; the two captures attached (`20261007-215108-motherlode-go.png`,
+`20261007-215125-motherlode-npcinfo.png`) show the character standing inside the instance interior.
+`key tab` then `.npc info` returned **"You should select a creature."** — Tab found no target inside the
+arrival room, so the `.npc info` fingerprint of a specific spawn was not obtained (this is the one
+Phase B item not completed; see `blockers`). NOTE: this slice's worldserver was still the **host build**
+(`rev. 29429da64913`, tree `317186396a27`) — `stack.sh new` seeds `deploy/` from the host, so the client
+half exercised the DB-driven spawn block (which is what a screenshot can show) but not the slice's own
+C++ scripts. The spawn block itself was proven server-side on the first slice.
+
+## The four boss encounters' combat — residue
+
+Not exercised: staging players into the four encounters is out of scope. That the four boss AIs load
+and register is proven above; that their rotations play is untriggered and reported as residue, not as
+a failure.
