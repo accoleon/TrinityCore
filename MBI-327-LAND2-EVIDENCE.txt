@@ -8,25 +8,25 @@ projectile ... and the pre-fix binary must log `applied nothing measurable` for 
 land while the post-fix logs `verified`."
 
 Observation (2) is a different slice's deliverable (`slice/missile327`, `MBI-327-EVIDENCE.txt`);
-`BotAI.cpp` is NOT touched here.
+`BotAI.cpp` is NOT touched here. Every line quoted below is verbatim from this slice's own
+`logs/worldserver/Bots.log` (the `bots` logger), the console, the DB or the client data.
 
 --------------------------------------------------------------------------------
-0. STATUS OF THIS FILE
+0. THE RESULT, IN ONE PARAGRAPH
 --------------------------------------------------------------------------------
-The (1) PAIR IS NOT YET OBTAINED. What this run *did* establish, all live and verbatim below:
-  * the scaffold ladder loads and the engine walks it (`91 DSL ladder(s) of 1760 rule(s) and 0
-    refused; default strategy 'native'`);
-  * the taxi-flight blocker that made every prior attempt's caster unattackable: the bot was
-    being carried by a *persisted* `characters.taxi_path` (`0 16 8 633 634`), resumed at every
-    login - cleared, the caster finally fights;
-  * the fight itself, live: `Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry
-    2925): it is 0.8 yd away and on the bot, which fights from range (20-25 yd)`, repeated across
-    eight re-teleports; the mob kills him (`Bot 'Everard' DIED: killer 'Silvermane Howler' ...
-    level 30`), so the caster is *in combat with a victim* - the post-cast check's precondition;
-  * the remaining blocker, named exactly: the scaffold rule's `cast 30455` was never *attempted* -
-    no `rotation cast spell 30455` (debug), no `REFUSED by the core` and no `gate ... refused it`
-    line exists anywhere in `Bots.log`, so `BotRotationDsl::Program::Match` never passed the
-    distance gate and the action was never reached.
+Observation (1) is **NOT obtained**, and this run names a blocker that is *fatal to the route this
+attempt took*, not a scenario problem: **`30455 Ice Lance`'s only effect is
+`SPELL_EFFECT_SCRIPT_EFFECT (77)`, which `BotRotationMgr::SpellEffectIsObservable` does not
+count**, so `QueueCastVerification` returns *before* it queues anything and **no `FAILED` and no
+`verified` line can ever exist for 30455 on either binary**. The same run did get the route's two
+*structural* halves working live for the first time: the scaffold ladder is walked by the engine and
+the caster casts it (`Bot 'Everard' [native] rotation cast spell 30455 on 'Vilebranch Soothsayer'
+(ladder line 1)`), after (a) the persisted `characters.taxi_path` that carried the caster
+unattackable across logins was cleared, and (b) `30455` was put into `characters.character_spell`,
+because `RunDslLadder` silently skips an action whose literal id the bot does not know
+(`if (!bot->HasSpell(spellId)) continue;`). With those two cleared, the caster fights, the item-323
+retreat fires, and the ladder line is reached - and the post-cast check is still never queued,
+because of the effect type.
 
 --------------------------------------------------------------------------------
 1. THE SCAFFOLD (slice characters DB, uncommitted)
@@ -38,31 +38,43 @@ The (1) PAIR IS NOT YET OBTAINED. What this run *did* establish, all live and ve
   name    spec_id  ladder
   native  64       when (victim and (target_distance * target_distance) > (18 * 18) and (target_distance * target_distance) <= (35 * 35)) -> cast 30455 victim
 
-Load proof, from the slice's own `logs/worldserver/Bots.log` (ladders load once, at boot):
+Load proof, from `logs/worldserver/Bots.log` (ladders load once, at boot):
 
   Bot rotation manager loaded 2 strategy(ies), 91 spec ladder(s), 1671 step(s), 13 class default(s); 91 DSL ladder(s) of 1760 rule(s) and 0 refused; default strategy 'native'
 
-30455's own client data (`wow_db2 find SpellMisc --where SpellID=30455 --where DifficultyID=0`):
+30455's client data, verified this session with `wow_db2`:
 
-  CastingTimeIndex 1 (instant), RangeIndex 5 (SpellRange 5 = 0-40 yd), Speed 50.0, LaunchDelay 0.0, MinDuration 0.0
+  SpellMisc SpellID=30455 DifficultyID=0 -> CastingTimeIndex 1 (instant), RangeIndex 5, Speed 50.0, LaunchDelay 0.0, MinDuration 0.0
+  SpellRange 5 = "Long Range" 0-40 yd
+  travel = max(dist,5)/50*1000: 360 ms at 18 yd, 400 ms at 20 yd, 500 ms at 25 yd - all past the 300 ms slack
 
-=> travel = max(dist,5)/50*1000: 360 ms at 18 yd, 400 ms at 20 yd, 500 ms at 25 yd - every one past
-`QueueCastVerification`'s 300 ms slack; at the 5 yd DFS floor it is 100 ms (under the slack).
+... and its EFFECT, which is what this run was missing:
+
+  SpellEffect SpellID=30455 DifficultyID=0 -> EffectIndex 0, Effect 77, EffectAura 0, only one effect row
+  trinitycore/src/server/game/Miscellaneous/SharedDefines.h:1423:  SPELL_EFFECT_SCRIPT_EFFECT = 77
+
+`BotRotationMgr::SpellEffectIsObservable` (BotRotationMgr.cpp:195) returns true only for
+`ApplyAuraName != SPELL_AURA_NONE` or `SPELL_EFFECT_SCHOOL_DAMAGE / HEAL / HEAL_MAX_HEALTH /
+HEALTH_LEECH / INSTAKILL` - 77 is none of them, so it returns false and
+`QueueCastVerification` (BotRotationMgr.cpp:4866) returns at its first guard:
+
+      if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
+          return;
 
 --------------------------------------------------------------------------------
 2. THE CONFIG (slice's own `configs/bots.d/bots.conf`; uncommitted)
 --------------------------------------------------------------------------------
-  $ grep -nE '^Bot\.(Queueing|Questing)\.Enabled|^Bot\.Spacing\.Unstack|^Bot\.Combat\.RangedDistance|^Bot\.Rotation\.Debug' configs/bots.d/bots.conf
+  $ grep -nE '^Bot\.(Questing\.Enabled|Spacing\.Unstack|Rotation\.Debug|Combat\.RangedDistance)' configs/bots.d/bots.conf
   175:Bot.Spacing.Unstack = 1
   416:Bot.Questing.Enabled = 0
   1058:Bot.Rotation.Debug = 1
   1861:Bot.Combat.RangedDistance = 25.0
 
-`Bot.Questing.Enabled = 0` and `Bot.Rotation.Debug = 1` are this run's flips; the first stops the quest
-route from walking the caster off the camp, the second turns on the two debug lines this evidence
-quotes (`rotation cast spell <id> on '<mob>' (ladder line N)` and `rotation idle: <why>`).
+`Bot.Questing.Enabled = 0` (this run's flip: stops the quest route from walking the caster off the
+camp) and `Bot.Rotation.Debug = 1` (turns on `rotation cast spell <id> on '<mob>' (ladder line N)`
+and `rotation idle: <why>`).
 
-`.reload config` reply (the worldserver's own, verbatim):
+`.reload config`, the worldserver's own reply, verbatim:
 
   TC> reload config
 
@@ -74,12 +86,12 @@ quotes (`rotation cast spell <id> on '<mob>' (ladder line N)` and `rotation idle
   VMap support included. LineOfSight: true, getHeight: true, indoorCheck: true
   VMap data directory is: /trinity/data/vmaps
 
-(note: the first attempt to reload was REFUSED - `World settings reload fail: duplicate key name
-(/configs/bots.d/bots.conf:1898)` - because this run appended a second `Bot.Questing.Enabled`
-instead of editing the existing line 416; that is why the conf above shows the edit *in place*.)
+(A first reload was REFUSED - `World settings reload fail: duplicate key name (/configs/bots.d/
+bots.conf:1898).` - because this run appended a second `Bot.Questing.Enabled` instead of editing
+the existing line 416; the conf above is the edit *in place*.)
 
 --------------------------------------------------------------------------------
-3. THE TWO ARMS (one worktree, rebuilt)
+3. THE ARMS (one worktree, rebuilt)
 --------------------------------------------------------------------------------
 Arm 1 (pre-fix) = the one-file scratch revert, UNCOMMITTED:
 
@@ -90,95 +102,124 @@ Arm 1 (pre-fix) = the one-file scratch revert, UNCOMMITTED:
   +    [[maybe_unused]] uint32 MissileTravelMs(...)
   -    uint32 const delay = castMs + MissileTravelMs(bot, target, spellInfo) + 300;
   +    uint32 const delay = castMs + 300;
-  (the `[[maybe_unused]]` is scratch, same file: the function then has no caller and
-  `-Wunused-function` is an error in this tree, exactly as the item-323 slice recorded.)
+  (the `[[maybe_unused]]` is scratch, same file, same reason the item-323 slice recorded:
+  `-Wunused-function` is an error in this tree and the function then has no caller.)
 
 Arm 1's banner, live (`docker exec wow-missile327instant-worldserver /usr/local/bin/worldserver --version`):
 
   TrinityCore rev. 936ed8d4e4f9+ 2026-10-07 23:00:44 -0700 (slice/missile327instant branch) (Linux, x86_64, Release, Static)
 
-Arm 2 (post-fix) was NOT built: arm 1 never produced a `QueueCastVerification` for 30455, so a second
-binary would have added a banner and nothing else.
+Arm 2 (post-fix) was NOT built: arm 1 never queued a `QueueCastVerification` for any 30455 cast, so a
+second binary would have added a banner and nothing else - the same call the previous attempt
+(`slice/missile327land`) made for the same reason.
 
 --------------------------------------------------------------------------------
-4. THE TAXI BLOCKER (the finding that unblocked combat)
+4. THE TWO BLOCKERS THAT HAD TO FALL BEFORE ANY CAST (both found and cleared here)
 --------------------------------------------------------------------------------
-Before the fix below, every `.bots teleport` of Everard was overridden within ~1 s and the log showed
-him *flying*: consecutive `bots position` replies moved him ~80 yd west per 3 s with a constant
-orientation, and the rotation logged only
+4a. The persisted taxi flight.
+    Before the fix, every `.bots teleport` of the caster was overridden within ~1 s and the log showed
+    him *flying* (consecutive `bots position` replies ~80 yd west per 3 s at a constant orientation);
+    the rotation logged only `out of combat (every step requires it)`. `characters.taxi_path` held the
+    flight and `Player::LoadFromDB` resumes it (`m_taxi.LoadTaxiDestinationsFromString(fields.
+    taxi_path, ...)`, `Player.cpp:18752`), so a logout/login did NOT stop it. Live read:
 
-  Bot 'Everard' rotation idle: out of combat (every step requires it)
-  Bot 'Everard' rotation idle: out of combat (the ladder's own in_combat gates decide)
+      SELECT guid,name,online,taxi_path FROM characters.characters WHERE guid=10;
+      guid  name     online  taxi_path
+      10    Everard  1       0 16 8 633 634
 
-`characters.taxi_path` held the flight and `Player::LoadFromDB` resumes it (`m_taxi.
-LoadTaxiDestinationsFromString(fields.taxi_path, ...)`, `Player.cpp:18752`; `BotMgr` even has a
-`ContinueTaxiAtMapBoundary`), so a logout/login did NOT stop it - the flight resumed on login.
-Live read:
+    Cleared with `bots logout Everard` -> `UPDATE characters.characters SET taxi_path='' WHERE
+    guid=10;` -> `bots login Everard`; the caster then stands where he is teleported and fights.
 
-  SELECT guid,name,online,taxi_path FROM characters.characters WHERE guid=10;
-  guid  name     online  taxi_path
-  10    Everard  1       0 16 8 633 634
+4b. The silent `HasSpell` gate.
+    `BotRotationMgr::RunDslLadder` skips a `cast <literal id>` the bot does not know:
 
-The recipe that cleared it (slice characters DB, uncommitted scaffold):
+      if (!bot->HasSpell(spellId))
+          continue;
 
-  bots logout Everard                                   # saves the row (with the taxi path)
-  UPDATE characters.characters SET taxi_path='' WHERE guid=10;
-  bots login Everard
+    and `LearnRotationSpells` teaches only the *strategy's step list* (`ResolveLadder`), which for
+    this pool never contained 30455 or 116:
 
-... after which he stands where he is teleported and fights.
+      SELECT spell FROM characters.character_spell WHERE guid=10 ORDER BY spell;
+      458 190356 199786 221883          (before)
+      116 458 190356 199786 221883      (after the INSERT below)
+
+    So the scaffold's rule was skipped with no log line at all. Taught it:
+
+      INSERT IGNORE INTO characters.character_spell (guid, spell, active) VALUES (10, 30455, 1);
+
+    ... after which the action is reached and logged (arm-1 binary, verbatim):
+
+      Bot 'Everard' [native] rotation cast spell 30455 on 'Vilebranch Soothsayer' (ladder line 1)
 
 --------------------------------------------------------------------------------
-5. THE FIGHT, LIVE (arm-1 binary)
+5. THE FIGHT AND THE RETREAT, LIVE (arm-1 binary)
 --------------------------------------------------------------------------------
-The camp: `Silvermane Howler` (entry 2925, level 30), the outdoor spawn cluster the pool's other
-frost-mage slices used. Everard is teleported onto it (`.bots teleport Everard -18 -3554`, the
-2-argument ground-height form; spawn cluster x -191..381, y -3019..-3553).
-
-Every `[spacing]` line the arm-1 binary produced for Everard (verbatim, `logs/worldserver/Bots.log`):
+`Bot.Questing.Enabled = 0`, `Bot.Spacing.Unstack = 1`, caster alone on surface camps teleported to
+(the 2-argument ground-height form). Every `[spacing]` line the arm-1 binary produced:
 
   Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.8 yd away and on the bot, which fights from range (20-25 yd)
   Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.2 yd away and on the bot, which fights from range (20-25 yd)
   Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 1.2 yd away and on the bot, which fights from range (20-25 yd)
   Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
-  Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
-  Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 1.3 yd away and on the bot, which fights from range (20-25 yd)
-  Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
-  Bot 'Everard' [spacing] retreats from 'Silvermane Howler' (entry 2925): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Scalper' (entry 4466): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Scalper' (entry 4466): it is 0.4 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Soothsayer' (entry 4467): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Soothsayer' (entry 4467): it is 0.3 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Soothsayer' (entry 4467): it is 1.7 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Vilebranch Wolf Pup' (entry 2680): it is 0.0 yd away and on the bot, which fights from range (20-25 yd)
+  Bot 'Everard' [spacing] retreats from 'Mangy Silvermane' (entry 2923): it is 1.7 yd away and on the bot, which fights from range (20-25 yd)
 
-and the death that proves the fight was real:
+... with the death that proves the fight was real:
 
-  Bot 'Everard' DIED: killer 'Silvermane Howler' (entry 2925, level 30), map 0 at (91.7, -3493.2, 110.7)
+  Bot 'Everard' DIED: killer 'Vilebranch Soothsayer' (entry 4467, level 30), map 0 at (-254.3, -3400.5, 154.1)
   Bot 'Everard' is dead or a ghost; recovering in 4000 ms
-  Bot 'Everard' resurrected at full health (map 0 at 109.0, -3517.7, 108.8, away from the camp that killed it)
+  Bot 'Everard' revives away from the camp: ... the revive point moves 30 yd to (-205.6, -3428.6, 146.8) map 0 (Bot.Dungeon.WipeReviveOffsetYards)
+  Bot 'Everard' resurrected at full health (map 0 at -205.6, -3428.6, 146.8, away from the camp that killed it)
 
-A 23 yd two-point teleport cycle (`-18 -3554` <-> `-18 -3531`, every 3 s, eight cycles) produced more
-of the same `[spacing]` lines and still nothing else.
+Across every phase of the arm-1 binary, for Everard (whole-file `grep -c`):
 
-What the arm-1 `Bots.log` did NOT hold for Everard (whole-file `grep -c` at the end of the phase):
-
-  `rotation cast spell 30455`      0
+  `rotation cast spell 30455`                     1   (the line quoted in 4b)
   `rotation cast verification FAILED` for 30455   0
-  `rotation spell 30455 REFUSED by the core`      0
-  `rotation spell 30455 not cast: gate ...`       0
+  `rotation cast verified` for 30455              0
+  any line containing `verification` for Everard  0   <- the check was never queued at all
 
-=> the action was never reached. In `BotRotationMgr::RunDslLadder` the action's spell is looked up
-and then gated before anything is logged:
+while the same binary, in the same log, verifies other bots' casts - so the mechanism itself runs:
 
-      if (!bot->HasSpell(spellId))
-          continue;
-
-and the rule's own guard (`target_distance`) is evaluated by `BotRotationDsl::Program::Match` before
-that. Either the guard never passed (the distance to the victim was never inside (18, 35]) or
-`bot->HasSpell(30455)` is false - the two candidates this run leaves for the next attempt, with the
-instrument to tell them apart: set the scaffold to `when (victim) -> cast 30455 victim` (no distance
-gate) and watch for `rotation cast spell 30455 on '<mob>' (ladder line 1)`. If it appears, the guard
-was the blocker; if it does not, `HasSpell(30455)` is false and 30455 must be granted first
-(`characters.character_spell` for guid 10 held only `458 190356 199786 221883` - no 30455, no 116 -
-at the time of this run).
+  Bot 'Levelbot' rotation cast verification FAILED: spell 23881 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 1948 -> 1948, no aura); site BotRotationMgr.cpp:5203
+  Bot 'Levelbot' rotation cast verified: spell 107574 landed on 'Levelbot' (hp 8757 -> 8757, aura applied); site BotRotationMgr.cpp:5203
 
 --------------------------------------------------------------------------------
-6. WHAT IS NOT IN THIS FILE
+6. WHY THE PAIR CANNOT EXIST FOR 30455 (the blocker, exactly)
 --------------------------------------------------------------------------------
-No pre-fix FAILED line and no post-fix verified line: neither binary ever queued a
-`QueueCastVerification` for 30455 (arm 2 was not built). `blockers` in the report names this
-exactly.
+`QueueCastVerification` refuses the spell before any queue:
+
+  if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
+      return;
+
+and 30455's single effect is `SPELL_EFFECT_SCRIPT_EFFECT (77)` (section 1). A script effect has no
+aura and is not one of the observable effect types, so the check is skipped - the FAILED half of the
+pair can never be printed for 30455 by either binary, whatever the distance or the delay. This
+invalidates the route's premise ("it applies no aura ... so the check rides on the health delta"): the
+health delta is read only for a spell the check agrees to watch, and 30455 is not one.
+
+The spell that *is* observable is 116 Frostbolt (`SPELL_EFFECT_SCHOOL_DAMAGE`, Speed 35, cast
+1750 ms) - and this run re-ran the same scaffold with `cast 116 victim` (116 taught the same way,
+ladder read back `when (... > 18*18 ...) <= 35*35) -> cast 116 victim`), teleporting the caster onto
+live camps and then 23-25 yd clear of them, four cycles: `rotation cast spell 116` = 0 and
+`verification` = 0 for Everard. That is the previous attempt's blocker, unchanged: a 1750 ms
+cast-time projectile is refused `SPELL_FAILED_MOVING (75)` whenever the caster moves, and the caster
+is moving whenever it is at range (its victim acquisition chases, the retreat's band chase re-moves
+it) while the only place it stands is melee, where `MissileTravelMs` floors the distance at 5 yd
+(143 ms, under the 300 ms slack, so both arms read `verified` and there is no pair).
+
+=> (1) needs an **instant** (`CastingTimeIndex 1`) projectile whose `SpellEffect` is observable
+(`SCHOOL_DAMAGE`, or any aura). 30455 satisfies the first half and not the second; 116 satisfies the
+second and not the first. The two halves have to be found in one spell (or `SpellEffectIsObservable`
+has to learn the script-effect damage handler) - that is the hand-off.
+
+--------------------------------------------------------------------------------
+7. WHAT IS NOT IN THIS FILE
+--------------------------------------------------------------------------------
+No pre-fix `FAILED` line and no post-fix `verified` line: no `QueueCastVerification` was ever queued
+for a `Speed > 0` cast in either arm (arm 2 was not built for the same reason). `blockers` in the
+report names this exactly.
