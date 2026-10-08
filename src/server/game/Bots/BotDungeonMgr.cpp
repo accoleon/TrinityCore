@@ -584,7 +584,7 @@ namespace
     }
 }
 
-uint32 BotDungeonMgr::CountFightableAttackers(Player* bot) const
+uint32 BotDungeonMgr::CountFightableAttackers(Player* bot, float maxDistanceYards) const
 {
     if (!bot)
         return 0;
@@ -593,13 +593,20 @@ uint32 BotDungeonMgr::CountFightableAttackers(Player* bot) const
     // the very predicate the pull density gate's `Engaged` uses (three members
     // hitting one mob is one attacker, not three). `IsFightableHostile` stays
     // file-local; this is the reference's `fightable_attackers_count()` exposed
-    // for the wedge watchdog's false-combat test.
+    // for the wedge watchdog. `maxDistanceYards <= 0` counts every attacker (the
+    // false-combat test's unbounded meaning); a positive bound keeps only the
+    // attackers the party can actually reach (the wedge gate's "within reach").
     uint32 count = 0;
     std::set<ObjectGuid> seen;
     for (Unit* attacker : bot->getAttackers())
     {
         Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
         if (!IsFightableHostile(bot, creature))
+            continue;
+
+        if (maxDistanceYards > 0.0f
+            && !bot->IsWithinDist(creature, maxDistanceYards)
+            && !bot->IsWithinMeleeRange(creature))
             continue;
 
         if (seen.insert(creature->GetGUID()).second)

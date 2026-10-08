@@ -149,6 +149,11 @@ void BotWedgeMgr::Update(uint32 now)
     uint32 const windowSeconds = uint32(std::clamp<int32>(sConfigMgr->GetIntDefault("Bot.Dungeon.Wedge.WindowSeconds", BOT_WEDGE_WINDOW_SECONDS), 1, 86400));
     uint32 const windowMs = windowSeconds * 1000;
 
+    // The widen (roadmap item 223, round 2): a fightable attacker farther than the
+    // party's pull range is not progress, so it no longer resets the window. The
+    // existing pull key, read live like the rest (never a new one).
+    float const pullRange = sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", 60.0f);
+
     // Step 1: bucket every grouped bot on a dungeon map - *all* of them, not only
     // the runs BotDungeonMgr drives (Voidspark's own bucketing, so a human premade
     // with bots in it is watched too).
@@ -262,12 +267,19 @@ void BotWedgeMgr::Update(uint32 now)
             ? Distance(tank->GetPositionX(), tank->GetPositionY(), tank->GetPositionZ(), bx, by, bz)
             : 0.0f;
 
-        // Step 5: the reference's fightable_attackers_count(); -1 means unknown
-        // (no tank to measure around).
+        // Step 5: the reference's fightable_attackers_count(), counted two ways -
+        // -1 means unknown (no tank to measure around). `fightable` is unbounded
+        // (the false-combat test's "in combat with nothing fightable"); the gate
+        // uses `fightableNear`, bounded to the party's reach, so a remote attacker
+        // cannot suppress a genuinely wedged episode.
         int32 fightable = -1;
+        int32 fightableNear = -1;
         if (tank)
-            fightable = int32(sBotDungeonMgr->CountFightableAttackers(tank));
-        bool const realCombat = fightable > 0;
+        {
+            fightable = int32(sBotDungeonMgr->CountFightableAttackers(tank, 0.0f));
+            fightableNear = int32(sBotDungeonMgr->CountFightableAttackers(tank, pullRange));
+        }
+        bool const realCombat = fightableNear > 0;
 
         // Step 6: anchor bookkeeping.
         GroupState& state = _groups[key];
@@ -311,7 +323,7 @@ void BotWedgeMgr::Update(uint32 now)
         std::string detail;
         std::string tail;
 
-        if (tank && tank->IsInCombat() && !realCombat)
+        if (tank && tank->IsInCombat() && fightable == 0)
         {
             classification = "false_combat";
             detail = "tank_no_fightable";
@@ -369,11 +381,11 @@ void BotWedgeMgr::Update(uint32 now)
 
         std::string const measurement = Trinity::StringFormat(
             "{} member(s), spread {:.0f} yd, tank {:.0f} yd from the body, farthest {:.0f} yd, wedged {} s "
-            "(tank in combat {}, has victim {}, fightable {}); {}",
+            "(tank in combat {}, has victim {}, fightable {}, fightable_near {}); {}",
             uint32(members.size()), spread, tankToBody, spread, wedgedSeconds,
             (tank && tank->IsInCombat()) ? 1 : 0,
             (tank && tank->GetVictim()) ? 1 : 0,
-            fightable, tail);
+            fightable, fightableNear, tail);
 
         std::string context = measurement;
         if (run)

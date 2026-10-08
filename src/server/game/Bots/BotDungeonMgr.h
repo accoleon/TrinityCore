@@ -187,10 +187,12 @@ public:
     /// The fightable creatures already attacking \a bot - the reference's
     /// `fightable_attackers_count()`, counted with the very predicate the pull
     /// density gate's `Engaged` uses (`IsFightableHostile`, which stays
-    /// file-local). Public for the group wedge watchdog (roadmap item 223): the
-    /// wedge classifier asks whether the tank's combat is a real fight or a false
-    /// one, and this is the one count that answers it.
-    uint32 CountFightableAttackers(Player* bot) const;
+    /// file-local). \a maxDistanceYards bounds it to attackers within that many
+    /// yards of the bot (or in melee range); a value <= 0 counts every attacker.
+    /// Public for the group wedge watchdog (roadmap item 223): the classifier asks
+    /// whether the tank's combat is a real fight or a false one, and the bounded
+    /// count is its "within the party's reach" progress test.
+    uint32 CountFightableAttackers(Player* bot, float maxDistanceYards) const;
 
     /// Load `world.instance_event_summoned` (map, entry, source_script): the bosses
     /// a run's full clear excludes, because the instance script summons them and no
