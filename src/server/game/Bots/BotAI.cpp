@@ -580,8 +580,18 @@ void BotAI::UpdateSpacing(uint32 now)
             if (_kiteVictim != victim->GetGUID())
             {
                 _kiteVictim = victim->GetGUID();
-                TC_LOG_INFO("bots", "Bot '{}' [spacing] retreats from '{}' (entry {}): it is {:.1f} yd away and on the bot, which fights from range ({:.0f}-{:.0f} yd)",
-                    me->GetName(), victim->GetName(), victim->GetEntry(), me->GetDistance(victim), minRange, maxRange);
+                // The trailing clause prints the geometry `.bots position` cannot read: the number
+                // *demanded* of `ChaseAngle` (the core reads it relative to the mob's orientation),
+                // the mob's own facing, and what the core's resolution makes of the two. A
+                // `ChaseAngle` is resolved by `ChaseMovementGenerator` as
+                // `target->ToAbsoluteAngle(angle->RelativeAngle)` (`ChaseMovementGenerator.cpp:191`)
+                // and `Position::ToAbsoluteAngle(rel) = rel + orientation` (`Position.h:144-149`), so
+                // the demanded number and the absolute bearing it becomes differ by exactly the mob's
+                // orientation - which is the term an absolute-bearing demand adds a second time. The
+                // bot's own relative angle is the same geometry with that facing removed.
+                TC_LOG_INFO("bots", "Bot '{}' [spacing] retreats from '{}' (entry {}): it is {:.1f} yd away and on the bot, which fights from range ({:.0f}-{:.0f} yd); demanded bearing {:.3f} rad relative to the mob, mob orientation {:.3f} rad -> absolute {:.3f} rad, bot relative angle {:.3f} rad",
+                    me->GetName(), victim->GetName(), victim->GetEntry(), me->GetDistance(victim), minRange, maxRange,
+                    Position::NormalizeOrientation(bearing), victim->GetOrientation(), Position::NormalizeOrientation(bearing + victim->GetOrientation()), victim->GetRelativeAngle(me));
             }
         }
         else if (_kiteVictim != victim->GetGUID())
