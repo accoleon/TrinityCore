@@ -184,6 +184,14 @@ public:
     };
     std::vector<RunStatus> GetRuns() const;
 
+    /// The fightable creatures already attacking \a bot - the reference's
+    /// `fightable_attackers_count()`, counted with the very predicate the pull
+    /// density gate's `Engaged` uses (`IsFightableHostile`, which stays
+    /// file-local). Public for the group wedge watchdog (roadmap item 223): the
+    /// wedge classifier asks whether the tank's combat is a real fight or a false
+    /// one, and this is the one count that answers it.
+    uint32 CountFightableAttackers(Player* bot) const;
+
     /// Load `world.instance_event_summoned` (map, entry, source_script): the bosses
     /// a run's full clear excludes, because the instance script summons them and no
     /// static spawn places them. Called once at world init (`BotMgr::Initialize`,

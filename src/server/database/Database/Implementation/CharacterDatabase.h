@@ -735,6 +735,17 @@ enum CharacterDatabaseStatements : uint32
     // BotMgr's vocabulary). `fixed` is untouched by it.
     CHAR_UPD_BOT_PROBLEM_DECISION,
 
+    // Bots (local): the group wedge ledger (bot_group_wedge, roadmap item 223).
+    // The select loads the known rows once so the writer can tell a first
+    // sighting from a repeat; the upsert inserts a new kind and counts a known one
+    // up. It is the quest ledger's shape with the wedge's own key
+    // (map_id, classification, detail) and its `context` column.
+    CHAR_SEL_BOT_WEDGES,
+    CHAR_UPS_BOT_WEDGE,
+    CHAR_SEL_BOT_WEDGE_LIST,
+    CHAR_UPD_BOT_WEDGE_FIXED,
+    CHAR_UPD_BOT_WEDGE_DECISION,
+
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
     CHAR_SEL_BOT_ROSTER,
     CHAR_UPS_BOT_ROSTER,

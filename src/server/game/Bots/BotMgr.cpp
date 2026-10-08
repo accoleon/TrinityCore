@@ -28,6 +28,7 @@
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
 #include "BotTravelMgr.h"
+#include "BotWedgeMgr.h"
 #include "AccountMgr.h"
 #include "Bag.h"
 #include "BattlenetAccountMgr.h"
@@ -51,6 +52,7 @@
 #include "PartyPackets.h"
 #include "Player.h"
 #include "StringFormat.h"
+#include "Timer.h"
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
@@ -171,6 +173,10 @@ void BotMgr::Initialize()
     // error level and inserted) from a repeat (which only counts up), so it is
     // loaded regardless of Bot.Enabled, like the guide routes and rotations.
     LoadBotProblems();
+    // Load the known rows of the group wedge ledger (bot_group_wedge, roadmap
+    // item 223). Like the quest ledger, the writer needs the known set to tell a
+    // first sighting from a repeat, so it is loaded regardless of Bot.Enabled.
+    sBotWedgeMgr->Load();
     sBotGearMgr->Load();
 
     // Resolve the travel-estimate mode parameters (walk / mount / hearth). The
@@ -279,6 +285,11 @@ void BotMgr::Update(uint32 diff)
     // took out of the world and never put back) still has to end and write its
     // summary. Cheap and throttled, and a no-op while there are no runs.
     sBotDungeonMgr->Update();
+
+    // Roadmap item 223: the read-only group wedge watchdog's scan, throttled
+    // internally and a no-op while Bot.Dungeon.Wedge.Enabled = 0. It observes
+    // every grouped bot on a dungeon map and never changes one.
+    sBotWedgeMgr->Update(getMSTime());
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
