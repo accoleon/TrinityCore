@@ -81,7 +81,7 @@ shows the trainer frame; pinned `ClassTrainerFrame`:
 ```
 {... "ui_sel_x": 15, "ui_sel_y": 109, "ui_sel_w": 317, "ui_sel_h": 398}
 ```
-(before the selection the pin read 0,720,0,0 = hidden). Screenshots: `gossip-open.png`, `trainer-frame.png`.
+(before the selection the pin read 0,720,0,0 = hidden). Screenshots: `gossip-open.png`, `trainer-frame.png` - **archived outside the tree** (the tree's `docs/evidence/` may not gain raw windows), cited by repo-relative path and md5 in `RAW-WINDOWS.md`.
 
 ## Not proven (blockers)
 - The trainer spell LIST for a Mage (Tier 2): the client character (Rayna, account 1) is a Warrior and
