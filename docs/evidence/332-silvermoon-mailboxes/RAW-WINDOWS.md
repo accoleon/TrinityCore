@@ -1,0 +1,17 @@
+The raw windows for this set are archived outside the tree - `README.md` carries the conclusions, and
+each row cites the archived file by repo-relative path and md5.
+
+| window (as `README.md` names it) | archive path (repo-relative) | md5 | bytes |
+|---|---|---|---|
+| `01-bazaar-pin7-two-mailboxes.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/01-bazaar-pin7-two-mailboxes.png` | `cfa222c2526a96741976b6635426d0f4` | 1390748 |
+| `02-pin7-gobject-near.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/02-pin7-gobject-near.png` | `fbf9c09b57f269d4804ad5cddff6b652` | 979719 |
+| `03-pin7-gobject-info.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/03-pin7-gobject-info.png` | `d3286b56e92d9f7fb638ec6a575ae098` | 965743 |
+| `04-locator-tooltip-mailbox.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/04-locator-tooltip-mailbox.png` | `3d8e7635fc0b84ac5a4a4429f34437bc` | 1299884 |
+| `05-bazaar-zone-banner.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/05-bazaar-zone-banner.png` | `69f99ba9ea4b2cbbe5197fbdf64c6497` | 1259369 |
+| `06-shipped-218032-mailbox.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/06-shipped-218032-mailbox.png` | `0ff589e5a9797f9a73b2432a4990a762` | 815349 |
+| `07-shipped-218032-inbox-open.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/07-shipped-218032-inbox-open.png` | `725e9b655cf91639bd3bc078942747ba` | 871537 |
+| `08-pin7-click-no-frame.png` | `stacks/evidence-archive-20261008/docs/evidence/332-silvermoon-mailboxes/08-pin7-click-no-frame.png` | `87171cab58b1e9d43cb71a0445670a03` | 1259085 |
+
+`01`-`05`, `08` are at pin 7 (The Bazaar, map 0) with Rayna (guid 8); `06`/`07` are at the shipped TDB
+row guid 218032 (entry 32349) at -4845.78,-879.3,501.614, which is the same entry and did open the
+Inbox.
