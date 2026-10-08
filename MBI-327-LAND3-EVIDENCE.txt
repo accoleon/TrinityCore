@@ -303,3 +303,155 @@ cannot close the gap), not a different spell: 44425 is the spell this item neede
     every verbatim line above is in this file rather than in a kept log (no log archive is kept).
     The phase snapshots the quotes come from (`arm1-Bots.log`, `arm2-Bots.log`, `arm2b-Bots.log`,
     `arm2b-console.log`) live in the stack's own directory and go away with it.
+
+====================================================================================
+8. ADDENDUM (second session): THE POST-FIX `verified` LINE - OBTAINED
+====================================================================================
+Item 327 (1) is now COMPLETE: the pre-fix FAILED half is section 4 (12/12, `victim` scaffold) and
+the post-fix verified half is below (33 of 36 checks, on a two-rule scaffold - section 8.2 says
+exactly what changed and why, because it is a scenario change, not a code change). Same spell,
+same caster, same mob, same 14-35 yd distance gate, same slice, same conf; the arm-3c binary is
+the tree with NO revert at all.
+
+--------------------------------------------------------------------------------
+8.1 THE ARM
+--------------------------------------------------------------------------------
+Worktree re-attached to the same branch (`stack.sh new`'s reuse path: "reusing branch
+'slice/missile327barrage' (1 commit(s) not yet in bots)"), the scaffold re-applied in the new
+slice's own DB, the conf re-applied, and the tree built CLEAN - `git status --short` empty,
+`git log --oneline -1` = 0e775bd7a7 (the evidence commit, which adds this file and nothing else;
+`git diff 936ed8d4e4 --stat` is that one text file, so the compiled source is `936ed8d4e4`'s).
+
+  banner, live (`docker exec wow-missile327barrage-worldserver /usr/local/bin/worldserver --version`):
+  TrinityCore rev. 0e775bd7a771 2026-10-08 01:29:30 -0700 (slice/missile327barrage branch) (Linux, x86_64, Release, Static)
+
+  (NOTE the revision string: no `+`, i.e. the tree is clean and carries NO revert - that is the
+  property the brief asked for. The sha names the branch tip, which is the evidence commit; the
+  source it compiled is `936ed8d4e4`'s, because the only commit on top of it adds this text file.)
+
+  conf (the slice's own `configs/bots.d/bots.conf`, identical to section 2):
+  175:Bot.Spacing.Unstack = 1
+  416:Bot.Questing.Enabled = 0
+  1058:Bot.Rotation.Debug = 1
+  1861:Bot.Combat.RangedDistance = 25.0
+
+  `.reload config`'s reply in this phase is the same block as section 2 (same conf, the
+  worldserver's own seven lines starting `Using enUS DBC Locale` / `WorldServerPort 0 must be >= 1.
+  Using 1 instead.` / `Client cache version set to: 26091`).
+
+  boot line, `logs/worldserver/Bots.log` - **1761** rules, i.e. the two-rule scaffold is the row
+  that loaded (section 2's one-rule row was 1760):
+  Bot rotation manager loaded 2 strategy(ies), 91 spec ladder(s), 1671 step(s), 13 class default(s); 91 DSL ladder(s) of 1761 rule(s) and 0 refused; default strategy 'native'
+
+--------------------------------------------------------------------------------
+8.2 THE SCAFFOLD, VERBATIM (slice characters DB, uncommitted)
+--------------------------------------------------------------------------------
+The `victim`-only scaffold of section 1 cannot fire in this scenario - three post-fix phases
+(section 5, section 6) produced no line for 44425 at all, because the cast action's target is
+resolved BEFORE its guard and a `cast <id> victim` with an empty `bot->GetVictim()` takes the
+silent `continue` at `BotRotationMgr.cpp:5096-5105` (the bot's victim is dropped by
+`.bots teleport`'s combat stop, `Player.cpp:1301`, and `FindNearbyAttacker` (`:4575`, over
+`bot->getAttackers()`) is the only re-acquisition - it stayed empty). The fix is scenario-side:
+the first rule hands the bot its own victim (`start_attack`, `:5043-5057` - `bot->Attack(target,
+true)` + `MoveChase`), the second rule is the unchanged 14-35 yd gate and the cast. Both rules are
+the DSL's own vocabulary; no C++ changed.
+
+  UPDATE bot_rotation_strategies SET ladder = 'when (not victim) -> start_attack nearby_enemy
+  when (victim and (target_distance * target_distance) > (14 * 14) and (target_distance * target_distance) <= (35 * 35)) -> cast 44425 victim' WHERE name='native' AND spec_id=64;
+  -- read back:
+  name    spec_id  ladder
+  native  64       when (not victim) -> start_attack nearby_enemy\nwhen (victim and (target_distance * target_distance) > (14 * 14) and (target_distance * target_distance) <= (35 * 35)) -> cast 44425 victim
+  -- plus, unchanged from section 1: INSERT IGNORE INTO character_spell (guid, spell, active) VALUES (10, 44425, 1);
+  -- and: UPDATE characters SET taxi_path='' WHERE guid=10;
+
+The distance gate is byte-for-byte the one section 1 used (`> 14*14`, `<= 35*35`), so every
+verified cast below was taken at > 14 yd by the rule's own arithmetic; the cast line names that
+rule as `(ladder line 2)` (the start_attack rule is line 1).
+
+--------------------------------------------------------------------------------
+8.3 THE RECIPE AS RUN (same shape as arm 1: park, then the stand-off cycle)
+--------------------------------------------------------------------------------
+One pty stream (`script -qec "docker attach --sig-proxy=false wow-missile327barrage-worldserver"`):
+`reload config`; `bots goal {Trailbot,Furybot,Levelbot,Everard} none`; the other three parked in
+Stormwind ONCE (`bots teleport <bot> Stormwind`); then Everard stands off from a Howler spawn at
+~22 yd - `(-16.4,-3531.5)` (22 yd from spawn 279036), `(13.8,-3361.0)` (22 yd from 279132),
+`(-47.8,-3424.1)` (22 yd from 279107) - 17-20 s each, with `.bots position Everard` between legs.
+No Stormwind hop for the caster; he stays in the howler's camp and the mobs re-engage themselves.
+
+Positions the console reported for the caster during the phase, verbatim:
+
+  TC> Bot 'Everard' is online at (-24.6, -3493.8, 117.8) map 0, orientation 1.78.
+  TC> Bot 'Everard' is online at (-45.5, -3434.1, 122.4) map 0, orientation 5.08.
+  TC> Bot 'Everard' is online at (27.4, -3338.5, 118.6) map 0, orientation 1.29.
+  TC> Bot 'Everard' is online at (45.9, -3275.2, 119.9) map 0, orientation 1.29.
+  TC> Bot 'Everard' is online at (-34.9, -3386.5, 118.6) map 0, orientation 1.26.
+  TC> Bot 'Everard' is online at (-14.7, -3326.9, 119.2) map 0, orientation 4.38.
+
+--------------------------------------------------------------------------------
+8.4 THE POST-FIX LINE, VERBATIM (and the confirming cast line)
+--------------------------------------------------------------------------------
+`arm3c-Bots.log` (the phase's `Bots.log`, snapshotted before the next restart). First pair, with
+the `start_attack` rule that hands the bot its victim immediately above:
+
+  18:Bot 'Everard' [native] rotation start_attack on 'Silvermane Howler' (ladder line 1)
+  19:Bot 'Everard' [native] rotation cast spell 44425 on 'Silvermane Howler' (ladder line 2)
+  20:Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 5474 -> 5342); site BotRotationMgr.cpp:5203
+
+... and the eight consecutive checks that follow it (a ninth is the EVADE below), each with its own
+cast line immediately above (`29, 35, 37, 41, 46, ...`):
+
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 5342 -> 5208); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 5208 -> 5077); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 5077 -> 4810); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 4810 -> 4674); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 4674 -> 4543); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 4543 -> 4407); site BotRotationMgr.cpp:5203
+  Bot 'Everard' rotation cast verified: spell 44425 landed on 'Silvermane Howler' (hp 4407 -> 4276); site BotRotationMgr.cpp:5203
+  ... and after the Howler leashed and a second one engaged: hp 5463 -> 5332, 5332 -> 5201, ...
+
+Whole-phase census on `arm3c-Bots.log` (`grep -c`):
+
+  `rotation cast spell 44425`                        35
+  `rotation cast verified: spell 44425`               33
+  `rotation cast verification FAILED: spell 44425`     3
+  `rotation start_attack`                              5   (line 1, per fresh aggro)
+  `44425 REFUSED by the core`                          0
+  `rotation spell 44425 not cast: gate 'gcd'`          2
+
+THE DEFECT, IN THE HEALTH COLUMN, ON ONE LINE: compare section 4's twelve `hp X -> X` (the target's
+health draining ~133 per cast while every pre-fix check read no change) with the eight
+`hp X -> Y` above (every delta ~130-270, the same missile damage). Same spell, same gate, same
+22 yd, same caster, same mob - only the binary's `QueueCastVerification` delay differs between the
+FAILED half and the verified half.
+
+THE THREE FAILED LINES, VERBATIM (reported, not hidden - the post-fix binary is not a rubber
+stamp):
+
+  1:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura): the target is at full health (hp 5474 -> 5474, no aura); site BotRotationMgr.cpp:5203
+  60:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core's hit result for this cast was SPELL_MISS_EVADE (the target is evading attacks) - a legitimate no-effect, not a silent no-op (hp 4276 -> 4276, no aura); site BotRotationMgr.cpp:5203
+  176:Bot 'Everard' rotation cast verification FAILED: spell 44425 did NOT land on 'Silvermane Howler' - the core's hit result for this cast was SPELL_MISS_EVADE (the target is evading attacks) - a legitimate no-effect, not a silent no-op (hp 3325 -> 3325, no aura); site BotRotationMgr.cpp:5203
+
+The two EVADE lines are the check's own new branch (roadmap item 323, part 1: a roll that missed is
+named as a legitimate no-effect, not as the defect) and the Howler demonstrably leashed at both
+(the phase's own `DIED` lines and the mob re-acquiring after). The line at file position 1 has a
+different provenance and is reported as observed: it is the first line in the file, and the file
+holds no boot line (`grep -c 'DSL ladder' arm3c-Bots.log` = 0) because the phase's `.reload config`
+reopened the appender (`Appender.Bots=...,w`) and truncated it - so this check's own
+`rotation cast spell 44425` line was written before the truncation and is gone. [INFERENCE: the
+cast it judged was the process's very first one, made in the ~2 s before the reload; the mob was
+then at full health (5474) and undamaged, and the line's own wording ("the target is at full
+health") is the check's variant for a target nothing has hit yet. The next cast, 19, verifies the
+identical HealthBefore 5474 -> 5342, so the phase as a whole leaves no doubt about which binary
+reads which.]
+
+--------------------------------------------------------------------------------
+8.5 WHY THE EARLIER POST-FIX PHASES SAW NOTHING (the recipe, restated)
+--------------------------------------------------------------------------------
+Section 6's diagnosis held for every one of them, and the fix above is exactly it: the ladder's
+`cast <id> victim` action takes a SILENT `continue` (`BotRotationMgr.cpp:5096-5105`) whenever
+`bot->GetVictim()` is empty, and `.bots teleport` (`Player::TeleportTo`'s combat stop,
+`Player.cpp:1301`) is what empties it; a phase whose `Bots.log` carries neither a cast line nor a
+gate refusal nor an `out of combat` idle line for Everard is a phase in which the bot had combat
+but no victim (its `bot->getAttackers()` set was cleared by the teleport and never repopulated -
+`FindNearbyAttacker` at `:4575` walks exactly that set). Handing the bot its victim from the ladder
+itself (`start_attack`, rule 1) is the recipe change that ends it: 35 casts, 33 of them verified.
