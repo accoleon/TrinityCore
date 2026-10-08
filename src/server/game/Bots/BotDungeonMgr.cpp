@@ -584,6 +584,31 @@ namespace
     }
 }
 
+uint32 BotDungeonMgr::CountFightableAttackers(Player* bot) const
+{
+    if (!bot)
+        return 0;
+
+    // The fightable creatures already attacking \a bot, counted per creature with
+    // the very predicate the pull density gate's `Engaged` uses (three members
+    // hitting one mob is one attacker, not three). `IsFightableHostile` stays
+    // file-local; this is the reference's `fightable_attackers_count()` exposed
+    // for the wedge watchdog's false-combat test.
+    uint32 count = 0;
+    std::set<ObjectGuid> seen;
+    for (Unit* attacker : bot->getAttackers())
+    {
+        Creature* const creature = attacker ? attacker->ToCreature() : nullptr;
+        if (!IsFightableHostile(bot, creature))
+            continue;
+
+        if (seen.insert(creature->GetGUID()).second)
+            ++count;
+    }
+
+    return count;
+}
+
 BotDungeonMgr* BotDungeonMgr::instance()
 {
     static BotDungeonMgr instance;

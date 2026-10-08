@@ -35,6 +35,7 @@ EndScriptData */
 #include "BotRbac.h"
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
+#include "BotWedgeMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -496,6 +497,7 @@ public:
             { "strategy", HandleBotsStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_STRATEGY, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
+            { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
             { "gear", HandleBotsGearCommand, rbac::RBAC_PERM_COMMAND_BOTS_GEAR, Console::Yes },
             // The destination is read from the trailing text: the argument list
             // mixes coordinate and named forms, which one argument list cannot
@@ -1071,6 +1073,141 @@ public:
             decisions += Trinity::StringFormat("{}{} {}", decisions.empty() ? "" : "; ", entry.first, entry.second);
 
         handler->PSendSysMessage("By decision: %s", decisions.c_str());
+        return true;
+    }
+
+    /// `.bots wedge [open|fixed] [<limit>]` — list the group wedge ledger (the
+    /// work list of parties that stopped making progress inside an instance).
+    /// `.bots wedge fix <mapId> <classification> <detail>` — mark one wedge kind
+    /// fixed (a row stays as history).
+    /// `.bots wedge decide <mapId> <classification> <detail> <decision>` — record
+    /// what an operator concluded about a wedge kind (BotMgr's vocabulary), which
+    /// is independent of `fixed`.
+    static bool HandleBotsWedgeCommand(ChatHandler* handler, Optional<std::string_view> what,
+        Optional<uint32> number, Optional<std::string_view> classification, Optional<std::string_view> detail,
+        Optional<std::string_view> decision)
+    {
+        // Rows read for one command; the ledger is small (tens of rows).
+        constexpr uint32 MAX_WEDGE_ROWS = 200;
+
+        if (what && StringEqualI(*what, "fix"))
+        {
+            if (!number || !classification || !detail)
+            {
+                handler->SendSysMessage("Usage: .bots wedge fix <mapId> <classification> <detail>");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            std::string error;
+            if (!sBotWedgeMgr->MarkWedgeFixed(*number, std::string(*classification), std::string(*detail), error))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            handler->PSendSysMessage("Group wedge (map %u, classification '%.*s', detail '%.*s') marked fixed; the row stays as history.",
+                *number, int(classification->size()), classification->data(), int(detail->size()), detail->data());
+            return true;
+        }
+
+        if (what && StringEqualI(*what, "decide"))
+        {
+            if (!number || !classification || !detail || !decision)
+            {
+                handler->SendSysMessage("Usage: .bots wedge decide <mapId> <classification> <detail> <decision>");
+                handler->PSendSysMessage("Decisions: %s.", BotMgr::GetProblemDecisionNames().c_str());
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            std::string error;
+            if (!sBotWedgeMgr->SetWedgeDecision(*number, std::string(*classification), std::string(*detail), *decision, error))
+            {
+                handler->SendSysMessage(error);
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            handler->PSendSysMessage("Group wedge (map %u, classification '%.*s', detail '%.*s') is now '%.*s' (fixed is unchanged).",
+                *number, int(classification->size()), classification->data(), int(detail->size()), detail->data(),
+                int(decision->size()), decision->data());
+            return true;
+        }
+
+        bool showFixed = false;
+        Optional<uint32> limit = number;
+        if (what)
+        {
+            if (StringEqualI(*what, "fixed"))
+                showFixed = true;
+            else if (StringEqualI(*what, "open"))
+                showFixed = false;
+            else
+            {
+                limit = ParseProblemLimit(*what);
+                if (!limit)
+                {
+                    handler->SendSysMessage("Usage: .bots wedge [open|fixed] [<limit>] | .bots wedge fix <mapId> <classification> <detail> | .bots wedge decide <mapId> <classification> <detail> <decision>");
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+            }
+        }
+
+        uint32 const rows_limit = std::min<uint32>(limit.value_or(20), MAX_WEDGE_ROWS);
+        std::vector<BotWedgeRow> const wedges = sBotWedgeMgr->GetWedges(showFixed, MAX_WEDGE_ROWS);
+
+        if (wedges.empty())
+        {
+            handler->PSendSysMessage("Group wedge ledger: no %s row(s).", showFixed ? "fixed" : "open");
+            return true;
+        }
+
+        handler->PSendSysMessage("Group wedge ledger (%s, hottest first; %u row(s)%s):",
+            showFixed ? "fixed" : "open", uint32(wedges.size()),
+            wedges.size() >= MAX_WEDGE_ROWS ? ", capped" : "");
+
+        uint32 shown = 0;
+        for (BotWedgeRow const& wedge : wedges)
+        {
+            if (shown++ >= rows_limit)
+                break;
+
+            std::string context = wedge.Context;
+            // The durable closure proof, when the row carries one, exactly as
+            // `.bots problems` shows it.
+            if (!wedge.Proof.empty())
+            {
+                std::string const proof = wedge.Proof.size() > 60
+                    ? wedge.Proof.substr(0, 57) + "..." : wedge.Proof;
+                context += " | PROOF: " + proof;
+            }
+            if (context.size() > 120)
+                context = context.substr(0, 117) + "...";
+
+            handler->PSendSysMessage("| %-6u | %-14.14s | %-16.16s | %2u | %-11.11s | %s | %s",
+                wedge.MapId, wedge.Classification.c_str(), wedge.Detail.c_str(), wedge.Occurrences,
+                wedge.Decision.c_str(), wedge.LastSeen.c_str(), context.c_str());
+        }
+
+        // Per-classification summary over the rows that were read, so the biggest
+        // gaps are visible without paging.
+        std::map<std::string, std::pair<uint32, uint32>> byClass; // classification -> (rows, hits)
+        for (BotWedgeRow const& wedge : wedges)
+        {
+            auto& entry = byClass[wedge.Classification];
+            ++entry.first;
+            entry.second += wedge.Occurrences;
+        }
+
+        std::string summary;
+        for (auto const& entry : byClass)
+            summary += Trinity::StringFormat("{}{} {} row(s)/{} hit(s)", summary.empty() ? "" : "; ",
+                entry.first, entry.second.first, entry.second.second);
+
+        handler->PSendSysMessage("By classification: %s", summary.c_str());
         return true;
     }
 

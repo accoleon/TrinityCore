@@ -919,6 +919,23 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // remove it" - a decision leaves `fixed` alone.
     PrepareStatement(CHAR_UPD_BOT_PROBLEM_DECISION, "UPDATE bot_problematic_quests SET `Decision` = ? WHERE quest_id = ? AND reason = ?", CONNECTION_SYNCH);
 
+    // Bots (local): the group wedge ledger (roadmap item 223). The select loads
+    // the known (map, classification, detail) kinds once at startup, so the "have
+    // I seen this?" decision never round-trips to the DB; the upsert inserts a new
+    // kind with occurrences = 1 and counts a known one up. `fixed`/`Decision` are
+    // left alone (an operator's bookkeeping), and so is `proof`: the writer never
+    // assigns it, and once it is set `context` stops being refreshed (the
+    // CHAR_UPS_BOT_PROBLEM rule, where a proof is closure evidence the next live
+    // sighting must not destroy).
+    PrepareStatement(CHAR_SEL_BOT_WEDGES, "SELECT map_id, classification, detail, fixed FROM bot_group_wedge", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPS_BOT_WEDGE, "INSERT INTO bot_group_wedge (map_id, classification, detail, context, occurrences, first_seen, last_seen) VALUES (?, ?, ?, ?, 1, NOW(), NOW()) ON DUPLICATE KEY UPDATE occurrences = occurrences + 1, last_seen = NOW(), context = IF(COALESCE(proof, '') = '', VALUES(context), context)", CONNECTION_ASYNC);
+    // DATE_FORMAT keeps the TIMESTAMP columns readable as plain strings (Field::
+    // GetString asserts on a raw TIMESTAMP field).
+    PrepareStatement(CHAR_SEL_BOT_WEDGE_LIST, "SELECT map_id, classification, detail, context, occurrences, DATE_FORMAT(first_seen, '%Y-%m-%d %H:%i:%s'), DATE_FORMAT(last_seen, '%Y-%m-%d %H:%i:%s'), Decision, proof FROM bot_group_wedge WHERE fixed = ? ORDER BY occurrences DESC, last_seen DESC LIMIT ?", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_UPD_BOT_WEDGE_FIXED, "UPDATE bot_group_wedge SET fixed = 1 WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
+    // The triage state of a wedge row; `fixed` is untouched by it.
+    PrepareStatement(CHAR_UPD_BOT_WEDGE_DECISION, "UPDATE bot_group_wedge SET `Decision` = ? WHERE map_id = ? AND classification = ? AND detail = ?", CONNECTION_SYNCH);
+
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
     // for the bot (1 = keep it online, 0 = parked), which keeps an explicit
     // `.bots logout` from being undone by the auto-login reconcile.

@@ -21,6 +21,7 @@
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
+#include "BotWedgeMgr.h"
 #include "CharacterCache.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -1245,6 +1246,14 @@ void BotLfgMgr::CheckBotsLeftInInstances()
             TC_LOG_DEBUG("bots", "Bot '{}' is parked on instance map {} in no group and in no LFG state (nothing drives "
                 "it, its guide route is frozen 'with nobody to follow'): watching it for {} s before it is sent to its "
                 "homebind. Bot.Dungeon.StuckSeconds = {}.", bot->GetName(), bot->GetMapId(), stuckSeconds, stuckSeconds);
+
+            // Decision 2 (roadmap item 223): the 0296 group-less parked state is a
+            // wedge source of its own, and this is the one sighting that knows it.
+            // One row per map (`stranded_member`/`parked`), counted up by every
+            // later parking; the sweep's own logic, grace and teleport are
+            // untouched.
+            sBotWedgeMgr->RecordStrandedMember(bot->GetMapId(), Trinity::StringFormat(
+                "inside instance map {} with no group and no LFG state (the 0296 state)", bot->GetMapId()));
             continue;
         }
 
