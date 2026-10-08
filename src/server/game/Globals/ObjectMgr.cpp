@@ -2166,8 +2166,24 @@ std::vector<Difficulty> ObjectMgr::ParseSpawnDifficulties(std::string_view diffi
 {
     std::vector<Difficulty> difficulties;
     bool isTransportMap = sObjectMgr->IsTransportMap(mapId);
+
+    // The `spawnDifficulties` literals are hand written and routinely carry a space after the separator
+    // ('1, 2, 8, 23'). Trinity::StringTo (std::from_chars) does not skip whitespace, so an untrimmed token
+    // used to degrade to DIFFICULTY_NONE (0) - a valid difficulty id, and therefore a silently wrong
+    // difficulty gate rather than a reported failure (roadmap item 368).
+    auto trim = [](std::string_view str)
+    {
+        auto const isWhitespace = [](char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' || c == '\f'; };
+        while (!str.empty() && isWhitespace(str.front()))
+            str.remove_prefix(1);
+        while (!str.empty() && isWhitespace(str.back()))
+            str.remove_suffix(1);
+        return str;
+    };
+
     for (std::string_view token : Trinity::Tokenize(difficultyString, ',', false))
     {
+        token = trim(token);
         Difficulty difficultyId = Difficulty(Trinity::StringTo<std::underlying_type_t<Difficulty>>(token).value_or(DIFFICULTY_NONE));
         if (difficultyId && !sDifficultyStore.LookupEntry(difficultyId))
         {
