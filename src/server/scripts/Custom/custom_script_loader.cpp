@@ -20,9 +20,26 @@
 // ==================== Spells Scripts ======================= //
 void AddSC_archaeology_spell_scripts();
 
+// ==================== Zandalar: The MOTHERLODE!! (Map 1594) === //
+// Roadmap item 358: ported from third-party-cores/stefalwow @ 33d5265bc037.
+void AddSC_custom_instance_motherlode();
+void AddSC_custom_boss_crowd_pummeler();
+void AddSC_custom_boss_azerokk();
+void AddSC_custom_boss_rixxa_fluxflame();
+void AddSC_custom_boss_mogul_razdunk();
+void AddSC_custom_zone_the_motherlode();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddCustomScripts()
 {
     AddSC_archaeology_spell_scripts();
+
+    // The MOTHERLODE!! (Map 1594)
+    AddSC_custom_instance_motherlode();
+    AddSC_custom_boss_crowd_pummeler();
+    AddSC_custom_boss_azerokk();
+    AddSC_custom_boss_rixxa_fluxflame();
+    AddSC_custom_boss_mogul_razdunk();
+    AddSC_custom_zone_the_motherlode();
 }
