@@ -63,7 +63,7 @@ the character stood there and `.gps` settled to Z 18.670195 (log line below).
   `DBErrors.log`; `grep -c 'has no display' DBErrors.log` = **0** (displayId 1947 -> FileDataID 199993
   resolves). The one `32349` hit in Server.log is creature entry `232349`, a false positive.
 
-## T2 - the client proof (PARTIAL: the spawn is there, opening the frame from it did not land)
+## T2 - the client proof (PASS: the frame opened from our mailbox and one real mail was sent)
 
 What the running client confirmed at pin 7 (The Bazaar), with the character (Rayna, guid 8, parked
 on map 0 by a characters-row UPDATE so she does not have to cross-map - see the note below):
@@ -79,25 +79,46 @@ on map 0 by a characters-row UPDATE so she does not have to cross-map - see the 
   (`/wth mail scan on` + a cursor sweep + `/wth mail where`, item 347's `Modules/Mail.lua`) records
   `tip="Mailbox" mailbox=true` on them, i.e. the client names them Mailbox (04).
 
-**What did not land: the mail frame never opened from one of OUR spawns.** Neither
-`.gobject activate 11800107` (twice, each answered `Object activated!`) nor real left- and right-
-clicks on the model pixels the locator named (`click 320 349`, `click 330 291`, `click 498 363`;
-each a lone click and a doubled click; the news panel closed first) produced the frame (08). The
-verdicts that bound this:
+**How the mailbox actually opens (the first attempt's "engine cause" was WRONG and is retracted).**
+Nothing in the engine blocks a new type-19 row. A mailbox is opened by the *client*: it opens the
+Inbox and then asks the server for the list, and the server validates in `MailHandler.cpp`'s
+`CanOpenMailBox` -> `GetGameObjectIfCanInteractWith(guid, GAMEOBJECT_TYPE_MAILBOX)`.
+`GameObject::Use` has no `GAMEOBJECT_TYPE_MAILBOX` case, and `WorldSession::SendShowMailBox` is
+reachable only from `.mailbox` (`scripts/Commands/cs_misc.cpp:2541`, with the *player's* guid) - but
+that is equally true of the shipped row that opens fine, so it decides nothing here. The consequence
+for the oracle is the opposite of "the engine can't": **`.gobject activate <mailbox>` can never open
+a mailbox** (it drives the door/button path), so it is not a valid oracle for this spawn family.
 
-* This tree's `GameObject::Use` has **no `GAMEOBJECT_TYPE_MAILBOX` case** - the whole `src/` calls
-  `WorldSession::SendShowMailBox` only from `.mailbox` (`scripts/Commands/cs_misc.cpp:2541`, with the
-  *player's* guid). So `.gobject activate` on a type-19 object runs `Use`'s `default:` and the server
-  never sends the client the mailbox interaction. (`GameObject.cpp` `case GAMEOBJECT_TYPE_MAILBOX`
-  appears once, in `GetInteractionDistance`.)
-* `.mailbox` (which does send it, with the player guid) also did not open the frame in this client.
-* The *entry* is nevertheless fine: clicking the **shipped** row `guid 218032` (also entry 32349, the
-  Elwynn/Teldrassil mailbox at -4845.78,-879.3,501.614) with one real left click **opened the Inbox
-  frame** (07). So entry 32349 / displayId 1947 does open in this client build; the open through our
-  new spawns was not reproduced before the slice's wall clock ran out.
+**The recipe that works** (and the one that failed): park the character at item 347's *measured*
+geometry - ~2.4 yd from the mailbox on its +x side, orientation **4.537** - then `click @news-close`
+(646,541; a fresh client draws the What's New panel over the model) and click the mailbox **twice**
+(a click is a request; 1 in 3-5 is swallowed). Aiming at the addon locator's `tip="Mailbox"` pixel
+from an arbitrary camera angle, clicking once, or clicking on the model's plinth are the things that
+did *not* work.
 
-Because the frame never opened from our gameobjects, no mail was sent from them (T2's
-`wait-db ... subject=...` arm was not reachable). This is left open, not papered over.
+From pin 7 (guid 11800107) with Rayna at `8542.44, -4721.30, 18.8, o 4.537`:
+
+* `click 772 372 left` twice -> **the Inbox frame opened on OUR spawn** (11) - the same pixel the
+  shipped row 218032 opens on, because the relative geometry is the same.
+* The Send Mail tab was filled through the recorded spots - `click @mail-tab-send` (132,519),
+  `click @mail-to` (150,148), `key C h a n a`, `click @mail-subject` (202,169),
+  `key s l m p i n 7` (12) - and `click @mail-send` (212,492) sent it.
+* The server is the verdict: `SELECT COUNT(*) AS sent FROM mail WHERE subject='slmpin7'` -> **1** with
+  `id 64 | sender 8 | receiver 1 | subject slmpin7 | has_items 0`, and Rayna's money
+  `100000 -> 99970` (the 30 c postage). Frame and empty form after the send are 13.
+
+The shipped row `guid 218032` (same entry 32349, at -4845.78,-879.3,501.614) is still the control
+that isolated the recipe from the engine: it opened on the same `click 772 372` after that geometry
+(07), and it opens on one click because its camera/view happened to put the model under that pixel.
+
+## The z 62.0 plateau is real terrain (spot-check, pin 17)
+
+`.go xyz 8455.85 -5209.99 100 0` -> `.gps` reports `GroundZ: 62.012444 FloorZ: 64.308792` (17), and
+`.go xyz 8455.85 -5209.99 55 0` -> `.gps` still reports `GroundZ: 62.012444`, now with
+`FloorZ: -200000.000000` (18, i.e. no collision at that point, the character resting on terrain).
+`GroundZ` ~62.01 is the map's own static height at that (x,y), so 62.0 is the walkable surface and
+the row is correct - not a canopy over the street. (The topmost-surface caveat still applies to how
+the value was *derived*; this probe is what confirms the derived value is the ground.)
 
 ## Client-driving notes worth keeping
 
@@ -111,34 +132,48 @@ Because the frame never opened from our gameobjects, no mail was sent from them 
   emptied into `AddOns.disabled`), which disables `WowTestHarness` itself - so `/wth ...` and
   `client.sh ... addon dump` do not work in that mode. The harness must be on to use `/wth mail`.
 
-## T3 - the taxi arm at Skymaster Skyles (FINDING: the gossip opens, its options do not render)
+## T3 - the taxi arm at Skymaster Skyles (PASS - and the text-only first talk is retail behaviour)
 
-Done at guid 11800208, spawn 8440.88 -4766.60 49.00751. The character walked up to him
-(`.go xyz 8444.0 -4766.60 50.5 0 4.712389`) and right-clicked his model. The gossip frame opened
-(09/10) and its own drawn text is verbatim:
+Done at guid 11800208, spawn 8440.88 -4766.60 49.00751, from `.go xyz 8444.0 -4766.60 50.5 0
+4.712389` with a right click on his model.
+
+**First talk: the menu is text-only by design.** The frame draws verbatim
+`Where would you like to fly?` and nothing but a `Goodbye` button (14). That is not a client
+rendering gap and not a data gap: `Player::PrepareGossipMenu`
+(`Entities/Player/Player.cpp:14176`) does, for the taxi option,
 
 ```
-Where would you like to fly?
+case GossipOptionNpc::Taxinode:
+    if (GetSession()->SendLearnNewTaxiNode(creature))
+        return;                       // abandons the whole menu, text only
 ```
 
-with a single `Goodbye` button - **the option list is empty**, so the flight map never opened and
-`Show me where I can fly.` could not be clicked (a later left click at the option row's position,
-(330,380), did nothing).
+and `WorldSession::SendLearnNewTaxiNode` (`Handlers/TaxiHandler.cpp:131`) returns **true** when the
+node is *newly* learned (`m_taxi.SetTaximaskNode(curloc)` true; it also sends `SMSG_NEW_TAXI_PATH` +
+`TAXI_STATUS_LEARNED`) and false once the player already knows it. So the first talk with a flight
+master teaches the node and shows the text alone - exactly what 14 shows.
 
-This is not a data gap on our side: the slice's live world DB has the menu and both options -
-`creature_template_gossip` 239639 -> `MenuID 38475`; `gossip_menu` 38475 -> `TextID 7778`;
-`gossip_menu_option` 38475 has `OptionID 0, OptionNpc 2, OptionText 'Show me where I can fly.',
-GossipNpcOptionID NULL` and `OptionID 1, OptionNpc 0, OptionText 'Lor'themar has requested that we
-be allowed to use your drag...'`. `OptionNpc 2` is `GossipOptionNpc::Taxinode` in this tree
-(`GossipDef.h`), i.e. the authored taxi option is the right kind. The server logs nothing about it
-(no gossip/taxi/Skyles line in `Server.log` beyond the boot's `>> Loaded 9792 gossip_menu_option
-entries`), so what is left is client-side: this 12.1.0.69933 client draws the gossip *text* but no
-option rows at all - not even the `None`-type Lor'themar line, which cannot be a taxi-availability
-filter. Reported, not worked around.
+**Second talk: the options appear (15)** - `Show me where I can fly.` (winged taxi icon) and
+`Lor'themar has requested that we be allowed to use your dragonhawks for travel.` Both rendering is
+itself the proof that the node is now in the mask (the code above `return`s before the option is
+added when the node is new). The underlying rows are the authored ones:
+`creature_template_gossip` 239639 -> `MenuID 38475`, `gossip_menu` 38475 -> `TextID 7778`,
+`gossip_menu_option` 38475 = `OptionID 0, OptionNpc 2, OptionText 'Show me where I can fly.'` +
+`OptionID 1, OptionNpc 0, OptionText 'Lor'themar has requested...'`; `OptionNpc 2` is
+`GossipOptionNpc::Taxinode` (`GossipDef.h`). The learned node lands in the mask: the character's and
+the warband's `taximask` byte 391 is `4` = node **3130** (`SUBSTRING_INDEX(SUBSTRING_INDEX(taximask,'
+',392),' ',-1)` = 4 for both `characters.guid=8` and `warband_taxi_mask.battlenetAccountId=1`), i.e.
+`GetNearestTaxiNode` picked the node nearest his spawn and it is now set.
 
-## T4 - the Mage portal-trainer arm (not attemptable, one line)
+**Clicking `Show me where I can fly.` opened the Flight Map** (16) - `Flight Map / Eastern
+Kingdoms` with the reachable nodes drawn on the Quel'Thalas/Lordaeron side. T3's arm closes.
 
-Dropped: this slice's tree does not carry the concurrent `slice-332-portal-trainers` migration
-(`wow-sql-migration check --tree stacks/active/slice-332-mailboxes/tree` reports the newest world
-migration as `2026_10_08_08_world_six_maps_entry_content.sql`, with no `..._09_...portal_trainers`
-file), and cherry-picking that branch is out of scope.
+## T4 - the Mage portal-trainer arm (not attempted: the clock)
+
+The prerequisite is now satisfied - `slice/slice-332-portal-trainers` is integrated into `bots`
+(tip `3c6c861ce1f6`), this worktree was rebased onto it, and the boot ledger now carries
+`2026_10_08_09_world_silvermoon_portal_trainers.sql` alongside our `..._10_...`. The arm itself
+(`Everard`, level-42 Mage on game account 7 -> a client session as him -> Magistrix Narinth 239673 at
+8553.13 -4811.50 45.546204 -> `Please teach me.` -> read the trainer frame's rows) was not run: it
+needs a second character pick on the Warband list plus its own session, and the T1/T2/T3 work above
+ran to the wall clock first. Left open, not claimed.
