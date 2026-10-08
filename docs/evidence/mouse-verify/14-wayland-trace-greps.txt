@@ -1,0 +1,25 @@
+# WAYLAND_DEBUG=1 trace greps - slice mouse-verify, 2026-10-04
+
+## BASELINE launch (no shim: no CLIENT_NO_RELPTR), game reached the character screen
+$ grep -acE 'get_relative_pointer'                 -> 2
+$ grep -acE 'zwp_relative_pointer_manager_v1'      -> 33
+$ grep -acE 'confine_pointer'                      -> 0
+$ grep -acE 'lock_pointer'                         -> 1
+$ grep -acE 'set_title\("World of Warcraft"\)'   -> 2
+
+verbatim (baseline):
+[2525631.731] {winewayland} wl_registry#2.global(15, "zwp_relative_pointer_manager_v1", 1)
+[2525631.732] {winewayland}  -> wl_registry#2.bind(15, "zwp_relative_pointer_manager_v1", 1, new id [unknown]#10)
+[2525631.863] {winewayland}  -> zwp_relative_pointer_manager_v1#10.get_relative_pointer(new id zwp_relative_pointer_v1#26, wl_pointer#25)
+[2525759.116] {winewayland} wl_registry#2.global(15, "zwp_relative_pointer_manager_v1", 1)
+
+## SHIM launch (CLIENT_NO_RELPTR=1: no-relptr.so LD_PRELOADed), game reached the character screen
+$ grep -acE 'get_relative_pointer'                 -> 0
+$ grep -acE 'zwp_relative_pointer_manager_v1'      -> 28   # every one is a wl_registry.global advertisement, dropped by the shim
+$ grep -acE 'bind\(15,'                            -> 0
+$ grep -acE 'set_title\("World of Warcraft"\)'   -> 2
+
+verbatim (shim): the interface appears only as an incoming global event:
+[2614282.403] {winewayland} wl_registry#2.global(15, "zwp_relative_pointer_manager_v1", 1)
+[2614430.442] {winewayland} wl_registry#2.global(15, "zwp_relative_pointer_manager_v1", 1)
+and there is no bind of it and no get_relative_pointer at all.

@@ -1,0 +1,52 @@
+15866:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 8 roles: finder 0x00 (None), sent 0x00
+15870:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 1 roles: finder 0x00 (None), sent 0x00
+15906:CMSG_DF_JOIN [Player: Ownerone Player-1-0000002A, Account: 1] roles: 8, Dungeons: 1
+15908:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 25 roles: finder 0x08 (Dps), sent 0x08
+15910:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 13 roles: finder 0x08 (Dps), sent 0x08
+15911:SMSG_LFG_JOIN_RESULT [Player: Ownerone Player-1-0000002A, Account: 1] checkResult: 0 checkValue: 0
+15912:Player-1-0000002A joined (player), Members: Ownerone. Dungeons (1): 6
+15918:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 25 roles: finder 0x02 (Tank), sent 0x02
+15920:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 13 roles: finder 0x02 (Tank), sent 0x02
+15921:SMSG_LFG_JOIN_RESULT [Player: Trailbot Player-1-00000006, Account: 4] checkResult: 0 checkValue: 0
+15922:Player-1-00000006 joined (player), Members: Trailbot. Dungeons (1): 6
+15924:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 25 roles: finder 0x08 (Dps), sent 0x08
+15926:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 13 roles: finder 0x08 (Dps), sent 0x08
+15927:SMSG_LFG_JOIN_RESULT [Player: Everard Player-1-0000000A, Account: 7] checkResult: 0 checkValue: 0
+15928:Player-1-0000000A joined (player), Members: Everard. Dungeons (1): 6
+15930:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 25 roles: finder 0x08 (Dps), sent 0x08
+15932:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 13 roles: finder 0x08 (Dps), sent 0x08
+15933:SMSG_LFG_JOIN_RESULT [Player: Furybot Player-1-00000007, Account: 5] checkResult: 0 checkValue: 0
+15934:Player-1-00000007 joined (player), Members: Furybot. Dungeons (1): 6
+15976:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 25 roles: finder 0x04 (Healer), sent 0x04
+15978:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 13 roles: finder 0x04 (Healer), sent 0x04
+15979:SMSG_LFG_JOIN_RESULT [Player: Valnar Player-1-0000002B, Account: 38] checkResult: 0 checkValue: 0
+15980:Player-1-0000002B joined (player), Members: Valnar. Dungeons (1): 6
+16004:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 15 roles: finder 0x02 (Tank), sent 0x02
+16012:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 15 roles: finder 0x08 (Dps), sent 0x08
+16020:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 15 roles: finder 0x08 (Dps), sent 0x08
+16028:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 15 roles: finder 0x08 (Dps), sent 0x08
+16036:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 15 roles: finder 0x04 (Healer), sent 0x04
+16176:CMSG_LFG_PROPOSAL_RESULT [Player: Ownerone Player-1-0000002A, Account: 1] proposal: 2 accept: 1
+16178:Proposal 2 is complete (dungeon 6): 5 member(s) accepted, the group is made.
+16186:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 11 roles: finder 0x02 (Tank), sent 0x02
+16188:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 8 roles: finder 0x02 (Tank), sent 0x02
+16190:SMSG_LFG_UPDATE_STATUS[Trailbot] updatetype 8 roles: finder 0x02 (Tank), sent 0x02
+16198:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16200:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16202:SMSG_LFG_UPDATE_STATUS[Furybot] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16210:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16212:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16214:SMSG_LFG_UPDATE_STATUS[Everard] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16222:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16224:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16226:SMSG_LFG_UPDATE_STATUS[Ownerone] updatetype 8 roles: finder 0x08 (Dps), sent 0x08
+16234:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 8 roles: finder 0x04 (Healer), sent 0x04
+16236:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 8 roles: finder 0x04 (Healer), sent 0x04
+16238:SMSG_LFG_UPDATE_STATUS[Valnar] updatetype 8 roles: finder 0x04 (Healer), sent 0x04
+16263:Player Trailbot is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+16264:Player Furybot is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+16265:Player Everard is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+16267:Player Ownerone was refused the teleport into dungeon 6 (map 36): it is on map 36 at (-14.5732, -385.475, 62.4561), teleport state 0, in world true. Result: 6.
+16269:Player Ownerone is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 6
+16271:Player Valnar was refused the teleport into dungeon 6 (map 36): it is on map 36 at (-35.703697, -377.59607, 57.771835), teleport state 0, in world true. Result: 6.
+16273:Player Valnar is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 6

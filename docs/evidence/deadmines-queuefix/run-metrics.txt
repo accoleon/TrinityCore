@@ -1,0 +1,15 @@
+# Verbatim Bots.log lines - Deadmines player-led run (slice deadmines-queuefix, 2026-10-04)
+## run identity / guide
+
+## movement / follow
+
+## casts + targets
+Bot 'Levelbot' rotation cast verified: spell 1719 landed on 'Levelbot' (hp 8936 -> 8711, aura applied); site BotRotationMgr.cpp:4368
+Bot 'Levelbot' rotation cast verified: spell 107574 landed on 'Levelbot' (hp 8711 -> 8711, aura applied); site BotRotationMgr.cpp:4368
+Bot 'Levelbot' [native] rotation spell 184367 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4381 (ladder line 28)
+Bot 'Levelbot' rotation cast verification FAILED: spell 23881 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 2747 -> 2747, no aura); site BotRotationMgr.cpp:4368
+Bot 'Levelbot' rotation cast verified: spell 1719 landed on 'Levelbot' (hp 8936 -> 8725, aura applied); site BotRotationMgr.cpp:4368
+Bot 'Levelbot' rotation cast verified: spell 107574 landed on 'Levelbot' (hp 8936 -> 8725, aura applied); site BotRotationMgr.cpp:4368
+Bot 'Levelbot' rotation cast verification FAILED: spell 23881 did NOT land on 'Silvermane Howler' - the core applied nothing measurable (no health change and no aura) (hp 2736 -> 2736, no aura); site BotRotationMgr.cpp:4368
+
+## death / revive / wipe
