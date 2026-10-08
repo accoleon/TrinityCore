@@ -1,8 +1,10 @@
 # Item 332 - Silvermoon City hub reachability audit (the unreachable-row defect)
 
 Slice `slice-hub332` (branch `slice/slice-hub332`, from `bots` `233f698be690`), 2026-10-08, headless
-client with the template's GM character **Chana** (account 1, guid 1) and one bot. Raw windows are
-archived outside the tree - see `RAW-WINDOWS.md`.
+client with the template's GM character **Chana** (account 1, guid 1) and one bot. The raw windows are
+named and md5-frozen in `RAW-WINDOWS.md`: this first pass's bytes were slice-local
+(`stacks/active/slice-hub332/`) and went with the slice's reap, the follow-up pass's were copied out
+to the host archive and survive.
 
 ## Question
 
@@ -95,7 +97,8 @@ Celindra - confirming the live fix (`2026_10_08_11`) at her own retail x,y.
 
 ## Interactions (the second half of the verdict)
 
-Verified by a single full-resolution shot each (archived, `RAW-WINDOWS.md`):
+Verified by a single full-resolution shot each (named and md5-frozen in `RAW-WINDOWS.md`; these
+first-pass bytes are gone with the slice):
 
 | row | action | result |
 |---|---|---|
@@ -191,7 +194,7 @@ mailboxes are standable and in interact range.
 `/target <name>` selected every NPC (`target_level` = 80 in the bar) and the interact key opened a
 frame on all 12: GossipFrame (parchment panel) for Jovia, Delaniel, Ceera, Goldblade, Skyles;
 the dark auction frame for Vynna, Jenath, Feynna, Caidori, Ithillan, Tandron; the trainer frame for
-Celindra. Shots are archived (see `RAW-WINDOWS.md`). Celindra's frame at 8564.36 -4817.12 45.6509
+Celindra. Shots are archived outside the tree (see `RAW-WINDOWS.md`). Celindra's frame at 8564.36 -4817.12 45.6509
 re-confirms the live fix at her own authored x,y.
 
 ### Not measured in this pass

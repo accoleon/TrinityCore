@@ -45,9 +45,13 @@ Cite the path + md5; the archived copy is never re-committed.
 | spawn interact - Guard Captain Goldblade | `<archive>/20261008-162914-npc4-Goldblade.png` | b00263db4447a9571a8a3196afd0a843 |
 | spawn interact - Skymaster Skyles | `<archive>/20261008-162924-npc4-Skyles.png` | 5afc28de0f19950bd7ab786036e25ac9 |
 | spawn interact - Archmage Celindra (trainer frame) | `<archive>/20261008-162933-npc4-Celindra.png` | 02dd7bc76e7d98de0fe45eb6ba955caf |
-| mailbox `near` shots (24, `.gobject near 5` chat + model) | `<archive>/20261008-16*-near-118001*.png` | per file (24 kept) |
-| mailbox `box4` shots (24, post-click state) | `<archive>/20261008-16*-box4-118001*.png` | per file (24 kept) |
+| mailbox `near` shots (24 rows, `.gobject near 5` chat + model, pre-click) | `<archive>/20261008-16*-near-118001*.png` | per file (49 kept: 2 per row, 3 for 11800100 - rows were retried until their own `GM.log` line appeared) |
 
 `<archive>` = `stacks/evidence-archive-20261008-treedocs/docs/evidence/332-hub-reachability`. The
 Inbox verdicts are the journal's `mailSamples` (`final-addon-dump.json`), and the per-row park
 positions are the `GM.log` command lines quoted in `README.md`.
+
+There is **no per-row post-click shot family** in the archive: the post-click state was read from the
+harness journal (`final-addon-dump.json`'s `mailSamples`, the `Inbox` column's oracle), not from a
+second screenshot per row, and a per-row pixel locator was not extracted (`README.md`, "Not
+measured").
