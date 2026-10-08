@@ -1,0 +1,49 @@
+The raw windows for this set are archived outside the tree - the sibling `EVIDENCE.md` carries the conclusion, and each row below cites the archived file by repo-relative path and md5.
+
+| window (as `EVIDENCE.md` names it) | archive path (repo-relative) | md5 | lines | bytes |
+|---|---|---|---|---|
+| `20261006-064904-after-kick.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-064904-after-kick.png` | `4167d7f87885826057004cdf10c30e37` | - | 1293423 |
+| `20261006-064921-in-world.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-064921-in-world.png` | `3095f89ce0f6a045a654b175814fde49` | - | 933380 |
+| `20261006-064941-banker-scene.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-064941-banker-scene.png` | `0b7081fffa89d83c78b7c7ee09c9e140` | - | 1093021 |
+| `20261006-064951-bank-open-1.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-064951-bank-open-1.png` | `09c0523082df8c19b50c4215775a96ba` | - | 804576 |
+| `20261006-065001-warband-bank-open.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065001-warband-bank-open.png` | `37280e57a7dee3b571952514f9ea9f32` | - | 800423 |
+| `20261006-065010-warband-bank-open2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065010-warband-bank-open2.png` | `61a90302a42d591b5e8bd0505c1f6786` | - | 770188 |
+| `20261006-065630-relogin-1.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065630-relogin-1.png` | `5bebf9ca3143946d24cb7b144faf95c7` | - | 1522837 |
+| `20261006-065704-login2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065704-login2.png` | `781112c8b49fc8814303e7c919916382` | - | 1531562 |
+| `20261006-065743-after-login.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065743-after-login.png` | `b04d2c901e05d05a3792c0e00087419b` | - | 1292389 |
+| `20261006-065811-in-world-2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065811-in-world-2.png` | `b18de82bf732f9cdf2e27617e355c3e1` | - | 1199039 |
+| `20261006-065821-bank-open-2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065821-bank-open-2.png` | `777410940f28dc8147e6f98f8c2761da` | - | 877292 |
+| `20261006-065829-warband-bank-tab.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065829-warband-bank-tab.png` | `d5c795b82af4684044668078ff964fe9` | - | 876861 |
+| `20261006-065844-tab-purchased.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065844-tab-purchased.png` | `fc284d4ff110c88b58b5a68e1f7d04ca` | - | 875620 |
+| `20261006-065856-tab-bought.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065856-tab-bought.png` | `239de4f422b187c5d28d125a62015fe2` | - | 1112321 |
+| `20261006-065921-bank-open-tab1.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065921-bank-open-tab1.png` | `51302e2f143acab8c5e01802d3fda2c7` | - | 1095480 |
+| `20261006-065934-after-rightclick-item.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-065934-after-rightclick-item.png` | `b93f9423024731228a94c4809a7e3e6e` | - | 1094763 |
+| `20261006-070012-after-kick-relog.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070012-after-kick-relog.png` | `3af7718edde6364149ee1d1d37042bd7` | - | 1293097 |
+| `20261006-070043-relog-in-world.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070043-relog-in-world.png` | `d91987b559910892ceff873dca6d13eb` | - | 1191312 |
+| `20261006-070102-relog-bank-open.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070102-relog-bank-open.png` | `642b6aa718f3b50538ec6bd0c4a3a93d` | - | 1085181 |
+| `20261006-070118-relog-bank-open2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070118-relog-bank-open2.png` | `c3d4f5fc063f791e9a63874ef425affb` | - | 1090472 |
+| `20261006-070138-relog-backpack.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070138-relog-backpack.png` | `03134f75931d2a227afd8d807273e29d` | - | 1199441 |
+| `20261006-070145-relog-bags-only.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070145-relog-bags-only.png` | `56cec708aba438c50fb811e0fe5ca52b` | - | 1144316 |
+| `20261006-070439-relogin-2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070439-relogin-2.png` | `c790645985397a185d82d91c806257d2` | - | 1521310 |
+| `20261006-070501-charlist-2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070501-charlist-2.png` | `98a7f4e626d1b47c9767f4f9bdfb0ceb` | - | 1289022 |
+| `20261006-070540-in-world-3.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070540-in-world-3.png` | `65cbe394d9fb0e7894f5e1c076f82626` | - | 1199193 |
+| `20261006-070947-probe-state.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-070947-probe-state.png` | `27b8dba9e58c9ea859c315540e1371ba` | - | 1511251 |
+| `20261006-071039-probe-inworld.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-071039-probe-inworld.png` | `73bbed21e7320419ac84e1c967451534` | - | 1198605 |
+| `20261006-072424-r2-bankopen.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072424-r2-bankopen.png` | `675f8816add0906c618836740ad180f6` | - | 925918 |
+| `20261006-072439-r2-prompt.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072439-r2-prompt.png` | `758f3340535bddd9aff121acb4cea7f1` | - | 925468 |
+| `20261006-072452-r2-tabbought.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072452-r2-tabbought.png` | `d7c7694632527a52b42aebd590cf709b` | - | 1150621 |
+| `20261006-072505-r2-itemmoved.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072505-r2-itemmoved.png` | `7aae2f0ac1c505a229511b4838f52a76` | - | 1142733 |
+| `20261006-072601-r2-relog-bank.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072601-r2-relog-bank.png` | `bd6078f0cc9e69547b9432983b61d052` | - | 1131224 |
+| `20261006-072839-r2-dep0.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072839-r2-dep0.png` | `150a2b65b9f0a2e67b7285d2efdb566d` | - | 1117618 |
+| `20261006-072854-r2-amount1.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072854-r2-amount1.png` | `1b7ac86b89119d27e823cdc5559c3054` | - | 1120859 |
+| `20261006-072858-r2-deposited.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-072858-r2-deposited.png` | `ffd5d2fbdd17da6831a59bb028f13cd1` | - | 1128069 |
+| `20261006-073109-r2-withdrawn.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-073109-r2-withdrawn.png` | `fc9b35da8d134189e8fdc20d31705131` | - | 1135276 |
+| `20261006-075124-i2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075124-i2.png` | `dfab5004b1f7861ef1f841b2f562feb9` | - | 843975 |
+| `20261006-075319-amt2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075319-amt2.png` | `a4fef93d9356fc0ec5540e797692c77e` | - | 1056137 |
+| `20261006-075327-acc2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075327-acc2.png` | `c1a07f0b76729c342a2b2cf9d504a998` | - | 1063468 |
+| `20261006-075410-wd1.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075410-wd1.png` | `f40bcdf458abffa94b342257c1d0f6ac` | - | 1051977 |
+| `20261006-075419-wd2.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075419-wd2.png` | `88b6e8f94d0ebdd2aafb0312eb8016b2` | - | 1057173 |
+| `20261006-075447-dep3.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075447-dep3.png` | `37dcb599f8ff24a46f02c74c69c5b4b1` | - | 1050546 |
+| `20261006-075457-dep4.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075457-dep4.png` | `ef7e195ceaca8c6bc841ccbb30f91936` | - | 1058110 |
+| `20261006-075516-wd3.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075516-wd3.png` | `036ec1b49fbac0c503b31fd5063250b3` | - | 1051574 |
+| `20261006-075518-wd4.png` | `stacks/evidence-archive-20261008-treedocs/docs/evidence/346-bank/20261006-075518-wd4.png` | `6b025fd1d08cad65c26fb7bcc725bb28` | - | 1056830 |
