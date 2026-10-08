@@ -15,6 +15,11 @@ cited by **path + md5**, never re-committed.
 A new evidence landing MUST NOT commit a raw window into the tree: land the `EVIDENCE.md`, the
 recipe, the numbers and the fixtures, and archive the raw `*.log`s / `*.png`s outside it.
 
+That is enforced, not just written: `./framework/work.sh integrate` refuses a replay whose branch ADDS
+a window under `docs/evidence/` (`framework/lib/guards.mjs:annotateRawWindows`, trap
+`evidence-raw-window-R`), naming the file and the remedy. A landing that adds conclusions, recipes or a
+`RAW-WINDOWS.md` passes.
+
 The convention exists because of a measured cost: in the retired patch series the 0255/0256 pair was
 the single largest add-then-remove in the whole series - 0255 committed **72 747 lines** of evidence
 `.log`s into `docs/evidence/` and 0256 deleted them again
