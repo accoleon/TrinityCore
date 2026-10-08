@@ -9,6 +9,11 @@ Driven binary: `TrinityCore rev. 29429da64913+ 2026-10-07 18:45:26 -0700 (slice/
 (Linux, x86_64, Release, Static)` — `deploy/worldserver` rebuilt 21:41 with the new
 `Custom/Zandalar/TheMotherlode/*.cpp.o` objects; the tree tip is the same `29429da64913`.
 
+> **CORRECTION 2026-10-08: the Phase-B captures at the end of this file are NOT map 1594 — they are
+> Acherus (map 609, the DK starting zone). The spawn block *was* later observed populating and
+> rendering the instance: see `docs/evidence/358-motherlode-observation/EVIDENCE.md` and the
+> "CORRECTION" section at the foot of this file.**
+
 ## Deliverables committed
 
 - `src/server/scripts/Custom/Zandalar/TheMotherlode/` — the seven files verbatim from the fork
@@ -234,3 +239,39 @@ C++ scripts. The spawn block itself was proven server-side on the first slice.
 Not exercised: staging players into the four encounters is out of scope. That the four boss AIs load
 and register is proven above; that their rotations play is untriggered and reported as residue, not as
 a failure.
+
+## CORRECTION (2026-10-08) — the Phase-B captures are Ebon Hold, not the Motherlode
+
+The "instance interior" the Phase-B captures show is **not map 1594**. The character used for them
+(`Chana`) was a level-9 Human Death Knight still inside the Acherus starting zone on map **609 (Ebon
+Hold)**, and the DK starting-zone leash reverts every teleport out of it: `.go xyz 593.956 -3581.68
+0.984246 1594` **and** `.go xyz -8842 626 94 0` both left her on map 609
+
+```
+2026-10-08_05:13:29 Command: go xyz 593.956 -3581.68 0.984246 1594 [Player: Chana … Map: 609 (Ebon Hold) Area: 4342 (Acherus: The Ebon Hold) …]
+2026-10-08_05:14:17 Command: gps [Player: Chana … X: 2413.8528 Y: -5621.6577 Z: 376.80643 Map: 609 …]
+2026-10-08_05:14:44 Command: go xyz -8842 626 94 0 [Player: Chana … Map: 609 (Ebon Hold) …]
+```
+
+with the client printing *"Until you've escaped The Lich King's grasp, you cannot leave this place!"*.
+Both captures are Acherus's "Hall of Command" — the area text the frames carry — and are pixel-for-pixel
+the same room as the control capture in the observation slice.
+
+The spawn block itself **does** populate and render, verified the same day on a session actually inside
+the instance (`docs/evidence/358-motherlode-observation/EVIDENCE.md`, branch `slice/mlobs358`, now in
+`bots`):
+
+- `.list creature 137716 10` returned all three 137716 rows in the **live** form — `70033281 - [Bottom
+  Feeder X:593.955994 Y:-3581.679932 Z:0.984246 MapId:1594] Creature-0-1-1594-0-137716-0000000001 *` —
+  which `cs_list.cpp` prints only when the player's own map holds the spawn, while the map-0 control
+  entry `239630` printed the DB-row form in the same session;
+- the client's own `/run print(UnitGUID('target'))` = `Creature-0-1-1594-0-137716-…`, the target frame
+  read `40 Bottom Feeder`, and `.npc info` returned creature fields at two positions ~100 s apart (the
+  row wanders, `wander_distance = 10`), with model and nameplate rendered in the capture.
+
+So the "why did the arrival room look empty" question is answered: guid 70033281's row is byte-identical
+to the `.go` coordinate used here, i.e. the creature sat inside the character model / behind the camera,
+and Tab only targets enemies. `AreaTable 9729` reads `Platinum Sands / The MOTHERLOLE!! / map 1594`.
+
+`GM.log` for the working session (`Rayna`, no leash): `… Command: gps [Player: Rayna … X: 593.956 Y:
+-3581.68 Z: 0.9607629 Map: 1594 (The MOTHERLOLE!!) Area: 9729 (Platinum Sands) Zone: The MOTHERLOLE!! …]`.
