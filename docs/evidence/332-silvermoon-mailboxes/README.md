@@ -110,3 +110,35 @@ Because the frame never opened from our gameobjects, no mail was sent from them 
 * The launch option that matters here: `--no-harness` **parks every addon** (`Interface/AddOns` is
   emptied into `AddOns.disabled`), which disables `WowTestHarness` itself - so `/wth ...` and
   `client.sh ... addon dump` do not work in that mode. The harness must be on to use `/wth mail`.
+
+## T3 - the taxi arm at Skymaster Skyles (FINDING: the gossip opens, its options do not render)
+
+Done at guid 11800208, spawn 8440.88 -4766.60 49.00751. The character walked up to him
+(`.go xyz 8444.0 -4766.60 50.5 0 4.712389`) and right-clicked his model. The gossip frame opened
+(09/10) and its own drawn text is verbatim:
+
+```
+Where would you like to fly?
+```
+
+with a single `Goodbye` button - **the option list is empty**, so the flight map never opened and
+`Show me where I can fly.` could not be clicked (a later left click at the option row's position,
+(330,380), did nothing).
+
+This is not a data gap on our side: the slice's live world DB has the menu and both options -
+`creature_template_gossip` 239639 -> `MenuID 38475`; `gossip_menu` 38475 -> `TextID 7778`;
+`gossip_menu_option` 38475 has `OptionID 0, OptionNpc 2, OptionText 'Show me where I can fly.',
+GossipNpcOptionID NULL` and `OptionID 1, OptionNpc 0, OptionText 'Lor'themar has requested that we
+be allowed to use your drag...'`. `OptionNpc 2` is `GossipOptionNpc::Taxinode` in this tree
+(`GossipDef.h`), i.e. the authored taxi option is the right kind. The server logs nothing about it
+(no gossip/taxi/Skyles line in `Server.log` beyond the boot's `>> Loaded 9792 gossip_menu_option
+entries`), so what is left is client-side: this 12.1.0.69933 client draws the gossip *text* but no
+option rows at all - not even the `None`-type Lor'themar line, which cannot be a taxi-availability
+filter. Reported, not worked around.
+
+## T4 - the Mage portal-trainer arm (not attemptable, one line)
+
+Dropped: this slice's tree does not carry the concurrent `slice-332-portal-trainers` migration
+(`wow-sql-migration check --tree stacks/active/slice-332-mailboxes/tree` reports the newest world
+migration as `2026_10_08_08_world_six_maps_entry_content.sql`, with no `..._09_...portal_trainers`
+file), and cherry-picking that branch is out of scope.
