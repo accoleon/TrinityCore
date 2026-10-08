@@ -110,9 +110,12 @@ empty frame. A Mage must see the whole set.
    `GetBindingAction('F')` -> `INTERACTTARGET`, checked). `/target Magistrix Narinth` +
    a single `f` key press opens `GossipFrame`; `SelectGossipOption(1)` is the option button's own
    OnClick path and opens the trainer frame.
-   **Trap found:** the harness overlay (`/wth overlay`, on after every launch) is a 1180x300 box at
-   TOOLTIP strata anchored TOPLEFT, i.e. exactly over the gossip frame; while it is on, a click on the
-   gossip option is swallowed (the option never fires). `/wth overlay off` first.
+   **Overlay and clicks:** the harness overlay (`/wth overlay`, a 1180x300 box at TOOLTIP strata
+   anchored TOPLEFT) was never measured to swallow a click - its frame is created without
+   `EnableMouse(true)` (`tools/client-testing/addons/WowTestHarness/Modules/Overlay.lua`) and the
+   harness's own Screen bar documents itself as a TOOLTIP-strata overlay that ignores the mouse, so the
+   interference was never established; the option was selected with `SelectGossipOption(1)` (the option
+   button's own OnClick path), not a click.
 
 ### The read method
 The trainer frame is a scrolling list and renders only ~4 rows at a time, so the *frame* alone can
@@ -144,8 +147,8 @@ are `rows1.png` (rows 1-14), `r1_10.png` (1-10), `r20_27.png` (20-27), `r23_26.p
 | 8 | Teleport: Stonard | 17 | Teleport: Warspear | 26 | **Portal: Silvermoon City** |
 | 9 | Teleport: Thunder Bluff | 18 | Portal: Dalaran - Northrend | 27 | **Teleport: Silvermoon City** |
 
-Row 26 read `16g 80s Requires: Level 68`, row 27 `16g 80s Requires: Level 80` (both bought with the
-level-90 character). Set-equal to the retail expectation of 27 (the two Silvermoon City spells,
+Row 26 read `16g 80s Requires: Level 68`, row 27 `16g 80s Requires: Level 80` (both read; no purchase
+is recorded). Set-equal to the retail expectation of 27 (the two Silvermoon City spells,
 1259190 / 1259194, are present as rows 26/27).
 
 ### Archmage Celindra (261304, trainer 900002) - **exactly 2 rows**
