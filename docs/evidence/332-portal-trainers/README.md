@@ -87,5 +87,8 @@ shows the trainer frame; pinned `ClassTrainerFrame`:
 - The trainer spell LIST for a Mage (Tier 2): the client character (Rayna, account 1) is a Warrior and
   no Mage character exists on the client's game account; the Mage routes were not completed before
   the time box.
-- A literal mouse click on the gossip option button: the option rect was obtained
-  (`18.75,165,307.5,384.4` option list, child 5 of GossipFrame) only after the session's final read.
+- A literal mouse click on the gossip option button: the option-list child's rect was obtained
+  (`GossipFrame` child 5 = `18.75,165,307.5,384.4`), but clicks at `(169,185)` and `(169,530)`
+  left the frame open (`ui_sel_hover` = 1 both times, so the cursor was over the frame, not on the
+  button). The frame was driven with `SelectGossipOption(1)` instead - the same call the option
+  button's OnClick makes - and the trainer frame opened from it.
