@@ -1,0 +1,65 @@
+# deadmines-run30 - verbatim excerpts
+# source: slice deadmines-run30, containers wow-deadmines-run30-*
+# Server.log has NO timestamps (bare lines); wall-clock times come from the grim
+# capture filenames in client-evidence/ (same host clock).
+
+## Queue (logs/worldserver/Server.log) - the REAL pointer click path
+CMSG_DF_JOIN [Player: Ownertirty Player-1-0000002A, Account: 1] roles: 8, Dungeons: 1
+Player-1-0000002A joined (player), Members: Ownertirty. Dungeons (1): 6
+Player-1-00000006 joined (player), Members: Trailbot. Dungeons (1): 6
+Player-1-0000000B joined (player), Members: Hadrian. Dungeons (1): 6
+Player-1-0000000A joined (player), Members: Everard. Dungeons (1): 6
+Player-1-00000007 joined (player), Members: Furybot. Dungeons (1): 6
+CMSG_LFG_PROPOSAL_RESULT [Player: Ownertirty Player-1-0000002A, Account: 1] proposal: 2 accept: 1
+Proposal 2 is complete (dungeon 6): 5 member(s) accepted, the group is made.
+Player Trailbot is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+Player Furybot is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+Player Everard is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+Player Hadrian is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+Player Ownertirty is being teleported in to map 36 (x: -14.5732, y: -385.475, z: 62.4561) Result: 0
+
+## Framework (logs/worldserver/Bots.log)
+Bot 'Hadrian' is in a dungeon run: group Party-0-000000000001, LFG dungeon 6, map 36, 4 member(s), puller 'Trailbot' (Bot.Dungeon.Goal.Enabled = 1)
+Bot 'Trailbot' holds the run at its landing point (-14.6, -385.5) on map 36: waiting for 'Ownertirty' to land on map 36 (4 of 5 live member(s) here) - it walks and pulls nothing until the party has landed and woken up (Bot.Dungeon.EntrySettleTimeoutSeconds = 60)
+Bot 'Trailbot': the run's human leash has the follow layer's anchor on 'Ownertirty' *suspended* - for as long as the hold lasts the party holds where it stands instead of walking back onto her, so the leash's wait can accumulate (Bot.Follow.Enabled = true)
+Bot 'Hadrian' killed 'Shattered Hand Assassin' (entry 46890) in the dungeon run - kill 1 of the run
+Bot 'Hadrian' killed 'Slinky Sharpshiv' (entry 46906) in the dungeon run - kill 2 of the run
+Bot 'Furybot' killed 'Shattered Hand Assassin' (entry 46890) in the dungeon run - kill 3 of the run
+Bot 'Furybot' killed 'Shattered Hand Assassin' (entry 46890) in the dungeon run - kill 4 of the run
+Bot 'Hadrian' heals nothing: it is not in a party (ladder spell 20473, band 85%)
+Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 20473, band 85%)
+Bot 'Trailbot' [native] closed on 'Shattered Hand Assassin' (entry 46890): out of melee for 0.2 s of this fight's 0.2 s
+Bot 'Trailbot' walks the party to guide step 2 ('objective', objective floor 1) at (-187.6, -427.5) - 179 yd to go (2 step(s) of the guide's order followed so far)
+Bot 'Trailbot' walks the party to guide step 2 ('objective', objective floor 1) at (-187.6, -427.5) - 163 yd to go (2 step(s) of the guide's order followed so far)
+Bot 'Everard' [spacing] steps aside from 'Furybot' (both parked 0.00 yd apart; bot 10-7)
+Bot 'Everard' [native] rotation spell 30455 REFUSED by the core: SPELL_FAILED_LINE_OF_SIGHT (71) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotationMgr.cpp:4381 (ladder line 12)
+Bot 'Furybot' [native] peels with ladder spell 355: 'Shattered Hand Assassin' (entry 46890) at 100% hp, it is on 'Hadrian'
+Bot 'Everard' holds its swing on 'Shattered Hand Assassin' (entry 46890): its threat 7118.0 is 87% of 'Trailbot's 8210.5 (ceiling 80%, 1 enem(y/ies) in the party's fight); threat holder: 'Trailbot'
+Bot 'Everard' is alive again in the dungeon run of group Party-0-000000000001
+Bot 'Furybot' is alive again in the dungeon run of group Party-0-000000000001
+Bot 'Hadrian' is alive again in the dungeon run of group Party-0-000000000001
+Bot 'Trailbot' is alive again in the dungeon run of group Party-0-000000000001
+Bot 'Ownertirty' is alive again in the dungeon run of group Party-0-000000000001
+Bot 'Trailbot' (tank) says in the dungeon run's party chat (the human leash: calling her back - 'Ownertirty' is 27 yd behind the puller, past Bot.Dungeon.HumanLeashYards = 15): Follow me, Ownertirty
+
+## Counters (grep -c over Bots.log at wrap-up ~14:19)
+killed '...' in the dungeon run      : 4
+died in the dungeon run              : 0
+is alive again in the dungeon run    : 5
+rotation cast verified               : 29
+walks the party to guide step        : 3
+human leash                          : 45
+
+## `.bots dungeon status` at wrap-up
+| Party-0-000000000001     | dungeon 6     map 36     | puller Trailbot       | 5 member(s) | pack -  | 0 pull(s), 4 kill(s), 0 death(s) |
+    guide: Dungeon Guides\Classic Dungeons\Deadmines
+    step : step 2: objective '-' at (-187.6, -427.5), floor 1
+
+## Owner teleport + movement (characters DB, after `saveall`)
+# landed at the LFG drop point; moved by me holding the keyboard
+Ownertirty   landed (-14.6, -385.5, 62.5) map 36
+             after `keyinject -d 1500 key k:17` (hold W)  -> (-13.63, -376.22)
+             after right-drag + W                        -> (-14.94, -373.92)
+             after hold A (k:30) then W                  -> (-21.29, -372.17)   # steering toward -X (the tank)
+             after `keyinject -d 4000 key k:17`          -> (-22.32, -372.06)   # wall-blocked: 4 s of W moved ~1 yd
+# tank at the same times: (-31.6,-378.3) -> (-39.0,-379.4) -> (-51.1,-376.3)  (walking the guide, -X)
