@@ -22,3 +22,32 @@ what the raw bytes were and their md5 so the claim can be re-derived from the re
 The `README.md` tables quote the GM.log position lines verbatim (position-after-previous-command), so
 the fall/stand verdict is reproducible without the raw file; the archived shots are the interactive
 evidence named in `README.md`'s interaction table.
+
+## Follow-up pass (slice `slice-hub332b`) - archived at `stacks/evidence-archive-20261008-treedocs/`
+
+These survive the reap: they were copied out of the slice before teardown, to the host path
+`stacks/evidence-archive-20261008-treedocs/docs/evidence/332-hub-reachability/` (outside the git tree).
+Cite the path + md5; the archived copy is never re-committed.
+
+| window | repo-relative path | md5 |
+|---|---|---|
+| the worldserver `GM.log` this pass parsed (whole run) | `stacks/evidence-archive-20261008-treedocs/docs/evidence/332-hub-reachability/GM.log` | ff37f66b382dde9ed7cc2081166b002c |
+| harness journal dump (the `mailSamples` the Inbox verdicts read) | `stacks/evidence-archive-20261008-treedocs/docs/evidence/332-hub-reachability/final-addon-dump.json` | cedef66c70dec39dd6f00d8e692cf797 |
+| spawn interact - Innkeeper Jovia | `<archive>/20261008-162749-npc4-Jovia.png` | a6963a76aa68f8a1e23e28f364897585 |
+| spawn interact - Innkeeper Delaniel | `<archive>/20261008-162758-npc4-Delaniel.png` | 48532e07aca8b73ecaff5ad68705a3d9 |
+| spawn interact - Ceera | `<archive>/20261008-162807-npc4-Ceera.png` | fd6d2d9caf5d80190e6163b21d228318 |
+| spawn interact - Auctioneer Vynna | `<archive>/20261008-162817-npc4-Vynna.png` | 6481e95c690a23f2ca177c461d040078 |
+| spawn interact - Auctioneer Jenath | `<archive>/20261008-162826-npc4-Jenath.png` | 9bc6e63fe05d7a7d0a7b6ce4bc4a1137 |
+| spawn interact - Auctioneer Feynna | `<archive>/20261008-162836-npc4-Feynna.png` | 66a49b633252e2ce1232f76864de0b8c |
+| spawn interact - Auctioneer Caidori | `<archive>/20261008-162845-npc4-Caidori.png` | a9e957bfe33c7ac141e8efd5ea026636 |
+| spawn interact - Auctioneer Ithillan | `<archive>/20261008-162855-npc4-Ithillan.png` | 5be5b0b93a8ba641c7f4ecee73f84395 |
+| spawn interact - Auctioneer Tandron | `<archive>/20261008-162905-npc4-Tandron.png` | ee2213eb8865ead115744b34b893a090 |
+| spawn interact - Guard Captain Goldblade | `<archive>/20261008-162914-npc4-Goldblade.png` | b00263db4447a9571a8a3196afd0a843 |
+| spawn interact - Skymaster Skyles | `<archive>/20261008-162924-npc4-Skyles.png` | 5afc28de0f19950bd7ab786036e25ac9 |
+| spawn interact - Archmage Celindra (trainer frame) | `<archive>/20261008-162933-npc4-Celindra.png` | 02dd7bc76e7d98de0fe45eb6ba955caf |
+| mailbox `near` shots (24, `.gobject near 5` chat + model) | `<archive>/20261008-16*-near-118001*.png` | per file (24 kept) |
+| mailbox `box4` shots (24, post-click state) | `<archive>/20261008-16*-box4-118001*.png` | per file (24 kept) |
+
+`<archive>` = `stacks/evidence-archive-20261008-treedocs/docs/evidence/332-hub-reachability`. The
+Inbox verdicts are the journal's `mailSamples` (`final-addon-dump.json`), and the per-row park
+positions are the `GM.log` command lines quoted in `README.md`.
