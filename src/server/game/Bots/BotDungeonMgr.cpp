@@ -283,6 +283,21 @@ namespace
     /// plenty - the R7 clocks are measured in seconds too.
     constexpr uint32 BOT_DUNGEON_WIPE_STRAND_PROBE_MS = 1000;
 
+    /// Roadmap item 367, the nav-link crossing. The authored traversal links of
+    /// `characters.bot_nav_link` (the SFK courtyard stairs are the first) let a
+    /// party cross a geometric split the navmesh cannot route. Four clocks:
+    ///
+    ///   * how long one hop may stay in flight before it is given up (a straight
+    ///     spline the bot cannot finish in twelve seconds is not crossing);
+    ///   * how close to the far mouth counts as *crossed*;
+    ///   * how often a bot already standing in a mouth re-asks the pathfinder
+    ///     (the march's emit sites run every tick, and a path is not free);
+    ///   * how often the straight spline is re-emitted while the hop lasts.
+    constexpr uint32 BOT_DUNGEON_NAV_CROSS_DEADLINE_MS = 12000;
+    constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
+    constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
+    constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
+
     /// Roadmap item 49's guide slice: how close the puller has to be to a guide
     /// step's own point to count as "there" when the guide names no arrival
     /// tolerance of its own (Zygor writes one on most `|goto` lines - `< 8` - and
@@ -797,9 +812,20 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         // corpse-recovery gate returns; `SyncRun` above has just recorded the
         // death, and `UpdateWipeDowned` runs the policy that must not depend on
         // anyone being alive.
+        //
+        // Roadmap item 367: a bot that dies mid-hop drops the hop with its life.
         UpdateWipeDowned(bot, run, now);
+        _navHops.erase(bot->GetGUID());
         return;
     }
+
+    // Roadmap item 367: a nav-link hop owns the tick while it is in flight - the
+    // straight spline is re-emitted, the march's own point moves are held off,
+    // and the hop ends on arrival at the far mouth or on its deadline. It sits
+    // after the run's own bookkeeping (`SyncRun` / `ResolveGuide`) and before the
+    // wipe cascade, exactly where the march would otherwise begin.
+    if (UpdateCross(bot, now))
+        return;
 
     // The wipe cascade (roadmap item 218) comes before the run's own advance: a
     // party that has lost its threshold of members holds the pull and re-forms at
@@ -1497,6 +1523,232 @@ void BotDungeonMgr::LoadEventSummoned()
     for (std::pair<uint32 const, std::vector<EventSummonedBoss>> const& map : _eventSummoned)
         TC_LOG_INFO("bots", "  map {}: {} boss(es) excluded from a full clear - {}",
             map.first, uint32(map.second.size()), EventSummonedText(map.first));
+}
+
+void BotDungeonMgr::LoadNavLinks()
+{
+    // Build into a fresh table and swap it in (roadmap item 367): one swap, no
+    // window where the table is empty, so a `.bots navlinks reload` can never be
+    // observed half-done by a crossing on the same world tick.
+    std::map<uint32, std::vector<NavLink>> fresh;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_NAV_LINKS);
+    if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
+    {
+        do
+        {
+            Field* const fields = result->Fetch();
+
+            NavLink link;
+            link.Id = fields[0].GetUInt32();
+            link.MapId = fields[1].GetUInt32();
+            link.Ax = fields[2].GetFloat();
+            link.Ay = fields[3].GetFloat();
+            link.Az = fields[4].GetFloat();
+            link.Bx = fields[5].GetFloat();
+            link.By = fields[6].GetFloat();
+            link.Bz = fields[7].GetFloat();
+            link.Radius = fields[8].GetFloat();
+            link.Bidirectional = fields[9].GetUInt8() != 0;
+            link.Kind = fields[10].IsNull() ? std::string() : fields[10].GetString();
+
+            if (!link.MapId || link.Radius <= 0.0f)
+                continue;
+
+            fresh[link.MapId].push_back(std::move(link));
+        } while (result->NextRow());
+    }
+
+    uint32 count = 0;
+    for (std::pair<uint32 const, std::vector<NavLink>> const& map : fresh)
+        count += uint32(map.second.size());
+
+    _navLinks.swap(fresh);
+
+    TC_LOG_INFO("bots", "[NavLinks] loaded {} verified traversal link(s) over {} map(s)", count, uint32(_navLinks.size()));
+}
+
+std::vector<BotDungeonMgr::NavLink> const& BotDungeonMgr::GetNavLinks(uint32 mapId) const
+{
+    static std::vector<NavLink> const empty;
+    std::map<uint32, std::vector<NavLink>>::const_iterator const it = _navLinks.find(mapId);
+    return it == _navLinks.end() ? empty : it->second;
+}
+
+std::vector<uint32> BotDungeonMgr::GetNavLinkMaps() const
+{
+    std::vector<uint32> maps;
+    maps.reserve(_navLinks.size());
+    for (std::pair<uint32 const, std::vector<NavLink>> const& map : _navLinks)
+        maps.push_back(map.first);
+    return maps;
+}
+
+bool BotDungeonMgr::IsCrossing(Player* bot) const
+{
+    return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
+}
+
+bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    // Config-gated (`Bot.Dungeon.NavLink.Enabled`): the key's off arm is the
+    // control, every probe is skipped and the march behaves exactly as it did
+    // before item 367.
+    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.NavLink.Enabled", true))
+        return false;
+
+    // One hop at a time.
+    if (_navHops.find(bot->GetGUID()) != _navHops.end())
+        return false;
+
+    // Links are the run's business: no run, no crossing (there is no march left
+    // to hand the far mouth back to).
+    if (_botRun.find(bot->GetGUID()) == _botRun.end())
+        return false;
+
+    std::map<uint32, std::vector<NavLink>>::const_iterator const map = _navLinks.find(bot->GetMapId());
+    if (map == _navLinks.end() || map->second.empty())
+        return false;
+
+    float const bx = bot->GetPositionX();
+    float const by = bot->GetPositionY();
+    float const bz = bot->GetPositionZ();
+
+    uint32 const now = getMSTime();
+    uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.NavLink.CooldownSeconds", 15))) * 1000;
+    std::map<uint32, uint32>& cooldowns = _navLinkCooldown[bot->GetGUID()];
+
+    // The mouths the bot stands in right now, its cooldown clear. A mouth is the
+    // near end A always, and B only when the link is bidirectional; the hop goes
+    // to the *other* end. The pathfinder answer is the same whichever mouth
+    // matched, so this pass only selects and the path is asked once below.
+    NavLink const* chosen = nullptr;
+    float farX = 0.0f, farY = 0.0f, farZ = 0.0f;
+
+    auto inMouth = [&](NavLink const& link, float nx, float ny, float nz, float ox, float oy, float oz)
+    {
+        if (chosen)
+            return;
+        float const dx = bx - nx, dy = by - ny, dz = bz - nz;
+        if (dx * dx + dy * dy + dz * dz > link.Radius * link.Radius)
+            return;
+        std::map<uint32, uint32>::const_iterator const cd = cooldowns.find(link.Id);
+        if (cd != cooldowns.end() && now < cd->second)
+            return;
+        chosen = &link;
+        farX = ox; farY = oy; farZ = oz;
+    };
+
+    for (NavLink const& link : map->second)
+    {
+        inMouth(link, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz);
+        if (link.Bidirectional)
+            inMouth(link, link.Bx, link.By, link.Bz, link.Ax, link.Ay, link.Az);
+        if (chosen)
+            break;
+    }
+
+    if (!chosen)
+        return false;
+
+    // The re-probe cadence: the march reaches its emit sites every tick, and a
+    // path is not free, so a bot that is *in* a mouth asks at most once a second.
+    uint32& probeMs = _navProbeMs[bot->GetGUID()];
+    if (probeMs && getMSTimeDiff(probeMs, now) < BOT_DUNGEON_NAV_REPROBE_MS)
+        return false;
+    probeMs = now ? now : 1;
+
+    PathGenerator path(bot);
+    bool const reachable = path.CalculatePath(bx, by, bz, tx, ty, tz);
+    PathType const type = path.GetPathType();
+
+    // NOPATH (and BLANK / FARFROMPOLY) commits outright; INCOMPLETE commits only
+    // when the truncated path makes no net progress toward the target (the
+    // reference's own rule); NORMAL never commits.
+    bool commit = false;
+    if (!reachable || (type & (PATHFIND_NOPATH | PATHFIND_BLANK | PATHFIND_FARFROMPOLY)))
+        commit = true;
+    else if (type & PATHFIND_INCOMPLETE)
+    {
+        G3D::Vector3 const& end = path.GetActualEndPosition();
+        float const sx = bx - tx, sy = by - ty, sz = bz - tz;
+        float const ex = end.x - tx, ey = end.y - ty, ez = end.z - tz;
+        float const startDist = std::sqrt(sx * sx + sy * sy + sz * sz);
+        float const endDist = std::sqrt(ex * ex + ey * ey + ez * ez);
+        commit = endDist >= startDist - 1.0f;
+    }
+
+    if (!commit)
+        return false;
+
+    cooldowns[chosen->Id] = now + cooldownMs;
+
+    NavHop hop;
+    hop.Tx = farX;
+    hop.Ty = farY;
+    hop.Tz = farZ;
+    hop.LinkId = chosen->Id;
+    hop.UntilMs = now + BOT_DUNGEON_NAV_CROSS_DEADLINE_MS;
+    hop.ReemitMs = now ? now : 1;
+    _navHops[bot->GetGUID()] = hop;
+
+    TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} ({}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f})",
+        bot->GetName(), chosen->Id, reason ? reason : "", bx, by, bz, farX, farY, farZ);
+
+    // The straight no-pathfind spline: `generatePath = false` is exactly the
+    // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
+    // sent deliberately here.
+    bot->GetMotionMaster()->MovePoint(0, farX, farY, farZ, false);
+    return true;
+}
+
+bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now)
+{
+    std::map<ObjectGuid, NavHop>::iterator const it = _navHops.find(bot->GetGUID());
+    if (it == _navHops.end())
+        return false;
+
+    NavHop& hop = it->second;
+
+    float const dx = bot->GetPositionX() - hop.Tx;
+    float const dy = bot->GetPositionY() - hop.Ty;
+    float const dz = bot->GetPositionZ() - hop.Tz;
+    float const distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+
+    if (distance <= BOT_DUNGEON_NAV_ARRIVE_YARDS)
+    {
+        TC_LOG_INFO("bots", "[nav_link] Bot '{}' crossed link {}: within {:.1f} yd of the far mouth ({:.1f},{:.1f},{:.1f})",
+            bot->GetName(), hop.LinkId, distance, hop.Tx, hop.Ty, hop.Tz);
+        _navHops.erase(it);
+        return true;
+    }
+
+    if (now >= hop.UntilMs)
+    {
+        TC_LOG_INFO("bots", "[nav_link] Bot '{}' timed out on link {} after {} s at ({:.1f},{:.1f},{:.1f}), {:.1f} yd short of the far mouth ({:.1f},{:.1f},{:.1f})",
+            bot->GetName(), hop.LinkId, BOT_DUNGEON_NAV_CROSS_DEADLINE_MS / 1000,
+            bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), distance, hop.Tx, hop.Ty, hop.Tz);
+        _navHops.erase(it);
+        return true;
+    }
+
+    // Re-emit the straight spline on the cadence, and whenever the movement slot
+    // is no longer the point move this hop installed (a follow/chase stomped it)
+    // or that move's spline has finished without reaching the mouth. The hop's
+    // own deadline is what bounds the re-issuing.
+    bool const pointsToHop = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+    bool const finalized = bot->movespline && bot->movespline->Finalized();
+
+    if (!hop.ReemitMs || getMSTimeDiff(hop.ReemitMs, now) >= BOT_DUNGEON_NAV_REEMIT_MS || !pointsToHop || finalized)
+    {
+        hop.ReemitMs = now ? now : 1;
+        bot->GetMotionMaster()->MovePoint(0, hop.Tx, hop.Ty, hop.Tz, false);
+    }
+
+    return true;
 }
 
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
@@ -2259,7 +2511,7 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
-    std::vector<ObjectGuid>& outPack) const
+    std::vector<ObjectGuid>& outPack)
 {
     float const range = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PullRange", BOT_DUNGEON_PULL_RANGE));
     if (range <= 0.0f)
@@ -2406,6 +2658,12 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
 
         if (!reachable)
         {
+            // Roadmap item 367: a pack the on-mesh pathfinder cannot reach *from
+            // a link mouth* is exactly what an authored traversal link is for.
+            // The hop consumes the pick, and the march re-asks from the far mouth.
+            if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
+                return nullptr;
+
             TC_LOG_DEBUG("bots", "Bot '{}' passes over '{}' (entry {}): the pathfinder finds no walk from ({:.1f}, {:.1f}, {:.1f}) to it",
                 bot->GetName(), creature->GetName(), creature->GetEntry(),
                 bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
@@ -2779,6 +3037,14 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), step.WorldX, step.WorldY, MAX_HEIGHT);
     float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
 
+    // Roadmap item 367: a guide point the on-mesh path cannot reach from a link
+    // mouth (the SFK courtyard stairs are exactly this) commits the authored
+    // traversal hop instead of leaving the party lip-stuck on the step. The probe
+    // only ever happens from inside a mouth, and only NOPATH/INCOMPLETE commits -
+    // otherwise the walk below is untouched.
+    if (TryNavLinkCross(bot, step.WorldX, step.WorldY, destZ, "guide"))
+        return true;
+
     bool const samePath = run.GuideMoveLogOrder == step.Order
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 
@@ -2984,6 +3250,16 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     // too: the destack sweep installs its own point motions on a parked party,
     // so testing only the motion *type* makes the walk never leave the landing
     // point (the party steps aside for ever instead of advancing).
+    float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
+    float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
+
+    // Roadmap item 367: before walking the anchor, a bot standing in a link mouth
+    // whose on-mesh path to it is NOPATH/INCOMPLETE commits the authored hop. The
+    // far mouth is the route anchor beyond the split (the SFK stairs), so the
+    // route then continues on the far side.
+    if (TryNavLinkCross(bot, anchorX, anchorY, destZ, "route"))
+        return true;
+
     bool const samePath = run.RouteMoveKeySet && run.RouteMoveKey == key
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 
@@ -2991,8 +3267,6 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     {
         run.RouteMoveKey = key;
         run.RouteMoveKeySet = true;
-        float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), anchorX, anchorY, MAX_HEIGHT);
-        float const destZ = std::isfinite(z) && z > -10000.0f ? z : bot->GetPositionZ();
         bot->GetMotionMaster()->MovePoint(0, anchorX, anchorY, destZ);
     }
 
@@ -3802,6 +4076,12 @@ void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
     if (it == _botRun.end())
         return;
 
+    // Roadmap item 367: a bot that leaves its run mid-hop drops the hop, its
+    // per-(bot, link) cooldown and its probe clock with it.
+    _navHops.erase(guid);
+    _navLinkCooldown.erase(guid);
+    _navProbeMs.erase(guid);
+
     ObjectGuid const groupGuid = it->second;
     _botRun.erase(it);
 
@@ -3864,6 +4144,12 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
+    // Roadmap item 367: a bot that logs out mid-hop drops its nav-link state
+    // (the hop, the cooldown, the probe clock) with its run.
+    _navHops.erase(guid);
+    _navLinkCooldown.erase(guid);
+    _navProbeMs.erase(guid);
+
     LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
 }
 

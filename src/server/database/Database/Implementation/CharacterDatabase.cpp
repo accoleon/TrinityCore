@@ -958,6 +958,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // a leveling step carries NULLs there, and one load serves both readers.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_STEPS, "SELECT step_order, action, quest_id, objective_index, npc_id, npc_name, coord_frame, coord_map, x, y, item_id, no_walk, gameobject_id, instance_map, floor, world_x, world_y, arrive_radius, role, tip, outcome_id, guide_text, in_vehicle FROM bot_guide_step WHERE source = ? AND guide = ? AND (? = 0 OR faction = 'Both' OR faction = ?) ORDER BY step_order, id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
+    // The authored traversal links (roadmap item 367). `verified = 1` is the
+    // whole WHERE clause: the table's schema migration is
+    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`, and
+    // only `verified = 1` rows may steer a bot. The `kind` is printed by
+    // `.bots navlinks list` and carries no behaviour (`jump`/`walk`/`drop`/`climb`).
+    PrepareStatement(CHAR_SEL_BOT_NAV_LINKS, "SELECT id, map_id, from_x, from_y, from_z, to_x, to_y, to_z, radius, bidirectional, kind FROM bot_nav_link WHERE verified = 1", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_NEXT, "SELECT source, guide, next_guide FROM bot_guide_next WHERE next_guide <> ''", CONNECTION_SYNCH);
     // The zone each guide uses, aggregated: the map a guide's content is on is
     // the majority of these, and knowing it up front lets route selection keep a
