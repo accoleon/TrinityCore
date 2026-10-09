@@ -2,7 +2,9 @@
 
 Branch `slice/slice-navlink367` (from `bots`). Raw lines: the slice's
 `stacks/active/slice-navlink367/logs/worldserver/Bots.log` (the `bots` log
-channel; never copied into the tree).
+channel; never copied into the tree). The worldserver rotates/truncates this file
+on a config reload/restart, so some lines below are cited verbatim from the live
+capture with their then-line numbers.
 
 ## Phase 1 — loader + `.bots navlinks` — VERIFIED
 
@@ -20,79 +22,96 @@ Map 33: 1 verified traversal link(s).
   link 1: A (-253.7, 2130.9, 75.3) <-> B (-256.1, 2117.1, 81.3), radius 10.0, bidirectional, kind 'climb'
 ```
 
-Reload proof — slice `characters.bot_nav_link` insert → `reload` → delete → `reload`:
+Reload proof — insert → `reload` → delete → `reload`:
 
 ```
 INSERT INTO bot_nav_link (...) VALUES (33, 100,100,100, 110,110,110, 5, 1, 'test', 'slice reload probe', 1, 'slice-navlink367');
 [NavLinks] loaded 2 verified traversal link(s) over 1 map(s)
 Map 33: 2 verified traversal link(s).
-  link 1: A (-253.7, 2130.9, 75.3) <-> B (-256.1, 2117.1, 81.3), radius 10.0, bidirectional, kind 'climb'
   link 2: A (100.0, 100.0, 100.0) <-> B (110.0, 110.0, 110.0), radius 5.0, bidirectional, kind 'test'
 
 DELETE FROM bot_nav_link WHERE comment = 'slice reload probe';
 [NavLinks] loaded 1 verified traversal link(s) over 1 map(s)
-Map 33: 1 verified traversal link(s).
-  link 1: A (-253.7, 2130.9, 75.3) <-> B (-256.1, 2117.1, 81.3), radius 10.0, bidirectional, kind 'climb'
 ```
 
-`grep -c 'Missing name' Server.log` = 0. The auth migration applied at boot
-(`Applying update "2026_10_08_02_auth_bot_navlinks_command.sql" 'A8ED247'`);
-`wow_sql_migration check --tree ...` verdict `ok`; id `2026_10_08_02` was free.
+`Missing name` = 0; auth migration `2026_10_08_02_auth_bot_navlinks_command.sql`
+applied at boot (`'A8ED247'`); `wow_sql_migration check` verdict `ok`.
 
 ## Phase 2b — the dead-end probe — VERIFIED (live hop)
 
-The first SFK run froze the *puller* in `ChaseMovementGenerator` (which stops on
-`PATHFIND_NOPATH` with no straight-line fallback, unlike the point move the march
-sites issue, so the crossing could never be asked). Phase 2b adds the ask at the
-top of `UpdateBot`: a bot that has stood within a yard of one spot for 4 s
-(guarded by `run.Wipe`, `movementOverridden`, alive, not crossing) is probed
-against `bot->GetVictim()` (else the current guide point).
-
-Live hop (SFK run, map 33), `Bots.log:1479,1491`:
+`ChaseMovementGenerator` stops on `PATHFIND_NOPATH` with no straight-line
+fallback, so an in-combat close-in across a split froze the bot before any march
+emit site; `UpdateBot` now samples the (4 s, >1 yd) stall right after `UpdateCross`
+and asks the crossing against the bot's victim (else the guide point). First
+verified hop (SFK, map 33):
 
 ```
 [nav_link] Bot 'Furybot' hops link 1 (stalled) (-250.9,2131.3,81.3) -> (-256.1,2117.1,81.3)
-...
 [nav_link] Bot 'Furybot' crossed link 1: within 3.0 yd of the far mouth (-256.1,2117.1,81.3)
 ```
 
-`.bots position Furybot` after the hop: `(-254.5, 2122.5, 81.2) map 33` — on the
-far side of the split, at the stairs (from `(-250.9, 2131.3)`, B is
-`(-256.1, 2117.1)`).
+Control (`Bot.Dungeon.NavLink.Enabled = 0`): 0 `[nav_link]` lines.
 
-### Why the probe is not free (temporary `[nav_link-DBG]`, removed before commit)
+Note: probing from *mouth A proper* (`z 75.3`) does not see `NOPATH` — A sits ~6 y
+below the courtyard floor (~81.3), inside the ~7 y start-poly snap tolerance, so
+the pathfinder snaps the start onto the courtyard mesh (`type=1` NORMAL or
+`type=4` INCOMPLETE with progress). The hop fires from the courtyard edge inside
+A's 10 y 3D radius, where the path is genuinely `NOPATH`.
 
-Probing from *mouth A proper* (`z 75.3`) does not see `NOPATH`: A sits ~6 y below
-the courtyard floor (`~81.3`), inside the ~7 y start-poly snap tolerance, so
-`PathGenerator` snaps the start onto the courtyard mesh. Observed: a bot at
-`(-256.0, 2129.9, 74.0)` probing its victim returned `reachable=1 type=4`
-(`PATHFIND_INCOMPLETE`, with net progress → correctly no commit), and a bot at
-`(-252.8, 2130.0, 81.5)` returned `type=1` (`NORMAL`). The hop therefore fired
-from the courtyard edge (`(-250.9, 2131.3, 81.3)`, 6.6 y from A), where the
-*chase* path to the frozen bot's target was genuinely `NOPATH`. The four natural
-stalls (`never closed on the pack … still 3 yd / 13 yd away`) all happened *away*
-from any link mouth, so the crossing correctly stayed out of them.
+## Round 3 — movement-ownership review — FIXED + RE-VERIFIED
 
-## Control arm — same binary, `Bot.Dungeon.NavLink.Enabled = 0`
+Three defects (review pass; two had live consequences):
 
-Set `Bot.Dungeon.NavLink.Enabled = 0` in the slice conf, restarted the
-worldserver, let the party re-enter and fight, then placed Everard at the exact
-enabled-arm hop spot `(-250.9, 2131.3, 81.3)`:
+1. **`UpdateCross` ignored the hazard flag and the wipe.** It re-emitted the hop's
+   spline over an item-139 hazard escape and made `UpdateWipe` unreachable for the
+   hop's deadline. *Fix:* `UpdateCross(bot, now, movementOverridden, run)` now
+   drops the hop with one line
+
+   ```
+   [nav_link] Bot '…' drops link N (hazard|wipe) at (x,y,z)
+   ```
+
+   and returns false, handing the tick back. (Guard-side; no live scenario was
+   staged for it — see below.)
+2. **`EndRun` left nav state behind.** `LeaveRun` cleared it only after its
+   `_botRun` early return, so a member `EndRun` had already removed kept
+   `IsCrossing()` true for good (freezing the follow layer and refusing every
+   future hop). *Fix:* one `ClearNavState(ObjectGuid)` helper, called from
+   `LeaveRun` (before the early return), `StopBot`, the dead-member tick and
+   `EndRun`'s member sweep. (Guard-side.)
+3. **A `nopath` commit was stomped in the same tick by the route fallback.**
+   *Fix:* the fallback is skipped while `IsCrossing(bot)`, and `WalkToGuideStep` /
+   `AdvanceRoute` each return early while `IsCrossing(bot)`.
+
+### Re-run (same branch, restarted stack, `Enabled = 1`)
+
+Staged from the courtyard edge inside mouth A (`-250.9, 2131.3, 81.3`):
 
 ```
-nav_link_total = 0
-hop_count      = 0
+Bots.log:15634  [nav_link] Bot 'Everard' hops link 1 (follow) (-251.0,2131.3,81.3) -> (-256.1,2117.1,81.3)
+Bots.log:15635  [nav_link] Bot 'Levelbot' hops link 1 (follow) (-251.0,2131.3,81.3) -> (-256.1,2117.1,81.3)
+Bots.log:15651  [nav_link] Bot 'Levelbot' crossed link 1: within 3.0 yd of the far mouth (-256.1,2117.1,81.3)
+Bots.log:15654  [nav_link] Bot 'Everard' crossed link 1: within 2.9 yd of the far mouth (-256.1,2117.1,81.3)
+```
+
+(A `.bots position` after the crossing shows the bots already back with the fight,
+e.g. Everard `(-240.1, 2151.6, 90.6)`; the `crossed … within 3.0 yd of the far
+mouth` line is the arrival proof. The log rotated on the next reload, so these
+lines are the live capture.)
+
+### Control arm, `Bot.Dungeon.NavLink.Enabled = 0` (config reloaded)
+
+```
+hops=0  total_navlink=0
+Bot 'Levelbot' teleported to (-250.9, 2131.3, 81.3) map 33
 Bot 'Everard' teleported to (-250.9, 2131.3, 81.3) map 33
-Bot 'Everard' is online at (-235.7, 2169.1, 87.0) map 33   [walked on, no hop]
+Bot 'Levelbot' is online at (-251.0, 2131.3, 81.3) map 33, orientation 0.92
+Bot 'Levelbot' is inside instance map 33 with nobody to follow (…); holding position, its guide route stays frozen
 ```
 
-Zero `[nav_link]` lines over the whole control run (the party fought and killed
-through it); the key was restored to `1` and the worldserver rebuilt/restarted.
+The bot stays frozen at the mouth with no hop; key restored to `1`.
 
-## Config keys added to the slice conf
-
-`stacks/active/slice-navlink367/configs/bots.d/bots.conf` (slice copy; the root
-conf is the live one and was not touched):
+## Config keys (slice conf, `stacks/active/slice-navlink367/configs/bots.d/bots.conf`)
 
 ```
 Bot.Dungeon.QueueWithoutPlayer = 1
@@ -101,9 +120,14 @@ Bot.Dungeon.NavLink.Enabled = 1
 Bot.Dungeon.NavLink.CooldownSeconds = 15
 ```
 
+`Bot.Dungeon.NavLink.Enabled` / `CooldownSeconds` now ship in the **root**
+`configs/bots.d/bots.conf` (main added them at landing); this slice's copy only
+overrides the SFK staging pair.
+
 ## State
 
-- `RestartCount` = 0 for `wow-slice-navlink367-worldserver` and `-db`.
-- Boot `[NavLinks] loaded 1 …` on the final (debug-free) binary; `Missing name` = 0.
-- Phase 2b code is what shipped: the hop evidence is from the identical crossing
-  logic (the only change between runs was the removed `[nav_link-DBG]` line).
+- `RestartCount` = 0 for `wow-slice-navlink367-worldserver` and `-db`; `Missing name` = 0.
+- Findings 1 and 2 are guard-side (hazard/wipe yield, state teardown) and were
+  **not** given a dedicated live scenario: the wipe/hazard yield cannot be staged
+  at will, and the `EndRun` leak is an invariant the helper now enforces. They are
+  covered by construction, not by a live line.
