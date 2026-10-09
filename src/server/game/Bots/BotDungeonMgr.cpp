@@ -297,6 +297,12 @@ namespace
     constexpr float BOT_DUNGEON_NAV_ARRIVE_YARDS = 3.0f;
     constexpr uint32 BOT_DUNGEON_NAV_REPROBE_MS = 1000;
     constexpr uint32 BOT_DUNGEON_NAV_REEMIT_MS = 250;
+    /// Roadmap item 367, Phase 2b (the dead-end probe): how long a bot may stand
+    /// within a yard of where it was before it is treated as *stuck* and the
+    /// crossing is asked against the target it cannot close on. Four seconds is
+    /// well past a melee re-position and well under any of the run's own hold
+    /// clocks, so it only ever names a genuine freeze.
+    constexpr uint32 BOT_DUNGEON_NAV_STALL_MS = 4000;
 
     /// Roadmap item 49's guide slice: how close the puller has to be to a guide
     /// step's own point to count as "there" when the guide names no arrival
@@ -825,6 +831,13 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // after the run's own bookkeeping (`SyncRun` / `ResolveGuide`) and before the
     // wipe cascade, exactly where the march would otherwise begin.
     if (UpdateCross(bot, now))
+        return;
+
+    // Roadmap item 367, Phase 2b: a bot frozen by a chase the pathfinder cannot
+    // route never reaches a march emit site, so the crossing is asked here
+    // against the target it cannot close on. Only after `UpdateCross` (a hop in
+    // flight owns the tick) and before the wipe cascade.
+    if (UpdateStallProbe(bot, run, now, movementOverridden))
         return;
 
     // The wipe cascade (roadmap item 218) comes before the run's own advance: a
@@ -1749,6 +1762,89 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now)
     }
 
     return true;
+}
+
+bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    // Roadmap item 367, Phase 2b. A chase whose pathfinder returns NOPATH does
+    // not fall back to a straight line the way a point move does - the chase
+    // movement generator stops the owner where it stands - so an in-combat
+    // close-in across a geometric split freezes the bot *before* any march emit
+    // site is reached, `TryNavLinkCross` is never asked, and the crossing cannot
+    // fire. This is that missing ask. It is sampled every tick and only probes a
+    // bot that has stood within a yard of where it was four seconds ago.
+    //
+    // Sampled at `UpdateBot`'s top, after `UpdateCross`, so a hop in flight is
+    // never fought with; the mouth gate, the once-a-second re-probe cadence
+    // (`_navProbeMs`), the per-link cooldown and `Bot.Dungeon.NavLink.Enabled`
+    // all still bound it, and a bot not standing in a mouth returns on the map
+    // lookup before a probe.
+    NavWatch& watch = _navStall[bot->GetGUID()];
+    float const x = bot->GetPositionX();
+    float const y = bot->GetPositionY();
+    float const z = bot->GetPositionZ();
+
+    if (!watch.LastMoveMs)
+    {
+        watch.X = x;
+        watch.Y = y;
+        watch.Z = z;
+        watch.LastMoveMs = now ? now : 1;
+        return false;
+    }
+
+    float const dx = x - watch.X;
+    float const dy = y - watch.Y;
+    float const dz = z - watch.Z;
+    if (dx * dx + dy * dy + dz * dz > 1.0f)
+    {
+        watch.X = x;
+        watch.Y = y;
+        watch.Z = z;
+        watch.LastMoveMs = now ? now : 1;
+        return false;
+    }
+
+    if (getMSTimeDiff(watch.LastMoveMs, now) < BOT_DUNGEON_NAV_STALL_MS)
+        return false;
+
+    // The same guards the run's own advance is subject to: a wiping run owns its
+    // members' movement, and a tick whose movement belongs to a hazard is not
+    // ours.
+    if (run.Wipe || movementOverridden)
+        return false;
+
+    // The target: the creature it cannot close on, else the guide point it is
+    // walking to. (The route fallback's own anchor is only reached when no guide
+    // step and no pack are current, where nothing is stuck to probe.)
+    float tx, ty, tz;
+    if (Unit* const victim = bot->GetVictim())
+    {
+        tx = victim->GetPositionX();
+        ty = victim->GetPositionY();
+        tz = victim->GetPositionZ();
+    }
+    else if (BotGuideStep const* const step = CurrentGuideStep(run);
+             step && step->HasWorldCoordinate && step->InstanceMap == run.MapId)
+    {
+        tx = step->WorldX;
+        ty = step->WorldY;
+        float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), tx, ty, MAX_HEIGHT);
+        tz = std::isfinite(height) && height > -10000.0f ? height : bot->GetPositionZ();
+    }
+    else
+        return false;
+
+    if (TryNavLinkCross(bot, tx, ty, tz, "stalled"))
+    {
+        watch.X = x;
+        watch.Y = y;
+        watch.Z = z;
+        watch.LastMoveMs = now ? now : 1;
+        return true;
+    }
+
+    return false;
 }
 
 bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden)
@@ -4081,6 +4177,7 @@ void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
     _navHops.erase(guid);
     _navLinkCooldown.erase(guid);
     _navProbeMs.erase(guid);
+    _navStall.erase(guid);
 
     ObjectGuid const groupGuid = it->second;
     _botRun.erase(it);
@@ -4149,6 +4246,7 @@ void BotDungeonMgr::StopBot(ObjectGuid guid)
     _navHops.erase(guid);
     _navLinkCooldown.erase(guid);
     _navProbeMs.erase(guid);
+    _navStall.erase(guid);
 
     LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
 }
