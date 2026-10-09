@@ -268,12 +268,6 @@ private:
         uint32 ReemitMs = 0;
     };
 
-    /// While \a bot has a hop in flight, own its tick: re-emit the straight
-    /// spline on the re-emit cadence, and end the hop on arrival at the far mouth
-    /// or on the deadline. Returns true whenever a hop is (or was, this tick) in
-    /// flight, so `UpdateBot` returns early and the march cannot stomp it.
-    bool UpdateCross(Player* bot, uint32 now);
-
     /// One dungeon run: the group, the puller, the pack being fought and the
     /// run's own counters. Keyed by the group's guid in `_runs`.
     struct Run
@@ -648,6 +642,23 @@ private:
     /// (or the guide point it is walking to). Returns true when a hop is committed
     /// and owns the tick.
     bool UpdateStallProbe(Player* bot, Run& run, uint32 now, bool movementOverridden);
+
+    /// While \a bot has a hop in flight, own its tick: re-emit the straight
+    /// spline on the re-emit cadence, and end the hop on arrival at the far mouth
+    /// or on the deadline. A *hazard escape* (item 139) or a *wipe* (item 218)
+    /// outranks the hop: it is dropped with one log line and the tick is handed
+    /// back, so the hop can never overwrite a mechanic's spline or starve the
+    /// wipe cascade. Returns true whenever a hop is (or was, this tick) in
+    /// flight, so `UpdateBot` returns early and the march cannot stomp it.
+    bool UpdateCross(Player* bot, uint32 now, bool movementOverridden, Run const& run);
+
+    /// Drop every piece of \a guid's per-bot nav state (roadmap item 367): the
+    /// hop in flight, the per-(bot, link) cooldown, the re-probe clock and the
+    /// stall sample. Called from every path a bot can leave its run by - `LeaveRun`,
+    /// `StopBot`, the dead-member tick, and `EndRun`'s own member sweep - so a bot
+    /// cannot keep `IsCrossing()` true for good (which would freeze the follow
+    /// layer for it in every later instance and refuse it every future hop).
+    void ClearNavState(ObjectGuid guid);
 
     // --- the wipe cascade (roadmap item 218) -------------------------------
 

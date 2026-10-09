@@ -821,7 +821,7 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         //
         // Roadmap item 367: a bot that dies mid-hop drops the hop with its life.
         UpdateWipeDowned(bot, run, now);
-        _navHops.erase(bot->GetGUID());
+        ClearNavState(bot->GetGUID());
         return;
     }
 
@@ -829,8 +829,10 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
     // straight spline is re-emitted, the march's own point moves are held off,
     // and the hop ends on arrival at the far mouth or on its deadline. It sits
     // after the run's own bookkeeping (`SyncRun` / `ResolveGuide`) and before the
-    // wipe cascade, exactly where the march would otherwise begin.
-    if (UpdateCross(bot, now))
+    // wipe cascade, exactly where the march would otherwise begin. A hazard
+    // escape or a wipe outranks the hop (it is dropped inside `UpdateCross`),
+    // so passing both in lets the mechanic own the tick.
+    if (UpdateCross(bot, now, movementOverridden, run))
         return;
 
     // Roadmap item 367, Phase 2b: a bot frozen by a chase the pathfinder cannot
@@ -1718,13 +1720,29 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     return true;
 }
 
-bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now)
+bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden, Run const& run)
 {
     std::map<ObjectGuid, NavHop>::iterator const it = _navHops.find(bot->GetGUID());
     if (it == _navHops.end())
         return false;
 
     NavHop& hop = it->second;
+
+    // A hop yields to a mechanic. A ground/front-arc hazard owns the bot's
+    // movement (item 139) and its escape spline must not be overwritten by the
+    // hop's re-emit; a wipe owns it too (item 218), and a hop that returned true
+    // here would make `UpdateWipe` unreachable for this bot for up to the 12 s
+    // deadline. Either way the hop is *dropped* (one line) and the tick handed
+    // back - the per-link cooldown still keeps the crossing from re-committing at
+    // once.
+    if (movementOverridden || run.Wipe)
+    {
+        TC_LOG_INFO("bots", "[nav_link] Bot '{}' drops link {} ({}) at ({:.1f},{:.1f},{:.1f})",
+            bot->GetName(), hop.LinkId, movementOverridden ? "hazard" : "wipe",
+            bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        _navHops.erase(it);
+        return false;
+    }
 
     float const dx = bot->GetPositionX() - hop.Tx;
     float const dy = bot->GetPositionY() - hop.Ty;
@@ -2060,9 +2078,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     // instead of holding where it stands. Once a hostile comes within the pull
     // range, the proximity picker above takes over again. The key's off arm
     // (Bot.Dungeon.Route.Enabled = 0) skips this entirely and reproduces the old
-    // hold exactly.
+    // hold exactly. A `nopath` commit inside `PickNextPack` above owns the tick:
+    // with `IsCrossing(bot)` true the fallback is skipped so it cannot emit its
+    // own `MovePoint` over the hop's just-installed spline.
     bool leftRun = false;
-    if (!target && !CurrentGuideStep(run) && RouteFallbackEnabled()
+    if (!target && !IsCrossing(bot) && !CurrentGuideStep(run) && RouteFallbackEnabled()
         && AdvanceRoute(bot, run, now, movementOverridden, leftRun))
         return leftRun;
 
@@ -3083,6 +3103,11 @@ Creature* BotDungeonMgr::PickGuideTarget(Player* bot, BotGuideStep const& step, 
 bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& step, uint32 now,
     bool movementOverridden)
 {
+    // Roadmap item 367: a hop in flight owns the tick - the walk must not emit a
+    // point move over the hop's spline.
+    if (IsCrossing(bot))
+        return true;
+
     if (!step.HasWorldCoordinate || step.InstanceMap != run.MapId)
         return false;
 
@@ -3157,6 +3182,11 @@ bool BotDungeonMgr::RouteFallbackEnabled()
 
 bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movementOverridden, bool& leftRun)
 {
+    // Roadmap item 367: a hop in flight owns the tick - the route must not emit a
+    // point move over the hop's spline.
+    if (IsCrossing(bot))
+        return true;
+
     // The next anchor (roadmap item 49, hybrid): the authored route's next
     // unconsumed row, else the map-wide nearest live attackable spawn.
     float anchorX = 0.0f;
@@ -4166,18 +4196,29 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     motion->MoveChase(target);
 }
 
-void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
+void BotDungeonMgr::ClearNavState(ObjectGuid guid)
 {
-    std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.find(guid);
-    if (it == _botRun.end())
-        return;
-
-    // Roadmap item 367: a bot that leaves its run mid-hop drops the hop, its
-    // per-(bot, link) cooldown and its probe clock with it.
+    // Roadmap item 367: one place owns the per-bot nav state, so every path a bot
+    // leaves its run by drops all of it. A hop left behind would keep
+    // `IsCrossing()` true for good - `BotAI::UpdateInstanceParty` returns early on
+    // it, so the bot would never follow again in any later instance, and
+    // `TryNavLinkCross` would refuse it "one hop at a time" for ever.
     _navHops.erase(guid);
     _navLinkCooldown.erase(guid);
     _navProbeMs.erase(guid);
     _navStall.erase(guid);
+}
+
+void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
+{
+    // Before the `_botRun` early return on purpose: a member `EndRun` has already
+    // removed from `_botRun` still needs its nav state dropped, and its later
+    // `LeaveRun` (if any) finds nothing to do. This is the call that reaches it.
+    ClearNavState(guid);
+
+    std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.find(guid);
+    if (it == _botRun.end())
+        return;
 
     ObjectGuid const groupGuid = it->second;
     _botRun.erase(it);
@@ -4231,7 +4272,13 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
     for (std::map<ObjectGuid, ObjectGuid>::iterator it = _botRun.begin(); it != _botRun.end();)
     {
         if (it->second == run.Group)
+        {
+            // The run ends under its members: each one keeps a `_botRun` entry
+            // only until here, so drop their nav state with it (a hop in flight
+            // when the run ended would otherwise outlive the run).
+            ClearNavState(it->first);
             it = _botRun.erase(it);
+        }
         else
             ++it;
     }
@@ -4242,11 +4289,8 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
     // Roadmap item 367: a bot that logs out mid-hop drops its nav-link state
-    // (the hop, the cooldown, the probe clock) with its run.
-    _navHops.erase(guid);
-    _navLinkCooldown.erase(guid);
-    _navProbeMs.erase(guid);
-    _navStall.erase(guid);
+    // (the hop, the cooldown, the probe clock, the stall sample) with its run.
+    ClearNavState(guid);
 
     LeaveRun(guid, ObjectAccessor::FindConnectedPlayer(guid));
 }
