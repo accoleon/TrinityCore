@@ -81,6 +81,12 @@ namespace
     constexpr float BOT_SPACING_STEP_YARDS = 1.6f;
     constexpr float BOT_SPACING_MELEE_ON_CASTER_YARDS = 6.0f;
 
+    // Roadmap item 367: a follower only *initiates* a nav-link hop when its
+    // follow anchor is at least this far away, so a member standing next to the
+    // puller never asks the pathfinder at all. The mouth gate in
+    // `BotDungeonMgr::TryNavLinkCross` does the rest.
+    constexpr float BOT_NAV_HOP_MIN_ANCHOR_YARDS = 15.0f;
+
     // The deterministic side a bot steps to when it yields an overlap (the reference's
     // `SpacingAngleForGuid`): a golden-angle spread over the guid, so two bots never pick the same
     // direction and the choice is stable across logins. `[0, 2pi)`.
@@ -769,9 +775,26 @@ void BotAI::UpdateInstanceParty()
         return;
     }
 
+    // Roadmap item 367: while a nav-link hop owns the bot's movement, the follow
+    // layer must not re-issue its own `MoveFollow` over the hop's spline - this
+    // layer runs before the manager in the tick, and the manager re-emits the hop
+    // after it. The far mouth is handed back to the follow the tick the hop ends.
+    if (sBotDungeonMgr->IsCrossing(me))
+        return;
+
     bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
+    {
+        // Roadmap item 367: a follower whose anchor is far may *initiate* the
+        // same hop the march does - only from a link mouth whose path to the
+        // anchor is unreachable, and only when the anchor really is far, so a
+        // member standing next to the puller never probes.
+        if (anchor && me->GetDistance(anchor) > BOT_NAV_HOP_MIN_ANCHOR_YARDS
+            && sBotDungeonMgr->TryNavLinkCross(me, anchor->GetPositionX(), anchor->GetPositionY(), anchor->GetPositionZ(), "follow"))
+            return;
+
         FollowPartyAnchor();
+    }
 
     // Roadmap item 49: the run's puller follows nobody - it is the one that
     // walks, and `BotDungeonMgr` moves it to the next pack. Its state is its own

@@ -772,6 +772,14 @@ enum CharacterDatabaseStatements : uint32
     // (`bot_dungeon_guide`) - "which guide is this instance map's?".
     CHAR_SEL_BOT_DUNGEON_GUIDE,
 
+    // Bots (local): the authored instance/dungeon traversal links
+    // (`bot_nav_link`, schema migration
+    // `local_sql_fixes/characters/2026_10_07_02_characters_bot_nav_link.sql`,
+    // roadmap item 367). Only `verified = 1` rows may steer a bot: the flag is
+    // the author's in-game confirmation, and the offline validator proves
+    // polygon topology, never that a crossing survives in-game.
+    CHAR_SEL_BOT_NAV_LINKS,
+
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
     // the policy *and* the ladder (`bot_rotation_strategies`); the retired
     // `bot_rotation`/`bot_rotation_condition` statement pairs are gone with the

@@ -201,9 +201,78 @@ public:
     /// instance maps, not about a run), public for that call.
     void LoadEventSummoned();
 
+    /// One authored traversal link (roadmap item 367), loaded from
+    /// `characters.bot_nav_link`. Only rows the author confirmed in-game
+    /// (`verified = 1`) are ever loaded, so no unvalidated row can steer a bot.
+    /// `A` is `from_*`, `B` is `to_*`, `Radius` is the 3D reach of a mouth, and
+    /// `Kind` is the author's `jump`/`walk`/`drop`/`climb` label (semantic only).
+    struct NavLink
+    {
+        uint32 Id = 0;
+        uint32 MapId = 0;
+        float Ax = 0.0f;
+        float Ay = 0.0f;
+        float Az = 0.0f;
+        float Bx = 0.0f;
+        float By = 0.0f;
+        float Bz = 0.0f;
+        float Radius = 0.0f;
+        bool Bidirectional = false;
+        std::string Kind;
+    };
+
+    /// (Re)load `characters.bot_nav_link` (`verified = 1` only). Called once at
+    /// world init (`BotMgr::Initialize`, beside the other managers' loads) and
+    /// again by `.bots navlinks reload`. The load builds a *fresh* table and
+    /// swaps it in, so a reload is atomic: a crossing already in flight keeps the
+    /// table it started with and no caller ever sees a half-empty one.
+    void LoadNavLinks();
+
+    /// The verified links of \a mapId (empty when the map has none). The crossing
+    /// probes these and `.bots navlinks list` prints them.
+    std::vector<NavLink> const& GetNavLinks(uint32 mapId) const;
+
+    /// Every map id that carries at least one verified link, in ascending order,
+    /// for `.bots navlinks list`.
+    std::vector<uint32> GetNavLinkMaps() const;
+
+    /// Whether \a bot has a nav-link hop in flight (roadmap item 367). While it
+    /// is true the party follow layer must not re-issue its own `MoveFollow` over
+    /// the hop's own spline.
+    bool IsCrossing(Player* bot) const;
+
+    /// The crossing (roadmap item 367). When \a bot stands in a link mouth of its
+    /// run's map and the on-mesh path to the march target (\a tx, \a ty, \a tz) is
+    /// `NOPATH` (or `BLANK` / `FARFROMPOLY`), or `INCOMPLETE` with no net progress
+    /// toward the target, it commits the direct no-pathfind hop to the link's far
+    /// mouth, sets the per-(bot, link) cooldown and returns true. False in every
+    /// other case - and in particular whenever the bot is *not* inside a mouth, so
+    /// the on-mesh march stays byte-identical. Public because both the march
+    /// (`PickNextPack` / `WalkToGuideStep` / `AdvanceRoute`) and the follow layer
+    /// call it. \a reason names the caller in the hop's log line.
+    bool TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason);
+
 private:
     BotDungeonMgr() = default;
     ~BotDungeonMgr() = default;
+
+    /// A nav-link hop in flight (roadmap item 367): the far mouth the bot was
+    /// sent to, the link it came from, its deadline and its re-emit clock.
+    struct NavHop
+    {
+        float Tx = 0.0f;
+        float Ty = 0.0f;
+        float Tz = 0.0f;
+        uint32 LinkId = 0;
+        uint32 UntilMs = 0;
+        uint32 ReemitMs = 0;
+    };
+
+    /// While \a bot has a hop in flight, own its tick: re-emit the straight
+    /// spline on the re-emit cadence, and end the hop on arrival at the far mouth
+    /// or on the deadline. Returns true whenever a hop is (or was, this tick) in
+    /// flight, so `UpdateBot` returns early and the march cannot stomp it.
+    bool UpdateCross(Player* bot, uint32 now);
 
     /// One dungeon run: the group, the puller, the pack being fought and the
     /// run's own counters. Keyed by the group's guid in `_runs`.
@@ -685,7 +754,7 @@ private:
     /// reaches. The cluster's living members - the nearest
     /// `Bot.Dungeon.MaxPackSize` of them - are returned in \a outPack.
     Creature* PickNextPack(Player* bot, Run& run, PullDensity const& density,
-        std::vector<ObjectGuid>& outPack) const;
+        std::vector<ObjectGuid>& outPack);
 
     // --- the compiled dungeon guide (roadmap item 49's guide slice) ---------
 
@@ -981,6 +1050,16 @@ private:
     /// `world.instance_event_summoned` (map id -> the rows). Loaded once, read by
     /// `FullClear`.
     std::map<uint32, std::vector<EventSummonedBoss>> _eventSummoned;
+    /// The authored traversal links of every map that has `verified = 1` rows in
+    /// `characters.bot_nav_link` (map id -> its links). Swapped whole on reload.
+    std::map<uint32, std::vector<NavLink>> _navLinks;
+    /// The nav-link hops in flight, by bot guid, and each bot's per-(bot, link)
+    /// cooldown (link id -> the ms it may next be used). Both erased in `StopBot`.
+    std::map<ObjectGuid, NavHop> _navHops;
+    std::map<ObjectGuid, std::map<uint32, uint32>> _navLinkCooldown;
+    /// When each bot last asked the pathfinder from a link mouth, so the
+    /// re-probe cadence is per bot. Erased with the rest of its state.
+    std::map<ObjectGuid, uint32> _navProbeMs;
     uint32 _nextPruneMs = 0;
 };
 

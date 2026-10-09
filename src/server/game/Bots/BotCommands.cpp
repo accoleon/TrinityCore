@@ -509,6 +509,7 @@ public:
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
+            { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
             // scaling`'s permission on purpose - that is the other read-only
@@ -1073,6 +1074,45 @@ public:
             decisions += Trinity::StringFormat("{}{} {}", decisions.empty() ? "" : "; ", entry.first, entry.second);
 
         handler->PSendSysMessage("By decision: %s", decisions.c_str());
+        return true;
+    }
+
+    /// `.bots navlinks [list|reload]` — the authored traversal links of
+    /// `characters.bot_nav_link` (roadmap item 367). `list` prints every
+    /// `verified = 1` link by map (the acceptance evidence); `reload` re-reads
+    /// the table through `BotDungeonMgr::LoadNavLinks` (the same atomic swap the
+    /// startup load uses) and then prints the same list.
+    static bool HandleBotsNavLinksCommand(ChatHandler* handler, Optional<std::string_view> what)
+    {
+        std::string_view const subcommand = what ? *what : "list";
+        if (!StringEqualI(subcommand, "list") && !StringEqualI(subcommand, "reload"))
+        {
+            handler->SendSysMessage("Usage: .bots navlinks [list | reload]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (StringEqualI(subcommand, "reload"))
+            sBotDungeonMgr->LoadNavLinks();
+
+        std::vector<uint32> const maps = sBotDungeonMgr->GetNavLinkMaps();
+        if (maps.empty())
+        {
+            handler->SendSysMessage("No verified traversal links are loaded (characters.bot_nav_link, verified = 1).");
+            return true;
+        }
+
+        for (uint32 const mapId : maps)
+        {
+            std::vector<BotDungeonMgr::NavLink> const& links = sBotDungeonMgr->GetNavLinks(mapId);
+            handler->PSendSysMessage("Map %u: %u verified traversal link(s).", mapId, uint32(links.size()));
+
+            for (BotDungeonMgr::NavLink const& link : links)
+                handler->PSendSysMessage("  link %u: A (%.1f, %.1f, %.1f) <-> B (%.1f, %.1f, %.1f), radius %.1f, %s, kind '%s'",
+                    link.Id, link.Ax, link.Ay, link.Az, link.Bx, link.By, link.Bz,
+                    link.Radius, link.Bidirectional ? "bidirectional" : "one-way", link.Kind.c_str());
+        }
+
         return true;
     }
 

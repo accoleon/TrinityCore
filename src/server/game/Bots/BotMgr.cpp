@@ -144,6 +144,12 @@ void BotMgr::Initialize()
     // so it is loaded once here beside the routes rather than per run.
     sBotDungeonMgr->LoadEventSummoned();
 
+    // The authored traversal links a dungeon run's march may cross (roadmap item
+    // 367): `characters.bot_nav_link`, `verified = 1` only, loaded here beside the
+    // event-summoned bosses for the same reason - it is a fact about instance
+    // maps, not about a run. `.bots navlinks reload` re-runs this at runtime.
+    sBotDungeonMgr->LoadNavLinks();
+
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
     sBotTalentMgr->Load();
