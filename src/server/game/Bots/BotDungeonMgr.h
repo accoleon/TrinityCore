@@ -639,6 +639,16 @@ private:
     /// must not touch \a run again - a member's next tick may close it.
     bool UpdatePuller(Player* bot, Run& run, uint32 now, bool movementOverridden);
 
+    /// The dead-end probe (roadmap item 367, Phase 2b): where a chase the
+    /// pathfinder cannot route freezes the bot (`ChaseMovementGenerator` stops on
+    /// NOPATH, with no straight-line fallback, unlike the point move the march
+    /// sites issue), no march emit site is ever reached and the crossing is never
+    /// asked. This samples how long the bot has stood in place and, past the
+    /// stall bound, asks `TryNavLinkCross` against the creature it cannot close on
+    /// (or the guide point it is walking to). Returns true when a hop is committed
+    /// and owns the tick.
+    bool UpdateStallProbe(Player* bot, Run& run, uint32 now, bool movementOverridden);
+
     // --- the wipe cascade (roadmap item 218) -------------------------------
 
     /// The wipe cascade of one member's tick: latch the wipe in from the live
@@ -1060,6 +1070,16 @@ private:
     /// When each bot last asked the pathfinder from a link mouth, so the
     /// re-probe cadence is per bot. Erased with the rest of its state.
     std::map<ObjectGuid, uint32> _navProbeMs;
+    /// Per-bot stall sample for the dead-end probe (Phase 2b): where the bot last
+    /// stood and when it last moved more than a yard. Erased with the rest.
+    struct NavWatch
+    {
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+        uint32 LastMoveMs = 0;
+    };
+    std::map<ObjectGuid, NavWatch> _navStall;
     uint32 _nextPruneMs = 0;
 };
 
