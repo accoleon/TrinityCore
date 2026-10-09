@@ -1720,6 +1720,9 @@ void BotLfgMgr::QueueParty()
     {
         Player* Bot;
         uint8 AllowedRoles;
+        /// The Chromie Time record to enter before the join (roadmap item 377;
+        /// 0 = the bot's timeline already covers the dungeon).
+        uint32 EraRecordId = 0;
     };
     std::vector<Candidate> candidates;
     // What the "only N/M are eligible" line below has to explain: the online bots
@@ -1793,6 +1796,24 @@ void BotLfgMgr::QueueParty()
             if (locked != locks.end())
             {
                 uint32 const status = locked->second.lockStatus;
+
+                // The era match (roadmap items 100 and 377): a bot only locked out by
+                // its timeline is not ineligible - the wait fill moves it into the
+                // dungeon's era before the join, and so does this queue. The join
+                // below re-reads the lock map after the move, so a restriction that
+                // was not the era one still ends in a skip.
+                if (status == lfg::LFG_LOCKSTATUS_HAS_RESTRICTION)
+                {
+                    std::string eraWhy;
+                    if (uint32 const record = EraRecordToQueue(bot, dungeonId, eraWhy))
+                    {
+                        TC_LOG_DEBUG("bots", "Bot '{}' is a dungeon-queue candidate for dungeon {} through an era match: {}.",
+                            bot->GetName(), dungeonId, eraWhy);
+                        candidates.push_back({ bot, AllowedLfgRoles(bot), record });
+                        continue;
+                    }
+                }
+
                 if (status == lfg::LFG_LOCKSTATUS_TOO_LOW_LEVEL || status == lfg::LFG_LOCKSTATUS_TOO_HIGH_LEVEL)
                     ++lockedBand;
                 else
@@ -1838,6 +1859,7 @@ void BotLfgMgr::QueueParty()
         }
     }
 
+    std::map<ObjectGuid, uint32> eraToEnter;
     uint32 tanks = 0, healers = 0, damage = 0;
     for (std::pair<ObjectGuid const, uint8> const& member : party)
         CountDeclaredRole(member.second, tanks, healers, damage);
@@ -1863,7 +1885,11 @@ void BotLfgMgr::QueueParty()
         uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles);
 
         if (role)
+        {
             party[candidate.Bot->GetGUID()] = role;
+            if (candidate.EraRecordId)
+                eraToEnter[candidate.Bot->GetGUID()] = candidate.EraRecordId;
+        }
     }
 
     if (party.size() < partySize)
@@ -1910,9 +1936,39 @@ void BotLfgMgr::QueueParty()
         {
             TC_LOG_DEBUG("bots", "Bot '{}' is already in LFG state {} ({}); not joining again.", bot->GetName(),
                 LfgStateName(stateBefore), uint32(stateBefore));
-            _assignment[it->first] = Assignment{ it->second, dungeonId, true };
+            // Keep the timeline restore an earlier attempt booked.
+            uint32 const kept = _assignment.count(it->first) ? _assignment[it->first].RestoreEraRecordId : 0;
+            _assignment[it->first] = Assignment{ it->second, dungeonId, true, kept };
             ++it;
             continue;
+        }
+
+        // The era match (roadmap item 377), the same move the wait fill makes: the
+        // finder reads the era gate at the join, so the bot enters the dungeon's era
+        // first and goes back when it leaves the finder (`RestoreEraAfterLfg`).
+        uint32 const eraBefore = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
+        uint32 eraMoved = 0;
+        if (std::map<ObjectGuid, uint32>::const_iterator era = eraToEnter.find(it->first); era != eraToEnter.end())
+        {
+            bot->SetChromieTime(int32(era->second));
+            eraMoved = era->second;
+            TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) to queue dungeon {} (was record {}, {}); it goes back "
+                "when it leaves the finder.", bot->GetName(), era->second, EraNameOfRecord(era->second), dungeonId, eraBefore,
+                EraNameOfRecord(eraBefore));
+
+            lfg::LfgLockMap const locksAfter = sLFGMgr->GetLockedDungeons(it->first);
+            if (targetEntry && locksAfter.find(targetEntry) != locksAfter.end())
+            {
+                bot->SetChromieTime(int32(eraBefore));
+                TC_LOG_ERROR("bots", "Bot '{}' is still locked out of dungeon {} after the era match (record {} -> {}): {}. "
+                    "Its timeline is put back and it is not retried for {} s.", bot->GetName(), dungeonId, eraBefore,
+                    era->second, LfgStateName(uint8(locksAfter.find(targetEntry)->second.lockStatus)),
+                    BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+                _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
+                _assignment.erase(it->first);
+                it = party.erase(it);
+                continue;
+            }
         }
 
         lfg::LfgDungeonSet dungeons;
@@ -1929,7 +1985,7 @@ void BotLfgMgr::QueueParty()
         lfg::LfgState const stateAfter = sLFGMgr->GetState(it->first);
         if (stateAfter == lfg::LFG_STATE_QUEUED || stateAfter == lfg::LFG_STATE_ROLECHECK || stateAfter == lfg::LFG_STATE_PROPOSAL)
         {
-            _assignment[it->first] = Assignment{ role, dungeonId, true };
+            _assignment[it->first] = Assignment{ role, dungeonId, true, eraMoved ? eraBefore : 0 };
             TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}).", bot->GetName(), dungeonId,
                 lfg::GetRolesString(role), roles, LfgStateName(stateAfter));
             ++it;
@@ -1957,6 +2013,8 @@ void BotLfgMgr::QueueParty()
             "Its party slot is freed and it is not retried for {} s.",
             bot->GetName(), dungeonId, roles, LfgStateName(stateBefore), LfgStateName(stateAfter), gate,
             BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+        if (eraMoved)
+            bot->SetChromieTime(int32(eraBefore));
         _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
         _assignment.erase(it->first);
         it = party.erase(it);
