@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include <deque>
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -1091,6 +1092,8 @@ private:
         uint32 LastMoveMs = 0;
     };
     std::map<ObjectGuid, NavWatch> _navStall;
+    /// Item 436: guards the per-bot nav tables above (written from map-update threads).
+    mutable std::recursive_mutex _navMutex;
     uint32 _nextPruneMs = 0;
 };
 

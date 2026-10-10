@@ -3380,11 +3380,11 @@ void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
     if (!bot)
         return;
 
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end() || itr->second.AssistHoldMs)
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp || (*stp).AssistHoldMs)
         return;
 
-    State& state = itr->second;
+    State& state = (*stp);
     state.AssistHoldMs = now ? now : 1;
     TC_LOG_INFO("bots", "Bot '{}' hold: guide route '{}' held for the party assist at step {}/{} (budget clock {} ms started, travel charged {} ms, interact charged {} ms; no move, no skip, no cursor write)",
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
@@ -3397,11 +3397,11 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
     if (!bot)
         return;
 
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end() || !itr->second.AssistHoldMs)
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp || !(*stp).AssistHoldMs)
         return;
 
-    State& state = itr->second;
+    State& state = (*stp);
     uint32 const held = now - state.AssistHoldMs;
     state.AssistHoldMs = 0;
 
@@ -3429,19 +3429,19 @@ bool BotQuestMgr::IsRouteHeld(Player* bot) const
 {
     if (!bot)
         return false;
-    auto itr = _states.find(bot->GetGUID());
-    return itr != _states.end() && itr->second.AssistHoldMs;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && (*stp).AssistHoldMs;
 }
 
 bool BotQuestMgr::HoldsRouteTarget(Player* bot) const
 {
     if (!bot)
         return false;
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end())
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
         return false;
 
-    State const& state = itr->second;
+    State const& state = (*stp);
     // A pack retreat is the route's own fight escape. The engage hold-off is only a walk to a
     // less crowded spawn (no target is held yet), so the assist may yield it.
     if (state.RetreatActive)
@@ -3460,10 +3460,10 @@ bool BotQuestMgr::RouteInTransit(Player* bot) const
         return false;
     if (bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->IsBeingTeleported())
         return true;
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end())
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
         return false;
-    State const& state = itr->second;
+    State const& state = (*stp);
     return state.TravelPlan != 0 || state.RouteTravelActive || state.TransitBoarded || state.TaxiBoarded;
 }
 
@@ -3472,8 +3472,8 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     if (!bot)
         return false;
 
-    auto itr = _states.find(bot->GetGUID());
-    State* const holding = (itr != _states.end() && itr->second.InstanceHoldMs) ? &itr->second : nullptr;
+    State* const stp = FindState(bot->GetGUID());
+    State* const holding = (stp && (*stp).InstanceHoldMs) ? &(*stp) : nullptr;
 
     // A map that is not instanced at all - the open world, phased or not - is
     // never a hold; if one was running, the bot has left the instance and the
@@ -3494,7 +3494,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     }
 
     uint32 const now = getMSTime();
-    State& state = _states[bot->GetGUID()];
+    State& state = StateFor(bot->GetGUID());
     EnsureStarted(bot, state, now);
 
     // A guide whose own map *is* this instance is this bot's content here (the
@@ -3561,7 +3561,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     uint32 const now = getMSTime();
-    State& state = _states[bot->GetGUID()];
+    State& state = StateFor(bot->GetGUID());
 
     if (!bot->IsAlive())
         return;
@@ -3971,8 +3971,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 }
 
+BotQuestMgr::State* BotQuestMgr::FindState(ObjectGuid guid) const
+{
+    // Item 436: _states is a shared std::map reached from every map-update thread.
+    // Nodes are stable, so the lock only has to cover the tree walk / insert / erase.
+    std::lock_guard<std::mutex> lock(_statesMutex);
+    auto& states = const_cast<std::map<ObjectGuid, State>&>(_states);
+    auto itr = states.find(guid);
+    return itr == states.end() ? nullptr : &itr->second;
+}
+
+BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_statesMutex);
+    return _states[guid];
+}
+
 void BotQuestMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::mutex> lock(_statesMutex);
     _states.erase(guid);
 }
 
@@ -4091,11 +4108,11 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     if (!bot)
         return;
 
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end())
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
         return;
 
-    State& state = itr->second;
+    State& state = (*stp);
 
     state.DeathMs = 0;
     // A step that keeps killing the bot must not refresh its own watchdog: the
@@ -4138,11 +4155,11 @@ std::string BotQuestMgr::GetFrontier(Player* bot) const
     if (!bot)
         return {};
 
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end() || !itr->second.Route)
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp || !(*stp).Route)
         return {};
 
-    BotGuideRoute const* route = itr->second.Route;
+    BotGuideRoute const* route = (*stp).Route;
 
     // Only the last segment of the guide key is interesting in a one-line
     // listing ("Human Starter"), and the step shows how far into it the bot is.
@@ -4150,7 +4167,7 @@ std::string BotQuestMgr::GetFrontier(Player* bot) const
     if (std::size_t const slash = name.rfind('\\'); slash != std::string::npos)
         name = name.substr(slash + 1);
 
-    return Trinity::StringFormat("{}@{}/{}", name, itr->second.Step, uint32(route->Steps.size()));
+    return Trinity::StringFormat("{}@{}/{}", name, (*stp).Step, uint32(route->Steps.size()));
 }
 
 void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
@@ -4183,14 +4200,14 @@ void BotQuestMgr::FlushRouteCursor(Player* bot)
     if (!bot)
         return;
 
-    auto itr = _states.find(bot->GetGUID());
-    if (itr == _states.end())
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
         return;
 
     // Always write: the bot is about to stop ticking, so whatever it is doing
     // now (even a step the throttle has not seen move yet) is what a later login
     // should resume.
-    SaveRouteCursor(bot, itr->second);
+    SaveRouteCursor(bot, (*stp));
 }
 
 bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, uint32& step)

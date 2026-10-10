@@ -22,6 +22,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -1284,6 +1285,11 @@ private:
     void MaybeLeaveFatalRoute(Player* bot, State& state);
 
     std::map<ObjectGuid, State> _states;
+    /// Item 436: guards the shape of _states (find/insert/erase) against concurrent
+    /// map-update threads; State nodes are address-stable.
+    mutable std::mutex _statesMutex;
+    State* FindState(ObjectGuid guid) const;
+    State& StateFor(ObjectGuid guid);
 };
 
 #define sBotQuestMgr BotQuestMgr::instance()

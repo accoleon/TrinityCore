@@ -58,6 +58,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <chrono>
+#include <mutex>
 
 namespace
 {
@@ -272,11 +273,19 @@ void BotMgr::Update(uint32 diff)
         // bot is in a state that takes items rather than lost for the session.
         // This sits above the `GetAI()` guard below because the retry has to keep
         // running after the AI was attached.
-        if (player->IsInWorld() && !_bagsEnsured.contains(entry.first))
+        bool bagsDone;
+        {
+            std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+            bagsDone = _bagsEnsured.contains(entry.first);
+        }
+        if (player->IsInWorld() && !bagsDone)
         {
             EnsureBotBags(player);
             if (player->IsAlive() && !player->IsInCombat())
+            {
+                std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
                 _bagsEnsured.insert(entry.first);
+            }
         }
 
         if (player->GetAI())
@@ -330,7 +339,12 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // "the answer landed" is this transition - and it is the line that says *where*.
     if (bot->IsAlive())
     {
-        if (_resurrectAnswered.erase(bot->GetGUID()))
+        bool answered;
+        {
+            std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+            answered = _resurrectAnswered.erase(bot->GetGUID()) != 0;
+        }
+        if (answered)
         {
             ObjectGuid const casterGuid = bot->GetResurrectRequestCasterGUID();
             Player* const caster = casterGuid.IsEmpty() ? nullptr : ObjectAccessor::GetPlayer(*bot, casterGuid);
@@ -346,6 +360,7 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // again - and a stale entry must never mask a *new* request).
     if (!bot->IsResurrectRequested())
     {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
         _resurrectAnswered.erase(bot->GetGUID());
         return;
     }
@@ -398,6 +413,7 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     response.Response = 0;                             // Accept = 0, Decline = 1, Timeout = 2
     session->HandleResurrectResponse(response);
 
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _resurrectAnswered.insert(bot->GetGUID());
 }
 
@@ -1069,12 +1085,15 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     if (Player* player = session->GetPlayer())
         sBotQuestMgr->FlushRouteCursor(player);
 
-    _botGoals.erase(guid);
-    _botRoutes.erase(guid);
-    // Forget the completed bag pass: the next login re-runs it (idempotently, so
-    // nothing is duplicated), which is also how a bot logged in dead the first
-    // time gets its bags on the login that finds it alive.
-    _bagsEnsured.erase(guid);
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        _botGoals.erase(guid);
+        _botRoutes.erase(guid);
+        // Forget the completed bag pass: the next login re-runs it (idempotently, so
+        // nothing is duplicated), which is also how a bot logged in dead the first
+        // time gets its bags on the login that finds it alive.
+        _bagsEnsured.erase(guid);
+    }
     sBotQuestMgr->StopBot(guid);
     sBotRotationMgr->StopBot(guid);
     sBotSpecMgr->StopBot(guid);
@@ -1266,11 +1285,14 @@ BotGoal BotMgr::GetBotGoal(Player* bot) const
     bool const atMaxLevel = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
 
     BotGoal goal;
-    auto itr = _botGoals.find(bot->GetGUID());
-    if (itr != _botGoals.end())
-        goal = itr->second;
-    else
-        goal = atMaxLevel ? BotGoal::None : BotGoal::Questing;
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        auto itr = _botGoals.find(bot->GetGUID());
+        if (itr != _botGoals.end())
+            goal = itr->second;
+        else
+            goal = atMaxLevel ? BotGoal::None : BotGoal::Questing;
+    }
 
     // A leveling goal only makes sense below max level; once the bot reaches
     // max level it is reported as having no goal until another one is selected.
@@ -1296,7 +1318,10 @@ bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string
         return false;
     }
 
-    _botGoals[entry->Guid] = goal;
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        _botGoals[entry->Guid] = goal;
+    }
     SaveBotGoal(entry->Guid, goal);
 
     TC_LOG_INFO("bots", "Bot '{}' goal set to '{}'", entry->Name, GetBotGoalName(goal));
@@ -1354,6 +1379,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
         uint8 const raw = (*result)[0].GetUInt8();
         if (raw <= uint8(BotGoal::Questing))
         {
+            std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _botGoals[guid] = BotGoal(raw);
             return;
         }
@@ -1375,7 +1401,10 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
             goal = BotGoal::Questing;
     }
 
-    _botGoals[guid] = goal;
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        _botGoals[guid] = goal;
+    }
     SaveBotGoal(guid, goal);
 }
 
@@ -1389,7 +1418,10 @@ void BotMgr::SaveBotGoal(ObjectGuid guid, BotGoal goal)
 
 void BotMgr::LoadBotRoute(ObjectGuid guid)
 {
-    _botRoutes.erase(guid);
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        _botRoutes.erase(guid);
+    }
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROUTE);
     stmt->setUInt64(0, guid.GetCounter());
@@ -1410,11 +1442,13 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.Goal = rawGoal <= uint8(BotGoal::Questing) ? BotGoal(rawGoal) : BotGoal::None;
     cursor.GiveUps = fields[3].IsNull() ? std::string() : fields[3].GetString();
     cursor.Valid = true;
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botRoutes[guid] = std::move(cursor);
 }
 
 BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 {
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     auto itr = _botRoutes.find(guid);
     if (itr == _botRoutes.end() || !itr->second.Valid)
         return nullptr;
@@ -1427,6 +1461,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     BotGoal goal = BotGoal::None;
     if (auto itr = _botGoals.find(guid); itr != _botGoals.end())
         goal = itr->second;
@@ -1463,6 +1498,7 @@ std::string BotMgr::MakeProblemKey(uint32 questId, std::string const& reason, ui
 
 void BotMgr::LoadBotProblems()
 {
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botProblems.clear();
     _closedProblems.clear();
 
@@ -1533,7 +1569,11 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
         return false;
     }
 
-    bool const firstSighting = _botProblems.insert(MakeProblemKey(questId, reason, race, botClass)).second;
+    bool firstSighting;
+    {
+        std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
+        firstSighting = _botProblems.insert(MakeProblemKey(questId, reason, race, botClass)).second;
+    }
 
     // One statement for both cases: the insert creates the row (occurrences = 1),
     // a duplicate counts the known defect up and refreshes its context. The kind is
@@ -1562,12 +1602,14 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
 
 bool BotMgr::HasQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const
 {
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     return _botProblems.count(MakeProblemKey(questId, reason, race, botClass)) != 0;
 }
 
 bool BotMgr::HasOpenQuestProblem(uint32 questId, std::string const& reason, uint8 race, uint8 botClass) const
 {
     std::string const key = MakeProblemKey(questId, reason, race, botClass);
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     return _botProblems.count(key) != 0 && _closedProblems.count(key) == 0;
 }
 
@@ -1626,6 +1668,7 @@ bool BotMgr::MarkQuestProblemFixed(uint32 questId, std::string const& reason, st
     // recurrence is reported as a first sighting again instead of being counted
     // up silently.
     std::string const prefix = Trinity::StringFormat("{}:{}:", questId, reason);
+    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     std::erase_if(_botProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
     std::erase_if(_closedProblems, [&prefix](std::string const& key) { return key.starts_with(prefix); });
 

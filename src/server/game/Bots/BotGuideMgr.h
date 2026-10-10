@@ -21,6 +21,7 @@
 #include "Define.h"
 #include <deque>
 #include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -588,6 +589,9 @@ private:
     /// quest id -> starter item entry (reverse of the item templates' StartQuestID).
     std::map<uint32, uint32> _questItemStarters;
     bool _loaded = false;
+    /// Item 436: guards the lazily-filled route caches (_routes/_routeIndex/_dungeonRoutes/
+    /// _dungeonRouteIndex) and the _lethalGuides rebuild against concurrent map-update threads.
+    mutable std::recursive_mutex _cacheMutex;
 };
 
 #define sBotGuideMgr BotGuideMgr::instance()

@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -501,6 +502,9 @@ private:
     /// the AI tick fills it (`EnsureMountAbility`).
     mutable std::unordered_map<ObjectGuid, uint32> _mountSpellByBot;
     std::unordered_map<ObjectGuid, uint32> _nextMountCheckMs;
+    /// Item 436: guards _measuredHops / _mountSpellByBot / _nextMountCheckMs (written from
+    /// the map-update threads' bot ticks).
+    mutable std::recursive_mutex _stateMutex;
 
     bool _loaded = false;
 };

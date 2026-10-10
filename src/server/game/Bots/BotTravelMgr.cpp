@@ -43,6 +43,7 @@
 #include <algorithm>
 #include <cmath>
 #include <list>
+#include <mutex>
 #include <numeric>
 #include <string>
 
@@ -347,6 +348,7 @@ void BotTravelMgr::Load()
 
 void BotTravelMgr::LoadTravelHops()
 {
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     _measuredHops.clear();
 
     // The table is local (`local_sql_fixes/characters/...`), so it may not exist on a stack that has
@@ -376,6 +378,7 @@ void BotTravelMgr::LoadTravelHops()
 
 float BotTravelMgr::MeasuredHop(BotTravelKind kind, uint64 source, uint64 destination, uint32 stopA, uint32 stopB) const
 {
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     auto itr = _measuredHops.find(std::make_tuple(uint8(kind), source, destination, stopA, stopB));
     return itr == _measuredHops.end() ? 0.0f : itr->second;
 }
@@ -391,12 +394,15 @@ void BotTravelMgr::RecordTravelHop(BotTravelKind kind, uint64 source, uint64 des
 
     // The running average: a hop's time varies with the route's own conditions (a flight waits for
     // its node delays), so one sample must not overwrite a hundred.
-    auto itr = _measuredHops.find(key);
     float average = float(seconds);
-    if (itr != _measuredHops.end())
-        average = (itr->second + float(seconds)) / 2.0f;
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        auto itr = _measuredHops.find(key);
+        if (itr != _measuredHops.end())
+            average = (itr->second + float(seconds)) / 2.0f;
 
-    _measuredHops[key] = average;
+        _measuredHops[key] = average;
+    }
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_BOT_TRAVEL_HOP);
     stmt->setUInt8(0, uint8(kind));
@@ -1143,8 +1149,8 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
             estimate.Mount.State = BotTravelState::LevelTooLow;
             estimate.Mount.Note = "needs level " + std::to_string(MOUNT_MIN_LEVEL) + ", Apprentice Riding";
         }
-        else if (auto itr = _mountSpellByBot.find(bot->GetGUID());
-            itr != _mountSpellByBot.end() && itr->second == 0)
+        else if ([&] { std::lock_guard<std::recursive_mutex> lock(_stateMutex); auto itr = _mountSpellByBot.find(bot->GetGUID());
+            return itr != _mountSpellByBot.end() && itr->second == 0; }())
         {
             // The grant looked for a mount this bot could summon here and found
             // none (the area's mount flags, a capability condition, ...).
@@ -2272,11 +2278,14 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // cheap but not free, and the mount lookup costs a capability scan, so once
     // per bot per interval is enough.
     uint32 const now = getMSTime();
-    uint32& nextCheck = _nextMountCheckMs[bot->GetGUID()];
-    if (nextCheck && now < nextCheck)
-        return;
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        uint32& nextCheck = _nextMountCheckMs[bot->GetGUID()];
+        if (nextCheck && now < nextCheck)
+            return;
 
-    nextCheck = now + MOUNT_CHECK_INTERVAL_MS;
+        nextCheck = now + MOUNT_CHECK_INTERVAL_MS;
+    }
 
     // Riding is a *fallback*: the client's own data already gives a level-10
     // character the riding skill and the mount spells it rewards (verified live -
@@ -2299,12 +2308,20 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // once and remembered. A bot has no mount journal; picking by data instead of
     // a hardcoded id means a mount whose capability this character or area cannot
     // satisfy is never the one it learns.
-    if (!_mountSpellByBot.contains(bot->GetGUID()) || _mountSpellByBot[bot->GetGUID()] == 0)
+    bool needMount;
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        needMount = !_mountSpellByBot.contains(bot->GetGUID()) || _mountSpellByBot[bot->GetGUID()] == 0;
+    }
+    if (needMount)
     {
         uint32 const mountSpell = FindRidableMountSpell(bot);
         if (mountSpell)
         {
-            _mountSpellByBot[bot->GetGUID()] = mountSpell;
+            {
+                std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                _mountSpellByBot[bot->GetGUID()] = mountSpell;
+            }
             if (!bot->HasSpell(mountSpell))
             {
                 bot->LearnSpell(mountSpell, false);
@@ -2312,7 +2329,10 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
             }
         }
         else
+        {
+            std::lock_guard<std::recursive_mutex> lock(_stateMutex);
             _mountSpellByBot[bot->GetGUID()] = 0;   // retried on the next check
+        }
     }
 }
 
@@ -2348,12 +2368,18 @@ bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate,
         return false;
 
     uint32 mountSpell = 0;
-    if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
-        mountSpell = itr->second;
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
+            mountSpell = itr->second;
+    }
     if (!mountSpell)
         EnsureMountAbility(bot);
-    if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
-        mountSpell = itr->second;
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
+            mountSpell = itr->second;
+    }
 
     if (!mountSpell)
     {
@@ -2380,6 +2406,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate,
 
 void BotTravelMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     _mountSpellByBot.erase(guid);
     _nextMountCheckMs.erase(guid);
 }
