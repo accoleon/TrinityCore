@@ -138,3 +138,91 @@ The tank's victim was `Glubtok` (a caster boss) and the party died to the Blood
 Wizard's casts, but the probe did not fire: the casters' casts are not reaching
 `IsCastingInterruptible` on the melee bot's `victim` inside the window (the
 wizard's casts finished or were not interruptible), so no rank line exists.
+
+## Acceptance (2026-10-10, slice `i355rank`, PASS)
+
+Re-run after item 429 picked **Blackrock Depths - Upper City** (the finder's
+`LFG 276`, `map 230`). The self-queue dropped the party at `926.904 -288.134
+-49.9401`, the coordinate the item names; within 80 yd are 28 kickable SmartAI
+casters. The driven run recorded **50 `interrupt-band probe` lines from all five
+bots, ranks 0-4**, every one inside its rank's window.
+
+**Party** (auto-login pool, one tank / one healer / three dps):
+
+| bot | class/spec | LFG role | interrupt rung | rank | window |
+|---|---|---|---|---|---|
+| `Trailbot` (30) | warrior Protection | Tank | Pummel 6552 / Storm Bolt 107570 | 0 | 1366 ms (352 jitter) |
+| `Furybot` (34) | warrior Fury | Dps | Pummel 6552 / Storm Bolt 107570 | 1 | 800 ms |
+| `Levelbot` (35) | warrior Fury | Dps | Pummel 6552 / Storm Bolt 107570 | 2 | 550 ms |
+| `Everard` (42) | mage Frost | Dps | Counterspell 2139 | 3 | 550 ms |
+| `Hadrian` (34) | priest Holy | Healer | Silence 15487 | 4 | 550 ms |
+
+Two setup facts the rank source depends on, both verified live:
+
+* **The ladder must put the gate in the target expression.** `HasInterruptRung`
+  walks only the action's `Target`/`Chain`/`TargetExpr` - not the rule's
+  condition. The conf default `native` writes its kick as
+  `-> cast 6552 victim` with `interruptible_caster` in the *condition*, so it is
+  invisible to the rank source (the pre-restart run on `native` produced only
+  `rank 255 window 450` lines, i.e. nobody was ranked). The **`voidspark`**
+  ladders write `-> cast 6552 kick_target(...)` and `-> cast 2139
+  kick_target(...)` / `-> cast 15487 kick_target(...)`, so all five qualified.
+  The party was switched live with `.bots strategy <bot> voidspark`.
+* **The era.** BRD is a Classic dungeon; in this client the Cataclysm record
+  (id 5, `ExpansionMask 0x009`) is the only shipped record carrying the Classic
+  bit, so every bot was moved with `.bots chromietime <bot> cata` before the
+  queue would seat it (`.bots dungeon status` then shows record 5).
+
+**Run formation** (dungeon 276, all five accepted):
+
+```
+Bot 'Hadrian' queued for dungeon 276 as Healer (roles 0x05, state queued).
+Bot 'Everard' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Bot 'Trailbot' queued for dungeon 276 as Tank (roles 0x03, state queued).
+Bot 'Furybot' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Bot 'Levelbot' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Proposal 3 is complete (dungeon 276): 5 member(s) accepted, the group is made.
+Player Trailbot is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+Player Furybot is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+Player Levelbot is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+Player Everard is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+Player Hadrian is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+```
+
+**The measurement.** `Server.log`, the run `Party-0-000000000003` (still active
+when this was taken: 0 pull(s), 7 kill(s), 5 death(s), guide step 5 'Lord
+Roccor'). Raw log path (stack is held, not reaped):
+`stacks/active/i355rank/logs/worldserver/Server.log`. Victims seen casting:
+`8898 Anvilrage Marshal`, `8900 Doomforge Arcanasmith`, `8910 Blazing Fireguard`,
+`9547 Guzzling Patron`.
+
+```
+$ grep -c 'interrupt-band probe' Server.log
+50
+$ grep 'interrupt-band probe' Server.log | sed -E 's/.*remaining ([0-9]+) ms rank ([0-9]+) window ([0-9]+) ms/\1 \2 \3/' \
+    | awk '{n[$2]++; if(min[$2]==""||$1<min[$2])min[$2]=$1; if($1>max[$2])max[$2]=$1; win[$2]=$3; if($1>$3) over[$2]++} END{for(r in n) printf "rank %3s: n=%2d window=%s remaining=[%d..%d] over-window=%d\n", r, n[r], win[r], min[r], max[r], over[r]+0}' | sort -k2 -n
+rank   0: n=34 window=1366 remaining=[377..1363] over-window=0
+rank   1: n=10 window=800  remaining=[491..744]  over-window=0
+rank   2: n= 3 window=550  remaining=[397..532]  over-window=0
+rank   3: n= 2 window=550  remaining=[436..516]  over-window=0
+rank   4: n= 1 window=550  remaining=[430..430]  over-window=0
+rank 255: the pre-restart run on `native` only; the 20:26 restart truncated
+          Server.log, and none of the 50 post-switch lines is 255.
+```
+
+One verbatim line per rank (rank 0's `1366` is `1200 +
+(6*2654435761)%800`, `Trailbot`'s guid-counter-6 jitter cap; rank >= 2 shares the
+550 window and window 255 is the 450 off-rotation band):
+
+```
+interrupt-band probe: victim 8898 bot 'Trailbot' remaining 860 ms rank 0 window 1366 ms
+interrupt-band probe: victim 8910 bot 'Furybot'   remaining 744 ms rank 1 window 800 ms
+interrupt-band probe: victim 9547 bot 'Levelbot'  remaining 532 ms rank 2 window 550 ms
+interrupt-band probe: victim 8898 bot 'Everard'   remaining 516 ms rank 3 window 550 ms
+interrupt-band probe: victim 8898 bot 'Hadrian'   remaining 430 ms rank 4 window 550 ms
+```
+
+Every remaining time sits in `[350, window]` (no line over its window, none
+under the `BOT_INTERRUPT_MIN_REMAINING_MS = 350` floor), the windows differ by
+rank (1366 vs 800 vs 550), and each rank maps to exactly one bot - **PASS**.
+
