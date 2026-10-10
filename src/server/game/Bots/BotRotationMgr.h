@@ -429,7 +429,30 @@ public:
     /// matrix provable without combat.
     uint32 ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell);
 
+    /// Roadmap item 355: (re)assign the interrupt ranks of \a bot's party when it
+    /// is inside a `BotDungeonMgr`-driven run, and clear them when it is not.
+    /// Called at the top of `UpdateBot`, so every member's rank is known before
+    /// any member's ladder asks `IsCastingInterruptible`. The rank list is the
+    /// party's interrupt-capable members (a rung whose action target is
+    /// `interruptible`/`kick`/`kick_target`) sorted by guid, ranks 0..N-1; every
+    /// other member gets 0xFF (the family's off-rotation rank). Deterministic, so
+    /// the schedule is stable from the first tick to the last.
+    void RefreshInterruptRanks(Player* bot);
+
+    /// Whether \a bot's resolved ladder carries an interrupt rung - an action
+    /// whose target is `interruptible`/`kick`, or the pointer gate
+    /// `interruptible_caster`/`kick_target`.
+    bool HasInterruptRung(Player* bot) const;
+
     bool IsLoaded() const { return _loaded; }
+
+    /// Roadmap item 355 (the interrupt rank schedule): the rank this bot was
+    /// assigned in the dungeon run it is in, or 0xFF (`255`) when it has none -
+    /// not in a driven run, off the interrupt rotation, or before the first
+    /// tick assigned one. The ranks are the party's interrupt-capable members in
+    /// a stable guid order, assigned by `RefreshInterruptRanks` at the top of
+    /// `UpdateBot` whenever the bot is inside a `BotDungeonMgr`-driven run.
+    uint8 GetInterruptRank(ObjectGuid guid) const;
 
 private:
     BotRotationMgr() = default;
@@ -738,6 +761,11 @@ private:
     std::map<ObjectGuid, std::string> _storedStrategy;
     /// Throttle state: earliest next action time per bot.
     std::map<ObjectGuid, uint32> _nextActionMs;
+
+    /// Roadmap item 355: the interrupt rank of every member of a driven run's
+    /// party (0..N-1 for the interrupt-capable, 0xFF otherwise), keyed by guid.
+    /// Assigned by `RefreshInterruptRanks`, read by `IsCastingInterruptible`.
+    std::map<ObjectGuid, uint8> _interruptRank;
 
     /// Roadmap item 232 (the heal swap policy), per bot: the in-flight heal cast
     /// a swap was already spent on (`Spell::m_castId` - one cast instance is

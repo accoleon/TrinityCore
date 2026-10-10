@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotDungeonMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "CellImpl.h"
@@ -134,6 +135,17 @@ namespace
     constexpr int64 BOT_INTERRUPT_MIN_REMAINING_MS = 350;
     constexpr int64 BOT_INTERRUPT_MAX_REMAINING_MS = 1200;
     constexpr uint64 BOT_INTERRUPT_JITTER_SPAN_MS = 800;
+
+    // Roadmap item 355 - the interrupt **rank schedule**. The family's
+    // `pve_order.interrupt_rank` picks the window a bot's kick may land in;
+    // `RefreshInterruptRanks` assigns the rank (0..N-1 for the party's
+    // interrupt-capable members, 0xFF for everyone else), and the window below
+    // is read here. Rank 0 keeps the item-352 jitter cap - it is the plan-less
+    // default, exactly like every bot outside a driven run.
+    constexpr int64 BOT_INTERRUPT_RANK1_WINDOW_MS = 800;
+    constexpr int64 BOT_INTERRUPT_RANK2_WINDOW_MS = 550;
+    constexpr int64 BOT_INTERRUPT_OFF_RANK_WINDOW_MS = 450;
+    constexpr uint8 BOT_INTERRUPT_NO_RANK = 0xFF;
 
     // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
@@ -335,10 +347,37 @@ namespace
     // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after
     // it) and one with more than the per-bot cap left is left alone (a human reads
     // the cast bar first), so a group's kicks stagger across the cast.
+    //
+    // Roadmap item 355 layers the rank schedule on top when, and only when, the
+    // bot is inside a `BotDungeonMgr`-driven run and is not in a battleground: the
+    // rank `RefreshInterruptRanks` assigned (0..N-1, 0xFF off-rotation) replaces
+    // the jitter cap with the rank's window. Rank 1 waits for the last 800 ms of
+    // the cast, rank >= 2 for the last 550 ms (a later, tighter cascade), an
+    // off-rotation member of the run for the last 450 ms. Rank 0 keeps the
+    // shipped jitter cap, and outside a run no rank is consulted at all - the
+    // no-run behaviour is byte for byte the item-352 band.
     bool IsCastingInterruptible(Unit* victim, Unit* bot)
     {
-        int64 const maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
+        int64 maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
             + int64((uint64(bot->GetGUID().GetCounter()) * 2654435761ull) % BOT_INTERRUPT_JITTER_SPAN_MS);
+
+        uint8 rank = BOT_INTERRUPT_NO_RANK;
+        bool scheduled = false;
+        if (Player* const botPlayer = bot->ToPlayer())
+        {
+            if (!botPlayer->InBattleground() && sBotDungeonMgr->IsDrivingRun(botPlayer))
+            {
+                rank = sBotRotationMgr->GetInterruptRank(bot->GetGUID());
+                scheduled = true;
+                if (rank == BOT_INTERRUPT_NO_RANK)
+                    maxRemainingMs = BOT_INTERRUPT_OFF_RANK_WINDOW_MS;
+                else if (rank == 1)
+                    maxRemainingMs = BOT_INTERRUPT_RANK1_WINDOW_MS;
+                else if (rank >= 2)
+                    maxRemainingMs = BOT_INTERRUPT_RANK2_WINDOW_MS;
+                // rank 0: the shipped per-bot jitter cap stays.
+            }
+        }
 
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
         {
@@ -353,6 +392,13 @@ namespace
                 int64 const remainingMs = int64(spell->GetRemainingCastTime());
                 if (remainingMs < BOT_INTERRUPT_MIN_REMAINING_MS || remainingMs > maxRemainingMs)
                     continue;
+                // Roadmap item 355: the item-352 probe, extended with the rank the
+                // bot was assigned and the window that rank allowed. It is the
+                // acceptance measurement: every kick's remaining time has to sit
+                // inside its rank's window, and the windows differ by rank.
+                if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+                    TC_LOG_DEBUG("bots", "interrupt-band probe: victim {} bot '{}' remaining {} ms rank {} window {} ms",
+                        victim->GetEntry(), bot->GetName(), remainingMs, uint32(rank), maxRemainingMs);
                 return true;
             }
         }
@@ -2790,6 +2836,112 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     _refusalLogged.erase(guid);
     _lastSwapCastId.erase(guid);
     _nextSwapMs.erase(guid);
+    _interruptRank.erase(guid);
+}
+
+// Roadmap item 355: whether a DSL expression mentions \a gate anywhere in its tree. The
+// interrupt rank list is built from the ladder's *action targets*, and `kick_target`/
+// `interruptible_caster` are pointer gates carried on the action's `TargetExpr`.
+static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
+{
+    if (expr.Type == BotRotationDsl::Expr::Kind::Gate && expr.Gate == gate)
+        return true;
+
+    for (BotRotationDsl::Expr const* const arg : expr.Args)
+        if (arg && ExprReferencesGate(*arg, gate))
+            return true;
+
+    return false;
+}
+
+bool BotRotationMgr::HasInterruptRung(Player* bot) const
+{
+    uint32 const spec = GetRotationSpec(bot);
+    if (!spec)
+        return false;
+
+    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec);
+    if (!program)
+        return false;
+
+    for (BotRotationDsl::Rule const& rule : program->Rules())
+    {
+        BotRotationDsl::Action const& action = rule.Action;
+        if (action.Target == BotRotationDsl::TargetKind::Interruptible
+            || action.Target == BotRotationDsl::TargetKind::Kick)
+            return true;
+
+        for (BotRotationDsl::TargetKind const kind : action.Chain)
+            if (kind == BotRotationDsl::TargetKind::Interruptible
+                || kind == BotRotationDsl::TargetKind::Kick)
+                return true;
+
+        if (action.TargetExpr
+            && (ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_InterruptibleCaster)
+                || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_KickTarget)))
+            return true;
+    }
+
+    return false;
+}
+
+uint8 BotRotationMgr::GetInterruptRank(ObjectGuid guid) const
+{
+    auto const itr = _interruptRank.find(guid);
+    return itr == _interruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
+}
+
+void BotRotationMgr::RefreshInterruptRanks(Player* bot)
+{
+    Group* const group = bot->GetGroup();
+    if (!group)
+    {
+        _interruptRank.erase(bot->GetGUID());
+        return;
+    }
+
+    // The schedule is a property of a driven run, and only ever a PvE one: a
+    // battleground is never the family's `pve_order`, so its members keep the
+    // item-352 jitter cap.
+    bool const inRun = !bot->InBattleground() && sBotDungeonMgr->IsDrivingRun(bot);
+
+    std::vector<Player*> members;
+    std::vector<ObjectGuid> capable;
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld())
+            continue;
+
+        members.push_back(member);
+        if (inRun && HasInterruptRung(member))
+            capable.push_back(member->GetGUID());
+    }
+
+    if (!inRun)
+    {
+        for (Player* const member : members)
+            _interruptRank.erase(member->GetGUID());
+        _interruptRank.erase(bot->GetGUID());
+        return;
+    }
+
+    // Stable order by guid, so the schedule cannot change between ticks.
+    std::sort(capable.begin(), capable.end(), [](ObjectGuid const& a, ObjectGuid const& b)
+    {
+        return a.GetRawValue(0) < b.GetRawValue(0);
+    });
+
+    std::set<ObjectGuid> ranked;
+    for (size_t i = 0; i < capable.size(); ++i)
+    {
+        _interruptRank[capable[i]] = uint8(i);
+        ranked.insert(capable[i]);
+    }
+
+    for (Player* const member : members)
+        if (!ranked.count(member->GetGUID()))
+            _interruptRank[member->GetGUID()] = BOT_INTERRUPT_NO_RANK;
 }
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
@@ -5242,6 +5394,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
+
+    // Roadmap item 355: before the ladder asks who is interruptible, make sure
+    // the party's interrupt ranks reflect the run this bot is (or is no longer)
+    // in. Cheap - a group walk and a per-member ladder lookup - and it keeps the
+    // schedule deterministic from the first tick to the last.
+    RefreshInterruptRanks(bot);
 
     // Roadmap item 323, part 1: resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
