@@ -110,6 +110,27 @@ public:
     /// "instanceable and no route loaded yet".
     bool HoldsRouteInInstance(Player* bot);
 
+    /// Roadmap item 356: the open-world assist's route yield. While the hold is
+    /// taken `UpdateBot` returns before it moves the bot, skips or abandons a step or
+    /// writes the cursor, so the party assist owns the bot's movement. The step's wall-clock
+    /// accumulators (`BudgetStartedMs`, the travel plan / retreat / engage-hold starts) are
+    /// shifted forward by the held duration on release, so the held interval is not
+    /// charged to the step and the same step resumes with the budget it had. Both
+    /// edges are logged once with the held ms. Idempotent.
+    void HoldRoute(Player* bot, uint32 now);
+    void ReleaseRoute(Player* bot, uint32 now);
+    bool IsRouteHeld(Player* bot) const;
+
+    /// True while the route holds a target of its own (a private `AttackTarget` that is
+    /// still alive, or a pack retreat / engage hold-off in progress): the assist must not
+    /// override it.
+    bool HoldsRouteTarget(Player* bot) const;
+
+    /// True while the route owns the bot's movement for a trip that must not be interrupted:
+    /// a travel plan (taxi / portal / transit / teleport), a cross-map route trip, a flight
+    /// or a transport ride.
+    bool RouteInTransit(Player* bot) const;
+
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
@@ -528,6 +549,9 @@ private:
         /// Log throttle for a hold that is still going: a hold is a *wait*, and
         /// only its beginning belongs in the log at INFO.
         uint32 InstanceHoldLogMs = 0;
+
+        // Assist hold (roadmap item 356): when `HoldRoute` was taken, 0 = not held.
+        uint32 AssistHoldMs = 0;
     };
 
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
