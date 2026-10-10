@@ -2864,6 +2864,7 @@ void BotRotationMgr::Load()
 
 void BotRotationMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     _nextActionMs.erase(guid);
     _skipLogLevel.erase(guid);
     _skipLogged.erase(guid);
@@ -2896,6 +2897,7 @@ static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 
 bool BotRotationMgr::HasInterruptRung(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
         return false;
@@ -2958,6 +2960,7 @@ static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
 
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
 
@@ -2975,6 +2978,7 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
 
 void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!victim)
         return;
 
@@ -2987,6 +2991,7 @@ void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
 
 bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (castId.IsEmpty())
         return false;
 
@@ -3001,6 +3006,7 @@ bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
 
 bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!victim || !cast || !asker || !asker->ToPlayer())
         return false;
 
@@ -3072,6 +3078,7 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
 
 void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!victim)
         return;
 
@@ -3113,6 +3120,7 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
 
 uint8 BotRotationMgr::GetInterruptRank(ObjectGuid guid) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     auto const itr = _interruptRank.find(guid);
     return itr == _interruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
 }
@@ -3172,6 +3180,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     _storedRotation.erase(guid);
 }
 
@@ -3196,6 +3205,7 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (bot)
     {
         auto stored = _storedStrategy.find(bot->GetGUID());
@@ -3216,6 +3226,7 @@ BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
 
 std::string BotRotationMgr::GetStrategyName(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy ? strategy->Name : "none";
 }
@@ -3227,6 +3238,7 @@ std::vector<std::string> BotRotationMgr::GetStrategyNames() const
 
 std::string const& BotRotationMgr::GetStoredBotStrategy(ObjectGuid guid) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     static std::string const none;
     auto itr = _storedStrategy.find(guid);
     return itr == _storedStrategy.end() ? none : itr->second;
@@ -3259,6 +3271,7 @@ Optional<std::string> BotRotationMgr::ParseStrategyName(std::string_view text, s
 
 bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
     {
@@ -3315,6 +3328,7 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
 
 bool BotRotationMgr::RunsOutOfMeleeLadder(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy && strategy->Policy.OutOfMeleeLadder;
 }
@@ -3404,6 +3418,7 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
 
 BotStrategyPolicy const* BotRotationMgr::ResolvePolicy(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy ? &strategy->Policy : nullptr;
 }
@@ -3486,6 +3501,7 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot,
 
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot)
         return 0;
 
@@ -3518,6 +3534,7 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 
 std::string BotRotationMgr::GetRotationName(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     uint32 const spec = GetRotationSpec(bot);
     return GetSpecName(spec);
 }
@@ -3542,12 +3559,14 @@ std::string BotRotationMgr::GetSpecName(uint32 specId)
 
 uint32 BotRotationMgr::GetStoredBotRotation(ObjectGuid guid) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     auto itr = _storedRotation.find(guid);
     return itr == _storedRotation.end() ? 0 : itr->second;
 }
 
 uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Offline bots have no live Player; the character cache still carries the
     // level, so the baseline selection can be reported consistently.
     if (level && level < BASELINE_MAX_LEVEL)
@@ -3613,6 +3632,7 @@ uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
 
 void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.LearnSpells", true))
         return;
 
@@ -3648,6 +3668,7 @@ void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
 
 uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !lfgRole)
         return 0;
 
@@ -3712,6 +3733,7 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 
 BotRotationMgr::BotSpecTake BotRotationMgr::TakeSpecialization(Player* bot, uint32 specId)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !specId)
         return BotSpecTake::Unavailable;
 
@@ -3809,6 +3831,7 @@ Optional<uint32> BotRotationMgr::ParseRotationSpec(std::string_view text, Player
 
 bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::string& error)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
     {
@@ -3833,6 +3856,7 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
 
 void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
 
@@ -3860,6 +3884,7 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
 
 void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt32(1, specId);
@@ -3869,6 +3894,7 @@ void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string
 
 bool BotRotationMgr::IsPartyHealer(Player const* bot) const
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !_loaded)
         return false;
 
@@ -4666,6 +4692,7 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
 
 uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!player)
         return 0;
 
@@ -5272,6 +5299,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
 
 void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Called from the core's hit path for every unit of every cast that missed; the two cheap
     // tests below are the whole cost of a non-bot, so nothing here is on the hot path.
     if (miss == SPELL_MISS_NONE || !caster || caster->GetTypeId() != TYPEID_PLAYER)
@@ -5671,6 +5699,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Say *why* the rotation is not running for a bot, once per bot + reason per
     // level. Without this the two hardest cases look identical from the outside -
     // "the bot just stands there" - and both have happened: a step that cannot

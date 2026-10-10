@@ -26,6 +26,7 @@
 #include <map>
 #include <deque>
 #include <set>
+#include <mutex>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -488,6 +489,13 @@ public:
     bool InterruptInjectMiss(ObjectGuid castId, int64 remainingMs);
 
 private:
+    /// Roadmap item 435: every per-bot map below (`_skipLogged`, `_pendingCasts`, ...) is written
+    /// lazily on the tick path, and `UpdateBot` runs on all `MapUpdate.Threads` at once - an
+    /// unsynchronized `std::map` insert corrupted the tree (segfault at +0x20 in
+    /// `_Rb_tree::_M_get_insert_hint_unique_pos`). Every public entry that touches that state
+    /// takes this lock (recursive: entries call each other).
+    mutable std::recursive_mutex _stateMutex;
+
     BotRotationMgr() = default;
     ~BotRotationMgr() = default;
 
