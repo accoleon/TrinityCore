@@ -65,3 +65,12 @@ Soak boot (pid 1607654): started `2026-10-10T22:22:39Z`, still the same pid with
 - `rotation cast verification FAILED` -> `93` (the item-323 no-effect reporting, unchanged behaviour).
 
 Short boots: see `## Restart boots` below.
+
+## Restart boots
+
+Only one restart boot fit the 50-minute cap: boot 2 (pid 1657231, started `22:53:35Z`) came up
+with `RestartCount 0`, `journalctl -k | grep -i segfault | grep -c -e 1607654 -e 1657231` -> `0`,
+and was stopped for the hand-back after ~30 s. **Not done**: the >= 5 boots of >= 2 min each -
+the orchestrator (or a follow-up slice) must still run them.
+
+Raw windows: `RAW-WINDOWS.md` (the pid/RestartCount recorder sampled every 20 s).
