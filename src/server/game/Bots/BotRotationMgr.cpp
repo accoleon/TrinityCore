@@ -147,6 +147,12 @@ namespace
     constexpr int64 BOT_INTERRUPT_OFF_RANK_WINDOW_MS = 450;
     constexpr uint8 BOT_INTERRUPT_NO_RANK = 0xFF;
 
+    // Roadmap item 355 (the kick claim): how long past the enemy cast's own remaining time a
+    // claim stays valid. The cast cannot outlive it, and the margin absorbs the tick granularity
+    // between the kick being issued and the claim being swept, so a claim never blocks a backup
+    // on a cast that is already over.
+    constexpr uint32 BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS = 500;
+
     // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
     // rotation cast actually hits; anything else prints numerically, which is still the core's
@@ -339,30 +345,20 @@ namespace
         return aura->GetDuration() <= window;
     }
 
-    // Whether the victim is in the middle of a cast an interrupt could stop. This
-    // is the same test the interrupt effect itself performs (Spell::
-    // EffectInterruptCast): a spell in the CHANNELING state, or one still
-    // PREPARING with a cast time, that its own attributes allow interrupting.
-    // Roadmap item 352 bands it in time on top of that test: a cast with less than
-    // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after
-    // it) and one with more than the per-bot cap left is left alone (a human reads
-    // the cast bar first), so a group's kicks stagger across the cast.
-    //
-    // Roadmap item 355 layers the rank schedule on top when, and only when, the
-    // bot is inside a `BotDungeonMgr`-driven run and is not in a battleground: the
-    // rank `RefreshInterruptRanks` assigned (0..N-1, 0xFF off-rotation) replaces
-    // the jitter cap with the rank's window. Rank 1 waits for the last 800 ms of
-    // the cast, rank >= 2 for the last 550 ms (a later, tighter cascade), an
-    // off-rotation member of the run for the last 450 ms. Rank 0 keeps the
-    // shipped jitter cap, and outside a run no rank is consulted at all - the
-    // no-run behaviour is byte for byte the item-352 band.
-    bool IsCastingInterruptible(Unit* victim, Unit* bot)
+    // The upper bound of the item-352 band for \a bot: the shipped per-bot jitter cap,
+    // replaced by the item-355 rank window when the bot is inside a driven run and not
+    // in a battleground. \a rank and \a scheduled receive the rank it was read from and
+    // whether a rank schedule was in force, for the probe line. Rank 1 waits for the last
+    // 800 ms of the cast, rank >= 2 for the last 550 ms, an off-rotation member of the run
+    // for the last 450 ms; rank 0 keeps the jitter cap, and outside a run no rank is
+    // consulted at all - the no-run behaviour is byte for byte the item-352 band.
+    int64 InterruptWindowMs(Unit* bot, uint8& rank, bool& scheduled)
     {
         int64 maxRemainingMs = BOT_INTERRUPT_MAX_REMAINING_MS
             + int64((uint64(bot->GetGUID().GetCounter()) * 2654435761ull) % BOT_INTERRUPT_JITTER_SPAN_MS);
 
-        uint8 rank = BOT_INTERRUPT_NO_RANK;
-        bool scheduled = false;
+        rank = BOT_INTERRUPT_NO_RANK;
+        scheduled = false;
         if (Player* const botPlayer = bot->ToPlayer())
         {
             if (!botPlayer->InBattleground() && sBotDungeonMgr->IsDrivingRun(botPlayer))
@@ -378,7 +374,17 @@ namespace
                 // rank 0: the shipped per-bot jitter cap stays.
             }
         }
+        return maxRemainingMs;
+    }
 
+    // The victim's current cast an interrupt could stop, already inside the band's
+    // `[BOT_INTERRUPT_MIN_REMAINING_MS, maxRemainingMs]` remaining-time test. This is the
+    // same test the interrupt effect itself performs (Spell::EffectInterruptCast): a spell
+    // in the CHANNELING state, or one still PREPARING with a cast time, that its own
+    // attributes allow interrupting. \a remainingMs receives the cast's remaining time; the
+    // returned `Spell*` is the cast instance the claim and the kick line are keyed on.
+    Spell* FindInterruptibleCast(Unit* victim, Unit* bot, int64 maxRemainingMs, int64& remainingMs)
+    {
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
         {
             Spell* spell = victim->GetCurrentSpell(CurrentSpellTypes(i));
@@ -389,21 +395,50 @@ namespace
                 || (spell->getState() == SPELL_STATE_PREPARING && spell->GetCastTime() > 0.0f))
                 && spell->m_spellInfo->CanBeInterrupted(bot, victim))
             {
-                int64 const remainingMs = int64(spell->GetRemainingCastTime());
-                if (remainingMs < BOT_INTERRUPT_MIN_REMAINING_MS || remainingMs > maxRemainingMs)
+                int64 const remaining = int64(spell->GetRemainingCastTime());
+                if (remaining < BOT_INTERRUPT_MIN_REMAINING_MS || remaining > maxRemainingMs)
                     continue;
-                // Roadmap item 355: the item-352 probe, extended with the rank the
-                // bot was assigned and the window that rank allowed. It is the
-                // acceptance measurement: every kick's remaining time has to sit
-                // inside its rank's window, and the windows differ by rank.
-                if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
-                    TC_LOG_DEBUG("bots", "interrupt-band probe: victim {} bot '{}' remaining {} ms rank {} window {} ms",
-                        victim->GetEntry(), bot->GetName(), remainingMs, uint32(rank), maxRemainingMs);
-                return true;
+                remainingMs = remaining;
+                return spell;
             }
         }
+        return nullptr;
+    }
 
-        return false;
+    // Whether the victim is in the middle of a cast an interrupt could stop. Roadmap item
+    // 352 bands it in time on top of that test: a cast with less than
+    // `BOT_INTERRUPT_MIN_REMAINING_MS` left is let finish (the kick would land after it) and
+    // one with more than the per-bot cap left is left alone (a human reads the cast bar
+    // first), so a group's kicks stagger across the cast. Roadmap item 355 layers the rank
+    // schedule on top (see `InterruptWindowMs`) and then the **kick claim**: a cast another
+    // bot has already committed its kick to is not this bot's to interrupt, so the whole
+    // group never wastes a second kick on one cast.
+    bool IsCastingInterruptible(Unit* victim, Unit* bot)
+    {
+        uint8 rank = BOT_INTERRUPT_NO_RANK;
+        bool scheduled = false;
+        int64 const maxRemainingMs = InterruptWindowMs(bot, rank, scheduled);
+
+        int64 remainingMs = 0;
+        Spell* const cast = FindInterruptibleCast(victim, bot, maxRemainingMs, remainingMs);
+        if (!cast)
+            return false;
+
+        // Roadmap item 355 (the kick claim): a claimed cast belongs to the bot that already
+        // committed a kick to it. The check releases a stale claim (a new cast on the victim,
+        // a gone holder, a cast that outlived its remaining time) before answering, so a
+        // backup can still take over when the holder never lands its kick.
+        if (sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)
+            && sBotRotationMgr->InterruptCastIsClaimed(victim, cast, bot))
+            return false;
+
+        // Roadmap item 355: the item-352 probe, extended with the rank the bot was assigned
+        // and the window that rank allowed. It is the acceptance measurement: every kick's
+        // remaining time has to sit inside its rank's window, and the windows differ by rank.
+        if (scheduled && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+            TC_LOG_DEBUG("bots", "interrupt-band probe: victim {} bot '{}' remaining {} ms rank {} window {} ms",
+                victim->GetEntry(), bot->GetName(), remainingMs, uint32(rank), maxRemainingMs);
+        return true;
     }
 
     // Whether a spell puts health back: the direct-heal effect set
@@ -2880,9 +2915,140 @@ bool BotRotationMgr::HasInterruptRung(Player* bot) const
             && (ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_InterruptibleCaster)
                 || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_KickTarget)))
             return true;
+
+        // Roadmap item 355 (b): the native strategy writes its kick as `-> cast 6552 victim`
+        // with `interruptible_caster` in the *condition*, not the action's target. The rank
+        // source has to count it too, or a native-strategy party is never ranked and every
+        // native bot falls back to the plan-less jitter cap.
+        if (rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_InterruptibleCaster))
+            return true;
     }
 
     return false;
+}
+
+// Roadmap item 355: whether \a rule is an interrupt rung - an action whose target is
+// `interruptible`/`kick`, or whose action target or condition carries the
+// `interruptible_caster` pointer gate (the native strategy's shape). Only such a rung takes a
+// claim, and only when its cast is really issued.
+static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
+{
+    BotRotationDsl::Action const& action = rule.Action;
+    if (action.Target == BotRotationDsl::TargetKind::Interruptible
+        || action.Target == BotRotationDsl::TargetKind::Kick)
+        return true;
+
+    for (BotRotationDsl::TargetKind const kind : action.Chain)
+        if (kind == BotRotationDsl::TargetKind::Interruptible
+            || kind == BotRotationDsl::TargetKind::Kick)
+            return true;
+
+    if (action.TargetExpr
+        && (ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_InterruptibleCaster)
+            || ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_KickTarget)))
+        return true;
+
+    return rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_InterruptibleCaster);
+}
+
+void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
+{
+    if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
+        return;
+
+    InterruptClaim& claim = _interruptClaims[victim->GetGUID()];
+    claim.CastId = cast->m_castId;
+    claim.VictimEntry = victim->GetEntry();
+    claim.SpellId = cast->m_spellInfo ? cast->m_spellInfo->Id : 0;
+    claim.Holder = bot->GetGUID();
+    claim.HolderName = bot->GetName();
+    claim.ExpireMs = getMSTime() + uint32(std::max<int64>(0, remainingMs)) + BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS;
+    // A new cast instance is a new claim: the skip throttle of the old one does not carry over.
+    claim.SkipLogged.clear();
+}
+
+bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker)
+{
+    if (!victim || !cast || !asker || !asker->ToPlayer())
+        return false;
+
+    auto itr = _interruptClaims.find(victim->GetGUID());
+    if (itr == _interruptClaims.end())
+        return false;
+
+    InterruptClaim& claim = itr->second;
+
+    auto release = [&](char const* reason)
+    {
+        TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason {}",
+            claim.VictimEntry, claim.CastId.GetCounter(), claim.HolderName, reason);
+        _interruptClaims.erase(itr);
+    };
+
+    // The enemy is not casting that instance any more (it finished, was interrupted, or a new
+    // cast began): the claim is spent, and a backup may kick whatever is being cast now.
+    if (claim.CastId != cast->m_castId)
+    {
+        release("cast-ended");
+        return false;
+    }
+
+    // Safety net: the cast outlived its own remaining time, so nothing is left to interrupt.
+    if (GetMSTimeDiffToNow(claim.ExpireMs) < 0x7FFFFFFFu)
+    {
+        release("expired");
+        return false;
+    }
+
+    // The holder is gone (dead, despawned, logged out): its kick is not coming.
+    Player* const holder = ObjectAccessor::FindConnectedPlayer(claim.Holder);
+    if (!holder || !holder->IsAlive())
+    {
+        release("holder-gone");
+        return false;
+    }
+
+    // The claimer already committed its own kick to this cast: it must not kick it twice.
+    if (claim.Holder == asker->GetGUID())
+        return true;
+
+    // One line per (claim, bot): the predicate is evaluated every tick, and the interesting
+    // fact is that this bot yielded, not how many ticks it kept yielding.
+    if (claim.SkipLogged.insert(asker->GetGUID()).second)
+        TC_LOG_INFO("bots", "interrupt-claim-skip: victim {} cast {} bot '{}' holder '{}'",
+            claim.VictimEntry, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+
+    return true;
+}
+
+void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
+{
+    if (!victim)
+        return;
+
+    auto itr = _interruptClaims.find(victim->GetGUID());
+    if (itr == _interruptClaims.end())
+        return;
+
+    TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason {}",
+        itr->second.VictimEntry, itr->second.CastId.GetCounter(), itr->second.HolderName, reason);
+    _interruptClaims.erase(itr);
+}
+
+void BotRotationMgr::ReleaseStaleInterruptClaims()
+{
+    for (auto itr = _interruptClaims.begin(); itr != _interruptClaims.end();)
+    {
+        if (GetMSTimeDiffToNow(itr->second.ExpireMs) >= 0x7FFFFFFFu)   // still in the future
+        {
+            ++itr;
+            continue;
+        }
+
+        TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason expired",
+            itr->second.VictimEntry, itr->second.CastId.GetCounter(), itr->second.HolderName);
+        itr = _interruptClaims.erase(itr);
+    }
 }
 
 uint8 BotRotationMgr::GetInterruptRank(ObjectGuid guid) const
@@ -5322,9 +5488,40 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (bot->IsMounted())
             bot->Dismount();
 
+        // Roadmap item 355 (the kick claim): capture the enemy cast instance this rung is aimed
+        // at *before* the kick lands - an instant interrupt clears the victim's cast inside the
+        // CastSpell call, and with it the instance the claim and the kick line are keyed on.
+        bool const interruptAction = RuleIsInterruptAction(rule);
+        Spell* interruptCast = nullptr;
+        int64 interruptRemainingMs = 0;
+        uint8 interruptRank = BOT_INTERRUPT_NO_RANK;
+        if (interruptAction && castTarget && castTarget != bot)
+        {
+            bool scheduled = false;
+            int64 const window = InterruptWindowMs(bot, interruptRank, scheduled);
+            interruptCast = FindInterruptibleCast(castTarget, bot, window, interruptRemainingMs);
+        }
+
+        // Take the claim here, immediately before the cast is issued - never on a mere predicate
+        // evaluation. A cast the core then refuses releases it below, so a backup can still kick.
+        bool const interruptClaimEnabled = sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true);
+        if (interruptCast && interruptClaimEnabled)
+            sBotRotationMgr->ClaimInterruptCast(bot, castTarget, interruptCast, interruptRemainingMs);
+
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
         if (result == SPELL_CAST_OK)
         {
+            // Roadmap item 355 (c): one line per interrupt actually cast - the acceptance's unit
+            // of measurement, keyed on the enemy cast instance (`cast <castKey>`) so the A/B can
+            // count kicks per cast. `claim claimed` is a kick this bot claimed; `off` is a kick
+            // cast with the claim feature disabled.
+            if (interruptCast)
+                TC_LOG_INFO("bots", "interrupt-kick: victim {} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
+                    castTarget->GetEntry(), interruptCast->m_castId.GetCounter(),
+                    interruptCast->m_spellInfo ? interruptCast->m_spellInfo->Id : 0,
+                    bot->GetName(), uint32(interruptRank), interruptRemainingMs,
+                    interruptClaimEnabled ? "claimed" : "off");
+
             // The party heal gets its own line, once per decision change (roadmap item 96): who
             // healed whom is what a human in the dungeon looks for in the log, and the ladder's
             // generic cast line is behind `Bot.Rotation.Debug`.
@@ -5361,6 +5558,12 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE);
             return true;
         }
+
+        // Roadmap item 355: the kick never started (range, line of sight, silenced, dead, ...):
+        // release the claim so a backup gets its turn rather than the cast being left unkicked
+        // behind a stale claim.
+        if (interruptCast && interruptClaimEnabled)
+            sBotRotationMgr->ReleaseInterruptClaim(castTarget, "cast-failed");
 
         // Roadmap item 323, part 3: the core's own refusal, named. The result is the core's
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
@@ -5400,6 +5603,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // in. Cheap - a group walk and a per-member ladder lookup - and it keeps the
     // schedule deterministic from the first tick to the last.
     RefreshInterruptRanks(bot);
+    // Roadmap item 355: a claim whose enemy cast outlived its own remaining time is dropped here,
+    // so a claim can never sit around blocking a backup even when nothing asks about the victim.
+    ReleaseStaleInterruptClaims();
 
     // Roadmap item 323, part 1: resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the

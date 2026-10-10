@@ -31,6 +31,7 @@
 #include <vector>
 
 class Player;
+class Spell;
 
 /// One spell of a spec's ladder. The ladder itself is DSL text
 /// (`bot_rotation_strategies.ladder`, parsed into a `BotRotationDsl::Program`);
@@ -454,6 +455,28 @@ public:
     /// `UpdateBot` whenever the bot is inside a `BotDungeonMgr`-driven run.
     uint8 GetInterruptRank(ObjectGuid guid) const;
 
+    /// Roadmap item 355 (the kick claim): whether \a cast - the enemy cast instance
+    /// \a victim is in - is already claimed by a bot other than \a asker. A claimed
+    /// cast is not this bot's to interrupt (the holder has its kick committed), and
+    /// one `interrupt-claim-skip` line is logged per (claim, bot). A claim whose cast
+    /// instance changed, whose holder is gone, or which outlived the cast is released
+    /// first, so a backup can still kick.
+    bool InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker);
+
+    /// Roadmap item 355: record that \a bot has committed its kick to the enemy cast
+    /// instance \a cast on \a victim. Keyed by the victim's guid and the cast's own
+    /// `Spell::m_castId`, so only one bot can hold a given cast; \a remainingMs is
+    /// the cast's remaining time, from which the claim's expiry is derived.
+    void ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs);
+
+    /// Roadmap item 355: drop the claim on \a victim's current cast, naming \a reason
+    /// (the holder's kick failed to start, the cast ended, the holder died, ...).
+    void ReleaseInterruptClaim(Unit* victim, char const* reason);
+
+    /// Roadmap item 355: drop every claim whose cast outlived its own remaining time,
+    /// so the map stays bounded even when nothing asks about a victim again.
+    void ReleaseStaleInterruptClaims();
+
 private:
     BotRotationMgr() = default;
     ~BotRotationMgr() = default;
@@ -766,6 +789,24 @@ private:
     /// party (0..N-1 for the interrupt-capable, 0xFF otherwise), keyed by guid.
     /// Assigned by `RefreshInterruptRanks`, read by `IsCastingInterruptible`.
     std::map<ObjectGuid, uint8> _interruptRank;
+
+    /// Roadmap item 355 (the kick claim): one enemy cast instance a bot has committed
+    /// an interrupt to, keyed by the victim's guid. `CastId` is the enemy
+    /// `Spell::m_castId`; a different cast on the same victim releases the record, and
+    /// `ExpireMs` is when the cast's own remaining time runs out (plus a margin), so a
+    /// claim can never outlive the cast it was taken for. `SkipLogged` throttles the
+    /// `interrupt-claim-skip` line to one per (claim, bot).
+    struct InterruptClaim
+    {
+        ObjectGuid CastId;
+        uint32 VictimEntry = 0;
+        uint32 SpellId = 0;
+        ObjectGuid Holder;
+        std::string HolderName;
+        uint32 ExpireMs = 0;
+        std::set<ObjectGuid> SkipLogged;
+    };
+    std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
 
     /// Roadmap item 232 (the heal swap policy), per bot: the in-flight heal cast
     /// a swap was already spent on (`Spell::m_castId` - one cast instance is
