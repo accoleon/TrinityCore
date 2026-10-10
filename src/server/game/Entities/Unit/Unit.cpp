@@ -11364,11 +11364,12 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
     // never what killed it. This is the one funnel every death goes through.
     if (Player* botVictim = victim->ToPlayer())
         if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
-            TC_LOG_INFO("bots", "Bot '{}' DIED: killer {} (entry {}, level {}, max hp {}), bot max hp {}, map {} at ({:.1f}, {:.1f}, {:.1f}){}",
+            TC_LOG_INFO("bots", "Bot '{}' DIED: killer {} (entry {}, level {}, level for victim {}, max hp {}), bot max hp {}, map {} at ({:.1f}, {:.1f}, {:.1f}){}",
                 botVictim->GetName(),
                 attacker && attacker != victim ? std::string("'") + attacker->GetName() + "'" : std::string("<environmental/self>"),
                 attacker && attacker != victim ? attacker->GetEntry() : 0,
                 attacker && attacker != victim ? attacker->GetLevel() : 0,
+                attacker && attacker != victim ? attacker->GetLevelForTarget(victim) : 0,
                 attacker && attacker != victim ? attacker->GetMaxHealth() : 0,
                 botVictim->GetMaxHealth(),
                 botVictim->GetMapId(), botVictim->GetPositionX(), botVictim->GetPositionY(), botVictim->GetPositionZ(),
