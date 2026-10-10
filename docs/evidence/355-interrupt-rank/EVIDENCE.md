@@ -120,3 +120,21 @@ What the branch needs to be accepted: a driven run in which a bot's **current
 victim** is a casting enemy whose spell is interruptible during that bot's
 window. The code path is in place and the probe is committed; the blocker is the
 run, not the schedule.
+
+### Final retry (2026-10-10_02:47–02:48)
+
+The whole party was re-set to `voidspark` mid-run and teleported onto the
+Deadmines caster camp (a live run, `Party-0-000000000002`):
+
+```
+2026-10-10_02:47:16 Bot 'Raiford': the run of group Party-0-000000000002 records 'Glubtok' (entry 47162) in its kill book - kills are credited from th...
+2026-10-10_02:48:0x Bot 'Nolen' DIED: killer 'Defias Blood Wizard' (entry 48417, level 35), map 36 at (-138.8, -580.0, 18.6) (instance)
+2026-10-10_02:48:0x Bot 'Botwarrior' DIED: killer 'Defias Blood Wizard' (entry 48417, level 35), map 36 at (-140.0, -577.5, 18.6) (instance)
+$ grep -ac 'interrupt-band probe' Server.log
+0
+```
+
+The tank's victim was `Glubtok` (a caster boss) and the party died to the Blood
+Wizard's casts, but the probe did not fire: the casters' casts are not reaching
+`IsCastingInterruptible` on the melee bot's `victim` inside the window (the
+wizard's casts finished or were not interruptible), so no rank line exists.
