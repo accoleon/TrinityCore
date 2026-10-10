@@ -4569,7 +4569,11 @@ namespace
 
         if (!priority)
             return first;
-        return firstTank ? firstTank : (firstHealer ? firstHealer : first);
+        Player* const picked = firstTank ? firstTank : (firstHealer ? firstHealer : first);
+        if (picked && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
+            TC_LOG_INFO("bots", "Bot '{}' dead_member_priority picks '{}' (tank '{}', healer '{}', first '{}')", bot->GetName(), picked->GetName(),
+                firstTank ? firstTank->GetName() : "-", firstHealer ? firstHealer->GetName() : "-", first ? first->GetName() : "-");
+        return picked;
     }
 
     Unit* FindNearbyAttacker(Player* bot)
