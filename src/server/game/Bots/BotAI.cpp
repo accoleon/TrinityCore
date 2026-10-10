@@ -303,9 +303,11 @@ namespace
     }
 }
 
-BotAI::BotAI(Player* player) : PlayerAI(player)
+BotAI::BotAI(Player* player) : PlayerAI(player), _rotationState(std::make_unique<BotRotationState>())
 {
 }
+
+BotAI::~BotAI() = default;
 
 void BotAI::UpdateAI(uint32 diff)
 {

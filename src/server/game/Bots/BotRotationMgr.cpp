@@ -16,6 +16,7 @@
  */
 
 #include "BotRotationMgr.h"
+#include "BotAI.h"
 #include "BotDungeonMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -2862,21 +2863,43 @@ void BotRotationMgr::Load()
     }
 }
 
+BotRotationState* BotRotationMgr::FindState(Player const* bot)
+{
+    if (!bot)
+        return nullptr;
+
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    return ai ? &ai->RotationState() : nullptr;
+}
+
+BotRotationState& BotRotationMgr::StateFor(Player const* bot)
+{
+    if (BotRotationState* const state = FindState(bot))
+        return *state;
+
+    // Never reached on the tick path (`UpdateBot` is called from `BotAI::UpdateAI` only); a
+    // caller without a `BotAI` (a generated bot before its AI is attached, a charmed bot) gets a
+    // state that remembers nothing, i.e. the answers of a bot that has just logged in.
+    thread_local BotRotationState scratch;
+    scratch.Reset();
+    return scratch;
+}
+
 void BotRotationMgr::StopBot(ObjectGuid guid)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
-    _nextActionMs.erase(guid);
-    _skipLogLevel.erase(guid);
-    _skipLogged.erase(guid);
-    _meleePosture.erase(guid);
-    _healLog.erase(guid);
-    _resurrectSpells.erase(guid);
-    _derivedSpells.erase(guid);
-    _pendingCasts.erase(guid);
-    _observedMisses.erase(guid);
-    _refusalLogged.erase(guid);
-    _lastSwapCastId.erase(guid);
-    _nextSwapMs.erase(guid);
+    // Item 438: the per-bot state lives on the bot's `BotAI` and dies with it on logout; a bot
+    // stopped while it is still in the world is reset here, which is what erasing its entries
+    // from the per-bot maps did. Called on the world thread (`BotMgr` logout), outside the map
+    // update, so touching this bot's state is not a race with its tick.
+    if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
+        if (BotRotationState* const state = FindState(player))
+            state->Reset();
+
+    {
+        std::lock_guard<std::mutex> lock(_resurrectMutex);
+        _resurrectSpells.erase(guid);
+    }
+    std::lock_guard<std::mutex> lock(_interruptMutex);
     _interruptRank.erase(guid);
 }
 
@@ -2897,7 +2920,6 @@ static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 
 bool BotRotationMgr::HasInterruptRung(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
         return false;
@@ -2960,7 +2982,7 @@ static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
 
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!bot || !victim || !cast || cast->m_castId.IsEmpty())
         return;
 
@@ -2978,7 +3000,7 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
 
 void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim)
         return;
 
@@ -2991,7 +3013,7 @@ void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
 
 bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (castId.IsEmpty())
         return false;
 
@@ -3006,7 +3028,7 @@ bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
 
 bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim || !cast || !asker || !asker->ToPlayer())
         return false;
 
@@ -3078,7 +3100,7 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
 
 void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!victim)
         return;
 
@@ -3093,6 +3115,7 @@ void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
 
 void BotRotationMgr::ReleaseStaleInterruptClaims()
 {
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     for (auto itr = _interruptClaims.begin(); itr != _interruptClaims.end();)
     {
         if (GetMSTimeDiffToNow(itr->second.ExpireMs) >= 0x7FFFFFFFu)   // still in the future
@@ -3120,7 +3143,7 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
 
 uint8 BotRotationMgr::GetInterruptRank(ObjectGuid guid) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     auto const itr = _interruptRank.find(guid);
     return itr == _interruptRank.end() ? BOT_INTERRUPT_NO_RANK : itr->second;
 }
@@ -3130,6 +3153,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
     Group* const group = bot->GetGroup();
     if (!group)
     {
+        std::lock_guard<std::mutex> interruptLock(_interruptMutex);
         _interruptRank.erase(bot->GetGUID());
         return;
     }
@@ -3152,6 +3176,9 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
             capable.push_back(member->GetGUID());
     }
 
+    // Item 438: the ranks are cross-bot (this bot's tick writes its party members' entries), so
+    // the writes below take `_interruptMutex` - only after the ladder lookups above, which do not.
+    std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!inRun)
     {
         for (Player* const member : members)
@@ -3180,7 +3207,7 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
 
 void BotRotationMgr::ClearBotRotation(ObjectGuid guid)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
     _storedRotation.erase(guid);
 }
 
@@ -3205,9 +3232,9 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (bot)
     {
+        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
         auto stored = _storedStrategy.find(bot->GetGUID());
         if (stored != _storedStrategy.end() && !stored->second.empty())
         {
@@ -3226,7 +3253,6 @@ BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
 
 std::string BotRotationMgr::GetStrategyName(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy ? strategy->Name : "none";
 }
@@ -3236,12 +3262,11 @@ std::vector<std::string> BotRotationMgr::GetStrategyNames() const
     return _strategyOrder;
 }
 
-std::string const& BotRotationMgr::GetStoredBotStrategy(ObjectGuid guid) const
+std::string BotRotationMgr::GetStoredBotStrategy(ObjectGuid guid) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
-    static std::string const none;
+    std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
     auto itr = _storedStrategy.find(guid);
-    return itr == _storedStrategy.end() ? none : itr->second;
+    return itr == _storedStrategy.end() ? std::string() : itr->second;
 }
 
 Optional<std::string> BotRotationMgr::ParseStrategyName(std::string_view text, std::string& error) const
@@ -3271,7 +3296,6 @@ Optional<std::string> BotRotationMgr::ParseStrategyName(std::string_view text, s
 
 bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
     {
@@ -3318,7 +3342,10 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
         }
     }
 
-    _storedStrategy[entry->Guid] = strategy;
+    {
+        std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
+        _storedStrategy[entry->Guid] = strategy;
+    }
     SaveBotRotation(entry->Guid, GetStoredBotRotation(entry->Guid), strategy);
 
     TC_LOG_INFO("bots", "Bot '{}' strategy set to '{}'", entry->Name,
@@ -3328,7 +3355,6 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
 
 bool BotRotationMgr::RunsOutOfMeleeLadder(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy && strategy->Policy.OutOfMeleeLadder;
 }
@@ -3344,50 +3370,50 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
     // The out-of-melee re-statement, and the interval the account is written on.
     constexpr uint32 MELEE_POSTURE_RELOG_MS = 10000;
 
-    ObjectGuid const guid = bot->GetGUID();
-    auto itr = _meleePosture.find(guid);
+    // Item 438: the book is this bot's own state, on its `BotAI`.
+    Optional<MeleePosture>& book = StateFor(bot).Melee;
 
     // No victim (or out of combat): the fight is over. Report the book once, then
     // forget it, so the next fight starts from zero and the A/B gets one line per
     // fight rather than a running total it cannot attribute.
     if (!victim || !bot->IsInCombat())
     {
-        if (itr == _meleePosture.end())
+        if (!book)
             return;
 
-        MeleePosture const& posture = itr->second;
+        MeleePosture const& posture = *book;
         if (posture.LastMs && posture.CombatMs)
             TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
                 bot->GetName(), GetStrategyName(bot), posture.OutMs / 1000.0f, posture.CombatMs / 1000.0f,
                 posture.Closes, posture.EnemyName.empty() ? "the enemy" : posture.EnemyName);
 
-        _meleePosture.erase(itr);
+        book.reset();
         return;
     }
 
-    if (itr == _meleePosture.end() || itr->second.Enemy != victim->GetGUID())
+    if (!book || book->Enemy != victim->GetGUID())
     {
         // A fresh fight: flush the previous book first (a pull that ends by
         // switching target, not by leaving combat).
-        if (itr != _meleePosture.end())
+        if (book)
         {
-            MeleePosture const& previous = itr->second;
+            MeleePosture const& previous = *book;
             if (previous.LastMs && previous.CombatMs)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] was out of melee for {:.1f} s of {:.1f} s in combat ({} close(s) on '{}')",
                     bot->GetName(), GetStrategyName(bot), previous.OutMs / 1000.0f, previous.CombatMs / 1000.0f,
                     previous.Closes, previous.EnemyName.empty() ? "the enemy" : previous.EnemyName);
-            itr->second = MeleePosture{};
+            *book = MeleePosture{};
         }
         else
-            itr = _meleePosture.emplace(guid, MeleePosture{}).first;
+            book.emplace();
 
-        itr->second.Enemy = victim->GetGUID();
-        itr->second.EnemyName = victim->GetName();
-        itr->second.LastMs = now;
-        itr->second.WasOut = false;
+        book->Enemy = victim->GetGUID();
+        book->EnemyName = victim->GetName();
+        book->LastMs = now;
+        book->WasOut = false;
     }
 
-    MeleePosture& posture = itr->second;
+    MeleePosture& posture = *book;
     // Clamped: a long stall (a debugger, a paused server) is not a fight.
     uint32 const elapsed = std::min<uint32>(getMSTimeDiff(posture.LastMs, now), 5000);
     posture.LastMs = now;
@@ -3418,7 +3444,6 @@ void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
 
 BotStrategyPolicy const* BotRotationMgr::ResolvePolicy(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy ? &strategy->Policy : nullptr;
 }
@@ -3501,7 +3526,6 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot,
 
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot)
         return 0;
 
@@ -3517,9 +3541,15 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
             return baseline;
     }
 
-    auto stored = _storedRotation.find(bot->GetGUID());
-    if (stored != _storedRotation.end() && stored->second)
-        return stored->second;
+    uint32 storedSpec = 0;
+    {
+        std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
+        auto stored = _storedRotation.find(bot->GetGUID());
+        if (stored != _storedRotation.end())
+            storedSpec = stored->second;
+    }
+    if (storedSpec)
+        return storedSpec;
 
     uint32 const primary = uint32(bot->GetPrimarySpecialization());
     if (HasRotationForSpec(primary))
@@ -3534,7 +3564,6 @@ uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 
 std::string BotRotationMgr::GetRotationName(Player* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     uint32 const spec = GetRotationSpec(bot);
     return GetSpecName(spec);
 }
@@ -3559,14 +3588,13 @@ std::string BotRotationMgr::GetSpecName(uint32 specId)
 
 uint32 BotRotationMgr::GetStoredBotRotation(ObjectGuid guid) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
+    std::shared_lock<std::shared_mutex> storedLock(_storedMutex);
     auto itr = _storedRotation.find(guid);
     return itr == _storedRotation.end() ? 0 : itr->second;
 }
 
 uint32 BotRotationMgr::GetRotationSpecForClass(ObjectGuid guid, uint8 charClass, uint8 level) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Offline bots have no live Player; the character cache still carries the
     // level, so the baseline selection can be reported consistently.
     if (level && level < BASELINE_MAX_LEVEL)
@@ -3632,7 +3660,6 @@ uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
 
 void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!sConfigMgr->GetBoolDefault("Bot.Rotation.LearnSpells", true))
         return;
 
@@ -3668,7 +3695,6 @@ void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
 
 uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !lfgRole)
         return 0;
 
@@ -3706,7 +3732,7 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
             // One line per (bot, level), the throttle the rest of this file uses: the
             // role assignment is re-checked every tick.
             ObjectGuid const guid = bot->GetGUID();
-            if (_skipLogged[guid].insert(0xF0000010u).second)
+            if (SkipLogOnce(bot, 0xF0000010u))
                 TC_LOG_INFO("bots", "Bot '{}' keeps its pinned rotation '{}' (spec stays '{}'); the LFG role '{}' does not respec it.",
                     bot->GetName(), GetSpecName(GetStoredBotRotation(guid)), GetSpecName(current), GetSpecName(specId));
             return current == specId ? specId : 0;
@@ -3718,8 +3744,7 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
         case BotSpecTake::InCombat:
         {
             // One line per (bot, level): the assignment is retried every tick.
-            ObjectGuid const guid = bot->GetGUID();
-            if (_skipLogged[guid].insert(0xF0000011u).second)
+            if (SkipLogOnce(bot, 0xF0000011u))
                 TC_LOG_DEBUG("bots", "Bot '{}' defers its LFG role's specialization '{}' until it leaves combat.",
                     bot->GetName(), GetSpecName(specId));
             return 0;
@@ -3733,7 +3758,6 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 
 BotRotationMgr::BotSpecTake BotRotationMgr::TakeSpecialization(Player* bot, uint32 specId)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !specId)
         return BotSpecTake::Unavailable;
 
@@ -3831,7 +3855,6 @@ Optional<uint32> BotRotationMgr::ParseRotationSpec(std::string_view text, Player
 
 bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId, std::string& error)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
     {
@@ -3846,9 +3869,15 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
         return false;
     }
 
-    _storedRotation[entry->Guid] = specId;
-    auto storedStrategy = _storedStrategy.find(entry->Guid);
-    SaveBotRotation(entry->Guid, specId, storedStrategy == _storedStrategy.end() ? std::string() : storedStrategy->second);
+    std::string strategy;
+    {
+        std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
+        _storedRotation[entry->Guid] = specId;
+        auto storedStrategy = _storedStrategy.find(entry->Guid);
+        if (storedStrategy != _storedStrategy.end())
+            strategy = storedStrategy->second;
+    }
+    SaveBotRotation(entry->Guid, specId, strategy);
 
     TC_LOG_INFO("bots", "Bot '{}' rotation set to '{}'", entry->Name, GetSpecName(specId));
     return true;
@@ -3856,12 +3885,12 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
 
 void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
 
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
+        std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
         _storedRotation[guid] = (*result)[0].GetUInt32();
         // The strategy override lives in the same row (roadmap item 221): the
         // operator's "play this bot differently" is one decision, not two.
@@ -3878,13 +3907,13 @@ void BotRotationMgr::LoadBotRotation(ObjectGuid guid)
         return;
     }
 
+    std::unique_lock<std::shared_mutex> storedLock(_storedMutex);
     _storedRotation[guid] = 0;
     _storedStrategy[guid].clear();
 }
 
 void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_CHARACTER_BOT_ROTATION);
     stmt->setUInt64(0, guid.GetCounter());
     stmt->setUInt32(1, specId);
@@ -3894,7 +3923,6 @@ void BotRotationMgr::SaveBotRotation(ObjectGuid guid, uint32 specId, std::string
 
 bool BotRotationMgr::IsPartyHealer(Player const* bot) const
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!bot || !_loaded)
         return false;
 
@@ -4264,17 +4292,16 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     if (!group)
         return false;
 
-    ObjectGuid const guid = bot->GetGUID();
 
     // Never twice for one cast instance: the cast a swap was already spent on.
     // The cast is gone once it is cancelled, but a refused cancel (an immune or
     // uninterruptible cast) leaves it running, and this is what stops the tick
     // that follows from trying again.
-    if (_lastSwapCastId[guid] == cast->m_castId)
+    if (StateFor(bot).LastSwapCastId == cast->m_castId)
         return false;
 
     // Never chain cancels: two swaps by the same bot stay an interval apart.
-    if (now < _nextSwapMs[guid])
+    if (now < StateFor(bot).NextSwapMs)
         return false;
 
     // Never below the floor: a cast with less than `SwapFloorMs` left is about to
@@ -4351,7 +4378,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         // "it never had a cast worth swapping" read the same in the log - so say
         // which half held, once per bot (the skip log's throttle, like the rest of
         // the manager's diagnostics), behind the same `Bot.Rotation.Debug` switch.
-        if (debug && _skipLogged[guid].insert(0xF0000050u).second)
+        if (debug && SkipLogOnce(bot, 0xF0000050u))
             TC_LOG_DEBUG("bots", "Bot '{}' heal swap: it casts heal {} at '{}' ({:.0f}%), but no member is {} point(s) or more below that ({} not that far down, {} out of range, {} already covered) - the cast is kept",
                 bot->GetName(), cast->m_spellInfo->Id, from->GetName(), fromPct, uint32(delta),
                 notFarEnough, outOfRange, covered);
@@ -4378,7 +4405,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     SpellInfo const* const replacement = NextLadderHeal(bot, *ladder, to, uint32(remainingMs), &refusal);
     if (!replacement || replacement->IsChanneled() || replacement->CalcCastTime() > 0)
     {
-        if (debug && _skipLogged[guid].insert(0xF0000051u).second)
+        if (debug && SkipLogOnce(bot, 0xF0000051u))
         {
             // Which half of the gate held, in the policy's own terms: a rung that is not an
             // instant, a rung on a global cooldown that outlasts the cast's own landing time, or
@@ -4419,9 +4446,9 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // last swap stored), which the log line carries so the "never chain cancels"
     // bound is checkable from the log and not only by construction.
     uint32 const intervalMs = uint32(sConfigMgr->GetIntDefault("Bot.Heal.SwapIntervalMs", BOT_HEAL_SWAP_INTERVAL_MS));
-    uint32 const sinceLastMs = _nextSwapMs[guid] ? now - (_nextSwapMs[guid] - intervalMs) : 0;
-    _lastSwapCastId[guid] = castId;
-    _nextSwapMs[guid] = now + intervalMs;
+    uint32 const sinceLastMs = StateFor(bot).NextSwapMs ? now - (StateFor(bot).NextSwapMs - intervalMs) : 0;
+    StateFor(bot).LastSwapCastId = castId;
+    StateFor(bot).NextSwapMs = now + intervalMs;
 
     bot->InterruptNonMeleeSpells(false, cancelledId, false);
 
@@ -4564,8 +4591,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     if (!bot || uint8(spell) == 0 || uint8(spell) >= uint8(BotRotationDsl::DerivedSpell::Count))
         return 0;
 
-    ObjectGuid const guid = bot->GetGUID();
-    DerivedSpells& known = _derivedSpells[guid];
+    DerivedSpells& known = StateFor(bot).Derived;
 
     // A ready-dependent pick (`Mode` 1/2) answers about *this* tick, so it is never cached: the
     // cache only holds the known-spell picks, whose answer moves with a level-up.
@@ -4593,17 +4619,26 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     // throttle with the answer, since a level-up can move the resolved id. This is what makes the
     // per-class matrix provable from the log without a single fight.
     if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false)
-        && _skipLogged[guid].insert(0xF0000030u | uint8(spell)).second)
+        && SkipLogOnce(bot, 0xF0000030u | uint8(spell)))
         TC_LOG_INFO("bots", "bot {} resolves derived spell {} -> {}",
             bot->GetName(), DerivedSpellName(spell), resolved);
 
     return resolved;
 }
 
-BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player* bot)
+BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
 {
+    // Item 438: `ResurrectSpellOf` asks this of other party members (humans included), so the
+    // cache is not the asking bot's own state: read and write it under `_resurrectMutex`, and do
+    // the spellbook scan (which may teach a spell) outside the lock.
     ObjectGuid const guid = bot->GetGUID();
-    ResurrectSpells& known = _resurrectSpells[guid];
+    ResurrectSpells known;
+    {
+        std::lock_guard<std::mutex> lock(_resurrectMutex);
+        auto const itr = _resurrectSpells.find(guid);
+        if (itr != _resurrectSpells.end())
+            known = itr->second;
+    }
 
     uint32 const now = getMSTime();
     bool scan = !known.Scanned
@@ -4687,16 +4722,19 @@ BotRotationMgr::ResurrectSpells const& BotRotationMgr::GetResurrectSpells(Player
     TC_LOG_DEBUG("bots", "'{}' resurrects with, out of its {} known spell(s): out of combat {} (0 = none), battle res {} (0 = none)",
         bot->GetName(), bot->GetSpellMap().size(), known.OutOfCombat, known.BattleRes);
 
+    {
+        std::lock_guard<std::mutex> lock(_resurrectMutex);
+        _resurrectSpells[guid] = known;
+    }
     return known;
 }
 
 uint32 BotRotationMgr::ResurrectSpellOf(Player* player)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     if (!player)
         return 0;
 
-    ResurrectSpells const& spells = GetResurrectSpells(player);
+    ResurrectSpells const spells = GetResurrectSpells(player);
     return spells.OutOfCombat ? spells.OutOfCombat : spells.BattleRes;
 }
 
@@ -4751,7 +4789,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     if (!target)
         return false;
 
-    ResurrectSpells const& spells = GetResurrectSpells(bot);
+    ResurrectSpells const spells = GetResurrectSpells(bot);
 
     // The dead member is worth a line when the bot has nothing to raise it with:
     // a class that never learned its resurrection (a bot created before its spec
@@ -4759,7 +4797,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     // from a party with nobody dead.
     if (!spells.OutOfCombat && !spells.BattleRes)
     {
-        if (_skipLogged[bot->GetGUID()].insert(0xF0000040u).second)
+        if (SkipLogOnce(bot, 0xF0000040u))
             TC_LOG_INFO("bots", "Bot '{}' has dead groupmate '{}' but knows no resurrecting spell: no spell it has learned carries a resurrect effect",
                 bot->GetName(), target->GetName());
         return false;
@@ -4805,7 +4843,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         // the party has a corpse, and the structural refusals are the interesting
         // ones to see once (out of the spell's own reach, or an encounter whose
         // battle-res charge is spent - SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED).
-        if (_skipLogged[bot->GetGUID()].insert(spellId).second)
+        if (SkipLogOnce(bot, spellId))
             TC_LOG_INFO("bots", "Bot '{}' could not raise '{}' with spell {}: cast result {}",
                 bot->GetName(), target->GetName(), spellId, uint32(result));
     }
@@ -4815,13 +4853,13 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 
 void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)
 {
-    ObjectGuid const guid = bot->GetGUID();
 
     // A level-up changes which steps are still gated, so the throttle resets.
-    if (_skipLogLevel[guid] != bot->GetLevel())
+    BotRotationState& state = StateFor(bot);
+    if (state.SkipLogLevel != bot->GetLevel())
     {
-        _skipLogLevel[guid] = bot->GetLevel();
-        _skipLogged[guid].clear();
+        state.SkipLogLevel = bot->GetLevel();
+        state.SkipLogged.clear();
     }
 
     for (BotRotationStep const& step : steps)
@@ -4834,7 +4872,7 @@ void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep>
         // abilities are floored at the specialization unlock level (10).
         if (bot->GetLevel() < step.MinLevel)
         {
-            if (_skipLogged[guid].insert(step.SpellId).second)
+            if (SkipLogOnce(bot, step.SpellId))
                 TC_LOG_DEBUG("bots", "Bot '{}' does not know rotation spell {} yet (level {} < {})",
                     bot->GetName(), step.SpellId, bot->GetLevel(), step.MinLevel);
             continue;
@@ -4843,7 +4881,7 @@ void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep>
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
         if (!spellInfo)
         {
-            if (_skipLogged[guid].insert(step.SpellId).second)
+            if (SkipLogOnce(bot, step.SpellId))
                 TC_LOG_DEBUG("bots", "Bot '{}' cannot learn rotation spell {}: unknown spell",
                     bot->GetName(), step.SpellId);
             continue;
@@ -5289,7 +5327,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     uint32 const castMs = castTime > 0 ? uint32(castTime) : 0;
     uint32 const delay = castMs + MissileTravelMs(bot, target, spellInfo) + 300;
 
-    std::deque<PendingCast>& queue = _pendingCasts[bot->GetGUID()];
+    std::deque<PendingCast>& queue = StateFor(bot).PendingCasts;
     if (queue.size() >= 16)
         queue.pop_front();
 
@@ -5299,7 +5337,6 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
 
 void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Called from the core's hit path for every unit of every cast that missed; the two cheap
     // tests below are the whole cost of a non-bot, so nothing here is on the hot path.
     if (miss == SPELL_MISS_NONE || !caster || caster->GetTypeId() != TYPEID_PLAYER)
@@ -5309,21 +5346,28 @@ void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint3
     if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
         return;
 
-    std::deque<ObservedMiss>& queue = _observedMisses[bot->GetGUID()];
+    // Item 438: the bot's own state, under its narrow `ObservedMissLock` - this is the one
+    // per-bot write made from the core's spell processing rather than from the bot's tick.
+    BotRotationState* const state = FindState(bot);
+    if (!state)
+        return;
+
+    std::lock_guard<std::mutex> missLock(state->ObservedMissLock);
+    std::deque<ObservedMiss>& queue = state->ObservedMisses;
     if (queue.size() >= BOT_CAST_MISS_QUEUE_MAX)
         queue.pop_front();
 
     queue.push_back(ObservedMiss{ target, spellId, miss, getMSTime() });
 }
 
-SpellMissInfo BotRotationMgr::TakeObservedMiss(ObjectGuid bot, ObjectGuid target, uint32 spellId)
+SpellMissInfo BotRotationMgr::TakeObservedMiss(BotRotationState& state, ObjectGuid target, uint32 spellId)
 {
-    auto const itr = _observedMisses.find(bot);
-    if (itr == _observedMisses.end())
+    std::lock_guard<std::mutex> missLock(state.ObservedMissLock);
+    std::deque<ObservedMiss>& queue = state.ObservedMisses;
+    if (queue.empty())
         return SPELL_MISS_NONE;
 
     uint32 const now = getMSTime();
-    std::deque<ObservedMiss>& queue = itr->second;
     SpellMissInfo found = SPELL_MISS_NONE;
 
     for (auto entry = queue.begin(); entry != queue.end();)
@@ -5344,20 +5388,17 @@ SpellMissInfo BotRotationMgr::TakeObservedMiss(ObjectGuid bot, ObjectGuid target
         ++entry;
     }
 
-    if (queue.empty())
-        _observedMisses.erase(itr);
-
     return found;
 }
 
 void BotRotationMgr::VerifyPendingCasts(Player* bot)
 {
-    auto const itr = _pendingCasts.find(bot->GetGUID());
-    if (itr == _pendingCasts.end() || itr->second.empty())
+    BotRotationState& state = StateFor(bot);
+    std::deque<PendingCast>& queue = state.PendingCasts;
+    if (queue.empty())
         return;
 
     uint32 const now = getMSTime();
-    std::deque<PendingCast>& queue = itr->second;
 
     while (!queue.empty() && getMSTimeDiff(queue.front().EnqueueMs, now) >= queue.front().DelayMs)
     {
@@ -5382,7 +5423,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // delivers `PreprocessTarget`'s `MissCondition` into `NoteSpellMiss` *and* moves health,
             // so leaving it queued lets the next check for the same (target, spellId) read it back
             // as this later cast's reason. The record is per cast, so both branches resolve it.
-            TakeObservedMiss(bot->GetGUID(), pending.Target, pending.SpellId);
+            TakeObservedMiss(state, pending.Target, pending.SpellId);
             TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}",
                 bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
                 auraLanded ? ", aura applied" : "", pending.Site);
@@ -5395,7 +5436,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         // a resist or an immunity is a legitimate no-effect and must not look like the defect. No
         // record means the core concluded a hit and the effect still moved nothing - the class the
         // check is for.
-        SpellMissInfo const coreMiss = TakeObservedMiss(bot->GetGUID(), pending.Target, pending.SpellId);
+        SpellMissInfo const coreMiss = TakeObservedMiss(state, pending.Target, pending.SpellId);
 
         std::string why;
         if (coreMiss != SPELL_MISS_NONE)
@@ -5413,8 +5454,6 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             pending.HealthBefore, healthAfter, pending.Site);
     }
 
-    if (queue.empty())
-        _pendingCasts.erase(itr);
 }
 
 bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug)
@@ -5520,7 +5559,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (action.Target == BotRotationDsl::TargetKind::PartyMember)
             {
                 HealPick const pick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
-                HealLogState& log = _healLog[bot->GetGUID()];
+                HealLogState& log = StateFor(bot).HealLog;
                 if (log.Reason != pick.Reason)
                 {
                     log.SpellId = spellId;
@@ -5558,14 +5597,14 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
         if (!bot->GetSpellHistory()->IsReady(spellInfo))
         {
-            if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 1u).second)
+            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 1u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'ready' refused it (the core's SpellHistory::IsReady said the spell's own cooldown is running); site {}",
                     bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
             continue;
         }
         if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
         {
-            if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 2u).second)
+            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 2u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'gcd' refused it (SpellHistory::HasGlobalCooldown); site {}",
                     bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
             continue;
@@ -5643,7 +5682,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // generic cast line is behind `Bot.Rotation.Debug`.
             if (action.Target == BotRotationDsl::TargetKind::PartyMember)
             {
-                HealLogState& log = _healLog[bot->GetGUID()];
+                HealLogState& log = StateFor(bot).HealLog;
                 if (log.SpellId != spellId || log.Target != castTarget->GetGUID() || !log.Reason.empty())
                 {
                     log.SpellId = spellId;
@@ -5685,7 +5724,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
         // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a ladder that
         // keeps asking for an impossible cast does not flood.
-        if (_refusalLogged[bot->GetGUID()].insert((uint64(spellId) << 8) | 3u).second)
+        if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 3u).second)
         {
             char const* const resultName = SpellCastResultName(result);
             TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (ladder line {})",
@@ -5699,7 +5738,6 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
 void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
-    std::lock_guard<std::recursive_mutex> stateLock(_stateMutex);
     // Say *why* the rotation is not running for a bot, once per bot + reason per
     // level. Without this the two hardest cases look identical from the outside -
     // "the bot just stands there" - and both have happened: a step that cannot
@@ -5708,7 +5746,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     auto diag = [&](uint32 code, char const* why)
     {
         if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) &&
-            _skipLogged[bot->GetGUID()].insert(0xF0000000u | code).second)
+            SkipLogOnce(bot, 0xF0000000u | code))
             TC_LOG_DEBUG("bots", "Bot '{}' rotation idle: {}", bot->GetName(), why);
     };
 
@@ -5788,11 +5826,11 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     if (strategy && ladderOwner != strategy
-        && _skipLogged[bot->GetGUID()].insert(0xF0000020u).second)
+        && SkipLogOnce(bot, 0xF0000020u))
         TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no ladder for it: the '{}' ladder of the config default is used instead",
             bot->GetName(), GetSpecName(spec), strategy->Name, ladderOwner ? ladderOwner->Name : _defaultStrategy);
 
-    uint32& nextAction = _nextActionMs[bot->GetGUID()];
+    uint32& nextAction = StateFor(bot).NextActionMs;
     if (now < nextAction)
         return;
     nextAction = now + ROTATION_INTERVAL_MS;
