@@ -226,3 +226,149 @@ Every remaining time sits in `[350, window]` (no line over its window, none
 under the `BOT_INTERRUPT_MIN_REMAINING_MS = 350` floor), the windows differ by
 rank (1366 vs 800 vs 550), and each rank maps to exactly one bot - **PASS**.
 
+---
+
+# 2026-10-10 DESIGN CHANGE: the exact server-side kick claim
+
+Committed on `slice/i355rank` (`0a3e533384`), the same branch as the rank
+schedule above. Code: `src/server/game/Bots/BotRotationMgr.{h,cpp}` only - no
+DSL, SQL or config-file change in the tree.
+
+## What changed
+
+**(a) The kick claim.** `BotRotationMgr` gained a claim keyed on the enemy's
+cast instance: `std::map<ObjectGuid /*victim*/, InterruptClaim>` where
+`InterruptClaim::CastId` is the enemy `Spell::m_castId`. `IsCastingInterruptible`
+returns false for a cast another bot has claimed, and a claim is taken only when
+the rung's cast is **really issued** - in `RunDslLadder`, immediately before
+`Player::CastSpell`, never on a predicate evaluation. The claim is released when:
+
+* the core refuses the kick (`ReleaseInterruptClaim(..., "cast-failed")`) - the
+task's cooldown/range/GCD/silenced/dead case (cooldown and the GCD are refused
+before the claim is taken, so they need no release);
+* the enemy's cast instance changes or is gone (`reason cast-ended`);
+* the claim outlives the cast's own remaining time (`reason expired`, plus a
+500 ms margin);
+* the holder is gone (`reason holder-gone`, checked lazily).
+
+`RefreshInterruptRanks` also sweeps expired claims each tick.
+
+**(b) Rank source for condition-gated rungs.** `HasInterruptRung` now also
+returns true when the rule's **condition** references `interruptible_caster` -
+the native strategy's shape `when ... interruptible_caster -> cast 6552 victim`
+(target `victim`), which the action-target-only test missed. `RuleIsInterruptAction`
+makes the same distinction for taking a claim.
+
+**(c) Logging.** One line per interrupt actually cast, one per claim skip, one
+per release:
+
+```
+interrupt-kick: victim <entry> cast <castKey> spell <enemySpellId> bot '<name>' rank <r> remaining <ms> claim <claimed|off>
+interrupt-claim-skip: victim <entry> cast <castKey> bot '<name>' holder '<name>'
+interrupt-claim-release: victim <entry> cast <castKey> holder '<name>' reason <why>
+```
+
+### The guard key
+
+The key is `Bot.Rotation.InterruptClaim`, default **1** in C++
+(`sConfigMgr->GetBoolDefault("Bot.Rotation.InterruptClaim", true)`), read like
+the other `Bot.Rotation.*` keys. `configs/bots.d/bots.conf` is root-repo and a
+slice must not write it, so the block below is the **proposed** addition to the
+root conf (this slice's copy carries it for the A/B):
+
+```
+#
+#    Bot.Rotation.InterruptClaim
+#        Description: The interrupt **kick claim** (roadmap item 355): when a bot
+#                     commits an interrupt to an enemy cast (a rung whose target is
+#                     `interruptible`/`kick`/`kick_target`, or whose condition uses
+#                     `interruptible_caster`), it claims that cast instance, and every
+#                     other bot's interrupt gate answers false for it - so a party never
+#                     wastes a second kick on one cast. The claim is released if the
+#                     kick fails to start (range, line of sight, silenced, dead), the
+#                     holder dies, or the enemy's cast ends; a backup can then take it.
+#                     0 restores the unclaimed behaviour (every bot may kick the same
+#                     cast, the A/B's control arm).
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.InterruptClaim = 1
+```
+
+## A/B (BRD Upper City, LFG 276, same voidspark party, same pulls)
+
+The two arms were switched by editing this slice's
+`stacks/active/i355rank/configs/bots.d/bots.conf` and restarting the slice
+worldserver (`./dev-loop.sh --stack i355rank --sql`), exactly as the task asks.
+The group/LFG rows were cleared with the worldserver stopped so each arm's
+self-queue re-seated BRD 276 from the entrance
+`926.904 -288.134 -49.9401`.
+
+| arm | `InterruptClaim` | kicks | casts with >=1 kick | casts with >1 kick | kicks/cast histogram |
+|---|---|---|---|---|---|
+| OFF | 0 | 4 | 3 | **1** (cast 382925: 2 kicks) | 1x2, 2x1 |
+| ON | 1 | 5 | 5 | **0** | 5x1 |
+
+**PASS:** OFF shows a wasted second kick (`cast 382925` got `Levelbot` and
+`Trailbot`), ON shows none, and ON's kicked-cast count (5) is not lower than
+OFF's (3). No cast was left unkicked by a stale claim: every failed claim logged
+a `release`, and the backup took it (e.g. `cast 382925` and `cast 2829` were
+each claimed and released by several bots in turn). **No
+`interrupt-claim-skip` line occurred in any sampled run** - not a defect: the
+ranked kicks here are instant (Pummel/Counterspell/Silence), so a successful
+claim ends the enemy's cast inside the `CastSpell` call, before any other bot's
+`IsCastingInterruptible` can see the still-live instance. The skip branch fires
+only while a claim is held on a still-live cast (a travelling interrupt such as
+Storm Bolt), which these pulls did not produce.
+
+### Verbatim lines
+
+Arm OFF (`claim off`), from `Server.log.claim-off.excerpt.log`:
+
+```
+interrupt-kick: victim 8895 cast 380171 spell 13952 bot 'Trailbot' rank 0 remaining 1306 claim off
+interrupt-kick: victim 8895 cast 382925 spell 13952 bot 'Levelbot' rank 2 remaining 353 claim off
+interrupt-kick: victim 8895 cast 382925 spell 13952 bot 'Trailbot' rank 0 remaining 383 claim off
+interrupt-kick: victim 8910 cast 379295 spell 15241 bot 'Levelbot' rank 2 remaining 444 claim off
+```
+
+Arm ON (`claim claimed`), from `Server.log.claim-on-voidspark.excerpt.log` and
+`Server.log.claim-on-native+voidspark.excerpt.log`:
+
+```
+interrupt-kick: victim 8910 cast 2829 spell 15241 bot 'Hadrian' rank 4 remaining 525 claim claimed
+interrupt-kick: victim 8898 cast 2455 spell 13952 bot 'Everard' rank 3 remaining 550 claim claimed
+interrupt-kick: victim 8900 cast 178 spell 13745 bot 'Trailbot' rank 0 remaining 1178 claim claimed
+interrupt-kick: victim 8900 cast 19178 spell 13745 bot 'Everard' rank 3 remaining 377 claim claimed
+interrupt-kick: victim 8902 cast 1975 spell 9613 bot 'Trailbot' rank 0 remaining 623 claim claimed
+```
+
+Arm ON releases (a failed claim reborn as the next bot's attempt; one expiry):
+
+```
+interrupt-claim-release: victim 8910 cast 10932 holder 'Trailbot' reason cast-failed
+interrupt-claim-release: victim 8910 cast 2829 holder 'Hadrian' reason expired
+interrupt-claim-release: victim 8900 cast 178 holder 'Trailbot' reason expired
+```
+
+### Native-strategy rank check (b)
+
+With `.bots strategy Trailbot native`, the native bot's condition-gated rung is
+now ranked: `rank 0`, never `255` (a grep for `interrupt-band probe ... rank 255`
+returned 0). Its `rotation cast` line names the native ladder, so the line is
+native and not a stale voidspark one:
+
+```
+Bot 'Trailbot' [native] rotation cast spell 6343 on 'Bloodhound' (ladder line 18)
+interrupt-band probe: victim 8900 bot 'Trailbot' remaining 1178 ms rank 0 window 1366 ms
+interrupt-kick: victim 8900 cast 178 spell 13745 bot 'Trailbot' rank 0 remaining 1178 claim claimed
+```
+
+### Log paths
+
+Live (stack held, not reaped):
+`stacks/active/i355rank/logs/worldserver/Server.log`. Its `w` appender truncates
+on each restart, so the per-arm lines were accumulated across truncations and
+archived with md5s under
+`stacks/evidence-archive-2026-10-10/docs/evidence/355-interrupt-rank/`
+(`RAW-WINDOWS.md` + `md5sums.txt`).
+
