@@ -68,9 +68,19 @@ Short boots: see `## Restart boots` below.
 
 ## Restart boots
 
-Only one restart boot fit the 50-minute cap: boot 2 (pid 1657231, started `22:53:35Z`) came up
-with `RestartCount 0`, `journalctl -k | grep -i segfault | grep -c -e 1607654 -e 1657231` -> `0`,
-and was stopped for the hand-back after ~30 s. **Not done**: the >= 5 boots of >= 2 min each -
-the orchestrator (or a follow-up slice) must still run them.
+Boot 2 (pid 1657231) ran only ~30 s and does not count. Boots 3-7 were run by a follow-up pass (worldserver
+stop/start, db kept up, binary unchanged, `md5 1671dc95652700ee9f1889b917f922c1`). Segfault count is
+`journalctl -k --since <start> | grep -i segfault | grep -c <pid>`; uptime is start to the end sample.
+
+| boot | start (UTC) | host pid | bots online (+20 s / end) | uptime | RestartCount | segfaults |
+|---|---|---|---|---|---|---|
+| 3 | 22:57:49 | 1672996 | 23 / 23 | 187 s | 0 | 0 |
+| 4 | 23:01:01 | 1678362 | 23 / 23 | 153 s | 0 | 0 |
+| 5 | 23:03:38 | 1681916 | 23 / 23 | 154 s | 0 | 0 |
+| 6 | 23:06:16 | 1684809 | 23 / 23 | 154 s | 0 | 0 |
+| 7 | 23:08:54 | 1687426 | 23 / 23 | 153 s | 0 | 0 |
+
+The worldserver reaches "World initialized" about 12-20 s after start, so every boot ran >= 2 min after ready.
+Raw: `boots-3-7.log` (see `RAW-WINDOWS.md`).
 
 Raw windows: `RAW-WINDOWS.md` (the pid/RestartCount recorder sampled every 20 s).
