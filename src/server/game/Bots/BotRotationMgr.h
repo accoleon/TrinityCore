@@ -477,6 +477,16 @@ public:
     /// so the map stays bounded even when nothing asks about a victim again.
     void ReleaseStaleInterruptClaims();
 
+    /// Roadmap item 355: record that the holder's kick on the claimed cast was actually issued
+    /// (the cast was accepted), so a kick that did not stop the cast is released as `kick-missed`
+    /// after `BOT_INTERRUPT_CLAIM_MISS_GRACE_MS` and a backup may take over.
+    void MarkInterruptClaimKicked(Unit* victim);
+
+    /// Roadmap item 355 fault injection (`Bot.Debug.InterruptClaimMiss`): true the first time
+    /// this cast instance is seen by the injector, so exactly one holder simulates a missed kick
+    /// and a backup then really casts on the same cast instance.
+    bool InterruptInjectMiss(ObjectGuid castId, int64 remainingMs);
+
 private:
     BotRotationMgr() = default;
     ~BotRotationMgr() = default;
@@ -804,9 +814,15 @@ private:
         ObjectGuid Holder;
         std::string HolderName;
         uint32 ExpireMs = 0;
+        uint32 KickIssuedMs = 0;   // getMSTime() the accepted kick was issued (0 = not yet)
         std::set<ObjectGuid> SkipLogged;
     };
     std::map<ObjectGuid, InterruptClaim> _interruptClaims;   // by victim guid
+
+    // Roadmap item 355 fault injection: cast ids whose first claim already simulated a miss
+    // (`Bot.Debug.InterruptClaimMiss`), by cast id, value the injector's own expiry, so a later
+    // taker of the same cast instance really casts. Pruned with the claims.
+    std::map<ObjectGuid, uint32> _interruptInjected;
 
     /// Roadmap item 232 (the heal swap policy), per bot: the in-flight heal cast
     /// a swap was already spent on (`Spell::m_castId` - one cast instance is
