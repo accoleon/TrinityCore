@@ -525,3 +525,154 @@ Bot.Rotation.InterruptClaim = 1
 
 Bot.Debug.InterruptClaimMiss = 0
 ```
+
+---
+
+# 2026-10-10 after the follow-up: victim GUID counter + interrupt outcome (NORMAL arm, PASS)
+
+Code `fb2117eb18` on `slice/i355rank` (base `2b1e443609`), the follow-up the
+roadmap item's `2026-10-10 after the follow-up` note asks for. Two edits:
+
+* `BotRotationMgr.{h,cpp}`: `InterruptClaim` gained `VictimGuidCounter`, and every
+  `interrupt-kick` / `interrupt-claim-skip` / `interrupt-claim-release` /
+  `interrupt-claim-inject` line now prints `victim <entry>/<guidCounter>` instead
+  of the entry alone - two creatures of the same entry are now distinguishable.
+* `Spells/SpellEffects.cpp` (`Spell::EffectInterruptCast`): when the effect's
+  caster is a bot (`WorldSession::IsBotSession`), one line per application of the
+  interrupt effect names the branch the function actually took:
+  `interrupt-outcome: kicker '<name>' victim <entry>/<guidCounter> cast <castCounter> spell <enemySpellId> result interrupted|not-casting|not-interruptible`.
+  `interrupted` is the branch that locks the school and calls `InterruptSpell`;
+  `not-interruptible` is a live cast `CanBeInterrupted` refuses (or a state the
+  effect does not touch); `not-casting` is no current non-melee cast at all. The
+  enemy cast id is copied before the `InterruptSpell` call frees the `Spell`.
+
+## Config (slice `stacks/active/i355rank/configs/bots.d/bots.conf`)
+
+```
+Bot.Rotation.Debug = 1
+Bot.Rotation.InterruptClaim = 1
+Bot.Debug.InterruptClaimMiss = 0
+```
+
+Deployed banner (matches the tree's HEAD):
+
+```
+TrinityCore rev. fb2117eb1861 2026-10-10 00:09:38 -0700 (slice/i355rank branch) (Linux, x86_64, Release, Static)
+```
+
+## Setup (self-queue on BRD Upper City, LFG 276)
+
+The prior state had the party stranded in the Detention Block half of map 230
+(the LFG teleport is refused `Result: 6` when the bot already stands on the
+run's map), so the saved positions were moved back to the open world and the
+group rows cleared **with the worldserver stopped**:
+
+```sql
+UPDATE characters SET map=0, instance_id=0, position_x=-8949.95, position_y=-132.493,
+       position_z=83.5312, orientation=0
+ WHERE name IN ('Trailbot','Furybot','Levelbot','Everard','Hadrian');
+DELETE FROM group_member; DELETE FROM `groups`; DELETE FROM lfg_data; DELETE FROM bot_group_wedge;
+```
+
+Then the worldserver was started and the party self-queued; the LFG teleport to
+the Upper City drop point now succeeds (`Result: 0`, not the refused `6`):
+
+```
+Bot 'Trailbot' queued for dungeon 276 as Tank (roles 0x03, state queued).
+Bot 'Furybot' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Bot 'Levelbot' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Bot 'Everard' queued for dungeon 276 as Dps (roles 0x09, state queued).
+Bot 'Hadrian' queued for dungeon 276 as Healer (roles 0x05, state queued).
+Proposal 2 is complete (dungeon 276): 5 member(s) accepted, the group is made.
+Player Trailbot is being teleported in to map 230 (x: 926.904, y: -288.134, z: -49.9401) Result: 0
+Bot 'Hadrian' is in a dungeon run: group Party-0-000000000001, LFG dungeon 276, map 230, 5 member(s), puller 'Trailbot' (Bot.Dungeon.Goal.Enabled = 1)
+```
+
+## Measurement (NORMAL arm: InterruptClaimMiss=0, InterruptClaim=1)
+
+`Server.log`, driven run `Party-0-000000000001`. The party is the same voidspark
+warrior/warrior/warrior/mage/priest pool; ranks 0..4 all fired. Probe lines: 51,
+one per rank below, no `rank 255` line:
+
+```
+rank 0: n=2  window=1366 ms (352 jitter)
+rank 1: n=22 window=800 ms
+rank 2: n=7  window=550 ms
+rank 3: n=18 window=550 ms
+rank 4: n=2  window=550 ms
+```
+
+**Per-cast table** (key = victim guid counter + enemy cast counter). Exactly one
+`interrupt-kick` per kicked cast, every one `result interrupted`.
+
+| victim (entry/guid) | cast | enemy spell | kick (bot/rank/remaining) | outcome |
+|---|---|---|---|---|
+| 8898/50 | 52221 | 13952 | Furybot/r1/733 | interrupted |
+| 8898/50 | 166655 | 13952 | Furybot/r1/775 | interrupted |
+| 8900/52 | 176 | 13745 | Furybot/r1/678 | interrupted |
+| 8900/52 | 179 | 13745 | Furybot/r1/746 | interrupted |
+| 8900/52 | 180 | 13745 | Furybot/r1/637 | interrupted |
+| 8902/268 | 1701 | 9613 | Furybot/r1/795 | interrupted |
+| 8902/269 | 104564 | 9613 | Everard/r3/511 | interrupted |
+| 8902/269 | 185610 | 9613 | Everard/r3/477 | interrupted |
+| 9547/278 | 154512 | 20825 | Trailbot/r0/706 | interrupted |
+| 9547/278 | 266693 | 20825 | Everard/r3/529 | interrupted |
+| 8910/710 | 287385 | 15241 | Trailbot/r0/968 | interrupted |
+
+**PASS.** 11 kicks / 11 kicked casts / 0 casts with >1 kick; 0 outcomes other
+than `interrupted`. Two creatures of the same entry are now visibly distinct:
+`8900/52` appears three times with three *different* cast counters, and two
+different `9547` creatures (`/278`, `/436`) are separated by guid. Zero
+`interrupt-claim-skip` lines and 30 `interrupt-claim-release` lines (legitimate
+`expired`/`cast-failed` releases; one claim ends one line).
+
+The `>1 kick` question the prior NORMAL arm could not answer (same entry + same
+logged cast key) is resolved by the guid counter: with the creature identity plus
+the cast counter, no two kicks share a key, so the earlier `172 x3`/`171 x2`
+histogram is explained by key collision, not by a second kick on a live claim.
+
+### Verbatim lines, three casts
+
+Cast `8900/52 cast 176` (Furybot, rank 1):
+
+```
+interrupt-band probe: victim 8900 bot 'Furybot' remaining 678 ms rank 1 window 800 ms
+interrupt-outcome: kicker 'Furybot' victim 8900/52 cast 176 spell 13745 result interrupted
+interrupt-kick: victim 8900/52 cast 176 spell 13745 bot 'Furybot' rank 1 remaining 678 claim claimed
+interrupt-claim-release: victim 8900/52 cast 176 holder 'Furybot' reason expired
+```
+
+Cast `9547/278 cast 154512` (Trailbot, rank 0):
+
+```
+interrupt-band probe: victim 9547 bot 'Trailbot' remaining 706 ms rank 0 window 1366 ms
+interrupt-outcome: kicker 'Trailbot' victim 9547/278 cast 154512 spell 20825 result interrupted
+interrupt-kick: victim 9547/278 cast 154512 spell 20825 bot 'Trailbot' rank 0 remaining 706 claim claimed
+interrupt-claim-release: victim 9547/278 cast 154512 holder 'Trailbot' reason expired
+```
+
+Cast `8902/269 cast 185610` (Everard, rank 3):
+
+```
+interrupt-band probe: victim 8902 bot 'Everard' remaining 477 ms rank 3 window 550 ms
+interrupt-outcome: kicker 'Everard' victim 8902/269 cast 185610 spell 9613 result interrupted
+interrupt-kick: victim 8902/269 cast 185610 spell 9613 bot 'Everard' rank 3 remaining 477 claim claimed
+interrupt-claim-release: victim 8902/269 cast 185610 holder 'Everard' reason expired
+```
+
+### Log paths
+
+* live: `stacks/active/i355rank/logs/worldserver/Server.log`
+* archived raw window (md5 `5c433d452b09eb96929b8d34c18557d3`):
+  `stacks/evidence-archive-2026-10-10/docs/evidence/355-interrupt-rank/Server-NORMAL-arm-guid.log`
+
+### Caveat: console attaches and restarts
+
+This arm was measured with **no console attach** (only the slice's own
+self-queue); `RestartCount` stayed 0 across the whole window. In the earlier
+attempt to nudge the party with `.bots teleport`, the worldserver halted
+("Halting process...", exit 0) and its `w` appender truncated `Server.log`
+(RestartCount 2 -> 3), discarding the first burst of kicks. Reliable
+reproduction of this acceptance wants the position/group reset in SQL rather
+than console teleports, as above.
+
