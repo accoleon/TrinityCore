@@ -4550,6 +4550,7 @@ namespace
         Player* first = nullptr;
         Player* firstTank = nullptr;
         Player* firstHealer = nullptr;
+        std::string deadList;
         for (GroupReference const& reference : group->GetMembers())
         {
             Player* const member = reference.GetSource();
@@ -4559,6 +4560,7 @@ namespace
                 continue;
             if (mapId != 0 && member->GetMapId() != mapId)
                 continue;
+            deadList += member->GetName() + " ";
             if (!first)
                 first = member;
             if (!firstTank && sBotLfgMgr->IsPartyTank(member))
@@ -4571,8 +4573,8 @@ namespace
             return first;
         Player* const picked = firstTank ? firstTank : (firstHealer ? firstHealer : first);
         if (picked && sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false))
-            TC_LOG_INFO("bots", "Bot '{}' dead_member_priority picks '{}' (tank '{}', healer '{}', first '{}')", bot->GetName(), picked->GetName(),
-                firstTank ? firstTank->GetName() : "-", firstHealer ? firstHealer->GetName() : "-", first ? first->GetName() : "-");
+            TC_LOG_INFO("bots", "Bot '{}' dead_member_priority picks '{}' (tank '{}', healer '{}', first '{}', dead in reach: {})", bot->GetName(), picked->GetName(),
+                firstTank ? firstTank->GetName() : "-", firstHealer ? firstHealer->GetName() : "-", first ? first->GetName() : "-", deadList);
         return picked;
     }
 
