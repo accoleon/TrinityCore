@@ -446,7 +446,7 @@ void BotAI::UpdateAI(uint32 diff)
         // 324: while the open-world assist is armed it owns the assist state,
         // so this teardown must not clear the pick it just made - it would
         // re-log one pick per tick and never hold a fight.
-        if (!openWorldAssist)
+        if (!openWorldAssist && !_questAssistStartMs)
             StopPartyAssist();
 
         // Roadmap item 49: outside an instance this call is only the bot's own
@@ -1673,16 +1673,22 @@ void BotAI::UpdateQuestingAssist(bool enabled)
     if (_questAssistStartMs)
     {
         bool release = !enabled || !me->IsAlive() || sBotQuestMgr->RouteInTransit(me);
+        char const* reason = release ? "disabled, dead or the route is in transit" : "";
         bool capped = false;
         if (!release && now - _questAssistStartMs >= BOT_QUEST_ASSIST_CAP_MS)
         {
             release = true;
             capped = true;
+            reason = "60 s cap";
         }
         if (!release)
         {
             Player* const anchor = ResolveFollowTarget();
-            release = !anchor || !anchor->IsInCombat() || !UpdatePartyAssistOpenWorld();
+            // `false` also means "holding the swing" (wait-for-attack / threat ceiling): the enemy is
+            // still picked then, and the hold stays; only a dropped pick ends it.
+            release = !anchor || (!UpdatePartyAssistOpenWorld() && _assistTarget.IsEmpty());
+            if (release)
+                reason = "the followed player's fight ended (no victim, victim dead or out of reach)";
         }
 
         if (!release)
@@ -1694,6 +1700,7 @@ void BotAI::UpdateQuestingAssist(bool enabled)
             TC_LOG_INFO("bots", "Bot '{}' questing assist: the {} s cap expired on its victim, releasing the route and not re-taking it for that victim",
                 me->GetName(), BOT_QUEST_ASSIST_CAP_MS / 1000);
         }
+        TC_LOG_INFO("bots", "Bot '{}' questing assist ends after {} ms: {}", me->GetName(), now - _questAssistStartMs, reason);
         StopPartyAssist();
         sBotQuestMgr->ReleaseRoute(me, now);
         _questAssistStartMs = 0;
@@ -1709,7 +1716,7 @@ void BotAI::UpdateQuestingAssist(bool enabled)
         return;
 
     Player* const anchor = ResolveFollowTarget();
-    if (!anchor || !IsRealPlayer(anchor) || anchor->GetMap() != me->GetMap() || !anchor->IsInCombat())
+    if (!anchor || !IsRealPlayer(anchor) || anchor->GetMap() != me->GetMap())
         return;
 
     Unit* const wanted = anchor->GetVictim();
@@ -1734,7 +1741,7 @@ void BotAI::UpdateQuestingAssist(bool enabled)
 
     _questAssistStartMs = now ? now : 1;
     _questAssistVictim = wanted->GetGUID();
-    if (!UpdatePartyAssistOpenWorld())
+    if (!UpdatePartyAssistOpenWorld() && _assistTarget.IsEmpty())
     {
         StopPartyAssist();
         sBotQuestMgr->ReleaseRoute(me, now);

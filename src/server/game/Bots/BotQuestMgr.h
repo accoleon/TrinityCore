@@ -122,7 +122,7 @@ public:
     bool IsRouteHeld(Player* bot) const;
 
     /// True while the route holds a target of its own (a private `AttackTarget` that is
-    /// still alive, or a pack retreat / engage hold-off in progress): the assist must not
+    /// still alive, or a pack retreat in progress): the assist must not
     /// override it.
     bool HoldsRouteTarget(Player* bot) const;
 

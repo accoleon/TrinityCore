@@ -3442,7 +3442,9 @@ bool BotQuestMgr::HoldsRouteTarget(Player* bot) const
         return false;
 
     State const& state = itr->second;
-    if (state.RetreatActive || state.EngageHoldActive)
+    // A pack retreat is the route's own fight escape. The engage hold-off is only a walk to a
+    // less crowded spawn (no target is held yet), so the assist may yield it.
+    if (state.RetreatActive)
         return true;
 
     if (state.AttackTarget.IsEmpty())
