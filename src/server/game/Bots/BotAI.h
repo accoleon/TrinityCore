@@ -20,8 +20,10 @@
 
 #include "ObjectGuid.h"
 #include "PlayerAI.h"
+#include <memory>
 
 class Player;
+struct BotRotationState;
 
 /// PlayerAI-driven controller for a server-side bot.
 ///
@@ -48,10 +50,18 @@ class TC_GAME_API BotAI : public PlayerAI
 {
 public:
     explicit BotAI(Player* player);
+    ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
 
+    /// Roadmap item 438: this bot's rotation state (`BotRotationMgr`'s former per-bot maps).
+    /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see
+    /// `BotRotationState` for the one field a foreign path writes.
+    BotRotationState& RotationState() { return *_rotationState; }
+
 private:
+    std::unique_ptr<BotRotationState> _rotationState;
+
     void StartFollow(Unit* target);
     void StopFollow();
 
