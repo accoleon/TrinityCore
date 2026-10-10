@@ -1601,11 +1601,13 @@ std::vector<uint32> BotDungeonMgr::GetNavLinkMaps() const
 
 bool BotDungeonMgr::IsCrossing(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     return bot && _navHops.find(bot->GetGUID()) != _navHops.end();
 }
 
 bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason)
 {
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
@@ -1722,6 +1724,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
 bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden, Run const& run)
 {
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     std::map<ObjectGuid, NavHop>::iterator const it = _navHops.find(bot->GetGUID());
     if (it == _navHops.end())
         return false;
@@ -1784,6 +1787,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
 
 bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool movementOverridden)
 {
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     // Roadmap item 367, Phase 2b. A chase whose pathfinder returns NOPATH does
     // not fall back to a straight line the way a point move does - the chase
     // movement generator stops the owner where it stands - so an in-combat
@@ -4198,6 +4202,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 
 void BotDungeonMgr::ClearNavState(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     // Roadmap item 367: one place owns the per-bot nav state, so every path a bot
     // leaves its run by drops all of it. A hop left behind would keep
     // `IsCrossing()` true for good - `BotAI::UpdateInstanceParty` returns early on

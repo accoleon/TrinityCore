@@ -16,6 +16,7 @@
  */
 
 #include "BotGuideMgr.h"
+#include <mutex>
 #include "CharacterDatabase.h"
 #include "DB2Stores.h"
 #include "GridDefines.h"
@@ -464,6 +465,7 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
     if (!instanceMap)
         return nullptr;
 
+    std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
     auto cached = _dungeonRouteIndex.find(instanceMap);
     if (cached != _dungeonRouteIndex.end())
         return &_dungeonRoutes[cached->second];
@@ -531,6 +533,7 @@ void BotGuideMgr::ReloadLethalGuides()
     //
     // Rebuild, not merge: a row the operator closed (or deleted) between two reads
     // must disappear from the index, and the table is small (hundreds of rows).
+    std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
     _lethalGuides.clear();
 
     CharacterDatabasePreparedStatement* lethalStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_LETHAL_GUIDES);
@@ -696,6 +699,9 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     // One route per (key, faction): both factions' copies of a zone can share a
     // key, and each copy carries its own step order (see `FactionOf`).
     std::string const cacheKey = Trinity::StringFormat("{}\x1f{}", key, faction);
+
+    // Item 436: first loads arrive from several map-update threads at boot.
+    std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
 
     auto itr = _routeIndex.find(cacheKey);
     if (itr != _routeIndex.end())
@@ -1145,6 +1151,7 @@ bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 bo
 
 BotGuideDeathRecord const* BotGuideMgr::GuideDeathRecord(std::string const& key, uint8 race, uint8 botClass) const
 {
+    std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
     auto itr = _lethalGuides.find(key);
     if (itr == _lethalGuides.end())
         return nullptr;

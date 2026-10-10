@@ -23,6 +23,7 @@
 #include "Optional.h"
 #include <map>
 #include <memory>
+#include <mutex>
 #include <set>
 #include <string>
 #include <string_view>
@@ -605,6 +606,9 @@ private:
     /// set and maintained by MarkQuestProblemFixed; `HasOpenQuestProblem` is its
     /// reader (a closed defect must be attempted again, an open one skipped).
     std::set<std::string> _closedProblems;
+    /// Item 436: guards _botGoals/_botRoutes/_bagsEnsured/_resurrectAnswered/_botProblems/
+    /// _closedProblems, written from the map-update threads (bot AI ticks) and the login path.
+    mutable std::recursive_mutex _tablesMutex;
 };
 
 #define sBotMgr BotMgr::instance()
