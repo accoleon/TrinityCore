@@ -372,3 +372,156 @@ archived with md5s under
 `stacks/evidence-archive-2026-10-10/docs/evidence/355-interrupt-rank/`
 (`RAW-WINDOWS.md` + `md5sums.txt`).
 
+
+---
+
+## PART A — item 431: the observe console no longer halts the worldserver (2026-10-10)
+
+Slice `i355rank`, container `wow-i355rank-worldserver`, binary `5b3b492ff308+`
+(slice/i355rank). Three `tools/observe/observe i355rank console "<cmd>"` calls in
+a row; state read with `docker inspect` after each.
+
+| call | command | RestartCount | StartedAt | Server.log lines | own output | attach exit |
+|---|---|---|---|---|---|---|
+| 1 | `.server info` | 0 -> 0 | 05:10:08.220377021Z -> unchanged | 18789 -> 18943 | correct | detach |
+| 2 | `.bots list` | 0 -> 0 | unchanged | 18943 -> 19179 | correct, 5 online | detach |
+| 3 | `.server info` | 0 -> 0 | unchanged | 19179 -> 19257 | correct, uptime 2m29s | detach |
+
+Call 1's own output, verbatim:
+
+```
+TrinityCore rev. b449fad8e596 2026-10-09 22:06:32 -0700 (bots branch) (Linux, x86_64, Release, Static)
+Online players: 5 (max: 5)
+Active connections: 5 (max: 5) Queued connections: 0 (max: 0)
+Server uptime: 1 Minute 48 Seconds.
+Update time diff: 1.
+```
+
+Call 2's own output, verbatim:
+
+```
+Bot pool: active, 23 enabled of 35 rostered, 5 online, 0 loading (Bot.AutoLogin.Min = 5, Max = 5).
+Logged-in bots (5):
+| Trailbot       | Player-1-00000006        | 2#2          | questing   | protection   | Blueprint: Hundred-Fathom Lu | in world |
+| Furybot        | Player-1-00000007        | 2#3          | questing   | fury         | Legion Intro@159/159         | in world |
+| Levelbot       | Player-1-00000009        | 2#4          | questing   | fury         | Legion Intro@159/159         | in world |
+| Everard        | Player-1-0000000A        | 2#5          | questing   | frost        | Badlands (15-70)@166/233     | in world |
+| Hadrian        | Player-1-0000000B        | 2#6          | questing   | holy         | Vashj'ir (30-70)@314/874     | in world |
+```
+
+**Detach, not kill.** The attach client exits on its own. `read escape sequence`
+at the tail of each capture is `docker attach`'s own acknowledgement of the
+detach key (the string lives in `/usr/bin/docker`), not worldserver input: call 2
+and call 3 each returned their own command output, not an unknown-command error,
+and neither shows a stray `^]`/`0x1d`. A timed probe (same argv as `op_console`,
+`.server info`, then `0x1d`):
+
+```
+DETACH: attach exited on its own 0.015s after 0x1d, rc=1
+after probe: RestartCount=0 StartedAt=2026-10-10T05:10:08.220377021Z Status=running
+Server.log lines: 19257 -> 19287
+```
+
+## PART B — item 355: miss release + fault injection (2026-10-10)
+
+Code commit `53064c9b42` on `slice/i355rank` (base `5b3b492ff3`). Two edits in
+`src/server/game/Bots/BotRotationMgr.{h,cpp}`:
+
+* `BOT_INTERRUPT_CLAIM_MISS_GRACE_MS = 150`, next to
+  `BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS` (:159).
+* `InterruptClaim` gained `KickIssuedMs`; the accepted kick stamps it
+  (`MarkInterruptClaimKicked`, called from the `SPELL_CAST_OK` branch and from the
+  injector). In `InterruptCastIsClaimed`, when a *backup* asks and the kick was
+  issued `>= 150 ms` ago and the victim is still casting the same `castId`, the
+  claim is released `kick-missed` and the asker's own `interrupt-claim-skip` is
+  logged first.
+* `Bot.Debug.InterruptClaimMiss` (default 0): the first taker of a cast instance
+  claims it but does not cast, logging
+  `interrupt-claim-inject: ... simulated miss (no kick cast)`; a one-shot book
+  (`_interruptInjected`, pruned with the claims) makes a later taker really cast.
+
+### INJECT arm (InterruptClaimMiss=1, InterruptClaim=1) — PASS
+
+One cast, verbatim `Server.log` (no per-line timestamps; the bots appender format
+omits them — this window ran between the code restart and the NORMAL restart,
+`StartedAt 05:27:11Z`):
+
+```
+interrupt-claim-inject: victim 8900 cast 35944 spell 13745 bot 'Trailbot' rank 0 remaining 1289 simulated miss (no kick cast)
+interrupt-claim-skip: victim 8900 cast 35944 bot 'Furybot' holder 'Trailbot'
+interrupt-claim-release: victim 8900 cast 35944 holder 'Trailbot' reason kick-missed
+interrupt-claim-release: victim 8900 cast 35944 holder 'Furybot' reason cast-failed
+interrupt-kick: victim 8900 cast 35944 spell 13745 bot 'Trailbot' rank 0 remaining 489 claim claimed
+interrupt-claim-release: victim 8900 cast 35944 holder 'Trailbot' reason expired
+```
+
+That is claim (inject) -> skip (`Furybot`) -> release `kick-missed` -> a real
+backup kick on the **same cast key** `35944`. A second cast (`36801`) shows three
+skip lines (`Hadrian`, `Levelbot`) before its release. 13 inject lines, 5 skips,
+2 real kicks across the arm.
+
+### NORMAL arm (InterruptClaimMiss=0, InterruptClaim=1) — histogram
+
+`StartedAt 2026-10-10T05:27:11.227211874Z`, RestartCount 0. Raw log archived at
+`stacks/evidence-archive-2026-10-10/docs/evidence/355-interrupt-rank/Server-NORMAL-arm.log`.
+
+```
+total interrupt-kick lines: 6
+natural kick-missed releases: 0
+inject lines: 0
+skip lines: 0
+kicks per cast key:
+      3 172
+      2 171
+      1 516
+casts with >1 kick: 172 (3), 171 (2)
+```
+
+**NOT met: casts `172` and `171` carry >1 kick, and 0 `kick-missed` releases fired
+naturally.** The three cast-`172` lines are `rank 255` (not a driven run) with
+non-monotonic remaining (`1268`, `1390`, `1319` ms) and each claim is released
+`expired` (not `kick-missed`), so no bot asked while the claim was live and the
+`remaining + 500 ms` expiry, not the 150 ms grace, is what freed the cast for the
+next kicker. The `kick-missed` path itself is proven by the INJECT arm; the NORMAL
+run only produced the slower `expired` release. Whether `m_castId.GetCounter()`
+is a stable per-cast key for these channels is the open question — the same key
+appearing with three different remaining times is the reason the histogram is not
+a clean `0 casts > 1 kick`.
+
+### Proposed `configs/bots.d/bots.conf` comment blocks (root configs not mine)
+
+```
+#
+#    Bot.Rotation.InterruptClaim
+#        Description: The interrupt **kick claim** (roadmap item 355): when a bot
+#                     commits an interrupt to an enemy cast (a rung whose target is
+#                     `interruptible`/`kick`/`kick_target`, or whose condition uses
+#                     `interruptible_caster`), it claims that cast instance, and every
+#                     other bot's interrupt gate answers false for it - so a party never
+#                     wastes a second kick on one cast. The claim is released if the
+#                     kick fails to start (range, line of sight, silenced, dead), the
+#                     holder dies, the enemy's cast ends, or the kick was accepted and
+#                     the cast is still running after Bot.Rotation.InterruptClaim's
+#                     miss grace (150 ms) - the last is a kick that missed / was dodged
+#                     / resisted, and a backup may then take it. 0 restores the
+#                     unclaimed behaviour.
+#        Default:     1 - (Enabled)
+
+Bot.Rotation.InterruptClaim = 1
+
+#
+#    Bot.Debug.InterruptClaimMiss
+#        Description: Fault injection for the interrupt **kick claim** (roadmap item
+#                     355). When 1, the first bot to claim a given enemy cast instance
+#                     does NOT actually cast its interrupt - it logs
+#                     `interrupt-claim-inject: ... simulated miss (no kick cast)` - so
+#                     the skip and miss-release paths run: other bots log
+#                     `interrupt-claim-skip` while the claim is held, the claim is
+#                     released `interrupt-claim-release ... reason kick-missed` after
+#                     the grace, and a backup really casts on the same cast instance.
+#                     One shot per cast instance, so the run still ends with a real
+#                     kick. 0 is the shipped behaviour (no injection).
+#        Default:     0 - (Disabled)
+
+Bot.Debug.InterruptClaimMiss = 0
+```
