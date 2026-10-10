@@ -2964,6 +2964,7 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
     InterruptClaim& claim = _interruptClaims[victim->GetGUID()];
     claim.CastId = cast->m_castId;
     claim.VictimEntry = victim->GetEntry();
+    claim.VictimGuidCounter = victim->GetGUID().GetCounter();
     claim.SpellId = cast->m_spellInfo ? cast->m_spellInfo->Id : 0;
     claim.Holder = bot->GetGUID();
     claim.HolderName = bot->GetName();
@@ -3011,8 +3012,8 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
 
     auto release = [&](char const* reason)
     {
-        TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason {}",
-            claim.VictimEntry, claim.CastId.GetCounter(), claim.HolderName, reason);
+        TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason {}",
+            claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), claim.HolderName, reason);
         _interruptClaims.erase(itr);
     };
 
@@ -3035,8 +3036,8 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
         // This asker yields the stale claim exactly as it would a live one, so the skip is logged
         // (it is the asker's own `interrupt-claim-skip`) before the release that follows it.
         if (claim.SkipLogged.insert(asker->GetGUID()).second)
-            TC_LOG_INFO("bots", "interrupt-claim-skip: victim {} cast {} bot '{}' holder '{}'",
-                claim.VictimEntry, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+            TC_LOG_INFO("bots", "interrupt-claim-skip: victim {}/{} cast {} bot '{}' holder '{}'",
+                claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
         release("kick-missed");
         return false;
     }
@@ -3063,8 +3064,8 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
     // One line per (claim, bot): the predicate is evaluated every tick, and the interesting
     // fact is that this bot yielded, not how many ticks it kept yielding.
     if (claim.SkipLogged.insert(asker->GetGUID()).second)
-        TC_LOG_INFO("bots", "interrupt-claim-skip: victim {} cast {} bot '{}' holder '{}'",
-            claim.VictimEntry, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+        TC_LOG_INFO("bots", "interrupt-claim-skip: victim {}/{} cast {} bot '{}' holder '{}'",
+            claim.VictimEntry, claim.VictimGuidCounter, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
 
     return true;
 }
@@ -3078,8 +3079,8 @@ void BotRotationMgr::ReleaseInterruptClaim(Unit* victim, char const* reason)
     if (itr == _interruptClaims.end())
         return;
 
-    TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason {}",
-        itr->second.VictimEntry, itr->second.CastId.GetCounter(), itr->second.HolderName, reason);
+    TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason {}",
+        itr->second.VictimEntry, itr->second.VictimGuidCounter, itr->second.CastId.GetCounter(), itr->second.HolderName, reason);
     _interruptClaims.erase(itr);
 }
 
@@ -3093,8 +3094,8 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
             continue;
         }
 
-        TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason expired",
-            itr->second.VictimEntry, itr->second.CastId.GetCounter(), itr->second.HolderName);
+        TC_LOG_INFO("bots", "interrupt-claim-release: victim {}/{} cast {} holder '{}' reason expired",
+            itr->second.VictimEntry, itr->second.VictimGuidCounter, itr->second.CastId.GetCounter(), itr->second.HolderName);
         itr = _interruptClaims.erase(itr);
     }
 
@@ -5585,8 +5586,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             && sBotRotationMgr->InterruptInjectMiss(interruptCastId, interruptRemainingMs))
         {
             sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
-            TC_LOG_INFO("bots", "interrupt-claim-inject: victim {} cast {} spell {} bot '{}' rank {} remaining {} simulated miss (no kick cast)",
-                castTarget->GetEntry(), interruptCastId.GetCounter(), interruptSpellId,
+            TC_LOG_INFO("bots", "interrupt-claim-inject: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} simulated miss (no kick cast)",
+                castTarget->GetEntry(), castTarget->GetGUID().GetCounter(), interruptCastId.GetCounter(), interruptSpellId,
                 bot->GetName(), uint32(interruptRank), interruptRemainingMs);
             continue;
         }
@@ -5600,8 +5601,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // cast with the claim feature disabled.
             if (interruptCast)
             {
-                TC_LOG_INFO("bots", "interrupt-kick: victim {} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
-                    castTarget->GetEntry(), interruptCastId.GetCounter(), interruptSpellId,
+                TC_LOG_INFO("bots", "interrupt-kick: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
+                    castTarget->GetEntry(), castTarget->GetGUID().GetCounter(), interruptCastId.GetCounter(), interruptSpellId,
                     bot->GetName(), uint32(interruptRank), interruptRemainingMs,
                     interruptClaimEnabled ? "claimed" : "off");
                 // Roadmap item 355 (miss release): stamp the accepted kick so a cast still running

@@ -3050,6 +3050,18 @@ void Spell::EffectInterruptCast()
     if (!unitTarget || !unitTarget->IsAlive())
         return;
 
+    // Roadmap item 355: the acceptance has to prove that a bot's kick really stopped the
+    // enemy's cast, so every bot interrupt logs its outcome where the core applies the effect
+    // (the branch below). The caster of an interrupt spell is the kicker; `not-casting` and
+    // `not-interruptible` name the two ways the effect resolves without interrupting anything.
+    Player* botKicker = m_caster ? m_caster->ToPlayer() : nullptr;
+    if (botKicker && (!botKicker->GetSession() || !botKicker->GetSession()->IsBotSession()))
+        botKicker = nullptr;
+    bool sawCast = false;
+    bool interrupted = false;
+    ObjectGuid enemyCastId;
+    uint32 enemySpellId = 0;
+
     /// @todo not all spells that used this effect apply cooldown at school spells
     // also exist case: apply cooldown to interrupted cast only and to all spells
     // there is no CURRENT_AUTOREPEAT_SPELL spells that can be interrupted
@@ -3068,10 +3080,31 @@ void Spell::EffectInterruptCast()
                 unitTarget->GetSpellHistory()->LockSpellSchool(curSpellInfo->GetSchoolMask(), Milliseconds(duration));
                 std::ranges::find(m_UniqueTargetInfo, unitTarget->GetGUID(), &TargetInfo::TargetGUID)->ProcHitMask |= PROC_HIT_INTERRUPT;
                 SendSpellInterruptLog(unitTarget, curSpellInfo->Id);
+
+                // Record the instance *before* the InterruptSpell call frees it.
+                sawCast = true;
+                interrupted = true;
+                enemyCastId = spell->m_castId;
+                enemySpellId = curSpellInfo->Id;
+
                 unitTarget->InterruptSpell(CurrentSpellTypes(i), false, false, SPELL_FAILED_INTERRUPTED_COMBAT, SPELL_FAILED_DONT_REPORT, m_caster->GetGUID());
+            }
+            else if (!sawCast)
+            {
+                // Something is being cast, but this effect cannot stop it (a melee swing,
+                // an uninterruptible cast, a state the effect does not touch): name that cast.
+                sawCast = true;
+                enemyCastId = spell->m_castId;
+                enemySpellId = curSpellInfo ? curSpellInfo->Id : 0;
             }
         }
     }
+
+    if (botKicker)
+        TC_LOG_INFO("bots", "interrupt-outcome: kicker '{}' victim {}/{} cast {} spell {} result {}",
+            botKicker->GetName(), unitTarget->GetEntry(), unitTarget->GetGUID().GetCounter(),
+            enemyCastId.GetCounter(), enemySpellId,
+            interrupted ? "interrupted" : (sawCast ? "not-interruptible" : "not-casting"));
 }
 
 void Spell::EffectSummonObjectWild()

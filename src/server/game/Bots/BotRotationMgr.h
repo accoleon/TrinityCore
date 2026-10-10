@@ -810,6 +810,7 @@ private:
     {
         ObjectGuid CastId;
         uint32 VictimEntry = 0;
+        uint32 VictimGuidCounter = 0;   // the victim's guid counter (item 355: two same-entry creatures)
         uint32 SpellId = 0;
         ObjectGuid Holder;
         std::string HolderName;
