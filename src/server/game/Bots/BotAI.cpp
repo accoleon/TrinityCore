@@ -427,6 +427,10 @@ void BotAI::UpdateAI(uint32 diff)
     // `Bot.Spacing.Unstack`).
     bool const openWorldAssist = !inInstance && goal == BotGoal::Leveling
         && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld", false, true);
+    // Roadmap item 356: the Questing half is its own key; the route yields (a `BotQuestMgr` hold)
+    // for the length of the player's fight, so it never shares the Leveling path below.
+    bool const questingAssist = !inInstance && goal == BotGoal::Questing
+        && sConfigMgr->GetBoolDefault("Bot.Assist.OpenWorld.Questing", false, true);
     // In an instance the tank first claims an endangered party member's
     // attacker and taunts it. Rotation runs afterwards, so an ordinary damage
     // step cannot consume the global cooldown immediately before the taunt.
@@ -456,9 +460,12 @@ void BotAI::UpdateAI(uint32 diff)
     if (goal == BotGoal::Questing || inInstance)
     {
         if (goal == BotGoal::Questing)
+        {
+            UpdateQuestingAssist(questingAssist);
             // A no-op while the route is held (the manager returns before it can
             // move the bot, skip a step or write the cursor).
             sBotQuestMgr->UpdateBot(me, diff);
+        }
 
         if (inInstance)
         {
@@ -1656,6 +1663,84 @@ bool BotAI::UpdatePartyAssistOpenWorld()
     }
 
     return AssistEngageTarget(wanted, anchor);
+}
+
+void BotAI::UpdateQuestingAssist(bool enabled)
+{
+    static constexpr uint32 BOT_QUEST_ASSIST_CAP_MS = 60000;
+    uint32 const now = getMSTime();
+
+    if (_questAssistStartMs)
+    {
+        bool release = !enabled || !me->IsAlive() || sBotQuestMgr->RouteInTransit(me);
+        bool capped = false;
+        if (!release && now - _questAssistStartMs >= BOT_QUEST_ASSIST_CAP_MS)
+        {
+            release = true;
+            capped = true;
+        }
+        if (!release)
+        {
+            Player* const anchor = ResolveFollowTarget();
+            release = !anchor || !anchor->IsInCombat() || !UpdatePartyAssistOpenWorld();
+        }
+
+        if (!release)
+            return;
+
+        if (capped)
+        {
+            _questAssistCapped = _questAssistVictim;
+            TC_LOG_INFO("bots", "Bot '{}' questing assist: the {} s cap expired on its victim, releasing the route and not re-taking it for that victim",
+                me->GetName(), BOT_QUEST_ASSIST_CAP_MS / 1000);
+        }
+        StopPartyAssist();
+        sBotQuestMgr->ReleaseRoute(me, now);
+        _questAssistStartMs = 0;
+        _questAssistVictim.Clear();
+        return;
+    }
+
+    if (!enabled || !me->IsAlive())
+        return;
+
+    Group* const group = me->GetGroup();
+    if (!group || !HasPartyMate())
+        return;
+
+    Player* const anchor = ResolveFollowTarget();
+    if (!anchor || !IsRealPlayer(anchor) || anchor->GetMap() != me->GetMap() || !anchor->IsInCombat())
+        return;
+
+    Unit* const wanted = anchor->GetVictim();
+    if (!wanted)
+    {
+        // The fight is over: the next victim is a new fight, so the cap memory ends with it.
+        _questAssistCapped.Clear();
+        return;
+    }
+    if (!IsAssistTargetInReach(wanted) || wanted->GetGUID() == _questAssistCapped)
+        return;
+
+    // The carve-out: the route's own target (or a retreat / hold-off), a trip in transit, a
+    // cast in flight, or any fight of its own other than the one being helped is never overridden.
+    if (sBotQuestMgr->HoldsRouteTarget(me) || sBotQuestMgr->RouteInTransit(me)
+        || me->HasUnitState(UNIT_STATE_CASTING) || (me->GetVictim() && me->GetVictim() != wanted))
+        return;
+
+    sBotQuestMgr->HoldRoute(me, now);
+    if (!sBotQuestMgr->IsRouteHeld(me))
+        return;     // no route state yet: nothing to yield
+
+    _questAssistStartMs = now ? now : 1;
+    _questAssistVictim = wanted->GetGUID();
+    if (!UpdatePartyAssistOpenWorld())
+    {
+        StopPartyAssist();
+        sBotQuestMgr->ReleaseRoute(me, now);
+        _questAssistStartMs = 0;
+        _questAssistVictim.Clear();
+    }
 }
 
 BotAI::CombatPosture BotAI::ResolveCombatPosture()

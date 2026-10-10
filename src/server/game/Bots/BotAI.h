@@ -122,6 +122,13 @@ private:
     ///         follow then, because the chase owns the movement generator.
     bool UpdatePartyAssistOpenWorld();
 
+    /// Roadmap item 356: the Questing half. Takes the `BotQuestMgr` route hold when the followed
+    /// real player fights a victim (and the route holds no target of its own, and no travel plan
+    /// is in transit), runs the open-world assist while held, and releases the hold when the
+    /// fight ends or after `BOT_QUEST_ASSIST_CAP_MS` (a capped victim is not re-taken).
+    /// \a enabled = `Bot.Assist.OpenWorld.Questing`; false releases a hold in flight.
+    void UpdateQuestingAssist(bool enabled);
+
     /// The engage the in-instance and the open-world assists share: apply the
     /// threat ceiling (`AssistHoldsForThreat`), dismount if mounted, start the
     /// attack and put the bot into combat with the enemy, face it, and take the
@@ -356,6 +363,11 @@ private:
     /// The enemy the in-instance assist is fighting. A tank may change it only
     /// to peel an attacker off another party member (healer first).
     ObjectGuid _assistTarget;
+    /// Roadmap item 356: when the Questing route hold was taken (0 = none), the victim it was
+    /// taken for, and the victim whose 60 s cap expired (never re-held for that one).
+    uint32 _questAssistStartMs = 0;
+    ObjectGuid _questAssistVictim;
+    ObjectGuid _questAssistCapped;
     /// When `_assistTarget` was picked (`Bot.Assist.WaitForAttack` is measured
     /// from here, not from the mob's or the party's combat state, so the count
     /// starts when this follower actually joined the fight).

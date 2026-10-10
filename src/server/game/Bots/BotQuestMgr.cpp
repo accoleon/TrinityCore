@@ -3375,6 +3375,96 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             bot->GetName(), route->Key, uint32(route->Steps.size()));
 }
 
+void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
+{
+    if (!bot)
+        return;
+
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end() || itr->second.AssistHoldMs)
+        return;
+
+    State& state = itr->second;
+    state.AssistHoldMs = now ? now : 1;
+    TC_LOG_INFO("bots", "Bot '{}' hold: guide route '{}' held for the party assist at step {}/{} (budget clock {} ms started, travel charged {} ms, interact charged {} ms; no move, no skip, no cursor write)",
+        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
+        state.Route ? uint32(state.Route->Steps.size()) : 0,
+        state.BudgetStartedMs ? now - state.BudgetStartedMs : 0, state.TravelChargedMs, state.InteractChargedMs);
+}
+
+void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
+{
+    if (!bot)
+        return;
+
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end() || !itr->second.AssistHoldMs)
+        return;
+
+    State& state = itr->second;
+    uint32 const held = now - state.AssistHoldMs;
+    state.AssistHoldMs = 0;
+
+    // Not charged: every wall-clock start the step's budgets and sub-plans measure from moves
+    // forward by the held interval.
+    if (state.BudgetStartedMs)
+        state.BudgetStartedMs += held;
+    if (state.TravelPlanStartedMs)
+        state.TravelPlanStartedMs += held;
+    if (state.RetreatStartMs)
+        state.RetreatStartMs += held;
+    if (state.EngageHoldStartMs)
+        state.EngageHoldStartMs += held;
+
+    // The walk the assist's chase replaced is re-issued by the step's own MoveTo on the next tick.
+    state.LastRunMs = 0;
+
+    TC_LOG_INFO("bots", "Bot '{}' release: guide route '{}' resumes at step {}/{} after {} ms held (budget clock {} ms started, travel charged {} ms, interact charged {} ms; the held interval is not charged)",
+        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
+        state.Route ? uint32(state.Route->Steps.size()) : 0, held,
+        state.BudgetStartedMs ? now - state.BudgetStartedMs : 0, state.TravelChargedMs, state.InteractChargedMs);
+}
+
+bool BotQuestMgr::IsRouteHeld(Player* bot) const
+{
+    if (!bot)
+        return false;
+    auto itr = _states.find(bot->GetGUID());
+    return itr != _states.end() && itr->second.AssistHoldMs;
+}
+
+bool BotQuestMgr::HoldsRouteTarget(Player* bot) const
+{
+    if (!bot)
+        return false;
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end())
+        return false;
+
+    State const& state = itr->second;
+    if (state.RetreatActive || state.EngageHoldActive)
+        return true;
+
+    if (state.AttackTarget.IsEmpty())
+        return false;
+
+    Unit* const target = ObjectAccessor::GetUnit(*bot, state.AttackTarget);
+    return target && target->IsAlive();
+}
+
+bool BotQuestMgr::RouteInTransit(Player* bot) const
+{
+    if (!bot)
+        return false;
+    if (bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->IsBeingTeleported())
+        return true;
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end())
+        return false;
+    State const& state = itr->second;
+    return state.TravelPlan != 0 || state.RouteTravelActive || state.TransitBoarded || state.TaxiBoarded;
+}
+
 bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
 {
     if (!bot)
@@ -3472,6 +3562,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     State& state = _states[bot->GetGUID()];
 
     if (!bot->IsAlive())
+        return;
+
+    // Roadmap item 356: the party assist holds the route - no move, no skip, no cursor write.
+    if (state.AssistHoldMs)
         return;
 
     EnsureStarted(bot, state, now);
