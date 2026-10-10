@@ -5493,6 +5493,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // CastSpell call, and with it the instance the claim and the kick line are keyed on.
         bool const interruptAction = RuleIsInterruptAction(rule);
         Spell* interruptCast = nullptr;
+        ObjectGuid interruptCastId;
+        uint32 interruptSpellId = 0;
         int64 interruptRemainingMs = 0;
         uint8 interruptRank = BOT_INTERRUPT_NO_RANK;
         if (interruptAction && castTarget && castTarget != bot)
@@ -5500,6 +5502,13 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             bool scheduled = false;
             int64 const window = InterruptWindowMs(bot, interruptRank, scheduled);
             interruptCast = FindInterruptibleCast(castTarget, bot, window, interruptRemainingMs);
+            if (interruptCast)
+            {
+                // An instant kick frees the victim's `Spell` inside the CastSpell call, so the
+                // instance must be recorded before that call, not read after it.
+                interruptCastId = interruptCast->m_castId;
+                interruptSpellId = interruptCast->m_spellInfo ? interruptCast->m_spellInfo->Id : 0;
+            }
         }
 
         // Take the claim here, immediately before the cast is issued - never on a mere predicate
@@ -5517,8 +5526,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // cast with the claim feature disabled.
             if (interruptCast)
                 TC_LOG_INFO("bots", "interrupt-kick: victim {} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
-                    castTarget->GetEntry(), interruptCast->m_castId.GetCounter(),
-                    interruptCast->m_spellInfo ? interruptCast->m_spellInfo->Id : 0,
+                    castTarget->GetEntry(), interruptCastId.GetCounter(), interruptSpellId,
                     bot->GetName(), uint32(interruptRank), interruptRemainingMs,
                     interruptClaimEnabled ? "claimed" : "off");
 
