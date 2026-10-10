@@ -153,6 +153,11 @@ namespace
     // on a cast that is already over.
     constexpr uint32 BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS = 500;
 
+    // Roadmap item 355 (miss release): how long after an accepted kick the claimed enemy cast is
+    // given to stop before the kick is judged to have missed / been dodged / resisted. Past this a
+    // still-running cast releases the claim so a backup can interrupt it.
+    constexpr uint32 BOT_INTERRUPT_CLAIM_MISS_GRACE_MS = 150;
+
     // Roadmap item 323, part 3: the name of the core's own cast result a refusal carries, so a
     // refusal line reads as the core's reason rather than a bare number. Covers the results a
     // rotation cast actually hits; anything else prints numerically, which is still the core's
@@ -2967,6 +2972,32 @@ void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, 
     claim.SkipLogged.clear();
 }
 
+void BotRotationMgr::MarkInterruptClaimKicked(Unit* victim)
+{
+    if (!victim)
+        return;
+
+    auto itr = _interruptClaims.find(victim->GetGUID());
+    if (itr == _interruptClaims.end())
+        return;
+
+    itr->second.KickIssuedMs = getMSTime();
+}
+
+bool BotRotationMgr::InterruptInjectMiss(ObjectGuid castId, int64 remainingMs)
+{
+    if (castId.IsEmpty())
+        return false;
+
+    // One shot per cast instance: the first taker simulates the miss, a later taker really casts.
+    if (_interruptInjected.find(castId) != _interruptInjected.end())
+        return false;
+
+    _interruptInjected[castId] = getMSTime() + uint32(std::max<int64>(0, remainingMs))
+        + BOT_INTERRUPT_CLAIM_EXPIRY_MARGIN_MS;
+    return true;
+}
+
 bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* asker)
 {
     if (!victim || !cast || !asker || !asker->ToPlayer())
@@ -2990,6 +3021,23 @@ bool BotRotationMgr::InterruptCastIsClaimed(Unit* victim, Spell* cast, Unit* ask
     if (claim.CastId != cast->m_castId)
     {
         release("cast-ended");
+        return false;
+    }
+
+    // Roadmap item 355 (miss release): the holder's accepted kick has not stopped the cast after
+    // the grace - the kick missed / was dodged / resisted. Free the claim so a backup can take it;
+    // the holder is excluded (it must not immediately re-kick the cast it just spent, and it is
+    // answered below as the current holder). The cast is still the claim's instance (checked above).
+    if (claim.KickIssuedMs != 0
+        && GetMSTimeDiffToNow(claim.KickIssuedMs) >= BOT_INTERRUPT_CLAIM_MISS_GRACE_MS
+        && claim.Holder != asker->GetGUID())
+    {
+        // This asker yields the stale claim exactly as it would a live one, so the skip is logged
+        // (it is the asker's own `interrupt-claim-skip`) before the release that follows it.
+        if (claim.SkipLogged.insert(asker->GetGUID()).second)
+            TC_LOG_INFO("bots", "interrupt-claim-skip: victim {} cast {} bot '{}' holder '{}'",
+                claim.VictimEntry, claim.CastId.GetCounter(), asker->GetName(), claim.HolderName);
+        release("kick-missed");
         return false;
     }
 
@@ -3048,6 +3096,17 @@ void BotRotationMgr::ReleaseStaleInterruptClaims()
         TC_LOG_INFO("bots", "interrupt-claim-release: victim {} cast {} holder '{}' reason expired",
             itr->second.VictimEntry, itr->second.CastId.GetCounter(), itr->second.HolderName);
         itr = _interruptClaims.erase(itr);
+    }
+
+    // The fault injector's one-shot book is bounded the same way (roadmap item 355).
+    for (auto itr = _interruptInjected.begin(); itr != _interruptInjected.end();)
+    {
+        if (GetMSTimeDiffToNow(itr->second) >= 0x7FFFFFFFu)   // still in the future
+        {
+            ++itr;
+            continue;
+        }
+        itr = _interruptInjected.erase(itr);
     }
 }
 
@@ -5517,6 +5576,21 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (interruptCast && interruptClaimEnabled)
             sBotRotationMgr->ClaimInterruptCast(bot, castTarget, interruptCast, interruptRemainingMs);
 
+        // Roadmap item 355 fault injection (`Bot.Debug.InterruptClaimMiss`): the first taker of a
+        // cast claims it but does not cast, simulating a kick that was accepted and then missed.
+        // Other bots then log `interrupt-claim-skip`, the claim is freed as `kick-missed` after the
+        // grace, and a backup really casts on the same cast instance.
+        if (interruptCast && interruptClaimEnabled
+            && sConfigMgr->GetBoolDefault("Bot.Debug.InterruptClaimMiss", false)
+            && sBotRotationMgr->InterruptInjectMiss(interruptCastId, interruptRemainingMs))
+        {
+            sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
+            TC_LOG_INFO("bots", "interrupt-claim-inject: victim {} cast {} spell {} bot '{}' rank {} remaining {} simulated miss (no kick cast)",
+                castTarget->GetEntry(), interruptCastId.GetCounter(), interruptSpellId,
+                bot->GetName(), uint32(interruptRank), interruptRemainingMs);
+            continue;
+        }
+
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
         if (result == SPELL_CAST_OK)
         {
@@ -5525,10 +5599,15 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // count kicks per cast. `claim claimed` is a kick this bot claimed; `off` is a kick
             // cast with the claim feature disabled.
             if (interruptCast)
+            {
                 TC_LOG_INFO("bots", "interrupt-kick: victim {} cast {} spell {} bot '{}' rank {} remaining {} claim {}",
                     castTarget->GetEntry(), interruptCastId.GetCounter(), interruptSpellId,
                     bot->GetName(), uint32(interruptRank), interruptRemainingMs,
                     interruptClaimEnabled ? "claimed" : "off");
+                // Roadmap item 355 (miss release): stamp the accepted kick so a cast still running
+                // after the grace is released as `kick-missed` and a backup can take over.
+                sBotRotationMgr->MarkInterruptClaimKicked(castTarget);
+            }
 
             // The party heal gets its own line, once per decision change (roadmap item 96): who
             // healed whom is what a human in the dungeon looks for in the log, and the ladder's
