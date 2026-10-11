@@ -18,6 +18,8 @@
 #include "BotArchaeologyMgr.h"
 #include "ArchaeologyMgr.h"
 #include "BotLootMgr.h"
+#include "BotQuestMgr.h"
+#include "BotTravelMgr.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
 #include "Log.h"
@@ -29,6 +31,7 @@
 #include "Timer.h"
 #include <cmath>
 #include <limits>
+#include <set>
 #include <mutex>
 #include <unordered_map>
 
@@ -36,6 +39,7 @@ namespace
 {
     constexpr uint32 TICK_MS = 1000;
     constexpr uint32 CAST_WAIT_MS = 2500;
+    constexpr uint32 TRAVEL_RETRY_MS = 120000;
     // Survey's reveal radius is 8 yd; the loot gate is the find GameObject's own interaction range.
     constexpr float FIND_LOOT_RANGE = 3.0f;
     // How far one re-survey step walks toward the hidden find.
@@ -117,6 +121,63 @@ bool BotArchaeologyMgr::TrySolve(Player* bot)
     return false;
 }
 
+// Item 441(a): the bot's current map has no active site with finds left. Pick the cheapest own site
+// on another map that the travel estimator can reach (one candidate per map: the first with finds
+// left), priced by BotTravelMgr::EstimateTravelTime (portal / transit / taxi / teleport seconds).
+bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
+{
+    std::set<uint32> maps;
+    for (ResearchSiteEntry const* site : sResearchSiteStore)
+        if (site && site->MapID >= 0 && uint32(site->MapID) != bot->GetMapId())
+            maps.insert(uint32(site->MapID));
+
+    float bestSeconds = std::numeric_limits<float>::max();
+    uint32 bestSite = 0, bestMap = 0;
+    float bestX = 0.0f, bestY = 0.0f;
+    for (uint32 mapId : maps)
+    {
+        for (auto const& [siteId, progress] : bot->GetActiveResearchSitesOnMap(mapId))
+        {
+            ArchaeologyDigSiteInfo const* info = sArchaeologyMgr->GetDigSiteInfo(siteId);
+            float x, y;
+            if (!info || progress >= info->FindCount || !SitePoint(bot, siteId, x, y))
+                continue;
+
+            BotTravelEstimate const est = sBotTravelMgr->EstimateTravelTime(bot, WorldLocation(mapId, x, y, 0.0f), /*walkAllowed*/ false);
+            if (sBotTravelMgr->PickTravelMode(est) == BotTravelMode::None)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} on map {} is unreachable ({})",
+                    bot->GetName(), siteId, mapId, est.Describe());
+                break;
+            }
+            float seconds = std::numeric_limits<float>::max();
+            for (BotTravelModeEstimate const* m : { &est.Taxi, &est.Portal, &est.Teleport, &est.Transit })
+                if (m->IsReady())
+                    seconds = std::min(seconds, m->Seconds);
+            if (seconds < bestSeconds)
+            {
+                bestSeconds = seconds;
+                bestSite = siteId;
+                bestMap = mapId;
+                bestX = x;
+                bestY = y;
+            }
+            break;      // one candidate per map
+        }
+    }
+
+    if (!bestSite)
+        return false;
+
+    state.TravelMap = bestMap;
+    state.TravelSite = bestSite;
+    state.TravelX = bestX;
+    state.TravelY = bestY;
+    TC_LOG_INFO("bots", "Bot '{}' archaeology: no site on map {}; choosing own site {} on map {} ({:.0f},{:.0f}), estimated {:.0f} s",
+        bot->GetName(), bot->GetMapId(), bestSite, bestMap, bestX, bestY, bestSeconds);
+    return true;
+}
+
 void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 diff)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->HasSkill(SKILL_ARCHAEOLOGY))
@@ -180,6 +241,29 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         Gate("in combat");
         return;
     }
+    // Item 441(a): a cross-map trip owns the bot until it lands; BotQuestMgr's travel plan drives the
+    // portal / boat / flight, this tick only keeps out of its way (and must run during a flight).
+    if (state.TravelMap)
+    {
+        switch (sBotQuestMgr->TravelToMap(bot, WorldLocation(state.TravelMap, state.TravelX, state.TravelY, 0.0f)))
+        {
+            case BotQuestMgr::CrossMapTravel::Travelling:
+                Gate("cross-map travel in progress");
+                return;
+            case BotQuestMgr::CrossMapTravel::Failed:
+                TC_LOG_INFO("bots", "Bot '{}' archaeology: cross-map travel to map {} (site {}) failed; retrying in {} s",
+                    bot->GetName(), state.TravelMap, state.TravelSite, TRAVEL_RETRY_MS / 1000);
+                state.TravelMap = 0;
+                state.TravelFailMs = now ? now : 1;
+                return;
+            case BotQuestMgr::CrossMapTravel::Arrived:
+                TC_LOG_INFO("bots", "Bot '{}' archaeology: arrived on map {} for site {}; resuming the dig loop",
+                    bot->GetName(), state.TravelMap, state.TravelSite);
+                state.TravelMap = 0;
+                break;
+        }
+    }
+
     // A mounted bot used to be gated here forever: the travel layer mounts it on the way to a site
     // and nothing dismounted it, so the tick (and with it the loot / survey) never ran again.
     // Mounted ticks now run (a mounted walk is fine); the loot and survey steps dismount first.
@@ -258,10 +342,12 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
 
     if (!bestSite)
     {
+        if ((!state.TravelFailMs || now - state.TravelFailMs > TRAVEL_RETRY_MS) && ChooseCrossMapSite(bot, state))
+            return;     // the next tick starts the trip
         if (!state.NoSiteLogMs || now - state.NoSiteLogMs > 60000)
         {
             state.NoSiteLogMs = now ? now : 1;
-            TC_LOG_INFO("bots", "Bot '{}' archaeology: no active dig site with finds left on map {} (cross-map travel to a site on another continent is not built)",
+            TC_LOG_INFO("bots", "Bot '{}' archaeology: no active dig site with finds left on map {}",
                 bot->GetName(), bot->GetMapId());
         }
         return;

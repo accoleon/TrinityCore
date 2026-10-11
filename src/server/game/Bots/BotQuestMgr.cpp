@@ -3467,6 +3467,109 @@ bool BotQuestMgr::RouteInTransit(Player* bot) const
     return state.TravelPlan != 0 || state.RouteTravelActive || state.TransitBoarded || state.TaxiBoarded;
 }
 
+BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation const& dest)
+{
+    State& state = StateFor(bot->GetGUID());
+    uint32 const now = getMSTime();
+
+    if (bot->GetMapId() == dest.GetMapId())
+    {
+        if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
+            return CrossMapTravel::Travelling;
+        if (state.CrossMapActive)
+        {
+            if (state.TravelPlan && state.TravelPlanForRoute)
+                ClearTravelPlan(state);
+            state.CrossMapActive = false;
+            state.CrossMapFailures = 0;
+            TC_LOG_INFO("bots", "Bot '{}' cross-map travel: arrived on map {}", bot->GetName(), dest.GetMapId());
+        }
+        return CrossMapTravel::Arrived;
+    }
+
+    state.CrossMapActive = true;
+    if (bot->IsBeingTeleported())
+        return CrossMapTravel::Travelling;
+
+    if (state.TravelPlan)
+    {
+        if (UpdateTravelPlan(bot, state))
+            return CrossMapTravel::Travelling;
+        // The plan ended. A leg that changed the bot's map is progress (a multi-hop route); one
+        // that did not is a failure, bounded like the route travel.
+        if (bot->GetMapId() == state.CrossMapLegMap && ++state.CrossMapFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' cross-map travel to map {} failed {} time(s) from map {}; no travel mode completes it",
+                bot->GetName(), dest.GetMapId(), state.CrossMapFailures, bot->GetMapId());
+            state.CrossMapActive = false;
+            state.CrossMapFailures = 0;
+            return CrossMapTravel::Failed;
+        }
+    }
+
+    BotTravelEstimate const estimate = sBotTravelMgr->EstimateTravelTime(bot, dest, /*walkAllowed*/ false);
+    BotTravelMode const mode = sBotTravelMgr->PickTravelMode(estimate);
+    if (mode != BotTravelMode::Taxi && mode != BotTravelMode::Portal && mode != BotTravelMode::Transit)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' cross-map travel to map {} from map {}: no travel mode crosses ({})",
+            bot->GetName(), dest.GetMapId(), bot->GetMapId(), estimate.Describe());
+        state.CrossMapActive = false;
+        return CrossMapTravel::Failed;
+    }
+
+    state.TravelPlan = uint8(mode);
+    state.TravelPlanStartedMs = now;
+    state.TravelPlanForRoute = true;
+    state.HasMoveTarget = false;
+    state.CrossMapLegMap = bot->GetMapId();
+    if (mode == BotTravelMode::Taxi)
+    {
+        state.TaxiSourceNode = estimate.TaxiSourceNode;
+        state.TaxiDestNode = estimate.TaxiDestNode;
+        state.TaxiBoarded = false;
+        TC_LOG_INFO("bots", "Bot '{}' cross-map travel to map {} by taxi: {} s ({})", bot->GetName(),
+            dest.GetMapId(), uint32(estimate.Taxi.Seconds + 0.5f), estimate.Taxi.Note);
+    }
+    else if (mode == BotTravelMode::Portal)
+    {
+        state.PortalEntry = estimate.PortalEntry;
+        state.PortalMap = estimate.PortalSourceMap;
+        state.PlanActionDone = false;
+        TC_LOG_INFO("bots", "Bot '{}' cross-map travel to map {} by portal: {} s ({})", bot->GetName(),
+            dest.GetMapId(), uint32(estimate.Portal.Seconds + 0.5f), estimate.Portal.Note);
+    }
+    else
+    {
+        state.TransitGuid = estimate.TransitSpawnId;
+        state.TransitBoardStop = estimate.TransitSourceStop;
+        state.TransitLandStop = estimate.TransitDestStop;
+        state.TransitBoarded = false;
+        state.TransitLeftDock = false;
+        TC_LOG_INFO("bots", "Bot '{}' cross-map travel to map {} by transit: {} s ({})", bot->GetName(),
+            dest.GetMapId(), uint32(estimate.Transit.Seconds + 0.5f), estimate.Transit.Note);
+    }
+    return CrossMapTravel::Travelling;
+}
+
+bool BotQuestMgr::IsCrossMapTravelling(Player* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && stp->CrossMapActive;
+}
+
+void BotQuestMgr::CancelCrossMapTravel(Player* bot)
+{
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp || !stp->CrossMapActive)
+        return;
+    if (stp->TravelPlanForRoute)
+        ClearTravelPlan(*stp);
+    stp->CrossMapActive = false;
+    stp->CrossMapFailures = 0;
+}
+
 bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
 {
     if (!bot)
