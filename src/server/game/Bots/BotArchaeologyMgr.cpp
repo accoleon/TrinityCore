@@ -79,8 +79,18 @@ BotArchaeologyMgr* BotArchaeologyMgr::instance()
 
 void BotArchaeologyMgr::StopBot(ObjectGuid guid)
 {
+    bool erased;
+    {
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        erased = _states.erase(guid) != 0;
+    }
+    TC_LOG_INFO("bots", "Bot {} archaeology: StopBot, State entry {}", guid.ToString(), erased ? "erased" : "was not present");
+}
+
+bool BotArchaeologyMgr::HasState(ObjectGuid guid)
+{
     std::lock_guard<std::mutex> lock(_stateMutex);
-    _states.erase(guid);
+    return _states.find(guid) != _states.end();
 }
 
 bool BotArchaeologyMgr::TrySolve(Player* bot)
@@ -123,8 +133,16 @@ void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 diff)
     }
     UpdateBotImpl(bot, diff, state);
     {
+        // Item 441(e): StopBot may have erased the entry while the body ran; storing
+        // unconditionally would re-insert a stale State for a bot that was stopped. Write back
+        // only if the entry still exists (it was created by the read above, so a missing one
+        // means StopBot ran in between).
         std::lock_guard<std::mutex> lock(_stateMutex);
-        _states[guid] = state;
+        auto itr = _states.find(guid);
+        if (itr != _states.end())
+            itr->second = state;
+        else
+            TC_LOG_DEBUG("bots", "Bot '{}' archaeology: stopped during a tick, State not written back", bot->GetName());
     }
 }
 
@@ -135,8 +153,49 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         return;
     state.NextTickMs = now + TICK_MS;
 
-    if (bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsMounted() || bot->IsInFlight())
+    // Item 441(d): every silent early return below goes through Gate(), which logs the reason
+    // (throttled to once per 30 s per bot) - the 441c run lost Furybot's tick output after find #1
+    // with nothing in the log to say which gate swallowed it.
+    auto Gate = [&](char const* reason)
+    {
+        if (!state.GateLogMs || now - state.GateLogMs > 30000)
+        {
+            state.GateLogMs = now ? now : 1;
+            TC_LOG_INFO("bots", "Bot '{}' archaeology: tick gated: {} (pos {:.0f},{:.0f}, static ticks {})",
+                bot->GetName(), reason, bot->GetPositionX(), bot->GetPositionY(), state.StaticTicks);
+        }
+    };
+
+    // Stuck detector: a walk (or a motion generator) that ends the tick with the bot where it was a
+    // tick ago, repeatedly, is dropped so the next tick re-plans instead of waiting on it forever.
+    if (bot->GetExactDist2d(state.LastX, state.LastY) < 0.5f)
+        ++state.StaticTicks;
+    else
+        state.StaticTicks = 0;
+    state.LastX = bot->GetPositionX();
+    state.LastY = bot->GetPositionY();
+
+    if (bot->IsInCombat())
+    {
+        Gate("in combat");
         return;
+    }
+    // A mounted bot used to be gated here forever: the travel layer mounts it on the way to a site
+    // and nothing dismounted it, so the tick (and with it the loot / survey) never ran again.
+    // Mounted ticks now run (a mounted walk is fine); the loot and survey steps dismount first.
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInFlight())
+    {
+        Gate(bot->IsInFlight() ? "in flight" : "casting");
+        return;
+    }
+    if (state.StaticTicks >= 10 && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' archaeology: stuck {} ticks at ({:.0f}, {:.0f}) in a point move, clearing it",
+            bot->GetName(), state.StaticTicks, bot->GetPositionX(), bot->GetPositionY());
+        bot->GetMotionMaster()->Clear();
+        bot->StopMoving();
+        state.StaticTicks = 0;
+    }
 
     // 1. A revealed find: walk to it and loot it through the normal chest path.
     if (GameObject* find = bot->GetPendingArchaeologyFindObject())
@@ -147,6 +206,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
             return;
         }
 
+        if (bot->IsMounted())
+            bot->Dismount();
         bot->GetMotionMaster()->Clear();
         bot->StopMoving();
         // The branch decides which fragment currency the chest pays, so log every branch currency delta.
@@ -234,9 +295,14 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
             return;
         }
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        {
+            Gate("waiting on a re-survey step");
             return;
+        }
     }
 
+    if (bot->IsMounted())
+        bot->Dismount();
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
     SpellCastResult const result = bot->CastSpell(bot, ArchaeologyMgr::ARCHAEOLOGY_SURVEY_SPELL);
