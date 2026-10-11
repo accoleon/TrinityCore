@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <mutex>
 #include <unordered_map>
 
 class Player;
@@ -58,9 +59,11 @@ private:
         uint32 NoSiteLogMs = 0;
     };
 
+    void UpdateBotImpl(Player* bot, uint32 diff, State& state);
     bool TrySolve(Player* bot);
 
-    std::unordered_map<ObjectGuid, State> _states;
+    std::mutex _stateMutex;
+    std::unordered_map<ObjectGuid, State> _states; // guarded by _stateMutex
 };
 
 #define sBotArchaeologyMgr BotArchaeologyMgr::instance()

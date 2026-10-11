@@ -29,6 +29,7 @@
 #include "Timer.h"
 #include <cmath>
 #include <limits>
+#include <mutex>
 #include <unordered_map>
 
 namespace
@@ -78,6 +79,7 @@ BotArchaeologyMgr* BotArchaeologyMgr::instance()
 
 void BotArchaeologyMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::mutex> lock(_stateMutex);
     _states.erase(guid);
 }
 
@@ -105,13 +107,30 @@ bool BotArchaeologyMgr::TrySolve(Player* bot)
     return false;
 }
 
-void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 /*diff*/)
+void BotArchaeologyMgr::UpdateBot(Player* bot, uint32 diff)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || !bot->HasSkill(SKILL_ARCHAEOLOGY))
         return;
 
+    // The lock covers only the map access, never the body: the body casts spells and loots, which
+    // run arbitrary code and must not hold a mutex shared by every map thread. The bot's State is
+    // worked on as a local copy (a bot is only ever updated by its own map thread) and written back.
+    ObjectGuid const guid = bot->GetGUID();
+    State state;
+    {
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        state = _states[guid];
+    }
+    UpdateBotImpl(bot, diff, state);
+    {
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        _states[guid] = state;
+    }
+}
+
+void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state)
+{
     uint32 const now = getMSTime();
-    State& state = _states[bot->GetGUID()];
     if (now < state.NextTickMs || now < state.CastWaitUntilMs)
         return;
     state.NextTickMs = now + TICK_MS;
