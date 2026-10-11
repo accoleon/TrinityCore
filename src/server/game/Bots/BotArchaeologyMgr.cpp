@@ -20,6 +20,7 @@
 #include "BotLootMgr.h"
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "Config.h"
 #include "DB2Stores.h"
 #include "GameObject.h"
 #include "Log.h"
@@ -97,6 +98,51 @@ bool BotArchaeologyMgr::HasState(ObjectGuid guid)
     return _states.find(guid) != _states.end();
 }
 
+void BotArchaeologyMgr::OnBotResurrected(Player* bot)
+{
+    if (!bot)
+        return;
+    std::lock_guard<std::mutex> lock(_stateMutex);
+    auto itr = _states.find(bot->GetGUID());
+    if (itr == _states.end() || !itr->second.LogSiteId)
+        return;
+    ++itr->second.SiteDeaths;
+    TC_LOG_INFO("bots", "Bot '{}' archaeology: death #{} at dig site {}",
+        bot->GetName(), itr->second.SiteDeaths, itr->second.LogSiteId);
+}
+
+bool BotArchaeologyMgr::IsSiteBlacklisted(State const& state, uint32 siteId, uint32 now)
+{
+    auto itr = state.SiteBlacklistUntilMs.find(siteId);
+    return itr != state.SiteBlacklistUntilMs.end() && int32(itr->second - now) > 0;
+}
+
+// Item 443: the current site has killed the bot (or kept it fighting) too often - leave it, skip it
+// for the cooldown and let the next tick pick another site (on this map, or across maps).
+bool BotArchaeologyMgr::LeaveHostileSite(Player* bot, State& state, uint32 now)
+{
+    if (!state.LogSiteId)
+        return false;
+    // Read quietly: the keys' comment blocks live in `configs/bots.d/bots.conf`.
+    uint32 const deathLimit = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteLeaveDeaths", 2, true)));
+    uint32 const combatMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteLeaveCombatMinutes", 5, true)));
+    bool const deaths = deathLimit && state.SiteDeaths >= deathLimit;
+    bool const combat = combatMinutes && state.SiteCombatMs >= combatMinutes * MINUTE * IN_MILLISECONDS;
+    if (!deaths && !combat)
+        return false;
+
+    uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
+    TC_LOG_INFO("bots", "Bot '{}' archaeology: leaving site {} after {} death(s) and {} s in combat there; skipping it for {} min",
+        bot->GetName(), state.LogSiteId, state.SiteDeaths, state.SiteCombatMs / IN_MILLISECONDS, cooldownMinutes);
+    if (cooldownMinutes)
+        state.SiteBlacklistUntilMs[state.LogSiteId] = (now + cooldownMinutes * MINUTE * IN_MILLISECONDS) | 1;
+    state.LogSiteId = 0;
+    state.SiteDeaths = 0;
+    state.SiteCombatMs = 0;
+    state.Surveys = 0;
+    return true;
+}
+
 bool BotArchaeologyMgr::TrySolve(Player* bot)
 {
     // Save keystones: only the plan that spends fragments alone (45) is taken, so a keystone is
@@ -140,7 +186,7 @@ bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
         {
             ArchaeologyDigSiteInfo const* info = sArchaeologyMgr->GetDigSiteInfo(siteId);
             float x, y;
-            if (!info || progress >= info->FindCount || !SitePoint(bot, siteId, x, y))
+            if (!info || progress >= info->FindCount || IsSiteBlacklisted(state, siteId, getMSTime()) || !SitePoint(bot, siteId, x, y))
                 continue;
 
             BotTravelEstimate const est = sBotTravelMgr->EstimateTravelTime(bot, WorldLocation(mapId, x, y, 0.0f), /*walkAllowed*/ false);
@@ -238,9 +284,13 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
 
     if (bot->IsInCombat())
     {
+        if (state.LogSiteId)
+            state.SiteCombatMs += TICK_MS;
+        LeaveHostileSite(bot, state, now);
         Gate("in combat");
         return;
     }
+    LeaveHostileSite(bot, state, now);
     // Item 441(a): a cross-map trip owns the bot until it lands; BotQuestMgr's travel plan drives the
     // portal / boat / flight, this tick only keeps out of its way (and must run during a flight).
     if (state.TravelMap)
@@ -327,7 +377,7 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     {
         ArchaeologyDigSiteInfo const* info = sArchaeologyMgr->GetDigSiteInfo(siteId);
         float x, y;
-        if (!info || progress >= info->FindCount || !SitePoint(bot, siteId, x, y))
+        if (!info || progress >= info->FindCount || IsSiteBlacklisted(state, siteId, now) || !SitePoint(bot, siteId, x, y))
             continue;
 
         float const dist = bot->GetExactDist2d(x, y);
@@ -356,6 +406,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     if (state.LogSiteId != bestSite)
     {
         state.LogSiteId = bestSite;
+        state.SiteDeaths = 0;
+        state.SiteCombatMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' archaeology: heading to dig site {} (nearest of its own, {:.0f} yd away)",
             bot->GetName(), bestSite, bestDist);
     }
