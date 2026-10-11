@@ -45,6 +45,9 @@ public:
 
     void StopBot(ObjectGuid guid);
 
+    /// True while \a guid has a State entry (debug/evidence for the StopBot race guard).
+    bool HasState(ObjectGuid guid);
+
 private:
     BotArchaeologyMgr() = default;
 
@@ -57,6 +60,10 @@ private:
         uint32 Finds = 0;
         uint32 Solves = 0;
         uint32 NoSiteLogMs = 0;
+        uint32 GateLogMs = 0;     // throttle of the silent-gate line
+        float LastX = 0.0f;       // stuck detector: position at the previous tick
+        float LastY = 0.0f;
+        uint32 StaticTicks = 0;   // consecutive ticks that ended without the bot moving
     };
 
     void UpdateBotImpl(Player* bot, uint32 diff, State& state);

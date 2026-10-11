@@ -1386,6 +1386,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _botGoals[guid] = BotGoal(raw);
+            TC_LOG_INFO("bots", "Bot {} login: persisted goal '{}' applied", guid.ToString(), GetBotGoalName(BotGoal(raw)));
             return;
         }
 
