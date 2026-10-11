@@ -34,8 +34,7 @@ A cast-time heal (19750) is in flight on the tank in events 2-6 (the `heals 'Tra
 and the dps is >50 points below the tank, i.e. the swap's precondition other than the map gate is met. Counts over the
 whole Bots.log (885 lines): `swaps its heal` = 0, `heal swap:` = 0.
 
-Representative healer lines per event (the dps is picked directly on the next tick, as the scored picker predicts
-for a >50 point gap: dps 50+88=138 beats tank 100+40=140? no - see below; no swap line sits between them):
+Healer lines for the six events (window of Bots.log; no `swaps its heal` line sits between any of them):
 ```
 Bot 'Hadrian' heals 'Trailbot' with ladder spell 20473 (band 85%; 'Trailbot' at 70%)
 Bot 'Hadrian' heals nothing: nobody in the party is below its band (ladder spell 85673, band 60%)
