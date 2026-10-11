@@ -29,6 +29,7 @@
 #include <set>
 #include <string>
 #include <vector>
+#include <vector>
 
 class Player;
 
@@ -272,8 +273,10 @@ public:
     BotLfgMgr& operator=(BotLfgMgr const&) = delete;
     BotLfgMgr& operator=(BotLfgMgr&&) = delete;
 
-    /// Called every tick for every in-world bot (from BotAI::UpdateAI).
-    void UpdateBot(Player* bot, uint32 diff);
+    /// The whole finder layer, once per world tick, on the world thread (from BotMgr::Update,
+    /// before sMapMgr->Update; item 444). `bots` is every online bot; those not in the world
+    /// are skipped. Runs the global sweeps once and the per-bot steps for each bot.
+    void WorldTick(std::vector<Player*> const& bots);
 
     /// Forget a bot's per-bot state on logout.
     void StopBot(ObjectGuid guid);
@@ -634,6 +637,10 @@ private:
     /// disbanded through the core's own path; a bot in a group this manager must not
     /// touch (one with a real member in it) is only `LeaveLfg`ed. Both put the bot
     /// back into the candidate pool a fill picks from.
+    /// The ungated era-restore step, and the handshake steps (stuck check, role check, proposal,
+    /// queued role spec) - both per bot, both called only from WorldTick.
+    void UpdateBot(Player* bot);
+    void UpdateBotHandshakes(Player* bot);
     void CheckStuckDungeonState(Player* bot);
 
     /// The Chromie Time record a fill has to put \a bot into so that the finder's

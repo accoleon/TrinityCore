@@ -299,6 +299,20 @@ void BotMgr::Update(uint32 diff)
         TC_LOG_INFO("bots", "Attached BotAI to bot '{}'", player->GetName());
     }
 
+    // Item 444: the Dungeon Finder layer, on the world thread. It writes the core finder's state
+    // and the bot managers' tables (login, pool holds, wedge records), none of which are safe
+    // from a map worker, so it is driven from here and not from BotAI::UpdateAI. Collected
+    // first: a sweep may log a bot in and so write _botSessions.
+    {
+        std::vector<Player*> lfgBots;
+        lfgBots.reserve(_botSessions.size());
+        for (auto const& entry : _botSessions)
+            if (Player* player = entry.second->GetPlayer())
+                if (player->IsInWorld())
+                    lfgBots.push_back(player);
+        sBotLfgMgr->WorldTick(lfgBots);
+    }
+
     // Roadmap item 49: the dungeon runs' bookkeeping that cannot be done from a
     // bot's own tick - a run whose party is gone (a logout, or a member the core
     // took out of the world and never put back) still has to end and write its

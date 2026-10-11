@@ -638,7 +638,7 @@ void BotLfgMgr::RestoreEraAfterLfg(Player* bot, ObjectGuid guid, std::string con
         assigned->second.DungeonId);
 }
 
-void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
+void BotLfgMgr::UpdateBot(Player* bot)
 {
     if (!bot || !bot->IsInWorld())
         return;
@@ -672,14 +672,11 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             _assignment.erase(assigned);
         }
     }
+}
 
-    // The finder's own stale records are cleaned whichever way the queueing half
-    // is configured (see `UpdateFinderJanitor`): a persisted run whose human never
-    // came back blocks the finder - and pins its bots - even with the queueing
-    // half off, which is exactly when nothing else in this layer runs.
-    UpdateFinderJanitor();
-
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
+void BotLfgMgr::UpdateBotHandshakes(Player* bot)
+{
+    if (!bot || !bot->IsInWorld())
         return;
 
     // Before any handshake: a bot whose LFG state claims a dungeon run it is not in
@@ -703,10 +700,32 @@ void BotLfgMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // `Bot.Dungeon.QueueWithoutPlayer` either: a human's premade party member
     // answers a role check the same way.
     ApplyQueuedRoleSpec(bot);
+}
 
-    // The human half runs whichever way QueueWithoutPlayer is set: a real player
-    // waiting in the finder is the case this layer exists for, and the flag only
-    // adds the all-bot party on top.
+void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
+{
+    // Item 444: this runs on the world thread, from BotMgr::Update, which World::Update
+    // calls before sMapMgr->Update joins the map workers - never overlapping a map update.
+    // It used to run from BotAI::UpdateAI on a map worker and raced the core finder and
+    // the bot managers' tables. The global sweeps each throttle themselves, so running
+    // them once per tick instead of once per bot changes nothing but the thread.
+    if (bots.empty())
+        return;
+
+    for (Player* bot : bots)
+        UpdateBot(bot);
+
+    // The finder's own stale records are cleaned whichever way the queueing half
+    // is configured (see `UpdateFinderJanitor`).
+    UpdateFinderJanitor();
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false))
+        return;
+
+    for (Player* bot : bots)
+        UpdateBotHandshakes(bot);
+
+    // The human half runs whichever way QueueWithoutPlayer is set.
     UpdateHumanQueues();
 
     if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false))
@@ -3785,7 +3804,7 @@ BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
 
     // The slots no candidate could cover are created (roadmap items 173/174). Queued
     // here, and never created here: a character creation's two commits are waited on
-    // by `EnsureCharacter`, and this runs inside the world tick. `ProcessGenerations`
+    // by `EnsureCharacter`, and this runs on the world thread (`WorldTick`, from `BotMgr::Update`). `ProcessGenerations`
     // advances them, one step per human sweep, and the fill seats each bot when it is
     // ready - so the plan this call returns is honest about *why* it is short while
     // the bots that fix it are on their way.
