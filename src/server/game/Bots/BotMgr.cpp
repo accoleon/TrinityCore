@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotArchaeologyMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
@@ -94,6 +95,7 @@ char const* GetBotGoalName(BotGoal goal)
         case BotGoal::Dungeoning: return "dungeoning";
         case BotGoal::PvPing:     return "pvping";
         case BotGoal::Questing:   return "questing";
+        case BotGoal::Archaeology: return "archaeology";
         case BotGoal::None:
         default:                  return "none";
     }
@@ -116,6 +118,8 @@ Optional<BotGoal> ParseBotGoal(std::string_view text)
         return BotGoal::PvPing;
     if (goal == "questing" || goal == "quest")
         return BotGoal::Questing;
+    if (goal == "archaeology" || goal == "arch")
+        return BotGoal::Archaeology;
     return {};
 }
 
@@ -1100,6 +1104,7 @@ void BotMgr::LogoutBot(ObjectGuid guid)
     sBotTalentMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
     sBotTravelMgr->StopBot(guid);
+    sBotArchaeologyMgr->StopBot(guid);
     sBotLfgMgr->StopBot(guid);
     sBotDungeonMgr->StopBot(guid);
 
@@ -1377,7 +1382,7 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         uint8 const raw = (*result)[0].GetUInt8();
-        if (raw <= uint8(BotGoal::Questing))
+        if (raw <= uint8(BotGoal::Archaeology))
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _botGoals[guid] = BotGoal(raw);
@@ -1439,7 +1444,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.GuideKey = std::move(guideKey);
     cursor.Step = fields[1].GetUInt32();
     uint8 const rawGoal = fields[2].GetUInt8();
-    cursor.Goal = rawGoal <= uint8(BotGoal::Questing) ? BotGoal(rawGoal) : BotGoal::None;
+    cursor.Goal = rawGoal <= uint8(BotGoal::Archaeology) ? BotGoal(rawGoal) : BotGoal::None;
     cursor.GiveUps = fields[3].IsNull() ? std::string() : fields[3].GetString();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);

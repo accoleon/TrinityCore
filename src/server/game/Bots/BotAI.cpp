@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotArchaeologyMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
@@ -457,6 +458,14 @@ void BotAI::UpdateAI(uint32 diff)
         // written when its last member has left. Inside the instance the run
         // controller is called below, after the party layer.
         sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
+    }
+
+    // Roadmap item 363: the Archaeology goal owns its own travel, survey, dig and solve.
+    if (goal == BotGoal::Archaeology && !inInstance)
+    {
+        sBotArchaeologyMgr->UpdateBot(me, diff);
+        StopFollow();
+        return;
     }
 
     if (goal == BotGoal::Questing || inInstance)
