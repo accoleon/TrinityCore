@@ -2518,6 +2518,14 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool CanUseArchaeologyFind(GameObject const* find) const;
         void OnArchaeologyFindLooted(GameObject* find);
 
+        // Item 363 (bot archaeology goal): read access to the dig state the Survey handler keeps.
+        // The active sites on a map as (site id, finds revealed so far), the hidden-find point of
+        // one of them (generated and retained like the Survey handler does), and the revealed,
+        // unlooted find GameObject (nullptr when none is spawned).
+        std::vector<std::pair<uint32, uint32>> GetActiveResearchSitesOnMap(uint32 mapId) const;
+        bool GetResearchSiteFindLocation(uint32 researchSiteId, float& x, float& y);
+        GameObject* GetPendingArchaeologyFindObject() const;
+
         // Archaeology find GameObject callback for an unlooted end: the 2-minute expiry or a
         // despawn/removal. Releases the pending-find token and lets a site the find completed swap;
         // grants nothing (only OnArchaeologyFindLooted rewards a real loot).

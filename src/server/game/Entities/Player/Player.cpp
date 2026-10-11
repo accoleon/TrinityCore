@@ -28267,6 +28267,35 @@ void Player::OnArchaeologyFindLooted(GameObject* find)
     _TrySwapCompletedResearchSite(researchSiteId);
 }
 
+std::vector<std::pair<uint32, uint32>> Player::GetActiveResearchSitesOnMap(uint32 mapId) const
+{
+    std::vector<std::pair<uint32, uint32>> out;
+    uint32 const siteCount = m_activePlayerData->ResearchSites[0].size();
+    uint32 const progressSize = m_activePlayerData->ResearchSiteProgress[0].size();
+    for (uint32 i = 0; i < siteCount; ++i)
+    {
+        uint32 const siteId = m_activePlayerData->ResearchSites[0][i];
+        ResearchSiteEntry const* site = sResearchSiteStore.LookupEntry(siteId);
+        if (!site || site->MapID < 0 || uint32(site->MapID) != mapId)
+            continue;
+        out.emplace_back(siteId, i < progressSize ? m_activePlayerData->ResearchSiteProgress[0][i] : 0u);
+    }
+    return out;
+}
+
+bool Player::GetResearchSiteFindLocation(uint32 researchSiteId, float& x, float& y)
+{
+    return _EnsureResearchSiteFindLocation(researchSiteId, x, y);
+}
+
+GameObject* Player::GetPendingArchaeologyFindObject() const
+{
+    if (!_pendingArchaeologyFind || !IsInWorld())
+        return nullptr;
+    GameObject* find = GetMap()->GetGameObject(_pendingArchaeologyFind->GameObjectGuid);
+    return find && find->isSpawned() ? find : nullptr;
+}
+
 void Player::OnArchaeologyFindExpired(GameObject* find)
 {
     // The pending find is gone without a loot: the 2-minute ARCHAEOLOGY_FIND_DURATION expiry or an

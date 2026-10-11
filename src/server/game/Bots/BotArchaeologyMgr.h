@@ -1,0 +1,68 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITY_BOTARCHAEOLOGYMGR_H
+#define TRINITY_BOTARCHAEOLOGYMGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <unordered_map>
+
+class Player;
+
+/// Roadmap item 363: the `BotGoal::Archaeology` controller. A bot with the Archaeology skill owns
+/// the whole dig loop: it walks to the nearest of its own active dig sites (the ones
+/// `character_research_site` seeds), casts Survey through the normal spell path, walks toward the
+/// find (re-surveying until the find GameObject spawns), loots it (the fragment currency arrives
+/// through the normal chest loot) and solves the branch's current project once the 45-fragment plan
+/// (no keystones) is affordable - keystones are saved for that plan. Fragments are consumed inside
+/// the goal; no shared economy.
+class TC_GAME_API BotArchaeologyMgr
+{
+public:
+    static BotArchaeologyMgr* instance();
+
+    BotArchaeologyMgr(BotArchaeologyMgr const&) = delete;
+    BotArchaeologyMgr& operator=(BotArchaeologyMgr const&) = delete;
+
+    /// One goal tick for \a bot (throttled internally to once a second).
+    void UpdateBot(Player* bot, uint32 diff);
+
+    void StopBot(ObjectGuid guid);
+
+private:
+    BotArchaeologyMgr() = default;
+
+    struct State
+    {
+        uint32 NextTickMs = 0;
+        uint32 CastWaitUntilMs = 0;
+        uint32 LogSiteId = 0;
+        uint32 Surveys = 0;
+        uint32 Finds = 0;
+        uint32 Solves = 0;
+        uint32 NoSiteLogMs = 0;
+    };
+
+    bool TrySolve(Player* bot);
+
+    std::unordered_map<ObjectGuid, State> _states;
+};
+
+#define sBotArchaeologyMgr BotArchaeologyMgr::instance()
+
+#endif

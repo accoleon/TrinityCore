@@ -46,7 +46,9 @@ enum class BotGoal : uint8
     PvPing,
     // Appended after the original values so existing persisted goals
     // (`character_bot_goal.goal`) keep their meaning.
-    Questing
+    Questing,
+    // Roadmap item 363: the Archaeology dig loop (travel, survey, dig, loot, solve).
+    Archaeology
 };
 
 /// Human-readable, lower-case name of a goal (e.g. "leveling"). Used by the
