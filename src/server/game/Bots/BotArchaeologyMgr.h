@@ -64,10 +64,17 @@ private:
         float LastX = 0.0f;       // stuck detector: position at the previous tick
         float LastY = 0.0f;
         uint32 StaticTicks = 0;   // consecutive ticks that ended without the bot moving
+        // Item 441(a): cross-map trip to a site on another map (TravelMap 0 = none).
+        uint32 TravelMap = 0;
+        uint32 TravelSite = 0;
+        float TravelX = 0.0f;
+        float TravelY = 0.0f;
+        uint32 TravelFailMs = 0;  // when the last trip failed; no new trip for TRAVEL_RETRY_MS
     };
 
     void UpdateBotImpl(Player* bot, uint32 diff, State& state);
     bool TrySolve(Player* bot);
+    bool ChooseCrossMapSite(Player* bot, State& state);
 
     std::mutex _stateMutex;
     std::unordered_map<ObjectGuid, State> _states; // guarded by _stateMutex

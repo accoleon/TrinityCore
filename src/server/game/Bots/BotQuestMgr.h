@@ -132,6 +132,17 @@ public:
     /// or a transport ride.
     bool RouteInTransit(Player* bot) const;
 
+    /// Item 441(a): the cross-map trip of the questing route travel, offered to another goal
+    /// (the Archaeology goal) without a guide route. Drives the same travel plan
+    /// (`UpdateRouteTravel`'s portal / transit / taxi plans, `UpdateTravelPlan` each call) towards
+    /// \a dest; call it every tick until it stops returning Travelling.
+    enum class CrossMapTravel : uint8 { Arrived, Travelling, Failed };
+    CrossMapTravel TravelToMap(Player* bot, WorldLocation const& dest);
+    /// True while a TravelToMap trip owns the bot (a plan or a flight/ride/teleport in progress).
+    bool IsCrossMapTravelling(Player* bot) const;
+    /// Drop a TravelToMap trip (the goal changed its mind).
+    void CancelCrossMapTravel(Player* bot);
+
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
@@ -507,6 +518,11 @@ private:
         // map, so the bot travels there (portal or boat) before executing any of
         // its steps. Cleared as soon as the bot stands on the route's map.
         bool RouteTravelActive = false;
+        // Item 441(a): a TravelToMap trip is under way (no guide route involved), and the map the
+        // current leg started on (a leg that ends without the map changing counts as a failure).
+        bool CrossMapActive = false;
+        uint32 CrossMapLegMap = 0;
+        uint32 CrossMapFailures = 0;
         // Log throttle for a cross-map route that cannot be reached at all.
         uint32 RouteTravelLogMs = 0;
         // Trips to a cross-map route that ended without landing the bot: after
