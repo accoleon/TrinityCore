@@ -45,6 +45,9 @@ public:
 
     void StopBot(ObjectGuid guid);
 
+    /// Item 443: the corpse recovery stood \a bot back up - one death at its current dig site.
+    void OnBotResurrected(Player* bot);
+
     /// True while \a guid has a State entry (debug/evidence for the StopBot race guard).
     bool HasState(ObjectGuid guid);
 
@@ -70,11 +73,19 @@ private:
         float TravelX = 0.0f;
         float TravelY = 0.0f;
         uint32 TravelFailMs = 0;  // when the last trip failed; no new trip for TRAVEL_RETRY_MS
+        // Item 443: a hostile site (a mob-dense graveyard that kills the bot) is left after
+        // Bot.Archaeology.SiteLeaveDeaths deaths or Bot.Archaeology.SiteLeaveCombatMinutes in combat
+        // there, and skipped for Bot.Archaeology.SiteBlacklistMinutes. Counted for LogSiteId.
+        uint32 SiteDeaths = 0;
+        uint32 SiteCombatMs = 0;
+        std::unordered_map<uint32, uint32> SiteBlacklistUntilMs;  // site id -> getMSTime() it is free again
     };
 
     void UpdateBotImpl(Player* bot, uint32 diff, State& state);
     bool TrySolve(Player* bot);
     bool ChooseCrossMapSite(Player* bot, State& state);
+    static bool IsSiteBlacklisted(State const& state, uint32 siteId, uint32 now);
+    bool LeaveHostileSite(Player* bot, State& state, uint32 now);
 
     std::mutex _stateMutex;
     std::unordered_map<ObjectGuid, State> _states; // guarded by _stateMutex

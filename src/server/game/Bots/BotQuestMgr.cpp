@@ -3476,8 +3476,29 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
     {
         if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
             return CrossMapTravel::Travelling;
+        // Item 443: a boat changes map mid-sea, long before it docks, and carries its passengers
+        // with it. Declaring the arrival there cleared the transit plan before its landing step
+        // (LeaveTransit) ran, so the bot stayed the ship's passenger: it walked off on land, and
+        // the ship's next departure snapped it back aboard and took it home to the other map. The
+        // ride is only over once the plan has stepped the bot off.
+        if (state.CrossMapActive && state.TravelPlan && (bot->GetTransport() || state.TransitBoarded))
+        {
+            if (!state.CrossMapAboardLogged)
+            {
+                state.CrossMapAboardLogged = true;
+                TC_LOG_INFO("bots", "Bot '{}' cross-map travel: on map {} but still aboard {}; riding on to the landing pier",
+                    bot->GetName(), dest.GetMapId(),
+                    bot->GetTransport() ? bot->GetTransport()->GetTransportGUID().ToString() : std::string("the transport"));
+            }
+            if (UpdateTravelPlan(bot, state))
+                return CrossMapTravel::Travelling;
+            if (bot->GetTransport())
+                TC_LOG_INFO("bots", "Bot '{}' cross-map travel: the transit plan ended with the bot still aboard {}",
+                    bot->GetName(), bot->GetTransport()->GetTransportGUID().ToString());
+        }
         if (state.CrossMapActive)
         {
+            state.CrossMapAboardLogged = false;
             if (state.TravelPlan && state.TravelPlanForRoute)
                 ClearTravelPlan(state);
             state.CrossMapActive = false;

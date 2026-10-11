@@ -151,6 +151,10 @@
 #include <boost/dynamic_bitset.hpp>
 #include <G3D/g3dmath.h>
 #include <sstream>
+#ifdef __linux__
+#include <dlfcn.h>
+#include <execinfo.h>
+#endif
 
 // corpse reclaim times
 #define DEATH_EXPIRE_STEP (5*MINUTE)
@@ -1207,6 +1211,32 @@ bool Player::TeleportTo(WorldLocation const& loc, TeleportToOptions options, Opt
 
 bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOptions options /*= TELE_TO_NONE*/, uint32 teleportSpellId)
 {
+    // Item 443: a bot's map change is logged with its cause, so a bot that turns up on another map
+    // (the archaeology run's unexplained return to map 0) names what moved it. Bot sessions only, and
+    // only when the map changes - a near teleport is not logged. The caller frames are module offsets
+    // (`addr2line -f -C -e /usr/local/bin/worldserver <offset>` resolves them inside the container).
+    if (GetSession() && GetSession()->IsBotSession() && teleportLocation.Location.GetMapId() != GetMapId())
+    {
+        std::string callers;
+#ifdef __linux__
+        void* frames[8];
+        int const count = backtrace(frames, 8);
+        for (int i = 1; i < count; ++i)
+        {
+            Dl_info info;
+            if (dladdr(frames[i], &info) && info.dli_fbase)
+                callers += fmt::format("{}0x{:x}", callers.empty() ? "" : " ", uintptr_t(frames[i]) - uintptr_t(info.dli_fbase));
+        }
+#endif
+        TransportBase* const transport = GetTransport();
+        TC_LOG_INFO("bots", "Bot '{}' MAP CHANGE {} ({:.0f},{:.0f},{:.0f}) -> {} ({:.0f},{:.0f},{:.0f}) options 0x{:X} spell {} alive {} transport {} casting {} callers [{}]",
+            GetName(), GetMapId(), GetPositionX(), GetPositionY(), GetPositionZ(),
+            teleportLocation.Location.GetMapId(), teleportLocation.Location.GetPositionX(), teleportLocation.Location.GetPositionY(),
+            teleportLocation.Location.GetPositionZ(), uint32(options), teleportSpellId, IsAlive(),
+            transport ? transport->GetTransportGUID().ToString() : std::string("none"),
+            GetCurrentSpell(CURRENT_GENERIC_SPELL) ? GetCurrentSpell(CURRENT_GENERIC_SPELL)->GetSpellInfo()->Id : 0u, callers);
+    }
+
     if (!MapManager::IsValidMapCoord(teleportLocation.Location))
     {
         TC_LOG_ERROR("maps", "Player::TeleportTo: Invalid map ({}) or invalid coordinates ({}) given when teleporting player '{}' ({}, {}).",

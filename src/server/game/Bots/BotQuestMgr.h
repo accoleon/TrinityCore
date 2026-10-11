@@ -521,6 +521,7 @@ private:
         // Item 441(a): a TravelToMap trip is under way (no guide route involved), and the map the
         // current leg started on (a leg that ends without the map changing counts as a failure).
         bool CrossMapActive = false;
+        bool CrossMapAboardLogged = false;  // item 443: "still aboard" said once per trip
         uint32 CrossMapLegMap = 0;
         uint32 CrossMapFailures = 0;
         // Log throttle for a cross-map route that cannot be reached at all.

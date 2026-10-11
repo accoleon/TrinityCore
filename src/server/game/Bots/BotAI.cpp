@@ -2556,5 +2556,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     _corpseRecoveryStartMs = 0;
     sBotLootMgr->RepairEquipment(me);
     sBotQuestMgr->OnBotResurrected(me);
+    sBotArchaeologyMgr->OnBotResurrected(me);
     return false;
 }
