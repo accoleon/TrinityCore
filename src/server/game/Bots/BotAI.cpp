@@ -398,12 +398,9 @@ void BotAI::UpdateAI(uint32 diff)
     // this catch-all also covers login and a level-up.
     sBotTravelMgr->EnsureMountAbility(me);
 
-    // The Dungeon Finder layer (roadmap item 49). It comes before the goal
-    // dispatch because the finder handshakes are not goal-specific: a bot with a
-    // join proposal waiting must answer it (a socket-less bot receives no
-    // SMSG_LFG_PROPOSAL), and a bot the manager keeps queued must be re-queued
-    // after the queue drops it - whatever the goal is doing otherwise.
-    sBotLfgMgr->UpdateBot(me, diff);
+    // The Dungeon Finder layer (roadmap item 49) is not ticked here: it writes core finder and
+    // bot-manager state that a map worker must not touch, so BotMgr::Update drives it on the
+    // world thread (item 444, BotLfgMgr::WorldTick).
 
     // Roadmap item 323, part 2: the de-stack / caster-kite sweep, before the goal dispatch so it
     // also reaches a bot standing idle at a camp (the `Questing`/`Leveling` paths below return).
