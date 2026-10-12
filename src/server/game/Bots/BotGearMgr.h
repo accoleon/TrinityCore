@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include <array>
 #include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -258,6 +259,10 @@ private:
     std::map<std::string, BotGearItemType> _itemTypes;
     /// (class << 16 | subclass) -> item type key.
     std::map<uint32, std::string> _typeKeyByClassSubclass;
+    /// Guards _nextScanMs and _roleSets: UpdateBot runs on map workers, StopBot on
+    /// the world thread. Never held across a call into the Player, the world or
+    /// another manager.
+    std::mutex _stateLock;
     /// Throttle state per bot.
     std::map<ObjectGuid, uint32> _nextScanMs;
     /// The set last provisioned for a bot, and at which level (roadmap item 95):

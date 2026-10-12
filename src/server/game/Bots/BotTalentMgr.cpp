@@ -61,7 +61,10 @@ BotTalentMgr* BotTalentMgr::instance()
 void BotTalentMgr::Load()
 {
     _builds.clear();
-    _checked.clear();
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        _checked.clear();
+    }
 
     // Core TraitMgr gets its class trees from class-category skill lines. Check
     // membership explicitly: ValidateConfig checks costs, gates and prerequisites
@@ -124,6 +127,7 @@ void BotTalentMgr::Load()
 
 void BotTalentMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::mutex> guard(_checkedLock);
     _checked.erase(guid);
 }
 
@@ -148,7 +152,26 @@ void BotTalentMgr::UpdateBot(Player* bot)
         || !(existing->CombatConfigFlags & AsUnderlyingType(TraitCombatConfigFlags::ActiveForSpec))))
         return;
 
-    CheckedState& checked = _checked[bot->GetGUID()];
+    // Work on a private copy and write it back on every exit; the map is only
+    // touched under the lock, never while calling into the Player.
+    ObjectGuid const checkedGuid = bot->GetGUID();
+    CheckedState checked;
+    {
+        std::lock_guard<std::mutex> guard(_checkedLock);
+        checked = _checked[checkedGuid];
+    }
+    struct CheckedWriteBack
+    {
+        std::mutex& Lock;
+        std::unordered_map<ObjectGuid, CheckedState>& Map;
+        ObjectGuid Guid;
+        CheckedState const& State;
+        ~CheckedWriteBack()
+        {
+            std::lock_guard<std::mutex> guard(Lock);
+            Map[Guid] = State;
+        }
+    } checkedWriteBack{ _checkedLock, _checked, checkedGuid, checked };
     if (checked.Pending)
     {
         // Changing an existing config's local identifier invokes the core's
