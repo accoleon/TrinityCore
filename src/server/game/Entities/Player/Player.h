@@ -417,7 +417,7 @@ enum DragonRidingSpells
 {
     SPELL_DYNAMIC_FLIGHT        = 406095,
     SPELL_DRAGONRIDER_ENERGY    = 372771,
-    SPELL_VIGOR                 = 372773
+    SPELL_SKYRIDING_VIGOR       = 372773
 };
 
 struct ActionButton
