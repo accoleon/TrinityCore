@@ -7575,6 +7575,7 @@ void Player::UpdateArea(uint32 newArea)
 
     PushQuests();
 
+    UpdateFlightStyleAura();
     UpdateMountCapability();
 
     if ((oldAreaEntry && oldAreaEntry->GetFlags2().HasFlag(AreaFlags2::UseSubzoneForChatChannel))
@@ -19549,7 +19550,43 @@ void Player::_LoadAuras(PreparedQueryResult auraResult, PreparedQueryResult effe
     }
 
     // TODO: finish dragonriding - this forces old flight mode
-    AddAura(404468, this);
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        AddAura(404468, this);
+}
+
+// Client data decides: the area allows flying mounts and a MountCapability row carrying a
+// FlightCapability (the skyriding capability) is valid for this map/area.
+bool Player::IsAdvancedFlyableArea() const
+{
+    AreaTableEntry const* area = sAreaTableStore.LookupEntry(GetAreaId());
+    if (!area || !area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
+        return false;
+
+    for (uint32 i = 0; i < sMountCapabilityStore.GetNumRows(); ++i)
+    {
+        MountCapabilityEntry const* cap = sMountCapabilityStore.LookupEntry(i);
+        if (!cap || !cap->FlightCapabilityID || !sFlightCapabilityStore.HasRecord(cap->FlightCapabilityID))
+            continue;
+        if (cap->ReqMapID != -1 && int32(GetMapId()) != cap->ReqMapID)
+            continue;
+        if (cap->ReqAreaID && cap->ReqAreaID != GetAreaId() && cap->ReqAreaID != GetZoneId())
+            continue;
+        return true;
+    }
+    return false;
+}
+
+// 404468 = old (Steady) flight style; with Skyriding.Enable it is forced only outside skyriding areas
+void Player::UpdateFlightStyleAura()
+{
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || !IsInWorld())
+        return;
+
+    bool const wantSteady = !IsAdvancedFlyableArea();
+    if (wantSteady && !HasAura(404468))
+        AddAura(404468, this);
+    else if (!wantSteady && HasAura(404468))
+        RemoveAurasDueToSpell(404468);
 }
 
 void Player::_LoadGlyphAuras()
