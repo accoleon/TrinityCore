@@ -1715,6 +1715,10 @@ class TC_GAME_API ObjectMgr
         QuestGreetingContainer _questGreetingStore;
         QuestGreetingLocaleContainer _questGreetingLocaleStore;
         AreaTriggerContainer _areaTriggerStore;
+        // Entrance-only port locations, keyed by the map they lead into (`areatrigger_map_entrance`).
+        // Read only by GetMapEntranceTrigger; never by the CMSG_AREA_TRIGGER handler, so these
+        // cannot teleport anyone who walks into a client AreaTrigger (roadmap item 455).
+        std::unordered_map<uint32, AreaTriggerTeleport const*> _mapEntranceStore;
         AreaTriggerScriptContainer _areaTriggerScriptStore;
         std::unordered_map<uint32, AreaTriggerPolygon> _areaTriggerPolygons;
         AccessRequirementContainer _accessRequirementStore;

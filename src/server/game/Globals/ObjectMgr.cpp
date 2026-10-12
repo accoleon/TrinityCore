@@ -7282,6 +7282,47 @@ void ObjectMgr::LoadAreaTriggerTeleports()
     } while (result->NextRow());
 
     TC_LOG_INFO("server.loading", ">> Loaded {} area trigger teleport definitions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
+
+    // Fork table (roadmap item 455): a map's entrance port location for the maps whose real
+    // entrance AreaTrigger is not in `areatrigger_teleport`. It is keyed by the WorldSafeLocs id
+    // alone - the map is the location's own map - so it needs no client AreaTrigger id, and it is
+    // read only by GetMapEntranceTrigger (LFG teleport coords, Player::GetInstanceEntrance,
+    // `.go instance`). These rows used to be `areatrigger_teleport` rows borrowing an unrelated
+    // AreaTrigger id with ContinentID 0, which made them live triggers in Eastern Kingdoms.
+    oldMSTime = getMSTime();
+    _mapEntranceStore.clear();
+
+    //                                    0
+    result = WorldDatabase.Query("SELECT PortLocID FROM areatrigger_map_entrance");
+    if (!result)
+    {
+        TC_LOG_INFO("server.loading", ">> Loaded 0 map entrance definitions. DB table `areatrigger_map_entrance` is empty.");
+        return;
+    }
+
+    count = 0;
+    do
+    {
+        uint32 portLocId = (*result)[0].GetUInt32();
+        WorldSafeLocsEntry const* portLoc = GetWorldSafeLoc(portLocId);
+        if (!portLoc)
+        {
+            TC_LOG_ERROR("sql.sql", "Table `areatrigger_map_entrance` has a non-existing Port Loc (ID: {}) in WorldSafeLocs, skipped", portLocId);
+            continue;
+        }
+
+        uint32 mapId = portLoc->Loc.GetMapId();
+        auto [itr, inserted] = _mapEntranceStore.try_emplace(mapId, portLoc);
+        if (!inserted)
+        {
+            TC_LOG_ERROR("sql.sql", "Table `areatrigger_map_entrance` has Port Loc {} for map {}, which already has Port Loc {}; skipped", portLocId, mapId, itr->second->ID);
+            continue;
+        }
+
+        ++count;
+    } while (result->NextRow());
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} map entrance definitions in {} ms", count, GetMSTimeDiffToNow(oldMSTime));
 }
 
 void ObjectMgr::LoadAreaTriggerPolygons()
@@ -7446,7 +7487,9 @@ AreaTriggerTeleport const* ObjectMgr::GetMapEntranceTrigger(uint32 Map) const
                 return itr->second;
         }
     }
-    return nullptr;
+
+    // No real teleport trigger leads into the map: fall back to its entrance-only location.
+    return Trinity::Containers::MapGetValuePtr(_mapEntranceStore, Map);
 }
 
 void ObjectMgr::SetHighestGuids()
