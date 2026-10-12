@@ -687,6 +687,13 @@ struct ChatChannelsEntry
     ChatChannelRuleset GetRuleset() const { return static_cast<ChatChannelRuleset>(Ruleset); }
 };
 
+struct ChatProfanityEntry
+{
+    uint32 ID;
+    char const* Text;
+    int8 Language;
+};
+
 struct ChrClassUIDisplayEntry
 {
     uint32 ID;
@@ -2194,6 +2201,15 @@ struct GuildPerkSpellsEntry
     int32 SpellID;
 };
 
+struct GuildTabardEmblemEntry
+{
+    uint32 ID;
+    int32 Component;
+    int32 Color;
+    int32 FileDataID;
+    uint32 EmblemID;
+};
+
 struct HeirloomEntry
 {
     LocalizedString SourceText;
@@ -3285,6 +3301,13 @@ struct PerksActivityEntry
     int32 ThresholdContributionAmount;
     int32 Supersedes;
     int32 Priority;
+};
+
+struct PerksActivityXIntervalEntry
+{
+    uint32 ID;
+    int32 PerksActivityID;
+    uint32 IntervalID;
 };
 
 struct PhaseEntry

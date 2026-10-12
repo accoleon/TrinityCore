@@ -1068,6 +1068,14 @@ namespace WorldPackets
             CTROptionsBlock Current;
         };
 
+        class PerksProgramRequestPendingRewards final : public ClientPacket
+        {
+        public:
+            explicit PerksProgramRequestPendingRewards(WorldPacket&& packet) : ClientPacket(CMSG_PERKS_PROGRAM_REQUEST_PENDING_REWARDS, std::move(packet)) { }
+
+            void Read() override {}
+        };
+
         class ChromieTimeSelectExpansion final : public ClientPacket
         {
         public:

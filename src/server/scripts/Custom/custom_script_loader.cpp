@@ -37,6 +37,9 @@ void AddSC_instance_atal_aman_delve();
 void AddSC_instance_shadow_enclave_delve();
 void AddSC_delve_commands();
 
+// ==================== Perks Program (item 449, stefalwow @ 33d5265bc037) === //
+void AddSC_npc_perks_program_vendor();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddCustomScripts()
@@ -57,4 +60,7 @@ void AddCustomScripts()
     AddSC_instance_atal_aman_delve();
     AddSC_instance_shadow_enclave_delve();
     AddSC_delve_commands();
+
+    // Perks Program
+    AddSC_npc_perks_program_vendor();
 }

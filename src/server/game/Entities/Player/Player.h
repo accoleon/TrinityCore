@@ -138,6 +138,11 @@ namespace WorldPackets
         struct CTROptionsBlock;
     }
 
+    namespace PerksProgram
+    {
+        struct PerksVendorItem;
+    }
+
     namespace Traits
     {
         struct TraitConfig;
@@ -1035,6 +1040,10 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_BANK_TAB_SETTINGS,
     PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_MASK,
     PLAYER_LOGIN_QUERY_LOAD_WARBAND_MAX_LEVEL_COUNT,
+    PLAYER_LOGIN_QUERY_LOAD_PERKS_CURRENCY,
+    PLAYER_LOGIN_QUERY_LOAD_PERKS_PURCHASES,
+    PLAYER_LOGIN_QUERY_LOAD_PERKS_FROZEN,
+    PLAYER_LOGIN_QUERY_LOAD_PERKS_MILESTONES,
     MAX_PLAYER_LOGIN_QUERY
 };
 
@@ -1930,6 +1939,26 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         bool HasEnoughMoney(uint64 amount) const { return (GetMoney() >= amount); }
         bool HasEnoughMoney(int64 amount) const{ return (amount < 0) || HasEnoughMoney(uint64(amount)); }
         void SetMoney(uint64 value);
+
+        // Perks Program (Trading Post)
+        struct PerksPurchaseEntry
+        {
+            int32 VendorItemID = 0;
+            uint32 PurchaseTime = 0;
+            uint8 Refundable = 1;
+        };
+
+        int32 GetPerksCurrency() const { return static_cast<int32>(GetCurrencyQuantity(CURRENCY_TRADERS_TENDER)); }
+        int32 GetPerksTotalEarned() const { return _perksTotalEarned; }
+        int32 GetPerksPurchasedCount() const { return _perksPurchasedCount; }
+        int32 GetPerksFrozenVendorItemID() const { return _perksFrozenVendorItemID; }
+        std::vector<PerksPurchaseEntry> const& GetPerksPurchases() const { return _perksPurchases; }
+        bool ModifyPerksCurrency(int32 amount);
+        void AddPerksPurchase(int32 vendorItemID, uint32 purchaseTime);
+        void SetPerksFrozenVendorItem(int32 vendorItemID, WorldPackets::PerksProgram::PerksVendorItem const* itemData = nullptr);
+        void AddPerksMilestone(int32 activityID);
+        bool HasPerksMilestone(int32 activityID) const;
+        std::vector<int32> GetCompletedPerksMilestones() const;
 
         RewardedQuestSet const& getRewardedQuests() const { return m_RewardedQuests; }
         QuestStatusMap& getQuestStatusMap() { return m_QuestStatus; }
@@ -3311,6 +3340,10 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void _LoadTraits(PreparedQueryResult configsResult, PreparedQueryResult entriesResult);
         void _LoadPetStable(uint32 summonedPetNumber, PreparedQueryResult result);
         void _LoadCurrency(PreparedQueryResult result);
+        void _LoadPerksCurrency(PreparedQueryResult result);
+        void _LoadPerksPurchases(PreparedQueryResult result);
+        void _LoadPerksFrozen(PreparedQueryResult result);
+        void _LoadPerksMilestones(PreparedQueryResult result);
         void _LoadCUFProfiles(PreparedQueryResult result);
         void _LoadPlayerData(PreparedQueryResult elementsResult, PreparedQueryResult flagsResult);
         void _LoadCharacterBankTabSettings(PreparedQueryResult result);
@@ -3347,6 +3380,9 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void _SaveTraits(CharacterDatabaseTransaction trans);
         void _SaveStats(CharacterDatabaseTransaction trans) const;
         void _SaveCurrency(CharacterDatabaseTransaction trans);
+        void _SavePerksCurrency(CharacterDatabaseTransaction trans);
+        void _SavePerksFrozen(CharacterDatabaseTransaction trans);
+        void _SavePerksMilestones(CharacterDatabaseTransaction trans);
         void _SaveCUFProfiles(CharacterDatabaseTransaction trans);
         void _SavePlayerData(CharacterDatabaseTransaction trans);
         void _SaveCharacterBankTabSettings(CharacterDatabaseTransaction trans) const;
@@ -3386,6 +3422,17 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         uint32 m_currentBuybackSlot;
 
         PlayerCurrenciesMap _currencyStorage;
+
+        // Perks Program (Trading Post)
+        int32 _perksCurrency = 0;
+        int32 _perksTotalEarned = 0;
+        int32 _perksPurchasedCount = 0;
+        int32 _perksFrozenVendorItemID = 0;
+        bool _perksCurrencyDirty = false;
+        bool _perksFrozenDirty = false;
+        std::vector<PerksPurchaseEntry> _perksPurchases;
+        std::unordered_set<int32> _completedPerksMilestones;
+
 
         std::vector<Item*> m_itemUpdateQueue;
         bool m_itemUpdateQueueBlocked;
