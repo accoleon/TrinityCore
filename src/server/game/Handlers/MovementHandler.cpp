@@ -153,7 +153,7 @@ Unit* WorldSession::ValidateAndGetUnitBeingMoved(ObjectGuid guid, OpcodeClient o
     if (!forStatusAck && (!activelyMovedUnit || activelyMovedUnit->GetGUID() != guid))
     {
         TC_LOG_DEBUG("entities.unit", "{} Attempted tampering movement data in {}, requesting not allowed mover {} but expected {}",
-            GetPlayerInfo(), uint32(opcode), guid, Object::GetGUID(activelyMovedUnit));
+            GetPlayerInfo(), GetOpcodeNameForLogging(opcode), guid, Object::GetGUID(activelyMovedUnit));
         return nullptr;
     }
 
@@ -482,7 +482,7 @@ void WorldSession::HandleMovementOpcode(OpcodeClient opcode, MovementInfo& movem
     Player* plrMover = mover->ToPlayer();
 
     TC_LOG_TRACE("opcodes.movement", "HandleMovementOpcode Name {}: opcode {} {} Flags {} Pos {}",
-        mover->GetName(), opcode, uint32(opcode),
+        mover->GetName(), opcode, GetOpcodeNameForLogging(opcode),
         movementInfo.flags, movementInfo.pos);
 
     // ignore, waiting processing in WorldSession::HandleMoveWorldportAckOpcode and WorldSession::HandleMoveTeleportAck
