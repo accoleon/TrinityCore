@@ -8877,6 +8877,11 @@ void Unit::UpdateSpeed(UnitMoveType mtype)
                 main_speed_mod  = GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED);
                 stack_bonus     = GetTotalAuraModifier(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED_ALWAYS);
                 non_stack_bonus = GetMaxPositiveAuraModifier(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED_NOT_STACK);
+
+                // Steady (classic) flight style raised to the configured percent (830 = skyriding max)
+                if (int32 steadyPct = sWorld->getIntConfig(CONFIG_SKYRIDING_STEADY_FLIGHT_SPEED_PCT))
+                    if (GetTypeId() == TYPEID_PLAYER && HasAura(404468))
+                        main_speed_mod = std::max(main_speed_mod, float(steadyPct));
             }
             else
             {

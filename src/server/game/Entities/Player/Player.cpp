@@ -19620,9 +19620,15 @@ void Player::UpdateFlightStyleAura()
 
     bool const wantSteady = !IsAdvancedFlyableArea();
     if (wantSteady && !HasAura(404468))
+    {
         AddAura(404468, this);
+        UpdateSpeed(MOVE_FLIGHT);
+    }
     else if (!wantSteady && HasAura(404468))
+    {
         RemoveAurasDueToSpell(404468);
+        UpdateSpeed(MOVE_FLIGHT);
+    }
 }
 
 void Player::_LoadGlyphAuras()
