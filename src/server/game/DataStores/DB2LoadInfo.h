@@ -966,6 +966,18 @@ struct ChatChannelsLoadInfo
     static constexpr DB2LoadInfo Instance{ Fields, 6, &ChatChannelsMeta::Instance, HOTFIX_SEL_CHAT_CHANNELS };
 };
 
+struct ChatProfanityLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[3] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = false, .Type = FT_STRING_NOT_LOCALIZED, .Name = "Text" },
+        { .IsSigned = true, .Type = FT_BYTE, .Name = "Language" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 3, &ChatProfanityMeta::Instance, HOTFIX_SEL_CHAT_PROFANITY };
+};
+
 struct ChrClassUiDisplayLoadInfo
 {
     static constexpr DB2FieldMeta Fields[4] =
@@ -2631,6 +2643,20 @@ struct GuildPerkSpellsLoadInfo
     };
 
     static constexpr DB2LoadInfo Instance{ Fields, 2, &GuildPerkSpellsMeta::Instance, HOTFIX_SEL_GUILD_PERK_SPELLS };
+};
+
+struct GuildTabardEmblemLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[5] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Component" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "Color" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "FileDataID" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "EmblemID" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 5, &GuildTabardEmblemMeta::Instance, HOTFIX_SEL_GUILD_TABARD_EMBLEM };
 };
 
 struct HeirloomLoadInfo
@@ -4387,6 +4413,18 @@ struct PerksActivityLoadInfo
     };
 
     static constexpr DB2LoadInfo Instance{ Fields, 7, &PerksActivityMeta::Instance, HOTFIX_SEL_PERKS_ACTIVITY };
+};
+
+struct PerksActivityXIntervalLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[3] =
+    {
+        {.IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        {.IsSigned = true,  .Type = FT_INT, .Name = "PerksActivityID" },
+        {.IsSigned = false, .Type = FT_INT, .Name = "IntervalID" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 3, &PerksActivityXIntervalMeta::Instance, HOTFIX_SEL_PERKS_ACTIVITY_X_INTERVAL };
 };
 
 struct PhaseLoadInfo
