@@ -456,6 +456,9 @@ class spell_af_energy : public AuraScript
             return;
         if (Unit* caster = GetCaster())
         {
+            AuraEffect const* cacheEff = caster->GetAuraEffect(SPELL_VIGOR_CACHE, EFFECT_1);
+            TC_LOG_DEBUG("spells.skyriding", "skyriding regen-tick {}: should {} flightCap {} cache1 {}", caster->GetName(),
+                ShouldRegenEnergy(caster), caster->GetFlightCapabilityID(), cacheEff ? cacheEff->GetAmount() : -1);
             if (ShouldRegenEnergy(caster))
             {
                 if (AuraEffect* subAmountAurEff = caster->GetAuraEffect(SPELL_VIGOR_CACHE, EFFECT_1))
