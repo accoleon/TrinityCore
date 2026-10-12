@@ -885,6 +885,7 @@ namespace WorldPackets
             void Read() override;
 
             MovementAck Ack;
+            MovementForce Impulse; // item 448 slice E: the impulse the client applied (see Read())
         };
 
         class MoveUpdateAddImpulse final : public ServerPacket
