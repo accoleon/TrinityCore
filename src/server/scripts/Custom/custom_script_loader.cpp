@@ -29,6 +29,12 @@ void AddSC_custom_boss_rixxa_fluxflame();
 void AddSC_custom_boss_mogul_razdunk();
 void AddSC_custom_zone_the_motherlode();
 
+// ==================== Delves (item 427, stefalwow @ 33d5265bc037) === //
+void AddSC_delve_system();
+void AddSC_instance_atal_aman_delve();
+void AddSC_instance_shadow_enclave_delve();
+void AddSC_delve_commands();
+
 // The name of this function should match:
 // void Add${NameOfDirectory}Scripts()
 void AddCustomScripts()
@@ -42,4 +48,10 @@ void AddCustomScripts()
     AddSC_custom_boss_rixxa_fluxflame();
     AddSC_custom_boss_mogul_razdunk();
     AddSC_custom_zone_the_motherlode();
+
+    // Delves
+    AddSC_delve_system();
+    AddSC_instance_atal_aman_delve();
+    AddSC_instance_shadow_enclave_delve();
+    AddSC_delve_commands();
 }
