@@ -25,6 +25,7 @@
 #include "SharedDefines.h"
 #include <array>
 #include <map>
+#include <mutex>
 #include <memory>
 #include <set>
 #include <string>
@@ -442,6 +443,12 @@ public:
     /// need a second one).
     void LeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
 
+    /// Item 445: the map-thread entry point (BotDungeonMgr::UpdateEnding/UpdateWipe/LeaveOnHumanLeash
+    /// run on MapUpdate.Threads workers). `LeaveDungeonRun` writes `_assignment`, `_staleDungeonSinceMs`
+    /// and `_fills` and removes group members, so the map side only appends the request here and
+    /// `WorldTick` drains it on the world thread (one tick later). Safe from any thread.
+    void QueueLeaveDungeonRun(ObjectGuid ggroupId, std::vector<ObjectGuid> const& bots, std::string const& why);
+
     /// Drop the assignments of bots that are no longer in the finder at all, so a
     /// bot that left a run stops being counted as covering a slot (and stops
     /// showing a `wait fill` marker it no longer holds) - the state that made a
@@ -779,6 +786,15 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+
+    struct PendingLeave
+    {
+        ObjectGuid Group;
+        std::vector<ObjectGuid> Bots;
+        std::string Why;
+    };
+    std::mutex _pendingLeaveMutex;
+    std::vector<PendingLeave> _pendingLeaves; // guarded by _pendingLeaveMutex; drained by WorldTick
     /// The LFG dungeon runs real players are in, group guid -> the human (roadmap
     /// item 129). Refreshed from the live sessions on every human sweep; an entry
     /// is dropped once its run is gone and acted on once its human has left it.

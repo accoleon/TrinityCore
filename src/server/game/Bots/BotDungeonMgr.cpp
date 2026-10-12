@@ -645,11 +645,13 @@ BotDungeonMgr* BotDungeonMgr::instance()
 
 bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     return !group.IsEmpty() && _runs.find(group) != _runs.end();
 }
 
 bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld())
         return false;
 
@@ -686,6 +688,7 @@ bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 
 Player* BotDungeonMgr::ResolvePuller(Player* bot)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!IsDrivingRun(bot))
         return nullptr;
 
@@ -728,6 +731,7 @@ bool BotDungeonMgr::IsMarchAnchor(Player* bot)
 
 bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot)
         return false;
 
@@ -741,6 +745,7 @@ bool BotDungeonMgr::IsWipeRecovery(Player* bot) const
 
 bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot)
         return false;
 
@@ -760,6 +765,7 @@ bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
 
 BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     ObjectGuid const groupGuid = group->GetGUID();
 
     std::map<ObjectGuid, Run>::iterator it = _runs.find(groupGuid);
@@ -777,6 +783,7 @@ BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
 
 void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverridden)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (!bot || !bot->IsInWorld())
         return;
 
@@ -951,7 +958,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
     // touched after this call - a member's next tick may close the run. The reason
     // the run left is its own: a full clear and the finder's completion are not the
     // same thing and the summary must say which one happened.
-    sBotLfgMgr->LeaveDungeonRun(groupGuid, members, EndedReason(run));
+    sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, members, EndedReason(run));
 }
 
 bool BotDungeonMgr::MemberStillInRun(Player* member, Run const& run) const
@@ -1607,6 +1614,8 @@ bool BotDungeonMgr::IsCrossing(Player* bot) const
 
 bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, char const* reason)
 {
+    // Lock order run -> nav (BotAI calls this outside UpdateBot too).
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     std::lock_guard<std::recursive_mutex> navLock(_navMutex);
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
@@ -2339,7 +2348,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
             bot->GetName(), why, uint32(present.size()), mapId);
 
         // `run` must not be touched after this: a member's next tick may close it.
-        sBotLfgMgr->LeaveDungeonRun(groupGuid, present, why);
+        sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
         return true;
     }
 
@@ -3975,7 +3984,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
     // instance and back onto their own routes (`BotLfgMgr::LeaveDungeonRun`).
     // `run` must not be touched after this call - a member's next tick may close
     // the run.
-    sBotLfgMgr->LeaveDungeonRun(groupGuid, present, why);
+    sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
     return PartyHoldDecision::Left;
 }
 
@@ -4216,6 +4225,7 @@ void BotDungeonMgr::ClearNavState(ObjectGuid guid)
 
 void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     // Before the `_botRun` early return on purpose: a member `EndRun` has already
     // removed from `_botRun` still needs its nav state dropped, and its later
     // `LeaveRun` (if any) finds nothing to do. This is the call that reaches it.
@@ -4263,6 +4273,7 @@ std::string const& BotDungeonMgr::EndedReason(Run const& run)
 
 void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
 
     TC_LOG_INFO("bots", "instance run: {} pull(s), {} death(s) - group {} on LFG dungeon {} map {}, {} s, {} creature(s) killed ({}); the party is out of the run",
@@ -4293,6 +4304,7 @@ void BotDungeonMgr::EndRun(Run& run, std::string const& why)
 
 void BotDungeonMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     // Roadmap item 367: a bot that logs out mid-hop drops its nav-link state
     // (the hop, the cooldown, the probe clock, the stall sample) with its run.
     ClearNavState(guid);
@@ -4302,6 +4314,7 @@ void BotDungeonMgr::StopBot(ObjectGuid guid)
 
 void BotDungeonMgr::Update()
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     if (_runs.empty())
         return;
 
@@ -4355,6 +4368,7 @@ void BotDungeonMgr::Update()
 
 std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
 {
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     std::vector<RunStatus> status;
     status.reserve(_runs.size());
 

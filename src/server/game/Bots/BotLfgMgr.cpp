@@ -709,6 +709,20 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
     // It used to run from BotAI::UpdateAI on a map worker and raced the core finder and
     // the bot managers' tables. The global sweeps each throttle themselves, so running
     // them once per tick instead of once per bot changes nothing but the thread.
+    // Item 445: the dungeon-run leaves the map threads queued (QueueLeaveDungeonRun).
+    std::vector<PendingLeave> leaves;
+    {
+        std::lock_guard<std::mutex> lock(_pendingLeaveMutex);
+        leaves.swap(_pendingLeaves);
+    }
+
+    for (PendingLeave const& leave : leaves)
+    {
+        TC_LOG_INFO("bots", "WorldTick drained a queued LeaveDungeonRun: group {}, {} bot(s) ({})",
+            leave.Group.ToString(), uint32(leave.Bots.size()), leave.Why);
+        LeaveDungeonRun(leave.Group, leave.Bots, leave.Why);
+    }
+
     if (bots.empty())
         return;
 
@@ -1487,6 +1501,16 @@ bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<Ob
         "{} to find the roles the party is missing; its bots keep their seats.", dungeonId, group->GetGUID().ToString(),
         lfg::GetRolesString(roles), LfgStateName(after), lfg::ConcatenateDungeons(dungeons));
     return true;
+}
+
+void BotLfgMgr::QueueLeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const& bots, std::string const& why)
+{
+    std::lock_guard<std::mutex> lock(_pendingLeaveMutex);
+    for (PendingLeave const& pending : _pendingLeaves)
+        if (pending.Group == gguid)
+            return; // the same run's leave is already queued (a wipe/leash tick can repeat before the drain)
+
+    _pendingLeaves.push_back(PendingLeave{ gguid, bots, why });
 }
 
 void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const& bots, std::string const& why)
