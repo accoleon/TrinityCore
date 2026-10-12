@@ -26050,7 +26050,7 @@ void Player::SendInitialPacketsAfterAddToMap()
 
     // item 448 (stefalwow): skyriding - a player logging in with Dynamic Flight gets at least 3 vigor
     // and the Dragonrider Energy driver aura back
-    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && HasAura(SPELL_DYNAMIC_FLIGHT))
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && !GetSession()->IsBotSession() && HasAura(SPELL_DYNAMIC_FLIGHT))
     {
         if (GetPower(POWER_ALTERNATE_MOUNT) < 3)
             SetPower(POWER_ALTERNATE_MOUNT, 3);
@@ -26078,7 +26078,8 @@ void Player::UpdateDynamicFlight(bool apply)
 {
     if (apply)
     {
-        if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        // item 448 slice C: humans only - a bot session never skyrides (user 2026-10-12)
+        if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || GetSession()->IsBotSession())
             return;
 
         if (!HasAuraType(SPELL_AURA_ADV_FLYING))

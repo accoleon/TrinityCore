@@ -33,6 +33,7 @@
 #include "SpellScript.h"
 #include "SpellAuraEffects.h"
 #include "Unit.h"
+#include "WorldSession.h"
 #include "World.h"
 #include <G3D/g3dmath.h>
 
@@ -383,6 +384,14 @@ class spell_dragonriding : public AuraScript
     {
         if (!SkyridingEnabled())
             return;
+        // item 448 slice C: humans only - a bot that mounts a dragon (capability 462 casts 406095
+        // itself) gets no vigor driver
+        if (Player* player = GetTarget()->ToPlayer())
+            if (player->GetSession()->IsBotSession())
+            {
+                TC_LOG_DEBUG("spells.skyriding", "skyriding skip-bot {}: dynamic-flight apply", player->GetName());
+                return;
+            }
         if (Unit* caster = GetCaster())
             caster->AddAura(SPELL_DRAGONRIDER_ENERGY, caster);
         GetTarget()->CastSpell(GetTarget(), SPELL_ENERGY_WIDGET, true);
@@ -419,7 +428,12 @@ class spell_dragonrider_energy : public AuraScript
         if (!caster || !caster->IsPlayer())
             return;
 
-        caster->AddAura(SPELL_VIGOR_CACHE, caster);
+        // item 448 slice C root cause of "vigor stays 0": this runs every 1 s (372771 EFFECT_1 period);
+        // AddAura on an existing 433547 refreshes it -> Aura::SetStackAmount -> ChangeAmount(CalculateAmount)
+        // resets every effect to its DB2 base (0), wiping spell_af_energy's EFFECT_1 regen accumulator
+        // between its 10 s ticks. Create the cache only when it is missing.
+        if (!caster->HasAura(SPELL_VIGOR_CACHE))
+            caster->AddAura(SPELL_VIGOR_CACHE, caster);
 
         int newMaxPower = 3;
 
@@ -728,6 +742,12 @@ public:
     {
         if (!SkyridingEnabled() || !player || !player->IsInWorld())
             return;
+        // item 448 slice C: humans only - a bot session never gets the skyriding kit/Vigor (user 2026-10-12)
+        if (player->GetSession()->IsBotSession())
+        {
+            TC_LOG_DEBUG("spells.skyriding", "skyriding skip-bot {}: adv_flying_check", player->GetName());
+            return;
+        }
 
         uint8 level = player->GetLevel();
 
