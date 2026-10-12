@@ -11,4 +11,4 @@ Measured on the server (temporary TC_LOG_INFO line at the end of UpdateSpeed, si
   (7 * 9.3 = 65.1 yd/s, stack bonus 1.0)
 - key 0 (restart): `TMPDEBUG450 mounted, steady true speed 36.399998 ... a86461 true` (7 * 5.2, Master riding +420%)
 - `reload config` alone does not recompute an already-mounted player's speed (next mount/area/aura change does).
-- No `Missing name` or key warnings in Server.log; DBErrors.log empty.
+- No `Missing name` or key warnings in Server.log; DBErrors.log has pre-existing content (slice DB), none mentioning the key.
