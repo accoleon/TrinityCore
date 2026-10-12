@@ -755,6 +755,18 @@ void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpuls
 
     moveAddImpulseAck.Ack.Status.time = AdjustClientMovementTime(moveAddImpulseAck.Ack.Status.time);
 
+    // item 448 slice E: the ack carries the applied impulse as a MovementForce (unit direction + magnitude)
+    MovementForce const& impulse = moveAddImpulseAck.Impulse;
+    TC_LOG_DEBUG("spells.skyriding", "skyriding impulse-ack {}: seq {} dir {:.4f} {:.4f} {:.4f} magnitude {:.4f} type {} origin {:.2f} {:.2f} {:.2f} id {} transport {} forceId {} duration {} end {} flags {}",
+        _player->GetName(), moveAddImpulseAck.Ack.AckIndex,
+        impulse.Direction.Pos.GetPositionX(), impulse.Direction.Pos.GetPositionY(), impulse.Direction.Pos.GetPositionZ(),
+        impulse.Magnitude, uint32(impulse.Type),
+        impulse.Origin.Pos.GetPositionX(), impulse.Origin.Pos.GetPositionY(), impulse.Origin.Pos.GetPositionZ(),
+        impulse.ID.ToString(), impulse.TransportID, impulse.MovementForceID, impulse.DurationMs, impulse.EndTimestamp, impulse.Flags);
+
+    // The 12.x SMSG_MOVE_UPDATE_ADD_IMPULSE layout is not established (no observer client, and no
+    // reference core writes more than the status), so the relay stays MovementInfo-only. By analogy with
+    // SMSG_MOVE_UPDATE_APPLY_MOVEMENT_FORCE (Status + Force) it likely also carries `impulse` - unverified.
     WorldPackets::Movement::MoveUpdateAddImpulse updateAddImpulse;
     updateAddImpulse.Status = &moveAddImpulseAck.Ack.Status;
     mover->SendMessageToSet(updateAddImpulse.Write(), false);

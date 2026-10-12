@@ -1279,7 +1279,14 @@ WorldPacket const* MoveAddImpulse::Write()
 
 void MoveAddImpulseAck::Read()
 {
+    // item 448 slice E: the 12.x ack is MovementAck + a full MovementForce (51 bytes, the
+    // MoveApplyMovementForceAck layout), established from hex dumps of live acks: empty packed ID
+    // (00 00), Origin 0,0,0, Direction = the SMSG_MOVE_ADD_IMPULSE vector normalized, TransportID 0,
+    // Magnitude = that vector's length, MovementForceID/DurationMs/EndTimestamp/Flags 0, then the
+    // 2-bit Type = 3 (a type the MovementForceType enum does not name). Reading only the MovementAck
+    // left the 51 bytes as "Unprocessed tail data (read stop at 71 from 122)".
     _worldPacket >> Ack;
+    _worldPacket >> Impulse;
 }
 
 WorldPacket const* MoveUpdateAddImpulse::Write()
