@@ -25,6 +25,7 @@
  */
 
 #include "DB2Stores.h"
+#include "Log.h"
 #include "Map.h"
 #include "ScriptMgr.h"
 #include "Player.h"
@@ -41,6 +42,15 @@
 static bool SkyridingEnabled()
 {
     return sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) != 0;
+}
+
+// acceptance probe (Logger.spells.skyriding at debug): position, vigor and adv-flying velocity
+static void LogSkyState(Unit const* unit, char const* tag)
+{
+    TC_LOG_DEBUG("spells.skyriding", "skyriding {} {}: pos {:.2f} {:.2f} {:.2f} o {:.3f} pitch {:.3f} vigor {}/{} advVel {:.2f}",
+        tag, unit->GetName(), unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->GetOrientation(),
+        unit->m_movementInfo.pitch, unit->GetPower(POWER_ALTERNATE_MOUNT), unit->GetMaxPower(POWER_ALTERNATE_MOUNT),
+        unit->GetAdvFlyingVelocity());
 }
 
 // Unit::IsInAir does not exist in this tree; same test spell_dragonriding uses for its Thrill check.
@@ -112,11 +122,14 @@ static void SendFacingImpulse(Unit* caster, float speed)
         std::sin(orientation) * cosPitch * speed,
         std::sin(pitch) * speed
     );
+    LogSkyState(caster, "impulse-facing");
+    TC_LOG_DEBUG("spells.skyriding", "skyriding impulse dir {:.2f} {:.2f} {:.2f}", direction.GetPositionX(), direction.GetPositionY(), direction.GetPositionZ());
     caster->SendAddImpulse(direction);
 }
 
 static SpellCastResult CheckSkyriding(SpellScript* script)
 {
+    LogSkyState(script->GetCaster(), "checkcast");
     if (!SkyridingEnabled())
         return SPELL_CAST_OK; // no-op: the DB2 CasterAuraSpell (Vigor) gate stays the client/server check
 
@@ -209,6 +222,7 @@ class spell_af_skyward_ascent : public SpellScript
                 std::sin(orientation) * horizontalSpeed,
                 49.0f
             );
+            LogSkyState(caster, "impulse-ascent");
             caster->SendAddImpulse(direction);
         }
     }
@@ -333,6 +347,8 @@ class spell_dragonriding : public AuraScript
     {
         if (!SkyridingEnabled())
             return;
+        if (++_samples % 3 == 0) // ~1 s at the 300 ms EFFECT_2 period
+            LogSkyState(GetTarget(), "sample");
         float advFlyingVelocity = GetTarget()->GetAdvFlyingVelocity();
         bool advFylingEnabled = GetTarget()->HasAuraType(SPELL_AURA_ADV_FLYING);
 
@@ -386,6 +402,8 @@ class spell_dragonriding : public AuraScript
         OnEffectApply += AuraEffectApplyFn(spell_dragonriding::OnApply, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
         OnEffectRemove += AuraEffectRemoveFn(spell_dragonriding::OnRemove, EFFECT_2, SPELL_AURA_PERIODIC_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
+
+    uint32 _samples = 0;
 };
 
 // 372771 - Dragonrider Energy
@@ -449,6 +467,7 @@ class spell_af_energy : public AuraScript
                         newAmount -= 100;
 
                         caster->CastSpell(caster, SPELL_DRAGONRIDER_ENERGIZE, TRIGGERED_FULL_MASK);
+                        LogSkyState(caster, "regen-energize");
 
                         if (AuraEffect* amountAurEff = caster->GetAuraEffect(SPELL_VIGOR_CACHE, EFFECT_0))
                             amountAurEff->SetAmount(caster->GetPower(POWER_ALTERNATE_MOUNT));
