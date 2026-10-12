@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <mutex>
 #include <string>
 
 class Group;
@@ -173,6 +174,10 @@ private:
         std::string const& strategy, std::map<ObjectGuid, Counter> const& split);
 
     bool _enabled = false;
+    /// Item 445: OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
+    /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
+    /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
+    std::recursive_mutex _mutex;
     std::map<ObjectGuid, RunMetrics> _runs;   // group guid -> the run's book
     std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
 };

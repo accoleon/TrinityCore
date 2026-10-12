@@ -78,8 +78,11 @@ ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)
         return ObjectGuid::Empty;
 
     ObjectGuid const guid = unit->GetGUID();
-    if (_botRun.find(guid) != _botRun.end())
-        return guid;
+    {
+        std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
+        if (_botRun.find(guid) != _botRun.end())
+            return guid;
+    }
 
     // Not registered yet: a bot whose run began on this very tick (the run's own
     // tick registers it, and the tick can produce its first hit first - a pull's
@@ -98,6 +101,7 @@ ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)
 
 void BotCombatMetrics::Register(Player* bot, ObjectGuid group)
 {
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
     ObjectGuid const guid = bot->GetGUID();
 
     _botRun[guid] = group;
@@ -130,6 +134,8 @@ void BotCombatMetrics::OnDamage(Unit* attacker, Unit* victim, uint32 damage, Dam
 
     if (attackerGuid.IsEmpty() && victimGuid.IsEmpty())
         return;
+
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
 
     // Both directions are recorded where they apply: a bot's own hit is dealt
     // damage for it and taken damage for whatever it hit, and a hit *on* a bot
@@ -184,6 +190,8 @@ void BotCombatMetrics::UpdateRun(Player* bot)
 
     ObjectGuid const guid = bot->GetGUID();
     ObjectGuid const groupGuid = group->GetGUID();
+
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
 
     _botRun[guid] = groupGuid;
 
@@ -334,6 +342,8 @@ void BotCombatMetrics::EndRun(ObjectGuid group, uint32 mapId, uint32 dungeonId, 
 {
     if (!_enabled)
         return;
+
+    std::lock_guard<std::recursive_mutex> metricsLock(_mutex);
 
     std::map<ObjectGuid, RunMetrics>::iterator it = _runs.find(group);
     if (it == _runs.end())

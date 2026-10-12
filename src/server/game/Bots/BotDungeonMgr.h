@@ -1066,6 +1066,13 @@ private:
     /// grace's bound on one), and the generic completion text otherwise.
     static std::string const& EndedReason(Run const& run);
 
+    /// Item 445: BotAI::UpdateAI (-> UpdateBot) runs on MapUpdate.Threads workers, so bots on
+    /// different maps reach `_runs`/`_botRun` concurrently. One coarse recursive mutex is held
+    /// across UpdateBot and every other entry point that reads or writes them (the entry points
+    /// call each other: UpdateBot -> IsDrivingRun -> IsDrivingGroup, LeaveRun -> EndRun).
+    /// Lock order: _runMutex -> BotCombatMetrics::_mutex -> _navMutex; nothing that holds the
+    /// metrics mutex calls back into this manager (BotCombatMetrics takes IsDrivingRun *before* its lock).
+    mutable std::recursive_mutex _runMutex;
     std::map<ObjectGuid, Run> _runs;          // group guid -> the run
     std::map<ObjectGuid, ObjectGuid> _botRun; // bot guid   -> its run's group guid
     /// The event-summoned bosses of every map that has rows in
