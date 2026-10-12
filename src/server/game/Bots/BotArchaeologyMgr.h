@@ -78,6 +78,12 @@ private:
         // there, and skipped for Bot.Archaeology.SiteBlacklistMinutes. Counted for LogSiteId.
         uint32 SiteDeaths = 0;
         uint32 SiteCombatMs = 0;
+        // Item 443 run 3: dig-site walk progress. WalkBestDist is the closest 2D distance reached to the
+        // site, WalkProgressMs when it last shrank by WALK_PROGRESS_YD; no progress for
+        // Bot.Archaeology.SiteUnreachableSeconds blacklists the site (unreachable).
+        float WalkBestDist = 0.0f;
+        uint32 WalkProgressMs = 0;
+        uint32 WalkLogMs = 0;
         std::unordered_map<uint32, uint32> SiteBlacklistUntilMs;  // site id -> getMSTime() it is free again
     };
 
