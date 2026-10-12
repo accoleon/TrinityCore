@@ -450,7 +450,7 @@ class spell_dragonrider_energy : public AuraScript
 // SPELL_AURA_PERIODIC_DUMMY at 10 s, EFFECT_2 force-casts 384557 (traits loadout)
 class spell_af_energy : public AuraScript
 {
-    void OnPeriodic(AuraEffect* /*aurEff*/)
+    void OnPeriodic(AuraEffect const* /*aurEff*/)
     {
         if (!SkyridingEnabled())
             return;
@@ -520,7 +520,9 @@ class spell_af_energy : public AuraScript
     void Register() override
     {
         OnEffectApply += AuraEffectApplyFn(spell_af_energy::OnApply, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
-        OnEffectUpdatePeriodic += AuraEffectUpdatePeriodicFn(spell_af_energy::OnPeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
+        // stefalwow bound OnEffectUpdatePeriodic, which runs only when the period is (re)computed -
+        // never per tick, so ground regen never fired (measured: 0 energize in 150 s); the 10 s tick is OnEffectPeriodic
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_af_energy::OnPeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
         OnEffectRemove += AuraEffectRemoveFn(spell_af_energy::OnRemove, EFFECT_0, SPELL_AURA_DUMMY, AURA_EFFECT_HANDLE_REAL);
     }
 };
