@@ -8,3 +8,7 @@
 
 ## Boot log
 `>> Skyriding stores: DriveCapability 17 rows, DriveCapabilityTier 48 rows, FlightCapability 20 rows` (Server.log, sky233); `>> Initialized 376 DB2 data stores`.
+
+## Client arms - NOT COMPLETED (time cap)
+Setup that worked: Chana (guid 1) set to level 80 via console, `tele name Chana Dornogal` while offline (map 2552 zone 14771), character_spell rows 376777/360954/33388/34090 inserted offline, `./client.sh sky233 click 640 360 left` is needed to focus the game before `key Num_Lock` (autorun) moves the character (pos 2663.1 -> 2635.1). Highland Drake (spell 360954, MountTypeID 402 -> MountCapability 462) was applied (character_aura 360954) but the character never took off, so no SKYSPEED line (temporary measurement log in HandleMovementOpcode, category server.loading) was produced in arm A and arm B (Skyriding.Enable=1) was not run. Screenshots cannot be read by the agent here (noise-guard hook blocks image Reads), so the client state (mounted? panel?) was inferred from DB only.
+Remaining: arm A/B runs with an in-world confirmation that the mount is flying-capable (jump x2 / take-off), then compare SKYSPEED speed3d / z.
