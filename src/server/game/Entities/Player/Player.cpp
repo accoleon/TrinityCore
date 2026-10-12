@@ -26096,6 +26096,12 @@ void Player::UpdateDynamicFlight(bool apply)
         if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || GetSession()->IsBotSession())
             return;
 
+        // item 448 slice D: Steady Flight (404468 - the saved Switch Flight Style choice, or phase 1's
+        // area-forced one) never gets Dynamic Flight; HandleAuraMounted's dragon-mount branch
+        // (MiscValue 32158 / MiscValueB 229) called this without that check, so a Steady rider skyrode
+        if (HasAura(404468))
+            return;
+
         if (!HasAuraType(SPELL_AURA_ADV_FLYING))
             AddAura(SPELL_DYNAMIC_FLIGHT, this);
     }
