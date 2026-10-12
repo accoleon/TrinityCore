@@ -80,3 +80,95 @@ same blacklist; check the 571 mmaps.
 
 Raw window: `stacks/evidence-archive-2026-10-11/docs/evidence/item443-archaeology-stall/run2-furybot-bots.log`
 (md5 60f64f0bcaa569988566d40a5338f5b8, see RAW-WINDOWS.md there). bot-race-guard: ok (81 container members, 32 allowlisted).
+
+# Run 3 (slice arch443b @ 8321d249b0, 2026-10-11 17:1x-17:35 PDT) - unreachable give-up; acceptance met (4 finds on 571)
+
+## Code
+`BotArchaeologyMgr` step 4 (travel to the site): logs the walk once per new target and then every 20 s (target, 2D distance,
+best distance, position incl. z, a fresh `PathGenerator` result: found/FAILED, type bits, point count, seconds without progress).
+If the 2D distance to the site has not shrunk by 10 yd for `Bot.Archaeology.SiteUnreachableSeconds` (default 120) the site is
+blacklisted through `SiteBlacklistUntilMs` (`Bot.Archaeology.SiteBlacklistMinutes`, same as `LeaveHostileSite`) and the next
+tick picks another site. New option, read quietly (default 120, 0 disables). The slice `configs/bots.d/bots.conf` carries the
+comment blocks of all four `Bot.Archaeology.*` keys (run 2's three were never committed to a conf; the root conf gets them at promote):
+
+```
+# Archaeology dig-site give-up rules (item 443)
+
+#
+#    Bot.Archaeology.SiteLeaveDeaths
+#        Description: Deaths at the current dig site (counted when the bot is resurrected) after
+#                     which the bot leaves the site and skips it for
+#                     Bot.Archaeology.SiteBlacklistMinutes. 0 disables the rule.
+#        Default:     2
+
+Bot.Archaeology.SiteLeaveDeaths = 2
+
+#
+#    Bot.Archaeology.SiteLeaveCombatMinutes
+#        Description: Minutes of in-combat archaeology ticks at the current dig site after which
+#                     the bot leaves it and skips it for Bot.Archaeology.SiteBlacklistMinutes.
+#                     0 disables the rule.
+#        Default:     5
+
+Bot.Archaeology.SiteLeaveCombatMinutes = 5
+
+#
+#    Bot.Archaeology.SiteBlacklistMinutes
+#        Description: How long a dig site the bot gave up (hostile: SiteLeaveDeaths /
+#                     SiteLeaveCombatMinutes, or unreachable: SiteUnreachableSeconds) is skipped by
+#                     the on-map and the cross-map site pick. 0 = the site is not skipped at all.
+#        Default:     30
+
+Bot.Archaeology.SiteBlacklistMinutes = 30
+
+#
+#    Bot.Archaeology.SiteUnreachableSeconds
+#        Description: A walk to a dig site that has not closed 10 yards on it for this many
+#                     seconds (e.g. the site sits on a plateau the walk cannot climb, or the
+#                     navmesh tiles are missing) is given up: the site is logged "unreachable" and
+#                     skipped for Bot.Archaeology.SiteBlacklistMinutes, and the next tick picks
+#                     another site (on this map or across maps). 0 disables the rule.
+#        Default:     120
+
+Bot.Archaeology.SiteUnreachableSeconds = 120
+```
+
+## Setup and result
+Furybot (guid 7) logged out, `character_bot_route` row deleted, skill 794 inserted at 12/75 (no row existed), all other
+`character_research_site` rows set to progress 99 (so map 0 sites are exhausted) and 407 + 439 inserted at progress 0, placed
+at Menethil (0, -3792,-831), goal archaeology, login. Before: skill 794 = 12, currency 399 = none (0).
+After (`saveall`, DB): map 571 (2767,-2484), skill 794 = 16/75, currency 399 = 28.
+
+Walk to 407 (Bots.log, verbatim):
+```
+Bot 'Furybot' step 0 stepped off 'Ship, Icebreaker (Northspear)' at (591, -5124) map 571
+Bot 'Furybot' archaeology: heading to dig site 407 (nearest of its own, 687 yd away)
+Bot 'Furybot' archaeology: walking to site 407 target (-84,-4999) 687 yd away (best 687), pos (591,-5124,z 0), path found type 0x24 points 74, no progress for 0 s
+Bot 'Furybot' archaeology: walking to site 407 target (-84,-4999) 282 yd away (best 282), pos (173,-5116,z 0), path found type 0x4 points 39, no progress for 0 s
+Bot 'Furybot' archaeology: walking to site 407 target (-84,-4999) 224 yd away (best 226), pos (42,-5184,z 4), path found type 0x4 points 2, no progress for 21 s
+Bot 'Furybot' archaeology: walking to site 407 target (-84,-4999) 224 yd away (best 226), pos (42,-5184,z 4), path found type 0x4 points 2, no progress for 101 s
+Bot 'Furybot' archaeology: site 407 unreachable (closest 226 yd, now 223 yd, no 10 yd of progress in 120 s at pos (43,-5183,z 3)); skipping it for 30 min
+Bot 'Furybot' archaeology: heading to dig site 439 (nearest of its own, 3827 yd away)
+```
+PathGenerator type bits: 0x4 = PATHFIND_INCOMPLETE (a partial path ending at the shore, 2 points), 0x24 = INCOMPLETE|SHORT
+while still far away. So the generator itself reports a partial path at the foot of the cliff; the walk then idles there.
+The give-up moved the bot to site 439 (2889,-2624, same map, 3827 yd) on foot; finds on map 571:
+```
+Bot 'Furybot' archaeology: find looted (#1), currency 399 0 -> 8
+Bot 'Furybot' archaeology: find looted (#2), currency 399 8 -> 16
+Bot 'Furybot' archaeology: find looted (#3), currency 399 16 -> 21
+Bot 'Furybot' archaeology: find looted (#4), currency 399 21 -> 28
+```
+4 finds >= 2 in one boot; skill 794 12 -> 16, currency 399 0 -> 28.
+
+## mmaps (map 571, `data/mmaps`, not regenerated)
+Naming is `0571_XX_YY.mmtile` (underscores). 436 tiles, X = 07..33. Tiles under the shore and the site exist and are not empty:
+`0571_32_41.mmtile` 1300536 B, `0571_32_42` 686712, `0571_33_41` 46044, `0571_33_42` 3664, `0571_33_40` 85808 (the site (-84,-4999)
+and the stall point (42,-5184) both fall in tile 32/41). Absent: `0571_33_43` and every `0571_34_*`/X>33 (the data stops at X=33), which is
+the only "Could not load MMAP name:Northrend, id:571, x:33, y:43 ... result: 2" in this boot (result 2 = file not found, not a version error).
+So the stall is not a missing tile under the site: the mesh holds, but gives an INCOMPLETE path - the plateau is not connected to the
+shore in the navmesh (the cliff, z 4 -> ~311), and run 1's x:34 tiles are only the mesh edge.
+
+## Not exercised
+`SiteLeaveDeaths` / `SiteLeaveCombatMinutes` (no death at a site this run). Site 407 stays blacklisted 30 min; it was not retried.
+Raw window: `stacks/evidence-archive-2026-10-11/docs/evidence/item443-archaeology-stall/run3-furybot-bots.log` (md5 a53024023caea51c0e7a92609c970fec, RAW-WINDOWS.md there).
