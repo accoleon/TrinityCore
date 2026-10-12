@@ -74,3 +74,25 @@ Glide turning: six `a` taps turned the drake round - the track curved smoothly f
 (-7863.33 559.70 196.85) -> (-7871.32 554.57 180.82), no snap or spin; the probe's `o`/`pitch` fields read
 0.000 throughout (they read the stored orientation, not the adv-flying state), so the turn rates are
 judged from the track only.
+
+## Arm OFF (Skyriding.Enable = 0, worldserver restarted via `./dev-loop.sh --stack sky448c --sql`)
+Same character/mount; Chana stood where arm ON ended (Elwynn edge, -7871.32 554.57). Mount, double
+jump, `/cast Surge Forward`, `/cast Skyward Ascent` (12:19:52). Opcode.log (fresh per boot):
+```
+SMSG_MOVE_ADD_IMPULSE 0
+SMSG_MOVE_SET_ADV_FLYING 0      (ON: the speed-burst params were sent on mount)
+SMSG_MOVE_SET_CAN_ADV_FLY 2
+SMSG_CAST_FAILED 0
+CMSG_CAST_SPELL 1               (the mount; the client did not send Surge/Ascent at all)
+SMSG_MOVE_SET_CAN_FLY 4
+```
+Server.log `skyriding` lines: 0 (no probe, no regen tick). After `saveall`, character_aura for guid 1
+among 406095/372773/433547/372771/404468/368896: **368896 only** - no Dynamic Flight, no Vigor.
+Position z 180.82 -> 185.97 after the jumps: phase-1 normal flight, no impulse.
+Bots: no character holds 372773/406095/372771 (`SELECT ... FROM character_aura WHERE spell IN (...)` empty).
+
+## Not done
+- Per-cast vigor spend is 0 by this client's data (charges, above) - the charge count was not read.
+- Glide turn rates were judged from the position track only (probe `o`/`pitch` stay 0.000).
+- The first OFF mount cast (12:19:12) did not leave the aura (Chana had just fallen to the ground after
+  login); the second one did.
