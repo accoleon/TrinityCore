@@ -47,13 +47,15 @@ static bool SkyridingEnabled()
 // acceptance probe (Logger.spells.skyriding at debug): position, vigor and adv-flying velocity
 static void LogSkyState(Unit const* unit, char const* tag)
 {
-    TC_LOG_DEBUG("spells.skyriding", "skyriding {} {}: pos {:.2f} {:.2f} {:.2f} o {:.3f} pitch {:.3f} vigor {}/{} advVel {:.2f}",
+    TC_LOG_DEBUG("spells.skyriding", "skyriding {} {}: pos {:.2f} {:.2f} {:.2f} o {:.3f} pitch {:.3f} vigor {}/{} advVel {:.2f} vigorAura {} cache {} mflags 0x{:X}",
         tag, unit->GetName(), unit->GetPositionX(), unit->GetPositionY(), unit->GetPositionZ(), unit->GetOrientation(),
         unit->m_movementInfo.pitch, unit->GetPower(POWER_ALTERNATE_MOUNT), unit->GetMaxPower(POWER_ALTERNATE_MOUNT),
-        unit->GetAdvFlyingVelocity());
+        unit->GetAdvFlyingVelocity(), unit->HasAura(SPELL_SKYRIDING_VIGOR), unit->HasAura(433547), uint64(unit->m_movementInfo.GetMovementFlags()));
 }
 
 // Unit::IsInAir does not exist in this tree; same test spell_dragonriding uses for its Thrill check.
+// (a floor-height test alone reads "in air" on a WMO floor such as Stormwind's streets - measured in the
+// acceptance run - so the regen check below asks the client's movement flags instead)
 static bool IsAboveFloor(Unit const* unit)
 {
     float const ground = unit->GetFloorZ();
@@ -493,7 +495,8 @@ class spell_af_energy : public AuraScript
         if (caster->GetAdvFlyingVelocity() >= velocityRegenThreshold)
             return true;
 
-        return !IsAboveFloor(caster) || caster->IsInWater();
+        bool const airborne = caster->m_movementInfo.HasMovementFlag(MovementFlags(MOVEMENTFLAG_FALLING | MOVEMENTFLAG_FLYING | MOVEMENTFLAG_ADV_FLYING));
+        return !airborne || caster->IsInWater();
     }
 
     void OnRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
