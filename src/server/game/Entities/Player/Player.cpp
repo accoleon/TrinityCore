@@ -7455,6 +7455,10 @@ void Player::ModifyCurrency(uint32 id, int32 amount, CurrencyGainSource gainSour
 
     CurrencyChanged(id, amount);
 
+    // The Trading Post UI reads its balance from the PerksProgramCurrency update field, not from the SetCurrency packet
+    if (id == CURRENCY_TRADERS_TENDER)
+        SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::PerksProgramCurrency), int32(itr->second.Quantity));
+
     WorldPackets::Misc::SetCurrency packet;
     packet.Type = currency->ID;
     packet.Quantity = itr->second.Quantity;
