@@ -48,6 +48,7 @@
 #include "Util.h"
 #include "Vehicle.h"
 #include "Weather.h"
+#include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <G3D/g3dmath.h>
@@ -2844,6 +2845,34 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
                 target->SetDriveCapabilityID(mountCapability->DriveCapabilityID, false);
                 target->CastSpell(target, mountCapability->ModSpellAuraID, this);
             }
+
+            // item 448 slice B (stefalwow HandleAuraMounted): a rider with a flying riding skill
+            // skyrides unless the Steady Flight style (404468) is on - phase 1 (item 233,
+            // Player::UpdateFlightStyleAura) forces 404468 outside skyriding areas, so the area
+            // decision stays there. Gated by Skyriding.Enable.
+            if (Player* player = target->ToPlayer())
+            {
+                if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE)
+                    && (player->HasSpell(90265) || player->HasSpell(34091) || player->HasSpell(34090))
+                    && !player->HasAura(404468))
+                {
+                    target->SetCanFly(true);
+                    target->SetCanAdvFly(true);
+                    target->SetCanDoubleJump(true);
+                    target->SetFlightCapabilityID(1, true);
+                    // the client keeps adv-fly physics params only if they arrive after SET_CAN_ADV_FLY
+                    target->SendAdvFlyingSpeedBurst();
+                    // mounted speed comes only from Dynamic Flight: drop a generic capability's speed aura
+                    if (MountCapabilityEntry const* mountCapability = sMountCapabilityStore.LookupEntry(GetAmountAsInt()))
+                        if (mountCapability->ModSpellAuraID > 0 && uint32(mountCapability->ModSpellAuraID) != SPELL_DYNAMIC_FLIGHT)
+                            target->RemoveAurasDueToSpell(mountCapability->ModSpellAuraID, target->GetGUID());
+                    // no double application: UpdateDynamicFlight adds 406095 only without an ADV_FLYING aura
+                    player->UpdateDynamicFlight(true);
+                    // Vigor: the DB2 CasterAuraSpell of Surge Forward / Skyward Ascent / Whirling Surge
+                    if (!player->HasAura(SPELL_SKYRIDING_VIGOR))
+                        player->CastSpell(player, SPELL_SKYRIDING_VIGOR, true);
+                }
+            }
         }
     }
     else
@@ -2869,7 +2898,29 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
         target->SetFlightCapabilityID(0, true);
         // item 448 (stefalwow): clear any drive capability set on mount (no-op when none was set)
         target->SetDriveCapabilityID(0, true);
+
+        // item 448 slice B: undo the skyriding mount state (removal is always allowed, so state
+        // set while Skyriding.Enable was on stays removable after it is turned off)
+        if (Player* player = target->ToPlayer())
+        {
+            bool const wasSkyriding = player->HasAura(SPELL_SKYRIDING_VIGOR) || player->HasAura(SPELL_DYNAMIC_FLIGHT);
+            player->RemoveAurasDueToSpell(SPELL_SKYRIDING_VIGOR);
+            player->UpdateDynamicFlight(false);
+            if (wasSkyriding)
+            {
+                target->SetCanAdvFly(false);
+                target->SetCanDoubleJump(target->HasAura(SPELL_DH_DOUBLE_JUMP));
+                if (!target->HasAuraType(SPELL_AURA_FLY) && !target->HasAuraType(SPELL_AURA_MOD_INCREASE_MOUNTED_FLIGHT_SPEED))
+                    target->SetCanFly(false);
+            }
+        }
     }
+
+    // item 448 slice B (stefalwow): dragon mounts (MiscValue 32158 / MiscValueB 229) toggle Dynamic Flight;
+    // UpdateDynamicFlight(true) is a no-op unless Skyriding.Enable
+    if (target->GetTypeId() == TYPEID_PLAYER && (mode & AURA_EFFECT_HANDLE_REAL))
+        if (GetMiscValue() == 32158 && GetMiscValueB() == 229)
+            target->ToPlayer()->UpdateDynamicFlight(apply);
 }
 
 void AuraEffect::HandleAuraAllowFlight(AuraApplication const* aurApp, uint8 mode, bool apply) const

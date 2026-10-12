@@ -19,6 +19,8 @@
 
 // ==================== Spells Scripts ======================= //
 void AddSC_archaeology_spell_scripts();
+// item 448 slice B: skyriding (stefalwow @ 33d5265bc037), no-op unless Skyriding.Enable
+void AddSC_advanced_flying_spell_scripts();
 
 // ==================== Zandalar: The MOTHERLODE!! (Map 1594) === //
 // Roadmap item 358: ported from third-party-cores/stefalwow @ 33d5265bc037.
@@ -40,6 +42,7 @@ void AddSC_delve_commands();
 void AddCustomScripts()
 {
     AddSC_archaeology_spell_scripts();
+    AddSC_advanced_flying_spell_scripts();
 
     // The MOTHERLODE!! (Map 1594)
     AddSC_custom_instance_motherlode();
