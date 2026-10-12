@@ -153,7 +153,7 @@ Unit* WorldSession::ValidateAndGetUnitBeingMoved(ObjectGuid guid, OpcodeClient o
     if (!forStatusAck && (!activelyMovedUnit || activelyMovedUnit->GetGUID() != guid))
     {
         TC_LOG_DEBUG("entities.unit", "{} Attempted tampering movement data in {}, requesting not allowed mover {} but expected {}",
-            GetPlayerInfo(), GetOpcodeNameForLogging(opcode), guid, Object::GetGUID(activelyMovedUnit));
+            GetPlayerInfo(), uint32(opcode), guid, Object::GetGUID(activelyMovedUnit));
         return nullptr;
     }
 
@@ -482,7 +482,7 @@ void WorldSession::HandleMovementOpcode(OpcodeClient opcode, MovementInfo& movem
     Player* plrMover = mover->ToPlayer();
 
     TC_LOG_TRACE("opcodes.movement", "HandleMovementOpcode Name {}: opcode {} {} Flags {} Pos {}",
-        mover->GetName(), opcode, GetOpcodeNameForLogging(opcode),
+        mover->GetName(), opcode, uint32(opcode),
         movementInfo.flags, movementInfo.pos);
 
     // ignore, waiting processing in WorldSession::HandleMoveWorldportAckOpcode and WorldSession::HandleMoveTeleportAck
@@ -562,6 +562,28 @@ void WorldSession::HandleMovementOpcode(OpcodeClient opcode, MovementInfo& movem
             }
         }
         return;
+    }
+
+    // item 233 phase 1 measurement: log the real player's flight speed once a second and every ADV_FLY toggle
+    if (Player* skyPlr = mover->ToPlayer(); skyPlr && sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) >= 0 && !skyPlr->GetSession()->IsBotSession())
+    {
+        static thread_local Position lastPos; static thread_local uint32 lastMs = 0;
+        if (opcode == CMSG_MOVE_SET_ADV_FLY)
+            TC_LOG_INFO("skyspeed", "SKYSPEED event CMSG_MOVE_SET_ADV_FLY flags={:#x} skyriding={}", movementInfo.flags, sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE));
+        if (movementInfo.HasMovementFlag(MOVEMENTFLAG_FLYING | MOVEMENTFLAG_ADV_FLYING))
+        {
+            uint32 now = getMSTime();
+            if (now - lastMs >= 1000)
+            {
+                float dt = (now - lastMs) / 1000.0f;
+                float d = lastMs ? movementInfo.pos.GetExactDist(lastPos) : 0.f;
+                TC_LOG_INFO("skyspeed", "SKYSPEED skyriding={} op={:#x} flags={:#x} adv={} speed3d={:.2f} z={:.1f} flightSpeed={:.2f}", sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE), uint32(opcode), movementInfo.flags,
+                    movementInfo.HasMovementFlag(MOVEMENTFLAG_ADV_FLYING) ? 1 : 0, d / dt, movementInfo.pos.GetPositionZ(), skyPlr->GetSpeed(MOVE_FLIGHT));
+                lastPos = movementInfo.pos; lastMs = now;
+            }
+        }
+        else
+            lastMs = 0;
     }
 
     mover->UpdatePosition(movementInfo.pos);
