@@ -39,6 +39,7 @@
 #include "SpellMgr.h"
 #include "Transport.h"
 #include "Vehicle.h"
+#include "World.h"
 #include <boost/accumulators/framework/accumulator_set.hpp>
 #include <boost/accumulators/framework/features.hpp>
 #include <boost/accumulators/statistics/mean.hpp>
@@ -735,11 +736,22 @@ void WorldSession::HandleSetAdvFlyingSpeedRangeAck(WorldPackets::Movement::Movem
 // item 448 (ported from stefalwow): skyriding impulse / drive acks
 void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpulseAck& moveAddImpulseAck)
 {
-    Unit* mover = ValidateAndGetUnitBeingMoved(moveAddImpulseAck.Ack.Status.guid, moveAddImpulseAck.GetOpcode(), true);
-    if (!mover)
+    // item 448 slice D: impulses exist only with skyriding on
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
         return;
 
-    ValidateMovementInfo(mover, &moveAddImpulseAck.Ack.Status);
+    // item 448 slice D: the ack is rebroadcast to the set, so it must come for the unit this
+    // session actively moves - forStatusAck=true would accept any unit's guid (spoofed update)
+    Unit* mover = _player->GetUnitBeingMoved();
+    if (!mover || mover->GetGUID() != moveAddImpulseAck.Ack.Status.guid)
+    {
+        TC_LOG_DEBUG("entities.unit", "{} CMSG_MOVE_ADD_IMPULSE_ACK for not-moved unit {} (expected {})",
+            GetPlayerInfo(), moveAddImpulseAck.Ack.Status.guid, Object::GetGUID(mover));
+        return;
+    }
+
+    if (!ValidateMovementInfo(mover, &moveAddImpulseAck.Ack.Status))
+        return;
 
     moveAddImpulseAck.Ack.Status.time = AdjustClientMovementTime(moveAddImpulseAck.Ack.Status.time);
 
@@ -759,6 +771,10 @@ void WorldSession::HandleMoveSetCanDriveAck(WorldPackets::Movement::MoveSetCanDr
 
 void WorldSession::HandleMoveStartDriveForward(WorldPackets::Movement::MoveStartDriveForward& moveStartDriveForward)
 {
+    // item 448 slice D: drive movement is a skyriding-port feature - ignored when it is off
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        return;
+
     HandleMovementOpcode(CMSG_MOVE_START_DRIVE_FORWARD, moveStartDriveForward.Status);
 }
 

@@ -2901,8 +2901,12 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
         target->SetDriveCapabilityID(0, true);
 
         // item 448 slice B: undo the skyriding mount state (removal is always allowed, so state
-        // set while Skyriding.Enable was on stays removable after it is turned off)
-        if (Player* player = target->ToPlayer())
+        // set while Skyriding.Enable was on stays removable after it is turned off).
+        // item 448 slice D: only on the real removal - a ChangeAmount (mount capability change,
+        // e.g. entering water or a no-fly area mid-flight) runs apply=false then apply=true with
+        // AURA_EFFECT_HANDLE_CHANGE_AMOUNT and must not drop Vigor / Dynamic Flight / the cache.
+        // The apply block re-runs on ChangeAmount but is idempotent (HasAura guards).
+        if (Player* player = (mode & AURA_EFFECT_HANDLE_REAL) ? target->ToPlayer() : nullptr)
         {
             bool const wasSkyriding = player->HasAura(SPELL_SKYRIDING_VIGOR) || player->HasAura(SPELL_DYNAMIC_FLIGHT);
             player->RemoveAurasDueToSpell(SPELL_SKYRIDING_VIGOR);

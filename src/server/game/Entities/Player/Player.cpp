@@ -19632,7 +19632,16 @@ void Player::UpdateFlightStyleAura()
     if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) || !IsInWorld())
         return;
 
-    bool const wantSteady = !IsAdvancedFlyableArea();
+    // item 448 slice D: the flight-style choice is saved (404464 Skyriding / 404468 Steady Flight are no
+    // longer CANNOT_BE_SAVED). A player who can switch styles (436854 Switch Flight Style) and holds no
+    // 404464 chose Steady Flight: keep 404468 in a skyriding area too. The area-forced Steady Flight
+    // sits beside a kept 404464, so it is still dropped on entering a skyriding area.
+    // Default for a switcher with neither aura: Skyriding (404464).
+    bool const canSwitch = HasSpell(436854) && !GetSession()->IsBotSession();
+    if (canSwitch && !HasAura(404464) && !HasAura(404468))
+        AddAura(404464, this);
+    bool const choseSteady = canSwitch && !HasAura(404464);
+    bool const wantSteady = !IsAdvancedFlyableArea() || choseSteady;
     if (wantSteady && !HasAura(404468))
     {
         AddAura(404468, this);
@@ -26049,13 +26058,18 @@ void Player::SendInitialPacketsAfterAddToMap()
     }
 
     // item 448 (stefalwow): skyriding - a player logging in with Dynamic Flight gets at least 3 vigor
-    // and the Dragonrider Energy driver aura back
-    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && !GetSession()->IsBotSession() && HasAura(SPELL_DYNAMIC_FLIGHT))
+    // and the Dragonrider Energy driver aura back.
+    // item 448 slice D: only on the actual login (HandlePlayerLogin keeps PlayerLoading() set until
+    // after this call); a teleport/portal also re-runs SendInitialPacketsAfterAddToMap and must not
+    // refill vigor or refresh an existing 372771
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && GetSession()->PlayerLoading() && !GetSession()->IsBotSession()
+        && HasAura(SPELL_DYNAMIC_FLIGHT))
     {
         if (GetPower(POWER_ALTERNATE_MOUNT) < 3)
             SetPower(POWER_ALTERNATE_MOUNT, 3);
 
-        AddAura(SPELL_DRAGONRIDER_ENERGY, this);
+        if (!HasAura(SPELL_DRAGONRIDER_ENERGY))
+            AddAura(SPELL_DRAGONRIDER_ENERGY, this);
     }
 
     GetSceneMgr().TriggerDelayedScenes();
