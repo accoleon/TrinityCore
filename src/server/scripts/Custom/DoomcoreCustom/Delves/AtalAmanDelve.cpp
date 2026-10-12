@@ -140,6 +140,14 @@ class instance_atal_aman_delve : public InstanceMapScript
             {
                 InstanceScript::OnPlayerEnter(player);
 
+                TC_LOG_INFO("scripts.delve", "instance_atal_aman_delve: player {} entered map {} instance {} difficulty {} ({} creature spawns, {} gameobject spawns loaded)",
+                    player->GetName(), instance->GetId(), instance->GetInstanceId(), uint32(instance->GetDifficultyID()),
+                    instance->GetCreatureBySpawnIdStore().size(), instance->GetGameObjectBySpawnIdStore().size());
+                for (auto const& [spawnId, c] : instance->GetCreatureBySpawnIdStore())
+                    TC_LOG_INFO("scripts.delve", "instance_atal_aman_delve: spawned creature entry {} spawnId {}", c->GetEntry(), spawnId);
+                for (auto const& [spawnId, go] : instance->GetGameObjectBySpawnIdStore())
+                    TC_LOG_INFO("scripts.delve", "instance_atal_aman_delve: spawned gameobject entry {} spawnId {}", go->GetEntry(), spawnId);
+
                 // Read and consume pending delve entry data (tier selection from gossip)
                 auto& pending = GetPendingDelveEntries();
                 auto itr = pending.find(player->GetGUID());
