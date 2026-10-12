@@ -331,6 +331,12 @@ namespace WorldPackets
         class SetSheathed;
     }
 
+    namespace Delve
+    {
+        class DelveTeleportOut;
+        class RequestPartyEligibilityForDelveTiers;
+    }
+
     namespace Duel
     {
         class CanDuel;
@@ -1616,6 +1622,10 @@ class TC_GAME_API WorldSession
         void HandleCancelGrowthAuraOpcode(WorldPackets::Spells::CancelGrowthAura& cancelGrowthAura);
         void HandleCancelMountAuraOpcode(WorldPackets::Spells::CancelMountAura& cancelMountAura);
         void HandleCancelModSpeedNoControlAuras(WorldPackets::Spells::CancelModSpeedNoControlAuras& cancelModSpeedNoControlAuras);
+        // Delves (item 427)
+        void HandleDelveTeleportOut(WorldPackets::Delve::DelveTeleportOut& delveTeleportOut);
+        void HandleRequestPartyEligibilityForDelveTiers(WorldPackets::Delve::RequestPartyEligibilityForDelveTiers& request);
+
         void HandleCancelAutoRepeatSpellOpcode(WorldPackets::Spells::CancelAutoRepeatSpell& cancelAutoRepeatSpell);
         void HandleCancelQueuedSpellOpcode(WorldPackets::Spells::CancelQueuedSpell& cancelQueuedSpell);
         void HandleCancelChanneling(WorldPackets::Spells::CancelChannelling& cancelChanneling);

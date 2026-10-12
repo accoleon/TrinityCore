@@ -2807,6 +2807,10 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         void SetHomebind(WorldLocation const& loc, uint32 areaId);
         void SendBindPointUpdate() const;
+
+        // Delve UpdateField (DelveData on ActivePlayerData), item 427
+        void SetDelveData(int32 mapId, int32 spellId, uint64 lootHistoryInstanceId = 0, int32 field10 = 0);
+        void ClearDelveData();
         void SendPlayerBound(ObjectGuid const& binderGuid, uint32 areaId) const;
 
         // Homebind coordinates
