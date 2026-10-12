@@ -2840,6 +2840,8 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
             if (MountCapabilityEntry const* mountCapability = sMountCapabilityStore.LookupEntry(GetAmountAsInt()))
             {
                 target->SetFlightCapabilityID(mountCapability->FlightCapabilityID, true);
+                // item 448 (stefalwow): no-op unless Skyriding.Enable
+                target->SetDriveCapabilityID(mountCapability->DriveCapabilityID, false);
                 target->CastSpell(target, mountCapability->ModSpellAuraID, this);
             }
         }
@@ -2865,6 +2867,8 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
                 target->RemoveAurasDueToSpell(mountCapability->ModSpellAuraID, target->GetGUID());
 
         target->SetFlightCapabilityID(0, true);
+        // item 448 (stefalwow): clear any drive capability set on mount (no-op when none was set)
+        target->SetDriveCapabilityID(0, true);
     }
 }
 

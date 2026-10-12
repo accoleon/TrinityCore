@@ -732,6 +732,36 @@ void WorldSession::HandleSetAdvFlyingSpeedRangeAck(WorldPackets::Movement::Movem
     ValidateMovementInfo(mover, &speedRangeAck.Ack.Status);
 }
 
+// item 448 (ported from stefalwow): skyriding impulse / drive acks
+void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpulseAck& moveAddImpulseAck)
+{
+    Unit* mover = ValidateAndGetUnitBeingMoved(moveAddImpulseAck.Ack.Status.guid, moveAddImpulseAck.GetOpcode(), true);
+    if (!mover)
+        return;
+
+    ValidateMovementInfo(mover, &moveAddImpulseAck.Ack.Status);
+
+    moveAddImpulseAck.Ack.Status.time = AdjustClientMovementTime(moveAddImpulseAck.Ack.Status.time);
+
+    WorldPackets::Movement::MoveUpdateAddImpulse updateAddImpulse;
+    updateAddImpulse.Status = &moveAddImpulseAck.Ack.Status;
+    mover->SendMessageToSet(updateAddImpulse.Write(), false);
+}
+
+void WorldSession::HandleMoveSetCanDriveAck(WorldPackets::Movement::MoveSetCanDriveAck& moveSetCanDriveAck)
+{
+    Unit* mover = ValidateAndGetUnitBeingMoved(moveSetCanDriveAck.Ack.Status.guid, moveSetCanDriveAck.GetOpcode(), true);
+    if (!mover)
+        return;
+
+    ValidateMovementInfo(mover, &moveSetCanDriveAck.Ack.Status);
+}
+
+void WorldSession::HandleMoveStartDriveForward(WorldPackets::Movement::MoveStartDriveForward& moveStartDriveForward)
+{
+    HandleMovementOpcode(CMSG_MOVE_START_DRIVE_FORWARD, moveStartDriveForward.Status);
+}
+
 void WorldSession::HandleSetActiveMoverOpcode(WorldPackets::Movement::SetActiveMover& packet)
 {
     if (GetPlayer()->IsInWorld())
