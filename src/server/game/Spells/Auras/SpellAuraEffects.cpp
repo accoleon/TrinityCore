@@ -2852,7 +2852,8 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
             // decision stays there. Gated by Skyriding.Enable.
             if (Player* player = target->ToPlayer())
             {
-                if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE)
+                // item 448 slice C: humans only - a bot session never skyrides (user 2026-10-12)
+                if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && !player->GetSession()->IsBotSession()
                     && (player->HasSpell(90265) || player->HasSpell(34091) || player->HasSpell(34090))
                     && !player->HasAura(404468))
                 {
