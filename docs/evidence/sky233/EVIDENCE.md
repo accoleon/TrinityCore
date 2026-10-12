@@ -9,6 +9,16 @@
 ## Boot log
 `>> Skyriding stores: DriveCapability 17 rows, DriveCapabilityTier 48 rows, FlightCapability 20 rows` (Server.log, sky233); `>> Initialized 376 DB2 data stores`.
 
-## Client arms - NOT COMPLETED (time cap)
-Setup that worked: Chana (guid 1) set to level 80 via console, `tele name Chana Dornogal` while offline (map 2552 zone 14771), character_spell rows 376777/360954/33388/34090 inserted offline, `./client.sh sky233 click 640 360 left` is needed to focus the game before `key Num_Lock` (autorun) moves the character (pos 2663.1 -> 2635.1). Highland Drake (spell 360954, MountTypeID 402 -> MountCapability 462) was applied (character_aura 360954) but the character never took off, so no SKYSPEED line (temporary measurement log in HandleMovementOpcode, category server.loading) was produced in arm A and arm B (Skyriding.Enable=1) was not run. Screenshots cannot be read by the agent here (noise-guard hook blocks image Reads), so the client state (mounted? panel?) was inferred from DB only.
-Remaining: arm A/B runs with an in-world confirmation that the mount is flying-capable (jump x2 / take-off), then compare SKYSPEED speed3d / z.
+## Client arms (run 2026-10-11, Chana lvl 80, Hallowfall map 2601, Highland Drake 360954)
+Raw logs/screenshots: stacks/evidence-archive-2026-10-11/docs/evidence/sky233/ (RAW-WINDOWS.md). Console `tele name Chana Hallowfall`; mount via `/cast Highland Drake`; take-off space x2; Num_Lock autorun ~20 s.
+
+| | arm A Skyriding.Enable=0 | arm B Skyriding.Enable=1 |
+|---|---|---|
+| client IsMounted/IsFlying/IsAdvancedFlyableArea | true/true/false (Crossroads Plaza) | true/false(grounded)/true, then flying |
+| CMSG_MOVE_SET_ADV_FLY | 0 | 4 (flags 0x624000800000 ...) |
+| adv flag in SKYSPEED | adv=0, flags 0x4001800001 (FLYING|CAN_FLY) | adv=1, flags 0x624000800000 (ADV_FLYING|CAN_ADV_FLY|CAN_FLY) |
+| player flightSpeed | 43.68 | 34.44 |
+| speed3d | steady 43.6-43.8 yd/s, z flat 12 s (-146.1), then pitch climb -146 -> -63 | 11.4-12.5 yd/s then 14.5-16.8 yd/s (>14.0), z falls -66 -> -290 (gravity/glide, no climb input) |
+
+Verdict: Enable=1 changes the client to advanced flying (ADV_FLYING movement mode, 4 ADV_FLY toggles, different speed model, gravity descent); Enable=0 keeps classic flight at 43.7 yd/s. Note the premise "arm A holds 14.0" was wrong: classic drake flight is 43.68. Arm B exceeds 14.0 (16.8 peak) with ASCEND-less input; no server-side speed cap clamps it.
+Phase-2 gaps not yet probed (no evidence of blocking): server speed model for adv fly (SetDriveCapabilityID / vigor / SMSG_MOVE_SET_ADV_FLY_* speeds) is not sent, so speed comes from the client's own DriveCapability data. Screens: a1/d1/d2 (A), e3/e4/e5 (B).
