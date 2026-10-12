@@ -26,6 +26,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
+#include "PathGenerator.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "SpellInfo.h"
@@ -38,6 +39,9 @@
 
 namespace
 {
+    constexpr float WALK_PROGRESS_YD = 10.0f;   // item 443: a walk must close this much on the site ...
+    constexpr uint32 WALK_LOG_MS = 20000;       // ... and its progress is logged this often
+
     constexpr uint32 TICK_MS = 1000;
     constexpr uint32 CAST_WAIT_MS = 2500;
     constexpr uint32 TRAVEL_RETRY_MS = 120000;
@@ -408,6 +412,9 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         state.LogSiteId = bestSite;
         state.SiteDeaths = 0;
         state.SiteCombatMs = 0;
+        state.WalkBestDist = 0.0f;
+        state.WalkProgressMs = 0;
+        state.WalkLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' archaeology: heading to dig site {} (nearest of its own, {:.0f} yd away)",
             bot->GetName(), bestSite, bestDist);
     }
@@ -415,9 +422,45 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
     // 4. Not inside the site yet: travel.
     if (!sArchaeologyMgr->IsInsideDigSite(bestSite, bot->GetPositionX(), bot->GetPositionY()))
     {
+        // Item 443 run 3: make a non-progressing walk visible and give the site up when it is unreachable.
+        uint32 const giveUpSec = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteUnreachableSeconds", 120, true)));
+        if (!state.WalkProgressMs || bestDist < state.WalkBestDist - WALK_PROGRESS_YD)
+        {
+            state.WalkBestDist = bestDist;
+            state.WalkProgressMs = now ? now : 1;
+        }
+        bool const first = !state.WalkLogMs;
+        if (first || now - state.WalkLogMs >= WALK_LOG_MS)
+        {
+            state.WalkLogMs = now ? now : 1;
+            PathGenerator path(bot);
+            bool const found = path.CalculatePath(bestX, bestY, bot->GetMap()->GetHeight(bot->GetPhaseShift(), bestX, bestY, MAX_HEIGHT, true, MAX_FALL_DISTANCE), false);
+            uint32 const type = path.GetPathType();
+            TC_LOG_INFO("bots", "Bot '{}' archaeology: walking to site {} target ({:.0f},{:.0f}) {:.0f} yd away (best {:.0f}), pos ({:.0f},{:.0f},z {:.0f}), path {} type 0x{:x} points {}, no progress for {} s",
+                bot->GetName(), bestSite, bestX, bestY, bestDist, state.WalkBestDist, bot->GetPositionX(), bot->GetPositionY(),
+                bot->GetPositionZ(), found ? "found" : "FAILED", type, path.GetPath().size(), (now - state.WalkProgressMs) / IN_MILLISECONDS);
+        }
+        if (giveUpSec && now - state.WalkProgressMs >= giveUpSec * IN_MILLISECONDS)
+        {
+            uint32 const cooldownMinutes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Archaeology.SiteBlacklistMinutes", 30, true)));
+            TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} unreachable (closest {:.0f} yd, now {:.0f} yd, no {:.0f} yd of progress in {} s at pos ({:.0f},{:.0f},z {:.0f})); skipping it for {} min",
+                bot->GetName(), bestSite, state.WalkBestDist, bestDist, WALK_PROGRESS_YD, giveUpSec,
+                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), cooldownMinutes);
+            if (cooldownMinutes)
+                state.SiteBlacklistUntilMs[bestSite] = (now + cooldownMinutes * MINUTE * IN_MILLISECONDS) | 1;
+            state.LogSiteId = 0;
+            state.Surveys = 0;
+            state.WalkProgressMs = 0;
+            state.WalkLogMs = 0;
+            bot->GetMotionMaster()->Clear();
+            bot->StopMoving();
+            return;
+        }
         WalkTo(bot, bestX, bestY);
         return;
     }
+    state.WalkProgressMs = 0;
+    state.WalkLogMs = 0;
 
     // 5. Inside the site: Survey. A miss leaves the tool, and the bot closes on the hidden point
     // (a step toward it per miss) before surveying again.
