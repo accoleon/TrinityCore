@@ -45,6 +45,14 @@ static bool SkyridingEnabled()
     return sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) != 0;
 }
 
+// item 448 slice D: humans only (user 2026-10-12) - every periodic/update hook skips a bot session
+// silently (a per-tick log line would flood; the apply-time hooks log skip-bot once)
+static bool IsBotUnit(Unit const* unit)
+{
+    Player const* player = unit ? unit->ToPlayer() : nullptr;
+    return player && player->GetSession()->IsBotSession();
+}
+
 // acceptance probe (Logger.spells.skyriding at debug): position, vigor and adv-flying velocity
 static void LogSkyState(Unit const* unit, char const* tag)
 {
@@ -114,7 +122,7 @@ enum AdvancedFlyingSpells
 
 static void SendFacingImpulse(Unit* caster, float speed)
 {
-    if (!SkyridingEnabled())
+    if (!SkyridingEnabled() || IsBotUnit(caster))
         return;
 
     float orientation = caster->GetOrientation();
@@ -348,7 +356,7 @@ class spell_dragonriding : public AuraScript
 {
     void OnPeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (!SkyridingEnabled())
+        if (!SkyridingEnabled() || IsBotUnit(GetTarget()))
             return;
         if (++_samples % 3 == 0) // ~1 s at the 300 ms EFFECT_2 period
             LogSkyState(GetTarget(), "sample");
@@ -425,7 +433,7 @@ class spell_dragonrider_energy : public AuraScript
         if (!SkyridingEnabled())
             return;
         Unit* caster = GetCaster();
-        if (!caster || !caster->IsPlayer())
+        if (!caster || !caster->IsPlayer() || IsBotUnit(caster))
             return;
 
         // item 448 slice C root cause of "vigor stays 0": this runs every 1 s (372771 EFFECT_1 period);
@@ -466,7 +474,7 @@ class spell_af_energy : public AuraScript
 {
     void OnPeriodic(AuraEffect const* /*aurEff*/)
     {
-        if (!SkyridingEnabled())
+        if (!SkyridingEnabled() || IsBotUnit(GetCaster()))
             return;
         if (Unit* caster = GetCaster())
         {
@@ -523,7 +531,7 @@ class spell_af_energy : public AuraScript
 
     void OnApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
     {
-        if (!SkyridingEnabled())
+        if (!SkyridingEnabled() || IsBotUnit(GetTarget()))
             return;
         Unit* target = GetTarget();
         if (!target->HasAura(SPELL_VIGOR_CACHE))
@@ -619,7 +627,7 @@ class spell_af_static_charge : public AuraScript
 {
     void OnPeriodic(AuraEffect const* aurEff)
     {
-        if (!SkyridingEnabled())
+        if (!SkyridingEnabled() || IsBotUnit(GetTarget()))
             return;
         _accumulated += uint32(aurEff->GetPeriod());
         if (_accumulated < STATIC_CHARGE_TICK)
@@ -690,7 +698,7 @@ class spell_af_swap_lightning_rush : public AuraScript
         if (!SkyridingEnabled())
             return;
         Player* player = GetTarget()->ToPlayer();
-        if (!player)
+        if (!player || player->GetSession()->IsBotSession())
             return;
 
         if (player->HasSpell(SPELL_WHIRLING_SURGE_2))
@@ -715,7 +723,7 @@ class spell_af_swap_whirling_surge : public AuraScript
         if (!SkyridingEnabled())
             return;
         Player* player = GetTarget()->ToPlayer();
-        if (!player)
+        if (!player || player->GetSession()->IsBotSession())
             return;
 
         if (player->HasSpell(SPELL_LIGHTNING_RUSH))
@@ -783,6 +791,10 @@ public:
                             player->CompletedAchievement(achievementEntry);
                 };
 
+            // item 448 slice D: a character getting Switch Flight Style now for the first time has made no
+            // choice yet - an area-forced Steady Flight (404468 without 404464) must not read as one
+            bool const firstSwitchGrant = level >= 20 && !player->HasSpell(SPELL_SWITCH_FLIGHT_STYLE);
+
             if (level >= 20)
             {
                 learn(SPELL_SWITCH_FLIGHT_STYLE);
@@ -796,18 +808,19 @@ public:
                 completeAchievement(ACHIEVEMENT_DYNAMIC_FLIGHT_AIR_STOP);
             }
 
-            bool hasSkyriding = player->HasAura(SPELL_SKYRIDING);
-            bool hasSteady = player->HasAura(SPELL_STEADY_FLIGHT);
-
-            // phase 1 (item 233, Player::UpdateFlightStyleAura) owns Steady Flight outside skyriding
-            // areas: only resolve the style where advanced flying is allowed
-            if (player->IsAdvancedFlyableArea())
-            {
-                if (hasSkyriding && hasSteady)
-                    player->RemoveAura(SPELL_STEADY_FLIGHT);
-                else if (!hasSkyriding && !hasSteady)
-                    player->CastSpell(player, SPELL_SKYRIDING, true);
-            }
+            // item 448 slice D: the flight style is the player's saved choice (404464/404468 are saved),
+            // not re-derived each login:
+            //   404464 present          -> Skyriding (a 404468 beside it is phase 1's area-forced one)
+            //   404468 alone            -> Steady Flight chosen through Switch Flight Style - kept
+            //   neither (or first grant) -> default Skyriding
+            // Player::UpdateFlightStyleAura (phase 1, item 233) then adds/drops the area-forced 404468.
+            bool const hasSkyriding = player->HasAura(SPELL_SKYRIDING);
+            bool const hasSteady = player->HasAura(SPELL_STEADY_FLIGHT);
+            if (!hasSkyriding && (!hasSteady || firstSwitchGrant))
+                player->CastSpell(player, SPELL_SKYRIDING, true);
+            TC_LOG_DEBUG("spells.skyriding", "skyriding flight-style {}: saved skyriding {} steady {} -> skyriding {} steady {}",
+                player->GetName(), hasSkyriding, hasSteady, player->HasAura(SPELL_SKYRIDING), player->HasAura(SPELL_STEADY_FLIGHT));
+            player->UpdateFlightStyleAura();
 
             // Vigor aura: CRITICAL for active abilities (CasterAuraSpell=372773 in DB2)
             if (player->HasAura(SPELL_SKYRIDING) && !player->HasAura(SPELL_SKYRIDING_VIGOR))

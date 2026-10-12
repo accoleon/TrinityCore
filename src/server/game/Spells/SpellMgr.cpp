@@ -3417,10 +3417,11 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
                 const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
     }
 
-    // item 448 (stefalwow): skyriding flight-style (404464 Skyriding, 404468 Steady Flight) and Vigor (372773)
-    // auras are applied fresh on login/mount - saving them resurrects stale state, so never save them
+    // item 448 (stefalwow): Vigor (372773) is applied fresh on login/mount - saving it resurrects stale state.
+    // item 448 slice D: the flight-style auras (404464 Skyriding, 404468 Steady Flight) ARE saved - they are
+    // the player's Switch Flight Style choice (Player::UpdateFlightStyleAura / adv_flying_check respect it)
     if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
-        for (uint32 spellId : { 404464u, 404468u, 372773u })
+        for (uint32 spellId : { 372773u })
             for (SpellInfo const& spellInfo : _GetSpellInfo(spellId))
                 const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
 
@@ -5291,10 +5292,13 @@ void SpellMgr::LoadSpellInfoCorrections()
     });
 
     // TODO: temporary, remove with dragonriding
-    ApplySpellFix({ 404468 }, [](SpellInfo* spellInfo)
-    {
-        spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
-    });
+    // item 448 slice D: with Skyriding.Enable 404468 is the saved Steady Flight choice (Player::_LoadAuras
+    // force-adds it only while skyriding is off)
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        ApplySpellFix({ 404468 }, [](SpellInfo* spellInfo)
+        {
+            spellInfo->AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
+        });
 
     // Sigil of Flame
     ApplySpellFix({ 204598 }, [](SpellInfo* spellInfo)
