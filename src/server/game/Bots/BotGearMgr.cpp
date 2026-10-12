@@ -871,11 +871,14 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     EnsureOffHandAbility(bot);
 
     uint32 const now = getMSTime();
-    uint32& nextScan = _nextScanMs[bot->GetGUID()];
-    if (nextScan && now < nextScan)
-        return;
+    {
+        std::lock_guard<std::mutex> guard(_stateLock);
+        uint32& nextScan = _nextScanMs[bot->GetGUID()];
+        if (nextScan && now < nextScan)
+            return;
 
-    nextScan = now + GEAR_SCAN_INTERVAL_MS;
+        nextScan = now + GEAR_SCAN_INTERVAL_MS;
+    }
 
     // The seat the finder holds for the bot, if any (roadmap item 95). While the
     // bot is in one, the whole pass - what it wears *and* what the surplus sweep
@@ -899,7 +902,10 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32 const spec = roleSpec ? roleSpec : GetGearSpec(bot);
     if (!spec)
     {
-        _roleSets.erase(bot->GetGUID());
+        {
+            std::lock_guard<std::mutex> guard(_stateLock);
+            _roleSets.erase(bot->GetGUID());
+        }
         TryEquipUpgrades(bot);
         return;
     }
@@ -911,7 +917,11 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     std::vector<uint8> const missing = roleSpec ? std::vector<uint8>() : MissingWeaponSlots(bot, spec);
     bool const wants = roleSpec || !missing.empty();
 
-    RoleSetState& state = _roleSets[bot->GetGUID()];
+    RoleSetState state;
+    {
+        std::lock_guard<std::mutex> guard(_stateLock);
+        state = _roleSets[bot->GetGUID()];
+    }
     bool const moved = state.Role != role || state.Spec != spec || state.Level != bot->GetLevel();
 
     if (wants && moved)
@@ -919,6 +929,10 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.Role = role;
         state.Spec = spec;
         state.Level = bot->GetLevel();
+        {
+            std::lock_guard<std::mutex> guard(_stateLock);
+            _roleSets[bot->GetGUID()] = state;
+        }
         ProvisionSpecSet(bot, spec, role, missing);
     }
     else if (!wants && (state.Role || state.Spec))
@@ -926,7 +940,8 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // Nothing to conjure for this bot right now: drop the throttle so a piece
         // it loses later (sold, destroyed, an operator unequipping it) is
         // conjured again without waiting for a level-up.
-        state = RoleSetState{};
+        std::lock_guard<std::mutex> guard(_stateLock);
+        _roleSets[bot->GetGUID()] = RoleSetState{};
     }
 
     TryEquipUpgrades(bot, spec);
@@ -934,6 +949,7 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 void BotGearMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::mutex> guard(_stateLock);
     _nextScanMs.erase(guid);
     _roleSets.erase(guid);
 }

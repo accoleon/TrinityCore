@@ -60,6 +60,7 @@ BotSpecMgr* BotSpecMgr::instance()
 
 void BotSpecMgr::Load()
 {
+    std::lock_guard<std::mutex> guard(_lock);
     _bots.clear();
     _counts.clear();
 
@@ -138,6 +139,7 @@ std::vector<uint32> BotSpecMgr::GetDamageSpecs(uint8 charClass) const
 
 uint32 BotSpecMgr::GetSpecCount(uint8 charClass, uint32 specId) const
 {
+    std::lock_guard<std::mutex> guard(_lock);
     auto perClass = _counts.find(charClass);
     if (perClass == _counts.end())
         return 0;
@@ -175,6 +177,7 @@ uint32 BotSpecMgr::ChooseDamageSpec(uint8 charClass) const
 
 uint32 BotSpecMgr::GetKnownSpec(ObjectGuid guid) const
 {
+    std::lock_guard<std::mutex> guard(_lock);
     auto itr = _bots.find(guid);
     return itr == _bots.end() ? 0 : itr->second.Spec;
 }
@@ -198,6 +201,7 @@ std::string BotSpecMgr::DescribeSpec(std::string const& name, uint32 charClass, 
 
 bool BotSpecMgr::IsRosterBot(ObjectGuid guid) const
 {
+    std::lock_guard<std::mutex> guard(_lock);
     return _bots.find(guid) != _bots.end();
 }
 
@@ -207,15 +211,19 @@ void BotSpecMgr::SyncBot(Player* bot)
     uint8 const charClass = bot->GetClass();
     uint32 const specId = uint32(bot->GetPrimarySpecialization());
 
-    auto itr = _bots.find(guid);
-    if (itr != _bots.end() && itr->second.Class == charClass && itr->second.Spec == specId)
-        return;
+    {
+        std::lock_guard<std::mutex> guard(_lock);
+        auto itr = _bots.find(guid);
+        if (itr != _bots.end() && itr->second.Class == charClass && itr->second.Spec == specId)
+            return;
+    }
 
     NoteSpec(guid, charClass, specId);
 }
 
 void BotSpecMgr::NoteSpec(ObjectGuid guid, uint8 charClass, uint32 specId)
 {
+    std::lock_guard<std::mutex> guard(_lock);
     auto itr = _bots.find(guid);
     if (itr != _bots.end())
     {
@@ -284,10 +292,13 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     uint32 const now = getMSTime();
-    uint32& nextCheck = _nextCheckMs[bot->GetGUID()];
-    if (now < nextCheck)
-        return;
-    nextCheck = now + SPEC_CHECK_INTERVAL_MS;
+    {
+        std::lock_guard<std::mutex> guard(_lock);
+        uint32& nextCheck = _nextCheckMs[bot->GetGUID()];
+        if (now < nextCheck)
+            return;
+        nextCheck = now + SPEC_CHECK_INTERVAL_MS;
+    }
 
     // The one state this policy owns: a bot that never chose a specialization is
     // still on the class's `Initial` pseudo-spec. A bot with a real one is never
@@ -312,6 +323,7 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
 void BotSpecMgr::StopBot(ObjectGuid guid)
 {
+    std::lock_guard<std::mutex> guard(_lock);
     _nextCheckMs.erase(guid);
 }
 

@@ -22,6 +22,7 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -150,6 +151,10 @@ private:
 
     /// Cached spec of every roster bot, and the (class, spec) -> bot count the
     /// diversity rule reads.
+    /// Guards _bots, _counts and _nextCheckMs: UpdateBot runs on map workers,
+    /// StopBot/Load/commands on the world thread. Never held across a call into
+    /// the Player, the world or another manager.
+    mutable std::mutex _lock;
     std::map<ObjectGuid, BotSpec> _bots;
     std::map<uint8, std::map<uint32, uint32>> _counts;
 

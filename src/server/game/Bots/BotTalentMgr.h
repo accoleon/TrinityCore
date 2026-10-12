@@ -12,6 +12,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -44,6 +45,9 @@ private:
     };
 
     std::unordered_map<uint32, std::vector<Step>> _builds;
+    /// Guards _checked: UpdateBot runs on map workers, StopBot/Load on the world thread.
+    /// Never held across a call into the Player, the world or another manager.
+    std::mutex _checkedLock;
     std::unordered_map<ObjectGuid, CheckedState> _checked;
 };
 
