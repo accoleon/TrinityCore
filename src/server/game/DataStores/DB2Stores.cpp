@@ -1087,6 +1087,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     }
 
     TC_LOG_INFO("server.loading", ">> Initialized {} DB2 data stores in {} ms", _stores.size(), GetMSTimeDiffToNow(oldMSTime));
+    TC_LOG_INFO("server.loading", ">> Skyriding stores: DriveCapability {} rows, DriveCapabilityTier {} rows, FlightCapability {} rows", sDriveCapabilityStore.GetNumRows(), sDriveCapabilityTierStore.GetNumRows(), sFlightCapabilityStore.GetNumRows());
 
     return availableDb2Locales.to_ulong();
 }
