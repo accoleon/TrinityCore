@@ -1644,6 +1644,20 @@ void Player::Regenerate(Powers power)
     int32 curValue = GetPower(power);
     float addvalue = GetPowerRegen(power) * 0.001f * m_regenTimer;
 
+    // item 448 (stefalwow): Vigor regen scales with forward velocity during advanced flying
+    if (power == POWER_ALTERNATE_MOUNT && sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE)
+        && m_movementInfo.HasMovementFlag(MOVEMENTFLAG_ADV_FLYING) && m_movementInfo.advFlying)
+    {
+        if (FlightCapabilityEntry const* flightCapability = sFlightCapabilityStore.LookupEntry(GetFlightCapabilityID()))
+        {
+            if (flightCapability->VigorRegenMaxVelCoefficient > 0.0f && flightCapability->MaxVel > 0.0f)
+            {
+                float velocityPct = std::min(m_movementInfo.advFlying->forwardVelocity / flightCapability->MaxVel, 1.0f);
+                addvalue *= 1.0f + velocityPct * flightCapability->VigorRegenMaxVelCoefficient;
+            }
+        }
+    }
+
     int32 minPower = powerType->MinPower;
     int32 maxPower = GetMaxPower(power);
 
@@ -26034,7 +26048,48 @@ void Player::SendInitialPacketsAfterAddToMap()
             ClearQuestSharingInfo();
     }
 
+    // item 448 (stefalwow): skyriding - a player logging in with Dynamic Flight gets at least 3 vigor
+    // and the Dragonrider Energy driver aura back
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && HasAura(SPELL_DYNAMIC_FLIGHT))
+    {
+        if (GetPower(POWER_ALTERNATE_MOUNT) < 3)
+            SetPower(POWER_ALTERNATE_MOUNT, 3);
+
+        AddAura(SPELL_DRAGONRIDER_ENERGY, this);
+    }
+
     GetSceneMgr().TriggerDelayedScenes();
+}
+
+// item 448 (ported from stefalwow): skyriding core
+void Player::AddMoveImpulse(Position direction)
+{
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        return;
+
+    WorldPackets::Movement::MoveAddImpulse impulse;
+    impulse.MoverGUID = GetGUID();
+    impulse.SequenceIndex = m_movementCounter++;
+    impulse.Direction = direction;
+    SendMessageToSet(impulse.Write(), true);
+}
+
+void Player::UpdateDynamicFlight(bool apply)
+{
+    if (apply)
+    {
+        if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+            return;
+
+        if (!HasAuraType(SPELL_AURA_ADV_FLYING))
+            AddAura(SPELL_DYNAMIC_FLIGHT, this);
+    }
+    else
+    {
+        // removal is always allowed (an aura applied while the feature was on must be removable)
+        if (HasAuraType(SPELL_AURA_ADV_FLYING))
+            RemoveAura(SPELL_DYNAMIC_FLIGHT);
+    }
 }
 
 void Player::SendUpdateToOutOfRangeGroupMembers()

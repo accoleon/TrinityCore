@@ -9073,6 +9073,11 @@ void Unit::SetFlightCapabilityID(int32 flightCapabilityId, bool clientUpdate)
 
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::FlightCapabilityID), flightCapabilityId);
 
+    // item 448 (stefalwow): GlideEventSpeedDivisor scales movement speed when the client evaluates which
+    // GlideEvent to play. 1.0 is the neutral default; 0.0 would cause divide-by-zero on the client.
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::GlideEventSpeedDivisor), 1.0f);
+
     UpdateAdvFlyingSpeed(ADV_FLYING_AIR_FRICTION, clientUpdate);
     UpdateAdvFlyingSpeed(ADV_FLYING_MAX_VEL, clientUpdate);
     UpdateAdvFlyingSpeed(ADV_FLYING_LIFT_COEFFICIENT, clientUpdate);
@@ -9089,7 +9094,7 @@ void Unit::SetFlightCapabilityID(int32 flightCapabilityId, bool clientUpdate)
     SetCanAdvFly(flightCapabilityId != 0);
 }
 
-void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeSingle speedType, bool clientUpdate)
+void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeSingle speedType, bool clientUpdate, bool force /*= false*/)
 {
     FlightCapabilityEntry const* flightCapabilityEntry = sFlightCapabilityStore.LookupEntry(GetFlightCapabilityID());
     if (!flightCapabilityEntry)
@@ -9132,7 +9137,7 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeSingle speedType, bool clientUp
             ApplyPct(newValue, pos);
     }
 
-    if (m_advFlyingSpeed[speedType] == newValue)
+    if (!force && m_advFlyingSpeed[speedType] == newValue)
         return;
 
     m_advFlyingSpeed[speedType] = newValue;
@@ -9150,7 +9155,7 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeSingle speedType, bool clientUp
     }
 }
 
-void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpdate)
+void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpdate, bool force /*= false*/)
 {
     FlightCapabilityEntry const* flightCapabilityEntry = sFlightCapabilityStore.LookupEntry(GetFlightCapabilityID());
     if (!flightCapabilityEntry)
@@ -9173,6 +9178,14 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpd
         }
     }();
 
+    // item 448 (stefalwow): FlightCapability.db2 stores banking/pitching rates in degrees, but the client
+    // expects radians on the wire (retail sniffs: 1.5708 = 90deg, 2.4435 = 140deg, 6.2832 = 360deg).
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE) && speedType != ADV_FLYING_TURN_VELOCITY_THRESHOLD)
+    {
+        min = float(min * M_PI / 180.0);
+        max = float(max * M_PI / 180.0);
+    }
+
     if (rateAura != SPELL_AURA_NONE)
     {
         // take only lowest negative and highest positive auras - these effects do not stack
@@ -9189,7 +9202,7 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpd
         }
     }
 
-    if (m_advFlyingSpeed[speedType] == min && m_advFlyingSpeed[speedType + 1] == max)
+    if (!force && m_advFlyingSpeed[speedType] == min && m_advFlyingSpeed[speedType + 1] == max)
         return;
 
     m_advFlyingSpeed[speedType] = min;
@@ -9207,6 +9220,98 @@ void Unit::UpdateAdvFlyingSpeed(AdvFlyingRateTypeRange speedType, bool clientUpd
         selfpacket.SpeedMax = max;
         playerMover->GetSession()->SendPacket(selfpacket.Write());
     }
+}
+
+// item 448 (ported from stefalwow): skyriding core
+void Unit::SendAdvFlyingSpeedBurst()
+{
+    // The complete FlightCapability parameter burst, in the retail order (stefalwow: sniff 66709, sent on
+    // every mount-engage strictly AFTER SMSG_MOVE_SET_CAN_ADV_FLY). The client only keeps the physics
+    // params once the adv-fly state is enabled, and the change-suppression in UpdateAdvFlyingSpeed would
+    // swallow most of it, so force all 13.
+    UpdateAdvFlyingSpeed(ADV_FLYING_AIR_FRICTION, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_MAX_VEL, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_LIFT_COEFFICIENT, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_DOUBLE_JUMP_VEL_MOD, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_GLIDE_START_MIN_HEIGHT, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_ADD_IMPULSE_MAX_SPEED, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_BANKING_RATE, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_PITCHING_RATE_DOWN, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_PITCHING_RATE_UP, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_TURN_VELOCITY_THRESHOLD, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_SURFACE_FRICTION, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_OVER_MAX_DECELERATION, true, true);
+    UpdateAdvFlyingSpeed(ADV_FLYING_LAUNCH_SPEED_COEFFICIENT, true, true);
+}
+
+void Unit::SendAddImpulse(Position const& direction)
+{
+    if (!sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        return;
+
+    if (Player* playerMover = GetPlayerMovingMe())
+    {
+        WorldPackets::Movement::MoveAddImpulse addImpulse;
+        addImpulse.MoverGUID = GetGUID();
+        addImpulse.SequenceIndex = m_movementCounter++;
+        addImpulse.Direction = direction;
+        playerMover->SendDirectMessage(addImpulse.Write());
+    }
+}
+
+void Unit::SetDriveCapabilityID(int32 driveCapabilityId, bool clientUpdate)
+{
+    // clearing is always allowed (a capability set while the feature was on must be removable)
+    if (driveCapabilityId && !sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        return;
+
+    if (driveCapabilityId && !sDriveCapabilityStore.HasRecord(driveCapabilityId))
+        return;
+
+    if (GetDriveCapabilityID() == driveCapabilityId)
+        return;
+
+    SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::DriveCapabilityID), driveCapabilityId);
+
+    if (driveCapabilityId)
+        AddUnitMovementFlag(MOVEMENTFLAG_CAN_DRIVE);
+    else
+        RemoveUnitMovementFlag(MOVEMENTFLAG_CAN_DRIVE | MOVEMENTFLAG_DRIVING_FORWARD);
+
+    if (!clientUpdate)
+        return;
+
+    if (Player* playerMover = GetPlayerMovingMe())
+    {
+        if (driveCapabilityId)
+        {
+            WorldPackets::Movement::MoveSetCanDrive packet;
+            packet.MoverGUID = GetGUID();
+            packet.SequenceIndex = m_movementCounter++;
+            packet.DriveCapabilityRecID = driveCapabilityId;
+            playerMover->SendDirectMessage(packet.Write());
+        }
+        else
+        {
+            WorldPackets::Movement::MoveUnsetCanDrive packet;
+            packet.MoverGUID = GetGUID();
+            packet.SequenceIndex = m_movementCounter++;
+            playerMover->SendDirectMessage(packet.Write());
+        }
+
+        WorldPackets::Movement::MoveUpdate moveUpdate;
+        moveUpdate.Status = &m_movementInfo;
+        SendMessageToSet(moveUpdate.Write(), playerMover);
+    }
+}
+
+float Unit::GetAdvFlyingVelocity() const
+{
+    Optional<MovementInfo::AdvFlying> const& advFlying = m_movementInfo.advFlying;
+    if (!advFlying)
+        return 0.0f;
+
+    return std::sqrt(advFlying->forwardVelocity * advFlying->forwardVelocity + advFlying->upVelocity * advFlying->upVelocity);
 }
 
 void Unit::FollowerAdded(AbstractFollower* f)

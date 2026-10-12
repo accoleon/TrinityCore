@@ -412,6 +412,14 @@ enum ReputationSource
 #define ACTION_BUTTON_TYPE(X)   ((uint64(X) & 0xFF00000000000000) >> 56)
 #define MAX_ACTION_BUTTON_ACTION_VALUE UI64LIT(0xFFFFFFFFFFFFFF)
 
+// item 448 (ported from stefalwow): skyriding (dragonriding) spells the core references
+enum DragonRidingSpells
+{
+    SPELL_DYNAMIC_FLIGHT        = 406095,
+    SPELL_DRAGONRIDER_ENERGY    = 372771,
+    SPELL_VIGOR                 = 372773
+};
+
 struct ActionButton
 {
     ActionButton() : packedData(0), uState(ACTIONBUTTON_NEW) { }
@@ -2071,6 +2079,11 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void ApplyTraitEntryChanges(int32 editedConfigId, WorldPackets::Traits::TraitConfig const& newConfig, bool applyTraits, bool consumeCurrencies);
         void RenameTraitConfig(int32 editedConfigId, std::string&& newName);
         void DeleteTraitConfig(int32 deletedConfigId);
+
+        // item 448 (ported from stefalwow): skyriding core
+        void AddMoveImpulse(Position direction);
+        void UpdateDynamicFlight(bool apply = false);
+        int32 GetMaxVigor() const { return GetMaxPower(POWER_ALTERNATE_MOUNT); }
         void ApplyTraitConfig(int32 configId, bool apply);
         void ApplyTraitEntry(int32 traitNodeEntryId, int32 rank, int32 grantedRanks, bool apply);
         void SetActiveCombatTraitConfigID(int32 traitConfigId) { SetUpdateFieldValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::ActiveCombatTraitConfigID), traitConfigId); }

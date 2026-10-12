@@ -34,6 +34,7 @@
 #include "SpellAuraDefines.h"
 #include "SpellInfo.h"
 #include "StringConvert.h"
+#include "World.h"
 #include <G3D/g3dmath.h>
 #include <boost/multi_index/composite_key.hpp>
 #include <boost/multi_index/hashed_index.hpp>
@@ -3415,6 +3416,13 @@ void SpellMgr::LoadSpellInfoCustomAttributes()
             for (SpellInfo const& spellInfo : _GetSpellInfo(liquid->SpellID))
                 const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
     }
+
+    // item 448 (stefalwow): skyriding flight-style (404464 Skyriding, 404468 Steady Flight) and Vigor (372773)
+    // auras are applied fresh on login/mount - saving them resurrects stale state, so never save them
+    if (sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE))
+        for (uint32 spellId : { 404464u, 404468u, 372773u })
+            for (SpellInfo const& spellInfo : _GetSpellInfo(spellId))
+                const_cast<SpellInfo&>(spellInfo).AttributesCu |= SPELL_ATTR0_CU_AURA_CANNOT_BE_SAVED;
 
     TC_LOG_INFO("server.loading", ">> Loaded SpellInfo custom attributes in {} ms", GetMSTimeDiffToNow(oldMSTime));
 }
