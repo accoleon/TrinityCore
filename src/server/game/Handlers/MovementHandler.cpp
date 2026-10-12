@@ -569,7 +569,7 @@ void WorldSession::HandleMovementOpcode(OpcodeClient opcode, MovementInfo& movem
     {
         static thread_local Position lastPos; static thread_local uint32 lastMs = 0;
         if (opcode == CMSG_MOVE_SET_ADV_FLY)
-            TC_LOG_INFO("skyspeed", "SKYSPEED event CMSG_MOVE_SET_ADV_FLY flags={:#x} skyriding={}", movementInfo.flags, sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE));
+            TC_LOG_INFO("server.loading", "SKYSPEED event CMSG_MOVE_SET_ADV_FLY flags={:#x} skyriding={}", movementInfo.flags, sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE));
         if (movementInfo.HasMovementFlag(MOVEMENTFLAG_FLYING | MOVEMENTFLAG_ADV_FLYING))
         {
             uint32 now = getMSTime();
@@ -577,7 +577,7 @@ void WorldSession::HandleMovementOpcode(OpcodeClient opcode, MovementInfo& movem
             {
                 float dt = (now - lastMs) / 1000.0f;
                 float d = lastMs ? movementInfo.pos.GetExactDist(lastPos) : 0.f;
-                TC_LOG_INFO("skyspeed", "SKYSPEED skyriding={} op={:#x} flags={:#x} adv={} speed3d={:.2f} z={:.1f} flightSpeed={:.2f}", sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE), uint32(opcode), movementInfo.flags,
+                TC_LOG_INFO("server.loading", "SKYSPEED skyriding={} op={:#x} flags={:#x} adv={} speed3d={:.2f} z={:.1f} flightSpeed={:.2f}", sWorld->getIntConfig(CONFIG_SKYRIDING_ENABLE), uint32(opcode), movementInfo.flags,
                     movementInfo.HasMovementFlag(MOVEMENTFLAG_ADV_FLYING) ? 1 : 0, d / dt, movementInfo.pos.GetPositionZ(), skyPlr->GetSpeed(MOVE_FLIGHT));
                 lastPos = movementInfo.pos; lastMs = now;
             }
