@@ -2460,6 +2460,20 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (!bot->HasSpell(BOT_MOUNT_SPELL))
         bot->LearnSpell(BOT_MOUNT_SPELL, false);
 
+    // A mount aura restored at login (an old ground mount) is replaced: the bots always use the cloud.
+    if (bot->IsMounted() && !bot->IsInFlight() && !bot->GetVehicle())
+    {
+        uint32 foreign = 0;
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+            if (eff->GetId() != BOT_MOUNT_SPELL)
+                foreign = eff->GetId();
+        if (foreign)
+        {
+            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+            TC_LOG_INFO("bots", "Bot '{}' dismounted from spell {} (the bots use warband mount {})", bot->GetName(), foreign, BOT_MOUNT_SPELL);
+        }
+    }
+
     // The mount is always the cloud; 0 where its type has no capability here (indoors), which
     // is the MissingMount meaning, re-evaluated on every check.
     {
