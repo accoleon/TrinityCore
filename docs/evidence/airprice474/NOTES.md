@@ -99,3 +99,20 @@ Havoctest reached (7560.2,-6888.8) on the ground.
 - Deleting a character's auras while offline and then logging it in leaves it "mounted" (7 yd/s estimate says "already mounted") - the crash above was found through it.
 - TryFlyTo called for an unmounted bot logs "mount capability 0 here is not a flying one" - harmless: the Air mode mounts first.
 - A bot's own session CollectionMgr is a private copy; any account-wide grant needs an in-process per-account latch.
+
+## Run 4 (airprice474d): dismount only journal (collection) mounts
+Raw: stacks/evidence-archive-2026-10-13/docs/evidence/airprice474/Bots-airprice474d.log md5 1f32aabc50a40ef6753585c297dfe680 (whole run, one boot).
+Code: BotTravelMgr.cpp EnsureMountAbility: an aura-78 aura is "foreign" only if `sDB2Manager.GetMount(eff->GetId()) != nullptr` and id != BOT_MOUNT_SPELL; only that spell is removed (RemoveAurasDueToSpell). User's choice 2026-10-13 "Only collection mounts"; quest mounts are not in Mount.db2.
+Slice conf: Bot.Travel.Fly.Speed = 65, AutoLogin Min 0 / Max 3.
+### Badlands, Everard (guid 10, saved aura 458, step 166), `bots login Everard` then `bots teleport Everard -6400 -2700 300 0`
+Bot 'Everard' dismounted from spell 458 (the bots use warband mount 130092)
+Bot 'Everard' step 166 travelling by air: 15 s vs walk 92 s mount 59 s (65.0 yd/s, cruise z 441, 865 yd line, +1.5 s mount-up)
+Bot 'Everard' travelling by air: 645 yd, cruise z 441 (start z 299, target z 252), capability 494
+Bot 'Everard' landed at -7036,-2552,252 (0 yd from the target), ground z 252
+### Non-journal mount kept
+Candidate chosen by DB2: Magic Broom, spell 47977 (`wowdb2 find SpellName --where "Name=Magic Broom"`); `wowdb2 find Mount --where SourceSpellID=47977` -> 0 matches (458 -> 1 match, Brown Horse). The console has no `.aura` (a console command has no selection), so the aura was staged
+through the DB: Everard logged out, `update character_aura / character_aura_effect set spell=47977 where guid=10 and spell=130092`, `bots login Everard`.
+After 75 s (MOUNT_CHECK_INTERVAL_MS is 10 s, so 7 intervals) and saveall: character_aura holds 47977, character_aura_effect (47977, index 0, amount 227) -> aura restored as aura 78; Bots.log gained 41 lines, none "dismounted from" for Everard after the login (only the line 379 above).
+Not proven: that 47977's effect is aura type 78 from SpellEffect (the SpellID parent column is not exposed by wowdb2); the restored amount 227 is a mount capability id, consistent with it.
+0 ASSERT / 0 SIGSEGV (`observe airprice474d logs --grep "ASSERT|SIGSEGV" --match count` -> 0 ASSERT, 0 SIGSEGV).
+Also seen: Trailbot and Hadrian (saved 458) were dismounted at login, same line shape.
