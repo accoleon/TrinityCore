@@ -445,6 +445,35 @@ private:
         // with no successor re-selects.
         std::vector<std::string> FinishedRoutes;
 
+        // Item 485: the per-route history row being accumulated (written to
+        // `bot_route_history` at every route exit). Snapshots (Name..LastRewarded) are
+        // refreshed each tick so a row can still be written from StopBot / a goal change,
+        // where no Player is at hand.
+        struct RouteHist
+        {
+            bool Open = false;
+            std::string Name;
+            uint8 Race = 0;
+            uint8 Class = 0;
+            std::string RouteKey;
+            uint32 MapId = 0;
+            uint32 TotalSteps = 0;
+            time_t EnteredUnix = 0;
+            uint32 EnteredMs = 0;
+            uint32 LastTickMs = 0;
+            uint32 TravelMs = 0;
+            uint8 LevelEntry = 0;
+            uint64 XpEntry = 0;
+            uint8 LastLevel = 0;
+            uint64 LastXp = 0;
+            size_t RewardedEntry = 0;
+            size_t LastRewarded = 0;
+            uint32 Executed = 0;
+            uint32 Accepted = 0;
+            uint32 Deaths = 0;
+            uint32 TransitionsAtEntry = 0;
+        } Hist;
+
         // Objective progress tracking (patch 0020): the total quest-objective
         // value last seen for ProgressQuestId. An objective step that keeps
         // increasing its progress gets a fresh watchdog + retry budget, so a
@@ -1303,6 +1332,15 @@ private:
     /// re-selection that hands back the same guide is not retried for this pass.
     /// Called once per controller tick, before the step runs.
     void MaybeLeaveFatalRoute(Player* bot, State& state);
+
+    /// Item 485: route history rows (`bot_route_history`).
+    static void StampRouteEntry(Player* bot, State& state);
+    static void TouchRouteHist(Player* bot, State& state, uint32 now);
+    static void WriteRouteExit(ObjectGuid guid, State& state, char const* reason, std::string const& successorKey);
+public:
+    /// The bot's goal left Questing: close the open route row ('goal_change').
+    void OnGoalChange(ObjectGuid guid);
+private:
 
     std::map<ObjectGuid, State> _states;
     /// Item 436: guards the shape of _states (find/insert/erase) against concurrent

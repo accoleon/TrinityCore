@@ -3538,8 +3538,29 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     uint32 step = 0;
     bool const resumed = ResumeRouteCursor(bot, route, step);
 
+    // Item 485: guides finished in an earlier session are excluded from a fresh selection.
+    {
+        CharacterDatabasePreparedStatement* hstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED);
+        hstmt->setUInt64(0, bot->GetGUID().GetCounter());
+        if (PreparedQueryResult hres = CharacterDatabase.Query(hstmt))
+        {
+            do
+            {
+                std::string key = (*hres)[0].GetString();
+                if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), key) == state.FinishedRoutes.end())
+                    state.FinishedRoutes.push_back(std::move(key));
+            } while (hres->NextRow());
+            TC_LOG_INFO("bots", "Bot '{}' route history: {} guide(s) finished in earlier sessions will be excluded from re-selection",
+                bot->GetName(), state.FinishedRoutes.size());
+        }
+    }
+
     if (!route)
-        route = sBotGuideMgr->SelectRoute(bot);
+    {
+        route = state.FinishedRoutes.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &state.FinishedRoutes);
+        if (!route && !state.FinishedRoutes.empty())
+            route = sBotGuideMgr->SelectRoute(bot);   // everything fitting is finished: better a repeat than idling
+    }
 
     if (!route)
     {
@@ -3927,6 +3948,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (state.Finished || !state.Route)
         return;
 
+    // Item 485: the open route-history row (re-opened after a goal change / first tick).
+    if (!state.Hist.Open)
+        StampRouteEntry(bot, state);
+    else
+        TouchRouteHist(bot, state, now);
+
     if (state.LastRunMs && now - state.LastRunMs < ACTION_INTERVAL_MS)
         return;
     state.LastRunMs = now;
@@ -4018,6 +4045,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 std::string const nextKey = next->Key;
                 uint32 const nextSteps = uint32(next->Steps.size());
                 uint32 const nextMap = next->MapId;
+                TouchRouteHist(bot, state, now);
+                WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
                 TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}",
                     bot->GetName(), nextKey, nextSteps,
@@ -4039,6 +4068,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 std::string const leftKey = state.Route->Key;
                 std::string const newKey = replacement->Key;
                 uint32 const newSteps = uint32(replacement->Steps.size());
+                TouchRouteHist(bot, state, now);
+                WriteRouteExit(bot->GetGUID(), state, "reselect", newKey);
                 EnterRoute(bot, state, replacement);
                 TC_LOG_INFO("bots", "Bot '{}' finished guide '{}' with no successor; re-selected '{}' ({} steps){}",
                     bot->GetName(), leftKey, newKey, newSteps,
@@ -4050,6 +4081,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 bot->GetName(), state.Route->Key, bot->GetLevel());
         }
 
+        TouchRouteHist(bot, state, now);
+        WriteRouteExit(bot->GetGUID(), state, "park", "");
         state.Finished = true;
         StopCombat(bot, state);
         TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
@@ -4368,6 +4401,9 @@ BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 void BotQuestMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(_statesMutex);
+    auto itr = _states.find(guid);
+    if (itr != _states.end())
+        WriteRouteExit(guid, itr->second, "logout", "");
     _states.erase(guid);
 }
 
@@ -4504,6 +4540,7 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     // `UpdateBot`), so a bot that is still crediting its objective keeps its
     // budget however many times it dies.
     ++state.DeathCount;
+    ++state.Hist.Deaths;
 
     if (state.DeathCount <= DEATH_WATCHDOG_REFRESH_MAX)
         RefreshStepBudget(state, getMSTime());     // fresh watchdog budget
@@ -4729,6 +4766,123 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     return true;
 }
 
+namespace
+{
+// Item 485: total XP across levels (levels below `level` fully earned plus the current bar).
+uint64 BotTotalXp(uint32 level, uint32 xp)
+{
+    uint64 total = xp;
+    for (uint32 l = 1; l < level; ++l)
+        total += sObjectMgr->GetXPForLevel(l);
+    return total;
+}
+}
+
+void BotQuestMgr::StampRouteEntry(Player* bot, State& state)
+{
+    State::RouteHist& h = state.Hist;
+    h = State::RouteHist();
+    if (!bot || !state.Route)
+        return;
+
+    uint32 const now = getMSTime();
+    h.Open = true;
+    h.Name = bot->GetName();
+    h.Race = uint8(bot->GetRace());
+    h.Class = uint8(bot->GetClass());
+    h.RouteKey = state.Route->Key;
+    h.MapId = state.Route->MapId == BotGuideRoute::MAP_UNKNOWN ? 0 : state.Route->MapId;
+    h.TotalSteps = uint32(state.Route->Steps.size());
+    h.EnteredUnix = time(nullptr);
+    h.EnteredMs = now;
+    h.LastTickMs = now;
+    h.LevelEntry = h.LastLevel = uint8(bot->GetLevel());
+    h.XpEntry = h.LastXp = BotTotalXp(bot->GetLevel(), bot->GetXP());
+    h.RewardedEntry = h.LastRewarded = bot->GetRewardedQuestCount();
+    h.TransitionsAtEntry = state.RouteTransitions;
+}
+
+void BotQuestMgr::TouchRouteHist(Player* bot, State& state, uint32 now)
+{
+    State::RouteHist& h = state.Hist;
+    if (!bot || !h.Open)
+        return;
+
+    uint32 const delta = now - h.LastTickMs;
+    if (state.RouteTravelActive)
+        h.TravelMs += std::min<uint32>(delta, 5000);
+    h.LastTickMs = now;
+    h.LastLevel = uint8(bot->GetLevel());
+    h.LastXp = BotTotalXp(bot->GetLevel(), bot->GetXP());
+    h.LastRewarded = bot->GetRewardedQuestCount();
+}
+
+void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reason, std::string const& successorKey)
+{
+    State::RouteHist& h = state.Hist;
+    if (!h.Open)
+        return;
+    h.Open = false;
+
+    uint32 fatal = 0, other = 0;
+    for (auto const& [questId, note] : state.GivenUpQuests)
+    {
+        if (note.Head != questId)
+            continue;
+        if (note.Reason == PROBLEM_STEP_KILLS_BOT)
+            ++fatal;
+        else
+            ++other;
+    }
+
+    uint32 const wallMs = getMSTime() - h.EnteredMs;
+    uint32 const activeMs = wallMs > h.TravelMs ? wallMs - h.TravelMs : 0;
+    uint32 const executed = std::min<uint32>(h.Executed, h.TotalSteps);
+    uint32 const reached = std::min<uint32>(state.Step, h.TotalSteps);
+    uint32 const skipped = reached > executed ? reached - executed : 0;
+    uint32 const completed = h.LastRewarded > h.RewardedEntry ? uint32(h.LastRewarded - h.RewardedEntry) : 0;
+
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_BOT_ROUTE_HISTORY);
+    uint8 i = 0;
+    stmt->setUInt64(i++, guid.GetCounter());
+    stmt->setString(i++, h.Name);
+    stmt->setUInt8(i++, h.Race);
+    stmt->setUInt8(i++, h.Class);
+    stmt->setString(i++, h.RouteKey);
+    stmt->setUInt32(i++, h.MapId);
+    stmt->setInt64(i++, int64(h.EnteredUnix));
+    stmt->setInt64(i++, int64(time(nullptr)));
+    stmt->setUInt64(i++, activeMs);
+    stmt->setUInt8(i++, h.LevelEntry);
+    stmt->setUInt64(i++, h.XpEntry);
+    stmt->setUInt8(i++, h.LastLevel);
+    stmt->setUInt64(i++, h.LastXp);
+    stmt->setUInt32(i++, h.TotalSteps);
+    stmt->setUInt32(i++, executed);
+    stmt->setUInt32(i++, skipped);
+    stmt->setUInt32(i++, h.Accepted);
+    stmt->setUInt32(i++, completed);
+    stmt->setUInt32(i++, fatal);
+    stmt->setUInt32(i++, other);
+    stmt->setUInt32(i++, h.Deaths);
+    stmt->setUInt64(i++, h.TravelMs);
+    stmt->setString(i++, std::string(reason));
+    if (successorKey.empty())
+        stmt->setNull(i++);
+    else
+        stmt->setString(i++, successorKey);
+    stmt->setUInt32(i++, state.RouteTransitions);
+    CharacterDatabase.Execute(stmt);
+}
+
+void BotQuestMgr::OnGoalChange(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_statesMutex);
+    auto itr = _states.find(guid);
+    if (itr != _states.end())
+        WriteRouteExit(guid, itr->second, "goal_change", "");
+}
+
 void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route)
 {
     state.Route = route;
@@ -4757,6 +4911,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     // The stored guide key and step belong together: persist the new guide
     // immediately rather than letting the throttle pair a new key with an old step.
     SaveRouteCursor(bot, state);
+    StampRouteEntry(bot, state);
 }
 
 uint32 BotQuestMgr::CountFatalGiveUps(State const& state)
@@ -4835,6 +4990,8 @@ void BotQuestMgr::MaybeLeaveFatalRoute(Player* bot, State& state)
     std::string const newKey = replacement->Key;
     uint32 const newSteps = uint32(replacement->Steps.size());
 
+    TouchRouteHist(bot, state, getMSTime());
+    WriteRouteExit(bot->GetGUID(), state, "fatal_leave", newKey);
     EnterRoute(bot, state, replacement);
 
     // One line, with the reason and the count, and the guide taken instead. The
@@ -4865,6 +5022,13 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
 
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
+    if (state.Route && state.Step < state.Route->Steps.size())
+    {
+        BotGuideStep const& cur = state.Route->Steps[state.Step];
+        if (cur.Action == BotGuideAction::Accept && cur.QuestId && bot && bot->GetQuestStatus(cur.QuestId) != QUEST_STATUS_NONE)
+            ++state.Hist.Accepted;
+        ++state.Hist.Executed;
+    }
     ++state.Step;
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
@@ -6040,6 +6204,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 
         if (BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot))
         {
+            TouchRouteHist(bot, state, now);
+            WriteRouteExit(bot->GetGUID(), state, "travel_reselect", onMap->Key);
             state.Route = onMap;
             state.Step = 0;
             RefreshStepBudget(state, now);
