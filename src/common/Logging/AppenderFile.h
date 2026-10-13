@@ -20,6 +20,7 @@
 
 #include "Appender.h"
 #include <atomic>
+#include <mutex>
 #include <vector>
 
 class TC_COMMON_API AppenderFile : public Appender
@@ -36,6 +37,7 @@ class TC_COMMON_API AppenderFile : public Appender
         void CloseFile();
         void _write(LogMessage const* message) override;
         FILE* logfile;
+        std::mutex _writeMutex;
         std::string _fileName;
         std::string _logDir;
         bool _dynamicName;
