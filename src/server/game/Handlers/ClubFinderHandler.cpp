@@ -59,7 +59,7 @@ void WorldSession::HandleClubFinderPost(WorldPackets::ClubFinder::ClubFinderPost
     if (!player)
         return;
 
-    TC_LOG_DEBUG("network", "CMSG_CLUB_FINDER_POST [{}] for club {} (\"{}\")", GetPlayerInfo(), clubFinderPost.ClubId, clubFinderPost.Name);
+    TC_LOG_DEBUG("network", "CMSG_CLUB_FINDER_POST [{}] for club {} (\"{}\", desc {} bytes)", GetPlayerInfo(), clubFinderPost.ClubId, clubFinderPost.Name, clubFinderPost.Description.size());
 
     // Failures are answered with SMSG_CLUB_FINDER_ERROR_MESSAGE. The 4-bit error selector maps 1:1 onto
     // the client's ERR_CLUB_FINDER_* strings, so these are real, correctly-worded messages.
