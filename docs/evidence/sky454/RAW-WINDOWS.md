@@ -12,3 +12,4 @@
 | 20261012-185703-arm2-after.png | 4daf2ca2ea9d6d0a152c815763911e4e |
 | arm1-observer.mp4 | 9bc82656f1061b08d7da1da3ecbb7186 |
 | arm2-observer.mp4 | 8afc203918ef5e1f651d3de413305257 |
+| arm2-smooth-observer.mp4 | 41a4ff728a86c1874c22b7378d702964 |
