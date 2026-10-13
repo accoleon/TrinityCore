@@ -492,6 +492,7 @@ public:
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
+            { "coverage", HandleBotsCoverageCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
             { "strategy", HandleBotsStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_STRATEGY, Console::Yes },
@@ -579,6 +580,15 @@ public:
         else
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' already exists (guid {}) on game account {}.",
                 name, result.Guid.ToString(), result.GameAccountName));
+        return true;
+    }
+
+    static bool HandleBotsCoverageCommand(ChatHandler* handler)
+    {
+        BotPoolCoverage const coverage = sBotPoolMgr->GetCoverage();
+        handler->PSendSysMessage("Bot pool covers %u/%u Alliance race/class combination(s).", coverage.Covered, coverage.Total);
+        for (std::pair<uint8, uint8> const& pair : coverage.Missing)
+            handler->PSendSysMessage("Missing: race %u class %u", uint32(pair.first), uint32(pair.second));
         return true;
     }
 

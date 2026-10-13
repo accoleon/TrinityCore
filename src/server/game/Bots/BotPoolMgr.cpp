@@ -21,7 +21,10 @@
 #include "CharacterCache.h"
 #include "Config.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "Log.h"
+#include "ObjectMgr.h"
+#include "Player.h"
 #include "StringFormat.h"
 #include "WorldSession.h"
 #include <algorithm>
@@ -281,10 +284,91 @@ void BotPoolMgr::AdoptAccount(uint32 gameAccountId, uint32& adopted)
     } while (rows->NextRow());
 }
 
+std::vector<std::pair<uint8, uint8>> BotPoolMgr::AlliancePairs() const
+{
+    // The client's race list (ChrRaces, Alliance == 0) x the classes the server has
+    // create info for; class 14 (Adventurer) is not a playable class.
+    std::vector<std::pair<uint8, uint8>> pairs;
+    for (ChrRacesEntry const* raceEntry : sChrRacesStore)
+    {
+        uint8 const race = uint8(raceEntry->ID);
+        if (!race || Player::TeamIdForRace(race) != TEAM_ALLIANCE)
+            continue;
+
+        for (uint8 charClass = CLASS_WARRIOR; charClass < MAX_CLASSES; ++charClass)
+            if (charClass != 14 && sObjectMgr->GetPlayerInfo(race, charClass))
+                pairs.emplace_back(race, charClass);
+    }
+
+    std::sort(pairs.begin(), pairs.end());
+    return pairs;
+}
+
+BotPoolCoverage BotPoolMgr::GetCoverage() const
+{
+    std::set<std::pair<uint8, uint8>> held;
+    for (BotRosterEntry const& entry : std::ranges::views::values(_roster))
+        if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(entry.Guid))
+            held.emplace(cached->Race, cached->Class);
+
+    BotPoolCoverage coverage;
+    for (std::pair<uint8, uint8> const& pair : AlliancePairs())
+    {
+        ++coverage.Total;
+        if (held.count(pair))
+            ++coverage.Covered;
+        else
+            coverage.Missing.push_back(pair);
+    }
+
+    return coverage;
+}
+
 void BotPoolMgr::EnsureMinimumRoster()
 {
     if (!_min)
         return;
+
+    if (sConfigMgr->GetBoolDefault("Bot.AutoLogin.CoverCombinations", false))
+    {
+        bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+        uint8 const testGender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
+        uint32 index = 0;
+        for (std::pair<uint8, uint8> const& pair : GetCoverage().Missing)
+        {
+            // Alternate the gender per created bot, starting from Bot.Test.Gender.
+            uint8 const gender = uint8((testGender + index++) % 2);
+            std::string name = sBotMgr->GenerateBotName(pair.first, gender);
+            if (name.empty())
+            {
+                // Some races (Alliance Pandaren) have no NameGen rows: borrow the
+                // names of the race's neutral twin.
+                ChrRacesEntry const* raceEntry = sChrRacesStore.LookupEntry(pair.first);
+                if (raceEntry && raceEntry->NeutralRaceID > 0)
+                    name = sBotMgr->GenerateBotName(uint8(raceEntry->NeutralRaceID), gender);
+            }
+            if (name.empty())
+            {
+                TC_LOG_ERROR("bots", "Bot pool cannot cover race {} class {}: no free random name for gender {}",
+                    pair.first, pair.second, gender);
+                continue;
+            }
+
+            std::string error;
+            BotCreationResult result = sBotMgr->CreateBot(name, pair.first, pair.second, gender, useNPE, error);
+            if (!result.Ok())
+            {
+                TC_LOG_ERROR("bots", "Bot pool could not create bot '{}' (race {} class {}): {}", name, pair.first, pair.second, error);
+                continue;
+            }
+
+            TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) for race {} class {} (Bot.AutoLogin.CoverCombinations)",
+                name, result.Guid.ToString(), result.GameAccountName, pair.first, pair.second);
+        }
+
+        BotPoolCoverage const coverage = GetCoverage();
+        TC_LOG_INFO("bots", "Bot pool covers {}/{} Alliance race/class combination(s)", coverage.Covered, coverage.Total);
+    }
 
     uint8 const race = uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN));
     uint8 const charClass = uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR));
