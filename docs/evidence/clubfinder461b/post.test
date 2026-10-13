@@ -1,0 +1,22 @@
+key Return
+type --raw /run hooksecurefunc(C_ClubFinder,"PostClub",function(...) print("POSTCLUB",select("#",...),...) end)
+key Return
+key Return
+type --raw .guild create Kath "TestRecruits"
+key Return
+sleep 3
+key j
+sleep 2
+shot j1
+click 587 494
+sleep 2
+shot j2
+click 491 137
+sleep 1
+click 640 320
+type --raw Item461 recruit message
+sleep 1
+shot j3
+click 564 471
+sleep 3
+shot j4

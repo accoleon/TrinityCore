@@ -1,0 +1,24 @@
+launch
+list-pick Amelia
+enter-world
+sleep 20
+key Return
+type --raw /run hooksecurefunc(C_ClubFinder,"PostClub",function(...) print("POSTCLUB",select("#",...),...) end)
+key Return
+sleep 1
+key j
+sleep 2
+click 587 494
+sleep 2
+shot a_pre
+shot a_dialog
+click 491 137
+sleep 1
+click 640 320
+type --raw Item461 recruit message
+sleep 1
+shot b_text
+click 564 471
+sleep 3
+shot c_after
+wait-log 'CLUB_FINDER_POST' 1 20
