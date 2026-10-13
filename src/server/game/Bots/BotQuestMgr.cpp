@@ -39,6 +39,10 @@
 #include "Item.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include <chrono>
+#include <fstream>
+#include <sstream>
+#include <thread>
 #include "Loot.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -10269,4 +10273,52 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         state.RetreatCount);
 
     return true;
+}
+
+// ---- item 464 TEMPORARY probe (removed before the final commit) ----
+void Stall464ProbeQuest(std::string const& idFile, std::string const& outFile)
+{
+    std::ifstream in(idFile);
+    std::ofstream out(outFile);
+    std::ofstream tim(outFile + ".time");
+    std::string fn;
+    std::string line;
+    auto join = [](std::vector<uint32> const& v)
+    {
+        std::string s;
+        for (uint32 x : v) { s += std::to_string(x); s += ','; }
+        return s;
+    };
+    while (std::getline(in, line))
+    {
+        std::istringstream ss(line);
+        uint32 key = 0, wq = 0;
+        ss >> fn >> key >> wq;
+        std::string res;
+        auto t0 = std::chrono::steady_clock::now();
+        if (fn == "spawn")
+        {
+            for (BotCreatureSpawnPoint const& p : GetCreatureSpawnPoints(key))
+                res += Trinity::StringFormat("{}:{:.4f}:{:.4f}:{:.4f},", p.Map, p.X, p.Y, p.Z);
+        }
+        else if (fn == "spawned")
+            res = CreatureEntryIsSpawned(key) ? "1" : "0";
+        else if (fn == "golootsrc")
+            res = HasGameObjectLootSource(key) ? "1" : "0";
+        else if (fn == "goquest")
+            res = HasGameObjectQuestItem(key) ? "1" : "0";
+        else if (fn == "carriers")
+            res = GetCreatureQuestItemCarriers(key);
+        else if (fn == "gosrc")
+            res = join(GetItemSourceGameObjects(key, wq != 0));
+        else if (fn == "crsrc")
+            res = join(GetItemSourceCreatures(key, wq != 0));
+        else
+            continue;
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
+        out << fn << ' ' << key << ' ' << wq << " => " << res << '\n';
+        tim << fn << ' ' << key << ' ' << wq << ' ' << us << '\n';
+        TC_LOG_INFO("bots.perf", "stall464 fn={} key={} wq={} first_call_us={} thread={}", fn, key, wq, us,
+            std::hash<std::thread::id>()(std::this_thread::get_id()) % 100000);
+    }
 }

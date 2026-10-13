@@ -56,6 +56,8 @@ EndScriptData */
 #include "Util.h"
 #include "World.h"
 #include "WorldSession.h"
+void Stall464ProbeMaps(std::string const&, std::string const&);
+void Stall464ProbeQuest(std::string const&, std::string const&);
 #include <algorithm>
 #include <charconv>
 #include <cstring>
@@ -491,6 +493,7 @@ public:
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
+            { "stall464", HandleBotsStall464Command, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
@@ -579,6 +582,14 @@ public:
         else
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' already exists (guid {}) on game account {}.",
                 name, result.Guid.ToString(), result.GameAccountName));
+        return true;
+    }
+
+    static bool HandleBotsStall464Command(ChatHandler* handler, std::string idFile, std::string outFile)
+    {
+        Stall464ProbeMaps(idFile, outFile + ".maps");
+        Stall464ProbeQuest(idFile, outFile + ".quest");
+        handler->PSendSysMessage("stall464 probe done");
         return true;
     }
 

@@ -35,6 +35,10 @@
 #include "LFG.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include <chrono>
+#include <fstream>
+#include <sstream>
+#include <thread>
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
@@ -4426,4 +4430,31 @@ std::vector<BotDungeonMgr::RunStatus> BotDungeonMgr::GetRuns() const
     }
 
     return status;
+}
+
+// ---- item 464 TEMPORARY probe (removed before the final commit) ----
+void Stall464ProbeMaps(std::string const& idFile, std::string const& outFile)
+{
+    std::ifstream in(idFile);
+    std::ofstream out(outFile);
+    std::ofstream tim(outFile + ".time");
+    std::string fn;
+    std::string line;
+    while (std::getline(in, line))
+    {
+        std::istringstream ss(line);
+        uint32 key = 0;
+        ss >> fn >> key;
+        if (fn != "spawnmap")
+            continue;
+        auto t0 = std::chrono::steady_clock::now();
+        std::string res;
+        for (BotMapSpawnPoint const& p : GetMapSpawnPoints(key))
+            res += Trinity::StringFormat("{}:{}:{:.4f}:{:.4f},", p.SpawnId, p.Entry, p.X, p.Y);
+        auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
+        out << fn << ' ' << key << " => " << res << '\n';
+        tim << fn << ' ' << key << " 0 " << us << '\n';
+        TC_LOG_INFO("bots.perf", "stall464 fn={} key={} first_call_us={} thread={}", fn, key, us,
+            std::hash<std::thread::id>()(std::this_thread::get_id()) % 100000);
+    }
 }
