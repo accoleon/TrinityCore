@@ -25,6 +25,7 @@
 #include "Chat.h"
 #include "ChatPackets.h"
 #include "ClubMembershipService.h"
+#include "ClubFinderMgr.h"
 #include "ClubService.h"
 #include "ClubUtils.h"
 #include "Config.h"
@@ -1264,6 +1265,9 @@ void Guild::Disband()
 
     CharacterDatabase.CommitTransaction(trans);
 
+    // The club finder posting and applications are keyed by the club id (= guild id).
+    sClubFinderMgr->RemovePostingForClub(m_id);
+
     sGuildMgr->RemoveGuild(m_id);
 }
 
@@ -1324,6 +1328,14 @@ bool Guild::SetName(std::string_view name)
     guildNameChanged.GuildGUID = GetGUID();
     guildNameChanged.GuildName = m_name;
     BroadcastPacket(guildNameChanged.Write());
+
+    // The club finder caches the club name on the posting record; keep it in step with the rename.
+    if (ClubFinderPosting const* posting = sClubFinderMgr->GetPostingForClub(GetId()))
+    {
+        ClubFinderPosting updated = *posting;
+        updated.Name = m_name;
+        sClubFinderMgr->SavePosting(std::move(updated));
+    }
 
     return true;
 }
