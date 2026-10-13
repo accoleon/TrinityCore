@@ -10316,8 +10316,8 @@ void Stall464ProbeQuest(std::string const& idFile, std::string const& outFile)
         else
             continue;
         auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
-        out << fn << ' ' << key << ' ' << wq << " => " << res << '\n';
-        tim << fn << ' ' << key << ' ' << wq << ' ' << us << '\n';
+        out << fn << ' ' << key << ' ' << wq << " => " << res << std::endl;
+        tim << fn << ' ' << key << ' ' << wq << ' ' << us << std::endl;
         TC_LOG_INFO("bots.perf", "stall464 fn={} key={} wq={} first_call_us={} thread={}", fn, key, wq, us,
             std::hash<std::thread::id>()(std::this_thread::get_id()) % 100000);
     }
