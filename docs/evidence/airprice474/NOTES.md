@@ -53,3 +53,49 @@ At the default 65 a ~190 yd leg is still worth flying (air ~ (190+2*80)/65 = 5 s
 
 Not done: recipe B (Ghostlands, Havoctest): re-staging the route did not make the bot load the Ghostlands guide (bots load the guide for their level; no estimate was logged), so the no-fly refusal via PlanFlightLine and the mounted-on-flying-mount line were not captured. The Fly.Speed=30 run was not completed (TryFlyTo's per-target Done memo made the second run in the same boot ride; needs a restart per run).
 Remaining: warband mount (separate run); indoor check live; B.
+
+## Run 3 (airprice474c): one warband flying mount (Red Flying Cloud 130092)
+Raw: stacks/evidence-archive-2026-10-13/docs/evidence/airprice474/Bots-airprice474c.log md5 f9e53c0d60a4cddf50fcbe835c4bc106. It holds only the LAST boot
+(Bots.log truncates per start and a crash loop - see Pitfalls - reset it); the lines below were captured live before that and are verbatim.
+0 ASSERT / 0 SIGSEGV in the final boot (`observe airprice474c logs --grep "ASSERT|SIGSEGV" --match count` -> 0 / 0).
+
+Code (BotTravelMgr.cpp/.h only): constants BOT_MOUNT_SPELL=130092 / BOT_MOUNT_TYPE=437 (user quote in the comment); EnsureMountAbility grants through
+`session->GetCollectionMgr()->AddMount(130092, MOUNT_STATUS_NONE)` once per battle.net account (`_warbandMountGranted`, because every bot session loads its OWN
+CollectionMgr copy and cannot see a sibling's fresh insert) and LearnSpell if the bot lacks it; `_mountSpellByBot` = 130092, or 0 when GetMountCapability(437) is null;
+a restored non-cloud MOUNTED aura (e.g. 458 saved at logout) is removed ("dismounted from spell 458"); FindRidableMountSpell and MountTypeCanFly and the
+TryFlyTo re-summon block are deleted. AddMount returns false when the mount's PlayerCondition fails although it records the mount, so the grant verdict is the collection.
+
+### A - grant (battle.net account 2 = every bot; verified via auth.battlenet_account_mounts and characters.character_spell)
+Reset (server stopped first, else shutdown re-saves the in-memory mount): DELETE battlenet_account_mounts (2,130092) + character_spell 130092, boot.
+Bot 'Trailbot' granted warband mount 130092 (Red Flying Cloud)          <- only line; sibling Furybot (same account) did not log it
+after saveall: character_spell guids 6 and 7 both have 130092; auth.battlenet_account_mounts (2,130092,0)
+restart (--sql): `grep -c "warband mount" Bots.log` -> 0 (no re-grant)
+(Before the per-account set both bots logged the grant: first build, two lines.)
+
+### B - Badlands recipe A, Everard (step 166), after the dismount fix, cloud
+Bot 'Everard' dismounted from spell 458 (the bots use warband mount 130092)
+Bot 'Everard' step 166 travel estimate to (-7036, -2552) map 0: walk 89 s ..., air 14 s (65.0 yd/s, cruise z 441, 841 yd line, +1.5 s mount-up)
+Bot 'Everard' step 166 travelling by air: 14 s vs walk 89 s mount 57 s (65.0 yd/s, cruise z 441, 841 yd line, +1.5 s mount-up)
+Bot 'Everard' travelling by air: 620 yd, cruise z 441 (start z 298, target z 252), capability 494
+Bot 'Everard' landed at -7036,-2552,252 (0 yd from the target), ground z 252
+(Before the fix Everard stayed on the restored mount 458 and TryFlyTo logged "capability 227" - a type-424 aura, not the cloud.)
+Cruise speed: not re-sampled this run (run 2: ~57 yd/s measured at Speed 65). A 3251-yd line from (-10050,-2650) also priced "air 50 s (65.0 yd/s, cruise z 385, 3251 yd line, +0 s mount-up)".
+
+### C - no-fly, Ghostlands map 530, Havoctest (staging as fly472: Bot.AutoLogin.Max 3, bots goal questing, teleport 7260 -6850 100 530)
+Query first: AreaTable ContinentID=0 rows without AllowFlyingMounts are only duplicate/unreachable ids (Stranglethorn 5339, Redridge 13550, Lakeshire 12953, Andorhal 13650: the map data
+returns the old flyable zone ids there; Andorhal was tried, flyable); so the no-fly proof is Ghostlands 3433 (MountFlags 13), where the line AND the start refuse.
+Bot 'Havoctest' step 14 travel estimate to (7559, -6884) map 530: walk 39 s (...), air n/a (no-fly area (area 3433 mountflags lack AllowFlyingMounts))
+Bot 'Havoctest' could not mount (spell 130092, result 0, mounted false)      <- cast has a cast time; mounted a tick later
+Bot 'Havoctest' flight blocked/not allowed, ground mount: an area on the line refuses flying mounts
+character_aura_effect (guid 20) after saveall: 130092 effect 0 amount 236  (cloud ground capability 236, speed aura 86458 amount 100 -> ~14 yd/s)
+Havoctest reached (7560.2,-6888.8) on the ground.
+
+### D - indoors: NOT done (no indoor coordinate known without trial; the code path "indoors: no mount here" is unchanged from run 2 and still code-review only).
+
+### Pitfalls found in run 3
+- Crash loop (exit 139 every ~24 s) while Everard logged in: my first TryFlyTo edit cut the "non-flying capability" refusal block together with the re-summon block, so cap was null at `cap->ID`
+  (unmounted bot). Fixed (commit "restore the non-flying capability refusal"). Anyone editing TryFlyTo: that block sits AFTER the re-summon block and BEFORE the "not worth it" check.
+- `observe console` that times out closes the console stdin and the worldserver exits 0 (two clean restarts at 08:23:57/08:24:21 were that, not crashes).
+- Deleting a character's auras while offline and then logging it in leaves it "mounted" (7 yd/s estimate says "already mounted") - the crash above was found through it.
+- TryFlyTo called for an unmounted bot logs "mount capability 0 here is not a flying one" - harmless: the Air mode mounts first.
+- A bot's own session CollectionMgr is a private copy; any account-wide grant needs an in-process per-account latch.
