@@ -1,0 +1,19 @@
+list-pick Amelia
+enter-world
+console .guild create Amelia TestRecruits
+sleep 3
+key Return
+type --raw /dump C_SocialRestrictions
+key Return
+sleep 2
+shot dump_sr
+key Return
+type --raw /dump C_SocialRestrictions.IsChatDisabled(), C_SocialRestrictions.IsMuted(), C_SocialRestrictions.IsSquelched(), C_SocialRestrictions.CanReceiveChat and C_SocialRestrictions.CanReceiveChat()
+key Return
+sleep 2
+shot dump_sr2
+key Return
+type --raw /dump C_ClubFinder.IsEnabled and C_ClubFinder.IsEnabled(), C_ClubFinder.IsCommunityFinderEnabled and C_ClubFinder.IsCommunityFinderEnabled(), Kiosk and Kiosk.IsEnabled()
+key Return
+sleep 2
+shot dump_cf
