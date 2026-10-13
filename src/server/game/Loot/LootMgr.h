@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <map>
 #include <memory>
+#include <functional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -92,6 +93,15 @@ class TC_GAME_API LootStore
         void ReportNonExistingId(uint32 lootId, char const* ownerType, uint32 ownerId) const;
         void ReportNonExistingIdsSummary() const;
 
+        // Bot-framework addition (item 464): read-only walk of every loaded template, so the bot caches
+        // can build reverse indexes from memory instead of querying the world database.
+        template<typename F>
+        void ForEachTemplate(F&& visit) const
+        {
+            for (auto const& [id, tmpl] : m_LootTemplates)
+                visit(id, *tmpl);
+        }
+
         bool HaveLootFor(uint32 loot_id) const { return m_LootTemplates.contains(loot_id); }
         bool HaveQuestLootFor(uint32 loot_id) const;
         bool HaveQuestLootForPlayer(uint32 loot_id, Player const* player) const;
@@ -154,6 +164,10 @@ class TC_GAME_API LootTemplate
         void Verify(LootStore const& store, uint32 Id) const;
         void CheckLootRefs(LootTemplateMap const& store, LootIdSet* ref_set) const;
         bool LinkConditions(ConditionId const& id, ConditionsReference reference);
+
+        // Bot-framework addition (item 464): visit every loaded LootStoreItem of the template -
+        // ungrouped entries, references and the members of every group.
+        void ForEachStoreItem(std::function<void(LootStoreItem const&)> const& visit) const;
 
     private:
         LootStoreItemList Entries;                          // not grouped only

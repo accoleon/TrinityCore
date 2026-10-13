@@ -554,36 +554,35 @@ namespace
         float Y;
     };
 
-    /// The `creature` spawn table of \a mapId, read once per process (the same
-    /// guarded lookup-and-fill as `BotQuestMgr::GetCreatureSpawnPoints`): the
-    /// cached vector is immutable once published, so a reader outside the lock
-    /// holds a stable reference.
+    /// The `creature` spawn table of \a mapId, grouped by map once from the
+    /// ObjectMgr's in-memory spawn store (item 464: this used to be a synchronous
+    /// `WorldDatabase.Query` per map, run on a map thread under a mutex). The index
+    /// is built whole on the first call (function-static init, thread-safe), each
+    /// map's vector is in spawn-id order like the old `ORDER BY guid`, and the index
+    /// is immutable afterwards, so a reader holds a stable reference.
     std::vector<BotMapSpawnPoint> const& GetMapSpawnPoints(uint32 mapId)
     {
-        static std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> cache;
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(mapId);
-        if (itr == cache.end())
+        static std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> const index = []
         {
-            std::vector<BotMapSpawnPoint> spawns;
+            auto const start = std::chrono::steady_clock::now();
+            std::vector<CreatureData const*> all;
+            all.reserve(sObjectMgr->GetAllCreatureData().size());
+            for (auto const& pair : sObjectMgr->GetAllCreatureData())
+                all.push_back(&pair.second);
+            std::sort(all.begin(), all.end(), [](CreatureData const* a, CreatureData const* b) { return a->spawnId < b->spawnId; });
 
-            std::string const sql = "SELECT guid, id, position_x, position_y FROM creature WHERE map = "
-                + std::to_string(mapId) + " ORDER BY guid";
-            if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-                do
-                {
-                    Field* fields = result->Fetch();
-                    spawns.push_back({ fields[0].GetUInt64(), fields[1].GetUInt32(),
-                        fields[2].GetFloat(), fields[3].GetFloat() });
-                } while (result->NextRow());
+            std::unordered_map<uint32, std::vector<BotMapSpawnPoint>> built;
+            for (CreatureData const* data : all)
+                built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
 
-            itr = cache.emplace(mapId, std::move(spawns)).first;
-        }
+            TC_LOG_INFO("bots.perf", "Bot map spawn index built: {} spawns, {} maps in {} us", all.size(), built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
 
-        return itr->second;
+        static std::vector<BotMapSpawnPoint> const empty;
+        auto itr = index.find(mapId);
+        return itr != index.end() ? itr->second : empty;
     }
 
     /// Whether \a creature is an encounter boss whose instance script still has

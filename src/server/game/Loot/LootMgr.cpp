@@ -634,6 +634,22 @@ void LootTemplate::AddEntry(LootStoreItem* item)
         Entries.emplace_back(item);
 }
 
+void LootTemplate::ForEachStoreItem(std::function<void(LootStoreItem const&)> const& visit) const
+{
+    for (std::unique_ptr<LootStoreItem> const& item : Entries)
+        visit(*item);
+
+    for (std::unique_ptr<LootGroup> const& group : Groups)
+    {
+        if (!group)
+            continue;
+        for (std::unique_ptr<LootStoreItem> const& item : *group->GetExplicitlyChancedItemList())
+            visit(*item);
+        for (std::unique_ptr<LootStoreItem> const& item : *group->GetEqualChancedItemList())
+            visit(*item);
+    }
+}
+
 void LootTemplate::CopyConditions(LootItem* li) const
 {
     // Copies the conditions list from a template item to a LootItemData
