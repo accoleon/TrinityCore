@@ -48,3 +48,33 @@ Bots.log: `Bot 'Havoctest' flight blocked/not allowed, ground mount: no-fly area
 `.bots position Havoctest` every 4 s: (7274.4,-6851.9,99.7) (7346.5,-6861.2,98.1) (7418.6,-6870.5,96.6) (7490.7,-6879.8,95.0)  => ~18 yd/s mounted ground (ground z, not cruise z).
 Caveat: Havoctest has no 376777 row in character_spell and no "learned skyriding" line (HasSpell guard hit / not persisted); the refusal itself (cap 227 + area flags 13) is the proof of the gate.
 Not re-run: the Badlands air leg on the new build (Everard not in the 3-bot pool this run).
+
+## 376777 gap + final regression (run 3)
+Cause (not a bug in the grant): 376777 is the spell of TraitDefinition 87379 (TraitNodeEntry 82376, node 64057) in the Skyriding
+generic trait config (character_trait_config type 3, traitSystemId 1). Learning 376777 creates that config (its own effects); on every
+later login Player::ApplyTraitEntry (Player.cpp:31220) re-learns it with `LearnSpell(id, dependent=true, ..., PlayerSpellTrait)`.
+Player::AddSpell (Player.cpp:2797-2803) turns an already-known non-dependent spell into dependent with state CHANGED, and
+Player::_SaveSpells (Player.cpp:22482-22486) DELETEs a CHANGED row and inserts only non-dependent spells. So the character_spell row
+disappears after the second login while HasSpell stays true (hypothesis 2). The 472 guard (BotTravelMgr.cpp EnsureMountAbility,
+`!HasSpell(376777)`) correctly skips; the bot knows skyriding at runtime through the trait. Every no-row bot has a generic config
+(guids 9,10,12,13,20); every row bot is one that has not re-logged since its first grant. Raiford (21) lost its row the same way.
+Not the warband mounts (CollectionMgr) and not spell_advanced_flying.cpp adv_flying_check (returns for bot sessions; item 448 C).
+Probe (INFO, removed in the final commit): `Bot 'Havoctest' already knows skyriding (spell 376777): dependent true trait definition 87379 state 2`
+(same for Morlune, Nolen).
+Fresh bot: Bruce (guid 18, lvl 12, no row, no generic config): `.bots logout Nolen`, `.bots login Bruce` ->
+`Bot 'Bruce' learned skyriding (spell 376777, known now true, spellinfo true)`; `saveall` -> character_spell `18 376777 1 0`, and a new
+character_trait_config type 3 row (1791898926, entries 82373/82374/82376). Relogin + saveall -> row count 0, probe `dependent true trait
+definition 87379 state 1`, and a SECOND generic config for Bruce (count 2).
+Left (upstream-side, not fixed): each login adds one more generic Skyriding config (Everard has 12, 3 entry rows each) - Spell::
+EffectCreateTraitTreeConfig (SpellEffects.cpp:6255) runs before the saved generic config is present in TraitConfigs. Separate item.
+
+Fix in this run (TryFlyTo): regression run 1 on a4c30743bd showed `re-summoned mount spell 3363 (was 458), capability now 0` then a 30 s
+refusal (`mount capability 0 here is not a flying one`) - the summon right after a teleport did not take, and the bot rode the first part
+of the leg on the ground before flying a 277 yd air leg. Now: no mounted aura after the re-summon -> log "re-summon ... did not take
+(cast result N)" and retry in 3 s instead of a 30 s remembered refusal. That branch was not hit on the final run (mount already flying).
+Final regression (final build): `.bots teleport Morlune -6400 -2700 300 0` (Morlune lvl 39, same Badlands step 166 as Everard), positions every 6 s:
+(-6399.0,-2700.2,380.9) (-6473.4,-2683.0,445.6) (-6559.0,-2663.1,456.4) (-6670.2,-2637.2,462.3) (-6787.8,-2609.9,462.2)
+(-6892.6,-2585.6,455.1) (-6974.0,-2566.6,435.7) (-7029.2,-2553.8,342.7)
+`Bot 'Morlune' travelling by air: 653 yd, cruise z 442 (start z 300, target z 252), capability 494`
+`Bot 'Morlune' landed at -7036,-2552,252 (0 yd from the target), ground z 252`
+Raw: stacks/evidence-archive-2026-10-13/docs/evidence/fly472/Bots-fly472-376777.log (md5 8c88edfe8de1d9bacc38ffcdc4ecc57f, RAW-WINDOWS.md row).
