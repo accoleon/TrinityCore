@@ -3607,13 +3607,13 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             bot->GetName(), route->Key, route->MapId, bot->GetMapId(),
             sBotTravelMgr->CanTravelTo(bot, route->MapId) ? "yes" : "no");
 
-        if (sBotTravelMgr->CanTravelTo(bot, route->MapId))
-        {
-            state.RouteTravelActive = true;
-            state.RouteTravelLogMs = 0;
-            TC_LOG_INFO("bots", "Bot '{}' resumed guide '{}' on map {}; travelling there first",
-                bot->GetName(), route->Key, route->MapId);
-        }
+        // Always active: with no mode (or a hearth) `UpdateRouteTravel` abandons the
+        // route and re-selects, instead of the steps running on the wrong map
+        // (item 497).
+        state.RouteTravelActive = true;
+        state.RouteTravelLogMs = 0;
+        TC_LOG_INFO("bots", "Bot '{}' resumed guide '{}' on map {}; travelling there first",
+            bot->GetName(), route->Key, route->MapId);
     }
 
     if (resumed)
@@ -6240,6 +6240,16 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.RouteLeaveAttempted = false;   // a new route pass, with its own attempt
         }
 
+        else
+        {
+            // Nothing on the bot's own map either: park rather than run the
+            // off-map route's coordinates on this map (item 497).
+            state.Finished = true;
+            TC_LOG_INFO("bots", "Bot '{}' has no guide route reachable from map {} (level {}); parking",
+                bot->GetName(), bot->GetMapId(), bot->GetLevel());
+            return true;
+        }
+
         return false;
     };
 
@@ -6378,6 +6388,24 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 
         return true;
     }
+
+    // A homebind on the route's map: the hearthstone is the way over (a class hall,
+    // a continent with nothing left to level on). The cooldown is respected by
+    // CanHearthTo; one INFO line per hearth decision.
+    if (sBotTravelMgr->CanHearthTo(bot, state.Route->MapId) || (state.RouteHearthing && bot->IsNonMeleeSpellCast(false)))
+    {
+        if (!state.RouteHearthing)
+        {
+            state.RouteHearthing = true;
+            TC_LOG_INFO("bots", "Bot '{}' hearths from map {} to its homebind on map {} for guide '{}'",
+                bot->GetName(), bot->GetMapId(), state.Route->MapId, state.Route->Key);
+        }
+
+        if (sBotTravelMgr->CastHearth(bot))
+            return true;
+    }
+
+    state.RouteHearthing = false;
 
     // Nothing can cross. Report what was missing - the ledger is the work list for
     // the travel modes that do not exist yet (a scripted ride, a vehicle, a
