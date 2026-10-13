@@ -1,0 +1,4 @@
+log Server.log "Segmentation|ASSERT|Crash" == 0
+log Server.log "Unprocessed tail" == 0
+log Opcode.log "SMSG_MOVE_UPDATE_ADD_IMPULSE" > 0
+log Opcode.log "CMSG_MOVE_ADD_IMPULSE_ACK" > 0

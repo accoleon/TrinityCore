@@ -1,0 +1,12 @@
+# item 454: skyrider (slice sky454, Chana) mounts, takes off and casts Surge Forward 3x
+type /cast Renewed Proto-Drake
+sleep 4
+type /cast Skyward Ascent
+sleep 2
+type /cast Surge Forward
+sleep 2
+type /cast Surge Forward
+sleep 2
+type /cast Surge Forward
+sleep 3
+shot skyrider-after-surge
