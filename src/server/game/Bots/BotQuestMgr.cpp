@@ -5976,7 +5976,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             bot->GetName(), state.Route->Key, estimate.Describe(),
             mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
                 : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
-                : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none");
+                : mode == BotTravelMode::Air ? "air" : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none");
     }
 
     if (mode == BotTravelMode::Taxi)
@@ -6185,6 +6185,19 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
             state.MountTriedStep = state.Step;
             if (sBotTravelMgr->TryStartMount(bot, estimate, summary))
                 TC_LOG_INFO("bots", "Bot '{}' step {} travelling mounted: {}", bot->GetName(), state.Step, summary);
+            break;
+
+        case BotTravelMode::Air:
+            // Item 474: air is the mount path plus the flight MoveToArriving's TryFlyTo flies.
+            // Summon the (flying-capable) mount once per step; no second flight mover.
+            if (state.MountTriedStep == state.Step)
+                break;
+            state.MountTriedStep = state.Step;
+            TC_LOG_INFO("bots", "Bot '{}' step {} travelling by air: {} s vs walk {} s mount {} s ({})",
+                bot->GetName(), state.Step, uint32(estimate.Air.Seconds + 0.5f), uint32(estimate.Walk.Seconds + 0.5f),
+                uint32(estimate.Mount.Seconds + 0.5f), estimate.Air.Note);
+            if (sBotTravelMgr->TryStartMount(bot, estimate, summary))
+                TC_LOG_INFO("bots", "Bot '{}' step {} air: mounted, {}", bot->GetName(), state.Step, summary);
             break;
 
         case BotTravelMode::Walk:
