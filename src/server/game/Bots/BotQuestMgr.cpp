@@ -161,6 +161,8 @@ namespace
     constexpr uint32 REWINDS_BEFORE_GIVING_UP = 3;
     // Same idea for rewinding the finished route to unresolved quests.
     constexpr uint32 MAX_ROUTE_REWINDS = 8;
+    /// Tries a COMPLETE turn-in gets before the cause is diagnosed, ledgered and the quest given up (item 480).
+    constexpr uint32 MAX_TURNIN_TRIES = 3;
 
     // How many already-satisfied steps the cursor may seek past in one tick. A
     // route the bot has finished is skipped in a few ticks instead of a walk to
@@ -1522,6 +1524,81 @@ namespace
     char const* const PROBLEM_PREREQ_MISSING = "prereq_missing";
     char const* const PROBLEM_NOT_TAKEABLE = "not_takeable";
     char const* const PROBLEM_NO_ENDER = "no_ender";
+    // A COMPLETE turn-in that failed MAX_TURNIN_TRIES times, by cause (checked in this order):
+    char const* const PROBLEM_TURNIN_NOT_SPAWNED = "turnin_ender_not_spawned"; // no spawn of any ender entry
+    char const* const PROBLEM_TURNIN_PHASE = "turnin_ender_phase";       // spawn near the bot, invisible to it (phasing)
+    char const* const PROBLEM_TURNIN_DEAD = "turnin_ender_dead";         // ender found but dead
+    char const* const PROBLEM_TURNIN_AWAY = "turnin_ender_away";         // alive, visible, out of interact range (patrol / wrong coords)
+    char const* const PROBLEM_TURNIN_REJECTED = "turnin_rejected";       // present, alive, in range; the turn-in still failed
+
+    /// Why a COMPLETE turn-in never succeeded (item 480). \a detail gets the ender entry, spawn and phases.
+    char const* DiagnoseTurnInFailure(Player* bot, uint32 questId, std::string& detail)
+    {
+        std::vector<uint32> creatures, objects;
+        for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+            creatures.push_back(e.second);
+        for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
+            objects.push_back(e.second);
+
+        auto const list = [](std::vector<uint32> const& v) {
+            std::string r;
+            for (uint32 id : v) r += (r.empty() ? "" : ",") + std::to_string(id);
+            return r.empty() ? std::string("none") : r;
+        };
+        detail = "creature enders " + list(creatures) + ", gameobject enders " + list(objects)
+            + "; bot phases " + std::to_string(bot->GetPhaseShift().GetPhases().size()) + " map " + std::to_string(bot->GetMapId());
+
+        // Spawn data: nearest spawn of any ender entry, on the bot's map or elsewhere.
+        float nearest = -1.f;
+        uint64 nearestSpawn = 0;
+        uint32 nearestEntry = 0, nearestPhaseId = 0;
+        uint32 spawns = 0;
+        auto const consider = [&](SpawnData const& d) {
+            ++spawns;
+            if (d.mapId != bot->GetMapId())
+                return;
+            float const dist = bot->GetExactDist(d.spawnPoint);
+            if (nearest < 0.f || dist < nearest)
+            {
+                nearest = dist; nearestSpawn = d.spawnId; nearestEntry = d.id; nearestPhaseId = d.phaseId;
+            }
+        };
+        for (auto const& [guid, d] : sObjectMgr->GetAllCreatureData())
+            if (std::find(creatures.begin(), creatures.end(), d.id) != creatures.end())
+                consider(d);
+        for (auto const& [guid, d] : sObjectMgr->GetAllGameObjectData())
+            if (std::find(objects.begin(), objects.end(), d.id) != objects.end())
+                consider(d);
+
+        if (!spawns)
+            return PROBLEM_TURNIN_NOT_SPAWNED;
+
+        detail += "; " + std::to_string(spawns) + " spawn(s)";
+        if (nearest >= 0.f)
+            detail += ", nearest entry " + std::to_string(nearestEntry) + " spawn " + std::to_string(nearestSpawn)
+                + " " + std::to_string(uint32(nearest)) + " yd, spawn phaseId " + std::to_string(nearestPhaseId);
+
+        for (uint32 entry : creatures)
+        {
+            Creature* const c = bot->FindNearestCreature(entry, 150.f, false);
+            if (!c)
+                continue;
+            detail += "; found creature " + std::to_string(entry) + " " + c->GetGUID().ToString() + " at "
+                + std::to_string(uint32(bot->GetExactDist(c))) + " yd";
+            if (!c->IsAlive())
+                return PROBLEM_TURNIN_DEAD;
+            if (bot->GetExactDist(c) > 10.f)
+                return PROBLEM_TURNIN_AWAY;
+            return PROBLEM_TURNIN_REJECTED;
+        }
+
+        // Spawn data within reach but no creature in the bot's view: phased out.
+        if (nearest >= 0.f && nearest <= 150.f)
+            return PROBLEM_TURNIN_PHASE;
+
+        detail += nearest < 0.f ? "; no spawn on the bot's map" : "; spawn farther than 150 yd";
+        return PROBLEM_TURNIN_AWAY;
+    }
     char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
     char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
@@ -5011,12 +5088,25 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
                 state.RetryCount = 0;
             }
 
-            if (state.RetryCount < MAX_QUEST_RETRIES)
+            if (state.RetryCount < MAX_TURNIN_TRIES)
             {
                 ++state.RetryCount;
                 RefreshStepBudget(state, getMSTime());
                 TC_LOG_INFO("bots", "Bot '{}' retrying turn-in of quest {} (attempt {})",
                     bot->GetName(), step.QuestId, state.RetryCount);
+                return;
+            }
+
+            // Retries spent and the ender still never took the quest: find out why, ledger it,
+            // and give the quest up as a unit (item 480) so the rewind no longer requeues it.
+            std::string detail;
+            char const* const reason = DiagnoseTurnInFailure(bot, step.QuestId, detail);
+            bool const wrote = RecordProblem(bot, state, step.QuestId, reason, detail);
+            if (state.GivenUpQuests.emplace(step.QuestId, State::GiveUpNote{ step.QuestId, wrote ? reason : "" }).second)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (turn-in not accepted after {} tries): {}; moving past its steps",
+                    bot->GetName(), step.QuestId, MAX_TURNIN_TRIES, LedgerRowNote(wrote ? reason : ""));
+                AdvancePastQuest(bot, state, step.QuestId);
                 return;
             }
         }
@@ -9834,6 +9924,9 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
     {
         BotGuideStep const& candidate = state.Route->Steps[i];
         if (!candidate.QuestId)
+            continue;
+
+        if (state.GivenUpQuests.count(candidate.QuestId))
             continue;
 
         QuestStatus const status = bot->GetQuestStatus(candidate.QuestId);
