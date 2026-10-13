@@ -68,6 +68,8 @@ AppenderFile::~AppenderFile()
 
 void AppenderFile::_write(LogMessage const* message)
 {
+    std::lock_guard<std::mutex> lock(_writeMutex);
+
     bool exceedMaxSize = _maxFileSize > 0 && (_fileSize.load() + message->Size()) > _maxFileSize;
 
     if (_dynamicName)
