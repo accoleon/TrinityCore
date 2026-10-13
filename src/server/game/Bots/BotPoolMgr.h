@@ -23,6 +23,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 /// One persisted roster entry (`characters.character_bot_roster`): a character
@@ -33,6 +34,14 @@ struct BotRosterEntry
     ObjectGuid Guid;
     uint32 GameAccountId = 0;
     bool Enabled = false;
+};
+
+/// Alliance race/class coverage of the roster (`Bot.AutoLogin.CoverCombinations`).
+struct BotPoolCoverage
+{
+    uint32 Covered = 0;
+    uint32 Total = 0;
+    std::vector<std::pair<uint8, uint8>> Missing;
 };
 
 struct BotPoolStatus
@@ -168,6 +177,10 @@ public:
     bool IsActive() const { return _active && !_stopped; }
     BotPoolStatus GetStatus() const;
 
+    /// Which Alliance race/class pairs the roster holds a bot for (every roster bot,
+    /// enabled or not); the one enumeration `EnsureMinimumRoster` and `.bots coverage` share.
+    BotPoolCoverage GetCoverage() const;
+
     /// How many bots the persisted roster holds per class (roadmap item 174): the
     /// pool census a wait's fill reads to pick the class of a bot it has to create
     /// (`character_bot_roster` × `characters.class`, the class read from the
@@ -225,6 +238,7 @@ private:
     void AdoptExistingBots();
     void AdoptAccount(uint32 gameAccountId, uint32& adopted);
     void EnsureMinimumRoster();
+    std::vector<std::pair<uint8, uint8>> AlliancePairs() const;
     void StartPool();
     void Reconcile();
     bool AttemptLogin(BotRosterEntry const& entry);
