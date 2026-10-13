@@ -2460,16 +2460,18 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (!bot->HasSpell(BOT_MOUNT_SPELL))
         bot->LearnSpell(BOT_MOUNT_SPELL, false);
 
-    // A mount aura restored at login (an old ground mount) is replaced: the bots always use the cloud.
+    // A journal-mount aura restored at login (an old ground mount) is replaced: the bots always use
+    // the cloud. Only collection mounts (Mount.db2) are dismounted (user 2026-10-13: "Only collection
+    // mounts"); a quest or other non-journal mount aura is not in Mount.db2 and is left alone.
     if (bot->IsMounted() && !bot->IsInFlight() && !bot->GetVehicle())
     {
         uint32 foreign = 0;
         for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
-            if (eff->GetId() != BOT_MOUNT_SPELL)
+            if (eff->GetId() != BOT_MOUNT_SPELL && sDB2Manager.GetMount(eff->GetId()) != nullptr)
                 foreign = eff->GetId();
         if (foreign)
         {
-            bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+            bot->RemoveAurasDueToSpell(foreign);
             TC_LOG_INFO("bots", "Bot '{}' dismounted from spell {} (the bots use warband mount {})", bot->GetName(), foreign, BOT_MOUNT_SPELL);
         }
     }
