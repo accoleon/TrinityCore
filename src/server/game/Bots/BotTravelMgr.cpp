@@ -2624,6 +2624,14 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     FlightPlan const plan = PlanFlightLine(bot, x, y, z);
     if (!plan.Ok)
         return refuse(plan.Refusal.c_str());
+    if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+    {
+        AreaTableEntry const* here = sAreaTableStore.LookupEntry(bot->GetAreaId());
+        bool const noFly = here && !here->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts);
+        return refuse(fmt::format("{}mount capability {} here is not a flying one (area {}, mountflags {})",
+            noFly ? "no-fly area (mountflags lack AllowFlyingMounts): " : "", cap ? cap->ID : 0, bot->GetAreaId(),
+            uint32(here ? here->GetMountFlags().AsUnderlyingType() : 0)).c_str());
+    }
     {
         float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
         float const airSeconds = plan.Length / flySpeed;
