@@ -1292,6 +1292,8 @@ void MoveAddImpulseAck::Read()
 WorldPacket const* MoveUpdateAddImpulse::Write()
 {
     _worldPacket << *Status;
+    if (Impulse)
+        _worldPacket << *Impulse;
 
     return &_worldPacket;
 }
