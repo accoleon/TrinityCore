@@ -37,3 +37,14 @@ The refuse path itself ran live ("flight blocked/not allowed, ground mount: moun
 while the aura still carried the ground capability), and the code refuses when any sampled area lacks AllowFlyingMounts or the aura cap is not FLYING.
 Left: stage a bot with a same-map step inside e.g. Wintergrasp (571) or Timeless Isle (870) and grep "flight blocked".
 Also left: PickTravelMode/EstimateTravelTime still price a mounted leg at ground speed (air estimate not added).
+
+## Ground-only case (follow-up run) - DEMONSTRATED
+Bot: Havoctest (guid 20, blood elf, lvl 60). Area 3433 (Ghostlands, map 530), MountFlags 13 (no AllowFlyingMounts).
+Staging: pool Max raised to 3 in the slice's configs/bots.d/bots.conf (Bot.AutoLogin.Max, the pool trims extra logins); logout two pool bots,
+`.bots login Havoctest`, `.bots goal Havoctest questing`, `.bots teleport Havoctest 7260 -6850 100 530` (a same-map leg of ~300 yd to (7560,-6885), > MinDistance 150).
+Fixes found on the way: (1) TryStartMount failed with SPELL_FAILED_MOVING (result 75) while the bot walked: now `StopMoving()` before the cast;
+(2) the refusal reason now names the area: "no-fly area (mountflags lack AllowFlyingMounts): ...". Probe lines ("cap right after cast", "mounted aura") are TC_LOG_DEBUG.
+Bots.log: `Bot 'Havoctest' flight blocked/not allowed, ground mount: no-fly area (mountflags lack AllowFlyingMounts): mount capability 227 here is not a flying one (area 3433, mountflags 13)`
+`.bots position Havoctest` every 4 s: (7274.4,-6851.9,99.7) (7346.5,-6861.2,98.1) (7418.6,-6870.5,96.6) (7490.7,-6879.8,95.0)  => ~18 yd/s mounted ground (ground z, not cruise z).
+Caveat: Havoctest has no 376777 row in character_spell and no "learned skyriding" line (HasSpell guard hit / not persisted); the refusal itself (cap 227 + area flags 13) is the proof of the gate.
+Not re-run: the Badlands air leg on the new build (Everard not in the 3-bot pool this run).
