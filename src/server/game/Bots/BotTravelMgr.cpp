@@ -26,6 +26,10 @@
 #include "ItemTemplate.h"
 #include "Log.h"
 #include "Map.h"
+#include "SpellAuraEffects.h"
+#include "MotionMaster.h"
+#include "MoveSpline.h"
+#include "MoveSplineInit.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
@@ -140,6 +144,7 @@ namespace
     /// How often a bot's riding/mount state is checked (the mount lookup scans the
     /// mount store for one it can actually summon, so it is not a per-tick cost).
     constexpr uint32 MOUNT_CHECK_INTERVAL_MS = 10000;
+    constexpr uint32 SKYRIDING_BASICS_SPELL = 376777;
 
     /// Portal: LibRover's fixed portal price (`portal 10`), added on top of the
     /// walk to the portal. A portal is an interaction plus a cast, not a walk.
@@ -2303,6 +2308,16 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
             bot->GetName(), riding, bot->GetSkillValue(SKILL_RIDING));
     }
 
+    // Item 472: Skyriding Basics is taught by the 12.x client at level 10 (SpellLevels
+    // BaseLevel 10). Its mount capabilities need it *known* (ReqSpellKnownID) and the
+    // PlayerCondition 96927 is satisfied by the absence of the Steady-flight style aura
+    // 404468 (AuraSpellLogic 65536 inverts the single result), so no aura is applied.
+    if (sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) && !bot->HasSpell(SKYRIDING_BASICS_SPELL))
+    {
+        bot->LearnSpell(SKYRIDING_BASICS_SPELL, false);
+        TC_LOG_INFO("bots", "Bot '{}' learned skyriding (spell {})", bot->GetName(), SKYRIDING_BASICS_SPELL);
+    }
+
     // The mount to summon: a mount entry whose capability set the bot passes *here
     // and now* - the exact lookup the summoning aura itself performs - learned
     // once and remembered. A bot has no mount journal; picking by data instead of
@@ -2312,6 +2327,12 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     {
         std::lock_guard<std::recursive_mutex> lock(_stateMutex);
         needMount = !_mountSpellByBot.contains(bot->GetGUID()) || _mountSpellByBot[bot->GetGUID()] == 0;
+        if (!needMount && sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true))
+        {
+            // Item 472: a cached ground-only mount is upgraded once a flying one is learnable.
+            MountEntry const* cached = sDB2Manager.GetMount(_mountSpellByBot[bot->GetGUID()]);
+            needMount = !cached || !MountTypeCanFly(bot, cached->MountTypeID);
+        }
     }
     if (needMount)
     {
@@ -2336,8 +2357,33 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     }
 }
 
+bool BotTravelMgr::MountTypeCanFly(Player* bot, uint32 mountType) const
+{
+    DB2Manager::MountTypeXCapabilitySet const* caps = sDB2Manager.GetMountCapabilities(mountType);
+    if (!caps)
+        return false;
+    for (MountTypeXCapabilityEntry const* x : *caps)
+    {
+        MountCapabilityEntry const* cap = sMountCapabilityStore.LookupEntry(x->MountCapabilityID);
+        if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+            continue;
+        if (bot->GetSkillValue(SKILL_RIDING) < cap->ReqRidingSkill)
+            continue;
+        if (cap->ReqSpellKnownID && !bot->HasSpell(cap->ReqSpellKnownID))
+            continue;
+        if (cap->ReqSpellAuraID && !bot->HasAura(cap->ReqSpellAuraID))
+            continue;
+        if (!ConditionMgr::IsPlayerMeetingCondition(bot, cap->PlayerConditionID))
+            continue;
+        return true;
+    }
+    return false;
+}
+
 uint32 BotTravelMgr::FindRidableMountSpell(Player* bot) const
 {
+    bool const wantFly = sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true);
+    uint32 groundFallback = 0;
     for (MountEntry const* mount : sMountStore)
     {
         uint32 const spellId = uint32(mount->SourceSpellID);
@@ -2351,10 +2397,115 @@ uint32 BotTravelMgr::FindRidableMountSpell(Player* bot) const
         if (!bot->GetMountCapability(mount->MountTypeID))
             continue;
 
+        // Item 472: prefer a mount type with a flying capability the bot meets; the
+        // summon still resolves to a ground capability where flight is not allowed.
+        if (wantFly && !MountTypeCanFly(bot, mount->MountTypeID))
+        {
+            if (!groundFallback)
+                groundFallback = spellId;
+            continue;
+        }
+
         return spellId;
     }
 
-    return 0;
+    return groundFallback;
+}
+
+bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
+{
+    if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) || !bot->IsMounted())
+        return false;
+
+    FlightLeg& leg = _flightByBot[bot->GetGUID()];
+    bool const sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
+    if (sameTarget && (leg.Refused))
+        return false;
+    if (sameTarget && !leg.Done)
+    {
+        if (!bot->movespline->Finalized())
+            return true;                                   // still in the air leg
+        leg.Done = true;
+        TC_LOG_INFO("bots", "Bot '{}' landed at {:.0f},{:.0f},{:.0f} ({:.0f} yd from the target)",
+            bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetDistance(x, y, z));
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+        return false;
+    }
+    if (sameTarget && leg.Done)
+        return false;
+
+    leg = FlightLeg{ x, y, z, false, false };
+
+    float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Fly.MinDistance", 150.0f);
+    float const dist2d = bot->GetExactDist2d(x, y);
+    if (dist2d < minDist)
+    {
+        leg.Refused = true;
+        return false;
+    }
+
+    auto refuse = [&](char const* why)
+    {
+        leg.Refused = true;
+        TC_LOG_INFO("bots", "Bot '{}' flight blocked/not allowed, ground mount: {}", bot->GetName(), why);
+        return false;
+    };
+
+    // Does the mount's capability resolve to a flying one *here*?
+    MountCapabilityEntry const* cap = nullptr;
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+        if (MountCapabilityEntry const* c = sMountCapabilityStore.LookupEntry(eff->GetAmountAsInt()))
+            cap = c;
+    if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+        return refuse("mount capability here is not a flying one");
+
+    Map* map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const sx = bot->GetPositionX(), sy = bot->GetPositionY(), sz = bot->GetPositionZ();
+    constexpr float CLEARANCE = 40.0f;
+    float const stepLen = 25.0f;
+    uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
+    float maxGround = std::max(sz, z);
+    for (uint32 i = 0; i <= samples; ++i)
+    {
+        float const t = float(i) / float(samples);
+        float const px = sx + (x - sx) * t, py = sy + (y - sy) * t;
+        float const g = map->GetHeight(ps, px, py, MAX_HEIGHT, true, 2000.0f);
+        if (g > INVALID_HEIGHT)
+            maxGround = std::max(maxGround, g);
+        // Is the point itself inside an area that refuses flying?
+        if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(map->GetAreaId(ps, px, py, std::max(g, sz))))
+            if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
+                return refuse("an area on the line refuses flying mounts");
+    }
+    float const cruise = maxGround + CLEARANCE;
+    if (cruise - std::min(sz, z) > 400.0f)
+        return refuse("terrain on the line too high");
+
+    // Climb above the start, cruise, then descend onto the target; each sampled point
+    // must be clear above ground (vmap line of sight along the cruise line).
+    float const dx = x - sx, dy = y - sy, len = std::sqrt(dx * dx + dy * dy);
+    float const climbDist = std::min(60.0f, len * 0.2f), descDist = std::min(80.0f, len * 0.25f);
+    float const ux = dx / len, uy = dy / len;
+    if (!map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, cruise,
+            x - ux * descDist, y - uy * descDist, cruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        return refuse("vmap obstacle on the cruise line");
+
+    std::vector<G3D::Vector3> path;
+    path.emplace_back(sx, sy, sz);
+    path.emplace_back(sx + ux * climbDist, sy + uy * climbDist, cruise);
+    path.emplace_back(x - ux * descDist, y - uy * descDist, cruise);
+    path.emplace_back(x, y, z);
+
+    TC_LOG_INFO("bots", "Bot '{}' travelling by air: {:.0f} yd, cruise z {:.0f} (start z {:.0f}, target z {:.0f}), capability {}",
+        bot->GetName(), len, cruise, sz, z, cap->ID);
+    bot->GetMotionMaster()->LaunchMoveSpline([path](Movement::MoveSplineInit& init)
+    {
+        init.MovebyPath(path);
+        init.SetFly();
+        init.SetSmooth();
+    }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+    return true;
 }
 
 bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate, std::string& summary)

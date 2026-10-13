@@ -332,6 +332,11 @@ public:
     /// faked. Returns true (with \a summary) when the bot is riding afterwards.
     bool TryStartMount(Player* bot, BotTravelEstimate const& estimate, std::string& summary);
 
+    /// Item 472: fly a mounted bot to (x,y,z) on a straight climb/cruise/descend spline when
+    /// the mount has a flying capability here and the line is clear. True = the bot is in
+    /// the air leg (caller must not issue a ground move); false = ground travel.
+    bool TryFlyTo(Player* bot, float x, float y, float z);
+
     /// Forget a bot's travel bookkeeping (logout).
     void StopBot(ObjectGuid guid);
 
@@ -495,6 +500,9 @@ private:
     /// spell id (`0` = none found yet). The exact lookup the summoning aura
     /// performs, so a mount the bot or the area cannot satisfy is never chosen.
     uint32 FindRidableMountSpell(Player* bot) const;
+    bool MountTypeCanFly(Player* bot, uint32 mountType) const;
+    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; };
+    std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
     /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no
     /// mount resolvable in this area yet) and when the next check may run. Mutable
