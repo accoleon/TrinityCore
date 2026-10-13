@@ -16,6 +16,7 @@
  */
 
 #include "BotGuideMgr.h"
+#include <algorithm>
 #include <mutex>
 #include "CharacterDatabase.h"
 #include "DB2Stores.h"
@@ -860,7 +861,7 @@ uint8 BotGuideMgr::FactionOf(Player const* bot)
     return bot->GetTeam() == ALLIANCE ? 1 : 2;
 }
 
-BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
+BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::string> const* exclude)
 {
     if (!bot)
         return nullptr;
@@ -871,7 +872,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
     // matches is not a reason for the bot to stand still - it takes one of them
     // rather than no route at all.
     RouteRefusals refusals;
-    if (BotGuideRoute const* route = SelectRouteInternal(bot, /*allowLethal=*/false, refusals))
+    if (BotGuideRoute const* route = SelectRouteInternal(bot, /*allowLethal=*/false, refusals, exclude))
         return route;
 
     if (!refusals.LethalCount)
@@ -892,10 +893,10 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot)
         refusals.FirstLethal ? refusals.FirstLethal->Key : "", death ? death->Quests : 0, death ? death->Hits : 0,
         death ? death->FirstQuest : 0);
 
-    return SelectRouteInternal(bot, /*allowLethal=*/true, refusals);
+    return SelectRouteInternal(bot, /*allowLethal=*/true, refusals, exclude);
 }
 
-BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals)
+BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude)
 {
     if (!bot)
         return nullptr;
@@ -923,6 +924,10 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
         for (BotGuideCandidate const& candidate : _guideCandidates)
         {
             if (!CandidateMatchesBot(candidate, race, botClass, level, faction))
+                continue;
+
+            // Guides the caller has already finished (route-end re-selection).
+            if (exclude && std::find(exclude->begin(), exclude->end(), candidate.Key) != exclude->end())
                 continue;
 
             // The band in `bot_guide_map` is Zygor's *guide-level* label
