@@ -2315,7 +2315,8 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) && !bot->HasSpell(SKYRIDING_BASICS_SPELL))
     {
         bot->LearnSpell(SKYRIDING_BASICS_SPELL, false);
-        TC_LOG_INFO("bots", "Bot '{}' learned skyriding (spell {})", bot->GetName(), SKYRIDING_BASICS_SPELL);
+        TC_LOG_INFO("bots", "Bot '{}' learned skyriding (spell {}, known now {}, spellinfo {})", bot->GetName(),
+            SKYRIDING_BASICS_SPELL, bot->HasSpell(SKYRIDING_BASICS_SPELL), sSpellMgr->GetSpellInfo(SKYRIDING_BASICS_SPELL, DIFFICULTY_NONE) != nullptr);
     }
 
     // The mount to summon: a mount entry whose capability set the bot passes *here
@@ -2346,7 +2347,7 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
             if (!bot->HasSpell(mountSpell))
             {
                 bot->LearnSpell(mountSpell, false);
-                TC_LOG_INFO("bots", "Bot '{}' learned its ground mount (spell {})", bot->GetName(), mountSpell);
+                TC_LOG_INFO("bots", "Bot '{}' learned its mount (spell {})", bot->GetName(), mountSpell);
             }
         }
         else
@@ -2418,13 +2419,18 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         return false;
 
     FlightLeg& leg = _flightByBot[bot->GetGUID()];
-    bool const sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
-    if (sameTarget && (leg.Refused))
-        return false;
+    TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo leg ({:.0f},{:.0f}) done {} refused {}", bot->GetName(), leg.X, leg.Y, leg.Done, leg.Refused);
+    bool sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
+    if (sameTarget && leg.Refused)
+    {
+        if (getMSTime() - leg.AtMs < 30000)
+            return false;
+        sameTarget = false;                                // retry after 30 s
+    }
     if (sameTarget && !leg.Done)
     {
-        if (!bot->movespline->Finalized())
-            return true;                                   // still in the air leg
+        if (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000)
+            return true;                                   // still in the air leg (the launch is queued a tick)
         leg.Done = true;
         TC_LOG_INFO("bots", "Bot '{}' landed at {:.0f},{:.0f},{:.0f} ({:.0f} yd from the target)",
             bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetDistance(x, y, z));
@@ -2434,13 +2440,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     if (sameTarget && leg.Done)
         return false;
 
-    leg = FlightLeg{ x, y, z, false, false };
+    leg = FlightLeg{ x, y, z, false, false, getMSTime() };
 
     float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Fly.MinDistance", 150.0f);
     float const dist2d = bot->GetExactDist2d(x, y);
     if (dist2d < minDist)
     {
-        leg.Refused = true;
+        leg.X = leg.Y = 0.0f;                              // too short: not a remembered refusal
         return false;
     }
 
@@ -2452,12 +2458,65 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     };
 
     // Does the mount's capability resolve to a flying one *here*?
-    MountCapabilityEntry const* cap = nullptr;
-    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
-        if (MountCapabilityEntry const* c = sMountCapabilityStore.LookupEntry(eff->GetAmountAsInt()))
-            cap = c;
+    // A mount summoned before the bot knew Skyriding (or in a ground-only area) carries a
+    // ground capability; recompute it for the current place and skills first.
+    auto currentCap = [&]() -> MountCapabilityEntry const*
+    {
+        MountCapabilityEntry const* found = nullptr;
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+            if (MountCapabilityEntry const* c = sMountCapabilityStore.LookupEntry(eff->GetAmountAsInt()))
+                if (!found || (c->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+                    found = c;
+        return found;
+    };
+    MountCapabilityEntry const* cap = currentCap();
     if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
-        return refuse("mount capability here is not a flying one");
+    {
+        bot->UpdateMountCapability();
+        cap = currentCap();
+    }
+    if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+    {
+        // The riding aura keeps the capability it was cast with (a mount summoned before the
+        // bot knew Skyriding resolved to a ground capability). If a fresh summon of the same
+        // mount type resolves to a flying capability here, re-summon once.
+        uint32 mountedSpell = 0;
+        for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+            mountedSpell = eff->GetId();
+        uint32 preferred = 0;
+        {
+            std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+            if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
+                preferred = itr->second;
+        }
+        MountEntry const* mountedEntry = mountedSpell ? sDB2Manager.GetMount(mountedSpell) : nullptr;
+        MountCapabilityEntry const* fresh = mountedEntry ? bot->GetMountCapability(mountedEntry->MountTypeID) : nullptr;
+        uint32 recast = 0;
+        if (fresh && (fresh->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+            recast = mountedSpell;
+        else if (preferred && preferred != mountedSpell)
+            recast = preferred;
+        if (recast)
+        {
+            bot->Dismount();
+            bot->CastSpell(bot, recast, true);
+            if (mountedSpell && mountedSpell != recast)
+                bot->RemoveAurasDueToSpell(mountedSpell);
+            cap = currentCap();
+            TC_LOG_INFO("bots", "Bot '{}' cap right after cast {} direct {} auras {}", bot->GetName(), cap ? cap->ID : 0,
+                bot->GetMountCapability(mountedEntry ? mountedEntry->MountTypeID : 424) ? bot->GetMountCapability(mountedEntry ? mountedEntry->MountTypeID : 424)->ID : 0,
+                std::distance(bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED).begin(), bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED).end()));
+            for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+                TC_LOG_INFO("bots", "Bot '{}' mounted aura spell {} eff {} amount {} aura404468 {} aura406095 {}", bot->GetName(),
+                    eff->GetId(), eff->GetEffIndex(), eff->GetAmountAsInt(), bot->HasAura(404468), bot->HasAura(406095));
+            TC_LOG_INFO("bots", "Bot '{}' re-summoned mount spell {} (was {}), capability now {}",
+                bot->GetName(), recast, mountedSpell, cap ? cap->ID : 0);
+        }
+    }
+    if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
+        return refuse(fmt::format("mount capability {} here is not a flying one (area {}, mountflags {})",
+            cap ? cap->ID : 0, bot->GetAreaId(),
+            uint32(sAreaTableStore.LookupEntry(bot->GetAreaId()) ? sAreaTableStore.LookupEntry(bot->GetAreaId())->GetMountFlags().AsUnderlyingType() : 0)).c_str());
 
     Map* map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
