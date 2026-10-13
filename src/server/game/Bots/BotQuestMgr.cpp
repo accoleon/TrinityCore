@@ -4520,6 +4520,17 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
+    // A levelling bot is never on a side guide (daily, blueprint, glyph,
+    // tutorial): it would finish it and park. A cursor persisted on one - from
+    // before the kind gate existed - is dropped and SelectRoute() picks a zone
+    // guide. A max-level bot keeps it (item 486 owns that ladder).
+    if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' is a side guide, dropping the cursor and selecting a zone guide",
+            bot->GetName(), bot->GetLevel(), cursor->GuideKey);
+        return false;
+    }
+
     route = stored;
 
     // The stored key must be a route this bot can walk *at all*: the class the

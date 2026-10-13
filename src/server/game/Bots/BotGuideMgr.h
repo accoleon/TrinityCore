@@ -240,6 +240,7 @@ struct BotGuideCandidate
     uint8 Faction = 0;       // 0 = any, 1 = Alliance, 2 = Horde
     uint16 MinLevel = 0;     // 0 = any
     uint16 MaxLevel = 0;     // 0 = any
+    bool Side = false;       // bot_guide_map.kind = 'side': a daily/blueprint/glyph/... guide, never for a levelling bot
 };
 
 /// One guide the *ledger* recorded as killing bots: a `bot_problematic_quests`
@@ -316,6 +317,13 @@ public:
     /// times at one step is not the route to hand the next bot of its kind. A
     /// *persisted cursor* is untouched by this - a bot already in such a guide
     /// walks on (see `BotQuestMgr::ResumeRouteCursor`).
+    ///
+    /// A `side` candidate (`bot_guide_map.kind`: a daily, blueprint, glyph,
+    /// tutorial or `(Story Only)` guide) is never a candidate for a bot below the
+    /// maximum player level, in either pass: it is not a fallback, so a levelling
+    /// bot that matches no zone guide gets nullptr (logged, and it parks) rather
+    /// than a guide it would finish and stand still after. A max-level bot is
+    /// unchanged. `ResumeRouteCursor` drops a persisted cursor on such a guide.
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
     /// The level the guide's content starts at, from the index built at Load
@@ -344,6 +352,9 @@ public:
     /// `FindChainedRouteOnMap` / `GetNextRoute`) and a persisted cursor
     /// (`BotQuestMgr::ResumeRouteCursor`, which used to trust the stored key for
     /// its own sake) - ask here. Roadmap item 250.
+    /// True when the guide's selection row is `kind = 'side'` (a daily, blueprint,
+    /// glyph, tutorial or `(Story Only)` guide). An unknown key is not side.
+    bool IsSideGuide(std::string const& key) const;
     bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr) const;
 
     /// Resolve one step's content level: the `ContentTuning` band of \a questId
@@ -501,6 +512,10 @@ private:
         BotGuideDeathRecord const* FirstLethalRecord = nullptr;
         uint32 ContentAboveCount = 0;
         uint32 LethalCount = 0;
+        /// Candidates refused because they are `side` guides and the bot is
+        /// still levelling, and the first of them.
+        BotGuideCandidate const* FirstSide = nullptr;
+        uint32 SideCount = 0;
     };
 
     /// The selection itself: \a allowLethal = false keeps the ledger's
