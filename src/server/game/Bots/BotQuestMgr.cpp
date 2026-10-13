@@ -44,6 +44,7 @@
 #include <sstream>
 #include <thread>
 #include "Loot.h"
+#include "LootMgr.h"
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
@@ -72,6 +73,7 @@
 #include <limits>
 #include <mutex>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace
 {
@@ -520,37 +522,42 @@ namespace
         float Z;
     };
 
-    /// The `creature` spawn table of \a entry, read once per process. Item 73's
-    /// guarded lookup-and-fill: the cached vector is immutable once published, so a
-    /// reader outside the lock holds a stable reference. `BotQuestMgr::FindCreatureSpawn`
-    /// and the engagement gate share it, so the controller reads each entry's spawns
-    /// exactly once.
+    /// The `creature` spawn table of \a entry, grouped by entry once from the
+    /// ObjectMgr's in-memory spawn store (item 464: this used to be a synchronous
+    /// `WorldDatabase.Query` per entry under a mutex). The whole index is built on
+    /// the first call (function-static init, thread-safe) with each entry's spawns
+    /// in spawn-id order, and is immutable afterwards, so a reader outside any lock
+    /// holds a stable reference. `BotQuestMgr::FindCreatureSpawn` and the engagement
+    /// gate share it.
+    std::unordered_map<uint32, std::vector<BotCreatureSpawnPoint>> const& GetCreatureSpawnIndex()
+    {
+        static std::unordered_map<uint32, std::vector<BotCreatureSpawnPoint>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::vector<CreatureData const*> all;
+            all.reserve(sObjectMgr->GetAllCreatureData().size());
+            for (auto const& pair : sObjectMgr->GetAllCreatureData())
+                all.push_back(&pair.second);
+            std::sort(all.begin(), all.end(), [](CreatureData const* a, CreatureData const* b) { return a->spawnId < b->spawnId; });
+
+            std::unordered_map<uint32, std::vector<BotCreatureSpawnPoint>> built;
+            for (CreatureData const* data : all)
+                built[data->id].push_back({ data->mapId, data->spawnPoint.GetPositionX(),
+                    data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ() });
+
+            TC_LOG_INFO("bots.perf", "Bot creature spawn index built: {} spawns, {} entries in {} us", all.size(), built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
     std::vector<BotCreatureSpawnPoint> const& GetCreatureSpawnPoints(uint32 entry)
     {
-        static std::unordered_map<uint32, std::vector<BotCreatureSpawnPoint>> cache;
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(entry);
-        if (itr == cache.end())
-        {
-            std::vector<BotCreatureSpawnPoint> spawns;
-
-            std::string const sql = "SELECT map, position_x, position_y, position_z FROM creature WHERE id = "
-                + std::to_string(entry);
-            if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-                do
-                {
-                    Field* fields = result->Fetch();
-                    spawns.push_back({ fields[0].GetUInt32(), fields[1].GetFloat(),
-                        fields[2].GetFloat(), fields[3].GetFloat() });
-                } while (result->NextRow());
-
-            itr = cache.emplace(entry, std::move(spawns)).first;
-        }
-
-        return itr->second;
+        static std::vector<BotCreatureSpawnPoint> const empty;
+        auto const& index = GetCreatureSpawnIndex();
+        auto itr = index.find(entry);
+        return itr != index.end() ? itr->second : empty;
     }
 
     /// The gate's density score: how many spawns of \a entries lie within \a radius
@@ -2187,60 +2194,192 @@ namespace
         return bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED;
     }
 
-    /// True when the world database has a gameobject loot table that yields
-    /// \a itemId (gameobject_loot_template). The counterpart of
-    /// GetItemSourceGameObjects for the `no_drop_source` detail: a loot table no
-    /// gameobject references (orphaned data) is a different defect from an item
-    /// no loot table mentions at all. Cached for the lifetime of the process.
-    bool HasGameObjectLootSource(uint32 itemId)
+    // ---- item 464: in-memory reverse indexes over the loaded loot stores ----------
+    //
+    // Every cache below used to run a synchronous `WorldDatabase.Query` per key, from
+    // whichever map thread asked first, while holding the cache's mutex. The data is
+    // already in memory (the LootStores, the ObjectMgr quest-item maps, the creature
+    // templates), so each index is now built whole, once, on first use (a function-
+    // static initialiser: thread-safe, and the build happens before any cache mutex is
+    // taken) and answers every later key without touching the database.
+    //
+    // The in-memory rows are the rows the loaders accepted: `LootStoreItem::IsValid`
+    // drops a row with MinCount 0, a nonexistent item/currency, a zero chance
+    // outside a group, a chance under 0.0001, MaxCount < MinCount, or a reference
+    // with zero chance. A row the SQL tables hold but the loader rejects therefore no
+    // longer counts as a source - it could never have dropped anyway.
+
+    struct BotLootSourceSet
     {
-        static std::unordered_map<uint32, bool> cache;
-        // Item 73: process-lifetime cache, reached from every map thread
-        // (MapUpdate.Threads = 4), so the lookup-and-fill is serialized.
-        static std::mutex cacheMutex;
+        std::vector<uint32> All;        ///< loot ids with a matching row
+        std::vector<uint32> NoQuest;    ///< the same, rows with QuestRequired = 0 only
+    };
 
-        std::lock_guard<std::mutex> lock(cacheMutex);
+    struct BotLootStoreIndex
+    {
+        std::unordered_map<uint32, BotLootSourceSet> Direct;   ///< item id -> loot ids holding an item row of it
+        std::unordered_map<uint32, BotLootSourceSet> ViaRef;   ///< reference id -> loot ids holding a reference row to it
+    };
 
-        auto itr = cache.find(itemId);
-        if (itr != cache.end())
-            return itr->second;
-
-        bool found = false;
-        std::string const sql = "SELECT 1 FROM gameobject_loot_template WHERE ItemType = 0 AND Item = "
-            + std::to_string(itemId) + " LIMIT 1";
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-            found = true;
-
-        cache[itemId] = found;
-        return found;
+    void SortUnique(std::vector<uint32>& v)
+    {
+        std::sort(v.begin(), v.end());
+        v.erase(std::unique(v.begin(), v.end()), v.end());
     }
 
-    /// True when the world database lists \a itemId as a quest item a gameobject
-    /// contains (`gameobject_questitem`, the list the client shows as the
-    /// gameobject's quest items). Used only by the `no_drop_source` detail: such
-    /// a gameobject has no loot table to loot, so the item is not obtainable
-    /// through the core's loot path at all. Cached for the lifetime of the
-    /// process.
+    BotLootStoreIndex BuildBotLootStoreIndex(LootStore const& store)
+    {
+        BotLootStoreIndex built;
+        store.ForEachTemplate([&](uint32 lootId, LootTemplate const& tmpl)
+        {
+            tmpl.ForEachStoreItem([&](LootStoreItem const& row)
+            {
+                BotLootSourceSet* set = nullptr;
+                if (row.type == LootStoreItem::Type::Item)
+                    set = &built.Direct[row.itemid];
+                else if (row.type == LootStoreItem::Type::Reference)
+                    set = &built.ViaRef[row.itemid];
+                else
+                    return;
+                set->All.push_back(lootId);
+                if (!row.needs_quest)
+                    set->NoQuest.push_back(lootId);
+            });
+        });
+        for (auto* map : { &built.Direct, &built.ViaRef })
+            for (auto& pair : *map)
+            {
+                SortUnique(pair.second.All);
+                SortUnique(pair.second.NoQuest);
+            }
+        return built;
+    }
+
+    BotLootStoreIndex const& GetCreatureLootIndex()
+    {
+        static BotLootStoreIndex const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Creature);
+            TC_LOG_INFO("bots.perf", "Bot creature loot index built: {} items, {} references in {} us", built.Direct.size(),
+                built.ViaRef.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
+    BotLootStoreIndex const& GetGameObjectLootIndex()
+    {
+        static BotLootStoreIndex const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Gameobject);
+            TC_LOG_INFO("bots.perf", "Bot gameobject loot index built: {} items, {} references in {} us", built.Direct.size(),
+                built.ViaRef.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
+    /// `reference_loot_template`, indexed both ways a source lookup reads it.
+    struct BotReferenceIndex
+    {
+        std::unordered_map<uint32, std::vector<uint32>> ItemToRefs;   ///< item id -> reference ids holding an item row of it
+        std::unordered_map<uint32, std::vector<uint32>> RefToRefs;    ///< reference id R -> reference ids holding a reference row whose Item is R
+    };
+
+    BotReferenceIndex const& GetReferenceLootIndex()
+    {
+        static BotReferenceIndex const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            BotReferenceIndex built;
+            LootTemplates_Reference.ForEachTemplate([&](uint32 refId, LootTemplate const& tmpl)
+            {
+                tmpl.ForEachStoreItem([&](LootStoreItem const& row)
+                {
+                    if (row.type == LootStoreItem::Type::Item)
+                        built.ItemToRefs[row.itemid].push_back(refId);
+                    else if (row.type == LootStoreItem::Type::Reference)
+                        built.RefToRefs[row.itemid].push_back(refId);
+                });
+            });
+            for (auto* map : { &built.ItemToRefs, &built.RefToRefs })
+                for (auto& pair : *map)
+                    SortUnique(pair.second);
+            TC_LOG_INFO("bots.perf", "Bot reference loot index built: {} items, {} references in {} us", built.ItemToRefs.size(),
+                built.RefToRefs.size(), std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
+    /// The loot ids of \a store that can hand out \a itemId: a direct item row, a
+    /// reference row to a reference that holds the item, and - \a twoLevels, the
+    /// creature query's third clause, kept literally - a reference row to a reference
+    /// that is the *Entry of an item row whose Item is itself the Entry of a reference
+    /// row to \a itemId* (the original SQL joins r1.Item = r2.Entry with r1.ItemType =
+    /// 0, which relates an item id to a reference id; it is reproduced as written so
+    /// the answers do not change). \a withoutQuest filters the store's own rows only.
+    std::vector<uint32> ResolveBotLootIds(BotLootStoreIndex const& store, uint32 itemId, bool withoutQuest, bool twoLevels)
+    {
+        BotReferenceIndex const& refs = GetReferenceLootIndex();
+        std::vector<uint32> out;
+
+        auto addSet = [&](BotLootSourceSet const& set)
+        {
+            std::vector<uint32> const& ids = withoutQuest ? set.NoQuest : set.All;
+            out.insert(out.end(), ids.begin(), ids.end());
+        };
+        auto addViaRef = [&](uint32 refId)
+        {
+            auto itr = store.ViaRef.find(refId);
+            if (itr != store.ViaRef.end())
+                addSet(itr->second);
+        };
+
+        if (auto itr = store.Direct.find(itemId); itr != store.Direct.end())
+            addSet(itr->second);
+        if (auto itr = refs.ItemToRefs.find(itemId); itr != refs.ItemToRefs.end())
+            for (uint32 refId : itr->second)
+                addViaRef(refId);
+        if (twoLevels)
+            if (auto itr = refs.RefToRefs.find(itemId); itr != refs.RefToRefs.end())
+                for (uint32 x : itr->second)
+                    if (auto itr2 = refs.ItemToRefs.find(x); itr2 != refs.ItemToRefs.end())
+                        for (uint32 refId : itr2->second)
+                            addViaRef(refId);
+
+        SortUnique(out);
+        return out;
+    }
+
+    /// True when a gameobject loot table yields \a itemId (an item row in
+    /// `LootTemplates_Gameobject`). The counterpart of GetItemSourceGameObjects for
+    /// the `no_drop_source` detail: a loot table no gameobject references (orphaned
+    /// data) is a different defect from an item no loot table mentions at all.
+    bool HasGameObjectLootSource(uint32 itemId)
+    {
+        return GetGameObjectLootIndex().Direct.contains(itemId);
+    }
+
+    /// True when `gameobject_questitem` lists \a itemId as a quest item a gameobject
+    /// contains (the list the client shows as the gameobject's quest items). Used only
+    /// by the `no_drop_source` detail: such a gameobject has no loot table to loot, so
+    /// the item is not obtainable through the core's loot path at all.
     bool HasGameObjectQuestItem(uint32 itemId)
     {
-        static std::unordered_map<uint32, bool> cache;
-        // Item 73: see HasGameObjectLootSource.
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(itemId);
-        if (itr != cache.end())
-            return itr->second;
-
-        bool found = false;
-        std::string const sql = "SELECT 1 FROM gameobject_questitem WHERE ItemId = "
-            + std::to_string(itemId) + " LIMIT 1";
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-            found = true;
-
-        cache[itemId] = found;
-        return found;
+        static std::unordered_set<uint32> const items = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::unordered_set<uint32> built;
+            for (auto const& pair : *sObjectMgr->GetGameObjectQuestItemMap())
+                built.insert(pair.second.begin(), pair.second.end());
+            TC_LOG_INFO("bots.perf", "Bot gameobject quest item index built: {} items in {} us", built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return items.contains(itemId);
     }
 
     /// The creatures the client itself lists \a itemId on (`creature_questitem`,
@@ -2250,43 +2389,41 @@ namespace
     /// this: the client's own list names a creature, the guide sends the bot to
     /// kill that creature, and only the `creature_loot_template` row is missing
     /// (the classic row shape for such a pair is `QuestRequired = 1`,
-    /// `Chance = 100` - 6 020 of the 6 040 rows this DB has for a listed pair
-    /// carry `QuestRequired = 1`). Empty for an item the client lists nowhere,
-    /// which is the other two shapes. Cached for the lifetime of the process.
+    /// `Chance = 100`). Empty for an item the client lists nowhere, which is the
+    /// other two shapes. At most 5 carriers, lowest entry first; one creature
+    /// carries the same item once per difficulty, hence the de-duplication.
     std::string GetCreatureQuestItemCarriers(uint32 itemId)
     {
-        static std::unordered_map<uint32, std::string> cache;
-        // Item 73: guarded lookup-and-fill, like every cache in this file.
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(itemId);
-        if (itr != cache.end())
-            return itr->second;
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [key, items] : sObjectMgr->GetCreatureQuestItemMap())
+                for (uint32 item : items)
+                    built[item].push_back(key.first);
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            TC_LOG_INFO("bots.perf", "Bot creature quest item index built: {} items in {} us", built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
 
         std::string carriers;
-        // DISTINCT: `creature_questitem` is keyed by (entry, difficulty, idx), so
-        // one creature carries the same item once per difficulty (702 carries the
-        // three idols on both DifficultyID 0 and 1).
-        std::string const sql = "SELECT DISTINCT cq.CreatureEntry, ct.Name FROM creature_questitem cq"
-            " LEFT JOIN creature_template ct ON ct.Entry = cq.CreatureEntry"
-            " WHERE cq.ItemId = " + std::to_string(itemId)
-            + " ORDER BY cq.CreatureEntry LIMIT 5";
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-        {
-            do
-            {
-                Field* fields = result->Fetch();
-                uint32 const entry = fields[0].GetUInt32();
-                std::string const name = fields[1].GetString();
-                if (!carriers.empty())
-                    carriers += ", ";
-                carriers += name.empty() ? std::to_string(entry) : name + " (" + std::to_string(entry) + ")";
-            } while (result->NextRow());
-        }
+        auto itr = index.find(itemId);
+        if (itr == index.end())
+            return carriers;
 
-        cache[itemId] = carriers;
+        uint32 shown = 0;
+        for (uint32 entry : itr->second)
+        {
+            if (shown++ >= 5)
+                break;
+            CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(entry);
+            std::string const name = tmpl ? tmpl->Name : std::string();
+            if (!carriers.empty())
+                carriers += ", ";
+            carriers += name.empty() ? std::to_string(entry) : name + " (" + std::to_string(entry) + ")";
+        }
         return carriers;
     }
 
@@ -2388,6 +2525,12 @@ namespace
         // (or grow) this key's vector while it is being built.
         static std::mutex cacheMutex;
 
+        // Item 464: the (once-built, in-memory) indexes are fetched before the cache
+        // lock, so no thread ever waits on the cache mutex for an index build.
+        BotLootStoreIndex const& lootStore = GetGameObjectLootIndex();
+        GetReferenceLootIndex();
+        GetGameObjectLootIdIndex();
+
         std::lock_guard<std::mutex> lock(cacheMutex);
 
         uint64 const key = (uint64(itemId) << 1) | (withoutQuest ? 1 : 0);
@@ -2396,27 +2539,15 @@ namespace
             return itr->second;
 
         std::vector<uint32>& entries = cache[key];
-        std::string const id = std::to_string(itemId);
-        std::string sql = "SELECT DISTINCT Entry FROM gameobject_loot_template WHERE ";
-        if (withoutQuest)
-            sql += "QuestRequired = 0 AND ";
-        sql += "((ItemType = 0 AND Item = " + id + ")"
-            " OR (ItemType = 1 AND Item IN"
-                " (SELECT Entry FROM reference_loot_template WHERE ItemType = 0 AND Item = " + id + ")))";
-
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        std::unordered_map<uint32, std::vector<uint32>> const& lootIndex = GetGameObjectLootIdIndex();
+        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest, /*twoLevels*/ false))
         {
-            std::unordered_map<uint32, std::vector<uint32>> const& lootIndex = GetGameObjectLootIdIndex();
-            do
-            {
-                uint32 const lootId = result->Fetch()[0].GetUInt32();
-                auto indexItr = lootIndex.find(lootId);
-                if (indexItr == lootIndex.end())
-                    continue;      // a loot table no gameobject references (orphaned data)
-                for (uint32 entry : indexItr->second)
-                    if (std::find(entries.begin(), entries.end(), entry) == entries.end())
-                        entries.push_back(entry);
-            } while (result->NextRow());
+            auto indexItr = lootIndex.find(lootId);
+            if (indexItr == lootIndex.end())
+                continue;      // a loot table no gameobject references (orphaned data)
+            for (uint32 entry : indexItr->second)
+                if (std::find(entries.begin(), entries.end(), entry) == entries.end())
+                    entries.push_back(entry);
         }
 
         return entries;
@@ -2534,23 +2665,7 @@ namespace
     /// the server runs).
     bool CreatureEntryIsSpawned(uint32 entry)
     {
-        static std::unordered_map<uint32, bool> cache;
-        // Item 73: guarded lookup-and-fill, like every cache in this file.
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(entry);
-        if (itr != cache.end())
-            return itr->second;
-
-        bool spawned = false;
-        std::string const sql = "SELECT 1 FROM creature WHERE id = " + std::to_string(entry) + " LIMIT 1";
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-            spawned = true;
-
-        cache[entry] = spawned;
-        return spawned;
+        return GetCreatureSpawnIndex().contains(entry);
     }
 
     /// The incomplete MONSTER objectives of \a questId whose creature entry the
@@ -2703,6 +2818,26 @@ namespace
         return false;
     }
 
+    /// creature loot id (`CreatureDifficulty::LootID`, what `Creature::GetLootId`
+    /// reads) -> the creature entries that carry it on any difficulty, ascending.
+    std::unordered_map<uint32, std::vector<uint32>> const& GetCreatureLootIdIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [entry, tmpl] : sObjectMgr->GetCreatureTemplates())
+                for (auto const& diffPair : tmpl.difficultyStore)
+                    built[diffPair.second.LootID].push_back(entry);
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            TC_LOG_INFO("bots.perf", "Bot creature loot id index built: {} loot ids in {} us", built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
     /// The creature entries whose loot can contain \a itemId, resolved from the
     /// world database and cached for the lifetime of the process.
     ///
@@ -2722,6 +2857,11 @@ namespace
         // Item 73: see GetItemSourceGameObjects.
         static std::mutex cacheMutex;
 
+        // Item 464: see GetItemSourceGameObjects.
+        BotLootStoreIndex const& lootStore = GetCreatureLootIndex();
+        GetReferenceLootIndex();
+        GetCreatureLootIdIndex();
+
         std::lock_guard<std::mutex> lock(cacheMutex);
 
         uint64 const key = (uint64(itemId) << 1) | (withoutQuest ? 1 : 0);
@@ -2730,26 +2870,11 @@ namespace
             return itr->second;
 
         std::vector<uint32>& entries = cache[key];
-        std::string const id = std::to_string(itemId);
-        std::string sql = "SELECT DISTINCT ctd.Entry FROM creature_loot_template clt"
-            " JOIN creature_template_difficulty ctd ON ctd.LootID = clt.Entry WHERE ";
-        if (withoutQuest)
-            sql += "clt.QuestRequired = 0 AND ";
-        sql += "((clt.ItemType = 0 AND clt.Item = " + id + ")"
-            " OR (clt.ItemType = 1 AND clt.Item IN"
-                " (SELECT Entry FROM reference_loot_template WHERE ItemType = 0 AND Item = " + id + "))"
-            " OR (clt.ItemType = 1 AND clt.Item IN"
-                " (SELECT r1.Entry FROM reference_loot_template r1"
-                    " JOIN reference_loot_template r2 ON r2.ItemType = 1 AND r2.Entry = r1.Item"
-                    " WHERE r1.ItemType = 0 AND r2.Item = " + id + ")))";
-
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
-        {
-            do
-            {
-                entries.push_back(result->Fetch()[0].GetUInt32());
-            } while (result->NextRow());
-        }
+        std::unordered_map<uint32, std::vector<uint32>> const& lootIdToEntries = GetCreatureLootIdIndex();
+        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest, /*twoLevels*/ true))
+            if (auto itr2 = lootIdToEntries.find(lootId); itr2 != lootIdToEntries.end())
+                entries.insert(entries.end(), itr2->second.begin(), itr2->second.end());
+        SortUnique(entries);
 
         return entries;
     }
