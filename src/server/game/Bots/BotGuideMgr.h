@@ -316,7 +316,7 @@ public:
     /// times at one step is not the route to hand the next bot of its kind. A
     /// *persisted cursor* is untouched by this - a bot already in such a guide
     /// walks on (see `BotQuestMgr::ResumeRouteCursor`).
-    BotGuideRoute const* SelectRoute(Player* bot);
+    BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
     /// The level the guide's content starts at, from the index built at Load
     /// (the `ContentTuning` band of each of its steps' quests / kill targets).
@@ -507,7 +507,7 @@ private:
     /// bot-killers out of the candidate set, which is what `SelectRoute` runs
     /// first; `true` is the retry that keeps a bot from being left routeless when
     /// every candidate it matches is one the ledger already recorded a death in.
-    BotGuideRoute const* SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals);
+    BotGuideRoute const* SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
 
     /// The ledger's `step_kills_bot` record for \a key matching \a race /
     /// \a botClass (a record's `0` matches any), or nullptr when the guide has

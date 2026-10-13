@@ -441,6 +441,9 @@ private:
         uint32 RouteRewinds = 0;
         // How many guides the bot has chained through (Zygor `next`).
         uint32 RouteTransitions = 0;
+        // Guides this bot ran to their end this session; excluded when a route
+        // with no successor re-selects.
+        std::vector<std::string> FinishedRoutes;
 
         // Objective progress tracking (patch 0020): the total quest-objective
         // value last seen for ProgressQuestId. An objective step that keeps

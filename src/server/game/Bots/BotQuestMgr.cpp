@@ -3924,6 +3924,30 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             }
         }
 
+        // No successor: re-select a level-appropriate guide other than the ones
+        // already finished, bounded by the same transition cap.
+        if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
+        {
+            if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), state.Route->Key) == state.FinishedRoutes.end())
+                state.FinishedRoutes.push_back(state.Route->Key);
+
+            if (BotGuideRoute const* replacement = sBotGuideMgr->SelectRoute(bot, &state.FinishedRoutes))
+            {
+                ++state.RouteTransitions;
+                std::string const leftKey = state.Route->Key;
+                std::string const newKey = replacement->Key;
+                uint32 const newSteps = uint32(replacement->Steps.size());
+                EnterRoute(bot, state, replacement);
+                TC_LOG_INFO("bots", "Bot '{}' finished guide '{}' with no successor; re-selected '{}' ({} steps){}",
+                    bot->GetName(), leftKey, newKey, newSteps,
+                    state.RouteTravelActive ? ", travelling to map " + std::to_string(replacement->MapId) + " first" : "");
+                return;
+            }
+
+            TC_LOG_INFO("bots", "Bot '{}' finished guide '{}' with no successor and no other guide fits it (level {}); parking",
+                bot->GetName(), state.Route->Key, bot->GetLevel());
+        }
+
         state.Finished = true;
         StopCombat(bot, state);
         TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
