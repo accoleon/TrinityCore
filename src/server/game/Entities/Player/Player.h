@@ -1899,6 +1899,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         bool LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& holder);
         bool IsLoading() const override;
+        // Item 475: true from LoadFromDB start until _LoadTraits has run (spells cast in between must not create trait configs)
+        bool AreTraitsLoadPending() const { return m_traitsLoadPending; }
 
         static uint32 GetZoneIdFromDB(ObjectGuid guid);
         static bool   LoadPositionFromDB(uint32& mapid, float& x, float& y, float& z, float& o, bool& in_flight, ObjectGuid guid);
@@ -3460,6 +3462,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         SpecializationInfo _specializationInfo;
 
         std::unordered_map<int32, PlayerSpellState> m_traitConfigStates;
+        bool m_traitsLoadPending = false;
 
         ActionButtonList m_actionButtons;
 

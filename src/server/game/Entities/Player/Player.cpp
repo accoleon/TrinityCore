@@ -18572,6 +18572,7 @@ bool Player::IsLoading() const
 
 bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& holder)
 {
+    m_traitsLoadPending = true;
     PreparedQueryResult result = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_FROM);
     if (!result)
     {
@@ -30537,6 +30538,8 @@ void Player::_LoadTraits(PreparedQueryResult configsResult, PreparedQueryResult 
 
         ApplyTraitConfig(id, true);
     }
+
+    m_traitsLoadPending = false;
 }
 
 void Player::_SaveTalents(CharacterDatabaseTransaction trans)

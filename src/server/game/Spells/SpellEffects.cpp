@@ -6302,8 +6302,8 @@ void Spell::EffectCreateTraitTreeConfig()
     if (!target)
         return;
 
-    if (target->IsLoading() && target->m_activePlayerData->TraitConfigs.empty())
-        return; // traits not loaded yet
+    if (target->AreTraitsLoadPending() || (target->IsLoading() && target->m_activePlayerData->TraitConfigs.empty()))
+        return; // traits not loaded yet: _LoadTraits brings the saved generic config (item 475)
 
     WorldPackets::Traits::TraitConfig newConfig;
     newConfig.Type = TraitMgr::GetConfigTypeForTree(effectInfo->MiscValue);
