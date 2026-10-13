@@ -1342,6 +1342,8 @@ bool BotMgr::SetBotGoalByName(std::string const& name, BotGoal goal, std::string
         _botGoals[entry->Guid] = goal;
     }
     SaveBotGoal(entry->Guid, goal);
+    if (goal != BotGoal::Questing)
+        sBotQuestMgr->OnGoalChange(entry->Guid);
 
     TC_LOG_INFO("bots", "Bot '{}' goal set to '{}'", entry->Name, GetBotGoalName(goal));
     return true;

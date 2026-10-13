@@ -766,6 +766,8 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_WEDGE_LIST,
     CHAR_UPD_BOT_WEDGE_FIXED,
     CHAR_UPD_BOT_WEDGE_DECISION,
+    CHAR_INS_BOT_ROUTE_HISTORY,
+    CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED,
 
     // Bots (local): persisted bot roster (the auto-login pool's list of bots)
     CHAR_SEL_BOT_ROSTER,
