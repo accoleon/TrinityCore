@@ -513,11 +513,6 @@ private:
     /// `Map::GetTransport` needs) and by entry (for the load log).
     std::unordered_map<uint64, TransitRoute> _transitRoutes;
 
-    /// The mount entry whose capability set \a bot passes right now, as a summon
-    /// spell id (`0` = none found yet). The exact lookup the summoning aura
-    /// performs, so a mount the bot or the area cannot satisfy is never chosen.
-    uint32 FindRidableMountSpell(Player* bot) const;
-    bool MountTypeCanFly(Player* bot, uint32 mountType) const;
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
