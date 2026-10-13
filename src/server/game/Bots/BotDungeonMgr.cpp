@@ -4452,8 +4452,8 @@ void Stall464ProbeMaps(std::string const& idFile, std::string const& outFile)
         for (BotMapSpawnPoint const& p : GetMapSpawnPoints(key))
             res += Trinity::StringFormat("{}:{}:{:.4f}:{:.4f},", p.SpawnId, p.Entry, p.X, p.Y);
         auto us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
-        out << fn << ' ' << key << " => " << res << '\n';
-        tim << fn << ' ' << key << " 0 " << us << '\n';
+        out << fn << ' ' << key << " => " << res << std::endl;
+        tim << fn << ' ' << key << " 0 " << us << std::endl;
         TC_LOG_INFO("bots.perf", "stall464 fn={} key={} first_call_us={} thread={}", fn, key, us,
             std::hash<std::thread::id>()(std::this_thread::get_id()) % 100000);
     }
