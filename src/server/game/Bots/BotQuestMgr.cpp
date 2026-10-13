@@ -4780,13 +4780,6 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
     if (bot->GetDistance(x, y, z) <= arrivalRange)
         return;
 
-    // Don't reset an in-flight path to the same destination every tick.
-    if (state.HasMoveTarget
-        && std::fabs(state.MoveX - x) < 0.5f
-        && std::fabs(state.MoveY - y) < 0.5f
-        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
-        return;
-
     // Item 472: a mounted bot with a flying capability takes the air leg.
     if (sBotTravelMgr->TryFlyTo(bot, x, y, z))
     {
@@ -4796,6 +4789,13 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         state.MoveZ = z;
         return;
     }
+
+    // Don't reset an in-flight path to the same destination every tick.
+    if (state.HasMoveTarget
+        && std::fabs(state.MoveX - x) < 0.5f
+        && std::fabs(state.MoveY - y) < 0.5f
+        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        return;
 
     state.HasMoveTarget = true;
     state.MoveX = x;

@@ -501,7 +501,7 @@ private:
     /// performs, so a mount the bot or the area cannot satisfy is never chosen.
     uint32 FindRidableMountSpell(Player* bot) const;
     bool MountTypeCanFly(Player* bot, uint32 mountType) const;
-    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; };
+    struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
     /// Per-bot mount bookkeeping: the summon spell the bot can use here (`0` = no
