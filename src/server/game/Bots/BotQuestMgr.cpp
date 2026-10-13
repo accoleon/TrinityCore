@@ -4787,6 +4787,16 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
         return;
 
+    // Item 472: a mounted bot with a flying capability takes the air leg.
+    if (sBotTravelMgr->TryFlyTo(bot, x, y, z))
+    {
+        state.HasMoveTarget = true;
+        state.MoveX = x;
+        state.MoveY = y;
+        state.MoveZ = z;
+        return;
+    }
+
     state.HasMoveTarget = true;
     state.MoveX = x;
     state.MoveY = y;
