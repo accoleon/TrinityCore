@@ -339,6 +339,19 @@ public:
     /// the mount has a flying capability here and the line is clear. True = the bot is in
     /// the air leg (caller must not issue a ground move); false = ground travel.
     bool TryFlyTo(Player* bot, float x, float y, float z);
+
+    /// Item 474: the line probe TryFlyTo flies, shared with the air price: samples the ground
+    /// every 25 yd, refuses on a no-fly area, on cruise - min(z) > 400 and on a vmap block.
+    struct FlightPlan
+    {
+        bool Ok = false;
+        std::string Refusal;
+        float Cruise = 0.0f;                // highest ground on the line + 40
+        float Dist2d = 0.0f;                // horizontal distance
+        float Length = 0.0f;                // total spline length
+        std::vector<G3D::Vector3> Path;     // start, climb point, descent point, target
+    };
+    FlightPlan PlanFlightLine(Player const* bot, float x, float y, float z) const;
     void NoteArrival(Player* bot);
 
     /// Forget a bot's travel bookkeeping (logout).

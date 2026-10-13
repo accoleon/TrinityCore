@@ -62,13 +62,9 @@ namespace
     /// 7 yd/s and its ground mount 11.2 yd/s = 7 x 1.6.
     constexpr float MOUNT_SPEED_MULTIPLIER = 1.6f;
 
-    /// Time (in seconds) to summon the mount before it can move. LibRover's
-    /// `COST_MOUNTUP = 2`.
-    constexpr float MOUNT_UP_SECONDS = 2.0f;
-
-    /// Item 474: the cruise height above the higher end the air price climbs to. Only an
-    /// approximation: `TryFlyTo`'s probe picks the real one (highest ground on the line + 40).
-    constexpr float AIR_CRUISE_CLEARANCE = 40.0f;
+    /// Time (in seconds) to summon the mount before it can move: the mount cast time, which
+    /// nothing reduces (user 2026-10-13; it was mod-playerbots' `COST_MOUNTUP = 2`).
+    constexpr float MOUNT_UP_SECONDS = 1.5f;
 
     /// Level from which a mount is reachable (Apprentice Riding). This slice does
     /// not summon anything, so the level is the whole availability rule; the
@@ -1186,7 +1182,7 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
             // the multiplier while the bot still walks at its own speed.
             estimate.Mount.Note = mounted
                 ? fmt::format("already mounted, {:.1f} yd/s", serverSpeed)
-                : fmt::format("x{}, +{} s mount-up", MOUNT_SPEED_MULTIPLIER, uint32(MOUNT_UP_SECONDS));
+                : fmt::format("x{}, +{} s mount-up", MOUNT_SPEED_MULTIPLIER, MOUNT_UP_SECONDS);
             if (approximate)
                 estimate.Mount.Note += ", approx path";
         }
@@ -1246,13 +1242,18 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
                 refuseAir(BotTravelState::MissingMount, "no flying-capable mount this bot can summon here");
             else
             {
-                float const sz = bot->GetPositionZ(), dz = dest.GetPositionZ();
-                float const cruise = std::max(sz, dz) + AIR_CRUISE_CLEARANCE;
-                float const path = (cruise - sz) + dist2d + (cruise - dz);
-                air.State = BotTravelState::Ready;
-                air.Seconds = path / flightSpeed + (flyingNow ? 0.0f : MOUNT_UP_SECONDS);
-                air.Note = fmt::format("{:.1f} yd/s, cruise +{:.0f}, +{} s mount-up", flightSpeed,
-                    AIR_CRUISE_CLEARANCE, flyingNow ? 0u : uint32(MOUNT_UP_SECONDS));
+                // Bots stay on skyriding (item 472: cond 96927 = NOT aura 404468), so no flight-style
+                // switch is priced. The line is the one TryFlyTo will fly.
+                FlightPlan const plan = PlanFlightLine(bot, dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
+                if (!plan.Ok)
+                    refuseAir(BotTravelState::NoFlight, plan.Refusal);
+                else
+                {
+                    air.State = BotTravelState::Ready;
+                    air.Seconds = plan.Length / flightSpeed + (flyingNow ? 0.0f : MOUNT_UP_SECONDS);
+                    air.Note = fmt::format("{:.1f} yd/s, cruise z {:.0f}, {:.0f} yd line, +{} s mount-up", flightSpeed,
+                        plan.Cruise, plan.Length, flyingNow ? 0.0f : MOUNT_UP_SECONDS);
+                }
             }
         }
     }
@@ -2517,6 +2518,61 @@ void BotTravelMgr::NoteArrival(Player* bot)
     bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
 }
 
+BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x, float y, float z) const
+{
+    FlightPlan plan;
+    auto fail = [&](std::string why)
+    {
+        plan.Refusal = std::move(why);
+        return plan;
+    };
+    Map* map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const sx = bot->GetPositionX(), sy = bot->GetPositionY(), sz = bot->GetPositionZ();
+    constexpr float CLEARANCE = 40.0f;
+    float const dist2d = bot->GetExactDist2d(x, y);
+    float const stepLen = 25.0f;
+    uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
+    float maxGround = std::max(sz, z);
+    for (uint32 i = 0; i <= samples; ++i)
+    {
+        float const t = float(i) / float(samples);
+        float const px = sx + (x - sx) * t, py = sy + (y - sy) * t;
+        float const g = map->GetHeight(ps, px, py, MAX_HEIGHT, true, 2000.0f);
+        if (g > INVALID_HEIGHT)
+            maxGround = std::max(maxGround, g);
+        // Is the point itself inside an area that refuses flying?
+        if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(map->GetAreaId(ps, px, py, std::max(g, sz))))
+            if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
+                return fail("an area on the line refuses flying mounts");
+    }
+    float const cruise = maxGround + CLEARANCE;
+    if (cruise - std::min(sz, z) > 400.0f)
+        return fail("terrain on the line too high");
+
+    // Climb above the start, cruise, then descend onto the target; each sampled point
+    // must be clear above ground (vmap line of sight along the cruise line).
+    float const dx = x - sx, dy = y - sy, len = std::sqrt(dx * dx + dy * dy);
+    float const climbDist = std::min(60.0f, len * 0.2f), descDist = std::min(80.0f, len * 0.25f);
+    float const ux = dx / len, uy = dy / len;
+    if (!map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, cruise,
+            x - ux * descDist, y - uy * descDist, cruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        return fail("vmap obstacle on the cruise line");
+
+    plan.Ok = true;
+    plan.Cruise = cruise;
+    plan.Dist2d = len;
+    std::vector<G3D::Vector3>& path = plan.Path;
+    path.emplace_back(sx, sy, sz);
+    path.emplace_back(sx + ux * climbDist, sy + uy * climbDist, cruise);
+    path.emplace_back(x - ux * descDist, y - uy * descDist, cruise);
+    path.emplace_back(x, y, z);
+
+    for (size_t i = 1; i < path.size(); ++i)
+        plan.Length += (path[i] - path[i - 1]).length();
+    return plan;
+}
+
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) || !bot->IsMounted())
@@ -2638,43 +2694,11 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
             uint32(here ? here->GetMountFlags().AsUnderlyingType() : 0)).c_str());
     }
 
-    Map* map = bot->GetMap();
-    PhaseShift const& ps = bot->GetPhaseShift();
-    float const sx = bot->GetPositionX(), sy = bot->GetPositionY(), sz = bot->GetPositionZ();
-    constexpr float CLEARANCE = 40.0f;
-    float const stepLen = 25.0f;
-    uint32 const samples = std::max<uint32>(2, uint32(dist2d / stepLen));
-    float maxGround = std::max(sz, z);
-    for (uint32 i = 0; i <= samples; ++i)
-    {
-        float const t = float(i) / float(samples);
-        float const px = sx + (x - sx) * t, py = sy + (y - sy) * t;
-        float const g = map->GetHeight(ps, px, py, MAX_HEIGHT, true, 2000.0f);
-        if (g > INVALID_HEIGHT)
-            maxGround = std::max(maxGround, g);
-        // Is the point itself inside an area that refuses flying?
-        if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(map->GetAreaId(ps, px, py, std::max(g, sz))))
-            if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
-                return refuse("an area on the line refuses flying mounts");
-    }
-    float const cruise = maxGround + CLEARANCE;
-    if (cruise - std::min(sz, z) > 400.0f)
-        return refuse("terrain on the line too high");
-
-    // Climb above the start, cruise, then descend onto the target; each sampled point
-    // must be clear above ground (vmap line of sight along the cruise line).
-    float const dx = x - sx, dy = y - sy, len = std::sqrt(dx * dx + dy * dy);
-    float const climbDist = std::min(60.0f, len * 0.2f), descDist = std::min(80.0f, len * 0.25f);
-    float const ux = dx / len, uy = dy / len;
-    if (!map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, cruise,
-            x - ux * descDist, y - uy * descDist, cruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
-        return refuse("vmap obstacle on the cruise line");
-
-    std::vector<G3D::Vector3> path;
-    path.emplace_back(sx, sy, sz);
-    path.emplace_back(sx + ux * climbDist, sy + uy * climbDist, cruise);
-    path.emplace_back(x - ux * descDist, y - uy * descDist, cruise);
-    path.emplace_back(x, y, z);
+    FlightPlan const plan = PlanFlightLine(bot, x, y, z);
+    if (!plan.Ok)
+        return refuse(plan.Refusal.c_str());
+    std::vector<G3D::Vector3> const& path = plan.Path;
+    float const cruise = plan.Cruise, len = plan.Dist2d, sz = bot->GetPositionZ();
 
     TC_LOG_INFO("bots", "Bot '{}' travelling by air: {:.0f} yd, cruise z {:.0f} (start z {:.0f}, target z {:.0f}), capability {}",
         bot->GetName(), len, cruise, sz, z, cap->ID);
