@@ -2320,6 +2320,16 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
         TC_LOG_INFO("bots", "Bot '{}' learned skyriding (spell {}, known now {}, spellinfo {})", bot->GetName(),
             SKYRIDING_BASICS_SPELL, bot->HasSpell(SKYRIDING_BASICS_SPELL), sSpellMgr->GetSpellInfo(SKYRIDING_BASICS_SPELL, DIFFICULTY_NONE) != nullptr);
     }
+    else if (sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true))
+    {
+        // Item 472: a bot whose Skyriding generic trait config (trait system 1, node entry 82376 ->
+        // TraitDefinition 87379) is applied already knows 376777 as a *dependent* trait spell
+        // (Player::ApplyTraitEntry), which _SaveSpells never writes to character_spell by design.
+        auto const itr = bot->GetSpellMap().find(SKYRIDING_BASICS_SPELL);
+        if (itr != bot->GetSpellMap().end())
+            TC_LOG_DEBUG("bots", "Bot '{}' already knows skyriding (spell {}): dependent {} trait definition {} state {}", bot->GetName(),
+                SKYRIDING_BASICS_SPELL, bool(itr->second.dependent), itr->second.Trait ? int32(itr->second.Trait->DefinitionId) : 0, uint32(itr->second.state));
+    }
 
     // The mount to summon: a mount entry whose capability set the bot passes *here
     // and now* - the exact lookup the summoning aura itself performs - learned
