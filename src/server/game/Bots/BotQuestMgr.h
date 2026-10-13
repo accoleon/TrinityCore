@@ -21,6 +21,7 @@
 #include "BotGuideMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <atomic>
 #include <map>
 #include <mutex>
 #include <set>
@@ -1340,9 +1341,13 @@ private:
 public:
     /// The bot's goal left Questing: close the open route row ('goal_change').
     void OnGoalChange(ObjectGuid guid);
+    /// Called from the bot's own tick (BotAI): writes the pending 'goal_change' row.
+    void ConsumeGoalChange(Player* bot);
 private:
 
     std::map<ObjectGuid, State> _states;
+    std::set<ObjectGuid> _pendingGoalChange;          // guarded by _statesMutex
+    std::atomic<uint32> _pendingGoalChangeCount{ 0 };
     /// Item 436: guards the shape of _states (find/insert/erase) against concurrent
     /// map-update threads; State nodes are address-stable.
     mutable std::mutex _statesMutex;

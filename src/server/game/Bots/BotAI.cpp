@@ -419,6 +419,7 @@ void BotAI::UpdateAI(uint32 diff)
     // bot is never held by one side and questing by the other - and the bot
     // behaves as a party member instead, whatever its goal is.
     BotGoal const goal = sBotMgr->GetBotGoal(me);
+    sBotQuestMgr->ConsumeGoalChange(me);
     bool const inInstance = sBotQuestMgr->HoldsRouteInInstance(me);
     // Roadmap item 324: the open-world party assist. Leveling bots only - the Questing half is its
     // own roadmap item (the route owns its own target and its own walk, and pausing it is a
