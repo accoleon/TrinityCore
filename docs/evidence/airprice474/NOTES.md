@@ -31,3 +31,25 @@ Observation: the 28 yd/s constant makes air barely cheaper than a measured short
 (Everard's measured leg: 653 yd in about 25 s plus climb, per fly472 notes).
 
 Build clean; Bots.log has no ASSERT/Assertion/SIGSEGV. Raw: stacks/evidence-archive-2026-10-13/docs/evidence/airprice474/Bots-airprice474.log md5 67d7cb92d96f4fc90873fae7c1a47055
+
+## Follow-up (airprice474b)
+Raw: stacks/evidence-archive-2026-10-13/docs/evidence/airprice474/Bots-airprice474b.log md5 163f951acdf55e22572dce42a4efad9e. 0 ASSERT / 0 SIGSEGV.
+
+Done (BotTravelMgr.cpp/.h, slice configs/bots.d/bots.conf):
+- 1' `Bot.Travel.Fly.Speed` (default 65, clamped >= MIN_RUN_SPEED): `init.SetVelocity` in TryFlyTo's spline AND the air price speed; AIR_SPEED_YPS and the GetSpeed(MOVE_FLIGHT)/"flying now" branch removed (no mount-up when already flying kept). Not reloadable: read per call but flights/estimates need a restart in practice only because TryFlyTo memoises a Done leg per target; I used restarts.
+- 2 PickTravelMode: airBeatsTeleport / groundSeconds / airBeatsGround locals, same semantics.
+- 3 `BotTravelMgr::PlanFlightLine(bot,x,y,z) const -> FlightPlan{Ok,Refusal,Cruise,Dist2d,Length,Path}`; TryFlyTo and the estimate both call it; AIR_CRUISE_CLEARANCE removed. Note: "65.0 yd/s, cruise z 442, 874 yd line, +0 s mount-up".
+- 4 MOUNT_UP_SECONDS 1.5 (notes print the float). 5 one-line comment in the air block (skyriding, no style switch).
+- 6 TryFlyTo: fly only when plan.Length/Speed < dist2d/GetSpeed(MOVE_RUN); else DEBUG "flight not worth it: air X s vs ride Y s", leg.Refused (30 s retry). Re-summon code untouched (per orchestrator); the check runs after it.
+- 7 Mount and Air estimates become MissingMount ("indoors: no mount here" / AllowGroundMounts missing) when the bot is not mounted and !IsOutdoors() or the area lacks AllowGroundMounts. Code-review/build only: no indoor spot was tried.
+
+Evidence (Badlands recipe A, Morlune, 65 yd/s default, before the 3/4/6 commit):
+Bot 'Morlune' step 166 travelling by air: 12 s vs walk 75 s mount 47 s (65.0 yd/s, cruise +40, +0 s mount-up)
+After 3/4: ... travelling by air: 13 s vs walk 76 s mount 48 s (65.0 yd/s, cruise z 442, 818 yd line, +0 s mount-up)
+After 6: Bot 'Morlune' travelling by air: 653 yd, cruise z 442 (start z 300, target z 252), capability 494 ; line 874 yd.
+Position samples (.bots position every ~1.19 s incl. console latency), cruise: (-6553.2,-2664.4)@309.874 -> (-6883.2,-2587.7)@315.828 = 339 yd / 5.95 s = 57 yd/s (spline reaches ~57-59 measured with this sampling; climb/descent and the smoothing are slower than the nominal 65).
+At Speed=8: "Bot 'Morlune' flight not worth it: air 294.8 s vs ride 157.0 s" and the bot rode/took a taxi.
+At the default 65 a ~190 yd leg is still worth flying (air ~ (190+2*80)/65 = 5 s vs ride 13.6 s), so "not worth it" only shows with a lower speed or a very short hop; not shown at 65.
+
+Not done: recipe B (Ghostlands, Havoctest): re-staging the route did not make the bot load the Ghostlands guide (bots load the guide for their level; no estimate was logged), so the no-fly refusal via PlanFlightLine and the mounted-on-flying-mount line were not captured. The Fly.Speed=30 run was not completed (TryFlyTo's per-target Done memo made the second run in the same boot ride; needs a restart per run).
+Remaining: warband mount (separate run); indoor check live; B.

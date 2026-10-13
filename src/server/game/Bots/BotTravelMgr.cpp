@@ -1258,6 +1258,30 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
         }
     }
 
+    // Item 474: indoors (caves, buildings) or in an area without ground mounts a bot that is
+    // not already riding cannot mount: neither the mount nor the air mode is available.
+    // The walk is unchanged; the estimate is re-run per step, so it is priced again outside.
+    if (!bot->IsMounted() && (estimate.Mount.IsReady() || estimate.Air.IsReady()))
+    {
+        AreaTableEntry const* hereArea = sAreaTableStore.LookupEntry(bot->GetAreaId());
+        bool const noGround = hereArea && !hereArea->GetMountFlags().HasFlag(AreaMountFlags::AllowGroundMounts);
+        if (!bot->IsOutdoors() || noGround)
+        {
+            std::string const why = !bot->IsOutdoors() ? "indoors: no mount here"
+                : fmt::format("no mount here (area {} mountflags lack AllowGroundMounts)", bot->GetAreaId());
+            if (estimate.Mount.IsReady())
+            {
+                estimate.Mount.State = BotTravelState::MissingMount;
+                estimate.Mount.Note = why;
+            }
+            if (estimate.Air.IsReady())
+            {
+                estimate.Air.State = BotTravelState::MissingMount;
+                estimate.Air.Note = why;
+            }
+        }
+    }
+
     // Hearthstone: the bot has to carry the item, the spell has to be off
     // cooldown, and the homebind has to be on the same map as the bot and the
     // destination (the walk from the bind is measured on the bot's navmesh).
@@ -2636,6 +2660,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         bot->UpdateMountCapability();
         cap = currentCap();
     }
+    // Item 474: a flight only when it pays. The line is probed first (cheap, no mmaps); the
+    // flight is flown only when it beats riding the leg at the bot's current mounted ground
+    // speed (2D straight line = the ground lower bound), counting the re-summon it needs when
+    // the mount aura is not a flying capability.
+    FlightPlan const plan = PlanFlightLine(bot, x, y, z);
+    if (!plan.Ok)
+        return refuse(plan.Refusal.c_str());
     if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
     {
         // The riding aura keeps the capability it was cast with (a mount summoned before the
@@ -2694,9 +2725,17 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
             uint32(here ? here->GetMountFlags().AsUnderlyingType() : 0)).c_str());
     }
 
-    FlightPlan const plan = PlanFlightLine(bot, x, y, z);
-    if (!plan.Ok)
-        return refuse(plan.Refusal.c_str());
+    {
+        float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
+        float const airSeconds = plan.Length / flySpeed;
+        float const rideSeconds = dist2d / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
+        if (airSeconds >= rideSeconds)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' flight not worth it: air {:.1f} s vs ride {:.1f} s", bot->GetName(), airSeconds, rideSeconds);
+            leg.Refused = true;
+            return false;
+        }
+    }
     std::vector<G3D::Vector3> const& path = plan.Path;
     float const cruise = plan.Cruise, len = plan.Dist2d, sz = bot->GetPositionZ();
 
