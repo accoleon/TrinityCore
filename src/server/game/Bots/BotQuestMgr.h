@@ -559,6 +559,8 @@ private:
         uint32 CrossMapFailures = 0;
         // Log throttle for a cross-map route that cannot be reached at all.
         uint32 RouteTravelLogMs = 0;
+        /// The route trip is a hearthstone cast (item 497); arms the one INFO line.
+        bool RouteHearthing = false;
         // Trips to a cross-map route that ended without landing the bot: after
         // MAX_ROUTE_TRAVEL_ATTEMPTS the guide is abandoned for one on the bot's map.
         uint32 RouteTravelFailures = 0;

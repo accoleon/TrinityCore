@@ -2223,6 +2223,47 @@ bool BotTravelMgr::CanTravelTo(Player* bot, uint32 mapId) const
     return false;
 }
 
+bool BotTravelMgr::CanHearthTo(Player* bot, uint32 mapId) const
+{
+    if (!bot || mapId == bot->GetMapId() || bot->m_homebind.GetMapId() != mapId)
+        return false;
+
+    if (!bot->HasItemCount(HEARTHSTONE_ITEM_ID))
+        return false;
+
+    SpellInfo const* hearthInfo = sSpellMgr->GetSpellInfo(HEARTHSTONE_SPELL_ID, DIFFICULTY_NONE);
+    return hearthInfo && bot->GetSpellHistory()->IsReady(hearthInfo, HEARTHSTONE_ITEM_ID);
+}
+
+bool BotTravelMgr::CastHearth(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
+        return false;
+
+    if (bot->IsNonMeleeSpellCast(false))
+        return true;                        // the cast is running
+
+    // Same constraints as TryStartTravel: a walk interrupts the cast and burns the
+    // charge, and a mounted player is refused the spell.
+    if (bot->isMoving())
+    {
+        bot->StopMoving();
+        return true;
+    }
+
+    if (bot->IsMounted())
+        bot->Dismount();
+
+    SpellCastResult const result = bot->CastSpell(bot, HEARTHSTONE_SPELL_ID);
+    if (result != SPELL_CAST_OK)
+    {
+        TC_LOG_DEBUG("bots", "Bot '{}' hearthstone cast failed with result {}", bot->GetName(), uint32(result));
+        return false;
+    }
+
+    return true;
+}
+
 void BotTravelMgr::RecordTransitHop(uint64 spawnId, uint32 boardStop, uint32 landStop, uint32 seconds)
 {
     auto itr = _transitRoutes.find(spawnId);

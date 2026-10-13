@@ -291,6 +291,15 @@ public:
     /// the ledger) instead of stranding the bot.
     bool CanTravelTo(Player* bot, uint32 mapId) const;
 
+    /// Whether the hearthstone is the way to \a mapId: the bot's homebind is on it
+    /// (the bot is not), the bot carries the item and its charge is ready. This is
+    /// the way out of a class hall or a finished continent (item 497).
+    bool CanHearthTo(Player* bot, uint32 mapId) const;
+
+    /// Starts the hearthstone cast for the cross-map trip: stops the walk, dismounts
+    /// and casts. True while a cast is running or was just started.
+    bool CastHearth(Player* bot);
+
     /// A dock of a transport route: where the bot waits for the boat/zeppelin/
     /// tram to arrive.
     bool GetTransitDock(uint64 spawnId, uint32 stopIndex, WorldLocation& pos) const;

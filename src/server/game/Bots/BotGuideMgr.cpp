@@ -24,6 +24,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectMgr.h"
+#include "BotTravelMgr.h"
 #include "Player.h"
 #include "Util.h"
 #include "World.h"
@@ -998,11 +999,15 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
                 }
             }
 
-            if (!fallback)
-                fallback = &candidate;      // the last resort below: band-appropriate, anywhere
-
             auto const mapItr = _guideMaps.find(candidate.Key);
             uint32 const candidateMap = mapItr == _guideMaps.end() ? BotGuideRoute::MAP_UNKNOWN : mapItr->second;
+
+            // The last resort below: band-appropriate, but only where the bot can
+            // get to - a guide on a map no travel mode (portal, boat, hearthstone)
+            // reaches would be executed against the bot's own map (item 497).
+            if (!fallback && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
+                    || sBotTravelMgr->CanTravelTo(bot, candidateMap) || sBotTravelMgr->CanHearthTo(bot, candidateMap)))
+                fallback = &candidate;
             bool const wanted = (pass == 0) ? candidateMap == mapId
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;
             if (!wanted)
