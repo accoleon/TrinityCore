@@ -387,6 +387,7 @@ void BotGuideMgr::Load()
             candidate.Faction  = mapFields[4].GetUInt8();
             candidate.Source   = mapFields[5].GetString();
             candidate.Key      = mapFields[6].GetString();
+            candidate.Side     = mapFields[7].GetUInt8() != 0;
 
             // The guide's own class wins over the row's column: the band rows are
             // re-derived by `import-routes.sh` with `class = 0` on every client
@@ -875,6 +876,11 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     if (BotGuideRoute const* route = SelectRouteInternal(bot, /*allowLethal=*/false, refusals, exclude))
         return route;
 
+    if (refusals.SideCount)
+        TC_LOG_INFO("bots", "Bot '{}' (level {}): {} side guide(s) refused for a levelling bot, first '{}'",
+            bot->GetName(), bot->GetLevel(), refusals.SideCount,
+            refusals.FirstSide ? refusals.FirstSide->Key : "");
+
     if (!refusals.LethalCount)
     {
         if (refusals.ContentAboveCount)
@@ -929,6 +935,21 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
             // Guides the caller has already finished (route-end re-selection).
             if (exclude && std::find(exclude->begin(), exclude->end(), candidate.Key) != exclude->end())
                 continue;
+
+            // A levelling bot is never handed a side guide (daily, blueprint,
+            // glyph, tutorial, `(Story Only)`): it would finish it and park. Not a
+            // fallback either - this holds in both passes, so no zone guide that
+            // fits means no route (and a visible defect), not a side guide.
+            if (candidate.Side && level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+            {
+                ++refusals.SideCount;
+                if (!refusals.FirstSide)
+                    refusals.FirstSide = &candidate;
+
+                TC_LOG_DEBUG("bots", "Bot guide candidate '{}' skipped for a level-{} bot: it is a side guide",
+                    candidate.Key, level);
+                continue;
+            }
 
             // The band in `bot_guide_map` is Zygor's *guide-level* label
             // (`Stormsong Valley (10-70)`), which is wide and says nothing about
@@ -1118,6 +1139,12 @@ uint8 BotGuideMgr::GuideClass(std::string const& key) const
 {
     auto itr = _guideClasses.find(key);
     return itr == _guideClasses.end() ? 0 : itr->second;
+}
+
+bool BotGuideMgr::IsSideGuide(std::string const& key) const
+{
+    auto itr = _candidateByKey.find(key);
+    return itr != _candidateByKey.end() && _guideCandidates[itr->second].Side;
 }
 
 bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason) const
