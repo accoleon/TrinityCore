@@ -764,11 +764,14 @@ void WorldSession::HandleMoveAddImpulseAck(WorldPackets::Movement::MoveAddImpuls
         impulse.Origin.Pos.GetPositionX(), impulse.Origin.Pos.GetPositionY(), impulse.Origin.Pos.GetPositionZ(),
         impulse.ID.ToString(), impulse.TransportID, impulse.MovementForceID, impulse.DurationMs, impulse.EndTimestamp, impulse.Flags);
 
-    // The 12.x SMSG_MOVE_UPDATE_ADD_IMPULSE layout is not established (no observer client, and no
-    // reference core writes more than the status), so the relay stays MovementInfo-only. By analogy with
-    // SMSG_MOVE_UPDATE_APPLY_MOVEMENT_FORCE (Status + Force) it likely also carries `impulse` - unverified.
+    // item 454: relayed as MovementInfo + the acked impulse (MovementForce, Type = Impulse), the
+    // SMSG_MOVE_UPDATE_APPLY_MOVEMENT_FORCE shape. Measured with a second (observer) client on 12.1.0.69933
+    // (docs/evidence/sky454): the observer accepts both this and the old Status-only packet - 2 relays per
+    // arm, no disconnect, no client error line, 0 "Unprocessed tail". Whether the observer's view is
+    // smoother with the force was not visible in the clips (camera did not frame the skyrider).
     WorldPackets::Movement::MoveUpdateAddImpulse updateAddImpulse;
     updateAddImpulse.Status = &moveAddImpulseAck.Ack.Status;
+    updateAddImpulse.Impulse = &impulse;
     mover->SendMessageToSet(updateAddImpulse.Write(), false);
 }
 

@@ -896,6 +896,7 @@ namespace WorldPackets
             WorldPacket const* Write() override;
 
             MovementInfo* Status = nullptr;
+            MovementForce const* Impulse = nullptr; // item 454 arm 2: Status + the acked impulse
         };
 
         class MoveSetCanDrive final : public ServerPacket
