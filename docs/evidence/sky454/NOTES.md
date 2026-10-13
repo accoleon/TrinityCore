@@ -37,3 +37,14 @@ Moving the target's other test@test characters off account 1 (to 3) made Chana t
   observer camera to face the skyrider (or `/follow` / target Chana), reduce flight distance so all 4
   relays stay in range, then compare arm clips frame by frame.
 - Comment-only change to the handler after the arm-2 build (no rebuild needed for behavior).
+
+## Follow-up run (smoothness)
+- Camera recipe and arm 2 verdict (smooth) are in README "Follow-up: smoothness". Arm 1 clip missing.
+- Recording traps: (1) `docker exec <client> pkill -INT wf-recorder` leaves stale recorders when it
+  does not match; check `pgrep -a wf-recorder` and `pkill -KILL` them before a new take; stacked
+  recorders all write /tmp/rec.mp4 -> 261-byte file. (2) A take needs screen damage (wf-recorder wrote 0
+  frames of a static scene; mouse-move jitter produced a 1.1 MB file). (3) Never `pkill -f` from Bash.
+  (4) The skyrider must `/dismount` before `reset.test`+`surge.test` again, else the mount cast
+  dismounts her and no impulse-acks happen. (5) After a skyrider relaunch close the "What's New" dialog
+  (640,535), 1128,618, 996,303 before typing, else the chat commands are swallowed.
+- Left: arm 1 clip with the same scenario (drop `updateAddImpulse.Impulse = &impulse;`, take with jitter).

@@ -49,3 +49,29 @@ skyriding impulse-ack Chana: seq 31 dir 0.2425 0.0000 0.9701 magnitude 50.5080 t
 skyriding impulse-ack Chana: seq 32 dir 1.0000 0.0000 0.0000 magnitude 30.0000 type 3 ...
 ```
 Raw clips/shots: `RAW-WINDOWS.md`.
+
+## Follow-up: smoothness (observer sees Surge Forward)
+Observer camera: `/run CameraZoomOut(25); MoveViewUpStart(1)` + `MoveViewUpStop()` (after accepting the
+custom-script dialog) puts the camera top-down above Andra; `/target Chana`; `--no-harness`. Mouse
+right-drag does not rotate the camera in this compositor. Chana is reset 10 yd east of Andra, so she
+is in frame for take-off and the first Surge.
+
+| arm | clip (archived, see RAW-WINDOWS.md) | SMSG_MOVE_UPDATE_ADD_IMPULSE to Andra | verdict |
+|---|---|---|---|
+| 2 (Status + MovementForce, kept) | `stacks/evidence-archive-2026-10-12/docs/evidence/sky454/arm2-smooth-observer.mp4` (25 s) | 2 (4 impulse-acks by Chana) | smooth |
+| 1 (Status only) | NOT RECORDED | not measured this run | not verified |
+
+Arm 2 key frames (15 fps extract, t=8.9-9.8 s): the Chana's proto-drake hovers in the observer's frame
+(blue aura), then over ~10 consecutive frames (0.7 s) the wings spread wider and the body slides toward
+the camera/right with continuous position change, then it leaves the frame upward. No frame shows the
+dragon vanishing and reappearing, a snap back, or a stutter at the cast. Verdict: smooth motion.
+Not a comparison: arm 1 has no clip, so "arm 1 vs arm 2" smoothness is NOT answered (the A/B
+remains only "both accepted by the client").
+
+Why arm 1 is missing: the code was dropped and rebuilt (verified: ack lines 4->16, relays still sent),
+but every `record` after the first working ones produced a 261-byte header-only mp4 (wf-recorder
+writes nothing while the screen has no damage / after killed recorders stack up writing the same
+/tmp/rec.mp4), and the last attempt ended when `pkill -f` killed my own shell. Arm 1 code was restored
+(`git checkout -- src`) and the arm-2 binary rebuilt and deployed; nothing in src is committed.
+
+Acceptance on the final binary: `Segmentation|ASSERT|Crash` 0/0/0, `Unprocessed tail` 0.
