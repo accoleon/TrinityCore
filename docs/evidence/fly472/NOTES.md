@@ -1,0 +1,39 @@
+# Item 472 - bots fly from level 10 (slice fly472)
+
+## What was built (tree src/server/game/Bots)
+- BotTravelMgr.cpp EnsureMountAbility: level>=10 bots `LearnSpell(376777)` (Skyriding Basics; log "learned skyriding").
+  PlayerCondition 96927 = AuraSpellID1 404468 with AuraSpellLogic 65536 (`logic>>16` XORs the result): it is met when the
+  Steady-flight aura 404468 is ABSENT, so no aura/404464 is needed (verified live: cond96927 true, aura404468 false).
+- FindRidableMountSpell prefers a mount type with a flying capability the bot meets (MountTypeCanFly); ground fallback kept.
+  A cached ground-only mount is upgraded (needMount re-evaluated). Mount 3363 (type 424) holds cap 494 (OrderIndex 0, flags 95, skyriding).
+- BotTravelMgr::TryFlyTo (called first in BotQuestMgr::MoveToArriving): needs Bot.Travel.Fly.Enable and horizontal leg >= Bot.Travel.Fly.MinDistance (150);
+  mount aura capability must have FLYING (0x2); samples the line every 25 yd (Map::GetHeight + area mount flags: any sampled area without
+  AllowFlyingMounts refuses), cruise = max ground + 40 yd, vmap isInLineOfSight along the cruise segment, then a 4-point
+  MoveSplineInit path (start, climb, cruise end, target) with SetFly+SetSmooth via MotionMaster::LaunchMoveSpline. Refusal => log
+  "flight blocked/not allowed, ground mount: <why>" and the normal ground MovePoint (retry after 30 s).
+- Gotchas found: (1) the mounted aura keeps the capability it was cast with: a mount summoned before skyriding resolved to ground cap 227, so
+  TryFlyTo re-summons once if a fresh GetMountCapability is flying; (2) the old ground aura (458) survived Dismount+Cast, so it is removed with
+  RemoveAurasDueToSpell and currentCap prefers the flying effect; (3) LaunchMoveSpline is applied a tick late (movespline Finalized() is true
+  right after) - landing is only judged after 2 s; (4) a "too short" refusal must not be remembered (it blocked the real leg).
+- Landing log from NoteArrival(), called from the AI tick (EnsureMountAbility) because MoveToArriving stops being called once in range.
+- Config (slice copy configs/bots.d/bots.conf; the keys are not in worldserver.conf.dist, all Bot.* live in bots.conf here): Bot.Travel.Fly.Enable=1, Bot.Travel.Fly.MinDistance=150.
+
+## Run (flyable zone: Badlands area 3 / Stranglethorn region, MountFlags 15)
+Everard (guid 10, lvl 42, riding 375) on guide step 166 target (-7036,-2552).
+`tools/observe/observe fly472 console '.bots teleport Everard -6400 -2700 300 0'` then `.bots position Everard` every 6 s:
+  (-6398.8,-2700.3,380.1) (-6472.9,-2683.1,445.5) (-6558.1,-2663.3,456.3) (-6669.3,-2637.4,462.3) (-6787.0,-2610.1,462.3)
+  (-6892.0,-2585.7,455.2) (-6973.2,-2566.8,436.2) (-7029.1,-2553.8,343.4); target ground z 252  => ~200 yd above ground mid-flight.
+Bots.log: `Bot 'Everard' travelling by air: 653 yd, cruise z 442 (start z 300, target z 252), capability 494`
+          `Bot 'Everard' landed at -7036,-2552,252 (0 yd from the target), ground z 252`
+          `Bot 'Everard' learned skyriding (spell 376777 ...)` (first boots), `re-summoned mount spell 3363 (was 458)`.
+Raw excerpt: stacks/evidence-archive-2026-10-13/docs/evidence/fly472/Bots-fly472.log (RAW-WINDOWS.md there).
+
+## Ground-only area: NOT demonstrated live (open)
+Queried AreaTable MountFlags: open-world areas without AllowFlyingMounts (13/ground|float|underwater): StranglethornVale 5339 (map 0, not reachable
+at the classic coordinates: zone 33 is flags 15), Wintergrasp 4197 (map 571), Eversong/Ghostlands/Silvermoon 3430/3433/3487 (map 530),
+Isle of Giants 6661 / Timeless Isle 6757 (map 870), the 2170 Mulgore variants 10397-10417 (map 1). The bot's guide step targets were all on
+map 0, and cross-map hops do not go through MoveToArriving, so no ground-only same-map leg was staged inside the 50 min cap.
+The refuse path itself ran live ("flight blocked/not allowed, ground mount: mount capability 227 here is not a flying one (area 3, mountflags 15)"
+while the aura still carried the ground capability), and the code refuses when any sampled area lacks AllowFlyingMounts or the aura cap is not FLYING.
+Left: stage a bot with a same-map step inside e.g. Wintergrasp (571) or Timeless Isle (870) and grep "flight blocked".
+Also left: PickTravelMode/EstimateTravelTime still price a mounted leg at ground speed (air estimate not added).
