@@ -21,3 +21,12 @@ SQL: quest_id 26365, reason turnin_ender_not_spawned, occurrences 1.
 ## Not done
 Phase/dead/away/rejected paths not exercised live. 27826 (ender 46654) not run (time cap). The "detail" omits nothing but the
 GO-ender case is only checked via spawn data.
+
+## Fix-up (review)
+DiagnoseTurnInFailure now also searches GO enders (FindNearestGameObject 150 yd -> away/rejected) and checks the nearest
+spawn's respawn timer (Map::GetCreatureRespawnTime / GetGORespawnTime) before `phase`: pending -> turnin_ender_dead with seconds in detail.
+Dead case staged: ender 464 (spawn 334557) for 26365, `respawn` row (type 0, +24h) in the slice characters DB, bot placed 40 yd away:
+    Quest defect (quest 26365, reason turnin_ender_dead ...): creature enders 464 ...; 1 spawn(s), nearest entry 464 spawn 334557 40 yd, spawn phaseId 0; nearest spawn respawns in 86377 s
+    SQL: 26365 turnin_ender_dead 1
+Same ender with the bot far away gave turnin_ender_away (1164 yd, "spawn farther than 150 yd"). Not-spawned (41324) re-confirmed before the change set was rebuilt
+only for the prior build; GO-ender path compiled but not run live.
