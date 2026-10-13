@@ -2279,6 +2279,8 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     if (!bot || !bot->IsInWorld() || bot->GetLevel() < MOUNT_MIN_LEVEL)
         return;
 
+    NoteArrival(bot);                                  // item 472: log the landing of an air leg
+
     // Called from the AI tick (and from the travel hook): the skill/spell work is
     // cheap but not free, and the mount lookup costs a capability scan, so once
     // per bot per interval is enough.
@@ -2413,11 +2415,28 @@ uint32 BotTravelMgr::FindRidableMountSpell(Player* bot) const
     return groundFallback;
 }
 
+void BotTravelMgr::NoteArrival(Player* bot)
+{
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    auto itr = _flightByBot.find(bot->GetGUID());
+    if (itr == _flightByBot.end() || itr->second.Done || itr->second.Refused || itr->second.X == 0.0f)
+        return;
+    if (getMSTime() - itr->second.AtMs < 2000 || !bot->movespline->Finalized())
+        return;
+    itr->second.Done = true;
+    TC_LOG_INFO("bots", "Bot '{}' landed at {:.0f},{:.0f},{:.0f} ({:.0f} yd from the target), ground z {:.0f}",
+        bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+        bot->GetDistance(itr->second.X, itr->second.Y, itr->second.Z),
+        bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()));
+    bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+}
+
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) || !bot->IsMounted())
         return false;
 
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     FlightLeg& leg = _flightByBot[bot->GetGUID()];
     TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo leg ({:.0f},{:.0f}) done {} refused {}", bot->GetName(), leg.X, leg.Y, leg.Done, leg.Refused);
     bool sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;

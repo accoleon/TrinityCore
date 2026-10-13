@@ -4778,7 +4778,10 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
 void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange)
 {
     if (bot->GetDistance(x, y, z) <= arrivalRange)
+    {
+        sBotTravelMgr->NoteArrival(bot);
         return;
+    }
 
     // Item 472: a mounted bot with a flying capability takes the air leg.
     if (sBotTravelMgr->TryFlyTo(bot, x, y, z))

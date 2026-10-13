@@ -336,6 +336,7 @@ public:
     /// the mount has a flying capability here and the line is clear. True = the bot is in
     /// the air leg (caller must not issue a ground move); false = ground travel.
     bool TryFlyTo(Player* bot, float x, float y, float z);
+    void NoteArrival(Player* bot);
 
     /// Forget a bot's travel bookkeeping (logout).
     void StopBot(ObjectGuid guid);
