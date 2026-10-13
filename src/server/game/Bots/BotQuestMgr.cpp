@@ -4055,18 +4055,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // A cast or channel in flight must not be disturbed by this controller: a
-    // spell with the Movement interrupt flag - the hearthstone the travel
-    // executor starts (patch 0051), and the guide's quest-item use (patch 0015) -
-    // is cancelled the moment the caster starts moving, so the walk below (and a
-    // hazard-avoid step) has to wait the cast out. That is at most the spell's
-    // cast time (10 s for the hearthstone), far inside every step budget.
-    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    // Ground hazards (standing fires, etc.) take precedence over the current
+    // step, and over a cast in flight (roadmap item 468): a channelled quest item
+    // or hearthstone (up to 10 s) must not keep the bot standing in the effect, so
+    // AvoidHazards cancels the cast once it has a threat and an escape point. A
+    // casting bot with no hazard falls through to the wait below.
+    if (AvoidHazards(bot, state))
         return;
 
-    // Ground hazards (standing fires, etc.) take precedence over the current
-    // step: walk out of the effect before trying to do anything else.
-    if (AvoidHazards(bot, state))
+    // Otherwise a cast or channel in flight must not be disturbed by this
+    // controller: a spell with the Movement interrupt flag - the hearthstone the
+    // travel executor starts (patch 0051), and the guide's quest-item use (patch
+    // 0015) - is cancelled the moment the caster starts moving, so the walk below
+    // has to wait the cast out (at most 10 s for the hearthstone).
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
         return;
 
     // A fight that is going badly is broken off here, before any step action can
@@ -9907,6 +9909,16 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
         return false;
 
     float const safeZ = bot->GetPositionZ();
+
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        Spell const* spell = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+        if (!spell)
+            spell = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        TC_LOG_INFO("bots", "Bot '{}' cancels its cast of {} (spell id) to leave ground hazard '{}'",
+            bot->GetName(), spell ? spell->GetSpellInfo()->Id : 0u, BotHazard::GetSourceName(*threat).c_str());
+        bot->InterruptNonMeleeSpells(false);
+    }
 
     if (!state.HazardAvoidActive)
     {
