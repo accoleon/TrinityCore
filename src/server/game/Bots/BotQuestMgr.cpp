@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "GameTime.h"
 #include "BotQuestMgr.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
@@ -1553,22 +1554,24 @@ namespace
         uint64 nearestSpawn = 0;
         uint32 nearestEntry = 0, nearestPhaseId = 0;
         uint32 spawns = 0;
-        auto const consider = [&](SpawnData const& d) {
+        bool nearestIsGo = false;
+        // Full spawn-store scans: acceptable, this runs once per quest at its give-up.
+        auto const consider = [&](SpawnData const& d, bool isGo) {
             ++spawns;
             if (d.mapId != bot->GetMapId())
                 return;
             float const dist = bot->GetExactDist(d.spawnPoint);
             if (nearest < 0.f || dist < nearest)
             {
-                nearest = dist; nearestSpawn = d.spawnId; nearestEntry = d.id; nearestPhaseId = d.phaseId;
+                nearest = dist; nearestSpawn = d.spawnId; nearestEntry = d.id; nearestPhaseId = d.phaseId; nearestIsGo = isGo;
             }
         };
         for (auto const& [guid, d] : sObjectMgr->GetAllCreatureData())
             if (std::find(creatures.begin(), creatures.end(), d.id) != creatures.end())
-                consider(d);
+                consider(d, false);
         for (auto const& [guid, d] : sObjectMgr->GetAllGameObjectData())
             if (std::find(objects.begin(), objects.end(), d.id) != objects.end())
-                consider(d);
+                consider(d, true);
 
         if (!spawns)
             return PROBLEM_TURNIN_NOT_SPAWNED;
@@ -1590,6 +1593,28 @@ namespace
             if (bot->GetExactDist(c) > 10.f)
                 return PROBLEM_TURNIN_AWAY;
             return PROBLEM_TURNIN_REJECTED;
+        }
+
+        for (uint32 entry : objects)
+        {
+            GameObject* const go = bot->FindNearestGameObject(entry, 150.f);
+            if (!go)
+                continue;
+            detail += "; found gameobject " + std::to_string(entry) + " " + go->GetGUID().ToString() + " at "
+                + std::to_string(uint32(bot->GetExactDist(go))) + " yd";
+            return bot->GetExactDist(go) > 10.f ? PROBLEM_TURNIN_AWAY : PROBLEM_TURNIN_REJECTED;
+        }
+
+        // A killed ender that has despawned has a pending respawn timer: dead, not phased out.
+        if (nearest >= 0.f && nearest <= 150.f && nearestSpawn)
+        {
+            time_t const respawn = nearestIsGo ? bot->GetMap()->GetGORespawnTime(nearestSpawn)
+                : bot->GetMap()->GetCreatureRespawnTime(nearestSpawn);
+            if (respawn > GameTime::GetGameTime())
+            {
+                detail += "; nearest spawn respawns in " + std::to_string(int64(respawn - GameTime::GetGameTime())) + " s";
+                return PROBLEM_TURNIN_DEAD;
+            }
         }
 
         // Spawn data within reach but no creature in the bot's view: phased out.
