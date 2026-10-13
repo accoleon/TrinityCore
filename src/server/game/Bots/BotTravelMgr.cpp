@@ -2522,11 +2522,11 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
             if (mountedSpell && mountedSpell != recast)
                 bot->RemoveAurasDueToSpell(mountedSpell);
             cap = currentCap();
-            TC_LOG_INFO("bots", "Bot '{}' cap right after cast {} direct {} auras {}", bot->GetName(), cap ? cap->ID : 0,
+            TC_LOG_DEBUG("bots", "Bot '{}' cap right after cast {} direct {} auras {}", bot->GetName(), cap ? cap->ID : 0,
                 bot->GetMountCapability(mountedEntry ? mountedEntry->MountTypeID : 424) ? bot->GetMountCapability(mountedEntry ? mountedEntry->MountTypeID : 424)->ID : 0,
                 std::distance(bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED).begin(), bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED).end()));
             for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
-                TC_LOG_INFO("bots", "Bot '{}' mounted aura spell {} eff {} amount {} aura404468 {} aura406095 {}", bot->GetName(),
+                TC_LOG_DEBUG("bots", "Bot '{}' mounted aura spell {} eff {} amount {} aura404468 {} aura406095 {}", bot->GetName(),
                     eff->GetId(), eff->GetEffIndex(), eff->GetAmountAsInt(), bot->HasAura(404468), bot->HasAura(406095));
             TC_LOG_INFO("bots", "Bot '{}' re-summoned mount spell {} (was {}), capability now {}",
                 bot->GetName(), recast, mountedSpell, cap ? cap->ID : 0);
