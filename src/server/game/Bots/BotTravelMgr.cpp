@@ -66,11 +66,6 @@ namespace
     /// `COST_MOUNTUP = 2`.
     constexpr float MOUNT_UP_SECONDS = 2.0f;
 
-    /// Item 474: flying speed (yd/s) the air price assumes when the bot is not yet riding a
-    /// flying-capable mount (a mounted one is priced at its real `GetSpeed(MOVE_FLIGHT)`):
-    /// about 4x the 7 yd/s run, the figure of an ordinary flying mount.
-    constexpr float AIR_SPEED_YPS = 28.0f;
-
     /// Item 474: the cruise height above the higher end the air price climbs to. Only an
     /// approximation: `TryFlyTo`'s probe picks the real one (highest ground on the line + 40).
     constexpr float AIR_CRUISE_CLEARANCE = 40.0f;
@@ -1209,6 +1204,7 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
             air.Note = std::move(note);
         };
         float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Fly.MinDistance", 150.0f);
+        float const flightSpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
         float const dist2d = destOnBotMap ? bot->GetExactDist2d(dest.GetPositionX(), dest.GetPositionY()) : 0.0f;
         if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true))
             refuseAir(BotTravelState::NoFlight, "Bot.Travel.Fly.Enable is off");
@@ -1250,14 +1246,13 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
                 refuseAir(BotTravelState::MissingMount, "no flying-capable mount this bot can summon here");
             else
             {
-                float const flightSpeed = flyingNow ? std::max(bot->GetSpeed(MOVE_FLIGHT), MIN_RUN_SPEED) : AIR_SPEED_YPS;
                 float const sz = bot->GetPositionZ(), dz = dest.GetPositionZ();
                 float const cruise = std::max(sz, dz) + AIR_CRUISE_CLEARANCE;
                 float const path = (cruise - sz) + dist2d + (cruise - dz);
                 air.State = BotTravelState::Ready;
                 air.Seconds = path / flightSpeed + (flyingNow ? 0.0f : MOUNT_UP_SECONDS);
-                air.Note = fmt::format("{:.1f} yd/s{}, cruise +{:.0f}, +{} s mount-up", flightSpeed,
-                    flyingNow ? " (flying now)" : "", AIR_CRUISE_CLEARANCE, flyingNow ? 0u : uint32(MOUNT_UP_SECONDS));
+                air.Note = fmt::format("{:.1f} yd/s, cruise +{:.0f}, +{} s mount-up", flightSpeed,
+                    AIR_CRUISE_CLEARANCE, flyingNow ? 0u : uint32(MOUNT_UP_SECONDS));
             }
         }
     }
@@ -1829,8 +1824,15 @@ BotTravelMode BotTravelMgr::PickTravelMode(BotTravelEstimate const& estimate) co
     // Item 474: air competes on price against the winning teleport-like mode and the
     // walk/mount. A flight is the mount path (TryStartMount, then MoveToArriving ->
     // TryFlyTo), so it needs a walk to beat only when the guide allows one.
-    if (estimate.Air.IsReady() && (best == BotTravelMode::None || estimate.Air.Seconds < bestSeconds)
-        && estimate.Air.Seconds < (estimate.Mount.IsReady() ? std::min(estimate.Mount.Seconds, walkReady ? walkSeconds : estimate.Mount.Seconds) : (walkReady ? walkSeconds : estimate.Air.Seconds + 1.0f)))
+    bool const airBeatsTeleport = best == BotTravelMode::None || estimate.Air.Seconds < bestSeconds;
+    // The ground baseline: the cheaper of a Ready mount and the walk; with neither, air needs nothing to beat.
+    float groundSeconds = std::numeric_limits<float>::max();
+    if (estimate.Mount.IsReady())
+        groundSeconds = std::min(groundSeconds, estimate.Mount.Seconds);
+    if (walkReady)
+        groundSeconds = std::min(groundSeconds, walkSeconds);
+    bool const airBeatsGround = estimate.Air.Seconds < groundSeconds;
+    if (estimate.Air.IsReady() && airBeatsTeleport && airBeatsGround)
         return BotTravelMode::Air;
 
     if (best != BotTravelMode::None)
@@ -2676,10 +2678,12 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 
     TC_LOG_INFO("bots", "Bot '{}' travelling by air: {:.0f} yd, cruise z {:.0f} (start z {:.0f}, target z {:.0f}), capability {}",
         bot->GetName(), len, cruise, sz, z, cap->ID);
-    bot->GetMotionMaster()->LaunchMoveSpline([path](Movement::MoveSplineInit& init)
+    float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
+    bot->GetMotionMaster()->LaunchMoveSpline([path, flySpeed](Movement::MoveSplineInit& init)
     {
         init.MovebyPath(path);
         init.SetFly();
+        init.SetVelocity(flySpeed);
         init.SetSmooth();
     }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
     return true;
