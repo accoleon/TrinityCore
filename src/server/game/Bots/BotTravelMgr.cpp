@@ -66,10 +66,22 @@ namespace
     /// `COST_MOUNTUP = 2`.
     constexpr float MOUNT_UP_SECONDS = 2.0f;
 
+    /// Item 474: flying speed (yd/s) the air price assumes when the bot is not yet riding a
+    /// flying-capable mount (a mounted one is priced at its real `GetSpeed(MOVE_FLIGHT)`):
+    /// about 4x the 7 yd/s run, the figure of an ordinary flying mount.
+    constexpr float AIR_SPEED_YPS = 28.0f;
+
+    /// Item 474: the cruise height above the higher end the air price climbs to. Only an
+    /// approximation: `TryFlyTo`'s probe picks the real one (highest ground on the line + 40).
+    constexpr float AIR_CRUISE_CLEARANCE = 40.0f;
+
     /// Level from which a mount is reachable (Apprentice Riding). This slice does
     /// not summon anything, so the level is the whole availability rule; the
     /// executor slice adds the riding skill / carried mount checks.
     constexpr uint8 MOUNT_MIN_LEVEL = 10;
+
+    /// Item 474: the Skyriding trait spell the air mode requires (see the mount grant).
+    constexpr uint32 AIR_SKYRIDING_SPELL_ID = 376777;
 
     /// Hearthstone: spell 8690, cast by the item every character starts with.
     constexpr uint32 HEARTHSTONE_SPELL_ID = 8690;
@@ -1185,6 +1197,71 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
         }
     }
 
+    // Item 474: air. Ready only when flight is on, the bot knows Skyriding, a flying-capable
+    // mount resolves here, the area lets it fly, the hop is on one map and long enough for
+    // `TryFlyTo` (it ignores anything under Bot.Travel.Fly.MinDistance). The leg itself is
+    // flown by MoveToArriving -> TryFlyTo; this only prices it.
+    {
+        BotTravelModeEstimate& air = estimate.Air;
+        auto refuseAir = [&](BotTravelState state, std::string note)
+        {
+            air.State = state;
+            air.Note = std::move(note);
+        };
+        float const minDist = sConfigMgr->GetFloatDefault("Bot.Travel.Fly.MinDistance", 150.0f);
+        float const dist2d = destOnBotMap ? bot->GetExactDist2d(dest.GetPositionX(), dest.GetPositionY()) : 0.0f;
+        if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true))
+            refuseAir(BotTravelState::NoFlight, "Bot.Travel.Fly.Enable is off");
+        else if (!destOnBotMap)
+            refuseAir(BotTravelState::DifferentMap, "destination on another map");
+        else if (bot->GetLevel() < MOUNT_MIN_LEVEL)
+            refuseAir(BotTravelState::LevelTooLow, "needs level " + std::to_string(MOUNT_MIN_LEVEL));
+        else if (!bot->HasSpell(AIR_SKYRIDING_SPELL_ID))
+            refuseAir(BotTravelState::NoFlight, "Skyriding (" + std::to_string(AIR_SKYRIDING_SPELL_ID) + ") not known");
+        else if (dist2d < minDist)
+            refuseAir(BotTravelState::NoFlight, fmt::format("hop {:.0f} yd is under Bot.Travel.Fly.MinDistance {:.0f}", dist2d, minDist));
+        else
+        {
+            AreaTableEntry const* here = sAreaTableStore.LookupEntry(bot->GetAreaId());
+            bool const noFly = here && !here->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts);
+            // Does the bot ride a flying capability right now?
+            bool flyingNow = false;
+            if (mounted)
+                for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED))
+                    if (MountCapabilityEntry const* c = sMountCapabilityStore.LookupEntry(eff->GetAmountAsInt()))
+                        if (c->Flags & MOUNT_CAPABILITY_FLAG_FLYING)
+                            flyingNow = true;
+            bool flyingMountReady = false;
+            if (!flyingNow)
+            {
+                uint32 spell = 0;
+                {
+                    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                    if (auto itr = _mountSpellByBot.find(bot->GetGUID()); itr != _mountSpellByBot.end())
+                        spell = itr->second;
+                }
+                if (MountEntry const* me = spell ? sDB2Manager.GetMount(spell) : nullptr)
+                    if (MountCapabilityEntry const* c = bot->GetMountCapability(me->MountTypeID))
+                        flyingMountReady = (c->Flags & MOUNT_CAPABILITY_FLAG_FLYING) && MountTypeCanFly(bot, me->MountTypeID);
+            }
+            if (noFly)
+                refuseAir(BotTravelState::NoFlight, fmt::format("no-fly area (area {} mountflags lack AllowFlyingMounts)", bot->GetAreaId()));
+            else if (!flyingNow && !flyingMountReady)
+                refuseAir(BotTravelState::MissingMount, "no flying-capable mount this bot can summon here");
+            else
+            {
+                float const flightSpeed = flyingNow ? std::max(bot->GetSpeed(MOVE_FLIGHT), MIN_RUN_SPEED) : AIR_SPEED_YPS;
+                float const sz = bot->GetPositionZ(), dz = dest.GetPositionZ();
+                float const cruise = std::max(sz, dz) + AIR_CRUISE_CLEARANCE;
+                float const path = (cruise - sz) + dist2d + (cruise - dz);
+                air.State = BotTravelState::Ready;
+                air.Seconds = path / flightSpeed + (flyingNow ? 0.0f : MOUNT_UP_SECONDS);
+                air.Note = fmt::format("{:.1f} yd/s{}, cruise +{:.0f}, +{} s mount-up", flightSpeed,
+                    flyingNow ? " (flying now)" : "", AIR_CRUISE_CLEARANCE, flyingNow ? 0u : uint32(MOUNT_UP_SECONDS));
+            }
+        }
+    }
+
     // Hearthstone: the bot has to carry the item, the spell has to be off
     // cooldown, and the homebind has to be on the same map as the bot and the
     // destination (the walk from the bind is measured on the bot's navmesh).
@@ -1748,6 +1825,13 @@ BotTravelMode BotTravelMgr::PickTravelMode(BotTravelEstimate const& estimate) co
     consider(BotTravelMode::Portal, estimate.Portal, PORTAL_EXECUTE_SAVING_SECONDS);
     consider(BotTravelMode::Transit, estimate.Transit, TRANSIT_EXECUTE_SAVING_SECONDS);
     consider(BotTravelMode::Teleport, estimate.Teleport, TELEPORT_EXECUTE_SAVING_SECONDS);
+
+    // Item 474: air competes on price against the winning teleport-like mode and the
+    // walk/mount. A flight is the mount path (TryStartMount, then MoveToArriving ->
+    // TryFlyTo), so it needs a walk to beat only when the guide allows one.
+    if (estimate.Air.IsReady() && (best == BotTravelMode::None || estimate.Air.Seconds < bestSeconds)
+        && estimate.Air.Seconds < (estimate.Mount.IsReady() ? std::min(estimate.Mount.Seconds, walkReady ? walkSeconds : estimate.Mount.Seconds) : (walkReady ? walkSeconds : estimate.Air.Seconds + 1.0f)))
+        return BotTravelMode::Air;
 
     if (best != BotTravelMode::None)
         return best;
@@ -2608,7 +2692,7 @@ bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate,
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted())
         return false;
 
-    if (!estimate.Mount.IsReady())
+    if (!estimate.Mount.IsReady() && !estimate.Air.IsReady())
         return false;
 
     uint32 mountSpell = 0;
@@ -2664,7 +2748,8 @@ std::string BotTravelEstimate::Describe() const
         + std::to_string(int32(Destination.GetPositionY())) + ") map " + std::to_string(Destination.GetMapId()) + ": "
         + FormatMode("walk", Walk) + ", " + FormatMode("mount", Mount) + ", " + FormatMode("hearth", Hearth)
         + ", " + FormatMode("taxi", Taxi) + ", " + FormatMode("portal", Portal)
-        + ", " + FormatMode("transit", Transit) + ", " + FormatMode("teleport", Teleport);
+        + ", " + FormatMode("transit", Transit) + ", " + FormatMode("teleport", Teleport)
+        + ", " + FormatMode("air", Air);
 }
 
 std::string BotTravelEstimate::ThrottleKey() const
@@ -2675,6 +2760,6 @@ std::string BotTravelEstimate::ThrottleKey() const
         + std::to_string(uint32(Walk.State)) + "|" + std::to_string(uint32(Mount.State)) + "|"
         + std::to_string(uint32(Hearth.State)) + "|" + std::to_string(uint32(Taxi.State)) + "|"
         + std::to_string(uint32(Portal.State)) + "|" + std::to_string(uint32(Transit.State))
-        + "|" + std::to_string(uint32(Teleport.State))
+        + "|" + std::to_string(uint32(Teleport.State)) + "|" + std::to_string(uint32(Air.State))
         + (WalkAllowed ? "" : "|nowalk");
 }

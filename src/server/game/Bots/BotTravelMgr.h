@@ -49,6 +49,7 @@ enum class BotTravelState : uint8
     NoTeleport,         // teleport: no carried item and no known spell teleports towards the destination
     NoTransit,          // transit: no transport links the bot's map to the destination's
     NotDocked,          // transit: the transport the mode picked is not at the dock (execution)
+    NoFlight,           // air: flight is off, not known, refused by the area, or the hop is too short
 };
 
 /// Which candidate mode the caller should execute. The controller only has to
@@ -65,6 +66,7 @@ enum class BotTravelMode : uint8
     Portal,     // walk to a portal gameobject and step through it
     Teleport,   // cast a teleport spell (a carried item's on-use, or a spell the bot knows)
     Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
+    Air,        // summon a flying-capable mount; MoveToArriving's TryFlyTo then flies the leg
 };
 
 /// What a measured hop is (the `kind` of `characters.bot_travel_hop`).
@@ -97,6 +99,7 @@ struct BotTravelEstimate
     BotTravelModeEstimate Portal;
     BotTravelModeEstimate Teleport;
     BotTravelModeEstimate Transit;
+    BotTravelModeEstimate Air;
 
     /// False when the caller must not walk to the destination (the guide marks
     /// the hop `|noway`: a flight path, a portal or a boat covers it). The walk
