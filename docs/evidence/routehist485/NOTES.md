@@ -44,3 +44,13 @@ Jade Forest n4 h0.355 xp/h 6345; Redridge n34 h2.832 xp/h 4471; Deepholm/Vashj'i
 - OnGoalChange touches state from the command thread (no tick lock): benign, one bool flip.
 - A relog resumes the cursor, so a seeded exclusion only bites on a fresh selection or later reselect.
 - Doc text for the wow-bot-goals-questing skill = this file; root `.omp/` is the orchestrator's.
+
+## Follow-up: OnGoalChange data race fixed
+`OnGoalChange` (command thread) now only inserts the guid into `_pendingGoalChange` (guarded by `_statesMutex`, plus an atomic
+count as a fast path). It touches no State. The bot's own thread consumes it via `ConsumeGoalChange(me)` called in
+`BotAI.cpp` right after `GetBotGoal` (every tick, any goal) - chosen because `UpdateBot` is not called for a non-Questing goal,
+so consuming only there would defer the row to the return to Questing. `StopBot` also clears a pending entry (it writes 'logout').
+The row re-opens on the next `UpdateBot` after the bot returns to Questing (unchanged).
+Check: `bots goal Furybot leveling` -> goal_change rows for Furybot 1 -> 2; `bots goal Furybot questing` restores.
+Bots.log " ERROR" count 0; Server.log has no Segmentation and nothing mentioning bot_route_history (the ERROR lines are
+existing spell-script/perks validation noise).

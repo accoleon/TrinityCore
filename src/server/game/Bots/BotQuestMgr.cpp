@@ -4401,6 +4401,8 @@ BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
 void BotQuestMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(_statesMutex);
+    if (_pendingGoalChange.erase(guid))
+        --_pendingGoalChangeCount;
     auto itr = _states.find(guid);
     if (itr != _states.end())
         WriteRouteExit(guid, itr->second, "logout", "");
@@ -4877,10 +4879,32 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
 
 void BotQuestMgr::OnGoalChange(ObjectGuid guid)
 {
+    // Command thread: only record the request. The bot's own tick (ConsumeGoalChange) closes the row.
     std::lock_guard<std::mutex> lock(_statesMutex);
-    auto itr = _states.find(guid);
-    if (itr != _states.end())
-        WriteRouteExit(guid, itr->second, "goal_change", "");
+    if (_pendingGoalChange.insert(guid).second)
+        ++_pendingGoalChangeCount;
+}
+
+void BotQuestMgr::ConsumeGoalChange(Player* bot)
+{
+    if (!bot || !_pendingGoalChangeCount.load())
+        return;
+
+    State* state = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(_statesMutex);
+        if (!_pendingGoalChange.erase(bot->GetGUID()))
+            return;
+        --_pendingGoalChangeCount;
+        auto itr = _states.find(bot->GetGUID());
+        if (itr != _states.end())
+            state = &itr->second;
+    }
+    if (state)
+    {
+        TouchRouteHist(bot, *state, getMSTime());
+        WriteRouteExit(bot->GetGUID(), *state, "goal_change", "");
+    }
 }
 
 void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* route)
