@@ -521,6 +521,10 @@ private:
     /// because the estimator reports the mount mode's availability from it while
     /// the AI tick fills it (`EnsureMountAbility`).
     mutable std::unordered_map<ObjectGuid, uint32> _mountSpellByBot;
+    /// Battle.net accounts whose collection was granted the warband mount this run (item 474):
+    /// each bot session loads its own CollectionMgr copy, so the account row alone cannot say
+    /// that a sibling bot just granted it.
+    std::unordered_set<uint32> _warbandMountGranted;
     std::unordered_map<ObjectGuid, uint32> _nextMountCheckMs;
     /// Item 436: guards _measuredHops / _mountSpellByBot / _nextMountCheckMs (written from
     /// the map-update threads' bot ticks).
