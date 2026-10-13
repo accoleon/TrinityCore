@@ -4001,6 +4001,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // A route whose content is on another map: travel there first (a portal or a
     // boat) and only then execute its steps. The trip owns the bot until it lands,
     // so nothing below runs while it is active.
+    // No step ever runs on a map other than the route's (item 497): a bot moved off
+    // the route's map (a teleport, a death, a finished continent) takes the same
+    // trip / abandon path a freshly selected off-map route does.
+    if (!state.RouteTravelActive && state.Route && state.Route->MapId != BotGuideRoute::MAP_UNKNOWN
+        && state.Route->MapId != bot->GetMapId() && !bot->IsBeingTeleported())
+    {
+        state.RouteTravelActive = true;
+        state.RouteTravelLogMs = 0;
+    }
+
     if (state.RouteTravelActive && UpdateRouteTravel(bot, state, now))
         return;
 
@@ -6295,6 +6305,25 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
+    // A homebind on the route's map: the hearthstone is the way over (a class hall,
+    // a continent with nothing left to level on); it goes first, as the one
+    // cross-map mode that needs no spawn to be near. The cooldown is respected by
+    // CanHearthTo; one INFO line per hearth decision.
+    if (sBotTravelMgr->CanHearthTo(bot, state.Route->MapId) || (state.RouteHearthing && bot->IsNonMeleeSpellCast(false)))
+    {
+        if (!state.RouteHearthing)
+        {
+            state.RouteHearthing = true;
+            TC_LOG_INFO("bots", "Bot '{}' hearths from map {} to its homebind on map {} for guide '{}'",
+                bot->GetName(), bot->GetMapId(), state.Route->MapId, state.Route->Key);
+        }
+
+        if (sBotTravelMgr->CastHearth(bot))
+            return true;
+    }
+
+    state.RouteHearthing = false;
+
     // Where the route starts: its first coordinate. The guide's steps resolve
     // against their own zone without a map context, which is exactly what is
     // needed while the bot is still on the other continent.
@@ -6388,24 +6417,6 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 
         return true;
     }
-
-    // A homebind on the route's map: the hearthstone is the way over (a class hall,
-    // a continent with nothing left to level on). The cooldown is respected by
-    // CanHearthTo; one INFO line per hearth decision.
-    if (sBotTravelMgr->CanHearthTo(bot, state.Route->MapId) || (state.RouteHearthing && bot->IsNonMeleeSpellCast(false)))
-    {
-        if (!state.RouteHearthing)
-        {
-            state.RouteHearthing = true;
-            TC_LOG_INFO("bots", "Bot '{}' hearths from map {} to its homebind on map {} for guide '{}'",
-                bot->GetName(), bot->GetMapId(), state.Route->MapId, state.Route->Key);
-        }
-
-        if (sBotTravelMgr->CastHearth(bot))
-            return true;
-    }
-
-    state.RouteHearthing = false;
 
     // Nothing can cross. Report what was missing - the ledger is the work list for
     // the travel modes that do not exist yet (a scripted ride, a vehicle, a
