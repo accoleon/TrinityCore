@@ -2533,9 +2533,13 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         }
     }
     if (!cap || !(cap->Flags & MOUNT_CAPABILITY_FLAG_FLYING))
-        return refuse(fmt::format("mount capability {} here is not a flying one (area {}, mountflags {})",
-            cap ? cap->ID : 0, bot->GetAreaId(),
-            uint32(sAreaTableStore.LookupEntry(bot->GetAreaId()) ? sAreaTableStore.LookupEntry(bot->GetAreaId())->GetMountFlags().AsUnderlyingType() : 0)).c_str());
+    {
+        AreaTableEntry const* here = sAreaTableStore.LookupEntry(bot->GetAreaId());
+        bool const noFly = here && !here->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts);
+        return refuse(fmt::format("{}mount capability {} here is not a flying one (area {}, mountflags {})",
+            noFly ? "no-fly area (mountflags lack AllowFlyingMounts): " : "", cap ? cap->ID : 0, bot->GetAreaId(),
+            uint32(here ? here->GetMountFlags().AsUnderlyingType() : 0)).c_str());
+    }
 
     Map* map = bot->GetMap();
     PhaseShift const& ps = bot->GetPhaseShift();
@@ -2616,6 +2620,9 @@ bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate,
         return false;
     }
 
+    // A mount with a cast time fails with SPELL_FAILED_MOVING while the bot walks; stop first (item 472).
+    if (bot->isMoving())
+        bot->StopMoving();
     SpellCastResult const result = bot->CastSpell(bot, mountSpell);
     // The mounted aura can still be dropped right after a successful cast (a
     // capability that resolved to nothing in this area), so the verdict is
