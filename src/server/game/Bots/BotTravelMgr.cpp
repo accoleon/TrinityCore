@@ -2445,8 +2445,18 @@ void BotTravelMgr::EnsureMountAbility(Player* bot)
     // account that already holds it, or a bot that already knows it, is left alone.
     if (WorldSession* session = bot->GetSession())
         if (CollectionMgr* collection = session->GetCollectionMgr())
-            if (!collection->GetAccountMounts().contains(BOT_MOUNT_SPELL) && collection->AddMount(BOT_MOUNT_SPELL, MOUNT_STATUS_NONE))
-                TC_LOG_INFO("bots", "Bot '{}' granted warband mount {} (Red Flying Cloud)", bot->GetName(), BOT_MOUNT_SPELL);
+            if (!collection->GetAccountMounts().contains(BOT_MOUNT_SPELL) && [&]
+                {
+                    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+                    return _warbandMountGranted.insert(session->GetBattlenetAccountId()).second;
+                }())
+            {
+                // AddMount returns false when the mount's own PlayerCondition fails (it still
+                // records the mount), so the verdict is the collection, not the return value.
+                collection->AddMount(BOT_MOUNT_SPELL, MOUNT_STATUS_NONE);
+                if (collection->GetAccountMounts().contains(BOT_MOUNT_SPELL))
+                    TC_LOG_INFO("bots", "Bot '{}' granted warband mount {} (Red Flying Cloud)", bot->GetName(), BOT_MOUNT_SPELL);
+            }
     if (!bot->HasSpell(BOT_MOUNT_SPELL))
         bot->LearnSpell(BOT_MOUNT_SPELL, false);
 
