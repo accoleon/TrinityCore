@@ -6358,8 +6358,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     bool haveDest = false;
     for (BotGuideStep const& step : state.Route->Steps)
     {
-        if (!step.HasCoordinate())
-            continue;
+        if (!step.HasCoordinate() || !step.HasMapId || step.MapId != state.Route->MapId)
+            continue;       // a located step on the route's own map (the other maps are side legs)
 
         dest = WorldLocation(state.Route->MapId, step.WorldX, step.WorldY, 0.0f);
         haveDest = true;
