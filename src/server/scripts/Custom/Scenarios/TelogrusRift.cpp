@@ -440,11 +440,8 @@ public:
         // The void portal GOs and the forge/exit stand-ins call in here.
         void UseObject(Player* player, GameObject* go)
         {
-            uint32 entry = go->GetEntry();
-            if (entry == GO_FORGE)
+            if (!_finished && _stage == STEP_FORGES)
             {
-                if (_stage != STEP_FORGES)
-                    return;
                 go->DespawnOrUnsummon();
                 Feed(EVT_FORGE, 1);
                 if (++_forges == 2)
@@ -457,7 +454,7 @@ public:
                 }
                 return;
             }
-            if (entry == GO_EXIT)
+            if (_finished)
             {
                 go->DespawnOrUnsummon();
                 player->TeleportTo(0, StormwindExit.GetPositionX(), StormwindExit.GetPositionY(), StormwindExit.GetPositionZ(), StormwindExit.GetOrientation());
@@ -498,7 +495,7 @@ public:
                 Teleport(player, Portal3Dest);
                 Convo(CONVO_STAGE9);
                 for (Pt const& f : Forges)
-                    SpawnPortal(f, GO_FORGE);
+                    SpawnPortal(f);
             }
         }
 
@@ -534,7 +531,8 @@ public:
             Feed(EVT_DURZAAN, 1);
             CompleteFed(STEP_DURZAAN);   // last step: the scenario completes
             Convo(CONVO_ENDING);
-            SpawnPortal(ExitPos, GO_EXIT);
+            _finished = true;
+            SpawnPortal(ExitPos);
             // Quest objective 'Secure Telogrus Rift' (tree 61129 -> criteria 37485, type CompleteScenario asset 1410)
             for (auto const& ref : instance->GetPlayers())
                 if (Player* p = ref.GetSource())
@@ -576,7 +574,7 @@ public:
     private:
         EventMap _events;
         ObjectGuid _umbric, _alleria, _durzaan, _cube;
-        bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false;
+        bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false, _finished = false;
         uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
 

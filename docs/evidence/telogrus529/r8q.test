@@ -1,0 +1,18 @@
+sleep 3
+type .gm off
+key Return
+key Escape
+type .revive
+key Return
+key Escape
+type .quest add 48962
+key Return
+key Escape
+type .modify hp 300000
+key Return
+key Escape
+type .go xyz 7829.5 -7910.8 309 530 0
+key Return
+key Escape
+sleep 6
+shot r8q-rift
