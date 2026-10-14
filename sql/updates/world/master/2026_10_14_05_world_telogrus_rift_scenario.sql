@@ -27,17 +27,20 @@ DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 126646;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES (126646, 90529, 0);
 UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `entry` = 415210;
 
--- Dialogue (retail wording; Umbric ids are client BroadcastText with sound kits, Alleria's wording is not in the client DB2 -> text only)
+-- Dialogue = Conversations built from the client ConversationLine chains (DB2), speakers by actor index:
+-- 0 Alleria, 1 Umbric, 2 Durzaan (actors are attached by guid in the ConversationAI scripts, so no conversation_actors rows).
+-- Ids 905291-905293: the free block next to the gossip menu 90529 (max existing conversation_template.Id is 31006).
 DELETE FROM `creature_text` WHERE `CreatureID` IN (126646, 126602) AND `GroupID` < 4;
-INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
-(126646, 0, 0, 'Alleria Windrunner!? How did... My, what an unexpected honor!', 12, 0, 100, 0, 0, 94645, 0, 143642, 0, 'Umbric - meeting'),
-(126646, 1, 0, 'My people and I heard tales of what transpired on Argus. As you might imagine, we have a keen interest in your interaction with the darkened naaru.', 12, 0, 100, 0, 0, 94646, 0, 143643, 0, 'Umbric - meeting'),
-(126646, 2, 0, 'Indeed! Like you, we believe the void can be used to defend life rather than consume it. We have made great progress, Lady Windrunner, but many mysteries remain.', 12, 0, 100, 0, 0, 94647, 0, 143645, 0, 'Umbric - meeting'),
-(126646, 3, 0, 'Take this cube, for instance. It is an ancient device, perhaps even predating life on Azeroth. It seems to have been locked, and we cannot yet open it.', 12, 0, 100, 0, 0, 94648, 0, 143646, 0, 'Umbric - meeting'),
-(126602, 0, 0, 'There, up ahead. That must be Umbric.', 12, 0, 100, 0, 0, 94936, 0, 143640, 0, 'Alleria - arrival'),
-(126602, 1, 0, 'Magister Umbric! I am Alleria Windrunner.', 12, 0, 100, 0, 0, 94937, 0, 143641, 0, 'Alleria - meeting'),
-(126602, 2, 0, 'Another time, perhaps. This champion and I have been searching for you. We know of your exile from Silvermoon and felt we shared common ground.', 12, 0, 100, 0, 0, 94938, 0, 143644, 0, 'Alleria - meeting'),
-(126602, 3, 0, 'Careful, Umbric. Answers to such mysteries often come at a price.', 12, 0, 100, 0, 0, 94939, 0, 143647, 0, 'Alleria - meeting');
+DELETE FROM `conversation_template` WHERE `Id` IN (905291, 905292, 905293);
+INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
+(905292, 15183, 0, 0, 'conversation_telogrus_meeting', 0),   -- 143641 .. 143647, 135512 'Look out!' (yell)
+(905293, 14247, 0, 0, 'conversation_telogrus_durzaan', 0);   -- 141052 Durzaan .. 141056 Alleria
+DELETE FROM `conversation_line_template` WHERE `Id` IN (15183,15184,15185,15186,15187,15188,15432,15189,14247,14248,14252,14669,14249,14250,14251);
+INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
+(15183, 0, 0, 0, 0, 0), (15184, 0, 1, 0, 0, 0), (15185, 0, 1, 0, 0, 0), (15186, 0, 0, 0, 0, 0),
+(15187, 0, 1, 0, 0, 0), (15188, 0, 1, 0, 0, 0), (15432, 0, 0, 0, 0, 0), (15189, 0, 0, 0, 1, 0),
+(14247, 0, 2, 0, 0, 0), (14248, 0, 0, 0, 0, 0), (14252, 0, 2, 0, 0, 0), (14669, 0, 2, 0, 0, 0),
+(14249, 0, 0, 0, 0, 0), (14250, 0, 1, 0, 0, 0), (14251, 0, 0, 0, 0, 0);
 
 -- Alleria (130919, spire) says the accept line when 48962 is accepted (video: BroadcastText 142599, SoundKit 94968).
 DELETE FROM `creature_text` WHERE `CreatureID` = 130919;

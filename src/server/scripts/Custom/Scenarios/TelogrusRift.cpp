@@ -6,6 +6,8 @@
  */
 
 #include "Chat.h"
+#include "Conversation.h"
+#include "ConversationAI.h"
 #include "ChatCommand.h"
 #include "RBAC.h"
 #include "ScriptMgr.h"
@@ -32,8 +34,15 @@ enum Data
     MAP_TELOGRUS_RIFT   = 1622,
 
     NPC_UMBRIC          = 126646,
-    NPC_ALLERIA         = 126602,   // guess among 126302/126321/126602/127619 (see NOTES)
+    NPC_ALLERIA         = 126602,   // void-form Alleria (display 78869) without the questgiver flags of 126321; see NOTES
+    NPC_DURZAAN         = 126470,   // the scenario kill target of criteria 37284 (Zygor); 130151 is the other template
+    NPC_TRANSMOGRIFIER  = 126493,   // Netherguard Transmogrifier
+    NPC_PHASEBLADE      = 126491,   // Netherguard Phaseblade
     GO_VOID_RIFT        = 415210,
+    GO_CUBE             = 409025,   // 'Void Storage Cube' - best name match for the cube, unverified
+
+    CONVO_MEETING       = 905292,
+    CONVO_DURZAAN       = 905293,
 
     DATA_STEP           = 0,
 
@@ -42,27 +51,19 @@ enum Data
     STEP_WALK           = 1,
     STEP_PORTAL_1       = 2,
 
-    // creature_text groups
-    UMBRIC_TEXT_ALLERIA_HONOR   = 0,    // BroadcastText 143642
-    UMBRIC_TEXT_ARGUS           = 1,    // 143643
-    UMBRIC_TEXT_INDEED          = 2,    // 143645
-    UMBRIC_TEXT_CUBE            = 3,    // 143646
-    ALLERIA_TEXT_UP_AHEAD       = 0,
-    ALLERIA_TEXT_I_AM           = 1,
-    ALLERIA_TEXT_ANOTHER_TIME   = 2,
-    ALLERIA_TEXT_CAREFUL        = 3,
-
-    EVENT_ARRIVAL_TALK = 1,
-    EVENT_SCENE_1, EVENT_SCENE_2, EVENT_SCENE_3, EVENT_SCENE_4, EVENT_SCENE_5, EVENT_SCENE_6,
-    EVENT_WALK_TICK,
+    EVENT_WALK_TICK     = 1,
+    EVENT_ALLERIA_TO_UMBRIC,
+    EVENT_STAGE3,
 };
 
 struct Pt { float x, y; };
-// Zygor path points after 'Speak with Umbric' (47.83,73.88), then the portal.
-static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f }, { 1357.585f, 2838.332f } };
-static constexpr uint32 WALK_COUNT = 4;
-static constexpr Pt PortalPos = { 1387.252f, 2864.587f };
-static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };   // 'Follow the path' 41.30,60.12 after the first void portal
+// Zygor path points of 'Walk with Umbric and Alleria' (p1..p3; p3 is the cube / goal).
+static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f } };
+static constexpr uint32 WALK_COUNT = 3;
+static constexpr Pt CubePos = { 1328.0f, 2860.0f };
+static constexpr Pt PortalPos = { 1387.252f, 2864.587f };       // Zygor 48.97,72.91 (already open at stage 3)
+static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };     // 41.30,60.12 after the first void portal
+static constexpr Pt Hostiles[] = { { 1360.0f, 2842.0f }, { 1366.0f, 2848.0f }, { 1356.0f, 2850.0f } };
 
 class instance_telogrus_rift : public InstanceMapScript
 {
@@ -86,13 +87,13 @@ public:
                 player->GetName(), instance->GetId(), instance->GetInstanceId(), uint32(instance->GetDifficultyID()),
                 instance->ToInstanceMap()->GetInstanceScenario() ? "yes" : "NO");
 
-            if (!_umbric)
+            if (_umbric.IsEmpty())
             {
                 if (Creature* umbric = SummonNpc(NPC_UMBRIC, 1372.864f, 2889.952f, 1.5708f))
                     _umbric = umbric->GetGUID();
                 if (Creature* alleria = SummonNpc(NPC_ALLERIA, 1368.0f, 2914.0f, 4.712f))
                     _alleria = alleria->GetGUID();
-                _events.ScheduleEvent(EVENT_ARRIVAL_TALK, 3s);
+                _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
             }
         }
 
@@ -125,26 +126,26 @@ public:
         {
             if (type == DATA_STEP && data == STEP_SPEAK && !_sceneStarted)
             {
+                // Gossip 'What is this place?': stage 1 completes at once, the meeting conversation starts and the escort walks.
                 _sceneStarted = true;
                 Complete(STEP_SPEAK);
-                Say(_alleria, ALLERIA_TEXT_I_AM);
-                _events.ScheduleEvent(EVENT_SCENE_1, 3s);
-                _events.ScheduleEvent(EVENT_SCENE_2, 9s);
-                _events.ScheduleEvent(EVENT_SCENE_3, 15s);
-                _events.ScheduleEvent(EVENT_SCENE_4, 22s);
-                _events.ScheduleEvent(EVENT_SCENE_5, 29s);
-                _events.ScheduleEvent(EVENT_SCENE_6, 35s);
+                if (Player* player = AnyPlayer())
+                    Conversation::CreateConversation(CONVO_MEETING, player, *player, player->GetGUID(), nullptr, true);
                 _walkIndex = 0;
                 _walking = true;
                 _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
             }
+            else if (type == DATA_STEP && data == 100)
+            {
+                _meetingDone = true;   // the meeting conversation ended
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: meeting conversation ended (atCube {})", _atCube);
+                TryStage3();
+            }
         }
 
-        void Say(ObjectGuid guid, uint8 group)
+        ObjectGuid GetGuidData(uint32 index) const override
         {
-            if (Creature* c = instance->GetCreature(guid))
-                if (c->IsAIEnabled())
-                    c->AI()->Talk(group);
+            return index == 0 ? _alleria : index == 1 ? _umbric : _durzaan;
         }
 
         Player* AnyPlayer() const
@@ -172,29 +173,21 @@ public:
             {
                 switch (id)
                 {
-                    case EVENT_ARRIVAL_TALK:
-                        Say(_alleria, ALLERIA_TEXT_UP_AHEAD);
-                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric
+                    case EVENT_ALLERIA_TO_UMBRIC:
+                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric (no voice line here)
                         break;
-                    case EVENT_SCENE_1: Say(_umbric, UMBRIC_TEXT_ALLERIA_HONOR); break;
-                    case EVENT_SCENE_2: Say(_umbric, UMBRIC_TEXT_ARGUS); break;
-                    case EVENT_SCENE_3: Say(_alleria, ALLERIA_TEXT_ANOTHER_TIME); break;
-                    case EVENT_SCENE_4: Say(_umbric, UMBRIC_TEXT_INDEED); break;
-                    case EVENT_SCENE_5: Say(_umbric, UMBRIC_TEXT_CUBE); break;
-                    case EVENT_SCENE_6: Say(_alleria, ALLERIA_TEXT_CAREFUL); break;
                     case EVENT_WALK_TICK:
                         WalkTick();
-                        _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
+                        if (_walking)
+                            _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
                         break;
                 }
             }
         }
 
-        // Umbric leads; each leg starts when the player is close to Umbric (so the escort waits).
+        // Umbric leads; each leg starts when the player is close to Umbric (so the escort waits for the player).
         void WalkTick()
         {
-            if (!_walking)
-                return;
             Creature* umbric = instance->GetCreature(_umbric);
             Player* player = AnyPlayer();
             if (!umbric || !player)
@@ -208,17 +201,15 @@ public:
                 _legStarted = false;
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: escort reached path point {}", _walkIndex);
                 ++_walkIndex;
-                if (_walkIndex == 3)
-                    Complete(STEP_WALK);    // 'Walk with Umbric and Alleria' ends at the third point (Zygor 49.33,76.66)
                 if (_walkIndex >= WALK_COUNT)
                 {
                     _walking = false;
-                    if (Creature* a = instance->GetCreature(_alleria))
-                    {
-                        GameObject* portal = umbric->SummonGameObject(GO_VOID_RIFT, PortalPos.x, PortalPos.y, GroundZ(PortalPos.x, PortalPos.y) + 0.2f,
-                            0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
-                        TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: void portal 1 {} (alleria {})", portal ? "spawned" : "FAILED", a->GetEntry());
-                    }
+                    _atCube = true;
+                    if (!_cube)
+                        if (GameObject* cube = umbric->SummonGameObject(GO_CUBE, CubePos.x, CubePos.y, GroundZ(CubePos.x, CubePos.y) + 0.5f,
+                            0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s))
+                            _cube = cube->GetGUID();
+                    TryStage3();
                     return;
                 }
             }
@@ -231,6 +222,31 @@ public:
             }
         }
 
+        // Stage 2 ends when the escort is at the cube AND the 'Look out!' conversation has ended: the cube explodes, stage 3 begins.
+        void TryStage3()
+        {
+            if (!_atCube || !_meetingDone || _stage3)
+                return;
+            _stage3 = true;
+            Creature* umbric = instance->GetCreature(_umbric);
+            if (!umbric)
+                return;
+            if (GameObject* cube = instance->GetGameObject(_cube))
+                cube->DespawnOrUnsummon();   // TODO void-wave visual from the cube (spell visual not identified yet)
+            Complete(STEP_WALK);
+
+            // Stage 3 (3490 'Revelations'): the portal is already open, 3 Netherguard hostiles between the player and it.
+            umbric->SummonGameObject(GO_VOID_RIFT, PortalPos.x, PortalPos.y, GroundZ(PortalPos.x, PortalPos.y) + 0.2f,
+                0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
+            if (Creature* durzaan = SummonNpc(NPC_DURZAAN, PortalPos.x + 6.0f, PortalPos.y + 6.0f, 3.9f))
+                _durzaan = durzaan->GetGUID();
+            for (uint32 i = 0; i < 3; ++i)
+                SummonNpc(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.5f);
+            if (Player* player = AnyPlayer())
+                Conversation::CreateConversation(CONVO_DURZAAN, player, *player, player->GetGUID(), nullptr, true);
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube exploded, portal open, durzaan conversation)");
+        }
+
         void UsePortal1(Player* player)
         {
             Complete(STEP_PORTAL_1);
@@ -239,12 +255,14 @@ public:
             for (ObjectGuid g : { _umbric, _alleria })
                 if (Creature* c = instance->GetCreature(g))
                     c->NearTeleportTo(Portal1Dest.x + 3.0f, Portal1Dest.y + (g == _umbric ? 2.0f : -2.0f), z, 0.0f);
+            if (Creature* d = instance->GetCreature(_durzaan))
+                d->DespawnOrUnsummon();
         }
 
     private:
         EventMap _events;
-        ObjectGuid _umbric, _alleria;
-        bool _sceneStarted = false, _walking = false, _legStarted = false;
+        ObjectGuid _umbric, _alleria, _durzaan, _cube;
+        bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false;
         uint32 _walkIndex = 0;
     };
 
@@ -253,6 +271,42 @@ public:
         return new instance_telogrus_rift_InstanceMapScript(map);
     }
 };
+
+// Conversations: speakers are attached by actor index (0 Alleria, 1 Umbric, 2 Durzaan) from the instance.
+template<bool NotifyEnd>
+class conversation_telogrus : public ConversationAI
+{
+public:
+    using ConversationAI::ConversationAI;
+
+    void OnCreate(Unit* creator) override
+    {
+        InstanceScript* instance = creator->GetInstanceScript();
+        if (!instance)
+            return;
+        for (uint32 idx = 0; idx < 3; ++idx)
+        {
+            ObjectGuid guid = instance->GetGuidData(idx);
+            if (!guid.IsEmpty())
+                conversation->AddActor(905290 + idx, idx, guid);
+        }
+        conversation->Start();
+    }
+
+    void OnStart() override
+    {
+        if (!NotifyEnd)
+            return;
+        conversation->m_Events.AddEvent([conversation = conversation]()
+        {
+            Player* player = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner());
+            if (player && player->GetInstanceScript())
+                player->GetInstanceScript()->SetData(DATA_STEP, 100);
+        }, conversation->GetLastLineEndTime(conversation->GetPrivateObjectOwnerLocale()));
+    }
+};
+using conversation_telogrus_meeting = conversation_telogrus<true>;
+using conversation_telogrus_durzaan = conversation_telogrus<false>;
 
 struct npc_telogrus_umbric : public ScriptedAI
 {
@@ -354,6 +408,8 @@ void AddSC_instance_telogrus_rift()
     using namespace TelogrusRift;
     new instance_telogrus_rift();
     new telogrus_commandscript();
+    RegisterConversationAI(conversation_telogrus_meeting);
+    RegisterConversationAI(conversation_telogrus_durzaan);
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterGameObjectAI(go_telogrus_void_rift);
