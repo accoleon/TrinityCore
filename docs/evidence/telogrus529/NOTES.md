@@ -63,3 +63,40 @@ Map 1622, UiMap 972 (UiMapAssignment 44888). World (x,y) from Zygor via tools/gu
 6. Scenario completion: leaving (entry point set by SetBattlegroundEntryPoint in the effect) + quest 48962 objective type 14 (criteria tree 61129) must be fed on scenario complete.
 7. Remove the INFO diagnostic line at the top of EffectTeleportToLfgDungeon if noisy.
 8. Alleria 'ForceComplete' path used `Complete(step)` which refuses when current step != expected.
+
+---
+# Run 2 (rebased onto bots d6f5d48624; the slice was rm'd and recreated with --with-client, worktree/branch kept)
+## Done
+- Rebased; the excluded planner copy is gone (the file now arrives from bots). `wow-sql-migration check` ok.
+- Dialogue = Conversations from the DB2 ConversationLine chains (migration 05, ids 905291-905293 = the free block beside gossip menu 90529; max existing Id was 31006):
+  905291 -> line 15152 (143640 'There, up ahead', played 4 s after arrival unless the gossip was taken first), 905292 -> 15183 chain
+  (143641 A, 143642 U, 143643 U, 143644 A, 143645 U, 143646 U, 143647 A, 135512 'Look out!' A, ChatType 1 on 15189 - UNVERIFIED that 1 = yell),
+  905293 -> 14247 chain (141052 D, 141053 A, 141057 D, 142672 D, 141054 A, 141055 U, 141056 A).
+  Actor index 0 Alleria, 1 Umbric, 2 Durzaan (set from the instance by guid in `conversation_telogrus<>` OnCreate; no conversation_actors rows; no sniffs, so the idx per line is inferred from the speaker).
+  conversation_line_template rows added for every line. creature_text for 126646/126602 removed; 130919 accept line kept.
+- Flow in TelogrusRift.cpp: gossip -> step 0 complete + meeting conversation + escort walk (p1..p3, p3 = cube) -> step 1 completes when the escort is at p3 AND the meeting
+  conversation ended (OnStart schedules SetData(DATA_STEP,100) at GetLastLineEndTime) -> cube GO 409025 despawned (no void-wave visual yet), portal 415210 open at (1387.25,2864.59),
+  Durzaan 126470 summoned beside it, 2x Netherguard Transmogrifier 126493 + 1 Phaseblade 126491 summoned, Durzaan conversation. Portal click completes step 2 (OrderIndex 2) and teleports to the next area.
+  The stage-3 half (cube/Durzaan/hostiles) compiles and is wired but was NOT run in the client or via logs this run.
+- Alleria entry 126602: data check - 126321 has npcflag 3 + faction 1733 (the quest-giver variant), 126302 display 76272, 127619 display 79506; 126602 and 126321 share display 78869
+  and 126602 has no npcflag => the scenario NPC. Durzaan 126470 (Zygor/criteria kill target) chosen over 130151 (not checked further).
+- lfg_dungeon_template 1616 arrival measured in the client: (1372.86, 2902.0, 57.43) via `.gps` (GroundZ=FloorZ 57.429504) - the old (y 2925, z 56) point is in the void (Chana fell and died).
+  Migration now has z 57.5. Terrain-grid height at Umbric (1372.864,2889.952) = 57.47.
+
+## Client verification (slice client, character Chana, GM acct 1; PNGs in stacks/evidence-archive-20261014/..., see RAW-WINDOWS.md)
+- Phase fix: with 49787 rewarded (DB) and 48962 accepted (`.quest add 48962`), the Rift to Telogrus is visible at the spire with tooltip 'Rift to Telogrus' and the quest tracker shows 'Telogrus Rift - "Telogrus Rift" scenario complete'.
+- Tracker on entry: 'Telogrus Rift / New Stage / Speak with Umbric.' and 'Stage 1 / Telogrus Rift / 0/1 Speak with Umbric.'.
+- Umbric gossip shows 'We've been working for years...' (npc_text 32740) + 'What is this place?' (option 136659). Selecting it -> 'A Walk in Shadow / New Stage / Walk with Umbric and Alleria.' tracker 'Stage 2', and chat lines
+  06:36 Alleria 'There, up ahead. That must be Umbric.' / 06:37 Alleria 'Magister Umbric! I am Alleria Windrunner.' / Umbric 'Alleria Windrunner!? How did... My, what an unexpected honor!' / 'My people and I heard tales of what transpired on Argus...'
+  Server log: `instance_telogrus_rift: scenario step 0 (id 3519) completed`.
+## NOT done / open
+- A REAL right-click on the rift at the spire did not cast 250798 (the `.telogrus enter` hook did, with identical effect). Right-click on Umbric worked. Suspect the spellclick path for creature 130877 (npcflag 0 in creature_template -
+  LoadNPCSpellClickSpells should add the flag; check `npc_spellclick_spells` row conditions/user_type, range, unit_flags 768 / unit_flags2 67110912 (NOT_SELECTABLE? 768 = 0x300 = IMMUNE_TO_PC|IMMUNE_TO_NPC), or the phase of the creature vs the player).
+  Run 3: debug with TC_LOG on Unit::HandleSpellClick (and `.npc info` on the rift) before anything else.
+- Alleria accept line 142599 on accepting 48962 was not observed (quest was added with `.quest add`, which skips the NPC's SmartAI accept event; needs a real quest-giver accept).
+- Stage 3 flow, the cube identity (409025 'Void Storage Cube' is only a name match), the void-wave visual, Alleria fighting alongside, the walk-past-the-player animation fidelity, 'Look out!' yell.
+- Steps 3-9 (plan from docs/reference/void-elf-telogrus-timeline.md in the root repo): see the Next list of run 1 items 4 and 6; stage times 3662 10:26, 3673 11:22, 3495 11:54, 3496 12:07, 3520 12:42, 3674 13:06.
+## Test recipe
+`./stack.sh up telogrus529`, `./client.sh telogrus529 launch --no-harness`; set Chana (guid 1) via DB offline: map 530 at 7829.5,-7910.8,309, level 60, character_queststatus_rewarded 49787; client `type .quest add 48962` + `key Return`
+(`type` opens the chat box itself; an extra `key Return` before it closes it); `observe telogrus529 console 'telogrus enter Chana'`; `type .go xyz 1372.86 2895.5 57.5 1622`; right-click Umbric's body (not his unit frame); option at (100,256).
+Slice-only config lines: Logger.scripts.telogrus=3 and Logger.spells=3 in stacks/active/telogrus529/configs/worldserver.conf.

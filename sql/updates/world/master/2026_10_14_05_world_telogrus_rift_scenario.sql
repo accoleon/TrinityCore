@@ -11,7 +11,7 @@ DELETE FROM `scenarios` WHERE `map` = 1622;
 INSERT INTO `scenarios` (`map`, `difficulty`, `scenario_A`, `scenario_H`) VALUES (1622, 12, 1410, 1410);
 DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 1616;
 INSERT INTO `lfg_dungeon_template` (`dungeonId`, `name`, `position_x`, `position_y`, `position_z`, `orientation`, `requiredItemLevel`, `VerifiedBuild`) VALUES
-(1616, 'Telogrus Rift', 1372.864, 2925.0, 56.0, 4.712, 0, 0);
+(1616, 'Telogrus Rift', 1372.864, 2902.0, 57.5, 4.712, 0, 0);
 DELETE FROM `instance_template` WHERE `map` = 1622;
 INSERT INTO `instance_template` (`map`, `parent`, `script`) VALUES (1622, 0, 'instance_telogrus_rift');
 
@@ -33,10 +33,13 @@ UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `e
 DELETE FROM `creature_text` WHERE `CreatureID` IN (126646, 126602) AND `GroupID` < 4;
 DELETE FROM `conversation_template` WHERE `Id` IN (905291, 905292, 905293);
 INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
+(905291, 15152, 0, 0, 'conversation_telogrus_approach', 0);   -- 143640 'There, up ahead. That must be Umbric.' (Alleria walks to Umbric)
+INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
 (905292, 15183, 0, 0, 'conversation_telogrus_meeting', 0),   -- 143641 .. 143647, 135512 'Look out!' (yell)
 (905293, 14247, 0, 0, 'conversation_telogrus_durzaan', 0);   -- 141052 Durzaan .. 141056 Alleria
-DELETE FROM `conversation_line_template` WHERE `Id` IN (15183,15184,15185,15186,15187,15188,15432,15189,14247,14248,14252,14669,14249,14250,14251);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (15152,15183,15184,15185,15186,15187,15188,15432,15189,14247,14248,14252,14669,14249,14250,14251);
 INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
+(15152, 0, 0, 0, 0, 0),
 (15183, 0, 0, 0, 0, 0), (15184, 0, 1, 0, 0, 0), (15185, 0, 1, 0, 0, 0), (15186, 0, 0, 0, 0, 0),
 (15187, 0, 1, 0, 0, 0), (15188, 0, 1, 0, 0, 0), (15432, 0, 0, 0, 0, 0), (15189, 0, 0, 0, 1, 0),
 (14247, 0, 2, 0, 0, 0), (14248, 0, 0, 0, 0, 0), (14252, 0, 2, 0, 0, 0), (14669, 0, 2, 0, 0, 0),

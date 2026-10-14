@@ -1,0 +1,16 @@
+shot s12-arrival
+type .go xyz 1372.86 2895.5 57.5 1622
+key Return
+sleep 3
+key Escape
+move 955 365
+sleep 1
+button right press
+button right release
+sleep 2
+shot s12-gossip
+click 100 256
+sleep 4
+shot s12-stage2
+sleep 10
+shot s12-meeting-walk

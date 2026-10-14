@@ -41,6 +41,7 @@ enum Data
     GO_VOID_RIFT        = 415210,
     GO_CUBE             = 409025,   // 'Void Storage Cube' - best name match for the cube, unverified
 
+    CONVO_APPROACH      = 905291,
     CONVO_MEETING       = 905292,
     CONVO_DURZAAN       = 905293,
 
@@ -53,7 +54,7 @@ enum Data
 
     EVENT_WALK_TICK     = 1,
     EVENT_ALLERIA_TO_UMBRIC,
-    EVENT_STAGE3,
+    EVENT_APPROACH_TALK,
 };
 
 struct Pt { float x, y; };
@@ -94,6 +95,7 @@ public:
                 if (Creature* alleria = SummonNpc(NPC_ALLERIA, 1368.0f, 2914.0f, 4.712f))
                     _alleria = alleria->GetGUID();
                 _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
+                _events.ScheduleEvent(EVENT_APPROACH_TALK, 4s);
             }
         }
 
@@ -175,6 +177,12 @@ public:
                 {
                     case EVENT_ALLERIA_TO_UMBRIC:
                         MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric (no voice line here)
+                        break;
+                    case EVENT_APPROACH_TALK:
+                        // 143640 'There, up ahead' - only if the player has not already taken the gossip (the meeting supersedes it)
+                        if (!_sceneStarted)
+                            if (Player* player = AnyPlayer())
+                                Conversation::CreateConversation(CONVO_APPROACH, player, *player, player->GetGUID(), nullptr, true);
                         break;
                     case EVENT_WALK_TICK:
                         WalkTick();
@@ -290,7 +298,7 @@ public:
             if (!guid.IsEmpty())
                 conversation->AddActor(905290 + idx, idx, guid);
         }
-        conversation->Start();
+        // CreateConversation(..., autoStart = true) starts it after OnCreate
     }
 
     void OnStart() override
@@ -307,6 +315,7 @@ public:
 };
 using conversation_telogrus_meeting = conversation_telogrus<true>;
 using conversation_telogrus_durzaan = conversation_telogrus<false>;
+using conversation_telogrus_approach = conversation_telogrus<false>;
 
 struct npc_telogrus_umbric : public ScriptedAI
 {
@@ -410,6 +419,7 @@ void AddSC_instance_telogrus_rift()
     new telogrus_commandscript();
     RegisterConversationAI(conversation_telogrus_meeting);
     RegisterConversationAI(conversation_telogrus_durzaan);
+    RegisterConversationAI(conversation_telogrus_approach);
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterGameObjectAI(go_telogrus_void_rift);
