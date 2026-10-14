@@ -752,12 +752,22 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     };
     std::vector<Candidate> candidates;
 
+    // Item 512: an off-hand-only item is not an upgrade while a 2H weapon is wielded (the core answers
+    // EQUIP_ERR_2HANDED_EQUIPPED = 13 and the pass retried it forever).
+    auto blockedBy2H = [&](uint8 slot)
+    {
+        if (slot != EQUIPMENT_SLOT_OFFHAND)
+            return false;
+        Item* mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        return mh && mh->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
+    };
+
     bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
     {
         if (item && item->GetTemplate()->GetQuality() >= minQuality)
         {
             BotGearVerdict const verdict = Evaluate(item, bot, scoreSpec);
-            if (verdict.Usable && verdict.Upgrade)
+            if (verdict.Usable && verdict.Upgrade && !blockedBy2H(verdict.BestSlot))
                 candidates.push_back({ item, verdict.BestSlot, verdict.Score });
         }
 
@@ -777,7 +787,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 
         // Re-check: a previous swap may have changed what is in the slot.
         BotGearVerdict const verdict = Evaluate(candidate.Item, bot, scoreSpec);
-        if (!verdict.Usable || !verdict.Upgrade)
+        if (!verdict.Usable || !verdict.Upgrade || blockedBy2H(candidate.Slot))
             continue;
 
         float const replacedScore = verdict.EquippedScore;

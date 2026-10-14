@@ -22,6 +22,7 @@
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
+#include "BotFightMgr.h"
 #include "BotGearMgr.h"
 #include "BotTravelMgr.h"
 #include "BotQuestMgr.h"
@@ -378,6 +379,9 @@ void BotAI::UpdateAI(uint32 diff)
     // upgrades (the throttled scan is the catch-all after login, level-up and
     // a loot).
     sBotGearMgr->UpdateBot(me, diff);
+
+    // Item 512: fight recording (a bool read when idle).
+    sBotFightMgr->Tick(me);
 
     // Selling what the advisor does not wear (roadmap item 43). Without this the
     // bags silt up with duplicate and never-worn gear until a quest item no longer
