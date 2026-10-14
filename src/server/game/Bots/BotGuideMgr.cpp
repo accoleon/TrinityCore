@@ -1086,7 +1086,7 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(std::string const& key, 
         // bot from being left without a route).
         if (!allowLethal)
         {
-            if (BotGuideDeathRecord const* death = GuideDeathRecord(current, race, botClass))
+            if (GuideDeathRecord(current, race, botClass))
             {
                 continue;
             }
