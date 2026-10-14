@@ -606,6 +606,10 @@ private:
     /// keep a bot on the map it is standing on - including through the guide
     /// chain, whose successors are not loaded yet at selection time.
     std::map<std::string, uint32> _guideMaps;
+    /// guide key -> its START map: the map_id of its first located step (lowest step_order whose
+    /// loc_source names a place). Reachability at selection is judged by this, not by the majority
+    /// map (a Dark Iron / Mechagnome starter guide starts on 2081 / 2268 and finishes in Stormwind).
+    std::map<std::string, uint32> _guideStartMaps;
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
     /// same one-shot pass as `_guideMaps`, so selection can honour the content's

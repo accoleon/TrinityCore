@@ -308,6 +308,20 @@ void BotGuideMgr::Load()
         TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from the steps' map_id", _guideMaps.size());
     }
 
+    // Start map per guide: the map of the first located step (item 505 follow-up 2c).
+    if (PreparedQueryResult startResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_START_MAPS)))
+    {
+        do
+        {
+            Field* f = startResult->Fetch();
+            std::string const guide = f[0].GetString();
+            if (!guide.empty() && !f[1].IsNull())
+                _guideStartMaps.emplace(guide, f[1].GetUInt32());
+        } while (startResult->NextRow());
+
+        TC_LOG_INFO("bots", "Bot guide start maps: {} guide(s) resolved from the first located step", _guideStartMaps.size());
+    }
+
     // The typed step conditions (item 505 step 2b): counted here, loaded per guide with its steps.
     // Nothing evaluates them yet (item 508).
     if (PreparedQueryResult kindResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS)))
@@ -1024,8 +1038,12 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
                 }
             }
 
+            // Reachability is judged by the guide's START map (its first located step), not the
+            // majority map: a starter guide can begin on the race's start map and finish in a capital.
+            auto const startItr = _guideStartMaps.find(candidate.Key);
             auto const mapItr = _guideMaps.find(candidate.Key);
-            uint32 const candidateMap = mapItr == _guideMaps.end() ? BotGuideRoute::MAP_UNKNOWN : mapItr->second;
+            uint32 const candidateMap = startItr != _guideStartMaps.end() ? startItr->second
+                : (mapItr == _guideMaps.end() ? BotGuideRoute::MAP_UNKNOWN : mapItr->second);
 
             // The last resort below: band-appropriate, but only where the bot can
             // get to - a guide on a map no travel mode (portal, boat, hearthstone)

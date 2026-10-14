@@ -995,6 +995,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // the majority of these, and knowing it up front lets route selection keep a
     // bot on the map it is standing on without loading every guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, map_id, COUNT(*) FROM bot_guide_step WHERE map_id IS NOT NULL GROUP BY guide, map_id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_START_MAPS, "SELECT s.guide, s.map_id FROM bot_guide_step s JOIN (SELECT guide, MIN(step_order) AS first_order FROM bot_guide_step WHERE map_id IS NOT NULL AND world_x IS NOT NULL AND world_y IS NOT NULL AND loc_source IN ('zone','manual','inherited','npc','poi') GROUP BY guide) f ON f.guide = s.guide AND f.first_order = s.step_order WHERE s.map_id IS NOT NULL ORDER BY s.guide, s.faction", CONNECTION_SYNCH);
     // Item 505 step 2b: the typed |only / |complete / |future atoms of one guide's steps
     // (`bot_guide_step_condition`). Stored on the step; nothing evaluates them yet.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS, "SELECT c.step_id, c.role, c.alt, c.kind, c.arg1, c.arg2, c.arg3, c.op, c.negate, c.raw FROM bot_guide_step_condition c JOIN bot_guide_step s ON s.id = c.step_id WHERE s.source = ? AND s.guide = ? ORDER BY c.step_id, c.role, c.alt", CONNECTION_SYNCH);
