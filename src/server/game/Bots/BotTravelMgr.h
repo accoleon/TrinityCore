@@ -314,6 +314,7 @@ public:
         bool Reverse = false;
         uint8 Kind = 0;
         bool HasSrc = false;            // false = instant travel from wherever the bot stands
+        bool HasDstZ = true;            // false = dst_z was NULL (compare in 2D)
         WorldLocation Src;
         WorldLocation Dst;
         uint8 RefType = 0;
@@ -325,11 +326,13 @@ public:
 
     bool PlannerEnabled() const;
     /// Dijkstra from the bot's position to any node on \a destMap. Fills \a hops (empty = none found).
-    bool PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds = nullptr) const;
+    bool PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds = nullptr, WorldLocation const* destPos = nullptr) const;
     /// Re-resolve a hop from its edge id (state keeps only the id and direction).
     bool GetPlanHop(uint32 edgeId, bool reverse, PlanHop& hop) const;
     /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
     /// with \a needsWalk) while the bot must still walk to the hop's source.
+    /// A hop that failed for \a bot: the edge is skipped by that bot's plans for a while.
+    void MarkPlanHopBad(Player* bot, uint32 edgeId);
     bool ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary);
 
     /// Whether the hearthstone is the way to \a mapId: the bot's homebind is on it
@@ -590,7 +593,9 @@ private:
         WorldLocation Dst;
         bool TwoWay = false;
         uint8 Faction = 0;
-        int32 GateId = -1;
+        uint32 GateId = 0;
+        bool HasGate = false;
+        bool HasDstZ = true;
         uint8 RefType = 0;
         uint32 RefId = 0;
         uint32 SpellId = 0;
@@ -605,7 +610,19 @@ private:
     bool EvalGate(Player* bot, BotTravelGateNode const& node) const;
     bool EdgeUsable(Player* bot, PlannerEdge const& edge) const;
     float EdgeSeconds(Player* bot, PlannerEdge const& edge, bool reverse, float runSpeed) const;
+    bool HasPlannerExecutor(PlannerEdge const& e) const;
+    bool _plannerOn = false;        // Bot.Travel.Planner, read once at Load (not hot-reloaded)
+    uint32 _plannerRefused = 0;     // edges loaded but not traversable (no executor yet)
+    uint32 _plannerMalformed = 0;
     std::vector<PlannerEdge> _plannerEdges;
+    /// Static adjacency: node -> edge indexes leaving it (forward, or backward for two_way); instant edges apart.
+    struct PlannerOut { uint32 Edge; bool Reverse; };
+    std::vector<std::vector<PlannerOut>> _plannerOut;
+    std::vector<uint32> _plannerInstant;
+    std::unordered_map<uint32, std::vector<uint32>> _plannerByMap;
+    struct PlanCacheEntry { uint32 ExpiresMs = 0; bool Found = false; float Total = 0.0f; std::vector<PlanHop> Hops; };
+    mutable std::map<std::tuple<uint64, uint32, int32, int32>, PlanCacheEntry> _planCache;
+    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
     std::vector<PlannerNode> _plannerNodes;
     std::unordered_map<uint32, BotTravelGateNode> _plannerGates;
 
