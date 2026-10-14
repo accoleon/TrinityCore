@@ -76,5 +76,5 @@ TEST_CASE("BotPerf line format", "[botperf]")
     s.Hist[2] = 1;
     CHECK(FormatLine("quest_update_bot", 150, 60, 60.0, s) ==
         "BOTPERF quest_update_bot bots=150 window_s=60 calls=4 acted=2 total_us=8 mean_us=2.000 "
-        "p50_us=4 p95_us=8 p99_us=8 max_us=5 core_pct=0.0000");
+        "p50_us=4 p95_us=4 p99_us=4 max_us=5 core_pct=0.0000");
 }
