@@ -14,4 +14,4 @@ INSERT INTO `npc_spellclick_spells` (`npc_entry`,`spell_id`,`cast_flags`,`user_t
 
 DELETE FROM `spell_target_position` WHERE `ID` = 288150;
 INSERT INTO `spell_target_position` (`ID`,`EffectIndex`,`MapID`,`PositionX`,`PositionY`,`PositionZ`,`Orientation`,`VerifiedBuild`) VALUES
-(288150,0,0,-8195.65,776.15,70.9,3.348,40593);
+(288150,0,0,-8195.65,776.15,72.5,3.348,40593);
