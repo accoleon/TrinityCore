@@ -28,3 +28,11 @@ Also: Bot.AutoLogin pool logs out any bot beyond the lowest-guid set; to keep a 
 - area_poi predicate unsupported; measured-hop recording for planner edges (kind 3) not written; PickTravelMode ignores estimate.Planned.
 - two_way reverse edges are searched but only kind 1/2/8 execution exists; hearth (no-src, no spell) hop unsupported.
 - Root bots.conf comment block; the doc-comment of BotTravelMgr class in the header now sits above BotTravelGateNode (cosmetic).
+
+## Follow-up run (same slice) - still NOT proven
+- Guide steps (bot_guide_step, 'Dark Iron Dwarf Starter', 9 rows): idx0 talk 144152, 1 accept 51486, 2 talk 133362, 3 turnin 51486, 4 accept 53500, 5 talk 167032, 6 objective 53500, 7 talk 143978, 8 turnin 53500. The step rows have NO world_x/world_y (NULL); targets come from NPC/quest resolution.
+- Reproduction attempts on Moleboy (guid 171, race 34, lvl 10, character_bot_route key stored with single backslashes in SQL `'Leveling Guides\\Starter Guides\\Dark Iron Dwarf Starter'`):
+  step 2 with 51486 status 1 -> turn-in loops ("requeueing unfinished quest 51486 at step 3 (turnin), rewind N"), then advances to Chromie Time -> Tiragarde Sound;
+  step 6 with 51486 rewarded + 53500 status 3 -> "retrying quest 53500 objectives" x3, "giving up on quest 53500 ... objective_no_credit", advances to next guide.
+  In neither run did UpdateRouteTravel run for a map-0 target, so there was never a "route travel estimate"/"cannot travel to map 0" line, in the slice with Planner=1 (and Planner=0 was not run). Live's bot reaches that line; the slice bot's state differs in something not identified (the slice world DB / quest 53500 objective handling). Next run: read the live bot's full log around the 'travel estimate to (-8172, 800)' line (observe live logs --grep Sjardin) to see which step/branch precedes it, and replicate that.
+- Predicates added (loader accepts; cmd 1f8d252 vocabulary): `indoors` = !IsOutdoors(); `ui_map`, `valid_dhs_map`, `achievement_criterion` = logged unsupported -> false (no accessor found quickly). Built clean, boots.

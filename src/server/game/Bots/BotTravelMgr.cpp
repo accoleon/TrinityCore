@@ -2926,7 +2926,8 @@ namespace
     {
         static std::unordered_set<std::string> const known = {
             "quest_done", "quest_active", "quest_active_or_done", "level", "class", "race", "faction",
-            "spell_known", "achievement", "has_aura", "in_phase", "chromie_time", "game_event", "area_poi" };
+            "spell_known", "achievement", "has_aura", "in_phase", "chromie_time", "game_event", "area_poi",
+            "ui_map", "indoors", "valid_dhs_map", "achievement_criterion" };
         return known.count(p) != 0;
     }
 }
@@ -3146,9 +3147,11 @@ bool BotTravelMgr::EvalGate(Player* bot, BotTravelGateNode const& n) const
     else if (p == "in_phase")               value = bot->GetPhaseShift().HasPhase(uint32(a0)) ? 1 : 0;
     else if (p == "chromie_time")           value = bot->m_activePlayerData->UiChromieTimeExpansionID;
     else if (p == "game_event")             value = sGameEventMgr->IsActiveEvent(uint16(a0)) ? 1 : 0;
+    else if (p == "indoors")                value = bot->IsOutdoors() ? 0 : 1;
     else
     {
-        // area_poi: no core accessor for an area POI / world-state activity was found in slice 1.
+        // area_poi / ui_map / valid_dhs_map / achievement_criterion: no accessor found in the time box;
+        // (the original note) no core accessor for an area POI / world-state activity was found in slice 1.
         static std::unordered_set<std::string> warned;
         if (warned.insert(p).second)
             TC_LOG_WARN("bots", "BotTravelMgr: planner predicate '{}' is unsupported in slice 1; evaluates false", p);
