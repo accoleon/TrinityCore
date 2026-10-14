@@ -68,9 +68,46 @@ enum class BotGuideCoordFrame : uint8
     Zone        // Zygor: zone name + 0..100 percentages
 };
 
+/// Where a step's place came from (`bot_guide_step.loc_source`). Zone/Manual/Inherited/Npc/Poi
+/// carry a world coordinate the bot walks to; Stand/Unresolved/None = act where the bot stands.
+enum class BotGuideLocSource : uint8
+{
+    None = 0,
+    Zone,
+    Manual,
+    Inherited,
+    Npc,
+    Poi,
+    Stand,
+    Unresolved
+};
+
+/// One typed atom of a step's |only / |complete / |future expression
+/// (`bot_guide_step_condition`). Loaded and counted; the evaluator is item 508.
+struct BotGuideStepCondition
+{
+    enum class Role : uint8 { Only, Complete, Future };
+
+    Role StepRole = Role::Only;
+    uint32 Alt = 0;
+    std::string Kind;
+    bool HasArg1 = false, HasArg2 = false, HasArg3 = false;
+    int32 Arg1 = 0, Arg2 = 0, Arg3 = 0;
+    std::string Op;
+    bool Negate = false;
+    std::string Raw;
+};
+
 /// One row of `characters.bot_guide_step`, normalized in memory.
 struct BotGuideStep
 {
+    uint32 StepId = 0;                                  // bot_guide_step.id
+    uint32 MapId = 0;                                   // map the compiler placed the step on
+    bool HasMapId = false;
+    uint32 AreaId = 0;
+    BotGuideLocSource LocSource = BotGuideLocSource::None;
+    bool Sticky = false;                                // Zygor |sticky (loaded only)
+    std::vector<BotGuideStepCondition> Conditions;
     uint32 Order = 0;                                   // guide step_order (the "step" group)
     BotGuideAction Action = BotGuideAction::None;
     uint32 QuestId = 0;                                 // 0 = none
@@ -149,7 +186,21 @@ struct BotGuideStep
     /// holder says its own tactic line. Empty for a leveling step.
     std::string GuideText;
 
-    bool HasCoordinate() const { return CoordFrame != BotGuideCoordFrame::None; }
+    /// True only for a step the compiler located: a walkable world coordinate with a loc_source that
+    /// names a place. A 'stand' / unresolved / NULL step is acted on where the bot stands.
+    bool HasCoordinate() const
+    {
+        if (!HasWorldCoordinate)
+            return false;
+        switch (LocSource)
+        {
+            case BotGuideLocSource::Zone: case BotGuideLocSource::Manual: case BotGuideLocSource::Inherited:
+            case BotGuideLocSource::Npc: case BotGuideLocSource::Poi:
+                return true;
+            default:
+                return false;
+        }
+    }
 };
 
 /// One waypoint of the *instance route* layer (roadmap item 49): a row of
@@ -384,9 +435,8 @@ public:
     /// caller then behaves exactly as before the guard existed.
     static uint16 ResolveTargetLevelFor(Player* bot, uint32 creatureEntry);
 
-    /// Resolve a guide coordinate to a world position on the bot's current map.
-    /// Zygor stores zone names + 0..100 percentages; the height is sampled from
-    /// the terrain. Returns false when the coordinate cannot be resolved.
+    /// Resolve a step's compiled world coordinate (world_x/world_y) on the bot's current map;
+    /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
     bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
 
     /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
@@ -446,13 +496,6 @@ public:
     /// of 187 it needs is already behind its cursor).
     static uint8 FactionOf(Player const* bot);
 
-    /// Resolve a step's zone coordinate to world XY **without** a map context, so
-    /// a guide whose content is on another map than the bot's can be located (the
-    /// controller's own `ResolveCoordinate` samples the terrain height on the
-    /// bot's map, which is the wrong map while the bot is still travelling to the
-    /// route). The Z is 0 - nothing that needs it is on this path.
-    bool ResolveRouteCoordinate(BotGuideStep const& step, float& x, float& y) const;
-
     /// Look a guide up by its key, loading it from `bot_guide_step` on demand.
     /// Used to resolve a persisted route cursor (`character_bot_route`) back to
     /// the route it names. Returns nullptr when no guide with that key exists,
@@ -488,8 +531,6 @@ public:
 private:
     BotGuideMgr() = default;
     ~BotGuideMgr() = default;
-
-    uint32 FindAreaIdByName(std::string const& zone) const;
 
     /// First guide along \a key's `next` chain whose content is on \a mapId, is
     /// open to a \a botLevel bot, and (unless \a allowLethal) has not killed bots
@@ -528,10 +569,6 @@ private:
     /// \a botClass (a record's `0` matches any), or nullptr when the guide has
     /// killed no bot of that kind.
     BotGuideDeathRecord const* GuideDeathRecord(std::string const& key, uint8 race, uint8 botClass) const;
-
-    /// Map id the zone's world coordinates are on (from the UiMapAssignment
-    /// rows, the same store ResolveCoordinate goes through). 0 = unknown.
-    uint32 FindZoneMapId(std::string const& zone) const;
 
     /// Fill \a route with the rows of `bot_guide_step` for its source/key that
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).

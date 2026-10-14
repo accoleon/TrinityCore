@@ -31,9 +31,22 @@
 #include "World.h"
 #include <cmath>
 #include <cstdlib>
+#include <unordered_map>
 
 namespace
 {
+BotGuideLocSource ParseLocSource(std::string const& s)
+{
+    if (s == "zone")       return BotGuideLocSource::Zone;
+    if (s == "manual")     return BotGuideLocSource::Manual;
+    if (s == "inherited")  return BotGuideLocSource::Inherited;
+    if (s == "npc")        return BotGuideLocSource::Npc;
+    if (s == "poi")        return BotGuideLocSource::Poi;
+    if (s == "stand")      return BotGuideLocSource::Stand;
+    if (s == "unresolved") return BotGuideLocSource::Unresolved;
+    return BotGuideLocSource::None;
+}
+
 BotGuideAction ParseAction(std::string const& action)
 {
     if (action == "goto")      return BotGuideAction::Goto;
@@ -257,22 +270,16 @@ void BotGuideMgr::Load()
     CharacterDatabasePreparedStatement* mapsStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAPS);
     if (PreparedQueryResult mapsResult = CharacterDatabase.Query(mapsStmt))
     {
-        std::map<std::string, uint32> zoneMaps;                            // zone name -> map id
         std::map<std::string, std::map<uint32, uint32>> guides;            // guide -> map -> step count
         do
         {
             Field* f = mapsResult->Fetch();
             std::string const guide = f[0].GetString();
-            std::string const zone = f[1].GetString();
 
-            if (guide.empty() || zone.empty())
+            if (guide.empty() || f[1].IsNull())
                 continue;
 
-            auto zoneItr = zoneMaps.find(zone);
-            if (zoneItr == zoneMaps.end())
-                zoneItr = zoneMaps.emplace(zone, FindZoneMapId(zone)).first;
-            if (zoneItr->second != BotGuideRoute::MAP_UNKNOWN)
-                guides[guide][zoneItr->second] += uint32(f[2].GetUInt64());
+            guides[guide][f[1].GetUInt32()] += uint32(f[2].GetUInt64());
         } while (mapsResult->NextRow());
 
         // Majority map per guide: a canonical guide carries a few capital-city
@@ -298,8 +305,25 @@ void BotGuideMgr::Load()
                 _guideMaps[guide] = best;
         }
 
-        TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from {} zone(s)", _guideMaps.size(), zoneMaps.size());
+        TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from the steps' map_id", _guideMaps.size());
     }
+
+    // The typed step conditions (item 505 step 2b): counted here, loaded per guide with its steps.
+    // Nothing evaluates them yet (item 508).
+    if (PreparedQueryResult kindResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS)))
+    {
+        uint64 total = 0;
+        uint32 kinds = 0;
+        do
+        {
+            ++kinds;
+            total += (*kindResult)[1].GetUInt64();
+        } while (kindResult->NextRow());
+
+        TC_LOG_INFO("bots", "Bot guide: loaded {} step conditions ({} kinds)", total, kinds);
+    }
+    else
+        TC_LOG_INFO("bots", "Bot guide: loaded 0 step conditions (0 kinds)");
 
     // What level each guide's content is for, from the client's `ContentTuning`
     // band of its quests / kill targets. The tuning *ids* are in the compiled
@@ -616,6 +640,15 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.OutcomeId       = f[20].IsNull() ? 0u : f[20].GetUInt32();
             step.GuideText       = f[21].IsNull() ? std::string() : f[21].GetString();
             step.InVehicle       = !f[22].IsNull() && f[22].GetUInt8() != 0;
+            step.StepId          = f[23].GetUInt32();
+            if (!f[24].IsNull())
+            {
+                step.HasMapId = true;
+                step.MapId = f[24].GetUInt32();
+            }
+            step.AreaId          = f[25].IsNull() ? 0u : f[25].GetUInt32();
+            step.LocSource       = ParseLocSource(f[26].IsNull() ? std::string() : f[26].GetString());
+            step.Sticky          = !f[27].IsNull() && f[27].GetUInt8() != 0;
 
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect
@@ -641,6 +674,41 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
 
+        // The typed |only / |complete / |future atoms of these steps; stored, not evaluated.
+        {
+            CharacterDatabasePreparedStatement* condStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS);
+            condStmt->setString(0, route.Source);
+            condStmt->setString(1, route.Key);
+            if (PreparedQueryResult condResult = CharacterDatabase.Query(condStmt))
+            {
+                std::unordered_map<uint32, size_t> stepIndex;
+                for (size_t i = 0; i < route.Steps.size(); ++i)
+                    stepIndex.emplace(route.Steps[i].StepId, i);
+
+                do
+                {
+                    Field* cf = condResult->Fetch();
+                    auto itr = stepIndex.find(cf[0].GetUInt32());
+                    if (itr == stepIndex.end())
+                        continue;       // the other faction's copy of the step
+
+                    BotGuideStepCondition cond;
+                    std::string const role = cf[1].GetString();
+                    cond.StepRole = role == "complete" ? BotGuideStepCondition::Role::Complete
+                        : role == "future" ? BotGuideStepCondition::Role::Future : BotGuideStepCondition::Role::Only;
+                    cond.Alt = cf[2].GetUInt32();
+                    cond.Kind = cf[3].GetString();
+                    if (!cf[4].IsNull()) { cond.HasArg1 = true; cond.Arg1 = cf[4].GetInt32(); }
+                    if (!cf[5].IsNull()) { cond.HasArg2 = true; cond.Arg2 = cf[5].GetInt32(); }
+                    if (!cf[6].IsNull()) { cond.HasArg3 = true; cond.Arg3 = cf[6].GetInt32(); }
+                    cond.Op = cf[7].IsNull() ? std::string() : cf[7].GetString();
+                    cond.Negate = cf[8].GetUInt8() != 0;
+                    cond.Raw = cf[9].IsNull() ? std::string() : cf[9].GetString();
+                    route.Steps[itr->second].Conditions.push_back(std::move(cond));
+                } while (condResult->NextRow());
+            }
+        }
+
         // The guide's own content band: the earliest and latest level its steps'
         // content is tuned for. Selection reads this (or the pre-built index with
         // the same numbers) to keep a guide whose content starts above the bot
@@ -661,24 +729,13 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             route.ContentMaxLevel = std::max(route.ContentMaxLevel, step.ContentMaxLevel);
         }
 
-        // The guide's map: the most frequent map among the steps' zone
-        // coordinates. A canonical guide carries a few capital-city legs
-        // (Stormwind / Orgrimmar) among hundreds of zone steps, so the majority
-        // is what identifies the continent. The zone -> map lookup is cached per
-        // distinct zone name, since a guide uses one or two.
-        std::map<std::string, uint32> zoneMaps;
+        // The guide's map: the most frequent map_id among the steps. A canonical guide
+        // carries a few capital-city legs (Stormwind / Orgrimmar) among hundreds of zone
+        // steps, so the majority is what identifies the continent.
         std::map<uint32, uint32> mapCounts;
         for (BotGuideStep const& step : route.Steps)
-        {
-            if (step.CoordFrame != BotGuideCoordFrame::Zone || step.ZoneName.empty())
-                continue;
-
-            auto itr = zoneMaps.find(step.ZoneName);
-            if (itr == zoneMaps.end())
-                itr = zoneMaps.emplace(step.ZoneName, FindZoneMapId(step.ZoneName)).first;
-            if (itr->second != BotGuideRoute::MAP_UNKNOWN)
-                ++mapCounts[itr->second];
-        }
+            if (step.HasMapId)
+                ++mapCounts[step.MapId];
 
         uint32 bestCount = 0;
         for (auto const& [mapId, count] : mapCounts)
@@ -739,36 +796,6 @@ BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey,
         return nullptr;
 
     return LoadRoute("zygor", itr->second, faction);
-}
-
-bool BotGuideMgr::ResolveRouteCoordinate(BotGuideStep const& step, float& x, float& y) const
-{
-    if (step.CoordFrame != BotGuideCoordFrame::Zone)
-        return false;
-
-    uint32 areaId = FindAreaIdByName(step.ZoneName);
-    if (!areaId)
-        return false;
-
-    // Zone2MapCoordinates expects 0..1 percentages and mutates its args.
-    float zoneX = step.X / 100.0f;
-    float zoneY = step.Y / 100.0f;
-    if (!sDB2Manager.Zone2MapCoordinates(areaId, zoneX, zoneY))
-    {
-        // Zygor zone names can be subzones; retry against the parent zone.
-        AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
-        if (!area || !area->ParentAreaID)
-            return false;
-
-        zoneX = step.X / 100.0f;
-        zoneY = step.Y / 100.0f;
-        if (!sDB2Manager.Zone2MapCoordinates(area->ParentAreaID, zoneX, zoneY))
-            return false;
-    }
-
-    x = zoneX;
-    y = zoneY;
-    return true;
 }
 
 BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey)
@@ -1194,71 +1221,13 @@ BotGuideDeathRecord const* BotGuideMgr::GuideDeathRecord(std::string const& key,
     return nullptr;
 }
 
-uint32 BotGuideMgr::FindAreaIdByName(std::string const& zone) const
-{
-    if (zone.empty())
-        return 0;
-
-    for (AreaTableEntry const* area : sAreaTableStore)
-    {
-        if (!area)
-            continue;
-        if (area->ZoneName && *area->ZoneName && StringEqualI(area->ZoneName, zone))
-            return area->ID;
-        char const* name = area->AreaName[LOCALE_enUS];
-        if (name && *name && StringEqualI(name, zone))
-            return area->ID;
-    }
-    return 0;
-}
-
-uint32 BotGuideMgr::FindZoneMapId(std::string const& zone) const
-{
-    uint32 const areaId = FindAreaIdByName(zone);
-    if (!areaId)
-        return BotGuideRoute::MAP_UNKNOWN;
-
-    AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
-    if (!area)
-        return BotGuideRoute::MAP_UNKNOWN;
-
-    // `AreaTable.ContinentID` *is* the map: `DB2Manager::Zone2MapCoordinates`
-    // selects the area's `UiMapAssignment` row by exactly this field (`assignment
-    // .MapID != areaEntry->ContinentID` is skipped), so a zone whose coordinates
-    // resolve has a real map - **including 0, the Eastern Kingdoms**. The probe is
-    // the same call the coordinate path makes, with a dummy percentage: when the
-    // zone's own row selects nothing (a subzone whose row carries no continent),
-    // the parent's continent is the map, exactly as `ResolveRouteCoordinate`'s own
-    // parent retry finds the coordinates there.
-    float probeX = 0.5f;
-    float probeY = 0.5f;
-    if (sDB2Manager.Zone2MapCoordinates(areaId, probeX, probeY))
-        return uint32(area->ContinentID);
-
-    if (AreaTableEntry const* parent = sAreaTableStore.LookupEntry(area->ParentAreaID))
-    {
-        float parentX = 0.5f;
-        float parentY = 0.5f;
-        if (sDB2Manager.Zone2MapCoordinates(area->ParentAreaID, parentX, parentY))
-            return uint32(parent->ContinentID);
-    }
-
-    // Neither the zone nor its parent has an assignment: the zone's own continent
-    // is still a real answer (it is what the zone row carries).
-    return uint32(area->ContinentID);
-}
-
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
 {
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
         return false;
 
-    if (!ResolveRouteCoordinate(step, x, y))
-    {
-        if (step.CoordFrame == BotGuideCoordFrame::Zone)
-            TC_LOG_DEBUG("bots", "Bot guide: zone '{}' has no world coordinates", step.ZoneName);
-        return false;
-    }
+    x = step.WorldX;
+    y = step.WorldY;
 
     float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
     if (!std::isfinite(ground) || ground < -10000.0f)
