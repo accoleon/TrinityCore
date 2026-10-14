@@ -1,0 +1,10 @@
+button left press
+button right press
+sleep 5
+button right release
+button left release
+type .gps
+key Return
+key Escape
+sleep 1
+shot r8-walk2
