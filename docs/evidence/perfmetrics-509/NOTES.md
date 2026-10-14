@@ -63,3 +63,29 @@ exercised in 3 minutes (the bots were at level 2 starter quests); their instrume
   only; the timers themselves never lock. No contention measurement was taken.
 - Compile warnings: the forced rebuild printed no `warning:` line from the touched files.
 - window_s in the line is the configured window; core_pct uses the measured elapsed seconds.
+
+## Round 2 (review fixes)
+1. `ReloadConfig` reads both keys with `quiet=true` (optional keys): no `Missing name` every 5 s.
+2. `PercentileUpperUs` ranks against the sum of the taken histogram buckets, not `Calls`; empty histogram -> 0.
+3. Nearest rank: `target = max(1, ceil(p*N - 1e-9))`, N = histogram total.
+4. Reported value = bucket upper bound capped at `max_us`; the saturated bucket 20 reports `max_us`
+   itself (it has no upper bound), so a 3 s stall prints 3000000.
+
+Hand-computed expectations (b(i) = [2^i, 2^(i+1)) us, upper 2^(i+1)):
+- 99 x 3 us + 1 x 100 us: b1=99, b6=1, N=100, max=100. p50 rank 50 -> b1 -> 4; p99 rank 99 -> b1 -> 4;
+  p100 rank 100 -> b6, min(128,100) = 100.
+- Calls=1, empty histogram: N=0 -> 0 for every percentile.
+- 26000 us: log2 -> 14, b14 upper 32768, min(32768, 26000) = 26000.
+- 3 s = 3000000 us >= 2^20 -> b20 saturated -> max_us = 3000000.
+- 3 us + 100 us: N=2; p50 rank ceil(1.0)=1 -> b1 -> 4; p99 rank ceil(1.98)=2 -> b6, min(128,100) = 100.
+- Format case b1=3, b2=1, max 5 us: p50 rank 2 -> 4; p95 rank ceil(3.8)=4 -> b2, min(8,5)=5; p99 -> 5.
+
+Tests: Catch2 is not vendored (a CMake-fetched package, none on the host), so the `tests` target cannot be built here.
+`standalone/check.cpp` (plain asserts) mirrors every case in `tests/game/BotPerf.cpp` and compiles the real
+`BotPerf.h`/`BotPerf.cpp` against stub headers (`standalone/stubs`); `sh docs/evidence/perfmetrics-509/standalone/run.sh`
+-> `standalone/output.txt`: `ALL PASSED (0 failure(s))`. It also caught a real compile error (`std::min` type mismatch) before the slice build.
+The Catch2 file itself is still not compiled.
+
+Runs: keys removed from the slice bots.conf, 150 s: `Missing name.*Bot.Perf` count 0, BOTPERF 0, `.bots perf` ->
+`Bot.Perf.Enable is 0`. ON (window 10 s, 18 windows): 56 BOTPERF lines, 0 with a percentile > max_us
+(`botperf-round2-all.txt`, last window `botperf-round2-lastwindow.txt`). The sync_db_kill_credit site did not fire this run.
