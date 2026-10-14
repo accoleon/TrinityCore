@@ -16,6 +16,7 @@
  */
 
 #include "Unit.h"
+#include "BotFightMgr.h"
 #include "AbstractFollower.h"
 #include "Battlefield.h"
 #include "BattlefieldMgr.h"
@@ -11474,6 +11475,8 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
     // never what killed it. This is the one funnel every death goes through.
     if (Player* botVictim = victim->ToPlayer())
         if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
+        {
+            sBotFightMgr->OnDeath(botVictim); // item 512
             TC_LOG_INFO("bots", "Bot '{}' DIED: killer {} (entry {}, level {}, level for victim {}, max hp {}), bot max hp {}, map {} at ({:.1f}, {:.1f}, {:.1f}){}",
                 botVictim->GetName(),
                 attacker && attacker != victim ? std::string("'") + attacker->GetName() + "'" : std::string("<environmental/self>"),
@@ -11484,6 +11487,7 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
                 botVictim->GetMaxHealth(),
                 botVictim->GetMapId(), botVictim->GetPositionX(), botVictim->GetPositionY(), botVictim->GetPositionZ(),
                 botVictim->GetMap() && botVictim->GetMap()->IsDungeon() ? " (instance)" : "");
+        }
 
     // find player: owner of controlled `this` or `this` itself maybe
     Player* player = nullptr;

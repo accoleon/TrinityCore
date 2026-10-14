@@ -17,6 +17,7 @@
 
 #include "GameTime.h"
 #include "BotQuestMgr.h"
+#include "BotFightMgr.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -10818,6 +10819,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
 
     state.RetreatActive = true;
+    sBotFightMgr->OnRetreat(bot); // item 512
     state.RetreatStartMs = now;
     state.RetreatMoveMs = 0;        // re-aim on the next tick
     state.RetreatLogMs = 0;
