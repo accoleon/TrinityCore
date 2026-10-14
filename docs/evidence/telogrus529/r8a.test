@@ -1,0 +1,10 @@
+sleep 3
+type .gm off
+key Return
+key Escape
+sleep 1
+type .revive
+key Return
+key Escape
+sleep 1
+shot r8a
