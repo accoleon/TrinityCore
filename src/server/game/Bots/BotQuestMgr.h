@@ -564,6 +564,8 @@ private:
         // Trips to a cross-map route that ended without landing the bot: after
         // MAX_ROUTE_TRAVEL_ATTEMPTS the guide is abandoned for one on the bot's map.
         uint32 RouteTravelFailures = 0;
+        // Guides whose trip was refused this session (item 503): excluded from every later selection.
+        std::vector<std::string> RefusedRoutes;
         // The step a mount has already been attempted for (the same once-per-step
         // throttle as the hearthstone: a mount refused indoors must not be retried
         // every action tick).
