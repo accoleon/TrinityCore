@@ -1,0 +1,5 @@
+shot s7-arrival
+type .gps
+key Return
+sleep 2
+shot s7-gps
