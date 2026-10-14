@@ -83,6 +83,11 @@ enum Data
     EVT_NHRGHESH        = 60002,
     EVT_FORGE           = 60173,
     EVT_DURZAAN         = 59982,
+    EVT_SPEAK           = 60172,    // step 0 criteria 37328
+    EVT_WALK            = 59980,    // step 1 criteria 37282
+    EVT_PORTAL_1        = 60584,    // step 2 criteria 38503
+    EVT_PORTAL_2        = 60587,    // step 4 criteria 38971
+    EVT_PORTAL_3        = 60588,    // step 7 criteria 38972
 
     FACTION_HOSTILE     = 14,
     FACTION_ALLERIA_FIGHT = 1733,   // friendly-to-player faction of the questgiver Alleria 126321 (engages hostiles)
@@ -171,22 +176,6 @@ public:
 
         InstanceScenario* GetScenario() const { return instance->ToInstanceMap()->GetInstanceScenario(); }
 
-        void Complete(uint32 stepIndex)
-        {
-            InstanceScenario* scenario = GetScenario();
-            if (!scenario)
-                return;
-            ScenarioStepEntry const* step = scenario->GetStep();
-            if (!step || step->OrderIndex != stepIndex)
-            {
-                TC_LOG_ERROR("scripts.telogrus", "Complete({}) but current step is {}", stepIndex, step ? int32(step->OrderIndex) : -1);
-                return;
-            }
-            scenario->SetStepState(step, SCENARIO_STEP_DONE);
-            scenario->CompleteStep(step);
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: scenario step {} (id {}) completed", stepIndex, step->ID);
-        }
-
         // Criteria-driven step: the real server path (CriteriaHandler -> Scenario::CompletedCriteriaTree) should already have advanced the step after Feed();
         // if it did not, that is logged as an error (the run-4/5 force-complete fallback was removed in run 7).
         void CompleteFed(uint32 stepIndex)
@@ -229,7 +218,8 @@ public:
             {
                 // Gossip 'What is this place?': stage 1 completes at once, the meeting conversation starts and the escort walks.
                 _sceneStarted = true;
-                Complete(STEP_SPEAK);
+                Feed(EVT_SPEAK, 1);
+                CompleteFed(STEP_SPEAK);
                 Convo(CONVO_MEETING);
                 _walkIndex = 0;
                 _walking = true;
@@ -432,7 +422,8 @@ public:
                 return;
             if (GameObject* cube = instance->GetGameObject(_cube))
                 cube->DespawnOrUnsummon();   // TODO void-wave visual from the cube (spell visual not identified yet)
-            Complete(STEP_WALK);
+            Feed(EVT_WALK, 1);
+            CompleteFed(STEP_WALK);
             _stage = STEP_PORTAL_1;
 
             // Stage 3 (3490 'Revelations'): the portal is already open, 3 Netherguard hostiles between the player and it.
@@ -476,7 +467,8 @@ public:
             if (_stage == STEP_PORTAL_1)
             {
                 go->DespawnOrUnsummon();
-                Complete(STEP_PORTAL_1);
+                Feed(EVT_PORTAL_1, 1);
+                CompleteFed(STEP_PORTAL_1);
                 _stage = STEP_REPEL;
                 _kills = 0;
                 Teleport(player, Portal1Dest);
@@ -487,7 +479,8 @@ public:
             else if (_stage == STEP_PORTAL_2)
             {
                 go->DespawnOrUnsummon();
-                Complete(STEP_PORTAL_2);
+                Feed(EVT_PORTAL_2, 1);
+                CompleteFed(STEP_PORTAL_2);
                 _stage = STEP_CLOSE_RIFT;
                 _kills = 0;
                 _alive = 0;
@@ -498,7 +491,8 @@ public:
             else if (_stage == STEP_PORTAL_3)
             {
                 go->DespawnOrUnsummon();
-                Complete(STEP_PORTAL_3);
+                Feed(EVT_PORTAL_3, 1);
+                CompleteFed(STEP_PORTAL_3);
                 _stage = STEP_FORGES;
                 _forges = 0;
                 Teleport(player, Portal3Dest);
@@ -510,14 +504,28 @@ public:
 
         void StartBoss()
         {
-            if (Creature* d = instance->GetCreature(_durzaan))
+            Creature* d = instance->GetCreature(_durzaan);
+            if (!d || !d->IsAlive())
             {
-                d->NearTeleportTo(DurzaanPos.x, DurzaanPos.y, GroundZ(DurzaanPos.x, DurzaanPos.y) + 0.5f, 3.9f);
-                d->SetFaction(FACTION_HOSTILE);
-                if (Player* p = AnyPlayer())
-                    d->AI()->AttackStart(p);
+                // he was lost on the way (evade/despawn): summon a fresh one at the forge
+                d = SummonNpc(NPC_DURZAAN, DurzaanPos.x, DurzaanPos.y, 3.9f);
+                if (d)
+                    _durzaan = d->GetGUID();
             }
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 10: Nether-Prince Durzaan hostile at the forge");
+            if (!d)
+            {
+                TC_LOG_ERROR("scripts.telogrus", "instance_telogrus_rift: stage 10: no Durzaan to fight");
+                return;
+            }
+            d->NearTeleportTo(DurzaanPos.x, DurzaanPos.y, GroundZ(DurzaanPos.x, DurzaanPos.y) + 0.5f, 3.9f);
+            d->SetFaction(FACTION_HOSTILE);
+            d->SetImmuneToAll(false);
+            d->RemoveUnitFlag(UnitFlags(UNIT_FLAG_NON_ATTACKABLE | UNIT_FLAG_UNINTERACTIBLE | UNIT_FLAG_IMMUNE_TO_PC | UNIT_FLAG_IMMUNE_TO_NPC));
+            d->SetReactState(REACT_AGGRESSIVE);
+            if (Player* p = AnyPlayer())
+                d->AI()->AttackStart(p);
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 10: Nether-Prince Durzaan hostile at the forge (hp {} level {} flags {})",
+                d->GetMaxHealth(), d->GetLevel(), d->HasUnitFlag(UNIT_FLAG_IMMUNE_TO_PC));
         }
 
         // Durzaan dead: the criteria complete the scenario; ending conversation, the exit rift and the quest objective.

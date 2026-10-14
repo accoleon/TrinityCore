@@ -1,0 +1,45 @@
+sleep 3
+type .gm off
+key Return
+key Escape
+sleep 1
+type .revive
+key Return
+key Escape
+sleep 1
+type .character level 60
+key Return
+key Escape
+sleep 1
+type .quest remove 48962
+key Return
+key Escape
+sleep 1
+type .quest remove 49787
+key Return
+key Escape
+sleep 1
+type .quest add 49787
+key Return
+key Escape
+sleep 1
+type .go xyz 7517.83 -6384.0 14 530 0
+key Return
+key Escape
+sleep 6
+shot r8-g1
+type .go xyz 7046.62 -6827.0 45.5 530 0
+key Return
+key Escape
+sleep 6
+shot r8-g2
+type .go xyz 7830.17 -7910.5 171 530 0
+key Return
+key Escape
+sleep 6
+shot r8-g3
+type .go xyz 7860.08 -7910.8 292.5 530 0
+key Return
+key Escape
+sleep 10
+shot r8-g4

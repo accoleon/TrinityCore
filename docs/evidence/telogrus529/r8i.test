@@ -1,0 +1,33 @@
+type .revive
+key Return
+key Escape
+sleep 1
+type .quest remove 49787
+key Return
+key Escape
+sleep 1
+type .quest add 49787
+key Return
+key Escape
+sleep 1
+type .quest complete 49787
+key Return
+key Escape
+sleep 1
+type .quest reward 49787
+key Return
+key Escape
+sleep 1
+type .quest add 48962
+key Return
+key Escape
+sleep 1
+type .modify hp 300000
+key Return
+key Escape
+sleep 1
+type .go xyz 7829.5 -7910.8 309 530 0
+key Return
+key Escape
+sleep 8
+shot r8-rift
