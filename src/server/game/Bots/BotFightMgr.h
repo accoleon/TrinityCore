@@ -14,6 +14,7 @@
 #include "ObjectGuid.h"
 #include <atomic>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -25,16 +26,19 @@ class Unit;
 class TC_GAME_API BotFightMgr
 {
 public:
+    struct Fight;
     static BotFightMgr* instance();
 
     /// Per bot tick: diff the attacker set; start / join / leave / end. A single bool read when idle.
-    void Tick(Player* bot);
+    void Tick(Player* bot, std::unique_ptr<Fight>& slot);
     /// Called from the bot-death funnel (Unit::Kill): writes a `death` event and closes the fight.
     void OnDeath(Player* bot);
+    /// Throttled (10 s) ReloadConfig, called from the world thread's BotMgr::Update.
+    void MaybeReloadConfig();
     /// Called when RetreatFromFight starts a retreat.
     void OnRetreat(Player* bot);
 
-private:
+public:
     struct Combatant
     {
         uint32 Entry = 0;
@@ -74,15 +78,19 @@ private:
         std::vector<Event> Events;
     };
 
+    /// Re-read the Bot.Daring.* keys (load + periodic refresh from BotMgr; Tick never reads config).
+    void ReloadConfig();
+
+private:
     void Snapshot(Player* bot, Fight& f, Event& e, uint32 now) const;
     void AddEvent(Player* bot, Fight& f, uint8 kind, uint32 now, ObjectGuid const* who, Unit* unit, uint8 left);
     Combatant Describe(Player* bot, Unit* unit) const;
     float Pressure(Fight const& f) const;
-    void Finish(Player* bot, Fight& f, bool died, uint32 now);
+    void Finish(Player* bot, std::unique_ptr<Fight>& slot, bool died, uint32 now);
 
-    std::mutex _lock;
-    std::unordered_map<ObjectGuid, Fight> _fights;
-    std::atomic<uint32> _active{0};
+    std::atomic<bool> _record{true};
+    std::atomic<float> _gapStep{0.15f}, _eliteMult{2.5f}, _rareMult{1.5f}, _greyWeight{0.25f};
+    std::atomic<uint32> _nextReloadMs{0};
     std::atomic<uint64> _seq{0};
 };
 
