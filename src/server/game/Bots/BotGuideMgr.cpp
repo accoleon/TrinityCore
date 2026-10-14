@@ -947,8 +947,6 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
                 if (!refusals.FirstSide)
                     refusals.FirstSide = &candidate;
 
-                TC_LOG_DEBUG("bots", "Bot guide candidate '{}' skipped for a level-{} bot: it is a side guide",
-                    candidate.Key, level);
                 continue;
             }
 
@@ -970,8 +968,6 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
                     refusals.FirstContentAboveMin = contentMin;
                 }
 
-                TC_LOG_DEBUG("bots", "Bot guide candidate '{}' skipped for a level-{} bot: its content starts at level {}",
-                    candidate.Key, level, contentMin);
                 continue;
             }
 
@@ -993,8 +989,6 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
                         refusals.FirstLethalRecord = death;
                     }
 
-                    TC_LOG_DEBUG("bots", "Bot guide candidate '{}' skipped for a race {} class {} bot: the ledger records {} quest(s) / {} death(s) in it",
-                        candidate.Key, uint32(race), uint32(botClass), death->Quests, death->Hits);
                     continue;
                 }
             }
@@ -1094,8 +1088,6 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(std::string const& key, 
         {
             if (BotGuideDeathRecord const* death = GuideDeathRecord(current, race, botClass))
             {
-                TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a race {} class {} bot ({} quest(s) / {} death(s) recorded in it)",
-                    current, uint32(race), uint32(botClass), death->Quests, death->Hits);
                 continue;
             }
         }
@@ -1116,15 +1108,11 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(std::string const& key, 
         std::string why;
         if (!GuideFitsBot(route->Key, botClass, botLevel, &why))
         {
-            TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a level {} class {} bot: {}",
-                current, uint32(botLevel), uint32(botClass), why);
             continue;
         }
 
         if (!route->ContentFitsLevel(botLevel))
         {
-            TC_LOG_DEBUG("bots", "Bot guide chain: '{}' skipped for a level-{} bot (content starts at level {})",
-                current, botLevel, route->ContentMinLevel);
             continue;
         }
 

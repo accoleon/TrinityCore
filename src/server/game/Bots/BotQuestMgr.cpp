@@ -3557,9 +3557,11 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
 
     if (!route)
     {
-        route = state.FinishedRoutes.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &state.FinishedRoutes);
+        std::vector<std::string> excluded = state.FinishedRoutes;
+        excluded.insert(excluded.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
+        route = excluded.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &excluded);
         if (!route && !state.FinishedRoutes.empty())
-            route = sBotGuideMgr->SelectRoute(bot);   // everything fitting is finished: better a repeat than idling
+            route = state.RefusedRoutes.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &state.RefusedRoutes);   // everything fitting is finished: better a repeat than idling
     }
 
     if (!route)
@@ -4072,7 +4074,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), state.Route->Key) == state.FinishedRoutes.end())
                 state.FinishedRoutes.push_back(state.Route->Key);
 
-            if (BotGuideRoute const* replacement = sBotGuideMgr->SelectRoute(bot, &state.FinishedRoutes))
+            std::vector<std::string> excludedNext = state.FinishedRoutes;
+            excludedNext.insert(excludedNext.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
+            if (BotGuideRoute const* replacement = sBotGuideMgr->SelectRoute(bot, &excludedNext))
             {
                 ++state.RouteTransitions;
                 std::string const leftKey = state.Route->Key;
@@ -6236,7 +6240,15 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         state.TravelEstimateStep = UINT32_MAX;
         state.TravelEstimateKey.clear();
 
-        if (BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot))
+        // The refused guide is excluded for the session (item 503), and a
+        // reselection that lands on the same key parks instead of looping.
+        if (std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), state.Route->Key) == state.RefusedRoutes.end())
+            state.RefusedRoutes.push_back(state.Route->Key);
+
+        BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot, &state.RefusedRoutes);
+        if (onMap && onMap->Key == state.Route->Key)
+            onMap = nullptr;
+        if (onMap)
         {
             TouchRouteHist(bot, state, now);
             WriteRouteExit(bot->GetGUID(), state, "travel_reselect", onMap->Key);

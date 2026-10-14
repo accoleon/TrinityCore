@@ -2200,7 +2200,9 @@ bool BotTravelMgr::CanTravelTo(Player* bot, uint32 mapId) const
     if (PortalEnabled())
         if (auto itr = _portalsBySourceMap.find(bot->GetMapId()); itr != _portalsBySourceMap.end())
             for (PortalEdge const* edge : itr->second)
-                if (edge->Dest.GetMapId() == mapId)
+                if (edge->Dest.GetMapId() == mapId
+                    && Dist2D(edge->Source.GetPositionX(), edge->Source.GetPositionY(),
+                        bot->GetPositionX(), bot->GetPositionY()) <= PORTAL_SOURCE_MAX_WALK_YD)   // same filter as EstimateTravelTime (item 503)
                     return true;
 
     if (TransitEnabled())
