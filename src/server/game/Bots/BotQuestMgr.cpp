@@ -5851,6 +5851,8 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     if (!underWay && getMSTime() - state.TravelPlanStartedMs > holdMs)
     {
         DiagStep(bot, state, "the travel plan has been running for too long; dropping it");
+        if (mode == BotTravelMode::Planned)
+            sBotTravelMgr->MarkPlanHopBad(bot, state.PlanEdgeId);
         ClearTravelPlan(state);
         return false;
     }
@@ -6056,6 +6058,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
     BotTravelMgr::PlanHop hop;
     if (!sBotTravelMgr->GetPlanHop(state.PlanEdgeId, state.PlanReverse, hop))
     {
+        sBotTravelMgr->MarkPlanHopBad(bot, state.PlanEdgeId);
         ClearTravelPlan(state);
         return false;
     }
@@ -6067,6 +6070,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
     {
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' done: now on map {} at ({:.0f}, {:.0f}, {:.0f})",
             bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        state.RouteTravelFailures = 0;      // a finished hop is progress (the caller counts a false return)
         return FinishTravelPlan(bot, state);
     }
 
@@ -6080,6 +6084,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
 
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' did not move the bot (map {}); dropping the plan",
             bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId());
+        sBotTravelMgr->MarkPlanHopBad(bot, hop.EdgeId);
         ClearTravelPlan(state);
         return false;
     }
@@ -6090,6 +6095,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
     if (!sBotTravelMgr->ExecutePlanHop(bot, hop, needsWalk, walkTo, summary))
     {
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' failed: {}", bot->GetName(), hop.EdgeId, hop.Title, summary);
+        sBotTravelMgr->MarkPlanHopBad(bot, hop.EdgeId);
         ClearTravelPlan(state);
         return false;
     }
@@ -6457,7 +6463,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     {
         std::vector<BotTravelMgr::PlanHop> hops;
         float total = 0.0f;
-        if (sBotTravelMgr->PlanTravel(bot, tgtMap, hops, &total))
+        if (sBotTravelMgr->PlanTravel(bot, tgtMap, hops, &total, &dest))
         {
             state.TravelPlan = uint8(BotTravelMode::Planned);
             state.TravelPlanStartedMs = now;
