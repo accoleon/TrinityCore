@@ -2949,9 +2949,9 @@ namespace
             if (IsFriendlyHealTargetKind(action.Target))
                 return true;
 
-            // Item 492: `lowest_friend` is a pointer gate (a member, never an enemy), so a heal at
+            // Item 492: `lowest_friend` is a pointer gate (ParseTarget stores it on TargetExpr and leaves Target None; a member, never an enemy), so a heal at
             // it counts like `lowest_ally`.
-            if (action.Target == BotRotationDsl::TargetKind::PointerGate && action.TargetExpr
+            if (action.TargetExpr
                 && ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_LowestFriend))
                 return true;
         }
