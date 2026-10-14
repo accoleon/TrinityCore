@@ -81,7 +81,7 @@ void Scenario::CompleteStep(ScenarioStepEntry const* step)
     SetStep(newStep);
     if (IsComplete())
         CompleteScenario();
-    else
+    else if (!newStep)
         TC_LOG_ERROR("scenario", "Scenario::CompleteStep: Scenario (id: {}, step: {}) was completed, but could not determine new step, or validate scenario completion.", step->ScenarioID, step->ID);
 }
 
