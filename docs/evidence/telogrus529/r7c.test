@@ -1,0 +1,26 @@
+key Escape
+move 640 345
+sleep 1
+button right press
+button right release
+sleep 2
+click 100 256
+sleep 2
+type .go xyz 1372 2852 57 1622 4.712
+key Return
+key Escape
+sleep 8
+type .go xyz 1352 2846 57 1622
+key Return
+key Escape
+sleep 8
+type .go xyz 1334 2854 57 1622
+key Return
+key Escape
+wait-log 'stage 3 started' 1 150
+sleep 3
+type .go xyz 1382 2860.5 58 1622 0.67
+key Return
+key Escape
+sleep 2
+shot r7c-portal

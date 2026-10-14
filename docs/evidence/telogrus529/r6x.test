@@ -1,0 +1,13 @@
+key Escape
+key Escape
+key Escape
+type .go xyz 7829.5 -7910.8 309 530
+key Return
+sleep 4
+type .character level 60
+key Return
+sleep 2
+type .revive
+key Return
+sleep 1
+shot r6x-spire

@@ -1,0 +1,13 @@
+key Escape
+type .go xyz 1372.86 2890 57.5 1622 4.712
+key Return
+sleep 2
+key Escape
+move 640 360
+button left press
+button right press
+sleep 3
+button left release
+button right release
+sleep 1
+shot r6k-walk

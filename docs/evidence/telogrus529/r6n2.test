@@ -1,0 +1,8 @@
+key Escape
+type .go xyz 1334 2854 57 1622
+key Return
+wait-log 'escort reached path point 2' 1 40
+wait-log 'stage 3 started' 1 120
+sleep 5
+key Escape
+shot r6n2-stage3
