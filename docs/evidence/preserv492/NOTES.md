@@ -37,3 +37,12 @@ vs damage numbers. Needs: teleport the bot out (`.bots teleport Zenet <game_tele
 Slice conf: Bot.AutoLogin.Min/Max=0, Bot.Dungeon.QueueWithoutPlayer=1, DungeonId=12, Bot.Debug.CombatMetrics=1; `.bots login` the five bots,
 `.bots chromietime <bot> cata` each, `.bots rotation Zenet preservation`; the finder queues the party within a minute.
 Evoker Zenet (guid 152) was set to level 30 via characters.level while offline.
+
+## Review fix: runtime callers back on the direct-heal test
+The widened predicate is now `IsHealRungSpell` (load-time guard only, BotRotationMgr.cpp:~478/2946). The runtime callers
+(InFlightHealCast :528, G_HealNotNeeded :2251, party-heal loop :4159) use `IsDirectHealingSpell` again, so
+heal_not_needed(361469) is unchanged for Devastation/Augmentation.
+- Rebuilt and booted: `grep -c "has no heal rung" Bots.log` = 0.
+- Devastation Living Flame cast on an enemy: NOT shown. Kath (evoker) kept being re-specced to preservation by the LFG role
+  ("took specialization 'preservation' for its LFG role") even after `.bots spec Kath devastation`, and its Living Flame
+  rung was REFUSED SPELL_FAILED_NO_POWER (mana). Needs a Devastation-spec evoker that stays Devastation (not in a party/LFG) to prove it.
