@@ -14,3 +14,14 @@ Raw PNGs archived at stacks/evidence-archive-20261014/docs/evidence/telogrus529/
 - 20261014-113252-s10-gossip-open: Umbric gossip text 136658 + option 'What is this place?'
 - 20261014-113706-s12-stage2: tracker Stage 2 / A Walk in Shadow / 0/1 Walk with Umbric and Alleria.
 - 20261014-113717-s12-meeting-walk: chat shows conversation 143640, 143641, 143642, 143643
+
+## Run 3
+- a6b9ea9dcd5dc6773974a5bb7cf25103  20261014-114358-r3b-alleria-click.png
+- a42807c78890b2ad2fc72bb3256fb4b6  20261014-114407-r3c-accepted.png
+- 82f7d5610321ebf04cd4e6e8af03f086  20261014-115151-r3g-at-cube.png
+- f53017a91986ae83ff95a2ddbeaf542a  20261014-115815-f2-combat.png
+- 8c0b7a2b213f8445a034fb5336a62fa9  20261014-115834-f3-stage4.png
+- r3b-alleria-click: quest offer from the follower 130919 (real click); r3c-accepted: real accept -> 'High Elf Ranger says: We are ready to proceed. Stay on your guard, Chana...' (142599) + tracker
+- r3g-at-cube: 'Revelations / New Stage / Use the void portal.' (achievement panel opened by stray hotkeys; chat shows Durzaan 141052)
+- f2-combat: chat 'Alleria Windrunner yells: Look out!' (red) then Durzaan 141052, Alleria 141053, Durzaan 141057, 142672; tracker Stage 3 Revelations 0/1 Use the void portal.
+- f3-stage4: Stage 4 / The Void / 'Repel the void.' 0% bar, three hostile Netherguard nameplates

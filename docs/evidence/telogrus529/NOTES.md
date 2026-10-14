@@ -100,3 +100,37 @@ Map 1622, UiMap 972 (UiMapAssignment 44888). World (x,y) from Zygor via tools/gu
 `./stack.sh up telogrus529`, `./client.sh telogrus529 launch --no-harness`; set Chana (guid 1) via DB offline: map 530 at 7829.5,-7910.8,309, level 60, character_queststatus_rewarded 49787; client `type .quest add 48962` + `key Return`
 (`type` opens the chat box itself; an extra `key Return` before it closes it); `observe telogrus529 console 'telogrus enter Chana'`; `type .go xyz 1372.86 2895.5 57.5 1622`; right-click Umbric's body (not his unit frame); option at (100,256).
 Slice-only config lines: Logger.scripts.telogrus=3 and Logger.spells=3 in stacks/active/telogrus529/configs/worldserver.conf.
+
+---
+# Run 3
+## Rift right-click ROOT CAUSE + fix
+CMSG_SPELL_CLICK never reached the server (new DEBUG logger `spells.click` in WorldSession::HandleSpellClick / Unit::HandleSpellClick showed nothing for Chana): creature_template 130877 had npcflag 0 and
+`ObjectMgr::LoadNPCSpellClickSpells` only REMOVES UNIT_NPC_FLAG_SPELLCLICK (16777216) when there is no spellclick row, it never adds it, so the client did not treat the rift as clickable
+(Mole Machine 143567 has the flag in data). Fix = data only: `UPDATE creature_template SET npcflag = npcflag | 16777216 WHERE entry = 130877` (migration 05). Proof (real right-click in the client):
+```
+CMSG_SPELL_CLICK from Chana on Creature-0-1-530-0-130877-000000008C -> 130877
+Spell::EffectTeleportToLfgDungeon: Chana -> LFGDungeons 1616 (map 1622, difficulty 12)
+HandleSpellClick 130877 spell 250798: handled true
+instance_telogrus_rift: player Chana entered map 1622 instance 1 difficulty 12 scenario yes
+```
+The debug log lines stay in the tree (DEBUG level, silent by default; enable with Logger.spells.click=2).
+## Alleria accept line (real accept)
+Client chat: `06:44 High Elf Ranger says: We are ready to proceed. Stay on your guard, Chana. We do not know what we might find inside.` (142599). Speaker name is the follower's template name 'High Elf Ranger' (130919) - retail shows Alleria; fix by a creature_text on a renamed/other entry or the template name (not done).
+Before accepting, the black rift disc is hidden (phase 10150 only matches 49787 complete/rewarded-with-48962...); after the real accept it appears: phase OR-condition proven end to end.
+## Stage 3 end to end (client, driven by GM teleports for the walk)
+Gossip -> stage 2 (Alleria/Umbric conversation) -> escort to p3 + conversation end -> `stage 3 started`: tracker 'Revelations / New Stage / Use the void portal.', chat 'Alleria Windrunner yells: Look out!' in RED (line 15189 ChatType 1 renders as a yell),
+then Durzaan 141052, Alleria 141053, Durzaan 141057, 142672, 141054.. (the chain). Hostiles (2x Transmogrifier 126493, Phaseblade 126491) are summoned with faction 14 (template faction is 35 = friendly) and Alleria assists
+(AlleriaAssist: faction 1733 + AttackStart on the nearest Netherguard within 30 yd) - combat itself was NOT observed this run (player stood 25+ yd away).
+Cube: NOT pinned. GameObjects.db2 yields nothing for map 1622 (the scenery cube is probably an ADT doodad/client object); GO 409025 'Void Storage Cube' remains an unverified placeholder that is spawned/despawned. No void-wave visual yet.
+## Stage 4 (The Void) built
+`UsePortal` (go_telogrus_void_rift): stage 3 portal -> completes step 2, teleports player+NPCs to (1576.97, 3035.245), spawns 6 hostiles (alternating Transmogrifier 126493 / Adept 126492, faction 14) at RepelWave points along the Zygor path to (1660.48,3079.74);
+`npc_telogrus_netherguard` (126491/2/3) barks via creature_text (126493 130987 'The Dark Ones demand your end.', 126492 130997 'I serve the end of all things.') on engage 1/3 and reports deaths (SetData 200);
+6 kills -> Complete(step 3) + void portal 2 at (1738.06, 3123.80); portal 2 -> Complete(step 4) + teleport to (1870.373, 3310.70).
+Client proof (portal via `.telogrus use Chana`): tracker 'Stage 4 / The Void / Repel the void. 0%' with three red hostile nameplates (f3-stage4.png). Kill-to-step-3 and portal 2 are NOT yet exercised.
+## Remaining plan
+- Stage 4: the objective is a PROGRESS BAR (criteria 60700 asset/amount - read Criteria/CriteriaTree for 'Void repelled'); feed per-kill progress instead of only force-completing; 'Over here!' = BroadcastText 135513 (Alleria, sound 87490, next to 135512) at ~9:53 in stage 3.
+- Real portal click on the first portal (only the debug hook was used for stage 3 -> 4); Alleria/Umbric movement along the path with the player (escort waits for player within 22 yd; GM teleports were used).
+- Stage 5 portal 2 -> stage 6 (3495 'A Force Approaches', criteria 60719 'Close the rift': kill Dark Manifestation 126559 waves at (1870.37,3310.70)), stage 7 Nhr'ghesh 126589 (3496), portal 3 (1900.63,3311.37), stage 9 voidforges (3 GOs at (2056.2,3308.9) (2146.9,3320.3) (2105.9,3371.0), criteria 60802),
+  stage 10 Durzaan 126470 at (2111.4,3333.4) + combat lines (142659 142660 142666-142670 chains: find ConversationLine by BroadcastTextID), exit rift GO 279607 (2105.3,3332.3), post-fight Umbric lines 141066/143610/143612/143614/143615 and Alleria/Anduin pledge.
+- Feed quest 48962's objective (criteria tree 61129 '"Telogrus Rift" scenario complete') on scenario completion; leave via the exit rift (entry point is set by the effect).
+- Netherguard Phaseblade 126491 has no barks wired. Release the debug hooks (`.telogrus ...`) or keep as GM-only.

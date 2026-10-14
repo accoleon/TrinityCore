@@ -56,3 +56,10 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 -- ROOT CAUSE of 'right-click on the rift does nothing' (item 529 run 3): the loader does not add UNIT_NPC_FLAG_SPELLCLICK (16777216) - it only
 -- strips it when there is no npc_spellclick_spells row - so the client never sent CMSG_SPELL_CLICK for creature 130877 (Mole Machine 143567 carries the flag in the data).
 UPDATE `creature_template` SET `npcflag` = `npcflag` | 16777216 WHERE `entry` = 130877;
+
+-- Stage 3/4 mobs: Netherguard Transmogrifier 126493 / Phaseblade 126491 / Adept 126492 (faction set to hostile in the script; template faction is 35).
+UPDATE `creature_template` SET `ScriptName` = 'npc_telogrus_netherguard' WHERE `entry` IN (126491, 126492, 126493);
+DELETE FROM `creature_text` WHERE `CreatureID` IN (126492, 126493) AND `GroupID` = 0;
+INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+(126493, 0, 0, 'The Dark Ones demand your end.', 12, 0, 100, 0, 0, 88415, 0, 130987, 0, 'Netherguard Transmogrifier - aggro'),
+(126492, 0, 0, 'I serve the end of all things.', 12, 0, 100, 0, 0, 86802, 0, 130997, 0, 'Netherguard Adept - aggro');
