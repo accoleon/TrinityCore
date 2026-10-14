@@ -52,3 +52,20 @@ Bot.Travel.Planner = 0, same state:
   step 2 is on map 0 (bot on map 2081); a travel mode crosses: no
   route travel estimate ... to (-8172, 800) map 0: walk n/a ... hearth n/a ... portal n/a ...
   cannot travel to map 0 for guide '...Dark Iron Dwarf Starter'; selecting a route on its own map (...)
+
+## Fourth run - review fixes (commit 4baa3fe470)
+Fixed: (1) edges with no executor are loaded but not traversable (HasPlannerExecutor: kind2+creature+src, kind1+gameobject+src, kind8 instant+spell); per-bot bad-hop memory (5 min, MarkPlanHopBad) fed from every failure branch incl. the plan hold timeout; failures return false so the existing RouteTravelFailures/abandon counter still fires; a finished hop resets the counter; unready spells are not offered.
+(2) Dijkstra: std::priority_queue, per-call lazy per-edge usability/price memo, static adjacency + per-map node lists built at load, no node copy, instant edges only from start, 5 s positive+negative per-bot plan cache, PlannerEnabled cached at Load (conf read once, NOT hot-reloaded), PlanTravel wall time at DEBUG ("planner: PlanTravel ... took N us").
+(3) static warned set removed; unsupported predicates warned at load. (4) tables not queried when Planner=0. (5) HasDstZ -> 2D completion distance. (6) destination point node; search ends at it (map-only queries end at first node on the map). (7) HasSrc = src_map NOT NULL, malformed counted; GateId uint32+HasGate. (8) JSON/gate depth cap 64.
+
+Full live data (edges-live-402.sql): loader line:
+  BotTravelMgr: planner enabled: 446 edge(s) loaded (402 from bot_travel_edge, 44 engine portal(s)), 223 refused (no executor yet), 0 malformed rejected, 126 gate(s) (0 rejected), 157 node(s) (cluster radius 40 yd); teleport spells (710) join per bot at plan time
+  WARN BotTravelMgr: planner predicate 'area_poi' is unsupported; it evaluates false
+Planner=1 acceptance re-run with the full data (Moleboy, run-3 state):
+  planner: PlanTravel Moleboy -> map 0 took 62 us (158 node(s), found)   [then 11 us for the second call]
+  Bot 'Moleboy' planner: map 2081 -> map 0 ... in 1 hop(s), 47 s; first hop 189 'Click the Mole Machine to Stormwind City' (kind 2)
+  planner hop 189 ... walking to (1684, 484, 202) / executed: spellclicked creature 143567 'Mole Machine to Stormwind' (spell 288150) / done: now on map 0 at (-8186, 776, 72)
+  Bot 'Moleboy' arrived on map 0 for guide '...Dark Iron Dwarf Starter'; continuing the route there
+Planner=0 (same state): `planner disabled ... not read`, `step 2 is on map 0 ... a travel mode crosses: no`, `cannot travel to map 0 for guide '...Dark Iron Dwarf Starter'; selecting a route on its own map (...`.
+
+NOT achieved: the 60-bot / 5 min stress. 60 bots were online ~10 min with Planner=1 and the full data; no bot other than Moleboy ever needed a cross-map plan (0 PlanTravel lines), and my attempts to push 37 bots onto the DID starter guide were overwritten by the bots' own save on shutdown. So timing = only Moleboy's samples: min 11 us, max 62 us (n=2; 158 nodes). No per-bot failure-loop counts exist (no failures occurred). Next run: set character_bot_route for many bots while the worldserver is stopped (stack down, then DB write, then up), not online.
