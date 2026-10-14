@@ -222,7 +222,7 @@ void BotFightMgr::Tick(Player* bot)
     }
 
     if (now_set.empty() && now - f.LastCombatMs >= FIGHT_END_GRACE_MS)
-        Finish(bot, f, false, f.LastCombatMs);
+        Finish(bot, f, false, now);
 }
 
 void BotFightMgr::OnRetreat(Player* bot)
@@ -267,7 +267,7 @@ void BotFightMgr::Finish(Player* bot, Fight& f, bool died, uint32 endMs)
     AddEvent(bot, f, 5, endMs, nullptr, nullptr, 3);
 
     float const peak = f.Peak;
-    uint32 const dur = endMs - f.StartMs;
+    uint32 const dur = (died ? endMs : std::min(endMs, f.LastCombatMs)) - f.StartMs;
     auto trans = CharacterDatabase.BeginTransaction();
     trans->Append(Trinity::StringFormat(
         "INSERT INTO `bot_fight` (`id`,`guid`,`level`,`spec`,`map`,`quest_id`,`started_at`,`duration_ms`,`outcome`,`peak_pressure`,`peak_bucket`) "
