@@ -474,7 +474,8 @@ namespace
     // HoT rung casts. Roadmap item 228's load-time guard reads it. Item 492 widens
     // it by one level: a TRIGGER_SPELL / TRIGGER_MISSILE effect whose triggered
     // spell heals, and the script-driven table above.
-    bool IsHealingSpell(SpellInfo const* spellInfo)
+    // Load-time guard ONLY: runtime gates (heal swap, heal_not_needed, party-heal loop) must use IsDirectHealingSpell, because dual-purpose spells like Living Flame (361469) would otherwise read as heals.
+    bool IsHealRungSpell(SpellInfo const* spellInfo)
     {
         if (IsDirectHealingSpell(spellInfo))
             return true;
@@ -525,7 +526,7 @@ namespace
             // floor, and only a cast-time one has a window at all.
             if (spell->getState() != SPELL_STATE_PREPARING || spell->GetCastTime() <= 0)
                 continue;
-            if (!IsHealingSpell(spell->m_spellInfo))
+            if (!IsDirectHealingSpell(spell->m_spellInfo))
                 continue;
 
             return spell;
@@ -2248,7 +2249,7 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE);
-                    if (!info || !IsHealingSpell(info))
+                    if (!info || !IsDirectHealingSpell(info))
                         return Value::Num(0);
 
                     return Value::Num(bot->GetHealthPct() >= DEFAULT_HEAL_HP_PCT ? 1 : 0);
@@ -2943,7 +2944,7 @@ namespace
                 continue;
 
             SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
-            if (!spellInfo || !IsHealingSpell(spellInfo))
+            if (!spellInfo || !IsHealRungSpell(spellInfo))
                 continue;
 
             if (IsFriendlyHealTargetKind(action.Target))
@@ -4156,7 +4157,7 @@ SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Pro
             continue;
 
         SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
-        if (!spellInfo || spellInfo->IsPassive() || !IsHealingSpell(spellInfo))
+        if (!spellInfo || spellInfo->IsPassive() || !IsDirectHealingSpell(spellInfo))
             continue;
         if (!bot->HasSpell(action.SpellId))
             continue;
