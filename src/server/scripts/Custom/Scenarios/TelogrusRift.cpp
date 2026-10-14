@@ -188,7 +188,7 @@ public:
         }
 
         // Criteria-driven step: the real server path (CriteriaHandler -> Scenario::CompletedCriteriaTree) should already have advanced the step after Feed();
-        // if it did not, log the progress and force-complete as a fallback (so a data gap never soft-locks the scenario).
+        // if it did not, that is logged as an error (the run-4/5 force-complete fallback was removed in run 7).
         void CompleteFed(uint32 stepIndex)
         {
             InstanceScenario* scenario = GetScenario();
@@ -200,8 +200,8 @@ public:
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: step {} COMPLETED BY CRITERIA (current step now {})", stepIndex, step ? int32(step->OrderIndex) : -1);
                 return;
             }
-            TC_LOG_WARN("scripts.telogrus", "instance_telogrus_rift: step {} NOT completed by criteria, forcing", stepIndex);
-            Complete(stepIndex);
+            // no force-complete: CriteriaHandler::IsCompletedCriteria now handles the game-event criteria (item 529 run 7), so a miss is a data/feed bug worth seeing
+            TC_LOG_ERROR("scripts.telogrus", "instance_telogrus_rift: step {} NOT completed by criteria (feed incomplete?)", stepIndex);
         }
 
         // Progress objectives are fed through the type-92 (AnyoneTriggerGameEventScenario) criteria; the scenario completes the step itself.
@@ -708,7 +708,7 @@ public:
             player->GetCreatureListWithEntryInGrid(list, entry, 300.0f);
         uint32 n = 0;
         for (Creature* c : list)
-            if (c->IsAlive() && c->GetFaction() == 14 && c->GetMapId() == 1622)
+            if (c->IsAlive() && c->GetMapId() == 1622 && c->GetFaction() != 1733)
             {
                 Unit::Kill(player, c);
                 ++n;

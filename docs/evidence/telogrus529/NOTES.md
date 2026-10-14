@@ -207,3 +207,24 @@ Both-mouse-buttons run (`button left press` + `button right press`, `sleep N`, r
 - The escort advances a leg only when the player is within 22 yd of Umbric: jump to ~12 yd behind him each leg, sleep ~12 s per leg.
 ## Left for run 7
 Real kills through stages 4/6/7/10 with a strong character; `COMPLETED BY CRITERIA` check and removal of CompleteFed fallbacks; real clicks portals 2/3 + forges + exit; Alleria assisting in view; one real walking leg; 49787 turn-in through the 126321 clone with a truly completed quest; then the polish list (cube void wave, real Voidforge/exit 279607, dark orbs, Durzaan 905301, timing vs the retail timeline).
+
+---
+# Run 7 (PARTIAL)
+## ROOT CAUSE: scenario steps never completed from criteria (runs 4-6 force-completed)
+`CriteriaHandler::IsCompletedCriteria` (CriteriaHandler.cpp, the switch ending `default: break; return false`) had no case for `CriteriaType::AnyoneTriggerGameEventScenario` (92, what every Telogrus step criterion is) nor `PlayerTriggerGameEvent`.
+The update loop in `UpdateCriteria` evaluates the CHILD tree (60701 'Void repelled', op Complete, amount 1) via IsCompletedCriteria -> always false -> `Scenario::CompletedCriteriaTree` (which then checks the ProgressBar root) was never reached, although the progress packets filled the client bar.
+Fix (core, 2 case labels): `case AnyoneTriggerGameEventScenario / PlayerTriggerGameEvent: return progress->Counter >= requiredAmount;`. It is not GM-mode related (the GM early-return is a separate guard; the test ran with `.gm off`).
+Proof (Chana, hook kills `.telogrus kill`, fresh instance, all via the real feed):
+```
+fed event 59981 x5 (x6) ... current step now 4 / step 3 COMPLETED BY CRITERIA (current step now 4)
+fed event 60000 x1 (x12) ... step 5 COMPLETED BY CRITERIA (current step now 6)
+fed event 60002 x1 ... step 6 COMPLETED BY CRITERIA (current step now 7)
+fed event 60173 x1 (x3) ... step 8 COMPLETED BY CRITERIA (current step now 9)
+```
+Before the fix the same pass logged `step 3/5/6/8 NOT completed by criteria, forcing`.
+Per step: 3 repel / 5 close rift / 6 Nhr'ghesh / 8 forges = CRITERIA (force fallback removed from `CompleteFed`: a miss is now an ERROR log, no force). Steps 0,1,2,4,7 (speak / walk / the three portals) are still completed by script `Complete(step)`: their criteria (60584 etc.) are game events nobody fires in the script - they could be fed via the same Feed(); 0/1 are scripted retail beats (gossip, end of conversation) - fine to keep. Step 9 (Durzaan) = `Feed(EVT_DURZAAN)` + CompleteFed in Finish(): NOT exercised this run (kill hook found 0 targets at the boss).
+The `Scenario::CompleteStep: ... could not determine new step` ERROR lines still appear for steps completed by SetStepState+CompleteStep (3519,3675,3490,3520,3674): harmless (the next step starts), cause not investigated.
+## Bot as killer - findings (A)
+Havoctest (the only level-60 bot; pool made single via slice configs/bots.d/bots.conf: AutoLogin Min/Max 0 + Bot.Test.CharacterName=Havoctest) entered via `.telogrus enter`, its rotation fights hostiles that AGGRO it (cast verification lines in Bots.log: spell 188499 landed on 'Netherguard Transmogrifier' hp 472766 -> 437590) but it does not attack by itself (22 yd from the spawn = no aggro; had to be teleported next to them), and its guide-route goal pulls it out of the escort range, its hp ~21k vs mobs with ~470k hp: one Transmogrifier kill in ~7 min, then it died / left the instance. Level-59 Transmogrifier HP 472k (HealthModifier 4) is the retail-style scaled number; a real geared player is expected. Real bot kills fed `fed event 59981 x5` once (the first stage-4 kill) - the criteria feed from a real kill works.
+Slice conf is reverted? NO - slice-only change (stacks/active/telogrus529/configs/bots.d/bots.conf, not in the tree/commit).
+## Not done (client B): real clicks portals 2/3, forges, exit; walking leg; 49787 turn-in; Alleria assist; polish list. Hook `telogrus kill` now kills every non-1733 creature of the scenario entries within 300 yd (faction filter dropped: evading mobs lose faction 14).
