@@ -1,0 +1,21 @@
+sleep 3
+key Escape
+type .gm off
+key Return
+sleep 1
+type .revive
+key Return
+sleep 1
+type .character level 60
+key Return
+sleep 2
+type .modify hp 40000
+key Return
+sleep 1
+type .tele name Chana 530 7829.5 -7910.8 309
+key Return
+sleep 1
+type .go xyz 7829.5 -7910.8 309 530
+key Return
+sleep 4
+shot r6v-spire

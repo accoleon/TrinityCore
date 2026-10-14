@@ -1,0 +1,11 @@
+click 578 181
+sleep 3
+type .revive
+key Return
+sleep 1
+key Escape
+type .go xyz 1372.86 2890 57.5 1622 4.712
+key Return
+sleep 3
+key Escape
+shot r6l-revived

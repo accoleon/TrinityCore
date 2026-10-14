@@ -1,0 +1,15 @@
+click 640 512
+sleep 1
+type .go xyz 1372 2852 57 1622 4.712
+key Return
+wait-log 'escort reached path point 0' 1 40
+type .go xyz 1352 2846 57 1622
+key Return
+wait-log 'escort reached path point 1' 1 40
+type .go xyz 1334 2854 57 1622
+key Return
+wait-log 'escort reached path point 2' 1 40
+wait-log 'stage 3 started' 1 120
+sleep 5
+key Escape
+shot r6m-stage3

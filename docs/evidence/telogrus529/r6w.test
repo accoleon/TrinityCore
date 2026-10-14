@@ -1,0 +1,32 @@
+move 650 345
+sleep 1
+button right press
+button right release
+wait-log 'entered map 1622' 1 40
+sleep 4
+type .go xyz 1372.86 2895.5 57.5 1622 4.712
+key Return
+sleep 3
+key Escape
+move 955 400
+sleep 1
+button right press
+button right release
+sleep 2
+click 100 256
+sleep 1
+type .go xyz 1372 2852 57 1622 4.712
+key Return
+sleep 8
+type .go xyz 1352 2846 57 1622
+key Return
+sleep 8
+type .go xyz 1334 2854 57 1622
+key Return
+wait-log 'stage 3 started' 1 120
+sleep 3
+type .go xyz 1382 2860.5 58 1622 0.67
+key Return
+sleep 3
+key Escape
+shot r6w-portal
