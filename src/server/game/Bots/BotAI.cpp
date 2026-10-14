@@ -381,7 +381,7 @@ void BotAI::UpdateAI(uint32 diff)
     sBotGearMgr->UpdateBot(me, diff);
 
     // Item 512: fight recording (a bool read when idle).
-    sBotFightMgr->Tick(me);
+    sBotFightMgr->Tick(me, _fight);
 
     // Selling what the advisor does not wear (roadmap item 43). Without this the
     // bags silt up with duplicate and never-worn gear until a quest item no longer

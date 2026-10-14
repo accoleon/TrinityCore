@@ -20,6 +20,7 @@
 #include "BotArchaeologyMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
+#include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
@@ -165,6 +166,7 @@ void BotMgr::Initialize()
     // the run's own numbers will be in the log at all - and with it off nothing
     // this manager owns is ever written.
     sBotCombatMetrics->Load();
+    sBotFightMgr->ReloadConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
     // the `Bot.AutoLogin.Min`/`Max` path (a pool of bots + relogin on
@@ -329,6 +331,7 @@ void BotMgr::Update(uint32 diff)
 
     // Item 509: window rollover / config refresh of the metrics facility (no-op while off).
     BotPerf::Update(GetBotCount());
+    sBotFightMgr->MaybeReloadConfig();
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)

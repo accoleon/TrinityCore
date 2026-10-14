@@ -27,3 +27,12 @@ Short window: no deaths, so nothing to learn from yet; 513 needs a longer run or
 
 ## Left
 Part 2 = item 513 (learner, bot_daring, rewired decisions, DSL gates daring / retreat_line(k)). quest_id is 0.
+
+## Review fix: no shared lock in the tick (user 2026-10-14)
+Per-bot fight state is `BotAI::_fight` (unique_ptr<BotFightMgr::Fight>, via FightSlot()); BotFightMgr has no mutex and no map.
+Tick(bot, slot): idle bot (no slot, not in combat) = one IsInCombat() read. OnRetreat/OnDeath reach the slot through
+dynamic_cast<BotAI*>(bot->GetAI()); both run on the bot's own map thread (Unit::Kill's victim is the bot). Only the fight-end
+async CharacterDatabase transaction is shared (thread-safe). Bot.Daring.* keys are cached in atomics: ReloadConfig() at
+BotMgr load and a 10 s MaybeReloadConfig() from BotMgr::Update; Tick/Describe never touch sConfigMgr.
+Rerun 5 min after the change: 16 new bot_fight rows, same event shape (start/leave/end with c_entry, c_left=killed),
+0 "result 13", no crash (the only "crash" grep hits are spell-script names).

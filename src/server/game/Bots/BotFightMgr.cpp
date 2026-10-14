@@ -2,6 +2,7 @@
  * Player bots (local/out-of-tree), roadmap item 512: see BotFightMgr.h.
  */
 #include "BotFightMgr.h"
+#include "BotAI.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -57,15 +58,15 @@ BotFightMgr::Combatant BotFightMgr::Describe(Player* bot, Unit* unit) const
         }
         // RareElite counts both multipliers below.
         bool const rareElite = cr->GetCreatureClassification() == CreatureClassifications::RareElite;
-        float const step = sConfigMgr->GetFloatDefault("Bot.Daring.LevelGapStep", 0.15f);
+        float const step = _gapStep.load(std::memory_order_relaxed);
         float w = 1.0f + step * (int(c.Level) - int(bot->GetLevel()));
         w = std::clamp(w, 0.25f, 3.0f);
         if (c.Rank == 1)
-            w *= sConfigMgr->GetFloatDefault("Bot.Daring.EliteMult", 2.5f);
+            w *= _eliteMult.load(std::memory_order_relaxed);
         if (c.Rank == 2 || rareElite)
-            w *= sConfigMgr->GetFloatDefault("Bot.Daring.RareMult", 1.5f);
+            w *= _rareMult.load(std::memory_order_relaxed);
         if (c.Level <= Trinity::XP::GetGrayLevel(uint8(bot->GetLevel())))
-            w = sConfigMgr->GetFloatDefault("Bot.Daring.GreyWeight", 0.25f);
+            w = _greyWeight.load(std::memory_order_relaxed);
         c.Weight = w;
     }
     else
@@ -79,6 +80,25 @@ float BotFightMgr::Pressure(Fight const& f) const
     for (auto const& e : f.Current)
         p += e.second.Weight;
     return p;
+}
+
+void BotFightMgr::ReloadConfig()
+{
+    _record.store(sConfigMgr->GetBoolDefault("Bot.Daring.Record", true, true), std::memory_order_relaxed);
+    _gapStep.store(sConfigMgr->GetFloatDefault("Bot.Daring.LevelGapStep", 0.15f, true), std::memory_order_relaxed);
+    _eliteMult.store(sConfigMgr->GetFloatDefault("Bot.Daring.EliteMult", 2.5f, true), std::memory_order_relaxed);
+    _rareMult.store(sConfigMgr->GetFloatDefault("Bot.Daring.RareMult", 1.5f, true), std::memory_order_relaxed);
+    _greyWeight.store(sConfigMgr->GetFloatDefault("Bot.Daring.GreyWeight", 0.25f, true), std::memory_order_relaxed);
+}
+
+void BotFightMgr::MaybeReloadConfig()
+{
+    uint32 const now = getMSTime();
+    uint32 const next = _nextReloadMs.load(std::memory_order_relaxed);
+    if (next && now < next)
+        return;
+    _nextReloadMs.store(now + 10000, std::memory_order_relaxed);
+    ReloadConfig();
 }
 
 void BotFightMgr::Snapshot(Player* bot, Fight& /*f*/, Event& e, uint32 now) const
@@ -135,22 +155,19 @@ void BotFightMgr::AddEvent(Player* bot, Fight& f, uint8 kind, uint32 now, Object
     f.Events.push_back(std::move(e));
 }
 
-void BotFightMgr::Tick(Player* bot)
+void BotFightMgr::Tick(Player* bot, std::unique_ptr<Fight>& slot)
 {
-    if (!bot)
-        return;
+    // Idle: one bool read, no lock, no lookup. The state lives on the bot's own BotAI (one map thread).
     bool const inCombat = bot->IsInCombat();
-    if (!inCombat && !_active.load(std::memory_order_relaxed))
+    if (!slot && !inCombat)
         return;
-    if (!sConfigMgr->GetBoolDefault("Bot.Daring.Record", true))
+    if (!_record.load(std::memory_order_relaxed))
+    {
+        slot.reset();
         return;
+    }
 
     uint32 const now = getMSTime();
-    std::lock_guard<std::mutex> guard(_lock);
-
-    auto itr = _fights.find(bot->GetGUID());
-    if (itr == _fights.end() && !inCombat)
-        return;
 
     // The hostile set right now: everyone hitting the bot plus its victim.
     std::map<ObjectGuid, Unit*> now_set;
@@ -164,11 +181,12 @@ void BotFightMgr::Tick(Player* bot)
                 now_set[v->GetGUID()] = v;
     }
 
-    if (itr == _fights.end())
+    if (!slot)
     {
         if (now_set.empty())
             return;
-        Fight f;
+        slot = std::make_unique<Fight>();
+        Fight& f = *slot;
         f.Id = (uint64(GameTime::GetGameTime()) << 20) | (++_seq & 0xFFFFF);
         f.StartMs = now;
         f.LastCombatMs = now;
@@ -182,16 +200,13 @@ void BotFightMgr::Tick(Player* bot)
         // A start writes one event per initial combatant.
         for (auto const& p : now_set)
             AddEvent(bot, f, 0, now, &p.first, p.second, 3);
-        itr = _fights.emplace(bot->GetGUID(), std::move(f)).first;
-        _active.fetch_add(1);
         return;
     }
 
-    Fight& f = itr->second;
+    Fight& f = *slot;
     if (!now_set.empty())
         f.LastCombatMs = now;
 
-    // joins
     for (auto const& p : now_set)
     {
         if (f.Current.count(p.first))
@@ -200,7 +215,6 @@ void BotFightMgr::Tick(Player* bot)
         f.Peak = std::max(f.Peak, Pressure(f));
         AddEvent(bot, f, 1, now, &p.first, p.second, 3);
     }
-    // leaves
     for (auto cur = f.Current.begin(); cur != f.Current.end();)
     {
         if (now_set.count(cur->first))
@@ -222,37 +236,34 @@ void BotFightMgr::Tick(Player* bot)
     }
 
     if (now_set.empty() && now - f.LastCombatMs >= FIGHT_END_GRACE_MS)
-        Finish(bot, f, false, now);
+        Finish(bot, slot, false, now);
 }
 
 void BotFightMgr::OnRetreat(Player* bot)
 {
-    if (!bot || !sConfigMgr->GetBoolDefault("Bot.Daring.Record", true))
+    // Runs on the bot's own map thread (RetreatFromFight is the bot's tick).
+    BotAI* ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || !ai->FightSlot() || ai->FightSlot()->Retreated)
         return;
-    std::lock_guard<std::mutex> guard(_lock);
-    auto itr = _fights.find(bot->GetGUID());
-    if (itr == _fights.end() || itr->second.Retreated)
-        return;
-    itr->second.Retreated = true;
-    AddEvent(bot, itr->second, 3, getMSTime(), nullptr, nullptr, 3);
+    ai->FightSlot()->Retreated = true;
+    AddEvent(bot, *ai->FightSlot(), 3, getMSTime(), nullptr, nullptr, 3);
 }
 
 void BotFightMgr::OnDeath(Player* bot)
 {
-    if (!bot || !sConfigMgr->GetBoolDefault("Bot.Daring.Record", true))
-        return;
-    std::lock_guard<std::mutex> guard(_lock);
-    auto itr = _fights.find(bot->GetGUID());
-    if (itr == _fights.end())
+    // Unit::Kill's victim is the bot, so the map thread that runs Kill is the bot's own map thread.
+    BotAI* ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai || !ai->FightSlot())
         return;
     uint32 const now = getMSTime();
-    AddEvent(bot, itr->second, 4, now, nullptr, nullptr, 3);
-    Finish(bot, itr->second, true, now);
+    AddEvent(bot, *ai->FightSlot(), 4, now, nullptr, nullptr, 3);
+    Finish(bot, ai->FightSlot(), true, now);
 }
 
-// Caller holds _lock; erases the fight (f is invalid after).
-void BotFightMgr::Finish(Player* bot, Fight& f, bool died, uint32 endMs)
+// Closes and writes the fight (async, thread-safe) and frees the slot.
+void BotFightMgr::Finish(Player* bot, std::unique_ptr<Fight>& slot, bool died, uint32 endMs)
 {
+    Fight& f = *slot;
     for (auto const& c : f.Current)
     {
         // Close each remaining combatant with a leave: `alive` when the bot died, else resolve it.
@@ -289,6 +300,5 @@ void BotFightMgr::Finish(Player* bot, Fight& f, bool died, uint32 endMs)
     }
     CharacterDatabase.CommitTransaction(trans);
 
-    _fights.erase(bot->GetGUID());
-    _active.fetch_sub(1);
+    slot.reset();
 }

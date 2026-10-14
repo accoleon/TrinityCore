@@ -19,6 +19,8 @@
 #define TRINITYCORE_BOT_AI_H
 
 #include "ObjectGuid.h"
+#include "BotFightMgr.h"
+#include <memory>
 #include "PlayerAI.h"
 #include <memory>
 
@@ -59,7 +61,12 @@ public:
     /// `BotRotationState` for the one field a foreign path writes.
     BotRotationState& RotationState() { return *_rotationState; }
 
+public:
+    /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
+    std::unique_ptr<BotFightMgr::Fight>& FightSlot() { return _fight; }
+
 private:
+    std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
 
     void StartFollow(Unit* target);
