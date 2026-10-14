@@ -5375,10 +5375,11 @@ void Spell::EffectTeleportToLfgDungeon()
     // `lfg_dungeon_template` entrance and the instance is a fresh one for the caster alone
     // (no LFG queue, no group). Item 529 (Void Elf unlock scenario, spell 250798 -> LFGDungeons 1616).
     Player* player = unitTarget ? unitTarget->ToPlayer() : nullptr;
+    TC_LOG_INFO("spells", "Spell::EffectTeleportToLfgDungeon: spell {} unitTarget {} dungeon {}", m_spellInfo->Id, unitTarget ? unitTarget->GetName() : "none", effectInfo->MiscValueB);
     if (!player)
         return;
 
-    LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeonData(uint32(effectInfo->MiscValueB));
+    lfg::LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeonData(uint32(effectInfo->MiscValueB));
     if (!dungeon)
     {
         TC_LOG_ERROR("spells", "Spell::EffectTeleportToLfgDungeon: spell {} names unknown LFGDungeons {}", m_spellInfo->Id, effectInfo->MiscValueB);
@@ -5391,7 +5392,7 @@ void Spell::EffectTeleportToLfgDungeon()
     if (!player->GetMap()->IsDungeon())
         player->SetBattlegroundEntryPoint();
 
-    TC_LOG_DEBUG("spells", "Spell::EffectTeleportToLfgDungeon: {} -> LFGDungeons {} (map {}, difficulty {})",
+    TC_LOG_INFO("spells", "Spell::EffectTeleportToLfgDungeon: {} -> LFGDungeons {} (map {}, difficulty {})",
         player->GetName(), dungeon->id, dungeon->map, uint32(dungeon->difficulty));
 
     player->TeleportTo({ .Location = WorldLocation(dungeon->map, dungeon->x, dungeon->y, dungeon->z, dungeon->o), .LfgDungeonsId = dungeon->id });
