@@ -47,9 +47,10 @@
  * `.bots perf` prints the last completed window.
  *
  * Cost. Off (`Bot.Perf.Enable = 0`, the default): one relaxed load of a std::atomic<bool> per scope, no
- * clock read and no atomic write. On: two steady_clock reads plus ~4 relaxed atomic RMWs per scope.
- * Measured on the slice host (see docs/evidence/perfmetrics-509/NOTES.md): OFF ~0.3 ns/scope, ON ~20 ns/scope
- * single-threaded (the figure in NOTES.md is authoritative).
+ * clock read and no atomic write - measured 0.18 ns per scope, the same as the empty loop (-O2, 50M
+ * iterations, slice host). On: two steady_clock reads plus 4 relaxed atomic RMWs (calls, total, histogram,
+ * a max load) per scope - measured 42 ns per scope single-threaded, uncontended (the same microbenchmark;
+ * the histogram/total cache lines are shared, so a hot timer entered from many map threads costs more).
  *
  * Adding a timer: append an Id before COUNT and a name in `Name()` (BotPerf.cpp). No dynamic registration.
  */
