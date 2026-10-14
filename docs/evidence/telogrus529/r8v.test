@@ -1,0 +1,23 @@
+type .go xyz 2054 3306 59.4 1622 0.92
+key Return
+key Escape
+sleep 4
+shot r8-f1a
+click 638 326 right
+sleep 3
+shot r8-f1b
+type .go xyz 2144.5 3318 55.9 1622 0.76
+key Return
+key Escape
+sleep 4
+shot r8-f2a
+click 638 326 right
+sleep 3
+type .go xyz 2104 3369 59.1 1622 0.81
+key Return
+key Escape
+sleep 4
+shot r8-f3a
+click 638 326 right
+sleep 3
+shot r8-f3b

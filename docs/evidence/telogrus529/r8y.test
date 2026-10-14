@@ -1,0 +1,65 @@
+sleep 4
+type .go xyz 1372.86 2895.5 57.5 1622 4.712
+key Return
+key Escape
+sleep 3
+click 642 340 right
+sleep 2
+click 100 256 left
+sleep 5
+type .go xyz 1372.86 2893.5 57.5 1622 4.712
+key Return
+key Escape
+sleep 2
+button left press
+button right press
+sleep 5
+button right release
+button left release
+shot r8-walkleg
+sleep 3
+type .go xyz 1352 2842 62.4 1622 3.0
+key Return
+key Escape
+sleep 10
+type .go xyz 1340 2850 62.4 1622 3.0
+key Return
+key Escape
+sleep 14
+type .go xyz 1382 2860.5 61 1622 0.67
+key Return
+key Escape
+sleep 3
+click 640 322 right
+sleep 3
+console telogrus kill Chana
+sleep 3
+type .go xyz 1735.5 3121.5 27.6 1622 0.74
+key Return
+key Escape
+sleep 4
+shot r8-p2b
+click 637 338 right
+sleep 3
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+console telogrus kill Chana
+sleep 4
+type .go xyz 1898 3309 95.8 1622 0.75
+key Return
+key Escape
+sleep 4
+shot r8-p3b
+click 637 338 right
+sleep 4
+shot r8-p3c
