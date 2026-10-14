@@ -25,3 +25,16 @@ Raw PNGs archived at stacks/evidence-archive-20261014/docs/evidence/telogrus529/
 - r3g-at-cube: 'Revelations / New Stage / Use the void portal.' (achievement panel opened by stray hotkeys; chat shows Durzaan 141052)
 - f2-combat: chat 'Alleria Windrunner yells: Look out!' (red) then Durzaan 141052, Alleria 141053, Durzaan 141057, 142672; tracker Stage 3 Revelations 0/1 Use the void portal.
 - f3-stage4: Stage 4 / The Void / 'Repel the void.' 0% bar, three hostile Netherguard nameplates
+
+## Run 4 (PNGs in stacks/evidence-archive-20261014/docs/evidence/telogrus529/)
+- b68fc148090c98b68d295876f4e1bebc  20261014-122011-p1-accepted.png
+- c5ba2ee751f7679f12eab7186bc968e7  20261014-122245-z-final.png
+- cd89af50bcbb6fe598e1556ca6aabb8f  20261014-122328-z2-stage7.png
+- 47078cb7cac90dac2ce572ddf65e869f  20261014-122332-z2-stage8-portal.png
+- 24906f678c23d0c4dfb45d34303d8e74  20261014-122337-z2-stage9-forges.png
+- 1edbee1a142dbbd1c77a72a521abf6ca  20261014-122347-z2-stage10-durzaan.png
+- 75bddf8aee09c982d830186d3d239d83  20261014-122358-z2-ending.png
+- c33d24bcbef8f0852119da91f8853e1f  20261014-122416-z3-stormwind.png
+- 53811edbd64d9d7f7682b4c59a1ebdf2  20261014-122425-z4-aysa.png
+- 6f367020b8c6ae25cf36c224e61957ce  20261014-122433-z5-turnin.png
+- 8e14974198b34521c94728559bd014e1  20261014-122444-z6-completed.png
