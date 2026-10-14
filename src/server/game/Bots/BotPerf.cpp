@@ -20,6 +20,8 @@
 #include "Log.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include <algorithm>
+#include <cmath>
 #include <mutex>
 
 namespace BotPerf
@@ -70,19 +72,33 @@ char const* Name(Id id)
 
 uint64_t PercentileUpperUs(Snapshot const& s, double p)
 {
-    if (!s.Calls)
+    // Rank against the histogram's own total, not Calls: a Record straddling Take() can leave
+    // sum(Hist) != Calls, and the percentile must come from the buckets it indexes.
+    uint64_t total = 0;
+    for (uint64_t const n : s.Hist)
+        total += n;
+    if (!total)
         return 0;
-    uint64_t target = static_cast<uint64_t>(p * static_cast<double>(s.Calls));
+
+    // Nearest rank: ceil(p * total), at least 1 (the epsilon absorbs 0.95 * 100 = 94.999...).
+    uint64_t target = static_cast<uint64_t>(std::ceil(p * static_cast<double>(total) - 1e-9));
     if (target < 1)
         target = 1;
+
+    uint64_t const maxUs = s.MaxNs / 1000;
     uint64_t cum = 0;
     for (int i = 0; i < NBUCKETS; ++i)
     {
         cum += s.Hist[i];
         if (cum >= target)
-            return i == (NBUCKETS - 1) ? TOP_US : (1ull << (i + 1));
+        {
+            // The saturated bucket has no upper bound: report the real max, not 2^20.
+            if (i == (NBUCKETS - 1))
+                return maxUs;
+            return std::min<uint64_t>(1ull << (i + 1), maxUs);
+        }
     }
-    return TOP_US;
+    return maxUs;
 }
 
 std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds, double elapsedSeconds,
@@ -99,8 +115,8 @@ std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds
 
 void ReloadConfig()
 {
-    bool const enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false);
-    uint32_t window = static_cast<uint32_t>(sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", DEFAULT_WINDOW_S));
+    bool const enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false, true);
+    uint32_t window = static_cast<uint32_t>(sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", DEFAULT_WINDOW_S, true));
     if (window < MIN_WINDOW_S)
         window = MIN_WINDOW_S;
     else if (window > MAX_WINDOW_S)
