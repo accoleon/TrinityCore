@@ -1,0 +1,10 @@
+enter-world
+sleep 6
+key Escape
+move 627 340
+sleep 1
+shot r3e-hover
+button right press
+button right release
+sleep 6
+shot r3e-after-click

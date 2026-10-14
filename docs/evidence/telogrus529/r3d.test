@@ -1,0 +1,7 @@
+move 627 340
+sleep 1
+shot r3d-hover
+button right press
+button right release
+sleep 3
+shot r3d-after-click
