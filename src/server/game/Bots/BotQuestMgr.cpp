@@ -6352,9 +6352,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 
     state.RouteHearthing = false;
 
-    // Where the route starts: its first coordinate. The guide's steps resolve
-    // against their own zone without a map context, which is exactly what is
-    // needed while the bot is still on the other continent.
+    // Where the route starts: its first located step (a compiled world coordinate, so it
+    // needs no map context while the bot is still on the other continent).
     WorldLocation dest;
     bool haveDest = false;
     for (BotGuideStep const& step : state.Route->Steps)
@@ -6362,13 +6361,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         if (!step.HasCoordinate())
             continue;
 
-        float x = 0.0f;
-        float y = 0.0f;
-        if (sBotGuideMgr->ResolveRouteCoordinate(step, x, y))
-        {
-            dest = WorldLocation(state.Route->MapId, x, y, 0.0f);
-            haveDest = true;
-        }
+        dest = WorldLocation(state.Route->MapId, step.WorldX, step.WorldY, 0.0f);
+        haveDest = true;
         break;      // only the route's first coordinate matters
     }
 
