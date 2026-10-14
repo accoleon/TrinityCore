@@ -5,6 +5,9 @@
  * Positions: Zygor 'Void Elf Scenario' (UiMap 972) converted with tools/guide-compiler uimap_world; Z comes from the terrain grid.
  */
 
+#include "Chat.h"
+#include "ChatCommand.h"
+#include "RBAC.h"
 #include "ScriptMgr.h"
 #include "Creature.h"
 #include "EventMap.h"
@@ -50,7 +53,7 @@ enum Data
     ALLERIA_TEXT_CAREFUL        = 3,
 
     EVENT_ARRIVAL_TALK = 1,
-    EVENT_SCENE_1, EVENT_SCENE_2, EVENT_SCENE_3, EVENT_SCENE_4, EVENT_SCENE_5, EVENT_SCENE_6, EVENT_SCENE_END,
+    EVENT_SCENE_1, EVENT_SCENE_2, EVENT_SCENE_3, EVENT_SCENE_4, EVENT_SCENE_5, EVENT_SCENE_6,
     EVENT_WALK_TICK,
 };
 
@@ -131,7 +134,9 @@ public:
                 _events.ScheduleEvent(EVENT_SCENE_4, 22s);
                 _events.ScheduleEvent(EVENT_SCENE_5, 29s);
                 _events.ScheduleEvent(EVENT_SCENE_6, 35s);
-                _events.ScheduleEvent(EVENT_SCENE_END, 41s);
+                _walkIndex = 0;
+                _walking = true;
+                _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
             }
         }
 
@@ -167,18 +172,16 @@ public:
             {
                 switch (id)
                 {
-                    case EVENT_ARRIVAL_TALK: Say(_alleria, ALLERIA_TEXT_UP_AHEAD); break;
+                    case EVENT_ARRIVAL_TALK:
+                        Say(_alleria, ALLERIA_TEXT_UP_AHEAD);
+                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric
+                        break;
                     case EVENT_SCENE_1: Say(_umbric, UMBRIC_TEXT_ALLERIA_HONOR); break;
                     case EVENT_SCENE_2: Say(_umbric, UMBRIC_TEXT_ARGUS); break;
                     case EVENT_SCENE_3: Say(_alleria, ALLERIA_TEXT_ANOTHER_TIME); break;
                     case EVENT_SCENE_4: Say(_umbric, UMBRIC_TEXT_INDEED); break;
                     case EVENT_SCENE_5: Say(_umbric, UMBRIC_TEXT_CUBE); break;
                     case EVENT_SCENE_6: Say(_alleria, ALLERIA_TEXT_CAREFUL); break;
-                    case EVENT_SCENE_END:
-                        _walkIndex = 0;
-                        _walking = true;
-                        _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
-                        break;
                     case EVENT_WALK_TICK:
                         WalkTick();
                         _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
@@ -283,12 +286,74 @@ struct go_telogrus_void_rift : public GameObjectAI
         return true;
     }
 };
+
+// Test hook for slices without a client: `.telogrus enter <player>` casts the spellclick spell (250798) on a player.
+class telogrus_commandscript : public CommandScript
+{
+public:
+    telogrus_commandscript() : CommandScript("telogrus_commandscript") { }
+
+    std::span<Trinity::ChatCommands::ChatCommandBuilder const> GetCommands() const override
+    {
+        using namespace Trinity::ChatCommands;
+        static ChatCommandTable sub =
+        {
+            { "enter", HandleEnter, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
+            { "speak", HandleSpeak, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
+            { "use", HandleUse, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
+        };
+        static ChatCommandTable table = { { "telogrus", sub } };
+        return table;
+    }
+
+    // Same effect as choosing 'What is this place?' on Umbric.
+    static bool HandleSpeak(ChatHandler* handler, std::string const& name)
+    {
+        Player* player = ObjectAccessor::FindPlayerByName(name);
+        if (!player || !player->GetInstanceScript())
+            return false;
+        player->GetInstanceScript()->SetData(DATA_STEP, STEP_SPEAK);
+        handler->SendSysMessage("speak ok");
+        return true;
+    }
+
+    // Same effect as clicking the nearest Void Rift.
+    static bool HandleUse(ChatHandler* handler, std::string const& name)
+    {
+        Player* player = ObjectAccessor::FindPlayerByName(name);
+        if (!player)
+            return false;
+        GameObject* go = player->FindNearestGameObject(GO_VOID_RIFT, 200.0f);
+        if (!go || !go->AI())
+        {
+            handler->SendSysMessage("no void rift near");
+            return false;
+        }
+        go->AI()->OnGossipHello(player);
+        handler->SendSysMessage("use ok");
+        return true;
+    }
+
+    static bool HandleEnter(ChatHandler* handler, std::string const& name)
+    {
+        Player* player = ObjectAccessor::FindPlayerByName(name);
+        if (!player)
+        {
+            handler->SendSysMessage("player not online");
+            return false;
+        }
+        SpellCastResult r = player->CastSpell(player, 250798, true);
+        handler->PSendSysMessage("cast 250798 on %s -> SpellCastResult %u", player->GetName().c_str(), uint32(r));
+        return true;
+    }
+};
 }
 
 void AddSC_instance_telogrus_rift()
 {
     using namespace TelogrusRift;
     new instance_telogrus_rift();
+    new telogrus_commandscript();
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterGameObjectAI(go_telogrus_void_rift);

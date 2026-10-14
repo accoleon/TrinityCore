@@ -11,7 +11,7 @@ DELETE FROM `scenarios` WHERE `map` = 1622;
 INSERT INTO `scenarios` (`map`, `difficulty`, `scenario_A`, `scenario_H`) VALUES (1622, 12, 1410, 1410);
 DELETE FROM `lfg_dungeon_template` WHERE `dungeonId` = 1616;
 INSERT INTO `lfg_dungeon_template` (`dungeonId`, `name`, `position_x`, `position_y`, `position_z`, `orientation`, `requiredItemLevel`, `VerifiedBuild`) VALUES
-(1616, 'Telogrus Rift', 1372.864, 2925.0, 100.0, 4.712, 0, 0);
+(1616, 'Telogrus Rift', 1372.864, 2925.0, 56.0, 4.712, 0, 0);
 DELETE FROM `instance_template` WHERE `map` = 1622;
 INSERT INTO `instance_template` (`map`, `parent`, `script`) VALUES (1622, 0, 'instance_telogrus_rift');
 
@@ -19,10 +19,10 @@ INSERT INTO `instance_template` (`map`, `parent`, `script`) VALUES (1622, 0, 'in
 UPDATE `creature_template` SET `npcflag` = 1, `ScriptName` = 'npc_telogrus_umbric' WHERE `entry` = 126646;
 UPDATE `creature_template` SET `ScriptName` = 'npc_telogrus_alleria' WHERE `entry` = 126602;
 DELETE FROM `gossip_menu` WHERE `MenuID` = 90529;
-INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES (90529, 1, 0);
+INSERT INTO `gossip_menu` (`MenuID`, `TextID`, `VerifiedBuild`) VALUES (90529, 32740, 0);
 DELETE FROM `gossip_menu_option` WHERE `MenuID` = 90529;
 INSERT INTO `gossip_menu_option` (`MenuID`, `GossipOptionID`, `OptionID`, `OptionNpc`, `OptionText`, `OptionBroadcastTextID`, `Language`, `Flags`, `ActionMenuID`, `ActionPoiID`, `BoxCoded`, `BoxMoney`, `BoxBroadcastTextID`, `VerifiedBuild`) VALUES
-(90529, 900529, 0, 0, 'What is this place?', 0, 0, 0, 0, 0, 0, 0, 0, 0);
+(90529, 900529, 0, 0, 'What is this place?', 136659, 0, 0, 0, 0, 0, 0, 0, 0);
 DELETE FROM `creature_template_gossip` WHERE `CreatureID` = 126646;
 INSERT INTO `creature_template_gossip` (`CreatureID`, `MenuID`, `VerifiedBuild`) VALUES (126646, 90529, 0);
 UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `entry` = 415210;
@@ -34,7 +34,15 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 (126646, 1, 0, 'My people and I heard tales of what transpired on Argus. As you might imagine, we have a keen interest in your interaction with the darkened naaru.', 12, 0, 100, 0, 0, 94646, 0, 143643, 0, 'Umbric - meeting'),
 (126646, 2, 0, 'Indeed! Like you, we believe the void can be used to defend life rather than consume it. We have made great progress, Lady Windrunner, but many mysteries remain.', 12, 0, 100, 0, 0, 94647, 0, 143645, 0, 'Umbric - meeting'),
 (126646, 3, 0, 'Take this cube, for instance. It is an ancient device, perhaps even predating life on Azeroth. It seems to have been locked, and we cannot yet open it.', 12, 0, 100, 0, 0, 94648, 0, 143646, 0, 'Umbric - meeting'),
-(126602, 0, 0, 'There, up ahead. That must be Umbric.', 12, 0, 100, 0, 0, 0, 0, 0, 0, 'Alleria - arrival (wowhead)'),
-(126602, 1, 0, 'Magister Umbric! I am Alleria Windrunner.', 12, 0, 100, 0, 0, 0, 0, 0, 0, 'Alleria - meeting (wowhead)'),
-(126602, 2, 0, 'Another time, perhaps. This champion and I have been searching for you. We know of your exile from Silvermoon and felt we shared common ground.', 12, 0, 100, 0, 0, 0, 0, 0, 0, 'Alleria - meeting (wowhead)'),
-(126602, 3, 0, 'Careful, Umbric. Answers to such mysteries often come at a price. Let me have a look.', 12, 0, 100, 0, 0, 0, 0, 0, 0, 'Alleria - meeting (wowhead)');
+(126602, 0, 0, 'There, up ahead. That must be Umbric.', 12, 0, 100, 0, 0, 94936, 0, 143640, 0, 'Alleria - arrival'),
+(126602, 1, 0, 'Magister Umbric! I am Alleria Windrunner.', 12, 0, 100, 0, 0, 94937, 0, 143641, 0, 'Alleria - meeting'),
+(126602, 2, 0, 'Another time, perhaps. This champion and I have been searching for you. We know of your exile from Silvermoon and felt we shared common ground.', 12, 0, 100, 0, 0, 94938, 0, 143644, 0, 'Alleria - meeting'),
+(126602, 3, 0, 'Careful, Umbric. Answers to such mysteries often come at a price.', 12, 0, 100, 0, 0, 94939, 0, 143647, 0, 'Alleria - meeting');
+
+-- Alleria (130919, spire) says the accept line when 48962 is accepted (video: BroadcastText 142599, SoundKit 94968).
+DELETE FROM `creature_text` WHERE `CreatureID` = 130919;
+INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+(130919, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0 AND `id` IN (4);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
+(130919, 0, 4, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria - on accept 48962 - say 142599');
