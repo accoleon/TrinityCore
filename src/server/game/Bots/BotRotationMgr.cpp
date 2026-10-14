@@ -502,39 +502,8 @@ namespace
         return false;
     }
 
-    // The target kinds a heal can land on: the two party selectors the engine
-    // resolves (`party_member`'s tank-first/lowest-health pick and `lowest_ally`)
-    // and `self`. Everything else aims at an enemy and cannot heal a member.
-    bool IsFriendlyHealTargetKind(BotRotationDsl::TargetKind target)
-    {
-        return target == BotRotationDsl::TargetKind::Self
-            || target == BotRotationDsl::TargetKind::PartyMember
-            || target == BotRotationDsl::TargetKind::LowestAlly;
-    }
-
-    // Whether a ladder carries a rung that can heal a party member: a rule whose
-    // action casts a heal at a friendly selector. Roadmap item 228 - a spec
-    // `GetRoleSpec` can seat as the party's healer without one casts nothing but
-    // damage when it is seated, which is the holy-paladin failure the load-time
-    // guard names.
-    bool LadderHasHealRung(BotRotationDsl::Program const& program)
-    {
-        for (BotRotationDsl::Rule const& rule : program.Rules())
-        {
-            BotRotationDsl::Action const& action = rule.Action;
-            if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
-                continue;
-
-            SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
-            if (!spellInfo || !IsHealingSpell(spellInfo))
-                continue;
-
-            if (IsFriendlyHealTargetKind(action.Target))
-                return true;
-        }
-
-        return false;
-    }
+    // Defined after the gate enum (item 492: it reads `lowest_friend`).
+    bool LadderHasHealRung(BotRotationDsl::Program const& program);
 
     // Roadmap item 232: the bot's own in-flight *cast-time* heal - the spell it
     // is preparing that puts health back on a party member. Exactly this is what
@@ -2944,6 +2913,51 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     }
     std::lock_guard<std::mutex> lock(_interruptMutex);
     _interruptRank.erase(guid);
+}
+
+static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate);
+
+namespace
+{
+    // The target kinds a heal can land on: the two party selectors the engine
+    // resolves (`party_member`'s tank-first/lowest-health pick and `lowest_ally`)
+    // and `self`. Everything else aims at an enemy and cannot heal a member.
+    bool IsFriendlyHealTargetKind(BotRotationDsl::TargetKind target)
+    {
+        return target == BotRotationDsl::TargetKind::Self
+            || target == BotRotationDsl::TargetKind::PartyMember
+            || target == BotRotationDsl::TargetKind::LowestAlly;
+    }
+
+    // Whether a ladder carries a rung that can heal a party member: a rule whose
+    // action casts a heal at a friendly selector. Roadmap item 228 - a spec
+    // `GetRoleSpec` can seat as the party's healer without one casts nothing but
+    // damage when it is seated, which is the holy-paladin failure the load-time
+    // guard names.
+    bool LadderHasHealRung(BotRotationDsl::Program const& program)
+    {
+        for (BotRotationDsl::Rule const& rule : program.Rules())
+        {
+            BotRotationDsl::Action const& action = rule.Action;
+            if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
+                continue;
+
+            SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
+            if (!spellInfo || !IsHealingSpell(spellInfo))
+                continue;
+
+            if (IsFriendlyHealTargetKind(action.Target))
+                return true;
+
+            // Item 492: `lowest_friend` is a pointer gate (a member, never an enemy), so a heal at
+            // it counts like `lowest_ally`.
+            if (action.Target == BotRotationDsl::TargetKind::PointerGate && action.TargetExpr
+                && ExprReferencesGate(*action.TargetExpr, BotRotationDsl::G_LowestFriend))
+                return true;
+        }
+
+        return false;
+    }
 }
 
 // Roadmap item 355: whether a DSL expression mentions \a gate anywhere in its tree. The
