@@ -250,6 +250,7 @@ public:
                         Feed(EVT_REPEL, 5);
                         if (++_kills >= REPEL_KILLS)
                         {
+                            Complete(STEP_REPEL);   // the 30 fed units fill the bar; the server does not complete the step by itself
                             _stage = STEP_PORTAL_2;
                             SpawnPortal(Portal2Pos);
                             Convo(CONVO_STAGE5);
@@ -264,6 +265,7 @@ public:
                         --_alive;
                         if (++_kills >= RIFT_KILLS)
                         {
+                            Complete(STEP_CLOSE_RIFT);
                             _stage = STEP_NHRGHESH;
                             _events.CancelEvent(EVENT_RIFT_WAVE);
                             Convo(CONVO_STAGE7);
@@ -276,6 +278,7 @@ public:
                     if (entry == NPC_NHRGHESH)
                     {
                         Feed(EVT_NHRGHESH, 1);
+                        Complete(STEP_NHRGHESH);
                         _stage = STEP_PORTAL_3;
                         SpawnPortal(Portal3Pos);
                         Convo(CONVO_STAGE8);
@@ -445,6 +448,7 @@ public:
                     Convo(CONVO_FORGE2);
                 if (_forges >= 3)
                 {
+                    Complete(STEP_FORGES);
                     _stage = STEP_DURZAAN;
                     StartBoss();
                 }
@@ -513,6 +517,7 @@ public:
         void Finish()
         {
             Feed(EVT_DURZAAN, 1);
+            Complete(STEP_DURZAAN);   // last step: the scenario completes
             Convo(CONVO_ENDING);
             SpawnPortal(ExitPos, GO_EXIT);
             // Quest objective 'Secure Telogrus Rift' (tree 61129 -> criteria 37485, type CompleteScenario asset 1410)
@@ -666,6 +671,8 @@ public:
             { "enter", HandleEnter, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
             { "speak", HandleSpeak, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
             { "use", HandleUse, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
+            { "kill", HandleKill, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
+            { "tp", HandleTp, rbac::RBAC_PERM_COMMAND_GM, Console::Yes },
         };
         static ChatCommandTable table = { { "telogrus", sub } };
         return table;
@@ -682,13 +689,48 @@ public:
         return true;
     }
 
+    // Test hook: kills every hostile (faction 14) creature within 300 yd of the player (as the player).
+    static bool HandleKill(ChatHandler* handler, std::string const& name)
+    {
+        Player* player = ObjectAccessor::FindPlayerByName(name);
+        if (!player)
+            return false;
+        std::list<Creature*> list;
+        for (auto const& [spawnId, cr] : player->GetMap()->GetCreatureBySpawnIdStore()) { (void)spawnId; (void)cr; }
+        for (uint32 entry : { 126491u, 126492u, 126493u, 126559u, 126589u, 126470u })
+            player->GetCreatureListWithEntryInGrid(list, entry, 300.0f);
+        uint32 n = 0;
+        for (Creature* c : list)
+            if (c->IsAlive() && c->GetFaction() == 14 && c->GetMapId() == 1622)
+            {
+                Unit::Kill(player, c);
+                ++n;
+            }
+        handler->PSendSysMessage("killed %u", n);
+        return true;
+    }
+
+    // Test hook: teleport a player within the scenario map.
+    static bool HandleTp(ChatHandler* handler, std::string const& name, float x, float y, float z)
+    {
+        Player* player = ObjectAccessor::FindPlayerByName(name);
+        if (!player)
+            return false;
+        player->NearTeleportTo(x, y, z, 0.0f);
+        handler->SendSysMessage("tp ok");
+        return true;
+    }
+
     // Same effect as clicking the nearest Void Rift.
     static bool HandleUse(ChatHandler* handler, std::string const& name)
     {
         Player* player = ObjectAccessor::FindPlayerByName(name);
         if (!player)
             return false;
-        GameObject* go = player->FindNearestGameObject(GO_VOID_RIFT, 200.0f);
+        GameObject* go = nullptr;
+        for (uint32 e : { uint32(GO_VOID_RIFT), uint32(GO_FORGE), uint32(GO_EXIT) })
+            if (!go)
+                go = player->FindNearestGameObject(e, 400.0f);
         if (!go || !go->AI())
         {
             handler->SendSysMessage("no void rift near");

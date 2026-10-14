@@ -1,0 +1,25 @@
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 3
+shot z2-stage7
+console telogrus kill Chana
+sleep 3
+shot z2-stage8-portal
+console telogrus use Chana
+sleep 3
+shot z2-stage9-forges
+console telogrus use Chana
+sleep 1
+console telogrus use Chana
+sleep 1
+console telogrus use Chana
+sleep 4
+shot z2-stage10-durzaan
+console telogrus kill Chana
+sleep 10
+shot z2-ending

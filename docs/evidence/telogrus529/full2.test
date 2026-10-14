@@ -1,0 +1,70 @@
+enter-world
+sleep 6
+key Escape
+move 619 352
+sleep 1
+button right press
+button right release
+sleep 2
+click 55 560
+sleep 4
+shot p1-accepted
+move 627 340
+sleep 1
+button right press
+button right release
+wait-log 'entered map 1622' 1 40
+sleep 3
+type .go xyz 1372.86 2895.5 57.5 1622
+key Return
+sleep 3
+key Escape
+move 955 365
+sleep 1
+button right press
+button right release
+sleep 2
+click 100 256
+wait-log 'escort reached path point 0' 1 40
+type .go xyz 1370 2852 57 1622
+key Return
+wait-log 'escort reached path point 1' 1 40
+type .go xyz 1352 2846 57 1622
+key Return
+wait-log 'escort reached path point 2' 1 40
+type .go xyz 1334 2854 57 1622
+key Return
+wait-log 'stage 3 started' 1 120
+shot q2-stage4
+console telogrus kill Chana
+sleep 3
+shot q2-stage4-done
+console telogrus use Chana
+sleep 4
+shot q2-stage6-start
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 7
+console telogrus kill Chana
+sleep 3
+shot q2-stage7
+console telogrus kill Chana
+sleep 3
+shot q2-stage8-portal
+console telogrus use Chana
+sleep 3
+shot q2-stage9-forges
+console telogrus use Chana
+sleep 1
+console telogrus use Chana
+sleep 1
+console telogrus use Chana
+sleep 4
+shot q2-stage10-durzaan
+console telogrus kill Chana
+sleep 10
+shot q2-ending
+shot z-final
