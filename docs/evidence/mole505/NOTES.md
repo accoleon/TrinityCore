@@ -1,0 +1,7 @@
+# item 505 - Dark Iron Mole Machine exit (slice mole505)
+- The Mole Machine is CREATURE 143567 'Mole Machine to Stormwind' (VehicleId 6257), already spawned on map 2081 (guid 850048, 1683.99 483.58 201.62). It had no spellclick. A first draft spawned GO 316413 (duplicate): reverted inside the same migration (DELETE guid 11800100).
+- Migration sql/updates/world/master/2026_10_14_01_world_mole_machine_darkiron.sql: creature_template.npcflag |= 16777216, npc_spellclick_spells (143567, 288150, cast_flags 1, user_type 0), spell_target_position 288150 -> map 0 (-8195.65, 776.15, 72.5, 3.348 = spell EffectPosFacing). Spell 288150 as click spell is an inference (name + effects); the retail row is not in client data. Ground z at the arrival is ~72.4 (z 70.9 was below floor? z 77 settled to 72.43).
+- Proof (slice mole505c, client): GM char Chana at map 2081 next to the machine, right-click on it -> characters row map 0 zone 1519 (-8195.65, 776.15, 72.43). Screens: stacks/active/mole505c/client-evidence/20261014-0739{28-pre,56-post}.png.
+- Note: the client DK char needed its row moved to 2081 (Acherus blocks `.tele`); the first typed `.go` does not reach chat.
+- startcheck Dark Iron(34) class 1 -> Stormwind: FAIL after 594s, bot parked at map 2081 (1621.1, 536.6): BotTravelMgr::LoadPortals indexes only gameobject type 22, so the creature spellclick is invisible to bots (C++ not changed per brief).
+- Left: bot-side support for spellclick creature edges (orchestrator).
