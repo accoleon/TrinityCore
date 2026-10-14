@@ -1,0 +1,20 @@
+name	fights	won	died	retreat_died	retreated	evaded	combat_s	window_s
+Levelbot	13	5	0	0	7	1	307	1013
+Furybot	14	11	0	0	3	0	124	937
+
+name	kills	kills_per_hour
+Furybot	13	46.2
+Levelbot	11	39.1
+
+name	retreats	avg_gap_s
+Levelbot	6	31
+Furybot	3	25
+
+name	hp_band	retreats
+Furybot	20	2
+Furybot	80	1
+Levelbot	80	6
+Levelbot	100	1
+
+peak_bucket	COUNT(*)
+1	27
