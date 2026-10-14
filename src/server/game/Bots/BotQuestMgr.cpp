@@ -261,6 +261,17 @@ namespace
     /// would just restart a trip that cannot be made.
     constexpr uint32 MAX_ROUTE_TRAVEL_ATTEMPTS = 2;
 
+    /// Item 505 follow-up 2c: the per-STEP map gate. The map a step must be run on is its own map_id, and
+    /// only a located step (compiled world coordinate) has one; a stand / unresolved / NULL step acts
+    /// where the bot stands and never starts a trip. MAP_UNKNOWN = "no constraint".
+    uint32 StepTargetMap(BotGuideRoute const* route, uint32 step)
+    {
+        if (!route || step >= route->Steps.size())
+            return BotGuideRoute::MAP_UNKNOWN;
+        BotGuideStep const& s = route->Steps[step];
+        return (s.HasCoordinate() && s.HasMapId) ? s.MapId : BotGuideRoute::MAP_UNKNOWN;
+    }
+
     /// How close to a portal's destination counts as "the portal landed the bot"
     /// (yd, horizontal): the landing can be a little off the exact row and a
     /// teleport that fell somewhere else must not read as a finished trip.
@@ -3614,11 +3625,11 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // This decision is taken even inside an instance - the hold returns before
     // the trip can start, so the flag is simply already set (and the mode is
     // there) when the bot comes back out and lands on another map.
-    if (route->MapId != BotGuideRoute::MAP_UNKNOWN && route->MapId != bot->GetMapId())
+    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && resumeMap != bot->GetMapId())
     {
-        TC_LOG_DEBUG("bots", "Bot '{}' guide '{}' is on map {} (bot on map {}); a travel mode crosses: {}",
-            bot->GetName(), route->Key, route->MapId, bot->GetMapId(),
-            sBotTravelMgr->CanTravelTo(bot, route->MapId) ? "yes" : "no");
+        TC_LOG_DEBUG("bots", "Bot '{}' guide '{}' step {} is on map {} (bot on map {}); a travel mode crosses: {}",
+            bot->GetName(), route->Key, step, resumeMap, bot->GetMapId(),
+            sBotTravelMgr->CanTravelTo(bot, resumeMap) ? "yes" : "no");
 
         // Always active: with no mode (or a hearth) `UpdateRouteTravel` abandons the
         // route and re-selects, instead of the steps running on the wrong map
@@ -3626,7 +3637,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' resumed guide '{}' on map {}; travelling there first",
-            bot->GetName(), route->Key, route->MapId);
+            bot->GetName(), route->Key, resumeMap);
     }
 
     if (resumed)
@@ -3886,7 +3897,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     // A guide whose own map *is* this instance is this bot's content here (the
     // Demon Hunter starter runs in Vault of the Wardens, the follower guides in
     // Proving Grounds): only a route that belongs to another map is held.
-    if (state.Route && state.Route->MapId == bot->GetMapId())
+    if (state.Route && (state.Route->MapId == bot->GetMapId() || StepTargetMap(state.Route, state.Step) == bot->GetMapId()))
     {
         if (state.InstanceHoldMs)
         {
@@ -4021,8 +4032,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // No step ever runs on a map other than the route's (item 497): a bot moved off
     // the route's map (a teleport, a death, a finished continent) takes the same
     // trip / abandon path a freshly selected off-map route does.
-    if (!state.RouteTravelActive && state.Route && state.Route->MapId != BotGuideRoute::MAP_UNKNOWN
-        && state.Route->MapId != bot->GetMapId() && !bot->IsBeingTeleported())
+    if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
+        && stepMap != bot->GetMapId() && !bot->IsBeingTeleported())
     {
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
@@ -4756,9 +4768,10 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // coordinates it can never reach: observed live, two bots with a Dragonflight
     // cursor walking around Tirisfal), and a bot on a map no guide covers keeps
     // the route it has.
-    if (stored->MapId != BotGuideRoute::MAP_UNKNOWN && stored->MapId != bot->GetMapId())
+    uint32 const storedStepMap = StepTargetMap(stored, cursor->Step);
+    if (storedStepMap != BotGuideRoute::MAP_UNKNOWN && storedStepMap != bot->GetMapId())
     {
-        if (sBotTravelMgr->CanTravelTo(bot, stored->MapId))
+        if (sBotTravelMgr->CanTravelTo(bot, storedStepMap))
         {
             // Keep the persisted frontier (the pre-filter re-derives it after the
             // trip); a step past the end of a re-imported guide restarts it.
@@ -4944,7 +4957,10 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.GivenUpQuests.clear();
     state.PrereqRewound.clear();
     ClearTravelPlan(state);
-    state.RouteTravelActive = route->MapId != BotGuideRoute::MAP_UNKNOWN && route->MapId != bot->GetMapId();
+    {
+        uint32 const firstMap = StepTargetMap(route, 0);
+        state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && firstMap != bot->GetMapId();
+    }
     state.RouteTravelLogMs = 0;
     state.Finished = false;
     state.CurrentQuest = 0;
@@ -6231,7 +6247,9 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
 // then walks whatever remains.
 bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 {
-    if (!state.Route || state.Route->MapId == BotGuideRoute::MAP_UNKNOWN)
+    // The trip's target is the CURRENT step's map and point (per-step gate), not the route's majority map.
+    uint32 const tgtMap = StepTargetMap(state.Route, state.Step);
+    if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN)
     {
         state.RouteTravelActive = false;
         return false;
@@ -6247,7 +6265,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         {
             state.RouteTravelLogMs = now;
             TC_LOG_INFO("bots", "Bot '{}' cannot travel to map {} for guide '{}'; selecting a route on its own map ({})",
-                bot->GetName(), state.Route->MapId, state.Route->Key, why);
+                bot->GetName(), tgtMap, state.Route->Key, why);
             RecordProblem(bot, state, 0, PROBLEM_NO_TRAVEL_MODE, why);
         }
 
@@ -6304,12 +6322,12 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         // long). One retry is reasonable - a pier whose transport is on its other
         // map, a portal in a phase - but a trip that cannot be made must not
         // restart forever.
-        if (bot->GetMapId() != state.Route->MapId && ++state.RouteTravelFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
-            return abandon("the trip to map " + std::to_string(state.Route->MapId) + " failed "
+        if (bot->GetMapId() != tgtMap && ++state.RouteTravelFailures >= MAX_ROUTE_TRAVEL_ATTEMPTS)
+            return abandon("the trip to map " + std::to_string(tgtMap) + " failed "
                 + std::to_string(state.RouteTravelFailures) + " time(s); no travel mode completes it");
     }
 
-    if (bot->GetMapId() == state.Route->MapId)
+    if (bot->GetMapId() == tgtMap)
     {
         // The trip can still be in the air: a flight the plan started may have
         // more hops left on the map it just crossed onto (and a plan that was
@@ -6329,7 +6347,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         state.TravelEstimateStep = UINT32_MAX;      // price the route's first step from here
         state.TravelEstimateKey.clear();
         TC_LOG_INFO("bots", "Bot '{}' arrived on map {} for guide '{}'; continuing the route there",
-            bot->GetName(), state.Route->MapId, state.Route->Key);
+            bot->GetName(), tgtMap, state.Route->Key);
         return false;
     }
 
@@ -6337,13 +6355,13 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     // a continent with nothing left to level on); it goes first, as the one
     // cross-map mode that needs no spawn to be near. The cooldown is respected by
     // CanHearthTo; one INFO line per hearth decision.
-    if (sBotTravelMgr->CanHearthTo(bot, state.Route->MapId) || (state.RouteHearthing && bot->IsNonMeleeSpellCast(false)))
+    if (sBotTravelMgr->CanHearthTo(bot, tgtMap) || (state.RouteHearthing && bot->IsNonMeleeSpellCast(false)))
     {
         if (!state.RouteHearthing)
         {
             state.RouteHearthing = true;
             TC_LOG_INFO("bots", "Bot '{}' hearths from map {} to its homebind on map {} for guide '{}'",
-                bot->GetName(), bot->GetMapId(), state.Route->MapId, state.Route->Key);
+                bot->GetName(), bot->GetMapId(), tgtMap, state.Route->Key);
         }
 
         if (sBotTravelMgr->CastHearth(bot))
@@ -6356,14 +6374,10 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     // needs no map context while the bot is still on the other continent).
     WorldLocation dest;
     bool haveDest = false;
-    for (BotGuideStep const& step : state.Route->Steps)
     {
-        if (!step.HasCoordinate() || !step.HasMapId || step.MapId != state.Route->MapId)
-            continue;       // a located step on the route's own map (the other maps are side legs)
-
-        dest = WorldLocation(state.Route->MapId, step.WorldX, step.WorldY, 0.0f);
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        dest = WorldLocation(tgtMap, step.WorldX, step.WorldY, 0.0f);
         haveDest = true;
-        break;      // only the route's first coordinate matters
     }
 
     BotTravelEstimate estimate;
@@ -6396,7 +6410,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         state.TaxiDestNode = estimate.TaxiDestNode;
         state.TaxiBoarded = false;
         TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by taxi: {} s ({})",
-            bot->GetName(), state.Route->MapId, state.Route->Key,
+            bot->GetName(), tgtMap, state.Route->Key,
             uint32(estimate.Taxi.Seconds + 0.5f), estimate.Taxi.Note);
         return true;
     }
@@ -6414,7 +6428,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.PortalMap = estimate.PortalSourceMap;
             state.PlanActionDone = false;
             TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by portal: {} s ({})",
-                bot->GetName(), state.Route->MapId, state.Route->Key,
+                bot->GetName(), tgtMap, state.Route->Key,
                 uint32(estimate.Portal.Seconds + 0.5f), estimate.Portal.Note);
         }
         else if (mode == BotTravelMode::Transit)
@@ -6425,7 +6439,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.TransitBoarded = false;
             state.TransitLeftDock = false;
             TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by transit: {} s ({})",
-                bot->GetName(), state.Route->MapId, state.Route->Key,
+                bot->GetName(), tgtMap, state.Route->Key,
                 uint32(estimate.Transit.Seconds + 0.5f), estimate.Transit.Note);
         }
         else
@@ -6433,7 +6447,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.TeleportSpellId = estimate.TeleportSpellId;
             state.TeleportFromMap = 0;
             TC_LOG_INFO("bots", "Bot '{}' travelling to map {} for guide '{}' by teleport: {} s ({})",
-                bot->GetName(), state.Route->MapId, state.Route->Key,
+                bot->GetName(), tgtMap, state.Route->Key,
                 uint32(estimate.Teleport.Seconds + 0.5f), estimate.Teleport.Note);
         }
 
@@ -6444,7 +6458,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     // the travel modes that do not exist yet (a scripted ride, a vehicle, a
     // teleport item) - and follow a route on the bot's own map instead.
     return abandon("guide '" + state.Route->Key + "' is on map "
-        + std::to_string(state.Route->MapId) + ", the bot is on map " + std::to_string(bot->GetMapId())
+        + std::to_string(tgtMap) + ", the bot is on map " + std::to_string(bot->GetMapId())
         + " and no travel mode crosses ("
         + (haveDest ? estimate.Describe() : std::string("the route's first coordinate does not resolve")) + ")");
 }
