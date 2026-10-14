@@ -731,6 +731,11 @@ public:
         Player* player = ObjectAccessor::FindPlayerByName(name);
         if (!player)
             return false;
+        if (z < -1000.0f)   // z = -20000: stand on the terrain grid height
+        {
+            z = player->GetMap()->GetGridHeight(player->GetPhaseShift(), x, y) + 0.5f;
+            handler->PSendSysMessage("ground z %.2f", z);
+        }
         player->NearTeleportTo(x, y, z, 0.0f);
         handler->SendSysMessage("tp ok");
         return true;
