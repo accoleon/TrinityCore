@@ -36,3 +36,19 @@ Also: Bot.AutoLogin pool logs out any bot beyond the lowest-guid set; to keep a 
   step 6 with 51486 rewarded + 53500 status 3 -> "retrying quest 53500 objectives" x3, "giving up on quest 53500 ... objective_no_credit", advances to next guide.
   In neither run did UpdateRouteTravel run for a map-0 target, so there was never a "route travel estimate"/"cannot travel to map 0" line, in the slice with Planner=1 (and Planner=0 was not run). Live's bot reaches that line; the slice bot's state differs in something not identified (the slice world DB / quest 53500 objective handling). Next run: read the live bot's full log around the 'travel estimate to (-8172, 800)' line (observe live logs --grep Sjardin) to see which step/branch precedes it, and replicate that.
 - Predicates added (loader accepts; cmd 1f8d252 vocabulary): `indoors` = !IsOutdoors(); `ui_map`, `valid_dhs_map`, `achievement_criterion` = logged unsupported -> false (no accessor found quickly). Built clean, boots.
+
+## Third run - ACCEPTED
+Cause of the earlier miss: the slice template's characters.bot_guide_step has map_id NULL for ALL rows (count(map_id not null) = 0 vs 149096 on live), i.e. the 2026_10_14_02 locations import is not applied in the slice template. Fixed for the test only with docs/evidence/planner521/guide_locations_fixture.sql (9 UPDATEs copied from live ids 7312-7320).
+State: Moleboy (guid 171, race 34, lvl 10), character_bot_route row index 2, quest 51486 status 3 (incomplete), parked at 1632.3,524.5 map 2081.
+
+Bot.Travel.Planner = 1 (Bots.log):
+  guide '...Dark Iron Dwarf Starter' step 2 is on map 0 (bot on map 2081); a travel mode crosses: yes
+  planner: map 2081 -> map 0 for guide '...Dark Iron Dwarf Starter' in 1 hop(s), 26 s; first hop 1 'Mole Machine: Shadowforge City to Stormwind' (kind 2)
+  planner hop 1 'Mole Machine: ...' walking to (1684, 484, 202)
+  planner hop 1 'Mole Machine: ...' executed: spellclicked creature 143567 'Mole Machine to Stormwind' (spell 288150)
+  planner hop 1 'Mole Machine: ...' done: now on map 0 at (-8195, 776, 72)
+  arrived on map 0 for guide '...Dark Iron Dwarf Starter'; continuing the route there
+Bot.Travel.Planner = 0, same state:
+  step 2 is on map 0 (bot on map 2081); a travel mode crosses: no
+  route travel estimate ... to (-8172, 800) map 0: walk n/a ... hearth n/a ... portal n/a ...
+  cannot travel to map 0 for guide '...Dark Iron Dwarf Starter'; selecting a route on its own map (...)
