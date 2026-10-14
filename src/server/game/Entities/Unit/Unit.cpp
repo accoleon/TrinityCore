@@ -12912,13 +12912,20 @@ void Unit::HandleSpellClick(Unit* clicker, int8 seatId /*= -1*/)
     {
         //! First check simple relations from clicker to clickee
         if (!clickPair.second.IsFitToRequirements(clicker, this))
+        {
+            TC_LOG_DEBUG("spells.click", "HandleSpellClick {} spell {}: IsFitToRequirements failed", spellClickEntry, clickPair.second.spellId);
             continue;
+        }
 
         //! Check database conditions
         if (!sConditionMgr->IsObjectMeetingSpellClickConditions(spellClickEntry, clickPair.second.spellId, clicker, this))
+        {
+            TC_LOG_DEBUG("spells.click", "HandleSpellClick {} spell {}: conditions failed", spellClickEntry, clickPair.second.spellId);
             continue;
+        }
 
         spellClickHandled = HandleSpellClick(clicker, seatId, clickPair.second.spellId, flags, &clickPair.second);
+        TC_LOG_DEBUG("spells.click", "HandleSpellClick {} spell {}: handled {}", spellClickEntry, clickPair.second.spellId, spellClickHandled);
 
         // if (!spellEntry) should be checked at npc_spellclick load
     }

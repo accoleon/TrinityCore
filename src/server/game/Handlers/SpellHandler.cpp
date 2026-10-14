@@ -451,6 +451,7 @@ void WorldSession::HandleSpellClick(WorldPackets::Spells::SpellClick& spellClick
 {
     // this will get something not in world. crash
     Creature* unit = ObjectAccessor::GetCreatureOrPetOrVehicle(*_player, spellClick.SpellClickUnitGuid);
+    TC_LOG_DEBUG("spells.click", "CMSG_SPELL_CLICK from {} on {} -> {}", _player->GetName(), spellClick.SpellClickUnitGuid.ToString(), unit ? unit->GetEntry() : 0);
 
     if (!unit)
         return;

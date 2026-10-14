@@ -52,3 +52,7 @@ INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Lan
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0 AND `id` IN (4);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
 (130919, 0, 4, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria - on accept 48962 - say 142599');
+
+-- ROOT CAUSE of 'right-click on the rift does nothing' (item 529 run 3): the loader does not add UNIT_NPC_FLAG_SPELLCLICK (16777216) - it only
+-- strips it when there is no npc_spellclick_spells row - so the client never sent CMSG_SPELL_CLICK for creature 130877 (Mole Machine 143567 carries the flag in the data).
+UPDATE `creature_template` SET `npcflag` = `npcflag` | 16777216 WHERE `entry` = 130877;
