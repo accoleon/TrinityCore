@@ -1,0 +1,14 @@
+FAIL earthen-2739 bot Scifbhajrpv after 392s: map 2739 (1434.1, -24.4, 11.1) online
+  reason: at map 2739 (1434.1, -24.4), online
+  | (log read failed rc 1)
+FAIL haranir-2694 bot Scigbpusfuo after 392s: map 2694 (1339.1, 896.5, 1346.3) online
+  reason: at map 2694 (1339.1, 896.5), online
+  | (log read failed rc 1)
+FAIL allied-dk-2297 bot Sccjgdspbsf after 392s: map 2297 (428.5, -2123.5, 0.0) online
+  reason: at map 2297 (428.5, -2123.5), online
+  | (log read failed rc 1)
+label                    result  secs  bot
+earthen-2739             FAIL     392  Scifbhajrpv
+haranir-2694             FAIL     392  Scigbpusfuo
+allied-dk-2297           FAIL     392  Sccjgdspbsf
+3 of 3 failed
