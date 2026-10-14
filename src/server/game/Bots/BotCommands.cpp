@@ -30,6 +30,7 @@ EndScriptData */
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "BotPoolMgr.h"
 #include "BotGearMgr.h"
 #include "BotRbac.h"
@@ -511,6 +512,7 @@ public:
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
+            { "perf", HandleBotsPerfCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
             // scaling`'s permission on purpose - that is the other read-only
@@ -1492,6 +1494,27 @@ public:
             handler->PSendSysMessage("Bot '%s' teleported to (%.1f, %.1f, %.1f) map %u (%s).",
                 botName.c_str(), x, y, z, mapId, source.c_str());
 
+        return true;
+    }
+
+    /// `.bots perf` - the last completed BotPerf window (item 509), one BOTPERF line per timer.
+    static bool HandleBotsPerfCommand(ChatHandler* handler)
+    {
+        if (!BotPerf::IsEnabled())
+        {
+            handler->SendSysMessage("Bot.Perf.Enable is 0");
+            return true;
+        }
+
+        std::vector<std::string> const lines = BotPerf::LastWindowLines();
+        if (lines.empty())
+        {
+            handler->SendSysMessage("BotPerf is enabled; no window has completed yet (Bot.Perf.WindowSeconds).");
+            return true;
+        }
+
+        for (std::string const& line : lines)
+            handler->SendSysMessage(line);
         return true;
     }
 

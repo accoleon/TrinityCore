@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "BotArchaeologyMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
@@ -214,6 +215,8 @@ void BotMgr::Initialize()
 
 void BotMgr::Update(uint32 diff)
 {
+    BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
+
     sBotPoolMgr->Update(diff);
 
     // Re-read the Chromie Time policy (a `.reload config` may change the timeline or turn it
@@ -323,6 +326,9 @@ void BotMgr::Update(uint32 diff)
     // internally and a no-op while Bot.Dungeon.Wedge.Enabled = 0. It observes
     // every grouped bot on a dungeon map and never changes one.
     sBotWedgeMgr->Update(getMSTime());
+
+    // Item 509: window rollover / config refresh of the metrics facility (no-op while off).
+    BotPerf::Update(GetBotCount());
 }
 
 void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)

@@ -16,6 +16,7 @@
  */
 
 #include "BotGuideMgr.h"
+#include "BotPerf.h"
 #include <algorithm>
 #include <mutex>
 #include "CharacterDatabase.h"
@@ -714,7 +715,10 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     route.Source = source;
     route.Key = key;
 
-    LoadRouteSteps(route, faction);
+    {
+        BotPerf::Scope const perfScope(BotPerf::Id::RouteLoad);
+        LoadRouteSteps(route, faction);
+    }
     if (route.Steps.empty())
         return nullptr;
 
