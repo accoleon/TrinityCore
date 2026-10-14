@@ -5801,6 +5801,10 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.TransitLeftDock = false;
     state.TravelPlanForRoute = false;
     state.TravelPlanLogMs = 0;
+    state.PlanEdgeId = 0;
+    state.PlanReverse = false;
+    state.PlanFromMap = 0;
+    state.PlanActionMs = 0;
 }
 
 // The plan reached its end. A plan for the current step is what the step asked
@@ -5857,6 +5861,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
         case BotTravelMode::Portal:  return UpdatePortalPlan(bot, state);
         case BotTravelMode::Transit: return UpdateTransitPlan(bot, state);
         case BotTravelMode::Teleport: return UpdateTeleportPlan(bot, state);
+        case BotTravelMode::Planned: return UpdatePlannedPlan(bot, state);
         default:
             ClearTravelPlan(state);       // no other mode has a plan
             return false;
@@ -6042,6 +6047,72 @@ bool BotQuestMgr::UpdatePortalPlan(Player* bot, State& state)
         haveLanding ? landing.GetMapId() : 0);
     ClearTravelPlan(state);
     return false;
+}
+
+// Item 521: one hop of the multi-hop planner. The plan holds only the edge id; every call re-resolves it, and a
+// finished hop ends the plan so the route travel replans from wherever the bot landed (replan at every hop).
+bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
+{
+    BotTravelMgr::PlanHop hop;
+    if (!sBotTravelMgr->GetPlanHop(state.PlanEdgeId, state.PlanReverse, hop))
+    {
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    if (bot->GetMapId() != state.PlanFromMap
+        || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
+            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' done: now on map {} at ({:.0f}, {:.0f}, {:.0f})",
+            bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        return FinishTravelPlan(bot, state);
+    }
+
+    if (state.PlanActionDone)
+    {
+        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || now - state.PlanActionMs < 8000)
+        {
+            RefreshStepBudget(state, now);
+            return true;
+        }
+
+        TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' did not move the bot (map {}); dropping the plan",
+            bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId());
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    bool needsWalk = false;
+    WorldLocation walkTo;
+    std::string summary;
+    if (!sBotTravelMgr->ExecutePlanHop(bot, hop, needsWalk, walkTo, summary))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' failed: {}", bot->GetName(), hop.EdgeId, hop.Title, summary);
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    if (needsWalk)
+    {
+        RefreshStepBudget(state, now);
+        MoveTo(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ());
+        if (!state.TravelPlanLogMs || now - state.TravelPlanLogMs > TRAVEL_PLAN_LOG_INTERVAL_MS)
+        {
+            state.TravelPlanLogMs = now;
+            TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' walking to ({:.0f}, {:.0f}, {:.0f})",
+                bot->GetName(), hop.EdgeId, hop.Title, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ());
+        }
+        return true;
+    }
+
+    state.PlanActionDone = true;
+    state.PlanActionMs = now;
+    state.HasMoveTarget = false;
+    RefreshStepBudget(state, now);
+    TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' executed: {}", bot->GetName(), hop.EdgeId, hop.Title, summary);
+    return true;
 }
 
 bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
@@ -6378,6 +6449,28 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         BotGuideStep const& step = state.Route->Steps[state.Step];
         dest = WorldLocation(tgtMap, step.WorldX, step.WorldY, 0.0f);
         haveDest = true;
+    }
+
+    // Item 521: the multi-hop planner goes first (Bot.Travel.Planner); it replans at every hop because each
+    // finished hop ends its plan and this function runs again from the new position.
+    if (sBotTravelMgr->PlannerEnabled())
+    {
+        std::vector<BotTravelMgr::PlanHop> hops;
+        float total = 0.0f;
+        if (sBotTravelMgr->PlanTravel(bot, tgtMap, hops, &total))
+        {
+            state.TravelPlan = uint8(BotTravelMode::Planned);
+            state.TravelPlanStartedMs = now;
+            state.TravelPlanForRoute = true;
+            state.HasMoveTarget = false;
+            state.PlanEdgeId = hops[0].EdgeId;
+            state.PlanReverse = hops[0].Reverse;
+            state.PlanFromMap = bot->GetMapId();
+            state.PlanActionDone = false;
+            TC_LOG_INFO("bots", "Bot '{}' planner: map {} -> map {} for guide '{}' in {} hop(s), {:.0f} s; first hop {} '{}' (kind {})",
+                bot->GetName(), bot->GetMapId(), tgtMap, state.Route->Key, hops.size(), total, hops[0].EdgeId, hops[0].Title, hops[0].Kind);
+            return true;
+        }
     }
 
     BotTravelEstimate estimate;
