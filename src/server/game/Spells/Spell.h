@@ -294,6 +294,7 @@ class TC_GAME_API Spell
         void EffectHeal();
         void EffectBind();
         void EffectTeleportToReturnPoint();
+        void EffectTeleportToLfgDungeon();
         void EffectIncreaseCurrencyCap();
         void EffectHealthLeech();
         void EffectQuestComplete();
