@@ -135,10 +135,6 @@ DELETE FROM `creature_text` WHERE `CreatureID` = 126321;
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (126321, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');
 
--- Run 6: scaling. The scenario runs at difficulty 12; the data only had rows for 0 and 1 (ContentTuning 293). Explicit difficulty-12 rows copy the difficulty-1 row
--- (the same tuning the follower 130919 uses), so level/HP/damage scale to the player through ContentTuning with no hand-tuned HP.
+-- Run 6: scaling needs NO rows of its own: difficulty 12 falls back to the difficulty-1 row (ContentTuning 293), which already scales the scenario NPCs to the
+-- player's level like retail (2017 video: everything is the player's level). Make sure no hand-added difficulty-12 rows remain.
 DELETE FROM `creature_template_difficulty` WHERE `DifficultyID` = 12 AND `Entry` IN (126491, 126492, 126493, 126559, 126589, 126470, 126646, 126602);
-CREATE TEMPORARY TABLE `tmp_d12` SELECT * FROM `creature_template_difficulty` WHERE `DifficultyID` = 1 AND `Entry` IN (126491, 126492, 126493, 126559, 126589, 126470, 126646, 126602);
-UPDATE `tmp_d12` SET `DifficultyID` = 12;
-INSERT INTO `creature_template_difficulty` SELECT * FROM `tmp_d12`;
-DROP TEMPORARY TABLE `tmp_d12`;
