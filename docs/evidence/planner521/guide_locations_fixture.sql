@@ -1,0 +1,9 @@
+update bot_guide_step set world_x=1632.4, world_y=524.432, map_id=2081, area_id=NULL, loc_source='inherited' where id=7312;
+update bot_guide_step set world_x=1632.4, world_y=524.432, map_id=2081, area_id=NULL, loc_source='zone' where id=7313;
+update bot_guide_step set world_x=-8172.6, world_y=800.999, map_id=0, area_id=1519, loc_source='inherited' where id=7314;
+update bot_guide_step set world_x=-8172.6, world_y=800.999, map_id=0, area_id=1519, loc_source='zone' where id=7315;
+update bot_guide_step set world_x=-8172.6, world_y=800.999, map_id=0, area_id=1519, loc_source='zone' where id=7316;
+update bot_guide_step set world_x=-8196.46, world_y=745.399, map_id=0, area_id=1519, loc_source='inherited' where id=7317;
+update bot_guide_step set world_x=-8196.46, world_y=745.399, map_id=0, area_id=1519, loc_source='zone' where id=7318;
+update bot_guide_step set world_x=-8200.74, world_y=746.615, map_id=0, area_id=1519, loc_source='inherited' where id=7319;
+update bot_guide_step set world_x=-8200.74, world_y=746.615, map_id=0, area_id=1519, loc_source='zone' where id=7320;
