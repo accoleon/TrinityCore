@@ -1,0 +1,13 @@
+shot r3f-arrival
+type .go xyz 1372.86 2895.5 57.5 1622
+key Return
+sleep 3
+key Escape
+move 955 365
+sleep 1
+button right press
+button right release
+sleep 2
+click 100 256
+sleep 5
+shot r3f-stage2

@@ -1,0 +1,10 @@
+type .go xyz 1370 2852 57 1622
+key Return
+sleep 6
+type .go xyz 1352 2846 57 1622
+key Return
+sleep 8
+type .go xyz 1334 2854 57 1622
+key Return
+sleep 8
+shot r3g-at-cube

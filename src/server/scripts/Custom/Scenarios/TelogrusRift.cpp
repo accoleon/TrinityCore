@@ -51,10 +51,19 @@ enum Data
     STEP_SPEAK          = 0,
     STEP_WALK           = 1,
     STEP_PORTAL_1       = 2,
+    STEP_REPEL          = 3,
+    STEP_PORTAL_2       = 4,
+
+    NPC_ADEPT           = 126492,   // Netherguard Adept
+    FACTION_HOSTILE     = 14,
+    FACTION_ALLERIA_FIGHT = 1733,   // friendly-to-player faction of the questgiver Alleria 126321 (engages hostiles)
+    DATA_HOSTILE_DIED   = 200,
+    REPEL_KILLS         = 6,
 
     EVENT_WALK_TICK     = 1,
     EVENT_ALLERIA_TO_UMBRIC,
     EVENT_APPROACH_TALK,
+    EVENT_ASSIST_TICK,
 };
 
 struct Pt { float x, y; };
@@ -64,6 +73,9 @@ static constexpr uint32 WALK_COUNT = 3;
 static constexpr Pt CubePos = { 1328.0f, 2860.0f };
 static constexpr Pt PortalPos = { 1387.252f, 2864.587f };       // Zygor 48.97,72.91 (already open at stage 3)
 static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };     // 41.30,60.12 after the first void portal
+static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26 (stage 5 'The Rift': use the void portal)
+static constexpr Pt Portal2Dest = { 1870.373f, 3310.700f };     // 28.92,40.34 (stage 6 start)
+static constexpr Pt RepelWave[] = { { 1596.0f, 3046.0f }, { 1610.0f, 3056.0f }, { 1624.0f, 3064.0f }, { 1636.0f, 3052.0f }, { 1650.0f, 3072.0f }, { 1662.0f, 3082.0f } };  // 39.30,54.49 is the goal
 static constexpr Pt Hostiles[] = { { 1360.0f, 2842.0f }, { 1366.0f, 2848.0f }, { 1356.0f, 2850.0f } };
 
 class instance_telogrus_rift : public InstanceMapScript
@@ -96,6 +108,7 @@ public:
                     _alleria = alleria->GetGUID();
                 _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
                 _events.ScheduleEvent(EVENT_APPROACH_TALK, 4s);
+                _events.ScheduleEvent(EVENT_ASSIST_TICK, 5s);
             }
         }
 
@@ -136,6 +149,22 @@ public:
                 _walkIndex = 0;
                 _walking = true;
                 _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
+            }
+            else if (type == DATA_STEP && data == DATA_HOSTILE_DIED)
+            {
+                if (_stage == 3)
+                {
+                    ++_stage3Kills;   // retail: combat between arrival and the open portal (no step of its own)
+                }
+                else if (_stage == 4 && ++_stage4Kills >= REPEL_KILLS)
+                {
+                    _stage = 5;
+                    Complete(STEP_REPEL);
+                    if (Creature* u = instance->GetCreature(_umbric))
+                        u->SummonGameObject(GO_VOID_RIFT, Portal2Pos.x, Portal2Pos.y, GroundZ(Portal2Pos.x, Portal2Pos.y) + 0.2f,
+                            0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
+                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 4 repelled ({} kills), void portal 2 open", _stage4Kills);
+                }
             }
             else if (type == DATA_STEP && data == 100)
             {
@@ -183,6 +212,10 @@ public:
                         if (!_sceneStarted)
                             if (Player* player = AnyPlayer())
                                 Conversation::CreateConversation(CONVO_APPROACH, player, *player, player->GetGUID(), nullptr, true);
+                        break;
+                    case EVENT_ASSIST_TICK:
+                        AlleriaAssist();
+                        _events.ScheduleEvent(EVENT_ASSIST_TICK, 2s);
                         break;
                     case EVENT_WALK_TICK:
                         WalkTick();
@@ -248,30 +281,67 @@ public:
                 0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
             if (Creature* durzaan = SummonNpc(NPC_DURZAAN, PortalPos.x + 6.0f, PortalPos.y + 6.0f, 3.9f))
                 _durzaan = durzaan->GetGUID();
+            _stage = 3;
             for (uint32 i = 0; i < 3; ++i)
-                SummonNpc(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.5f);
+                if (Creature* h = SummonNpc(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.5f))
+                    h->SetFaction(FACTION_HOSTILE);
             if (Player* player = AnyPlayer())
                 Conversation::CreateConversation(CONVO_DURZAAN, player, *player, player->GetGUID(), nullptr, true);
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube exploded, portal open, durzaan conversation)");
         }
 
-        void UsePortal1(Player* player)
+        void UsePortal(Player* player)
         {
-            Complete(STEP_PORTAL_1);
-            float z = GroundZ(Portal1Dest.x, Portal1Dest.y) + 0.5f;
-            player->NearTeleportTo(Portal1Dest.x, Portal1Dest.y, z, 0.0f);
+            if (_stage == 3)
+            {
+                Complete(STEP_PORTAL_1);
+                _stage = 4;
+                _stage4Kills = 0;
+                float z = GroundZ(Portal1Dest.x, Portal1Dest.y) + 0.5f;
+                Teleport(player, Portal1Dest, z);
+                if (Creature* d = instance->GetCreature(_durzaan))
+                    d->DespawnOrUnsummon();
+                // Stage 4 'The Void' (3662): Netherguard waves between the arrival and the goal (Zygor: kill enemies, avoid dark orbs).
+                for (uint32 i = 0; i < REPEL_KILLS; ++i)
+                    if (Creature* h = SummonNpc(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 3.9f))
+                        h->SetFaction(FACTION_HOSTILE);
+            }
+            else if (_stage == 5)
+            {
+                Complete(STEP_PORTAL_2);
+                _stage = 6;
+                Teleport(player, Portal2Dest, GroundZ(Portal2Dest.x, Portal2Dest.y) + 0.5f);
+            }
+        }
+
+        void Teleport(Player* player, Pt dest, float z)
+        {
+            player->NearTeleportTo(dest.x, dest.y, z, 0.0f);
             for (ObjectGuid g : { _umbric, _alleria })
                 if (Creature* c = instance->GetCreature(g))
-                    c->NearTeleportTo(Portal1Dest.x + 3.0f, Portal1Dest.y + (g == _umbric ? 2.0f : -2.0f), z, 0.0f);
-            if (Creature* d = instance->GetCreature(_durzaan))
-                d->DespawnOrUnsummon();
+                    c->NearTeleportTo(dest.x + 3.0f, dest.y + (g == _umbric ? 2.0f : -2.0f), z, 0.0f);
+        }
+
+        // Alleria fights alongside: the nearest living hostile Netherguard within 30 yd.
+        void AlleriaAssist()
+        {
+            Creature* alleria = instance->GetCreature(_alleria);
+            if (!alleria || alleria->IsInCombat() || (_stage != 3 && _stage != 4))
+                return;
+            for (uint32 entry : { NPC_TRANSMOGRIFIER, NPC_PHASEBLADE, NPC_ADEPT })
+                if (Creature* t = alleria->FindNearestCreature(entry, 30.0f, true))
+                {
+                    alleria->SetFaction(FACTION_ALLERIA_FIGHT);
+                    alleria->AI()->AttackStart(t);
+                    return;
+                }
         }
 
     private:
         EventMap _events;
         ObjectGuid _umbric, _alleria, _durzaan, _cube;
         bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false;
-        uint32 _walkIndex = 0;
+        uint32 _walkIndex = 0, _stage = 0, _stage3Kills = 0, _stage4Kills = 0;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override
@@ -335,6 +405,23 @@ struct npc_telogrus_alleria : public ScriptedAI
     npc_telogrus_alleria(Creature* creature) : ScriptedAI(creature) { }
 };
 
+struct npc_telogrus_netherguard : public ScriptedAI
+{
+    npc_telogrus_netherguard(Creature* creature) : ScriptedAI(creature) { }
+
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        if (urand(0, 2) == 0)
+            Talk(0);   // creature_text: 130987 'The Dark Ones demand your end.' / 130997 'I serve the end of all things.'
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        if (InstanceScript* instance = me->GetInstanceScript())
+            instance->SetData(DATA_STEP, DATA_HOSTILE_DIED);
+    }
+};
+
 struct go_telogrus_void_rift : public GameObjectAI
 {
     go_telogrus_void_rift(GameObject* go) : GameObjectAI(go) { }
@@ -344,7 +431,7 @@ struct go_telogrus_void_rift : public GameObjectAI
         if (auto* script = dynamic_cast<instance_telogrus_rift::instance_telogrus_rift_InstanceMapScript*>(player->GetInstanceScript()))
         {
             me->DespawnOrUnsummon();
-            script->UsePortal1(player);
+            script->UsePortal(player);
         }
         return true;
     }
@@ -422,5 +509,6 @@ void AddSC_instance_telogrus_rift()
     RegisterConversationAI(conversation_telogrus_approach);
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
+    RegisterCreatureAI(npc_telogrus_netherguard);
     RegisterGameObjectAI(go_telogrus_void_rift);
 }
