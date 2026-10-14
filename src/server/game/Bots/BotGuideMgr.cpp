@@ -1248,6 +1248,15 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     y = step.WorldY;
 
     float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
+
+    // A map whose playable floor is far below its (stale) terrain heightmap - Mechagon City's start area
+    // is at z -238 under a heightmap at +5 - makes the top-down probe put the target out of reach. When a
+    // probe from just above the bot finds a floor within 25 yd of it, that is the floor the step means.
+    float const nearGround = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 2.0f);
+    if (std::isfinite(nearGround) && nearGround > -10000.0f && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f
+        && (!std::isfinite(ground) || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
+        ground = nearGround;
+
     if (!std::isfinite(ground) || ground < -10000.0f)
         ground = bot->GetPositionZ();
     z = ground;
