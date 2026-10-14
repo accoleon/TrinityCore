@@ -1,0 +1,205 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITY_BOTPERF_H
+#define TRINITY_BOTPERF_H
+
+#include <array>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <string>
+#include <utility>
+#include <vector>
+
+/**
+ * BotPerf (roadmap item 509): a permanent, off-by-default metrics facility for the bot framework.
+ *
+ * A fixed list of named timers (`BotPerf::Id`), each a lock-free set of relaxed atomics: call count,
+ * total and max nanoseconds, and a log2-microsecond histogram. Code under measurement opens a
+ * `BotPerf::Scope` on a timer; map worker threads and the world thread record concurrently.
+ *
+ * Every `Bot.Perf.WindowSeconds` the world thread (`BotPerf::Update`, from `BotMgr::Update`) takes and
+ * resets all timers and logs one line per timer that had calls on the `bots.perf` logger:
+ *
+ *   BOTPERF <name> bots=<online> window_s=<n> calls=<n> acted=<n> total_us=<n> mean_us=<x>
+ *           p50_us=<x> p95_us=<x> p99_us=<x> max_us=<n> core_pct=<..>
+ *
+ * Percentiles are the UPPER BOUND of the log2 histogram bucket holding the rank (bucket i covers
+ * [2^i, 2^(i+1)) us, bucket 0 also takes sub-microsecond calls, the last bucket saturates at 2^20 us), so
+ * they overstate by up to 2x; mean_us/total_us/max_us are exact. core_pct is the timer's summed time
+ * as a percentage of one core over the window (it exceeds 100 for a timer entered by several threads).
+ * `acted` is the number of calls the measured code counted as having done real work (see CountActed).
+ * `.bots perf` prints the last completed window.
+ *
+ * Cost. Off (`Bot.Perf.Enable = 0`, the default): one relaxed load of a std::atomic<bool> per scope, no
+ * clock read and no atomic write. On: two steady_clock reads plus ~4 relaxed atomic RMWs per scope.
+ * Measured on the slice host (see docs/evidence/perfmetrics-509/NOTES.md): OFF ~0.3 ns/scope, ON ~20 ns/scope
+ * single-threaded (the figure in NOTES.md is authoritative).
+ *
+ * Adding a timer: append an Id before COUNT and a name in `Name()` (BotPerf.cpp). No dynamic registration.
+ */
+namespace BotPerf
+{
+    enum class Id : uint8_t
+    {
+        QuestUpdateBot,         // BotQuestMgr::UpdateBot, whole body (map threads); acted = passed the action throttle
+        BotMgrUpdate,           // BotMgr::Update, whole body (world thread)
+        RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
+        SyncPhasedSpawnCount,   // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (spawn count)
+        SyncPhasedSpawnPhases,  // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (phase ids)
+        SyncKillCredit,         // WorldDatabase.Query for creature_template KillCredit entries
+        SyncAreaTrigger,        // WorldDatabase.Query for areatrigger_involvedrelation
+        SyncRouteHistory,       // CharacterDatabase.Query for finished route history
+        SyncGameobjectSpawns,   // WorldDatabase.Query for gameobject spawns of an entry
+        CacheMutexWait,         // lock acquisition of the GetPhasedSpawnInfo cache mutex
+        COUNT
+    };
+
+    constexpr std::size_t TIMER_COUNT = static_cast<std::size_t>(Id::COUNT);
+
+    /// log2 buckets of microseconds, 0..2^20 (last bucket saturates).
+    constexpr int NBUCKETS = 21;
+    constexpr uint64_t TOP_US = 1ull << 20;
+
+    char const* Name(Id id);
+
+    struct Snapshot
+    {
+        uint64_t Calls = 0;
+        uint64_t Acted = 0;
+        uint64_t TotalNs = 0;
+        uint64_t MaxNs = 0;
+        std::array<uint64_t, NBUCKETS> Hist{};
+    };
+
+    struct Timer
+    {
+        std::atomic<uint64_t> Calls{0};
+        std::atomic<uint64_t> Acted{0};
+        std::atomic<uint64_t> TotalNs{0};
+        std::atomic<uint64_t> MaxNs{0};
+        std::array<std::atomic<uint64_t>, NBUCKETS> Hist{};
+
+        /// log2(us) bucket of a duration given in nanoseconds.
+        static int BucketOf(uint64_t ns)
+        {
+            uint64_t v = ns / 1000;
+            int idx = 0;
+            while (v >= 2)
+            {
+                v >>= 1;
+                ++idx;
+            }
+            return idx > (NBUCKETS - 1) ? (NBUCKETS - 1) : idx;
+        }
+
+        void Record(uint64_t ns)
+        {
+            Calls.fetch_add(1, std::memory_order_relaxed);
+            TotalNs.fetch_add(ns, std::memory_order_relaxed);
+            uint64_t prev = MaxNs.load(std::memory_order_relaxed);
+            while (ns > prev && !MaxNs.compare_exchange_weak(prev, ns, std::memory_order_relaxed))
+            {
+            }
+            Hist[BucketOf(ns)].fetch_add(1, std::memory_order_relaxed);
+        }
+
+        /// Read and reset every field (each exchange is atomic; the set is not one transaction,
+        /// so a call straddling the take lands in the next window - fine for statistics).
+        Snapshot Take()
+        {
+            Snapshot s;
+            s.Calls = Calls.exchange(0, std::memory_order_relaxed);
+            s.Acted = Acted.exchange(0, std::memory_order_relaxed);
+            s.TotalNs = TotalNs.exchange(0, std::memory_order_relaxed);
+            s.MaxNs = MaxNs.exchange(0, std::memory_order_relaxed);
+            for (int i = 0; i < NBUCKETS; ++i)
+                s.Hist[i] = Hist[i].exchange(0, std::memory_order_relaxed);
+            return s;
+        }
+    };
+
+    /// Upper bound (us) of the histogram bucket that holds the p-quantile (0 < p <= 1) of the calls.
+    uint64_t PercentileUpperUs(Snapshot const& s, double p);
+
+    /// One BOTPERF line (the format in the file header) for a snapshot.
+    std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds, double elapsedSeconds,
+        Snapshot const& s);
+
+    inline std::atomic<bool> g_enabled{false};
+    inline std::array<Timer, TIMER_COUNT> g_timers{};
+
+    inline bool IsEnabled() { return g_enabled.load(std::memory_order_relaxed); }
+
+    /// RAII span. Disabled: one relaxed load, nothing else. A scope opened while disabled stays inert
+    /// even if the facility is enabled before it ends.
+    class Scope
+    {
+    public:
+        explicit Scope(Id id)
+        {
+            if (IsEnabled())
+            {
+                _timer = &g_timers[static_cast<std::size_t>(id)];
+                _start = std::chrono::steady_clock::now();
+            }
+        }
+
+        ~Scope()
+        {
+            if (_timer)
+                _timer->Record(static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                    std::chrono::steady_clock::now() - _start).count()));
+        }
+
+        Scope(Scope const&) = delete;
+        Scope& operator=(Scope const&) = delete;
+
+    private:
+        Timer* _timer = nullptr;
+        std::chrono::steady_clock::time_point _start;
+    };
+
+    /// Run `fn` inside a Scope and return its result (for `if (QueryResult r = Timed(id, [&]{...}))`).
+    template <typename F>
+    decltype(auto) Timed(Id id, F&& fn)
+    {
+        Scope const scope(id);
+        return std::forward<F>(fn)();
+    }
+
+    /// Bump the timer's `acted` counter (a no-op while disabled).
+    inline void CountActed(Id id)
+    {
+        if (IsEnabled())
+            g_timers[static_cast<std::size_t>(id)].Acted.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    /// Re-read Bot.Perf.Enable / Bot.Perf.WindowSeconds. Enabling starts a fresh window.
+    void ReloadConfig();
+
+    /// World thread, every BotMgr::Update: re-reads the config every few seconds and, when a window has
+    /// elapsed, snapshots + resets the timers, logs the lines and stores them for `.bots perf`.
+    void Update(uint32_t onlineBots);
+
+    /// The last completed window's lines (copied under the small mutex shared with Update);
+    /// empty before the first window completes.
+    std::vector<std::string> LastWindowLines();
+}
+
+#endif

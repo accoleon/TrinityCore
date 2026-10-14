@@ -1,0 +1,178 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotPerf.h"
+#include "Config.h"
+#include "Log.h"
+#include "StringFormat.h"
+#include "Timer.h"
+#include <mutex>
+
+namespace BotPerf
+{
+namespace
+{
+    constexpr uint32_t CONFIG_REFRESH_MS = 5000;
+    constexpr uint32_t DEFAULT_WINDOW_S = 60;
+    constexpr uint32_t MIN_WINDOW_S = 10;
+    constexpr uint32_t MAX_WINDOW_S = 3600;
+
+    std::atomic<uint32_t> s_windowSeconds{DEFAULT_WINDOW_S};
+
+    // World-thread state (only Update touches these).
+    uint32_t s_nextConfigMs = 0;
+    uint32_t s_windowStartMs = 0;
+    bool s_windowOpen = false;
+
+    // Last completed window: written by Update, read by `.bots perf`.
+    std::mutex s_lastMutex;
+    std::vector<std::string> s_lastLines;
+
+    void ResetTimers()
+    {
+        for (Timer& t : g_timers)
+            t.Take();
+    }
+}
+
+char const* Name(Id id)
+{
+    switch (id)
+    {
+        case Id::QuestUpdateBot:        return "quest_update_bot";
+        case Id::BotMgrUpdate:          return "bot_mgr_update";
+        case Id::RouteLoad:             return "route_load";
+        case Id::SyncPhasedSpawnCount:  return "sync_db_phased_spawn_count";
+        case Id::SyncPhasedSpawnPhases: return "sync_db_phased_spawn_phases";
+        case Id::SyncKillCredit:        return "sync_db_kill_credit";
+        case Id::SyncAreaTrigger:       return "sync_db_area_trigger";
+        case Id::SyncRouteHistory:      return "sync_db_route_history";
+        case Id::SyncGameobjectSpawns:  return "sync_db_gameobject_spawns";
+        case Id::CacheMutexWait:        return "cache_mutex_wait";
+        case Id::COUNT:                 break;
+    }
+    return "unknown";
+}
+
+uint64_t PercentileUpperUs(Snapshot const& s, double p)
+{
+    if (!s.Calls)
+        return 0;
+    uint64_t target = static_cast<uint64_t>(p * static_cast<double>(s.Calls));
+    if (target < 1)
+        target = 1;
+    uint64_t cum = 0;
+    for (int i = 0; i < NBUCKETS; ++i)
+    {
+        cum += s.Hist[i];
+        if (cum >= target)
+            return i == (NBUCKETS - 1) ? TOP_US : (1ull << (i + 1));
+    }
+    return TOP_US;
+}
+
+std::string FormatLine(char const* name, uint32_t online, uint32_t windowSeconds, double elapsedSeconds,
+    Snapshot const& s)
+{
+    double const totalUs = static_cast<double>(s.TotalNs) / 1000.0;
+    double const meanUs = s.Calls ? totalUs / static_cast<double>(s.Calls) : 0.0;
+    double const corePct = elapsedSeconds > 0.0 ? totalUs / (elapsedSeconds * 1e6) * 100.0 : 0.0;
+    return Trinity::StringFormat("BOTPERF {} bots={} window_s={} calls={} acted={} total_us={} mean_us={:.3f} p50_us={} p95_us={} p99_us={} max_us={} core_pct={:.4f}",
+        name, online, windowSeconds, s.Calls, s.Acted, s.TotalNs / 1000, meanUs,
+        PercentileUpperUs(s, 0.50), PercentileUpperUs(s, 0.95), PercentileUpperUs(s, 0.99),
+        s.MaxNs / 1000, corePct);
+}
+
+void ReloadConfig()
+{
+    bool const enable = sConfigMgr->GetBoolDefault("Bot.Perf.Enable", false);
+    uint32_t window = static_cast<uint32_t>(sConfigMgr->GetIntDefault("Bot.Perf.WindowSeconds", DEFAULT_WINDOW_S));
+    if (window < MIN_WINDOW_S)
+        window = MIN_WINDOW_S;
+    else if (window > MAX_WINDOW_S)
+        window = MAX_WINDOW_S;
+    s_windowSeconds.store(window, std::memory_order_relaxed);
+
+    if (enable == IsEnabled())
+        return;
+
+    if (enable)
+    {
+        ResetTimers();
+        s_windowOpen = false;           // Update opens the first window on its next call
+        g_enabled.store(true, std::memory_order_relaxed);
+        TC_LOG_INFO("bots.perf", "BotPerf enabled (Bot.Perf.WindowSeconds = {})", window);
+    }
+    else
+    {
+        g_enabled.store(false, std::memory_order_relaxed);
+        s_windowOpen = false;
+        std::lock_guard<std::mutex> lock(s_lastMutex);
+        s_lastLines.clear();
+        TC_LOG_INFO("bots.perf", "BotPerf disabled");
+    }
+}
+
+void Update(uint32_t onlineBots)
+{
+    uint32_t const now = getMSTime();
+    if (!s_nextConfigMs || now >= s_nextConfigMs)
+    {
+        s_nextConfigMs = now + CONFIG_REFRESH_MS;
+        ReloadConfig();
+    }
+
+    if (!IsEnabled())
+        return;
+
+    if (!s_windowOpen)
+    {
+        s_windowOpen = true;
+        s_windowStartMs = now;
+        return;
+    }
+
+    uint32_t const window = s_windowSeconds.load(std::memory_order_relaxed);
+    uint32_t const elapsedMs = getMSTimeDiff(s_windowStartMs, now);
+    if (elapsedMs < window * 1000u)
+        return;
+
+    s_windowStartMs = now;
+    double const elapsedS = elapsedMs / 1000.0;
+
+    std::vector<std::string> lines;
+    for (std::size_t i = 0; i < TIMER_COUNT; ++i)
+    {
+        Snapshot const snap = g_timers[i].Take();
+        if (!snap.Calls)
+            continue;
+        lines.push_back(FormatLine(Name(static_cast<Id>(i)), onlineBots, window, elapsedS, snap));
+    }
+
+    for (std::string const& line : lines)
+        TC_LOG_INFO("bots.perf", "{}", line);
+
+    std::lock_guard<std::mutex> lock(s_lastMutex);
+    s_lastLines = std::move(lines);
+}
+
+std::vector<std::string> LastWindowLines()
+{
+    std::lock_guard<std::mutex> lock(s_lastMutex);
+    return s_lastLines;
+}
+}

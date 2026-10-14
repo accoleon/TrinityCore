@@ -24,6 +24,7 @@
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
+#include "BotPerf.h"
 #include "BotTravelMgr.h"
 #include "CellImpl.h"
 #include "ConditionMgr.h"
@@ -3042,7 +3043,11 @@ namespace
         // emplace() has published it.
         static std::mutex cacheMutex;
 
-        std::lock_guard<std::mutex> lock(cacheMutex);
+        std::unique_lock<std::mutex> lock(cacheMutex, std::defer_lock);
+        {
+            BotPerf::Scope const waitScope(BotPerf::Id::CacheMutexWait);
+            lock.lock();
+        }
 
         auto const key = std::make_pair(table, entry);
         auto itr = cache.find(key);
@@ -3052,8 +3057,9 @@ namespace
         PhasedSpawnInfo info;
         std::string const id = std::to_string(entry);
 
-        if (QueryResult result = WorldDatabase.Query(
-                ("SELECT COUNT(*), SUM(PhaseId = 0) FROM " + table + " WHERE id = " + id).c_str()))
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncPhasedSpawnCount, [&] {
+                return WorldDatabase.Query(
+                    ("SELECT COUNT(*), SUM(PhaseId = 0) FROM " + table + " WHERE id = " + id).c_str()); }))
         {
             Field* f = result->Fetch();
             info.Spawns = uint32(f[0].GetUInt64());
@@ -3062,8 +3068,9 @@ namespace
 
         // Only the pathological case needs the phase ids themselves.
         if (info.Spawns && !info.Unphased)
-            if (QueryResult result = WorldDatabase.Query(
-                    ("SELECT DISTINCT PhaseId FROM " + table + " WHERE id = " + id).c_str()))
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncPhasedSpawnPhases, [&] {
+                    return WorldDatabase.Query(
+                        ("SELECT DISTINCT PhaseId FROM " + table + " WHERE id = " + id).c_str()); }))
                 do
                 {
                     info.Phases.push_back(result->Fetch()[0].GetUInt32());
@@ -3164,7 +3171,8 @@ namespace
         std::string const id = std::to_string(creditEntry);
         std::string const sql = "SELECT entry FROM creature_template WHERE KillCredit1 = " + id
             + " OR KillCredit2 = " + id;
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncKillCredit,
+                [&] { return WorldDatabase.Query(sql.c_str()); }))
             do
             {
                 uint32 const entry = result->Fetch()[0].GetUInt32();
@@ -3263,7 +3271,8 @@ namespace
 
         std::vector<uint32>& triggers = cache[questId];
         std::string const sql = "SELECT id FROM areatrigger_involvedrelation WHERE quest = " + std::to_string(questId);
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncAreaTrigger,
+                [&] { return WorldDatabase.Query(sql.c_str()); }))
         {
             do
             {
@@ -3542,7 +3551,8 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     {
         CharacterDatabasePreparedStatement* hstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_FINISHED);
         hstmt->setUInt64(0, bot->GetGUID().GetCounter());
-        if (PreparedQueryResult hres = CharacterDatabase.Query(hstmt))
+        if (PreparedQueryResult hres = BotPerf::Timed(BotPerf::Id::SyncRouteHistory,
+                [&] { return CharacterDatabase.Query(hstmt); }))
         {
             do
             {
@@ -3929,6 +3939,9 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
 
 void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 {
+    // `acted` (counted below) is the calls that pass the ACTION_INTERVAL_MS throttle.
+    BotPerf::Scope const perfScope(BotPerf::Id::QuestUpdateBot);
+
     if (!bot || !bot->IsInWorld())
         return;
 
@@ -3959,6 +3972,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (state.LastRunMs && now - state.LastRunMs < ACTION_INTERVAL_MS)
         return;
     state.LastRunMs = now;
+    BotPerf::CountActed(BotPerf::Id::QuestUpdateBot);
 
     // Inside an instance that is not this guide's map the route is frozen (see
     // `HoldsRouteInInstance`): the steps' guide points are world coordinates
@@ -5583,7 +5597,8 @@ bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float
 
         std::string const sql = "SELECT map, position_x, position_y, position_z FROM gameobject WHERE id = "
             + std::to_string(entry);
-        if (QueryResult result = WorldDatabase.Query(sql.c_str()))
+        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncGameobjectSpawns,
+                [&] { return WorldDatabase.Query(sql.c_str()); }))
             do
             {
                 Field* fields = result->Fetch();

@@ -4173,6 +4173,7 @@ Logger.sql.sql=5,Console DBErrors
 Logger.sql.updates=3,Console Server
 Logger.mmaps=3,Server
 Logger.bots=3,Console Server
+Logger.bots.perf=3,Console Server
 
 #Logger.addon=3,Console Server
 #Logger.ahbot=3,Console Server
