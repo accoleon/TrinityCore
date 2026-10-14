@@ -67,6 +67,7 @@ enum class BotTravelMode : uint8
     Teleport,   // cast a teleport spell (a carried item's on-use, or a spell the bot knows)
     Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
     Air,        // summon a flying-capable mount; MoveToArriving's TryFlyTo then flies the leg
+    Planned,    // one hop of the multi-hop planner (Bot.Travel.Planner, item 521)
 };
 
 /// What a measured hop is (the `kind` of `characters.bot_travel_hop`).
@@ -100,6 +101,8 @@ struct BotTravelEstimate
     BotTravelModeEstimate Teleport;
     BotTravelModeEstimate Transit;
     BotTravelModeEstimate Air;
+    /// Item 521: the multi-hop planner's total (only filled with Bot.Travel.Planner = 1).
+    BotTravelModeEstimate Planned;
 
     /// False when the caller must not walk to the destination (the guide marks
     /// the hop `|noway`: a flight path, a portal or a boat covers it). The walk
@@ -173,6 +176,18 @@ struct BotTravelEstimate
 /// teleports and teleport items (`useitem`, e.g. the Argent Crusade tabard),
 /// which are spells a bot would have to learn or carry and whose gates the
 /// condition layer does not express yet.
+/// Item 521: one node of a parsed gate expression (docs/librover-travel.md 6.2).
+struct BotTravelGateNode
+{
+    enum Type : uint8 { And, Or, Not, Const, Leaf, Cmp } Kind = Const;
+    bool ConstValue = false;
+    std::string Pred;
+    std::vector<int64> Args;
+    std::string Op;
+    int64 Value = 0;
+    std::vector<BotTravelGateNode> Kids;
+};
+
 class TC_GAME_API BotTravelMgr
 {
 public:
@@ -290,6 +305,32 @@ public:
     /// guide, so a continent with no way over is refused up front (and recorded in
     /// the ledger) instead of stranding the bot.
     bool CanTravelTo(Player* bot, uint32 mapId) const;
+
+    // ---- Item 521: the multi-hop planner (Bot.Travel.Planner) ----------------------------------
+    /// One planned hop: an edge of `bot_travel_edge` (or a synthetic portal edge), in the direction used.
+    struct PlanHop
+    {
+        uint32 EdgeId = 0;
+        bool Reverse = false;
+        uint8 Kind = 0;
+        bool HasSrc = false;            // false = instant travel from wherever the bot stands
+        WorldLocation Src;
+        WorldLocation Dst;
+        uint8 RefType = 0;
+        uint32 RefId = 0;
+        uint32 SpellId = 0;
+        float Seconds = 0.0f;           // priced cost of this hop (incl. the walk to its source)
+        std::string Title;
+    };
+
+    bool PlannerEnabled() const;
+    /// Dijkstra from the bot's position to any node on \a destMap. Fills \a hops (empty = none found).
+    bool PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds = nullptr) const;
+    /// Re-resolve a hop from its edge id (state keeps only the id and direction).
+    bool GetPlanHop(uint32 edgeId, bool reverse, PlanHop& hop) const;
+    /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
+    /// with \a needsWalk) while the bot must still walk to the hop's source.
+    bool ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary);
 
     /// Whether the hearthstone is the way to \a mapId: the bot's homebind is on it
     /// (the bot is not), the bot carries the item and its charge is ready. This is
@@ -538,6 +579,35 @@ private:
     /// Item 436: guards _measuredHops / _mountSpellByBot / _nextMountCheckMs (written from
     /// the map-update threads' bot ticks).
     mutable std::recursive_mutex _stateMutex;
+
+    // ---- Item 521 planner data (loaded once; read-only afterwards) ----
+    struct PlannerEdge
+    {
+        uint32 Id = 0;
+        uint8 Kind = 0;
+        bool HasSrc = false;
+        WorldLocation Src;
+        WorldLocation Dst;
+        bool TwoWay = false;
+        uint8 Faction = 0;
+        int32 GateId = -1;
+        uint8 RefType = 0;
+        uint32 RefId = 0;
+        uint32 SpellId = 0;
+        float CostS = -1.0f;
+        std::string Title;
+        uint32 SrcNode = UINT32_MAX;
+        uint32 DstNode = UINT32_MAX;
+    };
+    struct PlannerNode { uint32 Map = 0; float X = 0, Y = 0, Z = 0; };
+    void LoadPlanner();
+    uint32 PlannerNodeFor(uint32 map, float x, float y, float z);
+    bool EvalGate(Player* bot, BotTravelGateNode const& node) const;
+    bool EdgeUsable(Player* bot, PlannerEdge const& edge) const;
+    float EdgeSeconds(Player* bot, PlannerEdge const& edge, bool reverse, float runSpeed) const;
+    std::vector<PlannerEdge> _plannerEdges;
+    std::vector<PlannerNode> _plannerNodes;
+    std::unordered_map<uint32, BotTravelGateNode> _plannerGates;
 
     bool _loaded = false;
 };

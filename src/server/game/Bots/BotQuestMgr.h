@@ -544,6 +544,11 @@ private:
         // guide) rather than the current step's destination: such a plan ends the
         // trip, not the step, so it does not advance the cursor.
         bool TravelPlanForRoute = false;
+        // Item 521: the planner hop being executed (BotTravelMode::Planned).
+        uint32 PlanEdgeId = 0;
+        bool PlanReverse = false;
+        uint32 PlanFromMap = 0;
+        uint32 PlanActionMs = 0;
         // Log throttle for a plan that is waiting (at a pier, for a teleport).
         uint32 TravelPlanLogMs = 0;
 
@@ -754,6 +759,7 @@ private:
     bool UpdateTaxiPlan(Player* bot, State& state);
     bool UpdatePortalPlan(Player* bot, State& state);
     bool UpdateTeleportPlan(Player* bot, State& state);
+    bool UpdatePlannedPlan(Player* bot, State& state);
     bool UpdateTransitPlan(Player* bot, State& state);
 
     /// The plan reached its end: clear it and - unless it was a trip to the

@@ -345,6 +345,7 @@ void BotTravelMgr::Load()
     LoadTransit();
     LoadTeleports();
     LoadTravelHops();
+    LoadPlanner();
 
     TC_LOG_INFO("bots", "BotTravelMgr: 7 travel modes loaded (walk, mount, hearth, taxi, portal, transit, teleport); estimates {}; taxi {}; portal {}; transit {}; teleport {}",
         EstimatesEnabled() ? "enabled" : "disabled", TaxiEnabled() ? "enabled" : "disabled",
@@ -1514,6 +1515,19 @@ BotTravelEstimate BotTravelMgr::EstimateTravelTime(Player* bot, WorldLocation co
     estimate.Transit = PriceTransit(bot, dest, runSpeed, estimate.TransitSpawnId, estimate.TransitSourceStop, estimate.TransitDestStop);
     estimate.Teleport = PriceTeleport(bot, dest, runSpeed, estimate.TeleportSpellId);
 
+    // Item 521: the multi-hop planner prices a cross-map destination as the sum of its hops.
+    if (PlannerEnabled() && dest.GetMapId() != bot->GetMapId())
+    {
+        std::vector<PlanHop> hops;
+        float total = 0.0f;
+        if (PlanTravel(bot, dest.GetMapId(), hops, &total))
+        {
+            estimate.Planned.State = BotTravelState::Ready;
+            estimate.Planned.Seconds = total;
+            estimate.Planned.Note = std::to_string(hops.size()) + " hop(s), first '" + hops.front().Title + "'";
+        }
+    }
+
     return estimate;
 }
 
@@ -2197,6 +2211,15 @@ bool BotTravelMgr::CanTravelTo(Player* bot, uint32 mapId) const
     if (!bot || mapId == bot->GetMapId())
         return false;
 
+    // Item 521: with the planner on, any multi-hop route to the map counts; otherwise (or when it finds nothing)
+    // the old single-hop test below decides.
+    if (PlannerEnabled())
+    {
+        std::vector<PlanHop> hops;
+        if (PlanTravel(bot, mapId, hops))
+            return true;
+    }
+
     if (PortalEnabled())
         if (auto itr = _portalsBySourceMap.find(bot->GetMapId()); itr != _portalsBySourceMap.end())
             for (PortalEdge const* edge : itr->second)
@@ -2781,4 +2804,638 @@ std::string BotTravelEstimate::ThrottleKey() const
         + std::to_string(uint32(Portal.State)) + "|" + std::to_string(uint32(Transit.State))
         + "|" + std::to_string(uint32(Teleport.State)) + "|" + std::to_string(uint32(Air.State))
         + (WalkAllowed ? "" : "|nowalk");
+}
+
+// ====================================================================================================
+// Item 521, planner slice 1: the multi-hop travel planner (Bot.Travel.Planner).
+// Design contract: docs/librover-travel.md section 6. Tables: characters.bot_travel_edge / bot_travel_gate.
+// ====================================================================================================
+
+#include "GameEventMgr.h"
+#include "Creature.h"
+#include "PhaseShift.h"
+#include <queue>
+
+namespace
+{
+    /// Cluster radius of the planner's nodes: endpoints on one map closer than this share a node.
+    constexpr float PLANNER_CLUSTER_YD = 40.0f;
+    /// Cost of an edge with no engine data, no cost_s and no coordinates to measure (a cross-map hop), seconds.
+    constexpr float PLANNER_DEFAULT_EDGE_S = 30.0f;
+    /// Walk links are priced on the straight line: a navmesh query per node pair is not affordable.
+    constexpr float PLANNER_WALK_DETOUR = 1.3f;
+    constexpr uint32 PLANNER_SYNTH_PORTAL = 0x80000000u;
+    constexpr uint32 PLANNER_SYNTH_TELEPORT = 0xC0000000u;
+
+    /// Tiny JSON reader: the gate grammar is objects, arrays, strings, integers and booleans.
+    struct JVal
+    {
+        enum T { Null, Bool, Num, Str, Arr, Obj } Type = Null;
+        bool B = false;
+        double N = 0;
+        std::string S;
+        std::vector<JVal> A;
+        std::vector<std::string> OK;
+        std::vector<JVal> OV;
+
+        JVal const* Get(char const* key) const
+        {
+            for (size_t n = 0; n < OK.size(); ++n)
+                if (OK[n] == key)
+                    return &OV[n];
+            return nullptr;
+        }
+    };
+
+    struct JParser
+    {
+        std::string const& s;
+        size_t i = 0;
+        bool ok = true;
+        explicit JParser(std::string const& str) : s(str) { }
+
+        void Ws() { while (i < s.size() && isspace(uint8(s[i]))) ++i; }
+
+        JVal Parse()
+        {
+            Ws();
+            JVal v;
+            if (i >= s.size()) { ok = false; return v; }
+            char const c = s[i];
+            if (c == '{')
+            {
+                ++i; v.Type = JVal::Obj; Ws();
+                if (i < s.size() && s[i] == '}') { ++i; return v; }
+                while (ok)
+                {
+                    Ws();
+                    JVal key = Parse();
+                    if (key.Type != JVal::Str) { ok = false; break; }
+                    Ws();
+                    if (i >= s.size() || s[i] != ':') { ok = false; break; }
+                    ++i;
+                    v.OK.push_back(key.S);
+                    v.OV.push_back(Parse());
+                    Ws();
+                    if (i < s.size() && s[i] == ',') { ++i; continue; }
+                    if (i < s.size() && s[i] == '}') { ++i; break; }
+                    ok = false;
+                }
+            }
+            else if (c == '[')
+            {
+                ++i; v.Type = JVal::Arr; Ws();
+                if (i < s.size() && s[i] == ']') { ++i; return v; }
+                while (ok)
+                {
+                    v.A.push_back(Parse());
+                    Ws();
+                    if (i < s.size() && s[i] == ',') { ++i; continue; }
+                    if (i < s.size() && s[i] == ']') { ++i; break; }
+                    ok = false;
+                }
+            }
+            else if (c == '"')
+            {
+                ++i; v.Type = JVal::Str;
+                while (i < s.size() && s[i] != '"')
+                {
+                    if (s[i] == '\\' && i + 1 < s.size())
+                        ++i;
+                    v.S += s[i++];
+                }
+                if (i >= s.size()) ok = false;
+                ++i;
+            }
+            else if (s.compare(i, 4, "true") == 0) { v.Type = JVal::Bool; v.B = true; i += 4; }
+            else if (s.compare(i, 5, "false") == 0) { v.Type = JVal::Bool; v.B = false; i += 5; }
+            else if (s.compare(i, 4, "null") == 0) { i += 4; }
+            else
+            {
+                size_t j = i;
+                while (j < s.size() && (isdigit(uint8(s[j])) || s[j] == '-' || s[j] == '+' || s[j] == '.' || s[j] == 'e' || s[j] == 'E')) ++j;
+                if (j == i) { ok = false; return v; }
+                v.Type = JVal::Num; v.N = atof(s.substr(i, j - i).c_str()); i = j;
+            }
+            return v;
+        }
+    };
+
+    /// The v1 predicate vocabulary (docs/librover-travel.md 6.2): name -> number of args.
+    bool KnownPredicate(std::string const& p)
+    {
+        static std::unordered_set<std::string> const known = {
+            "quest_done", "quest_active", "quest_active_or_done", "level", "class", "race", "faction",
+            "spell_known", "achievement", "has_aura", "in_phase", "chromie_time", "game_event", "area_poi" };
+        return known.count(p) != 0;
+    }
+}
+
+bool BotTravelMgr::PlannerEnabled() const
+{
+    return sConfigMgr->GetBoolDefault("Bot.Travel.Planner", false);
+}
+
+
+namespace
+{
+    /// JSON -> expression tree. False (and \a why) on an unknown shape or an undeclared predicate.
+    bool BuildGate(JVal const& j, BotTravelGateNode& out, std::string& why)
+    {
+        if (j.Type != JVal::Obj)
+        {
+            why = "node is not an object";
+            return false;
+        }
+
+        auto kids = [&](char const* key, BotTravelGateNode::Type type) -> bool
+        {
+            JVal const* arr = j.Get(key);
+            if (!arr || arr->Type != JVal::Arr)
+            {
+                why = std::string(key) + " is not an array";
+                return false;
+            }
+            out.Kind = type;
+            for (JVal const& k : arr->A)
+            {
+                BotTravelGateNode child;
+                if (!BuildGate(k, child, why))
+                    return false;
+                out.Kids.push_back(std::move(child));
+            }
+            return true;
+        };
+
+        if (j.Get("and"))
+            return kids("and", BotTravelGateNode::And);
+        if (j.Get("or"))
+            return kids("or", BotTravelGateNode::Or);
+        if (JVal const* n = j.Get("not"))
+        {
+            out.Kind = BotTravelGateNode::Not;
+            BotTravelGateNode child;
+            if (!BuildGate(*n, child, why))
+                return false;
+            out.Kids.push_back(std::move(child));
+            return true;
+        }
+        if (JVal const* c = j.Get("const"))
+        {
+            out.Kind = BotTravelGateNode::Const;
+            out.ConstValue = c->B;
+            return true;
+        }
+
+        JVal const* p = j.Get("p");
+        if (!p || p->Type != JVal::Str || !KnownPredicate(p->S))
+        {
+            why = "undeclared predicate '" + (p ? p->S : std::string("?")) + "'";
+            return false;
+        }
+        out.Pred = p->S;
+        if (JVal const* a = j.Get("a"))
+            for (JVal const& arg : a->A)
+                out.Args.push_back(int64(arg.N));
+        if (JVal const* op = j.Get("cmp"))
+        {
+            JVal const* v = j.Get("v");
+            if (!v || v->Type != JVal::Num)
+            {
+                why = "cmp without v";
+                return false;
+            }
+            out.Kind = BotTravelGateNode::Cmp;
+            out.Op = op->S;
+            out.Value = int64(v->N);
+        }
+        else
+            out.Kind = BotTravelGateNode::Leaf;
+        return true;
+    }
+}
+
+uint32 BotTravelMgr::PlannerNodeFor(uint32 map, float x, float y, float z)
+{
+    for (uint32 i = 0; i < _plannerNodes.size(); ++i)
+        if (_plannerNodes[i].Map == map && Dist2D(_plannerNodes[i].X, _plannerNodes[i].Y, x, y) <= PLANNER_CLUSTER_YD)
+            return i;
+    _plannerNodes.push_back({ map, x, y, z });
+    return uint32(_plannerNodes.size() - 1);
+}
+
+void BotTravelMgr::LoadPlanner()
+{
+    _plannerEdges.clear();
+    _plannerNodes.clear();
+    _plannerGates.clear();
+
+    uint32 gatesBad = 0;
+    // Missing tables are not an error: no rows, no edges (a stack that has not applied the migration yet).
+    if (QueryResult gates = CharacterDatabase.Query("SELECT id, CAST(expr AS CHAR), src_text FROM bot_travel_gate"))
+    {
+        do
+        {
+            Field* f = gates->Fetch();
+            std::string const text = f[1].GetString();
+            JParser parser(text);
+            JVal const root = parser.Parse();
+            BotTravelGateNode node;
+            std::string why;
+            if (!parser.ok || !BuildGate(root, node, why))
+            {
+                TC_LOG_ERROR("bots", "BotTravelMgr: planner gate {} rejected ({}); edges using it stay unusable", f[0].GetUInt32(), why);
+                ++gatesBad;
+                continue;
+            }
+            _plannerGates.emplace(f[0].GetUInt32(), std::move(node));
+        }
+        while (gates->NextRow());
+    }
+
+    uint32 dbEdges = 0;
+    if (QueryResult edges = CharacterDatabase.Query(
+        "SELECT id, kind, src_map, src_x, src_y, src_z, dst_map, dst_x, dst_y, dst_z, two_way, faction, gate_id, "
+        "db_ref_type, db_ref_id, spell_id, cost_s, title FROM bot_travel_edge"))
+    {
+        do
+        {
+            Field* f = edges->Fetch();
+            PlannerEdge e;
+            e.Id = f[0].GetUInt32();
+            e.Kind = f[1].GetUInt8();
+            e.HasSrc = !f[2].IsNull() && !f[3].IsNull() && !f[4].IsNull();
+            if (e.HasSrc)
+                e.Src = WorldLocation(f[2].GetUInt16(), f[3].GetFloat(), f[4].GetFloat(), f[5].IsNull() ? 0.0f : f[5].GetFloat(), 0.0f);
+            e.Dst = WorldLocation(f[6].GetUInt16(), f[7].GetFloat(), f[8].GetFloat(), f[9].IsNull() ? 0.0f : f[9].GetFloat(), 0.0f);
+            e.TwoWay = f[10].GetUInt8() != 0;
+            e.Faction = f[11].GetUInt8();
+            e.GateId = f[12].IsNull() ? -1 : int32(f[12].GetUInt32());
+            e.RefType = f[13].GetUInt8();
+            e.RefId = f[14].GetUInt32();
+            e.SpellId = f[15].IsNull() ? 0 : f[15].GetUInt32();
+            e.CostS = f[16].IsNull() ? -1.0f : f[16].GetFloat();
+            e.Title = f[17].GetString();
+            _plannerEdges.push_back(std::move(e));
+            ++dbEdges;
+        }
+        while (edges->NextRow());
+    }
+
+    // The engine's own portals ride along as synthetic edges (kind 1, a gameobject ref).
+    uint32 portalEdges = 0;
+    for (PortalEdge const& p : _portals)
+    {
+        PlannerEdge e;
+        e.Id = PLANNER_SYNTH_PORTAL + uint32(portalEdges++);
+        e.Kind = 1;
+        e.HasSrc = true;
+        e.Src = p.Source;
+        e.Dst = p.Dest;
+        e.RefType = 2;
+        e.RefId = p.Entry;
+        e.SpellId = p.SpellId;
+        e.CostS = PORTAL_SECONDS;
+        e.Title = p.Name;
+        _plannerEdges.push_back(std::move(e));
+    }
+
+    for (PlannerEdge& e : _plannerEdges)
+    {
+        if (e.HasSrc)
+            e.SrcNode = PlannerNodeFor(e.Src.GetMapId(), e.Src.GetPositionX(), e.Src.GetPositionY(), e.Src.GetPositionZ());
+        e.DstNode = PlannerNodeFor(e.Dst.GetMapId(), e.Dst.GetPositionX(), e.Dst.GetPositionY(), e.Dst.GetPositionZ());
+    }
+
+    TC_LOG_INFO("bots", "BotTravelMgr: planner {}: {} edge(s) ({} from bot_travel_edge, {} engine portal(s)), {} gate(s) ({} rejected), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
+        PlannerEnabled() ? "enabled" : "disabled", _plannerEdges.size(), dbEdges, portalEdges, _plannerGates.size(), gatesBad,
+        _plannerNodes.size(), uint32(PLANNER_CLUSTER_YD), _teleports.size());
+}
+
+bool BotTravelMgr::EvalGate(Player* bot, BotTravelGateNode const& n) const
+{
+    switch (n.Kind)
+    {
+        case BotTravelGateNode::And:
+            for (auto const& k : n.Kids) if (!EvalGate(bot, k)) return false;
+            return true;
+        case BotTravelGateNode::Or:
+            for (auto const& k : n.Kids) if (EvalGate(bot, k)) return true;
+            return false;
+        case BotTravelGateNode::Not:
+            return !n.Kids.empty() && !EvalGate(bot, n.Kids[0]);
+        case BotTravelGateNode::Const:
+            return n.ConstValue;
+        default:
+            break;
+    }
+
+    int64 const a0 = n.Args.empty() ? 0 : n.Args[0];
+    int64 value = 0;
+    std::string const& p = n.Pred;
+    if (p == "quest_done")                  value = bot->GetQuestRewardStatus(uint32(a0)) ? 1 : 0;
+    else if (p == "quest_active")           value = bot->GetQuestStatus(uint32(a0)) == QUEST_STATUS_INCOMPLETE ? 1 : 0;
+    else if (p == "quest_active_or_done")   value = (bot->GetQuestRewardStatus(uint32(a0)) || bot->GetQuestStatus(uint32(a0)) == QUEST_STATUS_INCOMPLETE) ? 1 : 0;
+    else if (p == "level")                  value = bot->GetLevel();
+    else if (p == "class")                  value = bot->GetClass();
+    else if (p == "race")                   value = bot->GetRace();
+    else if (p == "faction")                value = bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 2;
+    else if (p == "spell_known")            value = bot->HasSpell(uint32(a0)) ? 1 : 0;
+    else if (p == "achievement")            value = bot->HasAchieved(uint32(a0)) ? 1 : 0;
+    else if (p == "has_aura")               value = bot->HasAura(uint32(a0)) ? 1 : 0;
+    else if (p == "in_phase")               value = bot->GetPhaseShift().HasPhase(uint32(a0)) ? 1 : 0;
+    else if (p == "chromie_time")           value = bot->m_activePlayerData->UiChromieTimeExpansionID;
+    else if (p == "game_event")             value = sGameEventMgr->IsActiveEvent(uint16(a0)) ? 1 : 0;
+    else
+    {
+        // area_poi: no core accessor for an area POI / world-state activity was found in slice 1.
+        static std::unordered_set<std::string> warned;
+        if (warned.insert(p).second)
+            TC_LOG_WARN("bots", "BotTravelMgr: planner predicate '{}' is unsupported in slice 1; evaluates false", p);
+        return false;
+    }
+
+    if (n.Kind == BotTravelGateNode::Leaf)
+        return value != 0;
+    if (n.Op == "==") return value == n.Value;
+    if (n.Op == "!=") return value != n.Value;
+    if (n.Op == "<")  return value < n.Value;
+    if (n.Op == "<=") return value <= n.Value;
+    if (n.Op == ">")  return value > n.Value;
+    if (n.Op == ">=") return value >= n.Value;
+    return false;
+}
+
+bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
+{
+    if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE)
+        return false;
+    if (e.Faction == 2 && bot->GetTeamId() != TEAM_HORDE)
+        return false;
+    if (e.GateId >= 0)
+    {
+        auto itr = _plannerGates.find(uint32(e.GateId));
+        if (itr == _plannerGates.end() || !EvalGate(bot, itr->second))
+            return false;
+    }
+    if (e.Kind == 8 && e.SpellId && !bot->HasSpell(e.SpellId))
+        return false;
+    if (e.Kind == 9 && e.RefType == 5 && !bot->HasItemCount(e.RefId))
+        return false;
+    return true;
+}
+
+float BotTravelMgr::EdgeSeconds(Player* bot, PlannerEdge const& e, bool /*reverse*/, float runSpeed) const
+{
+    // 1. the engine's own data: a measured hop (kind 3 = planner edge, keyed by the edge id) ...
+    if (float const measured = MeasuredHop(BotTravelKind(3), e.Id, 0, 0, 0); measured > 0.0f)
+        return measured;
+    // ... or the spell's cast time plus its remaining cooldown.
+    if (e.SpellId && e.Kind != 2)
+        if (SpellInfo const* info = sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE))
+        {
+            float const cast = float(info->CalcCastTime()) / float(IN_MILLISECONDS);
+            float const cd = std::chrono::duration<float>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count();
+            if (cast > 0.0f || cd > 0.0f)
+                return cast + cd;
+        }
+    // 2. the compiler's cost.
+    if (e.CostS >= 0.0f)
+        return e.CostS;
+    // 3. distance / run speed when both ends are on one map, else a flat default.
+    if (e.HasSrc && e.Src.GetMapId() == e.Dst.GetMapId())
+        return Dist2D(e.Src.GetPositionX(), e.Src.GetPositionY(), e.Dst.GetPositionX(), e.Dst.GetPositionY()) / std::max(runSpeed, 1.0f);
+    return PLANNER_DEFAULT_EDGE_S;
+}
+
+bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds) const
+{
+    hops.clear();
+    if (!bot || (_plannerEdges.empty() && _teleports.empty()) || bot->GetMapId() == destMap)
+        return false;
+
+    float const runSpeed = std::max(bot->GetSpeed(MOVE_RUN), 1.0f);
+
+    // Local node list: the static clusters, the bot's position, and per-bot teleport landings.
+    std::vector<PlannerNode> nodes = _plannerNodes;
+    uint32 const start = uint32(nodes.size());
+    nodes.push_back({ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() });
+
+    struct Prev { uint32 From = UINT32_MAX; PlannerEdge const* Edge = nullptr; bool Reverse = false; uint32 TeleportSpell = 0; float Seconds = 0.0f; };
+    std::vector<float> dist;
+    std::vector<Prev> prev;
+    std::vector<bool> done;
+    auto grow = [&]() { dist.resize(nodes.size(), std::numeric_limits<float>::infinity()); prev.resize(nodes.size()); done.resize(nodes.size(), false); };
+    grow();
+    dist[start] = 0.0f;
+
+    // The bot's known teleport spells land on their own nodes, reachable from the start only.
+    std::vector<std::pair<uint32, uint32>> teleportNodes;       // (node, spell)
+    for (auto const& [spellId, tp] : _teleports)
+    {
+        if (!bot->HasSpell(spellId) || _badTeleports.count(spellId) || tp.Dest.GetMapId() == bot->GetMapId())
+            continue;
+        nodes.push_back({ tp.Dest.GetMapId(), tp.Dest.GetPositionX(), tp.Dest.GetPositionY(), tp.Dest.GetPositionZ() });
+        teleportNodes.emplace_back(uint32(nodes.size() - 1), spellId);
+    }
+    grow();
+
+    auto relax = [&](uint32 u, uint32 v, float cost, PlannerEdge const* e, bool rev, uint32 tpSpell)
+    {
+        if (dist[u] + cost < dist[v])
+        {
+            dist[v] = dist[u] + cost;
+            prev[v] = { u, e, rev, tpSpell, cost };
+        }
+    };
+
+    for (;;)
+    {
+        uint32 u = UINT32_MAX;
+        for (uint32 i = 0; i < nodes.size(); ++i)
+            if (!done[i] && dist[i] < std::numeric_limits<float>::infinity() && (u == UINT32_MAX || dist[i] < dist[u]))
+                u = i;
+        if (u == UINT32_MAX)
+            return false;
+        done[u] = true;
+
+        if (nodes[u].Map == destMap && u != start)
+            break;
+
+        // Walk links on the node's own map.
+        for (uint32 v = 0; v < nodes.size(); ++v)
+            if (v != u && !done[v] && nodes[v].Map == nodes[u].Map)
+                relax(u, v, Dist2D(nodes[u].X, nodes[u].Y, nodes[v].X, nodes[v].Y) * PLANNER_WALK_DETOUR / runSpeed, nullptr, false, 0);
+
+        if (u == start)
+            for (auto const& [node, spell] : teleportNodes)
+            {
+                SpellInfo const* info = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
+                float cost = PLANNER_DEFAULT_EDGE_S;
+                if (info)
+                    cost = float(info->CalcCastTime()) / float(IN_MILLISECONDS)
+                        + std::chrono::duration<float>(bot->GetSpellHistory()->GetRemainingCooldown(info)).count();
+                relax(u, node, cost, nullptr, false, spell);
+            }
+
+        for (PlannerEdge const& e : _plannerEdges)
+        {
+            if (!EdgeUsable(bot, e))
+                continue;
+            // The start node is the bot's own position, so an edge whose source cluster is within the cluster
+            // radius of the bot is linked by the walk link above; the edge itself leaves from its cluster node.
+            if (!e.HasSrc)
+            {
+                // Instant travel from wherever the bot is (spell/item/hearth): usable from any node.
+                relax(u, e.DstNode, EdgeSeconds(bot, e, false, runSpeed), &e, false, 0);
+                continue;
+            }
+            if (e.SrcNode == u)
+                relax(u, e.DstNode, EdgeSeconds(bot, e, false, runSpeed), &e, false, 0);
+            else if (e.TwoWay && e.DstNode == u)
+                relax(u, e.SrcNode, EdgeSeconds(bot, e, true, runSpeed), &e, true, 0);
+        }
+    }
+
+    // Walk back from the first destination-map node popped.
+    uint32 goal = UINT32_MAX;
+    for (uint32 i = 0; i < nodes.size(); ++i)
+        if (done[i] && i != start && nodes[i].Map == destMap && (goal == UINT32_MAX || dist[i] < dist[goal]))
+            goal = i;
+    if (goal == UINT32_MAX)
+        return false;
+
+    std::vector<PlanHop> rev;
+    for (uint32 n = goal; prev[n].From != UINT32_MAX; n = prev[n].From)
+    {
+        Prev const& pr = prev[n];
+        if (!pr.Edge && !pr.TeleportSpell)
+            continue;                                       // a walk link: not a hop, the next hop walks to its source
+        PlanHop h;
+        h.Seconds = pr.Seconds;
+        if (pr.Edge)
+        {
+            PlannerEdge const& e = *pr.Edge;
+            h.EdgeId = e.Id; h.Reverse = pr.Reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc;
+            h.Src = pr.Reverse ? e.Dst : e.Src; h.Dst = pr.Reverse ? e.Src : e.Dst;
+            h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+        }
+        else
+        {
+            h.EdgeId = PLANNER_SYNTH_TELEPORT | pr.TeleportSpell; h.Kind = 8; h.RefType = 3; h.RefId = pr.TeleportSpell;
+            h.SpellId = pr.TeleportSpell; h.Dst = _teleports.at(pr.TeleportSpell).Dest; h.Title = _teleports.at(pr.TeleportSpell).Name;
+        }
+        rev.push_back(std::move(h));
+    }
+    hops.assign(rev.rbegin(), rev.rend());
+    if (totalSeconds)
+        *totalSeconds = dist[goal];
+    return !hops.empty();
+}
+
+bool BotTravelMgr::GetPlanHop(uint32 edgeId, bool reverse, PlanHop& h) const
+{
+    if ((edgeId & PLANNER_SYNTH_TELEPORT) == PLANNER_SYNTH_TELEPORT)
+    {
+        auto itr = _teleports.find(edgeId & ~PLANNER_SYNTH_TELEPORT);
+        if (itr == _teleports.end())
+            return false;
+        h = PlanHop();
+        h.EdgeId = edgeId; h.Kind = 8; h.RefType = 3; h.RefId = itr->first; h.SpellId = itr->first;
+        h.Dst = itr->second.Dest; h.Title = itr->second.Name;
+        return true;
+    }
+    for (PlannerEdge const& e : _plannerEdges)
+        if (e.Id == edgeId)
+        {
+            h = PlanHop();
+            h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc;
+            h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
+            h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+            return true;
+        }
+    return false;
+}
+
+bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary)
+{
+    needsWalk = false;
+    summary.clear();
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    // Spell and item hops (kinds 8/9) are instant from anywhere: cast the spell.
+    if (!hop.HasSrc)
+    {
+        if (!hop.SpellId)
+        {
+            summary = "TODO: instant hop without a spell (item/hearth) is not executed in slice 1";
+            return false;
+        }
+        if (bot->IsMounted())
+            bot->Dismount();
+        bot->StopMoving();
+        SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
+        summary = "cast spell " + std::to_string(hop.SpellId) + " (result " + std::to_string(uint32(r)) + ")";
+        return r == SPELL_CAST_OK;
+    }
+
+    if (hop.Src.GetMapId() != bot->GetMapId())
+    {
+        summary = "the hop starts on map " + std::to_string(hop.Src.GetMapId()) + ", the bot is on " + std::to_string(bot->GetMapId());
+        return false;
+    }
+
+    switch (hop.Kind)
+    {
+        case 2:     // spellclick on a creature
+        {
+            std::list<Creature*> found;
+            bot->GetCreatureListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
+            Creature* target = nullptr;
+            float best = 0.0f;
+            for (Creature* c : found)
+            {
+                float const d = c->GetDistance(bot);
+                if (c->IsAlive() && (!target || d < best)) { target = c; best = d; }
+            }
+            if (!target)
+            {
+                // Not in the grid yet: walk to the edge's source coordinate.
+                walkTo = hop.Src;
+                needsWalk = HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD;
+                if (needsWalk)
+                    return true;
+                summary = "no live creature " + std::to_string(hop.RefId) + " near the hop source";
+                return false;
+            }
+            if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
+            {
+                walkTo = WorldLocation(bot->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), 0.0f);
+                needsWalk = true;
+                return true;
+            }
+            if (bot->IsMounted())
+                bot->Dismount();
+            bot->StopMoving();
+            target->HandleSpellClick(bot);
+            summary = "spellclicked creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spell " + std::to_string(hop.SpellId) + ")";
+            return true;
+        }
+        case 1:     // portal gameobject: the existing executor
+            if (hop.RefType == 2)
+            {
+                if (HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD)
+                {
+                    walkTo = hop.Src;
+                    needsWalk = true;
+                    return true;
+                }
+                return UsePortal(bot, hop.RefId, summary);
+            }
+            [[fallthrough]];
+        default:
+            summary = "TODO: edge kind " + std::to_string(hop.Kind) + " has no executor in slice 1";
+            return false;
+    }
 }
