@@ -35,6 +35,7 @@ void AddSC_custom_zone_the_motherlode();
 void AddSC_delve_system();
 void AddSC_instance_atal_aman_delve();
 void AddSC_instance_shadow_enclave_delve();
+void AddSC_instance_telogrus_rift();
 void AddSC_delve_commands();
 
 // ==================== Perks Program (item 449, stefalwow @ 33d5265bc037) === //
@@ -59,6 +60,7 @@ void AddCustomScripts()
     AddSC_delve_system();
     AddSC_instance_atal_aman_delve();
     AddSC_instance_shadow_enclave_delve();
+    AddSC_instance_telogrus_rift();
     AddSC_delve_commands();
 
     // Perks Program

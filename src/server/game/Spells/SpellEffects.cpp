@@ -49,6 +49,7 @@
 #include "InstanceScript.h"
 #include "Item.h"
 #include "Language.h"
+#include "LFGMgr.h"
 #include "Log.h"
 #include "Loot.h"
 #include "LootMgr.h"
@@ -316,7 +317,7 @@ NonDefaultConstructible<SpellEffectHandlerFn> SpellEffectHandlers[TOTAL_SPELL_EF
     &Spell::EffectActivateGarrisonBuilding,                 //224 SPELL_EFFECT_ACTIVATE_GARRISON_BUILDING
     &Spell::EffectGrantBattlePetLevel,                      //225 SPELL_EFFECT_GRANT_BATTLEPET_LEVEL
     &Spell::EffectNULL,                                     //226 SPELL_EFFECT_TRIGGER_ACTION_SET
-    &Spell::EffectNULL,                                     //227 SPELL_EFFECT_TELEPORT_TO_LFG_DUNGEON
+    &Spell::EffectTeleportToLfgDungeon,                      //227 SPELL_EFFECT_TELEPORT_TO_LFG_DUNGEON
     &Spell::EffectNULL,                                     //228 SPELL_EFFECT_228
     &Spell::EffectNULL,                                     //229 SPELL_EFFECT_SET_FOLLOWER_QUALITY
     &Spell::EffectNULL,                                     //230 SPELL_EFFECT_230
@@ -5363,6 +5364,37 @@ void Spell::EffectBind()
 
     // zone update
     player->SendPlayerBound(m_caster->GetGUID(), areaId);
+}
+
+void Spell::EffectTeleportToLfgDungeon()
+{
+    if (effectHandleMode != SPELL_EFFECT_HANDLE_HIT_TARGET)
+        return;
+
+    // Generic: EffectMiscValueB names the LFGDungeons row; the destination is that row's
+    // `lfg_dungeon_template` entrance and the instance is a fresh one for the caster alone
+    // (no LFG queue, no group). Item 529 (Void Elf unlock scenario, spell 250798 -> LFGDungeons 1616).
+    Player* player = unitTarget ? unitTarget->ToPlayer() : nullptr;
+    if (!player)
+        return;
+
+    LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeonData(uint32(effectInfo->MiscValueB));
+    if (!dungeon)
+    {
+        TC_LOG_ERROR("spells", "Spell::EffectTeleportToLfgDungeon: spell {} names unknown LFGDungeons {}", m_spellInfo->Id, effectInfo->MiscValueB);
+        return;
+    }
+
+    if (player->GetMapId() == dungeon->map)
+        return;
+
+    if (!player->GetMap()->IsDungeon())
+        player->SetBattlegroundEntryPoint();
+
+    TC_LOG_DEBUG("spells", "Spell::EffectTeleportToLfgDungeon: {} -> LFGDungeons {} (map {}, difficulty {})",
+        player->GetName(), dungeon->id, dungeon->map, uint32(dungeon->difficulty));
+
+    player->TeleportTo({ .Location = WorldLocation(dungeon->map, dungeon->x, dungeon->y, dungeon->z, dungeon->o), .LfgDungeonsId = dungeon->id });
 }
 
 void Spell::EffectTeleportToReturnPoint()
