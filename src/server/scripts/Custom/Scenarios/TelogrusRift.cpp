@@ -165,12 +165,7 @@ public:
             if (!c)
                 return nullptr;
             c->SetFaction(FACTION_HOSTILE);
-            if (Player* p = AnyPlayer())
-            {
-                uint64 hp = std::max<uint64>(uint64(p->GetMaxHealth() * healthFactor), 2000);
-                c->SetMaxHealth(hp);
-                c->SetHealth(hp);
-            }
+            (void)healthFactor;   // retail scaling via creature_template_difficulty 12 (ContentTuning 293): no hand-tuned HP
             return c;
         }
 
@@ -520,12 +515,7 @@ public:
                 d->NearTeleportTo(DurzaanPos.x, DurzaanPos.y, GroundZ(DurzaanPos.x, DurzaanPos.y) + 0.5f, 3.9f);
                 d->SetFaction(FACTION_HOSTILE);
                 if (Player* p = AnyPlayer())
-                {
-                    uint64 hp = std::max<uint64>(uint64(p->GetMaxHealth() * 4.0f), 5000);
-                    d->SetMaxHealth(hp);
-                    d->SetHealth(hp);
                     d->AI()->AttackStart(p);
-                }
             }
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 10: Nether-Prince Durzaan hostile at the forge");
         }
