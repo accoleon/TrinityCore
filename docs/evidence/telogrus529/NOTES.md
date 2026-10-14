@@ -156,3 +156,31 @@ Quest: after completion character_queststatus 48962 status 1 (tracker 'Speak wit
 - Cube: still GO 409025 placeholder (no void-wave visual). Durzaan mid-fight lines 15174 (142696/142697) and the death line 14261/14262 are defined (905301) but not triggered. Phaseblade has no barks. Timeline pacing (conversation start times vs the video) not tuned; conversations start at the stage start.
 - 'Dark orbs to avoid' (Zygor stage 4), Alleria/Umbric escort animation beyond teleports, and per-stage 'Over here' gating are not implemented. The scenario instance and quest after the scenario: leaving the instance by hearthing etc. is untested.
 - Debug hooks `.telogrus enter|speak|use|kill|tp` remain (GM, console OK).
+
+---
+# Run 5 (playability) - PARTIAL (50-minute cap; items 1 and 2 coded but only partly proven)
+## 3. Combat - root cause of run 4's 'Tab+keys did not engage'
+It was the CHAT BOX, not the data: after `type .go ...` + `key Return` the chat edit box stayed open ('Say:' visible), so Tab/1-5 went into chat. With `key Escape` (box closed) before `key Tab`/`key 1..5`
+the real combat works: hostiles show RED nameplates (Netherguard Transmogrifier / Phaseblade / Adept), Tab targets them, they attack (13k hits on a lvl-90 DK), the target frame shows 'Level 89' (scaled to the player), Chana's
+abilities fire, and the first stage-3 fight killed enough to give XP (level 60->90, 'XP 42,953,519' floating text; the template levels/ContentTuning scale to the player, so they hit very hard - tune HP/damage in run 6).
+Faction 14 set by the script is fine; no unit_flags/immune bits on 126491/2/3 (0). Recipe: client .test files r5d/r5e/r5f/r5l/r5m/r5n (`key Escape` first!).
+Still unobserved: Alleria assisting (she was out of view), a stage-4 kill-to-step with real kills (the hostiles are level 89 with 0.3x player max HP; the key spam did not finish one in ~25 s).
+Arrival z note: stage 4 hostiles stand at z 26-31 (terrain grid) - `.go` into that area must use z ~27, not 60 (player would fall).
+## 4. Real clicks
+- Spire rift (spellclick 130877): real right-click works (CMSG_SPELL_CLICK -> entered map 1622).
+- Umbric gossip: real click works.
+- Void portal 1 (GO 415210): a REAL right-click on the small dark disc beside Durzaan at (1387.25,2864.59) completed step 2 (`scenario step 2 (id 3490) completed`) - no hook. NB the click must land on the small disc (the big dark disc in the sky is client scenery).
+  The player must stand within ~5 yd. Portals 2/3, forges, exit: NOT yet clicked for real (same template, Data0 lock 0, no GO flags, so expected to behave the same).
+## 2. Criteria completion - findings
+Data: step trees are ProgressBar (op 9, amount 30 / 12) over a child (amount 1 weight) with criteria type 92 (asset = GameEvent id), CompleteAll (op 4) wrappers for the portal steps, and `Scenario::CanCompleteCriteriaTree` requires the step to be the CURRENT step.
+`CriteriaHandler::IsCompletedCriteriaTree` supports ProgressBar, so the feed path (`UpdateCriteria(AnyoneTriggerGameEventScenario, asset)`) should complete the step by itself; run 4 force-completed anyway. This run replaced the force with `CompleteFed(step)`:
+after the Feed it logs `step N COMPLETED BY CRITERIA` if the server advanced the step, else `NOT completed by criteria, forcing` and falls back to Complete(). Not exercised (no real stage-4 kill finished) - grep those two strings in the next run.
+Suspect to check: `IsGameMaster()` / RBAC_PERM_CANNOT_EARN_ACHIEVEMENTS early-returns in `CriteriaHandler::UpdateCriteria` (a GM-on tester gets bar progress packets from nowhere else, so run `.gm off`: done in r5a.test).
+## 1. Per-viewer Alleria (coded, build ok, NOT proven in the client)
+- Migration (end of file): 130919 name reverted to 'High Elf Ranger', its creature_text/smart id 4 removed; new template 905289 'Alleria Windrunner' (copy of 130919 incl. model/difficulty/addon/AI rows, quest starter 48962, ender 49787, accept line 142599 smart id 4 + creature_text).
+- C++ `zone_ghostlands.cpp` conversation 6636 (`conversation_dawnspair_spire_to_ghostlands::OnCreate`): the owner-only SmoothPhasing clone is now summoned as NPC_ALLERIA_PERSONAL 905289 (Map::SummonCreature with private owner) instead of SummonPersonalClone(130919); conversation 6471 looks the clone up by 905289.
+- Not tested: the 6636 conversation (Ghostlands intro) was not replayed this run, so the clone/name, the accept line from the clone, and the 49787 turn-in through the clone are UNVERIFIED. Relog case: the clone does not exist after relog, so the owner sees 'High Elf Ranger' (matches retail's brief relog window but does not self-correct - needs a login re-summon).
+## 5. Full pass - hooks still needed
+Walking (escort legs: `.go xyz` - no real key-hold movement tried), portals 2/3 + forges + exit clicks (unproved), kill-to-step for stages 4-10 (key spam too weak; use a stronger char or lower hostile HP).
+## Run 6 list
+Verify per-viewer Alleria (replay 6636, accept 48962 from the clone, turn-in), real kills -> `COMPLETED BY CRITERIA` log, real clicks on portals 2/3/forges/exit, Alleria assist, hostile HP/damage tuning, cube void wave, real Voidforge/exit 279607, stage-4 dark orbs, Durzaan 905301 mid-fight conversation, timeline timing.

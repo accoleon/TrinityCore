@@ -21,16 +21,19 @@
 #include "Conversation.h"
 #include "ConversationAI.h"
 #include "CreatureAIImpl.h"
+#include "Map.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
+#include "SmoothPhasing.h"
 #include "TemporarySummon.h"
 
 enum ToGhostlandsData
 {
     NPC_SUMMONED_HIGH_ELF_RANGER        = 130919,
+    NPC_ALLERIA_PERSONAL                = 905289, // item 529: owner-only clone of 130919 named "Alleria Windrunner" (others keep seeing "High Elf Ranger")
 
     QUEST_TO_GHOSTLANDS                 = 49787,
 
@@ -102,7 +105,12 @@ public:
         if (!highElfRanger)
             return;
 
-        TempSummon* alleriaClone = highElfRanger->SummonPersonalClone(highElfRanger->GetPosition(), TEMPSUMMON_MANUAL_DESPAWN, 0s, 0, 0, creator->ToPlayer()); // despawn on map change, quest remove, logout
+        Player* owner = creator->ToPlayer();
+        if (!owner)
+            return;
+        // Personal clone with its own template: the owner sees "Alleria Windrunner", everybody else the shared 130919 "High Elf Ranger".
+        SmoothPhasingInfo smoothPhasingInfo{ highElfRanger->GetGUID(), true, true };
+        TempSummon* alleriaClone = highElfRanger->GetMap()->SummonCreature(NPC_ALLERIA_PERSONAL, highElfRanger->GetPosition(), nullptr, 0s, owner, 0, 0, owner->GetGUID(), &smoothPhasingInfo); // despawn on map change, quest remove, logout
         if (!alleriaClone)
             return;
 
@@ -137,7 +145,7 @@ public:
 
     void OnCreate(Unit* creator) override
     {
-        Creature* alleriaClone = creator->FindNearestCreatureWithOptions(20.0f, { .CreatureId = NPC_SUMMONED_HIGH_ELF_RANGER, .IgnorePhases = true, .PrivateObjectOwnerGuid = creator->GetGUID() });
+        Creature* alleriaClone = creator->FindNearestCreatureWithOptions(20.0f, { .CreatureId = NPC_ALLERIA_PERSONAL, .IgnorePhases = true, .PrivateObjectOwnerGuid = creator->GetGUID() });
         if (!alleriaClone)
             return;
 

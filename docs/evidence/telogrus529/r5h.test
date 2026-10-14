@@ -1,0 +1,7 @@
+key Escape
+move 640 360
+button right press
+move 760 360
+button right release
+sleep 1
+shot r5h-turn

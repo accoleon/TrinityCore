@@ -1,0 +1,11 @@
+move 650 345
+sleep 1
+button right press
+button right release
+wait-log 'entered map 1622' 1 40
+sleep 4
+type .go xyz 1372.86 2895.5 57.5 1622
+key Return
+sleep 3
+key Escape
+shot r5b-arrive
