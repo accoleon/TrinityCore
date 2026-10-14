@@ -1,0 +1,23 @@
+sleep 3
+key Escape
+type .gm off
+key Return
+sleep 1
+type .quest remove 48962
+key Return
+sleep 1
+type .quest remove 49787
+key Return
+sleep 1
+type .quest add 49787
+key Return
+sleep 1
+type .quest complete 49787
+key Return
+sleep 1
+type .tele name Chana 530 7829.5 -7910.8 309
+key Return
+sleep 1
+type .go xyz 7829.5 -7910.8 309 530
+key Return
+sleep 4

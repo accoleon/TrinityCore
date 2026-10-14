@@ -107,13 +107,13 @@ DELETE FROM `creature_text` WHERE `CreatureID` = 126602 AND `GroupID` = 0;
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (126602, 0, 0, 'Over here!', 12, 0, 100, 0, 0, 87490, 0, 135513, 0, 'Alleria - stage 3');
 
--- Item 529 run 5: per-viewer Alleria. The shared spire follower 130919 keeps its retail template name 'High Elf Ranger' (what other players see).
--- The quest holder sees an owner-only personal clone (entry 905289, C++ zone_ghostlands.cpp conversation 6636) named 'Alleria Windrunner'; it takes over
--- the quest relations, AI and the 142599 accept line of 130919 (the accept/turn-in NPC the owner talks to is the clone).
+-- Item 529 run 5/6: per-viewer Alleria. The shared spire follower 130919 keeps its retail template name 'High Elf Ranger' (what other players see).
+-- The quest holder sees an owner-only personal clone of the RETAIL Alleria Windrunner 126321 (C++ zone_ghostlands.cpp conversation 6636 + login re-summon):
+-- she is the 49787 ender, the 48962 starter and says the 142599 accept line.
 UPDATE `creature_template` SET `name` = 'High Elf Ranger' WHERE `entry` = 130919;
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0 AND `id` = 4;
 DELETE FROM `creature_text` WHERE `CreatureID` = 130919;
-
+-- drop the run-5 invented template 905289 (never landed anywhere else)
 DELETE FROM `creature_template` WHERE `entry` = 905289;
 DELETE FROM `creature_template_model` WHERE `CreatureID` = 905289;
 DELETE FROM `creature_template_difficulty` WHERE `Entry` = 905289;
@@ -123,29 +123,22 @@ DELETE FROM `creature_questender` WHERE `id` = 905289;
 DELETE FROM `smart_scripts` WHERE `entryorguid` = 905289 AND `source_type` = 0;
 DELETE FROM `creature_text` WHERE `CreatureID` = 905289;
 
-CREATE TEMPORARY TABLE `tmp_a1` SELECT * FROM `creature_template` WHERE `entry` = 130919;
-UPDATE `tmp_a1` SET `entry` = 905289, `name` = 'Alleria Windrunner';
-INSERT INTO `creature_template` SELECT * FROM `tmp_a1`;
-DROP TEMPORARY TABLE `tmp_a1`;
-CREATE TEMPORARY TABLE `tmp_a2` SELECT * FROM `creature_template_model` WHERE `CreatureID` = 130919;
-UPDATE `tmp_a2` SET `CreatureID` = 905289;
-INSERT INTO `creature_template_model` SELECT * FROM `tmp_a2`;
-DROP TEMPORARY TABLE `tmp_a2`;
-CREATE TEMPORARY TABLE `tmp_a3` SELECT * FROM `creature_template_difficulty` WHERE `Entry` = 130919;
-UPDATE `tmp_a3` SET `Entry` = 905289;
-INSERT INTO `creature_template_difficulty` SELECT * FROM `tmp_a3`;
-DROP TEMPORARY TABLE `tmp_a3`;
-CREATE TEMPORARY TABLE `tmp_a4` SELECT * FROM `creature_template_addon` WHERE `entry` = 130919;
-UPDATE `tmp_a4` SET `entry` = 905289;
-INSERT INTO `creature_template_addon` SELECT * FROM `tmp_a4`;
-DROP TEMPORARY TABLE `tmp_a4`;
-CREATE TEMPORARY TABLE `tmp_a5` SELECT * FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0;
-UPDATE `tmp_a5` SET `entryorguid` = 905289;
-INSERT INTO `smart_scripts` SELECT * FROM `tmp_a5`;
-DROP TEMPORARY TABLE `tmp_a5`;
-INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (905289, 48962);
-INSERT INTO `creature_questender` (`id`, `quest`) VALUES (905289, 49787);
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` = 126321;
+DELETE FROM `creature_queststarter` WHERE `id` = 126321;
+DELETE FROM `creature_questender` WHERE `id` = 126321;
+INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (126321, 48962);
+INSERT INTO `creature_questender` (`id`, `quest`) VALUES (126321, 49787);
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 126321 AND `source_type` = 0;
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
-(905289, 0, 4, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria (owner clone) - on accept 48962 - say 142599');
+(126321, 0, 0, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria Windrunner - on accept 48962 - say 142599');
+DELETE FROM `creature_text` WHERE `CreatureID` = 126321;
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
-(905289, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');
+(126321, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');
+
+-- Run 6: scaling. The scenario runs at difficulty 12; the data only had rows for 0 and 1 (ContentTuning 293). Explicit difficulty-12 rows copy the difficulty-1 row
+-- (the same tuning the follower 130919 uses), so level/HP/damage scale to the player through ContentTuning with no hand-tuned HP.
+DELETE FROM `creature_template_difficulty` WHERE `DifficultyID` = 12 AND `Entry` IN (126491, 126492, 126493, 126559, 126589, 126470, 126646, 126602);
+CREATE TEMPORARY TABLE `tmp_d12` SELECT * FROM `creature_template_difficulty` WHERE `DifficultyID` = 1 AND `Entry` IN (126491, 126492, 126493, 126559, 126589, 126470, 126646, 126602);
+UPDATE `tmp_d12` SET `DifficultyID` = 12;
+INSERT INTO `creature_template_difficulty` SELECT * FROM `tmp_d12`;
+DROP TEMPORARY TABLE `tmp_d12`;
