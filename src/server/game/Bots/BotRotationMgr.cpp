@@ -447,16 +447,59 @@ namespace
         return true;
     }
 
-    // Whether a spell puts health back: the direct-heal effect set
-    // `BotRotationMgr::IsHealInFlightOn` tests, plus the heal-over-time aura a
-    // HoT rung casts. Roadmap item 228's load-time guard reads it.
-    bool IsHealingSpell(SpellInfo const* spellInfo)
+    // Item 492: heals that work through a spell script, an areatrigger or a
+    // cast-spawned spell the effect set cannot see. Cast spell -> the spell that heals.
+    //   361469 Living Flame -> 361509   spell_evoker.cpp:505-520 (spell_evo_living_flame::HandleHitTarget)
+    //   355913 Emerald Blossom -> 355916   spell_evoker.cpp:287-296 (at_evo_emerald_blossom::OnRemove)
+    //   360995 Verdant Embrace -> 361195   spell_evoker.cpp:714-737 (spell_evo_verdant_embrace, SPELL_EVOKER_VERDANT_EMBRACE_HEAL)
+    struct ScriptHealRow { uint32 Spell; uint32 HealSpell; };
+    constexpr ScriptHealRow ScriptDrivenHeals[] =
+    {
+        { 361469, 361509 },
+        { 355913, 355916 },
+        { 360995, 361195 },
+    };
+
+    bool IsDirectHealingSpell(SpellInfo const* spellInfo)
     {
         return spellInfo->HasEffect(SPELL_EFFECT_HEAL)
             || spellInfo->HasEffect(SPELL_EFFECT_HEAL_PCT)
             || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MAX_HEALTH)
             || spellInfo->HasEffect(SPELL_EFFECT_HEAL_MECHANICAL)
             || spellInfo->HasAura(SPELL_AURA_PERIODIC_HEAL);
+    }
+
+    // Whether a spell puts health back: the direct-heal effect set
+    // `BotRotationMgr::IsHealInFlightOn` tests, plus the heal-over-time aura a
+    // HoT rung casts. Roadmap item 228's load-time guard reads it. Item 492 widens
+    // it by one level: a TRIGGER_SPELL / TRIGGER_MISSILE effect whose triggered
+    // spell heals, and the script-driven table above.
+    bool IsHealingSpell(SpellInfo const* spellInfo)
+    {
+        if (IsDirectHealingSpell(spellInfo))
+            return true;
+
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (effect.Effect != SPELL_EFFECT_TRIGGER_SPELL && effect.Effect != SPELL_EFFECT_TRIGGER_MISSILE)
+                continue;
+            if (!effect.TriggerSpell)
+                continue;
+            SpellInfo const* triggered = sSpellMgr->GetSpellInfo(effect.TriggerSpell, DIFFICULTY_NONE);
+            if (triggered && IsDirectHealingSpell(triggered))
+                return true;
+        }
+
+        for (ScriptHealRow const& row : ScriptDrivenHeals)
+        {
+            if (row.Spell != spellInfo->Id)
+                continue;
+            SpellInfo const* healInfo = sSpellMgr->GetSpellInfo(row.HealSpell, DIFFICULTY_NONE);
+            if (healInfo && IsDirectHealingSpell(healInfo))
+                return true;
+        }
+
+        return false;
     }
 
     // The target kinds a heal can land on: the two party selectors the engine
