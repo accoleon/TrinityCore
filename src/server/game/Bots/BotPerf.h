@@ -39,9 +39,10 @@
  *   BOTPERF <name> bots=<online> window_s=<n> calls=<n> acted=<n> total_us=<n> mean_us=<x>
  *           p50_us=<x> p95_us=<x> p99_us=<x> max_us=<n> core_pct=<..>
  *
- * Percentiles are the UPPER BOUND of the log2 histogram bucket holding the rank (bucket i covers
- * [2^i, 2^(i+1)) us, bucket 0 also takes sub-microsecond calls, the last bucket saturates at 2^20 us), so
- * they overstate by up to 2x; mean_us/total_us/max_us are exact. core_pct is the timer's summed time
+ * Percentiles are nearest-rank (ceil(p * N), N = the histogram's own total) log2 bucket upper bounds
+ * CAPPED AT max_us (bucket i covers [2^i, 2^(i+1)) us, bucket 0 also takes sub-microsecond calls, the last
+ * bucket saturates at 2^20 us), so they overstate by up to 2x but never exceed max_us; an empty histogram
+ * reports 0; mean_us/total_us/max_us are exact. core_pct is the timer's summed time
  * as a percentage of one core over the window (it exceeds 100 for a timer entered by several threads).
  * `acted` is the number of calls the measured code counted as having done real work (see CountActed).
  * `.bots perf` prints the last completed window.
@@ -135,7 +136,7 @@ namespace BotPerf
         }
     };
 
-    /// Upper bound (us) of the histogram bucket that holds the p-quantile (0 < p <= 1) of the calls.
+    /// Nearest-rank p-quantile (0 < p <= 1) of the histogram: its bucket upper bound, capped at the max.
     uint64_t PercentileUpperUs(Snapshot const& s, double p);
 
     /// One BOTPERF line (the format in the file header) for a snapshot.

@@ -38,13 +38,49 @@ TEST_CASE("BotPerf bucket and percentile maths", "[botperf]")
     CHECK(s.Acted == 5);
     CHECK(s.TotalNs == 99 * 3000 + 100000);
     CHECK(s.MaxNs == 100000);
+    // Histogram {b1:99, b6:1}, N=100, max_us=100. Nearest rank ceil(p*N): p50 -> 50, p99 -> 99 (both
+    // inside b1, upper bound 4); p100 -> 100 (b6, upper bound 128 capped at max_us 100).
     CHECK(PercentileUpperUs(s, 0.50) == 4);
     CHECK(PercentileUpperUs(s, 0.99) == 4);
-    CHECK(PercentileUpperUs(s, 1.0) == 128);
+    CHECK(PercentileUpperUs(s, 1.0) == 100);
 
     Snapshot const again = t.Take();         // Take resets
     CHECK(again.Calls == 0);
     CHECK(PercentileUpperUs(again, 0.5) == 0);
+}
+
+TEST_CASE("BotPerf percentile edge cases", "[botperf]")
+{
+    // Calls=1 but the histogram write was lost to a Take() straddle: no rank to report -> 0.
+    Snapshot straddle;
+    straddle.Calls = 1;
+    straddle.TotalNs = 5000;
+    straddle.MaxNs = 5000;
+    CHECK(PercentileUpperUs(straddle, 0.50) == 0);
+    CHECK(PercentileUpperUs(straddle, 0.99) == 0);
+
+    // One 26000 us call: 26000 -> floor(log2) = 14 -> bucket 14 [16384, 32768), upper 32768,
+    // capped at max_us 26000.
+    Timer one;
+    one.Record(26000ull * 1000);
+    Snapshot const s26 = one.Take();
+    CHECK(PercentileUpperUs(s26, 0.50) == 26000);
+    CHECK(PercentileUpperUs(s26, 0.99) == 26000);
+
+    // One 3 s call lands in the saturated bucket 20 (>= 2^20 us): reports max_us, not 2^20.
+    Timer slow;
+    slow.Record(3000000ull * 1000);
+    Snapshot const s3 = slow.Take();
+    CHECK(PercentileUpperUs(s3, 0.99) == 3000000);
+
+    // Two calls (3 us -> b1, 100 us -> b6), max_us 100. p50: ceil(1.0) = 1 -> b1 -> 4.
+    // p99: ceil(1.98) = 2 -> b6, upper 128 capped at 100: the slower call.
+    Timer two;
+    two.Record(3000);
+    two.Record(100000);
+    Snapshot const s2 = two.Take();
+    CHECK(PercentileUpperUs(s2, 0.50) == 4);
+    CHECK(PercentileUpperUs(s2, 0.99) == 100);
 }
 
 TEST_CASE("BotPerf scope is inert while disabled and records while enabled", "[botperf]")
@@ -74,7 +110,9 @@ TEST_CASE("BotPerf line format", "[botperf]")
     s.MaxNs = 5000;
     s.Hist[1] = 3;
     s.Hist[2] = 1;
+    // N=4 (b1:3, b2:1), max_us 5: p50 -> rank 2 -> b1 -> 4; p95 -> ceil(3.8) = 4 -> b2, upper 8 capped
+    // at 5; p99 -> 4 -> 5. mean = 8 us / 4 = 2.000; core_pct = 8 / 60e6 * 100 = 0.0000133 -> 0.0000.
     CHECK(FormatLine("quest_update_bot", 150, 60, 60.0, s) ==
         "BOTPERF quest_update_bot bots=150 window_s=60 calls=4 acted=2 total_us=8 mean_us=2.000 "
-        "p50_us=4 p95_us=4 p99_us=4 max_us=5 core_pct=0.0000");
+        "p50_us=4 p95_us=5 p99_us=5 max_us=5 core_pct=0.0000");
 }

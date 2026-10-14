@@ -1,0 +1,27 @@
+PASS  Timer::BucketOf(0) == 0
+PASS  Timer::BucketOf(1999) == 0
+PASS  Timer::BucketOf(2000) == 1
+PASS  Timer::BucketOf(7999) == 2
+PASS  Timer::BucketOf(~0ull) == NBUCKETS - 1
+PASS  s.Calls == 100
+PASS  s.Acted == 5
+PASS  s.TotalNs == 99 * 3000 + 100000
+PASS  s.MaxNs == 100000
+PASS  PercentileUpperUs(s, 0.50) == 4
+PASS  PercentileUpperUs(s, 0.99) == 4
+PASS  PercentileUpperUs(s, 1.0) == 100
+PASS  again.Calls == 0
+PASS  PercentileUpperUs(again, 0.5) == 0
+PASS  PercentileUpperUs(st, 0.50) == 0
+PASS  PercentileUpperUs(st, 0.99) == 0
+PASS  PercentileUpperUs(s, 0.50) == 26000
+PASS  PercentileUpperUs(s, 0.99) == 26000
+PASS  PercentileUpperUs(s, 0.99) == 3000000
+PASS  PercentileUpperUs(s, 0.50) == 4
+PASS  PercentileUpperUs(s, 0.99) == 100
+PASS  t.Take().Calls == 0
+PASS  on.Calls == 1
+PASS  on.Acted == 1
+BOTPERF quest_update_bot bots=150 window_s=60 calls=4 acted=2 total_us=8 mean_us=2.000 p50_us=4 p95_us=5 p99_us=5 max_us=5 core_pct=0.0000
+PASS  got == "BOTPERF quest_update_bot bots=150 window_s=60 calls=4 acted=2 total_us=8 mean_us=2.000 p50_us=4 p95_us=5 p99_us=5 max_us=5 core_pct=0.0000"
+ALL PASSED (0 failure(s))
