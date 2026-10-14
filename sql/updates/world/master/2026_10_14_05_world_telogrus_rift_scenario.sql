@@ -33,10 +33,10 @@ UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `e
 DELETE FROM `creature_text` WHERE `CreatureID` IN (126646, 126602) AND `GroupID` < 4;
 DELETE FROM `conversation_template` WHERE `Id` IN (905291, 905292, 905293);
 INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
-(905291, 15152, 0, 0, 'conversation_telogrus_approach', 0);   -- 143640 'There, up ahead. That must be Umbric.' (Alleria walks to Umbric)
+(905291, 15152, 0, 0, 'conversation_telogrus_plain', 0);   -- 143640 'There, up ahead. That must be Umbric.' (Alleria walks to Umbric)
 INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
 (905292, 15183, 0, 0, 'conversation_telogrus_meeting', 0),   -- 143641 .. 143647, 135512 'Look out!' (yell)
-(905293, 14247, 0, 0, 'conversation_telogrus_durzaan', 0);   -- 141052 Durzaan .. 141056 Alleria
+(905293, 14247, 0, 0, 'conversation_telogrus_plain', 0);   -- 141052 Durzaan .. 141056 Alleria
 DELETE FROM `conversation_line_template` WHERE `Id` IN (15152,15183,15184,15185,15186,15187,15188,15432,15189,14247,14248,14252,14669,14249,14250,14251);
 INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
 (15152, 0, 0, 0, 0, 0),
@@ -63,3 +63,55 @@ DELETE FROM `creature_text` WHERE `CreatureID` IN (126492, 126493) AND `GroupID`
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (126493, 0, 0, 'The Dark Ones demand your end.', 12, 0, 100, 0, 0, 88415, 0, 130987, 0, 'Netherguard Transmogrifier - aggro'),
 (126492, 0, 0, 'I serve the end of all things.', 12, 0, 100, 0, 0, 86802, 0, 130997, 0, 'Netherguard Adept - aggro');
+
+-- Run 4: speaker name. The spire follower 130919 shows as 'High Elf Ranger'; retail chat says 'Alleria Windrunner' (Wowhead: Alleria speaks the Ghostlands/accept lines).
+UPDATE `creature_template` SET `name` = 'Alleria Windrunner' WHERE `entry` = 130919;
+
+-- Stages 5-10 + ending as Conversations (DB2 ConversationLine chains; actor idx 0 Alleria, 1 Umbric, 2 Durzaan)
+DELETE FROM `conversation_template` WHERE `Id` IN (905294, 905295, 905296, 905297, 905298, 905299, 905300, 905301, 905303);
+INSERT INTO `conversation_template` (`Id`, `FirstLineId`, `TextureKitId`, `Flags`, `ScriptName`, `VerifiedBuild`) VALUES
+(905294, 14253, 0, 0, 'conversation_telogrus_plain', 0),
+(905295, 14255, 0, 0, 'conversation_telogrus_plain', 0),
+(905296, 15162, 0, 0, 'conversation_telogrus_plain', 0),
+(905297, 15164, 0, 0, 'conversation_telogrus_plain', 0),
+(905298, 15166, 0, 0, 'conversation_telogrus_plain', 0),
+(905299, 15168, 0, 0, 'conversation_telogrus_plain', 0),
+(905300, 15172, 0, 0, 'conversation_telogrus_plain', 0),
+(905301, 15174, 0, 0, 'conversation_telogrus_plain', 0),
+(905303, 15177, 0, 0, 'conversation_telogrus_plain', 0);
+DELETE FROM `conversation_line_template` WHERE `Id` IN (14253,15151,14254,14255,14256,15162,15164,15165,15166,15167,15168,15169,15170,15171,15172,15173,15174,15175,15177,14258,14259,14257,15178,15179,15180,15181);
+INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags`, `ChatType`, `VerifiedBuild`) VALUES
+(14253, 0, 2, 0, 0, 0),
+(15151, 0, 0, 0, 0, 0),
+(14254, 0, 0, 0, 0, 0),
+(14255, 0, 0, 0, 0, 0),
+(14256, 0, 2, 0, 0, 0),
+(15162, 0, 2, 0, 0, 0),
+(15164, 0, 2, 0, 0, 0),
+(15165, 0, 0, 0, 0, 0),
+(15166, 0, 2, 0, 0, 0),
+(15167, 0, 0, 0, 0, 0),
+(15168, 0, 2, 0, 0, 0),
+(15169, 0, 2, 0, 0, 0),
+(15170, 0, 0, 0, 0, 0),
+(15171, 0, 2, 0, 0, 0),
+(15172, 0, 2, 0, 0, 0),
+(15173, 0, 0, 0, 0, 0),
+(15174, 0, 2, 0, 0, 0),
+(15175, 0, 0, 0, 0, 0),
+(15177, 0, 1, 0, 0, 0),
+(14258, 0, 0, 0, 0, 0),
+(14259, 0, 0, 0, 0, 0),
+(14257, 0, 1, 0, 0, 0),
+(15178, 0, 0, 0, 0, 0),
+(15179, 0, 1, 0, 0, 0),
+(15180, 0, 0, 0, 0, 0),
+(15181, 0, 1, 0, 0, 0);
+
+-- Scripts for the later stages: Dark Manifestation, Nhr'ghesh, Durzaan report to the instance; forge / exit stand-in gameobjects are goobers
+UPDATE `creature_template` SET `ScriptName` = 'npc_telogrus_netherguard' WHERE `entry` IN (126559, 126589, 126470);
+UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `entry` IN (415220, 415223);
+-- Alleria 'Over here!' (135513, sound 87490) at ~9:53 of the timeline
+DELETE FROM `creature_text` WHERE `CreatureID` = 126602 AND `GroupID` = 0;
+INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+(126602, 0, 0, 'Over here!', 12, 0, 100, 0, 0, 87490, 0, 135513, 0, 'Alleria - stage 3');

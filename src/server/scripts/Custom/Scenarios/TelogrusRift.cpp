@@ -38,14 +38,31 @@ enum Data
     NPC_DURZAAN         = 126470,   // the scenario kill target of criteria 37284 (Zygor); 130151 is the other template
     NPC_TRANSMOGRIFIER  = 126493,   // Netherguard Transmogrifier
     NPC_PHASEBLADE      = 126491,   // Netherguard Phaseblade
-    GO_VOID_RIFT        = 415210,
+    NPC_ADEPT           = 126492,   // Netherguard Adept
+    NPC_DARK_MANIFEST   = 126559,
+    NPC_NHRGHESH        = 126589,
+    GO_VOID_RIFT        = 415210,   // 'Void Rift' goober: the void portals
+    GO_FORGE            = 415220,   // stand-in for the Voidforge (no 'Voidforge' gameobject template exists)
+    GO_EXIT             = 415223,   // stand-in for 'Rift to Stormwind' 279607 (spell caster type) - leaves for Stormwind
     GO_CUBE             = 409025,   // 'Void Storage Cube' - best name match for the cube, unverified
 
     CONVO_APPROACH      = 905291,
     CONVO_MEETING       = 905292,
     CONVO_DURZAAN       = 905293,
+    CONVO_STAGE5        = 905294,   // 14253 chain: 141059 D, 141060 A, 142688 A
+    CONVO_STAGE6        = 905295,   // 14255 chain: 141061 A, 141062 D
+    CONVO_STAGE7        = 905296,   // 15162: 142659 D
+    CONVO_STAGE8        = 905297,   // 15164: 142660 D, 142689 A
+    CONVO_STAGE9        = 905298,   // 15166: 142666 D, 141065 A
+    CONVO_FORGE2        = 905299,   // 15168: 142667 D, 142668 D, 141063 A, 142670 D
+    CONVO_BOSS_START    = 905300,   // 15172: 142691 D, 142692 A
+    CONVO_BOSS_LOW      = 905301,   // 15174: 142696 D, 142697 A
+    CONVO_ENDING        = 905303,   // 15177 chain: Umbric/Alleria pledge 141066 .. 143614
 
     DATA_STEP           = 0,
+    DATA_HOSTILE_DIED   = 200,      // data = creature entry
+    DATA_HOSTILE_ENGAGED = 210,     // data = creature entry
+    DATA_MEETING_DONE   = 100,
 
     // Scenario steps (OrderIndex)
     STEP_SPEAK          = 0,
@@ -53,17 +70,31 @@ enum Data
     STEP_PORTAL_1       = 2,
     STEP_REPEL          = 3,
     STEP_PORTAL_2       = 4,
+    STEP_CLOSE_RIFT     = 5,
+    STEP_NHRGHESH       = 6,
+    STEP_PORTAL_3       = 7,
+    STEP_FORGES         = 8,
+    STEP_DURZAAN        = 9,
 
-    NPC_ADEPT           = 126492,   // Netherguard Adept
+    // Criteria assets (GameEvent ids of the type-92 criteria): 59981 void repelled (tree 60700, 30 units), 60000 rift sealed (60719, 12), 60002 Nhr'ghesh (60721),
+    // 60173 voidforges (60802, 3), 59982 Nether-Walker defeated (60702)
+    EVT_REPEL           = 59981,
+    EVT_RIFT            = 60000,
+    EVT_NHRGHESH        = 60002,
+    EVT_FORGE           = 60173,
+    EVT_DURZAAN         = 59982,
+
     FACTION_HOSTILE     = 14,
     FACTION_ALLERIA_FIGHT = 1733,   // friendly-to-player faction of the questgiver Alleria 126321 (engages hostiles)
-    DATA_HOSTILE_DIED   = 200,
-    REPEL_KILLS         = 6,
+    REPEL_KILLS         = 6,        // x5 events = the 30 units of tree 60700
+    RIFT_KILLS          = 12,       // tree 60719
 
     EVENT_WALK_TICK     = 1,
     EVENT_ALLERIA_TO_UMBRIC,
     EVENT_APPROACH_TALK,
     EVENT_ASSIST_TICK,
+    EVENT_OVER_HERE,
+    EVENT_RIFT_WAVE,
 };
 
 struct Pt { float x, y; };
@@ -71,12 +102,18 @@ struct Pt { float x, y; };
 static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f } };
 static constexpr uint32 WALK_COUNT = 3;
 static constexpr Pt CubePos = { 1328.0f, 2860.0f };
-static constexpr Pt PortalPos = { 1387.252f, 2864.587f };       // Zygor 48.97,72.91 (already open at stage 3)
-static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };     // 41.30,60.12 after the first void portal
-static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26 (stage 5 'The Rift': use the void portal)
-static constexpr Pt Portal2Dest = { 1870.373f, 3310.700f };     // 28.92,40.34 (stage 6 start)
-static constexpr Pt RepelWave[] = { { 1596.0f, 3046.0f }, { 1610.0f, 3056.0f }, { 1624.0f, 3064.0f }, { 1636.0f, 3052.0f }, { 1650.0f, 3072.0f }, { 1662.0f, 3082.0f } };  // 39.30,54.49 is the goal
+static constexpr Pt Portal1Pos = { 1387.252f, 2864.587f };      // Zygor 48.97,72.91 (already open at stage 3)
+static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };     // 41.30,60.12
+static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26
+static constexpr Pt Portal2Dest = { 1870.373f, 3310.700f };     // 28.92,40.34 (rift / Nhr'ghesh area)
+static constexpr Pt Portal3Pos = { 1900.633f, 3311.367f };      // 28.89,38.30
+static constexpr Pt Portal3Dest = { 2040.0f, 3308.0f };         // before the first voidforge
+static constexpr Pt Forges[] = { { 2056.235f, 3308.920f }, { 2146.867f, 3320.267f }, { 2105.927f, 3370.997f } };
+static constexpr Pt DurzaanPos = { 2111.415f, 3333.395f };
+static constexpr Pt ExitPos = { 2105.333f, 3332.282f };
+static constexpr Pt RepelWave[] = { { 1596.0f, 3046.0f }, { 1610.0f, 3056.0f }, { 1624.0f, 3064.0f }, { 1636.0f, 3052.0f }, { 1650.0f, 3072.0f }, { 1662.0f, 3082.0f } };
 static constexpr Pt Hostiles[] = { { 1360.0f, 2842.0f }, { 1366.0f, 2848.0f }, { 1356.0f, 2850.0f } };
+static constexpr Position StormwindExit = { -8148.0f, 822.0f, 75.8f, 3.97f };   // next to Aysa 126332 (-8151.03, 818.554, 75.8)
 
 class instance_telogrus_rift : public InstanceMapScript
 {
@@ -121,9 +158,27 @@ public:
             return s;
         }
 
+        // Hostile Netherguard etc.: faction 14 (template faction is 35); health scaled to the player so a solo character can finish the scenario.
+        Creature* SummonHostile(uint32 entry, float x, float y, float healthFactor)
+        {
+            Creature* c = SummonNpc(entry, x, y, 0.5f);
+            if (!c)
+                return nullptr;
+            c->SetFaction(FACTION_HOSTILE);
+            if (Player* p = AnyPlayer())
+            {
+                uint64 hp = std::max<uint64>(uint64(p->GetMaxHealth() * healthFactor), 2000);
+                c->SetMaxHealth(hp);
+                c->SetHealth(hp);
+            }
+            return c;
+        }
+
+        InstanceScenario* GetScenario() const { return instance->ToInstanceMap()->GetInstanceScenario(); }
+
         void Complete(uint32 stepIndex)
         {
-            InstanceScenario* scenario = instance->ToInstanceMap()->GetInstanceScenario();
+            InstanceScenario* scenario = GetScenario();
             if (!scenario)
                 return;
             ScenarioStepEntry const* step = scenario->GetStep();
@@ -137,6 +192,25 @@ public:
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: scenario step {} (id {}) completed", stepIndex, step->ID);
         }
 
+        // Progress objectives are fed through the type-92 (AnyoneTriggerGameEventScenario) criteria; the scenario completes the step itself.
+        void Feed(uint32 gameEvent, uint32 times)
+        {
+            InstanceScenario* scenario = GetScenario();
+            Player* player = AnyPlayer();
+            if (!scenario || !player)
+                return;
+            for (uint32 i = 0; i < times; ++i)
+                scenario->UpdateCriteria(CriteriaType::AnyoneTriggerGameEventScenario, gameEvent, 0, 0, nullptr, player);
+            ScenarioStepEntry const* step = scenario->GetStep();
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: fed event {} x{}, current step now {}", gameEvent, times, step ? int32(step->OrderIndex) : -1);
+        }
+
+        void Convo(uint32 id)
+        {
+            if (Player* player = AnyPlayer())
+                Conversation::CreateConversation(id, player, *player, player->GetGUID(), nullptr, true);
+        }
+
         void SetData(uint32 type, uint32 data) override
         {
             if (type == DATA_STEP && data == STEP_SPEAK && !_sceneStarted)
@@ -144,39 +218,82 @@ public:
                 // Gossip 'What is this place?': stage 1 completes at once, the meeting conversation starts and the escort walks.
                 _sceneStarted = true;
                 Complete(STEP_SPEAK);
-                if (Player* player = AnyPlayer())
-                    Conversation::CreateConversation(CONVO_MEETING, player, *player, player->GetGUID(), nullptr, true);
+                Convo(CONVO_MEETING);
                 _walkIndex = 0;
                 _walking = true;
                 _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
             }
-            else if (type == DATA_STEP && data == DATA_HOSTILE_DIED)
-            {
-                if (_stage == 3)
-                {
-                    ++_stage3Kills;   // retail: combat between arrival and the open portal (no step of its own)
-                }
-                else if (_stage == 4 && ++_stage4Kills >= REPEL_KILLS)
-                {
-                    _stage = 5;
-                    Complete(STEP_REPEL);
-                    if (Creature* u = instance->GetCreature(_umbric))
-                        u->SummonGameObject(GO_VOID_RIFT, Portal2Pos.x, Portal2Pos.y, GroundZ(Portal2Pos.x, Portal2Pos.y) + 0.2f,
-                            0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
-                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 4 repelled ({} kills), void portal 2 open", _stage4Kills);
-                }
-            }
-            else if (type == DATA_STEP && data == 100)
+            else if (type == DATA_STEP && data == DATA_MEETING_DONE)
             {
                 _meetingDone = true;   // the meeting conversation ended
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: meeting conversation ended (atCube {})", _atCube);
                 TryStage3();
             }
+            else if (type == DATA_HOSTILE_ENGAGED)
+            {
+                if (data == NPC_DURZAAN && _stage == STEP_DURZAAN)
+                    Convo(CONVO_BOSS_START);
+            }
+            else if (type == DATA_HOSTILE_DIED)
+                HostileDied(data);
         }
 
-        ObjectGuid GetGuidData(uint32 index) const override
+        void HostileDied(uint32 entry)
         {
-            return index == 0 ? _alleria : index == 1 ? _umbric : _durzaan;
+            switch (_stage)
+            {
+                case STEP_PORTAL_1:   // stage 3 combat (no progress objective)
+                    break;
+                case STEP_REPEL:
+                    if (entry == NPC_TRANSMOGRIFIER || entry == NPC_ADEPT || entry == NPC_PHASEBLADE)
+                    {
+                        Feed(EVT_REPEL, 5);
+                        if (++_kills >= REPEL_KILLS)
+                        {
+                            _stage = STEP_PORTAL_2;
+                            SpawnPortal(Portal2Pos);
+                            Convo(CONVO_STAGE5);
+                            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 4 repelled ({} kills), void portal 2 open", _kills);
+                        }
+                    }
+                    break;
+                case STEP_CLOSE_RIFT:
+                    if (entry == NPC_DARK_MANIFEST)
+                    {
+                        Feed(EVT_RIFT, 1);
+                        --_alive;
+                        if (++_kills >= RIFT_KILLS)
+                        {
+                            _stage = STEP_NHRGHESH;
+                            _events.CancelEvent(EVENT_RIFT_WAVE);
+                            Convo(CONVO_STAGE7);
+                            SummonHostile(NPC_NHRGHESH, Portal2Dest.x + 14.0f, Portal2Dest.y, 2.5f);
+                            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: rift sealed, Nhr'ghesh summoned");
+                        }
+                    }
+                    break;
+                case STEP_NHRGHESH:
+                    if (entry == NPC_NHRGHESH)
+                    {
+                        Feed(EVT_NHRGHESH, 1);
+                        _stage = STEP_PORTAL_3;
+                        SpawnPortal(Portal3Pos);
+                        Convo(CONVO_STAGE8);
+                    }
+                    break;
+                case STEP_DURZAAN:
+                    if (entry == NPC_DURZAAN)
+                        Finish();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        void SpawnPortal(Pt p, uint32 entry = GO_VOID_RIFT)
+        {
+            if (Creature* u = instance->GetCreature(_umbric))
+                u->SummonGameObject(entry, p.x, p.y, GroundZ(p.x, p.y) + 0.2f, 0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
         }
 
         Player* AnyPlayer() const
@@ -205,17 +322,24 @@ public:
                 switch (id)
                 {
                     case EVENT_ALLERIA_TO_UMBRIC:
-                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric (no voice line here)
+                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric
                         break;
                     case EVENT_APPROACH_TALK:
                         // 143640 'There, up ahead' - only if the player has not already taken the gossip (the meeting supersedes it)
                         if (!_sceneStarted)
-                            if (Player* player = AnyPlayer())
-                                Conversation::CreateConversation(CONVO_APPROACH, player, *player, player->GetGUID(), nullptr, true);
+                            Convo(CONVO_APPROACH);
                         break;
                     case EVENT_ASSIST_TICK:
                         AlleriaAssist();
                         _events.ScheduleEvent(EVENT_ASSIST_TICK, 2s);
+                        break;
+                    case EVENT_OVER_HERE:
+                        if (Creature* a = instance->GetCreature(_alleria))
+                            a->AI()->Talk(0);   // creature_text 126602 group 0: 'Over here!' 135513 (sound 87490)
+                        break;
+                    case EVENT_RIFT_WAVE:
+                        RiftWave();
+                        _events.ScheduleEvent(EVENT_RIFT_WAVE, 6s);
                         break;
                     case EVENT_WALK_TICK:
                         WalkTick();
@@ -223,6 +347,25 @@ public:
                             _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
                         break;
                 }
+            }
+        }
+
+        // Stage 6: keep up to 4 Dark Manifestations alive around the rift until 12 died.
+        void RiftWave()
+        {
+            if (_stage != STEP_CLOSE_RIFT)
+                return;
+            uint32 spawned = _kills + _alive;
+            while (_alive < 4 && spawned < RIFT_KILLS)
+            {
+                float a = frand(0.0f, float(M_PI) * 2.0f);
+                if (SummonHostile(NPC_DARK_MANIFEST, Portal2Dest.x + 10.0f * std::cos(a), Portal2Dest.y + 10.0f * std::sin(a), 0.25f))
+                {
+                    ++_alive;
+                    ++spawned;
+                }
+                else
+                    break;
             }
         }
 
@@ -246,7 +389,7 @@ public:
                 {
                     _walking = false;
                     _atCube = true;
-                    if (!_cube)
+                    if (_cube.IsEmpty())
                         if (GameObject* cube = umbric->SummonGameObject(GO_CUBE, CubePos.x, CubePos.y, GroundZ(CubePos.x, CubePos.y) + 0.5f,
                             0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s))
                             _cube = cube->GetGUID();
@@ -275,73 +418,146 @@ public:
             if (GameObject* cube = instance->GetGameObject(_cube))
                 cube->DespawnOrUnsummon();   // TODO void-wave visual from the cube (spell visual not identified yet)
             Complete(STEP_WALK);
+            _stage = STEP_PORTAL_1;
 
             // Stage 3 (3490 'Revelations'): the portal is already open, 3 Netherguard hostiles between the player and it.
-            umbric->SummonGameObject(GO_VOID_RIFT, PortalPos.x, PortalPos.y, GroundZ(PortalPos.x, PortalPos.y) + 0.2f,
-                0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
-            if (Creature* durzaan = SummonNpc(NPC_DURZAAN, PortalPos.x + 6.0f, PortalPos.y + 6.0f, 3.9f))
+            SpawnPortal(Portal1Pos);
+            if (Creature* durzaan = SummonNpc(NPC_DURZAAN, Portal1Pos.x + 6.0f, Portal1Pos.y + 6.0f, 3.9f))
                 _durzaan = durzaan->GetGUID();
-            _stage = 3;
             for (uint32 i = 0; i < 3; ++i)
-                if (Creature* h = SummonNpc(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.5f))
-                    h->SetFaction(FACTION_HOSTILE);
-            if (Player* player = AnyPlayer())
-                Conversation::CreateConversation(CONVO_DURZAAN, player, *player, player->GetGUID(), nullptr, true);
+                SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
+            Convo(CONVO_DURZAAN);
+            _events.ScheduleEvent(EVENT_OVER_HERE, 36s);   // timeline 9:53 ('Over here!') relative to 9:17
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube exploded, portal open, durzaan conversation)");
         }
 
-        void UsePortal(Player* player)
+        // The void portal GOs and the forge/exit stand-ins call in here.
+        void UseObject(Player* player, GameObject* go)
         {
-            if (_stage == 3)
+            uint32 entry = go->GetEntry();
+            if (entry == GO_FORGE)
             {
+                if (_stage != STEP_FORGES)
+                    return;
+                go->DespawnOrUnsummon();
+                Feed(EVT_FORGE, 1);
+                if (++_forges == 2)
+                    Convo(CONVO_FORGE2);
+                if (_forges >= 3)
+                {
+                    _stage = STEP_DURZAAN;
+                    StartBoss();
+                }
+                return;
+            }
+            if (entry == GO_EXIT)
+            {
+                go->DespawnOrUnsummon();
+                player->TeleportTo(0, StormwindExit.GetPositionX(), StormwindExit.GetPositionY(), StormwindExit.GetPositionZ(), StormwindExit.GetOrientation());
+                return;
+            }
+
+            if (_stage == STEP_PORTAL_1)
+            {
+                go->DespawnOrUnsummon();
                 Complete(STEP_PORTAL_1);
-                _stage = 4;
-                _stage4Kills = 0;
-                float z = GroundZ(Portal1Dest.x, Portal1Dest.y) + 0.5f;
-                Teleport(player, Portal1Dest, z);
-                if (Creature* d = instance->GetCreature(_durzaan))
-                    d->DespawnOrUnsummon();
+                _stage = STEP_REPEL;
+                _kills = 0;
+                Teleport(player, Portal1Dest);
                 // Stage 4 'The Void' (3662): Netherguard waves between the arrival and the goal (Zygor: kill enemies, avoid dark orbs).
                 for (uint32 i = 0; i < REPEL_KILLS; ++i)
-                    if (Creature* h = SummonNpc(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 3.9f))
-                        h->SetFaction(FACTION_HOSTILE);
+                    SummonHostile(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 0.3f);
             }
-            else if (_stage == 5)
+            else if (_stage == STEP_PORTAL_2)
             {
+                go->DespawnOrUnsummon();
                 Complete(STEP_PORTAL_2);
-                _stage = 6;
-                Teleport(player, Portal2Dest, GroundZ(Portal2Dest.x, Portal2Dest.y) + 0.5f);
+                _stage = STEP_CLOSE_RIFT;
+                _kills = 0;
+                _alive = 0;
+                Teleport(player, Portal2Dest);
+                Convo(CONVO_STAGE6);
+                _events.ScheduleEvent(EVENT_RIFT_WAVE, 2s);
+            }
+            else if (_stage == STEP_PORTAL_3)
+            {
+                go->DespawnOrUnsummon();
+                Complete(STEP_PORTAL_3);
+                _stage = STEP_FORGES;
+                _forges = 0;
+                Teleport(player, Portal3Dest);
+                Convo(CONVO_STAGE9);
+                for (Pt const& f : Forges)
+                    SpawnPortal(f, GO_FORGE);
             }
         }
 
-        void Teleport(Player* player, Pt dest, float z)
+        void StartBoss()
         {
-            player->NearTeleportTo(dest.x, dest.y, z, 0.0f);
-            for (ObjectGuid g : { _umbric, _alleria })
-                if (Creature* c = instance->GetCreature(g))
-                    c->NearTeleportTo(dest.x + 3.0f, dest.y + (g == _umbric ? 2.0f : -2.0f), z, 0.0f);
+            if (Creature* d = instance->GetCreature(_durzaan))
+            {
+                d->NearTeleportTo(DurzaanPos.x, DurzaanPos.y, GroundZ(DurzaanPos.x, DurzaanPos.y) + 0.5f, 3.9f);
+                d->SetFaction(FACTION_HOSTILE);
+                if (Player* p = AnyPlayer())
+                {
+                    uint64 hp = std::max<uint64>(uint64(p->GetMaxHealth() * 4.0f), 5000);
+                    d->SetMaxHealth(hp);
+                    d->SetHealth(hp);
+                    d->AI()->AttackStart(p);
+                }
+            }
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 10: Nether-Prince Durzaan hostile at the forge");
         }
 
-        // Alleria fights alongside: the nearest living hostile Netherguard within 30 yd.
+        // Durzaan dead: the criteria complete the scenario; ending conversation, the exit rift and the quest objective.
+        void Finish()
+        {
+            Feed(EVT_DURZAAN, 1);
+            Convo(CONVO_ENDING);
+            SpawnPortal(ExitPos, GO_EXIT);
+            // Quest objective 'Secure Telogrus Rift' (tree 61129 -> criteria 37485, type CompleteScenario asset 1410)
+            for (auto const& ref : instance->GetPlayers())
+                if (Player* p = ref.GetSource())
+                    p->UpdateCriteria(CriteriaType::CompleteScenario, 1410);
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: Durzaan defeated, scenario complete, exit rift open");
+        }
+
+        void Teleport(Player* player, Pt dest)
+        {
+            float z = GroundZ(dest.x, dest.y) + 0.5f;
+            player->NearTeleportTo(dest.x, dest.y, z, 0.0f);
+            uint32 i = 0;
+            for (ObjectGuid g : { _umbric, _alleria, _durzaan })
+                if (Creature* c = instance->GetCreature(g))
+                    c->NearTeleportTo(dest.x + 3.0f + 3.0f * i, dest.y + (i % 2 ? -2.0f : 2.0f), z, 0.0f), ++i;
+        }
+
+        // Alleria fights alongside: the nearest living hostile within 30 yd.
         void AlleriaAssist()
         {
             Creature* alleria = instance->GetCreature(_alleria);
-            if (!alleria || alleria->IsInCombat() || (_stage != 3 && _stage != 4))
+            if (!alleria || alleria->IsInCombat() || _stage < STEP_PORTAL_1)
                 return;
-            for (uint32 entry : { NPC_TRANSMOGRIFIER, NPC_PHASEBLADE, NPC_ADEPT })
+            for (uint32 entry : { NPC_TRANSMOGRIFIER, NPC_PHASEBLADE, NPC_ADEPT, NPC_DARK_MANIFEST, NPC_NHRGHESH, NPC_DURZAAN })
                 if (Creature* t = alleria->FindNearestCreature(entry, 30.0f, true))
-                {
-                    alleria->SetFaction(FACTION_ALLERIA_FIGHT);
-                    alleria->AI()->AttackStart(t);
-                    return;
-                }
+                    if (t->GetFaction() == FACTION_HOSTILE)
+                    {
+                        alleria->SetFaction(FACTION_ALLERIA_FIGHT);
+                        alleria->AI()->AttackStart(t);
+                        return;
+                    }
+        }
+
+        ObjectGuid GetGuidData(uint32 index) const override
+        {
+            return index == 0 ? _alleria : index == 1 ? _umbric : _durzaan;
         }
 
     private:
         EventMap _events;
         ObjectGuid _umbric, _alleria, _durzaan, _cube;
         bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false;
-        uint32 _walkIndex = 0, _stage = 0, _stage3Kills = 0, _stage4Kills = 0;
+        uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
 
     InstanceScript* GetInstanceScript(InstanceMap* map) const override
@@ -379,13 +595,12 @@ public:
         {
             Player* player = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner());
             if (player && player->GetInstanceScript())
-                player->GetInstanceScript()->SetData(DATA_STEP, 100);
+                player->GetInstanceScript()->SetData(DATA_STEP, DATA_MEETING_DONE);
         }, conversation->GetLastLineEndTime(conversation->GetPrivateObjectOwnerLocale()));
     }
 };
 using conversation_telogrus_meeting = conversation_telogrus<true>;
-using conversation_telogrus_durzaan = conversation_telogrus<false>;
-using conversation_telogrus_approach = conversation_telogrus<false>;
+using conversation_telogrus_plain = conversation_telogrus<false>;
 
 struct npc_telogrus_umbric : public ScriptedAI
 {
@@ -405,20 +620,23 @@ struct npc_telogrus_alleria : public ScriptedAI
     npc_telogrus_alleria(Creature* creature) : ScriptedAI(creature) { }
 };
 
+// Netherguard (126491/2/3), Dark Manifestation 126559, Nhr'ghesh 126589 and Durzaan 126470 report engage/death to the instance.
 struct npc_telogrus_netherguard : public ScriptedAI
 {
     npc_telogrus_netherguard(Creature* creature) : ScriptedAI(creature) { }
 
     void JustEngagedWith(Unit* /*who*/) override
     {
-        if (urand(0, 2) == 0)
+        if (InstanceScript* instance = me->GetInstanceScript())
+            instance->SetData(DATA_HOSTILE_ENGAGED, me->GetEntry());
+        if (urand(0, 2) == 0 && (me->GetEntry() == NPC_TRANSMOGRIFIER || me->GetEntry() == NPC_ADEPT))
             Talk(0);   // creature_text: 130987 'The Dark Ones demand your end.' / 130997 'I serve the end of all things.'
     }
 
     void JustDied(Unit* /*killer*/) override
     {
         if (InstanceScript* instance = me->GetInstanceScript())
-            instance->SetData(DATA_STEP, DATA_HOSTILE_DIED);
+            instance->SetData(DATA_HOSTILE_DIED, me->GetEntry());
     }
 };
 
@@ -429,10 +647,7 @@ struct go_telogrus_void_rift : public GameObjectAI
     bool OnGossipHello(Player* player) override
     {
         if (auto* script = dynamic_cast<instance_telogrus_rift::instance_telogrus_rift_InstanceMapScript*>(player->GetInstanceScript()))
-        {
-            me->DespawnOrUnsummon();
-            script->UsePortal(player);
-        }
+            script->UseObject(player, me);
         return true;
     }
 };
@@ -505,8 +720,7 @@ void AddSC_instance_telogrus_rift()
     new instance_telogrus_rift();
     new telogrus_commandscript();
     RegisterConversationAI(conversation_telogrus_meeting);
-    RegisterConversationAI(conversation_telogrus_durzaan);
-    RegisterConversationAI(conversation_telogrus_approach);
+    RegisterConversationAI(conversation_telogrus_plain);
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterCreatureAI(npc_telogrus_netherguard);
