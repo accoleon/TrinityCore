@@ -1,0 +1,34 @@
+key Escape
+type .modify hp 400000
+key Return
+sleep 1
+key Escape
+type .go xyz 1600 3050 60 1622
+key Return
+sleep 2
+key Escape
+key Tab
+key 1
+key 2
+key 3
+key 4
+sleep 2
+key Tab
+key 1
+key 2
+key 3
+key 5
+sleep 2
+key Tab
+key 1
+key 2
+key 3
+key 4
+sleep 2
+key Tab
+key 1
+key 2
+key 3
+key 5
+sleep 2
+shot r5l-stage4

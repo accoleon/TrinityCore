@@ -45,13 +45,7 @@ INSERT INTO `conversation_line_template` (`Id`, `UiCameraID`, `ActorIdx`, `Flags
 (14247, 0, 2, 0, 0, 0), (14248, 0, 0, 0, 0, 0), (14252, 0, 2, 0, 0, 0), (14669, 0, 2, 0, 0, 0),
 (14249, 0, 0, 0, 0, 0), (14250, 0, 1, 0, 0, 0), (14251, 0, 0, 0, 0, 0);
 
--- Alleria (130919, spire) says the accept line when 48962 is accepted (video: BroadcastText 142599, SoundKit 94968).
-DELETE FROM `creature_text` WHERE `CreatureID` = 130919;
-INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
-(130919, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');
-DELETE FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0 AND `id` IN (4);
-INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
-(130919, 0, 4, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria - on accept 48962 - say 142599');
+-- (the accept line now lives on the owner-only Alleria clone 905289, see the end of this file)
 
 -- ROOT CAUSE of 'right-click on the rift does nothing' (item 529 run 3): the loader does not add UNIT_NPC_FLAG_SPELLCLICK (16777216) - it only
 -- strips it when there is no npc_spellclick_spells row - so the client never sent CMSG_SPELL_CLICK for creature 130877 (Mole Machine 143567 carries the flag in the data).
@@ -63,9 +57,6 @@ DELETE FROM `creature_text` WHERE `CreatureID` IN (126492, 126493) AND `GroupID`
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (126493, 0, 0, 'The Dark Ones demand your end.', 12, 0, 100, 0, 0, 88415, 0, 130987, 0, 'Netherguard Transmogrifier - aggro'),
 (126492, 0, 0, 'I serve the end of all things.', 12, 0, 100, 0, 0, 86802, 0, 130997, 0, 'Netherguard Adept - aggro');
-
--- Run 4: speaker name. The spire follower 130919 shows as 'High Elf Ranger'; retail chat says 'Alleria Windrunner' (Wowhead: Alleria speaks the Ghostlands/accept lines).
-UPDATE `creature_template` SET `name` = 'Alleria Windrunner' WHERE `entry` = 130919;
 
 -- Stages 5-10 + ending as Conversations (DB2 ConversationLine chains; actor idx 0 Alleria, 1 Umbric, 2 Durzaan)
 DELETE FROM `conversation_template` WHERE `Id` IN (905294, 905295, 905296, 905297, 905298, 905299, 905300, 905301, 905303);
@@ -115,3 +106,46 @@ UPDATE `gameobject_template` SET `ScriptName` = 'go_telogrus_void_rift' WHERE `e
 DELETE FROM `creature_text` WHERE `CreatureID` = 126602 AND `GroupID` = 0;
 INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
 (126602, 0, 0, 'Over here!', 12, 0, 100, 0, 0, 87490, 0, 135513, 0, 'Alleria - stage 3');
+
+-- Item 529 run 5: per-viewer Alleria. The shared spire follower 130919 keeps its retail template name 'High Elf Ranger' (what other players see).
+-- The quest holder sees an owner-only personal clone (entry 905289, C++ zone_ghostlands.cpp conversation 6636) named 'Alleria Windrunner'; it takes over
+-- the quest relations, AI and the 142599 accept line of 130919 (the accept/turn-in NPC the owner talks to is the clone).
+UPDATE `creature_template` SET `name` = 'High Elf Ranger' WHERE `entry` = 130919;
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0 AND `id` = 4;
+DELETE FROM `creature_text` WHERE `CreatureID` = 130919;
+
+DELETE FROM `creature_template` WHERE `entry` = 905289;
+DELETE FROM `creature_template_model` WHERE `CreatureID` = 905289;
+DELETE FROM `creature_template_difficulty` WHERE `Entry` = 905289;
+DELETE FROM `creature_template_addon` WHERE `entry` = 905289;
+DELETE FROM `creature_queststarter` WHERE `id` = 905289;
+DELETE FROM `creature_questender` WHERE `id` = 905289;
+DELETE FROM `smart_scripts` WHERE `entryorguid` = 905289 AND `source_type` = 0;
+DELETE FROM `creature_text` WHERE `CreatureID` = 905289;
+
+CREATE TEMPORARY TABLE `tmp_a1` SELECT * FROM `creature_template` WHERE `entry` = 130919;
+UPDATE `tmp_a1` SET `entry` = 905289, `name` = 'Alleria Windrunner';
+INSERT INTO `creature_template` SELECT * FROM `tmp_a1`;
+DROP TEMPORARY TABLE `tmp_a1`;
+CREATE TEMPORARY TABLE `tmp_a2` SELECT * FROM `creature_template_model` WHERE `CreatureID` = 130919;
+UPDATE `tmp_a2` SET `CreatureID` = 905289;
+INSERT INTO `creature_template_model` SELECT * FROM `tmp_a2`;
+DROP TEMPORARY TABLE `tmp_a2`;
+CREATE TEMPORARY TABLE `tmp_a3` SELECT * FROM `creature_template_difficulty` WHERE `Entry` = 130919;
+UPDATE `tmp_a3` SET `Entry` = 905289;
+INSERT INTO `creature_template_difficulty` SELECT * FROM `tmp_a3`;
+DROP TEMPORARY TABLE `tmp_a3`;
+CREATE TEMPORARY TABLE `tmp_a4` SELECT * FROM `creature_template_addon` WHERE `entry` = 130919;
+UPDATE `tmp_a4` SET `entry` = 905289;
+INSERT INTO `creature_template_addon` SELECT * FROM `tmp_a4`;
+DROP TEMPORARY TABLE `tmp_a4`;
+CREATE TEMPORARY TABLE `tmp_a5` SELECT * FROM `smart_scripts` WHERE `entryorguid` = 130919 AND `source_type` = 0;
+UPDATE `tmp_a5` SET `entryorguid` = 905289;
+INSERT INTO `smart_scripts` SELECT * FROM `tmp_a5`;
+DROP TEMPORARY TABLE `tmp_a5`;
+INSERT INTO `creature_queststarter` (`id`, `quest`) VALUES (905289, 48962);
+INSERT INTO `creature_questender` (`id`, `quest`) VALUES (905289, 49787);
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `action_type`, `action_param1`, `target_type`, `comment`) VALUES
+(905289, 0, 4, 0, 19, 0, 100, 0, 48962, 1, 0, 7, 'Alleria (owner clone) - on accept 48962 - say 142599');
+INSERT INTO `creature_text` (`CreatureID`, `GroupID`, `ID`, `Text`, `Type`, `Language`, `Probability`, `Emote`, `Duration`, `Sound`, `SoundPlayType`, `BroadcastTextId`, `TextRange`, `comment`) VALUES
+(905289, 0, 0, 'We are ready to proceed. Stay on your guard, $p. We do not know what we might find inside.', 12, 0, 100, 0, 0, 94968, 0, 142599, 0, 'Alleria - accept 48962');

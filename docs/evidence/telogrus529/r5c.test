@@ -1,0 +1,18 @@
+move 955 400
+sleep 1
+button right press
+button right release
+sleep 2
+click 100 256
+wait-log 'escort reached path point 0' 1 40
+type .go xyz 1370 2852 57 1622
+key Return
+wait-log 'escort reached path point 1' 1 40
+type .go xyz 1352 2846 57 1622
+key Return
+wait-log 'escort reached path point 2' 1 40
+type .go xyz 1336 2852 57 1622
+key Return
+wait-log 'stage 3 started' 1 120
+sleep 12
+shot r5c-stage3

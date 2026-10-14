@@ -192,6 +192,23 @@ public:
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: scenario step {} (id {}) completed", stepIndex, step->ID);
         }
 
+        // Criteria-driven step: the real server path (CriteriaHandler -> Scenario::CompletedCriteriaTree) should already have advanced the step after Feed();
+        // if it did not, log the progress and force-complete as a fallback (so a data gap never soft-locks the scenario).
+        void CompleteFed(uint32 stepIndex)
+        {
+            InstanceScenario* scenario = GetScenario();
+            if (!scenario)
+                return;
+            ScenarioStepEntry const* step = scenario->GetStep();
+            if (!step || step->OrderIndex != stepIndex)
+            {
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: step {} COMPLETED BY CRITERIA (current step now {})", stepIndex, step ? int32(step->OrderIndex) : -1);
+                return;
+            }
+            TC_LOG_WARN("scripts.telogrus", "instance_telogrus_rift: step {} NOT completed by criteria, forcing", stepIndex);
+            Complete(stepIndex);
+        }
+
         // Progress objectives are fed through the type-92 (AnyoneTriggerGameEventScenario) criteria; the scenario completes the step itself.
         void Feed(uint32 gameEvent, uint32 times)
         {
@@ -250,7 +267,7 @@ public:
                         Feed(EVT_REPEL, 5);
                         if (++_kills >= REPEL_KILLS)
                         {
-                            Complete(STEP_REPEL);   // the 30 fed units fill the bar; the server does not complete the step by itself
+                            CompleteFed(STEP_REPEL);
                             _stage = STEP_PORTAL_2;
                             SpawnPortal(Portal2Pos);
                             Convo(CONVO_STAGE5);
@@ -265,7 +282,7 @@ public:
                         --_alive;
                         if (++_kills >= RIFT_KILLS)
                         {
-                            Complete(STEP_CLOSE_RIFT);
+                            CompleteFed(STEP_CLOSE_RIFT);
                             _stage = STEP_NHRGHESH;
                             _events.CancelEvent(EVENT_RIFT_WAVE);
                             Convo(CONVO_STAGE7);
@@ -278,7 +295,7 @@ public:
                     if (entry == NPC_NHRGHESH)
                     {
                         Feed(EVT_NHRGHESH, 1);
-                        Complete(STEP_NHRGHESH);
+                        CompleteFed(STEP_NHRGHESH);
                         _stage = STEP_PORTAL_3;
                         SpawnPortal(Portal3Pos);
                         Convo(CONVO_STAGE8);
@@ -448,7 +465,7 @@ public:
                     Convo(CONVO_FORGE2);
                 if (_forges >= 3)
                 {
-                    Complete(STEP_FORGES);
+                    CompleteFed(STEP_FORGES);
                     _stage = STEP_DURZAAN;
                     StartBoss();
                 }
@@ -517,7 +534,7 @@ public:
         void Finish()
         {
             Feed(EVT_DURZAAN, 1);
-            Complete(STEP_DURZAAN);   // last step: the scenario completes
+            CompleteFed(STEP_DURZAAN);   // last step: the scenario completes
             Convo(CONVO_ENDING);
             SpawnPortal(ExitPos, GO_EXIT);
             // Quest objective 'Secure Telogrus Rift' (tree 61129 -> criteria 37485, type CompleteScenario asset 1410)
