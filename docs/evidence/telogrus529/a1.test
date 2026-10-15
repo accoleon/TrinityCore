@@ -1,0 +1,22 @@
+click 639 535
+sleep 1
+key Escape
+type .gm off
+key Return
+sleep 2
+shot a1-login0
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 6
+shot a1-login1
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 6
+shot a1-login2
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 6
+shot a1-login3

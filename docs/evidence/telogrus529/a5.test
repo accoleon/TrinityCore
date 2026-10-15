@@ -1,0 +1,11 @@
+key Escape
+type .go xyz 7830.17 -7911.67 309.4 530
+key Return
+sleep 2
+key Escape
+type .debug conversation 6636
+key Return
+sleep 4
+shot a5-scene
+console 'kick Andra'
+sleep 4

@@ -1,0 +1,9 @@
+key Escape
+key Escape
+type .go xyz 7860.08 -7911.7 309 530
+key Return
+sleep 2
+type .go xyz 7830.17 -7911.67 309.4 530
+key Return
+sleep 5
+shot a3-trigger

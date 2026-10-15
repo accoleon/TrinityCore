@@ -1,0 +1,11 @@
+enter-world
+sleep 5
+click 639 535
+sleep 1
+key Escape
+type .debug conversation 6636
+key Return
+sleep 3
+console 'telogrus enter Andra'
+sleep 8
+shot a6-rift

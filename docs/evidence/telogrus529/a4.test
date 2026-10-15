@@ -1,0 +1,20 @@
+key Escape
+type .quest remove 48962
+key Return
+sleep 1
+type .quest remove 49787
+key Return
+sleep 1
+type .quest add 49787
+key Return
+sleep 1
+type .quest complete 49787
+key Return
+sleep 1
+type .go xyz 7860.08 -7911.7 309 530
+key Return
+sleep 2
+type .go xyz 7830.17 -7911.67 309.4 530
+key Return
+sleep 6
+shot a4-clone

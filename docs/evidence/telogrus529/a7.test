@@ -1,0 +1,38 @@
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 5
+click 639 535
+sleep 1
+key Escape
+type .go xyz 7843.76 -7918.11 308.2 530
+key Return
+sleep 2
+type .quest remove 49787
+key Return
+sleep 1
+type .quest add 49787
+key Return
+sleep 1
+type .quest complete 49787
+key Return
+sleep 1
+type .quest reward 49787
+key Return
+sleep 1
+type .quest remove 48962
+key Return
+sleep 1
+key Escape
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 5
+click 639 535
+sleep 1
+key Escape
+type /tar Alleria
+key Return
+sleep 1
+key Escape
+shot a7-before
