@@ -16890,10 +16890,7 @@ void Player::SkipQuests(std::span<uint32 const> questIds)
 bool Player::IsQuestInteractionDeniedBySummon(Creature const* creature) const
 {
     TempSummon const* summon = creature->ToTempSummon();
-    bool denied = summon && summon->GetCreatureIdVisibleToSummoner() && summon->GetSummonerGUID() != GetGUID();
-    if (summon && summon->GetCreatureIdVisibleToSummoner())
-        TC_LOG_INFO("server.loading", "DBGQ viewer {} summon {} summoner {} denied={}", GetName(), creature->GetGUID().ToString(), summon->GetSummonerGUID().ToString(), denied);
-    return denied;
+    return summon && summon->GetCreatureIdVisibleToSummoner() && summon->GetSummonerGUID() != GetGUID();
 }
 
 void Player::DespawnPrivateSummons()
@@ -26220,13 +26217,6 @@ void Player::SendInitialPacketsBeforeAddToMap()
 
 void Player::SendInitialPacketsAfterAddToMap()
 {
-    m_Events.AddEventAtOffset([this]()
-    {
-        std::list<Creature*> l;
-        GetCreatureListWithOptionsInGrid(l, 100.0f, { .CreatureId = 130919, .IgnorePhases = true });
-        TC_LOG_INFO("server.loading", "DBGCOUNT {} sees {} creatures of entry 130919 within 100yd (map {})", GetName(), l.size(), GetMapId());
-    }, 10s);
-
     UpdateVisibilityForPlayer();
 
     // Send map wide vignettes before UpdateZone, that will send zone wide vignettes
