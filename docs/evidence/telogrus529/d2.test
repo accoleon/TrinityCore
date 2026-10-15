@@ -1,0 +1,11 @@
+click 365 119
+click 770 119
+click 1260 365
+sleep 1
+type .summon Trailbot
+key Return
+sleep 2
+type .summon Furybot
+key Return
+sleep 12
+shot d2-summon

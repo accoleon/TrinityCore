@@ -1,0 +1,15 @@
+launch --no-harness
+enter-world
+sleep 6
+click 639 535
+sleep 1
+type .go xyz 7843.76 -7918.11 308.2 530
+key Return
+sleep 12
+type .tele name Trailbot 530 7841 -7916 308.2
+key Return
+sleep 3
+type .tele name Furybot 530 7842 -7917 308.2
+key Return
+sleep 10
+shot d1-bots
