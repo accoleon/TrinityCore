@@ -1791,6 +1791,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         QuestGiverStatus GetQuestDialogStatus(Object const* questGiver) const;
         void SkipQuests(std::span<uint32 const> questIds); // removes quest from log, flags rewarded, but does not give any rewards to player
         void DespawnPersonalSummonsForQuest(uint32 questId);
+        // a TempSummon shown to its summoner as another creature (CreatureIDVisibleToSummoner) is a quest NPC for the summoner only
+        bool IsQuestInteractionDeniedBySummon(Creature const* creature) const;
         void RegisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.insert(guid); }
         void UnregisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.erase(guid); }
         void DespawnPrivateSummons();
