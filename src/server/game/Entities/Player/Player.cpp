@@ -16903,6 +16903,14 @@ void Player::DespawnPrivateSummons()
                 summon->UnSummon();
 }
 
+void Player::LeashLinkedSummons()
+{
+    for (Unit* controlled : m_Controlled)
+        if (TempSummon* summon = controlled->ToTempSummon())
+            if (summon->IsLinkedSummon())
+                summon->RequestLeash();
+}
+
 void Player::DespawnPersonalSummonsForQuest(uint32 questId)
 {
     std::list<Creature*> creatureList;

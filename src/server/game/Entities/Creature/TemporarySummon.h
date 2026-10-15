@@ -74,6 +74,11 @@ class TC_GAME_API TempSummon : public Creature
         bool IsAutoResummoned() const { return !HasFlag(CREATURE_STATIC_FLAG_6_DO_NOT_AUTO_RESUMMON_THIS_COMPANION_CREATURE); }
         void SetDontAutoResummon(bool dontAutoResummon) { _staticFlags.ApplyFlag(CREATURE_STATIC_FLAG_6_DO_NOT_AUTO_RESUMMON_THIS_COMPANION_CREATURE, dontAutoResummon); }
 
+        // A summon created by a player's SPELL_AURA_LINKED_SUMMON aura (e.g. a quest follower from spell_area): it keeps up with its
+        // summoner (speed, flight) and is relocated beside her after a teleport or when left behind
+        bool IsLinkedSummon() const;
+        void RequestLeash() { _linkedLeashPending = true; } // handled by this summon's own Update
+
         SummonPropertiesEntry const* const m_Properties;
 
         std::string GetDebugInfo() const override;
@@ -90,6 +95,16 @@ class TC_GAME_API TempSummon : public Creature
         Optional<uint32> m_creatureIdVisibleToSummoner;
         Optional<uint32> m_displayIdVisibleToSummoner;
         bool m_canFollowOwner;
+
+        void UpdateLinkedSummon(uint32 diff, Player* summoner);
+        void LeashToSummoner();
+        Optional<bool> _isLinkedSummon;
+        bool _linkedLeashPending = false;
+        uint32 _linkedUpdateTimer = 0;
+        uint32 _linkedFarTimer = 0;
+        bool _linkedFlying = false;
+        bool _linkedLanding = false;
+        bool _linkedSpeedSynced = false;
 };
 
 class TC_GAME_API Minion : public TempSummon

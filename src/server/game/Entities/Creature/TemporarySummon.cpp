@@ -25,10 +25,12 @@
 #include "GridNotifiers.h"
 #include "Log.h"
 #include "Map.h"
+#include "MotionMaster.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Pet.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "SmoothPhasing.h"
 #include "SpellMgr.h"
 #include <boost/container/small_vector.hpp>
@@ -78,6 +80,15 @@ void TempSummon::Update(uint32 diff)
     {
         UnSummon();
         return;
+    }
+
+    // a linked summon keeps updating wherever it is: a follower left far behind must still notice that it is too far away
+    if (IsInWorld() && IsLinkedSummon())
+    {
+        if (!isActiveObject())
+            setActive(true);
+        if (Player* linkedSummoner = ObjectAccessor::GetPlayer(*this, m_summonerGUID))
+            UpdateLinkedSummon(diff, linkedSummoner);
     }
 
     Milliseconds msDiff = Milliseconds(diff);
@@ -263,6 +274,128 @@ void TempSummon::InitStats(WorldObject* summoner, Milliseconds duration)
 
     if (m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::SummonFromBattlePetJournal))
         RemoveNpcFlag(UNIT_NPC_FLAG_WILD_BATTLE_PET);
+}
+
+namespace
+{
+constexpr uint32 LINKED_SUMMON_UPDATE_INTERVAL = 500; // ms
+constexpr uint32 LINKED_SUMMON_LEASH_TIME = 3000; // ms spent too far away before relocating
+constexpr float LINKED_SUMMON_LEASH_DISTANCE = 50.0f;
+}
+
+bool TempSummon::IsLinkedSummon() const
+{
+    if (!_isLinkedSummon)
+    {
+        bool result = false;
+        if (m_summonerGUID.IsPlayer())
+            if (Unit const* summoner = ObjectAccessor::GetUnit(*this, m_summonerGUID))
+            {
+                int32 createdBySpell = *m_unitData->CreatedBySpell;
+                for (AuraEffect const* aurEff : summoner->GetAuraEffectsByType(SPELL_AURA_LINKED_SUMMON))
+                    if (int32(aurEff->GetSpellEffectInfo().TriggerSpell) == createdBySpell)
+                    {
+                        result = true;
+                        break;
+                    }
+            }
+        const_cast<TempSummon*>(this)->_isLinkedSummon = result;
+    }
+    return *_isLinkedSummon;
+}
+
+void TempSummon::LeashToSummoner()
+{
+    Unit* summoner = GetSummonerUnit();
+    if (!summoner || summoner->GetMap() != GetMap() || !IsInWorld())
+        return;
+
+    float x, y, z;
+    summoner->GetClosePoint(x, y, z, GetCombatReach(), 2.0f, float(M_PI) / 2.0f);
+    _linkedFarTimer = 0;
+    StopMoving(); // drop the running follow spline before relocating
+    NearTeleportTo(x, y, z, GetAbsoluteAngle(summoner->GetPosition()));
+}
+
+void TempSummon::UpdateLinkedSummon(uint32 diff, Player* summoner)
+{
+    if (!IsInWorld() || summoner->GetMap() != GetMap())
+        return;
+
+    if (_linkedLeashPending)
+    {
+        _linkedLeashPending = false;
+        LeashToSummoner();
+    }
+
+    if (_linkedUpdateTimer > diff)
+    {
+        _linkedUpdateTimer -= diff;
+        return;
+    }
+    _linkedUpdateTimer = LINKED_SUMMON_UPDATE_INTERVAL;
+
+    // evading (leaving combat) strips the template addon auras (e.g. the mount check), put them back
+    if (!IsInCombat())
+        if (CreatureAddon const* addon = GetCreatureAddon())
+            for (uint32 auraId : addon->auras)
+                if (!HasAura(auraId))
+                    AddAura(auraId, this);
+
+    // leash: too far from the summoner for a while (even in combat)
+    if (!IsWithinDist(summoner, LINKED_SUMMON_LEASH_DISTANCE, true))
+    {
+        _linkedFarTimer += LINKED_SUMMON_UPDATE_INTERVAL;
+        if (_linkedFarTimer >= LINKED_SUMMON_LEASH_TIME)
+        {
+            TC_LOG_DEBUG("entities.unit", "TempSummon::UpdateLinkedSummon: {} is too far from {}, relocating", GetGUID().ToString(), summoner->GetGUID().ToString());
+            LeashToSummoner();
+        }
+    }
+    else
+        _linkedFarTimer = 0;
+
+    // flight: follow in the air while the summoner flies, land with her
+    bool summonerFlying = summoner->IsFlying();
+    if (summonerFlying != _linkedFlying)
+    {
+        _linkedFlying = summonerFlying;
+        SetCanFly(summonerFlying);
+        SetDisableGravity(summonerFlying);
+        if (!summonerFlying)
+            _linkedLanding = true;
+    }
+
+    // landing: the summoner has come down, put the follower on the ground beside her
+    if (_linkedLanding && !summonerFlying && summoner->GetPositionZ() - summoner->GetFloorZ() < 1.5f)
+    {
+        _linkedLanding = false;
+        LeashToSummoner();
+    }
+
+    // speed: match the summoner while she is mounted or flying, restore the template speed afterwards
+    if (summoner->IsMounted() || summonerFlying)
+    {
+        _linkedSpeedSynced = true;
+        for (UnitMoveType type : { MOVE_WALK, MOVE_RUN, MOVE_FLIGHT })
+        {
+            UnitMoveType source = type == MOVE_WALK ? MOVE_RUN : type;
+            float rate = summoner->GetSpeedRate(source);
+            if (GetSpeedRate(type) != rate)
+                SetSpeedRate(type, rate);
+        }
+    }
+    else if (_linkedSpeedSynced)
+    {
+        _linkedSpeedSynced = false;
+        for (UnitMoveType type : { MOVE_WALK, MOVE_RUN, MOVE_FLIGHT })
+            UpdateSpeed(type);
+        if (CreatureTemplate const* cInfo = GetCreatureTemplate())
+        {
+            SetSpeedRate(MOVE_WALK, cInfo->speed_walk);
+            SetSpeedRate(MOVE_RUN, cInfo->speed_run);
+        }
+    }
 }
 
 void TempSummon::InitSummon(WorldObject* summoner)
