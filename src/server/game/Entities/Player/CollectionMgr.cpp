@@ -160,6 +160,10 @@ void CollectionMgr::LoadAccountToys(PreparedQueryResult result)
 
 void CollectionMgr::SaveAccountToys(LoginDatabaseTransaction trans)
 {
+    if (!_toysDirty)
+        return;
+
+    _toysDirty = false;
     LoginDatabasePreparedStatement* stmt = nullptr;
     for (auto const& toy : _toys)
     {
@@ -174,7 +178,11 @@ void CollectionMgr::SaveAccountToys(LoginDatabaseTransaction trans)
 
 bool CollectionMgr::UpdateAccountToys(uint32 itemId, bool isFavourite, bool hasFanfare)
 {
-    return _toys.insert(ToyBoxContainer::value_type(itemId, GetToyFlags(isFavourite, hasFanfare))).second;
+    if (!_toys.insert(ToyBoxContainer::value_type(itemId, GetToyFlags(isFavourite, hasFanfare))).second)
+        return false;
+
+    _toysDirty = true;
+    return true;
 }
 
 void CollectionMgr::ToySetFavorite(uint32 itemId, bool favorite)
@@ -187,6 +195,8 @@ void CollectionMgr::ToySetFavorite(uint32 itemId, bool favorite)
         itr->second |= ToyFlags::Favorite;
     else
         itr->second &= ~ToyFlags::Favorite;
+
+    _toysDirty = true;
 }
 
 void CollectionMgr::ToyClearFanfare(uint32 itemId)
@@ -196,6 +206,7 @@ void CollectionMgr::ToyClearFanfare(uint32 itemId)
         return;
 
     itr->second &= ~ ToyFlags::HasFanfare;
+    _toysDirty = true;
 }
 
 void CollectionMgr::OnItemAdded(Item* item)
@@ -238,6 +249,10 @@ void CollectionMgr::LoadAccountHeirlooms(PreparedQueryResult result)
 
 void CollectionMgr::SaveAccountHeirlooms(LoginDatabaseTransaction trans)
 {
+    if (!_heirloomsDirty)
+        return;
+
+    _heirloomsDirty = false;
     LoginDatabasePreparedStatement* stmt = nullptr;
     for (auto const& heirloom : _heirlooms)
     {
@@ -251,7 +266,11 @@ void CollectionMgr::SaveAccountHeirlooms(LoginDatabaseTransaction trans)
 
 bool CollectionMgr::UpdateAccountHeirlooms(uint32 itemId, uint32 flags)
 {
-    return _heirlooms.insert(HeirloomContainer::value_type(itemId, HeirloomData(flags, 0))).second;
+    if (!_heirlooms.insert(HeirloomContainer::value_type(itemId, HeirloomData(flags, 0))).second)
+        return false;
+
+    _heirloomsDirty = true;
+    return true;
 }
 
 uint32 CollectionMgr::GetHeirloomBonus(uint32 itemId) const
@@ -315,6 +334,7 @@ void CollectionMgr::UpgradeHeirloom(uint32 itemId, int32 castItem)
     player->SetHeirloomFlags(offset, flags);
     itr->second.flags = flags;
     itr->second.bonusId = bonusId;
+    _heirloomsDirty = true;
 }
 
 void CollectionMgr::CheckHeirloomUpgrades(Item* item)
@@ -357,6 +377,7 @@ void CollectionMgr::CheckHeirloomUpgrades(Item* item)
 
             _heirlooms.erase(itr);
             _heirlooms[newItemId] = 0;
+            _heirloomsDirty = true;
 
             return;
         }
@@ -403,6 +424,10 @@ void CollectionMgr::LoadAccountMounts(PreparedQueryResult result)
 
 void CollectionMgr::SaveAccountMounts(LoginDatabaseTransaction trans)
 {
+    if (!_mountsDirty)
+        return;
+
+    _mountsDirty = false;
     for (auto const& mount : _mounts)
     {
         LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_REP_ACCOUNT_MOUNTS);
@@ -427,7 +452,8 @@ bool CollectionMgr::AddMount(uint32 spellId, MountStatusFlags flags, bool factio
     if (itr != FactionSpecificMounts.end() && !factionMount)
         AddMount(itr->second, flags, true, learned);
 
-    _mounts.insert(MountContainer::value_type(spellId, flags));
+    if (_mounts.insert(MountContainer::value_type(spellId, flags)).second)
+        _mountsDirty = true;
 
     // Mount condition only applies to using it, should still learn it.
     if (!ConditionMgr::IsPlayerMeetingCondition(player, mount->PlayerConditionID))
@@ -454,6 +480,8 @@ void CollectionMgr::MountSetFavorite(uint32 spellId, bool favorite)
         itr->second = MountStatusFlags(itr->second | MOUNT_IS_FAVORITE);
     else
         itr->second = MountStatusFlags(itr->second & ~MOUNT_IS_FAVORITE);
+
+    _mountsDirty = true;
 
     SendSingleMountUpdate(*itr);
 }
@@ -563,24 +591,30 @@ void CollectionMgr::LoadAccountItemAppearances(PreparedQueryResult knownAppearan
 
         _appearances->set(hiddenAppearance->ID);
     }
+
+    _appearancesDirty = true; // hidden appearances above are not necessarily stored yet
 }
 
 void CollectionMgr::SaveAccountItemAppearances(LoginDatabaseTransaction trans)
 {
-    uint16 blockIndex = 0;
-    boost::to_block_range(*_appearances, DynamicBitsetBlockOutputIterator([this, &blockIndex, trans = trans.get()](uint32 blockValue)
+    if (_appearancesDirty)
     {
-        if (blockValue) // this table is only appended/bits are set (never cleared) so don't save empty blocks
+        _appearancesDirty = false;
+        uint16 blockIndex = 0;
+        boost::to_block_range(*_appearances, DynamicBitsetBlockOutputIterator([this, &blockIndex, trans = trans.get()](uint32 blockValue)
         {
-            LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_ITEM_APPEARANCES);
-            stmt->setUInt32(0, _owner->GetBattlenetAccountId());
-            stmt->setUInt16(1, blockIndex);
-            stmt->setUInt32(2, blockValue);
-            trans->Append(stmt);
-        }
+            if (blockValue) // this table is only appended/bits are set (never cleared) so don't save empty blocks
+            {
+                LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_ITEM_APPEARANCES);
+                stmt->setUInt32(0, _owner->GetBattlenetAccountId());
+                stmt->setUInt16(1, blockIndex);
+                stmt->setUInt32(2, blockValue);
+                trans->Append(stmt);
+            }
 
-        ++blockIndex;
-    }));
+            ++blockIndex;
+        }));
+    }
 
     LoginDatabasePreparedStatement* stmt;
     for (auto itr = _favoriteAppearances.begin(); itr != _favoriteAppearances.end();)
@@ -760,6 +794,7 @@ void CollectionMgr::AddItemAppearance(ItemModifiedAppearanceEntry const* itemMod
     }
 
     _appearances->set(itemModifiedAppearance->ID);
+    _appearancesDirty = true;
     uint32 blockIndex = itemModifiedAppearance->ID / 32;
     uint32 bitIndex = itemModifiedAppearance->ID % 32;
     owner->AddTransmogFlag(blockIndex, 1 << bitIndex);
@@ -942,10 +977,16 @@ void CollectionMgr::LoadAccountTransmogIllusions(PreparedQueryResult knownTransm
 
         _transmogIllusions->set(illusionId);
     }
+
+    _illusionsDirty = true; // default illusions above are not necessarily stored yet
 }
 
 void CollectionMgr::SaveAccountTransmogIllusions(LoginDatabaseTransaction trans)
 {
+    if (!_illusionsDirty)
+        return;
+
+    _illusionsDirty = false;
     uint16 blockIndex = 0;
 
     boost::to_block_range(*_transmogIllusions, DynamicBitsetBlockOutputIterator([this, &blockIndex, trans = trans.get()](uint32 blockValue)
@@ -975,6 +1016,7 @@ void CollectionMgr::AddTransmogIllusion(uint32 transmogIllusionId)
     }
 
     _transmogIllusions->set(transmogIllusionId);
+    _illusionsDirty = true;
     uint32 blockIndex = transmogIllusionId / 32;
     uint32 bitIndex = transmogIllusionId % 32;
 
@@ -1011,10 +1053,16 @@ void CollectionMgr::LoadAccountTransmogOutfits(PreparedQueryResult unlockedTrans
 
     for (TransmogOutfitEntryEntry const* transmogOutfitEntry : TransmogMgr::GetAutomaticallyUnlockedOutfits())
         _transmogOutfits.insert(transmogOutfitEntry->ID);
+
+    _outfitsDirty = true; // automatically unlocked outfits are not necessarily stored yet
 }
 
 void CollectionMgr::SaveAccountTransmogOutfits(LoginDatabaseTransaction trans)
 {
+    if (!_outfitsDirty)
+        return;
+
+    _outfitsDirty = false;
     for (int32 transmogOutfitId : _transmogOutfits)
     {
         LoginDatabasePreparedStatement* stmt = LoginDatabase.GetPreparedStatement(LOGIN_INS_BNET_TRANSMOG_OUTFITS);
@@ -1027,7 +1075,10 @@ void CollectionMgr::SaveAccountTransmogOutfits(LoginDatabaseTransaction trans)
 void CollectionMgr::AddTransmogOutfit(int32 transmogOutfitId)
 {
     if (_transmogOutfits.insert(transmogOutfitId).second)
+    {
+        _outfitsDirty = true;
         _owner->GetPlayer()->AddUnlockedTransmogOutfit(transmogOutfitId);
+    }
 }
 
 bool CollectionMgr::HasTransmogOutfit(int32 transmogOutfitId) const

@@ -1315,6 +1315,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void RemoveSocial();
 
         PlayerTaxi m_taxi;
+        mutable std::string m_savedAccountTaxiMask; // last warband taxi mask written, skips unchanged saves
         void InitTaxiNodesForLevel() { m_taxi.InitTaxiNodesForLevel(GetRace(), GetClass(), GetLevel()); }
         bool ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc = nullptr, uint32 spellid = 0, uint32 preferredMountDisplay = 0, Optional<float> speed = {},
             Scripting::v2::ActionResultSetter<MovementStopReason> const& scriptResult = {});

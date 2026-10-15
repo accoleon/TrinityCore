@@ -216,6 +216,14 @@ private:
     std::unique_ptr<boost::dynamic_bitset<uint32>> _transmogIllusions;
     Trinity::Containers::FlatSet<int32> _transmogOutfits;
     WarbandSceneCollectionContainer _warbandScenes;
+
+    // account-wide groups are written only when changed since the last load/save
+    bool _toysDirty = false;
+    bool _heirloomsDirty = false;
+    bool _mountsDirty = false;
+    bool _appearancesDirty = false;
+    bool _illusionsDirty = false;
+    bool _outfitsDirty = false;
 };
 
 #endif // TRINITYCORE_COLLECTION_MGR_H

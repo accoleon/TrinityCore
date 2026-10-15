@@ -19248,6 +19248,12 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     {
         TaxiMask accountMask = PlayerTaxi::LoadTaxiMaskFromString((*warbandTaxiResult)[0].GetString());
         m_taxi.MergeAccountTaxiMask(accountMask);
+
+        // the merged mask equals the stored account row in the common case: nothing to write on the next save
+        std::ostringstream mergedMask;
+        mergedMask << m_taxi;
+        if (mergedMask.str() == (*warbandTaxiResult)[0].GetString())
+            m_savedAccountTaxiMask = mergedMask.str();
     }
 
     if (PreparedQueryResult maxLevelResult = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WARBAND_MAX_LEVEL_COUNT))
@@ -22762,6 +22768,11 @@ void Player::_SaveAccountTaxiMask(CharacterDatabaseTransaction trans) const
 {
     std::ostringstream ss;
     ss << m_taxi;
+
+    if (ss.str() == m_savedAccountTaxiMask)
+        return;
+
+    m_savedAccountTaxiMask = ss.str();
 
     auto stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_WARBAND_TAXI_MASK);
     stmt->setUInt32(0, GetSession()->GetBattlenetAccountId());
