@@ -1,0 +1,9 @@
+click 525 340 right
+sleep 2
+shot e2-window
+click 75 560
+sleep 4
+shot e2-offer
+click 55 560
+sleep 5
+shot e2-accepted
