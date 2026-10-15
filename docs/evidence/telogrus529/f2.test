@@ -1,3 +1,9 @@
-key Escape
-key Escape
-shot f2-combat
+click 525 340 right
+sleep 2
+shot f2-window
+click 75 560
+sleep 4
+shot f2-offer
+click 55 560
+sleep 5
+shot f2-accepted

@@ -1,2 +1,7 @@
-sleep 3
-shot f3-stage4
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 8
+click 639 535
+sleep 1
+shot f3-relog
