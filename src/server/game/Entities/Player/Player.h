@@ -1797,6 +1797,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void RegisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.insert(guid); }
         void UnregisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.erase(guid); }
         void DespawnPrivateSummons();
+        void LeashLinkedSummons();
 
         void SetDailyQuestStatus(uint32 quest_id);
         bool IsDailyQuestDone(uint32 quest_id) const;
