@@ -29,3 +29,18 @@ DB2Structure.h, DBCEnums.h, Item.cpp, UpdateFields.cpp/.h, Player.cpp, Unit.cpp,
 
 ## State
 The slice stack was created with `new --no-wait` (worldserver started once against old data, then `down`); no boot since. Held + down.
+
+## Phase 2 boot attempt (BLOCKED on data/)
+`./stack.sh up rebase533` + `./dev-loop.sh --stack rebase533 --force`: build 2s (cached), deployed, worldserver crash-loops at "Initialize data stores...":
+```
+Incorrect layout hash in /trinity/data/dbc/enUS/PlayerDataElementAccount.db2, expected 0xC513161B, got 0xAEC1DEF3
+Incorrect layout hash in /trinity/data/dbc/enUS/PlayerDataElementCharacter.db2, expected 0xC513161B, got 0xAEC1DEF3
+Incorrect layout hash in /trinity/data/dbc/enUS/SpellItemEnchantment.db2, expected 0x952B72B2, got 0xD5D2C264
+Incorrect layout hash in /trinity/data/dbc/enUS/SpellProcsPerMinuteMod.db2, expected 0xA89F22A1, got 0x4F1DC447
+Incorrect layout hash in /trinity/data/dbc/enUS/SpellVisualMissile.db2, expected 0xEC765EB2, got 0xAE389078
+Unable to load db2 files for enUS locale specified in DBC.Locale config!
+```
+"expected" = upstream 34fd0ebd83's DB2Metadata.h (new 12.1.5 hashes; not a framework file). "got" = exactly the OLD 12.1.0 hashes that upstream replaced
+in that same commit, so those 5 .db2 files in data/dbc/enUS are still the pre-70391 content (mtime 2026-09-26). The other stores upstream re-hashed
+(e.g. CreatureImmunities) are not reported. No framework store reported a hash error (the load stops before the rest may be checked).
+Not a rebase defect; data/dbc needs re-extraction of those files (or data/dbc is from a client that is not 70391).
