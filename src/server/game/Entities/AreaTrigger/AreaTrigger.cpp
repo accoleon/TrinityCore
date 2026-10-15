@@ -1510,15 +1510,14 @@ void AreaTrigger::InitSplines(std::span<G3D::Vector3 const> splinePoints, Option
     if (splinePoints.size() < 2)
         return;
 
-    _spline = std::make_unique<::Movement::Spline<float>>();
-    _reachedDestination = false;
+    std::unique_ptr<::Movement::Spline<float>> spline = std::make_unique<::Movement::Spline<float>>();
 
     std::vector<G3D::Vector3> offsets(splinePoints.size());
     for (std::size_t i = 0; i < splinePoints.size(); ++i)
         offsets[i] = PositionToVector3(GetStationaryPosition().GetPositionOffsetTo(Vector3ToPosition(splinePoints[i])));
 
-    _spline->init_spline(offsets.data(), offsets.size(), offsets.size() > 2 ? ::Movement::SplineBase::ModeCatmullrom : ::Movement::SplineBase::ModeLinear, _stationaryPosition.GetOrientation());
-    _spline->initLengths();
+    spline->init_spline(offsets.data(), offsets.size(), offsets.size() > 2 ? ::Movement::SplineBase::ModeCatmullrom : ::Movement::SplineBase::ModeLinear, _stationaryPosition.GetOrientation());
+    spline->initLengths();
 
     float speed = overrideSpeed.value_or(GetCreateProperties()->Speed);
     if (speed <= 0.0f)
@@ -1526,13 +1525,14 @@ void AreaTrigger::InitSplines(std::span<G3D::Vector3 const> splinePoints, Option
 
     uint32 timeToTarget = (speedIsTimeInSeconds.value_or(GetCreateProperties()->SpeedIsTime)
         ? speed
-        : _spline->length() / speed) * static_cast<float>(IN_MILLISECONDS);
+        : spline->length() / speed) * static_cast<float>(IN_MILLISECONDS);
 
+    // keep the previous spline (and the PathData describing it) when the new one has no length
     if (!timeToTarget)
-    {
-        _spline.reset();
         return;
-    }
+
+    _spline = std::move(spline);
+    _reachedDestination = false;
 
     auto areaTriggerData = m_values.ModifyValue(&AreaTrigger::m_areaTriggerData);
     SetUpdateFieldValue(areaTriggerData.ModifyValue(&UF::AreaTriggerData::TimeToTarget), timeToTarget);
@@ -1541,18 +1541,18 @@ void AreaTrigger::InitSplines(std::span<G3D::Vector3 const> splinePoints, Option
     SetAreaTriggerFlag(AreaTriggerFieldFlags::DynamicShape);
     SetUpdateFieldValue(areaTriggerData.ModifyValue(&UF::AreaTriggerData::PathType), int32(AreaTriggerPathType::Spline));
     auto pathData = areaTriggerData.ModifyValue(&UF::AreaTriggerData::PathData, UF::VariantCase<UF::AreaTriggerSplineCalculator>);
-    SetUpdateFieldValue(pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Linear), _spline->mode() == ::Movement::SplineBase::ModeLinear);
+    SetUpdateFieldValue(pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Linear), spline->mode() == ::Movement::SplineBase::ModeLinear);
     auto points = pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Points);
 
     ClearDynamicUpdateFieldValues(points);
     if (m_movementInfo.transport.guid.IsEmpty())
     {
-        for (G3D::Vector3 const& point : _spline->getPoints())
+        for (G3D::Vector3 const& point : spline->getPoints())
             AddDynamicUpdateFieldValue(points) = GetStationaryPosition().GetPositionWithOffset(Vector3ToPosition(point));
     }
     else
     {
-        for (G3D::Vector3 const& point : _spline->getPoints())
+        for (G3D::Vector3 const& point : spline->getPoints())
             AddDynamicUpdateFieldValue(points) = Vector3ToPosition(point);
     }
 }
@@ -1610,6 +1610,13 @@ void AreaTrigger::InitOrbit(AreaTriggerOrbitInfo const& orbit, Optional<float> o
 
 AreaTrigger::MovementUpdateLocalResult AreaTrigger::CalculateLocalSplinePositionAndRotation() const
 {
+    if (!_spline)
+    {
+        MovementUpdateLocalResult result = CalculateLocalStationaryPositionAndRotation();
+        result.Status = MovementUpdateResult::Arrived;
+        return result;
+    }
+
     float currentTimePercent = std::clamp(float(GetElapsedTimeForMovement()) / float(GetTimeToTarget()), 0.0f, 1.0f);
     bool reachedDestination = currentTimePercent >= 1.0f;
 
