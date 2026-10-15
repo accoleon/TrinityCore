@@ -1844,7 +1844,10 @@ bool Player::CanInteractWithQuestGiver(Object* questGiver) const
     switch (questGiver->GetTypeId())
     {
         case TYPEID_UNIT:
-            return GetNPCIfCanInteractWith(questGiver->GetGUID(), UNIT_NPC_FLAG_QUESTGIVER, UNIT_NPC_FLAG_2_NONE) != nullptr;
+        {
+            Creature* creature = GetNPCIfCanInteractWith(questGiver->GetGUID(), UNIT_NPC_FLAG_QUESTGIVER, UNIT_NPC_FLAG_2_NONE);
+            return creature && !IsQuestInteractionDeniedBySummon(creature);
+        }
         case TYPEID_GAMEOBJECT:
             return GetGameObjectIfCanInteractWith(questGiver->GetGUID(), GAMEOBJECT_TYPE_QUESTGIVER) != nullptr;
         case TYPEID_PLAYER:
@@ -16727,6 +16730,9 @@ QuestGiverStatus Player::GetQuestDialogStatus(Object const* questgiver) const
         case TYPEID_UNIT:
         {
             Creature const* questGiverCreature = questgiver->ToCreature();
+            if (IsQuestInteractionDeniedBySummon(questGiverCreature))
+                return QuestGiverStatus::None;
+
             if (!questGiverCreature->IsInteractionAllowedWhileHostile() && questGiverCreature->IsHostileTo(this))
                 return QuestGiverStatus::None;
 
@@ -16892,6 +16898,12 @@ void Player::SkipQuests(std::span<uint32 const> questIds)
 
     if (updateVisibility)
         UpdateObjectVisibility();
+}
+
+bool Player::IsQuestInteractionDeniedBySummon(Creature const* creature) const
+{
+    TempSummon const* summon = creature->ToTempSummon();
+    return summon && summon->GetCreatureIdVisibleToSummoner() && summon->GetSummonerGUID() != GetGUID();
 }
 
 void Player::DespawnPrivateSummons()
@@ -29945,6 +29957,9 @@ bool Player::IsPetNeedBeTemporaryUnsummoned() const
 
 bool Player::CanSeeGossipOn(Creature const* creature) const
 {
+    if (IsQuestInteractionDeniedBySummon(creature))
+        return false;
+
     if (creature->HasNpcFlag(UNIT_NPC_FLAG_GOSSIP))
     {
         if (GetGossipMenuForSource(creature))
