@@ -1,0 +1,15 @@
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 5
+click 639 535
+sleep 1
+key Escape
+type /tar Alleria
+key Return
+sleep 2
+shot a2-relog-target
+type /run print(UnitName("target"), UnitName("target") and UnitExists("target"))
+key Return
+sleep 1
+shot a2-print

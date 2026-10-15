@@ -38,3 +38,5 @@ Raw PNGs archived at stacks/evidence-archive-20261014/docs/evidence/telogrus529/
 - 53811edbd64d9d7f7682b4c59a1ebdf2  20261014-122425-z4-aysa.png
 - 6f367020b8c6ae25cf36c224e61957ce  20261014-122433-z5-turnin.png
 - 8e14974198b34521c94728559bd014e1  20261014-122444-z6-completed.png
+
+| a1..a7 PNGs (item 552) | stacks/evidence-archive-2026-10-15/docs/evidence/telogrus529/*.png | md5 in md5.txt beside |
