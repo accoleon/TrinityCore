@@ -1,0 +1,35 @@
+launch --no-harness
+enter-world
+sleep 5
+click 639 535
+sleep 1
+key Escape
+type .gm off
+key Return
+sleep 1
+type .go xyz 7843.76 -7918.11 308.2 530
+key Return
+sleep 2
+type .quest remove 49787
+key Return
+sleep 1
+type .quest remove 48962
+key Return
+sleep 1
+type .quest add 49787
+key Return
+sleep 1
+type .quest complete 49787
+key Return
+sleep 1
+console 'kick Andra'
+sleep 4
+enter-world
+sleep 6
+click 639 535
+sleep 1
+key Escape
+type .npc near 30
+key Return
+sleep 2
+shot b1-npcnear

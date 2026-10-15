@@ -1,0 +1,11 @@
+console 'kick Andra'
+sleep 4
+db "delete from character_queststatus_objectives where guid=4 and quest=49787"
+db "insert into character_queststatus_objectives (guid,quest,objective,data) values (4,49787,0,1),(4,49787,1,1),(4,49787,2,1),(4,49787,3,1)"
+db "update character_queststatus set status=1 where guid=4 and quest=49787"
+enter-world
+sleep 6
+click 639 535
+sleep 1
+key Escape
+shot b4-login
