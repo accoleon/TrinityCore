@@ -13218,7 +13218,8 @@ void Unit::_ExitVehicle(Position const* exitPosition)
             setDeathState(JUST_DIED);
         // If for other reason we as minion are exiting the vehicle (ejected, master dismounted) - unsummon
         else
-            ToTempSummon()->UnSummon(2000); // Approximation
+            // (at once when the vehicle base leaves the world: its grid may stop updating before a delayed unsummon fires)
+            ToTempSummon()->UnSummon(vehicle->GetBase()->IsDuringRemoveFromWorld() ? 0 : 2000); // Approximation
     }
 
     RemoveAurasWithInterruptFlags(SpellAuraInterruptFlags2::AbandonVehicle);
@@ -14302,7 +14303,7 @@ bool Unit::SetMoveCantSwim(bool cantSwim)
 
 void Unit::SendSetVehicleRecId(uint32 vehicleId)
 {
-    if (Player* playerMover = GetPlayerMovingMe())
+    if (Player* playerMover = GetPlayerMovingMe(); playerMover && !playerMover->GetSession()->IsBotSession())   // no client acks for a bot
     {
         WorldPackets::Vehicle::MoveSetVehicleRecID moveSetVehicleRec;
         moveSetVehicleRec.MoverGUID = GetGUID();

@@ -26320,6 +26320,10 @@ void Player::SendInitialPacketsAfterAddToMap()
     }
 
     GetSceneMgr().TriggerDelayedScenes();
+
+    // No client acks the vehicle id of a bot's mount: it is a vehicle, with its accessories, as soon as it is in the map.
+    if (Vehicle* vehicle = GetVehicleKit(); vehicle && GetSession()->IsBotSession())
+        FinishVehicleKitChange(vehicle->GetVehicleInfo()->ID);
 }
 
 // item 448 (ported from stefalwow): skyriding core
