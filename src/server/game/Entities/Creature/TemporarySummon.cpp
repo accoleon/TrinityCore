@@ -369,8 +369,15 @@ void TempSummon::RemoveFromWorld()
         return;
 
     if (GetPrivateObjectOwner().IsPlayer())
+    {
         if (Player* privateOwner = ObjectAccessor::GetPlayer(*this, GetPrivateObjectOwner()))
             privateOwner->UnregisterPrivateSummon(GetGUID());
+    }
+    else if (m_Properties && m_Properties->GetFlags().HasFlag(SummonPropertiesFlags::DespawnOnSummonerLogout) && m_summonerGUID.IsPlayer())
+    {
+        if (Player* summonerPlayer = ObjectAccessor::GetPlayer(*this, m_summonerGUID))
+            summonerPlayer->UnregisterPrivateSummon(GetGUID());
+    }
 
     if (m_Properties && m_Properties->Slot != 0)
         if (Unit* owner = GetSummonerUnit())

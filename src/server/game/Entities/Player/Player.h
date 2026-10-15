@@ -2872,7 +2872,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         // currently visible objects at player client
         GuidUnorderedSet m_clientGUIDs;
-        GuidUnorderedSet _privateSummons; // TempSummons whose PrivateObjectOwner is this player
+        GuidUnorderedSet _privateSummons; // TempSummons that must not outlive the player on a map: PrivateObjectOwner is this player or DespawnOnSummonerLogout
         GuidUnorderedSet m_visibleTransports;
 
         bool HaveAtClient(BaseEntity const* u) const;

@@ -2889,7 +2889,7 @@ enum class SummonPropertiesFlags : uint32
     SavePetAutocast                   = 0x00004000, // NYI
     IgnoreSummonerPhase               = 0x00008000, // Wild Only
     OnlyVisibleToSummonerGroup        = 0x00010000,
-    DespawnOnSummonerLogout           = 0x00020000, // NYI
+    DespawnOnSummonerLogout           = 0x00020000,
     CastRideVehicleSpellOnSummoner    = 0x00040000, // NYI
     GuardianActsLikePet               = 0x00080000, // NYI
     DontSnapSessileToGround           = 0x00100000, // NYI
