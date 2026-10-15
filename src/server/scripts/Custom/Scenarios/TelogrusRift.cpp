@@ -772,6 +772,23 @@ public:
         return true;
     }
 };
+
+// 48962 'Telogrus Rift': on accept the player hears Alleria's line 142599 as conversation 905304 (ConversationLine 14646).
+// The conversation script (conversation_high_elf_ranger_to_ghostlands) attaches the follower 130919 as actor and starts it, so autoStart is false.
+class quest_telogrus_rift_accept : public QuestScript
+{
+public:
+    quest_telogrus_rift_accept() : QuestScript("quest_telogrus_rift_accept") { }
+
+    static constexpr uint32 CONVERSATION_ACCEPT = 905304;
+
+    void OnQuestStatusChange(Player* player, Quest const* /*quest*/, QuestStatus oldStatus, QuestStatus newStatus) override
+    {
+        // the accept transition only (login/quest load does not go through here)
+        if (oldStatus == QUEST_STATUS_NONE && newStatus == QUEST_STATUS_INCOMPLETE)
+            Conversation::CreateConversation(CONVERSATION_ACCEPT, player, *player, player->GetGUID(), nullptr, false);
+    }
+};
 }
 
 void AddSC_instance_telogrus_rift()
@@ -785,4 +802,5 @@ void AddSC_instance_telogrus_rift()
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterCreatureAI(npc_telogrus_netherguard);
     RegisterGameObjectAI(go_telogrus_void_rift);
+    new quest_telogrus_rift_accept();
 }
