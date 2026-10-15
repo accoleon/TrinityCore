@@ -44,3 +44,17 @@ Unable to load db2 files for enUS locale specified in DBC.Locale config!
 in that same commit, so those 5 .db2 files in data/dbc/enUS are still the pre-70391 content (mtime 2026-09-26). The other stores upstream re-hashed
 (e.g. CreatureImmunities) are not reported. No framework store reported a hash error (the load stops before the rest may be checked).
 Not a rebase defect; data/dbc needs re-extraction of those files (or data/dbc is from a client that is not 70391).
+
+## Phase 2 retry (data/dbc re-extracted for 70391): PASS
+Boot: `./stack.sh release/up rebase533` + `./dev-loop.sh --stack rebase533 --force` -> `wow-rebase533-worldserver ready again after 12s`.
+- `./stack.sh rev rebase533`: `rev ok: rebase533 runs 96bc93e13431 (its tree HEAD)`.
+- Log counts (whole Server.log): layout 0, Incorrect 0, Unknown column 0, Missing name 0, segfault/SIGSEGV/Assertion 0. All DB2 stores loaded (no hash error);
+  framework stores' loaders ran: "Loaded 453 archaeology research sites", "Loaded 8 perks vendor items", etc.
+- 313 `ERROR` lines are all spell-script Validate() vs DB2 content (e.g. "SpellScriptBase::ValidateSpellInfo: Spell N does not exist",
+  spell_gen_trigger_exclude_caster_aura_spell, spell_evo_blessing_of_the_bronze, spell_gen_clone): upstream scripts vs TDB 26091 content, not a rebase defect.
+- wow-sql-migration check: world 212/212, characters 73/73, auth 25/25, hotfixes 7/7, pending 0, `verdict: ok`.
+  updates rows: auth `2026_10_14_00_auth.sql`, hotfixes `2026_10_14_00_hotfixes.sql`. realmlist: `1 Trinity 70391`.
+- Bots: `./stack.sh bots` Furybot online=1, Trailbot online=1; after 3 min worldserver `Up 3 minutes`, no restart; bots progressing guides.
+- Guide import: not re-run - `stack.sh new`'s import reads the LIVE DB; the characters guide tables now exist (bot_guide_step 171364 rows) and the log shows
+  "Bot guide chain loaded ... 600 step(s)". Orchestrator can run it if it wants live-current guides.
+- Client login: skipped (not run); opcode renumbering is therefore verified only by compile + clean server boot.
