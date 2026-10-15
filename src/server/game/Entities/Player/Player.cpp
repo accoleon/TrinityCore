@@ -1533,6 +1533,9 @@ void Player::RemoveFromWorld()
     // cleanup
     if (IsInWorld())
     {
+        // logout or map leave: private summons of this player must not outlive its presence on the map
+        DespawnPrivateSummons();
+
         ///- Release charmed creatures, unsummon totems and remove pets/guardians
         StopCastingCharm();
         StopCastingBindSight();
@@ -16876,6 +16879,16 @@ void Player::SkipQuests(std::span<uint32 const> questIds)
 
     if (updateVisibility)
         UpdateObjectVisibility();
+}
+
+void Player::DespawnPrivateSummons()
+{
+    GuidUnorderedSet summons = std::move(_privateSummons);
+    _privateSummons.clear();
+    for (ObjectGuid const& guid : summons)
+        if (Creature* creature = ObjectAccessor::GetCreature(*this, guid))
+            if (TempSummon* summon = creature->ToTempSummon())
+                summon->UnSummon();
 }
 
 void Player::DespawnPersonalSummonsForQuest(uint32 questId)

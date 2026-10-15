@@ -1284,6 +1284,9 @@ TempSummon* Map::SummonCreature(uint32 entry, Position const& pos, SummonPropert
     summon->InitStats(summoner, duration);
 
     summon->SetPrivateObjectOwner(privateObjectOwner);
+    if (privateObjectOwner.IsPlayer())
+        if (Player* owner = ObjectAccessor::GetPlayer(this, privateObjectOwner))
+            owner->RegisterPrivateSummon(summon->GetGUID());
 
     if (smoothPhasingInfo)
     {

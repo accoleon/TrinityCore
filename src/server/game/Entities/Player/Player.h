@@ -1791,6 +1791,9 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         QuestGiverStatus GetQuestDialogStatus(Object const* questGiver) const;
         void SkipQuests(std::span<uint32 const> questIds); // removes quest from log, flags rewarded, but does not give any rewards to player
         void DespawnPersonalSummonsForQuest(uint32 questId);
+        void RegisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.insert(guid); }
+        void UnregisterPrivateSummon(ObjectGuid const& guid) { _privateSummons.erase(guid); }
+        void DespawnPrivateSummons();
 
         void SetDailyQuestStatus(uint32 quest_id);
         bool IsDailyQuestDone(uint32 quest_id) const;
@@ -2867,6 +2870,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
 
         // currently visible objects at player client
         GuidUnorderedSet m_clientGUIDs;
+        GuidUnorderedSet _privateSummons; // TempSummons whose PrivateObjectOwner is this player
         GuidUnorderedSet m_visibleTransports;
 
         bool HaveAtClient(BaseEntity const* u) const;
