@@ -1541,18 +1541,18 @@ void AreaTrigger::InitSplines(std::span<G3D::Vector3 const> splinePoints, Option
     SetAreaTriggerFlag(AreaTriggerFieldFlags::DynamicShape);
     SetUpdateFieldValue(areaTriggerData.ModifyValue(&UF::AreaTriggerData::PathType), int32(AreaTriggerPathType::Spline));
     auto pathData = areaTriggerData.ModifyValue(&UF::AreaTriggerData::PathData, UF::VariantCase<UF::AreaTriggerSplineCalculator>);
-    SetUpdateFieldValue(pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Linear), spline->mode() == ::Movement::SplineBase::ModeLinear);
+    SetUpdateFieldValue(pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Linear), _spline->mode() == ::Movement::SplineBase::ModeLinear);
     auto points = pathData.ModifyValue(&UF::AreaTriggerSplineCalculator::Points);
 
     ClearDynamicUpdateFieldValues(points);
     if (m_movementInfo.transport.guid.IsEmpty())
     {
-        for (G3D::Vector3 const& point : spline->getPoints())
+        for (G3D::Vector3 const& point : _spline->getPoints())
             AddDynamicUpdateFieldValue(points) = GetStationaryPosition().GetPositionWithOffset(Vector3ToPosition(point));
     }
     else
     {
-        for (G3D::Vector3 const& point : spline->getPoints())
+        for (G3D::Vector3 const& point : _spline->getPoints())
             AddDynamicUpdateFieldValue(points) = Vector3ToPosition(point);
     }
 }
