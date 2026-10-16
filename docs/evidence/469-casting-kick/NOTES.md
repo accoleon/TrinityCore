@@ -25,3 +25,9 @@ a few minutes of dungeon time. `observe logs` scans Server.log, where the `inter
 ## Left
 Re-run v2 on a formed party (queue all 5 first, confirm `Proposal .* complete` before starting the clock), target >=50 casts.
 Source: BotRotationMgr.cpp CastingKickException ~:5080, call ~:5961.
+
+## Run 3 (smoke, 496e4c7b6c)
+
+Build via dev-loop --force exit 0, worldserver ready in 12s. The party survived the restart (5 bots on map 230, BRD Detention Block run), so no re-queue was needed.
+
+SMOKE: build=ok ready=ok kicks=5 cancels=1 missed-casting=45 quest-item-cancels=0
