@@ -367,6 +367,13 @@ private:
         uint32 PaidGossipAttempts = 0;
         uint32 LastPaidGossipMs = 0;
 
+        // A step-point gameobject use in flight (roadmap item 506): the objective
+        // total before the use (-1 = none), the object's entry and the use time.
+        // Cleared by Advance.
+        int32 GoUseBefore = -1;
+        uint32 GoUseEntry = 0;
+        uint32 GoUseMs = 0;
+
         /// The step whose quest-log sweep (roadmap item 125) already logged its notes. The sweep
         /// runs on every action tick while the log has no free slot, so the refusals it reports -
         /// "this given-up quest is held back because ...", "the route has nothing it may drop" -
@@ -1136,6 +1143,17 @@ private:
     /// the objective entry on SMART_EVENT_RECEIVE_EMOTE is targeted and the emote
     /// sent through WorldSession::HandleTextEmoteOpcode, the client's own path.
     bool CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
+
+    /// A `talk` leg naming no NPC (roadmap item 506, quest 58902 "Speak with
+    /// Highlord Darion Mograine"): walk to the step point, open the gossip of the
+    /// friendly NPC there whose SmartAI has SMART_EVENT_GOSSIP_SELECT rows and pick
+    /// the offered option it acts on, through HandleGossipSelectOptionOpcode.
+    bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
+
+    /// A `use` step naming no item and no object (roadmap item 506, the allied DK
+    /// Death Gate): use the scripted gameobject at the step point for a quest with
+    /// a spawn-less MONSTER objective, and wait for its cast/teleport to credit it.
+    bool UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
 
     /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
     /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -

@@ -2876,6 +2876,11 @@ namespace
         if (!info)
             return false;
 
+        // A spellcaster object (type 22, the allied DK starter's Death Gate,
+        // roadmap item 506) runs its logic through the spell it casts on use.
+        if (info->type == GAMEOBJECT_TYPE_SPELLCASTER && info->spellCaster.spell)
+            return true;
+
         return info->AIName == "SmartGameObjectAI" || info->ScriptId != 0;
     }
 
@@ -2952,6 +2957,21 @@ namespace
         }
 
         return 0;
+    }
+
+    /// The gossip options \a creature's SmartAI acts on (SMART_EVENT_GOSSIP_SELECT,
+    /// roadmap item 506): one (menu, option) pair per row, 0 meaning "any". A
+    /// creature without such a row has no scripted gossip a bot could pick.
+    std::vector<std::pair<uint32, uint32>> GetSmartGossipSelects(Creature* creature)
+    {
+        std::vector<std::pair<uint32, uint32>> selects;
+        if (!creature || creature->GetAIName() != "SmartAI")
+            return selects;
+
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE))
+            if (holder.event.type == SMART_EVENT_GOSSIP_SELECT)
+                selects.emplace_back(holder.event.gossip.sender, holder.event.gossip.action);
+        return selects;
     }
 
     /// The first ITEM objective of \a questId that the bot has not collected
@@ -4084,6 +4104,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // No step ever runs on a map other than the route's (item 497): a bot moved off
     // the route's map (a teleport, a death, a finished continent) takes the same
     // trip / abandon path a freshly selected off-map route does.
+    // A step-point gameobject use whose spell teleported the bot off the route's
+    // map (the allied DK Death Gate, item 506): the use is done once its credit
+    // landed, so the step ends before the off-map check below can abandon it.
+    if (state.GoUseBefore >= 0 && state.Route && state.Step < state.Route->Steps.size())
+        if (uint32 const q = state.Route->Steps[state.Step].QuestId)
+            if (bot->GetQuestStatus(q) != QUEST_STATUS_INCOMPLETE || GetQuestObjectiveTotal(bot, q) > state.GoUseBefore)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' step {} (use) credited quest {} by using gameobject entry {}",
+                    bot->GetName(), state.Step, q, state.GoUseEntry);
+                Advance(bot, state);
+            }
+
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
         && stepMap != bot->GetMapId() && !bot->IsBeingTeleported())
@@ -4456,6 +4488,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
                 DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
                     + " for the next objective step");
+            }
+            else if (step.QuestId)
+            {
+                // A `talk` leg naming no NPC (Zygor `talk with Highlord Darion
+                // Mograine |q 58902/1`, roadmap item 506): the interaction is the
+                // scripted gossip option of the NPC standing at the step point, or
+                // the quest's TALKTO objective.
+                if (CreditGossipSelectObjective(bot, state, step))
+                    break;
+                if (CreditTalkToObjective(bot, state, step.QuestId))
+                    break;
+                DiagStep(bot, state, "talk/target step without an npc id");
             }
             else
                 DiagStep(bot, state, "talk/target step without an npc id");
@@ -5302,6 +5346,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
     state.LastPaidGossipMs = 0;
+    state.GoUseBefore = -1;
+    state.GoUseEntry = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -7835,7 +7881,14 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
         // spawn in sight the same number is computed from the data.
         uint16 level = 0;
         if (Creature* spawn = bot->FindNearestCreature(candidate, BOT_CREATURE_SEARCH_RANGE, true))
+        {
+            // A MONSTER objective on a friendly NPC (58902's "Speak with Highlord
+            // Darion Mograine", roadmap item 506) is credited by talking to it,
+            // never by a fight, so its level cannot refuse the step.
+            if (!bot->IsValidAttackTarget(spawn))
+                continue;
             level = uint16(spawn->GetLevelForTarget(bot));
+        }
         else
             level = sBotGuideMgr->ResolveTargetLevelFor(bot, candidate);
 
@@ -8763,6 +8816,132 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     TC_LOG_INFO("bots", "Bot '{}' credited the spawn-less objective of quest {} with gameobject '{}' (entry {}): objective total {} -> {}",
         bot->GetName(), step.QuestId, go->GetName(), go->GetEntry(), before,
         GetQuestObjectiveTotal(bot, step.QuestId));
+    return true;
+}
+
+bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || !step.HasCoordinate())
+        return false;
+    if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+    {
+        DiagStep(bot, state, "scripted gossip for quest " + std::to_string(step.QuestId) + " given up ("
+            + std::to_string(state.PaidGossipAttempts) + " attempt(s))");
+        return false;
+    }
+    if (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+    {
+        DiagStep(bot, state, "scripted gossip: the step point does not resolve on this map");
+        return false;
+    }
+
+    // The NPC belongs to the step's point: get there first (the talk leg has no
+    // walk of its own), then look around it.
+    constexpr float GOSSIP_NPC_RANGE = 30.0f;
+    constexpr float GOSSIP_POINT_RANGE = 10.0f;
+    if ((!step.HasMapId || bot->GetMapId() == step.MapId) && bot->GetExactDist2d(x, y) > GOSSIP_POINT_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithOptionsInGrid(creatures, GOSSIP_NPC_RANGE, FindCreatureOptions());
+
+    Creature* npc = nullptr;
+    for (Creature* creature : creatures)
+    {
+        if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature))
+            continue;
+        if (GetSmartGossipSelects(creature).empty())
+            continue;
+        // The step's text names the NPC (`with Highlord Darion Mograine`): prefer it.
+        bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
+        if (!npc || named)
+            npc = creature;
+        if (named)
+            break;
+    }
+
+    if (!npc)
+    {
+        DiagStep(bot, state, "no friendly gossip NPC with a SmartAI gossip-select row within "
+            + std::to_string(uint32(GOSSIP_NPC_RANGE)) + " yd for quest " + std::to_string(step.QuestId),
+            std::to_string(creatures.size()) + " creature(s) looked at, bot at ("
+            + std::to_string(int32(bot->GetPositionX())) + ", " + std::to_string(int32(bot->GetPositionY()))
+            + "), point " + std::to_string(uint32(bot->GetExactDist2d(x, y))) + " yd, first '"
+            + (creatures.empty() ? std::string("-") : creatures.front()->GetName()) + "'");
+        return false;
+    }
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to pick its scripted gossip for quest " + std::to_string(step.QuestId));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+
+    // Open the gossip the way a client does, and pick the offered option the
+    // NPC's SmartAI acts on (the conditions on the menu decide what is offered).
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
+    GossipMenuItem const* pick = nullptr;
+    for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+    {
+        for (auto const& [sender, action] : selects)
+            if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
+                pick = &item;
+        if (pick)
+            break;
+    }
+
+    if (!pick)
+    {
+        bot->PlayerTalkClass->SendCloseGossip();
+        state.ObjectiveCreditStalled = true;
+        DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest "
+            + std::to_string(step.QuestId));
+        return false;
+    }
+
+    int32 const optionId = pick->GossipOptionID;
+    uint32 const orderIndex = pick->OrderIndex;
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = optionId;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+
+    state.LastInteractNpcId = npc->GetEntry();
+    int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    TC_LOG_INFO("bots", "Bot '{}' picked gossip menu {} option {} of '{}' (entry {}) for quest {} (objective total {} -> {})",
+        bot->GetName(), menuId, orderIndex, npc->GetName(), npc->GetEntry(), step.QuestId, before, after);
+
+    if (after == before)
+        return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
+
+    Advance(bot, state);
     return true;
 }
 
@@ -9964,6 +10143,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && TryUseQuestItemOnObjective(bot, state, questId, guideItemId))
         return;
 
+    if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
+        return;
+
     // The step cannot be executed. Only the *item* being absent is this bucket's defect:
     // the guide named an item the bot does not have (or the quest has an item objective
     // and the bot carries no usable item for it). A `use` step whose item is in the bags
@@ -9994,6 +10176,69 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
+}
+
+bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    // A use already made: wait for the cast (and the teleport it may start) to
+    // land the credit, then move on.
+    if (state.GoUseBefore >= 0)
+    {
+        if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE || GetQuestObjectiveTotal(bot, questId) > state.GoUseBefore)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} (use) credited quest {} by using gameobject entry {}",
+                bot->GetName(), state.Step, questId, state.GoUseEntry);
+            Advance(bot, state);
+            return true;
+        }
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported() || getMSTimeDiff(state.GoUseMs, getMSTime()) < 10 * IN_MILLISECONDS)
+            return true;
+        DiagStep(bot, state, "gameobject " + std::to_string(state.GoUseEntry) + " credited nothing for quest "
+            + std::to_string(questId));
+        return false;
+    }
+
+    if (step.GameObjectId || !step.HasCoordinate() || state.ObjectiveCreditStalled || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+    if (GetSpawnlessMonsterObjectives(bot, questId).empty())
+        return false;
+
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return false;
+
+    constexpr float USE_OBJECT_RANGE = 15.0f;
+    if (bot->GetExactDist2d(x, y) > USE_OBJECT_RANGE)
+    {
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    GameObject* go = FindObjectiveGameObject(bot, x, y, bot->GetPositionZ(), USE_OBJECT_RANGE);
+    if (!go)
+    {
+        DiagStep(bot, state, "no scripted gameobject within " + std::to_string(uint32(USE_OBJECT_RANGE))
+            + " yd of the use point for quest " + std::to_string(questId));
+        return false;
+    }
+
+    if (!go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
+    {
+        DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry " + std::to_string(go->GetEntry())
+            + ") to use it for quest " + std::to_string(questId));
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        return true;
+    }
+
+    state.GoUseBefore = GetQuestObjectiveTotal(bot, questId);
+    state.GoUseEntry = go->GetEntry();
+    state.GoUseMs = getMSTime();
+    TC_LOG_INFO("bots", "Bot '{}' step {} (use) used gameobject '{}' (entry {}) at the step point for quest {}",
+        bot->GetName(), state.Step, go->GetName(), go->GetEntry(), questId);
+    go->Use(bot);
+    return true;
 }
 
 bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 questId, uint32 guideItemId)
