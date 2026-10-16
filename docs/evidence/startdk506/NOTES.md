@@ -40,7 +40,7 @@ Bot 'Sccjgmwlzjr' turned in quest 58877 (quest level 10, bot level 10, 700 xp)
 Bot 'Sccjgmwlzjr' accepted quest 58902 (quest level 10, bot level 10)
 ```
 
-## Cause 2 (NOT fixed, next run): 58902 "Speak with Highlord Darion Mograine"
+## Cause 2 (fixed in run 2, see below): 58902 "Speak with Highlord Darion Mograine"
 
 ```
 step 7 (talk) quest 58902: talk/target step without an npc id
@@ -80,3 +80,67 @@ step 8 (use) refused before engaging: target 'Highlord Darion Mograine' (entry 1
 - startcheck's "parked" state is reported even for the logged-out bot (run 1/2), which is misleading.
 - The step distance log `guide point (428, -2123) is 841 yd away` at step 0 is the 3D distance to a z=0 guide point
   (bot z=840.9). It is cosmetic, because the step still arrives (the next step says 0 yd).
+
+## Run 2 (dispatch, same slice): causes 2-4 fixed, both factions pass
+
+Causes found and fixed (all in `src/server/game/Bots/BotQuestMgr.{cpp,h}` unless noted):
+
+2. **Darion gossip never picked.** The guide's `talk 58902 obj 1 "with Highlord Darion Mograine"` has no npc id. New
+   `BotQuestMgr::CreditGossipSelectObjective` (next to `CreditEmoteDeliveredObjective`), called from the `Talk` case when
+   `!step.NpcId && step.QuestId`. It walks to within 10 yd of the step point. It then picks the friendly gossip NPC within
+   30 yd whose SmartAI has `SMART_EVENT_GOSSIP_SELECT` rows (the NPC named in `npc_name` wins), using the anon-namespace
+   `GetSmartGossipSelects`. It opens the gossip through `HandleGossipHelloOpcode` and selects the offered option that
+   matches a (menu, OrderIndex) row through `HandleGossipSelectOptionOpcode`. Throttling reuses
+   `PaidGossipAttempts/LastPaidGossipMs`. The NPC's own script then credits 161709 (conversation 13254
+   `OnCreate`). 163027 "Listen to your commander" is **optional** (flags 4), so it needs no conversation-line emulation.
+   It is also credited by the Death Gate spell 317309 (effect 90).
+   The first version walked only to 30 yd: the bot stood 29 yd from the point and Darion was at 30.7 yd, so the search
+   missed him. That is why the walk threshold is 10 yd.
+   `GetStepTargetLevel` now skips a spawned candidate the bot cannot attack (`!IsValidAttackTarget`), so
+   `RefuseTargetAboveBot` no longer refuses a friendly MONSTER-objective NPC (the old `step_target_too_high`).
+3. **Death Gate (162881) never used.** `DoUse` only uses quest items. New `BotQuestMgr::UseStepPointGameObject` (called
+   in `DoUse` after `TryUseQuestItemOnObjective`, when there is no guide item) applies to a quest with a spawn-less
+   MONSTER objective. It walks to within 15 yd of the step point, finds the scripted gameobject there
+   (`FindObjectiveGameObject`), walks into interaction range and calls `go->Use(bot)`. It then waits (while casting or
+   teleporting, at most 10 s) for the objective total to rise. State: `GoUseBefore/GoUseEntry/GoUseMs`, cleared in
+   `Advance`. `GameObjectIsScripted` now also accepts `GAMEOBJECT_TYPE_SPELLCASTER` with a spell (Death Gate 341833 casts
+   317309 -> 316990 selector -> 316999/317000 teleport, which credits 162881). The spell teleports the bot to
+   Stormwind/Orgrimmar, so the route tick now ends a credited in-flight use **before** the off-map check
+   (`StepTargetMap != bot map`). Without that, step 8 (map 2297) would abandon the guide after the teleport.
+4. **Horde Chromie had no spawn.** 167032 was spawned only in Stormwind. New migration
+   `sql/updates/world/master/2026_10_16_02_world_allied_dk_chromie_orgrimmar.sql` adds guid 8000930 on map 1 at the guide
+   point 1557.15,-4216.37,54.1, applied by the updater (`updates` row RELEASED). The Alliance Chromie TALKTO is credited
+   by the existing `CreditTalkToObjective`, now also called for the npc-less talk step.
+
+Bot log, Alliance pass (bot Sccjgdhibyy):
+```
+credited spawn-less objective of quest 58877 with text emote 59 at 'The Lich King' (entry 163016)
+turned in quest 58877 (quest level 10, bot level 10, 700 xp)
+accepted quest 58902 (quest level 10, bot level 10)
+picked gossip menu 25082 option 0 of 'Highlord Darion Mograine' (entry 161709) for quest 58902 (objective total 0 -> 1)
+step 8 (use) used gameobject 'Death Gate' (entry 341833) at the step point for quest 58902
+step 8 (use) credited quest 58902 by using gameobject entry 341833
+talked to 'Chromie' (entry 167032) for quest 58902
+turned in quest 58902 (quest level 10, bot level 10, 700 xp)
+```
+Horde pass (bot Scchgyttjuy) shows the same eight lines with 58903. Before the Chromie spawn it read
+`no creature 167032 within 400 yd to talk to for quest 58903` -> `objectives still pending (objective total 3)`.
+
+| file | command | exit | duration |
+|---|---|---|---|
+| pass-after.txt | race 29 class 6 -> map 0 near -8196,745 quest 58902 `--within 300 --poll 2` | 0 | 49 s |
+| horde.txt | race 27 class 6 -> map 1 near 1557,-4216 quest 58903 `--within 300 --poll 2` | 0 | 36 s |
+
+**`--poll 2` is needed (a startcheck limitation):** with the default 10 s poll an Alliance run reported FAIL. In that run
+the bot had turned in 58902 at Chromie, then flown on to the next guide (Tiragarde Sound, -8344,642, 180 yd away > the
+120 yd radius) between two polls. startcheck has no "quest rewarded" pass condition, so the position window is all it
+sees. Suggestion: pass when `--quest` is rewarded.
+
+### Left / follow-ups
+- After the starter the Alliance bot picks `Tiragarde Sound` and refuses 46727 (target Anduin, level 50 ->
+  `step_target_too_high`). That is a friendly NPC objective resolved through `step.NpcId`, which the new
+  `IsValidAttackTarget` skip only covers on the no-npc-id path. Not in this item's scope.
+- startcheck bugs still open: `| (log read failed rc 1)`, the pool cap logging out the fresh bot (slice roster workaround),
+  and no quest-rewarded pass condition.
+- Guid 8000930 is taken from the 8000xxx range next to the Stormwind Chromie (max was 8000929). Re-check for a collision
+  at integration.
