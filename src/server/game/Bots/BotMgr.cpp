@@ -620,8 +620,21 @@ BotCreationResult BotMgr::CreateBot(std::string const& name, uint8 race, uint8 c
 {
     BotCreationResult result;
 
-    std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
+    std::string email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
     std::string const password = sConfigMgr->GetStringDefault("Bot.Test.Password", "bot");
+
+    // Item 573: a Battle.net account holds at most 255 game accounts (the index is a
+    // uint8), so a pool past that overflows onto "<k>.<email>" accounts.
+    for (uint32 k = 0; k < 64; ++k)
+    {
+        std::string const candidate = k ? Trinity::StringFormat("{}.{}", k, email) : email;
+        uint32 const bnetId = Battlenet::AccountMgr::GetId(candidate);
+        if (!bnetId || Battlenet::AccountMgr::GetMaxIndex(bnetId) < 250)
+        {
+            email = candidate;
+            break;
+        }
+    }
 
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
