@@ -1,0 +1,16 @@
+# startcheck startdk506 --race 29 --class 6 --expect-map 0 --near -8196,745 --quest 58902 --within 300
+# after the fix (commit 9dc9cd05f3 binary), duration 297 s: still FAIL - 58877 now completes, the next stall is 58902 'Speak with Highlord Darion Mograine'
+
+FAIL 29/6 bot Sccjgmwlzjr after 293s: map 2297 (426.5, -2123.8, 864.9) online
+  reason: at map 2297 (426.5, -2123.8), online
+  | (log read failed rc 1)
+
+## Bots.log excerpt (bot Sccjgmwlzjr)
+INFO Bot 'Sccjgmwlzjr' accepted quest 58877 (quest level 10, bot level 10)
+INFO Bot 'Sccjgmwlzjr' credited spawn-less objective of quest 58877 with text emote 59 at 'The Lich King' (entry 163016)
+INFO Bot 'Sccjgmwlzjr' turned in quest 58877 (quest level 10, bot level 10, 700 xp)
+INFO Bot 'Sccjgmwlzjr' accepted quest 58902 (quest level 10, bot level 10)
+INFO Bot 'Sccjgmwlzjr' step 7 (talk) quest 58902: talk/target step without an npc id
+INFO Bot 'Sccjgmwlzjr' step 8 (use) refused before engaging: target 'Highlord Darion Mograine' (entry 161709) is level 50 for this bot at level 10 (Bot.Questing.MaxTargetLevelDelta = 3); giving quest 58902 up for this route (the ledger row is 'step_target_too_high'); moving past its steps
+INFO Bot 'Sccjgmwlzjr' has no guide route reachable from map 2297 (level 10); parking
+exit 1
