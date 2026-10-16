@@ -1,0 +1,16 @@
+# storm n=500 restart at 2026-10-16T23:46:28Z
+# restart returned +24s
+STORM +27s online=257 diff= mem=20.07GiB / 186.3GiB 196.19%
+STORM +52s online=468 diff=1 mem=22.24GiB / 186.3GiB 130.06%
+STORM +70s online=468 diff=1 mem=22.49GiB / 186.3GiB 137.09%
+STORM +89s online=468 diff=1 mem=22.81GiB / 186.3GiB 132.87%
+STORM +107s online=468 diff=1 mem=22.92GiB / 186.3GiB 140.17%
+STORM +126s online=468 diff=1 mem=23.12GiB / 186.3GiB 134.06%
+STORM +144s online=468 diff=1 mem=23.36GiB / 186.3GiB 130.53%
+STORM +162s online=468 diff=2 mem=23.51GiB / 186.3GiB 135.51%
+STORM +181s online=468 diff=1 mem=23.51GiB / 186.3GiB 139.81%
+STORM +199s online=468 diff=2 mem=23.83GiB / 186.3GiB 146.64%
+STORM +218s online=468 diff=1 mem=24.09GiB / 186.3GiB 132.87%
+STORM +236s online=468 diff=1 mem=24.17GiB / 186.3GiB 137.69%
+# plateau 468 at +236s
+# NOTE: plateau 468: name pool exhausted for race 1 gender 1 after Gender switch

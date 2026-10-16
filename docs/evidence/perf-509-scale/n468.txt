@@ -1,0 +1,88 @@
+# n=468 steady sampling start 2026-10-16T23:50:31Z Server.log line 16520
+## minute 1 23:51:31
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 1.
+DSTATS cpu=143.55% mem=25.46GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743126 accoleon  20   0   27.2g  24.7g  48968 S  49.8  13.2   1:27.77 worldse+
+TOP 1743123 accoleon  20   0   27.2g  24.7g  48968 R  34.9  13.2   1:35.96 worldse+
+TOP 1743124 accoleon  20   0   27.2g  24.7g  48968 R  34.9  13.2   1:28.52 worldse+
+TOP 1743125 accoleon  20   0   27.2g  24.7g  48968 S  34.9  13.2   1:28.76 worldse+
+TOP 1739542 accoleon  20   0   27.2g  24.7g  48968 S   5.0  13.2   0:28.79 worldse+
+## minute 2 23:52:33
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 1.
+DSTATS cpu=148.70% mem=26.26GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743125 accoleon  20   0   28.9g  24.7g  48968 S  44.9  13.2   1:49.35 worldse+
+TOP 1743126 accoleon  20   0   28.9g  24.7g  48968 S  39.9  13.2   1:48.91 worldse+
+TOP 1743124 accoleon  20   0   28.9g  24.7g  48968 R  34.9  13.2   1:49.72 worldse+
+TOP 1743123 accoleon  20   0   28.9g  24.7g  48968 R  29.9  13.2   1:56.79 worldse+
+TOP 1739542 accoleon  20   0   28.9g  24.7g  48968 S   5.0  13.2   0:32.00 worldse+
+## minute 3 23:53:36
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 14.
+DSTATS cpu=146.66% mem=26.24GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743125 accoleon  20   0   29.4g  23.7g  48968 S  39.9  12.7   2:10.71 worldse+
+TOP 1743123 accoleon  20   0   29.4g  23.7g  48968 R  34.9  12.7   2:17.90 worldse+
+TOP 1743124 accoleon  20   0   29.4g  23.7g  48968 S  29.9  12.7   2:10.07 worldse+
+TOP 1743126 accoleon  20   0   29.4g  23.7g  48968 S  29.9  12.7   2:10.46 worldse+
+TOP 1739542 accoleon  20   0   29.4g  23.7g  48968 S   5.0  12.7   0:35.08 worldse+
+## minute 4 23:54:38
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 1.
+DSTATS cpu=145.88% mem=26.45GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743126 accoleon  20   0   29.4g  23.7g  48968 S  59.8  12.7   2:31.87 worldse+
+TOP 1743125 accoleon  20   0   29.4g  23.7g  48968 S  29.9  12.7   2:32.48 worldse+
+TOP 1743123 accoleon  20   0   29.4g  23.7g  48968 R  24.9  12.7   2:39.86 worldse+
+TOP 1743124 accoleon  20   0   29.4g  23.7g  48968 S  24.9  12.7   2:31.55 worldse+
+TOP 1739542 accoleon  20   0   29.4g  23.7g  48968 S   0.0  12.7   0:38.11 worldse+
+## minute 5 23:55:41
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 1.
+DSTATS cpu=152.22% mem=26.98GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743124 accoleon  20   0   29.9g  24.1g  48968 S  39.9  12.9   2:54.13 worldse+
+TOP 1743126 accoleon  20   0   29.9g  24.1g  48968 S  39.9  12.9   2:54.28 worldse+
+TOP 1743123 accoleon  20   0   29.9g  24.1g  48968 S  34.9  12.9   3:02.04 worldse+
+TOP 1743125 accoleon  20   0   29.9g  24.1g  48968 S  34.9  12.9   2:55.25 worldse+
+TOP 1739542 accoleon  20   0   29.9g  24.1g  48968 S   5.0  12.9   0:41.28 worldse+
+## minute 6 23:56:43
+INFO Online players: 468 (max: 468)
+INFO Update time diff: 1.
+DSTATS cpu=150.62% mem=27.36GiB / 186.3GiB pids=22
+TOP     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+TOP 1743123 accoleon  20   0   30.3g  24.4g  48968 S  39.9  13.1   3:23.90 worldse+
+TOP 1743125 accoleon  20   0   30.3g  24.4g  48968 S  39.9  13.1   3:18.23 worldse+
+TOP 1743126 accoleon  20   0   30.3g  24.4g  48968 S  29.9  13.1   3:16.33 worldse+
+TOP 1743124 accoleon  20   0   30.3g  24.4g  48968 S  24.9  13.1   3:15.93 worldse+
+TOP 1739542 accoleon  20   0   30.3g  24.4g  48968 S   5.0  13.1   0:44.50 worldse+
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2541809 acted=94241 total_us=3491098 mean_us=1.373 p50_us=2 p95_us=2 p99_us=32 max_us=68821 core_pct=5.8181
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=25333 acted=0 total_us=2006169 mean_us=79.192 p50_us=64 p95_us=256 p99_us=512 max_us=833 core_pct=3.3434
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=8 acted=0 total_us=3790 mean_us=473.864 p50_us=512 p95_us=603 p99_us=603 max_us=603 core_pct=0.0063
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=15425 acted=0 total_us=1282 mean_us=0.083 p50_us=2 p95_us=2 p99_us=2 max_us=463 core_pct=0.0021
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2497970 acted=94268 total_us=3548618 mean_us=1.421 p50_us=2 p95_us=2 p99_us=32 max_us=130249 core_pct=5.9144
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=23352 acted=0 total_us=2005027 mean_us=85.861 p50_us=64 p95_us=256 p99_us=512 max_us=4402 core_pct=3.3417
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=9 acted=0 total_us=2437 mean_us=270.864 p50_us=256 p95_us=530 p99_us=530 max_us=530 core_pct=0.0041
+INFO BOTPERF sync_db_kill_credit bots=468 window_s=60 calls=7 acted=0 total_us=181065 mean_us=25866.557 p50_us=26493 p95_us=26493 p99_us=26493 max_us=26493 core_pct=0.3018
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=19476 acted=0 total_us=1440 mean_us=0.074 p50_us=2 p95_us=2 p99_us=2 max_us=274 core_pct=0.0024
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2495643 acted=93611 total_us=3274945 mean_us=1.312 p50_us=2 p95_us=2 p99_us=32 max_us=45077 core_pct=5.4582
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=22788 acted=0 total_us=1977693 mean_us=86.787 p50_us=64 p95_us=256 p99_us=512 max_us=896 core_pct=3.2962
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=3 acted=0 total_us=1388 mean_us=462.694 p50_us=512 p95_us=577 p99_us=577 max_us=577 core_pct=0.0023
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=18987 acted=0 total_us=758 mean_us=0.040 p50_us=2 p95_us=2 p99_us=2 max_us=8 core_pct=0.0013
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2531807 acted=93872 total_us=3372342 mean_us=1.332 p50_us=2 p95_us=2 p99_us=32 max_us=30575 core_pct=5.6202
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=23342 acted=0 total_us=1926896 mean_us=82.551 p50_us=64 p95_us=256 p99_us=512 max_us=1162 core_pct=3.2113
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=836 acted=0 total_us=26970 mean_us=32.261 p50_us=32 p95_us=64 p99_us=128 max_us=540 core_pct=0.0449
+INFO BOTPERF sync_db_phased_spawn_phases bots=468 window_s=60 calls=6 acted=0 total_us=341 mean_us=56.964 p50_us=64 p95_us=84 p99_us=84 max_us=84 core_pct=0.0006
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=846277 acted=0 total_us=37922 mean_us=0.045 p50_us=2 p95_us=2 p99_us=2 max_us=2312 core_pct=0.0632
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2486640 acted=93675 total_us=3645161 mean_us=1.466 p50_us=2 p95_us=2 p99_us=32 max_us=70318 core_pct=6.0751
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=20901 acted=0 total_us=1892991 mean_us=90.569 p50_us=64 p95_us=512 p99_us=512 max_us=1795 core_pct=3.1549
+INFO BOTPERF route_load bots=468 window_s=60 calls=1 acted=0 total_us=2448 mean_us=2448.415 p50_us=2448 p95_us=2448 p99_us=2448 max_us=2448 core_pct=0.0041
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=1 acted=0 total_us=445 mean_us=445.812 p50_us=445 p95_us=445 p99_us=445 max_us=445 core_pct=0.0007
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=1281380 acted=0 total_us=35205 mean_us=0.027 p50_us=2 p95_us=2 p99_us=2 max_us=57 core_pct=0.0587
+INFO BOTPERF quest_update_bot bots=468 window_s=60 calls=2324441 acted=92024 total_us=3924833 mean_us=1.689 p50_us=2 p95_us=2 p99_us=32 max_us=54254 core_pct=6.5411
+INFO BOTPERF bot_mgr_update bots=468 window_s=60 calls=18066 acted=0 total_us=2037658 mean_us=112.790 p50_us=64 p95_us=512 p99_us=1024 max_us=25843 core_pct=3.3959
+INFO BOTPERF sync_db_phased_spawn_count bots=468 window_s=60 calls=2 acted=0 total_us=1024 mean_us=512.308 p50_us=512 p95_us=591 p99_us=591 max_us=591 core_pct=0.0017
+INFO BOTPERF cache_mutex_wait bots=468 window_s=60 calls=520328 acted=0 total_us=14239 mean_us=0.027 p50_us=2 p95_us=2 p99_us=2 max_us=314 core_pct=0.0237
