@@ -20,3 +20,8 @@ Sample line: `WTH reply req=27 player=Andra ok=1 json={"results":[{"chunksSent":
 
 Open: a chunk split mid-UTF-8 sequence is untested; `isComplete` was added after the running client loaded the addon (needs a relaunch to show);
 the console `.quest add` cannot target; roundtrip.sh needs the client in world and uses `./client.sh key F1` + `type` only for setup; the pending-reply map is world-thread only (no lock).
+
+## Review fix (unissued reply ids)
+`BotWth::HandleReply` now accepts a WTHR reply only for a (guid,id) recorded by `SendRequest` (30 s TTL, pruned in `Prune`, erased on completion);
+otherwise `WARN WTH dropped reply req=<n> from <name>: id was not issued to this player (or expired)` once per id. Re-run after rebuild + client relaunch
+(isComplete now present): all 8 cases PASS (roundtrip-output.txt, ids restart at 1 after the reboot). Case 8: `WARN WTH dropped reply req=4242 from Andra: id was not issued to this player (or expired)`, no `WTH reply req=4242`.

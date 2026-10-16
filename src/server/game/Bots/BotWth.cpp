@@ -8,6 +8,7 @@
 #include "WorldSession.h"
 #include <chrono>
 #include <map>
+#include <set>
 
 namespace BotWth
 {
@@ -27,9 +28,20 @@ namespace
     uint32 _nextId = 0;
     std::map<std::pair<uint64, uint32>, Pending> _pending;
 
+    // (guid, id) -> issue time: only a reply for a request this server issued to that player is accepted
+    std::map<std::pair<uint64, uint32>, std::chrono::steady_clock::time_point> _issued;
+    std::set<std::pair<uint64, uint32>> _warnedUnissued;
+
     void Prune()
     {
         auto const now = std::chrono::steady_clock::now();
+        for (auto it = _issued.begin(); it != _issued.end();)
+        {
+            if (now - it->second > REPLY_TTL)
+                it = _issued.erase(it);
+            else
+                ++it;
+        }
         for (auto it = _pending.begin(); it != _pending.end();)
         {
             if (now - it->second.Started > REPLY_TTL)
@@ -67,6 +79,9 @@ uint32 SendRequest(Player* target, std::string_view verb, std::string_view paylo
         error = Trinity::StringFormat("request text is {} bytes, the chat limit is 255", text.size());
         return 0;
     }
+
+    Prune();
+    _issued[{ target->GetGUID().GetCounter(), id }] = std::chrono::steady_clock::now();
 
     WorldPackets::Chat::Chat packet;
     packet.Initialize(CHAT_MSG_WHISPER, LANG_ADDON, target, target, text, 0, "", DEFAULT_LOCALE, REQUEST_PREFIX);
@@ -107,6 +122,14 @@ void HandleReply(WorldSession* session, std::string_view text)
     }
 
     auto key = std::make_pair(guid, *id);
+    if (_issued.find(key) == _issued.end())
+    {
+        if (_warnedUnissued.size() > 256)
+            _warnedUnissued.clear();
+        if (_warnedUnissued.insert(key).second)
+            TC_LOG_WARN("server.wth", "WTH dropped reply req={} from {}: id was not issued to this player (or expired)", *id, name);
+        return;
+    }
     Pending& p = _pending[key];
     if (p.Chunks.empty())
     {
@@ -129,6 +152,7 @@ void HandleReply(WorldSession* session, std::string_view text)
         body += c;
     uint32 const chunks = p.Total;
     _pending.erase(key);
+    _issued.erase(key);
 
     // body = '0'|'1' (the addon's ok flag) followed by the compact JSON
     if (body.empty() || (body[0] != '0' && body[0] != '1'))

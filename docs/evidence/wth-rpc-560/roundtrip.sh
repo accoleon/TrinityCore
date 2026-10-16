@@ -45,4 +45,10 @@ sleep 3
 $O wait --grep 'WTH dropped client-originated WTHQ' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
 N=$($O logs --grep 'WTH reply req=999 ' --match tail --lines 5 2>&1 | grep -ac 'WTH reply req=999 ')
 [ "$W" = 1 ] && [ "${N:-0}" = 0 ] && pass 7 "dropped-WTHQ warning logged, no reply req=999" || fail 7 "warn=$W replies999=${N:-?}"
+# 8 unissued-id reply: the client sends a WTHR for an id the server never issued
+rpc ".wth eval $CHAR C_ChatInfo.SendAddonMessage('WTHR','4242'..string.char(9)..'1/1'..string.char(9)..'1{}','WHISPER',UnitName('player'))" >/dev/null
+sleep 3
+$O wait --grep 'WTH dropped reply req=4242' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
+N=$($O logs --grep 'WTH reply req=4242 ' --match tail --lines 5 2>&1 | grep -ac 'WTH reply req=4242 ')
+[ "$W" = 1 ] && [ "${N:-0}" = 0 ] && pass 8 "unissued-id warning logged, no reply req=4242" || fail 8 "warn=$W replies4242=${N:-?}"
 exit $FAIL
