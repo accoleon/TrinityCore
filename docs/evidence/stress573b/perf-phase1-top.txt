@@ -1,0 +1,51 @@
+  7.99% libstdc++.so.6.0.33 std::_Rb_tree_increment(std::_Rb_tree_node_base*)@@GLIBCXX_3.4
+  7.20% worldserver Aura::UpdateTargetMap(Unit*, bool)
+  6.64% worldserver Unit::_DeleteRemovedAuras()
+  6.50% worldserver AuraEffect::CalculateAmount(Unit*)
+  3.63% worldserver Trinity::VisibleNotifier::SendToSelf()
+  3.24% worldserver Unit::~Unit()
+  2.92% worldserver Map::AddInfiniteAOIVignette(Vignettes::VignetteData*)
+  2.42% worldserver VMAP::StaticMapTree::LoadMapTile(unsigned int, unsigned int, VMAP::VMapManager*)
+  2.38% worldserver VMAP::GroupModel::IsInsideObject(G3D::Ray const&, float&) const
+  1.35% worldserver Creature::InitializeMovementCapabilities()
+  1.18% libc.so.6 _dl_mcount_wrapper@GLIBC_2.2.5
+  1.02% worldserver Unit::CancelMountAura(bool)
+  0.98% worldserver rcBuildLayerRegions(rcContext*, rcCompactHeightfield&, int, int)
+  0.93% worldserver Trinity::Impl::EnumUtilsImpl::EnumUtils<SpellFamilyNames>::ToIndex(SpellFamilyNames)
+  0.90% worldserver std::vector<unsigned char, std::allocator<unsigned char> >::operator=(std::vector<unsigned char, std::allocato
+  0.88% worldserver void Cell::VisitCircle<Trinity::MessageDistDelivererToHostile<Trinity::PacketSenderOwning<WorldPackets::Spells
+  0.85% worldserver Player::setDeathState(DeathState)
+  0.80% worldserver dtNavMeshQuery::getPolyWallSegments(unsigned long, dtQueryFilter const*, float*, unsigned long*, int*, int) co
+  0.80% worldserver WorldObject::MovePositionToFirstCollision(Position&, float, float) const
+  0.76% worldserver Map::SpawnGroupSpawn(unsigned int, bool, bool, std::vector<WorldObject*, std::allocator<WorldObject*> >*)
+  0.75% worldserver dtNavMeshQuery::raycast(unsigned long, float const*, float const*, dtQueryFilter const*, unsigned int, dtRayca
+  0.67% worldserver Creature::LoadCreaturesAddon()
+  0.67% worldserver VMAP::WorldModel::GetLocationInfo(G3D::Vector3 const&, G3D::Vector3 const&, VMAP::WorldModelLocationInfoQueryR
+  0.66% worldserver Creature::SetVendor(NPCFlags, bool)
+  0.59% worldserver Map::Update(unsigned int)
+  0.57% worldserver std::unordered_map<unsigned int, GameobjectModelData, std::hash<unsigned int>, std::equal_to<unsigned int>, st
+  0.56% worldserver Unit::DealDamage(Unit*, Unit*, unsigned int, CleanDamage const*, DamageEffectType, SpellSchoolMask, SpellInfo 
+  0.55% libc.so.6 pthread_mutex_lock@@GLIBC_2.2.5
+  0.54% worldserver BIH::subdivide(int, int, std::vector<unsigned int, std::allocator<unsigned int> >&, BIH::buildData&, AABound&,
+  0.54% worldserver VMAP::WorldModel::IntersectRay(G3D::Ray const&, float&, bool, VMAP::ModelIgnoreFlags) const
+  0.53% worldserver Aura::Create(AuraCreateInfo&)
+  0.51% worldserver dtNavMeshQuery::getPortalPoints(unsigned long, dtPoly const*, dtMeshTile const*, unsigned long, dtPoly const*,
+  0.49% worldserver GameObjectModel::GetLocationInfo(G3D::Vector3 const&, VMAP::LocationInfo&, PhaseShift const&) const
+  0.49% worldserver _GLOBAL__sub_I_BattlefieldWG.cpp
+  0.48% worldserver BotRotationMgr::Load()
+  0.48% worldserver Unit::_UpdateSpells(unsigned int)
+  0.45% worldserver GameObjectModel::UpdatePosition()
+  0.45% worldserver Movement::MoveSpline::ComputePosition(int) const
+  0.43% worldserver GameObject::Create(unsigned int, Map*, Position const&, QuaternionData const&, unsigned int, GOState, unsigned
+  0.42% worldserver RegularGrid2D<GameObjectModel, BIHWrap<GameObjectModel, BoundsTrait<GameObjectModel> >, NodeCreator<BIHWrap<Ga
+  0.40% worldserver G3D::CollisionDetection::penetrationDepthForFixedBoxFixedPlane(G3D::Box const&, G3D::Plane const&, G3D::Array<
+  0.40% worldserver std::_Hashtable<ObjectGuid, std::pair<ObjectGuid const, PlayerPersonalPhasesTracker>, std::allocator<std::pair
+  0.39% worldserver std::_Rb_tree<unsigned int, std::pair<unsigned int const, unsigned long>, std::_Select1st<std::pair<unsigned i
+  0.39% worldserver std::pair<std::__detail::_Node_iterator<std::pair<unsigned int const, GameobjectModelData>, false, false>, boo
+  0.38% worldserver std::_Rb_tree<std::chrono::time_point<std::chrono::_V2::steady_clock, std::chrono::duration<long, std::ratio<1
+--
+MMap 0.05
+mutex 0.88
+lock 1.91
+futex 0
+Mutex 0

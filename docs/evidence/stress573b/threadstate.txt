@@ -1,0 +1,32 @@
+== 13:33:18
+     13 worldserver S futex_wait
+      3 worldserver S __x64_sys_epoll_wait.cold
+      3 worldserver R 0
+      2 worldserver S 0
+      1 worldserver S do_select
+== 13:33:23
+     15 worldserver S futex_wait
+      3 worldserver S __x64_sys_epoll_wait.cold
+      3 worldserver R 0
+      1 worldserver S do_select
+== 13:33:28
+     15 worldserver S futex_wait
+      3 worldserver S __x64_sys_epoll_wait.cold
+      3 worldserver R 0
+      1 worldserver S do_select
+== 13:33:33
+     14 worldserver S futex_wait
+      4 worldserver R 0
+      3 worldserver S __x64_sys_epoll_wait.cold
+      1 worldserver S do_select
+== 13:33:38
+     14 worldserver S futex_wait
+      3 worldserver S __x64_sys_epoll_wait.cold
+      3 worldserver R 0
+      1 worldserver S do_select
+      1 worldserver S 0
+== 13:33:43
+     15 worldserver S futex_wait
+      3 worldserver S __x64_sys_epoll_wait.cold
+      3 worldserver R 0
+      1 worldserver S do_select
