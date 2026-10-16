@@ -5079,7 +5079,7 @@ namespace
     // Fire Extinguisher, must never be broken).
     bool CastingKickException(Player* bot)
     {
-        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.CastingKick", true) || !sBotRotationMgr->InterruptKickReady(bot))
+        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.CastingKick", true))
             return false;
 
         for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
@@ -5097,6 +5097,9 @@ namespace
         int64 remaining = 0;
         Spell* const cast = FindInterruptibleCast(victim, bot, InterruptWindowMs(bot, rank, scheduled), remaining);
         if (!cast || !IsCastingInterruptible(victim, bot))
+            return false;
+        // The ladder walk last: it is the costly test, and most casting ticks have no kickable victim cast.
+        if (!sBotRotationMgr->InterruptKickReady(bot))
             return false;
         static std::mutex cancelMutex;
         static std::set<std::pair<uint64, uint64>> cancelled;
