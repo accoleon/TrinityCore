@@ -48,6 +48,8 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <mutex>
+#include <set>
 
 // Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
 // post-cast verification line carries the `file:line` it was emitted from, so "the bot cast
@@ -3038,6 +3040,25 @@ static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
     return rule.Guard && ExprReferencesGate(*rule.Guard, BotRotationDsl::G_InterruptibleCaster);
 }
 
+bool BotRotationMgr::InterruptKickReady(Player* bot) const
+{
+    uint32 const spec = GetRotationSpec(bot);
+    if (!spec)
+        return false;
+    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec);
+    if (!program)
+        return false;
+    for (BotRotationDsl::Rule const& rule : program->Rules())
+    {
+        if (!RuleIsInterruptAction(rule) || !rule.Action.SpellId)
+            continue;
+        SpellInfo const* info = sSpellMgr->GetSpellInfo(rule.Action.SpellId, DIFFICULTY_NONE);
+        if (info && bot->HasSpell(info->Id) && bot->GetSpellHistory()->IsReady(info))
+            return true;
+    }
+    return false;
+}
+
 void BotRotationMgr::ClaimInterruptCast(Player* bot, Unit* victim, Spell* cast, int64 remainingMs)
 {
     std::lock_guard<std::mutex> interruptLock(_interruptMutex);
@@ -5009,6 +5030,73 @@ namespace
         return nullptr;
     }
 
+    // Roadmap item 469 (probe, Bot.Rotation.Debug only, no decision changes): the casting early
+    // return in UpdateBot runs before the ladder's interrupt rung, so a casting bot cannot kick.
+    // This logs, once per (victim cast instance, bot), an enemy cast the bot could have kicked.
+    void ProbeInterruptMissedWhileCasting(Player* bot)
+    {
+        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) || !sBotRotationMgr->HasInterruptRung(bot))
+            return;
+
+        uint8 rank = BOT_INTERRUPT_NO_RANK;
+        bool scheduled = false;
+        int64 const window = InterruptWindowMs(bot, rank, scheduled);
+
+        static std::mutex probeMutex;
+        static std::set<std::pair<uint64, uint64>> seen;
+
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, 40.0f };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, 40.0f);
+
+        for (Unit* unit : units)
+        {
+            if (!bot->IsValidAttackTarget(unit))
+                continue;
+            int64 remaining = 0;
+            Spell* const cast = FindInterruptibleCast(unit, bot, window, remaining);
+            if (!cast)
+                continue;
+            std::lock_guard<std::mutex> lock(probeMutex);
+            if (seen.size() > 20000)
+                seen.clear();
+            if (!seen.emplace(cast->m_castId.GetCounter(), bot->GetGUID().GetCounter()).second)
+                continue;
+            Spell* const own = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL) ? bot->GetCurrentSpell(CURRENT_GENERIC_SPELL)
+                : bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+            TC_LOG_INFO("bots", "interrupt-missed-casting: victim {}/{} cast {} spell {} bot '{}' rank {} remaining {} own-spell {}",
+                unit->GetEntry(), unit->GetGUID().GetCounter(), cast->m_castId.GetCounter(),
+                cast->m_spellInfo ? cast->m_spellInfo->Id : 0, bot->GetName(), uint32(rank), remaining,
+                own && own->m_spellInfo ? own->m_spellInfo->Id : 0);
+        }
+    }
+
+    // Roadmap item 469 (the exception): a casting bot may drop its own cast for a kick. True
+    // when the bot has an interrupt rung whose kick spell is known and ready, an enemy cast is
+    // inside this bot's window (claim honoured, via IsCastingInterruptible), and the bot's own
+    // cast is not an item cast (the questing controller's channeled quest items, e.g. Milly's
+    // Fire Extinguisher, must never be broken).
+    bool CastingKickException(Player* bot)
+    {
+        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.CastingKick", true) || !sBotRotationMgr->InterruptKickReady(bot))
+            return false;
+
+        for (uint32 i = CURRENT_FIRST_NON_MELEE_SPELL; i < CURRENT_AUTOREPEAT_SPELL; ++i)
+            if (Spell* own = bot->GetCurrentSpell(CurrentSpellTypes(i)))
+                if (own->m_CastItem)
+                    return false;
+
+        std::vector<Unit*> units;
+        EnemyCountCheck check{ bot, bot, 40.0f };
+        Trinity::UnitListSearcher searcher(bot, units, check);
+        Cell::VisitGridObjects(bot, searcher, 40.0f);
+        for (Unit* unit : units)
+            if (bot->IsValidAttackTarget(unit) && IsCastingInterruptible(unit, bot))
+                return true;
+        return false;
+    }
+
     // Roadmap item 344, answer 1: the nearest ENEMY player who can fill the healer role
     // (`IsPartyHealer` answers for any player, its class/LFG-role/spec chain deciding) and is
     // casting something interruptible, inside \a range. The `kick_target` pvp pick.
@@ -5860,8 +5948,17 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // otherwise be broken by the next rotation cast.
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {
-        diag(1, "casting/channeling");
-        return;
+        ProbeInterruptMissedWhileCasting(bot);
+        if (CastingKickException(bot))
+        {
+            TC_LOG_INFO("bots", "interrupt-casting-cancel: bot '{}' drops its own cast for a kick", bot->GetName());
+            bot->InterruptNonMeleeSpells(false);
+        }
+        else
+        {
+            diag(1, "casting/channeling");
+            return;
+        }
     }
 
     uint32 const spec = GetRotationSpec(bot);

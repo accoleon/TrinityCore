@@ -554,6 +554,9 @@ public:
     /// `interruptible_caster`/`kick_target`.
     bool HasInterruptRung(Player* bot) const;
 
+    /// Roadmap item 469: an interrupt rung of \a bot's ladder has a known, ready kick spell.
+    bool InterruptKickReady(Player* bot) const;
+
     bool IsLoaded() const { return _loaded; }
 
     /// Roadmap item 355 (the interrupt rank schedule): the rank this bot was
