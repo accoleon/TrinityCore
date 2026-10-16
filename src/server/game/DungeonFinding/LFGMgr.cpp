@@ -1708,9 +1708,13 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // ("teleport state 3 ... Result: 6") and rolled out of the group, leaving
         // the run one short ("1 of the bots Everard left the instance group
         // immediately as the others joined").
+        // The pending teleport is only *observed* here, never cancelled (item 577). Resetting it to
+        // NotTeleporting stranded a far-teleporting member out of the world (removed from its old map's
+        // grid by `TeleportTo`, the map pointer still the old one) with no state left for
+        // `HandleMoveWorldportAck` to finish; the next `TeleportTo` to that old map then took the
+        // *near* path, `WaitingForTeleportAck` was acked, and `Map::PlayerRelocation` called
+        // `RemoveFromGrid` on a player in no grid: ASSERTION FAILED IsInGrid() (GridObject.h:32).
         bool const teleportWasPending = player->GetTeleportState() != TeleportState::NotTeleporting;
-        if (teleportWasPending)
-            player->SetTeleportState(TeleportState::NotTeleporting);
 
         bool const alreadyInRun = sLFGMgr->inLfgDungeonMap(player->GetGUID(), player->GetMapId(),
             player->GetMap()->GetDifficultyID());
