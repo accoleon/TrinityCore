@@ -63,12 +63,15 @@ enum Data
     CONVO_FORGE2        = 905299,   // 15168: 142667 D, 142668 D, 141063 A, 142670 D
     CONVO_BOSS_START    = 905300,   // 15172: 142691 D, 142692 A
     CONVO_BOSS_LOW      = 905301,   // 15174: 142696 D, 142697 A
+    CONVO_LANDING1      = 905310,   // 15160: 142674 D, 142686 A (portal 1 landing, item 564)
+    CONVO_LANDING3      = 905311,   // 15165: 142689 A 'There! Durzaan is using those forges' (portal 3 landing, item 564)
     CONVO_ENDING        = 905303,   // 15177 chain: Umbric/Alleria pledge 141066 .. 143614
 
     DATA_STEP           = 0,
     DATA_HOSTILE_DIED   = 200,      // data = creature entry
     DATA_HOSTILE_ENGAGED = 210,     // data = creature entry
     DATA_MEETING_DONE   = 100,
+    DATA_DURZAAN_DONE   = 101,      // CONVO_DURZAAN (stage 3) ended: portal 1 may be used (item 564)
 
     // Scenario steps (OrderIndex)
     STEP_SPEAK          = 0,
@@ -108,9 +111,12 @@ enum Data
     EVENT_RIFT_WAVE,
     EVENT_CUBE_BEAM,
     EVENT_CUBE_DONE,
+    EVENT_LANDING_LINE,
     EVENT_RESUME,
 };
 
+static constexpr float ENTRY_Z = 58.2f;   // item 564: measured with .gps at the entry
+static constexpr float STORMWIND_EXIT_Z = 73.97f;   // item 564: measured with .gps
 struct Pt { float x, y; };
 // Zygor path points of 'Walk with Umbric and Alleria' (p1..p3; p3 is the cube / goal).
 static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f } };
@@ -121,15 +127,16 @@ static constexpr Pt Portal1Pos = { 1387.252f, 2864.587f };      // Zygor 48.97,7
 static constexpr Pt Portal1Dest = { 1530.520f, 2981.640f };     // item 553 fix 13 (z 16.4996, o 0.778456 in Teleport)
 static constexpr float Portal1DestZ = 16.4996f, Portal1DestO = 0.778456f;
 static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26
-static constexpr Pt Portal2Dest = { 1870.373f, 3310.700f };     // 28.92,40.34 (rift / Nhr'ghesh area)
+static constexpr Pt Portal2Dest = { 1824.4f, 3291.3f };         // item 564 (video 2): retail landing 29.79,43.44
 static constexpr Pt Portal3Pos = { 1900.633f, 3311.367f };      // 28.89,38.30
-static constexpr Pt Portal3Dest = { 2040.0f, 3308.0f };         // before the first voidforge
+static constexpr Pt Portal3Dest = { 2044.5f, 3337.6f };         // item 564 (video 2): retail landing 27.71,28.60
 static constexpr Pt Forges[] = { { 2056.235f, 3308.920f }, { 2146.867f, 3320.267f }, { 2105.927f, 3370.997f } };
 static constexpr Pt DurzaanPos = { 2111.415f, 3333.395f };
 static constexpr Pt ExitPos = { 2105.333f, 3332.282f };
 static constexpr Pt RepelWave[] = { { 1596.0f, 3046.0f }, { 1610.0f, 3056.0f }, { 1624.0f, 3064.0f }, { 1636.0f, 3052.0f }, { 1650.0f, 3072.0f }, { 1662.0f, 3082.0f } };
 static constexpr Pt Hostiles[] = { { 1360.0f, 2842.0f }, { 1366.0f, 2848.0f }, { 1356.0f, 2850.0f } };
-static constexpr Position StormwindExit = { -8148.0f, 822.0f, 75.8f, 3.97f };   // next to Aysa 126332 (-8151.03, 818.554, 75.8)
+static constexpr Position StormwindExit = { -8178.5f, 791.3f, STORMWIND_EXIT_Z, 0.7826f };   // item 564 (video 2): retail landing, facing Aysa 126332 (-8151.03, 818.554)
+static constexpr Pt EntryPos = { 1385.3f, 2859.2f };   // item 564 (video 2): retail arrival; sql lfg_dungeon_template 1616 + graveyard 90555 carry the same
 
 class instance_telogrus_rift : public InstanceMapScript
 {
@@ -149,9 +156,9 @@ public:
         void OnPlayerEnter(Player* player) override
         {
             InstanceScript::OnPlayerEnter(player);
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: player {} entered map {} instance {} difficulty {} scenario {}",
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: player {} entered map {} instance {} difficulty {} scenario {} (t={} ms)",
                 player->GetName(), instance->GetId(), instance->GetInstanceId(), uint32(instance->GetDifficultyID()),
-                instance->ToInstanceMap()->GetInstanceScenario() ? "yes" : "NO");
+                instance->ToInstanceMap()->GetInstanceScenario() ? "yes" : "NO", GameTime::GetGameTimeMS());
 
             if (_umbric.IsEmpty())
             {
@@ -162,7 +169,7 @@ public:
                 if (Creature* alleria = SummonNpc(NPC_ALLERIA, player->GetPositionX() + 2.0f * std::cos(side), player->GetPositionY() + 2.0f * std::sin(side), player->GetOrientation()))
                     _alleria = alleria->GetGUID();
                 _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
-                _events.ScheduleEvent(EVENT_APPROACH_TALK, 4s);
+                _events.ScheduleEvent(EVENT_APPROACH_TALK, 8s);   // item 564: 143640 plays on arrival (video 2: 8 s after entry)
                 _events.ScheduleEvent(EVENT_ASSIST_TICK, 5s);
             }
             else
@@ -246,7 +253,10 @@ public:
         void Convo(uint32 id)
         {
             if (Player* player = AnyPlayer())
+            {
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: conversation {} started for {} at {:.1f},{:.1f},{:.1f} (t={} ms)", id, player->GetName(), player->GetPositionX(), player->GetPositionY(), player->GetPositionZ(), GameTime::GetGameTimeMS());
                 Conversation::CreateConversation(id, player, *player, player->GetGUID(), nullptr, true);
+            }
         }
 
         void SetData(uint32 type, uint32 data) override
@@ -262,6 +272,11 @@ public:
                 _walkIndex = 0;
                 _walking = true;
                 _events.ScheduleEvent(EVENT_WALK_TICK, 1s);
+            }
+            else if (type == DATA_STEP && data == DATA_DURZAAN_DONE)
+            {
+                _durzaanTalkDone = true;
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 conversation ended, portal 1 usable");
             }
             else if (type == DATA_STEP && data == DATA_MEETING_DONE)
             {
@@ -407,6 +422,11 @@ public:
                         if (!_sceneStarted)
                             Convo(CONVO_APPROACH);
                         break;
+                    case EVENT_LANDING_LINE:
+                        if (_landingConvo)
+                            Convo(_landingConvo);
+                        _landingConvo = 0;
+                        break;
                     case EVENT_RESUME:
                         ResumeStep();
                         break;
@@ -528,6 +548,7 @@ public:
             // item 553 fix 10: no Durzaan creature here - his lines play as a talking head (conversation_actors idx 2); 126470 spawns in StartBoss
             for (uint32 i = 0; i < 3; ++i)
                 SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
+            _durzaanTalkDone = false;
             Convo(CONVO_DURZAAN);
             _events.ScheduleEvent(EVENT_OVER_HERE, 36s);   // timeline 9:53 ('Over here!') relative to 9:17
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube gone, portal open, durzaan talking-head conversation)");
@@ -553,7 +574,9 @@ public:
             {
                 Feed(EVT_FORGE, 1);
                 go->DespawnOrUnsummon();
-                if (++_forges == 2)
+                if (++_forges == 1)
+                    Convo(CONVO_STAGE9);   // 'The void will transform you' at 1/3 forges (video 2)
+                if (_forges == 2)
                     Convo(CONVO_FORGE2);
                 if (_forges >= 3)
                 {
@@ -568,6 +591,13 @@ public:
             uint32 const stage = _stage;
             if (stage != STEP_PORTAL_1 && stage != STEP_PORTAL_2 && stage != STEP_PORTAL_3)
                 return;
+            // item 564: retail uses portal 1 only after the stage 3 conversation ended; refuse before any criterion is consumed
+            if (stage == STEP_PORTAL_1 && !_durzaanTalkDone)
+            {
+                ChatHandler(player->GetSession()).SendSysMessage("The portal is not ready - wait for the conversation to finish.");
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: portal 1 use REFUSED for {} (stage 3 conversation still running)", player->GetName());
+                return;
+            }
             Feed(stage == STEP_PORTAL_1 ? EVT_PORTAL_1 : stage == STEP_PORTAL_2 ? EVT_PORTAL_2 : EVT_PORTAL_3, 1);
             if (!CompleteFed(stage))
             {
@@ -580,6 +610,7 @@ public:
                 _stage = STEP_REPEL;
                 _kills = 0;
                 Teleport(player, Portal1Dest, Portal1DestZ, Portal1DestO);
+                LandingLine(CONVO_LANDING1, 1s);
                 // Stage 4 'The Void' (3662): Netherguard waves between the arrival and the goal (Zygor: kill enemies, avoid dark orbs).
                 for (uint32 i = 0; i < REPEL_KILLS; ++i)
                     SummonHostile(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 0.3f);
@@ -590,7 +621,7 @@ public:
                 _kills = 0;
                 _alive = 0;
                 Teleport(player, Portal2Dest);
-                Convo(CONVO_STAGE6);
+                LandingLine(CONVO_STAGE6, 1s);   // 'This void storm is a conduit...' (item 564: after the landing)
                 _events.ScheduleEvent(EVENT_RIFT_WAVE, 2s);
             }
             else
@@ -598,7 +629,7 @@ public:
                 _stage = STEP_FORGES;
                 _forges = 0;
                 Teleport(player, Portal3Dest);
-                Convo(CONVO_STAGE9);
+                LandingLine(CONVO_LANDING3, 9s);   // 'There! Durzaan is using those forges' (video 2: 9 s after the landing)
                 for (Pt const& f : Forges)
                     SpawnPortal(f);
             }
@@ -635,8 +666,9 @@ public:
                         for (uint32 i = 0; i < 3; ++i)
                             SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
                     }
-                    dest = { 1381.51f, 2873.42f };
-                    destZ = 57.80f;
+                    _durzaanTalkDone = true;   // re-entry long after the conversation
+                    dest = EntryPos;
+                    destZ = ENTRY_Z;
                     break;
                 case STEP_REPEL:
                     dest = Portal1Dest; destZ = Portal1DestZ; destO = Portal1DestO;
@@ -721,6 +753,12 @@ public:
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: Durzaan defeated, scenario complete, exit rift open");
         }
 
+        void LandingLine(uint32 convo, Milliseconds delay)
+        {
+            _landingConvo = convo;
+            _events.RescheduleEvent(EVENT_LANDING_LINE, delay);
+        }
+
         void Teleport(Player* player, Pt dest, float destZ = 0.0f, float o = 0.0f)
         {
             float z = destZ != 0.0f ? destZ : GroundZ(dest.x, dest.y) + 0.5f;
@@ -758,6 +796,8 @@ public:
         ObjectGuid _umbric, _alleria, _durzaan, _cube, _mages[2];
         bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _beamsDone = false, _stage3 = false, _finished = false;
         bool _rebuild = false;
+        bool _durzaanTalkDone = false;
+        uint32 _landingConvo = 0;
         uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
 
@@ -768,7 +808,7 @@ public:
 };
 
 // Conversations: speakers are attached by actor index (0 Alleria, 1 Umbric, 2 Durzaan) from the instance.
-template<bool NotifyEnd>
+template<uint32 EndData>
 class conversation_telogrus : public ConversationAI
 {
 public:
@@ -790,18 +830,19 @@ public:
 
     void OnStart() override
     {
-        if (!NotifyEnd)
+        if (!EndData)
             return;
         conversation->m_Events.AddEvent([conversation = conversation]()
         {
             Player* player = ObjectAccessor::GetPlayer(*conversation, conversation->GetPrivateObjectOwner());
             if (player && player->GetInstanceScript())
-                player->GetInstanceScript()->SetData(DATA_STEP, DATA_MEETING_DONE);
+                player->GetInstanceScript()->SetData(DATA_STEP, EndData);
         }, conversation->GetLastLineEndTime(conversation->GetPrivateObjectOwnerLocale()));
     }
 };
-using conversation_telogrus_meeting = conversation_telogrus<true>;
-using conversation_telogrus_plain = conversation_telogrus<false>;
+using conversation_telogrus_meeting = conversation_telogrus<DATA_MEETING_DONE>;
+using conversation_telogrus_durzaan = conversation_telogrus<DATA_DURZAAN_DONE>;
+using conversation_telogrus_plain = conversation_telogrus<0>;
 
 struct npc_telogrus_umbric : public ScriptedAI
 {
@@ -1018,6 +1059,7 @@ void AddSC_instance_telogrus_rift()
     new instance_telogrus_rift();
     new telogrus_commandscript();
     RegisterConversationAI(conversation_telogrus_meeting);
+    RegisterConversationAI(conversation_telogrus_durzaan);
     RegisterConversationAI(conversation_telogrus_plain);
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);

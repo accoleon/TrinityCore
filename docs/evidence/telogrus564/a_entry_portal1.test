@@ -1,0 +1,69 @@
+launch
+enter-world
+click 640 535
+type .gm off
+type /run CameraZoomOut(60)
+type .tele stormwind
+sleep 8
+console 'telogrus enter Andra'
+wait-log 'conversation 905291 started' 1 40
+type .gps
+sleep 1
+shot a1-entry-gps
+console 'telogrus speak Andra'
+console 'telogrus tp Andra 1372 2872 -20000 3.14'
+wait-log 'escort reached path point 0' 1 90
+console 'telogrus tp Andra 1360 2840 -20000 1.57'
+wait-log 'escort reached path point 1' 1 60
+console 'telogrus tp Andra 1334.5 2866 -20000 3.68'
+wait-log 'stage 3 started' 1 60
+console 'telogrus tp Andra 1383 2862 -20000 0'
+sleep 1
+console 'telogrus kill Andra'
+sleep 3
+move 598 305
+click 598 305 right
+click 598 325 right
+click 598 345 right
+wait-log 'portal 1 use REFUSED' 1 20
+shot a2-portal1-refused
+wait-log 'stage 3 conversation ended' 1 120
+click 598 305 right
+click 598 325 right
+click 598 345 right
+wait-log 'conversation 905310 started' 1 30
+type .gps
+sleep 1
+shot a3-portal1-landing-gps
+console 'telogrus kill Andra'
+sleep 3
+console 'telogrus tp Andra 1733.8 3123.8 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+wait-log 'conversation 905295 started' 1 20
+type .gps
+sleep 1
+shot b1-portal2-landing-gps
+console 'telogrus kill Andra'
+sleep 4
+console 'telogrus kill Andra'
+sleep 4
+console 'telogrus kill Andra'
+sleep 4
+console 'telogrus kill Andra'
+sleep 4
+console 'telogrus kill Andra'
+sleep 4
+console 'telogrus kill Andra'
+sleep 4
+sleep 1
+console 'telogrus kill Andra'
+sleep 3
+assert-log 'conversation 905297 started' >= 1
+console 'telogrus tp Andra 1892 3311 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+wait-log 'conversation 905311 started' 1 30
+type .gps
+sleep 1
+shot c1-portal3-landing-gps

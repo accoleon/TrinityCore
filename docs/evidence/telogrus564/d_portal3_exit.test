@@ -1,0 +1,29 @@
+console 'telogrus tp Andra 1892 3311 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+wait-log 'conversation 905311 started' 1 30
+type .gps
+sleep 1
+shot c1-portal3-landing-gps
+console 'telogrus tp Andra 2050 3309 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+sleep 1
+console 'telogrus tp Andra 2143 3320 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+sleep 1
+console 'telogrus tp Andra 2103 3368 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+sleep 3
+sleep 3
+console 'telogrus kill Andra'
+wait-log 'scenario complete, exit rift open' 1 30
+console 'telogrus tp Andra 2105 3330 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+sleep 8
+type .gps
+sleep 1
+shot e1-stormwind-gps
