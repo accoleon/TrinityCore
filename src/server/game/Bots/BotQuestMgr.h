@@ -1130,6 +1130,13 @@ private:
     /// named but the route never carried.
     bool CreditGameObjectDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
 
+    /// The spawn-less MONSTER objective delivered by a *text emote* at a creature
+    /// (roadmap item 506): quest 58877's "Fealty sworn" is a `/kneel` before The
+    /// Lich King. The creature standing at the step's point whose SmartAI credits
+    /// the objective entry on SMART_EVENT_RECEIVE_EMOTE is targeted and the emote
+    /// sent through WorldSession::HandleTextEmoteOpcode, the client's own path.
+    bool CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
+
     /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
     /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -
     /// the step's own coordinate (the block of guide lines the click belongs to
