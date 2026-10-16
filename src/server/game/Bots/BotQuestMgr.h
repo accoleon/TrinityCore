@@ -486,6 +486,9 @@ private:
         // reason last logged, so a step that retries every tick explains itself
         // once instead of flooding; DiagEnteredStep tracks the cursor log.
         uint32 DiagStepIndex = UINT32_MAX;
+        /// Item 508: the (route, step) whose |only/|future were last evaluated (once per entry).
+        BotGuideRoute const* CondCheckedRoute = nullptr;
+        uint32 CondCheckedStep = UINT32_MAX;
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
 

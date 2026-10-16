@@ -27,6 +27,7 @@ EndScriptData */
 #include "AreaTriggerDataStore.h"
 #include "BotDungeonMgr.h"
 #include "BotGuideMgr.h"
+#include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -490,8 +491,15 @@ public:
             { "hazat", HandleBotsSimHazAtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
+        static ChatCommandTable botsGuideCommandTable =
+        {
+            { "cond",     HandleBotsGuideCondCommand,      rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            { "condstats", HandleBotsGuideCondStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
+            { "guide", botsGuideCommandTable },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
@@ -651,6 +659,54 @@ public:
     }
 
     // Item 487: questing bots that are not making progress (`.bots stuck [all]`).
+    // .bots guide cond <stepId> [botName]   (item 508)
+    // Each role's rows of one compiled guide step evaluated against a bot (the named one, else the
+    // selected player): kind/args, value (true/false/unknown) and the role result.
+    static bool HandleBotsGuideCondCommand(ChatHandler* handler, uint32 stepId, Optional<std::string_view> botName)
+    {
+        Player* bot = botName ? ObjectAccessor::FindConnectedPlayerByName(std::string(*botName)) : handler->getSelectedPlayer();
+        if (!bot)
+        {
+            handler->SendSysMessage("No such bot online (name one, or select it).");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        BotGuideStep const* step = sBotGuideMgr->FindStepById(stepId, bot);
+        if (!step)
+        {
+            handler->PSendSysMessage("No guide step %u.", stepId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("Step %u (quest %u, %zu condition rows) for bot '%s':", stepId, step->QuestId,
+            step->Conditions.size(), bot->GetName().c_str());
+        struct RoleInfo { BotGuideStepCondition::Role Role; char const* Name; bool Unknown; };
+        for (RoleInfo const& ri : { RoleInfo{ BotGuideStepCondition::Role::Only, "only", true },
+            RoleInfo{ BotGuideStepCondition::Role::Future, "future", true },
+            RoleInfo{ BotGuideStepCondition::Role::Complete, "complete (not evaluated by the controller)", false } })
+        {
+            std::string trace, failing;
+            bool any = false;
+            for (BotGuideStepCondition const& c : step->Conditions)
+                any = any || c.StepRole == ri.Role;
+            if (!any)
+                continue;
+            bool const ok = EvaluateBotGuideRole(bot, *step, ri.Role, ri.Unknown, false, &trace, &failing);
+            handler->PSendSysMessage("%s: %s", ri.Name, ok ? "PASS" : "FAIL");
+            handler->SendSysMessage(trace);
+        }
+        return true;
+    }
+
+    // .bots guide condstats : the per-kind true/false/unknown totals of the |only/|future evaluator
+    static bool HandleBotsGuideCondStatsCommand(ChatHandler* handler)
+    {
+        handler->PSendSysMessage("Guide conditions (kind=true/false/unknown): %s", BotGuideCondCounterSummary().c_str());
+        return true;
+    }
+
     static bool HandleBotsStuckCommand(ChatHandler* handler, Optional<std::string_view> mode)
     {
         bool const all = mode && *mode == "all";

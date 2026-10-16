@@ -22,6 +22,7 @@
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
 #include "BotGuideMgr.h"
+#include "BotGuideCondition.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotMgr.h"
@@ -4302,6 +4303,29 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // Item 508: Zygor's `|only if` / `|future`, once per step entry. A false `only` expression skips
+    // the step like the `|invehicle` leg above; an unknown atom counts as true (the step still runs).
+    // `|future`: the step acts although its quest is not in the log (IsStepSatisfied reads HasFuture).
+    if ((step.HasOnly || step.HasFuture) && (state.CondCheckedRoute != state.Route || state.CondCheckedStep != state.Step))
+    {
+        state.CondCheckedRoute = state.Route;
+        state.CondCheckedStep = state.Step;
+        if (step.HasOnly)
+        {
+            std::string failing;
+            if (!EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, true, nullptr, &failing))
+            {
+                DiagStep(bot, state, "cond only=false skip", failing);
+                BotGuideCondMaybeLogCounters();
+                Advance(bot, state);
+                return;
+            }
+        }
+        if (step.HasFuture && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE && !bot->IsQuestRewarded(step.QuestId))
+            DiagStep(bot, state, "cond future: quest not in log, acting anyway");
+        BotGuideCondMaybeLogCounters();
+    }
+
     // Price the step's travel target (estimation only, patch 0043): the same
     // place the step-entry diagnostic above reports the guide point from. It also
     // runs the travel executor, which may start a hearthstone cast - a spell with
@@ -4460,7 +4484,8 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
 {
     QuestStatus const status = bot->GetQuestStatus(questId);
     bool const rewarded = status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(questId);
-    bool const finished = rewarded || status == QUEST_STATUS_NONE || status == QUEST_STATUS_COMPLETE;
+    // Item 508: a `|future` step is performed before the quest is in the log, so NONE is not "done".
+    bool const finished = rewarded || (status == QUEST_STATUS_NONE && !step.HasFuture) || status == QUEST_STATUS_COMPLETE;
 
     switch (step.Action)
     {

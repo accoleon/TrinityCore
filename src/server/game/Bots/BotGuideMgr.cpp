@@ -16,6 +16,7 @@
  */
 
 #include "BotGuideMgr.h"
+#include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include <algorithm>
 #include <mutex>
@@ -688,7 +689,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
 
-        // The typed |only / |complete / |future atoms of these steps; stored, not evaluated.
+        // The typed |only / |complete / |future atoms of these steps (|only and |future are evaluated, item 508).
         {
             CharacterDatabasePreparedStatement* condStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS);
             condStmt->setString(0, route.Source);
@@ -712,13 +713,17 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                         : role == "future" ? BotGuideStepCondition::Role::Future : BotGuideStepCondition::Role::Only;
                     cond.Alt = cf[2].GetUInt32();
                     cond.Kind = cf[3].GetString();
+                    cond.KindId = ParseBotGuideCondKind(cond.Kind);
                     if (!cf[4].IsNull()) { cond.HasArg1 = true; cond.Arg1 = cf[4].GetInt32(); }
                     if (!cf[5].IsNull()) { cond.HasArg2 = true; cond.Arg2 = cf[5].GetInt32(); }
                     if (!cf[6].IsNull()) { cond.HasArg3 = true; cond.Arg3 = cf[6].GetInt32(); }
                     cond.Op = cf[7].IsNull() ? std::string() : cf[7].GetString();
                     cond.Negate = cf[8].GetUInt8() != 0;
                     cond.Raw = cf[9].IsNull() ? std::string() : cf[9].GetString();
-                    route.Steps[itr->second].Conditions.push_back(std::move(cond));
+                    BotGuideStep& condStep = route.Steps[itr->second];
+                    if (cond.StepRole == BotGuideStepCondition::Role::Future) condStep.HasFuture = true;
+                    if (cond.StepRole == BotGuideStepCondition::Role::Only) condStep.HasOnly = true;
+                    condStep.Conditions.push_back(std::move(cond));
                 } while (condResult->NextRow());
             }
         }
@@ -898,6 +903,29 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
 BotGuideRoute const* BotGuideMgr::GetRouteByKey(std::string const& key, uint8 faction)
 {
     return LoadRoute("zygor", key, faction);
+}
+
+BotGuideStep const* BotGuideMgr::FindStepById(uint32 stepId, Player* bot)
+{
+    auto scan = [&]() -> BotGuideStep const*
+    {
+        std::lock_guard<std::recursive_mutex> lock(_cacheMutex);
+        for (BotGuideRoute const& route : _routes)
+            for (BotGuideStep const& step : route.Steps)
+                if (step.StepId == stepId)
+                    return &step;
+        return nullptr;
+    };
+
+    if (BotGuideStep const* found = scan())
+        return found;
+
+    if (QueryResult r = CharacterDatabase.PQuery("SELECT source, guide FROM bot_guide_step WHERE id = {}", stepId))
+    {
+        Field* f = r->Fetch();
+        LoadRoute(f[0].GetString(), f[1].GetString(), FactionOf(bot));
+    }
+    return scan();
 }
 
 uint8 BotGuideMgr::FactionOf(Player const* bot)
