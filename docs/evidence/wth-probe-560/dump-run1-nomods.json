@@ -1,0 +1,219 @@
+{
+  "wthSecureProbe": null,
+  "wthAddonControl": {
+    "actionEvents": [
+      {
+        "addon": "WowTestHarness",
+        "event": "ADDON_ACTION_FORBIDDEN",
+        "func": "UNKNOWN()"
+      },
+      {
+        "addon": "WowTestHarness",
+        "event": "ADDON_ACTION_FORBIDDEN",
+        "func": "UNKNOWN()"
+      },
+      {
+        "addon": "WowTestHarness",
+        "event": "ADDON_ACTION_FORBIDDEN",
+        "func": "UNKNOWN()"
+      },
+      {
+        "addon": "WowTestHarness",
+        "event": "ADDON_ACTION_FORBIDDEN",
+        "func": "UNKNOWN()"
+      }
+    ],
+    "loaded": true,
+    "runs": [
+      {
+        "combat": false,
+        "issecure": false,
+        "protectedCallErr": "",
+        "protectedCallOk": true,
+        "secret": [
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealth(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitHealthMax(player)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitPower(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealth(target)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealthMax(target)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitPower(target)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitCastingInfo(target)",
+            "isSecret": false,
+            "ok": true,
+            "type": "nil"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitGetTotalAbsorbs(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "GetUnitSpeed(player)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          }
+        ],
+        "tag": "PLAYER_ENTERING_WORLD",
+        "targetIsPlayer": "false"
+      },
+      {
+        "combat": false,
+        "issecure": false,
+        "protectedCallErr": "",
+        "protectedCallOk": true,
+        "secret": [
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealth(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitHealthMax(player)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitPower(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealth(target)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitHealthMax(target)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitPower(target)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "UnitCastingInfo(target)",
+            "isSecret": false,
+            "ok": true,
+            "type": "nil"
+          },
+          {
+            "addErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:32: attempt to perform arithmetic on upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "addOk": false,
+            "call": "UnitGetTotalAbsorbs(player)",
+            "cmpErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:34: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "cmpOk": false,
+            "eqErr": "Interface/AddOns/WowTestHarness/Modules/Probe.lua:36: attempt to compare upvalue 'v' (a secret number value, while execution tainted by 'WowTestHarness')",
+            "eqOk": false,
+            "isSecret": true,
+            "ok": true,
+            "type": "number"
+          },
+          {
+            "call": "GetUnitSpeed(player)",
+            "isSecret": false,
+            "ok": true,
+            "type": "number"
+          }
+        ],
+        "tag": "timer6s",
+        "targetIsPlayer": "false"
+      }
+    ],
+    "secureAtLoad": false
+  }
+}
