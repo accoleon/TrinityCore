@@ -24,7 +24,7 @@ namespace BotWth
     void HandleReply(WorldSession* session, std::string_view text);
 
     // A client sent a WTHQ message itself: forged, dropped.
-    void HandleForgedRequest(WorldSession* session, std::string_view text);
+    void HandleForgedRequest(WorldSession* session, std::string_view prefix, std::string_view text);
 }
 
 #endif

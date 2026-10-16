@@ -166,8 +166,8 @@ void HandleReply(WorldSession* session, std::string_view text)
     TC_LOG_DEBUG("server.wth", "WTH reply req={} reassembled from {} chunks", *id, chunks);
 }
 
-void HandleForgedRequest(WorldSession* session, std::string_view text)
+void HandleForgedRequest(WorldSession* session, std::string_view prefix, std::string_view text)
 {
-    TC_LOG_WARN("server.wth", "WTH dropped client-originated WTHQ addon message from account {}: '{}'", session->GetAccountId(), Printable(text));
+    TC_LOG_WARN("server.wth", "WTH dropped client-originated {} addon message from account {}: '{}'", prefix, session->GetAccountId(), Printable(text));
 }
 }

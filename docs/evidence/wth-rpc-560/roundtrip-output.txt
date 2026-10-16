@@ -1,20 +1,18 @@
-PASS case 1: req=17 INFO WTH reply req=17 player=Andra ok=1 json={"build":"70391","pong":true,"time":71701.208,"version":"12.1.5"}
-PASS case 2: req=18 INFO WTH reply req=18 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
-PASS case 3: req=19 INFO WTH reply req=19 player=Andra ok=1 json=[{"isComplete":false,"objectives":[{"finished":false,"numFulfilled":0,"numRequired":12,"text":"0/12  "}],"questID":80004,"title":"Crab Grab"},{"isComplete":false,"objectives":[{"finished":false,"numFulfilled":0,"numRequired":1,"text":"0/1   slain"}],"questID":80000
-PASS case 4: req=20 INFO WTH reply req=20 player=Andra ok=1 json={"available":true,"members":[{"argc":1,"count":0,"fn":"GetLFGProposalMember","formatted":"()","index":1,"named":{"accepted":null,"class":null,"isLeader":null,"level":null,"name":null,"responded":null,"role":null},"ok":true,"returns":[]},{"argc":1,"count":0,"fn":"Ge
-PASS case 5: req=21 INFO WTH reply req=21 player=Andra ok=1 json={"results":[2]}
-PASS case 6: req=22 (1000-byte string, 1061 char line) reassembled
+PASS case 1: req=4 INFO WTH reply req=4 player=Andra ok=1 json={"build":"70391","pong":true,"time":72119.75,"version":"12.1.5"}
+PASS case 2: req=5 INFO WTH reply req=5 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
+PASS case 3: req=6 INFO WTH reply req=6 player=Andra ok=1 json=[{"isComplete":false,"objectives":[{"finished":false,"numFulfilled":0,"numRequired":12,"text":"0/12  "}],"questID":80004,"title":"Crab Grab"},{"isComplete":false,"objectives":[{"finished"
+PASS case 4: req=7 INFO WTH reply req=7 player=Andra ok=1 json={"available":true,"members":[{"argc":1,"count":0,"fn":"GetLFGProposalMember","formatted":"()","index":1,"named":{"accepted":null,"class":null,"isLeader":null,"level":null,"name":null,"res
+PASS case 5: req=8 INFO WTH reply req=8 player=Andra ok=1 json={"results":[2]}
+PASS case 6: req=9 (1000-byte string, 1060 char line) reassembled
 PASS case 6b: questlog reply json bytes=641
 PASS case 7: dropped-WTHQ warning logged, no reply req=999
 PASS case 8: unissued-id warning logged, no reply req=4242
-PASS case 9a: req=26 INFO WTH reply req=26 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
-PASS case 9b: req=27 INFO WTH reply req=27 player=Andra ok=1 json={"exists":false}
-PASS case 9c: req=28 INFO WTH reply req=28 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
-PASS case 9d: req=29 INFO WTH reply req=29 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
-PASS case 10a: eval: req=30 INFO WTH reply req=30 player=Andra ok=1 json={"results":[false]}
-PASS case 10b: seval (MEASURED false: loadstring taints): req=31 INFO WTH reply req=31 player=Andra ok=1 json={"results":[false],"secure":false}
-PASS case 11a: eval: req=32 INFO WTH reply req=32 player=Andra ok=0 json={"err":"[string \"wth-eval\"]:1: attempt to perform arithmetic on a secret number value (execution tainted by '*** ForceTaint_Strong ***')"}
-PASS case 11b: seval (MEASURED fails like eval): req=33 INFO WTH reply req=33 player=Andra ok=0 json={"err":"[string \"wth-seval\"]:1: attempt to perform arithmetic on a secret number value (execution tainted by '*** ForceTaint_Strong ***')","secure":false}
+PASS case 9a: req=13 INFO WTH reply req=13 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+PASS case 9b: req=14 INFO WTH reply req=14 player=Andra ok=1 json={"exists":false}
+PASS case 9c: req=15 INFO WTH reply req=15 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+PASS case 9d: req=16 INFO WTH reply req=16 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
+PASS case 10: eval: req=17 INFO WTH reply req=17 player=Andra ok=1 json={"results":[false]}
+PASS case 11: eval: req=18 INFO WTH reply req=18 player=Andra ok=0 json={"err":"[string \"wth-eval\"]:1: attempt to perform arithmetic on a secret number value (execution tainted by '*** ForceTaint_Strong ***')"}
 PASS case 12: dropped-WTHS warning logged, no reply req=998
-PASS case 13a: wth: secure carrier not loaded - launch --mods Interface | wth: secure carrier not loaded - launch --mods Interface
-PASS case 13b: carrier block not loaded: req=35 INFO WTH reply req=35 player=Andra ok=1 json={"results":[false]}
+PASS case 13a: wth: secure carrier not loaded - launch --mods Interface
+PASS case 13b: carrier block not loaded: req=20 INFO WTH reply req=20 player=Andra ok=1 json={"results":[false]}

@@ -525,7 +525,7 @@ void WorldSession::HandleChatAddonMessage(ChatMsg type, std::string prefix, std:
     }
     if (prefix == BotWth::REQUEST_PREFIX || prefix == BotWth::SECURE_PREFIX)
     {
-        BotWth::HandleForgedRequest(this, text);
+        BotWth::HandleForgedRequest(this, prefix, text);
         return;
     }
 
