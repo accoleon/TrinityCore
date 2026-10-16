@@ -8816,6 +8816,22 @@ bool Unit::IsVisible() const
     return (m_serverSideVisibility.GetValue(SERVERSIDE_VISIBILITY_GM) > SEC_PLAYER) ? false : true;
 }
 
+thread_local bool Unit::s_hideNextSummon = false;
+
+bool Unit::IsNeverVisibleFor(WorldObject const* seer, bool allowServersideObjects) const
+{
+    return _hiddenUntilSeated || WorldObject::IsNeverVisibleFor(seer, allowServersideObjects);
+}
+
+void Unit::SetHiddenUntilSeated(bool hidden)
+{
+    if (_hiddenUntilSeated == hidden)
+        return;
+    _hiddenUntilSeated = hidden;
+    if (IsInWorld())
+        UpdateObjectVisibility();
+}
+
 void Unit::SetVisible(bool x)
 {
     if (!x)

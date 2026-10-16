@@ -407,7 +407,10 @@ void Vehicle::InstallAccessory(uint32 entry, int8 seatId, bool minion, uint8 typ
     TC_LOG_DEBUG("entities.vehicle", "Vehicle ({}, Entry {}): installing accessory (Entry: {}) on seat: {}",
         _me->GetGUID().ToString(), GetCreatureEntry(), entry, (int32)seatId);
 
+    // item 551: a player-base accessory is hidden until its join executes (see VehicleJoinEvent::Execute)
+    Unit::s_hideNextSummon = _me->IsPlayer();
     TempSummon* accessory = _me->SummonCreature(entry, *_me, TempSummonType(type), Milliseconds(summonTime));
+    Unit::s_hideNextSummon = false;
     ASSERT(accessory);
 
     if (minion)
@@ -430,6 +433,7 @@ void Vehicle::InstallAccessory(uint32 entry, int8 seatId, bool minion, uint8 typ
     {
         TC_LOG_DEBUG("entities.vehicle", "Vehicle ({}, Entry {}): accessory {} failed to board seat {}, unsummoning it",
             _me->GetGUID().ToString(), GetCreatureEntry(), accessory->GetGUID().ToString(), (int32)seatId);
+        accessory->SetHiddenUntilSeated(false);
         accessory->DespawnOrUnsummon();
     }
 }
@@ -917,14 +921,26 @@ bool VehicleJoinEvent::Execute(uint64, uint32)
     Passenger->SetControlled(true, UNIT_STATE_ROOT);         // SMSG_FORCE_ROOT - In some cases we send SMSG_SPLINE_MOVE_ROOT here (for creatures)
     // also adds MOVEMENTFLAG_ROOT
 
-    std::function<void(Movement::MoveSplineInit&)> initializer = [=](Movement::MoveSplineInit& init)
+    if (Passenger->IsHiddenUntilSeated())
     {
-        init.DisableTransportPathTransformations();
-        init.MoveTo(x, y, z, false, true);
-        init.SetFacing(o);
-        init.SetTransportEnter();
-    };
-    Passenger->GetMotionMaster()->LaunchMoveSpline(std::move(initializer), EVENT_VEHICLE_BOARD, MOTION_PRIORITY_HIGHEST);
+        // item 551: snap to the seat with no TransportEnter spline, then reveal: the first create block each
+        // client receives carries the transport guid + seat, so the passenger is drawn seated with no jump.
+        Target->RelocatePassengers();
+        TC_LOG_DEBUG("entities.vehicle", "VSEAT551 {} seated on seat {} without a board spline, revealing",
+            Passenger->GetGUID().ToString(), (int32)Seat->first);
+        Passenger->SetHiddenUntilSeated(false);
+    }
+    else
+    {
+        std::function<void(Movement::MoveSplineInit&)> initializer = [=](Movement::MoveSplineInit& init)
+        {
+            init.DisableTransportPathTransformations();
+            init.MoveTo(x, y, z, false, true);
+            init.SetFacing(o);
+            init.SetTransportEnter();
+        };
+        Passenger->GetMotionMaster()->LaunchMoveSpline(std::move(initializer), EVENT_VEHICLE_BOARD, MOTION_PRIORITY_HIGHEST);
+    }
 
     for (auto const& [guid, threatRef] : Passenger->GetThreatManager().GetThreatenedByMeList())
         threatRef->GetOwner()->GetThreatManager().AddThreat(Target->GetBase(), 0.0f, nullptr, true, true);
