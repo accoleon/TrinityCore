@@ -32,6 +32,7 @@ EndScriptData */
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotPoolMgr.h"
+#include "BotQuestMgr.h"
 #include "BotGearMgr.h"
 #include "BotRbac.h"
 #include "BotRotationMgr.h"
@@ -496,6 +497,7 @@ public:
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
+            { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "coverage", HandleBotsCoverageCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
@@ -645,6 +647,23 @@ public:
         else
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' already exists (guid {}) on game account {}.",
                 name, result.Guid.ToString(), result.GameAccountName));
+        return true;
+    }
+
+    // Item 487: questing bots that are not making progress (`.bots stuck [all]`).
+    static bool HandleBotsStuckCommand(ChatHandler* handler, Optional<std::string_view> mode)
+    {
+        bool const all = mode && *mode == "all";
+        uint32 levelLimit = 0, stepLimit = 0;
+        std::vector<BotQuestMgr::StuckInfo> infos = sBotQuestMgr->GetStuckInfos(levelLimit, stepLimit);
+        std::erase_if(infos, [all](BotQuestMgr::StuckInfo const& i) { return !all && !i.LevelStalled && !i.StepStalled; });
+        std::ranges::sort(infos, [](BotQuestMgr::StuckInfo const& a, BotQuestMgr::StuckInfo const& b) { return a.LevelMinutes > b.LevelMinutes; });
+        handler->PSendSysMessage("Stuck bots (level>%u min step>%u min): %u %s",
+            levelLimit, stepLimit, uint32(infos.size()), all ? "eligible" : "flagged");
+        for (BotQuestMgr::StuckInfo const& i : infos)
+            handler->PSendSysMessage("%s%s level %u, %u min at level, guide %s step %u, step dwell %u min",
+                (i.LevelStalled || i.StepStalled) ? "[stuck] " : "", i.Name.c_str(), uint32(i.Level),
+                i.LevelMinutes, i.GuideKey.c_str(), i.Step, i.DwellMinutes);
         return true;
     }
 
