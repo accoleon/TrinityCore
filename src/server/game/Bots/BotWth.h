@@ -14,10 +14,11 @@ class WorldSession;
 namespace BotWth
 {
     constexpr char const* REQUEST_PREFIX = "WTHQ";
+    constexpr char const* SECURE_PREFIX = "WTHS";
     constexpr char const* REPLY_PREFIX = "WTHR";
 
     // Sends the request; returns the id, or 0 and fills `error`.
-    uint32 SendRequest(Player* target, std::string_view verb, std::string_view payload, std::string& error);
+    uint32 SendRequest(Player* target, std::string_view verb, std::string_view payload, std::string& error, char const* prefix = REQUEST_PREFIX);
 
     // Called from WorldSession::HandleChatAddonMessage. `text` is `<id>\t<seq>/<total>\t<chunk>`.
     void HandleReply(WorldSession* session, std::string_view text);
