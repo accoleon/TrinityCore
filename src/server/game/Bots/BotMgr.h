@@ -89,6 +89,8 @@ struct BotRouteCursor
     /// bot that logs back in does not re-attempt - and re-record - the chain its own
     /// route gave up on before the logoff (roadmap item 98).
     std::string GiveUps;
+    /// Item 487: played seconds when the cursor entered this step (step-dwell clock).
+    uint32 StepPlayedS = 0;
     bool Valid = false;
 };
 
@@ -359,7 +361,7 @@ public:
     /// see BotRouteCursor::GiveUps) so a relog resumes the same abandonments.
     /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-        std::string const& giveUps);
+        std::string const& giveUps, uint32 stepPlayedS = 0);
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.

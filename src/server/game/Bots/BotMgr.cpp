@@ -1485,6 +1485,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     uint8 const rawGoal = fields[2].GetUInt8();
     cursor.Goal = rawGoal <= uint8(BotGoal::Archaeology) ? BotGoal(rawGoal) : BotGoal::None;
     cursor.GiveUps = fields[3].IsNull() ? std::string() : fields[3].GetString();
+    cursor.StepPlayedS = fields[4].GetUInt32();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botRoutes[guid] = std::move(cursor);
@@ -1501,7 +1502,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    std::string const& giveUps)
+    std::string const& giveUps, uint32 stepPlayedS)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1511,6 +1512,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         goal = itr->second;
 
     BotRouteCursor& cursor = _botRoutes[guid];
+    // Item 487: an unknown dwell (0) keeps the stored one while the cursor has not moved.
+    if (!stepPlayedS && cursor.GuideKey == guideKey && cursor.Step == step)
+        stepPlayedS = cursor.StepPlayedS;
+    cursor.StepPlayedS = stepPlayedS;
     cursor.GuideKey = guideKey;
     cursor.Step = step;
     cursor.Goal = goal;
@@ -1529,6 +1534,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     stmt->setUInt32(2, step);
     stmt->setUInt8(3, uint8(goal));
     stmt->setString(4, giveUps);
+    stmt->setUInt32(5, stepPlayedS);
     CharacterDatabase.Execute(stmt);
 }
 

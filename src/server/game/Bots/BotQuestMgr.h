@@ -592,6 +592,19 @@ private:
         // ROUTE_CURSOR_SAVE_MS so the route pre-filter's bulk advances (up to
         // MAX_STEP_SKIP steps in one tick) do not turn into a write per step.
         bool CursorDirty = false;
+
+        // --- Item 487: stuck detection ---------------------------------------
+        // Everything is in *played seconds* (Player::GetTotalPlayedTime), so a
+        // logged-out bot does not age. Set by TrackProgress from the bot's own tick.
+        bool ProgressSeeded = false;
+        uint8 TrackLevel = 0;
+        uint32 LevelPlayedS = 0;      // played time when TrackLevel was reached
+        std::string TrackKey;         // guide key / step the dwell clock belongs to
+        uint32 TrackStep = UINT32_MAX;
+        uint32 StepPlayedS = 0;       // played time when the cursor entered TrackStep
+        bool LevelWarned = false;
+        bool StepWarned = false;
+        uint32 NextTrackMs = 0;
         uint32 LastCursorSaveMs = 0;
 
         // The last tick this bot's quest log was swept of the slots the current route can never
@@ -1348,6 +1361,26 @@ private:
     static void StampRouteEntry(Player* bot, State& state);
     static void TouchRouteHist(Player* bot, State& state, uint32 now);
     static void WriteRouteExit(ObjectGuid guid, State& state, char const* reason, std::string const& successorKey);
+public:
+    /// Item 487: a snapshot of one questing bot's progress clocks, published by the
+    /// bot's own tick (never read from State on the console thread).
+    struct StuckInfo
+    {
+        std::string Name;
+        uint8 Level = 0;
+        uint32 LevelMinutes = 0;
+        uint32 DwellMinutes = 0;
+        std::string GuideKey;
+        uint32 Step = 0;
+        bool LevelStalled = false;
+        bool StepStalled = false;
+    };
+    std::vector<StuckInfo> GetStuckInfos(uint32& levelLimitMin, uint32& stepLimitMin) const;
+private:
+    void TrackProgress(Player* bot, State& state, uint32 now);
+    void ForgetProgress(ObjectGuid guid);
+    std::map<ObjectGuid, std::pair<uint32, StuckInfo>> _stuckSnap;   // last-publish ms, info
+    mutable std::mutex _stuckMutex;
 public:
     /// The bot's goal left Questing: close the open route row ('goal_change').
     void OnGoalChange(ObjectGuid guid);

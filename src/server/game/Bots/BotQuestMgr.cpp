@@ -3973,7 +3973,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     EnsureStarted(bot, state, now);
 
     if (state.Finished || !state.Route)
+    {
+        ForgetProgress(bot->GetGUID());     // item 487: a parked bot is not "stuck"
         return;
+    }
+
+    TrackProgress(bot, state, now);
 
     // Item 485: the open route-history row (re-opened after a goal change / first tick).
     if (!state.Hist.Open)
@@ -4448,6 +4453,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     if (itr != _states.end())
         WriteRouteExit(guid, itr->second, "logout", "");
     _states.erase(guid);
+    ForgetProgress(guid);
 }
 
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
@@ -4628,6 +4634,115 @@ std::string BotQuestMgr::GetFrontier(Player* bot) const
     return Trinity::StringFormat("{}@{}/{}", name, (*stp).Step, uint32(route->Steps.size()));
 }
 
+void BotQuestMgr::ForgetProgress(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_stuckMutex);
+    _stuckSnap.erase(guid);
+}
+
+void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
+{
+    // Item 487. Cheap throttle: the clocks are minutes long.
+    if (state.NextTrackMs && int32(now - state.NextTrackMs) < 0)
+        return;
+    state.NextTrackMs = now + 5000;
+
+    uint8 const level = uint8(bot->GetLevel());
+    uint32 const played = bot->GetTotalPlayedTime();
+    if (level >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+    {
+        ForgetProgress(bot->GetGUID());
+        return;
+    }
+
+    if (!state.ProgressSeeded || level != state.TrackLevel)
+    {
+        bool const seed = !state.ProgressSeeded;
+        state.ProgressSeeded = true;
+        state.TrackLevel = level;
+        state.LevelWarned = false;
+        state.LevelPlayedS = played;
+        if (seed)
+        {
+            // A restart keeps the stored row; only a missing one is seeded with "now".
+            CharacterDatabasePreparedStatement* sel = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_LEVEL_HISTORY);
+            sel->setUInt64(0, bot->GetGUID().GetCounter());
+            sel->setUInt8(1, level);
+            if (PreparedQueryResult res = CharacterDatabase.Query(sel))
+                state.LevelPlayedS = std::min(played, (*res)[0].GetUInt32());
+        }
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(
+            seed ? CHAR_INS_BOT_LEVEL_SEED : CHAR_REP_BOT_LEVEL_HISTORY);
+        stmt->setUInt64(0, bot->GetGUID().GetCounter());
+        stmt->setUInt8(1, level);
+        stmt->setUInt32(2, played);
+        stmt->setString(3, bot->GetName());
+        CharacterDatabase.Execute(stmt);
+    }
+
+    std::string const& key = state.Route->Key;
+    if (state.TrackKey != key || state.TrackStep != state.Step)
+    {
+        bool const first = state.TrackStep == UINT32_MAX;
+        state.TrackKey = key;
+        state.TrackStep = state.Step;
+        state.StepWarned = false;
+        state.StepPlayedS = played;
+        if (first)
+        {
+            BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
+            if (cursor && cursor->GuideKey == key && cursor->Step == state.Step && cursor->StepPlayedS && cursor->StepPlayedS <= played)
+                state.StepPlayedS = cursor->StepPlayedS;
+        }
+        state.CursorDirty = true;
+    }
+
+    uint32 const levelLimit = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60)));
+    uint32 const stepLimit = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.StepDwellMinutes", 20)));
+    uint32 const levelMin = (played - std::min(played, state.LevelPlayedS)) / 60;
+    uint32 const dwellMin = (played - std::min(played, state.StepPlayedS)) / 60;
+    bool const levelStalled = levelLimit && levelMin > levelLimit;
+    bool const stepStalled = stepLimit && dwellMin > stepLimit;
+
+    if (levelStalled && !state.LevelWarned)
+    {
+        state.LevelWarned = true;
+        TC_LOG_WARN("bots", "Bot '{}' [stuck] level {} for {} min played (guide {} step {}, step dwell {} min)",
+            bot->GetName(), uint32(level), levelMin, key, state.Step, dwellMin);
+    }
+    if (stepStalled && !state.StepWarned)
+    {
+        state.StepWarned = true;
+        TC_LOG_WARN("bots", "Bot '{}' [stuck] step {} of {} for {} min played (level {})",
+            bot->GetName(), state.Step, key, dwellMin, uint32(level));
+    }
+
+    StuckInfo info;
+    info.Name = bot->GetName();
+    info.Level = level;
+    info.LevelMinutes = levelMin;
+    info.DwellMinutes = dwellMin;
+    info.GuideKey = key;
+    info.Step = state.Step;
+    info.LevelStalled = levelStalled;
+    info.StepStalled = stepStalled;
+    std::lock_guard<std::mutex> lock(_stuckMutex);
+    _stuckSnap[bot->GetGUID()] = { now, std::move(info) };
+}
+
+std::vector<BotQuestMgr::StuckInfo> BotQuestMgr::GetStuckInfos(uint32& levelLimitMin, uint32& stepLimitMin) const
+{
+    levelLimitMin = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.LevelStallMinutes", 60)));
+    stepLimitMin = uint32(std::max<int32>(0, sConfigMgr->GetIntDefault("Bot.Problems.StepDwellMinutes", 20)));
+    std::vector<StuckInfo> out;
+    uint32 const now = getMSTime();
+    std::lock_guard<std::mutex> lock(_stuckMutex);
+    for (auto const& [guid, entry] : _stuckSnap)
+        if (now - entry.first < 60000)      // a bot that stopped ticking (offline / non-Questing / parked) drops out
+            out.push_back(entry.second);
+    return out;
+}
+
 void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
 {
     if (!bot || !state.Route || state.Route->Key.empty())
@@ -4637,7 +4752,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // both are the bot's memory of a pass, and both die with the session otherwise
     // (roadmap item 98 - a relog re-attempted and re-recorded the same chain).
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
-        EncodeGivenUpQuests(state));
+        EncodeGivenUpQuests(state), state.StepPlayedS);
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
