@@ -54,23 +54,21 @@ rpc ".wth do $CHAR cleartarget" && chk 'ok==1 and j["secure"] is True and j["exi
 rpc ".wth get $CHAR target" && chk 'ok==1 and j["exists"] is False' && pass 9b "req=$REQ $REPLY" || fail 9b "req=${REQ:-?} $REPLY"
 rpc ".wth do $CHAR target $CHAR" && chk "ok==1 and j['secure'] is True and j['exists'] and j['isSelf']" && pass 9c "req=$REQ $REPLY" || fail 9c "req=${REQ:-?} $REPLY"
 rpc ".wth get $CHAR target" && chk "ok==1 and j['name']=='$CHAR'" && pass 9d "req=$REQ $REPLY" || fail 9d "req=${REQ:-?} $REPLY"
-# 10 issecure: seval is a negative finding - dynamic code (loadstring) taints, so seval reports false like eval
-rpc ".wth eval $CHAR return issecure()" && chk 'ok==1 and j["results"]==[False]' && pass 10a "eval: req=$REQ $REPLY" || fail 10a "req=${REQ:-?} $REPLY"
-rpc ".wth seval $CHAR return issecure()" && chk 'ok==1 and j["results"]==[False] and j["secure"] is False' && pass 10b "seval (MEASURED false: loadstring taints): req=$REQ $REPLY" || fail 10b "req=${REQ:-?} $REPLY"
-# 11 secret arithmetic: fails in both (seval cannot be secure); the number is available from the fixed `get target`
-rpc ".wth eval $CHAR return UnitHealth('player')+0" && chk 'ok==0 and "secret" in j["err"]' && pass 11a "eval: req=$REQ $REPLY" || fail 11a "req=${REQ:-?} $REPLY"
-rpc ".wth seval $CHAR return UnitHealth('player')+0" && chk 'ok==0 and "secret" in j["err"]' && pass 11b "seval (MEASURED fails like eval): req=$REQ $REPLY" || fail 11b "req=${REQ:-?} $REPLY"
+# 10 do replies carry secure=true (9a/9c above); eval is tainted
+rpc ".wth eval $CHAR return issecure()" && chk 'ok==1 and j["results"]==[False]' && pass 10 "eval: req=$REQ $REPLY" || fail 10 "req=${REQ:-?} $REPLY"
+# 11 secret arithmetic in eval fails
+rpc ".wth eval $CHAR return UnitHealth('player')+0" && chk 'ok==0 and "secret" in j["err"]' && pass 11 "eval: req=$REQ $REPLY" || fail 11 "req=${REQ:-?} $REPLY"
 # 12 client-originated WTHS
 rpc ".wth eval $CHAR C_ChatInfo.SendAddonMessage('WTHS','998'..string.char(9)..'cleartarget'..string.char(9),'WHISPER',UnitName('player'))" >/dev/null
 sleep 3
-$O wait --grep 'WTH dropped client-originated WTHQ.*998' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
+$O wait --grep 'WTH dropped client-originated WTHS.*998' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
 N=$($O logs --grep 'WTH reply req=998 ' --match tail --lines 5 2>&1 | grep -ac 'WTH reply req=998 ')
 [ "$W" = 1 ] && [ "${N:-0}" = 0 ] && pass 12 "dropped-WTHS warning logged, no reply req=998" || fail 12 "warn=$W replies998=${N:-?}"
 # 13 (run with RELAUNCH=1): relaunch WITHOUT --mods; seval/do must refuse
 if [ "${RELAUNCH:-0}" = 1 ]; then
   ./client.sh $S launch >/dev/null 2>&1; ./client.sh $S enter-world >/dev/null 2>&1
-  out=$($O console ".wth seval $CHAR return 1" 2>&1); out2=$($O console ".wth do $CHAR cleartarget" 2>&1)
-  echo "$out | $out2" | grep -q 'secure carrier not loaded' && pass 13a "$out | $out2" || fail 13a "$out | $out2"
+  out=$($O console ".wth do $CHAR cleartarget" 2>&1)
+  echo "$out" | grep -q 'secure carrier not loaded' && pass 13a "$out" || fail 13a "$out"
   rpc ".wth eval $CHAR return WTH_SECURE ~= nil" && chk 'ok==1 and j["results"]==[False]' && pass 13b "carrier block not loaded: req=$REQ $REPLY" || fail 13b "req=${REQ:-?} $REPLY"
 fi
 exit $FAIL

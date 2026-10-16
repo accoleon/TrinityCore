@@ -42,3 +42,11 @@ Results (roundtrip-output.txt, `RELAUNCH=1 bash roundtrip.sh`, cases 1-13 all PA
 - Client logs (Logs/, Errors/ in the slice client tree): no Lua errors or Flags.lua mentions.
 - Open: each `do` reply (sent from a C_Timer.After callback, 0.2 s after the action) arrives twice at the server though the Lua send ran once (diag: one handle, one send, one step);
   the second is dropped by the `_issued` check with `WARN WTH dropped reply req=<n> ... not issued`. seval replies (sent in the handler) are not duplicated. Cause unknown.
+
+## Final cleanup (user decision: "Remove seval")
+`.wth seval` is removed (server verb, WTHS dispatch, the carrier's loadstring path); the carrier never calls loadstring. The reason is the measurement above:
+every dynamic-code route (loadstring, RunScript, securecallfunction of a chunk) taints, so seval could never be secure. Kept: `.wth get|eval|do`.
+The forged-request WARN now names the dropped prefix (`WTHQ` or `WTHS`). roundtrip.sh cases: 10 = `eval return issecure()` -> [false] (do replies carry secure=true, 9a/9c);
+11 = eval secret arithmetic -> ok=0 with the secret error; 13 = without --mods `.wth do` refuses with "secure carrier not loaded". All PASS (roundtrip-output.txt).
+Duplicate `do` reply: tried sending the reply synchronously in the handler instead of the 0.2 s timer - the duplicate PERSISTED (req=1,2: INFO reply then WARN "not issued"), so
+the timer was kept (it lets the target change settle before the state is read). The copy is dropped by the server `_issued` check; cause left unknown.

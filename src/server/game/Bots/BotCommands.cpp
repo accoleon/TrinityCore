@@ -528,7 +528,6 @@ public:
             { "get",  HandleWthGetCommand,  rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
             { "eval", HandleWthEvalCommand, rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
             { "do",    HandleWthDoCommand,    rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
-            { "seval", HandleWthSevalCommand, rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -590,12 +589,6 @@ public:
             return false;
         }
         return WthSend(handler, name, action, std::string_view(args), BotWth::SECURE_PREFIX);
-    }
-
-    // .wth seval <player> <lua>  (raw Lua run in the secure carrier)
-    static bool HandleWthSevalCommand(ChatHandler* handler, std::string_view name, Tail lua)
-    {
-        return WthSend(handler, name, "seval", std::string_view(lua), BotWth::SECURE_PREFIX);
     }
 
     static bool HandleBotsLoginCommand(ChatHandler* handler, std::string_view botName)

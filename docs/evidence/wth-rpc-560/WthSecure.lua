@@ -2,13 +2,13 @@
 -- runs untainted under `launch --mods Interface`. Self-contained: every API is captured as a local at
 -- file load and no addon-writable global is read.
 -- MEASURED: this code is untainted (issecure() true, TargetUnit works), but ANY dynamic code (loadstring,
--- RunScript, securecallfunction of a loaded chunk) taints execution, so `seval` runs tainted: its
--- reply carries "secure":false and secret arithmetic fails exactly as in `eval`. Only fixed verbs are secure. `.wth do|seval` -> WTHS request, answer on WTHR.
+-- RunScript, securecallfunction of a loaded chunk) taints execution, so there is no secure eval and this
+-- block never calls loadstring. Only fixed verbs are secure.
 local TargetUnit, ClearTarget, UnitExists, UnitName, UnitIsUnit = TargetUnit, ClearTarget, UnitExists, UnitName, UnitIsUnit
 local SendAddonMessage = C_ChatInfo.SendAddonMessage
 local RegisterPrefix = C_ChatInfo.RegisterAddonMessagePrefix
 local C_Timer_After, CreateFrame, issecure, issecretvalue = C_Timer.After, CreateFrame, issecure, issecretvalue
-local loadstring, pcall, type, pairs, tostring, tonumber = loadstring, pcall, type, pairs, tostring, tonumber
+local type, pairs, tostring = type, pairs, tostring
 local strmatch, strsub, strgsub, strformat, tconcat, tsort = string.match, string.sub, string.gsub, string.format, table.concat, table.sort
 local floor, ceil, max, huge = math.floor, math.ceil, math.max, math.huge
 local Enum_Result = Enum and Enum.SendAddonMessageResult
@@ -89,16 +89,7 @@ local function state(extra)
 end
 
 local function handle(id, verb, payload)
-	if verb == "seval" then
-		local fn, err = loadstring(payload, "wth-seval")
-		if not fn then sendChunks(id, false, enc({ err = tostring(err), secure = issecure() }, 0)); return end
-		local packed = { pcall(fn) }
-		local ok = packed[1] and true or false
-		if not ok then sendChunks(id, false, enc({ err = tostring(packed[2]), secure = issecure() }, 0)); return end
-		local results = {}
-		for i = 2, #packed do results[#results + 1] = packed[i] end
-		sendChunks(id, true, enc({ results = results, secure = issecure() }, 0))
-	elseif verb == "target" then
+	if verb == "target" then
 		TargetUnit(payload)
 		C_Timer_After(0.2, function() sendChunks(id, true, enc(state({ action = "target", arg = payload }), 0)) end)
 	elseif verb == "cleartarget" then
