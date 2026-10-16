@@ -100,6 +100,13 @@ void BaseEntity::BuildCreateUpdateBlockForPlayer(UpdateData* data, Player* targe
     uint8 objectType = m_objectTypeId;
     CreateObjectBits flags = m_updateFlag;
 
+    if (m_objectTypeId == TYPEID_UNIT)
+        if (Unit const* unit = static_cast<Unit const*>(this))
+            if (unit->HasUnitTypeMask(UNIT_MASK_ACCESSORY))
+                TC_LOG_DEBUG("entities.vehicle", "VSEAT551 create block of accessory {} for {}: transportGuid={} seat={} hidden={}",
+                    GetGUID().ToString(), target->GetGUID().ToString(), unit->m_movementInfo.transport.guid.ToString(),
+                    (int32)unit->m_movementInfo.transport.seat, unit->IsHiddenUntilSeated());
+
     if (target == this)                                      // building packet for yourself
     {
         flags.ThisIsYou = true;

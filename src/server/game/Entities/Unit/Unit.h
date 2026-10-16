@@ -1609,6 +1609,16 @@ class TC_GAME_API Unit : public WorldObject
         bool IsVisible() const;
         void SetVisible(bool x);
 
+        // Item 551: a vehicle-mount accessory is hidden from every client (GMs included) until it is seated,
+        // so the first create block already carries the transport info and no seat-enter animation plays.
+        bool IsHiddenUntilSeated() const { return _hiddenUntilSeated; }
+        void SetHiddenUntilSeated(bool hidden);
+        static thread_local bool s_hideNextSummon; // consumed by Map::SummonCreature before the summon enters the map
+        bool IsNeverVisibleFor(WorldObject const* seer, bool allowServersideObjects) const override;
+    private:
+        bool _hiddenUntilSeated = false;
+    public:
+
         // common function for visibility checks for player/creatures with detection code
         virtual void OnPhaseChange();
         void UpdateObjectVisibility(bool forced = true) override;

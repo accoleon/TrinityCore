@@ -1264,6 +1264,13 @@ TempSummon* Map::SummonCreature(uint32 entry, Position const& pos, SummonPropert
             break;
     }
 
+    if (Unit::s_hideNextSummon)
+    {
+        // item 551: set before the summon can enter the map, so no client ever gets an unseated create block
+        Unit::s_hideNextSummon = false;
+        summon->SetHiddenUntilSeated(true);
+    }
+
     if (!summon->Create(GenerateLowGuid<HighGuid::Creature>(), this, phase, entry, pos, nullptr, vehId, true))
     {
         delete summon;
