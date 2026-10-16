@@ -926,7 +926,7 @@ bool VehicleJoinEvent::Execute(uint64, uint32)
         // item 551: snap to the seat with no TransportEnter spline, then reveal: the first create block each
         // client receives carries the transport guid + seat, so the passenger is drawn seated with no jump.
         Target->RelocatePassengers();
-        TC_LOG_DEBUG("entities.vehicle", "VSEAT551 {} seated on seat {} without a board spline, revealing",
+        TC_LOG_DEBUG("entities.vehicle", "Passenger {} seated on seat {} without a board spline, revealing",
             Passenger->GetGUID().ToString(), (int32)Seat->first);
         Passenger->SetHiddenUntilSeated(false);
     }
