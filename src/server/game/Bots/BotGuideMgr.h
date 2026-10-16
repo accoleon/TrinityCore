@@ -82,8 +82,21 @@ enum class BotGuideLocSource : uint8
     Unresolved
 };
 
+/// The `bot_guide_step_condition.kind` vocabulary (tools/guide-compiler/README.md), parsed once at
+/// load. An unrecognized string is Unknown (evaluates "unknown", like Unparsed).
+enum class BotGuideCondKind : uint8
+{
+    Unknown = 0, Unparsed, Never, Future,
+    QuestCompleted, QuestActive, QuestReady,
+    Currency, CurrencyMax, Item, ObjectiveRemaining, Renown,
+    Faction, Race, Class, Spec, Gender, Level, Skill, ReputationRank, ReputationValue,
+    AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement, WorldPhase,
+    Count_
+};
+
 /// One typed atom of a step's |only / |complete / |future expression
-/// (`bot_guide_step_condition`). Loaded and counted; the evaluator is item 508.
+/// (`bot_guide_step_condition`). Item 508 evaluates the `only` and `future` roles
+/// (BotGuideCondition.h); `complete` stays loaded only (item 586).
 struct BotGuideStepCondition
 {
     enum class Role : uint8 { Only, Complete, Future };
@@ -91,6 +104,7 @@ struct BotGuideStepCondition
     Role StepRole = Role::Only;
     uint32 Alt = 0;
     std::string Kind;
+    BotGuideCondKind KindId = BotGuideCondKind::Unknown;
     bool HasArg1 = false, HasArg2 = false, HasArg3 = false;
     int32 Arg1 = 0, Arg2 = 0, Arg3 = 0;
     std::string Op;
@@ -107,6 +121,8 @@ struct BotGuideStep
     uint32 AreaId = 0;
     BotGuideLocSource LocSource = BotGuideLocSource::None;
     bool Sticky = false;                                // Zygor |sticky (loaded only)
+    bool HasFuture = false;                             // a `future` condition row: the quest need not be in the log
+    bool HasOnly = false;                               // at least one `only` row
     std::vector<BotGuideStepCondition> Conditions;
     uint32 Order = 0;                                   // guide step_order (the "step" group)
     BotGuideAction Action = BotGuideAction::None;
@@ -526,6 +542,10 @@ public:
     std::vector<BotInstanceRoutePoint> const* GetInstanceRoute(uint32 instanceMap) const;
 
     bool IsLoaded() const { return _loaded; }
+    /// The loaded step with this `bot_guide_step.id`; when no loaded route has it, the route is
+    /// loaded for the bot's faction first (the `.bots guide cond` GM command, item 508).
+    BotGuideStep const* FindStepById(uint32 stepId, Player* bot);
+
     uint32 GetRouteCount() const { return uint32(_routes.size()); }
 
 private:
