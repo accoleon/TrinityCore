@@ -1,15 +1,2 @@
-# startcheck startdk506 --race 27 --class 6 --expect-map 1 --near 1557,-4216 --quest 58903 --within 300
-# binary 9dc9cd05f3, duration 298 s: same as Alliance - 58877 fixed, stalls at Darion (58903)
-
-FAIL 27/6 bot Scchghvdaeb after 295s: map 2297 (426.6, -2123.8, 864.9) online
-  reason: at map 2297 (426.6, -2123.8), online
-  | (log read failed rc 1)
-
-## Bots.log excerpt (bot Scchghvdaeb)
-INFO Bot 'Scchghvdaeb' accepted quest 58877 (quest level 10, bot level 10)
-INFO Bot 'Scchghvdaeb' credited spawn-less objective of quest 58877 with text emote 59 at 'The Lich King' (entry 163016)
-INFO Bot 'Scchghvdaeb' turned in quest 58877 (quest level 10, bot level 10, 700 xp)
-INFO Bot 'Scchghvdaeb' accepted quest 58903 (quest level 10, bot level 10)
-INFO Bot 'Scchghvdaeb' step 8 (use) refused before engaging: target 'Highlord Darion Mograine' (entry 161709) is level 50 for this bot at level 10 (Bot.Questing.MaxTargetLevelDelta = 3); giving quest 58903 up for this route (the ledger row is 'step_target_too_high'); moving past its steps
-INFO Bot 'Scchghvdaeb' has no guide route reachable from map 2297 (level 10); parking
-exit 1
+PASS 27/6 bot Scchgyttjuy after 36s: map 1 (1557.1, -4216.4, 54.1) online
+exit 0
