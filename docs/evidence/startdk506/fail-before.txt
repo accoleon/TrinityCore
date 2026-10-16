@@ -1,0 +1,17 @@
+# startcheck startdk506 --race 29 --class 6 --expect-map 0 --near -8196,745 --quest 58902 --within 300
+# bots 290a94df7e (before the fix), Bot.Questing.Debug=1; duration 296 s
+
+FAIL 29/6 bot Sccjgdqkrhm after 292s: map 2297 (426.4, -2123.8, 864.9) online
+  reason: at map 2297 (426.4, -2123.8), online
+  | (log read failed rc 1)
+
+## Bots.log excerpt (bot Sccjgdqkrhm, the startcheck bot of this run)
+INFO Bot 'Sccjgdqkrhm' accepted quest 58877 (quest level 10, bot level 10)
+INFO Bot 'Sccjgdqkrhm' step 2 (objective) quest 58877: no gossip NPC with a priced option within 60 yd of the objective point for quest 58877
+INFO Bot 'Sccjgdqkrhm' step 2 (objective) quest 58877: no scripted gameobject within 60 yd of the objective point for quest 58877 (its MONSTER objective has no spawn, so the interaction the guide names is missing from this data)
+INFO Bot 'Sccjgdqkrhm' step 2 (objective) quest 58877: objective hint reached, nothing left to credit
+INFO Bot 'Sccjgdqkrhm' step 4 (turnin) quest 58877: objectives still pending (objective total 0)
+INFO Bot 'Sccjgdqkrhm' giving up on quest 58877 after 3 rewind(s) with no objective progress (objective total 0): the ledger row is 'objective_no_credit'; moving past its steps
+INFO Bot 'Sccjgdqkrhm' step 5 (accept) quest 58902: cannot take the quest: prerequisite quest 58877 not rewarded (it is incomplete); dependent previous quests 58877 (incomplete): the core wants at least one of them rewarded
+INFO Bot 'Sccjgdqkrhm' has no guide route reachable from map 2297 (level 10); parking
+exit 1

@@ -29,6 +29,7 @@
 #include "BotPerf.h"
 #include "BotTravelMgr.h"
 #include "CellImpl.h"
+#include "ChatPackets.h"
 #include "ConditionMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -59,6 +60,7 @@
 #include "QuestPackets.h"
 #include "ReputationMgr.h"
 #include "SharedDefines.h"
+#include "SmartScriptMgr.h"
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
@@ -2906,6 +2908,50 @@ namespace
         }
 
         return nearest;
+    }
+
+    /// The text emote (`EmotesText` id) whose `SMART_EVENT_RECEIVE_EMOTE` row on
+    /// \a creature's SmartAI ends in `SMART_ACTION_CALL_KILLEDMONSTER` for one of
+    /// \a entries - directly, or through the event's `link` chain - or 0. This is
+    /// how a spawn-less MONSTER objective that a player delivers with `/kneel`
+    /// (quest 58877 "Death's Power Grows": kneel before The Lich King, credit
+    /// 162798) is written in the data, and the only path a socket-less bot has
+    /// to it: a bot sends no CMSG_SEND_TEXT_EMOTE on its own.
+    uint32 FindEmoteCreditFor(Creature* creature, std::vector<uint32> const& entries)
+    {
+        if (!creature || creature->GetAIName() != "SmartAI")
+            return 0;
+
+        SmartAIEventList events = sSmartScriptMgr->GetScript(int32(creature->GetEntry()), SMART_SCRIPT_TYPE_CREATURE);
+        auto credits = [&](SmartScriptHolder const& holder)
+        {
+            return holder.action.type == SMART_ACTION_CALL_KILLEDMONSTER
+                && std::find(entries.begin(), entries.end(), holder.action.killedMonster.creature) != entries.end();
+        };
+
+        for (SmartScriptHolder const& holder : events)
+        {
+            if (holder.event.type != SMART_EVENT_RECEIVE_EMOTE || !holder.event.emote.emote)
+                continue;
+
+            if (credits(holder))
+                return holder.event.emote.emote;
+
+            // Follow the link chain (bounded: a malformed loop must not hang the tick).
+            uint32 link = holder.link;
+            for (uint32 hop = 0; link && hop < 8; ++hop)
+            {
+                auto next = std::find_if(events.begin(), events.end(),
+                    [link](SmartScriptHolder const& e) { return e.event_id == link; });
+                if (next == events.end())
+                    break;
+                if (credits(*next))
+                    return holder.event.emote.emote;
+                link = next->link;
+            }
+        }
+
+        return 0;
     }
 
     /// The first ITEM objective of \a questId that the bot has not collected
@@ -8720,6 +8766,85 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     return true;
 }
 
+bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || state.ObjectiveCreditStalled || !step.HasCoordinate())
+        return false;
+
+    std::vector<uint32> const entries = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    if (entries.empty())
+        return false;
+
+    // The step's own walk gets the bot to the point first (as for the object path).
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        return false;
+
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithEntryInGrid(creatures, 0, BOT_OBJECTIVE_OBJECT_RANGE);
+
+    Creature* target = nullptr;
+    uint32 textEmote = 0;
+    float nearestDistance = 0.0f;
+    for (Creature* creature : creatures)
+    {
+        if (!creature->IsAlive() || !creature->InSamePhase(bot))
+            continue;
+        uint32 const emote = FindEmoteCreditFor(creature, entries);
+        if (!emote)
+            continue;
+        float const distance = creature->GetDistance(x, y, z);
+        if (distance > BOT_OBJECTIVE_OBJECT_RANGE)
+            continue;
+        if (!target || distance < nearestDistance)
+        {
+            target = creature;
+            textEmote = emote;
+            nearestDistance = distance;
+        }
+    }
+
+    if (!target)
+    {
+        DiagStep(bot, state, "no creature within " + std::to_string(uint32(BOT_OBJECTIVE_OBJECT_RANGE))
+            + " yd of the objective point credits quest " + std::to_string(step.QuestId) + " on a text emote");
+        return false;
+    }
+
+    if (!bot->IsWithinDistInMap(target, INTERACTION_DISTANCE))
+    {
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+
+    // The client's own path: target the creature, send the text emote. The
+    // handler plays the animation, broadcasts it, updates DoEmote criteria and
+    // calls the creature's AI ReceiveEmote, which is where the SmartAI credits.
+    bot->SetSelection(target->GetGUID());
+    bot->SetFacingToObject(target);
+    WorldPackets::Chat::CTextEmote packet{ WorldPacket(CMSG_SEND_TEXT_EMOTE) };
+    packet.Target = target->GetGUID();
+    packet.EmoteID = int32(textEmote);
+    packet.SoundIndex = -1;
+    bot->GetSession()->HandleTextEmoteOpcode(packet);
+
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
+    {
+        state.ObjectiveCreditStalled = true;
+        TC_LOG_INFO("bots", "Bot '{}' sent text emote {} to '{}' (entry {}) for quest {} but nothing was credited; giving up for this step",
+            bot->GetName(), textEmote, target->GetName(), target->GetEntry(), step.QuestId);
+        return false;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' credited spawn-less objective of quest {} with text emote {} at '{}' (entry {})",
+        bot->GetName(), step.QuestId, textEmote, target->GetName(), target->GetEntry());
+    return true;
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
@@ -9557,6 +9682,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // coordinate - which is the cage's own spot. Using the scripted gameobject
     // standing there is what a client's click does.
     if (CreditGameObjectDeliveredObjective(bot, state, step))
+        return;
+
+    // ... or by a text emote at a creature: quest 58877's "Fealty sworn" is a
+    // `/kneel` before The Lich King (the allied death knight starter, item 506).
+    if (CreditEmoteDeliveredObjective(bot, state, step))
         return;
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
