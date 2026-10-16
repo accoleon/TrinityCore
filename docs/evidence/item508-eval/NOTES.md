@@ -57,3 +57,45 @@ etc. were never visited by these bots, so those kinds are untested live (code re
   does not stall on its own action while the quest is NONE.
 - Also not observed: a skip on faction/race/class/level (the sample was all-Alliance quest_* gates).
 - `observe logs --match count` reads Server.log; use `grep -c` on Bots.log (or `observe wait --log Bots.log`).
+
+## Run 2 (future + non-quest only observed)
+
+Bots driven: Draven (guid 37, human warrior L5), cursor written offline in `character_bot_route` (guide_key copied from `bot_guide_step.guide` via UPDATE...JOIN, since the key holds literal double backslashes), then `.bots login Draven` + `.bots teleport Draven quest <id>`.
+- Future: guide Darkshore (5-70), step 0 (id 24885, quest 13898); `.bots teleport Draven quest 13898`.
+- Race gate: guide Azuremyst Isle (1-70), cursor step 13 (route index = rank of (step_order,id) in the guide; id 24308 has rank 13), `.bots teleport Draven quest 9463`. Draven is human, the steps are `race 11`.
+- Notes: Bevin (dwarf DK) dropped the Human Starter cursor (no guide for race 3 class 6 / map 609); no Troll bot exists in the roster, so the class gate was not hit - the race gate stands for the non-quest case. Step 5 of Azuremyst (kill 17102) has no spawn and stalls a bot: jump the cursor past it.
+
+Counts on new lines (Bots.log lines after 2275):
+```
+cond future: quest not in log, acting anyway = 4
+cond only=false skip (class|race N) = 2
+```
+
+```
+INFO Bot 'Draven' step 13 (talk) quest 0: cond only=false skip (alt 0: race 11)
+INFO Bot 'Draven' step 14 (accept) quest 9463: cond only=false skip (alt 0: race 11)
+INFO Bot 'Draven' step 1 (objective) quest 13898: cond future: quest not in log, acting anyway
+INFO Bot 'Draven' step 20 (objective) quest 9506: cond future: quest not in log, acting anyway
+INFO Bot 'Draven' step 8 (objective) quest 13522: cond future: quest not in log, acting anyway
+--- after the first future step (step 1 quest 13898):
+INFO Bot 'Draven' step 1 (objective) quest 13898: cond future: quest not in log, acting anyway
+DEBUGBot 'Draven' step 1 travel estimate to (7168, -141) map 1: walk 49 s (approx: great-circle distance, no mmaps path), mount n/a (needs level 10, Apprentice Riding), hearth n/a (homebind on map 0), taxi n/a (the bot is already at the node nearest 
+INFO Bot 'Draven' step 1 (objective) quest 13898: objective step's quest is not active (none)
+INFO Bot 'Draven' step 2/531 (talk) quest 0 npc 32973: guide point (7446, -330) is 13 yd away
+DEBUGBot 'Draven' step 2 travel estimate to (7446, -330) map 1: walk 9 s, mount n/a (needs level 10, Apprentice Riding), hearth n/a (homebind on map 0), taxi n/a (the bot is already at the node nearest the destination (node 26)), portal n/a (no porta
+INFO Bot 'Draven' step 2 (talk) quest 0: recorded interaction NPC 32973 for the next objective step
+```
+
+```
+Step 24885 (quest 13898, 2 condition rows) for bot 'Draven':
+future: PASS
+  alt 0: future = true
+complete (not evaluated by the controller): FAIL
+  alt 0: world_phase 62,67 = unknown
+--- .bots guide cond 24308 Draven:
+Step 24308 (quest 0, 1 condition rows): only: FAIL / alt 0: race 11 = false
+--- .bots guide condstats:
+Guide conditions (kind=true/false/unknown): only[72]: quest_completed=1/8/0 quest_active=1/8/0 faction=49/1/0 race=0/2/0 area_sub=0/1/0 indoors=0/1/0  
+```
+
+Caveat: after `cond future` the bot logged "objective step's quest is not active (none)" and advanced (no stall, no loop); the quest accept that follows is step 10 (accept 13522). The class gate (Troll Starter) was not observed - no Troll bot in the roster (`.bots create` has no usage text); the race gate (race 11) is the non-quest evidence.
