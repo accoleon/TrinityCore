@@ -283,10 +283,10 @@ public:
                 {
                     mage->SetFacingToObject(box);
                     SpellCastResult const res = mage->CastSpell(box, SPELL_VOID_BEAM, false);   // not triggered: a triggered channel shows no beam on the client
-                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: mage {} cast {} on box -> result {} channeling {}", mage->GetGUID().ToString(), uint32(SPELL_VOID_BEAM), uint32(res),
+                    TC_LOG_DEBUG("scripts.telogrus", "instance_telogrus_rift: mage {} cast {} on box -> result {} channeling {}", mage->GetGUID().ToString(), uint32(SPELL_VOID_BEAM), uint32(res),
                         mage->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? 1 : 0);
                 }
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: cube beams started (spell {})", uint32(SPELL_VOID_BEAM));
+            TC_LOG_DEBUG("scripts.telogrus", "instance_telogrus_rift: cube beams started (spell {})", uint32(SPELL_VOID_BEAM));
         }
 
         void HostileDied(uint32 entry)
@@ -442,7 +442,7 @@ public:
             {
                 Pt t = WalkPath[_walkIndex];
                 if (Creature* al = instance->GetCreature(_alleria))
-                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: escort leg {} umbric {:.1f},{:.1f} alleria {:.1f},{:.1f} apart {:.2f} yd", _walkIndex,
+                    TC_LOG_DEBUG("scripts.telogrus", "instance_telogrus_rift: escort leg {} umbric {:.1f},{:.1f} alleria {:.1f},{:.1f} apart {:.2f} yd", _walkIndex,
                         umbric->GetPositionX(), umbric->GetPositionY(), al->GetPositionX(), al->GetPositionY(), umbric->GetExactDist2d(al));
                 if (umbric->GetExactDist2d(t.x, t.y) > 2.5f)
                     return;
@@ -613,7 +613,7 @@ public:
         {
             float z = destZ != 0.0f ? destZ : GroundZ(dest.x, dest.y) + 0.5f;
             player->NearTeleportTo(dest.x, dest.y, z, o);
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: teleport {} to {:.2f},{:.2f},{:.4f} o {:.6f} (stage {})", player->GetName(), dest.x, dest.y, z, o, _stage);
+            TC_LOG_DEBUG("scripts.telogrus", "instance_telogrus_rift: teleport {} to {:.2f},{:.2f},{:.4f} o {:.6f} (stage {})", player->GetName(), dest.x, dest.y, z, o, _stage);
             uint32 i = 0;
             for (ObjectGuid g : { _umbric, _alleria, _durzaan })
                 if (Creature* c = instance->GetCreature(g))
@@ -754,7 +754,7 @@ class spell_telogrus_teleport : public SpellScript
 {
     void LogStart()
     {
-        TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: cast start at {} ms, cast time {} ms", uint32(GameTime::GetGameTimeMS()), GetSpell()->GetCastTime());
+        TC_LOG_DEBUG("scripts.telogrus", "spell_telogrus_teleport: cast start at {} ms, cast time {} ms", uint32(GameTime::GetGameTimeMS()), GetSpell()->GetCastTime());
     }
 
     void HandleDummy(SpellEffIndex /*effIndex*/)
@@ -769,7 +769,7 @@ class spell_telogrus_teleport : public SpellScript
             TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: no script/rift for {}", player->GetName());
             return;
         }
-        TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: cast finished at {} ms for {}, using rift {}", uint32(GameTime::GetGameTimeMS()), player->GetName(), rift->GetGUID().ToString());
+        TC_LOG_DEBUG("scripts.telogrus", "spell_telogrus_teleport: cast finished at {} ms for {}, using rift {}", uint32(GameTime::GetGameTimeMS()), player->GetName(), rift->GetGUID().ToString());
         script->UseObject(player, rift);
     }
 
