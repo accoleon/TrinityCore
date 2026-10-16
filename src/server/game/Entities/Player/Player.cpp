@@ -1288,7 +1288,11 @@ bool Player::TeleportTo(TeleportLocation const& teleportLocation, TeleportToOpti
     if (duel && GetMapId() != teleportLocation.Location.GetMapId() && GetMap()->GetGameObject(m_playerData->DuelArbiter))
         DuelComplete(DUEL_FLED);
 
-    if (GetMapId() == teleportLocation.Location.GetMapId() && (!teleportLocation.InstanceId || GetInstanceId() == teleportLocation.InstanceId))
+    // A player that is not in the world (removed from its old map by a far teleport whose
+    // HandleMoveWorldportAck then falls back to TeleportTo(m_homebind)) is in no grid but still
+    // carries the old map id: the near path would relocate it inside a map it is not on, and the
+    // teleport ack's Map::PlayerRelocation asserts IsInGrid() in RemoveFromGrid. It takes the far path.
+    if (IsInWorld() && GetMapId() == teleportLocation.Location.GetMapId() && (!teleportLocation.InstanceId || GetInstanceId() == teleportLocation.InstanceId))
     {
         SetTeleportState(TeleportState::Initiated);
         //if teleport spell is cast in Unit::Update() func
