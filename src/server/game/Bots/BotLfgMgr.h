@@ -568,6 +568,8 @@ private:
     /// attempt loop cannot draft-and-refuse the same bots forever and the shortfall
     /// line names the gate that caused it (roadmap item 198).
     void QueueParty();
+    /// One configured dungeon's share of `QueueParty` (item 573).
+    void QueuePartyFor(uint32 dungeonId, uint32 now);
     /// The slow sweep of the human side (`BOT_LFG_HUMAN_SWEEP_INTERVAL_MS`).
     void UpdateHumanQueues();
     /// Drop the fills whose wait is over and `LeaveLfg` the bots they left in the
