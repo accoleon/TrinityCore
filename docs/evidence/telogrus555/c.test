@@ -1,0 +1,21 @@
+console 'telogrus tp Andra 1733.8 3123.8 -20000 0'
+sleep 3
+type .gm on
+sleep 1
+move 598 305
+sleep 1
+click 598 305 right
+click 598 325 right
+click 598 345 right
+wait-log 'use REFUSED' 1 20
+sleep 1
+shot c1-gm-on-refused
+type .gm off
+sleep 1
+move 598 305
+click 598 305 right
+click 598 325 right
+click 598 345 right
+wait-log 'COMPLETED BY CRITERIA \(current step now 5\)' 1 20
+sleep 3
+shot c2-gm-off-works

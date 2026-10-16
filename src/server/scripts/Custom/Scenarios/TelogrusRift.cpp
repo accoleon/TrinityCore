@@ -108,6 +108,7 @@ enum Data
     EVENT_RIFT_WAVE,
     EVENT_CUBE_BEAM,
     EVENT_CUBE_DONE,
+    EVENT_RESUME,
 };
 
 struct Pt { float x, y; };
@@ -164,6 +165,29 @@ public:
                 _events.ScheduleEvent(EVENT_APPROACH_TALK, 4s);
                 _events.ScheduleEvent(EVENT_ASSIST_TICK, 5s);
             }
+            else
+            {
+                Creature* u = instance->GetCreature(_umbric);
+                InstanceScenario* sc = GetScenario();
+                ScenarioStepEntry const* st = sc ? sc->GetStep() : nullptr;
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: RE-ENTRY same script state (instance {}), umbric {} alleria {} scenario step {} script stage {}",
+                    instance->GetInstanceId(), u ? "present" : "GONE", instance->GetCreature(_alleria) ? "present" : "GONE", st ? int32(st->OrderIndex) : -1, _stage);
+                // item 555 bug 8: the player always lands at the entry point; Umbric/Alleria and the step's NPCs stay where the scenario left them
+                if (_stage >= STEP_REPEL || _finished || (!u && _stage >= STEP_PORTAL_1))
+                {
+                    _rebuild = !u;
+                    if (!u)
+                    {
+                    // Umbric/Alleria are summons: rebuild them beside the player, then the step content once the player is in the map
+                    float const side = player->GetOrientation() + float(M_PI) / 2.0f;
+                    if (Creature* umbric = SummonNpc(NPC_UMBRIC, player->GetPositionX() + 3.0f, player->GetPositionY() + 2.0f, 0.0f))
+                        _umbric = umbric->GetGUID();
+                    if (Creature* alleria = SummonNpc(NPC_ALLERIA, player->GetPositionX() + 2.0f * std::cos(side), player->GetPositionY() + 2.0f * std::sin(side), player->GetOrientation()))
+                        _alleria = alleria->GetGUID();
+                    }
+                    _events.ScheduleEvent(EVENT_RESUME, 1500ms);
+                }
+            }
         }
 
         Creature* SummonNpc(uint32 entry, float x, float y, float o)
@@ -190,19 +214,20 @@ public:
 
         // Criteria-driven step: the real server path (CriteriaHandler -> Scenario::CompletedCriteriaTree) should already have advanced the step after Feed();
         // if it did not, that is logged as an error (the run-4/5 force-complete fallback was removed in run 7).
-        void CompleteFed(uint32 stepIndex)
+        bool CompleteFed(uint32 stepIndex)
         {
             InstanceScenario* scenario = GetScenario();
             if (!scenario)
-                return;
+                return false;
             ScenarioStepEntry const* step = scenario->GetStep();
             if (!step || step->OrderIndex != stepIndex)
             {
                 TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: step {} COMPLETED BY CRITERIA (current step now {})", stepIndex, step ? int32(step->OrderIndex) : -1);
-                return;
+                return true;
             }
             // no force-complete: CriteriaHandler::IsCompletedCriteria now handles the game-event criteria (item 529 run 7), so a miss is a data/feed bug worth seeing
             TC_LOG_ERROR("scripts.telogrus", "instance_telogrus_rift: step {} NOT completed by criteria (feed incomplete?)", stepIndex);
+            return false;
         }
 
         // Progress objectives are fed through the type-92 (AnyoneTriggerGameEventScenario) criteria; the scenario completes the step itself.
@@ -299,9 +324,8 @@ public:
                     if (entry == NPC_TRANSMOGRIFIER || entry == NPC_ADEPT || entry == NPC_PHASEBLADE)
                     {
                         Feed(EVT_REPEL, 5);
-                        if (++_kills >= REPEL_KILLS)
+                        if (++_kills >= REPEL_KILLS && CompleteFed(STEP_REPEL))
                         {
-                            CompleteFed(STEP_REPEL);
                             _stage = STEP_PORTAL_2;
                             SpawnPortal(Portal2Pos);
                             Convo(CONVO_STAGE5);
@@ -314,9 +338,8 @@ public:
                     {
                         Feed(EVT_RIFT, 1);
                         --_alive;
-                        if (++_kills >= RIFT_KILLS)
+                        if (++_kills >= RIFT_KILLS && CompleteFed(STEP_CLOSE_RIFT))
                         {
-                            CompleteFed(STEP_CLOSE_RIFT);
                             _stage = STEP_NHRGHESH;
                             _events.CancelEvent(EVENT_RIFT_WAVE);
                             Convo(CONVO_STAGE7);
@@ -329,7 +352,8 @@ public:
                     if (entry == NPC_NHRGHESH)
                     {
                         Feed(EVT_NHRGHESH, 1);
-                        CompleteFed(STEP_NHRGHESH);
+                        if (!CompleteFed(STEP_NHRGHESH))
+                            break;
                         _stage = STEP_PORTAL_3;
                         SpawnPortal(Portal3Pos);
                         Convo(CONVO_STAGE8);
@@ -382,6 +406,9 @@ public:
                         // 143640 'There, up ahead' - only if the player has not already taken the gossip (the meeting supersedes it)
                         if (!_sceneStarted)
                             Convo(CONVO_APPROACH);
+                        break;
+                    case EVENT_RESUME:
+                        ResumeStep();
                         break;
                     case EVENT_ASSIST_TICK:
                         AlleriaAssist();
@@ -509,32 +536,47 @@ public:
         // The void portal GOs and the forge/exit stand-ins call in here.
         void UseObject(Player* player, Creature* go)
         {
-            if (!_finished && _stage == STEP_FORGES)
-            {
-                go->DespawnOrUnsummon();
-                Feed(EVT_FORGE, 1);
-                if (++_forges == 2)
-                    Convo(CONVO_FORGE2);
-                if (_forges >= 3)
-                {
-                    CompleteFed(STEP_FORGES);
-                    _stage = STEP_DURZAAN;
-                    StartBoss();
-                }
-                return;
-            }
             if (_finished)
             {
                 go->DespawnOrUnsummon();
                 player->TeleportTo(0, StormwindExit.GetPositionX(), StormwindExit.GetPositionY(), StormwindExit.GetPositionZ(), StormwindExit.GetOrientation());
                 return;
             }
-
-            if (_stage == STEP_PORTAL_1)
+            // item 555 bug 14: GM mode drops every scenario criterion (CriteriaHandler), so refuse before anything is consumed
+            if (player->IsGameMaster())
             {
+                ChatHandler(player->GetSession()).SendSysMessage("Step not complete - is GM mode on? (.gm off and try again)");
+                TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: use REFUSED for {} (GM mode), stage {} kept", player->GetName(), _stage);
+                return;
+            }
+            if (_stage == STEP_FORGES)
+            {
+                Feed(EVT_FORGE, 1);
                 go->DespawnOrUnsummon();
-                Feed(EVT_PORTAL_1, 1);
-                CompleteFed(STEP_PORTAL_1);
+                if (++_forges == 2)
+                    Convo(CONVO_FORGE2);
+                if (_forges >= 3)
+                {
+                    if (!CompleteFed(STEP_FORGES))
+                        return;
+                    _stage = STEP_DURZAAN;
+                    StartBoss();
+                }
+                return;
+            }
+
+            uint32 const stage = _stage;
+            if (stage != STEP_PORTAL_1 && stage != STEP_PORTAL_2 && stage != STEP_PORTAL_3)
+                return;
+            Feed(stage == STEP_PORTAL_1 ? EVT_PORTAL_1 : stage == STEP_PORTAL_2 ? EVT_PORTAL_2 : EVT_PORTAL_3, 1);
+            if (!CompleteFed(stage))
+            {
+                ChatHandler(player->GetSession()).SendSysMessage("Step not complete - is GM mode on?");
+                return;
+            }
+            go->DespawnOrUnsummon();
+            if (stage == STEP_PORTAL_1)
+            {
                 _stage = STEP_REPEL;
                 _kills = 0;
                 Teleport(player, Portal1Dest, Portal1DestZ, Portal1DestO);
@@ -542,11 +584,8 @@ public:
                 for (uint32 i = 0; i < REPEL_KILLS; ++i)
                     SummonHostile(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 0.3f);
             }
-            else if (_stage == STEP_PORTAL_2)
+            else if (stage == STEP_PORTAL_2)
             {
-                go->DespawnOrUnsummon();
-                Feed(EVT_PORTAL_2, 1);
-                CompleteFed(STEP_PORTAL_2);
                 _stage = STEP_CLOSE_RIFT;
                 _kills = 0;
                 _alive = 0;
@@ -554,11 +593,8 @@ public:
                 Convo(CONVO_STAGE6);
                 _events.ScheduleEvent(EVENT_RIFT_WAVE, 2s);
             }
-            else if (_stage == STEP_PORTAL_3)
+            else
             {
-                go->DespawnOrUnsummon();
-                Feed(EVT_PORTAL_3, 1);
-                CompleteFed(STEP_PORTAL_3);
                 _stage = STEP_FORGES;
                 _forges = 0;
                 Teleport(player, Portal3Dest);
@@ -566,6 +602,81 @@ public:
                 for (Pt const& f : Forges)
                     SpawnPortal(f);
             }
+        }
+
+        // item 555 bug 8: re-entry after the summons are gone (instance kept, creatures despawned): rebuild the CURRENT step instead of an empty rift.
+        void ResumeStep()
+        {
+            InstanceScenario* scenario = GetScenario();
+            Player* player = AnyPlayer();
+            if (!scenario || !player)
+                return;
+            ScenarioStepEntry const* step = scenario->GetStep();
+            uint32 const idx = step ? step->OrderIndex : (_finished ? STEP_DURZAAN : 0);
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: RESUME scenario step {} (script stage {} kills {} forges {} finished {})", idx, _stage, _kills, _forges, _finished);
+            _stage = idx;
+            bool const rebuild = _rebuild;
+            if (rebuild)
+                _alive = 0;
+            Pt dest = Portal1Dest;
+            float destZ = 0.0f, destO = 0.0f;
+            if (_finished)
+            {
+                dest = ExitPos;
+                if (rebuild)
+                    SpawnPortal(ExitPos);
+            }
+            else switch (idx)
+            {
+                case STEP_PORTAL_1:
+                    if (rebuild)
+                    {
+                        SpawnPortal(Portal1Pos);
+                        for (uint32 i = 0; i < 3; ++i)
+                            SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
+                    }
+                    dest = { 1381.51f, 2873.42f };
+                    destZ = 57.80f;
+                    break;
+                case STEP_REPEL:
+                    dest = Portal1Dest; destZ = Portal1DestZ; destO = Portal1DestO;
+                    for (uint32 i = _kills; rebuild && i < REPEL_KILLS; ++i)
+                        SummonHostile(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 0.3f);
+                    break;
+                case STEP_PORTAL_2:
+                    dest = { Portal2Pos.x - 10.0f, Portal2Pos.y - 10.0f };
+                    if (rebuild)
+                        SpawnPortal(Portal2Pos);
+                    break;
+                case STEP_CLOSE_RIFT:
+                    dest = Portal2Dest;
+                    if (rebuild)
+                        _events.ScheduleEvent(EVENT_RIFT_WAVE, 2s);
+                    break;
+                case STEP_NHRGHESH:
+                    dest = Portal2Dest;
+                    if (rebuild)
+                        SummonHostile(NPC_NHRGHESH, Portal2Dest.x + 14.0f, Portal2Dest.y, 2.5f);
+                    break;
+                case STEP_PORTAL_3:
+                    dest = { Portal3Pos.x - 8.0f, Portal3Pos.y };
+                    if (rebuild)
+                        SpawnPortal(Portal3Pos);
+                    break;
+                case STEP_FORGES:
+                    dest = Portal3Dest;
+                    for (uint32 i = _forges; rebuild && i < 3; ++i)
+                        SpawnPortal(Forges[i]);
+                    break;
+                case STEP_DURZAAN:
+                    dest = Portal3Dest;
+                    if (rebuild)
+                        StartBoss();
+                    break;
+                default:
+                    return;   // steps 0/1 keep the opening scene flow (nothing to rebuild beyond Umbric/Alleria, done by the caller)
+            }
+            Teleport(player, dest, destZ, destO);
         }
 
         void StartBoss()
@@ -598,7 +709,8 @@ public:
         void Finish()
         {
             Feed(EVT_DURZAAN, 1);
-            CompleteFed(STEP_DURZAAN);   // last step: the scenario completes
+            if (!CompleteFed(STEP_DURZAAN))   // last step: the scenario completes
+                return;
             Convo(CONVO_ENDING);
             _finished = true;
             SpawnPortal(ExitPos);
@@ -645,6 +757,7 @@ public:
         EventMap _events;
         ObjectGuid _umbric, _alleria, _durzaan, _cube, _mages[2];
         bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _beamsDone = false, _stage3 = false, _finished = false;
+        bool _rebuild = false;
         uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
 

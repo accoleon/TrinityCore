@@ -1,0 +1,20 @@
+console 'telogrus kill Andra'
+sleep 3
+move 598 305
+sleep 1
+click 598 305 right
+click 598 325 right
+click 598 345 right
+wait-log 'summoned 126492 at 1662' 1 30
+shot b1-step3-before-leave
+type .tele stormwind
+sleep 8
+type .gps
+sleep 1
+shot b2-left
+console 'telogrus enter Andra'
+wait-log 'RE-ENTRY' 1 60
+sleep 6
+type .gps
+sleep 1
+shot b3-reentered

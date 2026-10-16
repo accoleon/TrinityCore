@@ -1,0 +1,13 @@
+type .gm off
+console 'telogrus tp Andra 1733.8 3123.8 -20000 0'
+sleep 3
+sleep 2
+move 598 305
+sleep 1
+click 598 305 right
+sleep 1
+click 598 325 right
+sleep 1
+click 598 345 right
+sleep 5
+shot c2-gm-off-works

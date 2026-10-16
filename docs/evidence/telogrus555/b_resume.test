@@ -1,0 +1,32 @@
+type .gm off
+type /run CameraZoomOut(60)
+console 'telogrus speak Andra'
+console 'telogrus tp Andra 1372 2872 -20000 3.14'
+wait-log 'escort reached path point 0' 1 90
+console 'telogrus tp Andra 1360 2840 -20000 1.57'
+wait-log 'escort reached path point 1' 1 60
+console 'telogrus tp Andra 1334.5 2866 -20000 3.68'
+wait-log 'stage 3 started' 1 60
+console 'telogrus tp Andra 1383 2862 -20000 0'
+sleep 1
+console 'telogrus kill Andra'
+sleep 3
+move 598 305
+sleep 1
+click 598 305 right
+click 598 325 right
+click 598 345 right
+sleep 3
+wait-log 'summoned 126492 at 1662' 1 30
+shot b1-step3-before-leave
+type .tele stormwind
+sleep 8
+type .gps
+sleep 1
+shot b2-left
+console 'telogrus enter Andra'
+wait-log 'RE-ENTRY' 1 60
+sleep 6
+type .gps
+sleep 1
+shot b3-reentered
