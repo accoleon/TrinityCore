@@ -25,3 +25,20 @@ the console `.quest add` cannot target; roundtrip.sh needs the client in world a
 `BotWth::HandleReply` now accepts a WTHR reply only for a (guid,id) recorded by `SendRequest` (30 s TTL, pruned in `Prune`, erased on completion);
 otherwise `WARN WTH dropped reply req=<n> from <name>: id was not issued to this player (or expired)` once per id. Re-run after rebuild + client relaunch
 (isComplete now present): all 8 cases PASS (roundtrip-output.txt, ids restart at 1 after the reboot). Case 8: `WARN WTH dropped reply req=4242 from Andra: id was not issued to this player (or expired)`, no `WTH reply req=4242`.
+
+## Secure verbs (`.wth do`, `.wth seval`, prefix WTHS)
+Server: `.wth do <p> target <unitOrName>|cleartarget`, `.wth seval <p> <lua>`; same RBAC 1021, id counter and `_issued` record; `SendRequest(..., prefix)`
+refuses with "secure carrier not loaded - launch --mods Interface" when WTHS is not registered; client-originated WTHS is dropped like WTHQ
+(the WARN text says "WTHQ" for both prefixes). Client: `WthSecure.lua` (copy here), installed with `addon install --from ... --block ...`, launched `--mods Interface`.
+Results (roundtrip-output.txt, `RELAUNCH=1 bash roundtrip.sh`, cases 1-13 all PASS as written):
+- 9 do cleartarget/target: `{"action":"cleartarget","exists":false,...,"secure":true}`, `{"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}`; `get target` agrees. No keypress, F1 dropped.
+- NEGATIVE FINDING (cases 10/11): a secure `seval` is impossible. The block itself is untainted (issecure() true in the CHAT_MSG_ADDON handler, TargetUnit works), but
+  any dynamic code taints: after `loadstring` (even before running the chunk) `issecure()` is false; also with `RunScript` and `securecallfunction(loadedchunk)`.
+  So `seval return issecure()` -> `{"results":[false],"secure":false}` and `seval return UnitHealth("player")+0` -> ok=0 with the secret-number error, identical to `eval`
+  (error text names `*** ForceTaint_Strong ***`). The tests assert that measured behaviour. Use fixed verbs for protected actions; extend by adding verbs to WthSecure.lua.
+  A secret number is only readable through fixed code that encodes it (it comes back as "<secret>" in `get target`).
+- 12 forged WTHS from the client: `WARN WTH dropped client-originated WTHQ addon message ... '998 cleartarget'`, no `WTH reply req=998`.
+- 13 relaunch without `--mods`: `.wth seval`/`.wth do` -> `wth: secure carrier not loaded - launch --mods Interface`; `eval return WTH_SECURE ~= nil` -> [false] (the block did not load).
+- Client logs (Logs/, Errors/ in the slice client tree): no Lua errors or Flags.lua mentions.
+- Open: each `do` reply (sent from a C_Timer.After callback, 0.2 s after the action) arrives twice at the server though the Lua send ran once (diag: one handle, one send, one step);
+  the second is dropped by the `_issued` check with `WARN WTH dropped reply req=<n> ... not issued`. seval replies (sent in the handler) are not duplicated. Cause unknown.

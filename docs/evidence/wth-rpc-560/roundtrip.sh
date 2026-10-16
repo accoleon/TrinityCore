@@ -27,11 +27,8 @@ line=sys.argv[1]; m=re.search(r"ok=(\d) json=(.*)$",line); ok=int(m.group(1)); j
 sys.exit(0 if eval(sys.argv[2]) else 1)' "$REPLY" "$1"; }
 
 # setup (GM console + one key)
-# setup only (a console line cannot target a player for .quest add): F1 = target self, then GM chat lines
-./client.sh $S key F1 >/dev/null 2>&1; sleep 1
-for q in 80000 80004 80012; do ./client.sh $S type ".quest add $q" >/dev/null 2>&1; sleep 1; done
-sleep 2
-
+# setup: none (no keypress/typing). The client must be installed with --block and launched --mods Interface.
+rpc ".wth do $CHAR target $CHAR" >/dev/null; sleep 1
 rpc ".wth get $CHAR ping" && chk 'ok==1 and j["pong"] is True and "build" in j' && pass 1 "req=$REQ $REPLY" || fail 1 "req=${REQ:-?} $REPLY"
 rpc ".wth get $CHAR target" && chk "ok==1 and j['exists'] and j['name']=='$CHAR'" && pass 2 "req=$REQ $REPLY" || fail 2 "req=${REQ:-?} $REPLY"
 rpc ".wth get $CHAR questlog" && chk 'ok==1 and 80000 in [q["questID"] for q in j]' && pass 3 "req=$REQ $REPLY" || fail 3 "req=${REQ:-?} $REPLY"
@@ -51,4 +48,29 @@ sleep 3
 $O wait --grep 'WTH dropped reply req=4242' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
 N=$($O logs --grep 'WTH reply req=4242 ' --match tail --lines 5 2>&1 | grep -ac 'WTH reply req=4242 ')
 [ "$W" = 1 ] && [ "${N:-0}" = 0 ] && pass 8 "unissued-id warning logged, no reply req=4242" || fail 8 "warn=$W replies4242=${N:-?}"
+
+# 9 secure fixed verbs
+rpc ".wth do $CHAR cleartarget" && chk 'ok==1 and j["secure"] is True and j["exists"] is False' && pass 9a "req=$REQ $REPLY" || fail 9a "req=${REQ:-?} $REPLY"
+rpc ".wth get $CHAR target" && chk 'ok==1 and j["exists"] is False' && pass 9b "req=$REQ $REPLY" || fail 9b "req=${REQ:-?} $REPLY"
+rpc ".wth do $CHAR target $CHAR" && chk "ok==1 and j['secure'] is True and j['exists'] and j['isSelf']" && pass 9c "req=$REQ $REPLY" || fail 9c "req=${REQ:-?} $REPLY"
+rpc ".wth get $CHAR target" && chk "ok==1 and j['name']=='$CHAR'" && pass 9d "req=$REQ $REPLY" || fail 9d "req=${REQ:-?} $REPLY"
+# 10 issecure: seval is a negative finding - dynamic code (loadstring) taints, so seval reports false like eval
+rpc ".wth eval $CHAR return issecure()" && chk 'ok==1 and j["results"]==[False]' && pass 10a "eval: req=$REQ $REPLY" || fail 10a "req=${REQ:-?} $REPLY"
+rpc ".wth seval $CHAR return issecure()" && chk 'ok==1 and j["results"]==[False] and j["secure"] is False' && pass 10b "seval (MEASURED false: loadstring taints): req=$REQ $REPLY" || fail 10b "req=${REQ:-?} $REPLY"
+# 11 secret arithmetic: fails in both (seval cannot be secure); the number is available from the fixed `get target`
+rpc ".wth eval $CHAR return UnitHealth('player')+0" && chk 'ok==0 and "secret" in j["err"]' && pass 11a "eval: req=$REQ $REPLY" || fail 11a "req=${REQ:-?} $REPLY"
+rpc ".wth seval $CHAR return UnitHealth('player')+0" && chk 'ok==0 and "secret" in j["err"]' && pass 11b "seval (MEASURED fails like eval): req=$REQ $REPLY" || fail 11b "req=${REQ:-?} $REPLY"
+# 12 client-originated WTHS
+rpc ".wth eval $CHAR C_ChatInfo.SendAddonMessage('WTHS','998'..string.char(9)..'cleartarget'..string.char(9),'WHISPER',UnitName('player'))" >/dev/null
+sleep 3
+$O wait --grep 'WTH dropped client-originated WTHQ.*998' --timeout 10 >/dev/null 2>&1 && W=1 || W=0
+N=$($O logs --grep 'WTH reply req=998 ' --match tail --lines 5 2>&1 | grep -ac 'WTH reply req=998 ')
+[ "$W" = 1 ] && [ "${N:-0}" = 0 ] && pass 12 "dropped-WTHS warning logged, no reply req=998" || fail 12 "warn=$W replies998=${N:-?}"
+# 13 (run with RELAUNCH=1): relaunch WITHOUT --mods; seval/do must refuse
+if [ "${RELAUNCH:-0}" = 1 ]; then
+  ./client.sh $S launch >/dev/null 2>&1; ./client.sh $S enter-world >/dev/null 2>&1
+  out=$($O console ".wth seval $CHAR return 1" 2>&1); out2=$($O console ".wth do $CHAR cleartarget" 2>&1)
+  echo "$out | $out2" | grep -q 'secure carrier not loaded' && pass 13a "$out | $out2" || fail 13a "$out | $out2"
+  rpc ".wth eval $CHAR return WTH_SECURE ~= nil" && chk 'ok==1 and j["results"]==[False]' && pass 13b "carrier block not loaded: req=$REQ $REPLY" || fail 13b "req=${REQ:-?} $REPLY"
+fi
 exit $FAIL
