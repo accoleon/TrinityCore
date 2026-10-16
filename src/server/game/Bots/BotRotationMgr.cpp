@@ -5087,14 +5087,23 @@ namespace
                 if (own->m_CastItem)
                     return false;
 
-        std::vector<Unit*> units;
-        EnemyCountCheck check{ bot, bot, 40.0f };
-        Trinity::UnitListSearcher searcher(bot, units, check);
-        Cell::VisitGridObjects(bot, searcher, 40.0f);
-        for (Unit* unit : units)
-            if (bot->IsValidAttackTarget(unit) && IsCastingInterruptible(unit, bot))
-                return true;
-        return false;
+        // The ladder's kick rungs resolve against the bot's current victim, so only a cast
+        // on that victim can be kicked this tick; cancel at most once per cast instance.
+        Unit* const victim = bot->GetVictim();
+        if (!victim || !bot->IsValidAttackTarget(victim))
+            return false;
+        uint8 rank = BOT_INTERRUPT_NO_RANK;
+        bool scheduled = false;
+        int64 remaining = 0;
+        Spell* const cast = FindInterruptibleCast(victim, bot, InterruptWindowMs(bot, rank, scheduled), remaining);
+        if (!cast || !IsCastingInterruptible(victim, bot))
+            return false;
+        static std::mutex cancelMutex;
+        static std::set<std::pair<uint64, uint64>> cancelled;
+        std::lock_guard<std::mutex> lock(cancelMutex);
+        if (cancelled.size() > 20000)
+            cancelled.clear();
+        return cancelled.emplace(cast->m_castId.GetCounter(), bot->GetGUID().GetCounter()).second;
     }
 
     // Roadmap item 344, answer 1: the nearest ENEMY player who can fill the healer role
