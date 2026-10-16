@@ -1,0 +1,16 @@
+# storm n=500 restart at 2026-10-16T23:35:45Z
+# restart returned +18s
+STORM +22s online=257 diff= mem=20.06GiB / 186.3GiB 198.42%
+STORM +47s online=304 diff=2 mem=23.14GiB / 186.3GiB 136.56%
+STORM +66s online=304 diff=1 mem=23.7GiB / 186.3GiB 130.15%
+STORM +84s online=304 diff=1 mem=24.13GiB / 186.3GiB 69.35%
+STORM +103s online=304 diff=1 mem=24.49GiB / 186.3GiB 129.82%
+STORM +121s online=304 diff=1 mem=24.84GiB / 186.3GiB 126.07%
+STORM +139s online=304 diff=1 mem=25.11GiB / 186.3GiB 124.26%
+STORM +158s online=304 diff=1 mem=25.33GiB / 186.3GiB 141.54%
+STORM +176s online=304 diff=1 mem=25.79GiB / 186.3GiB 147.28%
+STORM +195s online=304 diff=1 mem=26.07GiB / 186.3GiB 142.76%
+STORM +213s online=304 diff=1 mem=26.46GiB / 186.3GiB 107.23%
+STORM +231s online=304 diff=1 mem=26.79GiB / 186.3GiB 129.31%
+# plateau 304 at +231s
+# NOTE: plateau at 304 online: Bots.log 'Bot pool cannot reach Bot.AutoLogin.Min = 500: no free random name for race 1 gender 0' (NameGen exhausted for Human male; Bot.Test.Race/Gender fixed)
