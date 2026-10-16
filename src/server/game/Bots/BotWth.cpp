@@ -64,11 +64,13 @@ namespace
     }
 }
 
-uint32 SendRequest(Player* target, std::string_view verb, std::string_view payload, std::string& error)
+uint32 SendRequest(Player* target, std::string_view verb, std::string_view payload, std::string& error, char const* prefix)
 {
-    if (!target->GetSession()->IsAddonRegistered(REQUEST_PREFIX))
+    if (!target->GetSession()->IsAddonRegistered(prefix))
     {
-        error = "target's client has not registered the WTHQ addon prefix (WowTestHarness RPC module not loaded)";
+        error = std::string_view(prefix) == SECURE_PREFIX
+            ? "secure carrier not loaded - launch --mods Interface"
+            : "target's client has not registered the WTHQ addon prefix (WowTestHarness RPC module not loaded)";
         return 0;
     }
 
@@ -84,7 +86,7 @@ uint32 SendRequest(Player* target, std::string_view verb, std::string_view paylo
     _issued[{ target->GetGUID().GetCounter(), id }] = std::chrono::steady_clock::now();
 
     WorldPackets::Chat::Chat packet;
-    packet.Initialize(CHAT_MSG_WHISPER, LANG_ADDON, target, target, text, 0, "", DEFAULT_LOCALE, REQUEST_PREFIX);
+    packet.Initialize(CHAT_MSG_WHISPER, LANG_ADDON, target, target, text, 0, "", DEFAULT_LOCALE, prefix);
     target->SendDirectMessage(packet.Write());
     return id;
 }

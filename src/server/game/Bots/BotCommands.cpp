@@ -527,6 +527,8 @@ public:
         {
             { "get",  HandleWthGetCommand,  rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
             { "eval", HandleWthEvalCommand, rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
+            { "do",    HandleWthDoCommand,    rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
+            { "seval", HandleWthSevalCommand, rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
         };
 
         static ChatCommandTable commandTable =
@@ -538,7 +540,7 @@ public:
         return commandTable;
     }
 
-    static bool WthSend(ChatHandler* handler, std::string_view name, std::string_view verb, std::string_view payload)
+    static bool WthSend(ChatHandler* handler, std::string_view name, std::string_view verb, std::string_view payload, char const* prefix = BotWth::REQUEST_PREFIX)
     {
         std::string n(name);
         if (!normalizePlayerName(n))
@@ -555,7 +557,7 @@ public:
             return false;
         }
         std::string error;
-        uint32 id = BotWth::SendRequest(target, verb, payload, error);
+        uint32 id = BotWth::SendRequest(target, verb, payload, error, prefix);
         if (!id)
         {
             handler->SendSysMessage(Trinity::StringFormat("wth: {}", error));
@@ -576,6 +578,24 @@ public:
     static bool HandleWthEvalCommand(ChatHandler* handler, std::string_view name, Tail lua)
     {
         return WthSend(handler, name, "eval", std::string_view(lua));
+    }
+
+    // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget)
+    static bool HandleWthDoCommand(ChatHandler* handler, std::string_view name, std::string_view action, Tail args)
+    {
+        if (action != "target" && action != "cleartarget")
+        {
+            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget)");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        return WthSend(handler, name, action, std::string_view(args), BotWth::SECURE_PREFIX);
+    }
+
+    // .wth seval <player> <lua>  (raw Lua run in the secure carrier)
+    static bool HandleWthSevalCommand(ChatHandler* handler, std::string_view name, Tail lua)
+    {
+        return WthSend(handler, name, "seval", std::string_view(lua), BotWth::SECURE_PREFIX);
     }
 
     static bool HandleBotsLoginCommand(ChatHandler* handler, std::string_view botName)
