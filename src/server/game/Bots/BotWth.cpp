@@ -1,0 +1,147 @@
+#include "BotWth.h"
+#include "Chat.h"
+#include "ChatPackets.h"
+#include "Log.h"
+#include "ObjectGuid.h"
+#include "Player.h"
+#include "StringConvert.h"
+#include "WorldSession.h"
+#include <chrono>
+#include <map>
+
+namespace BotWth
+{
+namespace
+{
+    constexpr size_t MAX_CHUNKS = 64;
+    constexpr std::chrono::seconds REPLY_TTL(30);
+
+    struct Pending
+    {
+        std::chrono::steady_clock::time_point Started;
+        uint32 Total = 0;
+        uint32 Got = 0;
+        std::map<uint32, std::string> Chunks;
+    };
+
+    uint32 _nextId = 0;
+    std::map<std::pair<uint64, uint32>, Pending> _pending;
+
+    void Prune()
+    {
+        auto const now = std::chrono::steady_clock::now();
+        for (auto it = _pending.begin(); it != _pending.end();)
+        {
+            if (now - it->second.Started > REPLY_TTL)
+            {
+                TC_LOG_WARN("server.wth", "WTH reply req={} expired with {}/{} chunks", it->first.second, it->second.Got, it->second.Total);
+                it = _pending.erase(it);
+            }
+            else
+                ++it;
+        }
+    }
+
+    std::string Printable(std::string_view s)
+    {
+        std::string out(s.substr(0, 80));
+        for (char& c : out)
+            if (c == '\t' || c == '\n' || c == '\r')
+                c = ' ';
+        return out;
+    }
+}
+
+uint32 SendRequest(Player* target, std::string_view verb, std::string_view payload, std::string& error)
+{
+    if (!target->GetSession()->IsAddonRegistered(REQUEST_PREFIX))
+    {
+        error = "target's client has not registered the WTHQ addon prefix (WowTestHarness RPC module not loaded)";
+        return 0;
+    }
+
+    uint32 const id = ++_nextId;
+    std::string text = std::to_string(id) + '\t' + std::string(verb) + '\t' + std::string(payload);
+    if (text.size() > 255)
+    {
+        error = Trinity::StringFormat("request text is {} bytes, the chat limit is 255", text.size());
+        return 0;
+    }
+
+    WorldPackets::Chat::Chat packet;
+    packet.Initialize(CHAT_MSG_WHISPER, LANG_ADDON, target, target, text, 0, "", DEFAULT_LOCALE, REQUEST_PREFIX);
+    target->SendDirectMessage(packet.Write());
+    return id;
+}
+
+void HandleReply(WorldSession* session, std::string_view text)
+{
+    Player* player = session->GetPlayer();
+    std::string const name = player ? player->GetName() : std::string("?");
+    uint64 const guid = player ? player->GetGUID().GetCounter() : 0;
+
+    Prune();
+
+    size_t const t1 = text.find('\t');
+    size_t const t2 = t1 == std::string_view::npos ? t1 : text.find('\t', t1 + 1);
+    if (t2 == std::string_view::npos)
+    {
+        TC_LOG_WARN("server.wth", "WTH malformed reply from {}: '{}'", name, Printable(text));
+        return;
+    }
+    std::string_view const idStr = text.substr(0, t1);
+    std::string_view const seqStr = text.substr(t1 + 1, t2 - t1 - 1);
+    std::string_view const chunk = text.substr(t2 + 1);
+    size_t const slash = seqStr.find('/');
+    Optional<uint32> id = Trinity::StringTo<uint32>(idStr);
+    Optional<uint32> seq, total;
+    if (slash != std::string_view::npos)
+    {
+        seq = Trinity::StringTo<uint32>(seqStr.substr(0, slash));
+        total = Trinity::StringTo<uint32>(seqStr.substr(slash + 1));
+    }
+    if (!id || !seq || !total || *seq < 1 || *seq > *total || *total > MAX_CHUNKS)
+    {
+        TC_LOG_WARN("server.wth", "WTH malformed reply from {}: '{}'", name, Printable(text));
+        return;
+    }
+
+    auto key = std::make_pair(guid, *id);
+    Pending& p = _pending[key];
+    if (p.Chunks.empty())
+    {
+        p.Started = std::chrono::steady_clock::now();
+        p.Total = *total;
+    }
+    else if (p.Total != *total)
+    {
+        TC_LOG_WARN("server.wth", "WTH reply req={} chunk total changed {} -> {}, dropped", *id, p.Total, *total);
+        _pending.erase(key);
+        return;
+    }
+    if (p.Chunks.emplace(*seq, std::string(chunk)).second)
+        ++p.Got;
+    if (p.Got < p.Total)
+        return;
+
+    std::string body;
+    for (auto const& [s, c] : p.Chunks)
+        body += c;
+    uint32 const chunks = p.Total;
+    _pending.erase(key);
+
+    // body = '0'|'1' (the addon's ok flag) followed by the compact JSON
+    if (body.empty() || (body[0] != '0' && body[0] != '1'))
+    {
+        TC_LOG_WARN("server.wth", "WTH reply req={} has no ok flag: '{}'", *id, Printable(body));
+        return;
+    }
+    TC_LOG_INFO("server.wth", "WTH reply req={} player={} ok={} json={}", *id, name, body[0], std::string_view(body).substr(1));
+    TC_LOG_DEBUG("server.wth", "WTH reply req={} reassembled from {} chunks", *id, chunks);
+}
+
+void HandleForgedRequest(WorldSession* session, std::string_view text)
+{
+    TC_LOG_WARN("server.wth", "WTH dropped client-originated WTHQ addon message from account {}: '{}'", session->GetAccountId(), Printable(text));
+}
+}

@@ -37,6 +37,7 @@ EndScriptData */
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotWedgeMgr.h"
+#include "BotWth.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "Chat.h"
@@ -522,12 +523,59 @@ public:
             { "sim", botsSimCommandTable },
         };
 
+        static ChatCommandTable wthCommandTable =
+        {
+            { "get",  HandleWthGetCommand,  rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
+            { "eval", HandleWthEvalCommand, rbac::RBAC_PERM_COMMAND_WTH, Console::Yes },
+        };
+
         static ChatCommandTable commandTable =
         {
             { "bots", botsCommandTable },
+            { "wth", wthCommandTable },
         };
 
         return commandTable;
+    }
+
+    static bool WthSend(ChatHandler* handler, std::string_view name, std::string_view verb, std::string_view payload)
+    {
+        std::string n(name);
+        if (!normalizePlayerName(n))
+        {
+            handler->SendSysMessage("wth: bad player name");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Player* target = ObjectAccessor::FindConnectedPlayerByName(n);
+        if (!target)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("wth: player '{}' is not online", n));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string error;
+        uint32 id = BotWth::SendRequest(target, verb, payload, error);
+        if (!id)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("wth: {}", error));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(Trinity::StringFormat("wth req={} -> {} ({})", id, target->GetName(), verb));
+        return true;
+    }
+
+    // .wth get <player> <query> [args]
+    static bool HandleWthGetCommand(ChatHandler* handler, std::string_view name, std::string_view query, Tail args)
+    {
+        return WthSend(handler, name, query, std::string_view(args));
+    }
+
+    // .wth eval <player> <lua>
+    static bool HandleWthEvalCommand(ChatHandler* handler, std::string_view name, Tail lua)
+    {
+        return WthSend(handler, name, "eval", std::string_view(lua));
     }
 
     static bool HandleBotsLoginCommand(ChatHandler* handler, std::string_view botName)
