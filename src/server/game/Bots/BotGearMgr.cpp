@@ -327,7 +327,10 @@ void BotGearMgr::EnsureOffHandAbility(Player* bot)
     // flag is left without the penalty - the same "the bot has the talent" model
     // the rest of the advisor follows (it also grants free repairs and a virtual
     // vendor). What matters here is that the off hand becomes usable at all.
-    if (CanTitanGrip(bot, specId) && !bot->CanTitanGrip(bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND)))
+    // Item 573: the main hand can be empty (a fresh Fury warrior); Player::CanTitanGrip
+    // dereferences its argument once the flag is set, which segfaulted the worldserver.
+    Item const* mainHand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    if (CanTitanGrip(bot, specId) && (!mainHand || !bot->CanTitanGrip(mainHand)))
         bot->SetCanTitanGrip(true);
 }
 
