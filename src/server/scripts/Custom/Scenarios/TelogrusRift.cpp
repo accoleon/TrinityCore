@@ -282,7 +282,9 @@ public:
                 if (Creature* mage = instance->GetCreature(g))
                 {
                     mage->SetFacingToObject(box);
-                    mage->CastSpell(box, SPELL_VOID_BEAM, false);   // not triggered: a triggered channel shows no beam on the client
+                    SpellCastResult const res = mage->CastSpell(box, SPELL_VOID_BEAM, false);   // not triggered: a triggered channel shows no beam on the client
+                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: mage {} cast {} on box -> result {} channeling {}", mage->GetGUID().ToString(), uint32(SPELL_VOID_BEAM), uint32(res),
+                        mage->GetCurrentSpell(CURRENT_CHANNELED_SPELL) ? 1 : 0);
                 }
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: cube beams started (spell {})", uint32(SPELL_VOID_BEAM));
         }

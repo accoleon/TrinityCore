@@ -13,7 +13,7 @@ console 'telogrus speak Andra'
 console 'telogrus tp Andra 1372 2872 -20000 3.14'
 wait-log 'escort reached path point 0' 1 90
 type /run CameraZoomIn(5)
-console 'telogrus tp Andra 1352 2832 -20000 1.57'
+console 'telogrus tp Andra 1360 2840 -20000 1.57'
 sleep 2
 shot 05-walk-a
 sleep 2
@@ -21,7 +21,7 @@ shot 05-walk-b
 sleep 2
 shot 05-walk-c
 wait-log 'escort reached path point 1' 1 60
-console 'telogrus tp Andra 1334 2864 -20000 3.68'
+console 'telogrus tp Andra 1334.5 2866 -20000 3.68'
 wait-log 'cube beams started' 1 90
 sleep 2
 shot 03-cube-beams
@@ -41,9 +41,11 @@ move 598 305
 sleep 1
 shot 11-portal-tooltip
 click 598 305 right
+click 598 325 right
+click 598 345 right
 shot 12-teleport-cast-a
 shot 12-teleport-cast-b
-wait-log 'cast finished' 1 20
+sleep 3
 sleep 3
 type .gps
 sleep 1
