@@ -1,0 +1,25 @@
+type .gm off
+type .revive
+sleep 2
+type .tele stormwind
+sleep 8
+console 'telogrus enter Andra'
+wait-log 'player Andra entered' 1 40
+sleep 2
+console 'telogrus tp Andra 1330 2860 -20000 0'
+sleep 3
+type /target player
+sleep 1
+type .die
+sleep 3
+console saveall
+wait-db "select position_x from characters where guid=4" == 1330 10
+assert-db "select (playerFlags&16) from characters where guid=4" == 0
+shot f0-dead
+type /run RepopMe()
+sleep 6
+type .gps
+sleep 1
+shot f1-released-gps
+console saveall
+sleep 2

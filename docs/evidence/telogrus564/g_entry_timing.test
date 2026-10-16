@@ -1,0 +1,6 @@
+launch
+enter-world
+click 640 535
+type .gm off
+sleep 10
+assert-log 'conversation 905291 started' >= 1

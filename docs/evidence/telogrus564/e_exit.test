@@ -1,0 +1,10 @@
+console 'telogrus kill Andra'
+sleep 3
+assert-log 'scenario complete, exit rift open' >= 1
+console 'telogrus tp Andra 2105 3330 -20000 0'
+sleep 2
+console 'telogrus use Andra'
+sleep 8
+type .gps
+sleep 1
+shot e1-stormwind-gps
