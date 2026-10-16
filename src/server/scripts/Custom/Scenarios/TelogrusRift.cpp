@@ -25,6 +25,7 @@
 #include "Player.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
+#include "SpellScript.h"
 #include "TemporarySummon.h"
 
 namespace TelogrusRift
@@ -44,7 +45,11 @@ enum Data
     GO_VOID_RIFT        = 415210,   // 'Void Rift' goober: the void portals
     GO_FORGE            = 415220,   // stand-in for the Voidforge (no 'Voidforge' gameobject template exists)
     GO_EXIT             = 415223,   // stand-in for 'Rift to Stormwind' 279607 (spell caster type) - leaves for Stormwind
-    GO_CUBE             = 409025,   // 'Void Storage Cube' - best name match for the cube, unverified
+    NPC_PUZZLE_BOX      = 126354,   // the cube of the stage-2 scene (video: box on a pedestal)
+    NPC_VOID_MAGE       = 126630,   // two of them channel a void beam into the Puzzle Box
+    NPC_VOID_RIFT       = 127018,   // 'Void Rift' creature: every portal (spellclick -> SPELL_TELEPORT)
+    SPELL_TELEPORT      = 1325707,  // fork-owned hotfix spell 'Teleport', 1.5 s cast (hotfixes migration); the script teleports on hit
+    SPELL_VOID_BEAM     = 259307,   // 'Alleria Rift Beam': infinite dummy aura carrying the beam visual 72950
 
     CONVO_APPROACH      = 905291,
     CONVO_MEETING       = 905292,
@@ -100,15 +105,18 @@ enum Data
     EVENT_ASSIST_TICK,
     EVENT_OVER_HERE,
     EVENT_RIFT_WAVE,
+    EVENT_CUBE_BEAM,
 };
 
 struct Pt { float x, y; };
 // Zygor path points of 'Walk with Umbric and Alleria' (p1..p3; p3 is the cube / goal).
 static constexpr Pt WalkPath[] = { { 1373.012f, 2850.792f }, { 1349.872f, 2843.672f }, { 1331.627f, 2856.577f } };
 static constexpr uint32 WALK_COUNT = 3;
+static constexpr float AlleriaOffset = 2.5f;      // item 553 fix 5: side by side, Alleria to Umbric's left
 static constexpr Pt CubePos = { 1328.0f, 2860.0f };
 static constexpr Pt Portal1Pos = { 1387.252f, 2864.587f };      // Zygor 48.97,72.91 (already open at stage 3)
-static constexpr Pt Portal1Dest = { 1576.970f, 3035.245f };     // 41.30,60.12
+static constexpr Pt Portal1Dest = { 1530.520f, 2981.640f };     // item 553 fix 13 (z 16.4996, o 0.778456 in Teleport)
+static constexpr float Portal1DestZ = 16.4996f, Portal1DestO = 0.778456f;
 static constexpr Pt Portal2Pos = { 1738.060f, 3123.800f };      // 37.32,49.26
 static constexpr Pt Portal2Dest = { 1870.373f, 3310.700f };     // 28.92,40.34 (rift / Nhr'ghesh area)
 static constexpr Pt Portal3Pos = { 1900.633f, 3311.367f };      // 28.89,38.30
@@ -146,7 +154,9 @@ public:
             {
                 if (Creature* umbric = SummonNpc(NPC_UMBRIC, 1372.864f, 2889.952f, 1.5708f))
                     _umbric = umbric->GetGUID();
-                if (Creature* alleria = SummonNpc(NPC_ALLERIA, 1368.0f, 2914.0f, 4.712f))
+                // item 553 fix 2: Alleria arrives beside the player (2 yd to his left) and walks to Umbric's east side
+                float const side = player->GetOrientation() + float(M_PI) / 2.0f;
+                if (Creature* alleria = SummonNpc(NPC_ALLERIA, player->GetPositionX() + 2.0f * std::cos(side), player->GetPositionY() + 2.0f * std::sin(side), player->GetOrientation()))
                     _alleria = alleria->GetGUID();
                 _events.ScheduleEvent(EVENT_ALLERIA_TO_UMBRIC, 3s);
                 _events.ScheduleEvent(EVENT_APPROACH_TALK, 4s);
@@ -218,6 +228,7 @@ public:
             {
                 // Gossip 'What is this place?': stage 1 completes at once, the meeting conversation starts and the escort walks.
                 _sceneStarted = true;
+                SpawnCube();
                 Feed(EVT_SPEAK, 1);
                 CompleteFed(STEP_SPEAK);
                 Convo(CONVO_MEETING);
@@ -238,6 +249,40 @@ public:
             }
             else if (type == DATA_HOSTILE_DIED)
                 HostileDied(data);
+        }
+
+        // item 553 fix 3: Puzzle Box creature with a Void Mage on each side; the mages beam into it once Umbric points at it.
+        void SpawnCube()
+        {
+            if (Creature* box = SummonNpc(NPC_PUZZLE_BOX, CubePos.x, CubePos.y, 0.0f))
+                _cube = box->GetGUID();
+            for (int i = 0; i < 2; ++i)
+            {
+                float const sgn = i ? -1.0f : 1.0f;
+                float const x = CubePos.x + sgn * 3.0f * 0.69f, y = CubePos.y + sgn * 3.0f * 0.73f;
+                float const o = std::atan2(CubePos.y - y, CubePos.x - x);
+                if (Creature* mage = SummonNpc(NPC_VOID_MAGE, x, y, o))
+                    _mages[i] = mage->GetGUID();
+            }
+        }
+
+        void StartCubeBeams()
+        {
+            Creature* box = instance->GetCreature(_cube);
+            if (!box)
+                return;
+            if (Creature* umbric = instance->GetCreature(_umbric))
+            {
+                umbric->SetFacingToObject(box);
+                umbric->HandleEmoteCommand(EMOTE_ONESHOT_POINT);
+            }
+            for (ObjectGuid g : _mages)
+                if (Creature* mage = instance->GetCreature(g))
+                {
+                    mage->SetFacingToObject(box);
+                    mage->CastSpell(box, SPELL_VOID_BEAM, true);
+                }
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: cube beams started (spell {})", uint32(SPELL_VOID_BEAM));
         }
 
         void HostileDied(uint32 entry)
@@ -295,10 +340,10 @@ public:
             }
         }
 
-        void SpawnPortal(Pt p, uint32 entry = GO_VOID_RIFT)
+        // item 553 fix 11: the portal is the creature 127018 'Void Rift' (spellclick -> 'Teleport' cast -> UseObject)
+        void SpawnPortal(Pt p)
         {
-            if (Creature* u = instance->GetCreature(_umbric))
-                u->SummonGameObject(entry, p.x, p.y, GroundZ(p.x, p.y) + 0.2f, 0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s);
+            SummonNpc(NPC_VOID_RIFT, p.x, p.y, 0.0f);
         }
 
         Player* AnyPlayer() const
@@ -327,7 +372,7 @@ public:
                 switch (id)
                 {
                     case EVENT_ALLERIA_TO_UMBRIC:
-                        MoveNpc(_alleria, { 1366.0f, 2896.0f }, 100);   // retail: Alleria walks to Umbric
+                        MoveNpc(_alleria, { 1372.864f + AlleriaOffset, 2889.952f }, 100);   // Alleria walks to Umbric's east (left, he faces south on the walk) side
                         break;
                     case EVENT_APPROACH_TALK:
                         // 143640 'There, up ahead' - only if the player has not already taken the gossip (the meeting supersedes it)
@@ -341,6 +386,9 @@ public:
                     case EVENT_OVER_HERE:
                         if (Creature* a = instance->GetCreature(_alleria))
                             a->AI()->Talk(0);   // creature_text 126602 group 0: 'Over here!' 135513 (sound 87490)
+                        break;
+                    case EVENT_CUBE_BEAM:
+                        StartCubeBeams();
                         break;
                     case EVENT_RIFT_WAVE:
                         RiftWave();
@@ -394,10 +442,7 @@ public:
                 {
                     _walking = false;
                     _atCube = true;
-                    if (_cube.IsEmpty())
-                        if (GameObject* cube = umbric->SummonGameObject(GO_CUBE, CubePos.x, CubePos.y, GroundZ(CubePos.x, CubePos.y) + 0.5f,
-                            0.0f, QuaternionData::fromEulerAnglesZYX(0.0f, 0.0f, 0.0f), 0s))
-                            _cube = cube->GetGUID();
+                    _events.ScheduleEvent(EVENT_CUBE_BEAM, 1s);
                     TryStage3();
                     return;
                 }
@@ -406,8 +451,13 @@ public:
             if (umbric->GetExactDist(player) < 22.0f)
             {
                 _legStarted = true;
-                MoveNpc(_umbric, WalkPath[_walkIndex], _walkIndex);
-                MoveNpc(_alleria, WalkPath[_walkIndex], _walkIndex);
+                Pt const t = WalkPath[_walkIndex];
+                // item 553 fix 5: Alleria walks parallel, AlleriaOffset to Umbric's left (heading = start -> goal), at his speed
+                float const ang = std::atan2(t.y - umbric->GetPositionY(), t.x - umbric->GetPositionX());
+                MoveNpc(_umbric, t, _walkIndex);
+                if (Creature* alleria = instance->GetCreature(_alleria))
+                    alleria->SetSpeedRate(MOVE_WALK, umbric->GetSpeedRate(MOVE_WALK));
+                MoveNpc(_alleria, { t.x - std::sin(ang) * AlleriaOffset, t.y + std::cos(ang) * AlleriaOffset }, _walkIndex);
             }
         }
 
@@ -420,25 +470,27 @@ public:
             Creature* umbric = instance->GetCreature(_umbric);
             if (!umbric)
                 return;
-            if (GameObject* cube = instance->GetGameObject(_cube))
+            if (Creature* cube = instance->GetCreature(_cube))
                 cube->DespawnOrUnsummon();   // TODO void-wave visual from the cube (spell visual not identified yet)
+            for (ObjectGuid g : _mages)
+                if (Creature* mage = instance->GetCreature(g))
+                    mage->DespawnOrUnsummon();
             Feed(EVT_WALK, 1);
             CompleteFed(STEP_WALK);
             _stage = STEP_PORTAL_1;
 
             // Stage 3 (3490 'Revelations'): the portal is already open, 3 Netherguard hostiles between the player and it.
             SpawnPortal(Portal1Pos);
-            if (Creature* durzaan = SummonNpc(NPC_DURZAAN, Portal1Pos.x + 6.0f, Portal1Pos.y + 6.0f, 3.9f))
-                _durzaan = durzaan->GetGUID();
+            // item 553 fix 10: no Durzaan creature here - his lines play as a talking head (conversation_actors idx 2); 126470 spawns in StartBoss
             for (uint32 i = 0; i < 3; ++i)
                 SummonHostile(i < 2 ? NPC_TRANSMOGRIFIER : NPC_PHASEBLADE, Hostiles[i].x, Hostiles[i].y, 0.3f);
             Convo(CONVO_DURZAAN);
             _events.ScheduleEvent(EVENT_OVER_HERE, 36s);   // timeline 9:53 ('Over here!') relative to 9:17
-            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube exploded, portal open, durzaan conversation)");
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: stage 3 started (cube gone, portal open, durzaan talking-head conversation)");
         }
 
         // The void portal GOs and the forge/exit stand-ins call in here.
-        void UseObject(Player* player, GameObject* go)
+        void UseObject(Player* player, Creature* go)
         {
             if (!_finished && _stage == STEP_FORGES)
             {
@@ -468,7 +520,7 @@ public:
                 CompleteFed(STEP_PORTAL_1);
                 _stage = STEP_REPEL;
                 _kills = 0;
-                Teleport(player, Portal1Dest);
+                Teleport(player, Portal1Dest, Portal1DestZ, Portal1DestO);
                 // Stage 4 'The Void' (3662): Netherguard waves between the arrival and the goal (Zygor: kill enemies, avoid dark orbs).
                 for (uint32 i = 0; i < REPEL_KILLS; ++i)
                     SummonHostile(i % 2 ? NPC_ADEPT : NPC_TRANSMOGRIFIER, RepelWave[i].x, RepelWave[i].y, 0.3f);
@@ -540,10 +592,10 @@ public:
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: Durzaan defeated, scenario complete, exit rift open");
         }
 
-        void Teleport(Player* player, Pt dest)
+        void Teleport(Player* player, Pt dest, float destZ = 0.0f, float o = 0.0f)
         {
-            float z = GroundZ(dest.x, dest.y) + 0.5f;
-            player->NearTeleportTo(dest.x, dest.y, z, 0.0f);
+            float z = destZ != 0.0f ? destZ : GroundZ(dest.x, dest.y) + 0.5f;
+            player->NearTeleportTo(dest.x, dest.y, z, o);
             uint32 i = 0;
             for (ObjectGuid g : { _umbric, _alleria, _durzaan })
                 if (Creature* c = instance->GetCreature(g))
@@ -573,7 +625,7 @@ public:
 
     private:
         EventMap _events;
-        ObjectGuid _umbric, _alleria, _durzaan, _cube;
+        ObjectGuid _umbric, _alleria, _durzaan, _cube, _mages[2];
         bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false, _finished = false;
         uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
@@ -662,11 +714,31 @@ struct go_telogrus_void_rift : public GameObjectAI
 {
     go_telogrus_void_rift(GameObject* go) : GameObjectAI(go) { }
 
-    bool OnGossipHello(Player* player) override
+    // item 553 fix 11: the portals are creatures 127018 now (spellclick -> spell_telogrus_teleport); GO 415210 is no longer spawned.
+    bool OnGossipHello(Player* /*player*/) override { return false; }
+};
+
+// item 553 fix 12: 'Teleport' (1325707, 1.5 s cast bar, hotfix spell): when the cast finishes, the nearest Void Rift creature is 'used'.
+class spell_telogrus_teleport : public SpellScript
+{
+    void HandleDummy(SpellEffIndex /*effIndex*/)
     {
-        if (auto* script = dynamic_cast<instance_telogrus_rift::instance_telogrus_rift_InstanceMapScript*>(player->GetInstanceScript()))
-            script->UseObject(player, me);
-        return true;
+        Player* player = GetCaster()->ToPlayer();
+        if (!player)
+            return;
+        auto* script = dynamic_cast<instance_telogrus_rift::instance_telogrus_rift_InstanceMapScript*>(player->GetInstanceScript());
+        Creature* rift = player->FindNearestCreature(NPC_VOID_RIFT, 40.0f, true);
+        if (!script || !rift)
+        {
+            TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: no script/rift for {}", player->GetName());
+            return;
+        }
+        script->UseObject(player, rift);
+    }
+
+    void Register() override
+    {
+        OnEffectHit += SpellEffectFn(spell_telogrus_teleport::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
@@ -745,16 +817,14 @@ public:
         Player* player = ObjectAccessor::FindPlayerByName(name);
         if (!player)
             return false;
-        GameObject* go = nullptr;
-        for (uint32 e : { uint32(GO_VOID_RIFT), uint32(GO_FORGE), uint32(GO_EXIT) })
-            if (!go)
-                go = player->FindNearestGameObject(e, 400.0f);
-        if (!go || !go->AI())
+        Creature* rift = player->FindNearestCreature(NPC_VOID_RIFT, 400.0f, true);
+        auto* script = dynamic_cast<instance_telogrus_rift::instance_telogrus_rift_InstanceMapScript*>(player->GetInstanceScript());
+        if (!rift || !script)
         {
             handler->SendSysMessage("no void rift near");
             return false;
         }
-        go->AI()->OnGossipHello(player);
+        script->UseObject(player, rift);
         handler->SendSysMessage("use ok");
         return true;
     }
@@ -802,5 +872,6 @@ void AddSC_instance_telogrus_rift()
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterCreatureAI(npc_telogrus_netherguard);
     RegisterGameObjectAI(go_telogrus_void_rift);
+    RegisterSpellScript(spell_telogrus_teleport);
     new quest_telogrus_rift_accept();
 }
