@@ -48,6 +48,8 @@ EndScriptData */
 #include "GridNotifiers.h"
 #include "Item.h"
 #include "LFGMgr.h"
+#include "MapManager.h"
+#include "Map.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
@@ -1763,6 +1765,26 @@ public:
     static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name)
     {
         std::string_view subcommand = what ? *what : "status";
+        if (StringEqualI(subcommand, "count"))
+        {
+            // item 573 harness: cheap per-map instance counter (world thread, no bot state touched).
+            std::map<uint32, std::pair<uint32, uint32>> perMap;
+            std::map<uint32, uint32> populated;
+            sMapMgr->DoForAllMaps([&](Map* map)
+            {
+                uint32 id = map->GetId();
+                if (id != 2520 && id != 2521 && id != 1477 && id != 1458)
+                    return;
+                ++perMap[id].first;
+                uint32 n = uint32(std::distance(map->GetPlayers().begin(), map->GetPlayers().end()));
+                perMap[id].second += n;
+                if (n)
+                    ++populated[id];
+            });
+            for (uint32 id : { 2520u, 2521u, 1477u, 1458u })
+                handler->PSendSysMessage("map %u: %u instances, %u players (%u populated)", id, perMap[id].first, perMap[id].second, populated[id]);
+            return true;
+        }
         if (!StringEqualI(subcommand, "status") && !StringEqualI(subcommand, "plan") && !StringEqualI(subcommand, "fill"))
         {
             handler->SendSysMessage("Usage: .bots dungeon [status | plan <name> | fill <name>]");
