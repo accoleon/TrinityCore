@@ -1,0 +1,50 @@
+# item 553: entry -> speak -> escort walk -> cube scene -> stage 3 -> portal click -> landing (Andra, .gm off; quest 48962 accepted at Alleria in Ghostlands first).
+# NOTE: `type` already sends Return; never add a key Return after it (it reopens the chat box).
+type /run CameraZoomOut(60)
+console 'telogrus enter Andra'
+wait-log 'player Andra entered map 1622' 1 60
+sleep 3
+shot 02-entry-alleria
+type .gps
+sleep 1
+shot 02-entry-gps
+sleep 2
+console 'telogrus speak Andra'
+console 'telogrus tp Andra 1372 2872 -20000 3.14'
+wait-log 'escort reached path point 0' 1 90
+type /run CameraZoomIn(5)
+console 'telogrus tp Andra 1352 2832 -20000 1.57'
+sleep 2
+shot 05-walk-a
+sleep 2
+shot 05-walk-b
+sleep 2
+shot 05-walk-c
+wait-log 'escort reached path point 1' 1 60
+console 'telogrus tp Andra 1334 2864 -20000 3.68'
+wait-log 'cube beams started' 1 90
+sleep 2
+shot 03-cube-beams
+sleep 2
+shot 03-cube-beams-b
+sleep 2
+shot 03-cube-beams-c
+wait-log 'stage 3 started' 1 60
+type /run CameraZoomOut(60)
+console 'telogrus tp Andra 1383 2862 -20000 0'
+sleep 1
+shot 10-stage3-talking-head
+sleep 3
+console 'telogrus kill Andra'
+sleep 3
+move 598 305
+sleep 1
+shot 11-portal-tooltip
+click 598 305 right
+shot 12-teleport-cast-a
+shot 12-teleport-cast-b
+wait-log 'cast finished' 1 20
+sleep 3
+type .gps
+sleep 1
+shot 13-landing-gps

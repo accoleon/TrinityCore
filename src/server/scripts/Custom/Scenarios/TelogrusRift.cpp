@@ -17,6 +17,7 @@
 #include "GameObjectAI.h"
 #include "InstanceScenario.h"
 #include "InstanceScript.h"
+#include "GameTime.h"
 #include "Log.h"
 #include "Map.h"
 #include "MotionMaster.h"
@@ -106,6 +107,7 @@ enum Data
     EVENT_OVER_HERE,
     EVENT_RIFT_WAVE,
     EVENT_CUBE_BEAM,
+    EVENT_CUBE_DONE,
 };
 
 struct Pt { float x, y; };
@@ -280,7 +282,7 @@ public:
                 if (Creature* mage = instance->GetCreature(g))
                 {
                     mage->SetFacingToObject(box);
-                    mage->CastSpell(box, SPELL_VOID_BEAM, true);
+                    mage->CastSpell(box, SPELL_VOID_BEAM, false);   // not triggered: a triggered channel shows no beam on the client
                 }
             TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: cube beams started (spell {})", uint32(SPELL_VOID_BEAM));
         }
@@ -390,6 +392,10 @@ public:
                     case EVENT_CUBE_BEAM:
                         StartCubeBeams();
                         break;
+                    case EVENT_CUBE_DONE:
+                        _beamsDone = true;
+                        TryStage3();
+                        break;
                     case EVENT_RIFT_WAVE:
                         RiftWave();
                         _events.ScheduleEvent(EVENT_RIFT_WAVE, 6s);
@@ -433,6 +439,9 @@ public:
             if (_legStarted)
             {
                 Pt t = WalkPath[_walkIndex];
+                if (Creature* al = instance->GetCreature(_alleria))
+                    TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: escort leg {} umbric {:.1f},{:.1f} alleria {:.1f},{:.1f} apart {:.2f} yd", _walkIndex,
+                        umbric->GetPositionX(), umbric->GetPositionY(), al->GetPositionX(), al->GetPositionY(), umbric->GetExactDist2d(al));
                 if (umbric->GetExactDist2d(t.x, t.y) > 2.5f)
                     return;
                 _legStarted = false;
@@ -442,7 +451,8 @@ public:
                 {
                     _walking = false;
                     _atCube = true;
-                    _events.ScheduleEvent(EVENT_CUBE_BEAM, 1s);
+                    _events.ScheduleEvent(EVENT_CUBE_BEAM, 500ms);
+                    _events.ScheduleEvent(EVENT_CUBE_DONE, 8s);   // the mages channel for 8 s, then the box 'opens' (stage 3)
                     TryStage3();
                     return;
                 }
@@ -455,16 +465,21 @@ public:
                 // item 553 fix 5: Alleria walks parallel, AlleriaOffset to Umbric's left (heading = start -> goal), at his speed
                 float const ang = std::atan2(t.y - umbric->GetPositionY(), t.x - umbric->GetPositionX());
                 MoveNpc(_umbric, t, _walkIndex);
+                Pt const at = { t.x - std::sin(ang) * AlleriaOffset, t.y + std::cos(ang) * AlleriaOffset };
                 if (Creature* alleria = instance->GetCreature(_alleria))
-                    alleria->SetSpeedRate(MOVE_WALK, umbric->GetSpeedRate(MOVE_WALK));
-                MoveNpc(_alleria, { t.x - std::sin(ang) * AlleriaOffset, t.y + std::cos(ang) * AlleriaOffset }, _walkIndex);
+                {
+                    // same walk speed, trimmed by the path-length ratio (<= 25%) so both arrive together and the gap stays ~2.5 yd after a corner
+                    float const ratio = std::clamp(alleria->GetExactDist2d(at.x, at.y) / std::max(umbric->GetExactDist2d(t.x, t.y), 1.0f), 0.8f, 1.25f);
+                    alleria->SetSpeedRate(MOVE_WALK, umbric->GetSpeedRate(MOVE_WALK) * ratio);
+                }
+                MoveNpc(_alleria, at, _walkIndex);
             }
         }
 
         // Stage 2 ends when the escort is at the cube AND the 'Look out!' conversation has ended: the cube explodes, stage 3 begins.
         void TryStage3()
         {
-            if (!_atCube || !_meetingDone || _stage3)
+            if (!_atCube || !_meetingDone || !_beamsDone || _stage3)
                 return;
             _stage3 = true;
             Creature* umbric = instance->GetCreature(_umbric);
@@ -596,6 +611,7 @@ public:
         {
             float z = destZ != 0.0f ? destZ : GroundZ(dest.x, dest.y) + 0.5f;
             player->NearTeleportTo(dest.x, dest.y, z, o);
+            TC_LOG_INFO("scripts.telogrus", "instance_telogrus_rift: teleport {} to {:.2f},{:.2f},{:.4f} o {:.6f} (stage {})", player->GetName(), dest.x, dest.y, z, o, _stage);
             uint32 i = 0;
             for (ObjectGuid g : { _umbric, _alleria, _durzaan })
                 if (Creature* c = instance->GetCreature(g))
@@ -626,7 +642,7 @@ public:
     private:
         EventMap _events;
         ObjectGuid _umbric, _alleria, _durzaan, _cube, _mages[2];
-        bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _stage3 = false, _finished = false;
+        bool _sceneStarted = false, _walking = false, _legStarted = false, _meetingDone = false, _atCube = false, _beamsDone = false, _stage3 = false, _finished = false;
         uint32 _walkIndex = 0, _stage = 0, _kills = 0, _alive = 0, _forges = 0;
     };
 
@@ -719,8 +735,26 @@ struct go_telogrus_void_rift : public GameObjectAI
 };
 
 // item 553 fix 12: 'Teleport' (1325707, 1.5 s cast bar, hotfix spell): when the cast finishes, the nearest Void Rift creature is 'used'.
+// item 553 fix 11/12: the Void Rift creature. Its spellclick spell is an instant dummy (259544); the 1.5 s 'Teleport' is then cast on the clicker from here,
+// because the client draws no cast bar for the spell that the spellclick itself casts (measured: .cast self 1325707 shows the bar, a clicked 1325707 does not).
+struct npc_telogrus_void_rift : public ScriptedAI
+{
+    npc_telogrus_void_rift(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnSpellClick(Unit* clicker, bool /*spellClickHandled*/) override
+    {
+        if (clicker->IsPlayer() && !clicker->HasUnitState(UNIT_STATE_CASTING))
+            clicker->CastSpell(clicker, SPELL_TELEPORT, false);
+    }
+};
+
 class spell_telogrus_teleport : public SpellScript
 {
+    void LogStart()
+    {
+        TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: cast start at {} ms, cast time {} ms", uint32(GameTime::GetGameTimeMS()), GetSpell()->GetCastTime());
+    }
+
     void HandleDummy(SpellEffIndex /*effIndex*/)
     {
         Player* player = GetCaster()->ToPlayer();
@@ -733,11 +767,13 @@ class spell_telogrus_teleport : public SpellScript
             TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: no script/rift for {}", player->GetName());
             return;
         }
+        TC_LOG_INFO("scripts.telogrus", "spell_telogrus_teleport: cast finished at {} ms for {}, using rift {}", uint32(GameTime::GetGameTimeMS()), player->GetName(), rift->GetGUID().ToString());
         script->UseObject(player, rift);
     }
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_telogrus_teleport::LogStart);
         OnEffectHit += SpellEffectFn(spell_telogrus_teleport::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
@@ -796,7 +832,7 @@ public:
     }
 
     // Test hook: teleport a player within the scenario map.
-    static bool HandleTp(ChatHandler* handler, std::string const& name, float x, float y, float z)
+    static bool HandleTp(ChatHandler* handler, std::string const& name, float x, float y, float z, Optional<float> o)
     {
         Player* player = ObjectAccessor::FindPlayerByName(name);
         if (!player)
@@ -806,7 +842,7 @@ public:
             z = player->GetMap()->GetGridHeight(player->GetPhaseShift(), x, y) + 0.5f;
             handler->PSendSysMessage("ground z %.2f", z);
         }
-        player->NearTeleportTo(x, y, z, 0.0f);
+        player->NearTeleportTo(x, y, z, o.value_or(0.0f));
         handler->SendSysMessage("tp ok");
         return true;
     }
@@ -871,6 +907,7 @@ void AddSC_instance_telogrus_rift()
     RegisterCreatureAI(npc_telogrus_umbric);
     RegisterCreatureAI(npc_telogrus_alleria);
     RegisterCreatureAI(npc_telogrus_netherguard);
+    RegisterCreatureAI(npc_telogrus_void_rift);
     RegisterGameObjectAI(go_telogrus_void_rift);
     RegisterSpellScript(spell_telogrus_teleport);
     new quest_telogrus_rift_accept();
