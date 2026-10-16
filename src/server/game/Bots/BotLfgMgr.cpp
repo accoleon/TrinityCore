@@ -1930,15 +1930,11 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
 
     for (std::map<ObjectGuid, uint8>::iterator it = party.begin(); it != party.end();)
     {
-        // A member already grouped is a running dungeon, not a party being formed:
-        // it frees its slot so another party queues (item 573).
-        if (Player* member = ObjectAccessor::FindConnectedPlayer(it->first))
-        {
-            if (member->GetGroup())
-                it = party.erase(it);
-            else
-                ++it;
-        }
+        // A grouped member keeps its slot: the dungeon run holds the party's quota until
+        // it leaves the finder, so each configured dungeon runs at most
+        // `PartiesPerDungeon` parties at once and the others are not starved (item 573).
+        if (ObjectAccessor::FindConnectedPlayer(it->first))
+            ++it;
         else
         {
             TC_LOG_INFO("bots", "Bot {} (LFG role 0x{:02X}) left; replacing its party slot.", it->first.ToString(), it->second);
