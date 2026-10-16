@@ -1,0 +1,29 @@
+# RAW-WINDOWS (item 553)
+
+Raw PNGs live outside the tree: stacks/evidence-archive-20261015/docs/evidence/telogrus553/ (final run = 20261015-1856*/1857*/1858*; earlier runs 1849*/1850* and 12-teleport-cast-bar.png).
+
+| file | md5 |
+|---|---|
+| 12-teleport-cast-bar.png | 48f10d763480cb10f264b7cbe67d1d21 |
+| 20261015-184941-02-entry-alleria.png | 197228a3c7edd91387e1a1a4725c910d |
+| 20261015-184943-02-entry-gps.png | 03c61e690e1747a99a12897d0aab555d |
+| 20261015-185008-05-walk-a.png | 365d13c918db7852d588a503cc2df9e2 |
+| 20261015-185010-05-walk-b.png | 1e8d592f10272f9764fb76004638ad84 |
+| 20261015-185012-05-walk-c.png | 6c66ab92a5ec7969f285602e26669097 |
+| 20261015-185025-03-cube-beams.png | a83a89f4d0a9bd958b0454e3daee8964 |
+| 20261015-185027-03-cube-beams-b.png | 62e89c024d173e99155f2d7628a1cd6f |
+| 20261015-185029-03-cube-beams-c.png | 3bb946c4bed9a847b11fec1ee8064679 |
+| 20261015-185058-10-stage3-talking-head.png | 46ea5d0299a3db97738cd7701da6fbad |
+| 20261015-185631-02-entry-alleria.png | e2b56ebd2fc772f60df33323f6bfb818 |
+| 20261015-185633-02-entry-gps.png | 613eaa136e16b453aa85540a4af367a4 |
+| 20261015-185658-05-walk-a.png | 95eb7fcb52237c07b7264cf9665d8cd7 |
+| 20261015-185700-05-walk-b.png | 52cdff165dab42ebbe1e614115e90b02 |
+| 20261015-185702-05-walk-c.png | 374d9f5e71053e107ed8880de5d9ff48 |
+| 20261015-185715-03-cube-beams.png | b5d72b1599206f6ca76ffccbf051a422 |
+| 20261015-185717-03-cube-beams-b.png | 679732271a444bf73860583959a21563 |
+| 20261015-185720-03-cube-beams-c.png | e2af29490df116c89ff7563db0fb3dd7 |
+| 20261015-185748-10-stage3-talking-head.png | 2a6ec2bd2ea4e1b6788c989a62369731 |
+| 20261015-185757-11-portal-tooltip.png | a32f07f3cf6a6ee3006bea86cc91b610 |
+| 20261015-185757-12-teleport-cast-a.png | e91f3be3c02c6480b2da718a584689e6 |
+| 20261015-185758-12-teleport-cast-b.png | 47f798ecf5dd86be8c344f8137b06916 |
+| 20261015-185806-13-landing-gps.png | ce80f2e01d7776b0b24d9619f693d729 |
