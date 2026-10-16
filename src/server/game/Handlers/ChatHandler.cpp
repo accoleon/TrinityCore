@@ -20,6 +20,7 @@
 #include "BotMgr.h"
 #include "Channel.h"
 #include "ChannelMgr.h"
+#include "BotWth.h"
 #include "Chat.h"
 #include "ChatPackets.h"
 #include "Common.h"
@@ -514,6 +515,19 @@ void WorldSession::HandleChatAddonMessage(ChatMsg type, std::string prefix, std:
     // Disabled addon channel?
     if (!sWorld->getBoolConfig(CONFIG_ADDON_CHANNEL))
         return;
+
+    // Item 560 WTH RPC bridge: replies are chunked, so they bypass the flood throttle and the
+    // 255 check; a client-originated request prefix is a forgery and is dropped.
+    if (prefix == BotWth::REPLY_PREFIX)
+    {
+        BotWth::HandleReply(this, text);
+        return;
+    }
+    if (prefix == BotWth::REQUEST_PREFIX)
+    {
+        BotWth::HandleForgedRequest(this, text);
+        return;
+    }
 
     if (!CanSpeak())
         return;
