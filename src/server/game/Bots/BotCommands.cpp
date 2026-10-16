@@ -1777,11 +1777,11 @@ public:
             return false;
         }
 
-        handler->PSendSysMessage("Bot dungeon queue: Bot.Dungeon.Enabled = %s, QueueWithoutPlayer = %s, DungeonId = %u%s, PartySize = %u.",
+        handler->PSendSysMessage("Bot dungeon queue: Bot.Dungeon.Enabled = %s, QueueWithoutPlayer = %s, DungeonId = %s%s, PartySize = %u.",
             sConfigMgr->GetBoolDefault("Bot.Dungeon.Enabled", false) ? "1" : "0",
             sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false) ? "1" : "0",
-            uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0)),
-            sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0) ? "" : " (0 = follow the waiting player's own queue)",
+            sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0").c_str(),
+            sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "0") != "0" ? "" : " (0 = follow the waiting player's own queue)",
             uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", lfg::LFG_TANKS_NEEDED + lfg::LFG_HEALERS_NEEDED + lfg::LFG_DPS_NEEDED)));
 
         // A named plan/fill bypasses the fleet view: one player, one computation.

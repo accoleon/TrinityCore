@@ -239,22 +239,22 @@ namespace
     /// helper because the role check a party's *own* join starts (`FitRoleCheckRole`)
     /// must seat the party by the same rule: the all-bot queue and a human's party
     /// cannot be allowed to disagree about who covers what.
-    uint8 TakePartySlot(uint32& tanks, uint32& healers, uint32& damage, uint32 partySize, uint8 allowedRoles)
+    uint8 TakePartySlot(uint32& tanks, uint32& healers, uint32& damage, uint32 partySize, uint8 allowedRoles, uint32 parties = 1)
     {
-        if (tanks < BOT_LFG_TANKS && (allowedRoles & lfg::PLAYER_ROLE_TANK))
+        if (tanks < BOT_LFG_TANKS * parties && (allowedRoles & lfg::PLAYER_ROLE_TANK))
         {
             ++tanks;
             return lfg::PLAYER_ROLE_TANK;
         }
 
-        if (healers < BOT_LFG_HEALERS && (allowedRoles & lfg::PLAYER_ROLE_HEALER))
+        if (healers < BOT_LFG_HEALERS * parties && (allowedRoles & lfg::PLAYER_ROLE_HEALER))
         {
             ++healers;
             return lfg::PLAYER_ROLE_HEALER;
         }
 
-        uint32 const wantedDamage = partySize > (BOT_LFG_TANKS + BOT_LFG_HEALERS)
-            ? partySize - (BOT_LFG_TANKS + BOT_LFG_HEALERS) : 0;
+        uint32 const wantedDamage = partySize > (BOT_LFG_TANKS + BOT_LFG_HEALERS) * parties
+            ? partySize - (BOT_LFG_TANKS + BOT_LFG_HEALERS) * parties : 0;
         if (damage < wantedDamage && (allowedRoles & lfg::PLAYER_ROLE_DAMAGE))
         {
             ++damage;
@@ -1719,6 +1719,30 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
     }
 }
 
+namespace
+{
+    /// `Bot.Dungeon.DungeonId`: one LFGDungeons id, or a comma/space separated list (item 573,
+    /// the multi-dungeon stress harness). Empty = unset.
+    std::vector<uint32> ConfiguredDungeonIds()
+    {
+        std::vector<uint32> ids;
+        std::string const raw = sConfigMgr->GetStringDefault("Bot.Dungeon.DungeonId", "");
+        for (std::string_view token : Trinity::Tokenize(raw, ',', false))
+            for (std::string_view part : Trinity::Tokenize(token, ' ', false))
+                if (Optional<uint32> id = Trinity::StringTo<uint32>(part))
+                    if (*id && std::find(ids.begin(), ids.end(), *id) == ids.end())
+                        ids.push_back(*id);
+        return ids;
+    }
+
+    /// The first configured id (the single-dungeon readers: the wait fill's pin).
+    uint32 FirstConfiguredDungeonId()
+    {
+        std::vector<uint32> const ids = ConfiguredDungeonIds();
+        return ids.empty() ? 0 : ids.front();
+    }
+}
+
 void BotLfgMgr::QueueParty()
 {
     uint32 const now = getMSTime();
@@ -1727,16 +1751,27 @@ void BotLfgMgr::QueueParty()
 
     _nextQueueAttemptMs = now + BOT_LFG_QUEUE_ATTEMPT_INTERVAL_MS;
 
-    uint32 const dungeonId = uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0));
-    if (!dungeonId)
+    std::vector<uint32> const dungeonIds = ConfiguredDungeonIds();
+    if (dungeonIds.empty())
     {
         TC_LOG_ERROR("bots", "Bot.Dungeon.DungeonId is not set; the bot dungeon queue has nowhere to queue for.");
         return;
     }
 
-    uint32 const partySize = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", MAX_GROUP_SIZE),
+    for (uint32 dungeonId : dungeonIds)
+        QueuePartyFor(dungeonId, now);
+}
+
+void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
+{
+    // Parties kept queued at once for this dungeon (item 573): the quota scales the
+    // party size and the role slots, the finder forms the groups.
+    uint32 const parties = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
+
+    uint32 const groupSize = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", MAX_GROUP_SIZE),
         1, int32(MAX_GROUP_SIZE)));
-    if (partySize != MAX_GROUP_SIZE)
+    uint32 const partySize = groupSize * parties;
+    if (groupSize != MAX_GROUP_SIZE)
         TC_LOG_WARN("bots", "Bot.Dungeon.PartySize = {}: the dungeon finder only forms {}-member dungeon groups "
             "(1 tank, 1 healer, {} damage), so this party cannot resolve.", partySize, MAX_GROUP_SIZE, uint32(lfg::LFG_DPS_NEEDED));
 
@@ -1812,6 +1847,9 @@ void BotLfgMgr::QueueParty()
         // here, because the seating would overwrite the assignment that carries its
         // timeline restore (and its queue entry is already spoken for).
         std::map<ObjectGuid, Assignment>::const_iterator seated = _assignment.find(info.Guid);
+        if (seated != _assignment.end() && seated->second.SelfQueue && seated->second.DungeonId != dungeonId)
+            continue; // queued for another configured dungeon (item 573)
+
         if (seated != _assignment.end() && !seated->second.SelfQueue)
         {
             TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: the waiting-player fill has it seated for "
@@ -1887,13 +1925,20 @@ void BotLfgMgr::QueueParty()
     // cover, then fill the deficits from the pool.
     std::map<ObjectGuid, uint8> party;
     for (std::pair<ObjectGuid const, Assignment> const& entry : _assignment)
-        if (entry.second.SelfQueue)
+        if (entry.second.SelfQueue && entry.second.DungeonId == dungeonId)
             party[entry.first] = entry.second.Role;
 
     for (std::map<ObjectGuid, uint8>::iterator it = party.begin(); it != party.end();)
     {
-        if (ObjectAccessor::FindConnectedPlayer(it->first))
-            ++it;
+        // A member already grouped is a running dungeon, not a party being formed:
+        // it frees its slot so another party queues (item 573).
+        if (Player* member = ObjectAccessor::FindConnectedPlayer(it->first))
+        {
+            if (member->GetGroup())
+                it = party.erase(it);
+            else
+                ++it;
+        }
         else
         {
             TC_LOG_INFO("bots", "Bot {} (LFG role 0x{:02X}) left; replacing its party slot.", it->first.ToString(), it->second);
@@ -1925,7 +1970,7 @@ void BotLfgMgr::QueueParty()
             continue;
         }
 
-        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles);
+        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties);
 
         if (role)
         {
@@ -2417,9 +2462,8 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
         live.insert(queued.begin(), queued.end());
     }
 
-    uint32 const configuredDungeonId = uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0));
-    if (configuredDungeonId)
-        live.insert(configuredDungeonId);
+    std::vector<uint32> const configuredIds = ConfiguredDungeonIds();
+    live.insert(configuredIds.begin(), configuredIds.end());
 
     for (std::map<ObjectGuid, Assignment>::iterator it = _assignment.begin(); it != _assignment.end();)
     {
@@ -2450,7 +2494,12 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
         if (_fills.find(guid) != _fills.end())
             keep = true;
         else if (assignment.SelfQueue)
-            keep = configuredDungeonId && queued.find(configuredDungeonId) != queued.end();
+            {
+            keep = false;
+            for (uint32 id : configuredIds)
+                if (queued.find(id) != queued.end())
+                    keep = true;
+        }
         else
         {
             keep = false;
@@ -2601,7 +2650,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         return plan;
     }
 
-    uint32 const configuredDungeonId = uint32(sConfigMgr->GetIntDefault("Bot.Dungeon.DungeonId", 0));
+    uint32 const configuredDungeonId = FirstConfiguredDungeonId();
     uint32 const now = getMSTime();
 
     // The pool every gate *except* the dungeon-lock one decides: a candidate has
