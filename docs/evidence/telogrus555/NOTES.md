@@ -1,0 +1,16 @@
+# Item 555 - Telogrus Rift death / re-entry / GM desync (slice telogrus555)
+Scripts here: a_death.test (bug 7), b_resume.test + b2.test (bug 8, run in that order after launch/enter-world), c.test + c2.test (bug 14). Andra guid 4. Entry via `console 'telogrus enter Andra'` (same spellclick 250798). Close the client 'What's New' popup (click 640 535) or the portal click misses; `.die` needs `/target player` first.
+
+## Changes (src/server/scripts/Custom/Scenarios/TelogrusRift.cpp, sql)
+- Bug 7: `sql/updates/world/master/2026_10_15_07_world_telogrus_555_graveyard.sql`: world_safe_locs 90555 (map 1622, 1381.51 2873.42 57.80, facing 0) + graveyard_zone (90555, GhostZone 9188 = zone 'Telogrus Rift'). Read back: `updates` row RELEASED.
+- Bug 8: finding: re-entry is the SAME instance (log `RE-ENTRY same script state (instance 1), umbric present alleria present scenario step 3`), script state and summons are kept; they are on the far island, but entry always drops the player at the entry point, so he sees nothing. Fix: OnPlayerEnter else-branch schedules EVENT_RESUME (1.5 s); `ResumeStep()` takes the step from GetScenario()->GetStep()->OrderIndex, sets `_stage` to it, teleports the player + Umbric/Alleria to the step location, and (only if Umbric was gone = summons lost, `_rebuild`) respawns the step's NPCs/portal/forges/boss. Steps 0/1 (opening scene) are not resumed.
+- Bug 14: `CompleteFed` returns bool (step advanced). UseObject refuses up front for a GM player (system message 'Step not complete - is GM mode on? ...', log `use REFUSED`), and for portals only despawns + advances `_stage` when CompleteFed is true (same guard in HostileDied stage transitions and Finish). CriteriaHandler untouched.
+
+## Acceptance evidence
+(a) `.die` then `/run RepopMe()` -> chat 'You died.' then `.gps`: `Map: 1622 (Telogrus Rift Scenario) Zone: 9188 ... X: 1381.510010 Y: 2873.419922 Z: 57.799999 Orientation: 0.000000` (graveyard facing 0; was Westfall before). PNG 20261015-195536-a3-released-gps.png.
+(b) after portal 1 (step 3 'Stage 4 The Void'): `.tele stormwind`, `telogrus enter Andra` -> log `instance_telogrus_rift: RE-ENTRY same script state (instance 1), umbric present alleria present scenario step 3 script stage 3` then `RESUME scenario step 3 (script stage 3 kills 0 forges 0 finished false)`; `.gps` X 1530.520020 Y 2981.639893 Z 16.499599 Orientation 0.778456 (step 4 landing) with Umbric/Alleria beside and the 6 hostiles present. PNG 20261015-200330-b3-reentered.png; before the fix 20261015-195904-b3-reentered.png (entry point, nobody).
+(c) step 4 portal (Void Rift 127018 at 1738.06 3123.8): `.gm on` + click -> log `instance_telogrus_rift: use REFUSED for Andra (GM mode), stage 4 kept`, chat 'Step not complete - is GM mode on? (.gm off and try again)' (c1 png), portal stays; `.gm off` + click -> `fed event 60587 x1, current step now 5` / `step 4 COMPLETED BY CRITERIA (current step now 5)`.
+
+## Left
+- Steps 0/1 re-entry (Umbric/Alleria lost before stage 3) not rebuilt. Rebuild branch (`_rebuild`, summons lost) is code-complete but was only exercised for the keep-summons path in the client.
+- Slice-only conf: Logger.scripts.telogrus / Logger.spells appended to stacks/active/telogrus555/configs/worldserver.conf (uncommitted). Teleport/cube-beam lines are DEBUG, so waits on them fail.

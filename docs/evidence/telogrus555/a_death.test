@@ -1,0 +1,17 @@
+click 640 535
+type .gm off
+sleep 1
+type /target player
+sleep 1
+type .die
+sleep 3
+shot a2-dead
+console saveall
+wait-db "select (playerFlags&16) from characters where guid=4" == 0 5
+type /run RepopMe()
+sleep 5
+type .gps
+sleep 1
+shot a3-released-gps
+console saveall
+sleep 2
