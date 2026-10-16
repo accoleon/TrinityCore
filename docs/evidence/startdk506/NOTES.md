@@ -66,7 +66,7 @@ step 8 (use) refused before engaging: target 'Highlord Darion Mograine' (entry 1
 |---|---|---|---|
 | fail-before.txt | race 29 class 6 -> map 0 near -8196,745 quest 58902 | 1 | 296 s |
 | pass-after.txt | same, after the fix | 1 (58877 now done, stalls at 58902) | 297 s |
-| horde.txt | race 27 class 6 -> map 1 near 1557,-4216 quest 58903 | see file | see file |
+| horde.txt | race 27 class 6 -> map 1 near 1557,-4216 quest 58903 | 1 (same cause 2: 58877 done, 58903 refused at Darion) | 298 s |
 
 ## Slice setup needed for startcheck (and startcheck bugs; startcheck itself not edited)
 - **Bot pool cap logs the startcheck bot out.** `BotPoolMgr.cpp:490` "is online beyond Bot.AutoLogin.Max = N; logging
