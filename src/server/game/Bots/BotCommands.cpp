@@ -58,6 +58,7 @@ EndScriptData */
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "RaceMask.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -986,8 +987,8 @@ public:
             bot->GetPower(POWER_HOLY_POWER));
     }
 
-    // .bots cast <bot> <spellId> [self|<name>]  (not triggered: costs are paid, spell scripts run)
-    static bool HandleBotsCastCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> targetName)
+    // .bots cast <bot> <spellId> [self|<name>] [<stageHpPct>]  (not triggered: costs are paid, spell scripts run)
+    static bool HandleBotsCastCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> targetName, Optional<uint32> stageHpPct)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
         if (!bot)
@@ -1006,6 +1007,17 @@ public:
                 handler->SetSentErrorMessage(true);
                 return false;
             }
+        }
+        // Optional trailing hp pct: stage the caster (hp, full mana, 3 Holy Power) in this same
+        // handler so a questing bot cannot move them between the console lines.
+        if (stageHpPct)
+        {
+            bot->SetHealth(std::max<uint64>(1, CalculatePct(bot->GetMaxHealth(), *stageHpPct)));
+            bot->SetPower(POWER_MANA, bot->GetMaxPower(POWER_MANA));
+            bot->SetPower(POWER_HOLY_POWER, 3);
+            bot->InterruptNonMeleeSpells(true);
+            bot->GetSpellHistory()->ResetAllCooldowns();
+            if (SpellInfo const* gcdInfo = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID())) bot->GetSpellHistory()->CancelGlobalCooldown(gcdInfo);
         }
         std::string const before = DescribeStagedBot(bot);
         SpellCastResult const result = bot->CastSpell(target, spellId, CastSpellExtraArgs(false));
