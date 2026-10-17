@@ -1,5 +1,5 @@
 # Item 639 - Word of Glory 315921 (run 2)
-Code: `spell_pal_word_of_glory` (spell_paladin.cpp) + migration `2026_10_17_02_world_pal_word_of_glory.sql` (run 1).
+Code: `spell_pal_word_of_glory` (spell_paladin.cpp) + migration `2026_10_17_06_world_pal_word_of_glory.sql` (run 1; re-homed from 02 at promote - 03..05 were applied on live first).
 Run 2 added console staging verbs in `BotCommands.cpp` (`HandleBotsCastCommand`, `HandleBotsSetCommand`):
 - `.bots cast <bot> <spell> [self|<name>] [<hpPct>]` non-triggered cast. With the trailing hpPct it stages in the same
   handler (a questing bot moves hp/mana/HP between console lines otherwise): caster hp%, full mana, 3 Holy Power, strips
