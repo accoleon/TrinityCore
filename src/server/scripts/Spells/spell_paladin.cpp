@@ -74,6 +74,7 @@ enum PaladinSpells
     SPELL_PALADIN_ENDURING_LIGHT                 = 40471,
     SPELL_PALADIN_ENDURING_JUDGEMENT             = 40472,
     SPELL_PALADIN_ETERNAL_FLAME                  = 156322,
+    SPELL_PALADIN_WORD_OF_GLORY_RANK_2           = 315921,
     SPELL_PALADIN_EXECUTION_SENTENCE_DAMAGE      = 387113,
     SPELL_PALADIN_EXECUTION_SENTENCE_11_SECONDS  = 406919,
     SPELL_PALADIN_EXECUTION_SENTENCE_8_SECONDS   = 386579,
@@ -717,6 +718,50 @@ class spell_pal_divine_storm : public SpellScript
     void Register() override
     {
         OnCast += SpellCastFn(spell_pal_divine_storm::HandleOnCast);
+    }
+};
+
+// 85673 - Word of Glory
+class spell_pal_word_of_glory : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_WORD_OF_GLORY_RANK_2 });
+    }
+
+    void CalculateHealing(SpellEffectInfo const& /*effectInfo*/, Unit const* victim, int32& /*healing*/, int32& /*flatMod*/, float& pctMod) const
+    {
+        Unit* caster = GetCaster();
+        if (victim != caster)
+            return;
+
+        AuraEffect const* bonus = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_0);
+        if (!bonus || !caster->GetMaxHealth())
+            return;
+
+        float missingFraction = float(caster->GetMaxHealth() - std::min(caster->GetHealth(), caster->GetMaxHealth())) / float(caster->GetMaxHealth());
+        AddPct(pctMod, bonus->GetAmount() * missingFraction);
+    }
+
+    void RefundMana() const
+    {
+        Unit* caster = GetCaster();
+        if (GetExplTargetUnit() != caster)
+            return;
+
+        AuraEffect const* refund = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_1);
+        if (!refund)
+            return;
+
+        for (SpellPowerCost const& cost : GetSpell()->GetPowerCost())
+            if (cost.Power == POWER_MANA && cost.Amount > 0)
+                caster->ModifyPower(POWER_MANA, CalculatePct(cost.Amount, refund->GetAmount()));
+    }
+
+    void Register() override
+    {
+        CalcHealing += SpellCalcHealingFn(spell_pal_word_of_glory::CalculateHealing);
+        AfterCast += SpellCastFn(spell_pal_word_of_glory::RefundMana);
     }
 };
 
@@ -2074,6 +2119,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_divine_steed);
     RegisterSpellScript(spell_pal_divine_storm);
     RegisterSpellAndAuraScriptPair(spell_pal_eternal_flame, spell_pal_eternal_flame_aura);
+    RegisterSpellScript(spell_pal_word_of_glory);
     RegisterSpellAndAuraScriptPair(spell_pal_execution_sentence, spell_pal_execution_sentence_aura);
     RegisterSpellScript(spell_pal_expurgation);
     RegisterSpellScript(spell_pal_eye_for_an_eye);
