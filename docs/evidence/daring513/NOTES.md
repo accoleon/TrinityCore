@@ -4,7 +4,7 @@ Code: BotFightMgr.{h,cpp} (Daring state, Learn/Relax/DaringTick/Line/RecoverLine
 keys in ReloadConfig), BotAI.{h,cpp} (`DaringSlot`, `DaringTick` call before `Tick`), BotQuestMgr.{h,cpp}
 (`SumNearbyHostileWeight`; `RetreatFromFight` daring branch + `State::RetreatBucket` + RecoverLine; `HoldOffPackedFight`
 daring branch; rest-before-engage line), BotRotationMgr.cpp (`daring`, `retreat_line(k)` gates), BotCommands.cpp
-(`.bots daring <name>`), sql `2026_10_16_02_characters_bot_daring.sql`, slice `configs/bots.d/bots.conf` (8 keys; not in
+(`.bots daring <name>`), sql `2026_10_16_03_characters_bot_daring.sql`, slice `configs/bots.d/bots.conf` (8 keys; not in
 worldserver.conf.dist, like the 512 Bot.Daring.* keys).
 
 Design points
@@ -17,7 +17,7 @@ Design points
 - Enable=0: no DaringTick work, no load, no writes, retreat/hold-off/regroup use the old constants; `daring_line` NULL.
 
 Acceptance (slice, 6 bots; Trailbot prot warrior = tank, Furybot fury = dps, Levelbot fury, Everard frost, Hadrian holy, Nolen MW)
-1. `wow-sql-migration check` -> `characters files=75 applied=75 pending=0 newest=2026_10_16_02_characters_bot_daring.sql`, `verdict: ok`, rc 0.
+1. `wow-sql-migration check` -> `characters files=75 applied=75 pending=0 newest=2026_10_16_03_characters_bot_daring.sql`, `verdict: ok`, rc 0.
 2. Parity (Enable=0, ~9 min, from 16:58 PDT): `SELECT COUNT(*) FROM characters.bot_daring` -> `0`; Bots.log has 11
    `retreats from the fight ... (line 30%) ... (outnumbered above 1)` lines and 0 `daring retreat` lines.
 3. Learning (Enable=1 from DB time 2026-10-17 00:06:58, ~40 min): `SELECT COUNT(DISTINCT guid), SUM(wins), SUM(deaths)+SUM(retreats) FROM bot_daring`
@@ -43,3 +43,6 @@ Observations / left
   with floor 0 and 0 start, the first fights are fought to death (by design). Convergence is for live measurement.
 - `daring_line` is written for every fight in the window (104/104).
 - Nolen/Trailbot travel stalls (TryFlyTo (0,0) refused) are unrelated slice-env issues.
+
+Re-home (main session, 2026-10-16 review): `2026_10_16_02` collided with bots' `2026_10_16_02_characters_bot_fight_power2.sql`
+(landed after this slice branched); renamed to `2026_10_16_03_characters_bot_daring.sql`, content unchanged.
