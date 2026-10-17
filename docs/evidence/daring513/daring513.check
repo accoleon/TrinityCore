@@ -1,0 +1,4 @@
+db characters "SELECT COUNT(DISTINCT guid) FROM bot_daring" >= 4
+db characters "SELECT SUM(wins) FROM bot_daring" > 0
+db characters "SELECT COUNT(*) FROM bot_fight WHERE started_at > '2026-10-17 00:06:58' AND daring_line IS NULL" == 0
+db characters "SELECT COUNT(*) FROM bot_fight e WHERE e.peak_bucket=2 AND e.started_at > '2026-10-17 00:06:58' AND EXISTS (SELECT 1 FROM bot_fight_event v WHERE v.fight_id=e.id AND v.kind='retreat' AND v.hp_pct>60)" == 0
