@@ -5897,8 +5897,17 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // keeps asking for an impossible cast does not flood.
         // Item 515: a NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
         // 5 s bucket instead of once per level (every other result keeps one line per spell).
-        uint64 const refusalBucket = result == SPELL_FAILED_NO_POWER ? uint64(getMSTime() / 5000u) + 1 : 0;
-        if (StateFor(bot).RefusalLogged.insert((refusalBucket << 40) | (uint64(spellId) << 8) | 3u).second)
+        bool logRefusal;
+        if (result == SPELL_FAILED_NO_POWER)
+        {
+            uint32 const bucket = getMSTime() / 5000u + 1;
+            uint32& stored = StateFor(bot).NoPowerLogBucket[spellId];
+            logRefusal = stored != bucket;
+            stored = bucket;
+        }
+        else
+            logRefusal = StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 3u).second;
+        if (logRefusal)
         {
             char const* const resultName = SpellCastResultName(result);
             std::string powerInfo;

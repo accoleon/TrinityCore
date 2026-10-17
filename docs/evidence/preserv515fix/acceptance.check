@@ -1,0 +1,2 @@
+db "SELECT COUNT(*) FROM bot_fight_event e JOIN bot_fight f ON f.id=e.fight_id WHERE f.guid=152 AND e.power2_type=19" > 0
+db "SELECT LOCATE('power(19)',ladder)>0 FROM bot_rotation_strategies WHERE name='native' AND spec_id=1468" == 1
