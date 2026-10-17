@@ -656,6 +656,44 @@ namespace
         return uint32(units.size());
     }
 
+    /// Item 513: the summed pressure weight (BotFightMgr::WeightOf) of the same set
+    /// CountNearbyHostiles counts - the projected pressure of fighting at (x, y).
+    float SumNearbyHostileWeight(Player* bot, float x, float y, float radius)
+    {
+        struct WeightCheck
+        {
+            Player* Bot;
+            float X;
+            float Y;
+            float RadiusSq;
+
+            bool operator()(Unit* unit) const
+            {
+                Creature* const creature = unit ? unit->ToCreature() : nullptr;
+                if (!creature || !creature->IsAlive())
+                    return false;
+                float const dx = creature->GetPositionX() - X;
+                float const dy = creature->GetPositionY() - Y;
+                if (dx * dx + dy * dy > RadiusSq)
+                    return false;
+                if (CreatureTemplate const* const info = creature->GetCreatureTemplate())
+                    if (info->type == CREATURE_TYPE_CRITTER || info->type == CREATURE_TYPE_TOTEM
+                        || info->type == CREATURE_TYPE_NON_COMBAT_PET)
+                        return false;
+                return Bot->IsValidAttackTarget(creature);
+            }
+        } check{ bot, x, y, radius * radius };
+
+        std::vector<Unit*> units;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
+        Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius);
+
+        float sum = 0.0f;
+        for (Unit* u : units)
+            sum += sBotFightMgr->WeightOf(bot, u);
+        return sum;
+    }
+
     /// Roadmap item 150: how many living, attackable creatures stand within
     /// \a radius of (x, y) that are *not* already attacking the bot - i.e. how
     /// many the bot would *add* to its fight by running there. The measured case
@@ -9076,7 +9114,13 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // the step's give-up row is written for. The bot stands where the step walked
     // it and lets the regeneration raise it to the line; the step's own watchdog
     // bounds the wait, so a step that cannot be stopped waiting is still abandoned.
-    float const engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
+    float engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
+    if (sBotFightMgr->DaringEnabled())
+    {
+        // Item 513: the learned line of the projected pressure's bucket, plus the margin.
+        float const projected = SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), GetEngageDensityRadius());
+        engageLine = sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(projected));
+    }
     if (engageLine > 0.0f && !bot->IsInCombat() && bot->GetHealthPct() < engageLine)
     {
         DiagStep(bot, state, "resting before opening the fight",
@@ -10976,8 +11020,11 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
 bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target, std::vector<uint32> const& entries,
     EngagePick const& pick)
 {
-    uint32 const maxTargets = GetMaxEngageTargets();
-    uint32 const maxCamp = GetMaxEngageCamp();
+    bool const daring = sBotFightMgr->DaringEnabled();
+    // Item 513: with the learner on the pack limits are replaced by the learned line, so the
+    // camp is always measured and the count limits never bind.
+    uint32 const maxTargets = daring ? 1u << 20 : GetMaxEngageTargets();
+    uint32 const maxCamp = daring ? 1u << 20 : GetMaxEngageCamp();
 
     // The gate is off, the caller handed nothing to fight, or the objective has no
     // entries to score (`step.NpcId` 0 with no spawned kill target): the step behaves
@@ -11002,7 +11049,16 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     uint32 const hereCamp = maxCamp
         ? CountNearbyHostiles(bot, target->GetPositionX(), target->GetPositionY(), radius)
         : 0;
-    bool const campOver = maxCamp && hereCamp > maxCamp;
+    float const margin = sBotFightMgr->EngageMargin();
+    float const herePressure = daring
+        ? SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), radius) : 0.0f;
+    // hp - R[b] >= margin, capped so a line above 100 - margin is still reachable at full health.
+    auto const daringOk = [&](float pressure)
+    {
+        return bot->GetHealthPct() >= sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(pressure));
+    };
+    bool const campOver = daring ? !daringOk(herePressure) : (maxCamp && hereCamp > maxCamp);
+    (void)margin;
 
     // This target stands among few enough creatures to be fought where it is - few
     // enough of the step's own spawns *and*, when the camp is measured, few enough
@@ -11084,6 +11140,7 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
         float Distance;
         uint32 Neighbours;
         uint32 Camp;        // 0 when the camp was not measured
+        float Pressure = 0.0f; // item 513: summed weight, measured when the learner is on
     };
 
     std::vector<CampSpot> spots;
@@ -11122,10 +11179,14 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     {
         std::size_t const probes = std::min<std::size_t>(spots.size(), BOT_ENGAGE_CAMP_PROBES);
         for (std::size_t i = 0; i < probes; ++i)
+        {
             spots[i].Camp = CountNearbyHostiles(bot, spots[i].X, spots[i].Y, radius);
+            if (daring)
+                spots[i].Pressure = SumNearbyHostileWeight(bot, spots[i].X, spots[i].Y, radius);
+        }
 
         for (std::size_t i = 1; i < probes; ++i)
-            if (spots[i].Camp < spots[bestIndex].Camp)
+            if (daring ? spots[i].Pressure < spots[bestIndex].Pressure : spots[i].Camp < spots[bestIndex].Camp)
                 bestIndex = i;
     }
 
@@ -11139,7 +11200,8 @@ bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target
     // the controller re-decides every tick, and a camp with no better spot logged every
     // tick is what buried every other line in the item-126 measurement window (4 780 of
     // 5 341 fallback lines in 4 h came from one bot on one step).
-    bool const packed = best.Neighbours > maxTargets || (maxCamp && best.Camp > maxCamp);
+    bool const packed = daring ? !daringOk(best.Pressure)
+                               : (best.Neighbours > maxTargets || (maxCamp && best.Camp > maxCamp));
     if (packed)
     {
         if (state.EngageFallbackStep != state.Step || state.EngageFallbackEntry != target->GetEntry())
@@ -11234,7 +11296,9 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (state.RetreatActive)
     {
         uint32 const maxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxMs", int32(BOT_RETREAT_MAX_MS))));
-        float const recoverPct = sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT);
+        float const recoverPct = sBotFightMgr->DaringEnabled()
+            ? sBotFightMgr->RecoverLine(bot, state.RetreatBucket)
+            : sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT);
 
         bool const clear = attackers == 0;
         bool const recovered = healthPct >= recoverPct;
@@ -11381,7 +11445,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
             TC_LOG_INFO("bots", "Bot '{}' regrouped at guide step {} ({}): clear of the fight, health {:.1f}% and recovering to {:.0f}% before the step re-approaches",
                 bot->GetName(), state.Step, action, healthPct,
-                sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT));
+                sBotFightMgr->DaringEnabled() ? sBotFightMgr->RecoverLine(bot, state.RetreatBucket)
+                                              : sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT));
         }
 
         // The step does not run while the bot is breaking off: that is what
@@ -11395,11 +11460,16 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (!attackers)
         return false;
 
+    // Item 513: with the learner on, the bucket of the current attackers' pressure picks one
+    // learned line and the bot retreats when hp <= R[b]; off, the fixed rules below.
+    bool const daring = sBotFightMgr->DaringEnabled();
+    uint8 const daringBucket = daring ? BotFightMgr::Bucket(sBotFightMgr->AttackerPressure(bot)) : uint8(1);
     uint32 const maxAttackers = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxAttackers", int32(BOT_RETREAT_MAX_ATTACKERS))));
-    bool const outnumbered = attackers > maxAttackers;
+    bool const outnumbered = !daring && attackers > maxAttackers;
 
-    float const healthLine = sConfigMgr->GetFloatDefault("Bot.Retreat.HealthPct", BOT_RETREAT_HEALTH_PCT);
-    bool const lowHealth = healthLine > 0.0f && healthPct <= healthLine;
+    float const healthLine = daring ? sBotFightMgr->Line(bot, daringBucket)
+                                    : sConfigMgr->GetFloatDefault("Bot.Retreat.HealthPct", BOT_RETREAT_HEALTH_PCT);
+    bool const lowHealth = daring ? healthPct <= healthLine : (healthLine > 0.0f && healthPct <= healthLine);
 
     if (!outnumbered && !lowHealth)
         return false;
@@ -11441,6 +11511,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
 
     state.RetreatActive = true;
+    state.RetreatBucket = daringBucket;
     sBotFightMgr->OnRetreat(bot); // item 512
     state.RetreatStartMs = now;
     state.RetreatMoveMs = 0;        // re-aim on the next tick
@@ -11459,6 +11530,9 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // the ownership of the movement generator stays in one place.
     MoveTo(bot, state, x, y, z);
 
+    if (daring)
+        TC_LOG_INFO("bots", "Bot '{}' daring retreat at guide step {} ({}): health {:.1f}% <= learned line {:.1f}% of bucket {}, {} attacker(s) - {}",
+            bot->GetName(), state.Step, action, healthPct, healthLine, uint32(daringBucket), attackers, attackersText);
     TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (line {:.0f}%), {} attacker(s) (outnumbered above {}) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
         bot->GetName(), state.Step, action, healthPct, healthLine, attackers, maxAttackers,
         attackersText, distance, x, y, z, newHostiles,

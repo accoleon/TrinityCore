@@ -283,6 +283,7 @@ private:
         // Reset by every step change and by a death: a retreat is about the fight
         // that is happening, not about the step.
         bool RetreatActive = false;
+        uint8 RetreatBucket = 1;            // item 513: the pressure bucket the retreat started in
         float RetreatX = 0.0f;
         float RetreatY = 0.0f;
         float RetreatZ = 0.0f;

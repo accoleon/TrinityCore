@@ -26,6 +26,7 @@ EndScriptData */
 #include "AreaTrigger.h"
 #include "AreaTriggerDataStore.h"
 #include "BotDungeonMgr.h"
+#include "BotFightMgr.h"
 #include "BotGuideMgr.h"
 #include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
@@ -506,6 +507,7 @@ public:
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            { "daring", HandleBotsDaringCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "coverage", HandleBotsCoverageCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
@@ -751,6 +753,35 @@ public:
                 bot.Name.c_str(), bot.Guid.ToString().c_str(), bot.GameAccountName.c_str(),
                 GetBotGoalName(bot.Goal), BotRotationMgr::GetSpecName(bot.RotationSpec).c_str(),
                 bot.Frontier.c_str(), bot.InWorld ? "in world" : "loading");
+        return true;
+    }
+
+    /// Item 513: `.bots daring <name>` - the bot's learned retreat lines R[1..5], the counters, and
+    /// what the `daring` / `retreat_line` DSL gates resolve to right now.
+    static bool HandleBotsDaringCommand(ChatHandler* handler, std::string_view botName)
+    {
+        std::string normalized(botName);
+        CharacterCacheEntry const* entry = normalizePlayerName(normalized) ? sCharacterCache->GetCharacterCacheByName(normalized) : nullptr;
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No online bot named '{}'.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!sBotFightMgr->DaringEnabled())
+        {
+            handler->SendSysMessage("Bot.Daring.Enable = 0: the fixed retreat rules are in force.");
+            return true;
+        }
+        uint8 const bucket = BotFightMgr::Bucket(sBotFightMgr->AttackerPressure(bot));
+        std::string const text = Trinity::StringFormat("daring '{}': {} | gate daring={} (bucket {}), retreat_line(1..5)={}/{}/{}/{}/{}",
+            bot->GetName(), sBotFightMgr->DescribeDaring(bot), int64(sBotFightMgr->Line(bot, bucket)), uint32(bucket),
+            int64(sBotFightMgr->Line(bot, 1)), int64(sBotFightMgr->Line(bot, 2)), int64(sBotFightMgr->Line(bot, 3)),
+            int64(sBotFightMgr->Line(bot, 4)), int64(sBotFightMgr->Line(bot, 5)));
+        handler->SendSysMessage(text);
+        TC_LOG_INFO("bots", "{}", text);
         return true;
     }
 

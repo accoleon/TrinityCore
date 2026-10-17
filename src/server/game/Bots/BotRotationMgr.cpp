@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotAI.h"
+#include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
@@ -729,7 +730,7 @@ namespace BotRotationDsl
         G_AoePreference, G_CanCastWhileMoving, G_LastCastSpellId, G_SelfGuid,
         G_SelfPosX, G_SelfPosY, G_SelfPosZ,
         G_Power, G_PowerPct, G_MaxPower, G_Knows, G_Ready, G_HasAura, G_AuraStacks, G_FindAura,
-        G_HasMechanic, G_BuffsOnSelf,
+        G_HasMechanic, G_BuffsOnSelf, G_Daring, G_RetreatLine,
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
         G_AttackerMaxHp, G_EnemyWithoutMyAura,
         G_Victim, G_VictimInfo, G_VictimHp, G_VictimMaxHp, G_TargetDispellable,
@@ -811,6 +812,8 @@ namespace BotRotationDsl
         { "find_aura",               G_FindAura,             false, 1 },
         { "has_mechanic",            G_HasMechanic,          false, 1 },
         { "buffs_on_self",           G_BuffsOnSelf,          false },
+        { "daring",                  G_Daring,               false },
+        { "retreat_line",            G_RetreatLine,          false, 1 },
         { "enemies_within",          G_EnemiesWithin,        false },
         { "attackers",               G_Attackers,            false },
         { "fightable_attackers",     G_FightableAttackers,   false },
@@ -1939,6 +1942,8 @@ namespace BotRotationDsl
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
                 case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
                 case G_MapId:               return Value::Num(int64(bot->GetMapId()));
+                case G_Daring:              return Value::Num(int64(sBotFightMgr->Line(bot, BotFightMgr::Bucket(sBotFightMgr->AttackerPressure(bot)))));
+                case G_RetreatLine:         return Value::Num(node.Args.empty() ? 0 : int64(sBotFightMgr->Line(bot, uint8(std::clamp<int64>(EvalNumber(*node.Args[0], ctx, element), 1, 5)))));
                 case G_AoePreference:       return Value::Num(sConfigMgr->GetBoolDefault("Bot.Rotation.AoePreference", false) ? 1 : 0);
                 // `role` as an element field: with no element the name answers the bot's own
                 // role (`ElementField` handles the element inside `any`/`count`).
