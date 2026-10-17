@@ -18,6 +18,7 @@
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
 #include "Containers.h"
+#include "ObjectMgr.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "SpellInfo.h"
@@ -180,6 +181,38 @@ struct at_dracthyr_stasis_feedback : AreaTriggerAI
     }
 };
 
+// Item 519: the non-Evoker Dracthyr start (map 2785). Quest 84423 "Shaking the Dust Off" has an
+// ender (Emberthal 229075) but no starter, no objectives and no QUEST_START spell in the client data:
+// it is in the quest log from the first moment on retail, so the server gives it on login for
+// anyone in the start zone who has not had it yet (before 84424 "Forward, to Adventure!" is done).
+enum DracthyrNonEvokerStart
+{
+    MAP_DRACTHYR_NON_EVOKER_START    = 2785,
+    QUEST_SHAKING_THE_DUST_OFF       = 84423,
+    QUEST_FORWARD_TO_ADVENTURE       = 84424
+};
+
+class player_dracthyr_non_evoker_start : public PlayerScript
+{
+public:
+    player_dracthyr_non_evoker_start() : PlayerScript("player_dracthyr_non_evoker_start") { }
+
+    void OnLogin(Player* player, bool /*firstLogin*/) override
+    {
+        if (player->GetMapId() != MAP_DRACTHYR_NON_EVOKER_START)
+            return;
+
+        if (player->GetQuestStatus(QUEST_SHAKING_THE_DUST_OFF) != QUEST_STATUS_NONE
+            || player->GetQuestRewardStatus(QUEST_SHAKING_THE_DUST_OFF)
+            || player->GetQuestRewardStatus(QUEST_FORWARD_TO_ADVENTURE))
+            return;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(QUEST_SHAKING_THE_DUST_OFF);
+        if (quest && player->CanAddQuest(quest, false))
+            player->AddQuestAndCheckCompletion(quest, nullptr);
+    }
+};
+
 void AddSC_zone_the_forbidden_reach()
 {
     RegisterSpellScript(spell_dracthyr_login);
@@ -187,4 +220,5 @@ void AddSC_zone_the_forbidden_reach()
     RegisterSpellScript(spell_dracthyr_summon_dervishian);
     new quest_awaken_dracthyr();
     RegisterAreaTriggerAI(at_dracthyr_stasis_feedback);
+    new player_dracthyr_non_evoker_start();
 }

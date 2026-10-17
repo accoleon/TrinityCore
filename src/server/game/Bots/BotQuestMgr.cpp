@@ -66,7 +66,9 @@
 #include "SpellAuras.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringConvert.h"
 #include "StringFormat.h"
+#include "Util.h"
 #include "Timer.h"
 #include "Transport.h"
 #include "WorldPacket.h"
@@ -3649,6 +3651,129 @@ BotQuestMgr* BotQuestMgr::instance()
     return &instance;
 }
 
+namespace
+{
+    /// Item 519: `Bot.StartFastForward.*` - a start map bots cannot quest (the Evoker Forbidden
+    /// Reach, map 2570, has no spawns or starters past its first quest), the quests to reward in
+    /// order and the per-team destination. Read once at first use.
+    struct StartFastForwardConfig
+    {
+        uint32 MapId = 0;
+        std::vector<uint32> Quests;
+        bool HasDest[2] = { false, false };   // [0] Alliance, [1] Horde
+        WorldLocation Dest[2];
+        uint32 WaitMs = 60000;
+    };
+
+    bool ParseFastForwardDest(std::string const& text, WorldLocation& out)
+    {
+        std::vector<float> v;
+        for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
+            if (Optional<float> f = Trinity::StringTo<float>(tok))
+                v.push_back(*f);
+        if (v.size() < 4)
+            return false;
+        out.WorldRelocate(uint32(v[0]), v[1], v[2], v[3], v.size() > 4 ? v[4] : 0.0f);
+        return true;
+    }
+
+    StartFastForwardConfig const& GetStartFastForwardConfig()
+    {
+        static StartFastForwardConfig const config = []
+        {
+            StartFastForwardConfig c;
+            c.MapId = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.StartFastForward.Map", 0)));
+            c.WaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.StartFastForward.WaitSeconds", 60))) * IN_MILLISECONDS;
+            std::string const quests = sConfigMgr->GetStringDefault("Bot.StartFastForward.Quests", "");
+            for (std::string_view tok : Trinity::Tokenize(quests, ' ', false))
+                if (Optional<uint32> id = Trinity::StringTo<uint32>(tok))
+                    c.Quests.push_back(*id);
+            c.HasDest[0] = ParseFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Alliance", ""), c.Dest[0]);
+            c.HasDest[1] = ParseFastForwardDest(sConfigMgr->GetStringDefault("Bot.StartFastForward.Horde", ""), c.Dest[1]);
+            if (c.MapId)
+                TC_LOG_INFO("bots", "Bot start fast-forward: map {} -> {} quest(s), Alliance dest {}, Horde dest {}",
+                    c.MapId, c.Quests.size(), c.HasDest[0] ? c.Dest[0].ToString() : "<none>", c.HasDest[1] ? c.Dest[1].ToString() : "<none>");
+            return c;
+        }();
+        return config;
+    }
+}
+
+bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
+{
+    StartFastForwardConfig const& ff = GetStartFastForwardConfig();
+    if (!ff.MapId || bot->GetMapId() != ff.MapId)
+    {
+        state.FastForwardWaitMs = 0;
+        return false;
+    }
+
+    if (bot->IsBeingTeleported() || !bot->IsInWorld())
+        return true;
+
+    uint32 const team = bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1;
+    if (!ff.HasDest[team] || ff.Quests.empty())
+        return false;
+
+    // Let the zone's own intro hand out the first quest (the clientless scene gate completes the
+    // stasis scene, whose script pushes it); proceed anyway once the wait runs out.
+    if (!state.FastForwardWaitMs)
+        state.FastForwardWaitMs = now ? now : 1;
+    if (state.FastForwardWaitMs && bot->GetQuestStatus(ff.Quests.front()) != QUEST_STATUS_NONE && !state.FastForwardLogged)
+    {
+        state.FastForwardLogged = true;
+        TC_LOG_INFO("bots", "Bot '{}' start fast-forward: the zone intro gave quest {} after {} ms on map {}",
+            bot->GetName(), ff.Quests.front(), getMSTimeDiff(state.FastForwardWaitMs, now), ff.MapId);
+    }
+    if (bot->GetQuestStatus(ff.Quests.front()) == QUEST_STATUS_NONE && !bot->GetQuestRewardStatus(ff.Quests.front())
+        && getMSTimeDiff(state.FastForwardWaitMs, now) < ff.WaitMs)
+        return true;
+
+    uint8 const levelBefore = bot->GetLevel();
+    uint32 rewarded = 0;
+    for (uint32 questId : ff.Quests)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest || bot->GetQuestRewardStatus(questId))
+            continue;
+
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+            bot->AddQuest(quest, nullptr);
+        if (bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE)
+            bot->CompleteQuest(questId);
+
+        uint32 const choice = quest->RewardChoiceItemId[0];
+        LootItemType const choiceType = choice ? quest->RewardChoiceItemType[0] : LootItemType::Item;
+        if (bot->CanRewardQuest(quest, false) && (!choice || bot->CanRewardQuest(quest, choiceType, choice, false)))
+        {
+            bot->RewardQuest(quest, choiceType, choice, nullptr, false);
+            ++rewarded;
+        }
+        else
+            TC_LOG_INFO("bots", "Bot '{}' start fast-forward: quest {} cannot be rewarded (status {})",
+                bot->GetName(), questId, uint32(bot->GetQuestStatus(questId)));
+    }
+
+    WorldLocation const& dest = ff.Dest[team];
+    TC_LOG_INFO("bots", "Bot '{}' start fast-forward: map {} is not questable for bots; rewarded {}/{} quest(s) (level {} -> {}, xp {}), teleporting to {}",
+        bot->GetName(), ff.MapId, rewarded, ff.Quests.size(), uint32(levelBefore), uint32(bot->GetLevel()), bot->GetXP(), dest.ToString());
+
+    // The route chosen on the start map (an existing parked bot) is closed as finished, so the
+    // selection after the teleport does not pick it again, and its cursor is dropped.
+    if (state.Started && state.Route)
+        WriteRouteExit(bot->GetGUID(), state, "reselect", "");
+    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
+    state.Started = false;
+    state.Finished = false;
+    state.Route = nullptr;
+    state.Step = 0;
+    state.FastForwardWaitMs = 0;
+    state.FastForwardLogged = false;
+
+    bot->TeleportTo(dest);
+    return true;
+}
+
 void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
 {
     if (state.Started)
@@ -4073,6 +4198,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Roadmap item 356: the party assist holds the route - no move, no skip, no cursor write.
     if (state.AssistHoldMs)
+        return;
+
+    if (TryStartFastForward(bot, state, now))
         return;
 
     EnsureStarted(bot, state, now);
@@ -7900,6 +8028,16 @@ uint16 BotQuestMgr::GetStepTargetLevel(Player* bot, State& state, BotGuideStep c
                     candidates.push_back(source);
         }
     }
+
+    // Item 519: a creature friendly to the bot is never fought - a "talk to" objective counts as a
+    // monster objective (84424's Emberthal 229075, level 80), so it must not trip the level guard.
+    if (FactionTemplateEntry const* botFaction = bot->GetFactionTemplateEntry())
+        candidates.erase(std::remove_if(candidates.begin(), candidates.end(), [botFaction](uint32 candidate)
+        {
+            CreatureTemplate const* info = sObjectMgr->GetCreatureTemplate(candidate);
+            FactionTemplateEntry const* faction = info ? sFactionTemplateStore.LookupEntry(info->faction) : nullptr;
+            return faction && botFaction->IsFriendlyTo(faction);
+        }), candidates.end());
 
     if (candidates.empty())
         return 0;

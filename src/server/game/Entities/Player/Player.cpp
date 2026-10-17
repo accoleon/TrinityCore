@@ -906,6 +906,11 @@ void Player::Update(uint32 p_time)
     if (!IsInWorld())
         return;
 
+    // Item 519: complete the scenes a bot session played last tick (it has no client to do it).
+    GetSceneMgr().Update();
+    if (!IsInWorld())
+        return;
+
     // undelivered mail
     if (m_nextMailDelivereTime && m_nextMailDelivereTime <= GameTime::GetGameTime())
     {
