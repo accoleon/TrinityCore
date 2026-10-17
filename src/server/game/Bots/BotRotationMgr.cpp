@@ -21,6 +21,7 @@
 #include "BotDungeonMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
+#include "BotQuestMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharacterDatabase.h"
@@ -749,7 +750,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetAuraRemaining, G_Charges,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
@@ -875,6 +876,7 @@ namespace BotRotationDsl
         { "melee_attackers_within",  G_MeleeAttackersWithin, false, 1 },
         { "movement",                G_Movement,             false },
         { "movement_is_mounted",     G_MovementIsMounted,    false },
+        { "resting",                 G_Resting,              false },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
         { "pet_guid",                G_PetGuid,              false },
@@ -2480,6 +2482,7 @@ namespace BotRotationDsl
                     return Value::Num(mask);
                 }
                 case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
+                case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
                 case G_MovementIsFlying:    return Value::Num(bot->IsFlying() ? 1 : 0);
                 case G_VictimInfoX:         return Value::Num(victim ? int64(victim->GetPositionX()) : 0);
                 case G_VictimInfoY:         return Value::Num(victim ? int64(victim->GetPositionY()) : 0);
@@ -6086,8 +6089,6 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     LearnRotationSpells(bot, spec);
 
     bool const inCombat = bot->IsInCombat();
-    if (!inCombat)
-        diag(4, "out of combat (every step requires it)");
 
     // Make sure the bot has something to fight if it is already in combat (a
     // grouped/following bot defending itself never gets a victim assigned by

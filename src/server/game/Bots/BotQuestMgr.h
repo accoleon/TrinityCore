@@ -123,6 +123,10 @@ public:
     void ReleaseRoute(Player* bot, uint32 now);
     bool IsRouteHeld(Player* bot) const;
 
+    /// True while the "resting before opening the fight" gate holds this bot (item 471): the gate
+    /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
+    bool IsResting(Player const* bot) const;
+
     /// True while the route holds a target of its own (a private `AttackTarget` that is
     /// still alive, or a pack retreat in progress): the assist must not
     /// override it.
@@ -168,6 +172,15 @@ private:
 
     struct State
     {
+        // --- The rest window (item 471) -------------------------------------
+        bool RestActive = false;
+        uint32 RestStartMs = 0;
+        uint32 RestHeldMs = 0;      // last tick the gate held
+        uint32 RestStep = 0;
+        float RestStartPct = 0.0f;
+        float RestLine = 0.0f;
+        bool RestRecuperate = false;
+
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;
         uint32 LastRunMs = 0;
@@ -827,6 +840,8 @@ private:
     /// step + reason). `detail` is appended to the line but is not part of the
     /// throttle key, so it may carry a value that changes every retry (e.g. the
     /// remaining travel distance). Purely diagnostic; never changes behaviour.
+    /// Item 471: closes the open rest window (logs the INFO line) once the gate stopped holding.
+    void CheckRestEnd(Player* bot, State& state, uint32 now);
     void DiagStep(Player* bot, State& state, std::string const& reason,
         std::string const& detail = std::string());
 

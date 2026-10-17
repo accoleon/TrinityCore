@@ -3928,6 +3928,33 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
         state.BudgetStartedMs ? now - state.BudgetStartedMs : 0, state.TravelChargedMs, state.InteractChargedMs);
 }
 
+bool BotQuestMgr::IsResting(Player const* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
+}
+
+void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
+{
+    if (!state.RestActive)
+        return;
+    if (bot->IsAlive() && bot->HasAura(1231418))
+        state.RestRecuperate = true;
+    bool const alive = bot->IsAlive();
+    bool const stale = now - state.RestHeldMs >= 3 * ACTION_INTERVAL_MS;
+    if (alive && !stale && state.Step == state.RestStep)
+        return;
+    char const* reason = !alive ? "died" : bot->IsInCombat() ? "combat"
+        : state.Step != state.RestStep ? "step changed"
+        : bot->GetHealthPct() >= state.RestLine ? "health reached the line" : "gate released";
+    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}",
+        bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
+        state.RestRecuperate ? "yes" : "no", reason);
+    state.RestActive = false;
+}
+
 bool BotQuestMgr::IsRouteHeld(Player* bot) const
 {
     if (!bot)
@@ -4192,6 +4219,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
+    CheckRestEnd(bot, state, now);
 
     if (!bot->IsAlive())
         return;
@@ -9261,6 +9289,22 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     }
     if (engageLine > 0.0f && !bot->IsInCombat() && bot->GetHealthPct() < engageLine)
     {
+        {
+            uint32 const restNow = getMSTime();
+            if (!state.RestActive)
+            {
+                state.RestActive = true;
+                state.RestStartMs = restNow;
+                state.RestStep = state.Step;
+                state.RestStartPct = bot->GetHealthPct();
+                state.RestLine = engageLine;
+                state.RestRecuperate = false;
+            }
+            state.RestHeldMs = restNow;
+            state.RestLine = engageLine;
+            if (bot->HasAura(1231418))
+                state.RestRecuperate = true;
+        }
         DiagStep(bot, state, "resting before opening the fight",
             Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat, '{}' (entry {}) {} yd away",
                 bot->GetHealthPct(), engageLine, target->GetName(), target->GetEntry(), uint32(distance)));
