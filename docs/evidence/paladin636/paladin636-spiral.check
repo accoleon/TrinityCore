@@ -1,0 +1,8 @@
+db world "SELECT COUNT(*) FROM areatrigger_create_properties_spline_point WHERE AreaTriggerCreatePropertiesId=6006 AND IsCustom=0" >= 30
+db world "SELECT COUNT(*) FROM areatrigger_create_properties_orbit WHERE AreaTriggerCreatePropertiesId=6006" == 0
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=6006 AND IsCustom=0 AND SpeedIsTime=1 AND Speed=5 AND MoveCurveId=0" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_17_03_world_pal_blessed_hammer_spiral.sql'" == 1
+log Bots.log "spell 204301 -> Harvest Golem" >= 10
+log Bots.log "spell 204301 -> Dungeoneer's Training Dummy" >= 20
+log Server.log "Id: 6006, IsCustom: 0\)\) not created" == 0
+log Server.log "Invalid areatrigger.*6006" == 0
