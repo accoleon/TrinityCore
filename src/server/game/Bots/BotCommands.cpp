@@ -975,11 +975,6 @@ public:
         return false;
     }
 
-    /// `.bots spec <botname> [<spec>]` - show a bot's specialization (and the
-    /// class's damage specs with the roster counts the automatic policy reads),
-    /// or set it through the same `Player::ActivateTalentGroup` path the policy
-    /// and the LFG roles use. `auto` lets the policy pick the diversity choice;
-    /// setting a spec while the bot's rotation is pinned is refused.
     static std::string DescribeStagedBot(Player* bot)
     {
         return Trinity::StringFormat("{} hp {}/{} mana {}/{} holypower {}", bot->GetName(),
@@ -1059,6 +1054,11 @@ public:
         return true;
     }
 
+    /// `.bots spec <botname> [<spec>]` - show a bot's specialization (and the
+    /// class's damage specs with the roster counts the automatic policy reads),
+    /// or set it through the same `Player::ActivateTalentGroup` path the policy
+    /// and the LFG roles use. `auto` lets the policy pick the diversity choice;
+    /// setting a spec while the bot's rotation is pinned is refused.
     static bool HandleBotsSpecCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
     {
         std::string normalized(botName);
