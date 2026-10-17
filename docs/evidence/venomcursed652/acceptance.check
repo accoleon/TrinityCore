@@ -1,0 +1,7 @@
+# item 652 - run against slice-venom652 after the casting/unequipped runs of the final build
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_17_07_world_venomcursed_item_procs.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE ScriptName LIKE 'spell_item_venomcursed%'" == 5
+log Server.log "Venomcursed: aura 1307906 proc from spell 19750 -> 1307910 gain 193 loss -32" >= 1
+log Server.log "Venomcursed: aura 1317582 proc from spell 19750 -> 1317581 gain 161 on effect [0-3] loss -27" >= 1
+log Server.log "Venomcursed: aura \d+ proc from spell 1296656|Venomcursed: aura \d+ proc from spell 1296657|Venomcursed: aura \d+ proc from spell 1305773" == 0
+log Server.log "ASSERT|Crash" == 0

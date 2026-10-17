@@ -1,0 +1,33 @@
+spell	name	trigger	item	src_effects	src_valued	dst_stat_effects	scaling	ppm	proc_from_procs	passive
+272804	Iron Fists	272806	item	2	1	1	-7	0	False	True
+277679	Scent of Blood	277731	item	1	1	1	-1	0	False	True
+278130	Infinite Fury	278134	other	1	0	1		0	False	False
+279201	Relentless Inquisitor	279204	other	1	0	1		0	False	False
+303211	Arcane Heart	303212	other	2	1	4	-9	0	True	False
+355829	Chaos Bane	356042	other	5	1	1	0	243	True	False
+358569	Harsh Tutelage	358570	bonus	2	2	1	-9,-1	148	False	True
+358571	Harsh Tutelage	358572	bonus	2	2	1	-9,-1	116	False	True
+359396	Chaos Bane	356042	other	5	1	1	0	243	True	False
+359435	Chaos Bane	356042	other	5	1	1	0	243	True	False
+359436	Chaos Bane	356042	other	5	1	1	0	243	True	False
+359437	Chaos Bane	356042	other	5	1	1	0	243	True	False
+396768	Burning Writ	390165	other	4	0	1		86	False	True
+396784	Earthen Writ	390170	other	4	0	1		86	False	True
+396791	Sophic Writ	390216	other	4	0	1		86	False	True
+396811	Sophic Devotion	390224	other	4	0	1		86	False	True
+396816	Frozen Writ	390242	other	4	0	1		86	False	True
+396818	Wafting Writ	390247	other	4	0	1		86	False	True
+396824	Earthen Devotion	390345	other	4	0	1		86	False	True
+396848	Wafting Devotion	390357	other	4	0	2		86	False	True
+405734	Spore Tender	406785	other	4	0	4		419	False	True
+1244007	Shadowguard's Twisted Harvester	1246543	item	3	3	1	-7	102	False	True
+1244007	Shadowguard's Twisted Harvester	1246543	item	3	3	1	-7	102	False	True
+1272690	Astalor's Anguish Agitator	1272698	item	2	2	1	-9,-7	0	False	True
+1297654	Rite of the Hash'ey	1297663	other	6	0	1		102	False	True
+1297654	Rite of the Hash'ey	1297655	other	6	0	1		102	False	True
+1297654	Rite of the Hash'ey	1297664	other	6	0	1		102	False	True
+1297654	Rite of the Hash'ey	1297665	other	6	0	1		102	False	True
+1307906	Venomcursed Critical Strike	1307910	bonus	2	2	2	-7	125	True	True
+1307923	Venomcursed Mastery	1307922	bonus	2	2	2	-7	125	True	True
+1307928	Venomcursed Haste	1307927	bonus	2	2	2	-7	125	True	True
+1317036	Venomcursed Critical Strike	1307910	other	2	2	2	-7	125	True	True
