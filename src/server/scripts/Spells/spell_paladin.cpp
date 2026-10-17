@@ -53,6 +53,7 @@ enum PaladinSpells
     SPELL_PALADIN_BLINDING_LIGHT_EFFECT          = 105421,
     SPELL_PALADIN_CONCENTRACTION_AURA            = 19746,
     SPELL_PALADIN_CONSECRATION_DEBUFF            = 204242,
+    SPELL_PALADIN_BLESSED_HAMMER_DAMAGE          = 204301,
     SPELL_PALADIN_CONSECRATION                   = 26573,
     SPELL_PALADIN_CONSECRATION_DAMAGE            = 81297,
     SPELL_PALADIN_CONSECRATION_PROTECTION_AURA   = 188370,
@@ -479,6 +480,29 @@ struct areatrigger_pal_consecration : AreaTriggerAI
 
         unit->RemoveAurasDueToSpell(SPELL_PALADIN_CONSECRATION_DEBUFF, at->GetCasterGuid());
     }
+};
+
+// 204019 - Blessed Hammer
+//   6006 - AreaTriggerCreatePropertiesId (geometry is an estimate, see docs/evidence/paladin636/NOTES.md)
+struct areatrigger_pal_blessed_hammer : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUnitEnter(Unit* unit) override
+    {
+        Unit* caster = at->GetCaster();
+        if (!caster || !caster->IsValidAttackTarget(unit))
+            return;
+
+        // once per target per hammer
+        if (!_hitUnits.insert(unit->GetGUID()).second)
+            return;
+
+        caster->CastSpell(unit, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, TRIGGERED_FULL_MASK);
+    }
+
+private:
+    GuidUnorderedSet _hitUnits;
 };
 
 // 196926 - Crusader Might
@@ -2040,6 +2064,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_ardent_defender);
     RegisterSpellScript(spell_pal_art_of_war);
     RegisterAreaTriggerAI(areatrigger_pal_ashen_hallow);
+    RegisterAreaTriggerAI(areatrigger_pal_blessed_hammer);
     RegisterSpellScript(spell_pal_awakening);
     RegisterSpellScript(spell_pal_blade_of_vengeance);
     RegisterSpellScript(spell_pal_blade_of_vengeance_aoe_target_selector);

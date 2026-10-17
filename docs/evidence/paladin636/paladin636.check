@@ -1,0 +1,7 @@
+# item 636 acceptance, fixed window (Bot.Debug.SpellHits = 1; Andra Prot spec 66, strategy voidspark, 204019 in character_spell; dummy 87318 + Harvest Golem 36).
+# Counterfactual (6006 rows deleted) is in counterfactual-server.txt: 0 lines for 204301, "not created. Invalid areatrigger create properties id" for 6006.
+db world "SELECT COUNT(*) FROM areatrigger_create_properties WHERE Id=6006 AND ScriptName='areatrigger_pal_blessed_hammer'" == 1
+db world "SELECT COUNT(*) FROM areatrigger_create_properties_orbit WHERE AreaTriggerCreatePropertiesId=6006" == 1
+log Bots.log "spellhit: Andra .* spell 204301 -> .* type dmg" >= 3
+log Bots.log "spellhit: Andra .* spell 204301 -> .* amount (1[0-4][0-9]{2}) .* crit 0 .* type dmg" >= 3
+log Server.log "Id: 6006, IsCustom: 0\)\) not created. Invalid areatrigger create properties id" == 0
