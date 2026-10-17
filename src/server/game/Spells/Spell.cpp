@@ -4347,10 +4347,15 @@ void Spell::update(uint32 difftime)
                 if (CanReleaseEmpowerSpell())
                 {
                     if (Player const* releasePlayer = m_caster->ToPlayer())
-                        TC_LOG_INFO("bots", "empower-release: bot '{}' spell {} rank {}/{} stage {} by {}", releasePlayer->GetName(),
-                            m_spellInfo->Id, m_empower->WantedRank ? uint32(m_empower->WantedRank) : uint32(m_spellInfo->EmpowerStageThresholds.size()),
+                        TC_LOG_INFO("bots", "empower-release: bot '{}' spell {} cast {} rank {}/{} stage {} by {} elapsed={}ms diff={}ms stages={}/{}/{} min={}ms", releasePlayer->GetName(),
+                            m_spellInfo->Id, m_castId.GetCounter(), m_empower->WantedRank ? uint32(m_empower->WantedRank) : uint32(m_spellInfo->EmpowerStageThresholds.size()),
                             m_spellInfo->EmpowerStageThresholds.size(), m_empower->CompletedStages,
-                            m_empower->IsReleasedByClient ? "early" : "channel-end");
+                            m_empower->IsReleasedByClient ? "early" : "channel-end",
+                            (m_channelDuration - m_timer), difftime,
+                            m_empower->StageDurations.size() > 0 ? m_empower->StageDurations[0].count() : 0,
+                            m_empower->StageDurations.size() > 1 ? m_empower->StageDurations[1].count() : 0,
+                            m_empower->StageDurations.size() > 2 ? m_empower->StageDurations[2].count() : 0,
+                            m_empower->MinHoldTime.count());
                     m_empower->IsReleased = true;
                     m_timer = 0;
                     CallScriptEmpowerCompletedHandlers(m_empower->CompletedStages);
