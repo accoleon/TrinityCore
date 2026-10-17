@@ -1,7 +1,7 @@
 # Item 515 fix - Essence gates on the Preservation ladder (slice essence515)
 
 ## Changes
-- `sql/updates/characters/master/2026_10_16_03_characters_native_preservation_essence_gates.sql`: native/1468 row from `build/rotation/bot_rotation_strategies.sql` (Echo `power(19) >= 2`, Emerald Blossom `power(19) >= 3`). Applied by the updater (`updates` row read back); `SELECT LOCATE('power(19)',ladder)` = 2681; `wow-sql-migration check` verdict ok.
+- `sql/updates/characters/master/2026_10_16_04_characters_native_preservation_essence_gates.sql`: native/1468 row from `build/rotation/bot_rotation_strategies.sql` (Echo `power(19) >= 2`, Emerald Blossom `power(19) >= 3`). Applied by the updater (`updates` row read back); `SELECT LOCATE('power(19)',ladder)` = 2681; `wow-sql-migration check` verdict ok.
 - `BotRotationMgr.h/.cpp`: NO_POWER log bucket is now `unordered_map<spellId,bucket> NoPowerLogBucket` (one entry per spell, cleared in Reset), still once per 5 s per spell; other results keep the once-per-level key in `RefusalLogged`.
 - Boot line: `Bot rotation manager loaded 2 strategy(ies), 91 spec ladder(s), 1687 step(s) ...; 91 DSL ladder(s) of 1776 rule(s) and 0 refused`.
 
