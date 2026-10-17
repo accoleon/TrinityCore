@@ -5863,7 +5863,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         {
             char const* const rn = SpellCastResultName(result);
             TC_LOG_INFO("bots", "Bot '{}' recuperate cast: result {}, mounted {}, resting {}, hp {:.0f}%",
-                bot->GetName(), rn ? rn : std::to_string(uint32(result)), bot->IsMounted() ? 1 : 0,
+                bot->GetName(), result == SPELL_CAST_OK ? "success" : (rn ? rn : std::to_string(uint32(result))), bot->IsMounted() ? 1 : 0,
                 sBotQuestMgr->IsResting(bot) ? 1 : 0, bot->GetHealthPct());
         }
         if (result == SPELL_CAST_OK)

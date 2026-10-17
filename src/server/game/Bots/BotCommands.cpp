@@ -1571,12 +1571,12 @@ public:
         }, 250ms);
     }
 
-    static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct, Optional<float> dmgMult)
+    static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct, Optional<float> dmgMult, Optional<std::string_view> mode)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
         {
-            handler->SendSysMessage("Usage: .bots summon <botname> <entry> [<hpPct> [<dmgMult>]]");
+            handler->SendSysMessage("Usage: .bots summon <botname> <entry> [<hpPct> [<dmgMult> [passive]]]");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -1595,6 +1595,23 @@ public:
             handler->PSendSysMessage("No creature_template %u.", creatureEntry);
             handler->SetSentErrorMessage(true);
             return false;
+        }
+
+        // `passive`: a pacified target for the rest gate (the bot at < engage health walks up to an
+        // objective creature and holds): no attack, no watch, gone after 120 s.
+        if (mode && StringEqualI(*mode, "passive"))
+        {
+            TempSummon* target = bot->SummonCreature(creatureEntry, bot->GetNearPosition(8.0f, 0.0f), TEMPSUMMON_TIMED_DESPAWN, 120s);
+            if (!target)
+            {
+                handler->SendSysMessage("Summon failed.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            target->SetReactState(REACT_PASSIVE);
+            TC_LOG_INFO("bots", "Bot '{}' summon: entry {} guid {} (passive target)", bot->GetName(), creatureEntry, target->GetGUID().ToString());
+            handler->PSendSysMessage("Summoned passive %u (%s) near '%s'.", creatureEntry, target->GetName().c_str(), bot->GetName().c_str());
+            return true;
         }
 
         Position pos = bot->GetNearPosition(5.0f, 0.0f);
