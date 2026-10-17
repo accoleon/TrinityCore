@@ -41,3 +41,17 @@ BotQuestMgr.cpp EngageObjectiveCreature: daring's RecoverLine is used only when 
 (const BOT_SPELL_RECUPERATE_KNOWN); otherwise the fixed Bot.Questing.EngageHealthPct. New state.RestLineDaring
 (BotQuestMgr.h) feeds `, line src {fixed|daring}` appended to the `rest ended:` line (CheckRestEnd).
 Smoke only: build + boot clean, no ASSERT/Crash. Gate proof is live vplan step 6.
+
+## Run 5 (rest before walk-in) - slice-restgate471
+Code (BotQuestMgr.cpp/.h only): rest gate moved before the `BOT_APPROACH_RANGE` branch in `EngageObjectiveCreature` (stops movement,
+clears HasMoveTarget/ApproachTarget while holding); `rest ended:` gains `exit`, `aura end`, `rest id n/seg`, `opened by`;
+both `attacking` lines gain `, bot hp N%`. Exit labels set in UpdateBot early returns (assist hold/travel/hazard/casting/step action) and approach.
+Found while staging: the early `UNIT_STATE_CASTING` return in UpdateBot precedes the engage call, so the Recuperate cast itself
+made the gate stale after 750 ms (first staged rest: `end gate released ... exit casting, aura end up`). Fix: that return refreshes
+`RestHeldMs` while the rest is active and hp < line.
+Staging: only Trailbot (warrior 40, Feralas step 10 kill Northspring Harpy 5362) was on a kill step; the `bot_guide_step` join returns duplicate
+rows per step_order (several sources), so the query's first hit was NOT the real step - read Bots.log `step N (kill)` instead. Bot first
+had to walk the guide's talk/objective steps (steps 4-9) before reaching step 10.
+Results (see run5-staged-excerpt.txt): far rests (103 yd, 121 yd away) both `end health reached the line`, `exit -`, rest id n/1, recuperate success resting 1.
+No true <20 yd "near" fight, no second bot, and the 90 s control was not clean (bot kept fighting harpies and hurt itself: 3 rest/recuperate lines) - left.
+The one `gate released` in the log is the pre-fix (exit casting) rest. `opened by` on a combat end not observed.
