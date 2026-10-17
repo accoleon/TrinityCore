@@ -1,0 +1,12 @@
+#
+#    Bot.Debug.SpellHits
+#        Description: Write one `spellhit:` line to the `bots` logger for every
+#                     spell damage, periodic damage and spell heal done by a
+#                     player (bot or human): caster, guid, spell id, victim,
+#                     amount, absorbed, resisted, blocked, crit, the caster's
+#                     holy spell power and the type (dmg|heal|periodic).
+#                     With the key off nothing is written and a hit costs one
+#                     bool read.
+#        Default:     0 - (Disabled)
+
+Bot.Debug.SpellHits = 0
