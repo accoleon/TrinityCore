@@ -483,26 +483,20 @@ struct areatrigger_pal_consecration : AreaTriggerAI
 };
 
 // 204019 - Blessed Hammer
-//   6006 - AreaTriggerCreatePropertiesId (geometry is an estimate, see docs/evidence/paladin636/NOTES.md)
+//   6006 - AreaTriggerCreatePropertiesId (spiral spline, see docs/evidence/paladin636/NOTES.md)
 struct areatrigger_pal_blessed_hammer : AreaTriggerAI
 {
     using AreaTriggerAI::AreaTriggerAI;
 
+    // the hammer spirals out ~3 times: every pass through a target re-enters it and hits again
     void OnUnitEnter(Unit* unit) override
     {
         Unit* caster = at->GetCaster();
         if (!caster || !caster->IsValidAttackTarget(unit))
             return;
 
-        // once per target per hammer
-        if (!_hitUnits.insert(unit->GetGUID()).second)
-            return;
-
         caster->CastSpell(unit, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, TRIGGERED_FULL_MASK);
     }
-
-private:
-    GuidUnorderedSet _hitUnits;
 };
 
 // 196926 - Crusader Might
