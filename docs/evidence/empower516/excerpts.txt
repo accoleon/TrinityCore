@@ -1,0 +1,55 @@
+# raw excerpts (curated)
+      3 INFO empower-release: bot 'Dervis' spell 357208 rank 1/3 stage 1 by early
+      4 INFO empower-release: bot 'Dervis' spell 357208 rank 1/3 stage 3 by early
+      4 INFO empower-release: bot 'Dervis' spell 357208 rank 2/3 stage 2 by early
+      3 INFO empower-release: bot 'Dervis' spell 357208 rank 2/3 stage 3 by early
+      6 INFO empower-release: bot 'Dervis' spell 357208 rank 3/3 stage 3 by channel-end
+      3 INFO empower-release: bot 'Dervis' spell 359073 rank 1/3 stage 1 by early
+      3 INFO empower-release: bot 'Dervis' spell 359073 rank 1/3 stage 3 by early
+      3 INFO empower-release: bot 'Dervis' spell 359073 rank 2/3 stage 2 by early
+      3 INFO empower-release: bot 'Dervis' spell 359073 rank 2/3 stage 3 by early
+      4 INFO empower-release: bot 'Dervis' spell 359073 rank 3/3 stage 3 by channel-end
+      3 INFO empower-release: bot 'Kath' spell 355936 rank 1/3 stage 1 by early
+      4 INFO empower-release: bot 'Kath' spell 355936 rank 2/3 stage 2 by early
+      2 INFO empower-release: bot 'Kath' spell 355936 rank 3/3 stage 3 by channel-end
+      2 INFO empower-release: bot 'Kath' spell 357208 rank 1/3 stage 1 by early
+      2 INFO empower-release: bot 'Kath' spell 357208 rank 3/3 stage 3 by channel-end
+      4 INFO empower-release: bot 'Kath' spell 367226 rank 1/3 stage 1 by early
+      1 INFO empower-release: bot 'Kath' spell 367226 rank 1/3 stage 3 by early
+      3 INFO empower-release: bot 'Kath' spell 367226 rank 2/3 stage 2 by early
+      2 INFO empower-release: bot 'Kath' spell 367226 rank 2/3 stage 3 by early
+      2 INFO empower-release: bot 'Kath' spell 367226 rank 3/3 stage 3 by channel-end
+
+-- phase 1 samples
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Levelbot' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Botwarrior' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Dervis' effective 1329 heal 1329
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Dervis' effective 1303 heal 1303
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Botwarrior' effective 1301 heal 1301
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Levelbot' effective 1304 heal 1304
+INFO TMP516 dmg: caster 'Kath' spell 357209 target 'Rowdy Troublemaker' damage 492
+INFO TMP516 dmg: caster 'Kath' spell 357209 target 'Searing Destroyer' damage 504
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Shifty Thief' damage 4276
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Shifty Thief' damage 8424
+-- phase 2 samples
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Botwarrior' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Kath' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Kath' effective 1279 heal 1279
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Dervis' effective 1307 heal 1307
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Kath' effective 575 heal 1294
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Levelbot' effective 1290 heal 1290
+INFO TMP516 dmg: caster 'Dervis' spell 357209 target 'Riverpaw Basher' damage 1114
+INFO TMP516 dmg: caster 'Dervis' spell 357209 target 'Vicious Thug' damage 1074
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Rowdy Troublemaker' damage 4314
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Vicious Thug' damage 4189
+-- phase 3 samples
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Botwarrior' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 355941 target 'Levelbot' effective 137 heal 137
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Furybot' effective 1328 heal 1328
+INFO TMP516 heal: caster 'Kath' spell 367230 target 'Dervis' effective 699 heal 1283
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Levelbot' effective 1315 heal 1315
+INFO TMP516 heal: caster 'Kath' spell 367231 target 'Botwarrior' effective 1312 heal 1312
+INFO TMP516 dmg: caster 'Dervis' spell 357209 target 'Rumbling Earth' damage 1118
+INFO TMP516 dmg: caster 'Dervis' spell 357209 target 'Slag Fury' damage 1091
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Slag Fury' damage 4217
+INFO TMP516 dmg: caster 'Dervis' spell 359077 target 'Enraged Fire Elemental' damage 4265
