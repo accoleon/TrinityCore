@@ -1,0 +1,13 @@
+# item 635 acceptance: tools/observe/observe slice-paladin635 check docs/evidence/paladin635/paladin635.check
+# WTH rows come from probe.sh (aura remaining = server character_aura after saveall; override = client C_Spell.GetOverrideSpell)
+log "WTH reply .*ok=1 .*fixA t\+3 aura198034=[0-9.]+ aura1246643=1[0-9.]+ .*override375576=427453" >= 1
+log "WTH reply .*ok=1 .*fixA t\+10 aura198034=none" >= 1
+log "WTH reply .*ok=1 .*fixA t\+21 aura198034=none aura1246643=none .*override375576=(375576|nil|0)" >= 1
+log "WTH reply .*ok=1 .*fixB before_hol .*aura1246643=[0-9.]+ .*override375576=427453" >= 1
+log "WTH reply .*ok=1 .*fixB after_hol .*aura1246643=none .*override375576=375576" >= 1
+log "WTH reply .*ok=1 .*fixB t\+21 aura198034=none aura1246643=none" >= 1
+log "Hammer of Light 427453 hit: caster Andra target Dungeoneer's Training Dummy \(entry 87318\) damage [1-9][0-9]+" >= 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (432929,427445)" == 2
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (427441,1246643) AND SpellFamilyMask0=0x20000000" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id,ScriptName) IN ((427445,'spell_pal_lights_guidance'),(427453,'spell_pal_hammer_of_light'))" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_17_01_world_pal_templar_procs.sql'" == 1
