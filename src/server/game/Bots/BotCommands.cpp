@@ -1586,13 +1586,13 @@ public:
         Player* bot = session ? session->GetPlayer() : nullptr;
         if (!bot)
         {
-            handler->PSendSysMessage("Bot '{}' is not online.", normalized);
+            handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
             handler->SetSentErrorMessage(true);
             return false;
         }
         if (!sObjectMgr->GetCreatureTemplate(creatureEntry))
         {
-            handler->PSendSysMessage("No creature_template {}.", creatureEntry);
+            handler->PSendSysMessage("No creature_template %u.", creatureEntry);
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -1614,7 +1614,7 @@ public:
 
         TC_LOG_INFO("bots", "Bot '{}' summon: entry {} guid {}", bot->GetName(), creatureEntry, summon->GetGUID().ToString());
         SummonWatch(bot, summon->GetGUID(), hpPct.value_or(50), 0);
-        handler->PSendSysMessage("Summoned {} ({}) on '{}', despawns at <= {}% hp.", creatureEntry, summon->GetName(), bot->GetName(), hpPct.value_or(50));
+        handler->PSendSysMessage("Summoned %u (%s) on '%s', despawns at <= %u%% hp.", creatureEntry, summon->GetName().c_str(), bot->GetName().c_str(), hpPct.value_or(50));
         return true;
     }
 
