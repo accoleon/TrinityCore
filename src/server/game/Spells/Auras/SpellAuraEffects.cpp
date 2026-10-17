@@ -2844,7 +2844,9 @@ void AuraEffect::HandleAuraMounted(AuraApplication const* aurApp, uint8 mode, bo
                 target->SetFlightCapabilityID(mountCapability->FlightCapabilityID, true);
                 // item 448 (stefalwow): no-op unless Skyriding.Enable
                 target->SetDriveCapabilityID(mountCapability->DriveCapabilityID, false);
-                target->CastSpell(target, mountCapability->ModSpellAuraID, this);
+                // Item 625: a capability without a speed aura (ModSpellAuraID 0) casts nothing.
+                if (mountCapability->ModSpellAuraID > 0)
+                    target->CastSpell(target, mountCapability->ModSpellAuraID, this);
             }
 
             // item 448 slice B (stefalwow HandleAuraMounted): a rider with a flying riding skill
