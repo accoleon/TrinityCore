@@ -4826,6 +4826,135 @@ class spell_item_infurious_crafted_gear_mettle : public AuraScript
     }
 };
 
+// 1307906 - Venomcursed Critical Strike (Chausses of Unbound Rancor, bonus list 13708)
+// 1317036 - Venomcursed Critical Strike (second variant)
+// 1307923 - Venomcursed Mastery
+// 1307928 - Venomcursed Haste
+// 1317582 - Venomcursed Ascendance (Aqirbane Reliquary, bonus list 13987)
+// The equip auras hold the item-level scaled amounts (ScalingClass -7) on effect 0 (gain) and effect 1 (loss);
+// the triggered 12 s buffs have 0 base points, so the buff is cast with the equip aura's amounts.
+// The equip auras carry SPELL_ATTR3_CAN_PROC_FROM_PROCS, so a passive spell cast on the player (set bonuses,
+// talent passives, the other equip auras at login/equip), a spell a passive aura triggers on its own, or the
+// sibling Venomcursed buff would count as "your spells and abilities" - those are rejected (item 652).
+namespace VenomcursedItems
+{
+    enum Spells
+    {
+        SPELL_VENOMCURSED_ASCENDANCE_BUFF = 1317581
+    };
+
+    static bool CheckProc(ProcEventInfo const& eventInfo)
+    {
+        Spell const* procSpell = eventInfo.GetProcSpell();
+        if (!procSpell || procSpell->GetSpellInfo()->IsPassive())
+            return false;
+
+        // a triggered spell counts only when a non-passive aura (a buff or proc the player earned) triggered it
+        if (procSpell->IsTriggered())
+        {
+            SpellInfo const* triggeredByAura = procSpell->GetTriggeredByAuraSpell();
+            if (!triggeredByAura || triggeredByAura->IsPassive())
+                return false;
+        }
+
+        return true;
+    }
+}
+
+class spell_item_venomcursed_single_stat : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellEffect({ { spellInfo->GetEffect(EFFECT_0).TriggerSpell, EFFECT_1 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return VenomcursedItems::CheckProc(eventInfo);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        AuraEffect const* lossEff = GetEffect(EFFECT_1);
+        if (!lossEff)
+            return;
+
+        // buff effect 0: the named stat's gain, effect 1: the other three secondary stats' loss (one rating mask)
+        uint32 const buffId = aurEff->GetSpellEffectInfo().TriggerSpell;
+        TC_LOG_DEBUG("spells.aura.effect", "Venomcursed: aura {} proc from spell {} -> {} gain {} loss {}",
+            GetId(), eventInfo.GetSpellInfo()->Id, buffId, aurEff->GetAmount(), lossEff->GetAmount());
+
+        GetTarget()->CastSpell(GetTarget(), buffId, CastSpellExtraArgs(aurEff)
+            .SetTriggeringSpell(eventInfo.GetProcSpell())
+            .AddSpellMod(SPELLVALUE_BASE_POINT0, aurEff->GetAmount())
+            .AddSpellMod(SPELLVALUE_BASE_POINT1, lossEff->GetAmount()));
+    }
+
+    void PreventLossEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_venomcursed_single_stat::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_venomcursed_single_stat::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+        OnEffectProc += AuraEffectProcFn(spell_item_venomcursed_single_stat::PreventLossEffectProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
+class spell_item_venomcursed_ascendance : public AuraScript
+{
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } })
+            && ValidateSpellEffect({ { VenomcursedItems::SPELL_VENOMCURSED_ASCENDANCE_BUFF, EFFECT_3 } });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        return VenomcursedItems::CheckProc(eventInfo);
+    }
+
+    void HandleProc(AuraEffect const* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+
+        AuraEffect const* lossEff = GetEffect(EFFECT_1);
+        if (!lossEff)
+            return;
+
+        // buff effects 0-3: Critical Strike, Haste, Mastery, Versatility; the tooltip:
+        // "increase a random secondary stat by $s1 but reduce your other secondary stats by $s2"
+        static constexpr std::array<SpellValueModFloat, 4> BasePoints = { SPELLVALUE_BASE_POINT0, SPELLVALUE_BASE_POINT1, SPELLVALUE_BASE_POINT2, SPELLVALUE_BASE_POINT3 };
+        uint32 const gainIndex = urand(0, BasePoints.size() - 1);
+        TC_LOG_DEBUG("spells.aura.effect", "Venomcursed: aura {} proc from spell {} -> {} gain {} on effect {} loss {}",
+            GetId(), eventInfo.GetSpellInfo()->Id, uint32(VenomcursedItems::SPELL_VENOMCURSED_ASCENDANCE_BUFF), aurEff->GetAmount(), gainIndex, lossEff->GetAmount());
+
+        CastSpellExtraArgs args(aurEff);
+        args.SetTriggeringSpell(eventInfo.GetProcSpell());
+        for (uint32 i = 0; i < BasePoints.size(); ++i)
+            args.AddSpellMod(BasePoints[i], i == gainIndex ? aurEff->GetAmount() : lossEff->GetAmount());
+
+        GetTarget()->CastSpell(GetTarget(), VenomcursedItems::SPELL_VENOMCURSED_ASCENDANCE_BUFF, args);
+    }
+
+    void PreventLossEffectProc(AuraEffect const* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_item_venomcursed_ascendance::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_item_venomcursed_ascendance::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_item_venomcursed_ascendance::PreventLossEffectProc, EFFECT_1, SPELL_AURA_DUMMY);
+    }
+};
+
 void AddSC_item_spell_scripts()
 {
     // 23074 Arcanite Dragonling
@@ -4990,4 +5119,6 @@ void AddSC_item_spell_scripts()
     RegisterSpellScript(spell_item_phial_of_the_arcane_tempest_periodic);
 
     RegisterSpellScript(spell_item_infurious_crafted_gear_mettle);
+    RegisterSpellScript(spell_item_venomcursed_single_stat);
+    RegisterSpellScript(spell_item_venomcursed_ascendance);
 }
