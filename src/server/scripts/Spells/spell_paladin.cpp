@@ -65,6 +65,7 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_STEED_DRAENEI           = 221887,
     SPELL_PALADIN_DIVINE_STEED_DARK_IRON_DWARF   = 276112,
     SPELL_PALADIN_DIVINE_STEED_BLOODELF          = 221886,
+    SPELL_PALADIN_DIVINE_TOLL                    = 375576,
     SPELL_PALADIN_DIVINE_STEED_TAUREN            = 221885,
     SPELL_PALADIN_DIVINE_STEED_ZANDALARI_TROLL   = 294133,
     SPELL_PALADIN_DIVINE_STEED_LF_DRAENEI        = 363608,
@@ -87,6 +88,9 @@ enum PaladinSpells
     SPELL_PALADIN_GUARDIAN_OF_ANCIENT_KINGS      = 86659,
     SPELL_PALADIN_HAMMER_OF_JUSTICE              = 853,
     SPELL_PALADIN_HAMMER_OF_THE_RIGHTEOUS_AOE    = 88263,
+    SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT     = 1246643,
+    SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET      = 427441,
+    SPELL_PALADIN_WAKE_OF_ASHES                  = 255937,
     SPELL_PALADIN_HAND_OF_SACRIFICE              = 6940,
     SPELL_PALADIN_HOLY_MENDING                   = 64891,
     SPELL_PALADIN_HOLY_POWER_ARMOR               = 28790,
@@ -1551,6 +1555,65 @@ class spell_pal_light_s_beacon : public AuraScript
     }
 };
 
+// 427453 - Hammer of Light
+// No behaviour change: the client hides target health and the combat log from addon code in combat, so the hit is
+// logged at DEBUG on `spells.paladin` (off unless Logger.spells.paladin is configured) to prove the damage server-side.
+class spell_pal_hammer_of_light : public SpellScript
+{
+    void LogHit()
+    {
+        if (Unit* target = GetHitUnit())
+            TC_LOG_DEBUG("spells.paladin", "Hammer of Light 427453 hit: caster {} target {} (entry {}) damage {}",
+                GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
+    }
+
+    void Register() override
+    {
+        AfterHit += SpellHitFn(spell_pal_hammer_of_light::LogHit);
+    }
+};
+
+// 427445 - Light's Guidance
+// DB2 procs it on any successful cast (ProcTypeMask2=4, no class mask) and its dummy effect triggers 427441, the
+// Retribution "Hammer of Light" override (class mask -> Wake of Ashes). Protection gets 1246643 instead (override of
+// Divine Toll 375576 by spell id); each spec only procs off its own opener.
+class spell_pal_lights_guidance : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT, SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET });
+    }
+
+    static bool IsProtection(Unit const* unit)
+    {
+        Player const* player = unit->ToPlayer();
+        return player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinProtection;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        if (!spellInfo)
+            return false;
+
+        return spellInfo->Id == (IsProtection(GetTarget()) ? SPELL_PALADIN_DIVINE_TOLL : SPELL_PALADIN_WAKE_OF_ASHES);
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& /*eventInfo*/)
+    {
+        PreventDefaultAction();
+        Unit* target = GetTarget();
+        target->CastSpell(target, IsProtection(target) ? SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT : SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET,
+            CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_lights_guidance::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_lights_guidance::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
 // 122773 - Light's Hammer
 class spell_pal_light_hammer_init_summon : public SpellScript
 {
@@ -2018,6 +2081,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_item_t6_trinket);
     RegisterSpellScript(spell_pal_lay_on_hands);
     RegisterSpellScript(spell_pal_light_s_beacon);
+    RegisterSpellScript(spell_pal_hammer_of_light);
+    RegisterSpellScript(spell_pal_lights_guidance);
     RegisterSpellScript(spell_pal_light_hammer_init_summon);
     RegisterSpellScript(spell_pal_light_hammer_periodic);
     RegisterSpellScript(spell_pal_righteous_protector);
