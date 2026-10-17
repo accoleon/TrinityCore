@@ -26,6 +26,7 @@
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
+#include "Group.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "Spell.h"
@@ -62,6 +63,10 @@ enum EvokerSpells
     SPELL_EVOKER_ESSENCE_BURST                  = 359618,
     SPELL_EVOKER_FIRESTORM_DAMAGE               = 369374,
     SPELL_EVOKER_ETERNITY_SURGE                 = 359073,
+    SPELL_EVOKER_ETERNITY_SURGE_DAMAGE          = 359077,
+    SPELL_EVOKER_DREAM_BREATH_HEAL              = 355941,
+    SPELL_EVOKER_SPIRITBLOOM_HEAL               = 367230,
+    SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL        = 367231,
     SPELL_EVOKER_FIRE_BREATH                    = 357208,
     SPELL_EVOKER_FIRE_BREATH_DAMAGE             = 357209,
     SPELL_EVOKER_GLIDE_KNOCKBACK                = 358736,
@@ -352,6 +357,135 @@ public:
     }
 
     uint32 _talentAuraId;
+};
+
+// Item 516: the three empower spells that had no script. DB2 gives them only a dummy effect + dummy
+// aura, so nothing healed or hit. Each casts its payload from OnEmpowerCompleted, like Fire Breath.
+// Rank-dependent numbers below are APPROXIMATIONS (no retail tooltip in DB2), see NOTES.md.
+
+// 355936 Dream Breath (Green)
+// 382614 Dream Breath (Green)
+class spell_evo_dream_breath : public SpellScript
+{
+public:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_DREAM_BREATH_HEAL });
+    }
+
+    void OnComplete(int32 completedStageCount) const
+    {
+        // HoT shortens with rank (approximation: 100% / 75% / 50% of the base duration).
+        int32 const durationPct = std::max<int32>(25, 100 - (completedStageCount - 1) * 25);
+        GetCaster()->CastSpell(GetCaster(), SPELL_EVOKER_DREAM_BREATH_HEAL, CastSpellExtraArgs()
+            .SetTriggeringSpell(GetSpell())
+            .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
+            .AddSpellMod(SPELLVALUE_DURATION_PCT, durationPct));
+    }
+
+    void Register() override
+    {
+        OnEmpowerCompleted += SpellOnEmpowerStageCompletedFn(spell_evo_dream_breath::OnComplete);
+    }
+};
+
+// 367226 Spiritbloom (Green)
+// 382731 Spiritbloom (Green)
+class spell_evo_spiritbloom : public SpellScript
+{
+public:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_SPIRITBLOOM_HEAL, SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL });
+    }
+
+    void OnComplete(int32 completedStageCount) const
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetExplTargetUnit();
+        if (!target || !caster->IsFriendlyTo(target))
+            target = caster;
+
+        CastSpellExtraArgs const args = CastSpellExtraArgs()
+            .SetTriggeringSpell(GetSpell())
+            .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+        caster->CastSpell(target, SPELL_EVOKER_SPIRITBLOOM_HEAL, args);
+
+        // Bounce to `rank` more injured group members within 30 yd (approximation of retail's
+        // rank-dependent target count), lowest health first, never the primary target.
+        Player* player = caster->ToPlayer();
+        Group* group = player ? player->GetGroup() : nullptr;
+        if (!group)
+            return;
+
+        std::vector<Unit*> allies;
+        for (GroupReference const& ref : group->GetMembers())
+            if (Player* member = ref.GetSource())
+                if (member != target && member->IsAlive() && member->IsInMap(caster) && caster->IsWithinDist(member, 30.0f))
+                    allies.push_back(member);
+        std::ranges::sort(allies, [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
+        if (allies.size() > size_t(completedStageCount))
+            allies.resize(size_t(completedStageCount));
+        for (Unit* ally : allies)
+            caster->CastSpell(ally, SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL, args);
+    }
+
+    void Register() override
+    {
+        OnEmpowerCompleted += SpellOnEmpowerStageCompletedFn(spell_evo_spiritbloom::OnComplete);
+    }
+};
+
+// 359073 Eternity Surge (Blue)
+// 382411 Eternity Surge (Blue)
+class spell_evo_eternity_surge : public SpellScript
+{
+public:
+    struct data
+    {
+        int32 EmpowerLevel;
+    };
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_EVOKER_ETERNITY_SURGE_DAMAGE });
+    }
+
+    void OnComplete(int32 completedStageCount) const
+    {
+        Unit* target = GetExplTargetUnit();
+        if (!target || !GetCaster()->IsValidAttackTarget(target))
+            return;
+
+        GetCaster()->CastSpell(target, SPELL_EVOKER_ETERNITY_SURGE_DAMAGE, CastSpellExtraArgs()
+            .SetTriggeringSpell(GetSpell())
+            .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
+            .SetCustomArg(data{ .EmpowerLevel = completedStageCount }));
+    }
+
+    void Register() override
+    {
+        OnEmpowerCompleted += SpellOnEmpowerStageCompletedFn(spell_evo_eternity_surge::OnComplete);
+    }
+};
+
+// 359077 Eternity Surge (Blue): the chain is cut to `rank` targets (approximation of retail 1/2/3).
+class spell_evo_eternity_surge_damage : public SpellScript
+{
+    void LimitTargets(std::list<WorldObject*>& targets) const
+    {
+        spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg);
+        if (!params)
+            return;
+        // the chain's primary target is added earlier; `targets` holds the extra ones
+        while (int32(targets.size()) > params->EmpowerLevel - 1 && !targets.empty())
+            targets.pop_back();
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_eternity_surge_damage::LimitTargets, EFFECT_1, TARGET_UNIT_TARGET_ENEMY);
+    }
 };
 
 // 357208 Fire Breath (Red)
@@ -854,7 +988,11 @@ void AddSC_evoker_spell_scripts()
     RegisterSpellScript(spell_evo_causality_pyre);
     RegisterSpellScript(spell_evo_charged_blast);
     RegisterAreaTriggerAI(at_evo_emerald_blossom);
+    RegisterSpellScript(spell_evo_dream_breath);
     RegisterSpellScript(spell_evo_emerald_blossom_heal);
+    RegisterSpellScript(spell_evo_eternity_surge);
+    RegisterSpellScript(spell_evo_eternity_surge_damage);
+    RegisterSpellScript(spell_evo_spiritbloom);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_azure_essence_burst", SPELL_EVOKER_AZURE_ESSENCE_BURST);
     RegisterSpellScriptWithArgs(spell_evo_essence_burst_trigger, "spell_evo_ruby_essence_burst", SPELL_EVOKER_RUBY_ESSENCE_BURST);
     RegisterAreaTriggerAI(at_evo_firestorm);

@@ -4340,8 +4340,17 @@ void Spell::update(uint32 difftime)
                     CallScriptEmpowerStageCompletedHandlers(completedStages);
                 }
 
+                // Item 516: a bot's `empower N` rule releases the channel as soon as N stages are done.
+                if (m_empower->WantedRank && !m_empower->IsReleasedByClient && completedStages >= int32(m_empower->WantedRank))
+                    m_empower->IsReleasedByClient = true;
+
                 if (CanReleaseEmpowerSpell())
                 {
+                    if (Player const* releasePlayer = m_caster->ToPlayer())
+                        TC_LOG_INFO("bots", "empower-release: bot '{}' spell {} rank {}/{} stage {} by {}", releasePlayer->GetName(),
+                            m_spellInfo->Id, m_empower->WantedRank ? uint32(m_empower->WantedRank) : uint32(m_spellInfo->EmpowerStageThresholds.size()),
+                            m_spellInfo->EmpowerStageThresholds.size(), m_empower->CompletedStages,
+                            m_empower->IsReleasedByClient ? "early" : "channel-end");
                     m_empower->IsReleased = true;
                     m_timer = 0;
                     CallScriptEmpowerCompletedHandlers(m_empower->CompletedStages);

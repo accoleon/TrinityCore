@@ -1490,13 +1490,37 @@ namespace BotRotationDsl
                 {
                     Expect("at");
                     action.Target = ParseTarget(&action.TargetExpr);
-                    return action;
                 }
-
-                if (!AtEnd())
+                else if (!AtEnd() && !(Current().Type == Token::Kind::Name && Current().Text == "empower"))
                     action.Target = ParseTarget(&action.TargetExpr);
 
+                ParseEmpower(action);
                 return action;
+            }
+
+            /// Item 516: the optional trailing `empower N` (release rank of an empower spell).
+            void ParseEmpower(Action& action)
+            {
+                if (AtEnd() || Current().Type != Token::Kind::Name || Current().Text != "empower")
+                    return;
+                if (action.Kind == ActionKind::PetCast)
+                    throw ParseError{ "'empower' is only valid on cast and cast_at" };
+                ++_index;
+                if (AtEnd() || Current().Type != Token::Kind::Num)
+                    throw ParseError{ "'empower' needs a rank number" };
+                uint32 const rank = uint32(Current().Number);
+                ++_index;
+                if (!action.SpellId)
+                    throw ParseError{ "'empower' needs a literal spell id" };
+                SpellInfo const* const info = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
+                if (!info)
+                    throw ParseError{ Trinity::StringFormat("'empower' on unknown spell {}", action.SpellId) };
+                if (!info->IsEmpowerSpell())
+                    throw ParseError{ Trinity::StringFormat("'empower {}' on spell {}, which is not an empower spell", rank, action.SpellId) };
+                size_t const stages = info->EmpowerStageThresholds.size();
+                if (rank < 1 || rank > stages)
+                    throw ParseError{ Trinity::StringFormat("'empower {}' out of range for spell {} (1..{})", rank, action.SpellId, stages) };
+                action.EmpowerRank = uint8(rank);
             }
 
             /// A target position. A named `TARGET_TABLE` row returns its `TargetKind`; a
@@ -5833,6 +5857,16 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
         if (result == SPELL_CAST_OK)
         {
+            // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
+            if (action.EmpowerRank && spellInfo->IsEmpowerSpell())
+                for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
+                    if (Spell* current = bot->GetCurrentSpell(type))
+                        if (current->GetSpellInfo()->Id == spellId)
+                        {
+                            current->SetEmpowerWantedRank(action.EmpowerRank);
+                            break;
+                        }
+
             // Roadmap item 355 (c): one line per interrupt actually cast - the acceptance's unit
             // of measurement, keyed on the enemy cast instance (`cast <castKey>`) so the A/B can
             // count kicks per cast. `claim claimed` is a kick this bot claimed; `off` is a kick
