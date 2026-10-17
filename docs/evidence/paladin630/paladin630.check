@@ -1,0 +1,8 @@
+# item 630 - WTH reply lines (each ok=1). Values live in NOTES.md; a retail mismatch is a finding, not a failure.
+log "WTH reply req=[0-9]+ player=Andra ok=1 json=.*CIEAzbn3egSOtoSwvPw1U1vTLsZsMLjZMzMzMLbjxsMmlZMAADAAAAAAaamhZMzwY2aDADMgZw2AAAIAzMLbLtMzYxyCGAMmhxAgZGAMzAGL" >= 1
+log "WTH reply .*ok=1 json=.*\"hp\":137540.*\"sp\":728" >= 2
+log "WTH reply .*ok=1 json=.*\"hp\":168320.*\"sp\":951" >= 1
+log "WTH reply .*ok=1 json=.*causing 2,746 Holy damage over 12 sec" >= 1
+log "WTH reply .*ok=1 json=.*causing 2,102 Holy damage over 12 sec" >= 2
+log "WTH reply .*ok=1 json=.*\\[204019,false," >= 1
+log "WTH reply .*ok=1 json=.*dealing 1,288 Holy damage, interrupting" >= 1
