@@ -181,6 +181,18 @@ private:
         float RestLine = 0.0f;
         bool RestRecuperate = false;
         bool RestLineDaring = false;
+        // Item 471 run 5: why a rest ended, and which rest this is.
+        char const* RestExit = nullptr;     // label of the last quest-tick path that ran instead of the gate
+        char const* RecupEnd = nullptr;     // how the last aura 1231418 ended
+        bool RecupSeen = false;
+        float RecupPrevHp = 100.0f;
+        float RecupPrevX = 0.0f;
+        float RecupPrevY = 0.0f;
+        uint32 RestCounter = 0;
+        uint32 RestId = 0;
+        uint32 RestSeg = 0;
+        uint32 RestReleaseMs = 0;
+        uint32 RestReleaseStep = 0;
 
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;

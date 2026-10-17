@@ -3941,6 +3941,22 @@ bool BotQuestMgr::IsResting(Player const* bot) const
 
 void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
 {
+    // Item 471 run 5: how the last Recuperate (aura 1231418) ended, tracked every tick.
+    {
+        bool const has = bot->IsAlive() && bot->HasAura(1231418);
+        float const hp = bot->GetHealthPct();
+        if (state.RecupSeen && !has)
+        {
+            state.RecupEnd = (bot->IsInCombat() || hp < state.RecupPrevHp - 0.01f) ? "hit"
+                : (bot->GetExactDist2d(state.RecupPrevX, state.RecupPrevY) > 0.5f ? "moved" : "expired");
+        }
+        else if (has && !state.RecupSeen)
+            state.RecupEnd = "up";
+        state.RecupSeen = has;
+        state.RecupPrevHp = hp;
+        state.RecupPrevX = bot->GetPositionX();
+        state.RecupPrevY = bot->GetPositionY();
+    }
     if (!state.RestActive)
         return;
     if (bot->IsAlive() && bot->HasAura(1231418))
@@ -3949,13 +3965,35 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
     bool const stale = now - state.RestHeldMs >= 3 * ACTION_INTERVAL_MS;
     if (alive && !stale && state.Step == state.RestStep)
         return;
-    char const* reason = !alive ? "died" : bot->IsInCombat() ? "combat"
+    bool const combat = alive && bot->IsInCombat();
+    char const* reason = !alive ? "died" : combat ? "combat"
         : state.Step != state.RestStep ? "step changed"
         : bot->GetHealthPct() >= state.RestLine ? "health reached the line" : "gate released";
-    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, line src {}",
+    bool const released = !strcmp(reason, "gate released");
+    std::string opened = "-";
+    if (combat)
+    {
+        if (bot->GetVictim())
+            opened = "bot";
+        else
+        {
+            opened = "unknown";
+            for (Unit* attacker : bot->getAttackers())
+                if (attacker)
+                {
+                    opened = Trinity::StringFormat("'{}' (entry {}, {} yd)", attacker->GetName(), attacker->GetEntry(), uint32(bot->GetDistance(attacker)));
+                    break;
+                }
+        }
+    }
+    char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
+    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, line src {}, exit {}, aura end {}, rest id {}/{}, opened by {}",
         bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
-        state.RestRecuperate ? "yes" : "no", reason, state.RestLineDaring ? "daring" : "fixed");
+        state.RestRecuperate ? "yes" : "no", reason, state.RestLineDaring ? "daring" : "fixed",
+        released ? (state.RestExit ? state.RestExit : "-") : "-", auraEnd, state.RestId, state.RestSeg, opened);
     state.RestActive = false;
+    state.RestReleaseMs = released ? now : 0;
+    state.RestReleaseStep = state.RestStep;
 }
 
 bool BotQuestMgr::IsRouteHeld(Player* bot) const
@@ -4229,7 +4267,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Roadmap item 356: the party assist holds the route - no move, no skip, no cursor write.
     if (state.AssistHoldMs)
+    {
+        state.RestExit = "assist hold";
         return;
+    }
 
     if (TryStartFastForward(bot, state, now))
         return;
@@ -4322,7 +4363,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     }
 
     if (state.RouteTravelActive && UpdateRouteTravel(bot, state, now))
+    {
+        state.RestExit = "travel";
         return;
+    }
 
     // Seek the cursor past the parts of the route this bot has already done. Every
     // restart re-selects the route from its first step, so without this the bot
@@ -4542,7 +4586,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // AvoidHazards cancels the cast once it has a threat and an escape point. A
     // casting bot with no hazard falls through to the wait below.
     if (AvoidHazards(bot, state))
+    {
+        state.RestExit = "hazard";
         return;
+    }
 
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
@@ -4550,7 +4597,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // 0015) - is cancelled the moment the caster starts moving, so the walk below
     // has to wait the cast out (at most 10 s for the hearthstone).
     if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        // Item 471 run 5: the Recuperate cast itself is "casting" - it must keep the hold fresh,
+        // or the gate (which this return precedes) goes stale 750 ms into the rest.
+        if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat()
+            && bot->GetHealthPct() < state.RestLine)
+        {
+            state.RestHeldMs = now;
+            return;
+        }
+        state.RestExit = "casting";
         return;
+    }
+    state.RestExit = "step action";
 
     // A fight that is going badly is broken off here, before any step action can
     // re-engage it (roadmap item 106): the bot walks out of the pack it cannot
@@ -9236,6 +9295,66 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
 {
     float const distance = bot->GetDistance(target);
 
+    // A bot that is still hurt does not open a fight (roadmap item 150). The
+    // framework has no consumable, no food and no healer behind a solo bot (there
+    // is no consumable code at all), so out-of-combat regeneration is the only
+    // thing that restores it - and the retreat's own exits hand the step back at
+    // whatever health the bot has (measured over one live window: 66 of 118 budget
+    // ends below 40 % health, 76 of those with an attacker still on the bot). The step
+    // action resumed there starts the next fight already lost, which is the death
+    // the step's give-up row is written for. The bot stands where the step walked
+    // it and lets the regeneration raise it to the line; the step's own watchdog
+    // bounds the wait, so a step that cannot be stopped waiting is still abandoned.
+    float engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
+    // Item 471 run 4: a bot that knows Recuperate (no cooldown) rests to the fixed line; daring's learned
+    // line (up to 90) is kept only for a bot without it.
+    bool const lineDaring = sBotFightMgr->DaringEnabled() && !bot->HasSpell(BOT_SPELL_RECUPERATE_KNOWN);
+    if (lineDaring)
+    {
+        // Item 513: the learned line of the projected pressure's bucket, plus the margin.
+        float const projected = SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), GetEngageDensityRadius());
+        engageLine = sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(projected));
+    }
+    if (engageLine > 0.0f && !bot->IsInCombat() && bot->GetHealthPct() < engageLine)
+    {
+        {
+            uint32 const restNow = getMSTime();
+            if (!state.RestActive)
+            {
+                if (state.RestReleaseMs && restNow - state.RestReleaseMs < 3000 && state.RestReleaseStep == state.Step)
+                    ++state.RestSeg;
+                else
+                {
+                    ++state.RestCounter;
+                    state.RestId = state.RestCounter;
+                    state.RestSeg = 1;
+                    state.RecupEnd = nullptr;
+                }
+                state.RestActive = true;
+                state.RestStartMs = restNow;
+                state.RestStep = state.Step;
+                state.RestStartPct = bot->GetHealthPct();
+                state.RestLine = engageLine;
+                state.RestRecuperate = false;
+            }
+            state.RestHeldMs = restNow;
+            state.RestLine = engageLine;
+            state.RestLineDaring = lineDaring;
+            if (bot->HasAura(1231418))
+                state.RestRecuperate = true;
+        }
+        state.RestExit = nullptr;
+        // Item 471 run 5: stand still; a walk would cancel the Recuperate aura.
+        if (bot->isMoving())
+            bot->StopMoving();
+        state.HasMoveTarget = false;
+        state.ApproachTarget.Clear();
+        DiagStep(bot, state, "resting before opening the fight",
+            Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat, '{}' (entry {}) {} yd away",
+                bot->GetHealthPct(), engageLine, target->GetName(), target->GetEntry(), uint32(distance)));
+        return;
+    }
+
     // Long approach: walk it as a point move, the way every guide step travels.
     // The chase generator is only reliable over a short distance.
     if (distance > BOT_APPROACH_RANGE)
@@ -9267,56 +9386,12 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
             && (state.Route->Steps[state.Step].Action == BotGuideAction::Kill
                 || state.Route->Steps[state.Step].Action == BotGuideAction::Mob))
             BeginTravelPhase(state, now);
+        state.RestExit = "approach";
         MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
         return;
     }
 
     state.ApproachTarget.Clear();
-
-    // A bot that is still hurt does not open a fight (roadmap item 150). The
-    // framework has no consumable, no food and no healer behind a solo bot (there
-    // is no consumable code at all), so out-of-combat regeneration is the only
-    // thing that restores it - and the retreat's own exits hand the step back at
-    // whatever health the bot has (measured over one live window: 66 of 118 budget
-    // ends below 40 % health, 76 of those with an attacker still on the bot). The step
-    // action resumed there starts the next fight already lost, which is the death
-    // the step's give-up row is written for. The bot stands where the step walked
-    // it and lets the regeneration raise it to the line; the step's own watchdog
-    // bounds the wait, so a step that cannot be stopped waiting is still abandoned.
-    float engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
-    // Item 471 run 4: a bot that knows Recuperate (no cooldown) rests to the fixed line; daring's learned
-    // line (up to 90) is kept only for a bot without it.
-    bool const lineDaring = sBotFightMgr->DaringEnabled() && !bot->HasSpell(BOT_SPELL_RECUPERATE_KNOWN);
-    if (lineDaring)
-    {
-        // Item 513: the learned line of the projected pressure's bucket, plus the margin.
-        float const projected = SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), GetEngageDensityRadius());
-        engageLine = sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(projected));
-    }
-    if (engageLine > 0.0f && !bot->IsInCombat() && bot->GetHealthPct() < engageLine)
-    {
-        {
-            uint32 const restNow = getMSTime();
-            if (!state.RestActive)
-            {
-                state.RestActive = true;
-                state.RestStartMs = restNow;
-                state.RestStep = state.Step;
-                state.RestStartPct = bot->GetHealthPct();
-                state.RestLine = engageLine;
-                state.RestRecuperate = false;
-            }
-            state.RestHeldMs = restNow;
-            state.RestLine = engageLine;
-            state.RestLineDaring = lineDaring;
-            if (bot->HasAura(1231418))
-                state.RestRecuperate = true;
-        }
-        DiagStep(bot, state, "resting before opening the fight",
-            Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat, '{}' (entry {}) {} yd away",
-                bot->GetHealthPct(), engageLine, target->GetName(), target->GetEntry(), uint32(distance)));
-        return;
-    }
 
     if (bot->GetVictim() != target)
     {
@@ -9328,11 +9403,11 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         uint32 const botLevelForTarget = uint32(target->GetLevelForTarget(bot));
 
         if (isKillObjective)
-            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {})",
-                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()));
+            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}, bot hp {:.0f}%)",
+                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), bot->GetHealthPct());
         else
-            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}) for item {} of quest {}",
-                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), itemId, questId);
+            TC_LOG_INFO("bots", "Bot '{}' attacking '{}' (entry {}, guid {}, level {} (for this bot {}), bot level {}) for item {} of quest {}, bot hp {:.0f}%",
+                bot->GetName(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(), spawnLevel, botLevelForTarget, uint32(bot->GetLevel()), itemId, questId, bot->GetHealthPct());
 
         // A mounted player cannot start an attack at all: `Unit::Attack` returns
         // false while `IsMounted()` ("player cannot attack in mount state"), and
