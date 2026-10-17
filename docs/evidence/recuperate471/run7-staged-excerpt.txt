@@ -1,0 +1,11 @@
+# run 7 staged excerpt (Bots.log, slice-restgate471)
+migration row: LOCATE('not has_aura(1231411)', ladder)>0 for native spec 71 = 1; boot: Applying update "2026_10_17_02_characters_bot_rotation_recuperate_lockout.sql"
+INFO Bot 'Trailbot' step 15 (kill) quest 25448: resting before opening the fight (health 72.9% (line 80%), out of combat, 'Northspring Harpy' (entry 5362) 112 yd away)
+INFO Bot 'Trailbot' recuperate cast: result success, mounted 0, resting 1, hp 73%
+INFO Bot 'Trailbot' rest ended: 2773 ms, health 73% -> 84% (line 80%), recuperate yes, end health reached the line, line src fixed, exit -, aura end up, rest id 10/1, opened by -
+INFO Bot 'Trailbot' attacking 'Northspring Harpy' (entry 5362, guid Creature-0-1-1-0-5362-0000001EF7, level 30 (for this bot 40), bot level 40, bot hp 90%)
+INFO Bot 'Morlune' step 12 (kill) quest 0: resting before opening the fight (health 53.2% (line 80%), out of combat, 'Felpaw Wolf' (entry 8959) 44 yd away)
+INFO Bot 'Morlune' recuperate cast: result success, mounted 0, resting 1, hp 53%
+INFO Bot 'Morlune' rest ended: 5787 ms, health 53% -> 81% (line 80%), recuperate yes, end health reached the line, line src fixed, exit -, aura end up, rest id 1/1, opened by -
+INFO Bot 'Morlune' attacking 'Felpaw Wolf' (entry 8959, guid Creature-0-1-1-0-8959-0000003D24, level 30 (for this bot 48), bot level 48, bot hp 100%)
+CASTER_AURASTATE total: 0; end gate released: 0; ASSERT|Crash: 0
