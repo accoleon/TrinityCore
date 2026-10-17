@@ -35,3 +35,9 @@ Why the staging failed (the finding):
 - Marvin (26) was in Ohn'ahran step 265 (`use`), Rilly stuck at step 96; neither is on a kill step. Switched to Etash (priest L23, Blasted Lands step 45 -> 49, quest 25706) and Denastrian (warrior L14, Jade Forest step 140, quest 29943). Etash: kill steps with objective entries 41422/41423/41404 (quest_objectives); `passive` copy of 41422 / 41404 summoned after each despawn: bot did not rest (step had moved on to 49 / other mobs in combat). Denastrian: teleport to the quest POI (z 0) -> boar evaded, hp 100 % timeout x3.
 - No `resting before` DiagStep line exists in Bots.log or Server.log (diag level), so the gate cannot be read directly; only `rest ended` (INFO) proves it.
 Left (P1 acceptance still open): drive the gate deterministically. Options: (a) a `.bots` verb/test hook that sets State.Rest* / forces the engage gate for the bot's current step target; (b) stage next to a *live spawn of the bot's current step objective*, read from `bot_guide_step` + `character_bot_route` right before each fight (the step changes after every kill), summon boar, wait for despawn, and let the real spawn be the target (no passive copy); (c) or lower nothing - just wait organically on the live vplan (rest-end + `recuperate yes` >= 1). Controls (a)(b)(c) not run.
+
+## Run 4 (daring bypass)
+BotQuestMgr.cpp EngageObjectiveCreature: daring's RecoverLine is used only when `!bot->HasSpell(1231411)`
+(const BOT_SPELL_RECUPERATE_KNOWN); otherwise the fixed Bot.Questing.EngageHealthPct. New state.RestLineDaring
+(BotQuestMgr.h) feeds `, line src {fixed|daring}` appended to the `rest ended:` line (CheckRestEnd).
+Smoke only: build + boot clean, no ASSERT/Crash. Gate proof is live vplan step 6.
