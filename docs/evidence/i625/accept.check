@@ -1,0 +1,6 @@
+log "unknown spell 0 by caster" == 0
+log "unknown spell 89572" == 0
+db world "SELECT Data3 FROM gameobject_template WHERE entry=207063" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_16_06_world_shaft_of_sunlight_trap_spell.sql'" == 1
+db "SELECT COUNT(*) FROM character_aura WHERE guid=4 AND spell=31973" == 1
+db "SELECT online FROM characters WHERE guid=4" == 1

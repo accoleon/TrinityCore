@@ -8544,7 +8544,10 @@ void Unit::UpdateMountCapability()
         {
             SetFlightCapabilityID(capability->FlightCapabilityID, true);
 
-            if (!HasAura(capability->ModSpellAuraID))
+            // Item 625: 11 MountCapability rows carry no speed aura (ModSpellAuraID 0, e.g. 202 for
+            // mount type 204/264 and the 12.x flight types 409/410/435/438-442); casting it logged
+            // "CastSpell: unknown spell 0" on every login/area update of a unit mounted on one.
+            if (capability->ModSpellAuraID > 0 && !HasAura(capability->ModSpellAuraID))
                 CastSpell(this, capability->ModSpellAuraID, aurEff);
         }
     }
