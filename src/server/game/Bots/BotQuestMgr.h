@@ -680,6 +680,8 @@ private:
     /// Item 519: a start zone bots cannot quest (Bot.StartFastForward.*) is rewarded through and left.
     /// True while it owns the tick (waiting for the zone's intro, or the teleport it just issued).
     bool TryStartFastForward(Player* bot, State& state, uint32 now);
+    /// Item 522: a route parked on a Bot.StartParkExit.Maps start map leaves for the team hub (Bot.StartFastForward.Alliance/Horde).
+    bool TryStartParkExit(Player* bot, State& state);
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
