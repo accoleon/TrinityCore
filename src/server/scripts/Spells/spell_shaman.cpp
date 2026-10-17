@@ -3231,9 +3231,10 @@ class spell_sha_voltaic_blaze : public SpellScript
         //   script `spell_sha_voltaic_blaze` did not match dbc effect data -
         //   handler bound to hook `OnEffectHitTarget` of SpellScript won't be
         //   executed
-        // Effect 1 is the Dummy whose value is the Maelstrom Weapon stack count
-        // (tooltip: "Generates 1 stack of Maelstrom Weapon"), so its school
-        // damage sibling was the wrong type for effect 0 and the right one here.
+        // 470057 has no SCHOOL_DAMAGE effect at all: effects 0, 1 and 3 are
+        // Dummy and 2 is Energize. Effect 1 is the Dummy whose value is the
+        // Maelstrom Weapon stack count (tooltip: "Generates 1 stack of Maelstrom
+        // Weapon").
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::ApplyFlameShock, EFFECT_0, SPELL_EFFECT_DUMMY);
         OnEffectHitTarget += SpellEffectFn(spell_sha_voltaic_blaze::EnergizeMaelstrom, EFFECT_1, SPELL_EFFECT_DUMMY);
     }
