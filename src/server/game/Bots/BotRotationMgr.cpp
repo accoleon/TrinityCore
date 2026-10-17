@@ -188,6 +188,7 @@ namespace
             case SPELL_FAILED_TARGET_AFFECTING_COMBAT:         return "SPELL_FAILED_TARGET_AFFECTING_COMBAT";
             case SPELL_FAILED_TARGET_IN_COMBAT:                return "SPELL_FAILED_TARGET_IN_COMBAT";
             case SPELL_FAILED_NOT_IN_CONTROL:                  return "SPELL_FAILED_NOT_IN_CONTROL";
+            case SPELL_FAILED_CASTER_AURASTATE:                return "SPELL_FAILED_CASTER_AURASTATE";
             case SPELL_FAILED_DONT_REPORT:                     return "SPELL_FAILED_DONT_REPORT";
             default:                                           return nullptr;
         }
@@ -5858,6 +5859,13 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         }
 
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
+        if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rung (P1)
+        {
+            char const* const rn = SpellCastResultName(result);
+            TC_LOG_INFO("bots", "Bot '{}' recuperate cast: result {}, mounted {}, resting {}, hp {:.0f}%",
+                bot->GetName(), rn ? rn : std::to_string(uint32(result)), bot->IsMounted() ? 1 : 0,
+                sBotQuestMgr->IsResting(bot) ? 1 : 0, bot->GetHealthPct());
+        }
         if (result == SPELL_CAST_OK)
         {
             // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
