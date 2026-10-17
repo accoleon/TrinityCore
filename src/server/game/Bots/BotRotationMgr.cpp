@@ -5769,7 +5769,15 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         }
 
         if (castTarget != bot)
+        {
             bot->SetInFront(castTarget);
+            // Roadmap item 517: a spell whose heal lands later with no explicit target (Verdant
+            // Embrace: jump 373514 -> 396557 -> 361195) falls back to the caster's selection
+            // (Spell::InitExplicitTargets), as a player's would. A player selects the ally it heals;
+            // a bot that never selects heals itself.
+            if (castTarget->IsPlayer() && bot->IsFriendlyTo(castTarget))
+                bot->SetSelection(castTarget->GetGUID());
+        }
         if (bot->IsMounted())
             bot->Dismount();
 
