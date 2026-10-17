@@ -381,6 +381,7 @@ void BotAI::UpdateAI(uint32 diff)
     sBotGearMgr->UpdateBot(me, diff);
 
     // Item 512: fight recording (a bool read when idle).
+    sBotFightMgr->DaringTick(me); // item 513 (throttled; a bool read when the learner is off)
     sBotFightMgr->Tick(me, _fight);
 
     // Selling what the advisor does not wear (roadmap item 43). Without this the

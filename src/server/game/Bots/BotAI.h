@@ -65,7 +65,11 @@ public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
     std::unique_ptr<BotFightMgr::Fight>& FightSlot() { return _fight; }
 
+    /// Item 513: this bot's learned daring lines (BotFightMgr).
+    BotFightMgr::Daring& DaringSlot() { return _daring; }
+
 private:
+    BotFightMgr::Daring _daring;
     std::unique_ptr<BotFightMgr::Fight> _fight;
     std::unique_ptr<BotRotationState> _rotationState;
 
