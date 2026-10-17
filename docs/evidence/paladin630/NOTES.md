@@ -74,3 +74,54 @@ Result: **with the mace every tooltip value equals retail**. Naked every ability
 * Gotchas: `.additem` is `Console::No` (type it in the client chat); a full backpack gives "Cannot create item"; `PickupInventoryItem`/
   `PutItemInBackpack` are taint-blocked (`UseContainerItem` equips fine); Lua globals vanish at each relog (re-run `probe.sh` `defs`);
   "What's New" modal covers the screen on first login (click 640,535); `ImportLoadout` needs `PlayerSpellsFrame:Show()` first.
+
+## Run 2 - server-side hit amounts + effective cooldowns
+
+**Code** (`Bot.Debug.SpellHits`, default 0, `configs/bots.d/bots.conf` block + value 1 in the slice): `BotCombatMetrics::OnSpellHit`
+(BotCombatMetrics.cpp, gate `IsSpellHitsEnabled()` = one bool) writes `spellhit: <name> guid <low> spell <id> -> <victim> amount absorbed
+resisted blocked crit sp type` to the `bots` logger (**Bots.log**, not Server.log) for a *player* caster. Call sites: `Unit::DealSpellDamage`
+(Unit.cpp, direct hits, `type dmg`), `Unit::HealBySpell` (`type heal`, amount = raw `GetHeal`), `AuraEffect::HandlePeriodicDamageAurasTick`
+(SpellAuraEffects.cpp, `type periodic` - NOTE: Consecration's tick (81297) is logged as `dmg`, it goes through `DealSpellDamage`, not the DoT tick).
+`sp` = `SpellBaseDamageBonusDone(holy)` (heal lines: `SpellBaseHealingBonusDone`).
+**Setup trap**: Andra had lost her spec (`.reset talents` in run 1 reset `characters.primarySpecialization` to 1451; Judgment/AS/BH unknown, `sp 0`,
+Consecration ticked 31). Fixed by `kick Andra` + `UPDATE characters SET primarySpecialization=66` + relog (loadout rows were intact). Avenger's
+Shield and Shield of the Righteous need a **shield**: a Worn Wooden Buckler (item 876, no stats; SP stays 728/951-952) was equipped for them
+(`/use item:N`, then right-click in the bag + the "bind" dialog; `UseContainerItem` from the eval is taint-blocked; equipping needs `combatstop Andra`).
+Dummy: 87318 Dungeoneer's Training Dummy shows **level 42** to the client (all dummy entries tried spawned/targeted as the same unit); holy damage ignores armor.
+
+### 1. Hit table (non-crit; sp = server spell power; tooltips are run 1's)
+| ability (id) | tooltip naked | hit naked (sp 728) | tooltip +mace | hit +mace (sp 952) | delta | note |
+|---|---|---|---|---|---|---|
+| Judgment 275779 | 4403 | 4359 (also 4396, 4387, 4445, 4310) | 5751 | 5771, 5724, 5786, 5866, 5735, 5695, 5737, 5693 | -1.0% / +0.3% | within damage variance (~+-1.5%); equal |
+| Avenger's Shield 31935 (1st target) | 1528 | 1500 (buckler, sp 728) | 1997 | 1997, 2007, 2024 | -1.8% / 0 | equal. **crit 6 of 8 casts** (retail ~10%): suspect crit bonus vs the dummy / loadout, not measured further |
+| Shield of the Righteous 53600 | 1815 | not cast (1 HoPo) | 2371 | 2340, 2406 | -1.3% / +1.5% | equal (variance) |
+| Consecration 81297 | 2102 /12 s | tick 151-156 (13 ticks seen) | 2746 /12 s | tick 198-204, ~13 ticks | tick x12 = 1848 / 2400 vs 2102 / 2746 = **-12%**; x13 ticks = 2002 / 2600 (-5%) | tick interval 1 s/haste 1.05 -> 12.6 ticks over 12 s; the tooltip total is 12 x (2746/12=229/tick) but TC ticks 200: **finding for 629** (per-tick ~12% below tooltip/12). Ticks crit often (~2/3) |
+| Blessed Hammer 204019 | 248 | **0 lines** | 324 | **0 lines** (8 casts) | **-100%** | the cast gains holy power but no `spellhit` for 204019/204301: the hammer's damage is never dealt (areatrigger damage not implemented / not hitting a unit): **finding for 629** |
+| Flash of Light 19750 (self, full hp) | 3676 | 3749 | 4802 | 4813 | +2.0% / +0.2% | raw `GetHeal`; equal |
+| Word of Glory 85673 (self, full hp = base) | 12713 | 12492 | 16608 | 16382, 16679 | -1.7% / -1.4% / +0.4% | base only (no missing-health bonus at full hp); equal |
+
+Naked gap seen once: the first run (spec lost, sp 620) FoL healed 1973 (no spec = no coefficient) - the spec fix above is what makes the numbers match.
+Verdict: **the core applies the tooltip coefficients (Judgment, AS, SotR, FoL, WoG within +-2%)**; the two real gaps are Blessed Hammer (no damage)
+and Consecration's per-tick amount (~12% under). Both are item 629 defects. (A crit-line was kept out of the table; crits are `crit 1`, x2.)
+
+### 2. Cooldowns with the loadout (DB2 base vs TC after cast)
+| spell | DB2 base | TC after cast | retail | delta | source |
+|---|---|---|---|---|---|
+| Hammer of Justice 853 | 45 s (CategoryRecoveryTime 45000) | **30 s** | 30 | 0 | `GetSpellCooldown(853).duration` = 30 out of combat (raw/fin_cd2.txt) |
+| Avenger's Shield 31935 | 15 s | **14.286 s** (15/1.05 haste) | 14 | +0.29 (haste display) | client duration 14.286 (raw/fin_cd2.txt) |
+| Consecration 26573 | 9 s (Category 932) | ~4 s (`character_spell_cooldown` end-cast, 1 s resolution; client reads `<secret>`: the dummy keeps Andra in combat) | 4.3 | ~0 (not exact) | open: needs an out-of-combat read |
+| Divine Toll 375576 | 60 s | **60 s** | 60 | 0 | client duration 60 and `character_spell_cooldown` end-cast = 60 |
+
+### 3. Counterfactual
+`Bot.Debug.SpellHits = 0` + `dev-loop --sql` restart, Judgment x2 + Consecration cast on the dummy (holy power 4 read back, i.e. the casts happened):
+`tools/observe/observe slice-paladin630 check docs/evidence/paladin630/paladin630-off.check` -> `PASS 2 log 0 == 0 spellhit:` `check: 2 passed, 0 failed`
+(Bots.log with the key on held 92 `spellhit:` lines before that restart; after it 0). Then the key was set back to 1 for the acceptance window.
+
+### Acceptance
+`tools/observe/observe slice-paladin630 check docs/evidence/paladin630/paladin630.check` -> `check: 11 passed, 0 failed` (the 7 run-1 WTH rows live in
+`paladin630-run1.check`; they read Server.log, which a worldserver restart empties). Curated lines: `spellhit-run2.txt` (116, both windows).
+Raw Bots.log: archived, see `RAW-WINDOWS.md`.
+
+### Left
+* Consecration exact cooldown (out-of-combat read). * Dodge/parry/block stay item 632. * Crit rate on the dummy (AS 6/8, Consecration ~2/3) unexplained.
+* Promote: add the `Bot.Debug.SpellHits` block to the live `configs/bots.d/bots.conf`.

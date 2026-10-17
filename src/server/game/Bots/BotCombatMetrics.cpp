@@ -64,6 +64,7 @@ void BotCombatMetrics::Load()
 {
     _enabled = sConfigMgr->GetBoolDefault("Bot.Debug.CombatMetrics", false);
     _empowerDebug = sConfigMgr->GetBoolDefault("Bot.Debug.Empower", false);
+    _spellHitsDebug = sConfigMgr->GetBoolDefault("Bot.Debug.SpellHits", false);
 
     // One line at load, and only while the key is on: the boot then says whether
     // the run's numbers will be there at all, and with the key off nothing this
@@ -71,6 +72,20 @@ void BotCombatMetrics::Load()
     if (_enabled)
         TC_LOG_INFO("bots", "Bot combat metrics on (Bot.Debug.CombatMetrics = 1): every hit through Unit::DealDamage for a dungeon run's party, one threat block per enemy every {} s, one summary per run at its end",
             BOT_METRICS_THREAT_INTERVAL_MS / 1000);
+}
+
+void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
+    uint32 resisted, uint32 blocked, bool crit, char const* type)
+{
+    if (!_spellHitsDebug || !caster || !victim || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+
+    int32 sp = (type[0] == 'h')
+        ? caster->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)
+        : caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY);
+    TC_LOG_INFO("bots", "spellhit: {} guid {} spell {} -> {} amount {} absorbed {} resisted {} blocked {} crit {} sp {} type {}",
+        caster->GetName(), caster->GetGUID().GetCounter(), spellId, victim->GetName(), amount, absorbed,
+        resisted, blocked, crit ? 1 : 0, sp, type);
 }
 
 ObjectGuid BotCombatMetrics::TrackedBot(Unit* unit)

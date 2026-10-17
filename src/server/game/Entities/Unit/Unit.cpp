@@ -1338,6 +1338,10 @@ void Unit::DealSpellDamage(SpellNonMeleeDamage const* damageInfo, bool durabilit
         return;
     }
 
+    if (sBotCombatMetrics->IsSpellHitsEnabled())
+        sBotCombatMetrics->OnSpellHit(this, victim, damageInfo->Spell->Id, damageInfo->damage, damageInfo->absorb,
+            damageInfo->resist, damageInfo->blocked, (damageInfo->HitInfo & SPELL_HIT_TYPE_CRIT) != 0, "dmg");
+
     // Call default DealDamage
     CleanDamage cleanDamage(damageInfo->cleanDamage, damageInfo->absorb, BASE_ATTACK, MELEE_HIT_NORMAL);
     Unit::DealDamage(this, victim, damageInfo->damage, &cleanDamage, SPELL_DIRECT_DAMAGE, SpellSchoolMask(damageInfo->schoolMask), damageInfo->Spell, durabilityLoss);
@@ -6822,6 +6826,9 @@ int32 Unit::HealBySpell(HealInfo& healInfo, bool critical /*= false*/)
     // calculate heal absorb and reduce healing
     Unit::CalcHealAbsorb(healInfo);
     Unit::DealHeal(healInfo);
+    if (sBotCombatMetrics->IsSpellHitsEnabled() && healInfo.GetSpellInfo())
+        sBotCombatMetrics->OnSpellHit(healInfo.GetHealer(), healInfo.GetTarget(), healInfo.GetSpellInfo()->Id,
+            healInfo.GetHeal(), healInfo.GetAbsorb(), 0, 0, critical, "heal");
     SendHealSpellLog(healInfo, critical);
     return healInfo.GetEffectiveHeal();
 }

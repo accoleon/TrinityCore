@@ -1,8 +1,14 @@
-# item 630 - WTH reply lines (each ok=1). Values live in NOTES.md; a retail mismatch is a finding, not a failure.
-log "WTH reply req=[0-9]+ player=Andra ok=1 json=.*CIEAzbn3egSOtoSwvPw1U1vTLsZsMLjZMzMzMLbjxsMmlZMAADAAAAAAaamhZMzwY2aDADMgZw2AAAIAzMLbLtMzYxyCGAMmhxAgZGAMzAGL" >= 1
-log "WTH reply .*ok=1 json=.*\"hp\":137540.*\"sp\":728" >= 2
-log "WTH reply .*ok=1 json=.*\"hp\":168320.*\"sp\":951" >= 1
+# item 630 run 2 acceptance (Bot.Debug.SpellHits = 1; Andra Prot, Preyhunter's Scepter + Worn Wooden Buckler; dummy 87318).
+# Run-1 rows (naked/mace tooltip reads) live in paladin630-run1.check: Server.log restarts with the worldserver, so they pass
+# only against the run-1 log. The two WTH rows below are the same reads taken in the final (mace) state.
+log "WTH reply .*ok=1 json=.*\"hp\":168320" >= 1
 log "WTH reply .*ok=1 json=.*causing 2,746 Holy damage over 12 sec" >= 1
-log "WTH reply .*ok=1 json=.*causing 2,102 Holy damage over 12 sec" >= 2
-log "WTH reply .*ok=1 json=.*\\[204019,false," >= 1
-log "WTH reply .*ok=1 json=.*dealing 1,288 Holy damage, interrupting" >= 1
+log Bots.log "spellhit: Andra .* spell 275779 .* crit 0" >= 2
+log Bots.log "spellhit: Andra .* spell 31935 .* crit 0" >= 2
+log Bots.log "spellhit: Andra .* spell 275779 .* amount 5[67][0-9][0-9] .* sp 952 type dmg" >= 2
+log Bots.log "spellhit: Andra .* spell 31935 .* amount (1997|200[0-9]) .* crit 0 sp 952" >= 2
+log Bots.log "spellhit: Andra .* spell 53600 .* amount 2[34][0-9][0-9] .* crit 0 sp 952" >= 1
+log Bots.log "spellhit: Andra .* spell 19750 -> Andra amount .* sp 952 type heal" >= 1
+log Bots.log "spellhit: Andra .* spell 85673 -> Andra amount 16[0-9]{3} .* crit 0 sp 952 type heal" >= 1
+log Bots.log "spellhit: Andra .* spell 81297 .* crit 0 sp 952 type dmg" >= 5
+log Bots.log "spell 204019|spell 204301" == 0
