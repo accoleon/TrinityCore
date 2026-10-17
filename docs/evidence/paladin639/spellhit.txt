@@ -1,15 +1,5 @@
-# fixed (script on) - Server.log WOG639 debug lines + Bots.log spellhit 85673
-ERRORWOG639 heal hp 244209/453860 missing 0.462 pctMod 2.403
-ERRORWOG639 heal hp 376823/453860 missing 0.170 pctMod 1.520
-ERRORWOG639 refund cost 50000 mana 200000 -> 250000/250000
-ERRORWOG639 heal hp 453860/453860 missing 0.000 pctMod 1.007
-ERRORWOG639 refund cost 50000 mana 200000 -> 250000/250000
-ERRORWOG639 heal hp 453860/453860 missing 0.000 pctMod 1.007
-ERRORWOG639 refund cost 50000 mana 200000 -> 250000/250000
-INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 83036 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
-INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 44736 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
-INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 29385 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
-INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 32212 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
-
-# counterfactual (spell_script_names row deleted, cast only at <=60% hp): no WOG639 lines, heal ~base
-INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 29496 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
+INFO spellhit: Andra guid 4 spell 85673 -> Trailbot amount 29425 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
+INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 29847 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
+INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 75517 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
+INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 108850 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
+INFO spellhit: Andra guid 4 spell 85673 -> Andra amount 33422 absorbed 0 resisted 0 blocked 0 crit 0 sp 1682 type heal
