@@ -1015,14 +1015,21 @@ public:
             bot->SetHealth(std::max<uint64>(1, CalculatePct(bot->GetMaxHealth(), *stageHpPct)));
             bot->SetPower(POWER_MANA, bot->GetMaxPower(POWER_MANA));
             bot->SetPower(POWER_HOLY_POWER, 3);
+            if (target != bot && target->GetMapId() == bot->GetMapId())
+                target->UpdatePosition(bot->GetPositionX() + 2.0f, bot->GetPositionY(), bot->GetPositionZ() + 0.5f, bot->GetOrientation(), true);
+            bot->RemoveAurasDueToSpell(384376); bot->RemoveAurasDueToSpell(31884); // Avenging Wrath adds healing; strip so the base is stable
             bot->InterruptNonMeleeSpells(true);
             bot->GetSpellHistory()->ResetAllCooldowns();
             if (SpellInfo const* gcdInfo = sSpellMgr->GetSpellInfo(spellId, bot->GetMap()->GetDifficultyID())) bot->GetSpellHistory()->CancelGlobalCooldown(gcdInfo);
         }
         std::string const before = DescribeStagedBot(bot);
         SpellCastResult const result = bot->CastSpell(target, spellId, CastSpellExtraArgs(false));
+        std::string auras;
+        for (auto const& [id, aura] : bot->GetOwnedAuras())
+            auras += Trinity::StringFormat("{} ", aura->GetSpellInfo()->Id);
         handler->SendSysMessage(Trinity::StringFormat("cast {} on {}: result {} | before: {} | after: {}",
             spellId, target->GetName(), uint32(result), before, DescribeStagedBot(bot)));
+        handler->SendSysMessage(Trinity::StringFormat("auras: {}", auras));
         return true;
     }
 

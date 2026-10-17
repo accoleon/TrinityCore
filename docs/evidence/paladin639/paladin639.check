@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=85673 AND ScriptName='spell_pal_word_of_glory'" == 1
+log Bots.log "spell 85673 -> Andra amount 29847 " == 1
+log Bots.log "spell 85673 -> Andra amount 75517 " == 1
+log Bots.log "spell 85673 -> Andra amount 108850 " == 1
+log Bots.log "spell 85673 -> Trailbot amount 29425 " == 1
+log Bots.log "spell 85673 -> Andra amount 33422 " == 1
