@@ -1,0 +1,4 @@
+log "forbidden skill 118" == 0
+db "SELECT COUNT(*) FROM character_skills k JOIN characters c USING(guid) WHERE k.skill=118 AND c.class IN (1,10)" == 0
+db "SELECT COUNT(*) FROM character_skills k JOIN characters c USING(guid) WHERE k.skill=118 AND c.class IN (3,4,12)" == 34
+db characters "SELECT COUNT(*) FROM updates WHERE name LIKE '%drop_forbidden_dual_wield_skill%'" == 1
