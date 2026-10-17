@@ -180,6 +180,7 @@ private:
         float RestStartPct = 0.0f;
         float RestLine = 0.0f;
         bool RestRecuperate = false;
+        bool RestLineDaring = false;
 
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;

@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "BotQuestMgr.h"
 #include "BotFightMgr.h"
+static constexpr uint32 BOT_SPELL_RECUPERATE_KNOWN = 1231411;
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -3949,9 +3950,9 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
     char const* reason = !alive ? "died" : bot->IsInCombat() ? "combat"
         : state.Step != state.RestStep ? "step changed"
         : bot->GetHealthPct() >= state.RestLine ? "health reached the line" : "gate released";
-    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}",
+    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, line src {}",
         bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
-        state.RestRecuperate ? "yes" : "no", reason);
+        state.RestRecuperate ? "yes" : "no", reason, state.RestLineDaring ? "daring" : "fixed");
     state.RestActive = false;
 }
 
@@ -9281,7 +9282,10 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // it and lets the regeneration raise it to the line; the step's own watchdog
     // bounds the wait, so a step that cannot be stopped waiting is still abandoned.
     float engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
-    if (sBotFightMgr->DaringEnabled())
+    // Item 471 run 4: a bot that knows Recuperate (no cooldown) rests to the fixed line; daring's learned
+    // line (up to 90) is kept only for a bot without it.
+    bool const lineDaring = sBotFightMgr->DaringEnabled() && !bot->HasSpell(BOT_SPELL_RECUPERATE_KNOWN);
+    if (lineDaring)
     {
         // Item 513: the learned line of the projected pressure's bucket, plus the margin.
         float const projected = SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), GetEngageDensityRadius());
@@ -9302,6 +9306,7 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
             }
             state.RestHeldMs = restNow;
             state.RestLine = engageLine;
+            state.RestLineDaring = lineDaring;
             if (bot->HasAura(1231418))
                 state.RestRecuperate = true;
         }
