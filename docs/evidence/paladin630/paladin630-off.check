@@ -1,0 +1,3 @@
+# item 630 run 2 counterfactual - Bot.Debug.SpellHits = 0, then Judgment x2 + Consecration cast on the dummy (holy power 4 read back): no spellhit line.
+log Bots.log "spellhit:" == 0
+log Bots.log "Bot.Debug.SpellHits" == 0

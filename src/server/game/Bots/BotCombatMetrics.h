@@ -87,6 +87,14 @@ public:
     /// Key off = one bool read per cast, nothing written.
     bool IsEmpowerDebug() const { return _empowerDebug; }
 
+    /// `Bot.Debug.SpellHits` gate (default off): one bool read per spell hit.
+    bool IsSpellHitsEnabled() const { return _spellHitsDebug; }
+
+    /// One line per spell damage / heal done by a player (`spellhit: ...`).
+    /// \a type is "dmg", "heal" or "periodic".
+    void OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
+        uint32 resisted, uint32 blocked, bool crit, char const* type);
+
     /// One hit of the server's damage funnel. Called for *every* damage event,
     /// so the first thing it does is the gate above, the second is one map
     /// lookup per side, and a hit without a bot on either side returns there.
@@ -180,6 +188,7 @@ private:
 
     bool _enabled = false;
     bool _empowerDebug = false;
+    bool _spellHitsDebug = false;
     /// Item 445: OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
     /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
     /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
