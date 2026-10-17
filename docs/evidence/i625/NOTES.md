@@ -38,7 +38,7 @@ effectMask 1 + character_aura_effect amount 202, then `.bots login Andra`.
 - fixed binary: same staging (aura still on Andra after saveall), **0** lines; whole boot incl. the 150-bot wave: 0.
 
 ## 2. GO 207063 trap spell 89572
-sql/updates/world/master/2026_10_16_06_world_shaft_of_sunlight_trap_spell.sql:
+sql/updates/world/master/2026_10_17_04_world_shaft_of_sunlight_trap_spell.sql:
 `UPDATE gameobject_template SET Data3=0 WHERE entry=207063 AND Data3=89572;` (user: "Clear the spell").
 Applied by the updater on the fixed boot (updates row present); Kelvar teleported to (6282.77,-1123.01) map 1
 next to spawn 225934: 0 `unknown spell 89572` lines.
