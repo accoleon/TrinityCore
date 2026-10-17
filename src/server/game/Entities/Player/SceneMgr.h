@@ -75,6 +75,10 @@ public:
 
     void TriggerDelayedScenes();
 
+    // Item 519: a bot session has no client to send CMSG_SCENE_PLAYBACK_COMPLETE, so a scene
+    // played to it is completed server-side on the next update tick (never inside PlayScene).
+    void Update();
+
     void ToggleDebugSceneMode() { _isDebuggingScenes = !_isDebuggingScenes; }
     bool IsInDebugSceneMode() const { return _isDebuggingScenes; }
 
@@ -83,6 +87,7 @@ private:
     SceneTemplateByInstance _scenesByInstance;
     uint32 _standaloneSceneInstanceID;
     std::vector<WorldPacket> _delayedScenes;
+    std::vector<uint32> _pendingBotSceneCompletes;
     bool _isDebuggingScenes;
 };
 

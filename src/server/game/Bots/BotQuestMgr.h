@@ -254,6 +254,8 @@ private:
         uint32 DeathMs = 0;
         bool Started = false;
         bool Finished = false;
+        uint32 FastForwardWaitMs = 0;
+        bool FastForwardLogged = false;   // item 519: first tick the bot was seen on Bot.StartFastForward.Map
 
         // Ground-effect avoidance (patch 0012): set while the bot is walking
         // out of a harmful ground effect (dynamic-object area aura, or a
@@ -649,6 +651,9 @@ private:
     /// instance hold calls it too - a bot that logs in *inside* an instance still
     /// says which route it is holding.
     void EnsureStarted(Player* bot, State& state, uint32 now);
+    /// Item 519: a start zone bots cannot quest (Bot.StartFastForward.*) is rewarded through and left.
+    /// True while it owns the tick (waiting for the zone's intro, or the teleport it just issued).
+    bool TryStartFastForward(Player* bot, State& state, uint32 now);
 
     void Advance(Player* bot, State& state);
     void MoveTo(Player* bot, State& state, float x, float y, float z);

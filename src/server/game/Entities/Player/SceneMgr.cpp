@@ -16,6 +16,7 @@
  */
 
 #include "SceneMgr.h"
+#include "Log.h"
 #include "Chat.h"
 #include "DB2Stores.h"
 #include "Language.h"
@@ -24,6 +25,7 @@
 #include "ScenePackets.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
+#include "WorldSession.h"
 
 SceneMgr::SceneMgr(Player* player) : _player(player)
 {
@@ -74,6 +76,10 @@ uint32 SceneMgr::PlaySceneByTemplate(SceneTemplate const* sceneTemplate, Positio
         _delayedScenes.push_back(playScene.Move());
 
     AddInstanceIdToSceneMap(sceneInstanceID, sceneTemplate);
+
+    // Item 519: no client will acknowledge a bot's scene; complete it on the next tick instead.
+    if (GetPlayer()->GetSession()->IsBotSession())
+        _pendingBotSceneCompletes.push_back(sceneInstanceID);
 
     sScriptMgr->OnSceneStart(GetPlayer(), sceneInstanceID, sceneTemplate);
 
@@ -136,6 +142,27 @@ void SceneMgr::OnSceneCancel(uint32 sceneInstanceID)
 
     if (sceneTemplate.PlaybackFlags.HasFlag(SceneFlag::FadeToBlackscreenOnCancel))
         CancelScene(sceneInstanceID, false);
+}
+
+void SceneMgr::Update()
+{
+    if (_pendingBotSceneCompletes.empty() || !GetPlayer()->IsInWorld())
+        return;
+
+    // Swap first: a completion may play the next scene, which is then completed one tick later.
+    std::vector<uint32> pending;
+    pending.swap(_pendingBotSceneCompletes);
+    for (uint32 sceneInstanceID : pending)
+    {
+        if (!HasScene(sceneInstanceID))
+            continue;
+
+        TC_LOG_INFO("bots", "SceneMgr: bot '{}' completes scene instance {} server-side (no client)",
+            GetPlayer()->GetName(), sceneInstanceID);
+        OnSceneComplete(sceneInstanceID);
+        if (!GetPlayer()->IsInWorld())
+            break;
+    }
 }
 
 void SceneMgr::OnSceneComplete(uint32 sceneInstanceID)
