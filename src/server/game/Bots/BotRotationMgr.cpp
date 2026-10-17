@@ -5882,12 +5882,37 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
         // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a ladder that
         // keeps asking for an impossible cast does not flood.
-        if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 3u).second)
+        // Item 515: a NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
+        // 5 s bucket instead of once per level (every other result keeps one line per spell).
+        uint64 const refusalBucket = result == SPELL_FAILED_NO_POWER ? uint64(getMSTime() / 5000u) + 1 : 0;
+        if (StateFor(bot).RefusalLogged.insert((refusalBucket << 40) | (uint64(spellId) << 8) | 3u).second)
         {
             char const* const resultName = SpellCastResultName(result);
-            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (ladder line {})",
+            std::string powerInfo;
+            if (result == SPELL_FAILED_NO_POWER)
+            {
+                // Item 515: which power is short, and by how much.
+                Powers const pt = bot->GetPowerType();
+                powerInfo = Trinity::StringFormat(" power {} {}/{}", int(pt), bot->GetPower(pt), bot->GetMaxPower(pt));
+                int p2 = -1;
+                for (uint32 p = 0; p < MAX_POWERS; ++p)
+                    if (Powers(p) != pt && bot->GetPowerIndex(Powers(p)) < MAX_POWERS_PER_CLASS && bot->GetMaxPower(Powers(p)) > 0)
+                    {
+                        p2 = int(p);
+                        break;
+                    }
+                if (p2 >= 0)
+                    powerInfo += Trinity::StringFormat(" power2 {} {}/{}", p2, bot->GetPower(Powers(p2)), bot->GetMaxPower(Powers(p2)));
+                else
+                    powerInfo += " power2 -1 0/0";
+                powerInfo += " cost {";
+                for (SpellPowerCost const& c : spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()))
+                    powerInfo += Trinity::StringFormat(" {}:{}", int(c.Power), c.Amount);
+                powerInfo += " }";
+            }
+            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (ladder line {}){}",
                 bot->GetName(), strategyName, spellId, resultName ? resultName : "unmapped result", uint32(result),
-                BOT_ROTATION_SITE, rule.Line);
+                BOT_ROTATION_SITE, rule.Line, powerInfo);
         }
     }
 
