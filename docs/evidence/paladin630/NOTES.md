@@ -119,7 +119,7 @@ and Consecration's per-tick amount (~12% under). Both are item 629 defects. (A c
 
 ### Acceptance
 `tools/observe/observe slice-paladin630 check docs/evidence/paladin630/paladin630.check` -> `check: 11 passed, 0 failed` (the 7 run-1 WTH rows live in
-`paladin630-run1.check`; they read Server.log, which a worldserver restart empties). Curated lines: `spellhit-run2.txt` (116, both windows).
+`paladin630-run1.check`; they read Server.log, which a worldserver restart empties). Curated lines: `spellhit-run2.txt` (178, both windows); the conf block for the live bots.conf is `bots.conf.block.txt` (value 0 live).
 Raw Bots.log: archived, see `RAW-WINDOWS.md`.
 
 ### Left
