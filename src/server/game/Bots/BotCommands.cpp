@@ -53,10 +53,12 @@ EndScriptData */
 #include "LFGMgr.h"
 #include "MapManager.h"
 #include "Map.h"
+#include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "RaceMask.h"
+#include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
 #include "TerrainMgr.h"
@@ -512,6 +514,10 @@ public:
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
             { "strategy", HandleBotsStrategyCommand, rbac::RBAC_PERM_COMMAND_BOTS_STRATEGY, Console::Yes },
+            // Staging verbs for acceptance runs (item 639): act on a named online bot, since the
+            // console has no selection for `.cast`/`.modify`.
+            { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
@@ -973,6 +979,67 @@ public:
     /// or set it through the same `Player::ActivateTalentGroup` path the policy
     /// and the LFG roles use. `auto` lets the policy pick the diversity choice;
     /// setting a spec while the bot's rotation is pinned is refused.
+    static std::string DescribeStagedBot(Player* bot)
+    {
+        return Trinity::StringFormat("{} hp {}/{} mana {}/{} holypower {}", bot->GetName(),
+            bot->GetHealth(), bot->GetMaxHealth(), bot->GetPower(POWER_MANA), bot->GetMaxPower(POWER_MANA),
+            bot->GetPower(POWER_HOLY_POWER));
+    }
+
+    // .bots cast <bot> <spellId> [self|<name>]  (not triggered: costs are paid, spell scripts run)
+    static bool HandleBotsCastCommand(ChatHandler* handler, std::string_view botName, uint32 spellId, Optional<std::string_view> targetName)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Player* target = bot;
+        if (targetName && *targetName != "self")
+        {
+            target = ObjectAccessor::FindConnectedPlayerByName(*targetName);
+            if (!target)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Target '{}' is not online.", *targetName));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
+        std::string const before = DescribeStagedBot(bot);
+        SpellCastResult const result = bot->CastSpell(target, spellId, CastSpellExtraArgs(false));
+        handler->SendSysMessage(Trinity::StringFormat("cast {} on {}: result {} | before: {} | after: {}",
+            spellId, target->GetName(), uint32(result), before, DescribeStagedBot(bot)));
+        return true;
+    }
+
+    // .bots set <bot> hp <pct> | power <powerType> <value> | unaura <spellId>
+    static bool HandleBotsSetCommand(ChatHandler* handler, std::string_view botName, std::string_view what, uint32 a, Optional<uint32> b)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (what == "hp")
+            bot->SetHealth(std::max<uint64>(1, CalculatePct(bot->GetMaxHealth(), a)));
+        else if (what == "power" && b)
+            bot->SetPower(Powers(a), int32(*b));
+        else if (what == "unaura")
+            bot->RemoveAurasDueToSpell(a);
+        else
+        {
+            handler->SendSysMessage("Usage: .bots set <bot> hp <pct> | power <type> <value> | unaura <spellId>");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(Trinity::StringFormat("set {} {}: {}", what, a, DescribeStagedBot(bot)));
+        return true;
+    }
+
     static bool HandleBotsSpecCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
     {
         std::string normalized(botName);
