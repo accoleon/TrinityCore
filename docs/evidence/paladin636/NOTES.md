@@ -33,7 +33,7 @@ Orbit shape is unverified against retail; effect 1 (next-damage reduction aura) 
 Run 1's orbit (Speed 1, CircleRadius 10) = 62.8 s per loop (AreaTrigger.cpp InitOrbit), so the hammer barely moved.
 
 ### Shipped
-- `sql/updates/world/master/2026_10_17_03_world_pal_blessed_hammer_spiral.sql` (new id; 2026_10_17_02 untouched): orbit row deleted,
+- `sql/updates/world/master/2026_10_17_05_world_pal_blessed_hammer_spiral.sql` (new id; 2026_10_17_02 untouched): orbit row deleted,
   37 `areatrigger_create_properties_spline_point` rows = Archimedean spiral r = 16*theta/(6*pi), theta 0..6*pi, 12 pts/loop, clockwise,
   starting at (0,0,0); 6006 Speed=5 SpeedIsTime=1 (InitSplines: timeToTarget 5000 ms), MoveCurveId 0, sphere 3/3 (was 2).
 - `spell_paladin.cpp` areatrigger_pal_blessed_hammer: once-per-target `_hitUnits` guard removed; every re-enter hits.
