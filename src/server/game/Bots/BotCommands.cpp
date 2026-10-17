@@ -1535,7 +1535,7 @@ public:
     /// the quest's point of interest (`.go quest`), a creature spawn (`.go creature
     /// id`) and the core's own `Player::TeleportTo` - or, for a parked bot, the
     /// position write its next login loads.
-    /// Staged-acceptance helper (item 471/626): `.bots summon <botname> <entry> [hpPct]`.
+    /// Staged-acceptance helper (item 471/626): `.bots summon <botname> <entry> [hpPct] [dmgMult]`.
     /// Summons a creature 5 yd in front of the bot, makes it attack the bot, and
     /// despawns it from a 250 ms event on the bot's own event processor as soon as
     /// the bot is at or below hpPct (default 50), the bot dies, the creature is gone
@@ -1571,12 +1571,12 @@ public:
         }, 250ms);
     }
 
-    static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct)
+    static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct, Optional<float> dmgMult)
     {
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
         {
-            handler->SendSysMessage("Usage: .bots summon <botname> <entry> [<hpPct>]");
+            handler->SendSysMessage("Usage: .bots summon <botname> <entry> [<hpPct> [<dmgMult>]]");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -1609,6 +1609,8 @@ public:
         // creature otherwise.
         summon->SetMaxHealth(summon->GetMaxHealth() * 20);
         summon->SetFullHealth();
+        if (dmgMult && *dmgMult > 0.0f)
+            summon->SetStatPctModifier(UNIT_MOD_DAMAGE_MAINHAND, TOTAL_PCT, *dmgMult);
         if (summon->AI())
             summon->AI()->AttackStart(bot);
 
