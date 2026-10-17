@@ -23,6 +23,7 @@
 
 #include "AreaTrigger.h"
 #include "AreaTriggerAI.h"
+#include "BotCombatMetrics.h"
 #include "Containers.h"
 #include "DB2Stores.h"
 #include "G3DPosition.hpp"
@@ -381,6 +382,12 @@ public:
             .SetTriggeringSpell(GetSpell())
             .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
             .AddSpellMod(SPELLVALUE_DURATION_PCT, durationPct));
+        if (sBotCombatMetrics->IsEmpowerDebug() && GetCaster()->IsPlayer())
+        {
+            Aura const* hot = GetCaster()->GetAura(SPELL_EVOKER_DREAM_BREATH_HEAL);
+            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} pct {} caster-aura-duration {}ms",
+                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, durationPct, hot ? hot->GetMaxDuration() : -1);
+        }
     }
 
     void Register() override
@@ -411,8 +418,9 @@ public:
             .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
         caster->CastSpell(target, SPELL_EVOKER_SPIRITBLOOM_HEAL, args);
 
-        // Bounce to `rank` more injured group members within 30 yd (approximation of retail's
-        // rank-dependent target count), lowest health first, never the primary target.
+        // Retail heals 1/2/3 targets TOTAL at rank 1/2/3: the primary target plus `rank - 1` bounces
+        // (approximation: retail picks the lowest-health allies in range), injured allies only
+        // (health < max), lowest health first, never the primary target.
         Player* player = caster->ToPlayer();
         Group* group = player ? player->GetGroup() : nullptr;
         if (!group)
@@ -421,13 +429,17 @@ public:
         std::vector<Unit*> allies;
         for (GroupReference const& ref : group->GetMembers())
             if (Player* member = ref.GetSource())
-                if (member != target && member->IsAlive() && member->IsInMap(caster) && caster->IsWithinDist(member, 30.0f))
+                if (member != target && member->IsAlive() && member->GetHealth() < member->GetMaxHealth() && member->IsInMap(caster) && caster->IsWithinDist(member, 30.0f))
                     allies.push_back(member);
         std::ranges::sort(allies, [](Unit const* a, Unit const* b) { return a->GetHealthPct() < b->GetHealthPct(); });
-        if (allies.size() > size_t(completedStageCount))
-            allies.resize(size_t(completedStageCount));
+        size_t const bounces = size_t(std::max<int32>(completedStageCount - 1, 0));
+        if (allies.size() > bounces)
+            allies.resize(bounces);
         for (Unit* ally : allies)
             caster->CastSpell(ally, SPELL_EVOKER_SPIRITBLOOM_BOUNCE_HEAL, args);
+        if (sBotCombatMetrics->IsEmpowerDebug() && caster->IsPlayer())
+            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} targets-healed {}",
+                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, 1 + allies.size());
     }
 
     void Register() override
@@ -444,6 +456,7 @@ public:
     struct data
     {
         int32 EmpowerLevel;
+        uint32 CastSeq = 0;
     };
 
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -460,7 +473,7 @@ public:
         GetCaster()->CastSpell(target, SPELL_EVOKER_ETERNITY_SURGE_DAMAGE, CastSpellExtraArgs()
             .SetTriggeringSpell(GetSpell())
             .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
-            .SetCustomArg(data{ .EmpowerLevel = completedStageCount }));
+            .SetCustomArg(data{ .EmpowerLevel = completedStageCount, .CastSeq = GetSpell()->m_castId.GetCounter() }));
     }
 
     void Register() override
@@ -482,9 +495,18 @@ class spell_evo_eternity_surge_damage : public SpellScript
             targets.pop_back();
     }
 
+    void LogHit() const
+    {
+        spell_evo_eternity_surge::data const* params = std::any_cast<spell_evo_eternity_surge::data>(&GetSpell()->m_customArg);
+        if (sBotCombatMetrics->IsEmpowerDebug() && params && GetCaster()->IsPlayer() && GetHitUnit())
+            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} hit {}", params->CastSeq, GetSpellInfo()->Id,
+                params->EmpowerLevel, GetHitUnit()->GetGUID().ToString());
+    }
+
     void Register() override
     {
         OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_evo_eternity_surge_damage::LimitTargets, EFFECT_1, TARGET_UNIT_TARGET_ENEMY);
+        OnHit += SpellHitFn(spell_evo_eternity_surge_damage::LogHit);
     }
 };
 
@@ -514,6 +536,9 @@ public:
             .SetTriggerFlags(TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR)
             .AddSpellMod(SPELLVALUE_DURATION_PCT, 100 * dotTicks)
             .SetCustomArg(data{ .EmpowerLevel = completedStageCount }));
+        if (sBotCombatMetrics->IsEmpowerDebug() && GetCaster()->IsPlayer())
+            TC_LOG_INFO("bots", "empower-payload: cast {} spell {} rank {} dot-ticks {}",
+                GetSpell()->m_castId.GetCounter(), GetSpellInfo()->Id, completedStageCount, int32(dotTicks));
     }
 
     void Register() override

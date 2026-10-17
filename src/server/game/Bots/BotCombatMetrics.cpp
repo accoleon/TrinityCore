@@ -63,6 +63,7 @@ BotCombatMetrics* BotCombatMetrics::instance()
 void BotCombatMetrics::Load()
 {
     _enabled = sConfigMgr->GetBoolDefault("Bot.Debug.CombatMetrics", false);
+    _empowerDebug = sConfigMgr->GetBoolDefault("Bot.Debug.Empower", false);
 
     // One line at load, and only while the key is on: the boot then says whether
     // the run's numbers will be there at all, and with the key off nothing this

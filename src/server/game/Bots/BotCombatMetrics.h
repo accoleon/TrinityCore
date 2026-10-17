@@ -82,6 +82,11 @@ public:
     /// thumb.
     bool IsEnabled() const { return _enabled; }
 
+    /// `Bot.Debug.Empower` (default off), resolved once in `Load`: gates the
+    /// `empower-payload:` lines of the Evoker empower scripts (roadmap item 516).
+    /// Key off = one bool read per cast, nothing written.
+    bool IsEmpowerDebug() const { return _empowerDebug; }
+
     /// One hit of the server's damage funnel. Called for *every* damage event,
     /// so the first thing it does is the gate above, the second is one map
     /// lookup per side, and a hit without a bot on either side returns there.
@@ -174,6 +179,7 @@ private:
         std::string const& strategy, std::map<ObjectGuid, Counter> const& split);
 
     bool _enabled = false;
+    bool _empowerDebug = false;
     /// Item 445: OnDamage (Unit::DealDamage) and UpdateRun/EndRun (BotDungeonMgr::UpdateBot) all run on
     /// map worker threads; this guards `_runs`/`_botRun` and everything a RunMetrics& points into.
     /// Never held while calling into BotDungeonMgr (it is taken *after* `_runMutex`).
