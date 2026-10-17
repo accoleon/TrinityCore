@@ -1,0 +1,2 @@
+db world "SELECT count(*) FROM creature_template ct WHERE (ct.npcflag & 16777216)=0 AND EXISTS (SELECT 1 FROM npc_spellclick_spells s WHERE s.npc_entry=ct.entry) AND EXISTS (SELECT 1 FROM creature c WHERE c.id=ct.entry)" == 159
+log Server.log "ASSERT" == 0
