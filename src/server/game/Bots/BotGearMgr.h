@@ -205,19 +205,10 @@ public:
     /// choice items, no advisor data, nothing scorable).
     BotRewardPick PickBestQuestReward(Player* bot, uint32 questId) const;
 
-    /// Whether \a bot may put a second *two*-hander in the off hand: Titan's
+    /// Whether \a bot may put a second *two*-hander in the off hand: the core's Titan's
     /// Grip, a Fury warrior from level 14 (the addon's rule - the core's
     /// `CanTitanGrip` flag is talent-driven and bots never pick talents).
     bool CanTitanGrip(Player* bot, uint32 specId) const;
-
-    /// Give \a bot the off-hand abilities its class/spec relies on: the core's
-    /// `CanDualWield` / `CanTitanGrip` flags are set by the Dual Wield passive and
-    /// the Titan's Grip talent (`SpellEffects::EffectDualWield` /
-    /// `EffectTitanGrip`), which a bot never learns - it never opens the talent UI
-    /// and neither is a rotation step. Without them `Player::FindEquipSlot`
-    /// refuses the off hand outright, so a Fury warrior or a rogue fights with one
-    /// weapon and the whole off-hand slot is wasted. Idempotent.
-    void EnsureOffHandAbility(Player* bot);
 
 private:
     BotGearMgr() = default;

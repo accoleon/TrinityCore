@@ -3043,7 +3043,10 @@ bool Player::AddSpell(uint32 spellId, bool active, bool learning, bool dependent
             if (skill_max_value < new_skill_max_value)
                 skill_max_value = new_skill_max_value;
 
-            SetSkill(spellLearnSkill->skill, spellLearnSkill->step, skill_value, skill_max_value);
+            // a dependent skill SkillRaceClassInfo forbids for this race/class (e.g. Dual Wield from a
+            // Fury/Brewmaster spec passive) is not granted, or _LoadSkills drops it again every login
+            if (sDB2Manager.GetSkillRaceClassInfo(spellLearnSkill->skill, GetRace(), GetClass()))
+                SetSkill(spellLearnSkill->skill, spellLearnSkill->step, skill_value, skill_max_value);
         }
     }
     else
