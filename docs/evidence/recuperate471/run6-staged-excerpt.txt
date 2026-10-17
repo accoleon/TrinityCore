@@ -1,0 +1,14 @@
+# run 6 staged excerpt (Trailbot, warrior 40, Feralas, map 1)
+## control (teleport -3112 2770 75, no summon)
+INFO Bot 'Trailbot' attacking 'Northspring Harpy' (entry 5362, guid Creature-0-1-1-0-5362-00000000AE, level 30 (for this bot 40), bot level 40, bot hp 87%)
+INFO Bot 'Trailbot' teleported to (-3112.0, 2770.0, 75.0) map 1
+INFO Bot 'Trailbot' attacking 'Northspring Harpy' (entry 5362, guid Creature-0-1-1-0-5362-00000000AE, level 30 (for this bot 40), bot level 40, bot hp 100%)
+INFO Bot 'Trailbot' recuperate cast: result success, mounted 0, resting 0, hp 74%
+INFO Bot 'Trailbot' recuperate cast: result SPELL_FAILED_CASTER_AURASTATE, mounted 0, resting 1, hp 44%
+## near (teleport -3100 2770 75 ~8yd from spawn 370104 at -3107.3 2774.7; summon boar 5992 hp 60)
+INFO Bot 'Trailbot' recuperate cast: result success, mounted 0, resting 1, hp 76%
+INFO Bot 'Trailbot' summon: entry 5992 guid Creature-0-1-1-0-5992-0000000196
+INFO Bot 'Trailbot' summon despawned: hp 55%, reason hp
+INFO Bot 'Trailbot' recuperate cast: result success, mounted 0, resting 1, hp 48%
+INFO Bot 'Trailbot' rest ended: 13060 ms, health 44% -> 83% (line 80%), recuperate yes, end health reached the line, line src fixed, exit -, aura end up, rest id 3/1, opened by -
+INFO Bot 'Trailbot' attacking 'Northspring Harpy' (entry 5362, guid Creature-0-1-1-0-5362-0000000018, level 30 (for this bot 40), bot level 40, bot hp 100%)

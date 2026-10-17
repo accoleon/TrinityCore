@@ -55,3 +55,10 @@ had to walk the guide's talk/objective steps (steps 4-9) before reaching step 10
 Results (see run5-staged-excerpt.txt): far rests (103 yd, 121 yd away) both `end health reached the line`, `exit -`, rest id n/1, recuperate success resting 1.
 No true <20 yd "near" fight, no second bot, and the 90 s control was not clean (bot kept fighting harpies and hurt itself: 3 rest/recuperate lines) - left.
 The one `gate released` in the log is the pre-fix (exit casting) rest. `opened by` on a combat end not observed.
+
+## Run 6 (no code change)
+- Only two bots on the slice, both warriors (Trailbot 40 Feralas, Furybot 43 Storm Peaks step 559 "not a kill objective"): **no second class staged**; second-class proof is still open.
+- Control (Trailbot, teleport -3112 2770 75, no summon): teleport -> next `attacking` showed `bot hp 100%`, no `rest ended:` between them. The bot was mid-fight (87%) when the teleport hit, so the window is not perfectly clean; unstaged organic rests at the spawn also appeared (rest id 1/1, 2/1, `health reached the line`, then attacking at 100%).
+- Near: teleport -3100 2770 75 (~8 yd from harpy spawn 370104 at -3107.3 2774.7) + boar summon: `rest ended: 13060 ms, health 44% -> 83% (line 80%), recuperate yes, end health reached the line, exit -, aura end up, rest id 3/1, opened by -` then `attacking ... bot hp 100%`. The exact target guid's distance was not logged (spawn distance used).
+- Counts (Trailbot, Bots.log + rotated): health-reached-line 6, aura end moved 0, gate released 1 (the pre-fix run 5 rest, exit casting), ASSERT|Crash 0, no `end combat` rest occurred.
+- Defect seen (not fixed): while resting at 44-48% the Recuperate cast returned `SPELL_FAILED_CASTER_AURASTATE` ~35 times (each tick) before one `success`; the rest still completed. Likely the spell needs an aura state (out-of-combat) the bot lacks right after the boar fight; worth a gate/backoff.
