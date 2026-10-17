@@ -110,6 +110,19 @@ void BotFightMgr::Snapshot(Player* bot, Fight& /*f*/, Event& e, uint32 now) cons
     e.PowerType = int8(pt);
     int32 const maxP = bot->GetMaxPower(pt);
     e.PowerPct = maxP > 0 ? uint8(std::clamp<int64>(int64(bot->GetPower(pt)) * 100 / maxP, 0, 100)) : 0;
+    e.PowerCur = uint32(std::max<int32>(0, bot->GetPower(pt)));
+    e.PowerMax = uint32(std::max<int32>(0, maxP));
+    // Item 515: the first other power the bot has (Essence for an Evoker).
+    for (uint32 p = 0; p < MAX_POWERS; ++p)
+    {
+        Powers const pw = Powers(p);
+        if (pw == pt || bot->GetPowerIndex(pw) >= MAX_POWERS_PER_CLASS || bot->GetMaxPower(pw) <= 0)
+            continue;
+        e.Power2Type = int8(pw);
+        e.Power2Cur = uint16(std::clamp<int32>(bot->GetPower(pw), 0, 65535));
+        e.Power2Max = uint16(std::clamp<int32>(bot->GetMaxPower(pw), 0, 65535));
+        break;
+    }
 
     // The ladder's spells the bot knows: ready vs on cooldown (short id lists).
     uint32 const spec = uint32(bot->GetPrimarySpecialization());
@@ -289,9 +302,9 @@ void BotFightMgr::Finish(Player* bot, std::unique_ptr<Fight>& slot, bool died, u
     for (Event const& e : f.Events)
     {
         std::string row = Trinity::StringFormat(
-            "INSERT INTO `bot_fight_event` (`fight_id`,`seq`,`t_ms`,`kind`,`hp_pct`,`power_type`,`power_pct`,`pressure_now`,`ready`,`on_cd`,"
-            "`c_entry`,`c_level`,`c_rank`,`c_hp_pct`,`c_max_hp`,`c_left`) VALUES ({},{},{},'{}',{},{},{},{:.2f},'{}','{}',",
-            f.Id, seq++, e.TimeMs, KIND[e.Kind], e.HpPct, int(e.PowerType), e.PowerPct, e.Pressure, e.Ready, e.OnCd);
+            "INSERT INTO `bot_fight_event` (`fight_id`,`seq`,`t_ms`,`kind`,`hp_pct`,`power_type`,`power_pct`,`power_cur`,`power_max`,`power2_type`,`power2_cur`,`power2_max`,`pressure_now`,`ready`,`on_cd`,"
+            "`c_entry`,`c_level`,`c_rank`,`c_hp_pct`,`c_max_hp`,`c_left`) VALUES ({},{},{},'{}',{},{},{},{},{},{},{},{},{:.2f},'{}','{}',",
+            f.Id, seq++, e.TimeMs, KIND[e.Kind], e.HpPct, int(e.PowerType), e.PowerPct, e.PowerCur, e.PowerMax, int(e.Power2Type), e.Power2Cur, e.Power2Max, e.Pressure, e.Ready, e.OnCd);
         if (e.HasCombatant)
             row += Trinity::StringFormat("{},{},'{}',{},{},'{}')", e.C.Entry, e.C.Level, RANK[e.C.Rank], e.CHpPct, e.C.MaxHp, LEFT[e.CLeft]);
         else

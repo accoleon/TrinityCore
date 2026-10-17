@@ -54,6 +54,11 @@ public:
         uint8 HpPct = 0;
         int8 PowerType = -1;
         uint8 PowerPct = 0;
+        uint32 PowerCur = 0;
+        uint32 PowerMax = 0;
+        int8 Power2Type = -1;
+        uint16 Power2Cur = 0;
+        uint16 Power2Max = 0;
         float Pressure = 0.0f;
         std::string Ready;
         std::string OnCd;
