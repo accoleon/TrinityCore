@@ -1803,10 +1803,17 @@ class spell_pri_entropic_rift_periodic : public AuraScript
 
         SpellInfo const* damageSpell = sSpellMgr->AssertSpellInfo(SPELL_PRIEST_ENTROPIC_RIFT_DAMAGE, GetCastDifficulty());
 
-        for (ObjectGuid const& unitInAreaTrigger : at->GetInsideUnits())
+        // The cast below can synchronously erase from the at's inside set (a killed pet/summon runs
+        // RemovePet/RemoveFromWorld -> ExitAllAreaTriggers), so iterate a snapshot.
+        GuidUnorderedSet const insideBefore = at->GetInsideUnits();
+        for (ObjectGuid const& unitInAreaTrigger : insideBefore)
             if (Unit* target = ObjectAccessor::GetUnit(*at, unitInAreaTrigger))
                 if (caster->IsValidAttackTarget(target, damageSpell))
                     caster->CastSpell(target, SPELL_PRIEST_ENTROPIC_RIFT_DAMAGE, TRIGGERED_IGNORE_CAST_IN_PROGRESS | TRIGGERED_DONT_REPORT_CAST_ERROR);
+
+        if (at->GetInsideUnits() != insideBefore)
+            TC_LOG_DEBUG("spells.priest", "Entropic Rift: inside units changed during tick (before {}, after {}) caster {}",
+                insideBefore.size(), at->GetInsideUnits().size(), caster->GetGUID().ToString());
     }
 
     void Register() override

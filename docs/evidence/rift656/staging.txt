@@ -1,0 +1,5 @@
+slice-rift656 staging (round 1 of 3 used)
+- bot: .bots create Riftpriest 1 5 0 ; characters row level=80, character_spell 447444,263165,8092,15407 inserted offline
+- slice conf: Logger.spells.priest=2,Server ; Bot.AutoLogin 0/0, Bot.Test.CharacterName=Riftpriest (pool otherwise logs the manual bot out)
+- world DB: creature guid 990000001-5, entry 299 (Young Wolf), packed at (-9279,-14,70.6)
+- .bots rotation Riftpriest shadow ; goal leveling ; teleport -9284 -14 70.6
