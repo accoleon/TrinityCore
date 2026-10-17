@@ -1,0 +1,12 @@
+
+#    Bot.StartParkExit.Maps
+#        Description: Item 522. Start maps (Earthen 2739, Haranir 2694, allied Death Knight 2297)
+#                     where a bot whose guide route ended parked (no successor, no other guide
+#                     fits) still leaves: it is teleported to its team's hub, the
+#                     Bot.StartFastForward.Alliance / .Horde position, and normal route
+#                     selection takes over. Runs for an already-parked bot on its next quest
+#                     tick. Space-separated map ids; empty disables it. Bot sessions only.
+#                     Read once at first use (a restart applies a change).
+#        Default:     ""
+
+Bot.StartParkExit.Maps = "2739 2694 2297"

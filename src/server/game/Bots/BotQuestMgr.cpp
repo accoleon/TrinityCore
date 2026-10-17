@@ -3777,6 +3777,56 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     return true;
 }
 
+namespace
+{
+    /// Item 522: `Bot.StartParkExit.Maps` - start maps whose route ends parked (no successor, no
+    /// other guide fits). Read once at first use.
+    std::vector<uint32> const& GetStartParkExitMaps()
+    {
+        static std::vector<uint32> const maps = []
+        {
+            std::vector<uint32> v;
+            std::string const text = sConfigMgr->GetStringDefault("Bot.StartParkExit.Maps", "");
+            for (std::string_view tok : Trinity::Tokenize(text, ' ', false))
+                if (Optional<uint32> id = Trinity::StringTo<uint32>(tok))
+                    v.push_back(*id);
+            return v;
+        }();
+        return maps;
+    }
+}
+
+bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
+{
+    std::vector<uint32> const& maps = GetStartParkExitMaps();
+    if (maps.empty() || std::find(maps.begin(), maps.end(), bot->GetMapId()) == maps.end())
+        return false;
+
+    if (bot->IsBeingTeleported() || !bot->IsInWorld())
+        return true;
+
+    StartFastForwardConfig const& ff = GetStartFastForwardConfig();
+    uint32 const team = bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1;
+    if (!ff.HasDest[team])
+        return false;
+
+    WorldLocation const& dest = ff.Dest[team];
+    TC_LOG_INFO("bots", "Bot '{}' start park exit: route '{}' parked on start map {}; teleporting to {}",
+        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(), dest.ToString());
+
+    // The in-memory cursor is what EnsureStarted resumes; an empty key erases it.
+    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, "");
+    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
+    state.Started = false;
+    state.Finished = false;
+    state.Route = nullptr;
+    state.Step = 0;
+    state.RouteTransitions = 0;
+
+    bot->TeleportTo(dest);
+    return true;
+}
+
 void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
 {
     if (state.Started)
@@ -4276,6 +4326,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     EnsureStarted(bot, state, now);
+
+    if (state.Finished && TryStartParkExit(bot, state))
+        return;
 
     if (state.Finished || !state.Route)
     {
