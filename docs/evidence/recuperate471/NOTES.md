@@ -68,3 +68,5 @@ The one `gate released` in the log is the pre-fix (exit casting) rest. `opened b
 - Staged: Trailbot (warrior 40) near rest 45% -> 86%, 7290 ms, recuperate success resting 1, then attacking at 100%. Morlune (priest 48, Hyjal... Felpaw Wolf step 12) teleport + boar: 53% -> 81%, 5787 ms, `end health reached the line`, attacking at 100%.
 - CASTER_AURASTATE: 0 in whole Bots.log (was ~35 per rest). `end gate released`: 0. ASSERT|Crash: 0.
 - Staging lessons: pool cap (Bot.AutoLogin.Max=2) refills instantly and kicks a `.bots login` bot ("online beyond Max"): park the online bots then login in the same breath; several non-warriors (Hadrian, Morlune, Tesla) sit on elite step 199 / non-kill steps and die - wait for `walking to '` on a plain creature. Stage only after that line.
+- Count scope: `grep -c CASTER_AURASTATE` over all rotated Bots.log files = 160, but all of it sits in files rotated before this run's boot (run 6 Furybot/Trailbot, 15:38-15:49 PDT); the run 7 logs (Bots.log + the 15:21/15:33 ones around the migration boot) have 0.
+- Not done: Morlune rest was only ~1 staged rest (no separate control); a second Trailbot control not repeated.
