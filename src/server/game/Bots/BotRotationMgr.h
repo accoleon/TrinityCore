@@ -195,6 +195,8 @@ struct BotRotationState
     uint8 SkipLogLevel = 0;                    // was `_skipLogLevel`
     std::set<uint32> SkipLogged;               // was `_skipLogged`
     std::set<uint64> RefusalLogged;            // was `_refusalLogged`
+    /// Item 515: NO_POWER logs once per 5 s bucket per spell; one bucket per spell (bounded), not a set key per bucket.
+    std::unordered_map<uint32, uint32> NoPowerLogBucket;
 
     /// Was `_observedMisses`; guarded by `ObservedMissLock` (see the struct comment).
     std::deque<ObservedMiss> ObservedMisses;
@@ -213,6 +215,7 @@ struct BotRotationState
         SkipLogLevel = 0;
         SkipLogged.clear();
         RefusalLogged.clear();
+        NoPowerLogBucket.clear();
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
     }
