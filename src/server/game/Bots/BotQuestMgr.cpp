@@ -18,7 +18,6 @@
 #include "GameTime.h"
 #include "BotQuestMgr.h"
 #include "BotFightMgr.h"
-static constexpr uint32 BOT_SPELL_RECUPERATE_KNOWN = 1231411;
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -86,6 +85,9 @@ namespace
     // How often the controller runs its logic. Player::Update() ticks much more
     // often; the search/DB work is throttled to this interval.
     constexpr uint32 ACTION_INTERVAL_MS = 250;
+
+    // Item 471: Recuperate (no cooldown); a bot that knows it rests to the fixed engage line.
+    constexpr uint32 BOT_SPELL_RECUPERATE_KNOWN = 1231411;
 
     /// The scaling context of a quest *for this bot*: the quest level its content tuning
     /// resolves to with the bot's `CtrOptions` flags (i.e. its Chromie Time state) and the XP
