@@ -155,6 +155,8 @@ namespace BotRotationDsl
         /// A generic `at <pointer-gate>` target (roadmap item 266): the gate expression the action
         /// points at, null for a named `Target` kind. Resolved by `ResolveUnitGate`.
         Expr const* TargetExpr = nullptr;
+        /// Item 516: `empower N` - the rank an empower spell is released at; 0 = max (the core's own release).
+        uint8 EmpowerRank = 0;
     };
 
     /// One AST node. The tree is owned by the `Program` that parsed it and is

@@ -675,6 +675,8 @@ class TC_GAME_API Spell
         bool IsEmpowerSpell() const { return m_empower != nullptr; }
         void SetEmpowerReleasedByClient(bool release);
         bool CanReleaseEmpowerSpell() const;
+        void SetEmpowerWantedRank(uint8 rank) { if (m_empower) m_empower->WantedRank = rank; }
+        uint8 GetEmpowerWantedRank() const { return m_empower ? m_empower->WantedRank : 0; }
 
         bool IsTriggeredByAura(SpellInfo const* auraSpellInfo) const { return (auraSpellInfo == m_triggeredByAuraSpell); }
 
@@ -781,6 +783,7 @@ class TC_GAME_API Spell
             int32 CompletedStages = 0;
             bool IsReleasedByClient = false;
             bool IsReleased = false;
+            uint8 WantedRank = 0;   // item 516: bot release rank, 0 = hold to the end (max rank)
         };
         std::unique_ptr<EmpowerData> m_empower;
 
