@@ -40,3 +40,26 @@
 ## Left
 - Overshoot above; clean rank comparison per spell; the retail target counts/durations (approximations above); the main session adds `empower N` to dslcheck.py.
 - The deployed slice binary is rebuilt from the committed tree (TMP516 logging removed).
+
+## follow-up (rev 4/5)
+
+Raw logs: `stacks/evidence-archive-2026-10-16/docs/evidence/empower516b/Bots.before-r1|r2|r3.log` (md5 in RAW-WINDOWS.md).
+User 2026-10-16: 'Accept r1/r2, skip rank 3'; rank 3 is covered by the live vplan (max rank).
+
+- Stage at release, `by early`: rank 1 = 37/38 stage 1 (one stage 3 right after a strategy swap), rank 2 = 28/28 stage 2.
+  stages=1000/750/750 ms, min hold 1000 ms, update diff ~10 ms, elapsed ~1000/~1750/~2500 ms -> overshoot of rev 1
+  NOT reproduced (none of hypotheses a/b/c observed); no Spell.cpp logic change.
+- Fire Breath 357208 dot-ticks: rank1 10 (n=21), rank2 7 (n=8), rank3 4 (n=2).
+- Dream Breath 355936 caster-aura-duration: rank1 2000 ms pct 100 (n=5), rank2 1500 ms pct 75 (n=8).
+- Spiritbloom 367226 targets-healed: rank1 1 (n=4), rank2 2 (n=4) / 1 (n=4, only one injured ally), rank3 1 (n=2).
+- Eternity Surge 359077 distinct targets per cast: rank1 1 (n=11), rank2 2 (n=2) / 1 (n=2).
+- Rank 3 skipped by user decision.
+
+### Gate `Bot.Debug.Empower` (default 0)
+Resolved once in `BotCombatMetrics::Load` (`_empowerDebug`), accessor `sBotCombatMetrics->IsEmpowerDebug()`; the four
+`empower-payload:` sites in spell_evoker.cpp test it first. `empower-release` stays unconditional. Conf block:
+`bots.conf.block.txt` (carry to live bots.conf at promote; the key is read from bots.d, not worldserver.conf.dist).
+Smoke (slice-empower516b, Stockade `.bots dungeon`, Kath/Dervis e516r3 strategies, rank 3):
+- key 1: 4 `empower-payload` lines (e.g. `cast 650 spell 367226 rank 3 targets-healed 3`, `cast 713 spell 357208 rank 3 dot-ticks 4`).
+- key 0 (container restarted, Bots.log fresh): 6 `empower-release`, 0 `empower-payload`.
+- RestartCount 0; Server.log 'crash' hits are only script-name spell warnings (spell_icehowl_massive_crash etc.), no crash.
