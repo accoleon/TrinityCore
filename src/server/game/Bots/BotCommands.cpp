@@ -53,8 +53,10 @@ EndScriptData */
 #include "LFGMgr.h"
 #include "MapManager.h"
 #include "Map.h"
+#include "CreatureAI.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "TemporarySummon.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "RaceMask.h"
@@ -527,6 +529,7 @@ public:
             // mixes coordinate and named forms, which one argument list cannot
             // express (see the handler).
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
+            { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
@@ -1532,6 +1535,89 @@ public:
     /// the quest's point of interest (`.go quest`), a creature spawn (`.go creature
     /// id`) and the core's own `Player::TeleportTo` - or, for a parked bot, the
     /// position write its next login loads.
+    /// Staged-acceptance helper (item 471/626): `.bots summon <botname> <entry> [hpPct]`.
+    /// Summons a creature 5 yd in front of the bot, makes it attack the bot, and
+    /// despawns it from a 250 ms event on the bot's own event processor as soon as
+    /// the bot is at or below hpPct (default 50), the bot dies, the creature is gone
+    /// (killed or despawned) or 60 s pass. One INFO line per summon and per despawn.
+    static void SummonWatch(Player* bot, ObjectGuid summonGuid, uint32 hpPct, uint32 elapsedMs)
+    {
+        bot->m_Events.AddEventAtOffset([bot, summonGuid, hpPct, elapsedMs]()
+        {
+            Creature* creature = ObjectAccessor::GetCreature(*bot, summonGuid);
+            char const* reason = nullptr;
+            if (!bot->IsAlive())
+                reason = "died";
+            else if (!creature || !creature->IsAlive())
+                reason = "killed";
+            else if (bot->GetHealthPct() <= float(hpPct))
+                reason = "hp";
+            else if (elapsedMs >= 60000)
+                reason = "timeout";
+
+            if (!reason)
+            {
+                SummonWatch(bot, summonGuid, hpPct, elapsedMs + 250);
+                return;
+            }
+
+            TC_LOG_INFO("bots", "Bot '{}' summon despawned: hp {:.0f}%, reason {}", bot->GetName(), bot->GetHealthPct(), reason);
+            if (creature)
+            {
+                creature->AttackStop();
+                creature->CombatStop(true);
+                creature->DespawnOrUnsummon();
+            }
+        }, 250ms);
+    }
+
+    static bool HandleBotsSummonCommand(ChatHandler* handler, std::string_view botName, uint32 creatureEntry, Optional<uint32> hpPct)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Usage: .bots summon <botname> <entry> [<hpPct>]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '{}' is not online.", normalized);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!sObjectMgr->GetCreatureTemplate(creatureEntry))
+        {
+            handler->PSendSysMessage("No creature_template {}.", creatureEntry);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Position pos = bot->GetNearPosition(5.0f, 0.0f);
+        TempSummon* summon = bot->SummonCreature(creatureEntry, pos, TEMPSUMMON_TIMED_DESPAWN, 70s);
+        if (!summon)
+        {
+            handler->SendSysMessage("Summon failed.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        // A fight must last until the bot is hurt: the bot out-damages a level-matched
+        // creature otherwise.
+        summon->SetMaxHealth(summon->GetMaxHealth() * 20);
+        summon->SetFullHealth();
+        if (summon->AI())
+            summon->AI()->AttackStart(bot);
+
+        TC_LOG_INFO("bots", "Bot '{}' summon: entry {} guid {}", bot->GetName(), creatureEntry, summon->GetGUID().ToString());
+        SummonWatch(bot, summon->GetGUID(), hpPct.value_or(50), 0);
+        handler->PSendSysMessage("Summoned {} ({}) on '{}', despawns at <= {}% hp.", creatureEntry, summon->GetName(), bot->GetName(), hpPct.value_or(50));
+        return true;
+    }
+
     static bool HandleBotsTeleportCommand(ChatHandler* handler, std::string_view name, Tail destination)
     {
         std::vector<std::string> const args = TokenizeArguments(destination);
