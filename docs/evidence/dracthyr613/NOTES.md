@@ -44,3 +44,37 @@ Run-1 context for 519: `docs/evidence/dracthyr519/NOTES.md`.
 - spell_target_position 461393 map 0, 464441 map 1; ASSERT count 0; `wow-sql-migration check` verdict ok.
 
 - Re-homed at integrate (2026-10-18): portal_dest -> `2026_10_18_02`, login_dest -> `2026_10_18_03` (01 taken by item 697 in bots). The held slice DB applied them under the old names.
+
+## Run 2 (slice dracthyr613b, 2026-10-18) - Evoker intro gives 64864 in ~2.4 s
+
+**Cause.** The stasis chain itself works: scene 3064 (`scene_template` 3064 -> `scene_dracthyr_evoker_intro`)
+completes server-side, `OnSceneComplete` casts 369735 (2 s aura, 2 s periodic trigger) -> 366620
+(0.5 s aura, 0.5 s trigger) -> 366636, whose EFFECT_1 is `SPELL_EFFECT_QUEST_START` 64864.
+`Spell::EffectQuestStart` (SpellEffects.cpp ~:4935) only *adds* the quest when it is auto-accept;
+64864's Flags 0x2600008 lack `QUEST_FLAGS_AUTO_ACCEPT` (0x80000), so it sends the quest-details popup.
+A player clicks Accept; a bot has no client, so the quest never arrived and the 60 s fast-forward wait ran out.
+
+**Fix.** `spell_dracthyr_stasis_quest_start` (zone_the_forbidden_reach.cpp), bound to 366636 by
+`sql/updates/world/master/2026_10_18_04_world_dracthyr_stasis_quest_start.sql`: AfterHit, bot sessions
+only, `CanTakeQuest && CanAddQuest` -> `AddQuestAndCheckCompletion` (logs `dracthyr stasis: cannot take
+quest` on refusal). Real players unchanged (still the popup).
+
+**Trimmed** run-1 diagnostics: HandlePlayScene INFO and SceneMgr no-template/no-package INFO removed;
+the first-login create-spell and the login room-spell lines now log only on a failed cast result.
+Kept `SceneMgr: bot '<n>' completes scene instance`.
+
+**Acceptance (binary b0a6a9b8d0a6+, then trim build):**
+```
+PASS 52/13 bot Scfcbdebuheu after 5s: map 0 (-8196.3, 745.3, 78.4) online
+PASS 70/13 bot Schabdpfeoqa after 4s: map 1 (1557.2, -4216.4, 54.1) online
+PASS 52/1 bot Scfcbdsjfrz after 14s: map 0 (-8190.8, 743.8, 78.4) online
+PASS 70/8 bot Schaiwjqzcn after 14s: map 1 (1562.6, -4214.9, 54.3) online
+INFO SceneMgr: bot 'Scfcbdebuheu' completes scene instance 1 server-side (no client)
+INFO Bot 'Scfcbdebuheu' start fast-forward: the zone intro gave quest 64864 after 2346 ms on map 2570
+INFO SceneMgr: bot 'Schabdpfeoqa' completes scene instance 1 server-side (no client)
+INFO Bot 'Schabdpfeoqa' start fast-forward: the zone intro gave quest 64864 after 2479 ms on map 2570
+ASSERT count 0; wow-sql-migration check: verdict: ok; run2.check 4/4 PASS
+```
+Slice conf: `Bot.AutoLogin.Min/Max = 0` (stack configs, not the tree).
+Left: nothing for the chain. A generic bot accept in `EffectQuestStart` would cover other non-auto-accept
+QUEST_START spells, but was out of this brief's file scope.
