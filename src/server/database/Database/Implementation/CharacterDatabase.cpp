@@ -978,7 +978,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
 
     // Bots (local): compiled guide routes (M2). One map row selects a guide per
     // race/class/level band; the step query loads that guide's steps.
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_MAP, "SELECT race, `class`, min_level, max_level, faction, source, guide, (kind = 'side') FROM bot_guide_map WHERE enabled = 1 ORDER BY priority DESC, id ASC", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_MAP, "SELECT race, `class`, min_level, max_level, faction, source, guide, CAST(kind AS UNSIGNED) FROM bot_guide_map WHERE enabled = 1 ORDER BY priority DESC, id ASC", CONNECTION_SYNCH);
     // `? = 0 OR` keeps the unfiltered load for callers without a bot; otherwise
     // only the bot's own faction's copy of the guide is loaded ('Both' rows always
     // apply). Both copies of one key share a `step_order` space, so an unfiltered

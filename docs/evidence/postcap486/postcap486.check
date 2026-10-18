@@ -1,0 +1,3 @@
+db "SELECT COUNT(*) FROM bot_guide_map WHERE kind='daily'" == 216
+db "SELECT COUNT(*) FROM bot_guide_map WHERE kind='zone'" == 167
+db "SELECT COUNT(*) FROM bot_guide_map WHERE kind='side'" >= 400

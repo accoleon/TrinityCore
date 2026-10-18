@@ -19,6 +19,8 @@
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include <algorithm>
+#include <array>
+#include <string_view>
 #include <mutex>
 #include "CharacterDatabase.h"
 #include "DB2Stores.h"
@@ -428,7 +430,7 @@ void BotGuideMgr::Load()
             candidate.Faction  = mapFields[4].GetUInt8();
             candidate.Source   = mapFields[5].GetString();
             candidate.Key      = mapFields[6].GetString();
-            candidate.Side     = mapFields[7].GetUInt8() != 0;
+            candidate.Kind     = BotGuideKind(mapFields[7].GetUInt8());
 
             // The guide's own class wins over the row's column: the band rows are
             // re-derived by `import-routes.sh` with `class = 0` on every client
@@ -941,22 +943,64 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     if (!bot)
         return nullptr;
 
+    // Zone guides first, at every level: a max-level bot still finishes unfinished
+    // levelling content. Only a bot at the cap with no zone candidate left climbs
+    // the post-cap ladder (item 486).
+    bool const atCap = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
+    if (BotGuideRoute const* route = SelectRouteOfKind(bot, BotGuideKind::Zone, exclude, /*quiet=*/atCap))
+        return route;
+
+    if (!atCap)
+        return nullptr;
+
+    static constexpr std::array<std::pair<BotGuideKind, char const*>, 8> ladder = {{
+        { BotGuideKind::Daily,       "daily" },
+        { BotGuideKind::Reputation,  "reputation" },
+        { BotGuideKind::Side,        "side" },
+        { BotGuideKind::Profession,  "profession" },
+        { BotGuideKind::PetsMount,   "petsmount" },
+        { BotGuideKind::Achievement, "achievement" },
+        { BotGuideKind::Title,       "title" },
+        { BotGuideKind::Zone,        "raiding" }       // not a guide rung (#603)
+    }};
+    for (auto const& [kind, name] : ladder)
+    {
+        if (std::string_view(name) == "raiding")
+        {
+            TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung raiding: not implemented (#603)", bot->GetName());
+            break;
+        }
+        if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung {} -> '{}'", bot->GetName(), name, route->Key);
+            return route;
+        }
+        TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung {} empty", bot->GetName(), name);
+    }
+    return nullptr;
+}
+
+BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet)
+{
+
     // First pass: the ledger's bot-killers are not candidates. Second pass (only
     // owed when the first refused something for that reason): they are allowed
     // again, because a ledger that has recorded a death in every guide this bot
     // matches is not a reason for the bot to stand still - it takes one of them
     // rather than no route at all.
     RouteRefusals refusals;
-    if (BotGuideRoute const* route = SelectRouteInternal(bot, /*allowLethal=*/false, refusals, exclude))
+    if (BotGuideRoute const* route = SelectRouteInternal(bot, kind, /*allowLethal=*/false, refusals, exclude))
         return route;
 
-    if (refusals.SideCount)
+    if (refusals.SideCount && !quiet)
         TC_LOG_INFO("bots", "Bot '{}' (level {}): {} side guide(s) refused for a levelling bot, first '{}'",
             bot->GetName(), bot->GetLevel(), refusals.SideCount,
             refusals.FirstSide ? refusals.FirstSide->Key : "");
 
     if (!refusals.LethalCount)
     {
+        if (quiet)
+            return nullptr;
         if (refusals.ContentAboveCount)
             TC_LOG_INFO("bots", "Bot '{}' (level {}) has no guide whose content is open to it ({} candidate(s) start above it, first '{}' at content level {})",
                 bot->GetName(), bot->GetLevel(), refusals.ContentAboveCount,
@@ -973,10 +1017,10 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
         refusals.FirstLethal ? refusals.FirstLethal->Key : "", death ? death->Quests : 0, death ? death->Hits : 0,
         death ? death->FirstQuest : 0);
 
-    return SelectRouteInternal(bot, /*allowLethal=*/true, refusals, exclude);
+    return SelectRouteInternal(bot, kind, /*allowLethal=*/true, refusals, exclude);
 }
 
-BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude)
+BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude)
 {
     if (!bot)
         return nullptr;
@@ -1014,7 +1058,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
             // glyph, tutorial, `(Story Only)`): it would finish it and park. Not a
             // fallback either - this holds in both passes, so no zone guide that
             // fits means no route (and a visible defect), not a side guide.
-            if (candidate.Side && level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
+            if (candidate.Kind != BotGuideKind::Zone && level < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL))
             {
                 ++refusals.SideCount;
                 if (!refusals.FirstSide)
@@ -1022,6 +1066,10 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, bool allowLet
 
                 continue;
             }
+
+            // Item 486: one kind per call (zone first, then each post-cap rung).
+            if (candidate.Kind != kind)
+                continue;
 
             // The band in `bot_guide_map` is Zygor's *guide-level* label
             // (`Stormsong Valley (10-70)`), which is wide and says nothing about
@@ -1214,7 +1262,7 @@ uint8 BotGuideMgr::GuideClass(std::string const& key) const
 bool BotGuideMgr::IsSideGuide(std::string const& key) const
 {
     auto itr = _candidateByKey.find(key);
-    return itr != _candidateByKey.end() && _guideCandidates[itr->second].Side;
+    return itr != _candidateByKey.end() && _guideCandidates[itr->second].Kind != BotGuideKind::Zone;
 }
 
 bool BotGuideMgr::GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason) const
