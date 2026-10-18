@@ -5,3 +5,4 @@ log "Hammer of Light 427453 cast: caster Andra holypower 5->5 free433732 true" >
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=425518" == 1
 db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=433732" == 1
 db auth "SELECT COUNT(*) FROM rbac_permissions WHERE id=1023" == 1
+log "Triggering spell 433674 from aura 1261525 proc" >= 1

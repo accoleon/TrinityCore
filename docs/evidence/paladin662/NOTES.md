@@ -31,14 +31,15 @@ Regression smoke: the only resolved casts besides Hammer of Light are `35395 -> 
 override). Trailbot (leveling, not in combat) logged no casts in the window, so the "other bot still casts" smoke is WEAK; Andra's
 own Judgment/Avenger's Shield/Blade of Justice casts continued (rotation cast verified lines).
 
-## Stack source - NOT resolved
-Added a `OnProc`/`AfterProc` stack-gain line on the 425518 script (`Light's Deliverance 433674 stack gain ... from spell N`):
-it fired ZERO times while 433674 climbed (1 -> 60 within a minute). So 433674's stacks do not come through 425518's
-PROC_TRIGGER_SPELL handler in `Aura::TriggerProcOnEvent`. Other spell effects with EffectTriggerSpell=433674: SpellEffect
-1232903 (parent 1236391 "Paladin Templar 11.2 Class Set 2pc" aura 42 eff1), 1271322 (parent 1261525), 1146237 (425518 eff1 periodic
-226). Next: find who applies 433674 (log in an AuraScript on 433674 / Aura::ModStackAmount, or `spell_linked_spell`/set-bonus
-scripts), then decide whether a spell_proc filter is needed. No spell_proc filter was added; 2026_10_17_08_world_pal_lights_deliverance.sql unchanged.
-Whether Empyrean Hammer is the only source is therefore unverified (stack jumps of +2..+6 per second suggest several hits).
+## Stack source - RESOLVED (run 8): spell 1261525 "Light's Judicator"
+No code probe needed: `AuraEffect::HandleProcTriggerSpellAuraProc` already logs `Triggering spell X from aura Y proc` on
+`spells.aura.effect` (set `Logger.spells.aura.effect=1,Server` in the slice conf). Prot, Andra on templar662, ~1 min of combat:
+`DEBUGAuraEffect::HandleProcTriggerSpellAuraProc: Triggering spell 433674 from aura 1261525 proc` x433,
+`... from aura 425518` x0, `... from aura 1236391` x0 (Andra does not wear the 2pc: `bots aura Andra 1236391` -> absent).
+1261525 = "Empyrean Hammer deals $s1% increased critical strike damage and its critical strikes have $h% chance to grant an
+additional stack of Light's Deliverance" (`bots aura Andra 1261525` -> present). So the extra stacks (the +2..+6/s jumps) are the
+legitimate Empyrean Hammer crit talent, a retail source. 425518 eff0 never fires (run-5 OnProc zero lines explained).
+Decision: NO spell_proc change; 2026_10_17_08_world_pal_lights_deliverance.sql unchanged. Diagnostic OnProc hook removed.
 
 ## Housekeeping
-Run-1/3 GM-staged files (stage.sh, stage-prot.test, run*.txt, lib.sh, probe.sh, p.sh) removed.
+Run-1/3/5 GM-staged files (stage.sh, stage-prot.test, run*.txt, lib.sh, probe.sh, p.sh) removed.
