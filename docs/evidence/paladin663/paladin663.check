@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=386732 AND SpellFamilyMask2=0x10000000" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_17_08_world_pal_divine_resonance.sql'" == 1
+log Server.log "spell_proc.*386732|386732.*(wrong|invalid|Missing)" == 0
+log Server.log "DBG663" == 0
