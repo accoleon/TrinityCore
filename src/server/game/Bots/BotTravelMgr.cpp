@@ -16,6 +16,7 @@
  */
 
 #include "BotTravelMgr.h"
+#include "BotRouter.h"
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
 #include "Config.h"
@@ -3220,16 +3221,30 @@ void BotTravelMgr::MarkPlanHopBad(Player* bot, uint32 edgeId)
 
 bool BotTravelMgr::EvalGate(Player* bot, BotTravelGateNode const& n) const
 {
+    BotPlayerStateLive const st(bot);
+    return EvalGateState(st, n);
+}
+
+bool BotTravelMgr::ParseGateJson(std::string const& text, BotTravelGateNode& out) const
+{
+    JParser parser(text);
+    JVal const root = parser.Parse();
+    std::string why;
+    return parser.ok && BuildGate(root, out, why);
+}
+
+bool BotTravelMgr::EvalGateState(BotPlayerState const& st, BotTravelGateNode const& n) const
+{
     switch (n.Kind)
     {
         case BotTravelGateNode::And:
-            for (auto const& k : n.Kids) if (!EvalGate(bot, k)) return false;
+            for (auto const& k : n.Kids) if (!EvalGateState(st, k)) return false;
             return true;
         case BotTravelGateNode::Or:
-            for (auto const& k : n.Kids) if (EvalGate(bot, k)) return true;
+            for (auto const& k : n.Kids) if (EvalGateState(st, k)) return true;
             return false;
         case BotTravelGateNode::Not:
-            return !n.Kids.empty() && !EvalGate(bot, n.Kids[0]);
+            return !n.Kids.empty() && !EvalGateState(st, n.Kids[0]);
         case BotTravelGateNode::Const:
             return n.ConstValue;
         default:
@@ -3239,20 +3254,20 @@ bool BotTravelMgr::EvalGate(Player* bot, BotTravelGateNode const& n) const
     int64 const a0 = n.Args.empty() ? 0 : n.Args[0];
     int64 value = 0;
     std::string const& p = n.Pred;
-    if (p == "quest_done")                  value = bot->GetQuestRewardStatus(uint32(a0)) ? 1 : 0;
-    else if (p == "quest_active")           value = bot->GetQuestStatus(uint32(a0)) == QUEST_STATUS_INCOMPLETE ? 1 : 0;
-    else if (p == "quest_active_or_done")   value = (bot->GetQuestRewardStatus(uint32(a0)) || bot->GetQuestStatus(uint32(a0)) == QUEST_STATUS_INCOMPLETE) ? 1 : 0;
-    else if (p == "level")                  value = bot->GetLevel();
-    else if (p == "class")                  value = bot->GetClass();
-    else if (p == "race")                   value = bot->GetRace();
-    else if (p == "faction")                value = bot->GetTeamId() == TEAM_ALLIANCE ? 1 : 2;
-    else if (p == "spell_known")            value = bot->HasSpell(uint32(a0)) ? 1 : 0;
-    else if (p == "achievement")            value = bot->HasAchieved(uint32(a0)) ? 1 : 0;
-    else if (p == "has_aura")               value = bot->HasAura(uint32(a0)) ? 1 : 0;
-    else if (p == "in_phase")               value = bot->GetPhaseShift().HasPhase(uint32(a0)) ? 1 : 0;
-    else if (p == "chromie_time")           value = bot->m_activePlayerData->UiChromieTimeExpansionID;
-    else if (p == "game_event")             value = sGameEventMgr->IsActiveEvent(uint16(a0)) ? 1 : 0;
-    else if (p == "indoors")                value = bot->IsOutdoors() ? 0 : 1;
+    if (p == "quest_done")                  value = st.QuestDone(uint32(a0)) ? 1 : 0;
+    else if (p == "quest_active")           value = st.QuestActive(uint32(a0)) ? 1 : 0;
+    else if (p == "quest_active_or_done")   value = (st.QuestDone(uint32(a0)) || st.QuestActive(uint32(a0))) ? 1 : 0;
+    else if (p == "level")                  value = st.Level();
+    else if (p == "class")                  value = st.ClassId();
+    else if (p == "race")                   value = st.RaceId();
+    else if (p == "faction")                value = st.IsAlliance() ? 1 : 2;
+    else if (p == "spell_known")            value = st.SpellKnown(uint32(a0)) ? 1 : 0;
+    else if (p == "achievement")            value = st.HasAchievement(uint32(a0)) ? 1 : 0;
+    else if (p == "has_aura")               value = st.HasAura(uint32(a0)) ? 1 : 0;
+    else if (p == "in_phase")               value = st.InPhase(uint32(a0)) ? 1 : 0;
+    else if (p == "chromie_time")           value = st.ChromieTime();
+    else if (p == "game_event")             value = st.GameEventActive(uint16(a0)) ? 1 : 0;
+    else if (p == "indoors")                value = st.Indoors() ? 1 : 0;
     else
     {
         // area_poi / ui_map / valid_dhs_map / achievement_criterion: no accessor yet; warned once at load.

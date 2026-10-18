@@ -27,6 +27,7 @@
 #include <vector>
 
 class Player;
+class BotPlayerState;
 class Transport;
 
 /// Why a candidate travel mode can (not) be used for a destination. Doubles as
@@ -608,6 +609,12 @@ private:
     void LoadPlanner();
     uint32 PlannerNodeFor(uint32 map, float x, float y, float z);
     bool EvalGate(Player* bot, BotTravelGateNode const& node) const;
+public:
+    /// Item 688: the same typed-tree evaluator, read through a PlayerState (a Player* or a case profile).
+    bool EvalGateState(BotPlayerState const& state, BotTravelGateNode const& node) const;
+    /// Item 688: gate JSON -> typed tree (the planner's own parser).
+    bool ParseGateJson(std::string const& text, BotTravelGateNode& out) const;
+private:
     bool EdgeUsable(Player* bot, PlannerEdge const& edge) const;
     float EdgeSeconds(Player* bot, PlannerEdge const& edge, bool reverse, float runSpeed) const;
     bool HasPlannerExecutor(PlannerEdge const& e) const;

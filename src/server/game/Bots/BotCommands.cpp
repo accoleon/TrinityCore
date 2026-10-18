@@ -28,6 +28,7 @@ EndScriptData */
 #include "BotDungeonMgr.h"
 #include "BotFightMgr.h"
 #include "BotGuideMgr.h"
+#include "BotRouter.h"
 #include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
@@ -523,9 +524,15 @@ public:
             { "condstats", HandleBotsGuideCondStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
         };
 
+        static ChatCommandTable botsTravelCommandTable =
+        {
+            { "plan", HandleBotsTravelPlanCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+        };
+
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
+            { "travel", botsTravelCommandTable },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
@@ -2200,6 +2207,20 @@ public:
     /// the name on purpose: with no client session in the stack, a bot queued
     /// through the self-queue half is the only way to exercise the composition
     /// math and the candidate selection against a real queue entry.
+    /// Item 688: `.bots travel plan <case-file>` - one LibRover case through the BotRouter, one `BotRouter route <json>` Server.log line.
+    static bool HandleBotsTravelPlanCommand(ChatHandler* handler, std::string_view path)
+    {
+        std::string summary, error;
+        if (!sBotRouter->PlanCaseFile(std::string(path), summary, error))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("travel plan: {}", error));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(summary);
+        return true;
+    }
+
     static bool HandleBotsDungeonCommand(ChatHandler* handler, Optional<std::string_view> what, Optional<std::string_view> name)
     {
         std::string_view subcommand = what ? *what : "status";
