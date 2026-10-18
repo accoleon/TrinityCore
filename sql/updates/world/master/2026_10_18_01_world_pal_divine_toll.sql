@@ -1,0 +1,4 @@
+DELETE FROM `spell_script_names` WHERE `spell_id` IN (375576, 386731);
+INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES
+(375576, 'spell_pal_divine_toll'),
+(386731, 'spell_pal_divine_toll');
