@@ -28,6 +28,7 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotTravelMgr.h"
+#include "BotVendorMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"
@@ -4844,6 +4845,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (bot->HasUnitState(UNIT_STATE_CASTING))
         return;
+
+    // Item 571 P1: between guide steps (and right after a turn-in, whose next tick lands
+    // here) a friendly vendor near the route is visited when the bot has repair / sell work.
+    if (sBotVendorMgr->Update(bot))
+    {
+        state.RestExit = "vendor visit";
+        return;
+    }
 
     // A travel plan owns the bot's movement (roadmap item 5's taxi slice): the
     // step's own action would walk the bot away from the flight master it is

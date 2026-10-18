@@ -32,6 +32,7 @@
 #include "BotTalentMgr.h"
 #include "BotRouter.h"
 #include "BotTravelMgr.h"
+#include "BotVendorMgr.h"
 #include "BotWedgeMgr.h"
 #include "AccountMgr.h"
 #include "Bag.h"
@@ -193,6 +194,7 @@ void BotMgr::Initialize()
     // first sighting from a repeat, so it is loaded regardless of Bot.Enabled.
     sBotWedgeMgr->Load();
     sBotGearMgr->Load();
+    sBotVendorMgr->Load();
 
     // Resolve the travel-estimate mode parameters (walk / mount / hearth). The
     // estimates are computed on demand from the core's own data, so this only

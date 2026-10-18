@@ -191,14 +191,8 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
     return lootedAnything;
 }
 
-uint32 BotLootMgr::SellSurplus(Player* bot)
+void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
 {
-    if (!bot || !bot->IsInWorld())
-        return 0;
-
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
-        return 0;
-
     // The gear advisor owns the "keep it" decision. The quality ceiling is only
     // the fallback for a bot the advisor cannot judge (no `bot_gear*` data, or no
     // ruleset for its class/spec): a bot must not vendor something it might be
@@ -208,7 +202,6 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
 
     // Collect first: DestroyItem mutates the inventory, so it cannot run while
     // ForEachItem walks it.
-    std::vector<Item*> candidates;
     bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
     {
         if (!item)
@@ -268,7 +261,18 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
         candidates.push_back(item);
         return ItemSearchCallbackResult::Continue;
     });
+}
 
+uint32 BotLootMgr::SellSurplus(Player* bot)
+{
+    if (!bot || !bot->IsInWorld())
+        return 0;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
+        return 0;
+
+    std::vector<Item*> candidates;
+    CollectSurplus(bot, candidates);
     if (candidates.empty())
         return 0;
 
@@ -326,7 +330,7 @@ void BotLootMgr::RepairEquipment(Player* bot)
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
-    if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", true))
+    if (!sConfigMgr->GetBoolDefault("Bot.AutoRepair.Enabled", false))
         return;
 
     // Remember whether anything critical was broken so the event can be logged;
