@@ -68,7 +68,11 @@ struct BotGearItemType
 /// The pick log prints the reason next to the item.
 struct BotRewardPick
 {
-    int32 Index = -1;   // -1 = no item choice to send
+    int32 Index = -1;   // -1 = no RewardChoiceItem index (none, or a package pick)
+    uint32 ItemId = 0;  // the item the turn-in packet must carry (0 = none)
+    LootItemType ItemType = LootItemType::Item;
+    uint32 PackageId = 0; // non-zero when ItemId comes from the quest's QuestPackage
+    uint32 Count = 1;
     std::string Reason;
 };
 

@@ -494,91 +494,128 @@ BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
         return pick;
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-    if (!quest || quest->GetRewChoiceItemsCount() == 0)
+    if (!quest)
+        return pick;
+
+    uint32 const packageId = quest->GetQuestPackageID();
+    if (quest->GetRewChoiceItemsCount() == 0 && !packageId)
         return pick;
 
     uint32 const specId = GetGearSpec(bot);
     if (!specId || _rulesets.find(specId) == _rulesets.end())
         return pick;
 
-    int32 bestUpgradeIndex = -1;
-    float bestUpgradeChange = 0.0f;
-    int32 bestFutureIndex = -1;
-    int32 bestSellIndex = -1;
-    uint64 bestSellValue = 0;
-    int32 firstItemIndex = -1;
+    // Candidates: the quest's own choice rows, then the package rows the bot may
+    // select (the check HandleQuestgiverChooseReward makes), else the package's
+    // fallback rows. Index is the RewardChoiceItem slot, -1 for a package row.
+    struct Candidate
+    {
+        int32 Index;
+        uint32 ItemId;
+        uint32 Count;
+    };
+    std::vector<Candidate> candidates;
 
     for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
     {
         uint32 const itemId = quest->RewardChoiceItemId[i];
         if (!itemId || quest->RewardChoiceItemType[i] != LootItemType::Item)
             continue; // a currency choice has no item to score or sell
+        candidates.push_back({ int32(i), itemId, uint32(quest->RewardChoiceItemCount[i]) });
+    }
 
-        if (firstItemIndex < 0)
-            firstItemIndex = int32(i);
+    if (packageId)
+    {
+        bool anySelectable = false;
+        if (std::vector<QuestPackageItemEntry const*> const* rows = sDB2Manager.GetQuestPackageItems(packageId))
+            for (QuestPackageItemEntry const* row : *rows)
+                if (bot->CanSelectQuestPackageItem(row))
+                {
+                    anySelectable = true;
+                    candidates.push_back({ -1, uint32(row->ItemID), uint32(std::max<int32>(row->ItemQuantity, 1)) });
+                }
 
+        if (!anySelectable)
+            if (std::vector<QuestPackageItemEntry const*> const* rows = sDB2Manager.GetQuestPackageItemsFallback(packageId))
+                for (QuestPackageItemEntry const* row : *rows)
+                    candidates.push_back({ -1, uint32(row->ItemID), uint32(std::max<int32>(row->ItemQuantity, 1)) });
+    }
+
+    int32 bestUpgrade = -1;
+    float bestUpgradeChange = 0.0f;
+    int32 bestFuture = -1;
+    int32 bestSell = -1;
+    uint64 bestSellValue = 0;
+
+    for (size_t c = 0; c < candidates.size(); ++c)
+    {
         // Judge the candidate exactly as the equip path would: a temporary item
         // created with the context the core uses when it hands the reward out
-        // (Player::RewardQuest's ItemContext::Quest_Reward), so both go through the
-        // same stat lookup. The reward's random bonus list is deliberately left off
-        // - it is rolled per instance, and the ranking is by base stats.
-        Item* reward = Item::CreateItem(itemId, 1, ItemContext::Quest_Reward, bot, false);
+        // (ItemContext::Quest_Reward). The reward's random bonus list is left off -
+        // it is rolled per instance, and the ranking is by base stats.
+        Item* reward = Item::CreateItem(candidates[c].ItemId, 1, ItemContext::Quest_Reward, bot, false);
         if (!reward)
             continue;
 
         BotGearVerdict const verdict = Evaluate(reward, bot);
-        // The same number `BotLootMgr::SellSurplus` credits for the item, and
-        // Zygor compares it per *stack* (`sellPrice * itemStackCount`): the stack
-        // the core would hand out is `RewardChoiceItemCount`.
-        uint64 const sellValue = uint64(reward->GetSellPrice(bot, true)) * quest->RewardChoiceItemCount[i];
+        // The same number `BotLootMgr::SellSurplus` credits for the item, compared
+        // per *stack* as Zygor does (`sellPrice * itemStackCount`).
+        uint64 const sellValue = uint64(reward->GetSellPrice(bot, true)) * candidates[c].Count;
         delete reward;
 
         // Zygor's own reward comparison (`Item-Quest.lua`'s `GetQuestRewardIndex`):
-        // the upgrade with the biggest *score change* wins, and only when there is
-        // no upgrade does the choice that sells for the most money. A choice the
-        // bot can only wear later (patch 0062's FutureUpgrade) is in the same
-        // verdict class as one it can wear now, so it beats money too.
+        // the biggest score change wins; with no upgrade, a future upgrade; with
+        // neither, the choice that sells for the most money.
         if (verdict.Upgrade)
         {
             float const change = verdict.Score - verdict.EquippedScore;
-            if (bestUpgradeIndex < 0 || change > bestUpgradeChange)
+            if (bestUpgrade < 0 || change > bestUpgradeChange)
             {
-                bestUpgradeIndex = int32(i);
+                bestUpgrade = int32(c);
                 bestUpgradeChange = change;
             }
         }
-        else if (verdict.FutureUpgrade && bestFutureIndex < 0)
-            bestFutureIndex = int32(i);
+        else if (verdict.FutureUpgrade && bestFuture < 0)
+            bestFuture = int32(c);
 
-        if (bestSellIndex < 0 || sellValue > bestSellValue)
+        if (bestSell < 0 || sellValue > bestSellValue)
         {
-            bestSellIndex = int32(i);
+            bestSell = int32(c);
             bestSellValue = sellValue;
         }
     }
 
-    if (bestUpgradeIndex >= 0)
+    int32 chosen = -1;
+    if (bestUpgrade >= 0)
     {
-        pick.Index = bestUpgradeIndex;
+        chosen = bestUpgrade;
         pick.Reason = "upgrade";
     }
-    else if (bestFutureIndex >= 0)
+    else if (bestFuture >= 0)
     {
-        pick.Index = bestFutureIndex;
+        chosen = bestFuture;
         pick.Reason = "future upgrade";
     }
     else if (bestSellValue)
     {
-        pick.Index = bestSellIndex;
+        chosen = bestSell;
         pick.Reason = Trinity::StringFormat("sells for {} copper", bestSellValue);
     }
-    else
+    else if (!candidates.empty())
     {
-        // No item choice, or not one of them has a vendor price (the addon gives
-        // up here - "Error", i.e. no pick): the first item choice, which is what
-        // the turn-in used to take unconditionally.
-        pick.Index = firstItemIndex;
+        // Not one candidate has a vendor price: the first, which is what the
+        // turn-in used to take unconditionally.
+        chosen = 0;
         pick.Reason = "nothing scorable";
+    }
+
+    if (chosen >= 0)
+    {
+        Candidate const& cand = candidates[chosen];
+        pick.Index = cand.Index;
+        pick.ItemId = cand.ItemId;
+        pick.Count = cand.Count;
+        pick.PackageId = cand.Index < 0 ? packageId : 0;
     }
 
     return pick;

@@ -1135,11 +1135,95 @@ public:
         return true;
     }
 
+    /// Item 511: the equipped item-level summary shared by `.bots gear <name>` and `.bots gear all`.
+    /// The average is the core's own `Player::GetAverageItemLevel`; the lowest slot skips shirt,
+    /// tabard, ranged and an empty off-hand (a two-hander leaves it empty).
+    struct GearIlvl
+    {
+        float Avg = 0.0f;
+        uint32 Slots = 0;
+        uint32 LowestIlvl = 0;
+        char const* LowestSlot = "-";
+        std::string LowestItem = "-";
+    };
+
+    static GearIlvl SummarizeEquipped(Player* bot)
+    {
+        static char const* const slotNames[] = { "head", "neck", "shoulders", "shirt", "chest", "waist", "legs", "feet",
+            "wrists", "hands", "finger1", "finger2", "trinket1", "trinket2", "back", "mainhand", "offhand", "ranged", "tabard" };
+
+        GearIlvl out;
+        out.Avg = bot->GetAverageItemLevel();
+        bool any = false;
+        for (uint8 i = EQUIPMENT_SLOT_START; i < EQUIPMENT_SLOT_END; ++i)
+        {
+            if (i == EQUIPMENT_SLOT_BODY || i == EQUIPMENT_SLOT_TABARD || i == EQUIPMENT_SLOT_RANGED)
+                continue;
+            Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, i);
+            if (!item)
+                continue;
+            uint32 const ilvl = item->GetItemLevel(bot);
+            ++out.Slots;
+            if (!any || ilvl < out.LowestIlvl)
+            {
+                any = true;
+                out.LowestIlvl = ilvl;
+                out.LowestSlot = slotNames[i];
+                out.LowestItem = item->GetTemplate()->GetName(sWorld->GetDefaultDbcLocale());
+            }
+        }
+        return out;
+    }
+
+    static std::string GearClassSpec(Player* bot)
+    {
+        std::string out = "?";
+        if (ChrClassesEntry const* cls = sChrClassesStore.LookupEntry(bot->GetClass()))
+            out = cls->Name[sWorld->GetDefaultDbcLocale()];
+        if (ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(sBotGearMgr->GetGearSpec(bot)))
+            out += "/" + std::string(spec->Name[sWorld->GetDefaultDbcLocale()]);
+        return out;
+    }
+
+    static bool HandleBotsGearAll(ChatHandler* handler)
+    {
+        std::vector<Player*> players;
+        for (BotInfo const& info : sBotMgr->GetBotInfos())
+            if (WorldSession* session = sBotMgr->GetBotSession(info.Guid))
+                if (Player* p = session->GetPlayer())
+                    players.push_back(p);
+
+        std::sort(players.begin(), players.end(), [](Player* a, Player* b)
+        {
+            return a->GetLevel() != b->GetLevel() ? a->GetLevel() < b->GetLevel() : a->GetName() < b->GetName();
+        });
+
+        std::map<uint32, std::pair<float, uint32>> bands;
+        for (Player* p : players)
+        {
+            GearIlvl const g = SummarizeEquipped(p);
+            handler->PSendSysMessage("%s L%u %s: avg ilvl %.1f, lowest %s %u", p->GetName().c_str(), uint32(p->GetLevel()),
+                GearClassSpec(p).c_str(), g.Avg, g.LowestSlot, g.LowestIlvl);
+            auto& band = bands[uint32(p->GetLevel()) / 10];
+            band.first += g.Avg;
+            ++band.second;
+        }
+
+        handler->PSendSysMessage("gear all: %u bot(s)", uint32(players.size()));
+        for (auto const& [band, sum] : bands)
+            handler->PSendSysMessage("band L%u-%u: mean avg ilvl %.1f (%u bot(s))", band * 10, band * 10 + 9,
+                sum.first / sum.second, sum.second);
+        return true;
+    }
+
     /// `.bots gear <botname> [<limit>]` - what the autogear advisor thinks of the
     /// items the bot is carrying (usability, score, the slot it would take and
     /// whether it beats what is equipped there).
     static bool HandleBotsGearCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> limitArg)
     {
+        if (StringEqualI(botName, "all"))
+            return HandleBotsGearAll(handler);
+
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
         if (!bot)
         {
@@ -1179,6 +1263,10 @@ public:
 
         handler->PSendSysMessage("Bot '%s' gear (spec %u): %u item(s) in the bags, %u usable, %u upgrade(s)",
             bot->GetName().c_str(), sBotGearMgr->GetGearSpec(bot), uint32(lines.size()), usable, upgrades);
+
+        GearIlvl const g = SummarizeEquipped(bot);
+        handler->PSendSysMessage("equipped: %u slot(s), avg ilvl %.1f, lowest %s %u (%s), bot level %u",
+            g.Slots, g.Avg, g.LowestSlot, g.LowestIlvl, g.LowestItem.c_str(), uint32(bot->GetLevel()));
 
         for (std::string const& line : lines)
             handler->SendSysMessage(line);
