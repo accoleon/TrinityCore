@@ -1,0 +1,12 @@
+INFO WTH reply req=20 player=Andra ok=0 json={"err":"[string \"wth-eval\"]:1: attempt to perform arithmetic on a secret number value (execution tainted by '*** ForceTaint
+INFO WTH reply req=21 player=Andra ok=1 json={"results":{}}
+INFO WTH reply req=22 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+INFO WTH reply req=23 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+INFO WTH reply req=24 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+INFO WTH reply req=25 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+INFO WTH reply req=26 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+INFO WTH reply req=27 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+INFO WTH reply req=28 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+INFO WTH reply req=29 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+INFO WTH reply req=30 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+INFO WTH reply req=31 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
