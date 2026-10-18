@@ -69,3 +69,33 @@ tooling and instead stage with a bot whose own route reaches a package turn-in n
   the bot's extra bags filled (DB insert into item_instance/character_inventory after a logout, 10 s sleep) - not done.
 - choice quest (`picks reward i of n`): not reached.
 - Faction note: many package quests refuse by reaction (ender hostile to the bot's faction); pick ones with the ender `reaction >= 4`.
+
+---
+# Run 4: equip proof, 2H/Titan's Grip fix, bags-full, choice quest
+
+## Root cause of "55948 UPGRADE but never equipped" (BotGearMgr.cpp)
+Furybot (Fury, Titan's Grip) wields a 2H main hand (82716); the empty off hand (slot 16) is a legal slot for 2H/1H weapons under TG.
+`TryEquipUpgrades::blockedBy2H` (item 512) blocked slot 16 whenever the main hand was INVTYPE_2HWEAPON, regardless of Titan's Grip,
+while `GetTargetSlot` (evaluator, `.bots gear`) still said UPGRADE. All 10 weapons in the bags read "slot 16, UPGRADE" yet none equipped; no refusal line (silent `continue`).
+Fixes: (1) `blockedBy2H` adds `&& !bot->CanTitanGrip()`; (2) `GetTargetSlot` now validates each candidate with `CanEquipItem(slot,dest,item,true)` for non-equipped items,
+so the evaluator can never call UPGRADE a slot the core refuses; (3) the CanEquipItem refusal is TC_LOG_INFO with the slot.
+Result: `Bot 'Furybot' equipped TH_MACE (item 36510) in slot 16: score 74.01 > 0.00` (DB: character_inventory bag 0 slot 16 -> 36510).
+(36510 outscored 55948, 74.01 vs 68.45, so 55948 stays in bags and is no longer an UPGRADE.) `cannot equip` lines: 0.
+## (a) quest-reward upgrade equipped
+Trailbot quest 1258 (ender 4794): `picks reward package 946 ... item 57843`, `rewarded (choice item 57843)`, then
+`Bot 'Trailbot' equipped SHIELD (item 57843) in slot 16: score 44.10 > 44.01`; DB bag 0 slot 16 = 57843. `.bots gear all`: Trailbot avg ilvl 22.7 -> 24.0
+(before/after: /tmp-free summary in run4-lines.txt; band L40-49 mean 24.5 -> 25.2).
+## (b) bags-full
+Trailbot: logout, sleep 12, DB-insert 150 Linen Cloth (2589) over backpack + 4x Sunfire Silk Backpack (38 slots each), login.
+Gotchas: the bot's 60 s SellSurplus sweep (BotAI.cpp:397) vendors the filler at login -> set slice-only `Bot.AutoSell.Interval = 0` in configs/bots.d/bots.conf
+(NOT committed, outside the tree; Enabled stays 1 so the reward path still sells); item_instance needs `enchantments`/`bonusListIDs` = ''; recompute free slots (a reward lands in 0/37 meanwhile).
+Lines: `Bot 'Trailbot' sold 149 surplus item(s) to make room for quest 1467's reward and asks again` then
+`turn-in of quest 1467: rewarded (choice item 6793)`; DB bag 0 slot 37 = 6793.
+## (c) choice quest
+Most RewardChoiceItemID quests in the 1xxx range are *deprecated* (`disables` sourceType 1 -> Player::CanRewardQuest=false; 1457/1046/1044/1081/1144 all hit that).
+I extended the `DescribeRewardRejection` message with the individual SatisfyQuest* gates (BotQuestMgr.cpp) to rule out the rest.
+Working: quest 27445, ender 10299 (Acride, BRS map 229, reaction 4): `picks reward 2 of 4 for quest 27445: item 65934`, then
+`turn-in of quest 27445: rewarded (choice item 65934)`; item in bag 43783 slot 4.
+Query for a non-deprecated choice quest: quest_template RewardChoiceItemID2>0, QuestPackageID=0, ID not in disables(sourceType=1), ender faction 35.
+## Left
+Nothing blocking; integrate. `sql check` unaffected (no SQL).
