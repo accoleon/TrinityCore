@@ -27,6 +27,7 @@
 #include "CommonPredicates.h"
 #include "Containers.h"
 #include "DB2Stores.h"
+#include "Log.h"
 #include "Group.h"
 #include "ListUtils.h"
 #include "ObjectAccessor.h"
@@ -45,6 +46,8 @@ enum PaladinSpells
     SPELL_PALADIN_ART_OF_WAR_TRIGGERED           = 231843,
     SPELL_PALADIN_AVENGERS_SHIELD                = 31935,
     SPELL_PALADIN_AVENGING_WRATH                 = 31884,
+    SPELL_PALADIN_GRAND_CRUSADER                 = 85043,
+    SPELL_PALADIN_GRAND_CRUSADER_BUFF            = 85416,
     SPELL_PALADIN_BEACON_OF_LIGHT                = 53563,
     SPELL_PALADIN_BEACON_OF_LIGHT_HEAL           = 53652,
     SPELL_PALADIN_BLADE_OF_JUSTICE               = 184575,
@@ -972,12 +975,32 @@ class spell_pal_fist_of_justice : public AuraScript
     }
 };
 
-// -85043 - Grand Crusader
+// Grand Crusader (85043): 15% (eff0 amount) to reset Avenger's Shield and apply the 85416 glow buff
+static void TryGrandCrusaderProc(Unit* caster, char const* source)
+{
+    if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+
+    AuraEffect const* aurEff = caster->GetAuraEffect(SPELL_PALADIN_GRAND_CRUSADER, EFFECT_0);
+    if (!aurEff)
+        return;
+
+    bool const hit = roll_chance(float(aurEff->GetAmount()));
+    TC_LOG_INFO("server.worldserver", "GrandCrusader roll: {} source {} chance {} result {}", caster->GetName(), source, aurEff->GetAmount(), hit ? "proc" : "none");
+    if (!hit)
+        return;
+
+    caster->GetSpellHistory()->ResetCooldown(SPELL_PALADIN_AVENGERS_SHIELD, true);
+    caster->CastSpell(caster, SPELL_PALADIN_GRAND_CRUSADER_BUFF, TRIGGERED_FULL_MASK);
+    TC_LOG_INFO("server.worldserver", "GrandCrusader proc: {} source {}", caster->GetName(), source);
+}
+
+// 85043 - Grand Crusader (avoided melee attack: dodge/parry/miss, see spell_proc)
 class spell_pal_grand_crusader : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD });
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_GRAND_CRUSADER_BUFF });
     }
 
     bool CheckProc(ProcEventInfo& /*eventInfo*/)
@@ -987,13 +1010,27 @@ class spell_pal_grand_crusader : public AuraScript
 
     void HandleEffectProc(AuraEffect* /*aurEff*/, ProcEventInfo& /*eventInfo*/)
     {
-        GetTarget()->GetSpellHistory()->ResetCooldown(SPELL_PALADIN_AVENGERS_SHIELD, true);
+        TryGrandCrusaderProc(GetTarget(), "avoid");
     }
 
     void Register() override
     {
         DoCheckProc += AuraCheckProcFn(spell_pal_grand_crusader::CheckProc);
-        OnEffectProc += AuraEffectProcFn(spell_pal_grand_crusader::HandleEffectProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+        OnEffectProc += AuraEffectProcFn(spell_pal_grand_crusader::HandleEffectProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+};
+
+// 204019 - Blessed Hammer, 35395 - Crusader Strike: one Grand Crusader roll per cast
+class spell_pal_grand_crusader_cast : public SpellScript
+{
+    void HandleAfterCast()
+    {
+        TryGrandCrusaderProc(GetCaster(), GetSpellInfo()->Id == 204019 ? "blessed hammer" : "crusader strike");
+    }
+
+    void Register() override
+    {
+        AfterCast += SpellCastFn(spell_pal_grand_crusader_cast::HandleAfterCast);
     }
 };
 
@@ -1078,6 +1115,11 @@ struct spell_pal_hammer_of_the_righteous : public SpellScript
         });
     }
 
+    void HandleAfterCast()
+    {
+        TryGrandCrusaderProc(GetCaster(), "hammer of the righteous");
+    }
+
     void HandleAoEHit(SpellEffIndex /*effIndex*/)
     {
         if (GetCaster()->HasAura(SPELL_PALADIN_CONSECRATION_PROTECTION_AURA))
@@ -1086,6 +1128,7 @@ struct spell_pal_hammer_of_the_righteous : public SpellScript
 
     void Register() override
     {
+        AfterCast += SpellCastFn(spell_pal_hammer_of_the_righteous::HandleAfterCast);
         OnEffectHitTarget += SpellEffectFn(spell_pal_hammer_of_the_righteous::HandleAoEHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
     }
 };
@@ -2359,6 +2402,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_golden_path);
     RegisterSpellScript(spell_pal_golden_path_target_selector);
     RegisterSpellScript(spell_pal_grand_crusader);
+    RegisterSpellScript(spell_pal_grand_crusader_cast);
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
