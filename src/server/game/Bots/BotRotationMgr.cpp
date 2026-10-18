@@ -2029,7 +2029,7 @@ namespace BotRotationDsl
                     if (!baseInfo)
                         return Value::Num(0);
                     // item 662: ready() asks about what the button casts now (the engine override)
-                    SpellInfo const* const info = bot->GetCastSpellInfo(baseInfo).SpellInfo;
+                    SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(baseInfo).SpellInfo;
                     if (!info)
                         return Value::Num(0);
 
@@ -5866,7 +5866,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         uint32 castId = spellId;
         TriggerCastFlags castFlags = TRIGGERED_NONE;
         {
-            Unit::GetCastSpellInfoResult const resolved = bot->GetCastSpellInfo(spellInfo);
+            Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
             if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
             {
                 castId = resolved.SpellInfo->Id;
