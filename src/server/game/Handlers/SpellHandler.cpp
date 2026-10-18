@@ -29,6 +29,7 @@
 #include "GuildMgr.h"
 #include "Item.h"
 #include "Log.h"
+#include "SpellHistory.h" // GCDiag
 #include "Loot.h"
 #include "LootItemStorage.h"
 #include "LootMgr.h"
