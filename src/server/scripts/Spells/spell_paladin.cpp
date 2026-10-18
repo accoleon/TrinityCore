@@ -1635,11 +1635,12 @@ static bool TryGrantFreeHammerOfLight(Unit* caster)
     if (!stacks || stacks->GetStackAmount() < stacks->CalcMaxStackAmount() || caster->HasAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE))
         return false;
 
+    uint8 const traded = stacks->GetStackAmount();
     caster->RemoveAurasDueToSpell(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS);
     CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
     caster->CastSpell(caster, SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE, args);
     caster->CastSpell(caster, IsProtectionPaladin(caster) ? SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT : SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET, args);
-    TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518: {} traded {} stacks for a free Hammer of Light", caster->GetName(), 60);
+    TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518: {} traded {} stacks for a free Hammer of Light", caster->GetName(), traded);
     return true;
 }
 
