@@ -123,6 +123,11 @@ public:
     void ReleaseRoute(Player* bot, uint32 now);
     bool IsRouteHeld(Player* bot) const;
 
+    /// GM staging (`.bots sim turnin`): add + complete \a questId on \a bot if needed, then run the real
+    /// turn-in (`SendQuestReward`, with its sell-and-retry) against the nearest quest ender in interaction
+    /// range. \a outcome receives the result text. @return true when the quest ended up REWARDED.
+    bool SimTurnIn(Player* bot, uint32 questId, std::string& outcome);
+
     /// True while the "resting before opening the fight" gate holds this bot (item 471): the gate
     /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
     bool IsResting(Player const* bot) const;
