@@ -1,0 +1,31 @@
+# item 632 acceptance: client sheet (.wth eval replies on the fresh L90 Human Prot paladin Avoidpal) + bot avoidance lines
+# 1. naked 3.00 / 6.36 / 20.49 (read before the mace and again after removing it)
+log "WTH reply req=[0-9]+ player=Avoidpal ok=1 json=.*.b.:20\.487[0-9]*,.d.:3,.*.p.:6\.358[0-9]*,.s.:644" >= 2
+# 1. Preyhunter's Scepter 275536 equipped: parry 7.18, block 21.05 (mastery 12.6957: TC rating 32 vs retail 33)
+log "WTH reply req=[0-9]+ player=Avoidpal ok=1 json=.*.b.:21\.05[0-9]*,.cr.:46,.d.:3,.m.:12\.69[0-9]*,.mh.:275536,.p.:7\.18[0-9]*" >= 1
+# 1. counterfactual: mace removed -> back to the naked row exactly
+log "WTH reply req=[0-9]+ player=Avoidpal ok=1 json=.*.b.:20\.487403869629,.d.:3,.m.:12,.mh.:0,.p.:6\.3588190078735" >= 1
+# 1. server side of the same numbers
+log "avoidance: Avoidpal class 2 level 90 parry nondr 6\.2410 dr_in 0\.1255 result 6\.3588" >= 1
+log "avoidance: Avoidpal class 2 level 90 block nondr 10\.0000 dr_in 12\.0000 result 20\.4874" >= 1
+log "avoidance: Avoidpal class 2 level 90 parry nondr 6\.2410 dr_in 1\.0101 result 7\.1816" >= 1
+# 2. every class logs at L90 (Warrior, Paladin, DK, DH, Monk, Druid, Rogue, Mage)
+log "avoidance: \S+ class 1 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 2 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 6 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 12 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 10 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 11 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 4 level 90 (dodge|parry|block) " >= 3
+log "avoidance: \S+ class 8 level 90 (dodge|parry|block) " >= 3
+# 2. non-agility classes: dodge = 3 + DR(rating) only; Mage cannot parry/block -> 0
+log "avoidance: Avmage class 8 level 90 dodge nondr 3\.0000 dr_in 0\.0000 result 3\.0000" >= 1
+log "avoidance: Avwar class 1 level 90 dodge nondr 3\.0000 dr_in 0\.0000 result 3\.0000" >= 1
+log "avoidance: Avmage class 8 level 90 parry nondr 0\.0000 dr_in 0\.0000 result 0\.0000" >= 1
+log "avoidance: Avmage class 8 level 90 block nondr 0\.0000 dr_in 0\.0000 result 0\.0000" >= 1
+log "avoidance: Avrogue class 4 level 90 block nondr 0\.0000 dr_in 0\.0000 result 0\.0000" >= 1
+# 2. agility classes: dodge non-DR = 3 + base agility / 191.297 (Druid/DH base agi 622, Rogue/Monk 620)
+log "avoidance: Avrogue class 4 level 90 dodge nondr 6\.2410" >= 1
+log "avoidance: Avdh class 12 level 90 dodge nondr 6\.2515" >= 1
+# 2. no line drifted from the old flat tables (parry 5 base / block 5 base would show nondr 5.0000)
+log "avoidance: \S+ class [0-9]+ level [0-9]+ (parry|block) nondr 5\.0000" == 0
