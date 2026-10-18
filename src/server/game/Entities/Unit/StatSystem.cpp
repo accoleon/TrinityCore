@@ -128,6 +128,9 @@ bool Player::UpdateStats(Stats stat)
             UpdateAllCritPercentages();
             UpdateDodgePercentage();
             break;
+        case STAT_STRENGTH:
+            UpdateParryPercentage(); // parry per Strength (Paladin, Warrior, Death Knight)
+            break;
         case STAT_STAMINA:
             UpdateMaxHealth();
             break;
