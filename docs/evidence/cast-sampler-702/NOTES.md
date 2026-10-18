@@ -5,3 +5,14 @@ cast-sample: refused: the spell is not on the main action bar (slots found: [63]
 (without --char: refused, 4 characters online: Andra, Trailbot, Furybot, Levelbot -> --char Andra is required.)
 Brief says STOP when the slot is not 1..12. No casts done; no excerpt.log.
 Needs: a way to put Judgment(35395) on slots 1-12 via the client (drag/C_ActionBar PlaceAction through .wth eval is a client action) or a sampler accepting slot 63 (bar 6 / bonus bar?).
+
+## Run 4 (2026-10-18): blocked at worldserver boot, before any client step
+`./stack.sh new slice-cast702 --bots 3 --with-client --reuse` recreated the stack on e5af181168; `./dev-loop.sh --stack` built/deployed,
+but the worldserver crash-loops in the characters updater:
+  Applying update "2026_10_18_02_characters_bot_travel_edges.sql"
+  ERROR 1146 at line 3 in /home/circleci/project/sql/custom/characters/2026_10_18_02_characters_bot_travel_edges.sql: Table 'characters.bot_travel_inn' doesn't exist
+That file comes from the LIVE mount /home/accoleon/wowmidnight/local_sql_fixes/characters (mounted over sql/custom/characters),
+newer than this branch (base 78b63c7fe4) and the 2026-10-14 DB template, which lack the table bot_travel_inn.
+Fix needs main: either rebase slice/slice-cast702 onto a bots tip that creates bot_travel_inn (and refresh template), or remove
+that file from local_sql_fixes. Slice cannot (live-surface; no DB hand-writes). Logger.spells.cast=3,Server was appended to slice conf.
+No client step, no sampler run was done.
