@@ -31,6 +31,10 @@ namespace
     // (guid, id) -> issue time: only a reply for a request this server issued to that player is accepted
     std::map<std::pair<uint64, uint32>, std::chrono::steady_clock::time_point> _issued;
     std::set<std::pair<uint64, uint32>> _warnedUnissued;
+    // (guid, id) -> completion time: the client's secure carrier is loaded in two Lua states, so each
+    // reply arrives twice; a repeat of a just-completed id is dropped silently (item 560)
+    std::map<std::pair<uint64, uint32>, std::chrono::steady_clock::time_point> _completed;
+    constexpr std::chrono::seconds COMPLETED_TTL{30};
 
     void Prune()
     {
@@ -39,6 +43,13 @@ namespace
         {
             if (now - it->second > REPLY_TTL)
                 it = _issued.erase(it);
+            else
+                ++it;
+        }
+        for (auto it = _completed.begin(); it != _completed.end();)
+        {
+            if (now - it->second > COMPLETED_TTL)
+                it = _completed.erase(it);
             else
                 ++it;
         }
@@ -126,6 +137,11 @@ void HandleReply(WorldSession* session, std::string_view text)
     auto key = std::make_pair(guid, *id);
     if (_issued.find(key) == _issued.end())
     {
+        if (_completed.count(key))
+        {
+            TC_LOG_DEBUG("server.wth", "WTH duplicate reply req={} from {} ignored (already completed)", *id, name);
+            return;
+        }
         if (_warnedUnissued.size() > 256)
             _warnedUnissued.clear();
         if (_warnedUnissued.insert(key).second)
@@ -155,6 +171,7 @@ void HandleReply(WorldSession* session, std::string_view text)
     uint32 const chunks = p.Total;
     _pending.erase(key);
     _issued.erase(key);
+    _completed[key] = std::chrono::steady_clock::now();
 
     // body = '0'|'1' (the addon's ok flag) followed by the compact JSON
     if (body.empty() || (body[0] != '0' && body[0] != '1'))

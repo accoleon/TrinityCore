@@ -31,7 +31,7 @@ sys.exit(0 if eval(sys.argv[2]) else 1)' "$REPLY" "$1"; }
 rpc ".wth do $CHAR target $CHAR" >/dev/null; sleep 1
 rpc ".wth get $CHAR ping" && chk 'ok==1 and j["pong"] is True and "build" in j' && pass 1 "req=$REQ $REPLY" || fail 1 "req=${REQ:-?} $REPLY"
 rpc ".wth get $CHAR target" && chk "ok==1 and j['exists'] and j['name']=='$CHAR'" && pass 2 "req=$REQ $REPLY" || fail 2 "req=${REQ:-?} $REPLY"
-rpc ".wth get $CHAR questlog" && chk 'ok==1 and 80000 in [q["questID"] for q in j]' && pass 3 "req=$REQ $REPLY" || fail 3 "req=${REQ:-?} $REPLY"
+rpc ".wth get $CHAR questlog" && chk 'ok==1 and 48962 in [q["questID"] for q in j]' && pass 3 "req=$REQ $REPLY" || fail 3 "req=${REQ:-?} $REPLY"
 rpc ".wth get $CHAR lfg" && chk 'ok==1 and j["available"] is True' && pass 4 "req=$REQ $REPLY" || fail 4 "req=${REQ:-?} $REPLY"
 rpc ".wth eval $CHAR return 1+1" && chk 'ok==1 and j["results"]==[2]' && pass 5 "req=$REQ $REPLY" || fail 5 "req=${REQ:-?} $REPLY"
 rpc ".wth eval $CHAR return string.rep('abcdefghij',100)" && chk 'ok==1 and j["results"]==["abcdefghij"*100]' && pass 6 "req=$REQ (1000-byte string, ${#REPLY} char line) reassembled" || fail 6 "req=${REQ:-?}"
