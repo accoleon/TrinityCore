@@ -3015,6 +3015,33 @@ namespace
         return false;
     }
 
+    /// Item 613: the scripted gameobject nearest the point \a x,\a y measured horizontally
+    /// (any height within the grid search). A guide point carries no z, and on a stacked
+    /// interior (the Non-Evoker Dracthyr War Creche, map 2785) the top-down height probe
+    /// lands on the roof: the bot stood on (5811.8,-3032.6,425) over the portals at z 210.
+    GameObject* FindObjectiveGameObject2d(Player* bot, float x, float y, float range)
+    {
+        constexpr float SEARCH_RANGE = 300.0f;
+        std::list<GameObject*> gameObjects;
+        bot->GetGameObjectListWithEntryInGrid(gameObjects, 0, SEARCH_RANGE);
+        GameObject* nearest = nullptr;
+        float nearestDistance = 0.0f;
+        for (GameObject* go : gameObjects)
+        {
+            if (!go->InSamePhase(bot) || !GameObjectIsScripted(go) || IsOppositeFactionPortal(bot, go))
+                continue;
+            float const distance = go->GetExactDist2d(x, y);
+            if (distance > range)
+                continue;
+            if (!nearest || distance < nearestDistance)
+            {
+                nearest = go;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
     /// The scripted gameobject closest to the point \a x,\a y,\a z - the object an
     /// objective step's own guide point names, which a client's click would target.
     /// The range is measured from that point and not from the bot, so a bot still
@@ -10745,6 +10772,12 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
         return false;
 
     constexpr float USE_OBJECT_RANGE = 15.0f;
+    // Walk to the height of the object standing at the point, not to whatever floor the
+    // top-down probe found there (item 613).
+    if (GameObject* pointObject = FindObjectiveGameObject2d(bot, x, y, USE_OBJECT_RANGE))
+        if (std::fabs(pointObject->GetPositionZ() - z) > 10.0f)
+            z = pointObject->GetPositionZ();
+
     if (bot->GetExactDist2d(x, y) > USE_OBJECT_RANGE)
     {
         WalkToTarget(bot, state, x, y, z);
@@ -10752,6 +10785,8 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     }
 
     GameObject* go = FindObjectiveGameObject(bot, x, y, bot->GetPositionZ(), USE_OBJECT_RANGE);
+    if (!go)
+        go = FindObjectiveGameObject2d(bot, x, y, USE_OBJECT_RANGE);
     if (!go)
     {
         DiagStep(bot, state, "no scripted gameobject within " + std::to_string(uint32(USE_OBJECT_RANGE))
