@@ -2235,7 +2235,7 @@ class spell_pal_divine_toll : public SpellScript
 
     void CastAt(Player* caster, uint32 spellId, Unit* target)
     {
-        caster->CastSpell(target, spellId, CastSpellExtraArgs(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_LOS)));
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         TC_LOG_DEBUG("bots", "divine-toll-cast caster={} src={} spell={} target={}",
             caster->GetName(), GetSpellInfo()->Id, spellId, target->GetGUID().ToString());
     }
