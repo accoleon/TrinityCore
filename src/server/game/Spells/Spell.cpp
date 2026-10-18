@@ -4644,6 +4644,9 @@ void Spell::SendCastResult(SpellCastResult result, int32* param1 /*= nullptr*/, 
     if (result == SPELL_CAST_OK)
         return;
 
+    if (m_fromClient && m_caster->IsPlayer())
+        TC_LOG_INFO("spells.cast", "spells.cast FAIL caster={} spell={} result={}", m_caster->GetName(), m_spellInfo->Id, uint32(result));
+
     Player const* receiver = m_caster->ToPlayer();
     if (m_spellInfo->HasAttribute(SPELL_ATTR7_REPORT_SPELL_FAILURE_TO_UNIT_TARGET))
         if (Player const* target = Object::ToPlayer(m_targets.GetUnitTarget()))
@@ -4819,6 +4822,12 @@ void Spell::SendSpellGo()
         return;
 
     TC_LOG_DEBUG("spells", "Sending SMSG_SPELL_GO id={}", m_spellInfo->Id);
+
+    if (m_fromClient && m_caster->IsPlayer())
+    {
+        Unit* castTarget = m_targets.GetUnitTarget();
+        TC_LOG_INFO("spells.cast", "spells.cast GO caster={} spell={} target={}", m_caster->GetName(), m_spellInfo->Id, castTarget ? castTarget->GetName() : "none");
+    }
 
     uint32 castFlags = CAST_FLAG_UNKNOWN_9;
 
