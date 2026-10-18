@@ -1,0 +1,16 @@
+PASS case 1: req=6 INFO WTH reply req=6 player=Andra ok=1 json={"build":"70448","pong":true,"time":116207.777,"version":"12.1.5"}
+PASS case 2: req=7 INFO WTH reply req=7 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
+FAIL case 3: req=8 INFO WTH reply req=8 player=Andra ok=1 json=[{"isComplete":false,"objectives":[{"finished":false,"numFulfilled":1,"numRequired":1,"text":"\"Telogrus Rift\" scenario complete"}],"questID":48962,"title":"Telogrus Rift"}]
+PASS case 4: req=9 INFO WTH reply req=9 player=Andra ok=1 json={"available":true,"members":[{"argc":1,"count":0,"fn":"GetLFGProposalMember","formatted":"()","index":1,"named":{"accepted":null,"class":null,"isLeader":null,"level":null,"name"
+PASS case 5: req=10 INFO WTH reply req=10 player=Andra ok=1 json={"results":[2]}
+PASS case 6: req=11 (1000-byte string, 1061 char line) reassembled
+PASS case 6b: questlog reply json bytes=175
+PASS case 7: dropped-WTHQ warning logged, no reply req=999
+PASS case 8: unissued-id warning logged, no reply req=4242
+PASS case 9a: req=15 INFO WTH reply req=15 player=Andra ok=1 json={"action":"cleartarget","exists":false,"isSelf":false,"secure":true}
+PASS case 9b: req=16 INFO WTH reply req=16 player=Andra ok=1 json={"exists":false}
+PASS case 9c: req=17 INFO WTH reply req=17 player=Andra ok=1 json={"action":"target","arg":"Andra","exists":true,"isSelf":true,"name":"Andra","secure":true}
+PASS case 9d: req=18 INFO WTH reply req=18 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Player-1-00000004","health":"<secret>","healthMax":306480,"isPlayer":true,"level":90,"name":"Andra","reaction":5}
+PASS case 10: eval: req=19 INFO WTH reply req=19 player=Andra ok=1 json={"results":[false]}
+PASS case 11: eval: req=20 INFO WTH reply req=20 player=Andra ok=0 json={"err":"[string \"wth-eval\"]:1: attempt to perform arithmetic on a secret number value (execution tainted by '*** ForceTaint_Strong ***')"}
+PASS case 12: dropped-WTHS warning logged, no reply req=998
