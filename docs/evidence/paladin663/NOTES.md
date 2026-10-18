@@ -1,6 +1,6 @@
 # item 663 - Divine Resonance (386730) only from Divine Toll
 
-Fix: `sql/updates/world/master/2026_10_17_08_world_pal_divine_resonance.sql` - `spell_proc` row 386732 (the hidden proc aura of
+Fix: `sql/updates/world/master/2026_10_17_09_world_pal_divine_resonance.sql` - `spell_proc` row 386732 (the hidden proc aura of
 talent 386738): family 10, **SpellFamilyMask2 0x10000000** (DB2 `SpellClassMask3` = array index 2; wowdb2 names the array
 Mask1..4 = SpellFamilyMask0..3), SpellPhaseMask 2 (hit), rest 0 = DB2 defaults (3000 ms ProcCategoryRecovery -> one proc per
 Divine Toll). No C++. Applied through the real updater (`updates` row read back), no startup warning for 386732.
