@@ -1026,6 +1026,30 @@ class spell_pal_grand_crusader : public AuraScript
     }
 };
 
+// 85416 - Grand Crusader buff (GCDiag: log how it goes away; the charge is dropped by the spell_proc row)
+class spell_pal_grand_crusader_buff : public AuraScript
+{
+    void HandleAfterRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        Aura const* aura = GetAura();
+        int32 const elapsed = aura->GetMaxDuration() - aura->GetDuration();
+        char const* modeName = "default";
+        switch (GetTargetApplication()->GetRemoveMode())
+        {
+            case AURA_REMOVE_BY_EXPIRE: modeName = "expire"; break;
+            case AURA_REMOVE_BY_CANCEL: modeName = "cancel"; break;
+            case AURA_REMOVE_BY_ENEMY_SPELL: modeName = "enemy"; break;
+            default: break;
+        }
+        TC_LOG_INFO("server.worldserver", "GCDiag aura85416 removed: {} mode {} msSinceApply {}", GetTarget()->GetName(), modeName, elapsed); // GCDiag
+    }
+
+    void Register() override
+    {
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_grand_crusader_buff::HandleAfterRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
 // 204019 - Blessed Hammer, 35395 - Crusader Strike: one Grand Crusader roll per cast
 class spell_pal_grand_crusader_cast : public SpellScript
 {
@@ -2409,6 +2433,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_golden_path_target_selector);
     RegisterSpellScript(spell_pal_grand_crusader);
     RegisterSpellScript(spell_pal_grand_crusader_cast);
+    RegisterSpellScript(spell_pal_grand_crusader_buff);
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
