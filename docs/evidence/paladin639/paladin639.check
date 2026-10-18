@@ -1,6 +1,5 @@
 db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=85673 AND ScriptName='spell_pal_word_of_glory'" == 1
-log Bots.log "spell 85673 -> Andra amount 29847 " == 1
-log Bots.log "spell 85673 -> Andra amount 75517 " == 1
-log Bots.log "spell 85673 -> Andra amount 108850 " == 1
-log Bots.log "spell 85673 -> Trailbot amount 29425 " == 1
-log Bots.log "spell 85673 -> Andra amount 33422 " == 1
+log Server.log "WTH reply .*\"action\":\"powertrace\",\"max\":250000,\"maxMana\":250000,\"min\":250000,.*\"hp\":0,\"mana\":250000" >= 5
+log Server.log "WTH reply .*\"action\":\"powertrace\",\"max\":250000,\"maxMana\":250000,\"min\":200000" == 0
+log Server.log "WTH reply .*\"action\":\"powerarm\",\"hp\":3,\"mana\":250000" >= 5
+log Bots.log "spellhit: Andra guid 4 spell 85673 -> Andra amount (29[0-9]{3}|30[0-9]{3}) " >= 5
