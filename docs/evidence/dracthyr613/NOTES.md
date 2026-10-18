@@ -3,7 +3,7 @@
 Run-1 context for 519: `docs/evidence/dracthyr519/NOTES.md`.
 
 ## Done
-1. **Portal destination** - `sql/updates/world/master/2026_10_18_01_world_dracthyr_portal_dest.sql`:
+1. **Portal destination** - `sql/updates/world/master/2026_10_18_02_world_dracthyr_portal_dest.sql`:
    `spell_target_position` 461393 -> map 0 (-8196.3,745.3,78.4,o 4.4611), 464441 -> map 1 (1557.15,-4216.37,54.1,o 3.4479).
 2. **Opposite-faction portal** - `BotQuestMgr.cpp` `IsOppositeFactionPortal` (a type-22 GO whose TELEPORT
    destination zone has an AreaTable FactionGroupMask excluding the bot's team is skipped) used by
@@ -20,7 +20,7 @@ Run-1 context for 519: `docs/evidence/dracthyr519/NOTES.md`.
    369728 effect 0 is TELEPORT_UNITS with ImplicitTarget2 106 TARGET_DEST_NEARBY_DB and there was **no
    `spell_target_position` row**, so `Spell::SelectImplicitDestTargets` finishes NO_VALID_TARGETS (Spell.cpp ~1588)
    before `spell_dracthyr_login::HandleTeleport` - no room spell, no scene, for real players too.
-   `2026_10_18_02_world_dracthyr_login_dest.sql` adds the four LoginRoomData rooms (369728 eff 0, OrderIndex 0-3)
+   `2026_10_18_03_world_dracthyr_login_dest.sql` adds the four LoginRoomData rooms (369728 eff 0, OrderIndex 0-3)
    and one row for 369744 (TARGET_DEST_DB). After it:
    `dracthyr login: room spell 394281 cast result 0` -> `PLAY_SCENE aura of spell 394281 applies scene 3064` ->
    `SceneMgr: bot 'Scfcbdnpodwy' completes scene instance 1 server-side (no client)`.
@@ -42,3 +42,5 @@ Run-1 context for 519: `docs/evidence/dracthyr519/NOTES.md`.
 - 52/13: `PASS 52/13 bot Scfcbdnpodwy after 63s` ; 70/13: `PASS 70/13 bot Schabdufskwr after 62s` (still the 60 s wait)
 - xp: `Scfcbmcbvis 10 510`, `Schaikmhnte 10 340` (run-1 style FAILs Scfcbtuqqvo/Scfcblgmlcu/Scfcblvoato 10 0 were pre-fix)
 - spell_target_position 461393 map 0, 464441 map 1; ASSERT count 0; `wow-sql-migration check` verdict ok.
+
+- Re-homed at integrate (2026-10-18): portal_dest -> `2026_10_18_02`, login_dest -> `2026_10_18_03` (01 taken by item 697 in bots). The held slice DB applied them under the old names.
