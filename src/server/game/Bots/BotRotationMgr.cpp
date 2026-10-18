@@ -2018,14 +2018,18 @@ namespace BotRotationDsl
                 case G_Power:               return Value::Num(bot->GetPower(PowerArg(node, ctx, element)));
                 case G_PowerPct:            return Value::Num(int64(bot->GetPowerPct(PowerArg(node, ctx, element))));
                 case G_MaxPower:            return Value::Num(bot->GetMaxPower(PowerArg(node, ctx, element)));
-                case G_Knows:               return Value::Num(node.Args.empty() ? 0 : (bot->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0));
+                case G_Knows:               return Value::Num(node.Args.empty() ? 0 : (bot->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0)); // known = the base spell (the override is not learned)
                 case G_Ready:
                 {
                     if (node.Args.empty())
                         return Value::Num(0);
 
                     uint32 const spellId = uint32(EvalNumber(*node.Args[0], ctx, element));
-                    SpellInfo const* const info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    SpellInfo const* const baseInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
+                    if (!baseInfo)
+                        return Value::Num(0);
+                    // item 662: ready() asks about what the button casts now (the engine override)
+                    SpellInfo const* const info = bot->GetCastSpellInfo(baseInfo).SpellInfo;
                     if (!info)
                         return Value::Num(0);
 
@@ -5858,7 +5862,21 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             continue;
         }
 
-        SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId);
+        // item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player path
+        uint32 castId = spellId;
+        TriggerCastFlags castFlags = TRIGGERED_NONE;
+        {
+            Unit::GetCastSpellInfoResult const resolved = bot->GetCastSpellInfo(spellInfo);
+            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
+            {
+                castId = resolved.SpellInfo->Id;
+                castFlags = resolved.TriggerFlag;
+                TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
+            }
+        }
+        SpellCastResult const result = castId == spellId
+            ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
+            : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
         if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rung (P1)
         {
             char const* const rn = SpellCastResultName(result);

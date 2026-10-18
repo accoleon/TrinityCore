@@ -557,6 +557,7 @@ public:
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
+            { "aura", HandleBotsAuraCommand, rbac::RBAC_PERM_COMMAND_BOTS_AURA, Console::Yes },
             { "perf", HandleBotsPerfCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
@@ -1962,6 +1963,38 @@ public:
             handler->PSendSysMessage("Bot '%s' teleported to (%.1f, %.1f, %.1f) map %u (%s).",
                 botName.c_str(), x, y, z, mapId, source.c_str());
 
+        return true;
+    }
+
+    /// `.bots aura <botname> <spellId>` - read one aura on an online bot (item 662).
+    static bool HandleBotsAuraCommand(ChatHandler* handler, std::string_view botName, uint32 spellId)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Usage: .bots aura <botname> <spellId>");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Aura const* aura = bot->GetAura(spellId);
+        if (!aura)
+        {
+            handler->PSendSysMessage("aura %u: absent", spellId);
+            return true;
+        }
+        Unit* caster = aura->GetCaster();
+        handler->PSendSysMessage("aura %u %s: present stacks %u remaining %dms caster %s", spellId,
+            aura->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aura->GetStackAmount()),
+            aura->GetDuration(), caster ? caster->GetName().c_str() : "none");
         return true;
     }
 
