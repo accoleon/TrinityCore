@@ -1,0 +1,98 @@
+{
+ "case_id": "smoke-04-sw-jf-no-event",
+ "oracle": "cpp",
+ "found": true,
+ "total_cost_s": 527.2299,
+ "hops": [
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -8343.2998,
+    "y": 871.5,
+    "z": 95.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9005.4404,
+    "y": 928.879,
+    "z": 0.0
+   },
+   "cost_s": 113.9352
+  },
+  {
+   "kind": "portal",
+   "content_key": "1ec8073605d77e16",
+   "title": "Click the Portal to Jade Forest Inside the Mage Tower",
+   "src": {
+    "map": 0,
+    "x": -9005.4404,
+    "y": 928.879,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": -307.214,
+    "y": -1772.8199,
+    "z": 0.0
+   },
+   "cost_s": 10.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 870,
+    "x": -307.214,
+    "y": -1772.8199,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": -342.12,
+    "y": -1736.51,
+    "z": 0.0
+   },
+   "cost_s": 8.6344
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 870,
+    "x": -342.12,
+    "y": -1736.51,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": -441.254,
+    "y": -1834.28,
+    "z": 0.0
+   },
+   "cost_s": 23.8689
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 870,
+    "x": -441.254,
+    "y": -1834.28,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": 1709.9,
+    "y": -1608.7,
+    "z": 200.0
+   },
+   "cost_s": 370.7913
+  }
+ ]
+}
