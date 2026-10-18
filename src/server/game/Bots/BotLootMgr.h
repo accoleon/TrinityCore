@@ -20,7 +20,10 @@
 
 #include "Define.h"
 
+#include <vector>
+
 class Creature;
+class Item;
 class GameObject;
 class Player;
 struct Loot;
@@ -101,6 +104,10 @@ public:
     ///
     /// @return the number of items sold.
     uint32 SellSurplus(Player* bot);
+
+    /// The shared sell predicate (SellSurplus and the BotVendorMgr visit): every
+    /// inventory item the gear advisor would not keep. Ignores Bot.AutoSell.Enabled.
+    static void CollectSurplus(Player* bot, std::vector<Item*>& out);
 
     /// Keep the bot's equipment repaired. Bots have no vendor to visit, so the
     /// repair is simulated and free (like SellSurplus's simulated vendor sale):

@@ -1,0 +1,95 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#ifndef TRINITYCORE_BOT_VENDOR_MGR_H
+#define TRINITYCORE_BOT_VENDOR_MGR_H
+
+#include "Define.h"
+#include "ObjectGuid.h"
+#include <unordered_map>
+#include <vector>
+
+class Creature;
+class Player;
+
+/// Vendor index and the opportunistic vendor visit of server-side bots (roadmap
+/// item 571 P1; design after Voidspark Playerbot V2's RepairVendorIndex and
+/// VendorRules, own code).
+///
+/// `Load` indexes every `creature` spawn whose template (or spawn override) npcflag
+/// has VENDOR or REPAIR, by map. `Update` is called from the quest tick between
+/// guide steps: a bot out of combat with work for a friendly vendor inside
+/// `Bot.Vendor.DetourRange` walks to it and repairs (`DurabilityRepairAll` with the
+/// reputation discount, paid from its money) and sells the `BotLootMgr` surplus as a
+/// real vendor sale (`Player::SellItemToVendor`, the buyback slot included).
+class TC_GAME_API BotVendorMgr
+{
+public:
+    static BotVendorMgr* instance();
+
+    BotVendorMgr(BotVendorMgr const&) = delete;
+    BotVendorMgr& operator=(BotVendorMgr const&) = delete;
+
+    struct Spawn
+    {
+        ObjectGuid::LowType Guid = 0;
+        uint32 Entry = 0;
+        uint32 Map = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 Faction = 0;
+        bool Repair = false;
+    };
+
+    /// Build the index from the world DB; logs `Bot vendor index: ...`.
+    void Load();
+
+    /// Nearest same-map spawn the bot is not hostile to (repair-capable only when
+    /// `wantRepair`), or null. `distance` receives the 2D distance.
+    Spawn const* FindNearest(Player const* bot, bool wantRepair, float* distance = nullptr) const;
+
+    /// One quest-tick step. @return true while the visit owns the bot's movement.
+    bool Update(Player* bot);
+
+private:
+    BotVendorMgr() = default;
+
+    struct BotState
+    {
+        uint32 NextCheckMs = 0;
+        bool Walking = false;
+        ObjectGuid Vendor;
+        ObjectGuid::LowType VendorSpawn = 0;
+        uint32 StartMs = 0;
+    };
+    struct Visit
+    {
+        uint32 AtMs = 0;
+        uint32 LeftSurplus = 0;     // sellable items the visit left behind
+        uint64 LeftRepairCost = 0;  // repair cost the visit left behind
+    };
+
+    void DoVisit(Player* bot, Creature* vendor, BotState& st);
+
+    std::unordered_map<uint32, std::vector<Spawn>> _byMap;
+    std::unordered_map<ObjectGuid, BotState> _state;
+    std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;
+};
+
+#define sBotVendorMgr BotVendorMgr::instance()
+
+#endif

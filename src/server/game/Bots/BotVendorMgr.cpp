@@ -1,0 +1,288 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+
+#include "BotVendorMgr.h"
+#include "BotLootMgr.h"
+#include "Config.h"
+#include "Creature.h"
+#include "CreatureData.h"
+#include "DB2Stores.h"
+#include "DatabaseEnv.h"
+#include "GameTime.h"
+#include "Item.h"
+#include "ItemTemplate.h"
+#include "Log.h"
+#include "MotionMaster.h"
+#include "ObjectAccessor.h"
+#include "Player.h"
+#include "SharedDefines.h"
+#include <cmath>
+
+namespace
+{
+constexpr uint32 CHECK_INTERVAL_MS = 10000;
+constexpr uint32 WALK_TIMEOUT_MS = 60000;
+constexpr uint32 REVISIT_MS = 10 * 60 * 1000;
+constexpr float INTERACT_DIST = 4.5f;
+
+// Lowest durability percent among the worn items (101 when nothing is damaged).
+uint32 MinDurabilityPct(Player* bot, uint64& repairCost)
+{
+    uint32 minPct = 101;
+    repairCost = 0;
+    for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+    {
+        Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+        if (!item)
+            continue;
+        uint32 const maxDur = *item->m_itemData->MaxDurability;
+        if (!maxDur)
+            continue;
+        uint64 const cost = item->CalculateDurabilityRepairCost(1.0f);
+        if (!cost)
+            continue;
+        repairCost += cost;
+        minPct = std::min(minPct, uint32(uint64(*item->m_itemData->Durability) * 100 / maxDur));
+    }
+    return minPct;
+}
+}
+
+BotVendorMgr* BotVendorMgr::instance()
+{
+    static BotVendorMgr instance;
+    return &instance;
+}
+
+void BotVendorMgr::Load()
+{
+    _byMap.clear();
+    uint32 total = 0, repair = 0;
+
+    QueryResult result = WorldDatabase.Query(
+        "SELECT c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, ct.faction, COALESCE(c.npcflag, ct.npcflag) "
+        "FROM creature c JOIN creature_template ct ON ct.entry = c.id "
+        "WHERE (COALESCE(c.npcflag, ct.npcflag) & 4224) != 0");
+    if (result)
+    {
+        do
+        {
+            Field* f = result->Fetch();
+            Spawn s;
+            s.Guid = f[0].GetUInt64();
+            s.Entry = f[1].GetUInt32();
+            s.Map = f[2].GetUInt32();
+            s.X = f[3].GetFloat();
+            s.Y = f[4].GetFloat();
+            s.Z = f[5].GetFloat();
+            s.Faction = f[6].GetUInt32();
+            s.Repair = (f[7].GetUInt64() & UNIT_NPC_FLAG_REPAIR) != 0;
+            _byMap[s.Map].push_back(s);
+            ++total;
+            if (s.Repair)
+                ++repair;
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("bots", "Bot vendor index: {} vendors ({} repair) on {} maps", total, repair, _byMap.size());
+}
+
+BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wantRepair, float* distance) const
+{
+    auto it = _byMap.find(bot->GetMapId());
+    if (it == _byMap.end())
+        return nullptr;
+
+    Spawn const* best = nullptr;
+    float bestDist = 0.0f;
+    for (Spawn const& s : it->second)
+    {
+        if (wantRepair && !s.Repair)
+            continue;
+        float const dx = s.X - bot->GetPositionX();
+        float const dy = s.Y - bot->GetPositionY();
+        float const d = std::sqrt(dx * dx + dy * dy);
+        if (best && d >= bestDist)
+            continue;
+        FactionTemplateEntry const* ft = sFactionTemplateStore.LookupEntry(s.Faction);
+        if (!ft || WorldObject::GetFactionReactionTo(ft, bot) < REP_NEUTRAL)
+            continue;
+        best = &s;
+        bestDist = d;
+    }
+    if (best && distance)
+        *distance = bestDist;
+    return best;
+}
+
+bool BotVendorMgr::Update(Player* bot)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+    if (!sConfigMgr->GetBoolDefault("Bot.Vendor.Enabled", true))
+        return false;
+
+    uint32 const now = getMSTime();
+    BotState& st = _state[bot->GetGUID()];
+
+    if (st.Walking)
+    {
+        Creature* vendor = ObjectAccessor::GetCreature(*bot, st.Vendor);
+        if (!vendor || !vendor->IsAlive() || bot->IsInCombat() || now - st.StartMs > WALK_TIMEOUT_MS)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' vendor visit to spawn {} abandoned ({})", bot->GetName(), st.VendorSpawn,
+                !vendor ? "vendor not found" : bot->IsInCombat() ? "combat" : "timeout");
+            _visits[bot->GetGUID()][st.VendorSpawn].AtMs = now;
+            st.Walking = false;
+            return false;
+        }
+        if (bot->IsWithinDistInMap(vendor, INTERACT_DIST))
+        {
+            st.Walking = false;
+            bot->StopMoving();
+            DoVisit(bot, vendor, st);
+            return true;
+        }
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+            bot->GetMotionMaster()->MovePoint(0, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
+        return true;
+    }
+
+    if (now < st.NextCheckMs)
+        return false;
+    st.NextCheckMs = now + CHECK_INTERVAL_MS;
+
+    if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+        return false;
+
+    float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
+    uint32 const repairBelow = sConfigMgr->GetIntDefault("Bot.Vendor.RepairBelowPct", 90);
+    uint32 const sellMin = std::max<uint32>(1, sConfigMgr->GetIntDefault("Bot.Vendor.SellMinItems", 1));
+
+    uint64 repairCost = 0;
+    bool const repairWork = MinDurabilityPct(bot, repairCost) < repairBelow;
+
+    // Cheap geometry first: skip the item scan when no vendor is near at all.
+    float dist = 0.0f;
+    Spawn const* any = sBotVendorMgr->FindNearest(bot, false, &dist);
+    if (!any || dist > range)
+        return false;
+
+    std::vector<Item*> surplus;
+    BotLootMgr::CollectSurplus(bot, surplus);
+    bool const sellWork = surplus.size() >= sellMin;
+    if (!repairWork && !sellWork)
+        return false;
+
+    Spawn const* hit = nullptr;
+    if (repairWork)
+    {
+        float rd = 0.0f;
+        Spawn const* r = FindNearest(bot, true, &rd);
+        if (r && rd <= range)
+            hit = r;
+    }
+    if (!hit && sellWork)
+        hit = any;
+    if (!hit)
+        return false;
+
+    // Oscillation guard: the same vendor is not revisited within 10 minutes unless
+    // there is new work (more sellable items, or more repair cost) than it left.
+    auto& visits = _visits[bot->GetGUID()];
+    if (auto vit = visits.find(hit->Guid); vit != visits.end() && now - vit->second.AtMs < REVISIT_MS)
+    {
+        bool const newSell = sellWork && surplus.size() > vit->second.LeftSurplus;
+        bool const newRepair = repairWork && hit->Repair && repairCost > vit->second.LeftRepairCost;
+        if (!newSell && !newRepair)
+            return false;
+    }
+
+    Creature* vendor = bot->FindNearestCreature(hit->Entry, range + 30.0f);
+    if (!vendor)
+    {
+        visits[hit->Guid].AtMs = now;
+        return false;
+    }
+
+    st.Walking = true;
+    st.Vendor = vendor->GetGUID();
+    st.VendorSpawn = hit->Guid;
+    st.StartMs = now;
+    TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd): repair work {}, {} sellable item(s)",
+        bot->GetName(), hit->Entry, vendor->GetName(), dist, repairWork, surplus.size());
+    bot->GetMotionMaster()->MovePoint(0, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
+    return true;
+}
+
+void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
+{
+    uint64 repaired = 0;
+    uint64 leftCost = 0;
+    if (vendor->HasNpcFlag(UNIT_NPC_FLAG_REPAIR))
+    {
+        uint64 cost = 0;
+        MinDurabilityPct(bot, cost);
+        if (cost)
+        {
+            uint64 const before = bot->GetMoney();
+            bot->DurabilityRepairAll(true, bot->GetReputationPriceDiscount(vendor), false);
+            repaired = before - bot->GetMoney();
+            MinDurabilityPct(bot, leftCost);
+            if (leftCost)
+                TC_LOG_INFO("bots", "Bot '{}' vendor {} '{}': could not afford repair ({}c left to repair, {}c in purse)",
+                    bot->GetName(), vendor->GetEntry(), vendor->GetName(), leftCost, bot->GetMoney());
+        }
+    }
+
+    uint32 sold = 0;
+    uint64 earned = 0;
+    uint32 left = 0;
+    if (vendor->HasNpcFlag(UNIT_NPC_FLAG_VENDOR) && !(vendor->GetCreatureTemplate()->flags_extra & CREATURE_FLAG_EXTRA_NO_SELL_VENDOR))
+    {
+        std::vector<Item*> surplus;
+        BotLootMgr::CollectSurplus(bot, surplus);
+        for (Item* item : surplus)
+        {
+            if (!item || item->GetOwnerGUID() != bot->GetGUID() || item->IsRefundable())
+                continue;
+            uint32 const count = item->GetCount();
+            uint64 const before = bot->GetMoney();
+            if (bot->CanSellItemToVendor(item, count))
+            {
+                ++left;
+                continue;
+            }
+            if (bot->SellItemToVendor(item, count))
+            {
+                ++left;
+                continue;
+            }
+            earned += bot->GetMoney() - before;
+            ++sold;
+        }
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' vendor {} '{}': repaired {}c, sold {} item(s) for {}c",
+        bot->GetName(), vendor->GetEntry(), vendor->GetName(), repaired, sold, earned);
+
+    Visit& v = _visits[bot->GetGUID()][st.VendorSpawn];
+    v.AtMs = getMSTime();
+    v.LeftSurplus = left;
+    v.LeftRepairCost = leftCost;
+}
