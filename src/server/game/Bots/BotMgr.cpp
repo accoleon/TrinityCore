@@ -30,6 +30,7 @@
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
+#include "BotRouter.h"
 #include "BotTravelMgr.h"
 #include "BotWedgeMgr.h"
 #include "AccountMgr.h"
@@ -197,6 +198,7 @@ void BotMgr::Initialize()
     // estimates are computed on demand from the core's own data, so this only
     // logs what the modes are priced from.
     sBotTravelMgr->Load();
+    sBotRouter->Load();
 
     // Resolve the Chromie Time policy (Bot.ChromieTime.Expansion): the timeline every bot
     // without one is put into, so it levels with the world scaled to it.
