@@ -6613,7 +6613,12 @@ void AuraEffect::HandlePlayScene(AuraApplication const* aurApp, uint8 mode, bool
         return;
 
     if (apply)
+    {
+        if (player->GetSession()->IsBotSession())
+            TC_LOG_INFO("bots", "Bot '{}' PLAY_SCENE aura of spell {} applies scene {} (in world {})",
+                player->GetName(), GetId(), GetMiscValue(), player->IsInWorld());
         player->GetSceneMgr().PlayScene(GetMiscValue());
+    }
     else
     {
         if (aurApp->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
