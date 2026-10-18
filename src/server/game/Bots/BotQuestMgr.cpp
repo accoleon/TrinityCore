@@ -2230,6 +2230,21 @@ namespace
                 if (quest->RewardChoiceItemId[i] == sentChoiceItemId)
                     valid = true;
 
+            // a quest-package item the core would accept (the handler's second gate)
+            if (!valid && quest->GetQuestPackageID())
+            {
+                auto const* items = sDB2Manager.GetQuestPackageItems(quest->GetQuestPackageID());
+                if (items)
+                    for (QuestPackageItemEntry const* qpi : *items)
+                        if (uint32(qpi->ItemID) == sentChoiceItemId && bot->CanSelectQuestPackageItem(qpi))
+                            valid = true;
+                if (!valid)
+                    if (auto const* fb = sDB2Manager.GetQuestPackageItemsFallback(quest->GetQuestPackageID()))
+                        for (QuestPackageItemEntry const* qpi : *fb)
+                            if (uint32(qpi->ItemID) == sentChoiceItemId)
+                                valid = true;
+            }
+
             if (!valid)
                 return "the chosen reward " + std::to_string(sentChoiceItemId)
                     + " is not one of the quest's reward choices";
@@ -2341,7 +2356,12 @@ namespace
 
         bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
         if (bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED)
+        {
+            // Only loot ticks ran the equip pass, so a reward upgrade sat in the bags until some later
+            // drop (item 511 staging: Furybot kept the picked 55948 unequipped).
+            sBotGearMgr->TryEquipUpgrades(bot);
             return true;
+        }
 
         // A reward the core will not hand out because the bags are full is the
         // framework's to fix: a human vendors the junk and asks again. The loot path
@@ -2371,7 +2391,11 @@ namespace
             }
         }
 
-        return bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED;
+        if (bot->GetQuestStatus(questId) != QUEST_STATUS_REWARDED)
+            return false;
+
+        sBotGearMgr->TryEquipUpgrades(bot);
+        return true;
     }
 
     // ---- item 464: in-memory reverse indexes over the loaded loot stores ----------
@@ -4289,7 +4313,6 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
         // step's walk order was issued for the *world* map, and its spline
         // survives the teleport as a point generator the bot would keep walking.
         bot->StopMoving();
-        bot->GetMotionMaster()->Clear();
         bot->GetMotionMaster()->MoveIdle();
     }
 
@@ -8154,25 +8177,42 @@ bool BotQuestMgr::SimTurnIn(Player* bot, uint32 questId, std::string& outcome)
 
     Creature* npc = nullptr;
     for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
-        if (Creature* c = bot->FindNearestCreature(e.second, 5.0f))
+        if (Creature* c = bot->FindNearestCreature(e.second, 60.0f))
             if (!npc || bot->GetDistance(c) < bot->GetDistance(npc))
                 npc = c;
     GameObject* go = nullptr;
     for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
-        if (GameObject* g = bot->FindNearestGameObject(e.second, 5.0f))
+        if (GameObject* g = bot->FindNearestGameObject(e.second, 60.0f))
             if (!go || bot->GetDistance(g) < bot->GetDistance(go))
                 go = g;
 
     if (!npc && !go)
     {
-        outcome = "no quest ender in range; enders:";
+        outcome = "no quest ender within 60 yd (bot at " + std::to_string(bot->GetPositionX()) + "," + std::to_string(bot->GetPositionY()) + " map " + std::to_string(bot->GetMapId()) + "); enders:";
         for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+        {
             outcome += " creature " + std::to_string(e.second);
+            if (Creature* far = bot->FindNearestCreature(e.second, 500.0f))
+                outcome += " (nearest " + std::to_string(bot->GetDistance(far)) + " yd)";
+        }
         for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
             outcome += " gameobject " + std::to_string(e.second);
         return false;
     }
 
+    // Staging: a walking bot leaves the ender's 5 yd before this command arrives, so a ender within 60 yd
+    // pulls the bot to it (plain Relocate, the core's interaction check reads the stored position).
+    WorldObject* enderObj = npc ? static_cast<WorldObject*>(npc) : static_cast<WorldObject*>(go);
+    if (bot->GetDistance(enderObj) > 4.0f)
+    {
+        Position const near = enderObj->GetNearPosition(2.0f, enderObj->GetAbsoluteAngle(bot));
+        bot->Relocate(near.GetPositionX(), near.GetPositionY(), enderObj->GetPositionZ());
+    }
+    if (bot->IsInFlight())
+    {
+        // A bot parked mid-taxi (a teleport does not end the flight) cannot interact: land it (staging only).
+        bot->FinishTaxiFlight();
+    }
     ObjectGuid const source = npc ? npc->GetGUID() : go->GetGUID();
     uint32 sent = 0;
     if (SendQuestReward(bot, source, questId, &sent))
