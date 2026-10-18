@@ -118,6 +118,8 @@ BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wan
         float const dx = s.X - bot->GetPositionX();
         float const dy = s.Y - bot->GetPositionY();
         float const d = std::sqrt(dx * dx + dy * dy);
+        if (std::fabs(s.Z - bot->GetPositionZ()) > 30.0f)
+            continue;
         if (best && d >= bestDist)
             continue;
         FactionTemplateEntry const* ft = sFactionTemplateStore.LookupEntry(s.Faction);
@@ -139,16 +141,25 @@ bool BotVendorMgr::Update(Player* bot)
         return false;
 
     uint32 const now = getMSTime();
-    BotState& st = _state[bot->GetGUID()];
+    BotState* stp;
+    {
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        stp = &_state[bot->GetGUID()]; // node-based map: the reference outlives rehashes, and only this bot's tick uses it
+    }
+    BotState& st = *stp;
 
     if (st.Walking)
     {
+        bool const busy = bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle();
         Creature* vendor = ObjectAccessor::GetCreature(*bot, st.Vendor);
-        if (!vendor || !vendor->IsAlive() || bot->IsInCombat() || now - st.StartMs > WALK_TIMEOUT_MS)
+        if (!vendor || !vendor->IsAlive() || busy || bot->IsInCombat() || now - st.StartMs > WALK_TIMEOUT_MS)
         {
             TC_LOG_INFO("bots", "Bot '{}' vendor visit to spawn {} abandoned ({})", bot->GetName(), st.VendorSpawn,
-                !vendor ? "vendor not found" : bot->IsInCombat() ? "combat" : "timeout");
-            _visits[bot->GetGUID()][st.VendorSpawn].AtMs = now;
+                !vendor ? "vendor not found" : busy ? "travel" : bot->IsInCombat() ? "combat" : "timeout");
+            {
+                std::lock_guard<std::mutex> lock(_stateMutex);
+                _visits[bot->GetGUID()][st.VendorSpawn].AtMs = now;
+            }
             st.Walking = false;
             return false;
         }
@@ -168,7 +179,8 @@ bool BotVendorMgr::Update(Player* bot)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
 
-    if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported())
+    if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
+        || bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle())
         return false;
 
     float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
@@ -205,19 +217,23 @@ bool BotVendorMgr::Update(Player* bot)
 
     // Oscillation guard: the same vendor is not revisited within 10 minutes unless
     // there is new work (more sellable items, or more repair cost) than it left.
-    auto& visits = _visits[bot->GetGUID()];
-    if (auto vit = visits.find(hit->Guid); vit != visits.end() && now - vit->second.AtMs < REVISIT_MS)
     {
-        bool const newSell = sellWork && surplus.size() > vit->second.LeftSurplus;
-        bool const newRepair = repairWork && hit->Repair && repairCost > vit->second.LeftRepairCost;
-        if (!newSell && !newRepair)
-            return false;
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        auto& visits = _visits[bot->GetGUID()];
+        if (auto vit = visits.find(hit->Guid); vit != visits.end() && now - vit->second.AtMs < REVISIT_MS)
+        {
+            bool const newSell = sellWork && surplus.size() > vit->second.LeftSurplus;
+            bool const newRepair = repairWork && hit->Repair && repairCost > vit->second.LeftRepairCost;
+            if (!newSell && !newRepair)
+                return false;
+        }
     }
 
     Creature* vendor = bot->FindNearestCreature(hit->Entry, range + 30.0f);
     if (!vendor)
     {
-        visits[hit->Guid].AtMs = now;
+        std::lock_guard<std::mutex> lock(_stateMutex);
+        _visits[bot->GetGUID()][hit->Guid].AtMs = now;
         return false;
     }
 
@@ -298,6 +314,7 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
     TC_LOG_INFO("bots", "Bot '{}' vendor {} '{}': repaired {}c, sold {} item(s) for {}c",
         bot->GetName(), vendor->GetEntry(), vendor->GetName(), repaired, sold, earned);
 
+    std::lock_guard<std::mutex> lock(_stateMutex);
     Visit& v = _visits[bot->GetGUID()][st.VendorSpawn];
     v.AtMs = getMSTime();
     v.LeftSurplus = left;

@@ -37,3 +37,13 @@ Conf diff for live (orchestrator): replace the `Bot.AutoRepair.Enabled` comment 
 ## Left (P2/P3, not started)
 Buying, stock caps, broke-bot priority, critical trips, AutoSell/Bags default off, cross-map/quest-hub fallback.
 Not exercised: the post-DoTurnIn visit (hook is generic per tick), the 10-min revisit guard under load (code only).
+
+## Run 2 (fix)
+- Fix: `BotVendorMgr::_stateMutex` (std::mutex) guards `_state` lookup and every `_visits` access; never held across `DurabilityRepairAll`/`SellItemToVendor`/`CollectSurplus` (DoVisit re-locks only for the Visit row write). `_byMap` stays unlocked (built in Load()). `Update` idle check and the `st.Walking` branch (abandon reason `travel`) now test `IsInFlight() || !m_taxi.empty() || GetTransport() || GetVehicle()`. `FindNearest` skips spawns with |dz| > 30.
+- Build: `./dev-loop.sh --stack slice-vendor571` built; the first deploy hit a stopped db container (stack was down), so `stack.sh up` + `dev-loop --force` redeployed. `grep -c "std::mutex _stateMutex" BotVendorMgr.h` -> 1; `grep -c "IsInFlight()" BotVendorMgr.cpp` -> 2.
+- Regression (Trailbot, restaged with stage.sql line 1 durability x0.2 + stage2.sql junk/money 3,000,000; logout -> DB -> login -> teleport creature 40967 -> goal questing). The `bots` logger writes to **Bots.log**, not Server.log:
+  `Bot 'Trailbot' detours to vendor 40967 'Afran' (0 yd): repair work true, 1 sellable item(s)`
+  `Bot 'Trailbot' vendor 40967 'Afran': repaired 584446c, sold 1 item(s) for 530c`
+  Money 3000000 -> 2416084 (= -584446 + 530). Durability sum 124 -> full (65,65,115,...). Junk item row gone.
+- Soak: first attempt capped by slice `Bot.AutoLogin.Max = 2` (bots were logged out). Slice conf set Min=Max=14, restart (--sql). 14 bots online on maps 1/571/0/2444/1220 (MapUpdate.Threads = 4 in slice worldserver.conf). After 590 s: worldserver Up, 14 online, `ASSERTION FAILED` count 0, no Crash line, detours in the soak window 0 (fresh bots had no repair/sell work), `abandoned (travel)` 0. The soak therefore proves no crash under concurrent Update calls, not any visit under load.
+- Left: a soak with bots carrying work (damaged gear + junk) would exercise the lock with visits.
