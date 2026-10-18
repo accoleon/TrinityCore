@@ -25,3 +25,9 @@ state-other3 INFO WTH reply req=41 player=Andra ok=1 json={"action":"powertrace"
 state-other4 INFO WTH reply req=42 player=Andra ok=1 json={"action":"target","arg":"Botwarrior","exists":true,"isSelf":false,"name":"Botwarrior","secure":true}
 state-other4 INFO WTH reply req=43 player=Andra ok=1 json={"action":"powerarm","hp":5,"mana":250000,"maxMana":250000,"secure":true}
 state-other4 INFO WTH reply req=44 player=Andra ok=1 json={"action":"powertrace","max":250000,"maxMana":250000,"min":250000,"n":2,"samples":[{"ev":"arm","hp":5,"mana":250000,"t":0},{"ev":"read","hp":5,"mana":250000,"t":4967}],"secure":true}
+state-friend INFO WTH reply req=46 player=Andra ok=1 json={"action":"target","arg":"Stormwind City Guard","exists":false,"isSelf":false,"secure":true}
+state-friend INFO WTH reply req=47 player=Andra ok=1 json={"action":"powerarm","hp":0,"mana":0,"maxMana":250000,"secure":true}
+state-friend INFO WTH reply req=48 player=Andra ok=1 json={"action":"powertrace","max":0,"maxMana":250000,"min":0,"n":2,"samples":[{"ev":"arm","hp":0,"mana":0,"t":0},{"ev":"read","hp":0,"mana":0,"t":4965}],"secure":true}
+state-friend2 INFO WTH reply req=50 player=Andra ok=1 json={"action":"target","arg":"Stormwind City Guard","exists":false,"isSelf":false,"secure":true}
+state-friend2 INFO WTH reply req=51 player=Andra ok=1 json={"action":"powerarm","hp":0,"mana":0,"maxMana":250000,"secure":true}
+state-friend2 INFO WTH reply req=52 player=Andra ok=1 json={"action":"powertrace","max":0,"maxMana":250000,"min":0,"n":2,"samples":[{"ev":"arm","hp":0,"mana":0,"t":0},{"ev":"read","hp":0,"mana":0,"t":5000}],"secure":true}

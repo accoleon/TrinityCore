@@ -28,7 +28,10 @@ All heals at full health: expected base x (1 + 3 x 0) = base; observed 29388-303
 naked base). The missing-health bonus was not re-measured: `CalculateHealing` is byte-identical to run 2 (2.53x at 50%,
 3.65x at 10%). State 6 not reached: `.wth do Andra target Botwarrior` answers `exists:true`, `UnitCanAssist` true, but
 pressing `=` never cast WoG (Holy Power stayed 5, no spellhit) - the questing bot walks out of range between
-`.appear` and the key; run 2 already showed the other-target cast costing 250000 -> 200000, and the new gate only fires
+`.appear` and the key, and at its questing spot (Sunsail Anchorage) Andra (`.gm off`) was killed by mobs
+(`UnitIsDeadOrGhost` true, trace mana 0); a typed `.revive` from the dead state did not bring her back within the
+budget (`state-friend-npc.test`: spawn Stormwind City Guard 68 and cast on it - not completed). Next run: stage
+state 6 at the dummy with `.cheat god` first and a spawned friendly NPC (`.npc add 68`), not the walking bot. Run 2 already showed the other-target cast costing 250000 -> 200000, and the new gate only fires
 when the caster is the resolved target, so a cast on another unit keeps the full cost (code path unchanged).
 
 Old-build trace (state 1, every sample in the same client frame t=865 ms): `m 200000, 200000, 250000, 250000, 200000,
