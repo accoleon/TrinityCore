@@ -2291,7 +2291,11 @@ namespace
         if (!bot->CanRewardQuest(quest, false))
             return "CanRewardQuest=false (the core's own reward gate: the quest is not complete for it, a "
                 "day/week/month/seasonal cooldown is active, a level/skill/reputation requirement is no longer "
-                "met, or an objective item is no longer in the bags)";
+                "met, or an objective item is no longer in the bags) [status " + std::to_string(uint32(bot->GetQuestStatus(quest->GetQuestId())))
+                + ", day " + std::to_string(bot->SatisfyQuestDay(quest, false)) + ", week " + std::to_string(bot->SatisfyQuestWeek(quest, false))
+                + ", month " + std::to_string(bot->SatisfyQuestMonth(quest, false)) + ", seasonal " + std::to_string(bot->SatisfyQuestSeasonal(quest, false))
+                + ", level " + std::to_string(bot->SatisfyQuestLevel(quest, false)) + ", skill " + std::to_string(bot->SatisfyQuestSkill(quest, false))
+                + ", rep " + std::to_string(bot->SatisfyQuestReputation(quest, false)) + ", rewarded " + std::to_string(bot->GetQuestRewardStatus(quest->GetQuestId())) + "]";
 
         if (!bot->CanRewardQuest(quest, LootItemType::Item, sentChoiceItemId, false))
         {
