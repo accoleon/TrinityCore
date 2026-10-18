@@ -21,6 +21,7 @@
 
 #include "Define.h"
 #include "ObjectGuid.h"
+#include <mutex>
 #include <unordered_map>
 #include <vector>
 
@@ -85,7 +86,9 @@ private:
 
     void DoVisit(Player* bot, Creature* vendor, BotState& st);
 
+    // _byMap is built once in Load() at startup and only read afterwards: no lock.
     std::unordered_map<uint32, std::vector<Spawn>> _byMap;
+    std::mutex _stateMutex; // guards _state and _visits (map-update threads)
     std::unordered_map<ObjectGuid, BotState> _state;
     std::unordered_map<ObjectGuid, std::unordered_map<ObjectGuid::LowType, Visit>> _visits;
 };
