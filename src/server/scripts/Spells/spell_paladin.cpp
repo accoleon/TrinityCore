@@ -91,6 +91,8 @@ enum PaladinSpells
     SPELL_PALADIN_HAMMER_OF_JUSTICE              = 853,
     SPELL_PALADIN_HAMMER_OF_THE_RIGHTEOUS_AOE    = 88263,
     SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT     = 1246643,
+    SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS      = 433674,
+    SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE        = 433732,
     SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET      = 427441,
     SPELL_PALADIN_WAKE_OF_ASHES                  = 255937,
     SPELL_PALADIN_HAND_OF_SACRIFICE              = 6940,
@@ -1618,11 +1620,41 @@ class spell_pal_light_s_beacon : public AuraScript
     }
 };
 
+// Light's Deliverance (425518): at max stacks of 433674, trade them for one free Hammer of Light - 433732 (free cost, consumed by
+// 427453 through its spell_proc row) plus the spec's "ready" aura that lets Hammer of Light be cast. Shared by the periodic
+// consumer on 425518 and by the 427453 AfterCast.
+static bool IsProtectionPaladin(Unit const* unit)
+{
+    Player const* player = unit->ToPlayer();
+    return player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinProtection;
+}
+
+static bool TryGrantFreeHammerOfLight(Unit* caster)
+{
+    Aura const* stacks = caster->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS);
+    if (!stacks || stacks->GetStackAmount() < stacks->CalcMaxStackAmount() || caster->HasAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE))
+        return false;
+
+    caster->RemoveAurasDueToSpell(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS);
+    CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
+    caster->CastSpell(caster, SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE, args);
+    caster->CastSpell(caster, IsProtectionPaladin(caster) ? SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT : SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET, args);
+    TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518: {} traded {} stacks for a free Hammer of Light", caster->GetName(), 60);
+    return true;
+}
+
 // 427453 - Hammer of Light
-// No behaviour change: the client hides target health and the combat log from addon code in combat, so the hit is
-// logged at DEBUG on `spells.paladin` (off unless Logger.spells.paladin is configured) to prove the damage server-side.
+// The hit is logged at DEBUG on `spells.paladin` (off unless Logger.spells.paladin is configured) to prove the damage
+// server-side (the client hides target health and the combat log from addon code in combat). AfterCast: Light's
+// Deliverance at max stacks activates another Hammer of Light for free.
 class spell_pal_hammer_of_light : public SpellScript
 {
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS, SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE,
+            SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT, SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET });
+    }
+
     void LogHit()
     {
         if (Unit* target = GetHitUnit())
@@ -1630,9 +1662,53 @@ class spell_pal_hammer_of_light : public SpellScript
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
     }
 
+    void GrantFree()
+    {
+        TryGrantFreeHammerOfLight(GetCaster());
+    }
+
     void Register() override
     {
         AfterHit += SpellHitFn(spell_pal_hammer_of_light::LogHit);
+        AfterCast += SpellCastFn(spell_pal_hammer_of_light::GrantFree);
+    }
+};
+
+// 425518 - Light's Deliverance
+// eff1 is a 1 s periodic dummy: while Wake of Ashes (Ret) / Divine Toll (Prot) and Hammer of Light are unavailable, 60 stacks
+// of 433674 are consumed for a free Hammer of Light.
+class spell_pal_lights_deliverance : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS, SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE,
+            SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT, SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET, SPELL_PALADIN_WAKE_OF_ASHES, SPELL_PALADIN_DIVINE_TOLL });
+    }
+
+    void HandlePeriodic(AuraEffect const* /*aurEff*/)
+    {
+        Unit* target = GetTarget();
+        if (target->HasAura(SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT) || target->HasAura(SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET))
+            return;
+
+        // the opener is "unavailable" on a plain cooldown or, for a charge spell (Wake of Ashes), with no charge banked
+        SpellInfo const* opener = sSpellMgr->GetSpellInfo(IsProtectionPaladin(target) ? SPELL_PALADIN_DIVINE_TOLL : SPELL_PALADIN_WAKE_OF_ASHES, DIFFICULTY_NONE);
+        if (!opener)
+            return;
+        SpellHistory const* history = target->GetSpellHistory();
+        bool const unavailable = history->HasCooldown(opener) || (opener->ChargeCategoryId && !history->HasCharge(opener->ChargeCategoryId));
+        if (Aura const* stacks = target->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS))
+            TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518 tick: {} stacks {}/{} opener {} unavailable {}", target->GetName(),
+                stacks->GetStackAmount(), stacks->CalcMaxStackAmount(), opener->Id, unavailable);
+        if (!unavailable)
+            return;
+
+        TryGrantFreeHammerOfLight(target);
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_lights_deliverance::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
 
@@ -2148,6 +2224,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_light_s_beacon);
     RegisterSpellScript(spell_pal_hammer_of_light);
     RegisterSpellScript(spell_pal_lights_guidance);
+    RegisterSpellScript(spell_pal_lights_deliverance);
     RegisterSpellScript(spell_pal_light_hammer_init_summon);
     RegisterSpellScript(spell_pal_light_hammer_periodic);
     RegisterSpellScript(spell_pal_righteous_protector);
