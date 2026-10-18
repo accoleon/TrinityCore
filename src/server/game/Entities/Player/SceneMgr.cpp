@@ -38,8 +38,6 @@ SceneMgr::~SceneMgr() = default;
 uint32 SceneMgr::PlayScene(uint32 sceneId, Position const* position /*= nullptr*/)
 {
     SceneTemplate const* sceneTemplate = sObjectMgr->GetSceneTemplate(sceneId);
-    if (!sceneTemplate && GetPlayer()->GetSession()->IsBotSession())
-        TC_LOG_INFO("bots", "SceneMgr: bot '{}' scene {} has no scene_template row - not played", GetPlayer()->GetName(), sceneId);
     return PlaySceneByTemplate(sceneTemplate, position);
 }
 
@@ -50,12 +48,7 @@ uint32 SceneMgr::PlaySceneByTemplate(SceneTemplate const* sceneTemplate, Positio
 
     SceneScriptPackageEntry const* entry = sSceneScriptPackageStore.LookupEntry(sceneTemplate->ScenePackageId);
     if (!entry)
-    {
-        if (GetPlayer()->GetSession()->IsBotSession())
-            TC_LOG_INFO("bots", "SceneMgr: bot '{}' scene {} has no SceneScriptPackage {} - not played",
-                GetPlayer()->GetName(), sceneTemplate->SceneId, sceneTemplate->ScenePackageId);
         return 0;
-    }
 
     // By default, take player position
     if (!position)

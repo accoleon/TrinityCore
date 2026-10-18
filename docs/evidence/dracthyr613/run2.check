@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_18_04_world_dracthyr_stasis_quest_start.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=366636 AND ScriptName='spell_dracthyr_stasis_quest_start'" == 1
+log Bots.log "zone intro gave quest 64864 after [0-9]{1,4} ms" >= 2
+log "ASSERT" == 0

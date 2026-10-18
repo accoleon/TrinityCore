@@ -96,9 +96,10 @@ class spell_dracthyr_login : public SpellScript
         GetHitDest()->Relocate(room.PlayerPosition);
 
         SpellCastResult const roomCast = GetCaster()->CastSpell(GetHitUnit(), room.MovieSpellId, true);
-        if (Player* player = GetHitUnit()->ToPlayer())
-            if (player->GetSession()->IsBotSession())
-                TC_LOG_INFO("bots", "Bot '{}' dracthyr login: room spell {} cast result {}", player->GetName(), room.MovieSpellId, uint32(roomCast));
+        if (roomCast != SPELL_CAST_OK)
+            if (Player* player = GetHitUnit()->ToPlayer())
+                if (player->GetSession()->IsBotSession())
+                    TC_LOG_INFO("bots", "Bot '{}' dracthyr login: room spell {} failed: cast result {}", player->GetName(), room.MovieSpellId, uint32(roomCast));
 
         // relocate questgiver to new random room
         if (GetSpellInfo()->Id == SPELL_AWAKEN_DRACTYHR_QUEST_ABANDON)
