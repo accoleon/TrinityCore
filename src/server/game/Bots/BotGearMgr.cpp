@@ -407,8 +407,22 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
     // an upgrade cannot silently fail to equip).
     std::array<uint8, 2> legal = { NULL_SLOT, NULL_SLOT };
     for (size_t i = 0; i < candidates.size(); ++i)
-        if (candidates[i] != NULL_SLOT && bot->FindEquipSlot(item, candidates[i], true) == candidates[i])
-            legal[i] = candidates[i];
+    {
+        if (candidates[i] == NULL_SLOT || bot->FindEquipSlot(item, candidates[i], true) != candidates[i])
+            continue;
+
+        // FindEquipSlot does not model a two-hander already wielded
+        // (EQUIP_ERR_2HANDED_EQUIPPED) or the swap needing bag room; CanEquipItem
+        // does. A bag item the core would refuse for this slot is never an upgrade
+        // for it (item 511: Finder's Battleaxe offered for the off hand behind a 2H).
+        if (!item->IsEquipped())
+        {
+            uint16 dest = 0;
+            if (bot->CanEquipItem(candidates[i], dest, item, true) != EQUIP_ERR_OK)
+                continue;
+        }
+        legal[i] = candidates[i];
+    }
 
     if (legal[0] == NULL_SLOT && legal[1] == NULL_SLOT)
         return NO_SLOT;
@@ -767,7 +781,9 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
             if (ItemChildEquipmentEntry const* child = sDB2Manager.GetItemChildEquipment(mh->GetEntry()))
                 if (child->ChildItemID == int32(oh->GetEntry()))
                     return true;
-        return mh->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
+        // With Titan's Grip the core lets a (two-hand) weapon share the hands with a two-hander
+        // (Player::IsTwoHandUsed is false then); CanEquipItem below has the last word.
+        return mh->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON && !bot->CanTitanGrip();
     };
 
     bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
@@ -806,8 +822,8 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         InventoryResult const result = bot->CanEquipItem(candidate.Slot, dest, candidate.Item, true);
         if (result != EQUIP_ERR_OK)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' cannot equip item {} ({}): result {}",
-                bot->GetName(), candidate.Item->GetEntry(), verdict.TypeKey, uint32(result));
+            TC_LOG_INFO("bots", "Bot '{}' cannot equip item {} in slot {} ({}): result {}",
+                bot->GetName(), candidate.Item->GetEntry(), uint32(candidate.Slot), verdict.TypeKey, uint32(result));
             continue;
         }
 
