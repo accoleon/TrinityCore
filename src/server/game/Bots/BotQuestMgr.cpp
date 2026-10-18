@@ -2151,6 +2151,24 @@ namespace
                 && storeFailed(quest->RewardChoiceItemId[i], quest->RewardChoiceItemCount[i]))
                 return failure;
 
+        // A package pick is not one of the quest's choice rows: the stack size is the package row's.
+        if (choiceItemId && quest->GetQuestPackageID())
+        {
+            bool isChoiceRow = false;
+            for (uint32 i = 0; i < quest->GetRewChoiceItemsCount(); ++i)
+                if (quest->RewardChoiceItemId[i] == choiceItemId)
+                    isChoiceRow = true;
+
+            if (!isChoiceRow)
+                for (auto const* rows : { sDB2Manager.GetQuestPackageItems(quest->GetQuestPackageID()),
+                        sDB2Manager.GetQuestPackageItemsFallback(quest->GetQuestPackageID()) })
+                    if (rows)
+                        for (QuestPackageItemEntry const* row : *rows)
+                            if (uint32(row->ItemID) == choiceItemId
+                                && storeFailed(choiceItemId, uint32(std::max<int32>(row->ItemQuantity, 1))))
+                                return failure;
+        }
+
         for (uint32 i = 0; i < quest->GetRewItemsCount(); ++i)
             if (quest->RewardItemId[i] && storeFailed(quest->RewardItemId[i], quest->RewardItemCount[i]))
                 return failure;
@@ -2303,14 +2321,18 @@ namespace
             // for the most money (see `PickBestQuestReward`). The reason is logged
             // with the pick so a taken reward says *why* it was taken.
             BotRewardPick const pick = sBotGearMgr->PickBestQuestReward(bot, questId);
-            if (pick.Index >= 0 && quest->RewardChoiceItemId[pick.Index])
+            if (pick.ItemId)
             {
-                packet.Choice.LootItemType = quest->RewardChoiceItemType[pick.Index];
-                packet.Choice.Item.ItemID = int32(quest->RewardChoiceItemId[pick.Index]);
-                choiceItemId = quest->RewardChoiceItemId[pick.Index];
-                TC_LOG_INFO("bots", "Bot '{}' picks reward {} of {} for quest {}: item {} ({})",
-                    bot->GetName(), pick.Index, quest->GetRewChoiceItemsCount(), questId,
-                    quest->RewardChoiceItemId[pick.Index], pick.Reason);
+                packet.Choice.LootItemType = pick.ItemType;
+                packet.Choice.Item.ItemID = int32(pick.ItemId);
+                choiceItemId = pick.ItemId;
+                if (pick.PackageId)
+                    TC_LOG_INFO("bots", "Bot '{}' picks reward package {} for quest {}: item {} ({})",
+                        bot->GetName(), pick.PackageId, questId, pick.ItemId, pick.Reason);
+                else
+                    TC_LOG_INFO("bots", "Bot '{}' picks reward {} of {} for quest {}: item {} ({})",
+                        bot->GetName(), pick.Index, quest->GetRewChoiceItemsCount(), questId,
+                        pick.ItemId, pick.Reason);
             }
         }
 
