@@ -1783,7 +1783,11 @@ void WorldSession::HandlePlayerLogin(LoginQueryHolder const& holder)
 
         PlayerInfo const* info = sObjectMgr->GetPlayerInfo(pCurrChar->GetRace(), pCurrChar->GetClass());
         for (uint32 spellId : info->castSpells[AsUnderlyingType(pCurrChar->GetCreateMode())])
-            pCurrChar->CastSpell(pCurrChar, spellId, true);
+        {
+            SpellCastResult const castResult = pCurrChar->CastSpell(pCurrChar, spellId, true);
+            if (IsBotSession())
+                TC_LOG_INFO("bots", "Bot '{}' first login: create spell {} cast result {} (in world {})", pCurrChar->GetName(), spellId, uint32(castResult), pCurrChar->IsInWorld());
+        }
 
         // start with every map explored
         if (sWorld->getBoolConfig(CONFIG_START_ALL_EXPLORED))
