@@ -31,6 +31,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include <algorithm>
 #include <cmath>
 
 namespace
@@ -242,6 +243,22 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
         {
             uint64 const before = bot->GetMoney();
             bot->DurabilityRepairAll(true, bot->GetReputationPriceDiscount(vendor), false);
+            // DurabilityRepairAll is all-or-nothing when the purse cannot cover the whole
+            // bill: a bot that cannot pay everything repairs what it can, cheapest first.
+            MinDurabilityPct(bot, leftCost);
+            if (leftCost)
+            {
+                std::vector<std::pair<uint64, Item*>> damaged;
+                float const discount = bot->GetReputationPriceDiscount(vendor);
+                for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+                    if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                        if (uint64 const c = item->CalculateDurabilityRepairCost(discount))
+                            damaged.emplace_back(c, item);
+                std::sort(damaged.begin(), damaged.end(), [](auto const& a, auto const& b) { return a.first < b.first; });
+                for (auto const& [c, item] : damaged)
+                    if (bot->HasEnoughMoney(c))
+                        bot->DurabilityRepair(item->GetPos(), true, discount);
+            }
             repaired = before - bot->GetMoney();
             MinDurabilityPct(bot, leftCost);
             if (leftCost)
