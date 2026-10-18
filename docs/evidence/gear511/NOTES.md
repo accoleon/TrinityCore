@@ -35,3 +35,37 @@ Not done: second (upgrade) quest, bags-full counterfactual, choice-quest pick li
 ## Next
 Read `Player::_LoadQuestStatus` + the login-time quest sweep and `ResumeRoute` to learn why 1258 is NONE, OR add nothing to
 tooling and instead stage with a bot whose own route reaches a package turn-in naturally (levelbot-type, `bots goal` leveling).
+
+---
+# Run 2 (follow-up): `.bots sim turnin` staging
+
+## Delivered
+- `.bots sim turnin <bot> <questId>` (BotCommands.cpp HandleBotsSimTurnInCommand, in botsSimCommandTable) -> `BotQuestMgr::SimTurnIn`
+  (BotQuestMgr.cpp, before ResolveStepQuest): AddQuestAndCheckCompletion if NONE, CompleteQuest, nearest ender (creature/GO) within
+  60 yd (pulls the bot to it with Relocate - a walking bot leaves 5 yd before the command lands; lands a taxi flight with
+  FinishTaxiFlight), then the real `SendQuestReward` (incl. sell-and-retry). No ender -> names the ender entries + nearest distance.
+- Bugs staging exposed (fixed): (1) `DescribeRewardRejection` rejected every package pick as "not one of the quest's reward choices"
+  (diagnostic only; the handler itself accepts it) - now replays the handler's package gates. (2) A quest reward never triggered the
+  equip pass (only loot ticks did): `SendQuestReward` now calls `TryEquipUpgrades` after a rewarded quest.
+- Gotchas: cross-map `.bots teleport` is async ("bot is not in the world" -> retry turnin after ~5 s); bots on a taxi flight refuse
+  interaction (hence the FinishTaxiFlight).
+
+## Proven (Bots.log, current + rotated: pick-lines-all.txt)
+- Furybot quest 1456 -> `picks reward package 962 for quest 1456: item 55948 (upgrade)`, `rewarded (choice item 55948)`, item in bags (DB row 855505).
+- Furybot quest 1467 -> `picks reward package 965 ... item 6793 (sells for 11 copper)`, rewarded.
+- Levelbot quest 1258 -> `picks reward package 946 ... item 57843 (sells for 21 copper)`, rewarded, item in inventory (bag 0 slot 36);
+  Levelbot quest 1467 -> item 6793 rewarded, in bag 43788 slot 0.
+- Acceptance grep on the current Bots.log -> 2 (grep-count.txt), 4+ across rotated logs.
+- `.bots gear all` after: Furybot 24.4 -> 26.4 (L43 -> L44, natural), Levelbot 29.3 -> 32.0, band footers in gear-all-after.txt
+  (those moves are mostly natural levelling; the reward items themselves were not equipped, see below).
+- `wow-sql-migration check`: verdict ok (no SQL).
+
+## NOT proven
+- Reward upgrade EQUIPPED: Furybot's 55948 (Finder's Battleaxe, TH_AXE) is evaluated "slot 16 (equipped 0.00), UPGRADE" but never
+  equips (offhand slot, a two-hander: presumably CanEquipItem refuses without Titan's Grip). Likely an item-512-style gap in
+  `TryEquipUpgrades` (evaluator says upgrade, core refuses, silently logged at DEBUG only). Needs an upgrade for a slot the bot can fill.
+- Trailbot 1258: Trailbot was permanently on a taxi flight when tried (before the FinishTaxiFlight fix); not retried.
+- bags-full counterfactual (`sold N surplus item(s)`): Levelbot's backpack had 16/16 but it owns an extra bag, so the reward fit. Needs
+  the bot's extra bags filled (DB insert into item_instance/character_inventory after a logout, 10 s sleep) - not done.
+- choice quest (`picks reward i of n`): not reached.
+- Faction note: many package quests refuse by reaction (ender hostile to the bot's faction); pick ones with the ender `reaction >= 4`.
