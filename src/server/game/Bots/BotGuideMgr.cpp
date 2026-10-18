@@ -1020,6 +1020,18 @@ BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind ki
     return SelectRouteInternal(bot, kind, /*allowLethal=*/true, refusals, exclude);
 }
 
+void BotGuideMgr::NoteTravelRefused(ObjectGuid guid, uint32 mapId)
+{
+    std::lock_guard<std::mutex> lock(_refusedMapsMutex);
+    _refusedMaps[guid].insert(mapId);
+}
+
+void BotGuideMgr::ClearRefusedMaps(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_refusedMapsMutex);
+    _refusedMaps.erase(guid);
+}
+
 BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind kind, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude)
 {
     if (!bot)
@@ -1030,6 +1042,13 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     uint16 const level = bot->GetLevel();
     uint32 const mapId = bot->GetMapId();
     uint8 const faction = FactionOf(bot);
+
+    std::set<uint32> refusedMaps;
+    {
+        std::lock_guard<std::mutex> lock(_refusedMapsMutex);
+        if (auto const itr = _refusedMaps.find(bot->GetGUID()); itr != _refusedMaps.end())
+            refusedMaps = itr->second;
+    }
 
     // Prefer a candidate whose content is on the map the bot is standing on. A
     // guide from another continent is a trip (the route travel: portal/boat/taxi),
@@ -1124,7 +1143,8 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // The last resort below: band-appropriate, but only where the bot can
             // get to - a guide on a map no travel mode (portal, boat, hearthstone)
             // reaches would be executed against the bot's own map (item 497).
-            if (!fallback && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
+            if (!fallback && !refusedMaps.count(candidateMap)
+                && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
                     || sBotTravelMgr->CanTravelTo(bot, candidateMap) || sBotTravelMgr->CanHearthTo(bot, candidateMap)))
                 fallback = &candidate;
             bool const wanted = (pass == 0) ? candidateMap == mapId
