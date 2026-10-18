@@ -1724,14 +1724,14 @@ class spell_pal_lights_deliverance : public AuraScript
     void HandleAfterProc(ProcEventInfo& eventInfo)
     {
         Unit* target = GetTarget();
-        if (Aura const* stacks = target->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS))
-            TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 433674 stacks: {} {}/{} from spell {}", target->GetName(),
-                stacks->GetStackAmount(), stacks->CalcMaxStackAmount(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
+        Aura const* stacks = target->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS);
+        TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 433674 stack gain: {} stacks {}/{} from spell {}", target->GetName(),
+            stacks ? stacks->GetStackAmount() : 0, stacks ? stacks->CalcMaxStackAmount() : 60, eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
     }
 
     void Register() override
     {
-        AfterProc += AuraProcFn(spell_pal_lights_deliverance::HandleAfterProc);
+        OnProc += AuraProcFn(spell_pal_lights_deliverance::HandleAfterProc);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_lights_deliverance::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
