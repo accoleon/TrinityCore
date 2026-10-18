@@ -4442,6 +4442,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
         {
             BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key);
+            auto const refusedKey = [&](BotGuideRoute const* r)
+            {
+                return r && std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), r->Key) != state.RefusedRoutes.end();
+            };
+            if (refusedKey(next))
+                next = nullptr;   // item 614: the chain must not walk back into a guide travel refused
 
             // Cross-map: the chain may name a guide on another continent (Swamp of
             // Sorrows -> Winterspring, Blasted Lands -> Hellfire Peninsula). A
@@ -4451,7 +4457,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // on-map successor used, as before.
             if (BotGuideRoute const* offMap = sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot)))
             {
-                if (offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
+                if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
                     && sBotTravelMgr->CanTravelTo(bot, offMap->MapId))
                     next = offMap;
             }
@@ -4876,6 +4882,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     if (itr != _states.end())
         WriteRouteExit(guid, itr->second, "logout", "");
     _states.erase(guid);
+    sBotGuideMgr->ClearRefusedMaps(guid);
     ForgetProgress(guid);
 }
 
@@ -6896,6 +6903,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         // reselection that lands on the same key parks instead of looping.
         if (std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), state.Route->Key) == state.RefusedRoutes.end())
             state.RefusedRoutes.push_back(state.Route->Key);
+        sBotGuideMgr->NoteTravelRefused(bot->GetGUID(), tgtMap);   // item 614: the whole map, not just this guide
 
         BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot, &state.RefusedRoutes);
         if (onMap && onMap->Key == state.Route->Key)

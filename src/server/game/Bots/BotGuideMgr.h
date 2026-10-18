@@ -21,6 +21,7 @@
 #include "Define.h"
 #include <deque>
 #include <map>
+#include <set>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -412,6 +413,14 @@ public:
     /// one kind per rung; an empty rung is skipped with a log line.
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
+    /// Item 614: a trip to `mapId` failed for this bot (the planner/estimate said a mode
+    /// exists, execution proved none completes it - e.g. a portal edge whose object is not
+    /// spawned). `SelectRoute` stops offering that map's guides to the bot as off-map
+    /// fallbacks until `ClearRefusedMaps` (logout), so one refusal costs one reselect, not
+    /// one per guide on that continent.
+    void NoteTravelRefused(ObjectGuid guid, uint32 mapId);
+    void ClearRefusedMaps(ObjectGuid guid);
+
     /// The level the guide's content starts at, from the index built at Load
     /// (the `ContentTuning` band of each of its steps' quests / kill targets).
     /// 0 = the guide has no resolvable content level, or is not imported.
@@ -653,6 +662,8 @@ private:
     /// loc_source names a place). Reachability at selection is judged by this, not by the majority
     /// map (a Dark Iron / Mechagnome starter guide starts on 2081 / 2268 and finishes in Stormwind).
     std::map<std::string, uint32> _guideStartMaps;
+    std::mutex _refusedMapsMutex;
+    std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
     /// same one-shot pass as `_guideMaps`, so selection can honour the content's
