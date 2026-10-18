@@ -1629,7 +1629,7 @@ static bool IsProtectionPaladin(Unit const* unit)
     return player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinProtection;
 }
 
-static bool TryGrantFreeHammerOfLight(Unit* caster)
+static bool TryGrantFreeHammerOfLight(Unit* caster, char const* path)
 {
     Aura const* stacks = caster->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS);
     if (!stacks || stacks->GetStackAmount() < stacks->CalcMaxStackAmount() || caster->HasAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE))
@@ -1640,7 +1640,7 @@ static bool TryGrantFreeHammerOfLight(Unit* caster)
     CastSpellExtraArgs args(TRIGGERED_FULL_MASK);
     caster->CastSpell(caster, SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE, args);
     caster->CastSpell(caster, IsProtectionPaladin(caster) ? SPELL_PALADIN_HAMMER_OF_LIGHT_READY_PROT : SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET, args);
-    TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518: {} traded {} stacks for a free Hammer of Light", caster->GetName(), traded);
+    TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 425518: {} traded {} stacks for a free Hammer of Light path {}", caster->GetName(), traded, path);
     return true;
 }
 
@@ -1663,13 +1663,27 @@ class spell_pal_hammer_of_light : public SpellScript
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
     }
 
+    void ReadBefore()
+    {
+        Unit* caster = GetCaster();
+        _hpBefore = caster->GetPower(POWER_HOLY_POWER);
+        _free = caster->HasAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE);
+    }
+
     void GrantFree()
     {
-        TryGrantFreeHammerOfLight(GetCaster());
+        Unit* caster = GetCaster();
+        TC_LOG_DEBUG("spells.paladin", "Hammer of Light 427453 cast: caster {} holypower {}->{} free433732 {}",
+            caster->GetName(), _hpBefore, caster->GetPower(POWER_HOLY_POWER), _free);
+        TryGrantFreeHammerOfLight(caster, "aftercast");
     }
+
+    int32 _hpBefore = 0;
+    bool _free = false;
 
     void Register() override
     {
+        BeforeCast += SpellCastFn(spell_pal_hammer_of_light::ReadBefore);
         AfterHit += SpellHitFn(spell_pal_hammer_of_light::LogHit);
         AfterCast += SpellCastFn(spell_pal_hammer_of_light::GrantFree);
     }
@@ -1704,11 +1718,20 @@ class spell_pal_lights_deliverance : public AuraScript
         if (!unavailable)
             return;
 
-        TryGrantFreeHammerOfLight(target);
+        TryGrantFreeHammerOfLight(target, "tick");
+    }
+
+    void HandleAfterProc(ProcEventInfo& eventInfo)
+    {
+        Unit* target = GetTarget();
+        if (Aura const* stacks = target->GetAura(SPELL_PALADIN_LIGHTS_DELIVERANCE_STACKS))
+            TC_LOG_DEBUG("spells.paladin", "Light's Deliverance 433674 stacks: {} {}/{} from spell {}", target->GetName(),
+                stacks->GetStackAmount(), stacks->CalcMaxStackAmount(), eventInfo.GetSpellInfo() ? eventInfo.GetSpellInfo()->Id : 0);
     }
 
     void Register() override
     {
+        AfterProc += AuraProcFn(spell_pal_lights_deliverance::HandleAfterProc);
         OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_lights_deliverance::HandlePeriodic, EFFECT_1, SPELL_AURA_PERIODIC_DUMMY);
     }
 };
