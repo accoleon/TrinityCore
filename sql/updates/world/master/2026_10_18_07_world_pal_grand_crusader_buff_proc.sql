@@ -5,4 +5,4 @@ INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (85416, 'spel
 
 DELETE FROM `spell_proc` WHERE `SpellId` = 85416;
 INSERT INTO `spell_proc` (`SpellId`, `SchoolMask`, `SpellFamilyName`, `SpellFamilyMask0`, `SpellFamilyMask1`, `SpellFamilyMask2`, `SpellFamilyMask3`, `ProcFlags`, `ProcFlags2`, `SpellTypeMask`, `SpellPhaseMask`, `HitMask`, `AttributesMask`, `DisableEffectsMask`, `ProcsPerMinute`, `Chance`, `Cooldown`, `Charges`) VALUES
-(85416, 0, 10, 0x4000, 0, 0, 0, 0x10000, 0, 0x7, 0x1, 0, 0, 0, 0, 0, 0, 0);
+(85416, 0, 10, 0x4000, 0, 0, 0, 0x10000, 0, 0x7, 0x1, 0, 0x8, 0, 0, 0, 0, 0);
