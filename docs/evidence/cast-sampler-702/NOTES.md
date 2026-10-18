@@ -28,3 +28,12 @@ No client step, no sampler run was done.
   `C_NamePlate.GetNamePlates()` is empty at (-8468.5,1155.5).
 - Cause lead: dummy creature guid 650994 (entry 108420) has `PhaseId=6666`; `phase_area` maps 6666 to AreaId 4411 ("Pre-Broken Shore Stormwind Harbor"), no conditions rows. Andra reports GetSubZoneText "Stormwind Harbor" but the client does not see the dummy, so the character is probably not in phase 6666 (area id at that spot is not 4411, or the spawn is not loaded). Not yet checked: `.gps`-style area id of Andra; a dummy in phase 0 near the spot (6 entry-108420 rows are within 30 yd).
 - No GM phase/aura/DB shortcut tried (out of the brief's method).
+
+## Run 6 (2026-10-18) - acceptance PASSED
+- Slice binary rebuilt (`dev-loop --force`, stack was running bd0cd21b4659 vs tree b912e59ad5); `addon install --secure`, launch --mods Interface.
+- `.go xyz -8739.7 331.1 100.2` made Andra FALL through the world (z -227 .. -5328, died, 2 "You died"); `.go creature 850239` stood her ON the dummy (z 99.88). Recovery by GM setup only: console `tele name Andra Stormwind` + `revive Andra`, then `.go xyz -8737.35 327.5 100.0 0 4.71` (4 yd, facing dummy) was stable.
+- On slot 3 Andra's (Holy) Crusader Strike 35395 is overridden to Holy Shock 20473: the sampler said "a talent override casts another id - pass that id"; all runs below use 20473. First attempt at 7 yd-0 yd gave FAIL result=157 (UNIT_NOT_INFRONT) while standing on the dummy.
+- Results: 1 cast rc=0; 5 casts gap 11 rc=0 landed 5 ok; gap 0 x3: rc=1 `miss: cast 2/3 ... no spells.cast line` landed 1 ok:false; run-test three.test rc=0 landed 3.
+- Cooldown eval returns `"<secret>"` (C_Spell.GetSpellCooldown), so gap 11 s was used.
+- Bot filter: non-Andra GO lines = 0; Andra GO 20473 = 11 (1 early + 1 + 5 + 1 + 3 + ... =11), 35395 = 0.
+- excerpt.log = all spells.cast lines of the run.
