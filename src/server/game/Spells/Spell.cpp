@@ -2712,6 +2712,21 @@ int64 Spell::GetUnitTargetCountForEffect(SpellEffIndex effect) const
     });
 }
 
+void Spell::ReducePowerCost(Powers power, int32 pct)
+{
+    for (SpellPowerCost& cost : m_powerCost)
+        if (cost.Power == power && cost.Amount > 0)
+            cost.Amount -= CalculatePct(cost.Amount, std::min(pct, 100));
+}
+
+bool Spell::IsUnitTargetOf(ObjectGuid const& guid, SpellEffIndex effect) const
+{
+    return std::ranges::any_of(m_UniqueTargetInfo, [&](TargetInfo const& targetInfo)
+    {
+        return targetInfo.TargetGUID == guid && targetInfo.EffectMask & (1 << effect);
+    });
+}
+
 int64 Spell::GetGameObjectTargetCountForEffect(SpellEffIndex effect) const
 {
     return std::ranges::count_if(m_UniqueGOTargetInfo, [effect](GOTargetInfo const& targetInfo)

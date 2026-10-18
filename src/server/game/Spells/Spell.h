@@ -706,6 +706,9 @@ class TC_GAME_API Spell
         SpellInfo const* GetSpellInfo() const { return m_spellInfo; }
         Difficulty GetCastDifficulty() const;
         std::vector<SpellPowerCost> const& GetPowerCost() const { return m_powerCost; }
+        // Reduce the not yet taken cost of one power type by pct (100 = free); call before TakePower (OnCast).
+        void ReducePowerCost(Powers power, int32 pct);
+        bool IsUnitTargetOf(ObjectGuid const& guid, SpellEffIndex effect) const;
         bool HasPowerTypeCost(Powers power) const;
         Optional<int32> GetPowerTypeCostAmount(Powers power) const;
 
