@@ -2306,6 +2306,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         float GetMeleeCritFromAgility() const;
         void GetDodgeFromAgility(float &diminishing, float &nondiminishing) const;
         float GetSpellCritFromIntellect() const;
+        void LogAvoidance(char const* stat, float nonDiminishing, float diminishing, float result) const;
         float GetRatingMultiplier(CombatRating cr) const;
         float GetRatingBonusValue(CombatRating cr) const;
         float ApplyRatingDiminishing(CombatRating cr, float bonusValue) const;

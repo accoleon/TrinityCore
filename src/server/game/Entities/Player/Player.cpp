@@ -5107,59 +5107,6 @@ float Player::GetMeleeCritFromAgility() const
     return crit * 100.0f;
 }
 
-void Player::GetDodgeFromAgility(float &/*diminishing*/, float &/*nondiminishing*/) const
-{
-    //// Table for base dodge values
-    //const float dodge_base[MAX_CLASSES] =
-    //{
-    //     0.037580f, // Warrior
-    //     0.036520f, // Paladin
-    //    -0.054500f, // Hunter
-    //    -0.005900f, // Rogue
-    //     0.031830f, // Priest
-    //     0.036640f, // DK
-    //     0.016750f, // Shaman
-    //     0.034575f, // Mage
-    //     0.020350f, // Warlock
-    //     0.0f,      // ??
-    //     0.049510f  // Druid
-    //};
-    //// Crit/agility to dodge/agility coefficient multipliers; 3.2.0 increased required agility by 15%
-    //const float crit_to_dodge[MAX_CLASSES] =
-    //{
-    //     0.85f/1.15f,    // Warrior
-    //     1.00f/1.15f,    // Paladin
-    //     1.11f/1.15f,    // Hunter
-    //     2.00f/1.15f,    // Rogue
-    //     1.00f/1.15f,    // Priest
-    //     0.85f/1.15f,    // DK
-    //     1.60f/1.15f,    // Shaman
-    //     1.00f/1.15f,    // Mage
-    //     0.97f/1.15f,    // Warlock (?)
-    //     0.0f,           // ??
-    //     2.00f/1.15f     // Druid
-    //};
-
-    //uint8 level = GetLevel();
-    //uint32 pclass = GetClass();
-
-    //if (level > 123)
-    //    level = 123;
-
-    //// Dodge per agility is proportional to crit per agility, which is available from DBC files
-    //PlayerExpectedStatEntry const* playerExpectedStat = DB2Manager::GetPlayerExpectedStat(Classes(pclass), level);
-    //if (playerExpectedStat == nullptr || pclass > MAX_CLASSES)
-    //    return;
-
-    ///// @todo research if talents/effects that increase total agility by x% should increase non-diminishing part
-    //float base_agility = GetCreateStat(STAT_AGILITY) * GetPctModifierValue(UnitMods(UNIT_MOD_STAT_START + STAT_AGILITY), BASE_PCT);
-    //float bonus_agility = GetStat(STAT_AGILITY) - base_agility;
-
-    //// calculate diminishing (green in char screen) and non-diminishing (white) contribution
-    //diminishing = 100.0f * bonus_agility * playerExpectedStat->CritPerAgility * crit_to_dodge[pclass-1];
-    //nondiminishing = 100.0f * (dodge_base[pclass-1] + base_agility * playerExpectedStat->CritPerAgility * crit_to_dodge[pclass-1]);
-}
-
 float Player::GetSpellCritFromIntellect() const
 {
     uint8 level = GetLevel();
