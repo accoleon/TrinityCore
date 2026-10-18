@@ -67,6 +67,8 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_STEED_DARK_IRON_DWARF   = 276112,
     SPELL_PALADIN_DIVINE_STEED_BLOODELF          = 221886,
     SPELL_PALADIN_DIVINE_TOLL                    = 375576,
+    SPELL_PALADIN_DIVINE_RESONANCE_PULSE         = 386731,
+    SPELL_PALADIN_JUDGMENT_RET                   = 20271,
     SPELL_PALADIN_DIVINE_STEED_TAUREN            = 221885,
     SPELL_PALADIN_DIVINE_STEED_ZANDALARI_TROLL   = 294133,
     SPELL_PALADIN_DIVINE_STEED_LF_DRAENEI        = 363608,
@@ -2188,9 +2190,147 @@ class spell_pal_zeal : public AuraScript
     }
 };
 
+// 375576 - Divine Toll / 386731 - Divine Resonance pulse: both are all-DUMMY spells; cast the paladin's spec spell
+// (Protection Avenger's Shield, Retribution Judgment, Holy Shock for Holy) for free, with no cooldown or charge used.
+class spell_pal_divine_toll : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_JUDGMENT_RET, SPELL_PALADIN_HOLY_SHOCK });
+    }
+
+    bool Load() override
+    {
+        return GetCaster()->IsPlayer();
+    }
+
+    static uint32 GetSpecSpell(Player const* caster)
+    {
+        switch (caster->GetPrimarySpecialization())
+        {
+            case ChrSpecialization::PaladinProtection: return SPELL_PALADIN_AVENGERS_SHIELD;
+            case ChrSpecialization::PaladinHoly:       return SPELL_PALADIN_HOLY_SHOCK;
+            default:                                   return SPELL_PALADIN_JUDGMENT_RET;
+        }
+    }
+
+    void CollectTarget(SpellEffIndex effIndex)
+    {
+        Unit* caster = GetCaster();
+        Unit* target = GetHitUnit();
+        if (!target)
+            return;
+
+        bool const pulse = GetSpellInfo()->Id == SPELL_PALADIN_DIVINE_RESONANCE_PULSE;
+        // Divine Toll: eff1 ally, eff2 enemy. Pulse: eff0 enemy, eff1 explicit target, eff2 ally.
+        bool const allyEffect = pulse ? effIndex == EFFECT_2 : effIndex == EFFECT_1;
+        if (allyEffect)
+        {
+            if (caster->IsFriendlyTo(target) && std::ranges::find(_allies, target) == _allies.end())
+                _allies.push_back(target);
+        }
+        else if (caster->IsValidAttackTarget(target) && std::ranges::find(_enemies, target) == _enemies.end())
+            _enemies.push_back(target);
+    }
+
+    void CastAt(Player* caster, uint32 spellId, Unit* target)
+    {
+        caster->CastSpell(target, spellId, CastSpellExtraArgs(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_IGNORE_LOS)));
+        TC_LOG_DEBUG("bots", "divine-toll-cast caster={} src={} spell={} target={}",
+            caster->GetName(), GetSpellInfo()->Id, spellId, target->GetGUID().ToString());
+    }
+
+    void DispatchToll(Player* caster)
+    {
+        uint32 const spellId = GetSpecSpell(caster);
+        bool const holy = caster->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly;
+        int32 cap = GetEffectInfo(EFFECT_0).CalcValue(caster);
+        if (cap <= 0)
+            cap = 5;
+
+        std::vector<Unit*> targets = _enemies;
+        if (holy)
+            for (Unit* ally : _allies)
+                if (ally->IsFullHealth() == false)
+                    targets.push_back(ally);
+
+        if (targets.size() > uint32(cap))
+            targets.resize(cap);
+
+        uint32 const powerBefore = caster->GetPower(POWER_HOLY_POWER);
+        int32 const holyPower = IsProtectionPaladin(caster) ? GetEffectInfo(EFFECT_4).CalcValue(caster) : 0;
+        for (Unit* target : targets)
+        {
+            CastAt(caster, spellId, target);
+            if (holyPower > 0)
+                caster->ModifyPower(POWER_HOLY_POWER, holyPower);
+        }
+        if (holyPower > 0)
+            TC_LOG_DEBUG("bots", "divine-toll-power caster={} targets={} holypower={}->{}",
+                caster->GetName(), targets.size(), powerBefore, caster->GetPower(POWER_HOLY_POWER));
+    }
+
+    void DispatchPulse(Player* caster)
+    {
+        uint32 const spellId = GetSpecSpell(caster);
+        Unit* target = nullptr;
+        if (spellId == SPELL_PALADIN_HOLY_SHOCK)
+        {
+            Unit* expl = GetExplTargetUnit();
+            if (expl && caster->IsValidAttackTarget(expl))
+                target = expl;
+            else if (!_enemies.empty())
+                target = _enemies.front();
+            else
+            {
+                for (Unit* ally : _allies)
+                    if (!ally->IsFullHealth() && (!target || ally->GetHealthPct() < target->GetHealthPct()))
+                        target = ally;
+            }
+        }
+        else
+        {
+            Unit* victim = caster->GetVictim();
+            if (victim && std::ranges::find(_enemies, victim) != _enemies.end())
+                target = victim;
+            else
+            {
+                for (Unit* enemy : _enemies)
+                    if (!target || caster->GetDistance(enemy) < caster->GetDistance(target))
+                        target = enemy;
+            }
+        }
+
+        if (target)
+            CastAt(caster, spellId, target);
+    }
+
+    void HandleAfterCast()
+    {
+        Player* caster = GetCaster()->ToPlayer();
+        if (GetSpellInfo()->Id == SPELL_PALADIN_DIVINE_RESONANCE_PULSE)
+            DispatchPulse(caster);
+        else
+            DispatchToll(caster);
+    }
+
+    void Register() override
+    {
+        OnEffectHitTarget += SpellEffectFn(spell_pal_divine_toll::CollectTarget, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_divine_toll::CollectTarget, EFFECT_1, SPELL_EFFECT_DUMMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_divine_toll::CollectTarget, EFFECT_2, SPELL_EFFECT_DUMMY);
+        AfterCast += SpellCastFn(spell_pal_divine_toll::HandleAfterCast);
+    }
+
+private:
+    std::vector<Unit*> _enemies;
+    std::vector<Unit*> _allies;
+};
+
 void AddSC_paladin_spell_scripts()
 {
     RegisterSpellScript(spell_pal_a_just_reward);
+    RegisterSpellScript(spell_pal_divine_toll);
     RegisterSpellScript(spell_pal_ardent_defender);
     RegisterSpellScript(spell_pal_art_of_war);
     RegisterAreaTriggerAI(areatrigger_pal_ashen_hallow);
