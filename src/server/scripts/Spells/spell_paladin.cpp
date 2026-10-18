@@ -747,25 +747,26 @@ class spell_pal_word_of_glory : public SpellScript
         AddPct(pctMod, bonus->GetAmount() * missingFraction);
     }
 
-    void RefundMana() const
+    // Rank 2 (Protection) makes a self-cast free of mana. OnCast runs after target selection and before
+    // TakePower/SendSpellGo, so the mana is never taken (no refund: the client showed the take and the
+    // refund out of order, a 1-2 s dip).
+    void RemoveSelfCastManaCost() const
     {
         Unit* caster = GetCaster();
-        if (GetExplTargetUnit() != caster)
+        if (!GetSpell()->IsUnitTargetOf(caster->GetGUID(), EFFECT_0))
             return;
 
-        AuraEffect const* refund = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_1);
-        if (!refund)
+        AuraEffect const* free = caster->GetAuraEffect(SPELL_PALADIN_WORD_OF_GLORY_RANK_2, EFFECT_1);
+        if (!free)
             return;
 
-        for (SpellPowerCost const& cost : GetSpell()->GetPowerCost())
-            if (cost.Power == POWER_MANA && cost.Amount > 0)
-                caster->ModifyPower(POWER_MANA, CalculatePct(cost.Amount, refund->GetAmount()));
+        GetSpell()->ReducePowerCost(POWER_MANA, free->GetAmount());
     }
 
     void Register() override
     {
         CalcHealing += SpellCalcHealingFn(spell_pal_word_of_glory::CalculateHealing);
-        AfterCast += SpellCastFn(spell_pal_word_of_glory::RefundMana);
+        OnCast += SpellCastFn(spell_pal_word_of_glory::RemoveSelfCastManaCost);
     }
 };
 
