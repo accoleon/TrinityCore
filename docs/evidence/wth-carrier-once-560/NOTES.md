@@ -20,3 +20,25 @@ Slice wthonce560, char Andra, client 12.1.5.70448 (toc number the client reports
 - Try `C_Timer_After(0, ...)`/sending with `me()` target vs `"WHISPER", UnitName("player")` forms, or sending REP from the CHAT_MSG_ADDON event instead of the timer plus `C_Timer` for the state read only.
 - Fix WowTestHarness.toc number (finding 1).
 - The server-side `_issued` erase-on-complete makes the duplicate harmless (dropped with a WARN), but acceptance asked for 0 WARNs.
+
+# Follow-up 2 (item 560): CAUSE FOUND + fix
+
+## Cause (measured)
+The secure carrier (appended to Flags.lua) runs in TWO separate Lua environments. Diagnostic: stamped each load with
+`ENVTOK = tostring({})..debugprofilestop()` and `_G` address in the do reply JSON; a temporary raw `HandleReply` entry log showed two
+packets per `.wth do`, with DIFFERENT tokens:
+  `1 1/1 1{"action":"target",...,"env":"table: 000000005ED3DD60/141760722'`
+  `1 1/1 1{"action":"target",...,"env":"table: 000000005ED5BAD0/141760798'`
+Globals are per Lua state, so the eval counters (WTH_RUNS/HANDLES/SENDS = 1/1/1) only saw the addon-visible copy; the second copy has its own
+frame and also answers WTHS. `.get`/`.eval` replies (RPC.lua, addon env) arrive once. I did not find a Lua-side discriminator
+between the two states (both are identical code, same issecure()), so fix 1 was not attempted; the carrier in addon-wip is unchanged.
+
+## Fix (server-side, fix 2)
+BotWth.cpp: `_completed` map of (guid,id) -> completion time, TTL 30 s, pruned in Prune(); HandleReply drops a repeat of a just-completed id
+silently (TC_LOG_DEBUG). A genuinely unissued id still WARNs once (case 8, req=4242). Temporary raw log removed.
+
+## Result
+- roundtrip.sh (case 3 now quest 48962): 16/16 PASS (roundtrip-output2.txt).
+- 10 extra do requests (req 17..26... see last10-replies2.txt): 10 `WTH reply req=` lines, each `"secure":true`.
+- `WTH dropped reply` since boot: 1, only the deliberate case-8 unissued id 4242 (dropped-lines2.txt); 0 for any real do reply.
+- `.wth get Andra ping` works on the stock 1bd2dbf addon install (no toc sed).
