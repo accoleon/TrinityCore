@@ -195,6 +195,25 @@ namespace
         return true;
     }
 
+    /// `.bots sim turnin <botname> <questId>` - stage a quest turn-in through the real bot path.
+    bool HandleBotsSimTurnInCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string outcome;
+        bool const ok = sBotQuestMgr->SimTurnIn(bot, questId, outcome);
+        handler->PSendSysMessage("Bot '%s' turn-in of quest %u: %s", bot->GetName().c_str(), questId, outcome.c_str());
+        if (!ok)
+            handler->SetSentErrorMessage(true);
+        return ok;
+    }
+
     /// `.bots sim hazat <botname>` - every live area trigger near that bot, with
     /// the detector's own verdict on each and whether `Collect` returned it. The
     /// verdict names the *reason* a trigger was or was not fled, which no log
@@ -495,6 +514,7 @@ public:
         {
             { "hazspell", HandleBotsSimHazSpellCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "hazat", HandleBotsSimHazAtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "turnin", HandleBotsSimTurnInCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
         static ChatCommandTable botsGuideCommandTable =

@@ -8125,6 +8125,66 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+bool BotQuestMgr::SimTurnIn(Player* bot, uint32 questId, std::string& outcome)
+{
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!quest)
+    {
+        outcome = "no quest " + std::to_string(questId);
+        return false;
+    }
+
+    if (bot->GetQuestStatus(questId) == QUEST_STATUS_REWARDED)
+    {
+        outcome = "quest already rewarded";
+        return false;
+    }
+
+    if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+    {
+        if (!bot->CanAddQuest(quest, false))
+        {
+            outcome = "bot cannot take the quest (CanAddQuest refused)";
+            return false;
+        }
+        bot->AddQuestAndCheckCompletion(quest, nullptr);
+    }
+    if (bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE)
+        bot->CompleteQuest(questId);
+
+    Creature* npc = nullptr;
+    for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+        if (Creature* c = bot->FindNearestCreature(e.second, 5.0f))
+            if (!npc || bot->GetDistance(c) < bot->GetDistance(npc))
+                npc = c;
+    GameObject* go = nullptr;
+    for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
+        if (GameObject* g = bot->FindNearestGameObject(e.second, 5.0f))
+            if (!go || bot->GetDistance(g) < bot->GetDistance(go))
+                go = g;
+
+    if (!npc && !go)
+    {
+        outcome = "no quest ender in range; enders:";
+        for (auto const& e : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(questId))
+            outcome += " creature " + std::to_string(e.second);
+        for (auto const& e : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(questId))
+            outcome += " gameobject " + std::to_string(e.second);
+        return false;
+    }
+
+    ObjectGuid const source = npc ? npc->GetGUID() : go->GetGUID();
+    uint32 sent = 0;
+    if (SendQuestReward(bot, source, questId, &sent))
+    {
+        outcome = "rewarded (choice item " + std::to_string(sent) + ")";
+        return true;
+    }
+
+    outcome = "reward refused: " + DescribeRewardRejection(bot, source, questId, sent);
+    return false;
+}
+
 uint32 BotQuestMgr::ResolveStepQuest(State& state, BotGuideStep const& step) const
 {
     if (step.QuestId)
