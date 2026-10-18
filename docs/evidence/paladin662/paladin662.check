@@ -1,0 +1,7 @@
+# item 662 acceptance (this boot: post-restore, Ret). Prot + counterfactual excerpts are in NOTES.md.
+log Bots.log "Andra cast 255937 -> 427453" >= 1
+log "Andra traded [0-9]+ stacks for a free Hammer of Light path tick" >= 1
+log "Hammer of Light 427453 cast: caster Andra holypower 5->5 free433732 true" >= 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=425518" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=433732" == 1
+db auth "SELECT COUNT(*) FROM rbac_permissions WHERE id=1023" == 1
