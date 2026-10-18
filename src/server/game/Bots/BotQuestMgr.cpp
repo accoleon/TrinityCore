@@ -70,6 +70,7 @@
 #include "StringFormat.h"
 #include "Util.h"
 #include "Timer.h"
+#include "TerrainMgr.h"
 #include "Transport.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
@@ -2977,6 +2978,43 @@ namespace
         return info->AIName == "SmartGameObjectAI" || info->ScriptId != 0;
     }
 
+    /// True when \a go is a spellcaster portal whose teleport lands in a zone owned
+    /// by the other faction (AreaTable FactionGroupMask of the destination zone).
+    /// Item 613: the Non-Evoker Dracthyr starter stands "Portal to Stormwind"
+    /// (462394) and "Portal to Orgrimmar" (467029) on one point, both crediting the
+    /// same objective, so nearest-wins picked either; a player only clicks their own.
+    bool IsOppositeFactionPortal(Player* bot, GameObject* go)
+    {
+        GameObjectTemplate const* info = go->GetGOInfo();
+        if (!info || info->type != GAMEOBJECT_TYPE_SPELLCASTER || !info->spellCaster.spell)
+            return false;
+
+        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(info->spellCaster.spell, DIFFICULTY_NONE);
+        if (!spellInfo)
+            return false;
+
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+        {
+            if (!effect.IsEffect(SPELL_EFFECT_TELEPORT_UNITS) && !effect.IsEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
+                continue;
+
+            SpellTargetPosition const* dest = sSpellMgr->GetSpellTargetPosition(spellInfo->Id, effect.EffectIndex);
+            if (!dest)
+                continue;
+
+            uint32 const zoneId = sTerrainMgr.GetZoneId(PhasingHandler::GetEmptyPhaseShift(), dest->GetMapId(), *dest);
+            AreaTableEntry const* zone = sAreaTableStore.LookupEntry(zoneId);
+            if (!zone)
+                continue;
+
+            uint8 const ownMask = bot->GetTeam() == ALLIANCE ? AREATEAM_ALLY : AREATEAM_HORDE;
+            if ((zone->FactionGroupMask & AREATEAM_ANY) && !(zone->FactionGroupMask & ownMask))
+                return true;
+        }
+
+        return false;
+    }
+
     /// The scripted gameobject closest to the point \a x,\a y,\a z - the object an
     /// objective step's own guide point names, which a client's click would target.
     /// The range is measured from that point and not from the bot, so a bot still
@@ -2995,6 +3033,8 @@ namespace
                 continue;
 
             float const distance = go->GetDistance(x, y, z);
+            if (distance <= range && IsOppositeFactionPortal(bot, go))
+                continue;
             if (distance > range)
                 continue;
 
