@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (375576,386731) AND ScriptName='spell_pal_divine_toll'" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_18_01_world_pal_divine_toll.sql'" == 1
+log Bots.log "src=375576 spell=31935" >= 1
+log Bots.log "src=386731 spell=31935" >= 3
+log Bots.log "divine-toll-power caster=Andra targets=[1-5] holypower=0->[1-5]" >= 1
