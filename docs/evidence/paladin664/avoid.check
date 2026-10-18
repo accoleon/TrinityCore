@@ -1,0 +1,4 @@
+db world "SELECT COUNT(*) FROM spell_script_names WHERE (spell_id=85043 AND ScriptName='spell_pal_grand_crusader') OR (spell_id IN (204019,35395) AND ScriptName='spell_pal_grand_crusader_cast')" == 3
+db world "SELECT HitMask FROM spell_proc WHERE SpellId=85043" == 52
+log Server.log "GrandCrusader roll: Andra source avoid" >= 30
+log Server.log "GrandCrusader proc: Andra source avoid" > 0

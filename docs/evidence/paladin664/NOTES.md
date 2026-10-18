@@ -48,3 +48,13 @@ Fixed build, since boot of the restored server:
   Row 7 of acceptance.check (avoid procs > 0) FAILS: NOT proven. Next run: spawn real level-~90 melee mobs (query creature_template_difficulty ContentTuning), 3-minute window.
 Acceptance: `observe paladin664b check docs/evidence/paladin664/acceptance.check --since-boot` -> 8 PASS, 1 FAIL (avoid proc).
 Trap found: after a world restart the slice client is disconnected and `enter-world` fails at the empty password screen; `client.sh close` + `launch` + `enter-world` re-logs.
+
+## Run 3 (avoid path only)
+Stack released + `up`; `./dev-loop.sh --stack paladin664b --force` first (up refused: running db5434eebb vs tree f657dd1e0e); rev ok f657dd1e0e.
+Client `close`+`launch`+`enter-world` -> Andra online, primarySpecialization 66 (Protection, read-only), so no respec.
+GM setup only (`avoid-setup.test`): `.cheat god on`, `.npc add 248684` x3 (creature guids 99275075-77, map 530; ContentTuning 5071 read back
+from creature_template_difficulty). Mob level was NOT read back individually (only the tuning id). The mobs aggroed on their own; no pulling or hammer casts.
+Window ~6 min: avoid roll lines 33, proc lines 7 (7/33 = 21%, within 5-30%).
+`observe check avoid.check --since-boot` -> 4 PASS, 0 FAIL (first run 21 rolls FAIL; re-run after more swings 33).
+85416 after an avoid proc: not read (saveall + character_aura returned no row at that moment; proc may have been consumed/expired). Not proven.
+No code/SQL change. Hammer/HotR paths were proven in run 2.
