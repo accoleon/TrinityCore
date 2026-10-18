@@ -631,12 +631,14 @@ public:
         return WthSend(handler, name, "eval", std::string_view(lua));
     }
 
-    // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget)
+    // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget,
+    // powerarm, powertrace (item 639: mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>)
     static bool HandleWthDoCommand(ChatHandler* handler, std::string_view name, std::string_view action, Tail args)
     {
-        if (action != "target" && action != "cleartarget")
+        if (action != "target" && action != "cleartarget" && action != "powerarm" && action != "powertrace"
+            && action != "spec" && action != "placeaction")
         {
-            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget)");
+            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget | powerarm | powertrace | spec <index> | placeaction <spell> <slot>)");
             handler->SetSentErrorMessage(true);
             return false;
         }
