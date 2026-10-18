@@ -235,6 +235,9 @@ void WorldSession::HandleCastSpellOpcode(WorldPackets::Spells::CastSpell& castRe
         return;
     }
 
+    if (castRequest.Cast.SpellID == 31935) // GCDiag
+        TC_LOG_INFO("server.worldserver", "GCDiag cast-request 31935: {} hasCd {} remMs {} canRequest {}", _player->GetName(), _player->GetSpellHistory()->HasCooldown(31935), std::chrono::duration_cast<Milliseconds>(_player->GetSpellHistory()->GetRemainingCooldown(spellInfo)).count(), _player->CanRequestSpellCast(spellInfo, _player)); // GCDiag
+
     if (castRequest.Cast.MoveUpdate.has_value())
         HandleMovementOpcode(CMSG_MOVE_STOP, *castRequest.Cast.MoveUpdate);
 
