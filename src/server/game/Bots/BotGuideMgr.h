@@ -293,11 +293,26 @@ struct BotGuideRoute
     }
 };
 
+/// Mirrors the `bot_guide_map.kind` ENUM (item 486). `Zone` is a levelling guide;
+/// values are the ENUM's 1-based index (`CAST(kind AS UNSIGNED)`); every other kind is a post-cap guide, only ever handed to a max-level bot.
+enum class BotGuideKind : uint8
+{
+    Zone        = 1,
+    Side        = 2,
+    Daily       = 3,
+    Reputation  = 4,
+    Profession  = 5,
+    PetsMount   = 6,
+    Achievement = 7,
+    Title       = 8
+};
+
 /// A guide that can be *selected* but whose steps are not loaded yet: what a bot
 /// has to match (race/class/faction/level band) and the guide the selection row
 /// names. The steps cost a query and a few hundred bytes each, so loading them for
 /// every candidate (hundreds of guides, 147k steps) at startup is exactly what the
 /// selection table must not force; `BotGuideMgr::LoadRoute` loads the one that wins.
+
 struct BotGuideCandidate
 {
     std::string Source;      // "zygor"
@@ -307,7 +322,7 @@ struct BotGuideCandidate
     uint8 Faction = 0;       // 0 = any, 1 = Alliance, 2 = Horde
     uint16 MinLevel = 0;     // 0 = any
     uint16 MaxLevel = 0;     // 0 = any
-    bool Side = false;       // bot_guide_map.kind = 'side': a daily/blueprint/glyph/... guide, never for a levelling bot
+    BotGuideKind Kind = BotGuideKind::Zone; // bot_guide_map.kind: anything but Zone is never for a levelling bot
 };
 
 /// One guide the *ledger* recorded as killing bots: a `bot_problematic_quests`
@@ -391,6 +406,10 @@ public:
     /// bot that matches no zone guide gets nullptr (logged, and it parks) rather
     /// than a guide it would finish and stand still after. A max-level bot is
     /// unchanged. `ResumeRouteCursor` drops a persisted cursor on such a guide.
+    ///
+    /// Item 486: a max-level bot tries `zone` first, then the post-cap ladder
+    /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
+    /// one kind per rung; an empty rung is skipped with a log line.
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
     /// The level the guide's content starts at, from the index built at Load
@@ -579,11 +598,15 @@ private:
         uint32 SideCount = 0;
     };
 
+    /// The lethal two-pass selection for one candidate kind; \a quiet drops the
+    /// "no guide" logs (a ladder rung that is empty is logged by the ladder).
+    BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet);
+
     /// The selection itself: \a allowLethal = false keeps the ledger's
     /// bot-killers out of the candidate set, which is what `SelectRoute` runs
     /// first; `true` is the retry that keeps a bot from being left routeless when
     /// every candidate it matches is one the ledger already recorded a death in.
-    BotGuideRoute const* SelectRouteInternal(Player* bot, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
+    BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
 
     /// The ledger's `step_kills_bot` record for \a key matching \a race /
     /// \a botClass (a record's `0` matches any), or nullptr when the guide has
