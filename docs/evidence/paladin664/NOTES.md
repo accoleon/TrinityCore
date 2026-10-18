@@ -58,3 +58,58 @@ Window ~6 min: avoid roll lines 33, proc lines 7 (7/33 = 21%, within 5-30%).
 `observe check avoid.check --since-boot` -> 4 PASS, 0 FAIL (first run 21 rolls FAIL; re-run after more swings 33).
 85416 after an avoid proc: not read (saveall + character_aura returned no row at that moment; proc may have been consumed/expired). Not proven.
 No code/SQL change. Hammer/HotR paths were proven in run 2.
+
+## Run 4 (diagnosis only, 2026-10-18, stack paladin664c, bots tip bd0cd21b46 ⊇ e27cc608bc; client build 70448 = 12.1.5)
+Commits: `08f32ec861` + `9e715818ec` GCDiag lines (exp A), `359ececdca` exp B (31935 reset sends plural SMSG_CLEAR_COOLDOWNS) + `diag.check`.
+GCDiag lines: `TryGrandCrusaderProc` (HasCooldown/remaining before+after `ResetCooldown(31935,true)`, 85416, OnHold),
+`HandleCastSpellOpcode` (`cast-request 31935`), `Spell::prepare` after `CheckCast` (`cast-result 31935 <SpellCastResult>`),
+`TargetInfo::DoDamageAndTriggers` (`as-damage 31935 <dmg> aura85416`).
+Staging (native, no `.cooldown` anywhere): spec Holy -> `C_SpecializationInfo.SetSpecialization(2)` -> `[2,true,true,true]`
+(spec, 204019, 85043, 31935 known); PickupSpell/PlaceAction read back `["spell",31935]`,`["spell",204019]`; `.cheat god on`,
+`.npc add 31146` (dummy guid 99275071 at Andra's position), Tab -> `Raider's Training Dummy`. Client counter frame (UNIT_SPELLCAST_SUCCEEDED/
+FAILED/FAILED_QUIET, UI_ERROR_MESSAGE) via `.wth eval`. Driver `drive.sh` (outside the tree): AS, hammer each cycle, AS again each cycle;
+on a `GrandCrusader roll ... result proc` line press AS 2.9 s after the hammer press (the observe wait costs ~2.6 s; proc ~0.3 s after the press,
+so the AS press lands ~2.5 s after the proc, i.e. after the GCD).
+
+| exp | source | server CD before -> after | cast-request | cast-result | client | 85416 at cast | AS damage (per target) |
+|---|---|---|---|---|---|---|---|
+| A | blessed hammer | true 10307 ms -> false 0 | y | 0 (OK) | SUCCEEDED 31935 | y | 7026 (crit) |
+| A | blessed hammer | true 3932 -> false 0 | y | 0 | SUCCEEDED | y | 3717 |
+| A | blessed hammer | true 3929 -> false 0 | y | 0 | SUCCEEDED | y | 6904 (crit) |
+| A | blessed hammer | true 10321 -> false 0 | y | 0 | SUCCEEDED | y | 3646 |
+| A | blessed hammer | true 3941 -> false 0 | y | 0 | SUCCEEDED | y | 3495 |
+| A | (6 more procs with AS already off CD: before false 0 / 2710 probe) | — | y | 0 | SUCCEEDED | y | 3489-3688 |
+| B | blessed hammer | true 10309 -> false 0 | y | 0 | (counter) | y | 3686, 3711 |
+| B | blessed hammer | true 3929 -> false 0 | y | 0 | | y | 3574, 3491 |
+| B | blessed hammer | true 10316 -> false 0 | y | 0 | | y | 3588, 7088 |
+| B | blessed hammer | true 10234 -> false 0 | y | 0 | | y | 7160, 3564 |
+| B | blessed hammer | true 10240 -> false 0 | y | 0 | | y | 3497, 3502 |
+| B | blessed hammer | true 4021 -> false 0 | y | 0 | | y | 3482, 3610 |
+Counterfactual (exp A build, no proc): AS pressed, then again 2 s later, x5 -> client `f 31935` + `e Spell is not ready yet.` 5/5,
+and no server line: `cast-request 31935: Andra hasCd true` count 0 over the whole boot (40 requests, all with hasCd false).
+In the A proc loop the client also refused 25 AS presses on cooldown ("Spell is not ready yet." 25) with 0 server requests.
+AS damage without 85416: 3478-3678 non-crit, 6900-7302 crit (A boot) = the same range as with 85416.
+85416 consumed: the AS after a proc shows `aura85416 true`; the next non-proc AS shows `aura85416 false`.
+Acceptance on the B boot: `observe paladin664c check docs/evidence/paladin664/diag.check --since-boot` -> 7 passed, 0 failed.
+
+Static Q3: `SMSG_CLEAR_COOLDOWN = 0x450166`, `SMSG_CLEAR_COOLDOWNS = 0x670015` (Opcodes.h:1358-1359); 34fd0ebd83 (12.1.5) is in the tree
+and does not touch either opcode or `ClearCooldown::Write`/`ClearCooldowns::Write` (`git show 34fd0ebd83 -- Opcodes.h | grep CLEAR_COOLDOWN` empty);
+`git log -S ClearOnHold -- Packets/` = 56186319bd only. Layout singular: uint32 SpellID, bit ClearOnHold, bit IsPet; plural: uint32 count, ids, bit IsPet.
+
+**Answers**
+- Q1: no. Right after `ResetCooldown(31935,true)` the server holds no 31935 cooldown (11/11 with a CD before: `after hasCd false remMs 0`, onHold false).
+- Q2: yes: every AS press after a proc reached the server (11/11 `cast-request`), CheckCast `0` = SPELL_CAST_OK, the client fired UNIT_SPELLCAST_SUCCEEDED and the shield hit.
+  A press with AS really on cooldown never leaves the client ("Spell is not ready yet.", 0 requests).
+- Q3: the singular SMSG_CLEAR_COOLDOWN IS honoured by client 12.1.5 (70448): exp A (singular) and exp B (plural) behave the same. Exp B is not a fix.
+- Q4: 85416 is on Andra after every proc and is consumed by the next AS, but gives no damage: DB2 SpellEffect 86619 = aura 108 (ADD_PCT_MODIFIER),
+  MiscValue 0, **BasePoints 0** -> +0% (same damage range with/without). Any retail bonus comes from another talent/effect, not 85416 itself.
+
+**Not reproduced / NOT measured**
+- The user's symptom did NOT reproduce in the slice (dummy, 12.1.5 client, Andra's slice talents from the 2026-10-14 template).
+  Candidates for the live difference, not tested: Andra's live talents (a charge/cooldown modifier on AS changing how 31935's cooldown is stored),
+  the live client's addons/action bar, pressing within the GCD after the hammer (the client then says "not ready" for the GCD, which looks the same).
+- Avoid path: NOT measured. 0 `source avoid` roll lines on both boots although 3 x 248684 were spawned and Andra died to them once on the B boot
+  (god mode is lost across the client relog). Run 3 had 33 avoid rolls; whether the avoid proc stopped firing or the swings were never avoided is unknown.
+- Client `C_Spell.GetSpellCooldown(31935)`: not read this run (run 2 found cooldown reads `<secret>`).
+- The client counter's per-spell table serialised as `{}` (numeric keys); the event list `WTHC.L` is the record.
+Trap: after the B restart a "What's New" modal ate the typed GM commands; `Escape` cleared it, and `revive Andra` from the console revived her.
