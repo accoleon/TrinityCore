@@ -1,0 +1,8 @@
+# item 664 run 4 - GCDiag acceptance (run with --since-boot on the experiment-B boot)
+log "GCDiag reset: Andra source blessed hammer before hasCd true" >= 5
+log "GCDiag reset: .* after hasCd false remMs 0" >= 5
+log "GCDiag reset: .* after hasCd true" == 0
+log "GCDiag cast-request 31935" >= 5
+log "GCDiag cast-result 31935" >= 5
+log "GCDiag cast-result 31935: Andra result 0 " >= 5
+log "GCDiag expB plural clear 31935" >= 5
