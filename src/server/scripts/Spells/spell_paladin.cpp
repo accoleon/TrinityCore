@@ -2214,19 +2214,17 @@ class spell_pal_divine_toll : public SpellScript
         }
     }
 
-    void CollectTarget(SpellEffIndex effIndex)
+    void CollectTarget(SpellEffIndex /*effIndex*/)
     {
         Unit* caster = GetCaster();
         Unit* target = GetHitUnit();
         if (!target)
             return;
 
-        bool const pulse = GetSpellInfo()->Id == SPELL_PALADIN_DIVINE_RESONANCE_PULSE;
-        // Divine Toll: eff1 ally, eff2 enemy. Pulse: eff0 enemy, eff1 explicit target, eff2 ally.
-        bool const allyEffect = pulse ? effIndex == EFFECT_2 : effIndex == EFFECT_1;
-        if (allyEffect)
+        // The enemy and ally effects sit on different indices per spell, so classify the hit unit by relation.
+        if (caster->IsFriendlyTo(target))
         {
-            if (caster->IsFriendlyTo(target) && std::ranges::find(_allies, target) == _allies.end())
+            if (std::ranges::find(_allies, target) == _allies.end())
                 _allies.push_back(target);
         }
         else if (caster->IsValidAttackTarget(target) && std::ranges::find(_enemies, target) == _enemies.end())
