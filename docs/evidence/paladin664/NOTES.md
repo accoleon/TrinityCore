@@ -25,3 +25,26 @@ crusader strike 3 / 15, hammer of the righteous 0 rolls. They were produced the 
   85416 consumption was never checked.
 - Do NOT copy paladin636's staging recipe (`UPDATE characters SET primarySpecialization`, `INSERT character_spell`,
   `bots login/strategy`): it is the same mistake (item 698).
+
+## Run 2 (acceptance on the committed fix, native staging)
+Stack `paladin664b` from slice/slice-paladin664 **merged with bots tip db5434eebb** (the template DB lacked
+`bot_travel_inn`, created by a newer bots migration, so the shared local_sql_fixes file crash-looped the worldserver on the bare branch).
+Staging (all in the client, no `characters` write, no .learn/.aura/.cast, Andra not a bot):
+- `.wth eval Andra return GetSpecialization()...` -> `[1,false,false,false,90]` (Holy). `C_SpecializationInfo.SetSpecialization(2)` -> `[true]`;
+  8 s later `[2,true,true,false]` = Protection, 204019 + 85043 known (the spec's saved loadout restored them).
+- Action bar: PickupSpell/PlaceAction slot1 Avenger's Shield 31935, slot2 Blessed Hammer 204019 (read back `GetActionInfo`), keys "1"/"2".
+- GM setup only: `.cheat god on`, `.npc add 31146` (Raider's Training Dummy), `.npc add 5355` x3 (Firewing Defender; level not near 90).
+- Per-cast landing check: a `UNIT_SPELLCAST_SUCCEEDED` counter installed via `.wth eval` (client cooldown/charge/aura reads are
+  `<secret>`/tainted in 12.x, so the 85416 glow and AS cooldown cannot be read client-side).
+Counterfactual (same build, rows deleted from world DB, worldserver restarted, `COUNT=0` rows read back):
+  20 iterations (.cooldown, key AS, key Blessed Hammer): counter `31935=20,204019=20`; `observe logs --since-boot --grep GrandCrusader --match count` -> `0`.
+  A ~75 s window with 3 mobs in combat also 0 lines. Rows restored by re-running the SQL file, restart, read back (3 script rows, HitMask 52).
+Fixed build, since boot of the restored server:
+  Hammer path: 60 iterations, counter `31935=60,204019=60`; roll lines 60, proc lines 7 (acceptance run total 63 rolls / 8 procs).
+  85416 consumed: after a proc line, saveall -> `character_aura` (read-only) `85416` present; key Avenger's Shield, saveall -> `n85416 0`.
+  HotR: node 81469 entry 102431 (definition 107436) chosen with `C_Traits.SetSelection` + `CommitConfig` -> `[true,false,true,102431]` (53595 known, 204019 not);
+  20 iterations: roll lines 20, proc lines 5. Crusader Strike: not sampled (both talents mutually exclusive; code path only).
+  Avoid path: only 2 roll lines (`source avoid ... result none`), 0 procs: the level-low mobs rarely attacked/avoided (rolls stopped in the last minutes).
+  Row 7 of acceptance.check (avoid procs > 0) FAILS: NOT proven. Next run: spawn real level-~90 melee mobs (query creature_template_difficulty ContentTuning), 3-minute window.
+Acceptance: `observe paladin664b check docs/evidence/paladin664/acceptance.check --since-boot` -> 8 PASS, 1 FAIL (avoid proc).
+Trap found: after a world restart the slice client is disconnected and `enter-world` fails at the empty password screen; `client.sh close` + `launch` + `enter-world` re-logs.
