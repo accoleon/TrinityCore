@@ -18,6 +18,7 @@
 #include "Unit.h"
 #include "DB2Stores.h"
 #include "Item.h"
+#include "Log.h"
 #include "Player.h"
 #include "Pet.h"
 #include "GameTables.h"
@@ -28,6 +29,8 @@
 #include "SpellAuraEffects.h"
 #include "World.h"
 #include <G3D/g3dmath.h>
+#include <algorithm>
+#include <iterator>
 #include <numeric>
 
 inline bool _ModifyUInt32(bool apply, uint32& baseValue, int32& amount)
@@ -487,25 +490,6 @@ void Player::CalculateMinMaxDamage(WeaponAttackType attType, bool normalized, bo
     maxDamage = ((weaponMaxDamage + baseValue) * basePct + totalValue) * totalPct * versaDmgMod;
 }
 
-void Player::UpdateBlockPercentage()
-{
-    // No block
-    float value = 0.0f;
-    if (CanBlock())
-    {
-        // Base value
-        value = 5.0f;
-        // Increase from SPELL_AURA_MOD_BLOCK_PERCENT aura
-        value += GetTotalAuraModifier(SPELL_AURA_MOD_BLOCK_PERCENT);
-        // Increase from rating
-        value += GetRatingBonusValue(CR_BLOCK);
-
-        if (sWorld->getBoolConfig(CONFIG_STATS_LIMITS_ENABLE))
-             value = value > sWorld->getFloatConfig(CONFIG_STATS_LIMITS_BLOCK) ? sWorld->getFloatConfig(CONFIG_STATS_LIMITS_BLOCK) : value;
-    }
-    SetUpdateFieldStatValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::BlockPercentage), value);
-}
-
 void Player::UpdateCritPercentage(WeaponAttackType attType)
 {
     auto applyCritLimit = [](float value)
@@ -593,112 +577,174 @@ void Player::UpdateHealingDonePercentMod()
         SetUpdateFieldStatValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::ModHealingDonePercent, i), value);
 }
 
-float const m_diminishing_k[MAX_CLASSES] =
+namespace
 {
-    0.9560f,  // Warrior
-    0.9560f,  // Paladin
-    0.9880f,  // Hunter
-    0.9880f,  // Rogue
-    0.9830f,  // Priest
-    0.9560f,  // DK
-    0.9880f,  // Shaman
-    0.9830f,  // Mage
-    0.9830f,  // Warlock
-    0.9830f,  // Monk
-    0.9720f,  // Druid
-    0.9830f,  // Demon Hunter
-    0.9880f,  // Evoker
-    1.0f,     // Adventurer
-    1.0f,     // Traveler
+// Retail avoidance model (SimulationCraft engine/dbc/sc_extra_data.inc, item 632).
+// Strength (parry classes) / Agility (dodge classes) per 1% avoidance, by level 1..120.
+constexpr double AvoidPerStrAgiByLevel[120] =
+{
+   1/16.04048030,  1/16.04048174,  1/16.04047836,  1/16.04048090,  1/16.04048201, // 1-5
+   1/16.04048397,  1/16.04048030,  1/16.04048564,  1/16.04048303,  1/16.04048154, // 6-10
+   1/16.04048030,  1/16.04048240,  1/16.04048189,  1/16.04048090,  1/16.04048201, // 11-15
+   1/16.04048058,  1/16.04048397,  1/16.65742567,  1/17.27436736,  1/17.89130905, // 16-20
+   1/18.07618407,  1/18.26899392,  1/18.46995540,  1/18.67928401,  1/18.89720760, // 21-25
+   1/19.12397442,  1/19.35983807,  1/19.60506246,  1/19.85992582,  1/20.12472721, // 26-30
+   1/20.39976407,  1/20.68535814,  1/20.98185048,  1/21.28958016,  1/21.60892462, // 31-35
+   1/21.94026619,  1/22.28399138,  1/22.64054366,  1/23.01033711,  1/23.39384147, // 36-40
+   1/23.79153707,  1/24.20392645,  1/24.63152798,  1/25.07489315,  1/25.53459899, // 41-45
+   1/26.01124137,  1/26.50545922,  1/27.01789453,  1/27.54925016,  1/28.10023039, // 46-50
+   1/28.67160259,  1/29.26415205,  1/29.87869462,  1/30.51611224,  1/31.17729248, // 51-55
+   1/31.86319076,  1/32.57480318,  1/33.31316572,  1/34.07936828,  1/34.87455424, // 56-60
+   1/35.69991830,  1/36.55671789,  1/37.44626365,  1/38.36994416,  1/39.32918519, // 61-65
+   1/40.32552472,  1/41.36055985,  1/42.43592403,  1/43.35844412,  1/43.48131646, // 66-70
+   1/45.13340277,  1/45.55589989,  1/45.98235200,  1/46.41279652,  1/46.84725748, // 71-75
+   1/47.28579037,  1/47.72843449,  1/48.17522843,  1/48.62620036,  1/49.08138040, // 76-80
+   1/59.13534919,  1/67.37496172,  1/76.76264243,  1/87.45833414,  1/99.64429091, // 81-85
+  1/113.52822569, 1/129.34663855, 1/147.36912101, 1/167.90275377, 1/191.29742347, // 86-90
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 91-95
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 96-100
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 101-105
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 106-110
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 111-115
+  1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, 1/191.29742347, // 116-120
 };
 
-// helper function
-float CalculateDiminishingReturns(float const (&capArray)[MAX_CLASSES], uint8 playerClass, float nonDiminishValue, float diminishValue)
+constexpr float AvoidanceBase = 3.0f;               // every class: 3% dodge, 3% parry (if it can parry), 3% block (if it can block)
+constexpr double BlockVerticalStretch = 0.0067;     // __gt_BlockVerticalStretch, same for every class
+
+// percent of avoidance per point of Strength/Agility at this level
+double AvoidPerStatPoint(uint8 level)
 {
-    //  1     1     k              cx
-    // --- = --- + --- <=> x' = --------
-    //  x'    c     x            x + ck
-
-    // where:
-    // k  is m_diminishing_k for that class
-    // c  is capArray for that class
-    // x  is chance before DR (diminishValue)
-    // x' is chance after DR (our result)
-
-    uint32 const classIdx = playerClass - 1;
-
-    float const k = m_diminishing_k[classIdx];
-    float const c = capArray[classIdx];
-
-    float result = c * diminishValue / (diminishValue + c * k);
-    result += nonDiminishValue;
-    return result;
+    if (level < 1)
+        level = 1;
+    return AvoidPerStrAgiByLevel[std::min<uint32>(level, std::size(AvoidPerStrAgiByLevel)) - 1];
 }
 
-constexpr float parry_cap[MAX_CLASSES] =
+// __gt_VerticalStretch: Demon Hunter 0.02, everyone else 0.01
+double AvoidanceVerticalStretch(uint8 playerClass)
 {
-    65.631440f,     // Warrior
-    65.631440f,     // Paladin
-    145.560408f,    // Hunter
-    145.560408f,    // Rogue
-    0.0f,           // Priest
-    65.631440f,     // DK
-    145.560408f,    // Shaman
-    0.0f,           // Mage
-    0.0f,           // Warlock
-    90.6425f,       // Monk
-    0.0f,           // Druid
-    65.631440f,     // Demon Hunter
-    0.0f,           // Evoker
-    0.0f,           // Adventurer
-    0.0f,           // Traveler
-};
+    return playerClass == CLASS_DEMON_HUNTER ? 0.02 : 0.01;
+}
+
+// __gt_HorizontalShift: Druid 1/0.97, everyone else 1/0.94
+double AvoidanceHorizontalShift(uint8 playerClass)
+{
+    return playerClass == CLASS_DRUID ? 1.0 / 0.97 : 1.0 / 0.94;
+}
+
+// diminished = x / (x * s + h), x in percent
+float AvoidanceDiminishingReturns(float x, double verticalStretch, double horizontalShift)
+{
+    if (x == 0.0f)
+        return 0.0f;
+    return float(double(x) / (double(x) * verticalStretch + horizontalShift));
+}
+
+bool IsDodgePerAgilityClass(uint8 playerClass)
+{
+    switch (playerClass)
+    {
+        case CLASS_ROGUE: case CLASS_HUNTER: case CLASS_SHAMAN: case CLASS_MONK: case CLASS_DRUID: case CLASS_DEMON_HUNTER:
+            return true;
+        default:
+            return false;
+    }
+}
+
+bool IsParryPerStrengthClass(uint8 playerClass)
+{
+    switch (playerClass)
+    {
+        case CLASS_PALADIN: case CLASS_WARRIOR: case CLASS_DEATH_KNIGHT:
+            return true;
+        default:
+            return false;
+    }
+}
+}
+
+void Player::UpdateBlockPercentage()
+{
+    // No block
+    float value = 0.0f;
+    float nondiminishing = 0.0f;
+    float diminishing = 0.0f;
+    if (CanBlock())
+    {
+        // Base value
+        nondiminishing = AvoidanceBase;
+        // SPELL_AURA_MOD_BLOCK_PERCENT: mastery-driven effects (Divine Bulwark, Critical Block) are diminished, the rest is not
+        for (AuraEffect const* auraEff : GetAuraEffectsByType(SPELL_AURA_MOD_BLOCK_PERCENT))
+        {
+            if (auraEff->GetSpellInfo()->HasAttribute(SPELL_ATTR8_MASTERY_AFFECTS_POINTS) && G3D::fuzzyNe(auraEff->GetSpellEffectInfo().BonusCoefficient, 0.0f))
+                diminishing += auraEff->GetAmount();
+            else
+                nondiminishing += auraEff->GetAmount();
+        }
+        // Increase from rating
+        diminishing += GetRatingBonusValue(CR_BLOCK);
+
+        value = nondiminishing + AvoidanceDiminishingReturns(diminishing, BlockVerticalStretch, AvoidanceHorizontalShift(GetClass()));
+
+        if (sWorld->getBoolConfig(CONFIG_STATS_LIMITS_ENABLE))
+             value = value > sWorld->getFloatConfig(CONFIG_STATS_LIMITS_BLOCK) ? sWorld->getFloatConfig(CONFIG_STATS_LIMITS_BLOCK) : value;
+    }
+    SetUpdateFieldStatValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::BlockPercentage), value);
+    LogAvoidance("block", nondiminishing, diminishing, value);
+}
+
+void Player::LogAvoidance(char const* stat, float nonDiminishing, float diminishing, float result) const
+{
+    TC_LOG_DEBUG("entities.player.avoidance", "avoidance: {} class {} level {} {} nondr {:.4f} dr_in {:.4f} result {:.4f} str {:.0f}/{:.0f} agi {:.0f}/{:.0f}",
+        GetName(), GetClass(), GetLevel(), stat, nonDiminishing, diminishing, result,
+        GetCreateStat(STAT_STRENGTH), GetStat(STAT_STRENGTH), GetCreateStat(STAT_AGILITY), GetStat(STAT_AGILITY));
+}
 
 void Player::UpdateParryPercentage()
 {
     // No parry
     float value = 0.0f;
-    uint32 pclass = GetClass() - 1;
-    if (CanParry() && parry_cap[pclass] > 0.0f)
+    float nondiminishing = 0.0f;
+    float diminishing = 0.0f;
+    if (CanParry())
     {
-        float nondiminishing  = 5.0f;
-        // Parry from rating
-        float diminishing = GetRatingBonusValue(CR_PARRY);
+        nondiminishing = AvoidanceBase;
+        if (IsParryPerStrengthClass(GetClass()))
+        {
+            double const perPoint = AvoidPerStatPoint(GetLevel());
+            // parry from base strength is not diminished, bonus strength is
+            nondiminishing += float(GetCreateStat(STAT_STRENGTH) * perPoint);
+            diminishing += float((GetStat(STAT_STRENGTH) - GetCreateStat(STAT_STRENGTH)) * perPoint);
+        }
+        // Parry from rating (Riposte's crit -> parry conversion arrives here as rating too)
+        diminishing += GetRatingBonusValue(CR_PARRY);
         // Parry from SPELL_AURA_MOD_PARRY_PERCENT aura
         nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_PARRY_PERCENT);
 
-        // apply diminishing formula to diminishing parry chance
-        value = CalculateDiminishingReturns(parry_cap, GetClass(), nondiminishing, diminishing);
+        value = nondiminishing + AvoidanceDiminishingReturns(diminishing, AvoidanceVerticalStretch(GetClass()), AvoidanceHorizontalShift(GetClass()));
 
         if (sWorld->getBoolConfig(CONFIG_STATS_LIMITS_ENABLE))
              value = value > sWorld->getFloatConfig(CONFIG_STATS_LIMITS_PARRY) ? sWorld->getFloatConfig(CONFIG_STATS_LIMITS_PARRY) : value;
 
     }
     SetUpdateFieldStatValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::ParryPercentage), value);
+    LogAvoidance("parry", nondiminishing, diminishing, value);
 }
 
-constexpr float dodge_cap[MAX_CLASSES] =
+void Player::GetDodgeFromAgility(float& diminishing, float& nondiminishing) const
 {
-    65.631440f,     // Warrior
-    65.631440f,     // Paladin
-    145.560408f,    // Hunter
-    145.560408f,    // Rogue
-    150.375940f,    // Priest
-    65.631440f,     // DK
-    145.560408f,    // Shaman
-    150.375940f,    // Mage
-    150.375940f,    // Warlock
-    145.560408f,    // Monk
-    116.890707f,    // Druid
-    145.560408f,    // Demon Hunter
-    145.560408f,    // Evoker
-    0.0f,           // Adventurer
-    0.0f,           // Traveler
-};
+    if (!IsDodgePerAgilityClass(GetClass()))
+        return;
+
+    double const perPoint = AvoidPerStatPoint(GetLevel());
+    // dodge from base agility is not diminished, bonus agility is
+    nondiminishing += float(GetCreateStat(STAT_AGILITY) * perPoint);
+    diminishing += float((GetStat(STAT_AGILITY) - GetCreateStat(STAT_AGILITY)) * perPoint);
+}
 
 void Player::UpdateDodgePercentage()
 {
-    float diminishing = 0.0f, nondiminishing = 0.0f;
+    float diminishing = 0.0f, nondiminishing = AvoidanceBase;
     GetDodgeFromAgility(diminishing, nondiminishing);
     // Dodge from SPELL_AURA_MOD_DODGE_PERCENT aura
     nondiminishing += GetTotalAuraModifier(SPELL_AURA_MOD_DODGE_PERCENT);
@@ -706,12 +752,13 @@ void Player::UpdateDodgePercentage()
     diminishing += GetRatingBonusValue(CR_DODGE);
 
     // apply diminishing formula to diminishing dodge chance
-    float value = CalculateDiminishingReturns(dodge_cap, GetClass(), nondiminishing, diminishing);
+    float value = nondiminishing + AvoidanceDiminishingReturns(diminishing, AvoidanceVerticalStretch(GetClass()), AvoidanceHorizontalShift(GetClass()));
 
     if (sWorld->getBoolConfig(CONFIG_STATS_LIMITS_ENABLE))
          value = value > sWorld->getFloatConfig(CONFIG_STATS_LIMITS_DODGE) ? sWorld->getFloatConfig(CONFIG_STATS_LIMITS_DODGE) : value;
 
     SetUpdateFieldStatValue(m_values.ModifyValue(&Player::m_activePlayerData).ModifyValue(&UF::ActivePlayerData::DodgePercentage), value);
+    LogAvoidance("dodge", nondiminishing, diminishing, value);
 }
 
 void Player::UpdateSpellCritChance()
