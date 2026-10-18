@@ -990,8 +990,14 @@ static void TryGrandCrusaderProc(Unit* caster, char const* source)
     if (!hit)
         return;
 
+    SpellHistory* gcdiagHistory = caster->GetSpellHistory(); // GCDiag
+    bool const gcdiagHadCd = gcdiagHistory->HasCooldown(SPELL_PALADIN_AVENGERS_SHIELD); // GCDiag
+    int64 const gcdiagRemBefore = std::chrono::duration_cast<Milliseconds>(gcdiagHistory->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(SPELL_PALADIN_AVENGERS_SHIELD, DIFFICULTY_NONE))).count(); // GCDiag
     caster->GetSpellHistory()->ResetCooldown(SPELL_PALADIN_AVENGERS_SHIELD, true);
+    bool const gcdiagHasCdAfter = gcdiagHistory->HasCooldown(SPELL_PALADIN_AVENGERS_SHIELD); // GCDiag
+    int64 const gcdiagRemAfter = std::chrono::duration_cast<Milliseconds>(gcdiagHistory->GetRemainingCooldown(sSpellMgr->AssertSpellInfo(SPELL_PALADIN_AVENGERS_SHIELD, DIFFICULTY_NONE))).count(); // GCDiag
     caster->CastSpell(caster, SPELL_PALADIN_GRAND_CRUSADER_BUFF, TRIGGERED_FULL_MASK);
+    TC_LOG_INFO("server.worldserver", "GCDiag reset: {} source {} before hasCd {} remMs {} after hasCd {} remMs {} aura85416 {} onHold {}", caster->GetName(), source, gcdiagHadCd, gcdiagRemBefore, gcdiagHasCdAfter, gcdiagRemAfter, caster->HasAura(SPELL_PALADIN_GRAND_CRUSADER_BUFF), gcdiagHistory->HasCooldownOnHold(SPELL_PALADIN_AVENGERS_SHIELD)); // GCDiag
     TC_LOG_INFO("server.worldserver", "GrandCrusader proc: {} source {}", caster->GetName(), source);
 }
 

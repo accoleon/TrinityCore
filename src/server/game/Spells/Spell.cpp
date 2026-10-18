@@ -2949,6 +2949,8 @@ void Spell::TargetInfo::DoDamageAndTriggers(Spell* spell)
                         damageInfo.damage = victimCreature->CalculateDamageForSparring(damageInfo.attacker, damageInfo.damage);
                 }
                 spell->m_damage = damageInfo.damage;
+                if (spell->m_spellInfo->Id == 31935 && caster->IsPlayer()) // GCDiag
+                    TC_LOG_INFO("server.worldserver", "GCDiag as-damage 31935: {} damage {} aura85416 {}", caster->GetName(), damageInfo.damage, caster->HasAura(85416)); // GCDiag
 
                 caster->DealSpellDamage(&damageInfo, true);
 
@@ -3508,6 +3510,8 @@ SpellCastResult Spell::prepare(SpellCastTargets const& targets, AuraEffect const
 
     int32 param1 = 0, param2 = 0;
     SpellCastResult result = CheckCast(true, &param1, &param2);
+    if (m_spellInfo->Id == 31935 && m_caster->IsPlayer()) // GCDiag
+        TC_LOG_INFO("server.worldserver", "GCDiag cast-result 31935: {} result {} triggered {} aura85416 {}", m_caster->GetName(), uint32(result), uint32(_triggeredCastFlags), m_caster->ToUnit()->HasAura(85416)); // GCDiag
     // target is checked in too many locations and with different results to handle each of them
     // handle just the general SPELL_FAILED_BAD_TARGETS result which is the default result for most DBC target checks
     if (_triggeredCastFlags & TRIGGERED_IGNORE_TARGET_CHECK && result == SPELL_FAILED_BAD_TARGETS)
