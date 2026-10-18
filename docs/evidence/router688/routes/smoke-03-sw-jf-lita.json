@@ -1,0 +1,134 @@
+{
+ "case_id": "smoke-03-sw-jf-lita",
+ "oracle": "cpp",
+ "found": true,
+ "total_cost_s": 147.758,
+ "hops": [
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -8343.2998,
+    "y": 871.5,
+    "z": 95.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -8889.8301,
+    "y": 572.691,
+    "z": 0.0
+   },
+   "cost_s": 106.7798
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "Stormwind City gates",
+   "src": {
+    "map": 0,
+    "x": -8889.8301,
+    "y": 572.691,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "cost_s": 6.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "cost_s": 0.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9090.8701,
+    "y": 415.38,
+    "z": 0.0
+   },
+   "cost_s": 5.6149
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -9090.8701,
+    "y": 415.38,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9129.9902,
+    "y": 336.939,
+    "z": 0.0
+   },
+   "cost_s": 15.0265
+  },
+  {
+   "kind": "portal",
+   "content_key": "01512945b0e1f965",
+   "title": "Click the Scenic Getaway Portal and choose Jade Forest",
+   "src": {
+    "map": 0,
+    "x": -9129.9902,
+    "y": 336.939,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": 1685.23,
+    "y": -1614.3,
+    "z": 0.0
+   },
+   "cost_s": 10.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 870,
+    "x": 1685.23,
+    "y": -1614.3,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 870,
+    "x": 1709.9,
+    "y": -1608.7,
+    "z": 200.0
+   },
+   "cost_s": 4.3367
+  }
+ ]
+}

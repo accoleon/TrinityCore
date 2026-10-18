@@ -1,0 +1,62 @@
+{
+ "case_id": "smoke-07-vald-sw",
+ "oracle": "cpp",
+ "found": true,
+ "total_cost_s": 158.0511,
+ "hops": [
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 2444,
+    "x": 164.6,
+    "y": -925.0,
+    "z": 200.0
+   },
+   "dst": {
+    "map": 2444,
+    "x": 245.411,
+    "y": -1068.1801,
+    "z": 0.0
+   },
+   "cost_s": 28.1847
+  },
+  {
+   "kind": "portal",
+   "content_key": "1799916fef5a7734",
+   "title": "Click the Portal to Stormwind Inside the Building",
+   "src": {
+    "map": 2444,
+    "x": 245.411,
+    "y": -1068.1801,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9041.0,
+    "y": 917.585,
+    "z": 0.0
+   },
+   "cost_s": 10.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -9041.0,
+    "y": 917.585,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -8343.2998,
+    "y": 871.5,
+    "z": 95.0
+   },
+   "cost_s": 119.8664
+  }
+ ]
+}

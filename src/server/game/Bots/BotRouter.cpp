@@ -379,7 +379,7 @@ bool BotRouter::LoadTables(std::string& error)
         "SELECT CAST(id AS CHAR), CAST(kind AS CHAR), CAST(src_map AS CHAR), CAST(src_x AS CHAR), CAST(src_y AS CHAR), CAST(src_z AS CHAR), "
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
         "CAST(gate_id AS CHAR), CAST(cost_s AS CHAR), CAST(title AS CHAR), CAST(content_key AS CHAR), CAST(src_uimap AS CHAR), CAST(dst_uimap AS CHAR), "
-        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR) FROM bot_travel_edge "
+        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR) FROM bot_travel_edge "
         "WHERE kind IN (1,2,3,4,10,12,13) AND src_map IS NOT NULL ORDER BY id");
     if (!edges)
     {
@@ -398,6 +398,15 @@ bool BotRouter::LoadTables(std::string& error)
         row.Gate = uint32(Num0(f[12]));
         row.HasCost = !f[13].IsNull();
         row.Cost = float(Num0(f[13]));
+        if (!f[22].IsNull())
+        {
+            J extra;
+            if (ParseJson(Str0(f[22]), extra) && extra.Get("cost") && extra.Get("cost")->t == J::Num)
+            {
+                row.HasCost = true;                                     // {cost:N} on a border row (data_borders.lua:68)
+                row.Cost = float(extra.Get("cost")->n);
+            }
+        }
         row.Title = Str0(f[14]);
         row.ContentKey = Str0(f[15]);
         uint32 const ei = uint32(_edges.size());
@@ -626,6 +635,8 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
                 double c;
                 if (l.Portal)
                     c = e.HasCost ? e.Cost : COST_PORTAL;                                              // :3420
+                else if (e.HasCost)
+                    c = e.Cost * COSTMOD_WALK;                                                          // :3396 explicit cost, :3540
                 else
                     c = Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK;   // :3444-3451, :3540
                 relax(u, l.To, c, l.Edge);

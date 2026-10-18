@@ -1,0 +1,278 @@
+{
+ "case_id": "smoke-05-if-bl-l20",
+ "oracle": "cpp",
+ "found": true,
+ "total_cost_s": 1000.2096,
+ "hops": [
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -4606.0,
+    "y": -929.0,
+    "z": 501.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -4839.6401,
+    "y": -1321.8199,
+    "z": 0.0
+   },
+   "cost_s": 78.3515
+  },
+  {
+   "kind": "portal",
+   "content_key": "0f48e3e161cc4708",
+   "title": "Enter Ironforge Deeprun Tram portal Take tram to Stormwind",
+   "src": {
+    "map": 0,
+    "x": -4839.6401,
+    "y": -1321.8199,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 369,
+    "x": 69.562,
+    "y": 2480.7,
+    "z": 0.0
+   },
+   "cost_s": 10.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 369,
+    "x": 69.562,
+    "y": 2480.7,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 369,
+    "x": 71.518,
+    "y": 2490.8101,
+    "z": 0.0
+   },
+   "cost_s": 1.7653
+  },
+  {
+   "kind": "portal",
+   "content_key": "7afe43b934f6f852",
+   "title": "Enter Stormwind Deeprun Tram portal Take tram to Ironforge",
+   "src": {
+    "map": 369,
+    "x": 71.518,
+    "y": 2490.8101,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -8356.1904,
+    "y": 513.269,
+    "z": 0.0
+   },
+   "cost_s": 10.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -8356.1904,
+    "y": 513.269,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -8889.8301,
+    "y": 572.691,
+    "z": 0.0
+   },
+   "cost_s": 92.0465
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "Stormwind City gates",
+   "src": {
+    "map": 0,
+    "x": -8889.8301,
+    "y": 572.691,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "cost_s": 6.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "cost_s": 0.0
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 0,
+    "x": -9064.9697,
+    "y": 435.429,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -9090.8701,
+    "y": 415.38,
+    "z": 0.0
+   },
+   "cost_s": 5.6149
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -9090.8701,
+    "y": 415.38,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10456.5,
+    "y": -1534.5699,
+    "z": 0.0
+   },
+   "cost_s": 408.1026
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 0,
+    "x": -10456.5,
+    "y": -1534.5699,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10460.0,
+    "y": -1705.83,
+    "z": 0.0
+   },
+   "cost_s": 29.365
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -10460.0,
+    "y": -1705.83,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10555.0,
+    "y": -2313.3301,
+    "z": 0.0
+   },
+   "cost_s": 105.4086
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 0,
+    "x": -10555.0,
+    "y": -2313.3301,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10405.2998,
+    "y": -2502.6499,
+    "z": 0.0
+   },
+   "cost_s": 41.3751
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -10405.2998,
+    "y": -2502.6499,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10646.2002,
+    "y": -2989.26,
+    "z": 0.0
+   },
+   "cost_s": 93.0815
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "",
+   "src": {
+    "map": 0,
+    "x": -10646.2002,
+    "y": -2989.26,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -10839.7002,
+    "y": -2984.71,
+    "z": 0.0
+   },
+   "cost_s": 33.1806
+  },
+  {
+   "kind": "walk",
+   "content_key": null,
+   "title": "walk",
+   "src": {
+    "map": 0,
+    "x": -10839.7002,
+    "y": -2984.71,
+    "z": 0.0
+   },
+   "dst": {
+    "map": 0,
+    "x": -11038.0,
+    "y": -3445.0,
+    "z": 10.0
+   },
+   "cost_s": 85.918
+  }
+ ]
+}
