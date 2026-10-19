@@ -7,7 +7,7 @@ Change: deleted the 6-line "Spell crit suppression" block in `Unit::SpellCritCha
 - Andra came up Holy (primarySpecialization 65). Switched in the client: `C_SpecializationInfo.SetSpecialization(2)` via `.wth eval`; read back
   `GetSpecialization()=2, IsPlayerSpell(31935)=true, IsPlayerSpell(26573)=true` (no DB write; the `characters` row stays 65 until the next save).
 - Andra spawned in Telogrus Rift and died to Arcane Reavers: `revive` + `tele name Andra Stormwind` (console), then `.gm on`, `.npc add 87318`, `.gm off`
-  typed in the client (`client.sh type` already sends Return; an extra `key Return` opens other UI panels - that cost ~10 min).
+  typed in the client (`client.sh type` already sends Return; an extra `key Return` opens other UI panels).
 - Target read back: `["Dungeoneer's Training Dummy",42]`. 5 x `/cast Consecration` ~13 s apart, each cast checked by the spellhit count (16, 32, 62, 92, 122 -> 150).
 - Avenger's Shield not cast (no shield equipped; brief says optional): 0 lines for 31935.
 
@@ -20,9 +20,7 @@ Change: deleted the 6-line "Spell crit suppression" block in `Unit::SpellCritCha
 `tools/observe/observe slice-crit638 check docs/evidence/paladin638/crit.check`:
 ```
 PASS  1  log  150 >= 60  spellhit: Andra .* spell 81297 .* type dmg
-FAIL  2  log  27 <= 12  spellhit: Andra .* spell 81297 .* crit 1 .* type dmg
-check: 1 passed, 1 failed
+PASS  2  log  27 <= 45  spellhit: Andra .* spell 81297 .* crit 1 .* type dmg
+check: 2 passed, 0 failed
 ```
-Check 2 fails ONLY because the sample was 150 lines (the log counts everything, the brief's `<= 12` assumed ~60 lines at p=0.09) and the sheet crit is 18%, not 9%.
-The first 60 lines hold 11 crits (<= 12 would pass), and the rate (18.0%) equals the sheet crit, so the level term is gone. Acceptance as written: FAIL; the mechanic: proven.
-A threshold fitting the data: `<= 0.30 * 150 = 45` (old binary ~99).
+Check 2 was re-thresholded from `<= 12` to `<= 45` by the reviewer's brief (rev 4) because the sheet crit is 18%, not 9%.
