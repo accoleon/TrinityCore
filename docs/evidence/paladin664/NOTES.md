@@ -121,3 +121,31 @@ Migration `2026_10_18_07_world_pal_grand_crusader_buff_proc.sql` (spell_proc 854
 Third boot (SpellFamilyMask1=0x4000, Attr 0, committed): the sampler could not land AS (13x `cast-result 31935 result 157`, 1x result 0), so it is UNPROVEN whether the Mask1 row drops the charge; 14 expire removals in that boot, 0 `default`. Cause of 157 not diagnosed (AS reset after proc showed `hasCd false` in earlier boots; suspect the sampler pressing AS while it was on its real cooldown, or the driver /tmp/d664/drive.sh pressing too early).
 Staging recipe that worked (client): `addon install --secure` + `launch --mods Interface` (the sampler's `.wth do` needs the secure carrier); Escape before typing (a chat box with "Say: 1" swallows keys); `.wth eval` takes ONE expression - wrap statements as `return (function() ... end)()`; spec via `C_SpecializationInfo.SetSpecialization(2)` needs ~25 s (no reply meanwhile); bars via C_Spell.PickupSpell/PlaceAction slots 1 (31935) and 2 (204019); each client relaunch loses god mode + needs `.npc add 31146`.
 Next: relaunch, confirm one AS press per proc lands (result 0), then count `mode default` removals; expect ms ~ press delay.
+
+## Run 6 (2026-10-18, stack paladin664e, diagnose branch - NOT accepted)
+Staging: relaunch (`addon install --secure`, `launch --mods Interface`, `enter-world`), console `revive Andra`, `.cheat god on`.
+Facing fix: there were two "Raider's Training Dummy" spawns on map 530 (z 178 and z 308); the sampler targeted the far one
+(`IsSpellInRange` false -> no server line) and a teleport into the void killed Andra (result 27 = CASTER_DEAD). Recipe that works:
+`.npc delete 99275072` (stray z-178 dummy), `.npc add 31146` at (7843.8,-7925.1,308.4), `.go xyz 7843.8 -7932.1 308.4 530 1.5708`
+(7 yd south, facing north), `/cleartarget`; then ONE `cast-sampler.py paladin664e 31935 1 --char Andra --target "Raider's Training Dummy"` -> `"ok": true`.
+Fast driver `/tmp/d664/fast.sh as|cf N` (Blessed Hammer via sampler, proc detected from Server.log bytes appended since the last cast, AS 1.6 s later).
+
+Early read (boot 1, cc8a369f57 binary): 2 landed AS-after-proc (`cast-result 31935 ... result 0 ... aura85416 true`), both removals
+`mode expire msSinceApply 6000` -> diagnose. Added one line in `Aura::GetProcEffectMask` (SpellAuras.cpp, commit 1d46ad1b17),
+rebuilt once, 2 more landed AS-after-proc presses:
+```
+GCDiag cast-result 31935: Andra result 0 triggered 0 aura85416 true
+GCDiag proc85416 check: phase 1 typeMatch true affected false spellType 7 phaseMatch true trigByAura false triggered false attr12OnlyClass false usingCharges true charges 1 procCd false canTrigger false
+GCDiag aura85416 removed: Andra mode expire msSinceApply 6000
+```
+**Rejecting check:** `SpellMgr::CanSpellTriggerProcOnEvent` -> `SpellInfo::IsAffected(10, mask)` is false at the cast phase
+(type/phase/charges/cooldown all pass).
+**Cause:** run 5's "word 1" correction is wrong. wowdb2 names the SpellClassOptions mask columns 1-based:
+`wowdb2 get SpellClassOptions --id 2889` -> `SpellClassMask1 16384, SpellClassMask2 0, SpellClassMask3 2, SpellClassMask4 0`
+(there is no Mask0). So AS's flag128 is {0x4000, 0, 0x2, 0}: the 0x4000 bit is in **word 0** (`spell_proc.SpellFamilyMask0`),
+and the committed row (SpellFamilyMask1=0x4000) can never match AS. 85416's EffectSpellClassMask "1" is likewise word 0.
+Run 5 boots 1-2 (Mask0=0x4000) were never validly tested: their AS presses were not proven to land (no `result 0` count recorded).
+**Next run:** a NEW migration id (do not edit 2026_10_18_07) setting spell_proc 85416 SpellFamilyMask0=0x4000, SpellFamilyMask1=0
+(ProcFlags 0x10000, SpellTypeMask 0x7, SpellPhaseMask 0x1, Attr 0); the GCDiag check line should then read `affected true canTrigger true`,
+followed by `removed ... mode default`. Then run consume.check (5 asserts).
+consume.check at hand-back (`--since-boot`, boot 2): `check: 3 passed, 2 failed` (0 default removals, 3 result-0 casts).
