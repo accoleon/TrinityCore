@@ -1,0 +1,6 @@
+# item 664 run 6 acceptance: AS consumes the Grand Crusader buff 85416 at cast (run with --since-boot)
+log "GCDiag aura85416 removed: Andra mode default msSinceApply ([0-9]|[0-9][0-9]|[0-9][0-9][0-9]|[0-2][0-9][0-9][0-9])$" >= 5
+log "GCDiag aura85416 removed: Andra mode expire msSinceApply 6000" >= 2
+log "GCDiag cast-result 31935: Andra result 0 " >= 5
+log "GCDiag cast-result 31935: Andra result 157" == 0
+log DBErrors.log "Spell Id 85416 has DBC ProcFlags" == 0
