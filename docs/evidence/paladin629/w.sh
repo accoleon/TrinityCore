@@ -1,0 +1,2 @@
+# usage: . docs/evidence/paladin629/w.sh ; w "<lua>"  -> prints the WTH reply (ok=... json)
+w(){ local out REQ; out=$(tools/observe/observe slice-fol629 console ".wth eval Andra $1"); REQ=$(sed -n 's/.*wth req=\([0-9]*\) ->.*/\1/p' <<<"$out"); [ -n "$REQ" ] || { echo "REFUSED: $out"; return 1; }; tools/observe/observe slice-fol629 wait --grep "WTH reply req=$REQ " --from boot --timeout 40 | grep -o 'ok=.*' | tail -1; }

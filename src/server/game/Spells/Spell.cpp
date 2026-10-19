@@ -5543,7 +5543,13 @@ void Spell::TakePower()
             continue;
         }
 
+        int32 const powerBefore = unitCaster->GetPower(cost.Power);
         unitCaster->ModifyPower(cost.Power, -cost.Amount);
+        // item 629: the server-side resource delta of a client-requested cast, beside the item 702 GO/FAIL lines
+        // (a separate line so the GO line's "target last" shape stays intact for cast-sampler)
+        if (m_fromClient && unitCaster->IsPlayer())
+            TC_LOG_INFO("spells.cast", "spells.cast POWER caster={} spell={} power={} cost={} before={} after={}",
+                unitCaster->GetName(), m_spellInfo->Id, uint32(cost.Power), cost.Amount, powerBefore, unitCaster->GetPower(cost.Power));
     }
 }
 
