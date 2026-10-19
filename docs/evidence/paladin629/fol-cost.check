@@ -1,0 +1,16 @@
+# item 629 - Flash of Light 19750 mana cost on native L90 Human Prot paladin Andra (client-driven, .gm off)
+# (a) Andra is Protection and knows 137028; the client's own cost row for 137028 is 25000 with hasRequiredAura=true
+log "WTH reply req=[0-9]+ player=Andra ok=1 json=\{\"results\":\[\[2,true,\"0:137027:false\",\"25000:137028:true\"" >= 1
+# (b) every Prot cast takes exactly 25000 mana server-side (Spell::TakePower; a cost row is only built when HasAura(137028))
+log "spells.cast POWER caster=Andra spell=19750 power=0 cost=25000 before=[0-9]+ after=[0-9]+" >= 4
+log "spells.cast GO caster=Andra spell=19750 target=Andra" >= 5
+# (c) client RPC: Prot reads 25000 on its own row
+log "WTH reply .*\"25000:137028:true\"" >= 2
+# counterfactual (Holy, spec 1): the gate moves to 137029 (0.6% = 1500) - the aura gate is what selects the cost
+log "WTH reply req=[0-9]+ player=Andra ok=1 json=\{\"results\":\[\[1,false,true,\"0:137027:false\",\"0:137028:false\",\"1500:137029:true\"" >= 1
+log "spells.cast POWER caster=Andra spell=19750 power=0 cost=1500 " == 1
+# every 19750 POWER line is one of the two above (4 x 25000 + 1 x 1500 = 5): no other cost was ever taken
+log "spells.cast POWER caster=Andra spell=19750 power=0 cost=[0-9]+ " == 5
+# the item 630 "cost reads 0" reproduced in Prot: its probe H() took c[1].cost = the Ret row (137027, never active
+# off Ret); the corrected read takes the first row whose aura is held (hasRequiredAura or requiredAuraID==0)
+log "WTH reply .*\"results\":\[\"p630\",2,0,\"fixed\",25000\]" >= 1
