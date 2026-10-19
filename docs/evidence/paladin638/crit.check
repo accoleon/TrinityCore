@@ -1,0 +1,2 @@
+log Bots.log "spellhit: Andra .* spell 81297 .* type dmg" >= 60
+log Bots.log "spellhit: Andra .* spell 81297 .* crit 1 .* type dmg" <= 12
