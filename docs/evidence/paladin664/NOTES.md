@@ -149,3 +149,10 @@ Run 5 boots 1-2 (Mask0=0x4000) were never validly tested: their AS presses were 
 (ProcFlags 0x10000, SpellTypeMask 0x7, SpellPhaseMask 0x1, Attr 0); the GCDiag check line should then read `affected true canTrigger true`,
 followed by `removed ... mode default`. Then run consume.check (5 asserts).
 consume.check at hand-back (`--since-boot`, boot 2): `check: 3 passed, 2 failed` (0 default removals, 3 result-0 casts).
+
+## Run 7 (2026-10-18, stack paladin664e) - ACCEPTED
+Migration 2026_10_18_08_world_pal_grand_crusader_buff_proc_word0.sql: spell_proc 85416 SpellFamilyMask0=0x4000, Mask1=0 (row read back 10/16384/0/1).
+Staging gotcha: `addon install --secure` then relaunch `--mods Interface`; a stray "Say: 1" chat box (from a failed sampler press) blocks keys - ctrl+a, BackSpace, Escape.
+First read: `GCDiag proc85416 check: phase 1 typeMatch true affected true ... canTrigger true` then `aura85416 removed: Andra mode default msSinceApply 5599`.
+7 AS-after-proc removals all `mode default` (4.0-5.6 s after apply: the sampler round trip costs ~4 s, so consume.check's "<3000 ms" bound was widened to <6000; the discriminator is default vs expire 6000). 2 counterfactuals `mode expire msSinceApply 6000`.
+consume.check: 5 passed, 0 failed. Live-vplan caveat: a human at the live client presses faster; the 3000 ms bound there is fine.
