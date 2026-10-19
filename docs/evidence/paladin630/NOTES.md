@@ -43,7 +43,7 @@ Delta = TC - retail. >2% rows are the findings (bold).
 | ability (SpellID) | retail naked | TC naked | delta | retail + mace | TC + mace | delta | other facts (TC) |
 |---|---|---|---|---|---|---|---|
 | Consecration 26573 | 2113 | 2102 | -0.5% | 2746 | 2746 | 0 | 50% slow, limit 1; base cd 9 s in DB2 (retail 4.3 with loadout - not readable idle) |
-| Flash of Light 19750 | 3696 | 3676 | -0.5% | 4802 | 4802 | 0 | cost reads 0 (retail 25000 mana = 10% base, DB2 SpellPower 10%, required aura 137027) |
+| Flash of Light 19750 | 3696 | 3676 | -0.5% | 4802 | 4802 | 0 | cost reads 0 (retail 25000 mana = 10% base, DB2 SpellPower 10%, required aura 137027) - **item 629: probe artefact** (`c[1]` is the Ret row 137027; Prot row 137028 reads 25000 and the server takes 25000 - docs/evidence/paladin629/NOTES.md) |
 | Hammer of Justice 853 | - | - | - | - | - | - | 1750 mana, 6 s stun; base cd DB2 45 s (retail 30 s with talent) - cooldown reads 0 idle |
 | Hand of Reckoning 62124 | - | - | - | - | - | - | 1500 mana, cd 8 s, +800% threat 6 s: match |
 | Judgment 275779 | 4427 | 4403 | -0.5% | 5751 | 5751 | 0 | 2 charges, 4.714 s recharge (retail 4.7), +50% next HoPo ability, +1 HoPo: match |

@@ -1,0 +1,16 @@
+INFO spells.cast POWER caster=Andra spell=19750 power=0 cost=25000 before=156939 after=131939
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO spells.cast POWER caster=Andra spell=19750 power=0 cost=25000 before=182886 after=157886
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO spells.cast POWER caster=Andra spell=19750 power=0 cost=25000 before=165430 after=140430
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO WTH reply req=10 player=Andra ok=1 json={"results":[[2,true,"0:137027:false","25000:137028:true","0:137029:false","0:417383:false"]]}
+INFO spells.cast GO caster=Andra spell=200749 target=none
+INFO WTH reply req=12 player=Andra ok=1 json={"results":[[1,false,true,"0:137027:false","0:137028:false","1500:137029:true","0:417383:false"]]}
+INFO spells.cast POWER caster=Andra spell=19750 power=0 cost=1500 before=27150 after=25650
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO spells.cast GO caster=Andra spell=200749 target=none
+INFO WTH reply req=18 player=Andra ok=1 json={"results":[[2,true,"0:137027:false","25000:137028:true","0:137029:false","0:417383:false"]]}
+INFO spells.cast POWER caster=Andra spell=19750 power=0 cost=25000 before=33030 after=8030
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO WTH reply req=21 player=Andra ok=1 json={"results":["p630",2,0,"fixed",25000]}

@@ -1,0 +1,9 @@
+PASS  3  log  2 >= 1  WTH reply req=[0-9]+ player=Andra ok=1 json=\{"results":\[\[
+PASS  5  log  4 >= 4  spells.cast POWER caster=Andra spell=19750 power=0 cost=2500
+PASS  6  log  5 >= 5  spells.cast GO caster=Andra spell=19750 target=Andra
+PASS  8  log  2 >= 2  WTH reply .*"25000:137028:true"
+PASS  10  log  1 >= 1  WTH reply req=[0-9]+ player=Andra ok=1 json=\{"results":\[\[
+PASS  11  log  1 == 1  spells.cast POWER caster=Andra spell=19750 power=0 cost=1500
+PASS  13  log  5 == 5  spells.cast POWER caster=Andra spell=19750 power=0 cost=[0-9
+PASS  16  log  1 >= 1  WTH reply .*"results":\["p630",2,0,"fixed",25000\]
+check: 8 passed, 0 failed
