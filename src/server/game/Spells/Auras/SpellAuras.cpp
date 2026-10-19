@@ -1910,6 +1910,9 @@ uint32 Aura::GetProcEffectMask(AuraApplication* aurApp, ProcEventInfo& eventInfo
     if (!procEntry)
         return 0;
 
+    if (GetId() == 85416 && eventInfo.GetSpellInfo() && eventInfo.GetSpellInfo()->Id == 31935) // GCDiag
+        TC_LOG_INFO("server.worldserver", "GCDiag proc85416 check: phase {} typeMatch {} affected {} spellType {} phaseMatch {} trigByAura {} triggered {} attr12OnlyClass {} usingCharges {} charges {} procCd {} canTrigger {}", uint32(eventInfo.GetSpellPhaseMask()), !!(eventInfo.GetTypeMask() & procEntry->ProcFlags), eventInfo.GetSpellInfo()->IsAffected(procEntry->SpellFamilyName, procEntry->SpellFamilyMask), uint32(eventInfo.GetSpellTypeMask()), (eventInfo.GetSpellPhaseMask() & procEntry->SpellPhaseMask) != 0, eventInfo.GetProcSpell() && eventInfo.GetProcSpell()->IsTriggeredByAura(m_spellInfo), eventInfo.GetProcSpell() && eventInfo.GetProcSpell()->IsTriggered(), GetSpellInfo()->HasAttribute(SPELL_ATTR12_ONLY_PROC_FROM_CLASS_ABILITIES), IsUsingCharges(), uint32(GetCharges()), IsProcOnCooldown(now), SpellMgr::CanSpellTriggerProcOnEvent(*procEntry, eventInfo)); // GCDiag
+
     // check spell triggering us
     if (Spell const* spell = eventInfo.GetProcSpell())
     {
