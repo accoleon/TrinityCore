@@ -156,3 +156,4 @@ Staging gotcha: `addon install --secure` then relaunch `--mods Interface`; a str
 First read: `GCDiag proc85416 check: phase 1 typeMatch true affected true ... canTrigger true` then `aura85416 removed: Andra mode default msSinceApply 5599`.
 7 AS-after-proc removals all `mode default` (4.0-5.6 s after apply: the sampler round trip costs ~4 s, so consume.check's "<3000 ms" bound was widened to <6000; the discriminator is default vs expire 6000). 2 counterfactuals `mode expire msSinceApply 6000`.
 consume.check: 5 passed, 0 failed. Live-vplan caveat: a human at the live client presses faster; the 3000 ms bound there is fine.
+Review (main, 2026-10-18): 07 and 08 squashed into 07 before landing (live never applied 07): 07 now inserts Mask0=0x4000, Mask1=0 directly, the same final row run 7 measured; 08 deleted.
