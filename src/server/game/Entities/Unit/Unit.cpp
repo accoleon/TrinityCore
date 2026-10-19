@@ -7277,7 +7277,6 @@ float Unit::SpellCritChanceTaken(Unit const* caster, Spell* spell, AuraEffect co
                             crit_chance = 0.0f;
                         break;
                 }
-
             }
             break;
         }
