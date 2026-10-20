@@ -7280,7 +7280,7 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
     BotPlayerStateLive const st(bot);
     BotGuideStep const* gstep = state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
-    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u, 0 };
+    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u };
     BotRouterConfig cfg;
     cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
     if (gstep)
