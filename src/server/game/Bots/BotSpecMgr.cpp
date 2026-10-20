@@ -40,8 +40,8 @@
 namespace
 {
     // How often a bot on the `Initial` placeholder is reconsidered. A login or a
-    // level-up is picked up within this window; the decision itself is one-shot
-    // per character (the state it acts on is gone afterwards).
+    // level-up is picked up within this window; the states it acts on (the Initial
+    // placeholder, a role spec stuck outside the finder) are gone once handled.
     constexpr uint32 SPEC_CHECK_INTERVAL_MS = 5000;
 
     // The party shape the roster is balanced toward: 1 tank, 1 healer, 3 damage
@@ -808,9 +808,10 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // The one state this policy owns: a bot that never chose a specialization is
-    // still on the class's `Initial` pseudo-spec. A bot with a real one is never
-    // re-specced, whatever happens to the class counts.
+    // The states this policy owns: a bot that never chose a specialization is
+    // still on the class's `Initial` pseudo-spec, and (item 518) a bot may be left
+    // in a tank/healer spec outside the finder. A bot with a real damage spec is
+    // never re-specced, whatever happens to the class counts.
     if (!IsInitialSpec(bot) && !IsStuckInRoleSpec(bot))
         return;
 
