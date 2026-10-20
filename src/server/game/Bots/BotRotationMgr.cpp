@@ -4199,8 +4199,11 @@ uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
     return firstCandidate;
 }
 
-uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
+uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole, uint32* previousSpec)
 {
+    if (previousSpec)
+        *previousSpec = 0;
+
     if (!bot || !lfgRole)
         return 0;
 
@@ -4211,15 +4214,28 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
     if (bot->GetLevel() < BASELINE_MAX_LEVEL)
         return 0;
 
-    uint32 const specId = GetRoleSpec(bot->GetClass(), lfgRole);
+    uint32 specId = GetRoleSpec(bot->GetClass(), lfgRole);
     if (!specId)
         return 0;
 
     uint32 const current = uint32(bot->GetPrimarySpecialization());
 
+    // Item 518 Part 0: the damage seat keeps a damage spec the bot already has
+    // (a Fire mage seated as DPS stays Fire; the class default is only for a bot
+    // with no damage spec - the Initial placeholder).
+    if (lfgRole == lfg::PLAYER_ROLE_DAMAGE)
+    {
+        ChrSpecializationEntry const* now = sChrSpecializationStore.LookupEntry(current);
+        if (now && now->ClassID == bot->GetClass() && now->GetRole() == ChrSpecializationRole::Dps
+            && now->OrderIndex < INITIAL_SPECIALIZATION_INDEX && HasRotationForSpec(current))
+            specId = current;
+    }
+
     switch (TakeSpecialization(bot, specId))
     {
         case BotSpecTake::Took:
+            if (previousSpec)
+                *previousSpec = current;
             BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
                 .Str("to_name", GetSpecName(specId)).Str("why", "lfg_role").Emit();
             return specId;

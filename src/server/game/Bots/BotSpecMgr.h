@@ -52,9 +52,13 @@ enum class ChrSpecializationRole : int8;
 /// The counts the diversity rule reads come from the **persisted roster**
 /// (`characters` joined with `character_bot_roster`), loaded once and then kept
 /// current in memory as bots change spec - never a per-tick query. A bot is
-/// eligible only while its primary specialization still is the `Initial`
-/// pseudo-spec, so the decision is one-shot per character and a relog, a restart
-/// or a level-up never re-specs a bot that already has a real one.
+/// eligible while its primary specialization still is the `Initial`
+/// pseudo-spec, and (item 518) while it sits in a tank/healer specialization
+/// outside the finder - the net under `BotLfgMgr`'s exact restore, which catches
+/// a restart, a premade party's bot, a generated bot or one already stuck. That
+/// pick prefers a damage spec of the same main stat as the role spec. A bot with
+/// a real damage specialization is never re-specced, whatever a relog, a restart
+/// or a level-up does.
 class TC_GAME_API BotSpecMgr
 {
 public:
@@ -120,6 +124,10 @@ public:
     /// run (\a apply false) only plans. One output line per entry of \a out.
     void Rebalance(bool apply, std::vector<std::string>& out);
 
+    /// The main stat (0 strength, 1 agility, 2 intellect) a specialization's
+    /// `PrimaryStatPriority` stands for.
+    static uint32 MainStatOf(uint32 specId);
+
     /// How many bots of \a charClass the persisted roster puts on \a specId.
     uint32 GetSpecCount(uint8 charClass, uint32 specId) const;
 
@@ -182,6 +190,14 @@ private:
     /// `.bots spec <bot> auto`.
     /// @return the specialization \a bot ended up in (0 when nothing was taken).
     uint32 AssignSpec(Player* bot);
+
+    /// Item 518: whether \a bot sits in a tank/healer specialization the LFG role
+    /// path (or an operator) left it in, outside the finder, and may be moved back
+    /// to a damage specialization.
+    bool IsStuckInRoleSpec(Player const* bot) const;
+
+    /// The least-carried of \a candidates (diversity rule, class default breaks a tie).
+    uint32 ChooseAmong(uint8 charClass, std::vector<uint32> const& candidates) const;
 
     /// Cached spec of every roster bot, and the (class, spec) -> bot count the
     /// diversity rule reads.

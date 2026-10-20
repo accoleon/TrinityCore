@@ -627,10 +627,57 @@ uint32 BotLfgMgr::EraRecordToQueue(Player* bot, uint32 dungeonId, std::string& w
     return record;
 }
 
-void BotLfgMgr::RestoreEraAfterLfg(Player* bot, ObjectGuid guid, std::string const& why)
+uint32 BotLfgMgr::GetPendingRestoreSpec(ObjectGuid guid) const
+{
+    if (std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+        assigned != _assignment.end() && assigned->second.RestoreSpecId)
+        return assigned->second.RestoreSpecId;
+
+    std::map<ObjectGuid, uint32>::const_iterator deferred = _deferredSpecRestore.find(guid);
+    return deferred == _deferredSpecRestore.end() ? 0 : deferred->second;
+}
+
+bool BotLfgMgr::HasAssignment(ObjectGuid guid) const
+{
+    return _assignment.find(guid) != _assignment.end() || _deferredSpecRestore.find(guid) != _deferredSpecRestore.end();
+}
+
+bool BotLfgMgr::TryRestoreSpec(Player* bot, uint32 specId, std::string const& why)
+{
+    uint32 const current = uint32(bot->GetPrimarySpecialization());
+    switch (sBotRotationMgr->TakeSpecialization(bot, specId))
+    {
+        case BotRotationMgr::BotSpecTake::Took:
+            TC_LOG_INFO("bots", "Bot '{}' left the finder ({}): back in specialization '{}' (was '{}'), the one this manager "
+                "moved it off for its LFG role; primary specialization {} -> {}.", bot->GetName(), why,
+                BotRotationMgr::GetSpecName(specId), BotRotationMgr::GetSpecName(current),
+                BotRotationMgr::GetSpecName(current), BotRotationMgr::GetSpecName(specId));
+            return true;
+        case BotRotationMgr::BotSpecTake::InCombat:
+            return false;
+        case BotRotationMgr::BotSpecTake::Already:
+        case BotRotationMgr::BotSpecTake::Pinned:
+        case BotRotationMgr::BotSpecTake::Unavailable:
+        default:
+            return true;
+    }
+}
+
+void BotLfgMgr::RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const& why)
 {
     std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
-    if (assigned == _assignment.end() || !assigned->second.RestoreEraRecordId || !bot)
+    if (assigned == _assignment.end() || !bot)
+        return;
+
+    // Item 518: the spec half. Parked when the bot is in combat (the callers erase
+    // the assignment right after this returns).
+    if (uint32 const specId = assigned->second.RestoreSpecId)
+    {
+        if (!TryRestoreSpec(bot, specId, why))
+            _deferredSpecRestore[guid] = specId;
+    }
+
+    if (!assigned->second.RestoreEraRecordId)
         return;
 
     uint32 const movedFrom = assigned->second.RestoreEraRecordId;
@@ -663,8 +710,16 @@ void BotLfgMgr::UpdateBot(Player* bot)
     // It runs before the `Bot.Dungeon.Enabled` gate on purpose: the restore is not
     // a queueing decision, and turning the finder half off must not leave a timeline
     // pending.
+    if (std::map<ObjectGuid, uint32>::iterator deferred = _deferredSpecRestore.find(bot->GetGUID());
+        deferred != _deferredSpecRestore.end() && !_assignment.count(bot->GetGUID()))
+    {
+        // A spec restore that met a fight: retry until the bot is out of combat.
+        if (TryRestoreSpec(bot, deferred->second, "its deferred restore, out of combat now"))
+            _deferredSpecRestore.erase(deferred);
+    }
+
     if (std::map<ObjectGuid, Assignment>::iterator assigned = _assignment.find(bot->GetGUID());
-        assigned != _assignment.end() && assigned->second.RestoreEraRecordId)
+        assigned != _assignment.end() && (assigned->second.RestoreEraRecordId || assigned->second.RestoreSpecId))
     {
         ObjectGuid const guid = bot->GetGUID();
         // `LFG_STATE_NONE` alone is not enough: the finder takes a player out of
@@ -674,7 +729,7 @@ void BotLfgMgr::UpdateBot(Player* bot)
         // waiting human.
         if (sLFGMgr->GetState(guid) == lfg::LFG_STATE_NONE && !bot->GetGroup() && sLFGMgr->GetQueuedRoles(guid).empty())
         {
-            RestoreEraAfterLfg(bot, guid, "it is in no LFG state, no group and no queue entry any more");
+            RestoreAfterLfg(bot, guid, "it is in no LFG state, no group and no queue entry any more");
             _assignment.erase(assigned);
         }
     }
@@ -850,7 +905,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
             // again (the same reason `StopBot` restores). This path was the one the
             // item-100 verification caught - a party that ended up on the mainland
             // with a stale claim lost its three moved timelines.
-            RestoreEraAfterLfg(ObjectAccessor::FindConnectedPlayer(member), member,
+            RestoreAfterLfg(ObjectAccessor::FindConnectedPlayer(member), member,
                 "its stale LFG group was disbanded");
             _assignment.erase(member);
             _staleDungeonSinceMs.erase(member);
@@ -865,7 +920,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     }
 
     sLFGMgr->LeaveLfg(guid);
-    RestoreEraAfterLfg(bot, guid, "its stale dungeon claim was cleared");
+    RestoreAfterLfg(bot, guid, "its stale dungeon claim was cleared");
     _assignment.erase(guid);
     TC_LOG_INFO("bots", "Bot '{}' left the finder: its LFG state said {} for dungeon {} while it stands on map {} at "
         "({:.1f}, {:.1f}, {:.1f}), and its group is not one this manager may disband. Bot.Dungeon.StuckSeconds = {}.",
@@ -952,7 +1007,7 @@ void BotLfgMgr::PruneStaleAssignments()
         ObjectGuid const guid = it->first;
         Player* bot = ObjectAccessor::FindConnectedPlayer(guid);
 
-        // The same three questions `RestoreEraAfterLfg` asks before it puts a
+        // The same three questions `RestoreAfterLfg` asks before it puts a
         // timeline back: the finder holds no state for the bot, it is in no group,
         // and its queue entry is gone. A bot in that shape is not queued *for*
         // anything any more, so the slot it was seated in has to read as open
@@ -968,7 +1023,7 @@ void BotLfgMgr::PruneStaleAssignments()
             // The bot may have been moved into the dungeon's era for a wait whose
             // assignment is being dropped here: the timeline goes back first, or the
             // record that says where to put it is gone with the assignment.
-            RestoreEraAfterLfg(bot, guid, "it is no longer in the finder");
+            RestoreAfterLfg(bot, guid, "it is no longer in the finder");
             _assignment.erase(it++);
         }
         else
@@ -1530,7 +1585,7 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         if (!group)
             break;
 
-        RestoreEraAfterLfg(ObjectAccessor::FindConnectedPlayer(guid), guid, why);
+        RestoreAfterLfg(ObjectAccessor::FindConnectedPlayer(guid), guid, why);
         _assignment.erase(guid);
         _staleDungeonSinceMs.erase(guid);
 
@@ -1662,7 +1717,25 @@ void BotLfgMgr::ApplyQueuedRoleSpec(Player* bot)
     if (!role)
         return;
 
-    sBotRotationMgr->ApplyRoleSpec(bot, role);
+    uint32 previous = 0;
+    sBotRotationMgr->ApplyRoleSpec(bot, role, &previous);
+
+    // Item 518: remember the spec the respec moved the bot off, once per stay, so
+    // the finder's exit points put it back. A premade human party's bot has no
+    // assignment: the BotSpecMgr net reverts it. A generated bot has none either.
+    if (previous)
+    {
+        // A restore parked by an earlier stay (combat) still names the true original.
+        if (std::map<ObjectGuid, uint32>::iterator parked = _deferredSpecRestore.find(guid); parked != _deferredSpecRestore.end())
+        {
+            previous = parked->second;
+            _deferredSpecRestore.erase(parked);
+        }
+
+        if (std::map<ObjectGuid, Assignment>::iterator seated = _assignment.find(guid);
+            seated != _assignment.end() && !seated->second.RestoreSpecId)
+            seated->second.RestoreSpecId = previous;
+    }
 }
 
 void BotLfgMgr::AnswerProposal(Player* bot)
@@ -2107,14 +2180,15 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
                 LfgStateName(stateBefore), uint32(stateBefore));
             // Keep the timeline restore an earlier attempt booked.
             uint32 const kept = _assignment.count(it->first) ? _assignment[it->first].RestoreEraRecordId : 0;
-            _assignment[it->first] = Assignment{ it->second, dungeonId, true, kept };
+            uint32 const keptSpec = _assignment.count(it->first) ? _assignment[it->first].RestoreSpecId : 0;
+            _assignment[it->first] = Assignment{ it->second, dungeonId, true, kept, keptSpec };
             ++it;
             continue;
         }
 
         // The era match (roadmap item 377), the same move the wait fill makes: the
         // finder reads the era gate at the join, so the bot enters the dungeon's era
-        // first and goes back when it leaves the finder (`RestoreEraAfterLfg`).
+        // first and goes back when it leaves the finder (`RestoreAfterLfg`).
         uint32 const eraBefore = uint32(bot->m_activePlayerData->UiChromieTimeExpansionID);
         uint32 eraMoved = 0;
         if (std::map<ObjectGuid, uint32>::const_iterator era = eraToEnter.find(it->first); era != eraToEnter.end())
@@ -2154,7 +2228,9 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         lfg::LfgState const stateAfter = sLFGMgr->GetState(it->first);
         if (stateAfter == lfg::LFG_STATE_QUEUED || stateAfter == lfg::LFG_STATE_ROLECHECK || stateAfter == lfg::LFG_STATE_PROPOSAL)
         {
-            _assignment[it->first] = Assignment{ role, dungeonId, true, eraMoved ? eraBefore : 0 };
+            // A re-join keeps the spec restore an earlier stay booked (item 518).
+            uint32 const keptSpec = _assignment.count(it->first) ? _assignment[it->first].RestoreSpecId : 0;
+            _assignment[it->first] = Assignment{ role, dungeonId, true, eraMoved ? eraBefore : 0, keptSpec };
             TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}).", bot->GetName(), dungeonId,
                 lfg::GetRolesString(role), roles, LfgStateName(stateAfter));
             ++it;
@@ -2458,7 +2534,7 @@ void BotLfgMgr::ReleaseResolvedFills()
                 // as the bot leaves it - never while it waits (which is why the
                 // "kept" branch above does not touch it either).
                 sLFGMgr->LeaveLfg(bot->first);
-                RestoreEraAfterLfg(botPlayer, bot->first, Trinity::StringFormat("the wait of '{}' it filled is over", who));
+                RestoreAfterLfg(botPlayer, bot->first, Trinity::StringFormat("the wait of '{}' it filled is over", who));
                 _assignment.erase(bot->first);
                 TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' it filled is over.",
                     botPlayer->GetName(), fill.TargetDungeonId, who);
@@ -2622,7 +2698,7 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
         if (entries.empty())
             entries = Trinity::StringFormat("{}", assignment.DungeonId);
 
-        RestoreEraAfterLfg(bot, guid, "its queue entry intersects no live wait");
+        RestoreAfterLfg(bot, guid, "its queue entry intersects no live wait");
         sLFGMgr->LeaveLfg(guid);
         TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: its queue entry for dungeon {} intersects no live wait.",
             bot->GetName(), assignment.DungeonId, entries);
@@ -3417,10 +3493,10 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
 
             sLFGMgr->LeaveLfg(bot.first);
             // It is leaving the finder, so a timeline a fill moved goes back now
-            // (`RestoreEraAfterLfg` reads the assignment, so it must run before the
+            // (`RestoreAfterLfg` reads the assignment, so it must run before the
             // erase). The bot is then re-seated for the new dungeon, which decides
             // the era again.
-            RestoreEraAfterLfg(botPlayer, bot.first, Trinity::StringFormat("the wait of '{}' moved to dungeon {}",
+            RestoreAfterLfg(botPlayer, bot.first, Trinity::StringFormat("the wait of '{}' moved to dungeon {}",
                 plan.HumanName, plan.TargetDungeonId));
             _assignment.erase(bot.first);
             TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' moved to dungeon {}.",
@@ -3509,8 +3585,9 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             continue;
         }
 
+        uint32 const keptSpec = _assignment.count(member.Guid) ? _assignment[member.Guid].RestoreSpecId : 0;
         _assignment[member.Guid] = Assignment{ member.Role, plan.TargetDungeonId, false,
-            member.EraRecordId ? eraBefore : 0 };
+            member.EraRecordId ? eraBefore : 0, keptSpec };
         // A fresh seating for the wait that is live now: what the fill saw of an
         // earlier wait's handshake does not carry over.
         fill.Bots[member.Guid] = HumanFill::FillBot{ .Role = member.Role };
@@ -3999,9 +4076,10 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     // (and never be moved again). `BotMgr::LogoutBot` calls this before
     // `WorldSession::LogoutPlayer`, so the player is still there to read.
     if (Player* bot = ObjectAccessor::FindConnectedPlayer(guid))
-        RestoreEraAfterLfg(bot, guid, "it is logging out");
+        RestoreAfterLfg(bot, guid, "it is logging out");
 
     _assignment.erase(guid);
+    _deferredSpecRestore.erase(guid);
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
     _staleDungeonSinceMs.erase(guid);

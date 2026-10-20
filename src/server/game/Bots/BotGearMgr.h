@@ -23,7 +23,9 @@
 #include <array>
 #include <map>
 #include <mutex>
+#include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 class Item;
@@ -160,6 +162,12 @@ public:
     /// not equip at all.
     BotRoleGearKeep KeepForRole(Item* item, Player* bot) const;
 
+    /// Item 518 Part C: whether the sell path must keep the weapon / off hand
+    /// \a item for \a specId, the specialization a seated bot goes back to: it is
+    /// an upgrade or future upgrade under that spec, or the best piece the bot
+    /// carries for its slot under that spec (the one it wielded before the seat).
+    bool KeepsForSpec(Item* item, Player* bot, uint32 specId) const;
+
     /// Give \a bot the gear its \a lfgRole set needs (roadmap item 95, the
     /// provision side): resolve the role to a spec, pick the best scored piece
     /// per slot out of the item store with the compiled role spec's own weights
@@ -181,6 +189,12 @@ public:
     /// is a choice, never a requirement, so a Fury warrior holding its
     /// two-hander reports nothing. Empty = the bot is armed for its spec.
     std::vector<uint8> MissingWeaponSlots(Player* bot, uint32 specId) const;
+
+    /// Item 518 Part E: whether \a item, equipped in \a slot, carries a single main
+    /// stat (strength, agility or intellect) that is not \a specId's, so the slot
+    /// counts as missing. A hybrid main-stat item and one with no main stat are
+    /// not. Logs one line per (bot, item, spec).
+    bool WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uint32 specId) const;
 
     /// Throttled bag scan, ticked from BotAI next to the rotation (covers login
     /// and level-ups as well as fresh loot).
@@ -254,10 +268,13 @@ private:
     std::map<std::string, BotGearItemType> _itemTypes;
     /// (class << 16 | subclass) -> item type key.
     std::map<uint32, std::string> _typeKeyByClassSubclass;
-    /// Guards _nextScanMs and _roleSets: UpdateBot runs on map workers, StopBot on
-    /// the world thread. Never held across a call into the Player, the world or
-    /// another manager.
-    std::mutex _stateLock;
+    /// Guards _nextScanMs, _roleSets and _statMismatchLogged: UpdateBot runs on map
+    /// workers, StopBot on the world thread. Never held across a call into the
+    /// Player, the world or another manager.
+    mutable std::mutex _stateLock;
+    /// Item 518 Part E: the (bot, item entry, spec) a wrong-main-stat line was
+    /// logged for, so the gear pass logs it once.
+    mutable std::set<std::tuple<ObjectGuid, uint32, uint32>> _statMismatchLogged;
     /// Throttle state per bot.
     std::map<ObjectGuid, uint32> _nextScanMs;
     /// The set last provisioned for a bot, and at which level (roadmap item 95):

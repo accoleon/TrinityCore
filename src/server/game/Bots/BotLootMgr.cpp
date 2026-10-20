@@ -18,6 +18,7 @@
 #include "BotQuestMgr.h"
 #include "BotLootMgr.h"
 #include "BotConsumables.h"
+#include "BotLfgMgr.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
@@ -296,6 +297,23 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
             BotGearVerdict const verdict = sBotGearMgr->Evaluate(item, bot);
             if (verdict.Upgrade || verdict.FutureUpgrade)
                 return ItemSearchCallbackResult::Continue;
+
+            // Item 518 Part C: a seated bot with a pending spec restore keeps the
+            // weapons / off hands of the spec it goes back to.
+            if (uint32 const restoreSpec = sBotLfgMgr->GetPendingRestoreSpec(bot->GetGUID()))
+            {
+                InventoryType const inv = proto->GetInventoryType();
+                bool const weaponLike = inv == INVTYPE_WEAPON || inv == INVTYPE_2HWEAPON || inv == INVTYPE_WEAPONMAINHAND
+                    || inv == INVTYPE_WEAPONOFFHAND || inv == INVTYPE_SHIELD || inv == INVTYPE_HOLDABLE
+                    || inv == INVTYPE_RANGED || inv == INVTYPE_RANGEDRIGHT;
+                if (weaponLike && sBotGearMgr->KeepsForSpec(item, bot, restoreSpec))
+                {
+                    TC_LOG_INFO("bots", "Bot '{}' keeps item {} ({}): a weapon of the specialization '{}' it goes back to after its LFG seat.",
+                        bot->GetName(), proto->GetId(), proto->GetName(sWorld->GetDefaultDbcLocale()),
+                        BotRotationMgr::GetSpecName(restoreSpec));
+                    return ItemSearchCallbackResult::Continue;
+                }
+            }
 
             // Layer 1 of roadmap item 95: keep what a *role* the class can be
             // seated in would wear, even though this spec has no use for it. A
