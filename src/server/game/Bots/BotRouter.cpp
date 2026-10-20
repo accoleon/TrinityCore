@@ -545,7 +545,8 @@ uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
     if (p.UiMap)
         return p.UiMap;
     uint32 ui = 0;
-    if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), int32(p.AreaId), 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
+    // areaId 0: an AreaID-0 assignment outranks a matching one, DB2Stores.cpp:3183
+    if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), 0, 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
         return ui;
     return UiMapNear(p.Map, p.X, p.Y);
 }
@@ -581,7 +582,7 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
         // E:Node.lua:146 / LibRover-1.0.lua:2646 forcedirect: one start->end hop at COST_FORCED; fly when the start
         // zone is flyable and the bot can fly, else walk.
         auto zi = _zone.find(start.UiMap);
-        bool const fly = cfg.CanFly && (zi == _zone.end() || zi->second.Flyable);
+        bool const fly = cfg.CanFly && (zi != _zone.end() && zi->second.Flyable);
         BotRouterHop h;
         h.Src = { start.Map, start.X, start.Y, start.Z };
         h.Dst = { end.Map, end.X, end.Y, end.Z };
