@@ -800,6 +800,8 @@ private:
     /// line, re-logged when a mode's availability changes; the shrinking prices
     /// of a walking bot are not part of the throttle key.
     void LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 744: with Bot.Travel.Router = 1, ask BotRouter for the plan to \a dest and log it next to the old pick. Writes no State.
+    void ShadowRoute(Player* bot, State const& state, char const* site, WorldLocation const& dest, std::string const& oldPick);
 
     /// The coordinate a step's travel is aimed at. That is the step's own guide
     /// point, except for a `|noway` hop: there the guide point is what the hop

@@ -27,6 +27,7 @@
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
+#include "BotRouter.h"
 #include "BotTravelMgr.h"
 #include "BotVendorMgr.h"
 #include "CellImpl.h"
@@ -7175,6 +7176,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.PlanActionDone = false;
             TC_LOG_INFO("bots", "Bot '{}' planner: map {} -> map {} for guide '{}' in {} hop(s), {:.0f} s; first hop {} '{}' (kind {})",
                 bot->GetName(), bot->GetMapId(), tgtMap, state.Route->Key, hops.size(), total, hops[0].EdgeId, hops[0].Title, hops[0].Kind);
+            ShadowRoute(bot, state, "cross", dest, Trinity::StringFormat("planner edge {} ref {} '{}' kind {}", hops[0].EdgeId, hops[0].RefId, hops[0].Title, hops[0].Kind));
             return true;
         }
     }
@@ -7190,9 +7192,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         mode = sBotTravelMgr->PickTravelMode(estimate);
         TC_LOG_DEBUG("bots", "Bot '{}' route travel estimate for guide '{}': {} -> {}",
             bot->GetName(), state.Route->Key, estimate.Describe(),
-            mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
-                : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
-                : mode == BotTravelMode::Air ? "air" : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none");
+            TravelModeName(mode));
+        ShadowRoute(bot, state, "cross", dest, TravelModeName(mode));
     }
 
     if (mode == BotTravelMode::Taxi)
@@ -7262,6 +7263,39 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         + (haveDest ? estimate.Describe() : std::string("the route's first coordinate does not resolve")) + ")");
 }
 
+namespace
+{
+    char const* TravelModeName(BotTravelMode mode)
+    {
+        return mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
+            : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
+            : mode == BotTravelMode::Air ? "air" : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none";
+    }
+}
+
+void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site, WorldLocation const& dest, std::string const& oldPick)
+{
+    if (!sBotRouter->Enabled() || !state.Route)
+        return;
+    BotPlayerStateLive const st(bot);
+    BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
+    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ() };
+    auto const t0 = std::chrono::steady_clock::now();
+    BotRouterResult const r = sBotRouter->Plan(st, from, to, BotRouterConfig());
+    auto const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
+    uint32 unresolved = 0;
+    for (BotRouterHop const& h : r.Hops)
+    {
+        if (h.Kind == "walk" || h.Kind == "fly")
+            continue;
+        BotTravelMgr::PlanHop tmp;
+        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp))
+            ++unresolved;
+    }
+    TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} route {}",
+        bot->GetName(), site, state.Step, state.Route->Key, oldPick, r.Found, r.TotalS, us, unresolved, BotRouter::RouteJson(bot->GetName(), r));
+}
+
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
 {
     bool const estimateEnabled = sConfigMgr->GetBoolDefault("Bot.Travel.Estimates", true);
@@ -7308,6 +7342,7 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     {
         state.TravelEstimateKey = key;
         TC_LOG_DEBUG("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, estimate.Describe());
+        ShadowRoute(bot, state, "same", dest, TravelModeName(sBotTravelMgr->PickTravelMode(estimate)));
     }
 
     if (!travelEnabled || state.TravelStartedStep == state.Step || state.TravelPlan)

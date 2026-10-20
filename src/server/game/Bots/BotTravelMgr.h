@@ -330,6 +330,8 @@ public:
     bool PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds = nullptr, WorldLocation const* destPos = nullptr) const;
     /// Re-resolve a hop from its edge id (state keeps only the id and direction).
     bool GetPlanHop(uint32 edgeId, bool reverse, PlanHop& hop) const;
+    /// The one executor rule (item 744): can ExecutePlanHop run an edge of this shape? Used by the planner and BotRouter.
+    static bool HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId);
     /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
     /// with \a needsWalk) while the bot must still walk to the hop's source.
     /// A hop that failed for \a bot: the edge is skipped by that bot's plans for a while.

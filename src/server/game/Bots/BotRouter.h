@@ -1,9 +1,10 @@
 /*
  * Item 688 (S1a of the LibRover C++ port, docs/librover-port.md): BotRouter core.
- * PlayerState (live Player* or a case profile), the LibRover node/link model built from the compiled
+ * PlayerState (the live Player*), the LibRover node/link model built from the compiled
  * bot_travel_edge rows and the item 701 walk-graph side tables, the walk link rules (Node:CanWalkTo /
  * DoLinkage / AddNode), a Dijkstra search and the portal/walk link costs of the 'librover' pricing mode.
- * Gated by Bot.Travel.Router (default 0); nothing calls the router but `.bots travel plan <case-file>`.
+ * Gated by Bot.Travel.Router (default 0); with it 1 the router is only asked for a shadow plan (logged next to the old pick) at BotQuestMgr::UpdateRouteTravel and
+ * BotQuestMgr::LogTravelEstimate; nothing acts on it yet (item 744).
  */
 #ifndef TRINITYCORE_BOT_ROUTER_H
 #define TRINITYCORE_BOT_ROUTER_H
@@ -68,38 +69,6 @@ struct BotRouterConfig
     bool PreferTaxi = false;
 };
 
-/// A case file (tools/librover-harness/schemas/case.schema.json) and the state it implies.
-class TC_GAME_API BotPlayerStateProfile final : public BotPlayerState
-{
-public:
-    std::string CaseId;
-    BotRouterPos Start, Dest;
-    BotRouterConfig Config;
-    std::string Pricing = "librover";
-    uint32 LevelV = 1;
-    bool Alliance = true;
-    uint32 ClassV = 0, RaceV = 0;
-    std::unordered_set<uint32> Spells, Completed, Active, Auras, Phases, Events;
-    std::vector<std::string> EventNames, PhaseNames;
-
-    /// Parse \a text; false and \a error on failure. Event names resolve to game_event ids through the world DB.
-    bool Load(std::string const& text, std::string& error);
-
-    uint32 Level() const override { return LevelV; }
-    bool IsAlliance() const override { return Alliance; }
-    uint32 ClassId() const override { return ClassV; }
-    uint32 RaceId() const override { return RaceV; }
-    bool SpellKnown(uint32 s) const override { return Spells.count(s) != 0; }
-    bool HasAchievement(uint32) const override { return false; }
-    bool HasAura(uint32 s) const override { return Auras.count(s) != 0; }
-    bool QuestDone(uint32 q) const override { return Completed.count(q) != 0; }
-    bool QuestActive(uint32 q) const override { return Active.count(q) != 0; }
-    bool InPhase(uint32 p) const override { return Phases.count(p) != 0; }
-    int64 ChromieTime() const override { return 0; }
-    bool GameEventActive(uint16 e) const override { return Events.count(e) != 0; }
-    bool Indoors() const override { return false; }
-};
-
 struct BotRouterHop
 {
     std::string Kind;           // walk | fly | portal
@@ -107,6 +76,8 @@ struct BotRouterHop
     std::string Title;
     BotRouterPos Src, Dst;
     double CostS = 0.0;
+    uint32 EdgeId = 0;          // bot_travel_edge.id of a portal hop (0 = walk / fly)
+    bool Reverse = false;       // the hop used the edge dst->src
 };
 
 struct BotRouterResult
@@ -122,22 +93,20 @@ class TC_GAME_API BotRouter
 public:
     static BotRouter* instance();
 
-    /// Reads Bot.Travel.Router; loads the tables when it is 1 (the plan command loads lazily regardless).
+    /// Reads Bot.Travel.Router; loads the tables when it is 1 (Plan() loads lazily regardless).
     void Load();
     bool Enabled() const { return _flag; }
     bool EnsureLoaded();
 
     BotRouterResult Plan(BotPlayerState const& state, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
-    /// `.bots travel plan <file>`: case file -> one `BotRouter route <json>` Server.log line. False and \a error on failure.
-    bool PlanCaseFile(std::string const& path, std::string& summary, std::string& error);
 
-    static std::string RouteJson(std::string const& caseId, BotRouterResult const& r);
+    static std::string RouteJson(std::string const& label, BotRouterResult const& r);
 
 private:
     BotRouter() = default;
 
     enum NodeType : uint8 { NT_NORMAL, NT_START, NT_END };
-    struct Link { uint32 To; bool Portal; uint32 Edge; float Cost; };   // Edge: index in _edges, or UINT32_MAX
+    struct Link { uint32 To; bool Portal; uint32 Edge; float Cost; bool Reverse; };   // Edge: index in _edges, or UINT32_MAX
     struct Node
     {
         uint32 UiMap = 0;
@@ -180,6 +149,7 @@ private:
     bool _flag = false;
     bool _loaded = false;
     bool _loadFailed = false;
+    uint32 _skippedEdges = 0;
     std::vector<Node> _nodes;           // persistent nodes (edge endpoints)
     std::vector<EdgeRow> _edges;
     std::vector<Region> _regions;

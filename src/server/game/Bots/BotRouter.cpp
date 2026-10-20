@@ -160,19 +160,6 @@ namespace
         return Trinity::StringFormat("{:.4f}", v);
     }
 
-    BotRouterPos PosOf(J const* j)
-    {
-        BotRouterPos p;
-        if (j)
-        {
-            p.Map = uint32(j->Num_("map"));
-            p.X = float(j->Num_("x"));
-            p.Y = float(j->Num_("y"));
-            p.Z = float(j->Num_("z"));
-        }
-        return p;
-    }
-
     double Num0(Field const& f) { return f.IsNull() ? 0.0 : atof(f.GetCString()); }
     std::string Str0(Field const& f) { return f.IsNull() ? std::string() : std::string(f.GetCString()); }
 
@@ -182,79 +169,6 @@ namespace
     constexpr float WALK_RUNSPEED = 1.0f;           // maxspeedinzone default run (E:LibRover-1.0.lua:4754)
 
     float Dist2D(float ax, float ay, float bx, float by) { return std::sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by)); }
-}
-
-// ---- the profile ----------------------------------------------------------------------------------------------------
-bool BotPlayerStateProfile::Load(std::string const& text, std::string& error)
-{
-    J root;
-    if (!ParseJson(text, root) || root.t != J::Obj)
-    {
-        error = "case file is not a JSON object";
-        return false;
-    }
-    CaseId = root.Str_("id");
-    if (CaseId.empty())
-    {
-        error = "case has no id";
-        return false;
-    }
-    Start = PosOf(root.Get("start"));
-    Dest = PosOf(root.Get("dest"));
-    Pricing = root.Str_("pricing");
-    if (J const* c = root.Get("config"))
-    {
-        Config.ForceDirect = c->Bool_("forcedirect");
-        Config.PathfindingComfort = float(c->Num_("pathfinding_comfort"));
-        Config.AvoidHighlevelZones = c->Bool_("avoid_highlevel_zones", true);
-        Config.PreferTaxi = c->Bool_("prefer_taxi");
-    }
-    auto ids = [](J const* a, std::unordered_set<uint32>& out)
-    {
-        if (a) for (J const& v : a->a) if (v.t == J::Num) out.insert(uint32(v.n));
-    };
-    if (J const* p = root.Get("player"))
-    {
-        LevelV = uint32(p->Num_("level", 1));
-        Alliance = p->Str_("faction") != "Horde";
-        std::string const cls = p->Str_("class"), race = p->Str_("race");
-        static char const* classes[] = { "", "Warrior", "Paladin", "Hunter", "Rogue", "Priest", "Death Knight", "Shaman", "Mage", "Warlock", "Monk", "Druid", "Demon Hunter", "Evoker" };
-        for (uint32 i = 1; i < 14; ++i) if (cls == classes[i]) ClassV = i;
-        ids(p->Get("known_spells"), Spells);
-        ids(p->Get("completed_quests"), Completed);
-        ids(p->Get("active_quests"), Active);
-        ids(p->Get("auras"), Auras);
-        (void)race;
-    }
-    if (J const* w = root.Get("world"))
-    {
-        if (J const* ev = w->Get("active_events"))
-            for (J const& v : ev->a) if (v.t == J::Str) EventNames.push_back(v.s);
-        if (J const* ph = w->Get("phases"))
-            for (J const& v : ph->a)
-            {
-                if (v.t == J::Str) PhaseNames.push_back(v.s);
-                else if (v.t == J::Num) Phases.insert(uint32(v.n));
-            }
-    }
-    if (!EventNames.empty())
-    {
-        if (QueryResult r = WorldDatabase.Query("SELECT eventEntry, description FROM game_event"))
-        {
-            do
-            {
-                Field* f = r->Fetch();
-                std::string d = f[1].GetString();
-                for (std::string const& n : EventNames)
-                    if (strcasecmp(d.c_str(), n.c_str()) == 0)
-                        Events.insert(f[0].GetUInt8());
-            }
-            while (r->NextRow());
-        }
-        if (Events.size() < EventNames.size())
-            TC_LOG_WARN("server.worldserver", "BotRouter: case {}: {} of {} active_events names have no game_event row", CaseId, EventNames.size() - Events.size(), EventNames.size());
-    }
-    return true;
 }
 
 // ---- the router -----------------------------------------------------------------------------------------------------
@@ -286,8 +200,8 @@ bool BotRouter::EnsureLoaded()
         return false;
     }
     _loaded = true;
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, {} gate(s) in {} ms",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), _gates.size(), getMSTimeDiff(t0, getMSTime()));
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, {} gate(s), {} edge(s) skipped (no executor) in {} ms",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), _gates.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
     return true;
 }
 
@@ -301,7 +215,7 @@ uint32 BotRouter::AddNode(Node n)
 
 bool BotRouter::LoadTables(std::string& error)
 {
-    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _gates.clear(); _byMap.clear();
+    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _gates.clear(); _byMap.clear(); _skippedEdges = 0;
 
     if (QueryResult r = CharacterDatabase.Query("SELECT id, CAST(expr AS CHAR) FROM bot_travel_gate"))
         do
@@ -379,7 +293,7 @@ bool BotRouter::LoadTables(std::string& error)
         "SELECT CAST(id AS CHAR), CAST(kind AS CHAR), CAST(src_map AS CHAR), CAST(src_x AS CHAR), CAST(src_y AS CHAR), CAST(src_z AS CHAR), "
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
         "CAST(gate_id AS CHAR), CAST(cost_s AS CHAR), CAST(title AS CHAR), CAST(content_key AS CHAR), CAST(src_uimap AS CHAR), CAST(dst_uimap AS CHAR), "
-        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR) FROM bot_travel_edge "
+        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR), CAST(db_ref_type AS CHAR), CAST(spell_id AS CHAR) FROM bot_travel_edge "
         "WHERE kind IN (1,2,3,4,10,12,13) AND src_map IS NOT NULL ORDER BY id");
     if (!edges)
     {
@@ -390,6 +304,12 @@ bool BotRouter::LoadTables(std::string& error)
     {
         Field* f = edges->Fetch();
         uint8 const kind = uint8(Num0(f[1]));
+        bool const walkKind = kind == 12 || kind == 13;
+        if (!walkKind && !BotTravelMgr::HopExecutable(kind, f[23].IsNull() ? 0 : uint8(Num0(f[23])), !f[2].IsNull(), f[24].IsNull() ? 0 : uint32(Num0(f[24]))))
+        {
+            ++_skippedEdges;                                            // no executor: a plan through it could not be run
+            continue;
+        }
         EdgeRow row;
         row.Id = uint32(Num0(f[0]));
         row.Kind = kind;
@@ -425,9 +345,9 @@ bool BotRouter::LoadTables(std::string& error)
         bool const portalLike = !walkLink || Str0(f[18]) == "PORTAL";
         uint32 const ai = AddNode(std::move(a));
         uint32 const bi = AddNode(std::move(b));
-        _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f });
+        _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f, false });
         if (twoWay)
-            _nodes[bi].Out.push_back({ ai, portalLike, ei, 0.0f });
+            _nodes[bi].Out.push_back({ ai, portalLike, ei, 0.0f, true });
         if (walkLink)
         {
             // E:LibRover-1.0.lua:870-916: the pair knows each other; a one-way (-to-) row owns only its start side.
@@ -674,9 +594,15 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
         if (e >= 0)
         {
             EdgeRow const& row = _edges[e];
-            for (Link const& l : a.Out) if (l.Edge == uint32(e) && l.To == path[i]) portal = l.Portal;
+            bool reverse = false;
+            for (Link const& l : a.Out) if (l.Edge == uint32(e) && l.To == path[i]) { portal = l.Portal; reverse = l.Reverse; }
             h.Title = row.Title;
-            if (portal) h.ContentKey = row.ContentKey;
+            if (portal)
+            {
+                h.ContentKey = row.ContentKey;
+                h.EdgeId = row.Id;
+                h.Reverse = reverse;
+            }
         }
         else
             h.Title = "walk";
@@ -686,47 +612,16 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
     return res;
 }
 
-std::string BotRouter::RouteJson(std::string const& caseId, BotRouterResult const& r)
+std::string BotRouter::RouteJson(std::string const& label, BotRouterResult const& r)
 {
     auto pos = [](BotRouterPos const& p) { return Trinity::StringFormat("{{\"map\":{},\"x\":{},\"y\":{},\"z\":{}}}", p.Map, Num(p.X), Num(p.Y), Num(p.Z)); };
-    std::string o = Trinity::StringFormat("{{\"case_id\":{},\"oracle\":\"cpp\",\"found\":{},\"total_cost_s\":{},\"hops\":[", JStr(caseId), r.Found ? "true" : "false", Num(r.TotalS));
+    std::string o = Trinity::StringFormat("{{\"case_id\":{},\"oracle\":\"cpp\",\"found\":{},\"total_cost_s\":{},\"hops\":[", JStr(label), r.Found ? "true" : "false", Num(r.TotalS));
     for (size_t i = 0; i < r.Hops.size(); ++i)
     {
         BotRouterHop const& h = r.Hops[i];
         if (i) o += ",";
-        o += Trinity::StringFormat("{{\"kind\":\"{}\",\"content_key\":{},\"title\":{},\"src\":{},\"dst\":{},\"cost_s\":{}}}",
-            h.Kind, h.ContentKey.empty() ? std::string("null") : JStr(h.ContentKey), JStr(h.Title), pos(h.Src), pos(h.Dst), Num(h.CostS));
+        o += Trinity::StringFormat("{{\"kind\":\"{}\",\"content_key\":{},\"title\":{},\"edge_id\":{},\"reverse\":{},\"src\":{},\"dst\":{},\"cost_s\":{}}}",
+            h.Kind, h.ContentKey.empty() ? std::string("null") : JStr(h.ContentKey), JStr(h.Title), h.EdgeId, h.Reverse ? "true" : "false", pos(h.Src), pos(h.Dst), Num(h.CostS));
     }
     return o + "]}";
-}
-
-bool BotRouter::PlanCaseFile(std::string const& path, std::string& summary, std::string& error)
-{
-    std::ifstream in(path);
-    if (!in)
-    {
-        error = "cannot open " + path;
-        return false;
-    }
-    std::stringstream ss;
-    ss << in.rdbuf();
-    BotPlayerStateProfile profile;
-    if (!profile.Load(ss.str(), error))
-        return false;
-    uint32 const t0 = getMSTime();
-    bool const wasLoaded = _loaded;
-    if (!EnsureLoaded())
-    {
-        error = "router tables failed to load (see Server.log)";
-        return false;
-    }
-    uint32 const loadMs = wasLoaded ? 0 : getMSTimeDiff(t0, getMSTime());
-    uint32 const t1 = getMSTime();
-    BotRouterResult r = Plan(profile, profile.Start, profile.Dest, profile.Config);
-    uint32 const planMs = getMSTimeDiff(t1, getMSTime());
-    TC_LOG_INFO("server.worldserver", "BotRouter route {}", RouteJson(profile.CaseId, r));
-    TC_LOG_INFO("server.worldserver", "BotRouter plan case={} found={} hops={} cost_s={:.2f} expanded={} plan_ms={} load_ms={}",
-        profile.CaseId, r.Found, r.Hops.size(), r.TotalS, r.Expanded, planMs, loadMs);
-    summary = Trinity::StringFormat("{}: found={} cost={:.1f}s hops={} plan_ms={}", profile.CaseId, r.Found, r.TotalS, r.Hops.size(), planMs);
-    return true;
 }
