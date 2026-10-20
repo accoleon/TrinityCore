@@ -7278,10 +7278,16 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
     if (!sBotRouter->Enabled() || !state.Route)
         return;
     BotPlayerStateLive const st(bot);
-    BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ() };
-    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ() };
+    BotGuideStep const* gstep = state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
+    BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0, bot->GetAreaId() };
+    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u, 0 };
+    BotRouterConfig cfg;
+    cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
+    if (gstep)
+        cfg.ApplyTravelCfg(gstep->TravelCfg, gstep->NoTravel);
     auto const t0 = std::chrono::steady_clock::now();
-    BotRouterResult const r = sBotRouter->Plan(st, from, to, BotRouterConfig());
+    BotRouterResult const r = sBotRouter->Plan(st, from, to, cfg);
+    uint32 const startUi = sBotRouter->UiMapOf(from), destUi = sBotRouter->UiMapOf(to);
     auto const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
     uint32 unresolved = 0;
     for (BotRouterHop const& h : r.Hops)
@@ -7292,8 +7298,10 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
         if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp) || !BotTravelMgr::HopExecutable(tmp.Kind, tmp.RefType, tmp.HasSrc, tmp.SpellId))
             ++unresolved;
     }
-    TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} route {}",
-        bot->GetName(), site, state.Step, state.Route->Key, oldPick, r.Found, r.TotalS, us, unresolved, BotRouter::RouteJson(bot->GetName(), r));
+    TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} step_id={} start_ui={}/{} dest_ui={}/{} direct={} route {}",
+        bot->GetName(), site, state.Step, state.Route->Key, oldPick, r.Found, r.TotalS, us, unresolved,
+        gstep ? gstep->StepId : 0u, startUi, sBotRouter->ContinentOfUiMap(startUi), destUi, sBotRouter->ContinentOfUiMap(destUi),
+        cfg.ForceDirect ? 1 : 0, BotRouter::RouteJson(bot->GetName(), r));
 }
 
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)

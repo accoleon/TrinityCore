@@ -153,6 +153,12 @@ struct BotGuideStep
     /// walking it spent a whole travel budget on a target the bot never had to
     /// reach.
     bool InVehicle = false;
+    /// Zygor's resolved UiMap of the step's coordinate (`bot_guide_step.loc_uimap`, 0 = none),
+    /// `|notravel` (the guide does not want a trip to this step) and `|travelcfg` as sorted
+    /// `field=0|1` pairs. Item 746: carried for BotRouter; the old planner ignores them.
+    uint32 LocUiMap = 0;
+    bool NoTravel = false;
+    std::string TravelCfg;
     BotGuideCoordFrame CoordFrame = BotGuideCoordFrame::None;
     uint32 UiMapId = 0;
     std::string ZoneName;

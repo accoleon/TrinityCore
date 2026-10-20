@@ -11,6 +11,7 @@
 
 #include "BotTravelMgr.h"
 #include "Define.h"
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -59,7 +60,8 @@ private:
     Player* _p;
 };
 
-struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; };
+/// UiMap: 0 = derive it (DB2 GetUiMapPosition with AreaId, else the nearest node); non-zero = given (a guide step's loc_uimap).
+struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0; uint32 AreaId = 0; };
 
 struct BotRouterConfig
 {
@@ -67,6 +69,13 @@ struct BotRouterConfig
     float PathfindingComfort = 0.0f;
     bool AvoidHighlevelZones = true;
     bool PreferTaxi = false;
+    bool UseSpells = true;      // LibRover use_spells: false drops the kind-8 (spell) edges
+    bool CanFly = false;        // the bot can fly (forcedirect picks fly over walk when the start zone is flyable)
+    /// Step overrides (|travelcfg `field=0|1`, GetCFG precedence: step override, then this struct).
+    /// Only forcedirect and use_spells act now; the rest wait for items 747/748 (cost terms, executors).
+    std::map<std::string, int> Override;
+    /// Parses "a=1,b=0" into Override and applies forcedirect / use_spells.
+    void ApplyTravelCfg(std::string const& cfg, bool noTravel);
 };
 
 struct BotRouterHop
@@ -97,6 +106,9 @@ public:
     void Load();
     bool Enabled() const { return _flag; }
     bool EnsureLoaded();
+    /// The UiMap Plan() would use for a position / the continent of a UiMap (the shadow line reports both).
+    uint32 UiMapOf(BotRouterPos const& p) { return EnsureLoaded() ? ResolveUiMap(p) : p.UiMap; }
+    uint32 ContinentOfUiMap(uint32 uiMap) const { return ContinentOf(uiMap); }
 
     BotRouterResult Plan(BotPlayerState const& state, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
 
@@ -110,6 +122,7 @@ private:
     struct Node
     {
         uint32 UiMap = 0;
+        uint32 Continent = 0;
         uint32 Map = 0;
         float X = 0, Y = 0, Z = 0;
         NodeType Type = NT_NORMAL;
@@ -141,6 +154,7 @@ private:
     uint32 AddNode(Node n);
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
+    uint32 ResolveUiMap(BotRouterPos const& p) const;
     bool CanCrossGreen(BotPlayerState const& st, uint32 a, uint32 b) const;
     bool Walled(BotPlayerState const& st, Node const& a, Node const& b) const;
     bool CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
@@ -156,6 +170,8 @@ private:
     std::vector<GreenBorder> _green;
     std::vector<Wall> _walls;
     std::unordered_map<uint32, ZoneMeta> _zone;
+    std::unordered_map<uint32, uint32> _uiContinent;   // bot_travel_uimap: uimap -> continent
+    uint32 ContinentOf(uint32 uiMap) const;
     std::unordered_map<uint32, BotTravelGateNode> _gates;
     std::unordered_map<uint32, std::vector<uint32>> _byMap;
 };
