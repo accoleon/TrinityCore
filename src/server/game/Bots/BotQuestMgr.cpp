@@ -7013,6 +7013,16 @@ bool BotQuestMgr::UpdateTransitPlan(Player* bot, State& state)
 // to this function every tick until the bot stands on the route's map - a plan
 // that lands somewhere on that map is enough, because the route's own first step
 // then walks whatever remains.
+namespace
+{
+    char const* TravelModeName(BotTravelMode mode)
+    {
+        return mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
+            : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
+            : mode == BotTravelMode::Air ? "air" : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none";
+    }
+}
+
 bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 {
     // The trip's target is the CURRENT step's map and point (per-step gate), not the route's majority map.
@@ -7261,16 +7271,6 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         + std::to_string(tgtMap) + ", the bot is on map " + std::to_string(bot->GetMapId())
         + " and no travel mode crosses ("
         + (haveDest ? estimate.Describe() : std::string("the route's first coordinate does not resolve")) + ")");
-}
-
-namespace
-{
-    char const* TravelModeName(BotTravelMode mode)
-    {
-        return mode == BotTravelMode::Portal ? "portal" : mode == BotTravelMode::Transit ? "transit"
-            : mode == BotTravelMode::Taxi ? "taxi" : mode == BotTravelMode::Hearth ? "hearth"
-            : mode == BotTravelMode::Air ? "air" : mode == BotTravelMode::Mount ? "mount" : mode == BotTravelMode::Walk ? "walk" : "none";
-    }
 }
 
 void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site, WorldLocation const& dest, std::string const& oldPick)
