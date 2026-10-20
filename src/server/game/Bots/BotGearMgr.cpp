@@ -19,6 +19,7 @@
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
+#include "BotSpecMgr.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -503,6 +504,69 @@ uint8 BotGearMgr::GetTargetSlot(Item* item, Player* bot, uint32 specId) const
     return ScoreItem(first, bot, specId) <= ScoreItem(second, bot, specId) ? legal[0] : legal[1];
 }
 
+namespace
+{
+    /// Item 518 Part E: the one main stat \a proto carries (0 strength, 1 agility,
+    /// 2 intellect), or 3 for none or several. A hybrid main-stat modifier
+    /// (agility/intellect, strength/intellect, ...) fits several specs and is 3, as
+    /// is an item with two separate main stats (a strength + intellect shield).
+    uint32 SingleMainStat(ItemTemplate const* proto)
+    {
+        if (!proto)
+            return 3;
+
+        bool seen[3] = { false, false, false };
+        for (uint32 i = 0; i < MAX_ITEM_PROTO_STATS; ++i)
+        {
+            switch (proto->GetStatModifierBonusStat(i))
+            {
+                case ITEM_MOD_STRENGTH:     seen[0] = true; break;
+                case ITEM_MOD_AGILITY:      seen[1] = true; break;
+                case ITEM_MOD_INTELLECT:    seen[2] = true; break;
+                case ITEM_MOD_AGI_STR_INT:
+                case ITEM_MOD_AGI_STR:
+                case ITEM_MOD_AGI_INT:
+                case ITEM_MOD_STR_INT:
+                    return 3;
+                default:
+                    break;
+            }
+        }
+
+        if (int(seen[0]) + int(seen[1]) + int(seen[2]) != 1)
+            return 3;
+        return seen[0] ? 0 : seen[1] ? 1 : 2;
+    }
+
+    char const* MainStatName(uint32 stat)
+    {
+        static char const* const names[] = { "strength", "agility", "intellect" };
+        return stat < 3 ? names[stat] : "no single main stat";
+    }
+}
+
+bool BotGearMgr::WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uint32 specId) const
+{
+    ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
+    uint32 const itemStat = SingleMainStat(proto);
+    uint32 const specStat = BotSpecMgr::MainStatOf(specId);
+    if (itemStat >= 3 || specStat >= 3 || itemStat == specStat)
+        return false;
+
+    // One line per (bot, item, spec): the gear pass asks this every scan.
+    bool first = false;
+    {
+        std::lock_guard<std::mutex> guard(_stateLock);
+        first = _statMismatchLogged.emplace(bot->GetGUID(), proto->GetId(), specId).second;
+    }
+    if (first)
+        TC_LOG_INFO("bots", "Bot '{}' {} {} ({}) carries {} only; specialization '{}' wants {}: the slot counts as missing.",
+            bot->GetName(), slot == EQUIPMENT_SLOT_MAINHAND ? "main hand" : "off hand", proto->GetId(),
+            proto->GetName(sWorld->GetDefaultDbcLocale()), MainStatName(itemStat), BotRotationMgr::GetSpecName(specId),
+            MainStatName(specStat));
+    return true;
+}
+
 std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) const
 {
     std::vector<uint8> slots;
@@ -540,8 +604,15 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     {
         Item* mainhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
         bool const twoHanded = mainhand && mainhand->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON;
-        if (!mainhand || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded))
+        if (!mainhand || !IsRoleLegal(mainhand->GetTemplate(), specId, level) || (shieldType && twoHanded)
+            || WeaponMainStatMismatch(bot, mainhand, EQUIPMENT_SLOT_MAINHAND, specId))
             slots.push_back(EQUIPMENT_SLOT_MAINHAND);
+
+        // An off-hand weapon / frill of the wrong main stat counts as missing too.
+        if (!shieldType)
+            if (Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+                offhand && WeaponMainStatMismatch(bot, offhand, EQUIPMENT_SLOT_OFFHAND, specId))
+                slots.push_back(EQUIPMENT_SLOT_OFFHAND);
     }
 
     // A shield spec carries a shield: without one the spec's own kit (Shield
@@ -551,7 +622,8 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     if (shieldType)
     {
         Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
-        if (!offhand || GetTypeKey(offhand->GetTemplate()) != "SHIELD")
+        if (!offhand || GetTypeKey(offhand->GetTemplate()) != "SHIELD"
+            || WeaponMainStatMismatch(bot, offhand, EQUIPMENT_SLOT_OFFHAND, specId))
             slots.push_back(EQUIPMENT_SLOT_OFFHAND);
     }
     // ... and a special-mode off hand is replaced whatever the spec, as it is
@@ -1007,12 +1079,22 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // from then on, and a level-up re-provisions because the pool moved with the
     // level.
     uint8 const role = sBotLfgMgr->GetSettledRole(bot->GetGUID());
-    uint32 const roleSpec = role ? sBotRotationMgr->GetRoleSpec(bot->GetClass(), role) : 0;
+    uint32 roleSpec = role ? sBotRotationMgr->GetRoleSpec(bot->GetClass(), role) : 0;
 
-    // The seat is not the only answer (roadmap item 135). Item 94's respec is
-    // one-way - `ApplyRoleSpec` writes the role's spec onto the character and
-    // nothing writes it back - so a bot's own spec is the durable record of a
-    // seat it held in an earlier run. A bot that kept the spec but lost the seat
+    // Item 518 Part 0: the damage seat does not respec a bot already in a damage
+    // spec, so it is scored for the spec it really has, not the class default.
+    if (roleSpec && role == lfg::PLAYER_ROLE_DAMAGE)
+        if (ChrSpecializationEntry const* own = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
+            own && own->ClassID == bot->GetClass() && own->GetRole() == ChrSpecializationRole::Dps
+            && own->OrderIndex < INITIAL_SPECIALIZATION_INDEX && sBotRotationMgr->HasRotationForSpec(own->ID))
+            roleSpec = own->ID;
+
+    // The seat is not the only answer (roadmap item 135). Item 94's respec used to
+    // be one-way; since item 518 the finder's exit points (`BotLfgMgr::
+    // RestoreAfterLfg`) and `BotSpecMgr`'s net put a damage spec back, so a bot that
+    // is still in a role spec after a run is one of the rare leftovers (a combat
+    // deferral, a pinned rotation). The spec stays the durable record then: a bot
+    // that kept the spec but lost the seat
     // (`_assignment` is in-memory and the finder's own roles read 0 once the run
     // is over) used to be left out of the conjuring pass entirely: it wore the
     // tank rotation with no weapon and no shield, permanently. The rotation
@@ -1071,6 +1153,7 @@ void BotGearMgr::StopBot(ObjectGuid guid)
     std::lock_guard<std::mutex> guard(_stateLock);
     _nextScanMs.erase(guid);
     _roleSets.erase(guid);
+    std::erase_if(_statMismatchLogged, [guid](auto const& key) { return std::get<0>(key) == guid; });
 }
 
 bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 level) const
@@ -1100,6 +1183,38 @@ bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 lev
         return false;
 
     return true;
+}
+
+bool BotGearMgr::KeepsForSpec(Item* item, Player* bot, uint32 specId) const
+{
+    if (!_loaded || !item || !bot || _rulesets.find(specId) == _rulesets.end())
+        return false;
+
+    BotGearVerdict const verdict = Evaluate(item, bot, specId);
+    if (!verdict.Usable)
+        return false;
+    if (verdict.Upgrade || verdict.FutureUpgrade)
+        return true;
+
+    // The best carried piece for that slot under the restore spec.
+    InventoryType const inv = item->GetTemplate()->GetInventoryType();
+    float const own = ScoreItem(item, bot, specId);
+    bool best = true;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* other) -> ItemSearchCallbackResult
+    {
+        if (!other || other == item || other->GetTemplate()->GetInventoryType() != inv)
+            return ItemSearchCallbackResult::Continue;
+        if (!IsRoleLegal(other->GetTemplate(), specId, uint8(bot->GetLevel())))
+            return ItemSearchCallbackResult::Continue;
+        if (ScoreItem(other, bot, specId) > own)
+        {
+            best = false;
+            return ItemSearchCallbackResult::Stop;
+        }
+        return ItemSearchCallbackResult::Continue;
+    });
+
+    return best;
 }
 
 BotRoleGearKeep BotGearMgr::KeepForRole(Item* item, Player* bot) const

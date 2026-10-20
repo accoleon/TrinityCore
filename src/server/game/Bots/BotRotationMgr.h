@@ -482,7 +482,12 @@ public:
     ///
     /// @return the spec the bot is in for that role, 0 when the role has no spec
     ///         for its class, or when the bot is pinned/too low level.
-    uint32 ApplyRoleSpec(Player* bot, uint8 lfgRole);
+    ///
+    /// Item 518: the DPS role does not respec a bot already in a damage
+    /// specialization with a rotation (it keeps it); \a previousSpec, when given,
+    /// receives the specialization the bot left when this call took a new one
+    /// (0 when it moved nothing) so the caller can put it back.
+    uint32 ApplyRoleSpec(Player* bot, uint8 lfgRole, uint32* previousSpec = nullptr);
 
     /// Human-readable rotation description for `state rotation` / `.bots list`
     /// (e.g. "fury"), or "none".

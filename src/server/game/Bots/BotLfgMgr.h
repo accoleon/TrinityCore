@@ -303,6 +303,16 @@ public:
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
 
+    /// Item 518: the primary specialization \a guid goes back to when it leaves the
+    /// finder (0 = none pending). Read by the loot keep layer so a seated bot does
+    /// not vendor the weapons of the spec it returns to.
+    uint32 GetPendingRestoreSpec(ObjectGuid guid) const;
+
+    /// Item 518: whether this manager holds a seat (an assignment or a parked spec
+    /// restore) for \a guid. `BotSpecMgr`'s net leaves such a bot to the exact
+    /// restore.
+    bool HasAssignment(ObjectGuid guid) const;
+
     /// The live fill computation for every *real* player waiting in the finder
     /// (`lfg::LFG_STATE_QUEUED`), recomputed read-only for `.bots dungeon status`
     /// so the command always shows what the next sweep would do.
@@ -686,7 +696,17 @@ private:
     /// all (no-op otherwise). Called only where the bot *leaves the finder*: the
     /// era gate is read at the join and a queued bot is never re-validated, so a
     /// restore while it waits would be invisible to the finder and is never done.
-    void RestoreEraAfterLfg(Player* bot, ObjectGuid guid, std::string const& why);
+    ///
+    /// Item 518: also puts back the primary specialization the manager's role
+    /// respec moved the bot off (`Assignment::RestoreSpecId`) through
+    /// `BotRotationMgr::TakeSpecialization`. A restore refused only because the bot
+    /// is in combat is parked in `_deferredSpecRestore` (the assignment is erased by
+    /// the callers) and retried by `UpdateBot`.
+    void RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const& why);
+
+    /// Try the spec half of a restore for \a bot (the id came from an assignment or
+    /// from `_deferredSpecRestore`). @return true when nothing is left to retry.
+    bool TryRestoreSpec(Player* bot, uint32 specId, std::string const& why);
 
     /// Milliseconds a bot waits before it answers a proposal it has just seen;
     /// deterministic per bot so a party answers spread over the window instead of
@@ -706,7 +726,16 @@ private:
         /// move and consumed at the moment the bot leaves the finder - never while
         /// it is queued (see `RestoreEraAfterLfg`).
         uint32 RestoreEraRecordId = 0;
+        /// Item 518: the primary specialization the bot had before this manager's
+        /// role respec (`ApplyRoleSpec` took a different one); 0 = it did not move
+        /// it. Set once per stay (a second role respec never overwrites it) and put
+        /// back where the era is (`RestoreAfterLfg`).
+        uint32 RestoreSpecId = 0;
     };
+
+    /// Restores `RestoreAfterLfg` could not do yet because the bot was in combat
+    /// (guid -> the spec to go back to); retried from `UpdateBot`.
+    std::map<ObjectGuid, uint32> _deferredSpecRestore;
 
     /// One LFG dungeon run a real player is in, as `CheckHumanDungeonRuns` tracks
     /// it: the human it belongs to, and the dungeon the run was for.
