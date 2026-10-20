@@ -7289,7 +7289,7 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
         if (h.Kind == "walk" || h.Kind == "fly")
             continue;
         BotTravelMgr::PlanHop tmp;
-        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp))
+        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp) || !BotTravelMgr::HopExecutable(tmp.Kind, tmp.RefType, tmp.HasSrc, tmp.SpellId))
             ++unresolved;
     }
     TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} route {}",

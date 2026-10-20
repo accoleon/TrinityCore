@@ -310,6 +310,11 @@ bool BotRouter::LoadTables(std::string& error)
             ++_skippedEdges;                                            // no executor: a plan through it could not be run
             continue;
         }
+        if (walkKind && Str0(f[18]) == "PORTAL")
+        {
+            ++_skippedEdges;                                            // walk-on portal / teleport pad: executor is item 748's
+            continue;
+        }
         EdgeRow row;
         row.Id = uint32(Num0(f[0]));
         row.Kind = kind;
