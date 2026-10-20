@@ -308,7 +308,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
                     || inv == INVTYPE_RANGED || inv == INVTYPE_RANGEDRIGHT;
                 if (weaponLike && sBotGearMgr->KeepsForSpec(item, bot, restoreSpec))
                 {
-                    TC_LOG_INFO("bots", "Bot '{}' keeps item {} ({}): a weapon of the specialization '{}' it goes back to after its LFG seat.",
+                    TC_LOG_DEBUG("bots", "Bot '{}' keeps item {} ({}): a weapon of the specialization '{}' it goes back to after its LFG seat.",
                         bot->GetName(), proto->GetId(), proto->GetName(sWorld->GetDefaultDbcLocale()),
                         BotRotationMgr::GetSpecName(restoreSpec));
                     return ItemSearchCallbackResult::Continue;
