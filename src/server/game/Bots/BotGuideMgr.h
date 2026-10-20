@@ -44,6 +44,8 @@ enum class BotGuideAction : uint8
     Objective,
     Target,
     Talk,
+    /// Zygor `home <inn>`: bind the hearthstone at the innkeeper (item 757).
+    Home,
     Use,
     /// Zygor's `click <gameobject>##<id>` (`click Kurzen Cage##4154`): walk to the
     /// object and use it. A distinct action and a distinct column from `Use`,

@@ -1207,6 +1207,10 @@ private:
     /// `CreditGameObjectDeliveredObjective`). Nothing else is credited.
     void DoClick(Player* bot, State& state, BotGuideStep const& step);
 
+    /// Zygor `home <inn>` (roadmap item 757): walk to the step's innkeeper and bind
+    /// the hearthstone through the player path (`WorldSession::SendBindPoint`).
+    void DoHome(Player* bot, State& state, BotGuideStep const& step);
+
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
     /// it serves, so a kill step without an explicit quest falls back to the

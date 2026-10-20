@@ -926,6 +926,7 @@ namespace
             case BotGuideAction::Target:    return "target";
             case BotGuideAction::Talk:      return "talk";
             case BotGuideAction::Use:       return "use";
+            case BotGuideAction::Home:      return "home";
             case BotGuideAction::Click:     return "click";
             case BotGuideAction::Cast:      return "cast";
             case BotGuideAction::Zone:      return "zone";
@@ -4930,6 +4931,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // Zygor's gameobject click (`click Kurzen Cage##4154`, roadmap item 103):
         // a step of its own now that the compiler carries the object it names.
         case BotGuideAction::Click:                                DoClick(bot, state, step); break;
+        case BotGuideAction::Home:                                 DoHome(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
             // A `talk` leg carries no action of its own; it records the NPC the
@@ -5069,6 +5071,14 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         case BotGuideAction::Click:
         case BotGuideAction::Cast:
             return finished;
+        // A repeated `home <inn>`: the bind is already within 50 yd of the step point.
+        case BotGuideAction::Home:
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            return sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+                && bot->m_homebind.GetMapId() == bot->GetMapId()
+                && bot->m_homebind.GetExactDist(x, y, z) <= 50.0f;
+        }
         default:
             return false;
     }
@@ -5887,6 +5897,7 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
         case BotGuideAction::Cast:
         case BotGuideAction::Talk:
         case BotGuideAction::Target:
+        case BotGuideAction::Home:
             return true;
         // Collect keeps its existing single budget: drop-source hunts chase
         // moving creatures and may repeatedly retarget between spawns. A kill
@@ -10652,6 +10663,93 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
     }
 
+    Advance(bot, state);
+}
+
+void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    bool const havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+
+    // A repeated `home <inn>`: already bound near this point.
+    if (havePoint && bot->m_homebind.GetMapId() == bot->GetMapId() && bot->m_homebind.GetExactDist(x, y, z) <= 50.0f)
+    {
+        DiagStep(bot, state, "hearthstone already bound within 50 yd of the home step point");
+        Advance(bot, state);
+        return;
+    }
+
+    // The innkeeper is searched around the step point (walk there when it is not loaded).
+    float const px = havePoint ? x : bot->GetPositionX();
+    float const py = havePoint ? y : bot->GetPositionY();
+    float const pz = havePoint ? z : bot->GetPositionZ();
+
+    constexpr float INN_RANGE = 30.0f;
+    Creature* inn = nullptr;
+    float best = 0.0f;
+    auto consider = [&](Creature* c)
+    {
+        float const d = c->GetExactDist(px, py, pz);
+        if (d <= INN_RANGE && (!inn || d < best))
+        {
+            inn = c;
+            best = d;
+        }
+    };
+
+    std::list<Creature*> nearby;
+    if (step.NpcId)
+    {
+        FindCreatureOptions opts;
+        opts.CreatureId = step.NpcId;
+        opts.IsAlive = FindCreatureAliveState::Alive;
+        bot->GetCreatureListWithOptionsInGrid(nearby, 250.0f, opts);
+        for (Creature* c : nearby)
+            consider(c);
+    }
+    if (!inn)
+    {
+        nearby.clear();
+        FindCreatureOptions opts;
+        opts.IsAlive = FindCreatureAliveState::Alive;
+        bot->GetCreatureListWithOptionsInGrid(nearby, 250.0f, opts);
+        for (Creature* c : nearby)
+            if (c->HasNpcFlag(UNIT_NPC_FLAG_INNKEEPER))
+                consider(c);
+    }
+
+    if (!inn)
+    {
+        if (havePoint && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
+        {
+            DiagStep(bot, state, "walking to the innkeeper point for a home step",
+                std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
+            WalkToTarget(bot, state, x, y, z);
+            return;
+        }
+        DiagStep(bot, state, "no innkeeper (entry " + std::to_string(step.NpcId) + " or any) within 30 yd of the home step point");
+        Advance(bot, state);
+        return;
+    }
+
+    if (bot->GetDistance(inn) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to innkeeper '" + inn->GetName() + "' (entry "
+            + std::to_string(inn->GetEntry()) + ") to bind", std::to_string(uint32(bot->GetDistance(inn))) + " yd away");
+        WalkToTarget(bot, state, inn->GetPositionX(), inn->GetPositionY(), inn->GetPositionZ());
+        return;
+    }
+
+    bot->GetSession()->SendBindPoint(inn);
+
+    if (bot->m_homebind.GetMapId() == inn->GetMapId() && bot->m_homebind.GetExactDist(inn) <= 50.0f)
+        TC_LOG_INFO("bots", "Bot '{}' bound its hearthstone at '{}' (entry {}) map {} ({:.1f},{:.1f},{:.1f})",
+            bot->GetName(), inn->GetName(), inn->GetEntry(), bot->m_homebind.GetMapId(),
+            bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(), bot->m_homebind.GetPositionZ());
+    else
+        DiagStep(bot, state, "bind at '" + inn->GetName() + "' did not move the homebind (instance map or refused)");
     Advance(bot, state);
 }
 
