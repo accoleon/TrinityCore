@@ -4631,6 +4631,23 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // No step runs on a map other than its own (item 497), whichever path moved
+    // the cursor here - a travel reselect, the satisfied-step seek, the guide
+    // chain. Its coordinates would be read on the bot's map (item 717: a map-0
+    // point flown to on map 870, off the continent into fatigue); the trip to
+    // the step's map starts on the next tick instead.
+    if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        stepMap != BotGuideRoute::MAP_UNKNOWN && stepMap != bot->GetMapId())
+    {
+        if (!state.RouteTravelActive && !bot->IsBeingTeleported())
+        {
+            state.RouteTravelActive = true;
+            state.RouteTravelLogMs = 0;
+        }
+        state.RestExit = "travel";
+        return;
+    }
+
     BotGuideStep const& step = state.Route->Steps[state.Step];
 
     // Remember the quest the current step belongs to. `use` steps carry no
@@ -7045,6 +7062,15 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.GivenUpQuests.clear();
             state.PrereqRewound.clear();
             state.RouteLeaveAttempted = false;   // a new route pass, with its own attempt
+
+            // SelectRoute may hand back another OFF-map guide (item 717: Westfall
+            // for a bot on Pandaria). Its step must not run here - the step's
+            // travel would price map 0's point on map 870 and fly off the
+            // continent into fatigue - so hold this tick: the off-map check in
+            // UpdateBot starts the new route's own trip on the next one.
+            uint32 const newMap = StepTargetMap(state.Route, state.Step);
+            if (newMap != BotGuideRoute::MAP_UNKNOWN && newMap != bot->GetMapId())
+                return true;
         }
 
         else

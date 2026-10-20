@@ -753,6 +753,11 @@ void BotTravelMgr::LoadPortals()
     // the `gameobject` row the spot the bot has to walk to. All three are
     // server-side, so no addon data is compiled (unlike the client addon's own
     // `data_transit.lua`, which the guide uses for the same decision).
+    // A spawn a game event adds (`game_event_gameobject.eventEntry > 0`) exists
+    // only while that event runs; the index is built once, so it is left out
+    // (item 717: the Love is in the Air portals 411616/414929 were map 870's only
+    // exits and every trip walked to a portal that was never there). A bandaid
+    // until the router gates edges by their event (items 617, 753).
     QueryResult result = WorldDatabase.Query(
         "SELECT g.id, g.map, g.position_x, g.position_y, g.position_z, g.PhaseId, g.PhaseUseFlags, "
         "gt.name, gt.data0, stp.EffectIndex, stp.MapID, stp.PositionX, stp.PositionY, stp.PositionZ "
@@ -760,6 +765,7 @@ void BotTravelMgr::LoadPortals()
         "JOIN gameobject_template gt ON gt.entry = g.id "
         "JOIN spell_target_position stp ON stp.ID = gt.data0 AND stp.OrderIndex = 0 "
         "WHERE gt.type = 22 AND gt.data0 <> 0 "
+        "AND NOT EXISTS (SELECT 1 FROM game_event_gameobject ge WHERE ge.guid = g.guid AND ge.eventEntry > 0) "
         "ORDER BY g.map, g.id, stp.EffectIndex");
     if (!result)
     {
