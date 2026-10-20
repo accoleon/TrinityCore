@@ -6,6 +6,7 @@
 #include "BotRouter.h"
 #include "AchievementMgr.h"
 #include "DatabaseEnv.h"
+#include "DB2Stores.h"
 #include "GameEventMgr.h"
 #include "Config.h"
 #include "Log.h"
@@ -165,6 +166,7 @@ namespace
 
     constexpr float BASE_MOVEMENT_SPEED = 7.0f;     // E:LibRover-1.0.lua BASE_MOVEMENT_SPEED (harness stub: 7)
     constexpr float COSTMOD_WALK = 1.2f;            // E:LibRover-1.0.lua:164
+    constexpr float COST_FORCED = -1000000.0f;      // E:LibRover-1.0.lua:129/154, guaranteed best
     constexpr float COST_PORTAL = 10.0f;            // E:LibRover-1.0.lua:148
     constexpr float WALK_RUNSPEED = 1.0f;           // maxspeedinzone default run (E:LibRover-1.0.lua:4754)
 
@@ -200,8 +202,8 @@ bool BotRouter::EnsureLoaded()
         return false;
     }
     _loaded = true;
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, {} gate(s), {} edge(s) skipped (no executor) in {} ms",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), _gates.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, {} gate(s), {} uimap continent(s), {} edge(s) skipped (no executor) in {} ms",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), _gates.size(), _uiContinent.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
     return true;
 }
 
@@ -215,7 +217,7 @@ uint32 BotRouter::AddNode(Node n)
 
 bool BotRouter::LoadTables(std::string& error)
 {
-    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _gates.clear(); _byMap.clear(); _skippedEdges = 0;
+    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _gates.clear(); _byMap.clear(); _uiContinent.clear(); _skippedEdges = 0;
 
     if (QueryResult r = CharacterDatabase.Query("SELECT id, CAST(expr AS CHAR) FROM bot_travel_gate"))
         do
@@ -269,6 +271,15 @@ bool BotRouter::LoadTables(std::string& error)
                     if (p.t == J::Arr && p.a.size() >= 4)
                         w.Pts.emplace_back(float(p.a[2].n), float(p.a[3].n));    // world x, y
             _walls.push_back(std::move(w));
+        }
+        while (r->NextRow());
+
+    // E:LibRover GetMapContinent: uimap -> continent (bot_travel_uimap); an unknown uimap is its own continent.
+    if (QueryResult r = CharacterDatabase.Query("SELECT CAST(uimap AS CHAR), CAST(continent AS CHAR) FROM bot_travel_uimap"))
+        do
+        {
+            Field* f = r->Fetch();
+            _uiContinent[uint32(Num0(f[0]))] = uint32(Num0(f[1]));
         }
         while (r->NextRow());
 
@@ -369,6 +380,8 @@ bool BotRouter::LoadTables(std::string& error)
     while (edges->NextRow());
 
     for (Node& n : _nodes)
+        n.Continent = ContinentOf(n.UiMap);
+    for (Node& n : _nodes)
         if (auto it = _zone.find(n.UiMap); it != _zone.end() && it->second.Dark)
             n.Dark = true;
     return true;
@@ -392,6 +405,36 @@ int32 BotRouter::RegionOf(Node const& n, std::string const& tag) const
         return int32(i);
     }
     return -1;
+}
+
+uint32 BotRouter::ContinentOf(uint32 uiMap) const
+{
+    auto it = _uiContinent.find(uiMap);
+    return it != _uiContinent.end() ? it->second : uiMap;
+}
+
+void BotRouterConfig::ApplyTravelCfg(std::string const& cfg, bool noTravel)
+{
+    // |travelcfg is "field=0|1" pairs joined by commas (bot_guide_step.travelcfg). A step override beats the
+    // config (E:LibRover-1.0.lua:217 GetCFG). Keys other than forcedirect and use_spells are parsed and kept in
+    // Override; they wait for items 747/748 (cost terms, executors).
+    size_t pos = 0;
+    while (pos < cfg.size())
+    {
+        size_t end = cfg.find(',', pos);
+        if (end == std::string::npos) end = cfg.size();
+        std::string const pair = cfg.substr(pos, end - pos);
+        size_t const eq = pair.find('=');
+        if (eq != std::string::npos && eq > 0)
+            Override[pair.substr(0, eq)] = atoi(pair.c_str() + eq + 1);
+        pos = end + 1;
+    }
+    if (noTravel)
+        Override["forcedirect"] = 1;                            // |notravel -> forcedirect (E:LibRover-1.0.lua:2646)
+    if (auto it = Override.find("forcedirect"); it != Override.end())
+        ForceDirect = it->second != 0;
+    if (auto it = Override.find("use_spells"); it != Override.end())
+        UseSpells = it->second != 0;
 }
 
 uint32 BotRouter::UiMapNear(uint32 map, float x, float y) const
@@ -469,6 +512,8 @@ bool BotRouter::CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node
         return false;
     if (a.Map != b.Map)
         return false;
+    if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
+        return false;                                       // Node.lua:151-156: both rules, same TC map AND same continent
     if (a.NoWalk || b.NoWalk)
         return false;
     if (a.Border != -1 && a.BorderMeta && a.Border >= 0 && !_nodes[a.Border].BorderMeta && uint32(a.Border) != bi)
@@ -495,7 +540,17 @@ bool BotRouter::CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node
     return it != _zone.end() && it->second.Ms.count(a.UiMap) != 0;   // Node.lua:454
 }
 
-BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& /*cfg*/)
+uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
+{
+    if (p.UiMap)
+        return p.UiMap;
+    uint32 ui = 0;
+    if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), int32(p.AreaId), 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
+        return ui;
+    return UiMapNear(p.Map, p.X, p.Y);
+}
+
+BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg)
 {
     BotRouterResult res;
     if (!EnsureLoaded())
@@ -507,9 +562,10 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
     uint32 const S = n0, E = n0 + 1;
     Node start, end;
     start.Type = NT_START; start.Map = from.Map; start.X = from.X; start.Y = from.Y; start.Z = from.Z;
-    start.UiMap = UiMapNear(from.Map, from.X, from.Y);
+    start.UiMap = ResolveUiMap(from);
     end.Type = NT_END; end.Map = to.Map; end.X = to.X; end.Y = to.Y; end.Z = to.Z;
-    end.UiMap = UiMapNear(to.Map, to.X, to.Y);
+    end.UiMap = ResolveUiMap(to);
+    start.Continent = ContinentOf(start.UiMap); end.Continent = ContinentOf(end.UiMap);
     start.Region = RegionOf(start, ""); end.Region = RegionOf(end, "");
     auto node = [&](uint32 i) -> Node const& { return i == S ? start : (i == E ? end : _nodes[i]); };
     auto edgeOk = [&](uint32 ei)
@@ -519,6 +575,24 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
         if (e.Faction == 2 && st.IsAlliance()) return false;
         return GateOk(st, e.HasGate, e.Gate);
     };
+
+    if (cfg.ForceDirect)
+    {
+        // E:Node.lua:146 / LibRover-1.0.lua:2646 forcedirect: one start->end hop at COST_FORCED; fly when the start
+        // zone is flyable and the bot can fly, else walk.
+        auto zi = _zone.find(start.UiMap);
+        bool const fly = cfg.CanFly && (zi == _zone.end() || zi->second.Flyable);
+        BotRouterHop h;
+        h.Src = { start.Map, start.X, start.Y, start.Z };
+        h.Dst = { end.Map, end.X, end.Y, end.Z };
+        h.CostS = COST_FORCED;
+        h.Kind = fly ? "fly" : "walk";
+        h.Title = "forcedirect";
+        res.Found = true;
+        res.TotalS = COST_FORCED;
+        res.Hops.push_back(std::move(h));
+        return res;
+    }
 
     std::vector<double> dist(n0 + 2, 1e18);
     std::vector<int64> parent(n0 + 2, -1);
@@ -556,6 +630,7 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
             {
                 if (!edgeOk(l.Edge)) continue;
                 EdgeRow const& e = _edges[l.Edge];
+                if (!cfg.UseSpells && e.Kind == 8) continue;    // E:LibRover-1.0.lua:2218 use_spells=0
                 Node const& b = node(l.To);
                 double c;
                 if (l.Portal)
