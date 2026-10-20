@@ -60,8 +60,8 @@ private:
     Player* _p;
 };
 
-/// UiMap: 0 = derive it (DB2 GetUiMapPosition with AreaId, else the nearest node); non-zero = given (a guide step's loc_uimap).
-struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0; uint32 AreaId = 0; };
+/// UiMap: 0 = derive it (DB2 GetUiMapPosition with areaId 0, else the nearest node); non-zero = given (a guide step's loc_uimap).
+struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0; };
 
 struct BotRouterConfig
 {
