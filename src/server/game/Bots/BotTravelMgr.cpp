@@ -3205,12 +3205,17 @@ void BotTravelMgr::LoadPlanner()
 
 bool BotTravelMgr::HasPlannerExecutor(PlannerEdge const& e) const
 {
+    return HopExecutable(e.Kind, e.RefType, e.HasSrc, e.SpellId);
+}
+
+bool BotTravelMgr::HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId)
+{
     // Mirrors ExecutePlanHop: spellclick on a creature, a portal gameobject, an instant spell cast.
-    if (e.Kind == 2 && e.RefType == 1 && e.HasSrc)
+    if (kind == 2 && refType == 1 && hasSrc)
         return true;
-    if (e.Kind == 1 && e.RefType == 2 && e.HasSrc)
+    if (kind == 1 && refType == 2 && hasSrc)
         return true;
-    if (e.Kind == 8 && !e.HasSrc && e.SpellId)
+    if (kind == 8 && !hasSrc && spellId)
         return true;
     return false;
 }
