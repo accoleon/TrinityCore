@@ -1,0 +1,9 @@
+assert-db "SELECT name FROM characters WHERE guid=180" == Orcshrine
+launch
+wait-screen character-list 30
+click @char-list-rayna
+enter-world
+wait-bar 30
+assert-db "SELECT name FROM characters WHERE guid=180 AND online=1" == Orcshrine
+click @news-close
+shot orc-in-world
