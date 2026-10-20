@@ -400,6 +400,7 @@ namespace
             case BotGuideAction::Kill:      return "kill";
             case BotGuideAction::Click:     return "click";
             case BotGuideAction::Use:       return "use";
+            case BotGuideAction::Home:      return "home";
             case BotGuideAction::Goto:      return "goto";
             case BotGuideAction::Objective: return "objective";
             default:                        return "step";

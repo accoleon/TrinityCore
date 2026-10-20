@@ -63,6 +63,7 @@ BotGuideAction ParseAction(std::string const& action)
     if (action == "target")    return BotGuideAction::Target;
     if (action == "talk")      return BotGuideAction::Talk;
     if (action == "use")       return BotGuideAction::Use;
+    if (action == "home")      return BotGuideAction::Home;
     if (action == "click")     return BotGuideAction::Click;
     if (action == "cast")      return BotGuideAction::Cast;
     if (action == "zone")      return BotGuideAction::Zone;
