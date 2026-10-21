@@ -7639,6 +7639,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' done: now on map {} at ({:.0f}, {:.0f}, {:.0f})",
             bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         state.RouteTravelFailures = 0;      // a finished hop is progress (the caller counts a false return)
+        sBotTravelMgr->ForgetPlanCache(bot);
         return FinishTravelPlan(bot, state);
     }
 
