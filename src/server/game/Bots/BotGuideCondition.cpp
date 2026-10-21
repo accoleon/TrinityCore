@@ -320,19 +320,21 @@ bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool un
 {
     if (rows.empty())
         return true;
-    std::map<uint32, bool> altValue;
-    for (BotGuideStepCondition const& c : rows)
+    // The rows of one alt are one run (LoadBotConditions reads ORDER BY owner, cond_id, alt): one pass, no allocation.
+    for (size_t i = 0; i < rows.size();)
     {
-        auto ins = altValue.emplace(c.Alt, true);
-        if (!ins.first->second)
-            continue;                       // this alt already failed
-        BotCondValue const v = EvaluateRow(bot, ownQuest, c);
-        if (!(v == BotCondValue::Unknown ? unknownValue : v == BotCondValue::True))
-            ins.first->second = false;
-    }
-    for (auto const& [alt, ok] : altValue)
+        uint32 const alt = rows[i].Alt;
+        bool ok = true;
+        for (; i < rows.size() && rows[i].Alt == alt; ++i)
+        {
+            if (!ok)
+                continue;                   // this alt already failed
+            BotCondValue const v = EvaluateRow(bot, ownQuest, rows[i]);
+            ok = v == BotCondValue::Unknown ? unknownValue : v == BotCondValue::True;
+        }
         if (ok)
             return true;
+    }
     return false;
 }
 
