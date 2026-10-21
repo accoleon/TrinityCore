@@ -216,6 +216,12 @@ void BotPoolMgr::LoadRoster()
 
             BotRosterEntry entry;
             entry.Guid = ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64());
+
+            // A roster row whose character was erased (`.character erase`, item 775's roster
+            // reset) is not a bot any more: no slot, no login, no draft. Its game account is
+            // reused by the next bot created, so logging the dead row in collides with it.
+            if (!sCharacterCache->HasCharacterCacheEntry(entry.Guid))
+                continue;
             entry.GameAccountId = fields[1].GetUInt32();
             entry.Enabled = fields[2].GetUInt8() != 0;
 
@@ -413,6 +419,11 @@ void BotPoolMgr::StartPool()
         if (index++ >= target)
             break;
 
+        // Item 775: a bot stopped on a guide step keeps its slot and stays offline until
+        // `.bots resume` - a restart does not log it back in.
+        if (sBotQuestMgr->IsStepStopped(guid))
+            continue;
+
         if (sBotMgr->IsBotLoggedIn(guid) || AttemptLogin(entry))
             ++started;
     }
@@ -465,11 +476,6 @@ void BotPoolMgr::Reconcile()
         // would log that member out) nor let a fresh *idle* enabled bot come up -
         // bounding idle growth is what `Max` is for.
         if (!entry.Enabled && !held)
-            continue;
-
-        // A roster row whose character was erased (`.character erase`, item 775's roster reset)
-        // is not a bot any more: it takes no slot of the desired set and is never logged in.
-        if (!sCharacterCache->HasCharacterCacheEntry(guid))
             continue;
 
         bool const enabledInSet = entry.Enabled && index++ < target;
