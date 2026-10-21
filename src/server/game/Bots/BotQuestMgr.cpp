@@ -11066,9 +11066,24 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
         else
         {
+            // The target is judged where the step means it: a `use` line usually carries no
+            // point of its own and inherits its group's (`use the Milly's Fire Extinguisher` under
+            // `|q 26391/1` at the vineyard), so a bot that is not there yet walks there first -
+            // the old skip reached the same point through the group's next step.
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
+            {
+                DiagStep(bot, state, "no target for the quest item in range; walking to the use step's point",
+                    DescribeTravelTarget(bot, step));
+                WalkToTarget(bot, state, x, y, z);
+                return;
+            }
+
             std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId);
             std::string const detail = "no objective target for the carried quest item of quest "
-                + std::to_string(questId) + (undeliverable.empty() ? std::string() : (": " + undeliverable));
+                + std::to_string(questId) + " at the step's point" + (undeliverable.empty() ? std::string() : (": " + undeliverable));
             DiagStep(bot, state, detail);
             FailStep(bot, state, questId, STOP_USE_NO_TARGET, detail);
         }
