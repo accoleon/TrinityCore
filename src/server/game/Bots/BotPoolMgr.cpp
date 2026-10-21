@@ -467,6 +467,11 @@ void BotPoolMgr::Reconcile()
         if (!entry.Enabled && !held)
             continue;
 
+        // A roster row whose character was erased (`.character erase`, item 775's roster reset)
+        // is not a bot any more: it takes no slot of the desired set and is never logged in.
+        if (!sCharacterCache->HasCharacterCacheEntry(guid))
+            continue;
+
         bool const enabledInSet = entry.Enabled && index++ < target;
         bool const withinCap = enabledInSet || held;
 
