@@ -3991,11 +3991,12 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // Item 775: a resumed cursor carries the failed attempts of its step - 1 when the bot
     // relogged to retry it (`FailStep`), so the retry's own failure is the second and stops
     // the bot. It belongs to that (guide, step) only: a cursor resumed anywhere else starts
-    // with none.
+    // with none. 2 is a stop that was cleared (`.bots resume`, or the boot's other-build
+    // delete): that bot starts the step over with a fresh budget *and* its relog retry.
     state.StepAttempts = 0;
     if (resumed)
         if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
-            if (cursor->GuideKey == route->Key && cursor->Step == step && cursor->StepAttempts)
+            if (cursor->GuideKey == route->Key && cursor->Step == step && cursor->StepAttempts == 1)
             {
                 state.StepAttempts = cursor->StepAttempts;
                 TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far)",
