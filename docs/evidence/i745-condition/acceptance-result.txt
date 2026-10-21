@@ -1,0 +1,14 @@
+PASS  2  db  0 == 0  SELECT COUNT(*) FROM information_schema.tables WHERE table_s
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM information_schema.tables WHERE table_s
+PASS  4  db  3 == 3  SELECT COUNT(*) FROM information_schema.columns WHERE table_
+PASS  5  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_10_20_03_cha
+PASS  6  db  27056 == 27056  SELECT COUNT(*) FROM bot_condition WHERE owner = 'guide'
+PASS  7  db  355 == 355  SELECT COUNT(*) FROM bot_condition WHERE owner = 'travel'
+PASS  8  log  1 >= 1  Bot conditions: loaded 27056 row\(s\) for owner guide \(7333
+PASS  9  log  1 >= 1  Bot guide: loaded 27056 step conditions
+PASS  10  log  1 >= 1  planner enabled: .* 506 gated edge\(s\) over 184 bot_conditi
+PASS  11  log  1 >= 1  BotRouter: loaded .* gated: 108 edge\(s\) 1 green border\(s\
+PASS  12  log  0 == 0  unknown condition kind|names (only|complete) cond
+PASS  13  log  0 == 0  unknown condition kind|bot_condition.*(error|fail)|ERROR.*(b
+PASS  14  log  0 == 0  bot_condition|bot_guide_step|bot_travel
+check: 13 passed, 0 failed
