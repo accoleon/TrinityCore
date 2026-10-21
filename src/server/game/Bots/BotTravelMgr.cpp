@@ -2887,6 +2887,19 @@ namespace
     constexpr uint32 PLANNER_SYNTH_TELEPORT = 0xC0000000u;
 }
 
+namespace
+{
+    /// PlayerTaxi::IsTaximaskNodeKnown indexes the mask unchecked: node 0 or an id past the mask reads out of bounds.
+    bool BotKnowsTaxiNode(Player* bot, uint32 node)
+    {
+        if (!node || !sTaxiNodesStore.LookupEntry(node))
+            return false;
+        if ((node - 1) / (sizeof(TaxiMask::value_type) * 8) >= bot->m_taxi.GetTaxiMask().size())
+            return false;
+        return bot->m_taxi.IsTaximaskNodeKnown(node);
+    }
+}
+
 bool BotTravelMgr::PlannerEnabled() const
 {
     return _plannerOn;
@@ -2954,9 +2967,13 @@ void BotTravelMgr::LoadPlanner()
             e.CostS = f[16].IsNull() ? -1.0f : f[16].GetFloat();
             e.Title = f[17].GetString();
             e.ContentKey = f[18].IsNull() ? std::string() : f[18].GetString();
-            e.HasTaxiNodes = !f[19].IsNull() && !f[20].IsNull();
-            e.TaxiSrcNode = f[19].IsNull() ? 0 : f[19].GetUInt32();
-            e.TaxiDstNode = f[20].IsNull() ? 0 : f[20].GetUInt32();
+            // Signed columns: the compiler writes a negative id for a node it could not resolve (8 rows), and a node
+            // id must exist in TaxiNodes.db2 before it may index a taximask.
+            int32 const taxiSrc = f[19].IsNull() ? 0 : f[19].GetInt32();
+            int32 const taxiDst = f[20].IsNull() ? 0 : f[20].GetInt32();
+            e.HasTaxiNodes = taxiSrc > 0 && taxiDst > 0 && sTaxiNodesStore.LookupEntry(uint32(taxiSrc)) && sTaxiNodesStore.LookupEntry(uint32(taxiDst));
+            e.TaxiSrcNode = e.HasTaxiNodes ? uint32(taxiSrc) : 0;
+            e.TaxiDstNode = e.HasTaxiNodes ? uint32(taxiDst) : 0;
             e.HasGossip = !f[21].IsNull();
             e.GossipMenuId = f[21].IsNull() ? 0 : f[21].GetUInt32();
             e.GossipOptionId = f[22].IsNull() ? 0 : f[22].GetUInt32();
@@ -3104,7 +3121,7 @@ bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
     if (e.Kind == 9 && e.RefType == 5 && !bot->HasItemCount(e.RefId))
         return false;
     // Item 748: a flight needs both nodes in the bot's taximask (the planner never offers it otherwise; never a ban).
-    if (e.Kind == 11 && (!bot->m_taxi.IsTaximaskNodeKnown(e.TaxiSrcNode) || !bot->m_taxi.IsTaximaskNodeKnown(e.TaxiDstNode)))
+    if (e.Kind == 11 && (!BotKnowsTaxiNode(bot, e.TaxiSrcNode) || !BotKnowsTaxiNode(bot, e.TaxiDstNode)))
         return false;
     return true;
 }
@@ -3830,7 +3847,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         }
         case 11:    // flight from a flight master
         {
-            if (!bot->m_taxi.IsTaximaskNodeKnown(hop.TaxiSrcNode) || !bot->m_taxi.IsTaximaskNodeKnown(hop.TaxiDstNode))
+            if (!BotKnowsTaxiNode(bot, hop.TaxiSrcNode) || !BotKnowsTaxiNode(bot, hop.TaxiDstNode))
                 return fail(HopFailReason::TaxiNodeUnknown, "taxi node " + std::to_string(hop.TaxiSrcNode) + " or " + std::to_string(hop.TaxiDstNode) + " is not in the bot's taximask");
             HopOutcome out = HopOutcome::Failed;
             Creature* master = reachCreature(out);

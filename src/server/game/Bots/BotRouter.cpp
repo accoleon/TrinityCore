@@ -313,7 +313,7 @@ bool BotRouter::LoadTables(std::string& error)
         shape.RefType = f[23].IsNull() ? 0 : uint8(Num0(f[23]));
         shape.HasSrc = !f[2].IsNull();
         shape.SpellId = f[24].IsNull() ? 0 : uint32(Num0(f[24]));
-        shape.HasTaxiNodes = !f[25].IsNull() && !f[26].IsNull();
+        shape.HasTaxiNodes = Num0(f[25]) > 0 && Num0(f[26]) > 0;     // a negative id = a node the compiler could not resolve
         shape.HasGossip = !f[27].IsNull();
         shape.WalkPortal = walkPortal;                                  // item 748: the walk-on areatrigger executor
         if (!walkKind && !BotTravelMgr::HopExecutable(shape))
