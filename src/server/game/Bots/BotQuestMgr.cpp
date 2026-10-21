@@ -11067,10 +11067,30 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         }
         else
         {
-            // The target is judged where the step means it: a `use` line usually carries no
-            // point of its own and inherits its group's (`use the Milly's Fire Extinguisher` under
-            // `|q 26391/1` at the vineyard), so a bot that is not there yet walks there first -
-            // the old skip reached the same point through the group's next step.
+            // A `use` line that its own step group follows with an objective step of the same
+            // quest (`use the Milly's Fire Extinguisher##58362` + `|q 26391/1` at the vineyard)
+            // is that step's hint: the objective step hunts the targets' spawns and has its own
+            // budget and its own stop. Handing over is a normal advance, not a skip.
+            if (state.Route)
+                for (uint32 i = state.Step + 1; i < state.Route->Steps.size(); ++i)
+                {
+                    BotGuideStep const& next = state.Route->Steps[i];
+                    if (next.Order != step.Order)
+                        break;
+                    if (next.QuestId == questId
+                        && (next.Action == BotGuideAction::Objective || next.Action == BotGuideAction::Collect
+                            || next.Action == BotGuideAction::Complete || next.Action == BotGuideAction::Kill))
+                    {
+                        DiagStep(bot, state, "no target for the quest item in range; the group's "
+                            + std::string(ActionName(next.Action)) + " step " + std::to_string(i) + " of quest "
+                            + std::to_string(questId) + " carries the objective");
+                        Advance(bot, state);
+                        return;
+                    }
+                }
+
+            // Otherwise the target is judged where the step means it: a `use` line usually carries
+            // no point of its own and inherits its group's, so a bot not there yet walks there first.
             float x = 0.0f;
             float y = 0.0f;
             float z = 0.0f;
