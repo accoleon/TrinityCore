@@ -1023,6 +1023,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);
+    // Item 748: a deterministic hop failure. The first one inserts banned = 1, count = 1; a later one (after an unban,
+    // or a race of two bots) counts and bans again.
+    PrepareStatement(CHAR_UPS_BOT_TRAVEL_EDGE_DEFECT, "INSERT INTO bot_travel_edge_defect (content_key, edge_id, reason, first_seen, last_seen, count, last_bot_guid, last_map, last_detail, banned) VALUES (?, ?, ?, NOW(), NOW(), 1, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE count = count + 1, last_seen = NOW(), edge_id = VALUES(edge_id), reason = VALUES(reason), last_bot_guid = VALUES(last_bot_guid), last_map = VALUES(last_map), last_detail = VALUES(last_detail), banned = 1", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_UPD_BOT_TRAVEL_EDGE_DEFECT_UNBAN, "UPDATE bot_travel_edge_defect SET banned = 0 WHERE content_key = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_TALENT_BUILD, "SELECT spec_id, step_order, trait_node_id, trait_node_entry_id FROM bot_talent_build ORDER BY spec_id, step_order", CONNECTION_SYNCH);
 }
 

@@ -18,13 +18,17 @@
 #include "BotTravelMgr.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
+#include "AreaTriggerPackets.h"
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
+#include "CreatureAI.h"
+#include "CryptoHash.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
 #include "Duration.h"
 #include "GameObject.h"
+#include "GossipDef.h"
 #include "Item.h"
 #include "ItemTemplate.h"
 #include "Log.h"
@@ -33,6 +37,7 @@
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
+#include "NPCPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "PathGenerator.h"
@@ -46,7 +51,9 @@
 #include "Timer.h"
 #include "Transport.h"
 #include "TransportMgr.h"
+#include "Util.h"
 #include "World.h"
+#include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
 #include <cmath>
@@ -2099,7 +2106,14 @@ bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocatio
 
 bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
 {
+    HopFailReason reason = HopFailReason::None;
+    return UsePortal(bot, entry, summary, reason);
+}
+
+bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason)
+{
     summary.clear();
+    reason = HopFailReason::BotState;
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
@@ -2128,6 +2142,7 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
     {
         summary = "no spawned portal (entry " + std::to_string(entry) + ") within "
             + std::to_string(uint32(PORTAL_SEARCH_RANGE_YD)) + " yd";
+        reason = HopFailReason::NoSpawnedObject;
         return false;
     }
 
@@ -2173,6 +2188,13 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
 
     bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
     SpellCastResult result = SPELL_CAST_OK;
+    if (!pending && !spellId)
+    {
+        summary = "the portal (entry " + std::to_string(entry) + ", type " + std::to_string(uint32(portal->GetGoType()))
+            + ") has no spell and did not start a teleport";
+        reason = HopFailReason::NoSpellOnObject;
+        return false;
+    }
     if (!pending)
     {
         // `GameObject::Use` swallows its `SpellCastResult`, so a portal whose cast
@@ -2199,11 +2221,13 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
 
         summary = "the portal (entry " + std::to_string(entry) + ", spell " + std::to_string(spellId)
             + ") did not start a teleport (cast result " + std::to_string(uint32(result)) + ")";
+        reason = result == SPELL_CAST_OK ? HopFailReason::DidNotMove : ClassifyCastResult(bot, spellId, result);
         return false;
     }
 
     summary = "stepped into portal '" + portal->GetGOInfo()->name + "' (entry " + std::to_string(entry)
         + ", spell " + std::to_string(spellId) + "), the teleport is in flight";
+    reason = HopFailReason::None;
     return true;
 }
 
@@ -2899,7 +2923,8 @@ void BotTravelMgr::LoadPlanner()
     uint32 dbEdges = 0;
     if (QueryResult edges = CharacterDatabase.Query(
         "SELECT id, kind, src_map, src_x, src_y, src_z, dst_map, dst_x, dst_y, dst_z, two_way, faction, gate_id, "
-        "db_ref_type, db_ref_id, spell_id, cost_s, title FROM bot_travel_edge"))
+        "db_ref_type, db_ref_id, spell_id, cost_s, title, content_key, taxi_src_node, taxi_dst_node, gossip_menu_id, gossip_option_id, "
+        "walk_mode FROM bot_travel_edge"))
     {
         do
         {
@@ -2928,6 +2953,14 @@ void BotTravelMgr::LoadPlanner()
             e.SpellId = f[15].IsNull() ? 0 : f[15].GetUInt32();
             e.CostS = f[16].IsNull() ? -1.0f : f[16].GetFloat();
             e.Title = f[17].GetString();
+            e.ContentKey = f[18].IsNull() ? std::string() : f[18].GetString();
+            e.HasTaxiNodes = !f[19].IsNull() && !f[20].IsNull();
+            e.TaxiSrcNode = f[19].IsNull() ? 0 : f[19].GetUInt32();
+            e.TaxiDstNode = f[20].IsNull() ? 0 : f[20].GetUInt32();
+            e.HasGossip = !f[21].IsNull();
+            e.GossipMenuId = f[21].IsNull() ? 0 : f[21].GetUInt32();
+            e.GossipOptionId = f[22].IsNull() ? 0 : f[22].GetUInt32();
+            e.WalkPortal = !f[23].IsNull() && f[23].GetString() == "PORTAL";
             _plannerEdges.push_back(std::move(e));
             ++dbEdges;
         }
@@ -2949,6 +2982,7 @@ void BotTravelMgr::LoadPlanner()
         e.SpellId = p.SpellId;
         e.CostS = PORTAL_SECONDS;
         e.Title = p.Name;
+        e.ContentKey = SyntheticContentKey(2, p.Entry);     // item 748: sha256("synthetic|2:<GO entry>")[:16]
         _plannerEdges.push_back(std::move(e));
     }
 
@@ -2978,7 +3012,9 @@ void BotTravelMgr::LoadPlanner()
             continue;
         }
         _plannerOut[e.SrcNode].push_back({ i, false });
-        if (e.TwoWay && e.Kind != 2)       // a spellclick is not reversible: the creature sits at the source
+        // Only a portal gameobject and a flight are usable from their far end; a clicked or talked-to creature, an
+        // areatrigger and a dungeon entrance sit at the source (item 748: the reverse of those has no executor).
+        if (e.TwoWay && (e.Kind == 1 || e.Kind == 11))
             _plannerOut[e.DstNode].push_back({ i, true });
     }
     for (uint32 n = 0; n < _plannerNodes.size(); ++n)
@@ -2999,32 +3035,54 @@ void BotTravelMgr::LoadPlanner()
     TC_LOG_INFO("bots", "BotTravelMgr: planner enabled: {} edge(s) loaded ({} from bot_travel_edge, {} engine portal(s)), {} refused (no executor yet), {} malformed rejected, {} gated edge(s) over {} bot_condition gate(s) ({} edge(s) name a missing gate: closed), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
         _plannerEdges.size(), dbEdges, portalEdges, _plannerRefused, _plannerMalformed, gatedEdges, gateIds.size(), gatesMissing,
         _plannerNodes.size(), uint32(PLANNER_CLUSTER_YD), _teleports.size());
+
+    // Item 748: the persisted bans, now that the edge list (and its synthetic twins) exists.
+    LoadTravelBans();
 }
 
 bool BotTravelMgr::HasPlannerExecutor(PlannerEdge const& e) const
 {
-    return HopExecutable(e.Kind, e.RefType, e.HasSrc, e.SpellId);
+    HopShape shape;
+    shape.Kind = e.Kind; shape.RefType = e.RefType; shape.HasSrc = e.HasSrc; shape.SpellId = e.SpellId;
+    shape.HasTaxiNodes = e.HasTaxiNodes; shape.HasGossip = e.HasGossip; shape.WalkPortal = e.WalkPortal;
+    return HopExecutable(shape);
 }
 
-bool BotTravelMgr::HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId)
+BotTravelMgr::HopShape BotTravelMgr::ShapeOf(PlanHop const& hop)
 {
-    // Mirrors ExecutePlanHop: spellclick on a creature, a portal gameobject, an instant spell cast.
-    if (kind == 2 && refType == 1 && hasSrc)
-        return true;
-    if (kind == 1 && refType == 2 && hasSrc)
-        return true;
-    if (kind == 8 && !hasSrc && spellId)
-        return true;
-    return false;
+    HopShape shape;
+    shape.Kind = hop.Kind; shape.RefType = hop.RefType; shape.HasSrc = hop.HasSrc; shape.SpellId = hop.SpellId;
+    shape.HasTaxiNodes = hop.TaxiSrcNode && hop.TaxiDstNode; shape.HasGossip = hop.HasGossip; shape.WalkPortal = hop.WalkPortal;
+    return shape;
 }
 
-void BotTravelMgr::MarkPlanHopBad(Player* bot, uint32 edgeId)
+bool BotTravelMgr::HopExecutable(HopShape const& s)
+{
+    // Mirrors ExecutePlanHop, one line per executor (item 748).
+    switch (s.Kind)
+    {
+        case 1:  return s.HasSrc && s.RefType == 2;                        // portal gameobject
+        case 2:  return s.HasSrc && s.RefType == 1;                        // spellclick on a creature
+        case 3:  return s.HasSrc && s.RefType == 4;                        // walk into an AreaTrigger.db2 entry
+        case 4:  return s.HasSrc && s.RefType == 1 && s.HasGossip;         // gossip option of a creature
+        case 8:  return !s.HasSrc && s.SpellId;                            // instant spell cast
+        case 9:  return !s.HasSrc && s.RefType == 5 && s.SpellId;          // use an item (its on-use spell)
+        case 10: return s.HasSrc && (s.RefType == 4 || s.RefType == 2);    // dungeon entrance: areatrigger or gameobject
+                                                                           // (ref 1 = creature: no executor)
+        case 11: return s.HasSrc && s.RefType == 1 && s.HasTaxiNodes;      // flight from a flight master
+        case 12:
+        case 13: return s.HasSrc && s.WalkPortal;                          // walk-on teleport pad / portal
+        default: return false;                                             // 5-7 transports: no executor here
+    }
+}
+
+void BotTravelMgr::BackOffPlanHop(Player* bot, uint32 edgeId)
 {
     if (!bot)
         return;
-    constexpr uint32 BAD_HOP_MS = 5 * MINUTE * IN_MILLISECONDS;
+    constexpr uint32 HOP_BACKOFF_MS = 5 * MINUTE * IN_MILLISECONDS;
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    _badHops[bot->GetGUID()][edgeId] = getMSTime() + BAD_HOP_MS;
+    _hopBackoff[bot->GetGUID()][edgeId] = getMSTime() + HOP_BACKOFF_MS;
     _planCache.clear();
 }
 
@@ -3044,6 +3102,9 @@ bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
     if (e.Kind == 8 && e.SpellId && !bot->HasSpell(e.SpellId))
         return false;
     if (e.Kind == 9 && e.RefType == 5 && !bot->HasItemCount(e.RefId))
+        return false;
+    // Item 748: a flight needs both nodes in the bot's taximask (the planner never offers it otherwise; never a ban).
+    if (e.Kind == 11 && (!bot->m_taxi.IsTaximaskNodeKnown(e.TaxiSrcNode) || !bot->m_taxi.IsTaximaskNodeKnown(e.TaxiDstNode)))
         return false;
     return true;
 }
@@ -3096,6 +3157,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
 
     auto const t0 = std::chrono::steady_clock::now();
     float const runSpeed = std::max(bot->GetSpeed(MOVE_RUN), 1.0f);
+    std::shared_ptr<BanSnapshot const> const bans = GetBans();     // item 748: one read of the global ban set
 
     // Node ids: [0, N) the static clusters; N the bot's position; then the destination point and the bot's teleport landings.
     uint32 const N = uint32(_plannerNodes.size());
@@ -3111,7 +3173,8 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
     std::vector<std::pair<uint32, uint32>> teleportNodes;       // (node, spell)
     for (auto const& [spellId, tp] : _teleports)
     {
-        if (tp.Dest.GetMapId() == bot->GetMapId() || _badTeleports.count(spellId) || !bot->HasSpell(spellId))
+        if (tp.Dest.GetMapId() == bot->GetMapId() || _badTeleports.count(spellId) || !bot->HasSpell(spellId)
+            || bans->Keys.count(SyntheticContentKey(3, spellId)))
             continue;
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!info || !bot->GetSpellHistory()->IsReady(info))       // would fail now: not offered
@@ -3125,7 +3188,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
     std::unordered_map<uint32, uint32> bad;
     {
         std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        if (auto b = _badHops.find(bot->GetGUID()); b != _badHops.end())
+        if (auto b = _hopBackoff.find(bot->GetGUID()); b != _hopBackoff.end())
         {
             for (auto it = b->second.begin(); it != b->second.end();)
                 if (int32(it->second - nowMs) <= 0) it = b->second.erase(it); else { bad.emplace(it->first, it->second); ++it; }
@@ -3140,7 +3203,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
         if (usable[i] < 0)
         {
             PlannerEdge const& e = _plannerEdges[i];
-            bool ok = !bad.count(e.Id) && EdgeUsable(bot, e);
+            bool ok = !bad.count(e.Id) && !(i < bans->PlannerEdgeBanned.size() && bans->PlannerEdgeBanned[i]) && EdgeUsable(bot, e);
             if (ok && e.SpellId && e.Kind == 8)
             {
                 SpellInfo const* info = sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE);
@@ -3239,16 +3302,14 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
             h.Seconds = pr.Seconds;
             if (pr.Edge >= 0)
             {
-                PlannerEdge const& e = _plannerEdges[pr.Edge];
-                h.EdgeId = e.Id; h.Reverse = pr.Reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
-                h.Src = pr.Reverse ? e.Dst : e.Src; h.Dst = pr.Reverse ? e.Src : e.Dst;
-                h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+                FillPlanHop(_plannerEdges[pr.Edge], pr.Reverse, h);
             }
             else
             {
                 auto const& tp = _teleports.at(pr.TeleportSpell);
                 h.EdgeId = PLANNER_SYNTH_TELEPORT | pr.TeleportSpell; h.Kind = 8; h.RefType = 3; h.RefId = pr.TeleportSpell;
                 h.SpellId = pr.TeleportSpell; h.Dst = tp.Dest; h.Title = tp.Name;
+                h.ContentKey = SyntheticContentKey(3, pr.TeleportSpell);
             }
             rev.push_back(std::move(h));
         }
@@ -3285,99 +3346,507 @@ bool BotTravelMgr::GetPlanHop(uint32 edgeId, bool reverse, PlanHop& h) const
         h = PlanHop();
         h.EdgeId = edgeId; h.Kind = 8; h.RefType = 3; h.RefId = itr->first; h.SpellId = itr->first;
         h.Dst = itr->second.Dest; h.Title = itr->second.Name;
+        h.ContentKey = SyntheticContentKey(3, itr->first);
         return true;
     }
     for (PlannerEdge const& e : _plannerEdges)
         if (e.Id == edgeId)
         {
             h = PlanHop();
-            h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
-            h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
-            h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+            FillPlanHop(e, reverse, h);
             return true;
         }
     return false;
 }
 
-bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary)
+void BotTravelMgr::FillPlanHop(PlannerEdge const& e, bool reverse, PlanHop& h) const
 {
-    needsWalk = false;
-    summary.clear();
-    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
-        return false;
+    h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
+    h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
+    h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+    h.ContentKey = e.ContentKey;
+    h.TaxiSrcNode = reverse ? e.TaxiDstNode : e.TaxiSrcNode;
+    h.TaxiDstNode = reverse ? e.TaxiSrcNode : e.TaxiDstNode;
+    h.HasGossip = e.HasGossip; h.GossipMenuId = e.GossipMenuId; h.GossipOptionId = e.GossipOptionId;
+    h.WalkPortal = e.WalkPortal;
+}
 
-    // Spell and item hops (kinds 8/9) are instant from anywhere: cast the spell.
-    if (!hop.HasSrc)
+char const* BotTravelMgr::HopFailReasonName(HopFailReason r)
+{
+    switch (r)
     {
-        if (!hop.SpellId)
+        case HopFailReason::None:                  return "none";
+        case HopFailReason::BotState:              return "bot_state";
+        case HopFailReason::Moving:                return "moving";
+        case HopFailReason::InProgress:            return "in_progress";
+        case HopFailReason::Combat:                return "combat";
+        case HopFailReason::Dead:                  return "dead";
+        case HopFailReason::MountedOrVehicle:      return "mounted_or_vehicle";
+        case HopFailReason::TaxiNodeUnknown:       return "taxi_node_unknown";
+        case HopFailReason::CannotEnter:           return "cannot_enter";
+        case HopFailReason::Cooldown:              return "cooldown";
+        case HopFailReason::CastResult:            return "cast_result";
+        case HopFailReason::DidNotMove:            return "did_not_move";
+        // The deterministic names are bot_travel_edge_defect.reason's ENUM values.
+        case HopFailReason::NoSpawnedObject:       return "no_spawned_object";
+        case HopFailReason::NoClickSpell:          return "no_click_spell";
+        case HopFailReason::SpellclickRefused:     return "spellclick_refused";
+        case HopFailReason::ConditionRefused:      return "condition_refused";
+        case HopFailReason::SpellUnavailable:      return "spell_unavailable";
+        case HopFailReason::NoSpellOnObject:       return "no_spell_on_object";
+        case HopFailReason::NoGossipOption:        return "no_gossip_option";
+        case HopFailReason::AreaTriggerNoTeleport: return "areatrigger_no_teleport";
+        case HopFailReason::TransportNeverArrives: return "transport_never_arrives";
+    }
+    return "bot_state";
+}
+
+BotTravelMgr::HopFailReason BotTravelMgr::ClassifyCastResult(Player* bot, uint32 spellId, SpellCastResult result)
+{
+    // docs/librover-port.md sections 8 and 10.1. The 617 numbers are this enum: 75 SPELL_FAILED_MOVING,
+    // 126 SPELL_FAILED_SPELL_IN_PROGRESS, 128 SPELL_FAILED_SPELL_UNAVAILABLE, 129 SPELL_FAILED_STUNNED,
+    // 172 SPELL_FAILED_PREVENTED_BY_MECHANIC.
+    switch (result)
+    {
+        case SPELL_CAST_OK:
+            return HopFailReason::None;
+        case SPELL_FAILED_SPELL_UNAVAILABLE:
+            return HopFailReason::SpellUnavailable;
+        case SPELL_FAILED_PREVENTED_BY_MECHANIC:
+            // The same code is a silence/pacify/fear/confuse on the caster (bot state) and the ErrorType of a
+            // `conditions` SourceType 17 row (world DB: 65728's level >= 58 row carries ErrorType 172). It is a
+            // condition refusal only when the spell's own conditions fail for this bot.
+            if (!sConditionMgr->IsObjectMeetingNotGroupedConditions(CONDITION_SOURCE_TYPE_SPELL, spellId, bot))
+                return HopFailReason::ConditionRefused;
+            return HopFailReason::CastResult;
+        case SPELL_FAILED_MOVING:
+            return HopFailReason::Moving;
+        case SPELL_FAILED_SPELL_IN_PROGRESS:
+            return HopFailReason::InProgress;
+        case SPELL_FAILED_AFFECTING_COMBAT:
+            return HopFailReason::Combat;
+        case SPELL_FAILED_NOT_MOUNTED:
+        case SPELL_FAILED_NOT_ON_TAXI:
+            return HopFailReason::MountedOrVehicle;
+        case SPELL_FAILED_NOT_READY:
+        case SPELL_FAILED_ITEM_NOT_READY:
+            return HopFailReason::Cooldown;
+        case SPELL_FAILED_STUNNED:            // 129 (the Valdrakken clicks of item 617): unclassified, bot state
+        default:
+            return HopFailReason::CastResult;
+    }
+}
+
+std::string BotTravelMgr::SyntheticContentKey(uint8 refType, uint32 refId)
+{
+    std::string const text = "synthetic|" + std::to_string(uint32(refType)) + ":" + std::to_string(refId);
+    return ByteArrayToHexStr(Trinity::Crypto::SHA256::GetDigestOf(text)).substr(0, 16);
+}
+
+std::shared_ptr<BotTravelMgr::BanSnapshot const> BotTravelMgr::GetBans() const
+{
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    if (!_bans)
+        return std::make_shared<BanSnapshot const>();
+    return _bans;
+}
+
+bool BotTravelMgr::IsContentKeyBanned(std::string const& key) const
+{
+    if (key.empty())
+        return false;
+    std::shared_ptr<BanSnapshot const> const bans = GetBans();
+    return bans->Keys.count(key) != 0;
+}
+
+void BotTravelMgr::RebuildBansLocked()
+{
+    auto snap = std::make_shared<BanSnapshot>();
+    snap->Keys = _bannedKeys;
+    snap->PlannerEdgeBanned.assign(_plannerEdges.size(), false);
+
+    // A portal gameobject is one object however many rows name it: a banned kind-1 edge (or synthetic portal edge)
+    // also covers every other portal edge of the same GO entry whose source is the same spot, so the twin cannot keep
+    // the failing loop alive.
+    struct Twin { uint32 Entry; uint32 Map; float X, Y; };
+    std::vector<Twin> twins;
+    for (uint32 i = 0; i < _plannerEdges.size(); ++i)
+    {
+        PlannerEdge const& e = _plannerEdges[i];
+        if (e.ContentKey.empty() || !_bannedKeys.count(e.ContentKey))
+            continue;
+        snap->PlannerEdgeBanned[i] = true;
+        if (e.Kind == 1 && e.RefType == 2 && e.HasSrc)
+            twins.push_back({ e.RefId, e.Src.GetMapId(), e.Src.GetPositionX(), e.Src.GetPositionY() });
+    }
+    if (!twins.empty())
+        for (uint32 i = 0; i < _plannerEdges.size(); ++i)
         {
-            summary = "TODO: instant hop without a spell (item/hearth) is not executed in slice 1";
+            PlannerEdge const& e = _plannerEdges[i];
+            if (snap->PlannerEdgeBanned[i] || e.Kind != 1 || e.RefType != 2 || !e.HasSrc)
+                continue;
+            for (Twin const& t : twins)
+                if (t.Entry == e.RefId && t.Map == e.Src.GetMapId()
+                    && Dist2D(t.X, t.Y, e.Src.GetPositionX(), e.Src.GetPositionY()) <= PORTAL_SEARCH_RANGE_YD)
+                {
+                    snap->PlannerEdgeBanned[i] = true;
+                    break;
+                }
+        }
+    _bans = std::move(snap);
+    _planCache.clear();
+}
+
+void BotTravelMgr::LoadTravelBans()
+{
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    _bannedKeys.clear();
+    if (QueryResult result = CharacterDatabase.Query("SELECT content_key FROM bot_travel_edge_defect WHERE banned = 1"))
+    {
+        do
+            _bannedKeys.insert(result->Fetch()[0].GetString());
+        while (result->NextRow());
+    }
+    RebuildBansLocked();
+    uint32 covered = 0;
+    for (bool b : _bans->PlannerEdgeBanned)
+        covered += b ? 1 : 0;
+    TC_LOG_INFO("server.loading", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} planner edge(s) covered)", _bannedKeys.size(), covered);
+    TC_LOG_INFO("bots", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} planner edge(s) covered)", _bannedKeys.size(), covered);
+}
+
+uint32 BotTravelMgr::UnbanTravelEdges(std::string const& keyOrAll)
+{
+    uint32 lifted = 0;
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    if (keyOrAll == "all")
+    {
+        lifted = uint32(_bannedKeys.size());
+        _bannedKeys.clear();
+        CharacterDatabase.DirectExecute("UPDATE bot_travel_edge_defect SET banned = 0 WHERE banned = 1");
+    }
+    else
+    {
+        lifted = uint32(_bannedKeys.erase(keyOrAll));
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_TRAVEL_EDGE_DEFECT_UNBAN);
+        stmt->setString(0, keyOrAll);
+        CharacterDatabase.DirectExecute(stmt);
+    }
+    RebuildBansLocked();
+    TC_LOG_INFO("bots", "travel unban: {} key(s) lifted ({})", lifted, keyOrAll);
+    return lifted;
+}
+
+void BotTravelMgr::BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail)
+{
+    if (!bot)
+        return;
+    if (hop.ContentKey.empty())
+    {
+        // No key to ban by (cannot happen for a bot_travel_edge row: content_key is never NULL there).
+        TC_LOG_INFO("bots", "travel ban: edge {} has no content key; backing off for '{}' only ({})", hop.EdgeId, bot->GetName(), HopFailReasonName(reason));
+        BackOffPlanHop(bot, hop.EdgeId);
+        return;
+    }
+    {
+        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+        _bannedKeys.insert(hop.ContentKey);
+        RebuildBansLocked();
+    }
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_TRAVEL_EDGE_DEFECT);
+    stmt->setString(0, hop.ContentKey);
+    stmt->setUInt32(1, hop.EdgeId);
+    stmt->setString(2, std::string(HopFailReasonName(reason)));
+    stmt->setUInt32(3, uint32(bot->GetGUID().GetCounter()));
+    stmt->setUInt16(4, uint16(bot->GetMapId()));
+    stmt->setString(5, detail.substr(0, 255));
+    CharacterDatabase.Execute(stmt);
+    TC_LOG_INFO("bots", "travel ban: edge {} key {} reason {} by '{}': {}", hop.EdgeId, hop.ContentKey, HopFailReasonName(reason), bot->GetName(), detail);
+}
+
+void BotTravelMgr::ReportPlanHopFailure(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail)
+{
+    if (IsDeterministic(reason))
+        BanPlanHop(bot, hop, reason, detail);
+    else
+        BackOffPlanHop(bot, hop.EdgeId);
+}
+
+BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason)
+{
+    summary.clear();
+    reason = HopFailReason::None;
+    auto fail = [&](HopFailReason r, std::string text) { reason = r; summary = std::move(text); return HopOutcome::Failed; };
+    auto walk = [&](WorldLocation const& to) { walkTo = to; return HopOutcome::Walk; };
+    auto here = [&](Position const& p) { return WorldLocation(bot->GetMapId(), p.GetPositionX(), p.GetPositionY(), p.GetPositionZ(), 0.0f); };
+
+    if (!bot || !bot->IsInWorld())
+        return fail(HopFailReason::BotState, "the bot is not in the world");
+    if (!bot->IsAlive())
+        return fail(HopFailReason::Dead, "the bot is dead");
+    if (bot->GetVehicle())
+        return fail(HopFailReason::MountedOrVehicle, "the bot is on a vehicle");
+    if (bot->IsInFlight())
+        return fail(HopFailReason::InProgress, "the bot is on a flight");
+
+    // Get ready for the action itself (never for a walk): a mounted player is refused most of these, a moving one
+    // every cast. Combat is bot state: the hop is tried again once the fight is over.
+    auto prepareAction = [&](char const* what) -> bool
+    {
+        if (bot->IsInCombat())
+        {
+            fail(HopFailReason::Combat, std::string("the bot is in combat at the ") + what);
             return false;
         }
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
         bot->StopMoving();
+        return true;
+    };
+    auto castVerdict = [&](SpellCastResult r, std::string text) -> HopOutcome
+    {
+        summary = text + " (result " + std::to_string(uint32(r)) + ")";
+        if (r == SPELL_CAST_OK)
+            return HopOutcome::Executed;
+        reason = ClassifyCastResult(bot, hop.SpellId, r);
+        return HopOutcome::Failed;
+    };
+
+    // Spell and item hops (kinds 8/9) are instant from anywhere.
+    if (!hop.HasSrc)
+    {
+        SpellInfo const* info = hop.SpellId ? sSpellMgr->GetSpellInfo(hop.SpellId, DIFFICULTY_NONE) : nullptr;
+        if (!info)
+            return fail(HopFailReason::NoSpellOnObject, "kind " + std::to_string(uint32(hop.Kind)) + " hop names no valid spell (" + std::to_string(hop.SpellId) + ")");
+        if (hop.Kind == 9)
+        {
+            Item* item = bot->GetItemByEntry(hop.RefId);
+            if (!item)
+                return fail(HopFailReason::BotState, "the bot does not carry item " + std::to_string(hop.RefId));
+            if (!bot->GetSpellHistory()->IsReady(info, item->GetEntry()))
+                return fail(HopFailReason::Cooldown, "item " + std::to_string(hop.RefId) + " (spell " + std::to_string(hop.SpellId) + ") is on cooldown");
+            if (!prepareAction("item use"))
+                return HopOutcome::Failed;
+            SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(item));
+            return castVerdict(r, "used item " + std::to_string(hop.RefId) + " '" + item->GetTemplate()->GetDefaultLocaleName() + "' (spell " + std::to_string(hop.SpellId) + ")");
+        }
+        if (!bot->GetSpellHistory()->IsReady(info))
+            return fail(HopFailReason::Cooldown, "spell " + std::to_string(hop.SpellId) + " is on cooldown");
+        if (!prepareAction("spell cast"))
+            return HopOutcome::Failed;
         SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
-        summary = "cast spell " + std::to_string(hop.SpellId) + " (result " + std::to_string(uint32(r)) + ")";
-        return r == SPELL_CAST_OK;
+        return castVerdict(r, "cast spell " + std::to_string(hop.SpellId));
     }
 
     if (hop.Src.GetMapId() != bot->GetMapId())
+        return fail(HopFailReason::BotState, "the hop starts on map " + std::to_string(hop.Src.GetMapId()) + ", the bot is on " + std::to_string(bot->GetMapId()));
+
+    // The live creature an NPC hop needs: walk to the source until the grid holds it.
+    auto findCreature = [&](uint32 entry, bool& anyDead) -> Creature*
     {
-        summary = "the hop starts on map " + std::to_string(hop.Src.GetMapId()) + ", the bot is on " + std::to_string(bot->GetMapId());
-        return false;
-    }
+        std::list<Creature*> found;
+        bot->GetCreatureListWithEntryInGrid(found, entry, PORTAL_SEARCH_RANGE_YD);
+        Creature* target = nullptr;
+        float best = 0.0f;
+        anyDead = false;
+        for (Creature* c : found)
+        {
+            if (!c->IsAlive()) { anyDead = true; continue; }
+            float const d = c->GetDistance(hop.Src);
+            if (!target || d < best) { target = c; best = d; }
+        }
+        return target;
+    };
+    // Walk to the hop's creature (kinds 2, 4, 11). nullptr + Walk/Failed outcome when it is not usable yet.
+    auto reachCreature = [&](HopOutcome& out) -> Creature*
+    {
+        bool anyDead = false;
+        Creature* target = findCreature(hop.RefId, anyDead);
+        if (!target)
+        {
+            if (HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD)
+                out = walk(hop.Src);
+            else if (anyDead)
+                out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " near the hop source is dead (respawn pending)");
+            else
+                out = fail(HopFailReason::NoSpawnedObject, "no live creature " + std::to_string(hop.RefId) + " near the hop source");
+            return nullptr;
+        }
+        if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
+        {
+            out = walk(here(target->GetPosition()));
+            return nullptr;
+        }
+        return target;
+    };
+    // Kinds 3, 10 (ref 4) and the walk-on links: stand inside the AreaTrigger.db2 entry and send what a client sends.
+    auto enterAreaTrigger = [&](AreaTriggerEntry const* at) -> HopOutcome
+    {
+        AreaTriggerTeleport const* tp = sObjectMgr->GetAreaTrigger(at->ID);
+        if (tp && tp->Loc.GetMapId() != bot->GetMapId())
+            if (TransferAbortParams const deny = Map::PlayerCannotEnter(tp->Loc.GetMapId(), bot))
+                return fail(HopFailReason::CannotEnter, "areatrigger " + std::to_string(at->ID) + " leads to map " + std::to_string(tp->Loc.GetMapId())
+                    + ", which refuses the bot (transfer abort " + std::to_string(uint32(deny.Reason)) + ")");
+        if (!bot->IsInAreaTrigger(at))
+        {
+            WorldLocation const centre(bot->GetMapId(), at->Pos.X, at->Pos.Y, at->Pos.Z, 0.0f);
+            if (HorizontalDistance(bot, centre) > 1.5f)
+                return walk(centre);
+            return fail(HopFailReason::BotState, "the bot stands at areatrigger " + std::to_string(at->ID) + "'s centre but not inside it");
+        }
+        if (!prepareAction("areatrigger"))
+            return HopOutcome::Failed;
+        WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
+        packet.AreaTriggerID = int32(at->ID);
+        packet.Entered = true;
+        bot->GetSession()->HandleAreaTriggerOpcode(packet);
+        if (bot->IsBeingTeleported())
+        {
+            summary = "entered areatrigger " + std::to_string(at->ID) + ", the teleport is in flight";
+            return HopOutcome::Executed;
+        }
+        if (!tp)
+            return fail(HopFailReason::AreaTriggerNoTeleport, "areatrigger " + std::to_string(at->ID) + " has no areatrigger_teleport row and its script did not move the bot");
+        return fail(HopFailReason::DidNotMove, "areatrigger " + std::to_string(at->ID) + " did not teleport the bot (its conditions or script refused)");
+    };
 
     switch (hop.Kind)
     {
+        case 1:     // portal gameobject
+        case 10:    // dungeon entrance
+        {
+            if (hop.Kind == 10 && hop.RefType == 4)
+            {
+                AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(hop.RefId);
+                if (!at || uint32(at->ContinentID) != bot->GetMapId())
+                    return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry " + std::to_string(hop.RefId) + " on map " + std::to_string(bot->GetMapId()));
+                return enterAreaTrigger(at);
+            }
+            if (hop.RefType != 2)
+                break;
+            WorldLocation target = hop.Src;
+            if (HorizontalDistance(bot, hop.Src) <= PORTAL_SEARCH_RANGE_YD)
+            {
+                WorldLocation live;
+                if (GetLivePortalPosition(bot, hop.RefId, live))
+                    target = live;
+            }
+            if (HorizontalDistance(bot, target) > PORTAL_USE_RANGE_YD)
+                return walk(target);
+            if (!prepareAction("portal"))
+                return HopOutcome::Failed;
+            return UsePortal(bot, hop.RefId, summary, reason) ? HopOutcome::Executed : HopOutcome::Failed;
+        }
         case 2:     // spellclick on a creature
         {
-            std::list<Creature*> found;
-            bot->GetCreatureListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
-            Creature* target = nullptr;
-            float best = 0.0f;
-            for (Creature* c : found)
-            {
-                float const d = c->GetDistance(bot);
-                if (c->IsAlive() && (!target || d < best)) { target = c; best = d; }
-            }
+            HopOutcome out = HopOutcome::Failed;
+            Creature* target = reachCreature(out);
             if (!target)
+                return out;
+            auto clicks = sObjectMgr->GetSpellClickInfoMapBounds(target->GetEntry());
+            if (clicks.begin() == clicks.end())
+                return fail(HopFailReason::NoClickSpell, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' has no npc_spellclick_spells row");
+            if (!prepareAction("spellclick"))
+                return HopOutcome::Failed;
+            // Unit::HandleSpellClick's loop, with its verdict kept: the void overload swallows it.
+            bool fit = false, handled = false;
+            for (auto const& [entry, info] : clicks)
             {
-                // Not in the grid yet: walk to the edge's source coordinate.
-                walkTo = hop.Src;
-                needsWalk = HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD;
-                if (needsWalk)
-                    return true;
-                summary = "no live creature " + std::to_string(hop.RefId) + " near the hop source";
-                return false;
+                if (!info.IsFitToRequirements(bot, target)
+                    || !sConditionMgr->IsObjectMeetingSpellClickConditions(target->GetEntry(), info.spellId, bot, target))
+                    continue;
+                fit = true;
+                handled = target->HandleSpellClick(bot, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
             }
-            if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
-            {
-                walkTo = WorldLocation(bot->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), 0.0f);
-                needsWalk = true;
-                return true;
-            }
-            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
-                BotTravelMgr::Dismount(bot);
-            bot->StopMoving();
-            target->HandleSpellClick(bot);
+            if (target->IsAIEnabled())
+                target->AI()->OnSpellClick(bot, handled);
+            if (!fit)
+                return fail(HopFailReason::SpellclickRefused, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "': no spellclick row fits the bot (requirements or conditions)");
+            if (!handled && !bot->IsBeingTeleported())
+                return fail(HopFailReason::CastResult, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "': the spellclick cast was refused");
             summary = "spellclicked creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spell " + std::to_string(hop.SpellId) + ")";
-            return true;
+            return HopOutcome::Executed;
         }
-        case 1:     // portal gameobject: the existing executor
-            if (hop.RefType == 2)
-            {
-                if (HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD)
+        case 3:     // walk into an areatrigger
+        {
+            AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(hop.RefId);
+            if (!at || uint32(at->ContinentID) != bot->GetMapId())
+                return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry " + std::to_string(hop.RefId) + " on map " + std::to_string(bot->GetMapId()));
+            return enterAreaTrigger(at);
+        }
+        case 12:    // walk-on teleport pad / portal (router walk links, walk_mode 'PORTAL')
+        case 13:
+        {
+            if (!hop.WalkPortal)
+                break;
+            if (HorizontalDistance(bot, hop.Src) > 2.0f)
+                return walk(hop.Src);
+            AreaTriggerEntry const* pick = nullptr;
+            for (AreaTriggerEntry const* at : sAreaTriggerStore)
+                if (uint32(at->ContinentID) == bot->GetMapId() && bot->IsInAreaTrigger(at))
                 {
-                    walkTo = hop.Src;
-                    needsWalk = true;
-                    return true;
+                    pick = at;
+                    if (sObjectMgr->GetAreaTrigger(at->ID))
+                        break;                              // prefer the one with a teleport row
                 }
-                return UsePortal(bot, hop.RefId, summary);
+            if (!pick)
+                return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry contains the walk-on source");
+            return enterAreaTrigger(pick);
+        }
+        case 4:     // gossip option of a creature
+        {
+            HopOutcome out = HopOutcome::Failed;
+            Creature* target = reachCreature(out);
+            if (!target)
+                return out;
+            if (!prepareAction("gossip"))
+                return HopOutcome::Failed;
+            WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+            hello.Unit = target->GetGUID();
+            bot->GetSession()->HandleGossipHelloOpcode(hello);
+            GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+            uint32 const menuId = menu.GetMenuId();
+            GossipMenuItem const* pick = nullptr;
+            for (GossipMenuItem const& item : menu.GetMenuItems())
+                if (menuId == hop.GossipMenuId && item.OrderIndex == hop.GossipOptionId)
+                    pick = &item;
+            if (!pick)
+            {
+                uint32 const offered = uint32(menu.GetMenuItems().size());
+                bot->PlayerTalkClass->SendCloseGossip();
+                return fail(HopFailReason::NoGossipOption, "creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' offers menu "
+                    + std::to_string(menuId) + " (" + std::to_string(offered) + " option(s)), not menu " + std::to_string(hop.GossipMenuId)
+                    + " option " + std::to_string(hop.GossipOptionId));
             }
-            [[fallthrough]];
+            std::string const text = pick->OptionText;
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = target->GetGUID();
+            select.GossipOptionID = pick->GossipOptionID;
+            select.GossipID = int32(menuId);
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+            summary = "chose gossip menu " + std::to_string(menuId) + " option " + std::to_string(hop.GossipOptionId) + " '" + text + "' of creature "
+                + std::to_string(hop.RefId) + " '" + target->GetName() + "'";
+            return HopOutcome::Executed;
+        }
+        case 11:    // flight from a flight master
+        {
+            if (!bot->m_taxi.IsTaximaskNodeKnown(hop.TaxiSrcNode) || !bot->m_taxi.IsTaximaskNodeKnown(hop.TaxiDstNode))
+                return fail(HopFailReason::TaxiNodeUnknown, "taxi node " + std::to_string(hop.TaxiSrcNode) + " or " + std::to_string(hop.TaxiDstNode) + " is not in the bot's taximask");
+            HopOutcome out = HopOutcome::Failed;
+            Creature* master = reachCreature(out);
+            if (!master)
+                return out;
+            if (!prepareAction("flight master"))
+                return HopOutcome::Failed;
+            std::string board;
+            if (!BoardTaxi(bot, hop.TaxiSrcNode, hop.TaxiDstNode, board))
+                return fail(HopFailReason::BotState, "could not board the taxi at '" + master->GetName() + "': " + board);
+            summary = "boarded the taxi at '" + master->GetName() + "' (" + board + ")";
+            return HopOutcome::Executed;
+        }
         default:
-            summary = "TODO: edge kind " + std::to_string(hop.Kind) + " has no executor in slice 1";
-            return false;
+            break;
     }
+    // HopExecutable admits no other shape, so a plan never holds one.
+    return fail(HopFailReason::BotState, "edge kind " + std::to_string(uint32(hop.Kind)) + " ref " + std::to_string(uint32(hop.RefType)) + " has no executor");
 }

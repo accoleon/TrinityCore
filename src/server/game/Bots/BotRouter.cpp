@@ -294,7 +294,8 @@ bool BotRouter::LoadTables(std::string& error)
         "SELECT CAST(id AS CHAR), CAST(kind AS CHAR), CAST(src_map AS CHAR), CAST(src_x AS CHAR), CAST(src_y AS CHAR), CAST(src_z AS CHAR), "
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
         "CAST(gate_id AS CHAR), CAST(cost_s AS CHAR), CAST(title AS CHAR), CAST(content_key AS CHAR), CAST(src_uimap AS CHAR), CAST(dst_uimap AS CHAR), "
-        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR), CAST(db_ref_type AS CHAR), CAST(spell_id AS CHAR) FROM bot_travel_edge "
+        "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR), CAST(db_ref_type AS CHAR), CAST(spell_id AS CHAR), "
+        "CAST(taxi_src_node AS CHAR), CAST(taxi_dst_node AS CHAR), CAST(gossip_menu_id AS CHAR) FROM bot_travel_edge "
         "WHERE kind IN (1,2,3,4,10,12,13) AND src_map IS NOT NULL ORDER BY id");
     if (!edges)
     {
@@ -305,15 +306,19 @@ bool BotRouter::LoadTables(std::string& error)
     {
         Field* f = edges->Fetch();
         uint8 const kind = uint8(Num0(f[1]));
-        bool const walkKind = kind == 12 || kind == 13;
-        if (!walkKind && !BotTravelMgr::HopExecutable(kind, f[23].IsNull() ? 0 : uint8(Num0(f[23])), !f[2].IsNull(), f[24].IsNull() ? 0 : uint32(Num0(f[24]))))
+        bool const walkPortal = Str0(f[18]) == "PORTAL";
+        bool const walkKind = (kind == 12 || kind == 13) && !walkPortal;   // a plain border / floor crossing: walked
+        BotTravelMgr::HopShape shape;
+        shape.Kind = kind;
+        shape.RefType = f[23].IsNull() ? 0 : uint8(Num0(f[23]));
+        shape.HasSrc = !f[2].IsNull();
+        shape.SpellId = f[24].IsNull() ? 0 : uint32(Num0(f[24]));
+        shape.HasTaxiNodes = !f[25].IsNull() && !f[26].IsNull();
+        shape.HasGossip = !f[27].IsNull();
+        shape.WalkPortal = walkPortal;                                  // item 748: the walk-on areatrigger executor
+        if (!walkKind && !BotTravelMgr::HopExecutable(shape))
         {
             ++_skippedEdges;                                            // no executor: a plan through it could not be run
-            continue;
-        }
-        if (walkKind && Str0(f[18]) == "PORTAL")
-        {
-            ++_skippedEdges;                                            // walk-on portal / teleport pad: executor is item 748's
             continue;
         }
         EdgeRow row;
@@ -560,11 +565,13 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     start.Continent = ContinentOf(start.UiMap); end.Continent = ContinentOf(end.UiMap);
     start.Region = RegionOf(start, ""); end.Region = RegionOf(end, "");
     auto node = [&](uint32 i) -> Node const& { return i == S ? start : (i == E ? end : _nodes[i]); };
+    std::shared_ptr<BotTravelMgr::BanSnapshot const> const bans = sBotTravelMgr->GetBans();
     auto edgeOk = [&](uint32 ei)
     {
         EdgeRow const& e = _edges[ei];
         if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
+        if (!e.ContentKey.empty() && bans->Keys.count(e.ContentKey)) return false;     // item 748: the global ban
         return GateOk(bot, e.HasGate, e.Gate);
     };
 
