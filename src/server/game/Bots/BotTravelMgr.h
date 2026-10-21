@@ -21,13 +21,16 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 class Player;
 class Transport;
+enum SpellCastResult : int32;
 
 /// Why a candidate travel mode can (not) be used for a destination. Doubles as
 /// the stable part of the guide hook's log throttle: a change of state re-logs
@@ -310,7 +313,63 @@ public:
         uint32 SpellId = 0;
         float Seconds = 0.0f;           // priced cost of this hop (incl. the walk to its source)
         std::string Title;
+        std::string ContentKey;         // item 748: the ban key (bot_travel_edge.content_key, or a synthetic key)
+        uint32 TaxiSrcNode = 0;         // kind 11, already swapped for a reverse hop
+        uint32 TaxiDstNode = 0;
+        uint32 GossipMenuId = 0;        // kind 4
+        uint32 GossipOptionId = 0;
+        bool HasGossip = false;
+        bool WalkPortal = false;        // kind 12/13 with walk_mode 'PORTAL': a walk-on areatrigger
     };
+
+    /// Item 748: the executable shape of an edge (HopExecutable's one input).
+    struct HopShape
+    {
+        uint8 Kind = 0;
+        uint8 RefType = 0;
+        bool HasSrc = false;
+        uint32 SpellId = 0;
+        bool HasTaxiNodes = false;
+        bool HasGossip = false;
+        bool WalkPortal = false;
+    };
+
+    /// Item 748: what ExecutePlanHop did.
+    enum class HopOutcome : uint8 { Executed, Walk, Failed };
+
+    /// Item 748 (docs/librover-port.md section 8): why a hop failed. A deterministic reason bans the edge globally
+    /// by content key (bot_travel_edge_defect); a bot-state reason only backs the bot off the edge for a while.
+    enum class HopFailReason : uint8
+    {
+        None = 0,
+        // bot state: retried later, never banned
+        BotState,               // not in world / dead / wrong map / anything without its own name
+        Moving,                 // SPELL_FAILED_MOVING
+        InProgress,             // SPELL_FAILED_SPELL_IN_PROGRESS, a cast or a flight already running
+        Combat,
+        Dead,
+        MountedOrVehicle,
+        TaxiNodeUnknown,
+        CannotEnter,            // Map::PlayerCannotEnter (level / instance requirement the bot may meet later)
+        Cooldown,               // the spell or item is not ready yet
+        CastResult,             // any cast result not classified (SPELL_FAILED_STUNNED = 129 included)
+        DidNotMove,             // the action ran, the bot stayed
+        // deterministic: banned
+        NoSpawnedObject,
+        NoClickSpell,
+        SpellclickRefused,
+        ConditionRefused,       // SPELL_FAILED_PREVENTED_BY_MECHANIC from a failed spell condition row
+        SpellUnavailable,       // SPELL_FAILED_SPELL_UNAVAILABLE
+        NoSpellOnObject,
+        NoGossipOption,
+        AreaTriggerNoTeleport,
+        TransportNeverArrives,  // reserved: kinds 5-7 have no executor here
+    };
+    static bool IsDeterministic(HopFailReason r) { return r >= HopFailReason::NoSpawnedObject; }
+    /// The defect table's ENUM value (deterministic) or a log word (bot state).
+    static char const* HopFailReasonName(HopFailReason r);
+    /// Classify a refused cast of \a spellId for \a bot.
+    static HopFailReason ClassifyCastResult(Player* bot, uint32 spellId, SpellCastResult result);
 
     bool PlannerEnabled() const;
     /// Dijkstra from the bot's position to any node on \a destMap. Fills \a hops (empty = none found).
@@ -318,12 +377,31 @@ public:
     /// Re-resolve a hop from its edge id (state keeps only the id and direction).
     bool GetPlanHop(uint32 edgeId, bool reverse, PlanHop& hop) const;
     /// The one executor rule (item 744): can ExecutePlanHop run an edge of this shape? Used by the planner and BotRouter.
-    static bool HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId);
-    /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
-    /// with \a needsWalk) while the bot must still walk to the hop's source.
-    /// A hop that failed for \a bot: the edge is skipped by that bot's plans for a while.
-    void MarkPlanHopBad(Player* bot, uint32 edgeId);
-    bool ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary);
+    static bool HopExecutable(HopShape const& shape);
+    static HopShape ShapeOf(PlanHop const& hop);
+    /// A bot-state failure for \a bot (item 748: per-bot backoff): the edge is skipped by that bot's plans for a while.
+    void BackOffPlanHop(Player* bot, uint32 edgeId);
+    /// A deterministic failure (item 748): ban the edge's content key globally, persist the defect row, log it.
+    void BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
+    /// Route a failure to the ban (deterministic) or the per-bot backoff (bot state).
+    void ReportPlanHopFailure(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
+    /// Execute one hop. Walk: \a walkTo is where the bot must go first. Failed: \a reason says why, \a summary the detail.
+    /// UsePortal with the failure classified (item 748); the legacy overload above drops the reason.
+    bool UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason);
+    HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason);
+
+    // ---- Item 748: the global ban set (one set, read by the planner and BotRouter) ----
+    struct BanSnapshot
+    {
+        std::unordered_set<std::string> Keys;
+        std::vector<bool> PlannerEdgeBanned;            // index-aligned with _plannerEdges (covers the portal twins)
+    };
+    std::shared_ptr<BanSnapshot const> GetBans() const;
+    bool IsContentKeyBanned(std::string const& key) const;
+    /// `.bots travel unban <key|all>`: banned = 0 (rows kept). Returns how many keys were lifted.
+    uint32 UnbanTravelEdges(std::string const& keyOrAll);
+    /// The synthetic edges' key: sha256("synthetic|<refType>:<refId>"), first 16 hex characters.
+    static std::string SyntheticContentKey(uint8 refType, uint32 refId);
 
     /// Whether the hearthstone is the way to \a mapId: the bot's homebind is on it
     /// (the bot is not), the bot carries the item and its charge is ready. This is
@@ -594,6 +672,14 @@ private:
         uint32 SpellId = 0;
         float CostS = -1.0f;
         std::string Title;
+        std::string ContentKey;
+        uint32 TaxiSrcNode = 0;
+        uint32 TaxiDstNode = 0;
+        bool HasTaxiNodes = false;
+        uint32 GossipMenuId = 0;
+        uint32 GossipOptionId = 0;
+        bool HasGossip = false;
+        bool WalkPortal = false;
         uint32 SrcNode = UINT32_MAX;
         uint32 DstNode = UINT32_MAX;
     };
@@ -614,7 +700,13 @@ private:
     std::unordered_map<uint32, std::vector<uint32>> _plannerByMap;
     struct PlanCacheEntry { uint32 ExpiresMs = 0; bool Found = false; float Total = 0.0f; std::vector<PlanHop> Hops; };
     mutable std::map<std::tuple<uint64, uint32, int32, int32>, PlanCacheEntry> _planCache;
-    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
+    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _hopBackoff;   // bot -> edge -> until ms (bot-state failures)
+    // Item 748: banned content keys (bot_travel_edge_defect.banned = 1) and the derived per-edge snapshot.
+    std::unordered_set<std::string> _bannedKeys;
+    std::shared_ptr<BanSnapshot const> _bans;
+    void LoadTravelBans();
+    void RebuildBansLocked();                           // _stateMutex held
+    void FillPlanHop(PlannerEdge const& e, bool reverse, PlanHop& h) const;
     std::vector<PlannerNode> _plannerNodes;
 
     bool _loaded = false;

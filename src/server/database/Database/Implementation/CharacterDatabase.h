@@ -815,6 +815,9 @@ enum CharacterDatabaseStatements : uint32
     CHAR_REP_CHARACTER_BOT_ROTATION,
     // Bots (local): ordered, per-rank combat talent purchases.
     CHAR_SEL_BOT_TALENT_BUILD,
+    // Bots (local): item 748, the global travel-edge ban.
+    CHAR_UPS_BOT_TRAVEL_EDGE_DEFECT,
+    CHAR_UPD_BOT_TRAVEL_EDGE_DEFECT_UNBAN,
 
     MAX_CHARACTERDATABASE_STATEMENTS
 };
