@@ -1,0 +1,16 @@
+# item 775 acceptance (tools/observe/observe slice-775 check --since-boot <this file>)
+# 1. schema + migration rows
+db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='characters' AND TABLE_NAME='bot_stopped' AND COLUMN_NAME IN ('guid','kind','guide_key','step','quest_id','reason','detail','attempts','build','stopped_at')" == 10
+db "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA='characters' AND TABLE_NAME='bot_stopped' AND COLUMN_NAME='kind' AND COLUMN_TYPE='enum(''quest'',''route'')'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_10_21_01_characters_bot_stopped.sql' AND state='RELEASED'" == 1
+db auth "SELECT COUNT(*) FROM updates WHERE name='2026_10_21_01_auth_bots_resume_command.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE action='ding' AND ding_level IS NOT NULL" == 190
+# 2. no plain give-up/skip lines (quest_declined / variant skips log neither phrase)
+log Bots.log "giving up on quest" == 0
+log Bots.log "skipping quest" == 0
+log Bots.log "moving past its steps" == 0
+# 3. a real stop: relog retry, then the stop line + row with attempts=2
+log Bots.log "relogging to retry the step once" >= 1
+log Bots.log "retrying .* after a relog \(1 failed attempt" >= 1
+log Bots.log "stopped at .* step [0-9]+ \(quest [0-9]+\): " >= 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE attempts <> 2" == 0
