@@ -3093,6 +3093,15 @@ bool BotTravelMgr::HopExecutable(HopShape const& s)
     }
 }
 
+void BotTravelMgr::ForgetPlanCache(Player* bot)
+{
+    if (!bot)
+        return;
+    uint64 const guid = bot->GetGUID().GetCounter();
+    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
+    std::erase_if(_planCache, [guid](auto const& entry) { return std::get<0>(entry.first) == guid; });
+}
+
 void BotTravelMgr::BackOffPlanHop(Player* bot, uint32 edgeId)
 {
     if (!bot)
@@ -3157,7 +3166,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
 
     uint32 const nowMs = getMSTime();
     auto const key = std::make_tuple(bot->GetGUID().GetCounter(), destMap,
-        destPos ? int32(destPos->GetPositionX()) : INT32_MIN, destPos ? int32(destPos->GetPositionY()) : INT32_MIN);
+        destPos ? int32(destPos->GetPositionX()) : INT32_MIN, destPos ? int32(destPos->GetPositionY()) : INT32_MIN, bot->GetMapId());
     {
         std::lock_guard<std::recursive_mutex> lock(_stateMutex);
         auto itr = _planCache.find(key);
