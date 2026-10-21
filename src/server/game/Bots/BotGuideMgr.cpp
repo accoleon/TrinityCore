@@ -326,8 +326,8 @@ void BotGuideMgr::Load()
         TC_LOG_INFO("bots", "Bot guide start maps: {} guide(s) resolved from the first located step", _guideStartMaps.size());
     }
 
-    // The typed step conditions (item 505 step 2b): counted here, loaded per guide with its steps.
-    // Nothing evaluates them yet (item 508).
+    // The typed step conditions (item 745: bot_condition owner 'guide'): counted here; the rows are loaded once
+    // by LoadBotConditions and attached per guide with its steps (only_cond / complete_cond).
     if (PreparedQueryResult kindResult = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS)))
     {
         uint64 total = 0;
@@ -671,6 +671,39 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.NoTravel        = !f[29].IsNull() && f[29].GetUInt8() != 0;
             step.TravelCfg       = f[30].IsNull() ? std::string() : f[30].GetString();
 
+            // Item 745: the step's |only / |complete conditions are bot_condition rows (owner 'guide') named by
+            // only_cond / complete_cond; |future is the column. Same in-memory shape as before (step.Conditions).
+            auto addCond = [&step](Field const& idField, BotGuideStepCondition::Role role)
+            {
+                if (idField.IsNull())
+                    return;
+                BotConditionRows const* rows = FindBotCondition(BotConditionOwner::Guide, idField.GetUInt32());
+                if (!rows)
+                {
+                    TC_LOG_ERROR("bots", "Bot guide: step {} names {} cond {} which has no bot_condition rows (owner guide)",
+                        step.StepId, role == BotGuideStepCondition::Role::Only ? "only" : "complete", idField.GetUInt32());
+                    return;
+                }
+                for (BotGuideStepCondition cond : *rows)
+                {
+                    cond.StepRole = role;
+                    step.Conditions.push_back(std::move(cond));
+                }
+                if (role == BotGuideStepCondition::Role::Only)
+                    step.HasOnly = true;
+            };
+            addCond(f[31], BotGuideStepCondition::Role::Only);
+            addCond(f[32], BotGuideStepCondition::Role::Complete);
+            if (!f[33].IsNull() && f[33].GetUInt8() != 0)
+            {
+                BotGuideStepCondition fut;
+                fut.StepRole = BotGuideStepCondition::Role::Future;
+                fut.Kind = "future";
+                fut.KindId = BotGuideCondKind::Future;
+                step.Conditions.push_back(std::move(fut));
+                step.HasFuture = true;
+            }
+
             // What this step's content is levelled for, from the client's own
             // `ContentTuning` data (the quest's tuning, or - for a kill/collect
             // step, exactly the rows the guide-content index uses - its creature
@@ -694,45 +727,6 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
 
             route.Steps.push_back(std::move(step));
         } while (stepResult->NextRow());
-
-        // The typed |only / |complete / |future atoms of these steps (|only and |future are evaluated, item 508).
-        {
-            CharacterDatabasePreparedStatement* condStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS);
-            condStmt->setString(0, route.Source);
-            condStmt->setString(1, route.Key);
-            if (PreparedQueryResult condResult = CharacterDatabase.Query(condStmt))
-            {
-                std::unordered_map<uint32, size_t> stepIndex;
-                for (size_t i = 0; i < route.Steps.size(); ++i)
-                    stepIndex.emplace(route.Steps[i].StepId, i);
-
-                do
-                {
-                    Field* cf = condResult->Fetch();
-                    auto itr = stepIndex.find(cf[0].GetUInt32());
-                    if (itr == stepIndex.end())
-                        continue;       // the other faction's copy of the step
-
-                    BotGuideStepCondition cond;
-                    std::string const role = cf[1].GetString();
-                    cond.StepRole = role == "complete" ? BotGuideStepCondition::Role::Complete
-                        : role == "future" ? BotGuideStepCondition::Role::Future : BotGuideStepCondition::Role::Only;
-                    cond.Alt = cf[2].GetUInt32();
-                    cond.Kind = cf[3].GetString();
-                    cond.KindId = ParseBotGuideCondKind(cond.Kind);
-                    if (!cf[4].IsNull()) { cond.HasArg1 = true; cond.Arg1 = cf[4].GetInt32(); }
-                    if (!cf[5].IsNull()) { cond.HasArg2 = true; cond.Arg2 = cf[5].GetInt32(); }
-                    if (!cf[6].IsNull()) { cond.HasArg3 = true; cond.Arg3 = cf[6].GetInt32(); }
-                    cond.Op = cf[7].IsNull() ? std::string() : cf[7].GetString();
-                    cond.Negate = cf[8].GetUInt8() != 0;
-                    cond.Raw = cf[9].IsNull() ? std::string() : cf[9].GetString();
-                    BotGuideStep& condStep = route.Steps[itr->second];
-                    if (cond.StepRole == BotGuideStepCondition::Role::Future) condStep.HasFuture = true;
-                    if (cond.StepRole == BotGuideStepCondition::Role::Only) condStep.HasOnly = true;
-                    condStep.Conditions.push_back(std::move(cond));
-                } while (condResult->NextRow());
-            }
-        }
 
         // The guide's own content band: the earliest and latest level its steps'
         // content is tuned for. Selection reads this (or the pre-built index with

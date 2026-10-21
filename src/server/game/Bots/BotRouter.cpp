@@ -4,6 +4,7 @@
  * :3088 StepPath, :3396-3640 link costs, :148-164 constants.
  */
 #include "BotRouter.h"
+#include "BotGuideCondition.h"
 #include "AchievementMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -20,21 +21,6 @@
 #include <fstream>
 #include <queue>
 #include <sstream>
-
-// ---- PlayerStateLive ----------------------------------------------------------------------------------------------
-uint32 BotPlayerStateLive::Level() const { return _p->GetLevel(); }
-bool BotPlayerStateLive::IsAlliance() const { return _p->GetTeamId() == TEAM_ALLIANCE; }
-uint32 BotPlayerStateLive::ClassId() const { return _p->GetClass(); }
-uint32 BotPlayerStateLive::RaceId() const { return _p->GetRace(); }
-bool BotPlayerStateLive::SpellKnown(uint32 s) const { return _p->HasSpell(s); }
-bool BotPlayerStateLive::HasAchievement(uint32 id) const { return _p->HasAchieved(id); }
-bool BotPlayerStateLive::HasAura(uint32 s) const { return _p->HasAura(s); }
-bool BotPlayerStateLive::QuestDone(uint32 q) const { return _p->GetQuestRewardStatus(q); }
-bool BotPlayerStateLive::QuestActive(uint32 q) const { return _p->GetQuestStatus(q) == QUEST_STATUS_INCOMPLETE; }
-bool BotPlayerStateLive::InPhase(uint32 p) const { return _p->GetPhaseShift().HasPhase(p); }
-int64 BotPlayerStateLive::ChromieTime() const { return _p->m_activePlayerData->UiChromieTimeExpansionID; }
-bool BotPlayerStateLive::GameEventActive(uint16 e) const { return sGameEventMgr->IsActiveEvent(e); }
-bool BotPlayerStateLive::Indoors() const { return !_p->IsOutdoors(); }
 
 // ---- a small JSON reader (case files and the walk-graph side-table columns) -----------------------------------------
 namespace
@@ -202,8 +188,22 @@ bool BotRouter::EnsureLoaded()
         return false;
     }
     _loaded = true;
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, {} gate(s), {} uimap continent(s), {} edge(s) skipped (no executor) in {} ms",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), _gates.size(), _uiContinent.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
+    // Item 745: gate_id is a bot_condition cond_id (owner 'travel'); a gate with no rows keeps its edge closed.
+    uint32 gatedEdges = 0, gatedGreen = 0, gatedWalls = 0, gatesMissing = 0;
+    std::unordered_set<uint32> gateIds;
+    auto countGate = [&](bool has, uint32 gate, uint32& n)
+    {
+        if (!has)
+            return;
+        ++n;
+        if (gateIds.insert(gate).second && !FindBotCondition(BotConditionOwner::Travel, gate))
+            ++gatesMissing;
+    };
+    for (EdgeRow const& e : _edges) countGate(e.HasGate, e.Gate, gatedEdges);
+    for (GreenBorder const& g : _green) countGate(g.HasGate, g.Gate, gatedGreen);
+    for (Wall const& w : _walls) countGate(w.HasGate, w.Gate, gatedWalls);
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor) in {} ms",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
     return true;
 }
 
@@ -217,17 +217,7 @@ uint32 BotRouter::AddNode(Node n)
 
 bool BotRouter::LoadTables(std::string& error)
 {
-    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _gates.clear(); _byMap.clear(); _uiContinent.clear(); _skippedEdges = 0;
-
-    if (QueryResult r = CharacterDatabase.Query("SELECT id, CAST(expr AS CHAR) FROM bot_travel_gate"))
-        do
-        {
-            Field* f = r->Fetch();
-            BotTravelGateNode g;
-            if (sBotTravelMgr->ParseGateJson(f[1].GetString(), g))
-                _gates.emplace(f[0].GetUInt32(), std::move(g));
-        }
-        while (r->NextRow());
+    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _uiContinent.clear(); _skippedEdges = 0;
 
     if (QueryResult r = CharacterDatabase.Query("SELECT CAST(id AS CHAR), CAST(name AS CHAR), CAST(center_uimap AS CHAR), CAST(center_x AS CHAR), CAST(center_y AS CHAR), CAST(radius AS CHAR), CAST(zonematch AS CHAR), CAST(indoors AS CHAR), CAST(dark AS CHAR), CAST(greenborders AS CHAR) FROM bot_travel_region ORDER BY id"))
         do
@@ -455,20 +445,21 @@ uint32 BotRouter::UiMapNear(uint32 map, float x, float y) const
     return ui;
 }
 
-bool BotRouter::GateOk(BotPlayerState const& st, bool has, uint32 gate) const
+bool BotRouter::GateOk(Player* bot, bool has, uint32 gate) const
 {
     if (!has)
         return true;
-    auto it = _gates.find(gate);
-    return it != _gates.end() && sBotTravelMgr->EvalGateState(st, it->second);
+    // Item 745: the shared evaluator; an Unknown/unparsed row (or a missing gate) keeps the edge closed.
+    std::vector<BotGuideStepCondition> const* rows = FindBotCondition(BotConditionOwner::Travel, gate);
+    return rows && EvaluateBotConditionRows(bot, *rows, /*unknownValue*/ false);
 }
 
-bool BotRouter::CanCrossGreen(BotPlayerState const& st, uint32 a, uint32 b) const
+bool BotRouter::CanCrossGreen(Player* bot, uint32 a, uint32 b) const
 {
     if (a == b)
         return false;
     for (GreenBorder const& g : _green)
-        if (((g.A == a && g.B == b) || (g.TwoWay && g.A == b && g.B == a)) && GateOk(st, g.HasGate, g.Gate))
+        if (((g.A == a && g.B == b) || (g.TwoWay && g.A == b && g.B == a)) && GateOk(bot, g.HasGate, g.Gate))
             return true;
     return false;
 }
@@ -485,13 +476,13 @@ namespace
     }
 }
 
-bool BotRouter::Walled(BotPlayerState const& st, Node const& a, Node const& b) const
+bool BotRouter::Walled(Player* bot, Node const& a, Node const& b) const
 {
     if (a.UiMap != b.UiMap)
         return false;
     for (Wall const& w : _walls)
     {
-        if (w.UiMap != a.UiMap || !GateOk(st, w.HasGate, w.Gate))
+        if (w.UiMap != a.UiMap || !GateOk(bot, w.HasGate, w.Gate))
             continue;
         size_t const n = w.Pts.size();
         for (size_t i = 0; i + 1 < n + (w.Loop ? 1 : 0); ++i)
@@ -506,7 +497,7 @@ bool BotRouter::Walled(BotPlayerState const& st, Node const& a, Node const& b) c
 }
 
 // E:Node.lua:135 DoLinkage + :413 CanWalkTo, ground player (no flight: the smoke cases and the port doc section 10 item 6).
-bool BotRouter::CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node const& b, uint32 bi) const
+bool BotRouter::CanLink(Player* bot, Node const& a, uint32 ai, Node const& b, uint32 bi) const
 {
     if (ai == bi || a.Type == NT_END || b.Type == NT_START)
         return false;
@@ -522,9 +513,9 @@ bool BotRouter::CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node
         return false;                                       // Node.lua:161 one-way end
     if (a.Type == NT_NORMAL && b.Type == NT_NORMAL && (a.Dark || b.Dark))
         return false;                                       // Node.lua:439
-    if (Walled(st, a, b))
+    if (Walled(bot, a, b))
         return false;                                       // Node.lua:434
-    if (a.UiMap != b.UiMap && CanCrossGreen(st, a.UiMap, b.UiMap))
+    if (a.UiMap != b.UiMap && CanCrossGreen(bot, a.UiMap, b.UiMap))
         return true;                                        // Node.lua:442
     if (a.Region >= 0)
         for (uint32 g : _regions[a.Region].GreenBorders)
@@ -551,7 +542,7 @@ uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
     return UiMapNear(p.Map, p.X, p.Y);
 }
 
-BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg)
+BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg)
 {
     BotRouterResult res;
     if (!EnsureLoaded())
@@ -572,9 +563,9 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
     auto edgeOk = [&](uint32 ei)
     {
         EdgeRow const& e = _edges[ei];
-        if (e.Faction == 1 && !st.IsAlliance()) return false;
-        if (e.Faction == 2 && st.IsAlliance()) return false;
-        return GateOk(st, e.HasGate, e.Gate);
+        if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
+        if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
+        return GateOk(bot, e.HasGate, e.Gate);
     };
 
     if (cfg.ForceDirect)
@@ -646,7 +637,7 @@ BotRouterResult BotRouter::Plan(BotPlayerState const& st, BotRouterPos const& fr
         auto it = _byMap.find(a.Map);
         auto tryLink = [&](uint32 v)
         {
-            if (closed[v] || !CanLink(st, a, u, node(v), v)) return;
+            if (closed[v] || !CanLink(bot, a, u, node(v), v)) return;
             Node const& b = node(v);
             relax(u, v, Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK, -1);
         };

@@ -19,47 +19,6 @@
 
 class Player;
 
-/// Every read of player/world state the router and the gate conditions make (port doc section 4a).
-class TC_GAME_API BotPlayerState
-{
-public:
-    virtual ~BotPlayerState() = default;
-    virtual uint32 Level() const = 0;
-    virtual bool IsAlliance() const = 0;
-    virtual uint32 ClassId() const = 0;
-    virtual uint32 RaceId() const = 0;
-    virtual bool SpellKnown(uint32 spell) const = 0;
-    virtual bool HasAchievement(uint32 id) const = 0;
-    virtual bool HasAura(uint32 spell) const = 0;
-    virtual bool QuestDone(uint32 quest) const = 0;
-    virtual bool QuestActive(uint32 quest) const = 0;
-    virtual bool InPhase(uint32 phase) const = 0;
-    virtual int64 ChromieTime() const = 0;
-    virtual bool GameEventActive(uint16 event) const = 0;
-    virtual bool Indoors() const = 0;
-};
-
-class TC_GAME_API BotPlayerStateLive final : public BotPlayerState
-{
-public:
-    explicit BotPlayerStateLive(Player* p) : _p(p) { }
-    uint32 Level() const override;
-    bool IsAlliance() const override;
-    uint32 ClassId() const override;
-    uint32 RaceId() const override;
-    bool SpellKnown(uint32 spell) const override;
-    bool HasAchievement(uint32 id) const override;
-    bool HasAura(uint32 spell) const override;
-    bool QuestDone(uint32 quest) const override;
-    bool QuestActive(uint32 quest) const override;
-    bool InPhase(uint32 phase) const override;
-    int64 ChromieTime() const override;
-    bool GameEventActive(uint16 event) const override;
-    bool Indoors() const override;
-private:
-    Player* _p;
-};
-
 /// UiMap: 0 = derive it (DB2 GetUiMapPosition with areaId 0, else the nearest node); non-zero = given (a guide step's loc_uimap).
 struct BotRouterPos { uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0; };
 
@@ -110,7 +69,7 @@ public:
     uint32 UiMapOf(BotRouterPos const& p) { return EnsureLoaded() ? ResolveUiMap(p) : p.UiMap; }
     uint32 ContinentOfUiMap(uint32 uiMap) const { return ContinentOf(uiMap); }
 
-    BotRouterResult Plan(BotPlayerState const& state, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
+    BotRouterResult Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
 
     static std::string RouteJson(std::string const& label, BotRouterResult const& r);
 
@@ -155,10 +114,10 @@ private:
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
     uint32 ResolveUiMap(BotRouterPos const& p) const;
-    bool CanCrossGreen(BotPlayerState const& st, uint32 a, uint32 b) const;
-    bool Walled(BotPlayerState const& st, Node const& a, Node const& b) const;
-    bool CanLink(BotPlayerState const& st, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
-    bool GateOk(BotPlayerState const& st, bool has, uint32 gate) const;
+    bool CanCrossGreen(Player* bot, uint32 a, uint32 b) const;
+    bool Walled(Player* bot, Node const& a, Node const& b) const;
+    bool CanLink(Player* bot, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
+    bool GateOk(Player* bot, bool has, uint32 gate) const;
 
     bool _flag = false;
     bool _loaded = false;
@@ -172,7 +131,6 @@ private:
     std::unordered_map<uint32, ZoneMeta> _zone;
     std::unordered_map<uint32, uint32> _uiContinent;   // bot_travel_uimap: uimap -> continent
     uint32 ContinentOf(uint32 uiMap) const;
-    std::unordered_map<uint32, BotTravelGateNode> _gates;
     std::unordered_map<uint32, std::vector<uint32>> _byMap;
 };
 

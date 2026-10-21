@@ -85,20 +85,21 @@ enum class BotGuideLocSource : uint8
     Unresolved
 };
 
-/// The `bot_guide_step_condition.kind` vocabulary (tools/guide-compiler/README.md), parsed once at
-/// load. An unrecognized string is Unknown (evaluates "unknown", like Unparsed).
+/// The `bot_condition.kind` vocabulary (tools/guide-compiler/README.md, item 745: guide steps and travel gates),
+/// parsed once at load. An unrecognized string is Unknown (evaluates "unknown", like Unparsed).
 enum class BotGuideCondKind : uint8
 {
     Unknown = 0, Unparsed, Never, Future,
     QuestCompleted, QuestActive, QuestReady,
     Currency, CurrencyMax, Item, ObjectiveRemaining, Renown,
     Faction, Race, Class, Spec, Gender, Level, Skill, ReputationRank, ReputationValue,
-    AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement, WorldPhase,
+    AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement,
+    Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,   // item 745
     Count_
 };
 
 /// One typed atom of a step's |only / |complete / |future expression
-/// (`bot_guide_step_condition`). Item 508 evaluates the `only` and `future` roles
+/// (`bot_condition` rows, owner 'guide', item 745). Item 508 evaluates the `only` and `future` roles
 /// (BotGuideCondition.h); `complete` stays loaded only (item 586).
 struct BotGuideStepCondition
 {
