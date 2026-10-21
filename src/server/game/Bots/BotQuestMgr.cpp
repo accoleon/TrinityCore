@@ -16,6 +16,7 @@
  */
 
 #include "GameTime.h"
+#include "GitRevision.h"
 #include "BotQuestMgr.h"
 #include "BotFightMgr.h"
 #include "AreaTriggerPackets.h"
@@ -341,36 +342,6 @@ namespace
     /// DEATH_GIVEUP_COUNT (progress clears the counter, so it also clears this
     /// budget).
     constexpr uint32 DEATH_WATCHDOG_REFRESH_MAX = 3;
-
-    /// --- Leaving a route that is killing the bot (roadmap item 118) --------
-    /// How many quests a route pass may give up on *because they killed the bot*
-    /// (one entry per quest whose own step produced the ledger's `step_kills_bot`
-    /// row - the head of its own skip, see `State::GiveUpNote`) before the route
-    /// itself is abandoned and re-selected.
-    ///
-    /// Two, from the data - and a config key (`Bot.Questing.RouteLeaveGiveUps`)
-    /// because it is a judgement call:
-    ///
-    /// - The ledger's own per-guide groups bracket it. The smallest group - a single
-    ///   quest recorded as killing bots in a guide - is the "one bad step" shape that
-    ///   must keep its cursor (`Northern Stranglethorn (1,8)`: 1 row / 6 hits), while
-    ///   every group a bot demonstrably failed in is 2 or more (`Duskwood (1,1)` 4,
-    ///   `Northern Stranglethorn (1,5)` 5, `The Cape (1,1)` 9, ...). One is a bad
-    ///   step; two *different* steps that each killed the bot three times is the
-    ///   route.
-    /// - The live per-bot give-up lines agree: every bot the 2026-09-27 log shows
-    ///   stuck in the fatal cluster (Northern Stranglethorn / Cape / Duskwood)
-    ///   accumulated 2 or more distinct death give-ups before it stopped (Levelbot 2,
-    ///   Nolen 2, Furybot 2, Jonah 3, Hadrian 5, Raiford 6, Kuthbert 6, Jeremiah 7),
-    ///   and the two bots with exactly one were passing through, not parked.
-    /// - Each death give-up already costs three deaths plus the walk back, so two of
-    ///   them is six deaths at the same route before the route is questioned - a bot
-    ///   that is still making progress clears its own death counter and never gets
-    ///   here (DEATH_GIVEUP_COUNT), and a bot that reaches it has spent the window
-    ///   dying instead of questing.
-    ///
-    /// 0 disables the leave entirely (the pre-item-118 behaviour: cursor always wins).
-    constexpr uint32 ROUTE_LEAVE_GIVEUPS = 2;
 
     // --- Target-level guard (roadmap item 101) ----------------------------
     // How many levels above the bot a step's *target creatures* may resolve to
@@ -930,6 +901,7 @@ namespace
             case BotGuideAction::Click:     return "click";
             case BotGuideAction::Cast:      return "cast";
             case BotGuideAction::Zone:      return "zone";
+            case BotGuideAction::Ding:      return "ding";
             default:                        return "other";
         }
     }
@@ -1163,19 +1135,6 @@ namespace
             + ") is " + std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away";
     }
 
-    /// The ledger half of a give-up log line: the row that was written, or an
-    /// explicit "no row". A give-up used to claim "the ledger has the defect"
-    /// unconditionally, which was false on the rewind path (a quest given up on
-    /// from its turn-in step has no step-watchdog row behind it) and would be false
-    /// for any write the ledger refuses - so the line reports what
-    /// `RecordObjectiveDefect` actually produced.
-    std::string LedgerRowNote(char const* reason)
-    {
-        if (reason)
-            return std::string("the ledger row is '") + reason + "'";
-
-        return std::string("no ledger row was written for it");
-    }
 
     /// Why WorldSession::HandleQuestgiverAcceptQuestOpcode rejected the accept.
     /// Mirrors the handler's early returns in the same order so the logged
@@ -1775,6 +1734,32 @@ namespace
     /// `detail` names both the occupancy and the rule the sweep applied before giving up. The
     /// step is skipped instead of standing at the giver for its whole interaction budget.
     char const* const PROBLEM_QUEST_LOG_FULL = "quest_log_full";
+
+    /// Item 775: a level grind (a `ding` gate, or a step whose target is above the bot) - one
+    /// row per grind, so how often bots have to grind is countable; and the grind that found
+    /// no killable mob within `Bot.Questing.GrindRadius` or spent `Bot.Questing.GrindBudget`.
+    char const* const PROBLEM_LEVEL_GRIND = "level_grind";
+    char const* const PROBLEM_LEVEL_GRIND_FAILED = "level_grind_failed";
+    /// Item 775: the stop reasons of plain step skips that had no ledger reason of their own.
+    char const* const STOP_NO_HANDLER = "no_handler";
+    char const* const STOP_GOTO_UNRESOLVED = "goto_unresolved";
+    char const* const STOP_TALK_NO_NPC = "talk_no_npc";
+    char const* const STOP_NO_COORDINATE = "no_coordinate";
+    char const* const STOP_STEP_TIMEOUT = "step_timeout";
+    char const* const STOP_TRAVEL_TIMEOUT = "travel_timeout";
+    char const* const STOP_KILL_NO_TARGET = "kill_no_target";
+    char const* const STOP_INTERACTION_NO_CREDIT = "interaction_no_credit";
+    char const* const STOP_HOME_NO_INNKEEPER = "home_no_innkeeper";
+    char const* const STOP_CLICK_NO_GAMEOBJECT = "click_no_gameobject";
+    char const* const STOP_DING_NO_LEVEL = "ding_no_level";
+    char const* const STOP_USE_NO_TARGET = "use_no_target";
+    /// The grind's radius (yd) and budget (minutes) defaults - `Bot.Questing.GrindRadius` /
+    /// `Bot.Questing.GrindBudget`.
+    constexpr float GRIND_RADIUS_DEFAULT = 100.0f;
+    constexpr uint32 GRIND_BUDGET_MIN_DEFAULT = 30;
+    /// How long the grind may find no killable mob (all dead, respawning) before that is the
+    /// `level_grind_failed` stop.
+    constexpr uint32 GRIND_NO_MOB_GRACE_MS = 60 * IN_MILLISECONDS;
 
     /// Why `Player::CanTakeQuest(quest, false)` rejected \a quest for \a bot,
     /// reduced to what the ledger cares about. The compiler flattens the guide's
@@ -3890,6 +3875,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
+    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     state.FastForwardWaitMs = 0;
     state.FastForwardLogged = false;
 
@@ -3935,12 +3921,13 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(), dest.ToString());
 
     // The in-memory cursor is what EnsureStarted resumes; an empty key erases it.
-    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, "");
+    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, 0);
     CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
     state.Started = false;
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
+    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     state.RouteTransitions = 0;
 
     bot->TeleportTo(dest);
@@ -4000,17 +3987,20 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
-    state.RouteLeaveAttempted = false;   // a session's pass starts with its own attempt
 
-    // A resumed cursor carries what this route had already abandoned when it was
-    // written (`character_bot_route.giveups`). Restoring it is what makes a *relog*
-    // continue the pass instead of starting a fresh one: without it the whole
-    // abandoned chain is re-attempted - and re-recorded - on every login, because
-    // the give-up set is what the cascade's "recorded once, skipped as a unit"
-    // rests on (roadmap item 98). A route selected from scratch has nothing to
-    // restore, exactly as before.
+    // Item 775: a resumed cursor carries the failed attempts of its step - 1 when the bot
+    // relogged to retry it (`FailStep`), so the retry's own failure is the second and stops
+    // the bot. It belongs to that (guide, step) only: a cursor resumed anywhere else starts
+    // with none.
+    state.StepAttempts = 0;
     if (resumed)
-        RestoreGivenUpQuests(bot, state);
+        if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
+            if (cursor->GuideKey == route->Key && cursor->Step == step && cursor->StepAttempts)
+            {
+                state.StepAttempts = cursor->StepAttempts;
+                TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far)",
+                    bot->GetName(), route->Key, step, uint32(state.StepAttempts));
+            }
 
     // A *selected* route replaces whatever the row still said - including a guide
     // this bot cannot walk, which is exactly why the cursor was refused above
@@ -4431,6 +4421,16 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     State& state = StateFor(bot->GetGUID());
     CheckRestEnd(bot, state, now);
 
+    // Item 775: a failed step queued this bot's logout (relog retry or stop) - nothing runs
+    // until it lands. A stopped bot a GM logged in by hand stays online and idle, stop kept.
+    if (state.Halted)
+        return;
+    if (IsStepStopped(bot->GetGUID()))
+    {
+        state.RestExit = "stopped";
+        return;
+    }
+
     if (!bot->IsAlive())
         return;
 
@@ -4499,14 +4499,6 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.LastLogSweepMs = now;
         SweepUnwantedLogQuests(bot, state);
     }
-
-    // A route this bot's own pass has demonstrably failed in is left here, and the
-    // route is re-selected the way a *cursorless* bot selects one (roadmap item
-    // 118) - see `MaybeLeaveFatalRoute`. Falling through rather than returning is
-    // deliberate: the new route runs this very tick exactly as a freshly selected
-    // one does (the pre-filter seeks its frontier, the travel plan starts, the
-    // step executes).
-    MaybeLeaveFatalRoute(bot, state);
 
     // A route whose content is on another map: travel there first (a portal or a
     // boat) and only then execute its steps. The trip owns the bot until it lands,
@@ -4705,36 +4697,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // progress above and by Advance, so only deaths that bought no progress count.
     if (state.DeathCount >= DEATH_GIVEUP_COUNT)
     {
+        // Item 775: an ordinary stop (relog retry, then `bot_stopped`), never a skip.
         uint32 const questId = ResolveStepQuest(state, step);
-        std::string const detail = "died " + std::to_string(state.DeathCount) + " time(s) at this step";
+        std::string const detail = "died " + std::to_string(state.DeathCount) + " time(s) at this step ("
+            + ActionName(step.Action) + "), no progress";
 
         if (objectiveLeg && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
-        {
-            char const* const recorded = RecordProblem(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail)
-                ? PROBLEM_STEP_KILLS_BOT : nullptr;
-
-            if (state.GivenUpQuests.emplace(questId,
-                    State::GiveUpNote{ questId, recorded ? recorded : "" }).second)
-            {
-                TC_LOG_INFO("bots", "Bot '{}' died {} times at step {} ({} of quest {}), no progress: giving up on it for this route ({}); moving past its steps",
-                    bot->GetName(), state.DeathCount, state.Step, ActionName(step.Action), questId,
-                    LedgerRowNote(recorded));
-
-                // The quest's own steps are skipped as a unit from the step that
-                // carries the id; this step is *ahead* of that one (a `kill` that
-                // only feeds the quest), so it is skipped here and the unit check
-                // below picks the quest up on the next action tick.
-                if (step.QuestId == questId)
-                    AdvancePastQuest(bot, state, questId);
-                else
-                    Advance(bot, state);
-                return;
-            }
-        }
-
-        TC_LOG_INFO("bots", "Bot '{}' died {} times at step {} ({}), skipping it",
-            bot->GetName(), state.DeathCount, state.Step, ActionName(step.Action));
-        Advance(bot, state);
+            RecordProblem(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
+        FailStep(bot, state, questId, PROBLEM_STEP_KILLS_BOT, detail);
         return;
     }
 
@@ -4959,15 +4929,31 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                     break;
                 if (CreditTalkToObjective(bot, state, step.QuestId))
                     break;
+                // Item 775: an id-less talk line (item 780's `talk_unbound`) stops the bot.
                 DiagStep(bot, state, "talk/target step without an npc id");
+                FailStep(bot, state, step.QuestId, STOP_TALK_NO_NPC, "`" + step.NpcName
+                    + "`: the step names no npc id and no gossip/TALKTO objective of the quest credited at its point");
+                break;
             }
             else
+            {
                 DiagStep(bot, state, "talk/target step without an npc id");
+                FailStep(bot, state, 0, STOP_TALK_NO_NPC, "`" + step.NpcName + "`: the step names no npc id and no quest");
+                break;
+            }
+            Advance(bot, state);
+            break;
+        case BotGuideAction::Ding:                                 DoDing(bot, state, step); break;
+        // Zygor's `|tip` text (item 777's compile carries it on leveling guides too): words for
+        // the player, nothing to execute - the line is read, not skipped on a defect.
+        case BotGuideAction::Tip:
+            DiagStep(bot, state, "tip line (text for the player, nothing to execute)");
             Advance(bot, state);
             break;
         default:
             DiagStep(bot, state, std::string("no handler for step action ") + ActionName(step.Action));
-            Advance(bot, state);
+            FailStep(bot, state, 0, STOP_NO_HANDLER, std::string("the controller has no handler for step action `")
+                + ActionName(step.Action) + "`");
             break;
     }
 
@@ -5029,6 +5015,319 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     _states.erase(guid);
     sBotGuideMgr->ClearRefusedMaps(guid);
     ForgetProgress(guid);
+}
+
+// --- Item 775: a step the bot cannot complete stops it ------------------------
+
+void BotQuestMgr::LoadStoppedBots()
+{
+    std::string const build = GitRevision::GetHash();
+    std::string escaped = build;
+    CharacterDatabase.EscapeString(escaped);
+
+    uint32 stale = 0;
+    if (QueryResult result = CharacterDatabase.Query(Trinity::StringFormat(
+            "SELECT COUNT(*) FROM bot_stopped WHERE build <> '{}'", escaped).c_str()))
+        stale = (*result)[0].GetUInt32();
+    if (stale)
+        CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            "DELETE FROM bot_stopped WHERE build <> '{}'", escaped).c_str());
+    TC_LOG_INFO("bots", "Bot stops: deleted {} bot_stopped row(s) written by another build (this build {})",
+        stale, build);
+
+    std::lock_guard<std::mutex> lock(_stopMutex);
+    _stopped.clear();
+    if (QueryResult result = CharacterDatabase.Query("SELECT guid, guide_key, step, reason FROM bot_stopped"))
+    {
+        do
+        {
+            Field* f = result->Fetch();
+            _stopped.insert(ObjectGuid::Create<HighGuid::Player>(f[0].GetUInt64()));
+            TC_LOG_INFO("bots", "Bot stops: guid {} stays stopped at {} step {} ({})",
+                f[0].GetUInt64(), f[1].GetString(), f[2].GetUInt32(), f[3].GetString());
+        } while (result->NextRow());
+    }
+    TC_LOG_INFO("bots", "Bot stops: {} bot(s) stopped; the pool does not log them in until `.bots resume`",
+        uint32(_stopped.size()));
+}
+
+bool BotQuestMgr::IsStepStopped(ObjectGuid guid) const
+{
+    std::lock_guard<std::mutex> lock(_stopMutex);
+    return _stopped.count(guid) != 0;
+}
+
+uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid)
+{
+    {
+        std::lock_guard<std::mutex> lock(_stopMutex);
+        if (!_stopped.erase(guid))
+            return 0;
+    }
+    CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str());
+
+    // A stopped bot a GM logged in by hand idles with no route state: drop whatever it has,
+    // so the resumed route starts from the persisted cursor (the same step) with a fresh budget.
+    if (State* state = FindState(guid))
+        state->Halted = false;
+    return 1;
+}
+
+uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared)
+{
+    std::vector<ObjectGuid> guids;
+    {
+        std::lock_guard<std::mutex> lock(_stopMutex);
+        guids.assign(_stopped.begin(), _stopped.end());
+    }
+    uint32 count = 0;
+    for (ObjectGuid const& guid : guids)
+        if (ResumeStopped(guid))
+        {
+            ++count;
+            if (cleared)
+                cleared->push_back(guid);
+        }
+    return count;
+}
+
+std::vector<ObjectGuid> BotQuestMgr::TakePendingLogouts()
+{
+    std::lock_guard<std::mutex> lock(_stopMutex);
+    std::vector<ObjectGuid> out;
+    out.swap(_pendingLogouts);
+    return out;
+}
+
+void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail)
+{
+    if (!bot || state.Halted || !state.Route || state.Step >= state.Route->Steps.size())
+        return;
+
+    std::string const guide = state.Route->Key;
+    uint32 const stepIndex = state.Step;
+    BotGuideStep const& step = state.Route->Steps[stepIndex];
+    if (!questId)
+        questId = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
+
+    StopCombat(bot, state);
+    state.Halted = true;
+    state.GrindStep = UINT32_MAX;
+
+    if (state.StepAttempts < 1)
+    {
+        // Today's budget is spent once: relog (logout + the pool's login) and retry this very
+        // step. The count is persisted with the cursor, which keeps the step.
+        state.StepAttempts = 1;
+        SaveRouteCursor(bot, state);
+        TC_LOG_INFO("bots", "Bot '{}' failed {} step {} ({}, quest {}): {} - {}; relogging to retry the step once",
+            bot->GetName(), guide, stepIndex, ActionName(step.Action), questId, reason, detail);
+    }
+    else
+    {
+        state.StepAttempts = 2;
+        SaveRouteCursor(bot, state);
+
+        std::string const build = GitRevision::GetHash();
+        std::string g = guide, r = reason, d = detail, b = build;
+        CharacterDatabase.EscapeString(g);
+        CharacterDatabase.EscapeString(r);
+        CharacterDatabase.EscapeString(d);
+        CharacterDatabase.EscapeString(b);
+        CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
+            "VALUES ({}, 'quest', '{}', {}, {}, '{}', '{}', {}, '{}', NOW())",
+            bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, uint32(state.StepAttempts), b).c_str());
+        {
+            std::lock_guard<std::mutex> lock(_stopMutex);
+            _stopped.insert(bot->GetGUID());
+        }
+        TC_LOG_INFO("bots", "Bot '{}' stopped at {} step {} (quest {}): {} - {}",
+            bot->GetName(), guide, stepIndex, questId, reason, detail);
+    }
+
+    std::lock_guard<std::mutex> lock(_stopMutex);
+    _pendingLogouts.push_back(bot->GetGUID());
+}
+
+bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool done,
+    std::string const& gate)
+{
+    uint32 const now = getMSTime();
+    float const radius = std::max(10.0f, sConfigMgr->GetFloatDefault("Bot.Questing.GrindRadius", GRIND_RADIUS_DEFAULT));
+    uint32 const budgetMin = uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Questing.GrindBudget", int32(GRIND_BUDGET_MIN_DEFAULT))));
+
+    if (state.GrindStep != state.Step)
+    {
+        if (done)
+            return false;   // nothing to grind, and no grind of this step to close
+
+        state.GrindStep = state.Step;
+        state.GrindStartMs = now;
+        state.GrindStartLevel = uint8(bot->GetLevel());
+        state.GrindKills = 0;
+        state.GrindNoMobMs = 0;
+        state.GrindTarget.Clear();
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.GrindX, state.GrindY, state.GrindZ))
+        {
+            state.GrindX = bot->GetPositionX();
+            state.GrindY = bot->GetPositionY();
+            state.GrindZ = bot->GetPositionZ();
+        }
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}): level {} is below the gate ({}); grinding mobs within {:.0f} yd of ({:.0f}, {:.0f}) for up to {} min",
+            bot->GetName(), state.Step, ActionName(step.Action), uint32(bot->GetLevel()), gate, radius,
+            state.GrindX, state.GrindY, budgetMin);
+    }
+
+    float const minutes = float(now - state.GrindStartMs) / float(MINUTE * IN_MILLISECONDS);
+    auto const describe = [&](char const* outcome)
+    {
+        return Trinity::StringFormat("level {} -> {}, {:.1f} min, {} kill(s), gate {}{}",
+            uint32(state.GrindStartLevel), uint32(bot->GetLevel()), minutes, state.GrindKills, gate, outcome);
+    };
+
+    if (done)
+    {
+        std::string const detail = describe("");
+        RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND, detail);
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}): level grind done ({}); the step resumes",
+            bot->GetName(), state.Step, ActionName(step.Action), detail);
+        state.GrindStep = UINT32_MAX;
+        state.GrindTarget.Clear();
+        RefreshStepBudget(state, now);
+        return false;
+    }
+
+    // The grind owns the step: its own budget bounds it, not the step's interaction clock.
+    RefreshStepBudget(state, now);
+
+    if (minutes >= float(budgetMin))
+    {
+        std::string const detail = describe(Trinity::StringFormat("; Bot.Questing.GrindBudget = {} min spent", budgetMin).c_str());
+        RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+        FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+        return true;
+    }
+
+    // The current target: counted as a kill once it dies.
+    Creature* target = nullptr;
+    if (!state.GrindTarget.IsEmpty())
+    {
+        target = ObjectAccessor::GetCreature(*bot, state.GrindTarget);
+        if (!target || !target->IsAlive())
+        {
+            if (target && !target->IsAlive())
+            {
+                ++state.GrindKills;
+                TC_LOG_INFO("bots", "Bot '{}' grind kill {}: '{}' (entry {}), bot level {}",
+                    bot->GetName(), state.GrindKills, target->GetName(), target->GetEntry(), uint32(bot->GetLevel()));
+            }
+            target = nullptr;
+            state.GrindTarget.Clear();
+        }
+    }
+
+    if (bot->IsInCombat() && !target)
+        if (Unit* victim = bot->GetVictim())
+            if (Creature* c = victim->ToCreature(); c && c->IsAlive())
+                target = c;
+
+    if (!target)
+    {
+        if (bot->GetDistance2d(state.GrindX, state.GrindY) > radius)
+        {
+            DiagStep(bot, state, "walking back to the grind area", gate);
+            WalkToTarget(bot, state, state.GrindX, state.GrindY, state.GrindZ);
+            return true;
+        }
+
+        struct GrindCheck
+        {
+            Player* Bot;
+            float X;
+            float Y;
+            float RadiusSq;
+
+            bool operator()(Unit* unit) const
+            {
+                Creature* const c = unit ? unit->ToCreature() : nullptr;
+                if (!c || !c->IsAlive() || c->IsElite() || c->isWorldBoss() || c->IsCritter())
+                    return false;
+                float const dx = c->GetPositionX() - X;
+                float const dy = c->GetPositionY() - Y;
+                if (dx * dx + dy * dy > RadiusSq)
+                    return false;
+                if (CreatureTemplate const* const info = c->GetCreatureTemplate())
+                    if (info->type == CREATURE_TYPE_TOTEM || info->type == CREATURE_TYPE_NON_COMBAT_PET)
+                        return false;
+                if (c->IsInCombat() && c->GetVictim() != Bot)
+                    return false;   // someone else's fight
+                if (uint32(c->GetLevelForTarget(Bot)) > uint32(Bot->GetLevel()))
+                    return false;   // at most the bot's level
+                return Bot->IsValidAttackTarget(c) && Bot->isHonorOrXPTarget(c);
+            }
+        } check{ bot, state.GrindX, state.GrindY, radius * radius };
+
+        std::vector<Unit*> units;
+        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
+        Cell::VisitAllObjects(state.GrindX, state.GrindY, bot->GetMap(), searcher, radius);
+
+        float best = 0.0f;
+        for (Unit* unit : units)
+        {
+            float const d = bot->GetDistance(unit);
+            if (!target || d < best)
+            {
+                target = unit->ToCreature();
+                best = d;
+            }
+        }
+
+        if (!target)
+        {
+            if (!state.GrindNoMobMs)
+                state.GrindNoMobMs = now;
+            if (now - state.GrindNoMobMs >= GRIND_NO_MOB_GRACE_MS)
+            {
+                std::string const detail = describe(Trinity::StringFormat(
+                    "; no killable mob (gives XP, level <= {}) within Bot.Questing.GrindRadius = {:.0f} yd for {} s",
+                    uint32(bot->GetLevel()), radius, GRIND_NO_MOB_GRACE_MS / IN_MILLISECONDS).c_str());
+                RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+                FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+                return true;
+            }
+            DiagStep(bot, state, "grind: no killable mob in range yet", gate);
+            return true;
+        }
+        state.GrindNoMobMs = 0;
+        state.GrindTarget = target->GetGUID();
+    }
+
+    EngageObjectiveCreature(bot, state, target, 0, 0, true);
+    return true;
+}
+
+void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!step.DingLevel)
+    {
+        DiagStep(bot, state, "ding step without a level");
+        FailStep(bot, state, 0, STOP_DING_NO_LEVEL, "the compiled `ding` row carries no ding_level");
+        return;
+    }
+
+    std::string const gate = "ding " + std::to_string(step.DingLevel);
+    if (bot->GetLevel() >= step.DingLevel)
+    {
+        Grind(bot, state, step, 0, true, gate);     // closes this step's grind row, if it ground
+        TC_LOG_INFO("bots", "Bot '{}' step {} (ding {}): level {} meets the gate; advancing",
+            bot->GetName(), state.Step, step.DingLevel, uint32(bot->GetLevel()));
+        Advance(bot, state);
+        return;
+    }
+
+    Grind(bot, state, step, 0, false, gate);
 }
 
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
@@ -5332,11 +5631,10 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     if (!bot || !state.Route || state.Route->Key.empty())
         return;
 
-    // The cursor carries what this route has abandoned along with where it stands:
-    // both are the bot's memory of a pass, and both die with the session otherwise
-    // (roadmap item 98 - a relog re-attempted and re-recorded the same chain).
+    // The cursor carries the step's failed attempts with where it stands (item 775): the
+    // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
-        EncodeGivenUpQuests(state), state.StepPlayedS);
+        state.StepAttempts, state.StepPlayedS);
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -5652,6 +5950,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
 {
     state.Route = route;
     state.Step = 0;
+    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     RefreshStepBudget(state, getMSTime());
     state.GivenUpQuests.clear();
     state.PrereqRewound.clear();
@@ -5673,102 +5972,12 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.ProgressData = -1;
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
-    state.RouteLeaveAttempted = false;   // this pass has not asked to leave yet
     StopCombat(bot, state);
 
     // The stored guide key and step belong together: persist the new guide
     // immediately rather than letting the throttle pair a new key with an old step.
     SaveRouteCursor(bot, state);
     StampRouteEntry(bot, state);
-}
-
-uint32 BotQuestMgr::CountFatalGiveUps(State const& state)
-{
-    // Only the *heads* count: every give-up of a quest whose own step produced the
-    // ledger row carries itself as its head, while a successor skipped *with* an
-    // abandoned quest copies that quest's head (see `State::GiveUpNote`). Counting
-    // the successors would report one death as five - and the number is what the
-    // leave's log line claims and the threshold is compared against.
-    uint32 count = 0;
-    for (auto const& [questId, note] : state.GivenUpQuests)
-        if (note.Reason == PROBLEM_STEP_KILLS_BOT && note.Head == questId)
-            ++count;
-
-    return count;
-}
-
-void BotQuestMgr::MaybeLeaveFatalRoute(Player* bot, State& state)
-{
-    if (!bot || !state.Route)
-        return;
-
-    // A judgement call, so it is a config key: 0 keeps the pre-item-118 behaviour
-    // (a persisted cursor always wins, see `ResumeRouteCursor`). Read quietly: this
-    // runs on every controller tick, and a key the operator has not added to their
-    // config yet would otherwise warn once per tick per bot (the key is documented in
-    // `worldserver.conf.dist`, and the value this read resolves is named in the leave
-    // line itself).
-    int32 const configured = sConfigMgr->GetIntDefault("Bot.Questing.RouteLeaveGiveUps", int32(ROUTE_LEAVE_GIVEUPS),
-        /*quiet*/ true);
-    if (configured <= 0)
-        return;
-
-    uint32 const threshold = uint32(configured);
-    uint32 const fatal = CountFatalGiveUps(state);
-    if (fatal < threshold || state.RouteLeaveAttempted)
-        return;
-
-    // One attempt per pass: the ledger can have recorded deaths in every guide this
-    // bot matches, in which case the selection below hands the same guide back - and
-    // re-asking every tick would clear the give-up set that documents the decision
-    // (and re-log the same line).
-    state.RouteLeaveAttempted = true;
-
-    BotGuideRoute const* const current = state.Route;
-
-    // Item 115's refusal reads the ledger's `step_kills_bot` rows *once*, at Load.
-    // The row that makes this guide lethal to this bot is very often the one the
-    // give-up above just wrote - this session's - so without re-reading them the
-    // selection a cursorless bot would make right now still sees the guide as clean
-    // and the leave becomes a no-op. The re-read is the same aggregate query Load
-    // runs, and it happens only on a leave (twice at most per route a bot is dying
-    // in), not on selection.
-    sBotGuideMgr->ReloadLethalGuides();
-
-    // The route a *cursorless* bot selects at this moment: the same SelectRoute
-    // call `EnsureStarted` makes when `ResumeRouteCursor` declines a cursor, so the
-    // ledger's refusal, the content-level gate and the map preference all apply.
-    BotGuideRoute const* const replacement = sBotGuideMgr->SelectRoute(bot);
-    if (!replacement || replacement->Key == current->Key)
-    {
-        // Two ways this happens, and neither is a reason to throw the cursor away: the
-        // ledger records deaths in every guide this bot matches (the refusal is a
-        // preference, not a veto - see `SelectRoute`), or the selection has nothing
-        // else of this bot's race/class/level to offer.
-        TC_LOG_INFO("bots", "Bot '{}' guide '{}' has given up on {} quest(s) that killed it, but selecting a cursorless route hands the same guide back; keeping its cursor",
-            bot->GetName(), current->Key, fatal);
-        return;
-    }
-
-    // Everything the *choice* needs is read before the state is reset: the route
-    // pointer stays valid (the manager's routes live in a deque), but the log wants
-    // the guide it came from.
-    std::string const leftKey = current->Key;
-    uint32 const leftSteps = uint32(current->Steps.size());
-    std::string const newKey = replacement->Key;
-    uint32 const newSteps = uint32(replacement->Steps.size());
-
-    TouchRouteHist(bot, state, getMSTime());
-    WriteRouteExit(bot->GetGUID(), state, "fatal_leave", newKey);
-    EnterRoute(bot, state, replacement);
-
-    // One line, with the reason and the count, and the guide taken instead. The
-    // stored cursor now names the new guide (EnterRoute persisted it), so a relog
-    // resumes the route that replaced the fatal one - the old cursor is gone on
-    // purpose, which is the whole point of the item.
-    TC_LOG_INFO("bots", "Bot '{}' leaving guide '{}' ({} steps): {} of its quests each killed the bot {} times and were given up for this route (Bot.Questing.RouteLeaveGiveUps = {}), so the route is re-selected as a cursorless bot's is; taking '{}' ({} steps){}",
-        bot->GetName(), leftKey, leftSteps, fatal, DEATH_GIVEUP_COUNT, threshold, newKey, newSteps,
-        state.RouteTravelActive ? ", travelling to map " + std::to_string(replacement->MapId) + " first" : "");
 }
 
 void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
@@ -5798,6 +6007,9 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         ++state.Hist.Executed;
     }
     ++state.Step;
+    state.StepAttempts = 0;         // item 775: the retry count belongs to the step it failed on
+    state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
+    state.GrindTarget.Clear();
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.GameObjectTarget.Clear();
@@ -6016,29 +6228,31 @@ void BotQuestMgr::RefreshStepBudget(State& state, uint32 now)
 
 void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const& step, uint32 timeout, bool travel)
 {
-    // Say which of the two clocks expired *before* the give-up below: the
-    // give-up line names the ledger row, but the row's own reason is a key
-    // (`objective_no_credit` / `objective_unreachable`) and not every reader has
-    // the key's meaning at hand. The walk's line names the guide point and the
-    // distance left, which is what a reader needs to tell "the bot could not get
-    // there" from "the bot got there and nothing credited".
+    // Item 775: a spent budget stops the bot - the relog retry first, then `bot_stopped` -
+    // instead of moving past the step. The ledger row each branch writes stays the
+    // aggregate; the stop names the same reason, with the detail of this bot's attempt.
+    //
+    // Say which of the two clocks expired first: the stop line names a reason key
+    // (`objective_no_credit` / `objective_unreachable`), and the walk's line names the guide
+    // point and the distance left, which is what tells "could not get there" from "got there
+    // and nothing credited".
     if (travel)
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: the walk to its target spent the whole {} ms travel budget{}; skipping",
+        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: the walk to its target spent the whole {} ms travel budget{}",
             bot->GetName(), state.Step, ActionName(step.Action), step.QuestId, timeout,
             step.HasCoordinate() ? (" (" + DescribeTravelTarget(bot, step) + ")") : std::string());
 
-    // A turn-in must not be dropped forever. If the objectives are still
-    // pending, rewind to the objective step and retry; if they are done,
-    // just keep walking to the giver (bounded) instead of skipping.
+    // A turn-in must not be dropped. If the objectives are still pending, rewind to the
+    // objective step and retry; if they are done, keep walking to the giver (bounded).
     //
-    // The travel clock never ends a turn-in: its walk *is* the TurnInTimeout
-    // budget (patch 0024), so a spent travel clock on one of those steps is the
-    // walk to the giver and it falls through to the ordinary skip.
+    // The travel clock never ends a turn-in: its walk *is* the TurnInTimeout budget
+    // (patch 0024), so a spent travel clock on one of those steps falls through.
     if (!travel && step.Action == BotGuideAction::TurnIn && step.QuestId)
     {
         QuestStatus const status = bot->GetQuestStatus(step.QuestId);
         if (status == QUEST_STATUS_INCOMPLETE && RewindToQuestObjectives(bot, state, step.QuestId))
             return;
+        if (state.Halted)
+            return;     // the rewind's own give-up stopped the bot
 
         if (status == QUEST_STATUS_COMPLETE)
         {
@@ -6057,35 +6271,20 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
                 return;
             }
 
-            // Retries spent and the ender still never took the quest: find out why, ledger it,
-            // and give the quest up as a unit (item 480) so the rewind no longer requeues it.
+            // Retries spent and the ender still never took the quest: find out why and ledger it.
             std::string detail;
             char const* const reason = DiagnoseTurnInFailure(bot, step.QuestId, detail);
-            bool const wrote = RecordProblem(bot, state, step.QuestId, reason, detail);
-            if (state.GivenUpQuests.emplace(step.QuestId, State::GiveUpNote{ step.QuestId, wrote ? reason : "" }).second)
-            {
-                TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (turn-in not accepted after {} tries): {}; moving past its steps",
-                    bot->GetName(), step.QuestId, MAX_TURNIN_TRIES, LedgerRowNote(wrote ? reason : ""));
-                AdvancePastQuest(bot, state, step.QuestId);
-                return;
-            }
+            RecordProblem(bot, state, step.QuestId, reason, detail);
+            FailStep(bot, state, step.QuestId, reason,
+                "turn-in not accepted after " + std::to_string(MAX_TURNIN_TRIES) + " tries: " + detail);
+            return;
         }
     }
 
-    // The ledger, and the give-up it justifies: an objective step that burned
-    // its whole budget *in place* without crediting its quest is a content defect
-    // worth a triage row - either its objective type has no handler at all
-    // (GAMEOBJECT without a quest item, CRITERIA_TREE, PROGRESS_BAR) or credit
-    // never arrived for one that does - and the quest's *other* objective steps
-    // carry the same objective and would burn the same budget, so the whole quest
-    // is given up for this route instead of four steps' worth of waiting and a
-    // route rewind that grinds it again. Both halves are one block on purpose:
-    // the line below reports the row this write produced, so it cannot claim a
-    // row the ledger was never given.
-    //
-    // Only the *interaction* clock reaches this: the walk's budget expiring is a
-    // different defect (below), because a step whose walk never delivered the bot
-    // says nothing about whether its objective can be credited.
+    // An objective step that burned its whole budget *in place* without crediting its quest
+    // (its objective type has no handler, or credit never arrived for one that does). Only
+    // the interaction clock reaches this: a walk that never delivered the bot says nothing
+    // about whether the objective can be credited.
     if (!travel && step.QuestId
         && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
             || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Click)
@@ -6093,26 +6292,15 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     {
         char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
             " after " + std::to_string(timeout) + " ms");
-
-        if (state.GivenUpQuests.emplace(step.QuestId,
-                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
-        {
-            TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (objective total {}): {}; moving past its steps",
-                bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId), LedgerRowNote(recorded));
-            AdvancePastQuest(bot, state, step.QuestId);
-            return;
-        }
+        FailStep(bot, state, step.QuestId, recorded ? recorded : PROBLEM_OBJECTIVE_NO_CREDIT,
+            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId)) + " after "
+            + std::to_string(timeout) + " ms in place"
+            + (state.NoCoordinateStep == state.Step ? " (the step has no usable coordinate: it waited for the credit)" : ""));
+        return;
     }
 
-    // The walk's budget expired: the bot asked to walk again while the whole
-    // travel clock was already spent, so its target could not be reached in this
-    // data/path. That is the `objective_unreachable` row, not
-    // `objective_no_credit`: the interaction never happened, and recording it as
-    // "the objective credited nothing" is exactly the misclassification that hid
-    // quest 26736's reachable cage behind the fleet's budget artefact. The quest
-    // is given up for this route like any other step the bot cannot execute, so
-    // the route does not walk back to a target it cannot reach - and a genuinely
-    // unreachable target still times out instead of being hidden.
+    // The walk's budget expired on a quest step: its target could not be reached in this
+    // data/path - `objective_unreachable`, not `objective_no_credit`.
     if (travel && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         std::string detail = "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId))
@@ -6120,24 +6308,13 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
         if (step.HasCoordinate())
             detail += "; " + DescribeTravelTarget(bot, step);
 
-        char const* const recorded = RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNREACHABLE, detail)
-            ? PROBLEM_OBJECTIVE_UNREACHABLE : nullptr;
-
-        if (state.GivenUpQuests.emplace(step.QuestId,
-                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
-        {
-            TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} for this route (objective total {}): {}; moving past its steps",
-                bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId), LedgerRowNote(recorded));
-            AdvancePastQuest(bot, state, step.QuestId);
-            return;
-        }
+        RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNREACHABLE, detail);
+        FailStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNREACHABLE, detail);
+        return;
     }
 
-    // The same walk budget expired on an *accept* step: the quest is not on the log (it never
-    // entered it), so the objective branch above cannot see it and the step used to be skipped in
-    // silence. That silence is what made Twilight Highlands' 28597 invisible - no bot ever accepted
-    // it, no ledger row existed for it, and the only trace was a step timeout in the log (roadmap
-    // item 122). The row names the giver the step walks to and how far it still was.
+    // The same walk budget expired on an *accept* step: the quest never entered the log
+    // (roadmap item 122). The row names the giver the step walks to and how far it still was.
     if (travel && step.QuestId && step.Action == BotGuideAction::Accept
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_NONE)
     {
@@ -6161,24 +6338,31 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
         if (step.HasCoordinate())
             detail += "; " + DescribeTravelTarget(bot, step);
 
-        char const* const recorded = RecordProblem(bot, state, step.QuestId, PROBLEM_ACCEPT_UNREACHED, detail)
-            ? PROBLEM_ACCEPT_UNREACHED : nullptr;
-
-        if (state.GivenUpQuests.emplace(step.QuestId,
-                State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
-        {
-            TC_LOG_INFO("bots", "Bot '{}' giving up on the accept of quest {} for this route (it never entered the log): {}; moving past its steps",
-                bot->GetName(), step.QuestId, LedgerRowNote(recorded));
-            AdvancePastQuest(bot, state, step.QuestId);
-            return;
-        }
+        RecordProblem(bot, state, step.QuestId, PROBLEM_ACCEPT_UNREACHED, detail);
+        FailStep(bot, state, step.QuestId, PROBLEM_ACCEPT_UNREACHED, detail);
+        return;
     }
 
-    if (!travel)
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) timed out after {} ms, skipping",
-            bot->GetName(), state.Step, ActionName(step.Action), timeout);
+    // Any other spent budget. The reason is the ledger key this step entry already recorded
+    // (an `accept_refused` giver, a `no_ender` turn-in, ...), else the clock's own.
+    char const* reason = travel ? STOP_TRAVEL_TIMEOUT : STOP_STEP_TIMEOUT;
+    std::string recordedKey;
+    if (state.ProblemStep == state.Step && !state.ProblemKeys.empty())
+        recordedKey = *state.ProblemKeys.begin();
+    if (!recordedKey.empty())
+        reason = recordedKey.c_str();
+    else if (state.NoCoordinateStep == state.Step)
+        reason = STOP_NO_COORDINATE;
 
-    Advance(bot, state);
+    std::string detail = std::string(travel ? "travel" : "interaction") + " budget of " + std::to_string(timeout)
+        + " ms spent at step " + std::to_string(state.Step) + " (" + ActionName(step.Action) + ")";
+    if (state.NoCoordinateStep == state.Step)
+        detail += "; the step has no usable coordinate and its credit never came";
+    if (!state.DiagReason.empty())
+        detail += "; last: " + state.DiagReason;
+    if (step.HasCoordinate())
+        detail += "; " + DescribeTravelTarget(bot, step);
+    FailStep(bot, state, 0, reason, detail);
 }
 
 void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& step, uint32 npcId)
@@ -6212,10 +6396,20 @@ void BotQuestMgr::MoveToResolved(Player* bot, State& state, BotGuideStep const& 
         return;
     }
 
-    // Nothing to walk to: the step can never succeed, so say so instead of
-    // burning its whole watchdog budget standing still.
-    DiagStep(bot, state, "no usable coordinate to travel to; skipping");
-    Advance(bot, state);
+    // Nothing to walk to (item 775). Most such lines wait for a credit the world gives
+    // where the bot already is (`Watch the dialogue |q 86850/2`, `Travel to Quel'Danas
+    // |q 88719/2`): the step is satisfied - and the cursor seeks past it - once that credit
+    // lands. Until then it waits within the step's interaction budget, then the relog
+    // retry, then the stop. It is never advanced uncredited.
+    state.NoCoordinateStep = state.Step;
+    uint32 const questId = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
+    if (questId && IsStepSatisfied(bot, step, questId))
+    {
+        DiagStep(bot, state, "no usable coordinate, but the step's credit landed; advancing");
+        Advance(bot, state);
+        return;
+    }
+    DiagStep(bot, state, "no usable coordinate to travel to; waiting for the step's credit");
 }
 
 bool BotQuestMgr::FindCreatureSpawn(Player* bot, uint32 entry, float& x, float& y, float& z)
@@ -6445,7 +6639,8 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
     {
         DiagStep(bot, state, "goto coordinate could not be resolved");
-        Advance(bot, state);
+        FailStep(bot, state, 0, STOP_GOTO_UNRESOLVED, "the goto step's coordinate could not be resolved on map "
+            + std::to_string(bot->GetMapId()) + (step.GuideText.empty() ? std::string() : ": `" + step.GuideText + "`"));
         return;
     }
 
@@ -7078,12 +7273,12 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             WriteRouteExit(bot->GetGUID(), state, "travel_reselect", onMap->Key);
             state.Route = onMap;
             state.Step = 0;
+            state.StepAttempts = 0;   // item 775: a new step has no failed attempts
             RefreshStepBudget(state, now);
             state.CurrentQuest = 0;
             state.CursorDirty = true;
             state.GivenUpQuests.clear();
             state.PrereqRewound.clear();
-            state.RouteLeaveAttempted = false;   // a new route pass, with its own attempt
 
             // SelectRoute may hand back another OFF-map guide (item 717: Westfall
             // for a bot on Pandaria). Its step must not run here - the step's
@@ -7836,7 +8031,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             "no quest template loaded for this id (missing from quest_template or rejected at load)");
         RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_MISSING,
             "the guide names this quest but the server has no quest_template row for it");
-        Advance(bot, state);
+        FailStep(bot, state, step.QuestId, PROBLEM_QUEST_MISSING,
+            "the guide names this quest but the server has no quest_template row for it");
         return;
     }
 
@@ -7884,48 +8080,27 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 if (blocking && RewindToPrerequisite(bot, state, blocking, step.QuestId))
                     return;
 
-                RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
-                    DescribeTakeQuestGates(bot, quest) + DescribeGivenUpBlocker(state, blocking));
-
-                // If the blocking quest is one this route already abandoned, the successor cannot
-                // become available in this route either: skip it as a unit as well. One declined
-                // quest (26215) otherwise left a chain of eight successors re-attempting their
-                // accept step on every pass (~52 ledger hits each).
-                //
-                // The successor is recorded *with* the head of the skip - the blocker when that
-                // blocker was itself given up on, itself otherwise - so its step skip, its refusal
-                // diagnostic and any successor of *it* all name the same head rather than the
-                // intermediate quests of a chain (the Cape of Stranglethorn's 26810-26814 rows all
-                // hang off 26809's uncreditable objectives, roadmap item 84).
-                State::GiveUpNote const note = state.GivenUpQuests.count(blocking)
-                    ? state.GivenUpQuests.at(blocking)
-                    : State::GiveUpNote{ step.QuestId, PROBLEM_PREREQ_MISSING };
-
-                if (blocking && state.GivenUpQuests.emplace(step.QuestId, note).second)
-                {
-                    // Two ways a successor is hopeless here: its prerequisite was given up on for
-                    // this route (declined or abandoned), that prerequisite has no way of being
-                    // offered at all - no creature starter, no gameobject starter, no item whose
-                    // StartQuestID is it, and the bot is not on it - or it is offered only to
-                    // another race or class, so this bot can never satisfy it. Either way retrying
-                    // the successor's accept step every pass only counts the ledger up; skipping it
-                    // costs one row and one line.
-                    bool const abandoned = state.GivenUpQuests.count(blocking) != 0;
-                    bool const unobtainable = bot->GetQuestStatus(blocking) == QUEST_STATUS_NONE
-                        && !sBotGuideMgr->GetQuestStarter(blocking)
-                        && !sBotGuideMgr->GetQuestStarterGameObject(blocking)
-                        && !sBotGuideMgr->GetQuestStarterItem(blocking);
-
-                    if (abandoned || unobtainable)
+                // Item 775: the successor cascade is gone - a prerequisite the route cannot walk
+                // back to stops the bot here, at the first quest it cannot take.
+                // The one successor that is still a correct skip: its prerequisite was *declined*
+                // (TakeQuestFailure::Structural - an exclusive group's other branch, a cooldown),
+                // so it is declined with it, the same structural skip.
+                if (blocking)
+                    if (auto const itr = state.GivenUpQuests.find(blocking);
+                        itr != state.GivenUpQuests.end() && itr->second.Reason == PROBLEM_QUEST_DECLINED)
                     {
-                        TC_LOG_INFO("bots", "Bot '{}' skipping quest {} as well: its prerequisite {} {}",
-                            bot->GetName(), step.QuestId, blocking,
-                            abandoned ? "was given up on for this route" : "cannot be obtained (no starter of any kind)");
+                        TC_LOG_INFO("bots", "Bot '{}' declining quest {} (its prerequisite {} was declined: {}); skipping its steps",
+                            bot->GetName(), step.QuestId, blocking, PROBLEM_QUEST_DECLINED);
+                        state.GivenUpQuests.emplace(step.QuestId, itr->second);
                         AdvancePastQuest(bot, state, step.QuestId);
                         return;
                     }
-                }
-                break;
+
+                std::string const detail = DescribeTakeQuestGates(bot, quest) + DescribeGivenUpBlocker(state, blocking);
+                RecordProblem(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING, detail);
+                FailStep(bot, state, step.QuestId, PROBLEM_PREREQ_MISSING,
+                    (blocking ? "blocked by quest " + std::to_string(blocking) + ": " : std::string()) + detail);
+                return;
             }
             case TakeQuestFailure::Structural:
                 // Every named gate passes and the core still refuses: a mutually exclusive group,
@@ -7944,9 +8119,12 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             default:
                 RecordProblem(bot, state, step.QuestId, PROBLEM_NOT_TAKEABLE,
                     DescribeTakeQuestGates(bot, quest));
-                break;
+                FailStep(bot, state, step.QuestId, PROBLEM_NOT_TAKEABLE, DescribeTakeQuestGates(bot, quest));
+                return;
         }
 
+        // TakeQuestFailure::Variant: a class/race/level variant of the flattened guide group -
+        // a correct skip.
         Advance(bot, state);
         return;
     }
@@ -7960,10 +8138,10 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // is legitimately full and `FreeQuestLogSlot` has said so with the `quest_log_full` rule.
     if (!bot->SatisfyQuestLog(false) && !FreeQuestLogSlot(bot, state, step.QuestId))
     {
-        // FreeQuestLogSlot has said why - in the log *and* in the ledger (`quest_log_full`) - and
-        // skipping the accept is the honest exit: retrying it burns the step's whole interaction
-        // budget at a giver that cannot hand the quest over.
-        Advance(bot, state);
+        // FreeQuestLogSlot has said why - in the log *and* in the ledger (`quest_log_full`).
+        // Item 775: a full log stops the bot rather than skipping the accept.
+        FailStep(bot, state, step.QuestId, PROBLEM_QUEST_LOG_FULL,
+            "the quest log is full and none of its quests is the route's to drop");
         return;
     }
 
@@ -8131,7 +8309,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         {
             RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
                 detail + "; " + DescribeTravelTarget(bot, step));
-            Advance(bot, state);
+            FailStep(bot, state, step.QuestId, PROBLEM_NO_STARTER, "gameobject quest source refused: " + detail);
             return;
         }
 
@@ -8146,7 +8324,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             DiagStep(bot, state, "item quest source unusable: " + detail);
             RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
                 detail + "; " + DescribeTravelTarget(bot, step));
-            Advance(bot, state);
+            FailStep(bot, state, step.QuestId, PROBLEM_NO_STARTER, "item quest source unusable: " + detail);
         }
 
         return;
@@ -8155,7 +8333,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     DiagStep(bot, state, "no quest giver id (guide named none, world DB has no source of any kind)");
     RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
         DescribeMissingStarter(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
-    Advance(bot, state);
+    FailStep(bot, state, step.QuestId, PROBLEM_NO_STARTER, "no quest giver id: " + DescribeMissingStarter(step.QuestId));
 }
 
 void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
@@ -8296,7 +8474,8 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         // retries and then skips it through its own budget, and `Advance` here is
         // what used to leave the quest COMPLETE forever (roadmap item 111).
         if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
-            Advance(bot, state);
+            FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "gameobject quest ender refused: "
+                + DescribeGameObjectQuestSource("gameobject_questender", goEntry));
 
         return;
     }
@@ -8304,7 +8483,7 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
     DiagStep(bot, state, "no quest ender id (guide named none, world DB has no ender)");
     RecordProblem(bot, state, step.QuestId, PROBLEM_NO_ENDER,
         DescribeMissingEnder(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
-    Advance(bot, state);
+    FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "no quest ender id: " + DescribeMissingEnder(step.QuestId));
 }
 
 bool BotQuestMgr::SimTurnIn(Player* bot, uint32 questId, std::string& outcome)
@@ -8526,7 +8705,12 @@ bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep c
 
     uint16 const botLevel = bot->GetLevel();
     if (int32(targetLevel) <= int32(botLevel) + delta)
+    {
+        // Item 775: a grind this step ran got the bot there - close its ledger row, resume.
+        Grind(bot, state, step, ResolveStepQuest(state, step), true,
+            "target level " + std::to_string(targetLevel) + " within " + std::to_string(delta));
         return false;       // the core scales it to this bot: fight it as today
+    }
 
     uint32 const questId = ResolveStepQuest(state, step);
     CreatureTemplate const* const targetInfo = entry ? sObjectMgr->GetCreatureTemplate(entry) : nullptr;
@@ -8536,32 +8720,12 @@ bool BotQuestMgr::RefuseTargetAboveBot(Player* bot, State& state, BotGuideStep c
         + " for this bot at level " + std::to_string(botLevel)
         + " (Bot.Questing.MaxTargetLevelDelta = " + std::to_string(delta) + ")";
 
-    if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
-    {
-        char const* const recorded = RecordProblem(bot, state, questId, PROBLEM_STEP_TARGET_TOO_HIGH, detail)
-            ? PROBLEM_STEP_TARGET_TOO_HIGH : nullptr;
-
-        if (state.GivenUpQuests.emplace(questId,
-                State::GiveUpNote{ questId, recorded ? recorded : "" }).second)
-        {
-            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) refused before engaging: {}; giving quest {} up for this route ({}); moving past its steps",
-                bot->GetName(), state.Step, ActionName(step.Action), detail, questId, LedgerRowNote(recorded));
-
-            // The quest's own steps are skipped as a unit, the way a give-up
-            // after DEATH_GIVEUP_COUNT deaths does - the target is above the bot
-            // *now*, so the quest cannot be finished *now*, and a route rewind
-            // would only walk the bot back into the same fight.
-            if (step.QuestId == questId)
-                AdvancePastQuest(bot, state, questId);
-            else
-                Advance(bot, state);
-            return true;
-        }
-    }
-
-    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) refused before engaging: {}; skipping it",
-        bot->GetName(), state.Step, ActionName(step.Action), detail);
-    Advance(bot, state);
+    // Item 775: grind band mobs near the step until the target is within the delta; the same
+    // step then resumes. The ledger keeps the refusal's own row too.
+    if (state.GrindStep != state.Step && questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+        RecordProblem(bot, state, questId, PROBLEM_STEP_TARGET_TOO_HIGH, detail);
+    Grind(bot, state, step, questId, false, "target level " + std::to_string(targetLevel) + " within "
+        + std::to_string(delta) + " (" + detail + ")");
     return true;
 }
 
@@ -9849,7 +10013,9 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             ? ("kill step without a creature id (no spawned creature credits quest "
                 + std::to_string(questId) + "'s remaining kill objective)")
             : "kill step without a creature id");
-        Advance(bot, state);
+        FailStep(bot, state, questId, STOP_KILL_NO_TARGET, questId
+            ? "no spawned creature credits quest " + std::to_string(questId) + "'s remaining kill objective"
+            : std::string("the kill step names no creature and no quest"));
         return;
     }
 
@@ -9953,10 +10119,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {} ({}): '{}' (entry {}) is not an objective, starter or ender of quest {}, so the interaction credits nothing; skipping the step",
+            TC_LOG_INFO("bots", "Bot '{}' step {} ({}): '{}' (entry {}) is not an objective, starter or ender of quest {}, so the interaction credits nothing",
                 bot->GetName(), state.Step, ActionName(step.Action), target->GetName(),
                 target->GetEntry(), questId);
-            Advance(bot, state);
+            FailStep(bot, state, questId, STOP_INTERACTION_NO_CREDIT, "'" + target->GetName() + "' (entry "
+                + std::to_string(target->GetEntry()) + ") is not an objective, starter or ender of quest "
+                + std::to_string(questId));
             return;
         }
 
@@ -10242,17 +10410,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
         {
             std::string const detail = DescribeMissingDropSource(itemId);
-            char const* const recorded = RecordProblem(bot, state, step.QuestId,
-                PROBLEM_NO_DROP_SOURCE, detail) ? PROBLEM_NO_DROP_SOURCE : nullptr;
-
-            if (state.GivenUpQuests.emplace(step.QuestId,
-                    State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
-            {
-                TC_LOG_INFO("bots", "Bot '{}' giving up on quest {}: nothing in this world loots item {} ({}), so walking to its objective cannot credit it; moving past its steps",
-                    bot->GetName(), step.QuestId, itemId, LedgerRowNote(recorded));
-                AdvancePastQuest(bot, state, step.QuestId);
-                return;
-            }
+            RecordProblem(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE, detail);
+            FailStep(bot, state, step.QuestId, PROBLEM_NO_DROP_SOURCE,
+                "nothing in this world loots item " + std::to_string(itemId) + ": " + detail);
+            return;
         }
     }
 
@@ -10632,18 +10793,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     " guide's own line for it is an interaction the compiled route does not carry - Zygor's"
                     " `|invehicle` vehicle/scene step is the shape); " + undeliverable;
 
-                char const* const recorded = RecordProblem(bot, state, step.QuestId,
-                    PROBLEM_OBJECTIVE_STEP_UNACTIONABLE, detail) ? PROBLEM_OBJECTIVE_STEP_UNACTIONABLE : nullptr;
-
-                if (state.GivenUpQuests.emplace(step.QuestId,
-                        State::GiveUpNote{ step.QuestId, recorded ? recorded : "" }).second)
-                {
-                    TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} without rewinding: every step of it the controller could run is spent (objective total {}): {}; moving past its steps",
-                        bot->GetName(), step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId),
-                        LedgerRowNote(recorded));
-                    AdvancePastQuest(bot, state, step.QuestId);
-                    return;
-                }
+                RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE, detail);
+                FailStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE, detail);
+                return;
             }
         }
     }
@@ -10659,9 +10811,16 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     {
         std::string const unhandled = DescribeUnhandledObjectives(bot, step.QuestId);
         if (!unhandled.empty())
+        {
+            // Item 775: an objective no handler can credit is a defect - stop, not skip.
             RecordProblem(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
+            FailStep(bot, state, step.QuestId, PROBLEM_OBJECTIVE_UNHANDLED, unhandled);
+            return;
+        }
     }
 
+    // The hint was reached and its quest's remaining objectives are of handled types: the
+    // steps that credit them follow (a normal advance).
     Advance(bot, state);
 }
 
@@ -10729,7 +10888,8 @@ void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
         DiagStep(bot, state, "no innkeeper (entry " + std::to_string(step.NpcId) + " or any) within 30 yd of the home step point");
-        Advance(bot, state);
+        FailStep(bot, state, 0, STOP_HOME_NO_INNKEEPER, "no innkeeper (entry " + std::to_string(step.NpcId)
+            + " or any) within 30 yd of the home step point");
         return;
     }
 
@@ -10771,9 +10931,10 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // object this data never had hits.
     if (!sObjectMgr->GetGameObjectTemplate(step.GameObjectId))
     {
-        TC_LOG_INFO("bots", "Bot '{}' step {}: the gameobject a `click` step names (entry {}) does not exist in this world's data; skipping the click",
+        TC_LOG_INFO("bots", "Bot '{}' step {}: the gameobject a `click` step names (entry {}) does not exist in this world's data",
             bot->GetName(), state.Step, step.GameObjectId);
-        Advance(bot, state);
+        FailStep(bot, state, step.QuestId, STOP_CLICK_NO_GAMEOBJECT, "the gameobject the click names (entry "
+            + std::to_string(step.GameObjectId) + ") has no gameobject_template");
         return;
     }
 
@@ -10896,17 +11057,22 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     // the objective (RecordObjectiveDefect).
     if (questId && HasIncompleteInteractionObjective(bot, questId))
     {
+        // Item 775: the use cannot credit the quest's open objective - stop, not skip.
         std::string const blocker = DescribeQuestItemUseBlocker(bot, questId, guideItemId);
         if (!blocker.empty())
+        {
             RecordProblem(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);
+            FailStep(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);
+        }
         else
         {
             std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId);
-            DiagStep(bot, state, "no objective target for the carried quest item of quest "
-                + std::to_string(questId)
-                + (undeliverable.empty() ? std::string() : (": " + undeliverable))
-                + "; the item is not what is missing, so the quest's own give-up records it");
+            std::string const detail = "no objective target for the carried quest item of quest "
+                + std::to_string(questId) + (undeliverable.empty() ? std::string() : (": " + undeliverable));
+            DiagStep(bot, state, detail);
+            FailStep(bot, state, questId, STOP_USE_NO_TARGET, detail);
         }
+        return;
     }
     else
         DiagStep(bot, state, questId ? "no usable quest item for this objective"
@@ -11269,6 +11435,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     }
 
     state.Step = target;
+    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
@@ -11312,96 +11479,6 @@ std::string BotQuestMgr::DescribeGivenUpBlocker(State const& state, uint32 block
         " later pass can finish quest " + std::to_string(itr->second.Head);
 }
 
-std::string BotQuestMgr::EncodeGivenUpQuests(State const& state)
-{
-    // `quest=head:reason` per entry, ';'-separated. None of the three fields can
-    // contain a separator: quest ids and heads are numbers and a reason is a
-    // PROBLEM_* machine key ([a-z0-9_]), so the blob is unambiguous without an
-    // escaping rule - and it stays one short string, which is what a cursor row
-    // (written every couple of seconds) is cheap to carry.
-    std::string blob;
-    for (auto const& [questId, note] : state.GivenUpQuests)
-    {
-        if (!questId || !note.Head)
-            continue;
-
-        if (!blob.empty())
-            blob += ';';
-        blob += std::to_string(questId);
-        blob += '=';
-        blob += std::to_string(note.Head);
-        blob += ':';
-        blob += note.Reason;
-    }
-
-    return blob;
-}
-
-uint32 BotQuestMgr::RestoreGivenUpQuests(Player* bot, State& state)
-{
-    if (!bot || !state.Route)
-        return 0;
-
-    BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
-    if (!cursor || cursor->GiveUps.empty())
-        return 0;
-
-    uint8 const race = uint8(bot->GetRace());
-    uint8 const botClass = uint8(bot->GetClass());
-    uint32 restored = 0;
-    std::string names;
-
-    std::string const& blob = cursor->GiveUps;
-    for (std::size_t pos = 0; pos < blob.size(); )
-    {
-        std::size_t const entryEnd = blob.find(';', pos);
-        std::string const entry = blob.substr(pos, entryEnd == std::string::npos
-            ? std::string::npos : entryEnd - pos);
-        pos = (entryEnd == std::string::npos) ? blob.size() : entryEnd + 1;
-
-        std::size_t const eq = entry.find('=');
-        std::size_t const colon = (eq == std::string::npos) ? std::string::npos : entry.find(':', eq + 1);
-        if (eq == std::string::npos || colon == std::string::npos)
-            continue;
-
-        uint32 const questId = uint32(strtoul(entry.c_str(), nullptr, 10));
-        uint32 const head = uint32(strtoul(entry.c_str() + eq + 1, nullptr, 10));
-        std::string const reason = entry.substr(colon + 1);
-        if (!questId || !head)
-            continue;
-
-        // A row that a shipped fix closed is not a defect any more, so the quest goes
-        // back to being attemptable: the ledger's `fixed` flag (and `.bots problems
-        // fix`, which sets it) is the operator's half of this mechanism. An entry with
-        // no reason never produced a row (`Bot.Questing.LogProblems = 0`, an auto-push
-        // refusal), so there is nothing to close and the caller's own decision stands.
-        if (!reason.empty() && !sBotMgr->HasOpenQuestProblem(head, reason, race, botClass))
-            continue;
-
-        state.GivenUpQuests[questId] = State::GiveUpNote{ head, reason };
-        ++restored;
-
-        if (!names.empty())
-            names += ", ";
-
-        // "26773 (objective_no_credit)" for a head, "26774 (head 26773: objective_no_credit)"
-        // for a successor skipped with it - the same reading the ledger rows and the
-        // refusal diagnostics give.
-        if (reason.empty())
-            names += std::to_string(questId) + " (no ledger row)";
-        else if (head == questId)
-            names += std::to_string(questId) + " (" + reason + ")";
-        else
-            names += std::to_string(questId) + " (head " + std::to_string(head) + ": " + reason + ")";
-    }
-
-    if (restored)
-        TC_LOG_INFO("bots", "Bot '{}' resumed {} quest(s) guide '{}' had already given up on for it ({}): their steps and their successors' accepts are skipped as a unit until the ledger row is fixed",
-            bot->GetName(), restored, state.Route->Key, names);
-
-    return restored;
-}
-
 std::string BotQuestMgr::DescribeRouteStepsFor(State const& state, uint32 questId)
 {
     std::string result;
@@ -11436,11 +11513,9 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     if (sBotMgr->HasQuestProblem(questId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE,
             uint8(bot->GetRace()), uint8(bot->GetClass())))
     {
-        state.GivenUpQuests.emplace(questId,
-            State::GiveUpNote{ questId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE });
-        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} without rewinding: its steps are not actionable ({}); moving past its steps",
-            bot->GetName(), questId, LedgerRowNote(PROBLEM_OBJECTIVE_STEP_UNACTIONABLE));
-        AdvancePastQuest(bot, state, questId);
+        FailStep(bot, state, questId, PROBLEM_OBJECTIVE_STEP_UNACTIONABLE,
+            "turn-in of quest " + std::to_string(questId) + " with its objectives open; the ledger's "
+            + PROBLEM_OBJECTIVE_STEP_UNACTIONABLE + " row says no step of it can be run, so no rewind can finish it");
         return true;
     }
 
@@ -11468,29 +11543,16 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         char const* const recorded = RecordObjectiveDefect(bot, state, questId,
             " at the give-up after " + std::to_string(state.RetryCount) + " rewind(s)");
 
-        // The note the successors' ledger rows and every later refusal diagnostic read:
-        // *this* quest is the head (its own step produced the row), and the row's reason
-        // is what they name.
-        state.GivenUpQuests.emplace(questId, State::GiveUpNote{ questId, recorded ? recorded : "" });
-
-        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} rewind(s) with no objective progress (objective total {}): {}; moving past its steps",
-            bot->GetName(), questId, state.RetryCount, GetQuestObjectiveTotal(bot, questId), LedgerRowNote(recorded));
-
-        // True: the cursor *has* moved - `AdvancePastQuest` left it on the first step after the
-        // quest's own block - and the caller returns on a true result. It must, because its own
-        // fall-through advance would otherwise move the cursor a second time and burn a step that
-        // belongs to the *next* quest. That step is very often the successor's turn-in: a guide's
-        // step group holds both (4 078 same-`step_order` turn-in/successor-accept pairs in the
-        // imported guides), so the second advance landed on `turnin 26819` and skipped it, and the
-        // successor `accept 26808` in the same group was then refused with "prerequisite quest
-        // 26819 not rewarded (it is complete)" - the Cape of Stranglethorn rows (2026-09-26).
-        AdvancePastQuest(bot, state, questId);
+        // Item 775: stop at the turn-in (the relog retry first) instead of moving past the quest.
+        FailStep(bot, state, questId, recorded ? recorded : PROBLEM_OBJECTIVE_NO_CREDIT,
+            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)) + " unchanged after "
+            + std::to_string(state.RetryCount) + " rewind(s) to its objective steps");
         return true;
     }
 
     if (state.RetryCount >= MAX_QUEST_RETRIES)
     {
-        TC_LOG_INFO("bots", "Bot '{}' giving up on quest {} after {} retries",
+        TC_LOG_INFO("bots", "Bot '{}' quest {}: no rewind left after {} retries; the step's budget decides",
             bot->GetName(), questId, state.RetryCount);
         return false;
     }
@@ -11544,6 +11606,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
 
     state.Step = rewindIndex;
+    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     BotGuideStep const& candidate = state.Route->Steps[state.Step];
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
@@ -11605,6 +11668,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         }
 
         state.Step = i;
+        state.StepAttempts = 0;   // item 775: a new step has no failed attempts
         RefreshStepBudget(state, getMSTime());
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;

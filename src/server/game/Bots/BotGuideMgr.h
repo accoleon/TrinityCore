@@ -55,6 +55,10 @@ enum class BotGuideAction : uint8
     Click,
     Cast,
     Zone,
+    /// Zygor's `Reach Level N |ding N` level gate (item 777's compiler: `action='ding'`,
+    /// `ding_level`): the route continues at level >= `DingLevel`; below it the bot grinds
+    /// in place (item 775).
+    Ding,
     /// A *tactic* line of a dungeon guide: Zygor's `|tip ...`, with the role it
     /// is addressed to (`|grouprole TANK or DAMAGE`, `_HEALER_`) in `Role` and
     /// the text in `Tip` (roadmap item 49's guide slice). It is not an
@@ -135,6 +139,7 @@ struct BotGuideStep
     uint32 NpcId = 0;                                   // creature entry (Zygor)
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
+    uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
     /// The gameobject a `click` step clicks (`click Kurzen Cage##4154` -> 204828),
     /// from the same-named column. Zygor's own `##<id>` is resolved against
     /// `gameobject_template` by the compiler (it may be a Cata-era id the world no

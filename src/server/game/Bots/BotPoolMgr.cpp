@@ -16,6 +16,7 @@
  */
 
 #include "BotPoolMgr.h"
+#include "BotQuestMgr.h"
 #include "BotMgr.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -477,6 +478,12 @@ void BotPoolMgr::Reconcile()
             if (sBotMgr->IsBotLoggedIn(guid))
                 continue;
 
+            // Item 775: a bot stopped on a guide step (`bot_stopped`) stays offline until
+            // `.bots resume`; it keeps its slot in the desired set, so the stop does not bring
+            // another bot up in its place. A GM can still `.bots login` it by hand.
+            if (sBotQuestMgr->IsStepStopped(guid))
+                continue;
+
             auto itr = _logins.find(guid);
             if (itr != _logins.end() && (itr->second.Pending || itr->second.RetryIn))
                 continue;
@@ -724,8 +731,8 @@ std::vector<BotPoolIdleMember> BotPoolMgr::IdleMembers() const
     std::vector<BotPoolIdleMember> members;
     for (auto const& [guid, entry] : _roster)
     {
-        if (sBotMgr->IsBotLoggedIn(guid))
-            continue;
+        if (sBotMgr->IsBotLoggedIn(guid) || sBotQuestMgr->IsStepStopped(guid))
+            continue;   // item 775: a stopped bot is not drafted either
 
         auto state = _logins.find(guid);
         if (state != _logins.end() && (state->second.Pending || state->second.RetryIn))

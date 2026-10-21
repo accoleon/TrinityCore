@@ -156,6 +156,19 @@ public:
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
+    /// Item 775: the guide-step stops (`bot_stopped`). Boot: delete the rows another build
+    /// wrote (logged with their count) and load the rest. The pool does not log a stopped
+    /// bot in; a manual `.bots login` brings it up idle (no route tick), stop kept.
+    void LoadStoppedBots();
+    bool IsStepStopped(ObjectGuid guid) const;
+    /// `.bots resume`: delete the stop row(s); the bot is auto-loginable again and retries the
+    /// same step with a fresh budget. Returns how many stops were cleared.
+    uint32 ResumeStopped(ObjectGuid guid);
+    uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr);
+    /// The bots `FailStep` queued for a logout (relog retry or stop); drained by
+    /// `BotMgr::Update` on the world thread, where a logout is safe.
+    std::vector<ObjectGuid> TakePendingLogouts();
+
     /// Called from the general BotAI corpse-recovery layer after a bot is
     /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
     void OnBotResurrected(Player* bot);
@@ -441,13 +454,26 @@ private:
 
         std::map<uint32, GiveUpNote> GivenUpQuests;
 
-        /// Whether this route pass has already asked for a re-selection because it
-        /// killed the bot (roadmap item 118). One attempt per pass: the ledger may
-        /// have recorded deaths everywhere this bot matches, in which case
-        /// `SelectRoute` hands the same guide back - and re-asking every tick would
-        /// clear the give-up set that documents why the route was left. Reset by
-        /// `EnterRoute` (with the give-up set) and by `EnsureStarted`.
-        bool RouteLeaveAttempted = false;
+        /// Item 775: failed attempts of the cursor's current step (1 = the bot relogged to
+        /// retry it). Persisted with the cursor (`character_bot_route.step_attempts`);
+        /// `Advance` and `EnterRoute` reset it.
+        uint8 StepAttempts = 0;
+        /// Item 775: the step failed and the bot's logout (relog retry or stop) is queued;
+        /// the controller does nothing for this bot until the logout lands.
+        bool Halted = false;
+        /// Item 775: the step `MoveToResolved` found no coordinate for (it waits for its credit).
+        uint32 NoCoordinateStep = UINT32_MAX;
+
+        /// Item 775: the level grind of a `ding` gate / a too-high step (`Grind`).
+        uint32 GrindStep = UINT32_MAX;      // the step the grind belongs to (UINT32_MAX = none)
+        uint32 GrindStartMs = 0;
+        uint8 GrindStartLevel = 0;
+        uint32 GrindKills = 0;
+        uint32 GrindNoMobMs = 0;            // when the search last found nothing (0 = it did)
+        ObjectGuid GrindTarget;
+        float GrindX = 0.0f;                // the grind's anchor: the step point, else where it began
+        float GrindY = 0.0f;
+        float GrindZ = 0.0f;
 
         // Prerequisites an `accept` was refused on whose own route steps were behind the cursor,
         // and that the controller therefore walked back to once (RewindToPrerequisite). One rewind
@@ -1304,19 +1330,6 @@ private:
     /// ran ahead of its predecessor. "" when the route has not given up on it.
     std::string DescribeGivenUpBlocker(State const& state, uint32 blocking);
 
-    /// `State::GivenUpQuests` as the persisted cursor's blob: `quest=head:reason`
-    /// per entry, ';'-separated ("" when the route has abandoned nothing). The three
-    /// fields are the ones every refusal diagnostic and successor row already names.
-    static std::string EncodeGivenUpQuests(State const& state);
-
-    /// Restore `State::GivenUpQuests` from the resumed cursor's blob. An entry is
-    /// kept only while the ledger still holds its head + reason *open*
-    /// (`BotMgr::HasOpenQuestProblem`), so `.bots problems fix` - the way a shipped
-    /// fix closes a row - makes the quest attemptable again on the next login.
-    /// \a state must already carry the resumed route (the log line names it).
-    /// @return how many entries were restored.
-    uint32 RestoreGivenUpQuests(Player* bot, State& state);
-
     /// The route's steps for \a questId as "52:accept, 58:objective, ..." - the
     /// diagnostic for a walk back that had nowhere to go. "" when the route has no
     /// step for the quest at all.
@@ -1406,31 +1419,27 @@ private:
     /// apart.
     void EnterRoute(Player* bot, State& state, BotGuideRoute const* route);
 
-    /// How many of this pass's give-ups are the ones the ledger recorded as
-    /// `step_kills_bot` - the quests that killed the bot three times before it
-    /// moved on (see DEATH_GIVEUP_COUNT). Only a quest whose *own* step produced the
-    /// row counts (the head of its own skip); a successor skipped with an abandoned
-    /// quest is that quest's consequence, not a second death. The other give-up
-    /// reasons (a data gap, a declined quest, a missing prerequisite) are not a
-    /// verdict on the route at all.
-    static uint32 CountFatalGiveUps(State const& state);
+    /// Item 775: the step cannot be completed (any give-up trigger). The first failure of
+    /// the cursor's step relogs the bot to retry that same step once (`StepAttempts` = 1,
+    /// persisted with the cursor); the second writes the `bot_stopped` row, logs
+    /// `Bot '<n>' stopped at <guide> step <s> (quest <q>): <reason> - <detail>` and logs
+    /// the bot out, and the pool does not log it back in until `.bots resume`. Either way
+    /// the controller halts this bot (`State::Halted`) until the logout lands. The caller
+    /// has already written its ledger row (`RecordProblem`), which stays the aggregate.
+    void FailStep(Player* bot, State& state, uint32 questId, char const* reason, std::string const& detail);
 
-    /// Leave a route this bot's own pass has demonstrably failed in (roadmap item
-    /// 118). Item 115 refuses a guide the ledger records as killing bots at
-    /// *selection* time, and item 49's cursor-wins rule means a bot already inside
-    /// such a guide is never re-examined - so the fleet's parked bots keep dying in
-    /// the zone that killed them. When \a state has accumulated
-    /// `Bot.Questing.RouteLeaveGiveUps` (default ROUTE_LEAVE_GIVEUPS) death give-ups,
-    /// the route is re-selected the way a *cursorless* bot selects one, which is what
-    /// puts the ledger's refusal and the content-level gate to work on the guide that
-    /// just recorded the deaths, and the persisted cursor moves to the new guide.
-    ///
-    /// Deliberately narrow: a single death give-up is one bad step and keeps the
-    /// cursor (as does any count below the threshold), the stored frontier is never
-    /// discarded for a guide the selection does not actually change, and a
-    /// re-selection that hands back the same guide is not retried for this pass.
-    /// Called once per controller tick, before the step runs.
-    void MaybeLeaveFatalRoute(Player* bot, State& state);
+    /// Item 775: Zygor `|ding N` - advance at level >= N, grind band mobs near the step
+    /// below it (`Grind`).
+    void DoDing(Player* bot, State& state, BotGuideStep const& step);
+
+    /// Item 775: grind creatures that give the bot XP and are at most its level, near the
+    /// step's point (the bot's position without one), until \a done says the gate is
+    /// met. Writes a `level_grind` ledger row when it ends; no killable mob within
+    /// `Bot.Questing.GrindRadius` or `Bot.Questing.GrindBudget` minutes spent stops the
+    /// bot (`level_grind_failed`). \a gate names the goal in the row ("ding 12",
+    /// "target level 20"). Returns true while the grind owns the tick.
+    bool Grind(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool done,
+        std::string const& gate);
 
     /// Item 485: route history rows (`bot_route_history`).
     static void StampRouteEntry(Player* bot, State& state);
@@ -1469,6 +1478,10 @@ private:
     /// Item 436: guards the shape of _states (find/insert/erase) against concurrent
     /// map-update threads; State nodes are address-stable.
     mutable std::mutex _statesMutex;
+    /// Item 775: the stopped bots (`bot_stopped`) and the logouts `FailStep` queued.
+    std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex
+    std::vector<ObjectGuid> _pendingLogouts;          // guarded by _stopMutex
+    mutable std::mutex _stopMutex;
     State* FindState(ObjectGuid guid) const;
     State& StateFor(ObjectGuid guid);
 };

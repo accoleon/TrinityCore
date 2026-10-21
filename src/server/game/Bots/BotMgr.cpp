@@ -178,6 +178,10 @@ void BotMgr::Initialize()
     // disconnect); with both at 0 it stays inactive and the single-bot
     // `Bot.Test.CharacterName` path below is used instead. The roster itself is
     // loaded either way, so `.bots list` can report it.
+    // Item 775: the guide-step stops, before the pool's first reconcile reads them (a stopped
+    // bot is not logged in). Rows another build wrote are deleted here.
+    sBotQuestMgr->LoadStoppedBots();
+
     sBotPoolMgr->Initialize();
 
     // Load the roster's specializations for the damage-spec policy: the diversity
@@ -227,6 +231,13 @@ void BotMgr::Update(uint32 diff)
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
     sBotPoolMgr->Update(diff);
+
+    // Item 775: the logouts the quest controller queued from a map thread (a failed step's
+    // relog retry, or its stop). After the pool's reconcile on purpose, so a relog's login
+    // is a later reconcile's, never one in the same tick as the logout.
+    for (ObjectGuid const& guid : sBotQuestMgr->TakePendingLogouts())
+        if (IsBotLoggedIn(guid))
+            LogoutBot(guid);
 
     // Re-read the Chromie Time policy (a `.reload config` may change the timeline or turn it
     // off) - the bots' own sweep below then follows it.
@@ -1491,7 +1502,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.Step = fields[1].GetUInt32();
     uint8 const rawGoal = fields[2].GetUInt8();
     cursor.Goal = rawGoal <= uint8(BotGoal::Archaeology) ? BotGoal(rawGoal) : BotGoal::None;
-    cursor.GiveUps = fields[3].IsNull() ? std::string() : fields[3].GetString();
+    cursor.StepAttempts = fields[3].GetUInt8();
     cursor.StepPlayedS = fields[4].GetUInt32();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1509,7 +1520,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    std::string const& giveUps, uint32 stepPlayedS)
+    uint8 stepAttempts, uint32 stepPlayedS)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1526,7 +1537,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.GuideKey = guideKey;
     cursor.Step = step;
     cursor.Goal = goal;
-    cursor.GiveUps = giveUps;
+    cursor.StepAttempts = stepAttempts;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -1540,7 +1551,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     stmt->setString(1, guideKey);
     stmt->setUInt32(2, step);
     stmt->setUInt8(3, uint8(goal));
-    stmt->setString(4, giveUps);
+    stmt->setUInt8(4, stepAttempts);
     stmt->setUInt32(5, stepPlayedS);
     CharacterDatabase.Execute(stmt);
 }

@@ -49,7 +49,9 @@
 namespace rbac
 {
 
-enum RBACPermissions
+// uint32-backed (bots item 775): an unfixed enum's range ends at 1023 (the bit width of its largest
+// enumerator), and the custom 1000+ ids of BotRbac.h passed it.
+enum RBACPermissions : uint32
 {
     RBAC_PERM_INSTANT_LOGOUT                                 = 1,
     RBAC_PERM_SKIP_QUEUE                                     = 2,
