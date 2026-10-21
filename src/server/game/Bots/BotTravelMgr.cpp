@@ -44,6 +44,7 @@
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
+#include "SpawnData.h"
 #include "Spell.h"
 #include "SpellMgr.h"
 #include "StringFormat.h"
@@ -2906,6 +2907,19 @@ namespace
             return false;
         return bot->m_taxi.IsTaximaskNodeKnown(node);
     }
+
+    /// Item 748: a spawn row of \a entry near \a at, whatever its phase. The grid search a hop uses is phase-filtered
+    /// (and skips a despawned object), so an object it cannot see is "absent" only when no row exists at all; a
+    /// phased or respawning spawn is bot state (Hyjal's Grove of Aessina flight master 41860 is phase 194).
+    template <class Container>
+    SpawnData const* FindSpawnRowNear(Container const& rows, uint32 entry, WorldLocation const& at, float range)
+    {
+        for (auto const& [spawnId, data] : rows)
+            if (data.id == entry && data.mapId == at.GetMapId()
+                && std::hypot(data.spawnPoint.GetPositionX() - at.GetPositionX(), data.spawnPoint.GetPositionY() - at.GetPositionY()) <= range)
+                return &data;
+        return nullptr;
+    }
 }
 
 bool BotTravelMgr::PlannerEnabled() const
@@ -3702,6 +3716,9 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 out = walk(hop.Src);
             else if (anyDead)
                 out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " near the hop source is dead (respawn pending)");
+            else if (SpawnData const* row = FindSpawnRowNear(sObjectMgr->GetAllCreatureData(), hop.RefId, hop.Src, PORTAL_SEARCH_RANGE_YD))
+                out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " has a spawn near the hop source (phase "
+                    + std::to_string(row->phaseId) + ", group " + std::to_string(row->phaseGroup) + ") the bot cannot see");
             else
                 out = fail(HopFailReason::NoSpawnedObject, "no live creature " + std::to_string(hop.RefId) + " near the hop source");
             return nullptr;
@@ -3758,6 +3775,18 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             }
             if (hop.RefType != 2)
                 break;
+            auto portalVerdict = [&]() -> HopOutcome
+            {
+                if (UsePortal(bot, hop.RefId, summary, reason))
+                    return HopOutcome::Executed;
+                if (reason == HopFailReason::NoSpawnedObject)
+                    if (SpawnData const* row = FindSpawnRowNear(sObjectMgr->GetAllGameObjectData(), hop.RefId, hop.Src, PORTAL_SEARCH_RANGE_YD))
+                    {
+                        reason = HopFailReason::BotState;       // phased or despawned, not missing
+                        summary += " (a spawn row exists: phase " + std::to_string(row->phaseId) + ", group " + std::to_string(row->phaseGroup) + ")";
+                    }
+                return HopOutcome::Failed;
+            };
             WorldLocation target = hop.Src;
             bool haveLive = false;
             if (HorizontalDistance(bot, hop.Src) <= PORTAL_SEARCH_RANGE_YD)
@@ -3775,13 +3804,13 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             {
                 if (!prepareAction("portal"))
                     return HopOutcome::Failed;
-                return UsePortal(bot, hop.RefId, summary, reason) ? HopOutcome::Executed : HopOutcome::Failed;
+                return portalVerdict();
             }
             if (HorizontalDistance(bot, target) > PORTAL_USE_RANGE_YD)
                 return walk(target);
             if (!prepareAction("portal"))
                 return HopOutcome::Failed;
-            return UsePortal(bot, hop.RefId, summary, reason) ? HopOutcome::Executed : HopOutcome::Failed;
+            return portalVerdict();
         }
         case 2:     // spellclick on a creature
         {
