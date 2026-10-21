@@ -53,6 +53,10 @@ BotGuideLocSource ParseLocSource(std::string const& s)
 BotGuideAction ParseAction(std::string const& action)
 {
     if (action == "goto")      return BotGuideAction::Goto;
+    // Zygor `fpath <node>`: walk to the flight master the step stands at (item 775 - a
+    // handler, so the step is executed rather than skipped by the no-handler stop).
+    if (action == "fpath")     return BotGuideAction::Goto;
+    if (action == "ding")      return BotGuideAction::Ding;
     if (action == "accept")    return BotGuideAction::Accept;
     if (action == "turnin")    return BotGuideAction::TurnIn;
     if (action == "kill")      return BotGuideAction::Kill;
@@ -670,6 +674,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.LocUiMap        = f[28].IsNull() ? 0u : f[28].GetUInt32();
             step.NoTravel        = !f[29].IsNull() && f[29].GetUInt8() != 0;
             step.TravelCfg       = f[30].IsNull() ? std::string() : f[30].GetString();
+            step.DingLevel       = f[34].IsNull() ? 0u : uint32(f[34].GetUInt16());
 
             // Item 745: the step's |only / |complete conditions are bot_condition rows (owner 'guide') named by
             // only_cond / complete_cond; |future is the column. Same in-memory shape as before (step.Conditions).
