@@ -1503,6 +1503,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     uint8 const rawGoal = fields[2].GetUInt8();
     cursor.Goal = rawGoal <= uint8(BotGoal::Archaeology) ? BotGoal(rawGoal) : BotGoal::None;
     cursor.StepAttempts = fields[3].GetUInt8();
+    cursor.FailStep = fields[5].IsNull() ? UINT32_MAX : fields[5].GetUInt32();
     cursor.StepPlayedS = fields[4].GetUInt32();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1520,7 +1521,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    uint8 stepAttempts, uint32 stepPlayedS)
+    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1538,6 +1539,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.Step = step;
     cursor.Goal = goal;
     cursor.StepAttempts = stepAttempts;
+    cursor.FailStep = failStep;
     cursor.Valid = !guideKey.empty();
 
     if (!cursor.Valid)
@@ -1553,6 +1555,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     stmt->setUInt8(3, uint8(goal));
     stmt->setUInt8(4, stepAttempts);
     stmt->setUInt32(5, stepPlayedS);
+    if (failStep == UINT32_MAX)
+        stmt->setNull(6);
+    else
+        stmt->setUInt32(6, failStep);
     CharacterDatabase.Execute(stmt);
 }
 

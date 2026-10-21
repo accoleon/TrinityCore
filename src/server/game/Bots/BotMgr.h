@@ -86,6 +86,8 @@ struct BotRouteCursor
     /// Item 775: the failed attempts of (GuideKey, Step) - 1 once the bot relogged to
     /// retry the step. Restored only when the resumed cursor is that same step.
     uint8 StepAttempts = 0;
+    /// Item 775: the step StepAttempts counts (UINT32_MAX = none) - not necessarily `Step`.
+    uint32 FailStep = UINT32_MAX;
     /// Item 487: played seconds when the cursor entered this step (step-dwell clock).
     uint32 StepPlayedS = 0;
     bool Valid = false;
@@ -358,7 +360,7 @@ public:
     /// relog retry) so the retry count survives the relog.
     /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-        uint8 stepAttempts, uint32 stepPlayedS = 0);
+        uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS = 0);
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.
