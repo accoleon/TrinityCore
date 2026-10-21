@@ -201,6 +201,9 @@ constexpr float TELEPORT_MIN_GAIN_YD = 100.0f;
     /// walks the bot to the indexed source first, so this only has to cover the
     /// spawn's own footprint.
     constexpr float PORTAL_SEARCH_RANGE_YD = 100.0f;
+    /// Item 748: within this of a hop's source the grid around the bot holds the hop's object if it exists at all,
+    /// so its absence is the verdict (no walk to the edge's coordinate, whose z can be NULL).
+    constexpr float HOP_NEAR_SOURCE_YD = 50.0f;
     /// Portals ranked by their rough (great-circle) price: only this many are
     /// measured with a real path query per estimate.
     constexpr std::size_t PORTAL_MEASURE_LIMIT = 3;
@@ -2183,7 +2186,12 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     // cast of the portal's spell is in flight (which the plan then waits out). A
     // verdict taken immediately after the call would cancel the cast on the next
     // tick and look exactly like a portal that does nothing (observed live).
-    uint32 const spellId = portal->GetGOInfo()->spellCaster.spell;
+    // The spell sits in a per-type field: a spellcaster's `spellCaster.spell` (Data0) and a goober's `goober.spell`
+    // (Data10; the Rut'theran "Portal to Stormwind" 293886 is one). Item 748: reading Data0 for a goober named
+    // spell 0 and made the fallback cast below meaningless.
+    GameObjectTemplate const* goInfo = portal->GetGOInfo();
+    uint32 const spellId = portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER ? goInfo->goober.spell
+        : portal->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER ? goInfo->spellCaster.spell : 0;
     portal->Use(bot);
 
     bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
@@ -3690,7 +3698,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         Creature* target = findCreature(hop.RefId, anyDead);
         if (!target)
         {
-            if (HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD)
+            if (HorizontalDistance(bot, hop.Src) > HOP_NEAR_SOURCE_YD)
                 out = walk(hop.Src);
             else if (anyDead)
                 out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " near the hop source is dead (respawn pending)");
@@ -3751,11 +3759,23 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (hop.RefType != 2)
                 break;
             WorldLocation target = hop.Src;
+            bool haveLive = false;
             if (HorizontalDistance(bot, hop.Src) <= PORTAL_SEARCH_RANGE_YD)
             {
                 WorldLocation live;
                 if (GetLivePortalPosition(bot, hop.RefId, live))
+                {
                     target = live;
+                    haveLive = true;
+                }
+            }
+            // Close to the source and the grid holds no such object: UsePortal names it (no spawned object). Walking on
+            // to the edge's exact coordinate would chase a NULL src_z (z = 0) under the map.
+            if (!haveLive && HorizontalDistance(bot, hop.Src) <= HOP_NEAR_SOURCE_YD)
+            {
+                if (!prepareAction("portal"))
+                    return HopOutcome::Failed;
+                return UsePortal(bot, hop.RefId, summary, reason) ? HopOutcome::Executed : HopOutcome::Failed;
             }
             if (HorizontalDistance(bot, target) > PORTAL_USE_RANGE_YD)
                 return walk(target);
