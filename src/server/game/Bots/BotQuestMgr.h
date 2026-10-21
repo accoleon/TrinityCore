@@ -458,6 +458,9 @@ private:
         /// retry it). Persisted with the cursor (`character_bot_route.step_attempts`);
         /// `Advance` and `EnterRoute` reset it.
         uint8 StepAttempts = 0;
+        /// Item 775: the step `StepAttempts` belongs to (UINT32_MAX = none). Only an `Advance` of
+        /// that step or a new route clears it; persisted as `character_bot_route.fail_step`.
+        uint32 FailStepIndex = UINT32_MAX;
         /// Item 775: the step failed and the bot's logout (relog retry or stop) is queued;
         /// the controller does nothing for this bot until the logout lands.
         bool Halted = false;

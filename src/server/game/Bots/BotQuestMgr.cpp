@@ -3875,7 +3875,8 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
-    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
+    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.FailStepIndex = UINT32_MAX;
     state.FastForwardWaitMs = 0;
     state.FastForwardLogged = false;
 
@@ -3921,13 +3922,14 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(), dest.ToString());
 
     // The in-memory cursor is what EnsureStarted resumes; an empty key erases it.
-    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, 0);
+    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, 0, UINT32_MAX);
     CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
     state.Started = false;
     state.Finished = false;
     state.Route = nullptr;
     state.Step = 0;
-    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
+    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.FailStepIndex = UINT32_MAX;
     state.RouteTransitions = 0;
 
     bot->TeleportTo(dest);
@@ -3994,13 +3996,15 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // with none. 2 is a stop that was cleared (`.bots resume`, or the boot's other-build
     // delete): that bot starts the step over with a fresh budget *and* its relog retry.
     state.StepAttempts = 0;
+    state.FailStepIndex = UINT32_MAX;
     if (resumed)
         if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
-            if (cursor->GuideKey == route->Key && cursor->Step == step && cursor->StepAttempts == 1)
+            if (cursor->GuideKey == route->Key && cursor->StepAttempts == 1 && cursor->FailStep != UINT32_MAX)
             {
                 state.StepAttempts = cursor->StepAttempts;
-                TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far)",
-                    bot->GetName(), route->Key, step, uint32(state.StepAttempts));
+                state.FailStepIndex = cursor->FailStep;
+                TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far; resumed at step {})",
+                    bot->GetName(), route->Key, state.FailStepIndex, uint32(state.StepAttempts), step);
             }
 
     // A *selected* route replaces whatever the row still said - including a guide
@@ -5116,10 +5120,12 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
     state.Halted = true;
     state.GrindStep = UINT32_MAX;
 
-    if (state.StepAttempts < 1)
+    if (state.FailStepIndex != stepIndex || state.StepAttempts < 1)
     {
         // Today's budget is spent once: relog (logout + the pool's login) and retry this very
-        // step. The count is persisted with the cursor, which keeps the step.
+        // step. The step and its count are persisted with the cursor (`fail_step`,
+        // `step_attempts`), wherever the resumed cursor lands.
+        state.FailStepIndex = stepIndex;
         state.StepAttempts = 1;
         SaveRouteCursor(bot, state);
         TC_LOG_INFO("bots", "Bot '{}' failed {} step {} ({}, quest {}): {} - {}; relogging to retry the step once",
@@ -5635,7 +5641,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // The cursor carries the step's failed attempts with where it stands (item 775): the
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
-        state.StepAttempts, state.StepPlayedS);
+        state.StepAttempts, state.FailStepIndex, state.StepPlayedS);
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -5951,7 +5957,8 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
 {
     state.Route = route;
     state.Step = 0;
-    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
+    state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+    state.FailStepIndex = UINT32_MAX;
     RefreshStepBudget(state, getMSTime());
     state.GivenUpQuests.clear();
     state.PrereqRewound.clear();
@@ -6007,8 +6014,14 @@ void BotQuestMgr::Advance(Player* bot, State& state)
             ++state.Hist.Accepted;
         ++state.Hist.Executed;
     }
+    // Item 775: the failing step itself completed - its retry count is spent. Advancing any
+    // other step (the objective steps a turn-in's rewind walks again) keeps it.
+    if (state.Step == state.FailStepIndex)
+    {
+        state.FailStepIndex = UINT32_MAX;
+        state.StepAttempts = 0;
+    }
     ++state.Step;
-    state.StepAttempts = 0;         // item 775: the retry count belongs to the step it failed on
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
     state.GrindTarget.Clear();
     RefreshStepBudget(state, getMSTime());
@@ -7274,7 +7287,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             WriteRouteExit(bot->GetGUID(), state, "travel_reselect", onMap->Key);
             state.Route = onMap;
             state.Step = 0;
-            state.StepAttempts = 0;   // item 775: a new step has no failed attempts
+            state.StepAttempts = 0;   // item 775: a new route pass has no failed step
+            state.FailStepIndex = UINT32_MAX;
             RefreshStepBudget(state, now);
             state.CurrentQuest = 0;
             state.CursorDirty = true;
@@ -11471,7 +11485,6 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     }
 
     state.Step = target;
-    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
@@ -11642,7 +11655,6 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
 
     state.Step = rewindIndex;
-    state.StepAttempts = 0;   // item 775: a new step has no failed attempts
     BotGuideStep const& candidate = state.Route->Steps[state.Step];
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
@@ -11704,7 +11716,6 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         }
 
         state.Step = i;
-        state.StepAttempts = 0;   // item 775: a new step has no failed attempts
         RefreshStepBudget(state, getMSTime());
         state.AttackTarget.Clear();
         state.HasMoveTarget = false;
