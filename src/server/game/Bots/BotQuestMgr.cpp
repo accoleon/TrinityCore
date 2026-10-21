@@ -7628,7 +7628,8 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
     uint32 const now = getMSTime();
     // Item 748: a flight is done when it lands (UpdateTaxiPlan's rule: the taxi path is empty again); the landing
     // node need not be the edge's dst coordinate.
-    bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsBeingTeleported();
+    // The core clears the path a tick before the flight state, so both must be gone.
+    bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
     if (taxiLanded && state.PlanActionMs)
         sBotTravelMgr->RecordTravelHop(BotTravelKind::Taxi, hop.TaxiSrcNode, hop.TaxiDstNode, 0, 0, (now - state.PlanActionMs) / IN_MILLISECONDS);
     if (bot->GetMapId() != state.PlanFromMap || taxiLanded
@@ -7654,6 +7655,13 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
         sBotTravelMgr->BackOffPlanHop(bot, hop.EdgeId);                // bot state (item 748): the action ran
         ClearTravelPlan(state);
         return false;
+    }
+
+    // A flight or a teleport still settling (the previous hop's landing) is not this hop's failure: wait it out.
+    if (bot->IsInFlight() || bot->IsBeingTeleported())
+    {
+        RefreshStepBudget(state, now);
+        return true;
     }
 
     WorldLocation walkTo;
