@@ -1,0 +1,14 @@
+# item 745 acceptance (tools/observe/observe s745 check --since-boot <this file>)
+db "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('bot_travel_gate', 'bot_guide_step_condition')" == 0
+db "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'bot_condition'" == 1
+db "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'bot_guide_step' AND column_name IN ('only_cond','complete_cond','future')" == 3
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_10_20_03_characters_bot_condition.sql'" == 1
+db "SELECT COUNT(*) FROM bot_condition WHERE owner = 'guide'" == 27056
+db "SELECT COUNT(*) FROM bot_condition WHERE owner = 'travel'" == 355
+log Bots.log "Bot conditions: loaded 27056 row\(s\) for owner guide \(7333 condition\(s\)\), 355 row\(s\) for owner travel \(186 condition\(s\)\), 0 unknown kind" >= 1
+log Bots.log "Bot guide: loaded 27056 step conditions" >= 1
+log Bots.log "planner enabled: .* 506 gated edge\(s\) over 184 bot_condition gate\(s\) \(0 edge\(s\) name a missing gate" >= 1
+log Server.log "BotRouter: loaded .* gated: 108 edge\(s\) 1 green border\(s\) 4 wall\(s\) over 62 bot_condition gate\(s\) \(0 missing" >= 1
+log Bots.log "unknown condition kind|names (only|complete) cond" == 0
+log Server.log "unknown condition kind|bot_condition.*(error|fail)|ERROR.*(bot_condition|bot_guide_step|bot_travel)" == 0
+log DBErrors.log "bot_condition|bot_guide_step|bot_travel" == 0

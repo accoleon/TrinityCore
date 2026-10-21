@@ -1,0 +1,35 @@
+$ tools/observe/observe s745 console 'bots guide cond 5553 Furybot'
+Step 5553 (quest 34398, 3 condition rows) for bot 'Furybot':
+complete (not evaluated by the controller): FAIL
+  alt 0: phase 2801 = false
+  alt 1: phase 3146 = false
+  alt 2: phase 4193 = false
+
+$ tools/observe/observe s745 console 'bots guide cond 34105 Furybot'
+Step 34105 (quest 0, 2 condition rows) for bot 'Furybot':
+only: PASS
+  alt 0: not spell_known 34090 = false
+  alt 1: spell_known 90265 = true
+
+$ tools/observe/observe s745 console 'bots guide cond 167261 Furybot'
+Step 167261 (quest 56076, 5 condition rows) for bot 'Furybot':
+future: PASS
+  alt 0: future = true
+complete (not evaluated by the controller): FAIL
+  alt 0: player_condition 77279 = false
+  alt 0: not quest_completed 59024 = true
+  alt 1: player_condition 77280 = false
+  alt 1: not quest_completed 59024 = true
+
+$ tools/observe/observe s745 console 'bots guide cond 170519 Furybot'
+Step 170519 (quest 0, 3 condition rows) for bot 'Furybot':
+complete (not evaluated by the controller): FAIL
+  alt 0: player_condition 108958 = false
+  alt 0: world_state_expression 18454 = false
+  alt 0: in_scenario = false
+
+$ tools/observe/observe s745 console 'bots guide cond 51420 Furybot'
+Step 51420 (quest 0, 1 condition rows) for bot 'Furybot':
+only: PASS
+  alt 0: faction 0 = true
+
