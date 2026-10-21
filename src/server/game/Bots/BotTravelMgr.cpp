@@ -17,6 +17,7 @@
 
 #include "BotTravelMgr.h"
 #include "BotRouter.h"
+#include "BotGuideCondition.h"
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
 #include "Config.h"
@@ -2815,7 +2816,7 @@ std::string BotTravelEstimate::ThrottleKey() const
 
 // ====================================================================================================
 // Item 521, planner slice 1: the multi-hop travel planner (Bot.Travel.Planner).
-// Design contract: docs/librover-travel.md section 6. Tables: characters.bot_travel_edge / bot_travel_gate.
+// Design contract: docs/librover-travel.md section 6. Tables: characters.bot_travel_edge, gates in bot_condition (owner 'travel', item 745).
 // ====================================================================================================
 
 #include "GameEventMgr.h"
@@ -2836,214 +2837,11 @@ namespace
     constexpr float PLANNER_WALK_DETOUR = 1.3f;
     constexpr uint32 PLANNER_SYNTH_PORTAL = 0x80000000u;
     constexpr uint32 PLANNER_SYNTH_TELEPORT = 0xC0000000u;
-
-    /// Tiny JSON reader: the gate grammar is objects, arrays, strings, integers and booleans.
-    struct JVal
-    {
-        enum T { Null, Bool, Num, Str, Arr, Obj } Type = Null;
-        bool B = false;
-        double N = 0;
-        std::string S;
-        std::vector<JVal> A;
-        std::vector<std::string> OK;
-        std::vector<JVal> OV;
-
-        JVal const* Get(char const* key) const
-        {
-            for (size_t n = 0; n < OK.size(); ++n)
-                if (OK[n] == key)
-                    return &OV[n];
-            return nullptr;
-        }
-    };
-
-    struct JParser
-    {
-        std::string const& s;
-        size_t i = 0;
-        bool ok = true;
-        explicit JParser(std::string const& str) : s(str) { }
-
-        void Ws() { while (i < s.size() && isspace(uint8(s[i]))) ++i; }
-
-        int depth = 0;
-
-        JVal Parse()
-        {
-            if (++depth > 64)
-            {
-                ok = false;
-                --depth;
-                return JVal();
-            }
-            JVal v = ParseInner();
-            --depth;
-            return v;
-        }
-
-        JVal ParseInner()
-        {
-            Ws();
-            JVal v;
-            if (i >= s.size()) { ok = false; return v; }
-            char const c = s[i];
-            if (c == '{')
-            {
-                ++i; v.Type = JVal::Obj; Ws();
-                if (i < s.size() && s[i] == '}') { ++i; return v; }
-                while (ok)
-                {
-                    Ws();
-                    JVal key = Parse();
-                    if (key.Type != JVal::Str) { ok = false; break; }
-                    Ws();
-                    if (i >= s.size() || s[i] != ':') { ok = false; break; }
-                    ++i;
-                    v.OK.push_back(key.S);
-                    v.OV.push_back(Parse());
-                    Ws();
-                    if (i < s.size() && s[i] == ',') { ++i; continue; }
-                    if (i < s.size() && s[i] == '}') { ++i; break; }
-                    ok = false;
-                }
-            }
-            else if (c == '[')
-            {
-                ++i; v.Type = JVal::Arr; Ws();
-                if (i < s.size() && s[i] == ']') { ++i; return v; }
-                while (ok)
-                {
-                    v.A.push_back(Parse());
-                    Ws();
-                    if (i < s.size() && s[i] == ',') { ++i; continue; }
-                    if (i < s.size() && s[i] == ']') { ++i; break; }
-                    ok = false;
-                }
-            }
-            else if (c == '"')
-            {
-                ++i; v.Type = JVal::Str;
-                while (i < s.size() && s[i] != '"')
-                {
-                    if (s[i] == '\\' && i + 1 < s.size())
-                        ++i;
-                    v.S += s[i++];
-                }
-                if (i >= s.size()) ok = false;
-                ++i;
-            }
-            else if (s.compare(i, 4, "true") == 0) { v.Type = JVal::Bool; v.B = true; i += 4; }
-            else if (s.compare(i, 5, "false") == 0) { v.Type = JVal::Bool; v.B = false; i += 5; }
-            else if (s.compare(i, 4, "null") == 0) { i += 4; }
-            else
-            {
-                size_t j = i;
-                while (j < s.size() && (isdigit(uint8(s[j])) || s[j] == '-' || s[j] == '+' || s[j] == '.' || s[j] == 'e' || s[j] == 'E')) ++j;
-                if (j == i) { ok = false; return v; }
-                v.Type = JVal::Num; v.N = atof(s.substr(i, j - i).c_str()); i = j;
-            }
-            return v;
-        }
-    };
-
-    /// The v1 predicate vocabulary (docs/librover-travel.md 6.2): name -> number of args.
-    bool KnownPredicate(std::string const& p)
-    {
-        static std::unordered_set<std::string> const known = {
-            "quest_done", "quest_active", "quest_active_or_done", "level", "class", "race", "faction",
-            "spell_known", "achievement", "has_aura", "in_phase", "chromie_time", "game_event", "area_poi",
-            "ui_map", "indoors", "valid_dhs_map", "achievement_criterion" };
-        return known.count(p) != 0;
-    }
 }
 
 bool BotTravelMgr::PlannerEnabled() const
 {
     return _plannerOn;
-}
-
-
-namespace
-{
-    /// JSON -> expression tree. False (and \a why) on an unknown shape or an undeclared predicate.
-    bool BuildGate(JVal const& j, BotTravelGateNode& out, std::string& why, int depth = 0)
-    {
-        if (depth > 64)
-        {
-            why = "gate nested deeper than 64";
-            return false;
-        }
-        if (j.Type != JVal::Obj)
-        {
-            why = "node is not an object";
-            return false;
-        }
-
-        auto kids = [&](char const* key, BotTravelGateNode::Type type) -> bool
-        {
-            JVal const* arr = j.Get(key);
-            if (!arr || arr->Type != JVal::Arr)
-            {
-                why = std::string(key) + " is not an array";
-                return false;
-            }
-            out.Kind = type;
-            for (JVal const& k : arr->A)
-            {
-                BotTravelGateNode child;
-                if (!BuildGate(k, child, why, depth + 1))
-                    return false;
-                out.Kids.push_back(std::move(child));
-            }
-            return true;
-        };
-
-        if (j.Get("and"))
-            return kids("and", BotTravelGateNode::And);
-        if (j.Get("or"))
-            return kids("or", BotTravelGateNode::Or);
-        if (JVal const* n = j.Get("not"))
-        {
-            out.Kind = BotTravelGateNode::Not;
-            BotTravelGateNode child;
-            if (!BuildGate(*n, child, why, depth + 1))
-                return false;
-            out.Kids.push_back(std::move(child));
-            return true;
-        }
-        if (JVal const* c = j.Get("const"))
-        {
-            out.Kind = BotTravelGateNode::Const;
-            out.ConstValue = c->B;
-            return true;
-        }
-
-        JVal const* p = j.Get("p");
-        if (!p || p->Type != JVal::Str || !KnownPredicate(p->S))
-        {
-            why = "undeclared predicate '" + (p ? p->S : std::string("?")) + "'";
-            return false;
-        }
-        out.Pred = p->S;
-        if (JVal const* a = j.Get("a"))
-            for (JVal const& arg : a->A)
-                out.Args.push_back(int64(arg.N));
-        if (JVal const* op = j.Get("cmp"))
-        {
-            JVal const* v = j.Get("v");
-            if (!v || v->Type != JVal::Num)
-            {
-                why = "cmp without v";
-                return false;
-            }
-            out.Kind = BotTravelGateNode::Cmp;
-            out.Op = op->S;
-            out.Value = int64(v->N);
-        }
-        else
-            out.Kind = BotTravelGateNode::Leaf;
-        return true;
-    }
 }
 
 uint32 BotTravelMgr::PlannerNodeFor(uint32 map, float x, float y, float z)
@@ -3059,7 +2857,6 @@ void BotTravelMgr::LoadPlanner()
 {
     _plannerEdges.clear();
     _plannerNodes.clear();
-    _plannerGates.clear();
     _plannerOut.clear();
     _plannerInstant.clear();
     _plannerByMap.clear();
@@ -3071,44 +2868,9 @@ void BotTravelMgr::LoadPlanner()
     _plannerOn = sConfigMgr->GetBoolDefault("Bot.Travel.Planner", false);
     if (!_plannerOn)
     {
-        TC_LOG_INFO("bots", "BotTravelMgr: planner disabled (Bot.Travel.Planner = 0); bot_travel_edge/bot_travel_gate not read");
+        TC_LOG_INFO("bots", "BotTravelMgr: planner disabled (Bot.Travel.Planner = 0); bot_travel_edge not read");
         return;
     }
-
-    static std::unordered_set<std::string> const unsupported = { "area_poi", "ui_map", "valid_dhs_map", "achievement_criterion" };
-    std::unordered_set<std::string> unsupportedSeen;
-    std::function<void(BotTravelGateNode const&)> walk = [&](BotTravelGateNode const& n)
-    {
-        if ((n.Kind == BotTravelGateNode::Leaf || n.Kind == BotTravelGateNode::Cmp) && unsupported.count(n.Pred))
-            unsupportedSeen.insert(n.Pred);
-        for (auto const& k : n.Kids)
-            walk(k);
-    };
-
-    uint32 gatesBad = 0;
-    if (QueryResult gates = CharacterDatabase.Query("SELECT id, CAST(expr AS CHAR), src_text FROM bot_travel_gate"))
-    {
-        do
-        {
-            Field* f = gates->Fetch();
-            std::string const text = f[1].GetString();
-            JParser parser(text);
-            JVal const root = parser.Parse();
-            BotTravelGateNode node;
-            std::string why;
-            if (!parser.ok || !BuildGate(root, node, why))
-            {
-                TC_LOG_ERROR("bots", "BotTravelMgr: planner gate {} rejected ({}); edges using it stay unusable", f[0].GetUInt32(), why);
-                ++gatesBad;
-                continue;
-            }
-            walk(node);
-            _plannerGates.emplace(f[0].GetUInt32(), std::move(node));
-        }
-        while (gates->NextRow());
-    }
-    for (std::string const& name : unsupportedSeen)
-        TC_LOG_WARN("bots", "BotTravelMgr: planner predicate '{}' is unsupported; it evaluates false", name);
 
     uint32 dbEdges = 0;
     if (QueryResult edges = CharacterDatabase.Query(
@@ -3198,8 +2960,20 @@ void BotTravelMgr::LoadPlanner()
     for (uint32 n = 0; n < _plannerNodes.size(); ++n)
         _plannerByMap[_plannerNodes[n].Map].push_back(n);
 
-    TC_LOG_INFO("bots", "BotTravelMgr: planner enabled: {} edge(s) loaded ({} from bot_travel_edge, {} engine portal(s)), {} refused (no executor yet), {} malformed rejected, {} gate(s) ({} rejected), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
-        _plannerEdges.size(), dbEdges, portalEdges, _plannerRefused, _plannerMalformed, _plannerGates.size(), gatesBad,
+    // Item 745: an edge's gate_id is a bot_condition cond_id (owner 'travel'); a gate with no rows stays closed.
+    uint32 gatedEdges = 0, gatesMissing = 0;
+    std::unordered_set<uint32> gateIds;
+    for (PlannerEdge const& e : _plannerEdges)
+    {
+        if (!e.HasGate)
+            continue;
+        ++gatedEdges;
+        gateIds.insert(e.GateId);
+        if (!FindBotCondition(BotConditionOwner::Travel, e.GateId))
+            ++gatesMissing;
+    }
+    TC_LOG_INFO("bots", "BotTravelMgr: planner enabled: {} edge(s) loaded ({} from bot_travel_edge, {} engine portal(s)), {} refused (no executor yet), {} malformed rejected, {} gated edge(s) over {} bot_condition gate(s) ({} edge(s) name a missing gate: closed), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
+        _plannerEdges.size(), dbEdges, portalEdges, _plannerRefused, _plannerMalformed, gatedEdges, gateIds.size(), gatesMissing,
         _plannerNodes.size(), uint32(PLANNER_CLUSTER_YD), _teleports.size());
 }
 
@@ -3230,72 +3004,6 @@ void BotTravelMgr::MarkPlanHopBad(Player* bot, uint32 edgeId)
     _planCache.clear();
 }
 
-bool BotTravelMgr::EvalGate(Player* bot, BotTravelGateNode const& n) const
-{
-    BotPlayerStateLive const st(bot);
-    return EvalGateState(st, n);
-}
-
-bool BotTravelMgr::ParseGateJson(std::string const& text, BotTravelGateNode& out) const
-{
-    JParser parser(text);
-    JVal const root = parser.Parse();
-    std::string why;
-    return parser.ok && BuildGate(root, out, why);
-}
-
-bool BotTravelMgr::EvalGateState(BotPlayerState const& st, BotTravelGateNode const& n) const
-{
-    switch (n.Kind)
-    {
-        case BotTravelGateNode::And:
-            for (auto const& k : n.Kids) if (!EvalGateState(st, k)) return false;
-            return true;
-        case BotTravelGateNode::Or:
-            for (auto const& k : n.Kids) if (EvalGateState(st, k)) return true;
-            return false;
-        case BotTravelGateNode::Not:
-            return !n.Kids.empty() && !EvalGateState(st, n.Kids[0]);
-        case BotTravelGateNode::Const:
-            return n.ConstValue;
-        default:
-            break;
-    }
-
-    int64 const a0 = n.Args.empty() ? 0 : n.Args[0];
-    int64 value = 0;
-    std::string const& p = n.Pred;
-    if (p == "quest_done")                  value = st.QuestDone(uint32(a0)) ? 1 : 0;
-    else if (p == "quest_active")           value = st.QuestActive(uint32(a0)) ? 1 : 0;
-    else if (p == "quest_active_or_done")   value = (st.QuestDone(uint32(a0)) || st.QuestActive(uint32(a0))) ? 1 : 0;
-    else if (p == "level")                  value = st.Level();
-    else if (p == "class")                  value = st.ClassId();
-    else if (p == "race")                   value = st.RaceId();
-    else if (p == "faction")                value = st.IsAlliance() ? 1 : 2;
-    else if (p == "spell_known")            value = st.SpellKnown(uint32(a0)) ? 1 : 0;
-    else if (p == "achievement")            value = st.HasAchievement(uint32(a0)) ? 1 : 0;
-    else if (p == "has_aura")               value = st.HasAura(uint32(a0)) ? 1 : 0;
-    else if (p == "in_phase")               value = st.InPhase(uint32(a0)) ? 1 : 0;
-    else if (p == "chromie_time")           value = st.ChromieTime();
-    else if (p == "game_event")             value = st.GameEventActive(uint16(a0)) ? 1 : 0;
-    else if (p == "indoors")                value = st.Indoors() ? 1 : 0;
-    else
-    {
-        // area_poi / ui_map / valid_dhs_map / achievement_criterion: no accessor yet; warned once at load.
-        return false;
-    }
-
-    if (n.Kind == BotTravelGateNode::Leaf)
-        return value != 0;
-    if (n.Op == "==") return value == n.Value;
-    if (n.Op == "!=") return value != n.Value;
-    if (n.Op == "<")  return value < n.Value;
-    if (n.Op == "<=") return value <= n.Value;
-    if (n.Op == ">")  return value > n.Value;
-    if (n.Op == ">=") return value >= n.Value;
-    return false;
-}
-
 bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
 {
     if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE)
@@ -3304,8 +3012,9 @@ bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
         return false;
     if (e.HasGate)
     {
-        auto itr = _plannerGates.find(e.GateId);
-        if (itr == _plannerGates.end() || !EvalGate(bot, itr->second))
+        // Item 745: the shared evaluator; an Unknown/unparsed row (or a missing gate) keeps the edge closed.
+        std::vector<BotGuideStepCondition> const* gate = FindBotCondition(BotConditionOwner::Travel, e.GateId);
+        if (!gate || !EvaluateBotConditionRows(bot, *gate, /*unknownValue*/ false))
             return false;
     }
     if (e.Kind == 8 && e.SpellId && !bot->HasSpell(e.SpellId))

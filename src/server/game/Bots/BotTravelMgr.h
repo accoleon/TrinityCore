@@ -27,7 +27,6 @@
 #include <vector>
 
 class Player;
-class BotPlayerState;
 class Transport;
 
 /// Why a candidate travel mode can (not) be used for a destination. Doubles as
@@ -177,18 +176,6 @@ struct BotTravelEstimate
 /// teleports and teleport items (`useitem`, e.g. the Argent Crusade tabard),
 /// which are spells a bot would have to learn or carry and whose gates the
 /// condition layer does not express yet.
-/// Item 521: one node of a parsed gate expression (docs/librover-travel.md 6.2).
-struct BotTravelGateNode
-{
-    enum Type : uint8 { And, Or, Not, Const, Leaf, Cmp } Kind = Const;
-    bool ConstValue = false;
-    std::string Pred;
-    std::vector<int64> Args;
-    std::string Op;
-    int64 Value = 0;
-    std::vector<BotTravelGateNode> Kids;
-};
-
 class TC_GAME_API BotTravelMgr
 {
 public:
@@ -610,13 +597,6 @@ private:
     struct PlannerNode { uint32 Map = 0; float X = 0, Y = 0, Z = 0; };
     void LoadPlanner();
     uint32 PlannerNodeFor(uint32 map, float x, float y, float z);
-    bool EvalGate(Player* bot, BotTravelGateNode const& node) const;
-public:
-    /// Item 688: the same typed-tree evaluator, read through a PlayerState (a Player* or a case profile).
-    bool EvalGateState(BotPlayerState const& state, BotTravelGateNode const& node) const;
-    /// Item 688: gate JSON -> typed tree (the planner's own parser).
-    bool ParseGateJson(std::string const& text, BotTravelGateNode& out) const;
-private:
     bool EdgeUsable(Player* bot, PlannerEdge const& edge) const;
     float EdgeSeconds(Player* bot, PlannerEdge const& edge, bool reverse, float runSpeed) const;
     bool HasPlannerExecutor(PlannerEdge const& e) const;
@@ -633,7 +613,6 @@ private:
     mutable std::map<std::tuple<uint64, uint32, int32, int32>, PlanCacheEntry> _planCache;
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
     std::vector<PlannerNode> _plannerNodes;
-    std::unordered_map<uint32, BotTravelGateNode> _plannerGates;
 
     bool _loaded = false;
 };

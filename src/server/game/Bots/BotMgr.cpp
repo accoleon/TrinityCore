@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include "BotArchaeologyMgr.h"
 #include "BotAI.h"
@@ -146,6 +147,8 @@ void BotMgr::Initialize()
 {
     // Load the compiled guide routes regardless of Bot.Enabled: `.bots login`
     // can put a Questing bot in the world even when auto-spawn is off.
+    // Item 745: the one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
+    LoadBotConditions();
     sBotGuideMgr->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (roadmap

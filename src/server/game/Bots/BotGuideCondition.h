@@ -21,6 +21,7 @@
 
 #include "BotGuideMgr.h"
 #include <string>
+#include <vector>
 
 class Player;
 
@@ -39,6 +40,21 @@ TC_GAME_API BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep con
 /// per-alt rows; `count` feeds the per-kind counters. `failing` (optional) the first alt's first false row.
 TC_GAME_API bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCondition::Role role,
     bool unknownValue, bool count, std::string* trace, std::string* failing);
+
+/// Item 745: one condition store for both compilers' rows (`characters.bot_condition`). A guide step's
+/// only_cond / complete_cond and a travel gate_id (bot_travel_edge / _greenborder / _wall) are cond_ids of their owner.
+enum class BotConditionOwner : uint8 { Guide = 0, Travel = 1 };
+using BotConditionRows = std::vector<BotGuideStepCondition>;
+
+/// Loads every `bot_condition` row once (BotMgr::Initialize, before the guide/travel loaders); read-only afterwards.
+TC_GAME_API void LoadBotConditions();
+/// The rows of one condition (alts ORed, rows of one alt ANDed), or nullptr when the id has no rows.
+TC_GAME_API BotConditionRows const* FindBotCondition(BotConditionOwner owner, uint32 condId);
+
+/// The one evaluator of a row vector on the real Player: OR of alts of ANDs; an Unknown row counts as
+/// `unknownValue` (guide `only`: true; a travel gate: false, so an unparsed gate keeps its edge closed).
+/// `ownQuest` is the bare `questpossible` fallback (a guide step's quest; 0 for a travel gate). No rows = true.
+TC_GAME_API bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool unknownValue, uint32 ownQuest = 0);
 
 TC_GAME_API std::string BotGuideCondCounterSummary();
 /// Called by the step controller; logs the counter summary every N row evaluations.

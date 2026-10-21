@@ -790,7 +790,6 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_GUIDE_NEXT,
     CHAR_SEL_BOT_GUIDE_MAPS,
     CHAR_SEL_BOT_GUIDE_START_MAPS,
-    CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS,
     CHAR_SEL_BOT_GUIDE_CONDITION_KINDS,
     CHAR_SEL_BOT_GUIDE_CONTENT,
     // Bots (local): the class each compiled guide belongs to (`bot_guide_class`,

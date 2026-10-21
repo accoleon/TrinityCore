@@ -985,7 +985,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // load interleaves them and the route's order stops matching the guide's.
     // The dungeon half of a step (`instance_map` .. `outcome_id`) rides along:
     // a leveling step carries NULLs there, and one load serves both readers.
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_STEPS, "SELECT step_order, action, quest_id, objective_index, npc_id, npc_name, coord_frame, coord_map, x, y, item_id, no_walk, gameobject_id, instance_map, floor, world_x, world_y, arrive_radius, role, tip, outcome_id, guide_text, in_vehicle, id, map_id, area_id, loc_source, sticky, loc_uimap, notravel, travelcfg FROM bot_guide_step WHERE source = ? AND guide = ? AND (? = 0 OR faction = 'Both' OR faction = ?) ORDER BY step_order, id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_STEPS, "SELECT step_order, action, quest_id, objective_index, npc_id, npc_name, coord_frame, coord_map, x, y, item_id, no_walk, gameobject_id, instance_map, floor, world_x, world_y, arrive_radius, role, tip, outcome_id, guide_text, in_vehicle, id, map_id, area_id, loc_source, sticky, loc_uimap, notravel, travelcfg, only_cond, complete_cond, future FROM bot_guide_step WHERE source = ? AND guide = ? AND (? = 0 OR faction = 'Both' OR faction = ?) ORDER BY step_order, id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_DUNGEON_GUIDE, "SELECT instance_map, source, guide FROM bot_dungeon_guide ORDER BY instance_map, source, guide", CONNECTION_SYNCH);
     // The authored traversal links (roadmap item 367). `verified = 1` is the
     // whole WHERE clause: the table's schema migration is
@@ -999,10 +999,9 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // bot on the map it is standing on without loading every guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, map_id, COUNT(*) FROM bot_guide_step WHERE map_id IS NOT NULL GROUP BY guide, map_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_GUIDE_START_MAPS, "SELECT s.guide, s.map_id FROM bot_guide_step s JOIN (SELECT guide, MIN(step_order) AS first_order FROM bot_guide_step WHERE map_id IS NOT NULL AND world_x IS NOT NULL AND world_y IS NOT NULL AND loc_source IN ('zone','manual','inherited','npc','poi') GROUP BY guide) f ON f.guide = s.guide AND f.first_order = s.step_order WHERE s.map_id IS NOT NULL ORDER BY s.guide, s.faction", CONNECTION_SYNCH);
-    // Item 505 step 2b: the typed |only / |complete / |future atoms of one guide's steps
-    // (`bot_guide_step_condition`). Stored on the step; nothing evaluates them yet.
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_STEP_CONDITIONS, "SELECT c.step_id, c.role, c.alt, c.kind, c.arg1, c.arg2, c.arg3, c.op, c.negate, c.raw FROM bot_guide_step_condition c JOIN bot_guide_step s ON s.id = c.step_id WHERE s.source = ? AND s.guide = ? ORDER BY c.step_id, c.role, c.alt", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS, "SELECT kind, COUNT(*) FROM bot_guide_step_condition GROUP BY kind", CONNECTION_SYNCH);
+    // Item 745: the guide's half of `bot_condition` (steps name theirs by only_cond / complete_cond), census only;
+    // the rows themselves are loaded once by LoadBotConditions (BotGuideCondition.cpp).
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS, "SELECT kind, COUNT(*) FROM bot_condition WHERE owner = 'guide' GROUP BY kind", CONNECTION_SYNCH);
     // What a guide's content *is* level-wise, for route selection: every step
     // that carries a quest id, plus every kill/collect step that carries only a
     // creature. The tuning ids are resolved to level bands in the loader

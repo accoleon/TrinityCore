@@ -18,6 +18,10 @@
 
 #include "BotGuideCondition.h"
 #include "AchievementMgr.h"
+#include "ConditionMgr.h"
+#include "DatabaseEnv.h"
+#include "GameEventMgr.h"
+#include "PhaseShift.h"
 #include "DB2Stores.h"
 #include "Log.h"
 #include "Map.h"
@@ -28,10 +32,12 @@
 #include "Scenario.h"
 #include "SpellAuras.h"
 #include "StringFormat.h"
+#include "Timer.h"
 #include <array>
 #include <atomic>
 #include <cstring>
 #include <map>
+#include <unordered_map>
 
 namespace
 {
@@ -51,7 +57,10 @@ namespace
         { "in_vehicle", BotGuideCondKind::InVehicle }, { "in_scenario", BotGuideCondKind::InScenario },
         { "walking", BotGuideCondKind::Walking }, { "indoors", BotGuideCondKind::Indoors },
         { "chromie_time", BotGuideCondKind::ChromieTime }, { "achievement", BotGuideCondKind::Achievement },
-        { "world_phase", BotGuideCondKind::WorldPhase },
+        { "phase", BotGuideCondKind::Phase }, { "spell_known", BotGuideCondKind::SpellKnown },
+        { "game_event", BotGuideCondKind::GameEvent }, { "ui_map", BotGuideCondKind::UiMap },
+        { "player_condition", BotGuideCondKind::PlayerCondition },
+        { "world_state_expression", BotGuideCondKind::WorldStateExpression },
     };
 
     constexpr size_t KindCount = size_t(BotGuideCondKind::Count_);
@@ -79,7 +88,7 @@ namespace
 
     BotCondValue B(bool v) { return v ? BotCondValue::True : BotCondValue::False; }
 
-    BotCondValue EvalRaw(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& c)
+    BotCondValue EvalRaw(Player* bot, uint32 ownQuest, BotGuideStepCondition const& c)
     {
         using K = BotGuideCondKind;
         uint32 const a1 = uint32(c.Arg1);
@@ -93,7 +102,7 @@ namespace
             case K::QuestActive:
             {
                 // bare `questpossible` is compiled with the record's own quest in arg1; tolerate NULL.
-                uint32 const q = c.HasArg1 ? a1 : step.QuestId;
+                uint32 const q = c.HasArg1 ? a1 : ownQuest;
                 if (!q) return BotCondValue::Unknown;
                 QuestStatus const st = bot->GetQuestStatus(q);
                 return B(st != QUEST_STATUS_NONE && st != QUEST_STATUS_REWARDED && !bot->IsQuestRewarded(q));
@@ -182,7 +191,34 @@ namespace
                 if (!c.HasArg1) return BotCondValue::Unknown;
                 if (c.HasArg2) return BotCondValue::Unknown;    // per-criteria progress is not read
                 return B(bot->HasAchieved(a1));
-            case K::WorldPhase: return BotCondValue::Unknown;   // deferred, see NOTES
+            // Item 745: the kinds the compilers resolve offline to an id the server checks directly.
+            case K::Phase: return c.HasArg1 ? B(bot->GetPhaseShift().HasPhase(a1)) : BotCondValue::Unknown;
+            case K::SpellKnown: return c.HasArg1 ? B(bot->HasSpell(a1)) : BotCondValue::Unknown;
+            case K::GameEvent: return c.HasArg1 ? B(sGameEventMgr->IsActiveEvent(uint16(a1))) : BotCondValue::Unknown;
+            case K::UiMap:
+            {
+                if (!c.HasArg1) return BotCondValue::Unknown;
+                uint32 ui = 0;
+                // areaId 0, like the router's ResolveUiMap: an AreaID-0 assignment outranks a matching one
+                if (!DB2Manager::GetUiMapPosition(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), int32(bot->GetMapId()),
+                        0, 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) || !ui)
+                    return BotCondValue::Unknown;
+                return B(ui == a1);
+            }
+            case K::PlayerCondition:
+            {
+                if (!c.HasArg1) return BotCondValue::Unknown;
+                PlayerConditionEntry const* pc = sPlayerConditionStore.LookupEntry(a1);
+                if (!pc) return BotCondValue::Unknown;
+                return B(ConditionMgr::IsPlayerMeetingCondition(bot, pc));
+            }
+            case K::WorldStateExpression:
+            {
+                if (!c.HasArg1) return BotCondValue::Unknown;
+                WorldStateExpressionEntry const* wse = sWorldStateExpressionStore.LookupEntry(a1);
+                if (!wse) return BotCondValue::Unknown;
+                return B(ConditionMgr::IsMeetingWorldStateExpression(bot->GetMap(), wse));
+            }
             case K::Unparsed:
             case K::Unknown:
             default: return BotCondValue::Unknown;
@@ -218,9 +254,91 @@ char const* BotGuideCondKindName(BotGuideCondKind kind)
     return "unknown_kind";
 }
 
+namespace
+{
+    BotCondValue EvaluateRow(Player* bot, uint32 ownQuest, BotGuideStepCondition const& cond)
+    {
+        BotCondValue v = EvalRaw(bot, ownQuest, cond);
+        if (v != BotCondValue::Unknown && cond.Negate)
+            v = v == BotCondValue::True ? BotCondValue::False : BotCondValue::True;
+        return v;
+    }
+
+    std::array<std::unordered_map<uint32, BotConditionRows>, 2> ConditionStore;   // [owner][cond_id]
+}
+
+void LoadBotConditions()
+{
+    uint32 const t0 = getMSTime();
+    for (auto& m : ConditionStore)
+        m.clear();
+    std::array<uint64, 2> rows{};
+    std::map<std::string, uint64> unknownKinds;
+    std::map<std::string, uint64> unknownOwners;
+    if (QueryResult r = CharacterDatabase.Query("SELECT owner, cond_id, alt, kind, arg1, arg2, arg3, op, negate, raw FROM bot_condition ORDER BY owner, cond_id, alt"))
+    {
+        do
+        {
+            Field* f = r->Fetch();
+            std::string const owner = f[0].GetString();
+            size_t o;
+            if (owner == "guide") o = size_t(BotConditionOwner::Guide);
+            else if (owner == "travel") o = size_t(BotConditionOwner::Travel);
+            else { ++unknownOwners[owner]; continue; }
+            BotGuideStepCondition c;
+            c.Alt = f[2].GetUInt16();
+            c.Kind = f[3].GetString();
+            c.KindId = ParseBotGuideCondKind(c.Kind);
+            if (c.KindId == BotGuideCondKind::Unknown)
+                ++unknownKinds[owner + "/" + c.Kind];
+            if (!f[4].IsNull()) { c.HasArg1 = true; c.Arg1 = f[4].GetInt32(); }
+            if (!f[5].IsNull()) { c.HasArg2 = true; c.Arg2 = f[5].GetInt32(); }
+            if (!f[6].IsNull()) { c.HasArg3 = true; c.Arg3 = f[6].GetInt32(); }
+            c.Op = f[7].IsNull() ? std::string() : f[7].GetString();
+            c.Negate = f[8].GetUInt8() != 0;
+            c.Raw = f[9].IsNull() ? std::string() : f[9].GetString();
+            ConditionStore[o][f[1].GetUInt32()].push_back(std::move(c));
+            ++rows[o];
+        } while (r->NextRow());
+    }
+    for (auto const& [kind, n] : unknownKinds)
+        TC_LOG_WARN("bots", "Bot conditions: unknown condition kind '{}' on {} row(s); it evaluates unknown", kind, n);
+    for (auto const& [owner, n] : unknownOwners)
+        TC_LOG_WARN("bots", "Bot conditions: unknown owner '{}' on {} row(s) skipped", owner, n);
+    TC_LOG_INFO("bots", "Bot conditions: loaded {} row(s) for owner guide ({} condition(s)), {} row(s) for owner travel ({} condition(s)), {} unknown kind(s) in {} ms",
+        rows[0], ConditionStore[0].size(), rows[1], ConditionStore[1].size(), unknownKinds.size(), getMSTimeDiff(t0, getMSTime()));
+}
+
+BotConditionRows const* FindBotCondition(BotConditionOwner owner, uint32 condId)
+{
+    auto const& m = ConditionStore[size_t(owner)];
+    auto itr = m.find(condId);
+    return itr == m.end() ? nullptr : &itr->second;
+}
+
+bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool unknownValue, uint32 ownQuest)
+{
+    if (rows.empty())
+        return true;
+    std::map<uint32, bool> altValue;
+    for (BotGuideStepCondition const& c : rows)
+    {
+        auto ins = altValue.emplace(c.Alt, true);
+        if (!ins.first->second)
+            continue;                       // this alt already failed
+        BotCondValue const v = EvaluateRow(bot, ownQuest, c);
+        if (!(v == BotCondValue::Unknown ? unknownValue : v == BotCondValue::True))
+            ins.first->second = false;
+    }
+    for (auto const& [alt, ok] : altValue)
+        if (ok)
+            return true;
+    return false;
+}
+
 BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond)
 {
-    BotCondValue v = EvalRaw(bot, step, cond);
+    BotCondValue v = EvalRaw(bot, step.QuestId, cond);
     if (v != BotCondValue::Unknown && cond.Negate)
         v = v == BotCondValue::True ? BotCondValue::False : BotCondValue::True;
     return v;

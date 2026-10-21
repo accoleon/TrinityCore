@@ -7288,7 +7288,6 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
 {
     if (!sBotRouter->Enabled() || !state.Route)
         return;
-    BotPlayerStateLive const st(bot);
     BotGuideStep const* gstep = state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
     BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
     BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u };
@@ -7297,7 +7296,7 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
     if (gstep)
         cfg.ApplyTravelCfg(gstep->TravelCfg, gstep->NoTravel);
     auto const t0 = std::chrono::steady_clock::now();
-    BotRouterResult const r = sBotRouter->Plan(st, from, to, cfg);
+    BotRouterResult const r = sBotRouter->Plan(bot, from, to, cfg);
     uint32 const startUi = sBotRouter->UiMapOf(from), destUi = sBotRouter->UiMapOf(to);
     auto const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
     uint32 unresolved = 0;
