@@ -4550,6 +4550,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     TrackProgress(bot, state, now);
 
+    // Item 799: a held scripted event's end signal, before anything below can leave the step.
+    NoteScriptedEventEnd(bot, state);
+
     // Item 485: the open route-history row (re-opened after a goal change / first tick).
     if (!state.Hist.Open)
         StampRouteEntry(bot, state);
@@ -12039,6 +12042,74 @@ namespace
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
 }
 
+void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner) const
+{
+    attackable = false;
+    otherOwner = nullptr;
+    // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
+    std::set<uint32> entries;
+    if (state.Route)
+        for (BotGuideStep const& row : state.Route->Steps)
+            if (row.Order == step.Order && row.NpcId
+                && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+                entries.insert(row.NpcId);
+    if (entries.empty() && step.NpcId && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
+        entries.insert(step.NpcId);
+    std::list<Creature*> actors;
+    for (uint32 entry : entries)
+        bot->GetCreatureListWithEntryInGrid(actors, entry, SCRIPTED_EVENT_ACTOR_RANGE);
+    for (Creature* c : actors)
+    {
+        if (!c->IsAlive())
+            continue;
+        Unit* victim = c->GetVictim();
+        if (victim == bot || (bot->IsValidAttackTarget(c) && !c->IsImmuneToPC()))
+            attackable = true;
+        if (victim && victim != bot && victim->GetTypeId() == TYPEID_PLAYER)
+            otherOwner = victim->ToPlayer();
+    }
+}
+
+void BotQuestMgr::NoteScriptedEventEnd(Player* bot, State& state)
+{
+    // Every tick, before the fight/retreat and the satisfied-step skip can take it: the hold's end
+    // signal is observed when it happens, not only when the step's own action runs (DoScriptedEvent).
+    if (state.EventPhase != 1 || !state.Route || state.Step >= state.Route->Steps.size())
+        return;
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    if (!step.HasScriptedEvent() || step.Order != state.EventStep || step.QuestId != state.EventQuest)
+        return;
+
+    if (bot->GetVehicle())
+        state.EventSeated = true;
+    char const* ended = nullptr;
+    switch (step.EventEnd)
+    {
+        case BotGuideEventEnd::VehicleExit:
+            if (state.EventSeated && !bot->GetVehicle())
+                ended = "vehicle_exit";
+            break;
+        case BotGuideEventEnd::TargetsAttackable:
+        {
+            bool attackable = false;
+            Player* other = nullptr;
+            ScriptedEventActors(bot, state, step, attackable, other);
+            if (attackable)
+                ended = "targets_attackable";
+            break;
+        }
+        default:
+            break;
+    }
+    if (!ended && (bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE || (step.Bound && IsBoundStepDone(bot, step))))
+        ended = "credit";
+    if (!ended)
+        return;
+    TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended ({}) after {} ms",
+        bot->GetName(), state.Step, ended, getMSTimeDiff(state.EventStartMs, getMSTime()));
+    state.EventPhase = 2;
+}
+
 bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step)
 {
     uint32 const questId = step.QuestId;
@@ -12079,33 +12150,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     std::string const trigger = std::string(EventTriggerName(step.EventTrigger)) + ":" + std::to_string(step.EventTriggerId);
 
     // The step's named actors near the bot: attackable by it, or fighting it / another player.
-    auto actorState = [&](bool& attackable, Player*& otherOwner)
-    {
-        attackable = false;
-        otherOwner = nullptr;
-        // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
-        std::set<uint32> entries;
-        if (state.Route)
-            for (BotGuideStep const& row : state.Route->Steps)
-                if (row.Order == step.Order && row.NpcId
-                    && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
-                    entries.insert(row.NpcId);
-        if (entries.empty() && step.NpcId && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
-            entries.insert(step.NpcId);
-        std::list<Creature*> actors;
-        for (uint32 entry : entries)
-            bot->GetCreatureListWithEntryInGrid(actors, entry, SCRIPTED_EVENT_ACTOR_RANGE);
-        for (Creature* c : actors)
-        {
-            if (!c->IsAlive())
-                continue;
-            Unit* victim = c->GetVictim();
-            if (victim == bot || (bot->IsValidAttackTarget(c) && !c->IsImmuneToPC()))
-                attackable = true;
-            if (victim && victim != bot && victim->GetTypeId() == TYPEID_PLAYER)
-                otherOwner = victim->ToPlayer();
-        }
-    };
+    auto actorState = [&](bool& attackable, Player*& otherOwner) { ScriptedEventActors(bot, state, step, attackable, otherOwner); };
 
     if (state.EventPhase == 0)
     {
