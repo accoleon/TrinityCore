@@ -39,6 +39,7 @@
 #include "MotionMaster.h"
 #include "MovementDefines.h"
 #include "ObjectAccessor.h"
+#include "Pet.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -361,6 +362,22 @@ void BotAI::UpdateAI(uint32 diff)
     {
         _nextRepairCheckMs = now + 15000;
         sBotLootMgr->RepairEquipment(me);
+    }
+
+    // A bot's pet fights beside it. The core summons every player pet passive
+    // (`CharmInfo`'s constructor, `Minion::InitStats`) and leaves the stance to the
+    // client's pet bar, which a bot never sends, so a passive pet is set defensive:
+    // it then joins the owner's attacks and harmful casts (`PetAI::OwnerAttacked`)
+    // and answers its own attackers. A mounted or flying owner is skipped - the core
+    // holds the pet passive for the ride and restores the stance it saved on dismount.
+    if (Pet* const pet = me->GetPet())
+    {
+        if (pet->HasReactState(REACT_PASSIVE) && !me->IsMounted() && !me->IsInFlight())
+        {
+            pet->SetReactState(REACT_DEFENSIVE);
+            TC_LOG_DEBUG("bots", "Bot '{}' set its pet '{}' (entry {}) from passive to defensive",
+                me->GetName(), pet->GetName(), pet->GetEntry());
+        }
     }
 
     // A bot levels *inside a timeline* (roadmap item 12): the pool enters one for a bot
