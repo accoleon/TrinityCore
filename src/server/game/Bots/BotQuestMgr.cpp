@@ -12175,7 +12175,11 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         {
             case BotGuideEventTrigger::Use:
             {
-                int32 const used = WalkAndUseSceneItem(bot, state, step, questId, step.EventTriggerId);
+                // A scene item used mid-fight does not seat the bot (the slice's first staged 26228 use: no
+                // vehicle, a whole hold lost before the retry): the fight comes first, the use after it.
+                if (bot->IsInCombat())
+                    return true;
+                int32 const used =WalkAndUseSceneItem(bot, state, step, questId, step.EventTriggerId);
                 if (used < 0)
                 {
                     DiagStep(bot, state, "scripted event " + trigger + ": the item or the step point is missing");
