@@ -376,13 +376,21 @@ public:
     bool PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>& hops, float* totalSeconds = nullptr, WorldLocation const* destPos = nullptr) const;
     /// Re-resolve a hop from its edge id (state keeps only the id and direction).
     bool GetPlanHop(uint32 edgeId, bool reverse, PlanHop& hop) const;
-    /// The one executor rule (item 744): can ExecutePlanHop run an edge of this shape? Used by the planner and BotRouter.
-    static bool HopExecutable(HopShape const& shape);
+    /// The one executor rule (item 744): can ExecutePlanHop run an edge of this shape? Used by the planner.
+    static bool HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId);
+    /// Item 751: the router's own predicate (which kinds BotRouter::LoadTables loads): every kind the HopOutcome
+    /// executor runs (item 748). The old planner keeps HopExecutable above.
+    static bool RouterHopExecutable(HopShape const& shape);
     static HopShape ShapeOf(PlanHop const& hop);
+    /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
+    /// with \a needsWalk) while the bot must still walk to the hop's source.
+    /// A hop that failed for \a bot: the edge is skipped by that bot's plans for a while.
+    void MarkPlanHopBad(Player* bot, uint32 edgeId);
+    bool ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary);
     /// A bot-state failure for \a bot (item 748: per-bot backoff): the edge is skipped by that bot's plans for a while.
     void BackOffPlanHop(Player* bot, uint32 edgeId);
-    /// A hop finished: the bot stands somewhere new, so its cached plans (priced from the old spot) are void.
-    void ForgetPlanCache(Player* bot);
+    /// Item 751: BotRouter::Plan skips an edge \a bot is backed off from.
+    bool IsHopBackedOff(Player* bot, uint32 edgeId) const;
     /// A deterministic failure (item 748): ban the edge's content key globally, persist the defect row, log it.
     void BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
     /// Route a failure to the ban (deterministic) or the per-bot backoff (bot state).
@@ -390,13 +398,13 @@ public:
     /// Execute one hop. Walk: \a walkTo is where the bot must go first. Failed: \a reason says why, \a summary the detail.
     /// UsePortal with the failure classified (item 748); the legacy overload above drops the reason.
     bool UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason);
+    bool UsePortalImpl(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason, bool classify);
     HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason);
 
-    // ---- Item 748: the global ban set (one set, read by the planner and BotRouter) ----
+    // ---- Item 748: the global ban set (read by BotRouter only; the old planner never sees a ban) ----
     struct BanSnapshot
     {
-        std::unordered_set<std::string> Keys;
-        std::vector<bool> PlannerEdgeBanned;            // index-aligned with _plannerEdges (covers the portal twins)
+        std::unordered_set<std::string> Keys;           // the banned keys plus their portal twins' keys
     };
     std::shared_ptr<BanSnapshot const> GetBans() const;
     bool IsContentKeyBanned(std::string const& key) const;
@@ -701,10 +709,8 @@ private:
     std::vector<uint32> _plannerInstant;
     std::unordered_map<uint32, std::vector<uint32>> _plannerByMap;
     struct PlanCacheEntry { uint32 ExpiresMs = 0; bool Found = false; float Total = 0.0f; std::vector<PlanHop> Hops; };
-    /// Key: bot, destination map, destination x/y, the bot's own map (item 748: a hop that lands within the 5 s
-    /// lifetime must not be handed the plan priced from the map it just left).
-    mutable std::map<std::tuple<uint64, uint32, int32, int32, uint32>, PlanCacheEntry> _planCache;
-    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _hopBackoff;   // bot -> edge -> until ms (bot-state failures)
+    mutable std::map<std::tuple<uint64, uint32, int32, int32>, PlanCacheEntry> _planCache;
+    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
     // Item 748: banned content keys (bot_travel_edge_defect.banned = 1) and the derived per-edge snapshot.
     std::unordered_set<std::string> _bannedKeys;
     std::shared_ptr<BanSnapshot const> _bans;

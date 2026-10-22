@@ -2111,10 +2111,17 @@ bool BotTravelMgr::GetLivePortalPosition(Player* bot, uint32 entry, WorldLocatio
 bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
 {
     HopFailReason reason = HopFailReason::None;
-    return UsePortal(bot, entry, summary, reason);
+    return UsePortalImpl(bot, entry, summary, reason, /*classify*/ false);
 }
 
 bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason)
+{
+    return UsePortalImpl(bot, entry, summary, reason, /*classify*/ true);
+}
+
+// classify = false is the old portal mode's and the old planner's behaviour, kept exactly (the spell read from
+// spellCaster.spell whatever the gameobject type); true is the router executor's (item 748).
+bool BotTravelMgr::UsePortalImpl(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason, bool classify)
 {
     summary.clear();
     reason = HopFailReason::BotState;
@@ -2191,13 +2198,14 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     // (Data10; the Rut'theran "Portal to Stormwind" 293886 is one). Item 748: reading Data0 for a goober named
     // spell 0 and made the fallback cast below meaningless.
     GameObjectTemplate const* goInfo = portal->GetGOInfo();
-    uint32 const spellId = portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER ? goInfo->goober.spell
+    uint32 const spellId = !classify ? goInfo->spellCaster.spell
+        : portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER ? goInfo->goober.spell
         : portal->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER ? goInfo->spellCaster.spell : 0;
     portal->Use(bot);
 
     bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
     SpellCastResult result = SPELL_CAST_OK;
-    if (!pending && !spellId)
+    if (classify && !pending && !spellId)
     {
         summary = "the portal (entry " + std::to_string(entry) + ", type " + std::to_string(uint32(portal->GetGoType()))
             + ") has no spell and did not start a teleport";
@@ -2949,7 +2957,10 @@ void BotTravelMgr::LoadPlanner()
     // Read once (not hot-reloaded). With the planner off the tables are not even queried: a missing table
     // makes the MySQL connection abort, so only a stack that has applied the planner migration may turn it on.
     _plannerOn = sConfigMgr->GetBoolDefault("Bot.Travel.Planner", false);
-    if (!_plannerOn)
+    // Item 751: BotRouter resolves its edge hops (GetPlanHop) and the global ban set from this edge list, so the
+    // rows are read with Bot.Travel.Router = 1 as well; PlannerEnabled() still answers Bot.Travel.Planner alone.
+    bool const routerOn = sConfigMgr->GetBoolDefault("Bot.Travel.Router", false);
+    if (!_plannerOn && !routerOn)
     {
         TC_LOG_INFO("bots", "BotTravelMgr: planner disabled (Bot.Travel.Planner = 0); bot_travel_edge not read");
         return;
@@ -3051,9 +3062,7 @@ void BotTravelMgr::LoadPlanner()
             continue;
         }
         _plannerOut[e.SrcNode].push_back({ i, false });
-        // Only a portal gameobject and a flight are usable from their far end; a clicked or talked-to creature, an
-        // areatrigger and a dungeon entrance sit at the source (item 748: the reverse of those has no executor).
-        if (e.TwoWay && (e.Kind == 1 || e.Kind == 11))
+        if (e.TwoWay && e.Kind != 2)       // a spellclick is not reversible: the creature sits at the source
             _plannerOut[e.DstNode].push_back({ i, true });
     }
     for (uint32 n = 0; n < _plannerNodes.size(); ++n)
@@ -3071,7 +3080,8 @@ void BotTravelMgr::LoadPlanner()
         if (!FindBotCondition(BotConditionOwner::Travel, e.GateId))
             ++gatesMissing;
     }
-    TC_LOG_INFO("bots", "BotTravelMgr: planner enabled: {} edge(s) loaded ({} from bot_travel_edge, {} engine portal(s)), {} refused (no executor yet), {} malformed rejected, {} gated edge(s) over {} bot_condition gate(s) ({} edge(s) name a missing gate: closed), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
+    TC_LOG_INFO("bots", "BotTravelMgr: planner {}: {} edge(s) loaded ({} from bot_travel_edge, {} engine portal(s)), {} refused (no executor yet), {} malformed rejected, {} gated edge(s) over {} bot_condition gate(s) ({} edge(s) name a missing gate: closed), {} node(s) (cluster radius {} yd); teleport spells ({}) join per bot at plan time",
+        _plannerOn ? "enabled" : "disabled (Bot.Travel.Planner = 0; edges read for Bot.Travel.Router)",
         _plannerEdges.size(), dbEdges, portalEdges, _plannerRefused, _plannerMalformed, gatedEdges, gateIds.size(), gatesMissing,
         _plannerNodes.size(), uint32(PLANNER_CLUSTER_YD), _teleports.size());
 
@@ -3081,10 +3091,7 @@ void BotTravelMgr::LoadPlanner()
 
 bool BotTravelMgr::HasPlannerExecutor(PlannerEdge const& e) const
 {
-    HopShape shape;
-    shape.Kind = e.Kind; shape.RefType = e.RefType; shape.HasSrc = e.HasSrc; shape.SpellId = e.SpellId;
-    shape.HasTaxiNodes = e.HasTaxiNodes; shape.HasGossip = e.HasGossip; shape.WalkPortal = e.WalkPortal;
-    return HopExecutable(shape);
+    return HopExecutable(e.Kind, e.RefType, e.HasSrc, e.SpellId);
 }
 
 BotTravelMgr::HopShape BotTravelMgr::ShapeOf(PlanHop const& hop)
@@ -3095,9 +3102,21 @@ BotTravelMgr::HopShape BotTravelMgr::ShapeOf(PlanHop const& hop)
     return shape;
 }
 
-bool BotTravelMgr::HopExecutable(HopShape const& s)
+bool BotTravelMgr::HopExecutable(uint8 kind, uint8 refType, bool hasSrc, uint32 spellId)
 {
-    // Mirrors ExecutePlanHop, one line per executor (item 748).
+    // Mirrors ExecutePlanHop: spellclick on a creature, a portal gameobject, an instant spell cast.
+    if (kind == 2 && refType == 1 && hasSrc)
+        return true;
+    if (kind == 1 && refType == 2 && hasSrc)
+        return true;
+    if (kind == 8 && !hasSrc && spellId)
+        return true;
+    return false;
+}
+
+bool BotTravelMgr::RouterHopExecutable(HopShape const& s)
+{
+    // Mirrors the router executor (ExecutePlanHop's HopOutcome overload), one line per executor (item 748).
     switch (s.Kind)
     {
         case 1:  return s.HasSrc && s.RefType == 2;                        // portal gameobject
@@ -3115,23 +3134,32 @@ bool BotTravelMgr::HopExecutable(HopShape const& s)
     }
 }
 
-void BotTravelMgr::ForgetPlanCache(Player* bot)
+void BotTravelMgr::MarkPlanHopBad(Player* bot, uint32 edgeId)
 {
     if (!bot)
         return;
-    uint64 const guid = bot->GetGUID().GetCounter();
+    constexpr uint32 BAD_HOP_MS = 5 * MINUTE * IN_MILLISECONDS;
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    std::erase_if(_planCache, [guid](auto const& entry) { return std::get<0>(entry.first) == guid; });
+    _badHops[bot->GetGUID()][edgeId] = getMSTime() + BAD_HOP_MS;
+    _planCache.clear();
 }
 
 void BotTravelMgr::BackOffPlanHop(Player* bot, uint32 edgeId)
 {
+    // The router's bot-state failure (item 748): the old planner's per-bot skip list, read by BotRouter::Plan.
+    MarkPlanHopBad(bot, edgeId);
+}
+
+bool BotTravelMgr::IsHopBackedOff(Player* bot, uint32 edgeId) const
+{
     if (!bot)
-        return;
-    constexpr uint32 HOP_BACKOFF_MS = 5 * MINUTE * IN_MILLISECONDS;
+        return false;
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    _hopBackoff[bot->GetGUID()][edgeId] = getMSTime() + HOP_BACKOFF_MS;
-    _planCache.clear();
+    auto b = _badHops.find(bot->GetGUID());
+    if (b == _badHops.end())
+        return false;
+    auto e = b->second.find(edgeId);
+    return e != b->second.end() && int32(e->second - getMSTime()) > 0;
 }
 
 bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
@@ -3150,9 +3178,6 @@ bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const
     if (e.Kind == 8 && e.SpellId && !bot->HasSpell(e.SpellId))
         return false;
     if (e.Kind == 9 && e.RefType == 5 && !bot->HasItemCount(e.RefId))
-        return false;
-    // Item 748: a flight needs both nodes in the bot's taximask (the planner never offers it otherwise; never a ban).
-    if (e.Kind == 11 && (!BotKnowsTaxiNode(bot, e.TaxiSrcNode) || !BotKnowsTaxiNode(bot, e.TaxiDstNode)))
         return false;
     return true;
 }
@@ -3188,7 +3213,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
 
     uint32 const nowMs = getMSTime();
     auto const key = std::make_tuple(bot->GetGUID().GetCounter(), destMap,
-        destPos ? int32(destPos->GetPositionX()) : INT32_MIN, destPos ? int32(destPos->GetPositionY()) : INT32_MIN, bot->GetMapId());
+        destPos ? int32(destPos->GetPositionX()) : INT32_MIN, destPos ? int32(destPos->GetPositionY()) : INT32_MIN);
     {
         std::lock_guard<std::recursive_mutex> lock(_stateMutex);
         auto itr = _planCache.find(key);
@@ -3205,7 +3230,6 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
 
     auto const t0 = std::chrono::steady_clock::now();
     float const runSpeed = std::max(bot->GetSpeed(MOVE_RUN), 1.0f);
-    std::shared_ptr<BanSnapshot const> const bans = GetBans();     // item 748: one read of the global ban set
 
     // Node ids: [0, N) the static clusters; N the bot's position; then the destination point and the bot's teleport landings.
     uint32 const N = uint32(_plannerNodes.size());
@@ -3221,8 +3245,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
     std::vector<std::pair<uint32, uint32>> teleportNodes;       // (node, spell)
     for (auto const& [spellId, tp] : _teleports)
     {
-        if (tp.Dest.GetMapId() == bot->GetMapId() || _badTeleports.count(spellId) || !bot->HasSpell(spellId)
-            || bans->Keys.count(SyntheticContentKey(3, spellId)))
+        if (tp.Dest.GetMapId() == bot->GetMapId() || _badTeleports.count(spellId) || !bot->HasSpell(spellId))
             continue;
         SpellInfo const* info = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE);
         if (!info || !bot->GetSpellHistory()->IsReady(info))       // would fail now: not offered
@@ -3236,7 +3259,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
     std::unordered_map<uint32, uint32> bad;
     {
         std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        if (auto b = _hopBackoff.find(bot->GetGUID()); b != _hopBackoff.end())
+        if (auto b = _badHops.find(bot->GetGUID()); b != _badHops.end())
         {
             for (auto it = b->second.begin(); it != b->second.end();)
                 if (int32(it->second - nowMs) <= 0) it = b->second.erase(it); else { bad.emplace(it->first, it->second); ++it; }
@@ -3251,7 +3274,7 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
         if (usable[i] < 0)
         {
             PlannerEdge const& e = _plannerEdges[i];
-            bool ok = !bad.count(e.Id) && !(i < bans->PlannerEdgeBanned.size() && bans->PlannerEdgeBanned[i]) && EdgeUsable(bot, e);
+            bool ok = !bad.count(e.Id) && EdgeUsable(bot, e);
             if (ok && e.SpellId && e.Kind == 8)
             {
                 SpellInfo const* info = sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE);
@@ -3350,14 +3373,16 @@ bool BotTravelMgr::PlanTravel(Player* bot, uint32 destMap, std::vector<PlanHop>&
             h.Seconds = pr.Seconds;
             if (pr.Edge >= 0)
             {
-                FillPlanHop(_plannerEdges[pr.Edge], pr.Reverse, h);
+                PlannerEdge const& e = _plannerEdges[pr.Edge];
+                h.EdgeId = e.Id; h.Reverse = pr.Reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
+                h.Src = pr.Reverse ? e.Dst : e.Src; h.Dst = pr.Reverse ? e.Src : e.Dst;
+                h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
             }
             else
             {
                 auto const& tp = _teleports.at(pr.TeleportSpell);
                 h.EdgeId = PLANNER_SYNTH_TELEPORT | pr.TeleportSpell; h.Kind = 8; h.RefType = 3; h.RefId = pr.TeleportSpell;
                 h.SpellId = pr.TeleportSpell; h.Dst = tp.Dest; h.Title = tp.Name;
-                h.ContentKey = SyntheticContentKey(3, pr.TeleportSpell);
             }
             rev.push_back(std::move(h));
         }
@@ -3511,38 +3536,29 @@ void BotTravelMgr::RebuildBansLocked()
 {
     auto snap = std::make_shared<BanSnapshot>();
     snap->Keys = _bannedKeys;
-    snap->PlannerEdgeBanned.assign(_plannerEdges.size(), false);
 
-    // A portal gameobject is one object however many rows name it: a banned kind-1 edge (or synthetic portal edge)
-    // also covers every other portal edge of the same GO entry whose source is the same spot, so the twin cannot keep
-    // the failing loop alive.
+    // A portal gameobject is one object however many rows name it: a banned kind-1 edge also covers every other
+    // portal edge of the same GO entry whose source is the same spot (its key joins the snapshot), so the twin cannot
+    // keep the failing loop alive. Only BotRouter reads the snapshot; the old planner never sees a ban.
     struct Twin { uint32 Entry; uint32 Map; float X, Y; };
     std::vector<Twin> twins;
-    for (uint32 i = 0; i < _plannerEdges.size(); ++i)
-    {
-        PlannerEdge const& e = _plannerEdges[i];
-        if (e.ContentKey.empty() || !_bannedKeys.count(e.ContentKey))
-            continue;
-        snap->PlannerEdgeBanned[i] = true;
-        if (e.Kind == 1 && e.RefType == 2 && e.HasSrc)
+    for (PlannerEdge const& e : _plannerEdges)
+        if (!e.ContentKey.empty() && _bannedKeys.count(e.ContentKey) && e.Kind == 1 && e.RefType == 2 && e.HasSrc)
             twins.push_back({ e.RefId, e.Src.GetMapId(), e.Src.GetPositionX(), e.Src.GetPositionY() });
-    }
     if (!twins.empty())
-        for (uint32 i = 0; i < _plannerEdges.size(); ++i)
+        for (PlannerEdge const& e : _plannerEdges)
         {
-            PlannerEdge const& e = _plannerEdges[i];
-            if (snap->PlannerEdgeBanned[i] || e.Kind != 1 || e.RefType != 2 || !e.HasSrc)
+            if (e.ContentKey.empty() || snap->Keys.count(e.ContentKey) || e.Kind != 1 || e.RefType != 2 || !e.HasSrc)
                 continue;
             for (Twin const& t : twins)
                 if (t.Entry == e.RefId && t.Map == e.Src.GetMapId()
                     && Dist2D(t.X, t.Y, e.Src.GetPositionX(), e.Src.GetPositionY()) <= PORTAL_SEARCH_RANGE_YD)
                 {
-                    snap->PlannerEdgeBanned[i] = true;
+                    snap->Keys.insert(e.ContentKey);
                     break;
                 }
         }
     _bans = std::move(snap);
-    _planCache.clear();
 }
 
 void BotTravelMgr::LoadTravelBans()
@@ -3556,11 +3572,9 @@ void BotTravelMgr::LoadTravelBans()
         while (result->NextRow());
     }
     RebuildBansLocked();
-    uint32 covered = 0;
-    for (bool b : _bans->PlannerEdgeBanned)
-        covered += b ? 1 : 0;
-    TC_LOG_INFO("server.loading", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} planner edge(s) covered)", _bannedKeys.size(), covered);
-    TC_LOG_INFO("bots", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} planner edge(s) covered)", _bannedKeys.size(), covered);
+    uint32 const twinKeys = uint32(_bans->Keys.size() - _bannedKeys.size());
+    TC_LOG_INFO("server.loading", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} portal twin key(s) covered)", _bannedKeys.size(), twinKeys);
+    TC_LOG_INFO("bots", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} portal twin key(s) covered)", _bannedKeys.size(), twinKeys);
 }
 
 uint32 BotTravelMgr::UnbanTravelEdges(std::string const& keyOrAll)
@@ -3618,6 +3632,89 @@ void BotTravelMgr::ReportPlanHopFailure(Player* bot, PlanHop const& hop, HopFail
         BanPlanHop(bot, hop, reason, detail);
     else
         BackOffPlanHop(bot, hop.EdgeId);
+}
+
+bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary)
+{
+    needsWalk = false;
+    summary.clear();
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    // Spell and item hops (kinds 8/9) are instant from anywhere: cast the spell.
+    if (!hop.HasSrc)
+    {
+        if (!hop.SpellId)
+        {
+            summary = "TODO: instant hop without a spell (item/hearth) is not executed in slice 1";
+            return false;
+        }
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
+        bot->StopMoving();
+        SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
+        summary = "cast spell " + std::to_string(hop.SpellId) + " (result " + std::to_string(uint32(r)) + ")";
+        return r == SPELL_CAST_OK;
+    }
+
+    if (hop.Src.GetMapId() != bot->GetMapId())
+    {
+        summary = "the hop starts on map " + std::to_string(hop.Src.GetMapId()) + ", the bot is on " + std::to_string(bot->GetMapId());
+        return false;
+    }
+
+    switch (hop.Kind)
+    {
+        case 2:     // spellclick on a creature
+        {
+            std::list<Creature*> found;
+            bot->GetCreatureListWithEntryInGrid(found, hop.RefId, PORTAL_SEARCH_RANGE_YD);
+            Creature* target = nullptr;
+            float best = 0.0f;
+            for (Creature* c : found)
+            {
+                float const d = c->GetDistance(bot);
+                if (c->IsAlive() && (!target || d < best)) { target = c; best = d; }
+            }
+            if (!target)
+            {
+                // Not in the grid yet: walk to the edge's source coordinate.
+                walkTo = hop.Src;
+                needsWalk = HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD;
+                if (needsWalk)
+                    return true;
+                summary = "no live creature " + std::to_string(hop.RefId) + " near the hop source";
+                return false;
+            }
+            if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
+            {
+                walkTo = WorldLocation(bot->GetMapId(), target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), 0.0f);
+                needsWalk = true;
+                return true;
+            }
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
+            bot->StopMoving();
+            target->HandleSpellClick(bot);
+            summary = "spellclicked creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spell " + std::to_string(hop.SpellId) + ")";
+            return true;
+        }
+        case 1:     // portal gameobject: the existing executor
+            if (hop.RefType == 2)
+            {
+                if (HorizontalDistance(bot, hop.Src) > PORTAL_USE_RANGE_YD)
+                {
+                    walkTo = hop.Src;
+                    needsWalk = true;
+                    return true;
+                }
+                return UsePortal(bot, hop.RefId, summary);
+            }
+            [[fallthrough]];
+        default:
+            summary = "TODO: edge kind " + std::to_string(hop.Kind) + " has no executor in slice 1";
+            return false;
+    }
 }
 
 BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason)
