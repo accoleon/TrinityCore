@@ -376,6 +376,9 @@ public:
     /// Summon the bot's mount if it is not already riding. Only the mount spell
     /// is cast - the speed comes from the mount's capability aura, so nothing is
     /// faked. Returns true (with \a summary) when the bot is riding afterwards.
+    /// Dismounts the way a player's cancel does: removes the SPELL_AURA_MOUNTED aura (display, speed
+    /// aura and flight capability go with it); without an aura falls back to Unit::Dismount().
+    static void Dismount(Player* bot);
     bool TryStartMount(Player* bot, BotTravelEstimate const& estimate, std::string& summary);
 
     /// Item 472: fly a mounted bot to (x,y,z) on a straight climb/cruise/descend spline when

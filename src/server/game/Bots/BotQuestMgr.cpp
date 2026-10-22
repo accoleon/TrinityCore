@@ -7616,8 +7616,8 @@ bool BotQuestMgr::UpdateTeleportPlan(Player* bot, State& state)
             return true;
         }
 
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
 
         state.TeleportFromMap = bot->GetMapId();
         float const fromX = bot->GetPositionX();
@@ -11846,8 +11846,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 return true;
             state.LastItemUseMs = now;
             state.ItemSelfCastMs = now;
-            if (bot->IsMounted())
-                bot->Dismount();
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
             TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: its own effect credits objective {} (entry {}) on the caster",
                 bot->GetName(), item->GetEntry(), spellId, questId, open->ID, open->ObjectID);
@@ -11911,8 +11911,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         // A mounted player cannot cast the item's on-use spell (mounted bots were
         // refused every quest item with SPELL_FAILED_NOT_MOUNTED), so step off the
         // mount first.
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
 
         uint32 const castSpell = GetQuestItemCastSpell(item, spellId);
 
@@ -12013,8 +12013,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
 
             // A mounted player cannot cast the item's on-use spell (see the note on the target
             // path above), so step off the mount first.
-            if (bot->IsMounted())
-                bot->Dismount();
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
 
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
             TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: {}",
