@@ -718,12 +718,13 @@ public:
             return false;
         }
 
-        handler->PSendSysMessage("Step %u (quest %u, %zu condition rows) for bot '%s':", stepId, step->QuestId,
-            step->Conditions.size(), bot->GetName().c_str());
+        handler->PSendSysMessage("Step %u (quest %u, %zu condition rows%s) for bot '%s':", stepId, step->QuestId,
+            step->Conditions.size(), step->Bound ? ", bound" : "", bot->GetName().c_str());
         struct RoleInfo { BotGuideStepCondition::Role Role; char const* Name; bool Unknown; };
         for (RoleInfo const& ri : { RoleInfo{ BotGuideStepCondition::Role::Only, "only", true },
             RoleInfo{ BotGuideStepCondition::Role::Future, "future", true },
-            RoleInfo{ BotGuideStepCondition::Role::Complete, "complete (not evaluated by the controller)", false } })
+            RoleInfo{ BotGuideStepCondition::Role::Complete,
+                step->Bound ? "complete (bound row: the controller's done rule)" : "complete (unbound row: not evaluated by the controller)", false } })
         {
             std::string trace, failing;
             bool any = false;

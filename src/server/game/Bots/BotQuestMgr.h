@@ -551,6 +551,19 @@ private:
         // multi-target objective is not abandoned halfway through.
         uint32 ProgressQuestId = 0;
         int32 ProgressData = -1;
+        /// getMSTime() of the last objective credit the watchdog above saw (0 = none yet).
+        uint32 LastObjectiveCreditMs = 0;
+
+        // Item 484: the bound-row loop (rows of one Zygor step bound to its `|q` objective).
+        // BoundGuard is true while a bound row's handler runs, so an `Advance` it asks for loops
+        // inside the step's group instead of leaving it while the step's complete is false.
+        bool BoundGuard = false;
+        uint32 BoundWaitStep = UINT32_MAX;      // the row whose "waiting for a respawn" line was logged
+        uint32 BoundWrapGroup = UINT32_MAX;     // the group (first row) whose wrap line was logged
+        uint32 BoundIdleRows = 0;               // consecutive rows of the group with nothing to do
+        uint32 BoundIdleSinceMs = 0;            // when a full idle pass of the group began holding
+        uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
+        uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
 
         // Step diagnostics (patch 0023, Bot.Questing.Debug): the step index and
         // reason last logged, so a step that retries every tick explains itself
@@ -718,6 +731,25 @@ private:
     bool TryStartParkExit(Player* bot, State& state);
 
     void Advance(Player* bot, State& state);
+    /// Item 484: a bound row is done when its complete condition holds (unknown = false) or its
+    /// quest is finished (rewarded, complete, or not on the log).
+    bool IsBoundStepDone(Player* bot, BotGuideStep const& step) const;
+    /// The bound group of row `index`: [first, end) of the consecutive Bound rows with its Order.
+    void BoundGroupRange(State const& state, uint32 index, uint32& first, uint32& end) const;
+    /// Step past the whole bound group of the cursor's row (its complete holds).
+    void AdvancePastBoundGroup(Player* bot, State& state);
+    /// The cursor's bound row has done its action (or has nothing to do now): the next bound
+    /// row of its group, wrapping to the first; a group of one repeats its row.
+    void NextBoundRow(Player* bot, State& state);
+    /// A bound row with no living target: try the group's other rows once, then hold at the
+    /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
+    /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
+    bool HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
+        bool walkToPoint);
+    /// A bound row applies to this bot (no `|only`, or its `|only` is not false).
+    bool BoundRowApplies(Player* bot, BotGuideStep const& step) const;
+    /// A bound `talk`/`target` row (item 484 rule 5).
+    void DoBoundTalk(Player* bot, State& state, BotGuideStep const& step);
     void MoveTo(Player* bot, State& state, float x, float y, float z);
 
     /// `MoveTo` for a target the bot must stand *on*, not within
@@ -749,6 +781,8 @@ private:
     /// TurnInTimeout, all tunable at runtime). A turn-in whose objectives are
     /// still pending gets the short retry instead of the travel budget.
     uint32 StepInteractionTimeout(Player* bot, BotGuideStep const& step) const;
+    /// The action's own budget, before item 484's respawn floor for a bound row.
+    uint32 StepActionTimeout(Player* bot, BotGuideStep const& step) const;
 
     /// The tick's action is about to run, so the bot is in position: charge what
     /// it spent walking to the travel clock and run the interaction clock. (The

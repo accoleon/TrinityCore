@@ -675,6 +675,8 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.NoTravel        = !f[29].IsNull() && f[29].GetUInt8() != 0;
             step.TravelCfg       = f[30].IsNull() ? std::string() : f[30].GetString();
             step.DingLevel       = f[34].IsNull() ? 0u : uint32(f[34].GetUInt16());
+            step.RespawnS        = (f[35].IsNull() || f[35].GetInt32() < 0) ? 0u : uint32(f[35].GetInt32());
+            step.Bound           = !f[36].IsNull() && f[36].GetUInt8() != 0;
 
             // Item 745: the step's |only / |complete conditions are bot_condition rows (owner 'guide') named by
             // only_cond / complete_cond; |future is the column. Same in-memory shape as before (step.Conditions).
@@ -696,6 +698,8 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 }
                 if (role == BotGuideStepCondition::Role::Only)
                     step.HasOnly = true;
+                else if (role == BotGuideStepCondition::Role::Complete)
+                    step.HasComplete = true;
             };
             addCond(f[31], BotGuideStepCondition::Role::Only);
             addCond(f[32], BotGuideStepCondition::Role::Complete);
@@ -807,8 +811,10 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
     _routeIndex.emplace(cacheKey, index);
     _routes.push_back(std::move(route));
 
-    TC_LOG_INFO("bots", "Bot guide chain loaded '{}' ({}): {} step(s){}",
-        key, source, uint32(_routes[index].Steps.size()),
+    uint32 const boundRows = uint32(std::count_if(_routes[index].Steps.begin(), _routes[index].Steps.end(),
+        [](BotGuideStep const& s) { return s.Bound; }));
+    TC_LOG_INFO("bots", "Bot guide chain loaded '{}' ({}): {} step(s), {} bound{}",
+        key, source, uint32(_routes[index].Steps.size()), boundRows,
         faction == 0 ? "" : Trinity::StringFormat(" (faction {} only)", faction == 1 ? "Alliance" : "Horde"));
     return &_routes[index];
 }
