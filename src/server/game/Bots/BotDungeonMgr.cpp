@@ -4173,8 +4173,8 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     // A mounted player cannot start an attack at all (`Unit::Attack` refuses:
     // "player cannot attack in mount state"), and the travel layer keeps a bot
     // mounted out of combat - the same dismount the assist makes.
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
 
     if (bot->GetVictim() != target)
     {

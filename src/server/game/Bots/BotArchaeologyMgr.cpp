@@ -344,8 +344,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
             return;
         }
 
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
         bot->GetMotionMaster()->Clear();
         bot->StopMoving();
         // The branch decides which fragment currency the chest pays, so log every branch currency delta.
@@ -482,8 +482,8 @@ void BotArchaeologyMgr::UpdateBotImpl(Player* bot, uint32 /*diff*/, State& state
         }
     }
 
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
     bot->GetMotionMaster()->Clear();
     bot->StopMoving();
     SpellCastResult const result = bot->CastSpell(bot, ArchaeologyMgr::ARCHAEOLOGY_SURVEY_SPELL);

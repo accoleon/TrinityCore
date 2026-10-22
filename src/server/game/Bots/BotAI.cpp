@@ -1657,9 +1657,9 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
         // 0059 (cast) and 0061 (quest attack) put before their own call. The
         // mount executor only mounts out of combat, so the bot re-mounts for
         // travelling on its own.
-        if (me->IsMounted())
+        if (me->IsMounted() || me->HasAuraType(SPELL_AURA_MOUNTED))
         {
-            me->Dismount();
+            BotTravelMgr::Dismount(me);
             TC_LOG_INFO("bots", "Bot '{}' dismounted to assist '{}' (entry {})",
                 me->GetName(), target->GetName(), target->GetEntry());
         }
@@ -1920,8 +1920,8 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
 {
     // A mounted player cannot start an attack at all (`Unit::Attack` returns false
     // while `IsMounted()`); the client dismounts when the player attacks.
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
 
     uint32 spellId = 0;
     float spellRange = 0.0f;

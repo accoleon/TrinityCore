@@ -4997,8 +4997,8 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
 
         // The same two cast preconditions the ladder applies: a mounted caster can
         // cast nothing that is not mount-allowed, and the target must be in front.
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
         bot->SetInFront(target);
 
         SpellCastResult const result = bot->CastSpell(static_cast<WorldObject*>(target), spellId);
@@ -5869,8 +5869,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (castTarget->IsPlayer() && bot->IsFriendlyTo(castTarget))
                 bot->SetSelection(castTarget->GetGUID());
         }
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
 
         // Roadmap item 355 (the kick claim): capture the enemy cast instance this rung is aimed
         // at *before* the kick lands - an instant interrupt clears the victim's cast inside the

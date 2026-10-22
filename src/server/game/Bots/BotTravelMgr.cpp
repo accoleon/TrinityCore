@@ -1065,8 +1065,8 @@ bool BotTravelMgr::TryStartTravel(Player* bot, BotTravelEstimate const& estimate
     // The bot is usually riding (the mount executor keeps it mounted while it
     // travels) and a mounted player is refused every non-mount spell, so the
     // hearthstone is cast from the ground.
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
 
     SpellCastResult const result = bot->CastSpell(bot, HEARTHSTONE_SPELL_ID);
     if (result != SPELL_CAST_OK)
@@ -2158,8 +2158,8 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary)
 
     // A mounted player is refused the gameobject's spell (the same
     // SPELL_FAILED_NOT_MOUNTED gate patch 0059 removed from the rotation).
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
     bot->StopMoving();
 
     // Exactly what a client's right-click runs: the gameobject casts its own
@@ -2284,8 +2284,8 @@ bool BotTravelMgr::CastHearth(Player* bot)
         return true;
     }
 
-    if (bot->IsMounted())
-        bot->Dismount();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
 
     SpellCastResult const result = bot->CastSpell(bot, HEARTHSTONE_SPELL_ID);
     if (result != SPELL_CAST_OK)
@@ -2735,12 +2735,36 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     return true;
 }
 
+void BotTravelMgr::Dismount(Player* bot)
+{
+    if (!bot)
+        return;
+
+    uint32 removedSpell = 0;
+    if (bot->HasAuraType(SPELL_AURA_MOUNTED))
+    {
+        Unit::AuraEffectList const& mounted = bot->GetAuraEffectsByType(SPELL_AURA_MOUNTED);
+        if (!mounted.empty())
+            removedSpell = mounted.front()->GetId();
+        // HandleAuraMounted's remove branch runs Dismount(), drops the capability speed aura and the flight capability
+        bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+    }
+    else
+        bot->Dismount();
+    bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+
+    TC_LOG_DEBUG("bots", "Bot '{}' dismount: mount aura {} removed", bot->GetName(), removedSpell);
+}
+
 bool BotTravelMgr::TryStartMount(Player* bot, BotTravelEstimate const& estimate, std::string& summary)
 {
     summary.clear();
 
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat() || bot->IsMounted())
         return false;
+
+    if (bot->HasAuraType(SPELL_AURA_MOUNTED))
+        Dismount(bot);
 
     if (!estimate.Mount.IsReady() && !estimate.Air.IsReady())
         return false;
@@ -3290,8 +3314,8 @@ bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWa
             summary = "TODO: instant hop without a spell (item/hearth) is not executed in slice 1";
             return false;
         }
-        if (bot->IsMounted())
-            bot->Dismount();
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
         bot->StopMoving();
         SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, TRIGGERED_NONE);
         summary = "cast spell " + std::to_string(hop.SpellId) + " (result " + std::to_string(uint32(r)) + ")";
@@ -3333,8 +3357,8 @@ bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWa
                 needsWalk = true;
                 return true;
             }
-            if (bot->IsMounted())
-                bot->Dismount();
+            if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                BotTravelMgr::Dismount(bot);
             bot->StopMoving();
             target->HandleSpellClick(bot);
             summary = "spellclicked creature " + std::to_string(hop.RefId) + " '" + target->GetName() + "' (spell " + std::to_string(hop.SpellId) + ")";
