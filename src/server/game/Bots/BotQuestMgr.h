@@ -300,6 +300,7 @@ private:
         uint32 EventStartMs = 0;
         uint32 EventSends = 0;
         uint8 EventRearms = 0;
+        uint32 EventResetWaitMs = 0;   // when the start found no actor alive at the trigger (0 = not waiting)
         bool EventSeated = false;
         bool EventWalkLogged = false;
         // The gameobject the current step is working on: the drop source of an

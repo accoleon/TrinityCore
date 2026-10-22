@@ -12133,6 +12133,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventStartMs = 0;
         state.EventSends = 0;
         state.EventRearms = 0;
+        state.EventResetWaitMs = 0;
         state.EventSeated = false;
         state.EventWalkLogged = false;
         state.SceneWalkStep = UINT32_MAX;
@@ -12176,6 +12177,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     bot->GetName(), state.Step, trigger, questId, state.EventRearms, SCRIPTED_EVENT_MAX_REARMS);
                 state.EventPhase = 0;
                 state.EventSends = 0;
+                state.EventResetWaitMs = 0;
                 state.EventWalkLogged = false;
                 return true;
             }
@@ -12250,6 +12252,29 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     BotTravelMgr::Dismount(bot);
                 if (bot->isMoving())
                     bot->StopMoving();
+                // Inside the trigger and none of the event's actors alive: another player's run of it is over and
+                // the script has not reset yet (Westfall: 60 s after the 4th death, and until then it ignores a
+                // new invoker). Wait for them up to the hold + margin, then send anyway (actors the trigger itself
+                // summons are never there before it).
+                if (step.EventEnd == BotGuideEventEnd::TargetsAttackable && step.EventHoldMs)
+                {
+                    bool attackable = false;
+                    Player* other = nullptr;
+                    uint32 alive = 0;
+                    ScriptedEventActors(bot, state, step, attackable, other, &alive);
+                    uint32 const waitMs = step.EventHoldMs + ScriptedEventMarginMs(step.EventHoldMs);
+                    if (!alive && (!state.EventResetWaitMs || getMSTimeDiff(state.EventResetWaitMs, now) < waitMs))
+                    {
+                        if (!state.EventResetWaitMs)
+                        {
+                            state.EventResetWaitMs = now;
+                            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no actor alive at the trigger; waiting up to {} ms for the script's reset",
+                                bot->GetName(), state.Step, trigger, questId, waitMs);
+                        }
+                        RefreshStepBudget(state, now);
+                        return true;
+                    }
+                }
                 // The packet the client sends on entering (AnnounceQuestAreaTrigger's): the trigger id comes from
                 // the row - GetQuestAreaTriggers only knows areatrigger_involvedrelation triggers.
                 WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
