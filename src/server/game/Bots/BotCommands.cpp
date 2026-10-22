@@ -526,20 +526,13 @@ public:
             { "stage",    HandleBotsGuideStageCommand,     rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
-        // Item 799: staging verbs on a named online bot's quest log, through the Player quest API
-        // (the same sequence as `.quest add|complete|reward|remove`), never a characters-DB row.
-        static ChatCommandTable botsQuestCommandTable =
-        {
-            { "add",      HandleBotsQuestAddCommand,      rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            { "complete", HandleBotsQuestCompleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            { "reward",   HandleBotsQuestRewardCommand,   rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            { "remove",   HandleBotsQuestRemoveCommand,   rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-        };
 
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
-            { "quest", botsQuestCommandTable },
+            // Item 799: `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
+            // online bot's quest log through the Player quest API (`.quest`'s sequence), never a DB row.
+            { "quest", HandleBotsQuestCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
@@ -1210,6 +1203,21 @@ public:
         }
         ReportQuestStatus(handler, bot, questId, "remove");
         return true;
+    }
+
+    static bool HandleBotsQuestCommand(ChatHandler* handler, std::string_view botName, std::string_view verb, uint32 questId)
+    {
+        if (verb == "add")
+            return HandleBotsQuestAddCommand(handler, botName, questId);
+        if (verb == "complete")
+            return HandleBotsQuestCompleteCommand(handler, botName, questId);
+        if (verb == "reward")
+            return HandleBotsQuestRewardCommand(handler, botName, questId);
+        if (verb == "remove")
+            return HandleBotsQuestRemoveCommand(handler, botName, questId);
+        handler->SendSysMessage("Usage: .bots quest <bot> add|complete|reward|remove <questId>");
+        handler->SetSentErrorMessage(true);
+        return false;
     }
 
     /// `.bots guide stage <bot> <step_order> [guideKey]`: put an online questing bot on a guide
