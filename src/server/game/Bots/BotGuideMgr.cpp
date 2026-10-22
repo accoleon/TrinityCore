@@ -31,6 +31,7 @@
 #include "ObjectMgr.h"
 #include "BotTravelMgr.h"
 #include "Player.h"
+#include "StringConvert.h"
 #include "Util.h"
 #include "World.h"
 #include <cmath>
@@ -632,6 +633,11 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.DingLevel       = f[34].IsNull() ? 0u : uint32(f[34].GetUInt16());
             step.RespawnS        = (f[35].IsNull() || f[35].GetInt32() < 0) ? 0u : uint32(f[35].GetInt32());
             step.Bound           = !f[36].IsNull() && f[36].GetUInt8() != 0;
+            // Item 798: the later steps this step's Zygor `stickystart` windows name (`17,21`).
+            if (!f[37].IsNull())
+                for (std::string_view token : Trinity::Tokenize(f[37].GetStringView(), ',', false))
+                    if (Optional<uint32> order = Trinity::StringTo<uint32>(token))
+                        step.StickyOrders.push_back(*order);
 
             // Item 745: the step's |only / |complete conditions are bot_condition rows (owner 'guide') named by
             // only_cond / complete_cond; |future is the column. Same in-memory shape as before (step.Conditions).

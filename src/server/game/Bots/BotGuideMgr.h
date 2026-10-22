@@ -129,6 +129,9 @@ struct BotGuideStep
     uint32 AreaId = 0;
     BotGuideLocSource LocSource = BotGuideLocSource::None;
     bool Sticky = false;                                // Zygor |sticky (loaded only)
+    /// Item 798: the step_order of each later step a Zygor `stickystart "L"` window open at this step
+    /// names (`bot_guide_step.sticky_orders`); their kill targets are killed on the way (BotQuestMgr::DoStickyKill).
+    std::vector<uint32> StickyOrders;
     bool HasFuture = false;                             // a `future` condition row: the quest need not be in the log
     bool HasOnly = false;                               // at least one `only` row
     std::vector<BotGuideStepCondition> Conditions;

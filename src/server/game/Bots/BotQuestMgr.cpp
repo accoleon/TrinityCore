@@ -80,6 +80,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <map>
+#include <unordered_map>
 #include <string_view>
 #include <cmath>
 #include <limits>
@@ -4965,6 +4966,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
+
+    // Item 798: a Zygor sticky step's quest mob within reach is killed on the way.
+    if (DoStickyKill(bot, state, step))
+        return;
 
     // A quest this route already gave up on (see the timeout path above) is not entered again:
     // its steps are skipped as a unit, which is what keeps a data gap from costing the route.
@@ -10555,6 +10560,96 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     else if (standOff > 0.0f && chasing && !bot->HasUnitState(UNIT_STATE_CHASE_MOVE)
         && !bot->IsWithinLOSInMap(target))
         BotAI::ChaseForEngage(bot, target, standOff);
+}
+
+bool BotQuestMgr::DoStickyKill(Player* bot, State& state, BotGuideStep const& step)
+{
+    // Zygor shows a `stickystart "L"` window's step beside every step it covers (Parser.lua:2077-2085,
+    // ZygorGuidesViewer.lua:2554-2573): a player kills those quest mobs on the way to the current
+    // objective instead of making a second trip. The kill rows of those steps are the kill list.
+    float const radius = sConfigMgr->GetFloatDefault("Bot.Questing.StickyKillRadius", 30.0f);
+    if (radius <= 0.0f || !state.Route)
+        return false;
+
+    // The objective a sticky kill row serves is still open (Zygor's `|q q/n`, 1-based).
+    auto const objectiveOpen = [bot](uint32 questId, int32 index)
+    {
+        if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+            return false;
+        auto const& objectives = quest->GetObjectives();
+        if (index < 1 || size_t(index) > objectives.size())
+            return true;
+        QuestObjective const& objective = objectives[size_t(index - 1)];
+        return bot->GetQuestObjectiveData(objective) < objective.Amount;
+    };
+
+    if (!state.StickyTarget.IsEmpty())
+    {
+        Creature* target = ObjectAccessor::GetCreature(*bot, state.StickyTarget);
+        if (target && target->IsAlive() && bot->IsValidAttackTarget(target)
+            && bot->GetDistance(target) <= radius * 2.0f && objectiveOpen(state.StickyQuest, -1))
+        {
+            EngageObjectiveCreature(bot, state, target, state.StickyQuest, 0, true);
+            return true;
+        }
+        TC_LOG_DEBUG("bots", "Bot '{}' sticky kill of {} for quest {} ends ({})", bot->GetName(),
+            target ? target->GetName() : std::string("a despawned creature"), state.StickyQuest,
+            !target ? "gone" : !target->IsAlive() ? "dead" : "out of reach or credited");
+        state.StickyTarget.Clear();
+        state.StickyQuest = 0;
+        return false;
+    }
+
+    if (step.StickyOrders.empty() || bot->IsInCombat() || bot->IsFlying() || bot->IsInFlight()
+        || bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+    // The step's own kill target comes first.
+    if (!state.AttackTarget.IsEmpty())
+        if (Creature* own = ObjectAccessor::GetCreature(*bot, state.AttackTarget); own && own->IsAlive())
+            return false;
+
+    // Search at most twice a second: a scan is a grid visit per entry.
+    uint32 const now = getMSTime();
+    if (state.StickyScanMs && getMSTimeDiff(state.StickyScanMs, now) < 500)
+        return false;
+    state.StickyScanMs = now;
+
+    std::vector<uint32> entries;
+    std::unordered_map<uint32, std::pair<uint32, uint32>> rowOf;   // entry -> (quest, sticky step_order)
+    for (BotGuideStep const& row : state.Route->Steps)
+    {
+        if (row.Action != BotGuideAction::Kill && row.Action != BotGuideAction::Mob)
+            continue;
+        if (std::find(step.StickyOrders.begin(), step.StickyOrders.end(), row.Order) == step.StickyOrders.end())
+            continue;
+        if (!objectiveOpen(row.QuestId, row.ObjectiveIndex))
+            continue;
+        std::vector<uint32> const rowEntries = row.NpcId ? std::vector<uint32>{ row.NpcId } : GetQuestKillTargets(bot, row.QuestId);
+        for (uint32 entry : rowEntries)
+            if (rowOf.emplace(entry, std::make_pair(row.QuestId, row.Order)).second)
+                entries.push_back(entry);
+    }
+    if (entries.empty())
+        return false;
+
+    EngagePick const pick = ChooseEngageTarget(bot, entries, radius, /*attackableOnly*/ true);
+    if (!pick.Target || !bot->IsValidAttackTarget(pick.Target))
+        return false;
+
+    auto const [questId, order] = rowOf[pick.Target->GetEntry()];
+    state.StickyTarget = pick.Target->GetGUID();
+    state.StickyQuest = questId;
+    state.AttackTarget = pick.Target->GetGUID();
+    // The detour is objective progress, not a stall of the current step.
+    RefreshStepBudget(state, now);
+    TC_LOG_INFO("bots", "Bot '{}' sticky kill: engages '{}' (entry {}) at {:.1f} yd for quest {} (sticky step order {}) while on step {} order {} ({})",
+        bot->GetName(), pick.Target->GetName(), pick.Target->GetEntry(), bot->GetDistance(pick.Target), questId,
+        order, state.Step, step.Order, ActionName(step.Action));
+    EngageObjectiveCreature(bot, state, pick.Target, questId, 0, true);
+    return true;
 }
 
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
