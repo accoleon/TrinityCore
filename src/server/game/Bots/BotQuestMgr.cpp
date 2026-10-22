@@ -5838,7 +5838,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         error = "the bot is on no route and no guide key was given";
         return false;
     }
-    BotGuideRoute const* route = sBotGuideMgr->LoadRoute("zygor", want, BotGuideMgr::FactionOf(bot));
+    BotGuideRoute const* route = sBotGuideMgr->GetRouteByKey(want, BotGuideMgr::FactionOf(bot));
     if (!route || route->Steps.empty())
     {
         error = Trinity::StringFormat("no route '{}' for this bot's faction", want);

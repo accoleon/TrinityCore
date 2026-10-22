@@ -1140,7 +1140,7 @@ public:
                 && obj.Type != QUEST_OBJECTIVE_MIN_REPUTATION && obj.Type != QUEST_OBJECTIVE_MAX_REPUTATION)
                 bot->UpdateQuestObjectiveProgress(static_cast<QuestObjectiveType>(obj.Type), obj.ObjectID, obj.Amount);
         }
-        bot->CompleteQuest(quest->GetId());
+        bot->CompleteQuest(quest->GetQuestId());
     }
 
     /// `.bots quest <bot> complete <questId>`: `.quest complete` on the bot.
