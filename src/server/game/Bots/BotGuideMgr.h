@@ -140,6 +140,14 @@ struct BotGuideStep
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
     uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
+    /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
+    /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
+    /// finished), and the bound rows of one step (same Order, consecutive) loop until then.
+    bool Bound = false;
+    bool HasComplete = false;                           // at least one `complete` condition row
+    /// The spawntimesecs of the bound action's target (`bot_guide_step.respawn_s`, 0 = none/unknown):
+    /// a bound row with no living target waits up to 1.5x this for a respawn.
+    uint32 RespawnS = 0;
     /// The gameobject a `click` step clicks (`click Kurzen Cage##4154` -> 204828),
     /// from the same-named column. Zygor's own `##<id>` is resolved against
     /// `gameobject_template` by the compiler (it may be a Cata-era id the world no

@@ -216,6 +216,13 @@ namespace
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
 
+    // Item 484: a bound `talk` row talks again only once this long has passed without an objective
+    // credit (the last talk's scene, escort or follow may still be delivering it).
+    constexpr uint32 BOUND_TALK_CREDIT_QUIET_MS = 10000;
+    // Item 484: a bound group whose every row found nothing to do holds at a row's point this long
+    // before it tries its other rows again.
+    constexpr uint32 BOUND_IDLE_RECHECK_MS = 5000;
+
     // Paid gossip interaction (CreditGossipObjective). The NPC is looked for
     // around the objective step's own guide point, which is what makes the match
     // specific: the guide's step is "talk to the homeless around this area", and a
@@ -4684,6 +4691,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         else if (progress > state.ProgressData)
         {
             state.ProgressData = progress;
+            state.LastObjectiveCreditMs = now;
+            // Item 484: a credit ends a bound row's wait/idle state (the next wait is a new one).
+            state.BoundWaitStep = UINT32_MAX;
+            state.BoundWrapGroup = UINT32_MAX;
+            state.BoundIdleRows = 0;
             RefreshStepBudget(state, now);
             state.RetryCount = 0;
             state.HazardAvoidCount = 0;
@@ -4821,6 +4833,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             {
                 DiagStep(bot, state, "cond only=false skip", failing);
                 BotGuideCondMaybeLogCounters();
+                // Item 484: a bound row that does not apply to this bot hands over to a row of its
+                // group that does; only a group none of whose rows applies is left.
+                if (step.Bound)
+                {
+                    uint32 const before = state.Step;
+                    NextBoundRow(bot, state);
+                    if (state.Step != before)
+                        return;
+                    uint32 first = 0, end = 0;
+                    BoundGroupRange(state, state.Step, first, end);
+                    while (state.Route && state.Step < end && state.Step < state.Route->Steps.size())
+                        Advance(bot, state);
+                    return;
+                }
                 Advance(bot, state);
                 return;
             }
@@ -4867,6 +4893,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // Item 484: a bound row is done by its step's complete condition (or a finished quest) and
+    // by nothing else; the whole group is stepped past at once.
+    if (step.Bound && IsBoundStepDone(bot, step))
+    {
+        AdvancePastBoundGroup(bot, state);
+        return;
+    }
+
     // A step whose *targets* the core resolves above this bot is refused here,
     // before the walk-in and the first attack (roadmap item 101): the death
     // counter below stays the last resort for everything that actually reaches
@@ -4891,6 +4925,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // keeps the arrival from being skipped by the travel budget.
     BeginInteractPhase(state, now);
 
+    // Item 484: while a bound row's handler runs, an `Advance` it asks for (a hint reached, a
+    // target not found) stays inside the step's group - see Advance.
+    state.BoundGuard = step.Bound;
+
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -4909,6 +4947,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Home:                                 DoHome(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
+            if (step.Bound)
+            {
+                DoBoundTalk(bot, state, step);
+                break;
+            }
             // A `talk` leg carries no action of its own; it records the NPC the
             // following objective step has to interact with. A TALKTO objective
             // is credited here as well: the leg *is* the interaction the core
@@ -4961,6 +5004,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 + ActionName(step.Action) + "`");
             break;
     }
+    state.BoundGuard = false;
 
     // The travel clock of the step's two budgets (roadmap item 110), checked
     // *after* the action: only the action knows whether the walk this tick asked
@@ -5339,6 +5383,10 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
 
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
 {
+    // Item 484: a bound row has one done rule, whatever its action.
+    if (step.Bound)
+        return IsBoundStepDone(bot, step);
+
     QuestStatus const status = bot->GetQuestStatus(questId);
     bool const rewarded = status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(questId);
     // Item 508: a `|future` step is performed before the quest is in the log, so NONE is not "done".
@@ -5448,6 +5496,14 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
         if (step.QuestId)
             state.CurrentQuest = step.QuestId;
+
+        if (step.Bound)
+        {
+            uint32 const before = state.Step;
+            AdvancePastBoundGroup(bot, state);
+            skipped += std::max<uint32>(1, state.Step - before);
+            continue;
+        }
 
         Advance(bot, state);
         ++skipped;
@@ -5978,6 +6034,11 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.RetreatCount = 0;
     state.ProgressQuestId = 0;
     state.ProgressData = -1;
+    state.BoundGuard = false;
+    state.BoundWaitStep = UINT32_MAX;
+    state.BoundWrapGroup = UINT32_MAX;
+    state.BoundIdleRows = 0;
+    state.BoundTalkWaitStep = UINT32_MAX;
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
     StopCombat(bot, state);
@@ -5990,6 +6051,8 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
 
 void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
 {
+    state.BoundGuard = false;   // item 484: a given-up quest is left, bound rows included
+
     // A quest's guide steps are contiguous (accept -> objectives -> turn-in), so moving past its
     // last step skips the quest as a unit. Bounded like SkipSatisfiedSteps: a malformed route must
     // not spin here.
@@ -6007,6 +6070,18 @@ void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId)
 
 void BotQuestMgr::Advance(Player* bot, State& state)
 {
+    // Item 484: a bound row's handler does not leave the step for any reason but the step's
+    // completion: its "advance" is the group's loop (the next bound row, or the row again).
+    if (state.BoundGuard && !state.Halted && state.Route && state.Step < state.Route->Steps.size()
+        && state.Route->Steps[state.Step].Bound)
+    {
+        if (IsBoundStepDone(bot, state.Route->Steps[state.Step]))
+            AdvancePastBoundGroup(bot, state);
+        else
+            NextBoundRow(bot, state);
+        return;
+    }
+
     if (state.Route && state.Step < state.Route->Steps.size())
     {
         BotGuideStep const& cur = state.Route->Steps[state.Step];
@@ -6067,6 +6142,282 @@ void BotQuestMgr::Advance(Player* bot, State& state)
 
     if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE)
         bot->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
+}
+
+bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
+{
+    if (!bot)
+        return false;
+
+    // The existing finished test of an objective leg: rewarded, complete, or not on the log
+    // (a `|future` row acts before its quest is taken).
+    if (step.QuestId)
+    {
+        QuestStatus const status = bot->GetQuestStatus(step.QuestId);
+        if (status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(step.QuestId)
+            || status == QUEST_STATUS_COMPLETE || (status == QUEST_STATUS_NONE && !step.HasFuture))
+            return true;
+    }
+
+    // The step's `|q` completion, AND over its objectives; an unknown atom is not done.
+    return step.HasComplete
+        && EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr);
+}
+
+void BotQuestMgr::BoundGroupRange(State const& state, uint32 index, uint32& first, uint32& end) const
+{
+    first = index;
+    end = index + 1;
+    if (!state.Route || index >= state.Route->Steps.size() || !state.Route->Steps[index].Bound)
+        return;
+
+    std::vector<BotGuideStep> const& steps = state.Route->Steps;
+    uint32 const order = steps[index].Order;
+    while (first > 0 && steps[first - 1].Bound && steps[first - 1].Order == order)
+        --first;
+    while (end < steps.size() && steps[end].Bound && steps[end].Order == order)
+        ++end;
+}
+
+bool BotQuestMgr::BoundRowApplies(Player* bot, BotGuideStep const& step) const
+{
+    return !step.HasOnly
+        || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr);
+}
+
+void BotQuestMgr::AdvancePastBoundGroup(Player* bot, State& state)
+{
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return;
+
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    TC_LOG_INFO("bots", "Bot '{}' bound step complete: {} step {} ({}, quest {}/{}), group rows {}..{} - advancing past the group",
+        bot->GetName(), state.Route->Key, state.Step, ActionName(step.Action), step.QuestId, step.ObjectiveIndex,
+        first, end - 1);
+
+    state.BoundGuard = false;
+    while (state.Route && state.Step < end && state.Step < state.Route->Steps.size())
+        Advance(bot, state);
+
+    state.BoundWaitStep = UINT32_MAX;
+    state.BoundWrapGroup = UINT32_MAX;
+    state.BoundIdleRows = 0;
+    state.BoundIdleSinceMs = 0;
+    state.BoundTalkWaitStep = UINT32_MAX;
+}
+
+void BotQuestMgr::NextBoundRow(Player* bot, State& state)
+{
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return;
+
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    uint32 const size = end - first;
+    uint32 const current = state.Step;
+
+    // The next row of the group that applies to this bot, wrapping to the first.
+    uint32 next = current;
+    bool wrapped = false;
+    for (uint32 n = 1; n < size; ++n)
+    {
+        uint32 const candidate = first + (current - first + n) % size;
+        if (BoundRowApplies(bot, state.Route->Steps[candidate]))
+        {
+            next = candidate;
+            wrapped = candidate <= current;
+            break;
+        }
+    }
+
+    if (next == current)
+        return;     // a group of one (or of one applicable row) repeats its row
+
+    if (wrapped && state.BoundWrapGroup != first)
+    {
+        BotGuideStep const& head = state.Route->Steps[next];
+        TC_LOG_INFO("bots", "Bot '{}' bound step loop: {} step {} -> {} ({}, quest {}/{}), wrapping to the group's first row; the step is not complete",
+            bot->GetName(), state.Route->Key, current, next, ActionName(head.Action), head.QuestId, head.ObjectiveIndex);
+        state.BoundWrapGroup = first;
+    }
+
+    // The row's own action state starts over; the step's budget, death count and retry
+    // bookkeeping belong to the whole group and are kept (Advance would reset them).
+    state.Step = next;
+    state.AttackTarget.Clear();
+    state.GameObjectTarget.Clear();
+    state.HasMoveTarget = false;
+    state.SourceCloseInStep = UINT32_MAX;
+    state.SourceCloseInDistance = 0.0f;
+    state.ObjectiveCreditStalled = false;
+    state.GoUseBefore = -1;
+    state.GoUseEntry = 0;
+    state.DiagStepIndex = UINT32_MAX;
+    state.DiagReason.clear();
+    state.DiagEnteredStep = UINT32_MAX;
+    state.ItemUseSelfStep = UINT32_MAX;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+}
+
+bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
+    bool walkToPoint)
+{
+    uint32 const now = getMSTime();
+    uint32 first = 0, end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    uint32 const size = end - first;
+
+    // The group's other rows act first; once every row found nothing, the cursor holds where it
+    // is for BOUND_IDLE_RECHECK_MS before trying them again.
+    if (size > 1)
+    {
+        if (state.BoundIdleRows + 1 < size)
+        {
+            ++state.BoundIdleRows;
+            uint32 const before = state.Step;
+            NextBoundRow(bot, state);
+            if (state.Step != before)
+                return true;
+        }
+        else if (state.BoundIdleRows + 1 == size)
+        {
+            ++state.BoundIdleRows;
+            state.BoundIdleSinceMs = now;
+        }
+        else if (getMSTimeDiff(state.BoundIdleSinceMs, now) >= BOUND_IDLE_RECHECK_MS)
+        {
+            state.BoundIdleRows = 0;
+            uint32 const before = state.Step;
+            NextBoundRow(bot, state);
+            if (state.Step != before)
+                return true;
+        }
+    }
+
+    if (walkToPoint)
+    {
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        {
+            DiagStep(bot, state, "no living target for the bound row; walking to its point to wait for a respawn",
+                DescribeTravelTarget(bot, step));
+            WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+    }
+
+    if (state.BoundWaitStep != state.Step)
+    {
+        state.BoundWaitStep = state.Step;
+        TC_LOG_INFO("bots", "Bot '{}' bound step {} ({}) quest {}: no living target{} in range - waiting for a respawn (respawn_s {}, budget {} ms)",
+            bot->GetName(), state.Step, ActionName(step.Action), questId,
+            entry ? (" (entry " + std::to_string(entry) + ")") : std::string(), step.RespawnS,
+            StepInteractionTimeout(bot, step));
+    }
+    return walkToPoint;
+}
+
+void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)
+{
+    uint32 const now = getMSTime();
+    uint32 const questId = step.QuestId;
+
+    // Rule: talk again only from an idle bot - the last talk may have started a vehicle ride, an
+    // escort/follow, a scene or a fight that is still delivering the credit - and only when no
+    // objective credit landed in the last BOUND_TALK_CREDIT_QUIET_MS.
+    MovementGeneratorType const motion = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+    char const* busy = nullptr;
+    if (bot->GetVehicle())
+        busy = "in a vehicle";
+    else if (motion == FOLLOW_MOTION_TYPE || motion == WAYPOINT_MOTION_TYPE || motion == SPLINE_CHAIN_MOTION_TYPE
+        || motion == EFFECT_MOTION_TYPE)
+        busy = "following/escorted";
+    else if (bot->GetSceneMgr().GetActiveSceneCount() > 0)
+        busy = "in a scene";
+    else if (bot->IsInCombat())
+        busy = "in combat";
+    else if (bot->HasUnitState(UNIT_STATE_CASTING))
+        busy = "casting";
+    else if (state.LastObjectiveCreditMs && getMSTimeDiff(state.LastObjectiveCreditMs, now) < BOUND_TALK_CREDIT_QUIET_MS)
+        busy = "credited within the quiet window";
+
+    if (busy)
+    {
+        if (state.BoundTalkWaitStep != state.Step)
+        {
+            state.BoundTalkWaitStep = state.Step;
+            DiagStep(bot, state, std::string("bound talk waits: ") + busy);
+        }
+        return;
+    }
+    state.BoundTalkWaitStep = UINT32_MAX;
+
+    // A talk that credited nothing is not repeated at once; the quiet window lets it be tried again.
+    if (state.ObjectiveCreditStalled && state.BoundTalkStallMs && getMSTimeDiff(state.BoundTalkStallMs, now) >= BOUND_TALK_CREDIT_QUIET_MS)
+    {
+        state.ObjectiveCreditStalled = false;
+        state.BoundTalkStallMs = 0;
+    }
+
+    if (step.NpcId)
+    {
+        state.LastInteractNpcId = step.NpcId;
+
+        // A TALKTO objective of the quest: the core's own talk credit.
+        if (questId && CreditTalkToObjective(bot, state, questId))
+            return;
+
+        // A MONSTER objective whose creature *is* the talk line's NPC (a rescue/interaction NPC:
+        // `clicknpc Injured Stormwind Infantry##50047 |q 28813/1`): the interaction credit the
+        // objective step used to make after this leg (DoHint's retired LastInteractNpcId block).
+        bool needsInteraction = false;
+        if (Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr)
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == step.NpcId
+                    && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                    needsInteraction = true;
+
+        if (needsInteraction)
+        {
+            if (Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE))
+            {
+                state.BoundWaitStep = UINT32_MAX;
+                if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+                {
+                    WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+                    return;
+                }
+                TC_LOG_INFO("bots", "Bot '{}' bound step {} (talk) interacted with '{}' (entry {}) for quest {}",
+                    bot->GetName(), state.Step, npc->GetName(), step.NpcId, questId);
+                bot->KilledMonsterCredit(step.NpcId, npc->GetGUID());
+                // The quiet window starts here even if the credit lands a tick later.
+                state.LastObjectiveCreditMs = now;
+                return;
+            }
+        }
+    }
+    else if (questId)
+    {
+        // A talk line naming no NPC (item 506): the scripted gossip option at the step point,
+        // or the quest's TALKTO objective.
+        if (CreditGossipSelectObjective(bot, state, step))
+            return;
+        if (CreditTalkToObjective(bot, state, questId))
+            return;
+    }
+
+    if (state.ObjectiveCreditStalled && !state.BoundTalkStallMs)
+        state.BoundTalkStallMs = now;   // the stalled talk's time, for the quiet-window retry above
+    else if (!state.ObjectiveCreditStalled)
+        state.BoundTalkStallMs = 0;
+
+    // Nothing to talk to right now: the group's other rows, else hold at the point.
+    HoldBoundRow(bot, state, step, questId, step.NpcId, /*walkToPoint*/ true);
 }
 
 void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
@@ -6140,6 +6491,15 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
 }
 
 uint32 BotQuestMgr::StepInteractionTimeout(Player* bot, BotGuideStep const& step) const
+{
+    uint32 const normal = StepActionTimeout(bot, step);
+    // Item 484: a bound row waits for its target's respawn - at least 1.5x the respawn time.
+    if (step.Bound && step.RespawnS)
+        return std::max<uint32>(normal, step.RespawnS * 1500u);
+    return normal;
+}
+
+uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) const
 {
     if (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob
         || step.Action == BotGuideAction::Collect)
@@ -6301,7 +6661,8 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     // about whether the objective can be credited.
     if (!travel && step.QuestId
         && (step.Action == BotGuideAction::Objective || step.Action == BotGuideAction::Complete
-            || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Click)
+            || step.Action == BotGuideAction::Collect || step.Action == BotGuideAction::Click
+            || step.Bound)     // item 484: a bound row is its step's objective
         && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
         char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
@@ -10058,6 +10419,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     {
         uint32 const walkEntry = candidates.front();
 
+        // Item 484: a bound kill row with no living target lets its group's other rows act, and
+        // logs its wait once; the search walk below (the guide point, then the nearest spawn of
+        // the entry - where it respawns) is its hold.
+        if (step.Bound && HoldBoundRow(bot, state, step, questId, walkEntry, /*walkToPoint*/ false))
+            return;
+
         // Every spawn of the entry in another phase: step into that phase so the
         // search can see it at all. The walk below still helps close the distance,
         // and a phase the step has already entered is not a defect.
@@ -10108,6 +10475,12 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             + "; walking to the guide point");
         MoveToResolved(bot, state, step, walkEntry);
         return;
+    }
+
+    if (step.Bound)
+    {
+        state.BoundIdleRows = 0;
+        state.BoundWaitStep = UINT32_MAX;
     }
 
     // Some Zygor `kill` targets are friendly, interaction-only creatures (an
@@ -10340,41 +10713,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
-    // The objective location is only a hint; the following kill step does the
-    // actual work. Some objectives are interaction-based (Zygor emits
-    // `objective q,n` right after a `talk`), so credit a matching friendly NPC.
-    if (step.QuestId && state.LastInteractNpcId)
-    {
-        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
-        {
-            bool needsInteraction = false;
-            for (QuestObjective const& objective : quest->GetObjectives())
-            {
-                if (objective.Type != QUEST_OBJECTIVE_MONSTER || uint32(objective.ObjectID) != state.LastInteractNpcId)
-                    continue;
-                if (bot->GetQuestObjectiveData(step.QuestId, objective.ID) < objective.Amount)
-                    needsInteraction = true;
-            }
-
-            if (needsInteraction)
-            {
-                Creature* npc = bot->FindNearestCreature(state.LastInteractNpcId, BOT_NPC_SEARCH_RANGE);
-                if (npc)
-                {
-                    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
-                    {
-                        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
-                        return;
-                    }
-                    bot->KilledMonsterCredit(state.LastInteractNpcId, npc->GetGUID());
-                    return;
-                }
-
-                DiagStep(bot, state, "interaction target " + std::to_string(state.LastInteractNpcId)
-                    + " is not in range");
-            }
-        }
-    }
+    // Item 484: the interaction credit an objective step used to make for the preceding `talk`
+    // leg (`state.LastInteractNpcId`) is the bound `talk` row's own now (DoBoundTalk): the
+    // compiler binds that talk line to its step's `|q` objective and emits no objective row.
 
     // Interaction objectives are sometimes completed by using the quest item
     // the giver provided (Milly's Fire Extinguisher). Do it before walking to
@@ -11054,7 +11395,15 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         step.QuestId ? step.QuestId : state.CurrentQuest, guideItemId);
 
     if (questId && TryUseQuestItemOnObjective(bot, state, questId, guideItemId))
+    {
+        if (step.Bound)
+        {
+            // A target to use the item on: the row is acting, not waiting.
+            state.BoundIdleRows = 0;
+            state.BoundWaitStep = UINT32_MAX;
+        }
         return;
+    }
 
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
@@ -11078,6 +11427,22 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         {
             RecordProblem(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);
             FailStep(bot, state, questId, PROBLEM_QUEST_ITEM_MISSING, blocker);
+        }
+        else if (step.Bound)
+        {
+            // Item 484: a bound `use` row is its step's objective - with no living target it waits
+            // at its point for a respawn (or lets its group's other rows act) instead of handing
+            // the objective to a following step.
+            uint32 entry = 0;
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+                for (QuestObjective const& objective : quest->GetObjectives())
+                    if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_GAMEOBJECT)
+                        && objective.ObjectID > 0 && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                    {
+                        entry = uint32(objective.ObjectID);
+                        break;
+                    }
+            HoldBoundRow(bot, state, step, questId, entry, /*walkToPoint*/ true);
         }
         else
         {
@@ -11606,10 +11971,11 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         return false;
     }
 
-    // An unbound `kill` in the same Zygor block as the objective belongs to that
-    // quest when its creature actually credits it. Prefer that executable leg
-    // over the following coordinate-only objective hint: rewinding to the hint
-    // repeatedly cannot make a missed kill.
+    // The objective leg of the quest's last block before the turn-in. Item 484: a bound row (an
+    // action line bound to its step's `|q`) carries the step's objective itself, so it is the
+    // leg to rewind to - the first row of its group - over the block's completion-only line; a
+    // bound `talk`/`target` row is such a leg too. (The block's quest-less `kill` the rewind
+    // used to prefer is a bound row with the quest now.)
     uint32 rewindIndex = uint32(state.Route->Steps.size());
     uint32 objectiveOrder = uint32(state.Route->Steps.size());
     for (uint32 i = state.Step; i > 0; --i)
@@ -11617,6 +11983,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
         BotGuideStep const& candidate = state.Route->Steps[i - 1];
         if (candidate.QuestId == questId)
         {
+            bool objectiveLeg = false;
             switch (candidate.Action)
             {
                 case BotGuideAction::Objective:
@@ -11627,28 +11994,35 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
                 case BotGuideAction::Use:
                 case BotGuideAction::Cast:
                 case BotGuideAction::Click:
-                    if (rewindIndex == state.Route->Steps.size())
-                    {
-                        rewindIndex = i - 1;
-                        objectiveOrder = candidate.Order;
-                    }
+                    objectiveLeg = true;
+                    break;
+                case BotGuideAction::Talk:
+                case BotGuideAction::Target:
+                    objectiveLeg = candidate.Bound;
                     break;
                 default:
                     break;
             }
-        }
-        else if (!candidate.QuestId && rewindIndex != state.Route->Steps.size()
-            && candidate.Order == objectiveOrder
-            && (candidate.Action == BotGuideAction::Kill || candidate.Action == BotGuideAction::Mob)
-            && candidate.NpcId
-            && (IsQuestObjectiveCreature(questId, candidate.NpcId)
-                || CreatureCreditsKillObjective(questId, candidate.NpcId)))
-        {
-            rewindIndex = i - 1;
-            break;
+            if (objectiveLeg)
+            {
+                if (rewindIndex == state.Route->Steps.size())
+                {
+                    rewindIndex = i - 1;
+                    objectiveOrder = candidate.Order;
+                }
+                else if (candidate.Bound && candidate.Order == objectiveOrder)
+                    rewindIndex = i - 1;
+            }
         }
         if (rewindIndex != state.Route->Steps.size() && candidate.Order != objectiveOrder)
             break;
+    }
+
+    if (rewindIndex != state.Route->Steps.size() && state.Route->Steps[rewindIndex].Bound)
+    {
+        uint32 first = 0, end = 0;
+        BoundGroupRange(state, rewindIndex, first, end);
+        rewindIndex = first;
     }
 
     if (rewindIndex == state.Route->Steps.size())
