@@ -1,4 +1,4 @@
-# item 799 phase 2 - slice-799 (offline checks; live acceptance blocked)
+# item 799 phase 2 - slice-799
 
 Binary: `TrinityCore rev. abfa05e0ac7a 2026-10-22 10:04:34 -0700 (slice/slice-799 branch)` (dev-loop --force).
 Migration: `2026_10_22_03_characters_bot_guide_step_scripted_event.sql` state RELEASED in the slice `updates`;
@@ -18,7 +18,35 @@ Independent hold check (not the compiler's output):
 
 Compiler: `tools/guide-compiler/tests/selftest.sh` exit 0 (all suites pass).
 
-Live acceptance (Stages A/B): not run. The brief's staging is a characters-DB write while the bots are offline;
-slice-guard refuses every characters write (`a write to the characters database changes a character the
-worldserver holds in memory`) and the brief has no `## Staging` fenced block, and no `.bots` subcommand sets
-a quest or a route step.
+Live acceptance (Stages A/B): run on binary d4f7fc8a63 (slice/slice-799), GM console staging only
+(`.bots quest <bot> add|complete|reward|remove <q>`, `.bots teleport`, `.bots guide stage <bot> <order> <key>`).
+`observe slice-799 check --since-boot acceptance.check` -> 13 passed, 0 failed (`acceptance.check.out`).
+
+Bots.log, final boot (d4f7fc8a63), in order:
+
+    INFO Bot 'Bruce' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 10 (index 24)
+    INFO Bot 'Bruce' step 38: scripted event use:57761 for quest 26228 started (hold 65700 ms, smartai, end vehicle_exit)
+    INFO Bot 'Bruce' step 38: scripted event ended (vehicle_exit) after 76168 ms
+    INFO Bot 'Bruce' turned in quest 26228 (quest level 15, bot level 15, 1550 xp)
+    INFO Bot 'Bruce' step 47: scripted event areatrigger:5988 for quest 26232 started (hold 37000 ms, cpp, end targets_attackable)
+    INFO Bot 'Bruce' step 47: scripted event ended (targets_attackable) after 37045 ms
+    INFO Bot 'Bruce' turned in quest 26232 (quest level 15, bot level 15, 1550 xp)
+    INFO Bot 'Harold' staged at guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Westfall (5-70)' step_order 21 (index 47)
+    INFO Bot 'Harold' step 47: scripted event areatrigger:5988 for quest 26232 started (hold 37000 ms, cpp, end targets_attackable)
+    INFO Bot 'Harold' step 47: scripted event ended (targets_attackable) after 37040 ms
+    INFO Bot 'Harold' turned in quest 26232 (quest level 14, bot level 14, 1450 xp)
+
+The 76 s vehicle_exit is the use cast + seat + SmartAI list 4250000 (65.7 s) + passenger removal; the
+hold limit is 65700 + 13140 margin, so it ends on the signal, not the timer.
+
+Defects found by the staged runs and fixed on the branch (each commit message has the run's lines):
+- 1fad607dd8: the end signal was checked only in the step's own tick; the fight/retreat and the bound-step
+  skip left the step first, so no `ended` line. NoteScriptedEventEnd now runs every UpdateBot tick.
+- 615c07bc8e: the scene item was used mid-fight, did not seat the bot, and the hold ran out (79 s) before a
+  retry. The use now waits out the fight.
+- e2523ca855 + ddb2f9686a: zone_westfall.cpp ThugCredit credits only the invoker (it reads the trigger NPC's
+  own, empty tap list), so a bot that joins another's event gets nothing. The act phase re-arms (<= 3) once the
+  actors are back alive and immune (the script reset).
+- d4f7fc8a63: a bot arriving while the actors are dead (inside the 60 s reset, invoker not cleared) sent twice
+  into the ignored window and failed scripted_event_timeout. The start now waits up to hold+margin for an actor.
+  Built, not yet exercised by a staged overlap (both later attempts arrived after the reset).
