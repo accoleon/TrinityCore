@@ -1345,6 +1345,11 @@ private:
     /// when the hold is unknown) after two triggers: FailStep(scripted_event_timeout). True while it owns
     /// the tick.
     bool DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 799: the step's actor creatures near the bot - \a attackable when one is fighting the bot or
+    /// is a valid, non-immune target; \a otherOwner when one fights another player.
+    void ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner) const;
+    /// Item 799: log a held scripted event's end signal on the tick it happens (UpdateBot), whoever owns the tick.
+    void NoteScriptedEventEnd(Player* bot, State& state);
 
     /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
     /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -
