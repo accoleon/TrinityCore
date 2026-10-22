@@ -1962,7 +1962,11 @@ namespace BotRotationDsl
 
             switch (gate)
             {
-                case G_InCombat:            return Value::Num(bot->IsInCombat() ? 1 : 0);
+                // Roadmap item 795: a bot attacking a live enemy is fighting even before the core
+                // flags it in combat - `Unit::Attack` from range sets the victim but no combat until a
+                // swing or a hit lands, so without this a ranged opener gated on `in_combat` never fires.
+                case G_InCombat:            return Value::Num(bot->IsInCombat()
+                    || (victim && victim->IsAlive() && bot->IsValidAttackTarget(victim)) ? 1 : 0);
                 case G_IsAlive:             return Value::Num(bot->IsAlive() ? 1 : 0);
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
@@ -3654,8 +3658,10 @@ float BotRotationMgr::LongestLadderSpellRange(Player* bot, float minRange, float
         if (action.Kind != BotRotationDsl::ActionKind::Cast && action.Kind != BotRotationDsl::ActionKind::CastAt)
             continue;
 
+        // `None` too: a hostile spell with no explicit target (`cast 686`) lands on the victim.
         switch (action.Target)
         {
+            case BotRotationDsl::TargetKind::None:
             case BotRotationDsl::TargetKind::Victim:
             case BotRotationDsl::TargetKind::CurrentTarget:
             case BotRotationDsl::TargetKind::Untaunted:
