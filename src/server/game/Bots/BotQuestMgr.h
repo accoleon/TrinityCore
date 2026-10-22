@@ -272,6 +272,11 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         ObjectGuid AttackTarget;
+        // Item 798: the creature a Zygor sticky step's kill row is being killed on the way
+        // (DoStickyKill), and that row's quest. Also put in AttackTarget so its corpse is looted.
+        ObjectGuid StickyTarget;
+        uint32 StickyQuest = 0;
+        uint32 StickyScanMs = 0;
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -1109,6 +1114,12 @@ private:
     /// dead. Runs once per action tick for every step, because any action can
     /// have landed the killing blow (a `collect` step kills its drop source too).
     void LootKilledTarget(Player* bot, State& state);
+
+    /// Item 798: Zygor's `stickystart` kill list. While the current step works, a live, attackable
+    /// creature within `Bot.Questing.StickyKillRadius` that a kill row of one of the step's sticky
+    /// steps (`BotGuideStep::StickyOrders`) names, and whose objective is still open, is engaged and
+    /// fought to its death. True while it owns the tick.
+    bool DoStickyKill(Player* bot, State& state, BotGuideStep const& step);
 
     /// Attack \a target and keep it in `state.AttackTarget` so its corpse is
     /// looted on a later tick. Shared by the `kill` action and by a `collect`
