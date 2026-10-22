@@ -1,0 +1,25 @@
+# Item 484 round 2: the route cursor is the Zygor step (character_bot_route.step_order).
+# Setup (slice i484): live's bot_guide_step/bot_condition dumped read-only into the slice DB (223240 rows);
+# nine parked bots' cursors set to known OLD indices with step_order NULL; boot -> ConvertRouteCursors
+# filled step_order from the old routes (Server boot lines `Bot route cursor: ... index N -> Zygor step S`);
+# the new routes (routes484, 210273 rows) imported; restart; the bots logged in.
+#   bot       old index  step  old row (action quest)      new index  new first row of the step
+#   Kuthbert  391        188   objective 66299 (59741)      362        use 66299 (56506)
+#   Jonah     390        188   use - (59740)                362        use 66299 (56506)
+#   Thibault  392        189   objective 66299 (59742)      363        objective 66299 (56507)
+#   Abelard   171        12    accept 26391 (10888)         160        talk (10370)
+#   Draven    173        13    objective 26391 (10890)      162        use 26391 (10372)
+#   Artim     170        12    talk (10887)                 160        talk (10370)
+#   Aimery    169        11    accept 26389 (10886)         148        talk (10358)
+#   Phillip   172        13    use - (10889)                162        use 26391 (10372)
+#   Clement   171        12    accept 26391 (10888)         160        talk (10370)
+db "SELECT name FROM updates WHERE name='2026_10_21_04_characters_bot_route_step_order.sql' AND state='RELEASED'" ~= step_order
+log Bots.log "Bot 'Kuthbert' resumed guide route '.*Thaldraszus \(Full Zone\)' at step 362/675 \(Zygor step 188: use quest 66299; cursor step_order\)" >= 1
+log Bots.log "Bot 'Jonah' resumed guide route '.*Thaldraszus \(Full Zone\)' at step 362/675 \(Zygor step 188: use quest 66299; cursor step_order\)" >= 1
+log Bots.log "Bot 'Thibault' resumed guide route '.*Thaldraszus \(Full Zone\)' at step 363/675 \(Zygor step 189: objective quest 66299; cursor step_order\)" >= 1
+log Bots.log "Bot 'Abelard' resumed guide route '.*Human Starter' at step 160/174 \(Zygor step 12: talk quest 0; cursor step_order\)" >= 1
+log Bots.log "Bot 'Draven' resumed guide route '.*Human Starter' at step 162/174 \(Zygor step 13: use quest 26391; cursor step_order\)" >= 1
+log Bots.log "Bot 'Artim' resumed guide route '.*Human Starter' at step 160/174 \(Zygor step 12: talk quest 0; cursor step_order\)" >= 1
+log Bots.log "Bot 'Aimery' resumed guide route '.*Human Starter' at step 148/174 \(Zygor step 11: talk quest 0; cursor step_order\)" >= 1
+log Bots.log "Bot 'Phillip' resumed guide route '.*Human Starter' at step 162/174 \(Zygor step 13: use quest 26391; cursor step_order\)" >= 1
+log Bots.log "Bot 'Clement' resumed guide route '.*Human Starter' at step 160/174 \(Zygor step 12: talk quest 0; cursor step_order\)" >= 1
