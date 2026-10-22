@@ -1343,8 +1343,10 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     // is at z -238 under a heightmap at +5 - makes the top-down probe put the target out of reach. When a
     // probe from just above the bot finds a floor within 25 yd of it, that is the floor the step means.
     float const nearGround = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 2.0f);
+    // Item 798: a `|notravel` goal is walked in on the floor the bot is on - a cave floor (Jangolode Mine)
+    // lies under the hill the top-down probe finds, whatever the two heights' difference.
     if (std::isfinite(nearGround) && nearGround > -10000.0f && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f
-        && (!std::isfinite(ground) || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
+        && (step.NoTravel || !std::isfinite(ground) || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
         ground = nearGround;
 
     if (!std::isfinite(ground) || ground < -10000.0f)

@@ -6642,8 +6642,10 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         return;
     }
 
-    // Item 472: a mounted bot with a flying capability takes the air leg.
-    if (sBotTravelMgr->TryFlyTo(bot, x, y, z))
+    // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
+    // `|notravel` (item 798: a goal inside a cave floor is walked in from its mouth).
+    bool const noTravel = state.Route && state.Step < state.Route->Steps.size() && state.Route->Steps[state.Step].NoTravel;
+    if (!noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
     {
         state.HasMoveTarget = true;
         state.MoveX = x;
@@ -8129,7 +8131,14 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     // A hop the guide marks `|noway` must not be walked: the walk is still priced
     // (it is the baseline the other modes are logged against) but it is not a mode
     // the controller may choose.
-    BotTravelEstimate const estimate = sBotTravelMgr->EstimateTravelTime(bot, dest, /*walkAllowed*/ !step.NoWalk);
+    BotTravelEstimate estimate = sBotTravelMgr->EstimateTravelTime(bot, dest, /*walkAllowed*/ !step.NoWalk);
+    // Item 798: `|notravel` (Zygor's, or the compiler's for a goal on a cave floor) is a direct walk:
+    // no flight over the hill the cave is under.
+    if (step.NoTravel && estimate.Air.IsReady())
+    {
+        estimate.Air.State = BotTravelState::NoFlight;
+        estimate.Air.Note = "the step is |notravel";
+    }
 
     // Throttle key: the step, the destination and the per-mode availability,
     // never the prices. A step entry therefore logs its estimate once, and again
@@ -11718,6 +11727,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 
+    if (questId && guideItemId && UseSceneItem(bot, state, step, questId, guideItemId))
+        return;
+
     // The step cannot be executed. Only the *item* being absent is this bucket's defect:
     // the guide named an item the bot does not have (or the quest has an item objective
     // and the bot carries no usable item for it). A `use` step whose item is in the bags
@@ -11804,6 +11816,95 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
+}
+
+bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
+{
+    if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    // Only a quest the item cannot be aimed at: no objective at all (Quest::GetObjectives empty), so
+    // its credit is an event (QUEST_FLAGS_COMPLETION_EVENT) the item's own spell sets going.
+    if (!quest || !quest->GetObjectives().empty())
+        return false;
+
+    if (state.SceneStep != state.Step)
+    {
+        state.SceneStep = state.Step;
+        state.SceneUseMs = 0;
+        state.SceneUses = 0;
+        state.SceneSeated = false;
+        state.SceneWalkStep = UINT32_MAX;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.SceneUseMs)
+    {
+        uint32 const holdMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.SceneHoldSeconds", 120))) * IN_MILLISECONDS;
+        uint32 const elapsed = getMSTimeDiff(state.SceneUseMs, now);
+        // The scene is running while the bot rides its vehicle (42500 seats the bot; its
+        // "passenger removed" event despawns the actors), else until the hold runs out. A cast still
+        // in flight (the item's own cast time) is part of it.
+        if (bot->GetVehicle() && !state.SceneSeated)
+        {
+            state.SceneSeated = true;
+            TC_LOG_INFO("bots", "Bot '{}' step {} (use): seated in the scene's vehicle (entry {}) {} ms after the use",
+                bot->GetName(), state.Step, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0, elapsed);
+        }
+        if (bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING) || elapsed < holdMs)
+        {
+            if (bot->isMoving())
+                bot->StopMoving();
+            RefreshStepBudget(state, now);
+            return true;
+        }
+        TC_LOG_INFO("bots", "Bot '{}' step {} (use): the scene of item {} ended after {} s without crediting quest {} (use {})",
+            bot->GetName(), state.Step, guideItemId, elapsed / IN_MILLISECONDS, questId, state.SceneUses);
+        if (state.SceneUses >= 2)
+            return false;                       // the give-up path below records it
+        state.SceneUseMs = 0;                   // the scene may have been cut short: use it again
+    }
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    if (!item || !spellId)
+        return false;
+
+    // The scene plays where the guide's point is (the back of Jangolode Mine): walk there first. The
+    // point is resolved once, from where the walk starts: re-resolved from a bot already on the hill
+    // above the cave it would be the hilltop (ResolveCoordinate probes from the bot's own height).
+    if (state.SceneWalkStep != state.Step)
+    {
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.SceneX, state.SceneY, state.SceneZ))
+            return false;
+    }
+    float const x = state.SceneX, y = state.SceneY, z = state.SceneZ;
+    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    {
+        if (state.SceneWalkStep != state.Step)
+        {
+            state.SceneWalkStep = state.Step;
+            TC_LOG_INFO("bots", "Bot '{}' step {} (use): walking {:.1f} yd to the scene point ({:.1f}, {:.1f}, {:.1f}) from z {:.1f} to use item {}",
+                bot->GetName(), state.Step, bot->GetDistance(x, y, z), x, y, z, bot->GetPositionZ(), guideItemId);
+        }
+        WalkToTarget(bot, state, x, y, z);
+        return true;
+    }
+
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    if (bot->isMoving())
+        bot->StopMoving();
+    SpellCastTargets targets;
+    targets.SetUnitTarget(bot);
+    bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+    state.SceneUseMs = now;
+    ++state.SceneUses;
+    RefreshStepBudget(state, now);
+    TC_LOG_INFO("bots", "Bot '{}' step {} (use): used scene item {} (spell {}) for quest {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the step point; holding while the scene runs (use {})",
+        bot->GetName(), state.Step, guideItemId, spellId, questId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
+        bot->GetDistance(x, y, z), state.SceneUses);
+    return true;
 }
 
 bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
