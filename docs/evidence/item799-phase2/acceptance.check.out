@@ -1,0 +1,14 @@
+PASS  2  log  1 >= 1  Bot 'Harold' step 47: scripted event areatrigger:5988 for qu
+PASS  3  log  1 >= 1  Bot 'Harold' step 47: scripted event ended \(targets_attacka
+PASS  4  log  1 >= 1  Bot 'Harold' turned in quest 26232
+PASS  5  log  1 >= 1  Bot 'Bruce' step 38: scripted event use:57761 for quest 2622
+PASS  6  log  1 >= 1  Bot 'Bruce' step 38: scripted event ended \(vehicle_exit\)
+PASS  7  log  1 >= 1  Bot 'Bruce' turned in quest 26228
+PASS  8  log  0 == 0  scripted event .*hold 120000
+PASS  9  log  0 == 0  scripted event use:57761 for quest 26228: no vehicle_exit
+PASS  10  log  0 == 0  interaction_no_credit.*2623[2]|2623[2].*interaction_no_credi
+PASS  11  log  0 == 0  scripted_event_timeout
+PASS  12  db  65700 == 65700  SELECT SUM(event_param1) FROM smart_scripts WHERE entryorgui
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE qu
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE qu
+check: 13 passed, 0 failed
