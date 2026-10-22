@@ -3640,6 +3640,56 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot,
     return fallback ? fallback->DslFor(specId) : nullptr;
 }
 
+float BotRotationMgr::LongestLadderSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId)
+{
+    spellId = 0;
+    BotRotationDsl::Program const* const program = bot ? ResolveLadderProgram(bot, GetRotationSpec(bot)) : nullptr;
+    if (!program)
+        return 0.0f;
+
+    float best = 0.0f;
+    for (BotRotationDsl::Rule const& rule : program->Rules())
+    {
+        BotRotationDsl::Action const& action = rule.Action;
+        if (action.Kind != BotRotationDsl::ActionKind::Cast && action.Kind != BotRotationDsl::ActionKind::CastAt)
+            continue;
+
+        switch (action.Target)
+        {
+            case BotRotationDsl::TargetKind::Victim:
+            case BotRotationDsl::TargetKind::CurrentTarget:
+            case BotRotationDsl::TargetKind::Untaunted:
+            case BotRotationDsl::TargetKind::Interruptible:
+            case BotRotationDsl::TargetKind::Kick:
+            case BotRotationDsl::TargetKind::Attacker:
+            case BotRotationDsl::TargetKind::NearbyEnemy:
+            case BotRotationDsl::TargetKind::Focus:
+                break;
+            default:
+                continue;
+        }
+
+        uint32 const id = action.Derived != BotRotationDsl::DerivedSpell::None
+            ? ResolveDerivedSpellId(bot, action.Derived)
+            : action.SpellId;
+        if (!id || !bot->HasSpell(id))
+            continue;
+
+        SpellInfo const* const info = sSpellMgr->GetSpellInfo(id, DIFFICULTY_NONE);
+        if (!info || info->IsPositive())
+            continue;
+
+        float const range = info->GetMaxRange(false, bot);
+        if (range <= minRange || range > maxRange || range <= best)
+            continue;
+
+        best = range;
+        spellId = id;
+    }
+
+    return best;
+}
+
 uint32 BotRotationMgr::GetRotationSpec(Player* bot) const
 {
     if (!bot)
@@ -5527,7 +5577,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
         queue.pop_front();
 
     queue.push_back(PendingCast{ target->GetGUID(), spellId, target->GetHealth(),
-        spellInfo->IsPositive(), getMSTime(), delay, site });
+        spellInfo->IsPositive(), getMSTime(), delay, site, bot->GetDistance(target) });
 }
 
 void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss)
@@ -5619,9 +5669,9 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // so leaving it queued lets the next check for the same (target, spellId) read it back
             // as this later cast's reason. The record is per cast, so both branches resolve it.
             TakeObservedMiss(state, pending.Target, pending.SpellId);
-            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}",
+            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}; cast at {:.1f} yd",
                 bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
-                auraLanded ? ", aura applied" : "", pending.Site);
+                auraLanded ? ", aura applied" : "", pending.Site, pending.CastDistance);
             continue;
         }
 
@@ -5690,10 +5740,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             if (!target)
                 continue;
 
-            if (bot->IsMounted())
-                bot->Dismount();
-            bot->Attack(target, true);
-            bot->GetMotionMaster()->MoveChase(target);
+            // Roadmap item 795: the posture's engage (dismount, attack, chase).
+            BotAI::EngageTarget(bot, target);
             if (debug)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation start_attack on '{}' (ladder line {})",
                     bot->GetName(), strategyName, target->GetName(), rule.Line);
@@ -6144,11 +6192,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // The same mount gate as the quest controller's attack: `Unit::Attack`
             // refuses a mounted player, so a bot attacked while riding could never
             // retaliate (the travel layer keeps a questing bot mounted).
-            if (bot->IsMounted())
-                bot->Dismount();
-
-            bot->Attack(victim, true);
-            bot->GetMotionMaster()->MoveChase(victim);
+            // (`BotAI::EngageTarget` dismounts; roadmap item 795: from range for a ranged posture.)
+            BotAI::EngageTarget(bot, victim);
         }
     }
 

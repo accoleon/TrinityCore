@@ -153,6 +153,7 @@ struct BotRotationState
         uint32 EnqueueMs = 0;         // getMSTime at the cast; the delay below is compared with
         uint32 DelayMs = 0;           // getMSTimeDiff, so the 49-day wrap cannot strand a check
         char const* Site = nullptr;   // the file:line the cast was issued from
+        float CastDistance = 0.0f;    // item 795: the bot's distance to the target when it cast
     };
 
     /// Roadmap item 323 (follow-up) - the core's own outcome for a cast it decided to miss on
@@ -541,6 +542,13 @@ public:
     /// (`bot <name> resolves derived spell taunt -> <id>`), which is what makes the per-class
     /// matrix provable without combat.
     uint32 ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell);
+
+    /// Roadmap item 795: the longest `SpellInfo::GetMaxRange(false, bot)` among the hostile spells
+    /// \a bot's rotation ladder (`GetRotationSpec` -> `ResolveLadderProgram`) casts at an enemy
+    /// (`cast`/`cast_at` on the victim, an attacker, a nearby enemy, the kick or focus target) and
+    /// the bot knows (`HasSpell`, a derived spell through `ResolveDerivedSpellId`), counting only
+    /// ranges in (\a minRange, \a maxRange]. 0 with \a spellId 0 when none qualifies.
+    float LongestLadderSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId);
 
     /// Roadmap item 355: (re)assign the interrupt ranks of \a bot's party when it
     /// is inside a `BotDungeonMgr`-driven run, and clear them when it is not.

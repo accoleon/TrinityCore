@@ -25,6 +25,7 @@
 #include <memory>
 
 class Player;
+class Unit;
 struct BotRotationState;
 
 /// PlayerAI-driven controller for a server-side bot.
@@ -60,6 +61,46 @@ public:
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see
     /// `BotRotationState` for the one field a foreign path writes.
     BotRotationState& RotationState() { return *_rotationState; }
+
+    /// Roadmap item 152: the posture a bot fights in, which its party role
+    /// decides - the tank is in melee range of the enemy, a member whose
+    /// specialization fights at range (and the healer) holds its distance.
+    /// Resolved from the framework's existing role lookups
+    /// (`BotLfgMgr::IsPartyTank`, `BotRotationMgr::IsPartyHealer`), never from a
+    /// second copy of the role.
+    enum class CombatPosture : uint8
+    {
+        Melee,   // the tank, or a melee damage specialization: the enemy's own melee range
+        Ranged,  // a damage specialization that fights from range: a stand-off band
+        Healer   // the party's healer: the same band, capped by `Bot.Heal.Range`
+    };
+
+    /// @return the posture \a bot fights in, from its role (`UpdateCombatPosture`,
+    ///         the caster retreat and every engage, `EngageTarget`). Below level 10
+    ///         (the `Initial` pseudo-spec) the class decides: Mage, Warlock,
+    ///         Priest, Evoker and Hunter fight from range, every other class in melee.
+    static CombatPosture ResolveCombatPosture(Player* bot);
+
+    /// Roadmap item 795: how far from its enemy \a bot opens a fight. Zero for the
+    /// melee posture (the bare `MoveChase`, the game's melee range). For any other
+    /// posture: the longest `GetMaxRange` among the hostile, enemy-targeted spells
+    /// of the bot's rotation ladder that it knows, ignoring melee-range (<= 5 yd)
+    /// and utility (> 45 yd) ranges, less a small margin - else
+    /// `Bot.Combat.RangedDistance`. Cached per bot on (level, specialization).
+    /// @param spellId/spellRange receive the spell the range comes from (0 for
+    ///        the melee posture and the config fallback).
+    static float ResolveEngageStandOff(Player* bot, uint32* spellId = nullptr, float* spellRange = nullptr);
+
+    /// Roadmap item 795: the one engage of a target - dismount if mounted,
+    /// `Attack`, and the posture's chase: the bare `MoveChase` for melee, else a
+    /// chase that only *approaches* to the stand-off (`ChaseRange(0, standOff)`,
+    /// so a mob walking onto the caster does not make it back-pedal). Logs one
+    /// `engages` line when the victim changes.
+    static void EngageTarget(Player* bot, Unit* target);
+
+    /// The posture's chase alone (no `Attack`): what the quest controller's
+    /// per-tick re-issue uses. \a standOff is `ResolveEngageStandOff`'s answer.
+    static void ChaseForEngage(Player* bot, Unit* target, float standOff);
 
 public:
     /// Item 512: this bot's open fight record (owned by its map thread; BotFightMgr).
@@ -251,22 +292,6 @@ private:
     /// interesting state when a party is supposed to be running a dungeon.
     void UpdateInstanceParty();
 
-    /// Roadmap item 152: the posture a bot fights in, which its party role
-    /// decides - the tank is in melee range of the enemy, a member whose
-    /// specialization fights at range (and the healer) holds its distance.
-    /// Resolved from the framework's existing role lookups
-    /// (`BotLfgMgr::IsPartyTank`, `BotRotationMgr::IsPartyHealer`), never from a
-    /// second copy of the role.
-    enum class CombatPosture : uint8
-    {
-        Melee,   // the tank, or a melee damage specialization: the enemy's own melee range
-        Ranged,  // a damage specialization that fights from range: a stand-off band
-        Healer   // the party's healer: the same band, capped by `Bot.Heal.Range`
-    };
-
-    /// @return the posture `UpdateCombatPosture` holds for this bot, from its role.
-    CombatPosture ResolveCombatPosture();
-
     /// Roadmap item 152: hold the bot where its role fights, *relative to the
     /// enemy the assist is killing* - not relative to the player it follows. The
     /// tank walks into the game's own melee range of its victim; a ranged member
@@ -411,6 +436,12 @@ private:
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;
+    /// Roadmap item 795: `ResolveEngageStandOff`'s last answer and the (level,
+    /// specialization, posture) it was computed for; 0 = nothing computed yet.
+    uint64 _engageStandOffKey = 0;
+    float _engageStandOff = 0.0f;
+    uint32 _engageStandOffSpell = 0;
+    float _engageStandOffSpellRange = 0.0f;
     /// Roadmap item 139: the hazard the combat avoidance is currently walking out
     /// of (empty when none), and the point it last ordered - kept so a bot that
     /// stays in the effect does not re-issue the same path every tick. The
