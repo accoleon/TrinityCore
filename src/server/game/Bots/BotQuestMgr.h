@@ -31,6 +31,7 @@
 class GameObject;
 struct BotRouteCursor;
 class Player;
+class Quest;
 
 /// Questing controller (M2) for server-side bots.
 ///
@@ -66,6 +67,12 @@ public:
     };
 
     static BotQuestMgr* instance();
+
+    /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`
+    /// or breadcrumb target - or 0 (a prerequisite the bot can never be offered
+    /// does not block, as in `Player::SatisfyQuestPreviousQuest`). Shared with
+    /// `BotGuideMgr::OpeningPrerequisiteBlock` (item 790).
+    static uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest);
 
     BotQuestMgr(BotQuestMgr const&) = delete;
     BotQuestMgr(BotQuestMgr&&) = delete;
@@ -522,6 +529,17 @@ private:
         // Guides this bot ran to their end this session; excluded when a route
         // with no successor re-selects.
         std::vector<std::string> FinishedRoutes;
+        /// Item 790: this bot's deaths per route exit (`bot_route_history` rows with
+        /// deaths, `goal_change` exits excluded), seeded by `EnsureStarted` and
+        /// appended by `WriteRouteExit`. `DeadlyRoutes` reads them per selection.
+        struct RouteDeathRow
+        {
+            std::string Key;
+            uint8 LevelExit = 0;
+            uint32 Deaths = 0;
+        };
+        std::vector<RouteDeathRow> RouteDeaths;
+        bool DeadlyFallbackLogged = false;
 
         // Item 485: the per-route history row being accumulated (written to
         // `bot_route_history` at every route exit). Snapshots (Name..LastRewarded) are
@@ -1493,6 +1511,15 @@ private:
     static void StampRouteEntry(Player* bot, State& state);
     static void TouchRouteHist(Player* bot, State& state, uint32 now);
     static void WriteRouteExit(ObjectGuid guid, State& state, char const* reason, std::string const& successorKey);
+
+    /// Item 790: the routes this bot keeps dying in - keys whose `RouteDeaths` sum
+    /// over rows exited at \a level or above reaches DEATH_GIVEUP_COUNT. The level
+    /// filter lets a bot that outlevelled the zone return to it.
+    static std::vector<std::string> DeadlyRoutes(State const& state, uint16 level);
+
+    /// Item 790: `SelectRoute` with \a exclude plus `DeadlyRoutes`; when that leaves
+    /// nothing, the selection without the deadly routes (logged once per session).
+    static BotGuideRoute const* SelectRouteFor(Player* bot, State& state, std::vector<std::string> const& exclude);
 public:
     /// Item 487: a snapshot of one questing bot's progress clocks, published by the
     /// bot's own tick (never read from State on the console thread).
