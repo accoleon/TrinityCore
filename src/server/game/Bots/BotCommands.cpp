@@ -522,11 +522,24 @@ public:
         {
             { "cond",     HandleBotsGuideCondCommand,      rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "condstats", HandleBotsGuideCondStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            // Item 799: staging verb - put an online questing bot on a guide step (in memory + its cursor save).
+            { "stage",    HandleBotsGuideStageCommand,     rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+        };
+
+        // Item 799: staging verbs on a named online bot's quest log, through the Player quest API
+        // (the same sequence as `.quest add|complete|reward|remove`), never a characters-DB row.
+        static ChatCommandTable botsQuestCommandTable =
+        {
+            { "add",      HandleBotsQuestAddCommand,      rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "complete", HandleBotsQuestCompleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "reward",   HandleBotsQuestRewardCommand,   rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "remove",   HandleBotsQuestRemoveCommand,   rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
+            { "quest", botsQuestCommandTable },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
@@ -1061,6 +1074,169 @@ public:
     }
 
     // .bots set <bot> hp <pct> | power <powerType> <value> | unaura <spellId>
+    static Player* FindStagedBot(ChatHandler* handler, std::string_view botName)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+        }
+        return bot;
+    }
+
+    static Quest const* FindStagedQuest(ChatHandler* handler, uint32 questId)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        if (!quest)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Quest {} does not exist.", questId));
+            handler->SetSentErrorMessage(true);
+        }
+        return quest;
+    }
+
+    static void ReportQuestStatus(ChatHandler* handler, Player* bot, uint32 questId, std::string_view verb)
+    {
+        QuestStatus const st = bot->GetQuestStatus(questId);
+        TC_LOG_INFO("bots", "Bot '{}' quest {} staged ({}): status {}", bot->GetName(), questId, verb, uint32(st));
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' quest {} {}: status {} ({})", bot->GetName(), questId, verb,
+            uint32(st), st == QUEST_STATUS_NONE ? "none" : st == QUEST_STATUS_COMPLETE ? "complete"
+                : st == QUEST_STATUS_INCOMPLETE ? "incomplete" : st == QUEST_STATUS_REWARDED ? "rewarded" : "failed"));
+    }
+
+    /// `.bots quest <bot> add <questId>`: `.quest add` on the bot (CanAddQuest + AddQuestAndCheckCompletion).
+    static bool HandleBotsQuestAddCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        Quest const* quest = bot ? FindStagedQuest(handler, questId) : nullptr;
+        if (!quest)
+            return false;
+        if (!bot->IsActiveQuest(questId) && bot->CanAddQuest(quest, true))
+            bot->AddQuestAndCheckCompletion(quest, nullptr);
+        ReportQuestStatus(handler, bot, questId, "add");
+        return true;
+    }
+
+    /// `.quest complete`'s objective sequence: every objective's progress to its amount.
+    static void CompleteStagedObjectives(Player* bot, Quest const* quest)
+    {
+        for (QuestObjective const& obj : quest->Objectives)
+        {
+            if (obj.Type == QUEST_OBJECTIVE_ITEM)
+            {
+                uint32 const have = bot->GetItemCount(obj.ObjectID, true);
+                if (have < uint32(obj.Amount))
+                {
+                    ItemPosCountVec dest;
+                    if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, obj.ObjectID, obj.Amount - have) == EQUIP_ERR_OK)
+                        if (Item* item = bot->StoreNewItem(dest, obj.ObjectID, true))
+                            bot->SendNewItem(item, obj.Amount - have, true, false);
+                }
+            }
+            else if (obj.Type == QUEST_OBJECTIVE_MONEY)
+                bot->ModifyMoney(obj.Amount);
+            else if (obj.Type != QUEST_OBJECTIVE_PROGRESS_BAR && obj.Type != QUEST_OBJECTIVE_CURRENCY
+                && obj.Type != QUEST_OBJECTIVE_MIN_REPUTATION && obj.Type != QUEST_OBJECTIVE_MAX_REPUTATION)
+                bot->UpdateQuestObjectiveProgress(static_cast<QuestObjectiveType>(obj.Type), obj.ObjectID, obj.Amount);
+        }
+        bot->CompleteQuest(quest->GetId());
+    }
+
+    /// `.bots quest <bot> complete <questId>`: `.quest complete` on the bot.
+    static bool HandleBotsQuestCompleteCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        Quest const* quest = bot ? FindStagedQuest(handler, questId) : nullptr;
+        if (!quest)
+            return false;
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' does not have quest {}.", botName, questId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        CompleteStagedObjectives(bot, quest);
+        ReportQuestStatus(handler, bot, questId, "complete");
+        return true;
+    }
+
+    /// `.bots quest <bot> reward <questId>`: the quest is added when the bot does not have it (no
+    /// prerequisite check: this marks a chain's earlier links done), completed like `.quest
+    /// complete`, then `.quest reward`'s RewardQuest with no reward item.
+    static bool HandleBotsQuestRewardCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        Quest const* quest = bot ? FindStagedQuest(handler, questId) : nullptr;
+        if (!quest)
+            return false;
+        if (bot->GetQuestStatus(questId) != QUEST_STATUS_REWARDED)
+        {
+            if (bot->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+                bot->AddQuest(quest, nullptr);
+            if (bot->GetQuestStatus(questId) != QUEST_STATUS_COMPLETE)
+                CompleteStagedObjectives(bot, quest);
+            if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE)
+                bot->RewardQuest(quest, LootItemType::Item, 0, bot, false);
+        }
+        ReportQuestStatus(handler, bot, questId, "reward");
+        return true;
+    }
+
+    /// `.bots quest <bot> remove <questId>`: `.quest remove` on the bot, the rewarded flag included.
+    static bool HandleBotsQuestRemoveCommand(ChatHandler* handler, std::string_view botName, uint32 questId)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        Quest const* quest = bot ? FindStagedQuest(handler, questId) : nullptr;
+        if (!quest)
+            return false;
+        QuestStatus const oldStatus = bot->GetQuestStatus(questId);
+        if (oldStatus != QUEST_STATUS_NONE)
+        {
+            bot->RemoveActiveQuest(questId, false);
+            if (oldStatus != QUEST_STATUS_REWARDED)
+            {
+                bot->TakeQuestSourceItem(questId, false);
+                if (quest->HasFlag(QUEST_FLAGS_FLAGS_PVP))
+                {
+                    bot->pvpInfo.IsHostile = bot->pvpInfo.IsInHostileArea || bot->HasPvPForcingQuest();
+                    bot->UpdatePvPState();
+                }
+            }
+            bot->RemoveRewardedQuest(questId);
+            bot->DespawnPersonalSummonsForQuest(questId);
+            sScriptMgr->OnQuestStatusChange(bot, questId);
+            sScriptMgr->OnQuestStatusChange(bot, quest, oldStatus, QUEST_STATUS_NONE);
+        }
+        ReportQuestStatus(handler, bot, questId, "remove");
+        return true;
+    }
+
+    /// `.bots guide stage <bot> <step_order> [guideKey]`: put an online questing bot on a guide
+    /// step - its in-memory route state, then its cursor through the bot's own save path.
+    static bool HandleBotsGuideStageCommand(ChatHandler* handler, std::string_view botName, uint32 stepOrder, Tail key)
+    {
+        Player* bot = FindStagedBot(handler, botName);
+        if (!bot)
+            return false;
+        if (sBotMgr->GetBotGoal(bot) != BotGoal::Questing)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not on goal questing (5); set it first (.bots goal {} questing).", botName, botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string error, usedKey;
+        uint32 index = 0;
+        if (!sBotQuestMgr->StageAtStep(bot, std::string(key), stepOrder, error, index, usedKey))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' not staged: {}", botName, error));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' staged at guide '{}' step_order {} (index {})", botName, usedKey, stepOrder, index));
+        return true;
+    }
+
     static bool HandleBotsSetCommand(ChatHandler* handler, std::string_view botName, std::string_view what, uint32 a, Optional<uint32> b)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);

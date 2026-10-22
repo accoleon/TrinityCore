@@ -197,6 +197,13 @@ public:
     /// own), so the last few ticks of progress are never lost.
     void FlushRouteCursor(Player* bot);
 
+    /// `.bots guide stage` (item 799): put an online questing bot on \a key (empty: its current
+    /// route) at the first row of Zygor step \a stepOrder, with the per-step state reset the way
+    /// `EnterRoute` does, and persist the cursor through `SaveRouteCursor`. Returns false with
+    /// \a error set when the bot has no quest state, no such route or no such step. \a index is
+    /// the resulting step index.
+    bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey);
+
 private:
     BotQuestMgr() = default;
     ~BotQuestMgr() = default;
