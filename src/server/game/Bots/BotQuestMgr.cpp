@@ -5823,6 +5823,74 @@ void BotQuestMgr::FlushRouteCursor(Player* bot)
     SaveRouteCursor(bot, (*stp));
 }
 
+bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey)
+{
+    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
+    if (!stp)
+    {
+        error = "the bot has no questing state yet (it must be on goal questing and have ticked once)";
+        return false;
+    }
+    State& state = *stp;
+    std::string const want = !key.empty() ? key : (state.Route ? state.Route->Key : std::string());
+    if (want.empty())
+    {
+        error = "the bot is on no route and no guide key was given";
+        return false;
+    }
+    BotGuideRoute const* route = sBotGuideMgr->LoadRoute("zygor", want, BotGuideMgr::FactionOf(bot));
+    if (!route || route->Steps.empty())
+    {
+        error = Trinity::StringFormat("no route '{}' for this bot's faction", want);
+        return false;
+    }
+    BotRouteCursor cursor;
+    cursor.GuideKey = route->Key;
+    cursor.StepOrder = stepOrder;
+    uint32 const at = CursorIndexIn(*route, cursor);
+    if (at >= route->Steps.size() || route->Steps[at].Order != stepOrder)
+    {
+        error = Trinity::StringFormat("route '{}' has no step_order {}", route->Key, stepOrder);
+        return false;
+    }
+
+    // The same reset a new route pass gets (EnterRoute, which also saves the cursor at index 0),
+    // then the step itself and the per-step fields `Advance` resets.
+    state.Started = true;
+    state.Halted = false;
+    EnterRoute(bot, state, route);
+    state.Step = at;
+    state.GrindStep = UINT32_MAX;
+    state.GrindTarget.Clear();
+    state.GameObjectTarget.Clear();
+    state.SourceCloseInStep = UINT32_MAX;
+    state.SourceCloseInDistance = 0.0f;
+    state.EventStep = UINT32_MAX;
+    state.EventQuest = 0;
+    state.EventPhase = 0;
+    state.EventStartMs = 0;
+    state.EventSends = 0;
+    state.EventSeated = false;
+    state.EventWalkLogged = false;
+    state.SceneStep = UINT32_MAX;
+    state.SceneUses = 0;
+    state.SceneUseMs = 0;
+    state.SceneWalkStep = UINT32_MAX;
+    state.SceneSeated = false;
+    {
+        uint32 const map = StepTargetMap(route, at);
+        state.RouteTravelActive = map != BotGuideRoute::MAP_UNKNOWN && map != bot->GetMapId();
+    }
+    RefreshStepBudget(state, getMSTime());
+    SaveRouteCursor(bot, state);
+    FlushRouteCursor(bot);
+
+    index = at;
+    usedKey = route->Key;
+    TC_LOG_INFO("bots", "Bot '{}' staged at guide '{}' step_order {} (index {})", bot->GetName(), route->Key, stepOrder, at);
+    return true;
+}
+
 bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, uint32& step)
 {
     route = nullptr;
