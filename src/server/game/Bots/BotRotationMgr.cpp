@@ -753,7 +753,7 @@ namespace BotRotationDsl
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
         G_MovementIsMounted, G_Resting, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
-        G_PetHasSpell, G_PetAuraRemaining, G_Charges,
+        G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
         G_LowestFriendGuid, G_LowestFriendValid, G_LowestFriendHpPct,
@@ -884,6 +884,7 @@ namespace BotRotationDsl
         { "pet_guid",                G_PetGuid,              false },
         { "pet_hp_pct",              G_PetHpPct,             false },
         { "pet_has_spell",           G_PetHasSpell,          false, 1 },
+        { "pet_is_summon_of",        G_PetIsSummonOf,        false, 1 },
         { "pet_aura_remaining",      G_PetAuraRemaining,     false, 1 },
         { "charges",                 G_Charges,              false, 1 },
         { "victim_info_x",           G_VictimInfoX,          false },
@@ -2380,6 +2381,23 @@ namespace BotRotationDsl
                         return Value::Num(0);
                     Pet* const pet = bot->GetPet();
                     return Value::Num(pet && pet->HasSpell(uint32(EvalNumber(*node.Args[0], ctx, element))) ? 1 : 0);
+                }
+                case G_PetIsSummonOf:
+                {
+                    // The bot's pet has the creature entry the summon spell's SUMMON_PET effect
+                    // makes: the entry is set in Pet::Create, unlike the spellbook that
+                    // Pet::LoadPetFromDB fills asynchronously. Alive/loading state is ignored on
+                    // purpose: Spell::EffectSummonPet refuses to re-summon over a same-entry pet.
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    Pet* const pet = bot->GetPet();
+                    SpellInfo const* const summon = pet ? sSpellMgr->GetSpellInfo(uint32(EvalNumber(*node.Args[0], ctx, element)), DIFFICULTY_NONE) : nullptr;
+                    if (!summon)
+                        return Value::Num(0);
+                    for (SpellEffectInfo const& effect : summon->GetEffects())
+                        if (effect.IsEffect(SPELL_EFFECT_SUMMON_PET))
+                            return Value::Num(effect.MiscValue != 0 && pet->GetEntry() == uint32(effect.MiscValue) ? 1 : 0);
+                    return Value::Num(0);
                 }
                 case G_PetCanBloodlust:
                 {
@@ -5998,14 +6016,20 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
                     bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
 
-            // A summon-pet cast logs the pet state the ladder's `has_pet`/`pet_has_spell` gates
-            // read on this tick: a re-summon while the pet is out names which gate passed.
+            // A summon-pet cast logs the pet state the ladder's `has_pet`/`pet_is_summon_of`
+            // gates read on this tick (`summon-of` is the gate's answer for this spell): a
+            // re-summon while the pet is out names which gate passed.
             if (debug && spellInfo->HasEffect(SPELL_EFFECT_SUMMON_PET))
             {
                 Pet* const pet = bot->GetPet();
                 std::string marks;
                 for (uint32 mark : { 17735u, 19647u, 30213u, 3110u })
                     marks += Trinity::StringFormat(" {}={}", mark, pet && pet->HasSpell(mark) ? 1 : 0);
+                uint32 summonEntry = 0;
+                for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                    if (effect.IsEffect(SPELL_EFFECT_SUMMON_PET))
+                        summonEntry = uint32(effect.MiscValue);
+                marks += Trinity::StringFormat(" summon-of={}", pet && summonEntry && pet->GetEntry() == summonEntry ? 1 : 0);
                 TC_LOG_INFO("bots", "Bot '{}' [{}] pet probe at summon {} (ladder line {}): pet guid {} resolved {} entry {} alive {} in world {} loading {} spells {}{}",
                     bot->GetName(), strategyName, spellId, rule.Line, bot->GetPetGUID().ToString(),
                     pet ? 1 : 0, pet ? pet->GetEntry() : 0, pet && pet->IsAlive() ? 1 : 0,
