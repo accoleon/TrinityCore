@@ -3150,16 +3150,18 @@ void BotTravelMgr::BackOffPlanHop(Player* bot, uint32 edgeId)
     MarkPlanHopBad(bot, edgeId);
 }
 
-bool BotTravelMgr::IsHopBackedOff(Player* bot, uint32 edgeId) const
+std::unordered_set<uint32> BotTravelMgr::BackedOffHops(Player* bot) const
 {
+    std::unordered_set<uint32> out;
     if (!bot)
-        return false;
+        return out;
+    uint32 const nowMs = getMSTime();
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    auto b = _badHops.find(bot->GetGUID());
-    if (b == _badHops.end())
-        return false;
-    auto e = b->second.find(edgeId);
-    return e != b->second.end() && int32(e->second - getMSTime()) > 0;
+    if (auto b = _badHops.find(bot->GetGUID()); b != _badHops.end())
+        for (auto const& [edgeId, untilMs] : b->second)
+            if (int32(untilMs - nowMs) > 0)
+                out.insert(edgeId);
+    return out;
 }
 
 bool BotTravelMgr::EdgeUsable(Player* bot, PlannerEdge const& e) const

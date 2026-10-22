@@ -4108,7 +4108,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     {
         TC_LOG_DEBUG("bots", "Bot '{}' guide '{}' step {} is on map {} (bot on map {}); a travel mode crosses: {}",
             bot->GetName(), route->Key, step, resumeMap, bot->GetMapId(),
-            sBotTravelMgr->CanTravelTo(bot, resumeMap) ? "yes" : "no");
+            (sBotRouter->Enabled() ? RouterReachesRouteMap(bot, route, step, resumeMap) : sBotTravelMgr->CanTravelTo(bot, resumeMap)) ? "yes" : "no");
 
         // Always active: with no mode (or a hearth) `UpdateRouteTravel` abandons the
         // route and re-selects, instead of the steps running on the wrong map
@@ -4300,6 +4300,9 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
     {
         if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
             return CrossMapTravel::Travelling;
+        // Item 751: a routed trip runs to its last hop (its `arrived` line) before the map counts as reached.
+        if (state.CrossMapActive && state.TravelPlan == uint8(BotTravelMode::Routed) && UpdateTravelPlan(bot, state))
+            return state.Halted ? CrossMapTravel::Failed : CrossMapTravel::Travelling;
         // Item 443: a boat changes map mid-sea, long before it docks, and carries its passengers
         // with it. Declaring the arrival there cleared the transit plan before its landing step
         // (LeaveTransit) ran, so the bot stayed the ship's passenger: it walked off on land, and
@@ -4335,6 +4338,33 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
     state.CrossMapActive = true;
     if (bot->IsBeingTeleported())
         return CrossMapTravel::Travelling;
+
+    // Item 751: with Bot.Travel.Router = 1 the router plans and the bot runs the trip; no estimate mode, and no
+    // route stops the bot (`bot_stopped` 'route').
+    if (sBotRouter->Enabled())
+    {
+        if (state.TravelPlan)
+        {
+            if (UpdateTravelPlan(bot, state))
+                return state.Halted ? CrossMapTravel::Failed : CrossMapTravel::Travelling;
+            if (state.Halted)
+            {
+                state.CrossMapActive = false;
+                return CrossMapTravel::Failed;
+            }
+        }
+        BotRouterResult const r = sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ());
+        if (!r.Found || r.Hops.empty())
+        {
+            StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}) to map {} ({:.0f}, {:.0f}): the router finds no route",
+                bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY()));
+            state.CrossMapActive = false;
+            return CrossMapTravel::Failed;
+        }
+        StartRoutedTrip(bot, state, "map", dest, 0, std::string(), false, r, /*forRoute*/ true);
+        state.CrossMapLegMap = bot->GetMapId();
+        return CrossMapTravel::Travelling;
+    }
 
     if (state.TravelPlan)
     {
@@ -4666,7 +4696,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (BotGuideRoute const* offMap = sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot)))
             {
                 if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
-                    && sBotTravelMgr->CanTravelTo(bot, offMap->MapId)
+                    && (sBotRouter->Enabled() ? RouterReachesRouteMap(bot, offMap, 0, offMap->MapId) : sBotTravelMgr->CanTravelTo(bot, offMap->MapId))
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap))
                     next = offMap;
@@ -6001,7 +6031,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     uint32 const storedStepMap = StepTargetMap(stored, cursorStep);
     if (storedStepMap != BotGuideRoute::MAP_UNKNOWN && storedStepMap != bot->GetMapId())
     {
-        if (sBotTravelMgr->CanTravelTo(bot, storedStepMap))
+        if (sBotRouter->Enabled() ? RouterReachesRouteMap(bot, stored, cursorStep, storedStepMap) : sBotTravelMgr->CanTravelTo(bot, storedStepMap))
         {
             // Keep the persisted frontier (the pre-filter re-derives it after the
             // trip); a step past the end of a re-imported guide restarts it.
@@ -6713,7 +6743,7 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
 }
 
-void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange)
+void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly)
 {
     if (bot->GetDistance(x, y, z) <= arrivalRange)
     {
@@ -6724,7 +6754,7 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
     // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
     // `|notravel` (item 798: a goal inside a cave floor is walked in from its mouth).
     bool const noTravel = state.Route && state.Step < state.Route->Steps.size() && state.Route->Steps[state.Step].NoTravel;
-    if (!noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
+    if (allowFly && !noTravel && sBotTravelMgr->TryFlyTo(bot, x, y, z))
     {
         state.HasMoveTarget = true;
         state.MoveX = x;
@@ -7367,6 +7397,16 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.PlanReverse = false;
     state.PlanFromMap = 0;
     state.PlanActionMs = 0;
+    state.RoutedHops.clear();
+    state.RoutedHopIndex = 0;
+    state.RoutedTripStartMs = 0;
+    state.RoutedReplans = 0;
+    state.RoutedFailedEdges.clear();
+    state.RoutedFromMap = 0;
+    state.RoutedDestUiMap = 0;
+    state.RoutedTravelCfg.clear();
+    state.RoutedNoTravel = false;
+    state.RoutedEdgeResolved = false;
 }
 
 // The plan reached its end. A plan for the current step is what the step asked
@@ -7397,7 +7437,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     // waits for a portal or a pier on the far side, so those two get a longer
     // budget than a flight.
     BotTravelMode const mode = BotTravelMode(state.TravelPlan);
-    uint32 const holdMs = (mode == BotTravelMode::Transit || state.TravelPlanForRoute)
+    uint32 const holdMs = (mode == BotTravelMode::Transit || state.TravelPlanForRoute || mode == BotTravelMode::Routed)
         ? TRAVEL_PLAN_MAX_TRANSIT_HOLD_MS : TRAVEL_PLAN_MAX_HOLD_MS;
 
     // The budget is for a plan that is *stuck*, not for one that is demonstrably
@@ -7426,6 +7466,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
         case BotTravelMode::Transit: return UpdateTransitPlan(bot, state);
         case BotTravelMode::Teleport: return UpdateTeleportPlan(bot, state);
         case BotTravelMode::Planned: return UpdatePlannedPlan(bot, state);
+        case BotTravelMode::Routed:  return UpdateRoutedPlan(bot, state);
         default:
             ClearTravelPlan(state);       // no other mode has a plan
             return false;
@@ -8011,6 +8052,24 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         return false;
     }
 
+    // Item 751: with Bot.Travel.Router = 1 the router plans the whole trip to the step's world point; nothing below
+    // (hearth, planner, estimate, taxi, portal, transit) runs. No route stops the bot (`bot_stopped` 'route').
+    if (sBotRouter->Enabled())
+    {
+        state.RouteHearthing = false;
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        WorldLocation const dest(tgtMap, step.WorldX, step.WorldY, 0.0f);
+        BotRouterResult const r = PlanRoute(bot, state, dest);
+        if (!r.Found || r.Hops.empty())
+        {
+            StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}) to map {} ({:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
+                bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), tgtMap, step.WorldX, step.WorldY, state.Route->Key, state.Step));
+            return true;
+        }
+        StartRoutedTrip(bot, state, "cross", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ true);
+        return true;
+    }
+
     // A homebind on the route's map: the hearthstone is the way over (a class hall,
     // a continent with nothing left to level on); it goes first, as the one
     // cross-map mode that needs no spawn to be near. The cooldown is respected by
@@ -8058,7 +8117,6 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.PlanActionDone = false;
             TC_LOG_INFO("bots", "Bot '{}' planner: map {} -> map {} for guide '{}' in {} hop(s), {:.0f} s; first hop {} '{}' (kind {})",
                 bot->GetName(), bot->GetMapId(), tgtMap, state.Route->Key, hops.size(), total, hops[0].EdgeId, hops[0].Title, hops[0].Kind);
-            ShadowRoute(bot, state, "cross", dest, Trinity::StringFormat("planner edge {} ref {} '{}' kind {}", hops[0].EdgeId, hops[0].RefId, hops[0].Title, hops[0].Kind));
             return true;
         }
     }
@@ -8075,7 +8133,6 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         TC_LOG_DEBUG("bots", "Bot '{}' route travel estimate for guide '{}': {} -> {}",
             bot->GetName(), state.Route->Key, estimate.Describe(),
             TravelModeName(mode));
-        ShadowRoute(bot, state, "cross", dest, TravelModeName(mode));
     }
 
     if (mode == BotTravelMode::Taxi)
@@ -8145,34 +8202,289 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
         + (haveDest ? estimate.Describe() : std::string("the route's first coordinate does not resolve")) + ")");
 }
 
-void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site, WorldLocation const& dest, std::string const& oldPick)
+// --- Item 751: the routed trip (Bot.Travel.Router = 1) --------------------------
+// BotRouter plans the whole trip; the bot runs it hop by hop: a walk/fly hop moves it to the hop's Dst, an edge hop
+// runs the 748 executor. A failed edge is banned (deterministic) or backed off (bot state) and the trip replans once
+// from where the bot stands; a second failure or a replan that finds nothing stops the bot (`bot_stopped` 'route').
+
+namespace
 {
-    if (!sBotRouter->Enabled() || !state.Route)
-        return;
-    BotGuideStep const* gstep = state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
-    BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
-    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), gstep ? gstep->LocUiMap : 0u };
-    BotRouterConfig cfg;
-    cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
-    if (gstep)
-        cfg.ApplyTravelCfg(gstep->TravelCfg, gstep->NoTravel);
-    auto const t0 = std::chrono::steady_clock::now();
-    BotRouterResult const r = sBotRouter->Plan(bot, from, to, cfg);
-    uint32 const startUi = sBotRouter->UiMapOf(from), destUi = sBotRouter->UiMapOf(to);
-    auto const us = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count();
-    uint32 unresolved = 0;
-    for (BotRouterHop const& h : r.Hops)
+    /// Within this (2D) of a walk hop's Dst the hop is done; the step controller walks the last yards itself.
+    constexpr float ROUTED_WALK_ARRIVE_YD = 5.0f;
+    /// A plan of one walk hop shorter than this needs no trip: it is the step's own walk.
+    constexpr float ROUTED_TRIP_MIN_YD = 30.0f;
+}
+
+BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
+{
+    BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
+    return sBotRouter->Reach(bot, dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(),
+        gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, gstep && gstep->NoTravel);
+}
+
+bool BotQuestMgr::RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const
+{
+    if (!bot || !route)
+        return false;
+    // The route's first located step on that map (UpdateRouteTravel's target), from the cursor on.
+    for (uint32 i = fromStep; i < route->Steps.size(); ++i)
     {
-        if (h.Kind == "walk" || h.Kind == "fly")
-            continue;
-        BotTravelMgr::PlanHop tmp;
-        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp) || !BotTravelMgr::RouterHopExecutable(BotTravelMgr::ShapeOf(tmp)))
-            ++unresolved;
+        BotGuideStep const& s = route->Steps[i];
+        if (s.HasCoordinate() && s.HasMapId && s.MapId == map)
+            return sBotRouter->Reach(bot, map, s.WorldX, s.WorldY, 0.0f, s.LocUiMap, &s.TravelCfg, s.NoTravel).Found;
     }
-    TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} step_id={} start_ui={}/{} dest_ui={}/{} direct={} route {}",
-        bot->GetName(), site, state.Step, state.Route->Key, oldPick, r.Found, r.TotalS, us, unresolved,
-        gstep ? gstep->StepId : 0u, startUi, sBotRouter->ContinentOfUiMap(startUi), destUi, sBotRouter->ContinentOfUiMap(destUi),
-        cfg.ForceDirect ? 1 : 0, BotRouter::RouteJson(bot->GetName(), r));
+    return false;
+}
+
+void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, WorldLocation const& dest, uint32 destUiMap,
+    std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute)
+{
+    uint32 const now = getMSTime();
+    ClearTravelPlan(state);
+    state.TravelPlan = uint8(BotTravelMode::Routed);
+    state.TravelPlanStartedMs = now;
+    state.TravelPlanForRoute = forRoute;
+    state.HasMoveTarget = false;
+    state.ApproachTarget.Clear();
+    state.ApproachDistance = 0.0f;
+    state.RoutedHops = r.Hops;
+    state.RoutedHopIndex = 0;
+    ++state.RoutedTrip;
+    state.RoutedTripStartMs = now;
+    state.RoutedReplans = 0;
+    state.RoutedFailedEdges.clear();
+    state.RoutedFromMap = bot->GetMapId();
+    state.RoutedDest = dest;
+    state.RoutedDestUiMap = destUiMap;
+    state.RoutedTravelCfg = travelCfg;
+    state.RoutedNoTravel = noTravel;
+    state.RoutedEdgeResolved = false;
+    TC_LOG_INFO("bots", "Bot '{}' trip {} start site={} map {} -> map {} hops={} total_s={:.0f} route {}",
+        bot->GetName(), state.RoutedTrip, site, bot->GetMapId(), dest.GetMapId(), uint32(r.Hops.size()), r.TotalS,
+        BotRouter::RouteJson(bot->GetName(), r));
+}
+
+void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail)
+{
+    if (!bot || state.Halted)
+        return;
+
+    ClearTravelPlan(state);
+    StopCombat(bot, state);
+    state.Halted = true;
+    state.RouteTravelActive = false;
+    state.GrindStep = UINT32_MAX;
+
+    bool const onStep = state.Route && state.Step < state.Route->Steps.size();
+    uint32 const stepIndex = onStep ? state.Step : 0;
+    uint32 const questId = onStep ? state.Route->Steps[stepIndex].QuestId : 0;
+    if (state.Route)
+        SaveRouteCursor(bot, state);
+
+    std::string g = state.Route ? state.Route->Key : std::string(), r = reason, d = detail, b = GitRevision::GetHash();
+    CharacterDatabase.EscapeString(g);
+    CharacterDatabase.EscapeString(r);
+    CharacterDatabase.EscapeString(d);
+    CharacterDatabase.EscapeString(b);
+    CharacterDatabase.DirectExecute(Trinity::StringFormat(
+        "REPLACE INTO bot_stopped (guid, kind, guide_key, step, quest_id, reason, detail, attempts, build, stopped_at) "
+        "VALUES ({}, 'route', '{}', {}, {}, '{}', '{}', 1, '{}', NOW())",
+        bot->GetGUID().GetCounter(), g, stepIndex, questId, r, d, b).c_str());
+    {
+        std::lock_guard<std::mutex> lock(_stopMutex);
+        _stopped.insert(bot->GetGUID());
+    }
+    TC_LOG_INFO("bots", "Bot '{}' route stop: {} ({})", bot->GetName(), reason, detail);
+
+    std::lock_guard<std::mutex> lock(_stopMutex);
+    _pendingLogouts.push_back(bot->GetGUID());
+}
+
+bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
+{
+    uint32 const now = getMSTime();
+    uint32 const trip = state.RoutedTrip;
+    auto where = [&]() { return Trinity::StringFormat("map {} ({:.0f}, {:.0f}, {:.0f})", bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()); };
+    auto target = [&]() { return Trinity::StringFormat("map {} ({:.0f}, {:.0f})", state.RoutedDest.GetMapId(), state.RoutedDest.GetPositionX(), state.RoutedDest.GetPositionY()); };
+
+    auto abandon = [&](char const* reason, std::string const& detail) -> bool
+    {
+        TC_LOG_INFO("bots", "Bot '{}' trip {} abandoned: {}", bot->GetName(), trip, reason);
+        StopForRoute(bot, state, reason, detail);
+        return true;                        // halted: nothing else runs this tick
+    };
+
+    // Next hop; the last one done is the arrival and the step controller takes over at the step target.
+    auto nextHop = [&]() -> bool
+    {
+        ++state.RoutedHopIndex;
+        state.RoutedEdgeResolved = false;
+        state.PlanActionDone = false;
+        state.PlanActionMs = 0;
+        state.HasMoveTarget = false;
+        state.TravelPlanStartedMs = now;    // a finished hop is progress: the hold bounds one hop, not the trip
+        state.RouteTravelFailures = 0;
+        RefreshStepBudget(state, now);
+        if (state.RoutedHopIndex < state.RoutedHops.size())
+            return true;
+        TC_LOG_INFO("bots", "Bot '{}' trip {} arrived map {} in {} s", bot->GetName(), trip, bot->GetMapId(), (now - state.RoutedTripStartMs) / IN_MILLISECONDS);
+        ClearTravelPlan(state);
+        state.HasMoveTarget = false;
+        return false;
+    };
+
+    auto replan = [&](std::string const& why) -> bool
+    {
+        ++state.RoutedReplans;
+        BotRouterResult const r = sBotRouter->Reach(bot, state.RoutedDest.GetMapId(), state.RoutedDest.GetPositionX(), state.RoutedDest.GetPositionY(),
+            state.RoutedDest.GetPositionZ(), state.RoutedDestUiMap, &state.RoutedTravelCfg, state.RoutedNoTravel);
+        TC_LOG_INFO("bots", "Bot '{}' trip {} replan from map {} ({:.0f}, {:.0f}) to {} after {}: found={} hops={} total_s={:.0f} route {}",
+            bot->GetName(), trip, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), target(), why, r.Found, uint32(r.Hops.size()), r.TotalS,
+            BotRouter::RouteJson(bot->GetName(), r));
+        if (!r.Found || r.Hops.empty())
+            return abandon("replan_failed", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
+        state.RoutedHops = r.Hops;
+        state.RoutedHopIndex = 0;
+        state.RoutedEdgeResolved = false;
+        state.PlanActionDone = false;
+        state.PlanActionMs = 0;
+        state.HasMoveTarget = false;
+        state.TravelPlanStartedMs = now;
+        RefreshStepBudget(state, now);
+        return true;
+    };
+
+    // An edge hop failed: ban or back off (748), then replan once; a second failure in this trip abandons it.
+    auto hopFailed = [&](BotTravelMgr::PlanHop const& hop, BotTravelMgr::HopFailReason reason, std::string const& summary) -> bool
+    {
+        uint32 const k = uint32(state.RoutedHops.size());
+        bool const ban = BotTravelMgr::IsDeterministic(reason);
+        TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} edge {} failed: {} [{}: {}]", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
+            hop.EdgeId, summary, BotTravelMgr::HopFailReasonName(reason), ban ? "ban" : "backoff");
+        sBotTravelMgr->ReportPlanHopFailure(bot, hop, reason, summary);
+        state.RoutedFailedEdges.push_back(hop.EdgeId);
+        std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind)) + ") "
+            + BotTravelMgr::HopFailReasonName(reason) + ": " + summary;
+        if (state.RoutedFailedEdges.size() >= 2)
+            return abandon("hop_failed", "from " + where() + " to " + target() + ": second failure in the trip, " + why);
+        return replan(why);
+    };
+
+    if (state.RoutedHopIndex >= state.RoutedHops.size())
+    {
+        ClearTravelPlan(state);
+        return false;
+    }
+
+    // A flight or a teleport still settling (an edge hop's landing) is not the next hop's business: wait it out.
+    if (!state.PlanActionDone && (bot->IsInFlight() || bot->IsBeingTeleported() || !bot->m_taxi.empty()))
+    {
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    BotRouterHop const& h = state.RoutedHops[state.RoutedHopIndex];
+    uint32 const k = uint32(state.RoutedHops.size());
+
+    if (h.Kind == "walk" || h.Kind == "fly")
+    {
+        if (h.Dst.Map != bot->GetMapId())
+            return replan("hop " + std::to_string(state.RoutedHopIndex + 1) + "/" + std::to_string(k) + " walks on map " + std::to_string(h.Dst.Map)
+                + ", the bot is on map " + std::to_string(bot->GetMapId()));
+
+        float x = h.Dst.X, y = h.Dst.Y, z = h.Dst.Z;
+        if (z == 0.0f)
+        {
+            // A guide step's world point carries no z: the terrain's.
+            float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
+            z = ground > INVALID_HEIGHT ? ground : bot->GetPositionZ();
+        }
+        float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
+        if (d2 <= ROUTED_WALK_ARRIVE_YD)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' done", bot->GetName(), trip, state.RoutedHopIndex + 1, k, h.Kind, h.EdgeId, h.Title);
+            if (!nextHop())
+                return false;
+            return true;
+        }
+        RefreshStepBudget(state, now);
+        MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly");
+        return true;
+    }
+
+    // Edge hop: the 748 executor on the planner's view of the edge.
+    if (!state.RoutedEdgeResolved)
+    {
+        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, state.RoutedEdgeHop))
+        {
+            BotTravelMgr::PlanHop missing;
+            missing.EdgeId = h.EdgeId;
+            missing.Title = h.Title;
+            missing.ContentKey = h.ContentKey;
+            return hopFailed(missing, BotTravelMgr::HopFailReason::BotState, "edge " + std::to_string(h.EdgeId) + " is not in the travel edge list");
+        }
+        state.RoutedEdgeResolved = true;
+        state.PlanFromMap = bot->GetMapId();
+        state.PlanActionDone = false;
+        state.PlanActionMs = 0;
+    }
+    BotTravelMgr::PlanHop const hop = state.RoutedEdgeHop;
+
+    // Done: the map changed, a flight landed (the landing node need not be the edge's dst coordinate; the core clears
+    // the path a tick before the flight state, so both must be gone), or the action ran and the bot stands at Dst.
+    bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
+    if (taxiLanded && state.PlanActionMs)
+        sBotTravelMgr->RecordTravelHop(BotTravelKind::Taxi, hop.TaxiSrcNode, hop.TaxiDstNode, 0, 0, (now - state.PlanActionMs) / IN_MILLISECONDS);
+    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded
+        || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
+            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' done", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
+            uint32(hop.Kind), hop.EdgeId, hop.Title);
+        if (!nextHop())
+            return false;
+        return true;
+    }
+
+    if (state.PlanActionDone)
+    {
+        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight() || now - state.PlanActionMs < 8000)
+        {
+            RefreshStepBudget(state, now);
+            return true;
+        }
+        return hopFailed(hop, BotTravelMgr::HopFailReason::DidNotMove, "the action ran and did not move the bot (still on " + where() + ")");
+    }
+
+    WorldLocation walkTo;
+    std::string summary;
+    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
+    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, hop, walkTo, summary, reason);
+    if (outcome == BotTravelMgr::HopOutcome::Failed)
+    {
+        // Combat is the rotation's business, not the hop's: no failure is counted and the hop is tried again.
+        if (reason == BotTravelMgr::HopFailReason::Combat)
+        {
+            RefreshStepBudget(state, now);
+            return true;
+        }
+        return hopFailed(hop, reason, summary);
+    }
+
+    if (outcome == BotTravelMgr::HopOutcome::Walk)
+    {
+        RefreshStepBudget(state, now);
+        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), BOT_ARRIVE_RANGE, /*allowFly*/ false);
+        return true;
+    }
+
+    state.PlanActionDone = true;
+    state.PlanActionMs = now;
+    state.HasMoveTarget = false;
+    RefreshStepBudget(state, now);
+    TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' executed: {}", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
+        uint32(hop.Kind), hop.EdgeId, hop.Title, summary);
+    return true;
 }
 
 void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step)
@@ -8201,6 +8513,28 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
 
+    // Item 751: with Bot.Travel.Router = 1 the router owns every leg - one plan per step, started as a routed trip
+    // (an all-walk plan too); the estimate and the PickTravelMode switch below do not run.
+    if (sBotRouter->Enabled())
+    {
+        if (!travelEnabled || state.TravelStartedStep == state.Step || state.TravelPlan)
+            return;
+        state.TravelStartedStep = state.Step;
+        WorldLocation const dest(bot->GetMapId(), x, y, z);
+        BotRouterResult const r = PlanRoute(bot, state, dest);
+        if (!r.Found || r.Hops.empty())
+        {
+            StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}, {:.0f}) to ({:.0f}, {:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
+                bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Route ? state.Route->Key : std::string(), state.Step));
+            return;
+        }
+        // One short walk hop is the step's own walk: no trip.
+        if (r.Hops.size() == 1 && r.Hops[0].Kind == "walk" && bot->GetExactDist2d(x, y) < ROUTED_TRIP_MIN_YD)
+            return;
+        StartRoutedTrip(bot, state, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
+        return;
+    }
+
     // The mount has to be learned before it can be cast, and a bot has neither a
     // trainer nor a mount journal: this is the framework giving it what a level-10
     // character's client would have (idempotent).
@@ -8228,7 +8562,6 @@ void BotQuestMgr::LogTravelEstimate(Player* bot, State& state, BotGuideStep cons
     {
         state.TravelEstimateKey = key;
         TC_LOG_DEBUG("bots", "Bot '{}' step {} {}", bot->GetName(), state.Step, estimate.Describe());
-        ShadowRoute(bot, state, "same", dest, TravelModeName(sBotTravelMgr->PickTravelMode(estimate)));
     }
 
     if (!travelEnabled || state.TravelStartedStep == state.Step || state.TravelPlan)

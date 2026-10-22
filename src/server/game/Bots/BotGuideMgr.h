@@ -676,6 +676,9 @@ private:
     /// loc_source names a place). Reachability at selection is judged by this, not by the majority
     /// map (a Dark Iron / Mechagnome starter guide starts on 2081 / 2268 and finishes in Stormwind).
     std::map<std::string, uint32> _guideStartMaps;
+    /// Item 751: the first located step's world point per guide (the router's target for "can the bot reach it").
+    struct GuideStartPoint { uint32 Map = 0; float X = 0.0f, Y = 0.0f; uint32 UiMap = 0; };
+    std::map<std::string, GuideStartPoint> _guideStartPoints;
     std::mutex _refusedMapsMutex;
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
