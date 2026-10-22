@@ -213,6 +213,41 @@ namespace
         return player && player->GetSession() && !player->GetSession()->IsBotSession();
     }
 
+    // Roadmap item 795: the engage stand-off of a ranged posture. A spell whose
+    // reach is melee's is not a ranged spell, one beyond 45 yd is a utility
+    // outlier (a pull or a mark), and the bot stands this far inside the
+    // longest one that remains so a step of the mob does not take it out of range.
+    constexpr float BOT_ENGAGE_MIN_SPELL_RANGE = 5.0f;
+    constexpr float BOT_ENGAGE_MAX_SPELL_RANGE = 45.0f;
+    constexpr float BOT_ENGAGE_RANGE_MARGIN = 2.5f;
+
+    /// Whether \a bot holds no real specialization yet: the `Initial` pseudo-spec
+    /// every class holds below level 10 (or none at all).
+    bool HoldsInitialSpecialization(Player const* bot)
+    {
+        ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
+        return !spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX;
+    }
+
+    /// Roadmap item 795: the posture of a class before it has a specialization.
+    /// Every specialization of a Mage, Warlock, Priest and Evoker casts, and two of
+    /// a Hunter's three shoot (`SpecFightsInMelee` below); every other class has a
+    /// melee specialization and keeps the pre-795 close-in.
+    bool InitialClassFightsAtRange(uint8 charClass)
+    {
+        switch (charClass)
+        {
+            case CLASS_MAGE:
+            case CLASS_WARLOCK:
+            case CLASS_PRIEST:
+            case CLASS_EVOKER:
+            case CLASS_HUNTER:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /// Whether a specialization fights in melee (roadmap item 152). The client
     /// data cannot answer it: `ChrSpecialization` carries the *role*
     /// (tank/healer/damage) and no attack type at all (`DB2Structure.h:922-945`),
@@ -600,7 +635,12 @@ void BotAI::UpdateSpacing(uint32 now)
     // `UpdateCombatPosture` (that one only runs for the assist).
     if (Unit* const victim = me->GetVictim())
     {
-        if (ResolveCombatPosture() != CombatPosture::Melee
+        // Roadmap item 795: a caster below level 10 (the `Initial` pseudo-spec, which
+        // `ResolveCombatPosture` now classifies by class) stands and casts when the mob
+        // reaches it - the user's decision for the new engage - so the retreat stays
+        // the real-specialization behaviour it was built and verified as.
+        if (ResolveCombatPosture(me) != CombatPosture::Melee
+            && !HoldsInitialSpecialization(me)
             && me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE
             && victim->GetVictim() == me
             && me->GetDistance(victim) < BOT_SPACING_MELEE_ON_CASTER_YARDS)
@@ -1781,33 +1821,119 @@ void BotAI::UpdateQuestingAssist(bool enabled)
     }
 }
 
-BotAI::CombatPosture BotAI::ResolveCombatPosture()
+BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
 {
     // The tank, by the framework's own definition of one - the finder's role for
     // this run, else the specialization's (`BotLfgMgr::IsPartyTank`, which
     // `ResolveThreatReference` and the healer's target picker already read). It is
     // the role that *has* to be in melee range for its own abilities to do
     // anything.
-    if (sBotLfgMgr->IsPartyTank(me))
+    if (sBotLfgMgr->IsPartyTank(bot))
         return CombatPosture::Melee;
 
     // The party's healer: it heals from range and has nothing to do in the front
     // arc of the thing being tanked (`BotRotationMgr::IsPartyHealer` - the same
     // role-first, specialization-second lookup).
-    if (sBotRotationMgr->IsPartyHealer(me))
+    if (sBotRotationMgr->IsPartyHealer(bot))
         return CombatPosture::Healer;
 
-    ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(me->GetPrimarySpecialization()));
+    ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
 
-    // A damage dealer whose specialization fights in melee closes in like the
-    // tank. A bot with no real specialization - the `Initial` pseudo-spec at
+    // A bot with no real specialization - the `Initial` pseudo-spec at
     // `INITIAL_SPECIALIZATION_INDEX` is what every class holds below level 10 -
-    // keeps the pre-152 behaviour (close in): no data separates a level-8 warrior
-    // from a level-8 mage, and a dungeon party always holds a real one.
+    // is classified by its class (roadmap item 795): every specialization of a
+    // Mage, Warlock, Priest and Evoker casts, and two of a Hunter's three shoot,
+    // so they open from range; every other class has at least one melee
+    // specialization and keeps closing in.
     if (!spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX)
-        return CombatPosture::Melee;
+        return InitialClassFightsAtRange(bot->GetClass()) ? CombatPosture::Ranged : CombatPosture::Melee;
 
+    // A damage dealer whose specialization fights in melee closes in like the tank.
     return SpecFightsInMelee(spec->ClassID, spec->OrderIndex) ? CombatPosture::Melee : CombatPosture::Ranged;
+}
+
+float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRange)
+{
+    CombatPosture const posture = ResolveCombatPosture(bot);
+    if (posture == CombatPosture::Melee)
+    {
+        if (spellId)
+            *spellId = 0;
+        if (spellRange)
+            *spellRange = 0.0f;
+        return 0.0f;
+    }
+
+    // Cached on what the answer depends on: the level (spells learned) and the
+    // specialization (the ladder). The posture is in the key too, so a role
+    // change (a finder run's healer) is a fresh answer.
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    uint64 const key = (uint64(bot->GetLevel()) << 40) | (uint64(uint32(bot->GetPrimarySpecialization())) << 8) | uint64(uint8(posture)) | (uint64(1) << 63);
+    if (!ai || ai->_engageStandOffKey != key)
+    {
+        uint32 bestSpell = 0;
+        float const bestRange = sBotRotationMgr->LongestLadderSpellRange(bot, BOT_ENGAGE_MIN_SPELL_RANGE, BOT_ENGAGE_MAX_SPELL_RANGE, bestSpell);
+
+        float standOff = bestSpell
+            ? std::max(bestRange - BOT_ENGAGE_RANGE_MARGIN, BOT_ENGAGE_MIN_SPELL_RANGE)
+            : sConfigMgr->GetFloatDefault("Bot.Combat.RangedDistance", BOT_COMBAT_RANGED_DISTANCE);
+
+        // The healer still stands no further out than it heals from.
+        if (posture == CombatPosture::Healer)
+            standOff = std::min(standOff, sConfigMgr->GetFloatDefault("Bot.Heal.Range", 30.0f));
+
+        if (!ai)
+        {
+            if (spellId)
+                *spellId = bestSpell;
+            if (spellRange)
+                *spellRange = bestSpell ? bestRange : 0.0f;
+            return standOff;
+        }
+
+        ai->_engageStandOffKey = key;
+        ai->_engageStandOff = standOff;
+        ai->_engageStandOffSpell = bestSpell;
+        ai->_engageStandOffSpellRange = bestSpell ? bestRange : 0.0f;
+    }
+
+    if (spellId)
+        *spellId = ai->_engageStandOffSpell;
+    if (spellRange)
+        *spellRange = ai->_engageStandOffSpellRange;
+    return ai->_engageStandOff;
+}
+
+void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
+{
+    // Melee keeps the bare chase exactly: its default range is the game's own
+    // melee range. A ranged posture approaches until it is inside its stand-off
+    // and no further: the minimum of 0 means a mob that walks onto the caster
+    // does not walk it back out (the user's decision: stand and cast, no kite).
+    if (standOff <= 0.0f)
+        bot->GetMotionMaster()->MoveChase(target);
+    else
+        bot->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, standOff));
+}
+
+void BotAI::EngageTarget(Player* bot, Unit* target)
+{
+    // A mounted player cannot start an attack at all (`Unit::Attack` returns false
+    // while `IsMounted()`); the client dismounts when the player attacks.
+    if (bot->IsMounted())
+        bot->Dismount();
+
+    uint32 spellId = 0;
+    float spellRange = 0.0f;
+    float const standOff = ResolveEngageStandOff(bot, &spellId, &spellRange);
+
+    if (bot->GetVictim() != target)
+        TC_LOG_INFO("bots", "Bot '{}' engages '{}' (entry {}) {} stand-off {:.1f} yd (spell {} max {:.1f} yd) at {:.1f} yd",
+            bot->GetName(), target->GetName(), target->GetEntry(), standOff > 0.0f ? "from range" : "melee",
+            standOff > 0.0f ? standOff : bot->GetMeleeRange(target), spellId, spellRange, bot->GetDistance(target));
+
+    bot->Attack(target, true);
+    ChaseForEngage(bot, target, standOff);
 }
 
 void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
@@ -1815,7 +1941,7 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     MotionMaster* const motion = me->GetMotionMaster();
     bool const chasing = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
 
-    CombatPosture const posture = ResolveCombatPosture();
+    CombatPosture const posture = ResolveCombatPosture(me);
 
     // The band the posture holds. Melee is the game's own melee range and nothing
     // else: a fixed yardage is wrong for a big model (the live run left the bots

@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
+#include "BotAI.h"
 #include "BotFightMgr.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
@@ -10441,8 +10442,13 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     }
 
     // Long approach: walk it as a point move, the way every guide step travels.
-    // The chase generator is only reliable over a short distance.
-    if (distance > BOT_APPROACH_RANGE)
+    // The chase generator is only reliable over a short distance. Roadmap item
+    // 795: a ranged posture engages as soon as it is inside its stand-off (and
+    // the mob is in sight), not at the melee walker's 30 yd.
+    float const engageStandOff = BotAI::ResolveEngageStandOff(bot);
+    float const approachRange = (engageStandOff > BOT_APPROACH_RANGE && bot->IsWithinLOSInMap(target))
+        ? engageStandOff : BOT_APPROACH_RANGE;
+    if (distance > approachRange)
     {
         uint32 const now = getMSTime();
 
@@ -10504,11 +10510,9 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         // attempts on one `Chasm Slime`, zero loot, `objective total 0`, rotation
         // `idle: out of combat`. The client dismounts when the player attacks, for
         // the same reason patch 0059 dismounts before a cast.
-        if (bot->IsMounted())
-            bot->Dismount();
-
-        bot->Attack(target, true);
-        bot->GetMotionMaster()->MoveChase(target);
+        // (`BotAI::EngageTarget` dismounts.) Roadmap item 795: a ranged posture
+        // opens from its spells' range instead of walking into melee first.
+        BotAI::EngageTarget(bot, target);
     }
 
     if (!isKillObjective)
@@ -10538,11 +10542,19 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
     // only turns the bot while it is moving, so keep facing the target.
     bot->SetInFront(target);
 
-    if (bot->GetDistance(target) > BOT_KILL_RANGE
-        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != CHASE_MOTION_TYPE)
-    {
-        bot->GetMotionMaster()->MoveChase(target);
-    }
+    // Roadmap item 795: a ranged posture's reach is its stand-off, not melee's.
+    float const standOff = BotAI::ResolveEngageStandOff(bot);
+    bool const chasing = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == CHASE_MOTION_TYPE;
+    if (bot->GetDistance(target) > (standOff > 0.0f ? standOff : BOT_KILL_RANGE) && !chasing)
+        BotAI::ChaseForEngage(bot, target, standOff);
+    // The chase generator does test line of sight (`PositionOkay`), but only when
+    // the target moves or while its own spline runs: a caster whose path ended in
+    // range behind a wall of an idle mob stays parked there and never casts. A
+    // fresh chase out of sight walks toward the mob until it is in sight (the
+    // generator's own "too far/too close" branch with LOS in its arrival test).
+    else if (standOff > 0.0f && chasing && !bot->HasUnitState(UNIT_STATE_CHASE_MOVE)
+        && !bot->IsWithinLOSInMap(target))
+        BotAI::ChaseForEngage(bot, target, standOff);
 }
 
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
