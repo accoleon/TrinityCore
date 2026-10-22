@@ -316,7 +316,7 @@ bool BotRouter::LoadTables(std::string& error)
         shape.HasTaxiNodes = Num0(f[25]) > 0 && Num0(f[26]) > 0;     // a negative id = a node the compiler could not resolve
         shape.HasGossip = !f[27].IsNull();
         shape.WalkPortal = walkPortal;                                  // item 748: the walk-on areatrigger executor
-        if (!walkKind && !BotTravelMgr::HopExecutable(shape))
+        if (!walkKind && !BotTravelMgr::RouterHopExecutable(shape))
         {
             ++_skippedEdges;                                            // no executor: a plan through it could not be run
             continue;

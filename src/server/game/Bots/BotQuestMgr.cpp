@@ -7414,7 +7414,7 @@ bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
     {
         DiagStep(bot, state, "the travel plan has been running for too long; dropping it");
         if (mode == BotTravelMode::Planned)
-            sBotTravelMgr->BackOffPlanHop(bot, state.PlanEdgeId);      // stuck: bot state (item 748), never a ban
+            sBotTravelMgr->MarkPlanHopBad(bot, state.PlanEdgeId);
         ClearTravelPlan(state);
         return false;
     }
@@ -7620,32 +7620,25 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
     BotTravelMgr::PlanHop hop;
     if (!sBotTravelMgr->GetPlanHop(state.PlanEdgeId, state.PlanReverse, hop))
     {
-        sBotTravelMgr->BackOffPlanHop(bot, state.PlanEdgeId);
+        sBotTravelMgr->MarkPlanHopBad(bot, state.PlanEdgeId);
         ClearTravelPlan(state);
         return false;
     }
 
     uint32 const now = getMSTime();
-    // Item 748: a flight is done when it lands (UpdateTaxiPlan's rule: the taxi path is empty again); the landing
-    // node need not be the edge's dst coordinate.
-    // The core clears the path a tick before the flight state, so both must be gone.
-    bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
-    if (taxiLanded && state.PlanActionMs)
-        sBotTravelMgr->RecordTravelHop(BotTravelKind::Taxi, hop.TaxiSrcNode, hop.TaxiDstNode, 0, 0, (now - state.PlanActionMs) / IN_MILLISECONDS);
-    if (bot->GetMapId() != state.PlanFromMap || taxiLanded
+    if (bot->GetMapId() != state.PlanFromMap
         || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
             && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
     {
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' done: now on map {} at ({:.0f}, {:.0f}, {:.0f})",
             bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         state.RouteTravelFailures = 0;      // a finished hop is progress (the caller counts a false return)
-        sBotTravelMgr->ForgetPlanCache(bot);
         return FinishTravelPlan(bot, state);
     }
 
     if (state.PlanActionDone)
     {
-        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || now - state.PlanActionMs < 8000)
+        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || now - state.PlanActionMs < 8000)
         {
             RefreshStepBudget(state, now);
             return true;
@@ -7653,34 +7646,23 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
 
         TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' did not move the bot (map {}); dropping the plan",
             bot->GetName(), hop.EdgeId, hop.Title, bot->GetMapId());
-        sBotTravelMgr->BackOffPlanHop(bot, hop.EdgeId);                // bot state (item 748): the action ran
+        sBotTravelMgr->MarkPlanHopBad(bot, hop.EdgeId);
         ClearTravelPlan(state);
         return false;
     }
 
-    // A flight or a teleport still settling (the previous hop's landing) is not this hop's failure: wait it out.
-    if (bot->IsInFlight() || bot->IsBeingTeleported())
-    {
-        RefreshStepBudget(state, now);
-        return true;
-    }
-
+    bool needsWalk = false;
     WorldLocation walkTo;
     std::string summary;
-    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
-    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, hop, walkTo, summary, reason);
-    if (outcome == BotTravelMgr::HopOutcome::Failed)
+    if (!sBotTravelMgr->ExecutePlanHop(bot, hop, needsWalk, walkTo, summary))
     {
-        // Item 748: a deterministic reason bans the edge for every bot (by content key); bot state backs this bot off.
-        bool const ban = BotTravelMgr::IsDeterministic(reason);
-        TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' failed: {} [{}: {}]", bot->GetName(), hop.EdgeId, hop.Title, summary,
-            BotTravelMgr::HopFailReasonName(reason), ban ? "ban" : "bot state, backoff");
-        sBotTravelMgr->ReportPlanHopFailure(bot, hop, reason, summary);
+        TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' failed: {}", bot->GetName(), hop.EdgeId, hop.Title, summary);
+        sBotTravelMgr->MarkPlanHopBad(bot, hop.EdgeId);
         ClearTravelPlan(state);
         return false;
     }
 
-    if (outcome == BotTravelMgr::HopOutcome::Walk)
+    if (needsWalk)
     {
         RefreshStepBudget(state, now);
         MoveTo(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ());
@@ -8184,7 +8166,7 @@ void BotQuestMgr::ShadowRoute(Player* bot, State const& state, char const* site,
         if (h.Kind == "walk" || h.Kind == "fly")
             continue;
         BotTravelMgr::PlanHop tmp;
-        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp) || !BotTravelMgr::HopExecutable(BotTravelMgr::ShapeOf(tmp)))
+        if (!sBotTravelMgr->GetPlanHop(h.EdgeId, h.Reverse, tmp) || !BotTravelMgr::RouterHopExecutable(BotTravelMgr::ShapeOf(tmp)))
             ++unresolved;
     }
     TC_LOG_INFO("bots", "Bot '{}' router shadow {} step {} guide '{}' old={} found={} total_s={:.0f} plan_us={} unresolved={} step_id={} start_ui={}/{} dest_ui={}/{} direct={} route {}",
