@@ -819,8 +819,10 @@ void CollectionMgr::AddItemAppearance(ItemModifiedAppearanceEntry const* itemMod
     {
         if (IsSetCompleted(set->ID))
         {
+            // the tracking quest's reward can add an appearance of the same set and re-enter here
             if (Quest const* quest = sObjectMgr->GetQuestTemplate(set->TrackingQuestID))
-                owner->RewardQuest(quest, LootItemType::Item, 0, owner, false);
+                if (!owner->GetQuestRewardStatus(quest->GetQuestId()))
+                    owner->RewardQuest(quest, LootItemType::Item, 0, owner, false);
 
             owner->UpdateCriteria(CriteriaType::CollectTransmogSetFromGroup, set->TransmogSetGroupID);
         }
