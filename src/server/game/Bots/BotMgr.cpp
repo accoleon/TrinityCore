@@ -181,6 +181,8 @@ void BotMgr::Initialize()
     // Item 775: the guide-step stops, before the pool's first reconcile reads them (a stopped
     // bot is not logged in). Rows another build wrote are deleted here.
     sBotQuestMgr->LoadStoppedBots();
+    // Item 484: route cursors written as a raw index get their Zygor step from the routes loaded now.
+    sBotQuestMgr->ConvertRouteCursors();
 
     sBotPoolMgr->Initialize();
 
@@ -1505,6 +1507,7 @@ void BotMgr::LoadBotRoute(ObjectGuid guid)
     cursor.StepAttempts = fields[3].GetUInt8();
     cursor.FailStep = fields[5].IsNull() ? UINT32_MAX : fields[5].GetUInt32();
     cursor.StepPlayedS = fields[4].GetUInt32();
+    cursor.StepOrder = fields[6].IsNull() ? BOT_ROUTE_STEP_ORDER_NONE : fields[6].GetUInt32();
     cursor.Valid = true;
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _botRoutes[guid] = std::move(cursor);
@@ -1521,7 +1524,7 @@ BotRouteCursor const* BotMgr::GetBotRouteCursor(ObjectGuid guid) const
 }
 
 void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS)
+    uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS, uint32 stepOrder)
 {
     // Record the goal the cursor was produced under, so a later goal change
     // (which reselects the route from scratch) invalidates it.
@@ -1537,6 +1540,7 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
     cursor.StepPlayedS = stepPlayedS;
     cursor.GuideKey = guideKey;
     cursor.Step = step;
+    cursor.StepOrder = stepOrder;
     cursor.Goal = goal;
     cursor.StepAttempts = stepAttempts;
     cursor.FailStep = failStep;
@@ -1559,6 +1563,10 @@ void BotMgr::SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 s
         stmt->setNull(6);
     else
         stmt->setUInt32(6, failStep);
+    if (stepOrder == BOT_ROUTE_STEP_ORDER_NONE)
+        stmt->setNull(7);
+    else
+        stmt->setUInt32(7, stepOrder);
     CharacterDatabase.Execute(stmt);
 }
 

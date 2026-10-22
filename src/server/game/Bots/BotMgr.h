@@ -78,10 +78,17 @@ struct BotInfo
 /// was following and the step it was executing, together with the goal the
 /// cursor was recorded under. A cursor is only resumed while that goal is still
 /// the bot's goal, so changing the goal reselects the route from scratch.
+/// Item 484: `character_bot_route.step_order` - the cursor's Zygor step (`bot_guide_step.step_order`).
+/// NONE (NULL in the row) = a cursor written before the column: `Step` (a raw route index) is the fallback.
+/// END = the route was finished (the index was `Steps.size()`).
+constexpr uint32 BOT_ROUTE_STEP_ORDER_NONE = UINT32_MAX;
+constexpr uint32 BOT_ROUTE_STEP_ORDER_END = UINT32_MAX - 1;
+
 struct BotRouteCursor
 {
     std::string GuideKey;
-    uint32 Step = 0;
+    uint32 Step = 0;                                    // raw index into the route (fallback only)
+    uint32 StepOrder = BOT_ROUTE_STEP_ORDER_NONE;       // item 484: the Zygor step the cursor is on
     BotGoal Goal = BotGoal::None;
     /// Item 775: the failed attempts of (GuideKey, Step) - 1 once the bot relogged to
     /// retry the step. Restored only when the resumed cursor is that same step.
@@ -360,7 +367,8 @@ public:
     /// relog retry) so the retry count survives the relog.
     /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
-        uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS = 0);
+        uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS = 0,
+        uint32 stepOrder = BOT_ROUTE_STEP_ORDER_NONE);
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.

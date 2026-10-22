@@ -347,7 +347,7 @@ BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, Bo
 }
 
 bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCondition::Role role,
-    bool unknownValue, bool count, std::string* trace, std::string* failing)
+    bool unknownValue, bool count, std::string* trace, std::string* failing, bool pairNotInLogSatisfied)
 {
     // Group by alt (rows of one alt are contiguous in practice, but do not rely on it).
     std::map<uint32, bool> altValue;
@@ -358,7 +358,12 @@ bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCon
         if (c.StepRole != role)
             continue;
         any = true;
-        BotCondValue const v = EvaluateBotGuideCondition(bot, step, c);
+        BotCondValue v = EvaluateBotGuideCondition(bot, step, c);
+        // Item 484: an objective pair whose quest the bot is not working on (not taken, complete, rewarded,
+        // failed) has nothing left to do for this bot - explicitly satisfied, not an unknown.
+        if (pairNotInLogSatisfied && c.KindId == BotGuideCondKind::ObjectiveRemaining && c.HasArg1 && !c.Negate
+            && bot->GetQuestStatus(uint32(c.Arg1)) != QUEST_STATUS_INCOMPLETE)
+            v = BotCondValue::True;
         if (count)
         {
             Counters[size_t(role)][size_t(c.KindId)][size_t(v)].fetch_add(1, std::memory_order_relaxed);
@@ -387,6 +392,16 @@ bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCon
             *failing += Trinity::StringFormat("{}alt {}: {}", failing->empty() ? "" : "; ", alt, why);
     }
     return false;
+}
+
+bool EvaluateBotGuideBoundDone(Player* bot, BotGuideStep const& step, std::string* trace, std::string* failing)
+{
+    if (!bot)
+        return false;
+    if (!step.HasComplete)
+        return !step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE;
+    return EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, trace, failing,
+        /*pairNotInLogSatisfied*/ true);
 }
 
 std::string BotGuideCondCounterSummary()

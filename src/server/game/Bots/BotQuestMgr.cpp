@@ -222,6 +222,8 @@ namespace
     // Item 484: a bound group whose every row found nothing to do holds at a row's point this long
     // before it tries its other rows again.
     constexpr uint32 BOUND_IDLE_RECHECK_MS = 5000;
+    // Item 484: a quest item whose own effect credits the caster is cast again at most this often.
+    constexpr uint32 ITEM_SELF_CREDIT_RETRY_MS = 10000;
 
     // Paid gossip interaction (CreditGossipObjective). The NPC is looked for
     // around the objective step's own guide point, which is what makes the match
@@ -1045,6 +1047,51 @@ namespace
         }
 
         return false;
+    }
+
+    /// Item 484: the objectives (QuestObjective::ID) of \a quest that a quest item's spell credits
+    /// through an effect of its own - KILL_CREDIT/KILL_CREDIT2/SUMMON/SUMMON_OBJECT_WILD/QUEST_COMPLETE
+    /// whose MiscValue is the objective's ObjectID - over the on-use spell and the spell it actually
+    /// casts (a periodic-trigger wrapper's triggered spell). \a selfCast: such an effect targets the
+    /// caster (`TARGET_UNIT_CASTER`), so the spell is cast without a target. Empty when the credit is
+    /// not a spell effect (the extinguisher's spray is credited by the fire trigger's SmartAI).
+    void GetItemCreditedObjectives(uint32 onUseSpell, uint32 castSpell, Quest const* quest,
+        std::vector<uint32>& objectiveIds, bool& selfCast)
+    {
+        objectiveIds.clear();
+        selfCast = false;
+        if (!quest)
+            return;
+
+        for (uint32 spellId : { onUseSpell, castSpell })
+        {
+            SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+            if (!spellInfo)
+                continue;
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            {
+                switch (effect.Effect)
+                {
+                    case SPELL_EFFECT_KILL_CREDIT:
+                    case SPELL_EFFECT_KILL_CREDIT2:
+                    case SPELL_EFFECT_SUMMON:
+                    case SPELL_EFFECT_SUMMON_OBJECT_WILD:
+                    case SPELL_EFFECT_QUEST_COMPLETE:
+                        break;
+                    default:
+                        continue;
+                }
+                for (QuestObjective const& objective : quest->GetObjectives())
+                {
+                    if (uint32(effect.MiscValue) != uint32(objective.ObjectID))
+                        continue;
+                    if (std::find(objectiveIds.begin(), objectiveIds.end(), objective.ID) == objectiveIds.end())
+                        objectiveIds.push_back(objective.ID);
+                    if (effect.TargetA.GetTarget() == TARGET_UNIT_CASTER)
+                        selfCast = true;
+                }
+            }
+        }
     }
 
     /// True when \a entry is the target of an incomplete MONSTER objective of
@@ -4006,10 +4053,14 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.FailStepIndex = UINT32_MAX;
     if (resumed)
         if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
-            if (cursor->GuideKey == route->Key && cursor->StepAttempts == 1 && cursor->FailStep != UINT32_MAX)
+            if (cursor->GuideKey == route->Key && cursor->StepAttempts == 1 && cursor->FailStep != UINT32_MAX
+                // Item 484: the failing step is an index into the route it was written against; with a
+                // Zygor-step cursor it is carried only when it was the cursor's own step (then it is
+                // that step's first row now), never as a stale index into a re-imported route.
+                && (cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE || cursor->FailStep == cursor->Step))
             {
                 state.StepAttempts = cursor->StepAttempts;
-                state.FailStepIndex = cursor->FailStep;
+                state.FailStepIndex = cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? cursor->FailStep : step;
                 TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far; resumed at step {})",
                     bot->GetName(), route->Key, state.FailStepIndex, uint32(state.StepAttempts), step);
             }
@@ -4046,8 +4097,15 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     }
 
     if (resumed)
-        TC_LOG_INFO("bots", "Bot '{}' resumed guide route '{}' at step {}/{}",
-            bot->GetName(), route->Key, step, uint32(route->Steps.size()));
+    {
+        BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
+        BotGuideStep const* at = step < route->Steps.size() ? &route->Steps[step] : nullptr;
+        TC_LOG_INFO("bots", "Bot '{}' resumed guide route '{}' at step {}/{} (Zygor step {}{}: {} quest {}; cursor {})",
+            bot->GetName(), route->Key, step, uint32(route->Steps.size()),
+            at ? at->Order : 0u, at ? "" : " - end", at ? ActionName(at->Action) : "-", at ? at->QuestId : 0u,
+            !cursor || cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? "raw index"
+                : cursor->StepOrder == BOT_ROUTE_STEP_ORDER_END ? "route end" : "step_order");
+    }
     else
         TC_LOG_INFO("bots", "Bot '{}' starting guide route '{}' ({} steps)",
             bot->GetName(), route->Key, uint32(route->Steps.size()));
@@ -5637,7 +5695,8 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
         if (first)
         {
             BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
-            if (cursor && cursor->GuideKey == key && cursor->Step == state.Step && cursor->StepPlayedS && cursor->StepPlayedS <= played)
+            if (cursor && cursor->GuideKey == key && CursorIndexIn(*state.Route, *cursor) == state.Step
+                && cursor->StepPlayedS && cursor->StepPlayedS <= played)
                 state.StepPlayedS = cursor->StepPlayedS;
         }
         state.CursorDirty = true;
@@ -5697,7 +5756,7 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // The cursor carries the step's failed attempts with where it stands (item 775): the
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
-        state.StepAttempts, state.FailStepIndex, state.StepPlayedS);
+        state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step));
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -5775,6 +5834,10 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
 
     route = stored;
 
+    // Item 484: the persisted Zygor step's first row in the route as loaded now (a raw index only
+    // for a cursor written before `step_order` existed).
+    uint32 const cursorStep = CursorIndexIn(*stored, *cursor);
+
     // The stored key must be a route this bot can walk *at all*: the class the
     // guide belongs to and the level band it is for are the guide's own, and a
     // cursor written before the fit gate existed (or written while the bot was
@@ -5813,10 +5876,10 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    if (stored->ContentMinLevel && !stored->NextStepsFitLevel(cursor->Step, level))
+    if (stored->ContentMinLevel && !stored->NextStepsFitLevel(cursorStep, level))
     {
         TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' step {} is content above the bot (its next step's content starts at level {}, bot level {}); leaving it for later and selecting a route that fits",
-            bot->GetName(), stored->Key, cursor->Step, stored->NextStepContentMinLevel(cursor->Step), level);
+            bot->GetName(), stored->Key, cursorStep, stored->NextStepContentMinLevel(cursorStep), level);
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
@@ -5828,18 +5891,18 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // coordinates it can never reach: observed live, two bots with a Dragonflight
     // cursor walking around Tirisfal), and a bot on a map no guide covers keeps
     // the route it has.
-    uint32 const storedStepMap = StepTargetMap(stored, cursor->Step);
+    uint32 const storedStepMap = StepTargetMap(stored, cursorStep);
     if (storedStepMap != BotGuideRoute::MAP_UNKNOWN && storedStepMap != bot->GetMapId())
     {
         if (sBotTravelMgr->CanTravelTo(bot, storedStepMap))
         {
             // Keep the persisted frontier (the pre-filter re-derives it after the
             // trip); a step past the end of a re-imported guide restarts it.
-            if (cursor->Step > stored->Steps.size())
+            if (cursorStep > stored->Steps.size())
                 TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
-                    bot->GetName(), cursor->Step, stored->Key, uint32(stored->Steps.size()));
+                    bot->GetName(), cursorStep, stored->Key, uint32(stored->Steps.size()));
             else
-                step = cursor->Step;
+                step = cursorStep;
 
             return true;
         }
@@ -5859,14 +5922,14 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // runs immediately instead of a full re-walk. Anything past that is stale
     // (an edited/re-imported guide), so fall back to the guide's first step and
     // let the pre-filter re-derive the frontier.
-    if (cursor->Step > stored->Steps.size())
+    if (cursorStep > stored->Steps.size())
     {
         TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
-            bot->GetName(), cursor->Step, stored->Key, uint32(stored->Steps.size()));
+            bot->GetName(), cursorStep, stored->Key, uint32(stored->Steps.size()));
         return true;
     }
 
-    step = cursor->Step;
+    step = cursorStep;
     return true;
 }
 
@@ -6144,24 +6207,86 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         bot->GetMotionMaster()->Remove(CHASE_MOTION_TYPE);
 }
 
-bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
+uint32 BotQuestMgr::CursorIndexIn(BotGuideRoute const& route, BotRouteCursor const& cursor)
 {
-    if (!bot)
-        return false;
+    if (cursor.StepOrder == BOT_ROUTE_STEP_ORDER_NONE)
+        return cursor.Step;                             // written before `step_order`: the raw index
+    if (cursor.StepOrder == BOT_ROUTE_STEP_ORDER_END)
+        return uint32(route.Steps.size());
+    // The route is ordered by (step_order, id), so a Zygor step is one contiguous run of rows: its
+    // first row - or, for a step a recompile dropped, the first row of the step after it.
+    auto const itr = std::lower_bound(route.Steps.begin(), route.Steps.end(), cursor.StepOrder,
+        [](BotGuideStep const& s, uint32 order) { return s.Order < order; });
+    return uint32(itr - route.Steps.begin());
+}
 
-    // The existing finished test of an objective leg: rewarded, complete, or not on the log
-    // (a `|future` row acts before its quest is taken).
-    if (step.QuestId)
+uint32 BotQuestMgr::CursorStepOrder(BotGuideRoute const& route, uint32 index)
+{
+    return index < route.Steps.size() ? route.Steps[index].Order : BOT_ROUTE_STEP_ORDER_END;
+}
+
+void BotQuestMgr::ConvertRouteCursors()
+{
+    QueryResult result = CharacterDatabase.Query(
+        "SELECT r.guid, r.guide_key, r.step, c.race, c.name FROM character_bot_route r "
+        "JOIN characters c ON c.guid = r.guid WHERE r.step_order IS NULL AND r.guide_key <> ''");
+    if (!result)
     {
-        QuestStatus const status = bot->GetQuestStatus(step.QuestId);
-        if (status == QUEST_STATUS_REWARDED || bot->IsQuestRewarded(step.QuestId)
-            || status == QUEST_STATUS_COMPLETE || (status == QUEST_STATUS_NONE && !step.HasFuture))
-            return true;
+        TC_LOG_INFO("bots", "Bot route cursors: none without a step_order (nothing to convert)");
+        return;
     }
 
-    // The step's `|q` completion, AND over its objectives; an unknown atom is not done.
-    return step.HasComplete
-        && EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr);
+    uint32 converted = 0, unknownRoute = 0, pastEnd = 0;
+    do
+    {
+        Field* f = result->Fetch();
+        uint64 const guid = f[0].GetUInt64();
+        std::string const key = f[1].GetString();
+        uint32 const index = f[2].GetUInt32();
+        uint8 const race = f[3].GetUInt8();
+        std::string const name = f[4].GetString();
+
+        // The runtime's own route for this character: BotGuideMgr::FactionOf is GetTeam(), and a
+        // player's team is its race's (Player::TeamForRace).
+        uint8 const faction = Player::TeamForRace(race) == ALLIANCE ? 1 : 2;
+        BotGuideRoute const* route = sBotGuideMgr->GetRouteByKey(key, faction);
+        if (!route)
+        {
+            ++unknownRoute;
+            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) guide '{}' is not loaded; its index {} stays the fallback",
+                name, guid, key, index);
+            continue;
+        }
+        if (index > route->Steps.size())
+        {
+            ++pastEnd;
+            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) index {} is past the end of '{}' ({} rows); left as is",
+                name, guid, index, key, uint32(route->Steps.size()));
+            continue;
+        }
+
+        uint32 const order = CursorStepOrder(*route, index);
+        CharacterDatabase.DirectExecute(Trinity::StringFormat(
+            "UPDATE character_bot_route SET step_order = {} WHERE guid = {} AND step_order IS NULL", order, guid).c_str());
+        ++converted;
+        if (index < route->Steps.size())
+        {
+            BotGuideStep const& at = route->Steps[index];
+            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) '{}' index {} -> Zygor step {} ({} quest {}, row id {})",
+                name, guid, key, index, order, ActionName(at.Action), at.QuestId, at.StepId);
+        }
+        else
+            TC_LOG_INFO("bots", "Bot route cursor: '{}' (guid {}) '{}' index {} -> route end", name, guid, key, index);
+    } while (result->NextRow());
+
+    TC_LOG_INFO("bots", "Bot route cursors: {} converted from a raw index to a Zygor step, {} on a guide not loaded, {} past a guide's end",
+        converted, unknownRoute, pastEnd);
+}
+
+bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
+{
+    // Every `|q` pair of the step is full, or its quest is not INCOMPLETE in this bot's log.
+    return EvaluateBotGuideBoundDone(bot, step);
 }
 
 void BotQuestMgr::BoundGroupRange(State const& state, uint32 index, uint32& first, uint32& end) const
@@ -11603,11 +11728,67 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
     if (!item || !spellId || !IsQuestItemForQuest(item, spellId, quest, guideItemId))
         return false;
 
+    // Item 484: the item is aimed only at an objective it serves. A spell that credits an objective
+    // through its own effect serves that objective alone - and once it is full the item is not used
+    // at all (191763's disguise, KILL_CREDIT 187351, was cast 180 times at Matriarch Avethyra, the
+    // quest's *kill* objective). A guide item (`##id` on a bound row) serves the row's `|q` pairs.
+    std::vector<uint32> served;
+    bool selfCast = false;
+    GetItemCreditedObjectives(spellId, GetQuestItemCastSpell(item, spellId), quest, served, selfCast);
+    if (!served.empty())
+    {
+        QuestObjective const* open = nullptr;
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (std::find(served.begin(), served.end(), objective.ID) != served.end()
+                && bot->GetQuestObjectiveData(objective) < objective.Amount)
+            {
+                open = &objective;
+                break;
+            }
+        if (!open)
+            return false;       // what the item credits is full: nothing to use it for
+
+        if (selfCast)
+        {
+            // The credit lands on the caster: no target to aim at. One cast per retry window - a
+            // credit that did not land (sequenced behind another objective) is not spammed.
+            if (state.ItemSelfCastMs && getMSTimeDiff(state.ItemSelfCastMs, now) < ITEM_SELF_CREDIT_RETRY_MS)
+                return true;
+            state.LastItemUseMs = now;
+            state.ItemSelfCastMs = now;
+            if (bot->IsMounted())
+                bot->Dismount();
+            bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: its own effect credits objective {} (entry {}) on the caster",
+                bot->GetName(), item->GetEntry(), spellId, questId, open->ID, open->ObjectID);
+            return true;
+        }
+    }
+    else if (guideItemId && item->GetEntry() == guideItemId && state.Route && state.Step < state.Route->Steps.size()
+        && state.Route->Steps[state.Step].Bound)
+    {
+        BotGuideStep const& row = state.Route->Steps[state.Step];
+        auto const addPair = [&](uint32 pairQuest, int32 index)
+        {
+            auto const& objs = quest->GetObjectives();
+            if (pairQuest == questId && index >= 1 && size_t(index) <= objs.size())
+                served.push_back(objs[size_t(index - 1)].ID);     // Zygor's 1-based objective index
+        };
+        if (row.QuestId)
+            addPair(row.QuestId, row.ObjectiveIndex);
+        for (BotGuideStepCondition const& c : row.Conditions)
+            if (c.StepRole == BotGuideStepCondition::Role::Complete && c.KindId == BotGuideCondKind::ObjectiveRemaining
+                && c.HasArg1 && c.HasArg2)
+                addPair(uint32(c.Arg1), c.Arg2);
+    }
+
     for (QuestObjective const& objective : quest->GetObjectives())
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER && objective.Type != QUEST_OBJECTIVE_GAMEOBJECT)
             continue;
         if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            continue;
+        if (!served.empty() && std::find(served.begin(), served.end(), objective.ID) == served.end())
             continue;
 
         WorldObject* target = nullptr;

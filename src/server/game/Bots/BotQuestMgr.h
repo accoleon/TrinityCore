@@ -29,6 +29,7 @@
 #include <vector>
 
 class GameObject;
+struct BotRouteCursor;
 class Player;
 
 /// Questing controller (M2) for server-side bots.
@@ -160,6 +161,11 @@ public:
     /// wrote (logged with their count) and load the rest. The pool does not log a stopped
     /// bot in; a manual `.bots login` brings it up idle (no route tick), stop kept.
     void LoadStoppedBots();
+    /// Item 484: one boot pass - every `character_bot_route` row without a `step_order` (a cursor
+    /// written as a raw route index by an older build) gets the Zygor step of that index in the
+    /// route as this boot loads it (the runtime's own filter: guide, the character's faction).
+    /// Run it with the routes the cursors were written against, before a re-import.
+    void ConvertRouteCursors();
     bool IsStepStopped(ObjectGuid guid) const;
     /// `.bots resume`: delete the stop row(s); the bot is auto-loginable again and retries the
     /// same step with a fresh budget. Returns how many stops were cleared.
@@ -489,6 +495,7 @@ private:
         // Quest-item use (patch 0015): throttle repeated attempts so a failed
         // cast (line of sight, cooldown, ...) does not spam every tick.
         uint32 LastItemUseMs = 0;
+        uint32 ItemSelfCastMs = 0;     // item 484: last cast of a self-crediting quest item
 
         // The step whose quest item was already used *on itself* (the summon/credit shape of
         // TryUseQuestItemOnObjective): one use per step entry. The summon needs a tick to land and
@@ -734,6 +741,10 @@ private:
     /// Item 484: a bound row is done when its complete condition holds (unknown = false) or its
     /// quest is finished (rewarded, complete, or not on the log).
     bool IsBoundStepDone(Player* bot, BotGuideStep const& step) const;
+    /// Item 484: the route index a persisted cursor resumes at (its Zygor step's first row).
+    static uint32 CursorIndexIn(BotGuideRoute const& route, BotRouteCursor const& cursor);
+    /// Item 484: the `step_order` a cursor at route index `index` persists.
+    static uint32 CursorStepOrder(BotGuideRoute const& route, uint32 index);
     /// The bound group of row `index`: [first, end) of the consecutive Bound rows with its Order.
     void BoundGroupRange(State const& state, uint32 index, uint32& first, uint32& end) const;
     /// Step past the whole bound group of the cursor's row (its complete holds).
