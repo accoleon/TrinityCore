@@ -377,9 +377,9 @@ bool LoginQueryHolder::Initialize()
     stmt->setUInt64(0, lowGuid);
     res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_BANK_TAB_SETTINGS, stmt);
 
-    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_WARBAND_TAXI_MASK);
+    stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_WARBAND_TAXI_NODES);
     stmt->setUInt32(0, m_battlenetAccountId);
-    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_MASK, stmt);
+    res &= SetPreparedQuery(PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_NODES, stmt);
 
     stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_WARBAND_MAX_LEVEL_CHARS);
     stmt->setUInt32(0, m_accountId);

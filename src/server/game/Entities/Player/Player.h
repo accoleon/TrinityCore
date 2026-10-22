@@ -1038,7 +1038,7 @@ enum PlayerLoginQueryIndex
     PLAYER_LOGIN_QUERY_LOAD_DATA_ELEMENTS,
     PLAYER_LOGIN_QUERY_LOAD_DATA_FLAGS,
     PLAYER_LOGIN_QUERY_LOAD_BANK_TAB_SETTINGS,
-    PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_MASK,
+    PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_NODES,
     PLAYER_LOGIN_QUERY_LOAD_WARBAND_MAX_LEVEL_COUNT,
     PLAYER_LOGIN_QUERY_LOAD_PERKS_CURRENCY,
     PLAYER_LOGIN_QUERY_LOAD_PERKS_PURCHASES,
@@ -1315,7 +1315,8 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void RemoveSocial();
 
         PlayerTaxi m_taxi;
-        mutable std::string m_savedAccountTaxiMask; // last warband taxi mask written, skips unchanged saves
+        mutable TaxiMask m_savedAccountTaxiMask; // nodes known to be in warband_taxi_node, writes are additive only
+        void SaveAccountTaxiNode(uint32 nodeId);
         void InitTaxiNodesForLevel() { m_taxi.InitTaxiNodesForLevel(GetRace(), GetClass(), GetLevel()); }
         bool ActivateTaxiPathTo(std::vector<uint32> const& nodes, Creature* npc = nullptr, uint32 spellid = 0, uint32 preferredMountDisplay = 0, Optional<float> speed = {},
             Scripting::v2::ActionResultSetter<MovementStopReason> const& scriptResult = {});
