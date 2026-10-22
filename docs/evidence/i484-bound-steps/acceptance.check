@@ -1,0 +1,10 @@
+# Item 484 acceptance (slice i484): bound `use` row of quest 26391 Extinguishing Hope, Northshire.
+db "SELECT name FROM updates WHERE name='2026_10_21_03_characters_bot_guide_step_respawn.sql' AND state='RELEASED'" ~= respawn
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Human Starter' AND quest_id=26391 AND action='use' AND bound=1 AND respawn_s=120" == 1
+log Bots.log "turned in quest 26391" >= 3
+log Bots.log "retrying quest 26391" == 0
+log Bots.log "bound step complete: .*Human Starter step [0-9]+ \(use, quest 26391/1\)" >= 3
+log Bots.log "bound step [0-9]+ \(use\) quest 26391: no living target \(entry 42940\) in range - waiting for a respawn" >= 1
+log Bots.log "turned in quest 26389" >= 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=26391 AND guid IN (36,37,38,39,40)" == 5
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id IN (26391,26389) AND last_seen >= NOW() - INTERVAL 3 HOUR" == 0
