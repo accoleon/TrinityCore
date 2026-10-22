@@ -2121,6 +2121,14 @@ struct npc_chromie_timewalking : public ScriptedAI
 {
     npc_chromie_timewalking(Creature* creature) : ScriptedAI(creature) { }
 
+    bool OnGossipHello(Player* player) override
+    {
+        // The allied races' "Stranger in a Strange Land" quests (one per race) are a TALKTO objective
+        // on Chromie, and the core does not credit TALKTO on gossip hello
+        player->TalkedToCreature(me->GetEntry(), me->GetGUID());
+        return false;
+    }
+
     bool OnGossipSelect(Player* player, uint32 /*menuId*/, uint32 gossipListId) override
     {
         GossipMenuItem const* item = player->PlayerTalkClass->GetGossipMenu().GetItemByIndex(gossipListId);
