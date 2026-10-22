@@ -732,7 +732,9 @@ public:
                 any = any || c.StepRole == ri.Role;
             if (!any)
                 continue;
-            bool const ok = EvaluateBotGuideRole(bot, *step, ri.Role, ri.Unknown, false, &trace, &failing);
+            bool const ok = (ri.Role == BotGuideStepCondition::Role::Complete && step->Bound)
+                ? EvaluateBotGuideBoundDone(bot, *step, &trace, &failing)
+                : EvaluateBotGuideRole(bot, *step, ri.Role, ri.Unknown, false, &trace, &failing);
             handler->PSendSysMessage("%s: %s", ri.Name, ok ? "PASS" : "FAIL");
             handler->SendSysMessage(trace);
         }

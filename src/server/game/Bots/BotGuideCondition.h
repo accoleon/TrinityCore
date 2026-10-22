@@ -39,7 +39,14 @@ TC_GAME_API BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep con
 /// count as `unknownValue` (only: true; item 586's `complete` passes false). `trace` (optional) receives the
 /// per-alt rows; `count` feeds the per-kind counters. `failing` (optional) the first alt's first false row.
 TC_GAME_API bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCondition::Role role,
-    bool unknownValue, bool count, std::string* trace, std::string* failing);
+    bool unknownValue, bool count, std::string* trace, std::string* failing, bool pairNotInLogSatisfied = false);
+
+/// Item 484: a bound row's done rule. Its step's `complete` (the AND of objective_remaining(q,o) == 0 over the
+/// step's `|q` pairs) where a pair whose quest is not INCOMPLETE in the bot's log (not taken, complete, rewarded,
+/// failed) counts as satisfied; every other unknown atom counts as not done. A row with no `complete` rows is
+/// done when its own quest is not INCOMPLETE.
+TC_GAME_API bool EvaluateBotGuideBoundDone(Player* bot, BotGuideStep const& step, std::string* trace = nullptr,
+    std::string* failing = nullptr);
 
 /// Item 745: one condition store for both compilers' rows (`characters.bot_condition`). A guide step's
 /// only_cond / complete_cond and a travel gate_id (bot_travel_edge / _greenborder / _wall) are cond_ids of their owner.
