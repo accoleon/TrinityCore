@@ -1,0 +1,9 @@
+# Item 484 round 2: a quest item is aimed only at an objective it serves. 191763 (spell 371103:
+# KILL_CREDIT 187351 on the caster) serves only 66299's objective 426820, which is full for these bots,
+# so the item is not used at all (round 1 boot: Kuthbert 180 / Thibault 179 / Jonah 93 casts at Matriarch Avethyra).
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE quest=66299 AND objective=0 AND data>=1 AND guid IN (24,26,27)" == 3
+log Bots.log "Bot '(Kuthbert|Jonah|Thibault)' resumed guide route .*Thaldraszus.*Zygor step 18[89]" >= 3
+log Bots.log "used quest item 191763" <= 3
+log Bots.log "used quest item 191763 .* on 'Matriarch Avethyra'" == 0
+# the vineyard keeps its guide-item aim (58362 -> 80208 on 42940)
+log Bots.log "used quest item 58362 \(spell 80199 -> 80208\) on 'Northshire Vineyards Fire Trigger' \(entry 42940\) for quest 26391 \[guide\]" >= 16
