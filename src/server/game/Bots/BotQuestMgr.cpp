@@ -1807,6 +1807,8 @@ namespace
     char const* const STOP_TRAVEL_TIMEOUT = "travel_timeout";
     char const* const STOP_KILL_NO_TARGET = "kill_no_target";
     char const* const STOP_INTERACTION_NO_CREDIT = "interaction_no_credit";
+    /// Item 799: a scripted event sent twice without its end signal (DoScriptedEvent).
+    char const* const STOP_SCRIPTED_EVENT_TIMEOUT = "scripted_event_timeout";
     char const* const STOP_HOME_NO_INNKEEPER = "home_no_innkeeper";
     char const* const STOP_CLICK_NO_GAMEOBJECT = "click_no_gameobject";
     char const* const STOP_DING_NO_LEVEL = "ding_no_level";
@@ -4967,8 +4969,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
 
-    // Item 798: a Zygor sticky step's quest mob within reach is killed on the way.
-    if (DoStickyKill(bot, state, step))
+    // Item 798: a Zygor sticky step's quest mob within reach is killed on the way - but not while a scripted
+    // event of this step holds the bot at its point (item 799).
+    bool const eventHolding = step.HasScriptedEvent() && state.EventStep == state.Step && state.EventPhase == 1;
+    if (!eventHolding && DoStickyKill(bot, state, step))
         return;
 
     // A quest this route already gave up on (see the timeout path above) is not entered again:
@@ -5014,6 +5018,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Item 484: while a bound row's handler runs, an `Advance` it asks for (a hint reached, a
     // target not found) stays inside the step's group - see Advance.
     state.BoundGuard = step.Bound;
+
+    // Item 799: a scripted-event step is started and held by its executor; the switch below is its act phase.
+    if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
+        return;
 
     switch (step.Action)
     {
@@ -10826,6 +10834,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         // quest ...") - so say it here, once, and move on. A genuine
         // interaction-only objective (the entry *is* one of the quest's MONSTER
         // objectives) keeps the credit branch below untouched.
+        // Item 799: a scripted-event row's targets are a proxy for the credit (the Westfall Thugs 42387 credit
+        // 42417): one still immune is waited for, never "credited" or reported as interaction_no_credit.
+        if (step.HasScriptedEvent())
+            return;
         if (questId && !IsQuestObjectiveCreature(questId, target->GetEntry())
             && !IsQuestStarterCreature(questId, target->GetEntry())
             && !IsQuestEnderCreature(questId, target->GetEntry()))
@@ -11731,7 +11743,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 
-    if (questId && guideItemId && UseSceneItem(bot, state, step, questId, guideItemId))
+    // Item 799: a row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
+    // the rows of an older import without the event columns.
+    if (questId && guideItemId && !step.HasScriptedEvent() && UseSceneItem(bot, state, step, questId, guideItemId))
         return;
 
     // The step cannot be executed. Only the *item* being absent is this bucket's defect:
@@ -11869,10 +11883,26 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
         state.SceneUseMs = 0;                   // the scene may have been cut short: use it again
     }
 
+    int32 const used = WalkAndUseSceneItem(bot, state, step, questId, guideItemId);
+    if (used < 0)
+        return false;
+    if (used > 0)
+    {
+        state.SceneUseMs = now;
+        ++state.SceneUses;
+        RefreshStepBudget(state, now);
+        TC_LOG_INFO("bots", "Bot '{}' step {} (use): holding while the scene of item {} for quest {} runs (use {})",
+            bot->GetName(), state.Step, guideItemId, questId, state.SceneUses);
+    }
+    return true;
+}
+
+int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
+{
     Item* item = FindUsableQuestItem(bot, guideItemId);
     uint32 const spellId = GetItemOnUseSpell(item);
     if (!item || !spellId)
-        return false;
+        return -1;
 
     // The scene plays where the guide's point is (the back of Jangolode Mine): walk there first. The
     // point is resolved once, from where the walk starts: re-resolved from a bot already on the hill
@@ -11880,7 +11910,7 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
     if (state.SceneWalkStep != state.Step)
     {
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.SceneX, state.SceneY, state.SceneZ))
-            return false;
+            return -1;
     }
     float const x = state.SceneX, y = state.SceneY, z = state.SceneZ;
     if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
@@ -11892,7 +11922,7 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
                 bot->GetName(), state.Step, bot->GetDistance(x, y, z), x, y, z, bot->GetPositionZ(), guideItemId);
         }
         WalkToTarget(bot, state, x, y, z);
-        return true;
+        return 0;
     }
 
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
@@ -11902,12 +11932,282 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
     SpellCastTargets targets;
     targets.SetUnitTarget(bot);
     bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
-    state.SceneUseMs = now;
-    ++state.SceneUses;
-    RefreshStepBudget(state, now);
-    TC_LOG_INFO("bots", "Bot '{}' step {} (use): used scene item {} (spell {}) for quest {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the step point; holding while the scene runs (use {})",
+    TC_LOG_INFO("bots", "Bot '{}' step {} (use): used scene item {} (spell {}) for quest {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the step point",
         bot->GetName(), state.Step, guideItemId, spellId, questId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-        bot->GetDistance(x, y, z), state.SceneUses);
+        bot->GetDistance(x, y, z));
+    return 1;
+}
+
+namespace
+{
+    char const* EventTriggerName(BotGuideEventTrigger t)
+    {
+        switch (t)
+        {
+            case BotGuideEventTrigger::Use:         return "use";
+            case BotGuideEventTrigger::AreaTrigger: return "areatrigger";
+            case BotGuideEventTrigger::Talk:        return "talk";
+            case BotGuideEventTrigger::Click:       return "click";
+            default:                                return "none";
+        }
+    }
+
+    char const* EventEndName(BotGuideEventEnd e)
+    {
+        switch (e)
+        {
+            case BotGuideEventEnd::VehicleExit:       return "vehicle_exit";
+            case BotGuideEventEnd::TargetsAttackable: return "targets_attackable";
+            case BotGuideEventEnd::Credit:            return "credit";
+            default:                                  return "none";
+        }
+    }
+
+    /// Item 799: how far around the bot the step's actors are looked for (the Westfall Thugs stand ~5 yd
+    /// from the areatrigger's centre; a scene's actors are inside its phase around the point).
+    constexpr float SCRIPTED_EVENT_ACTOR_RANGE = 40.0f;
+    /// The margin after a known hold before the hold is over without its signal: a fifth of the hold, at
+    /// least 10 s (the server's event timers run on its own update, the bot's tick on another).
+    uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
+}
+
+bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step)
+{
+    uint32 const questId = step.QuestId;
+    if (!questId || !step.HasScriptedEvent())
+        return false;
+
+    if (state.EventStep != state.Step || state.EventQuest != questId)
+    {
+        state.EventStep = state.Step;
+        state.EventQuest = questId;
+        state.EventPhase = 0;
+        state.EventStartMs = 0;
+        state.EventSends = 0;
+        state.EventSeated = false;
+        state.EventWalkLogged = false;
+        state.SceneWalkStep = UINT32_MAX;
+    }
+
+    uint32 const now = getMSTime();
+    // The step is credited (or the quest left the log): the event is over, whatever the phase.
+    bool const credited = bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE
+        || (step.Bound && IsBoundStepDone(bot, step));
+    if (credited)
+    {
+        if (state.EventPhase == 1)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended (credit) after {} ms",
+                bot->GetName(), state.Step, getMSTimeDiff(state.EventStartMs, now));
+            state.EventPhase = 2;
+        }
+        return false;
+    }
+    if (state.EventPhase == 2)
+        return false;                               // the step's own action runs (the act phase)
+
+    std::string const trigger = std::string(EventTriggerName(step.EventTrigger)) + ":" + std::to_string(step.EventTriggerId);
+
+    // The step's named actors near the bot: attackable by it, or fighting it / another player.
+    auto actorState = [&](bool& attackable, Player*& otherOwner)
+    {
+        attackable = false;
+        otherOwner = nullptr;
+        if (!step.NpcId)
+            return;
+        std::list<Creature*> actors;
+        bot->GetCreatureListWithEntryInGrid(actors, step.NpcId, SCRIPTED_EVENT_ACTOR_RANGE);
+        for (Creature* c : actors)
+        {
+            if (!c->IsAlive())
+                continue;
+            Unit* victim = c->GetVictim();
+            if (victim == bot || (bot->IsValidAttackTarget(c) && !c->IsImmuneToPC()))
+                attackable = true;
+            if (victim && victim != bot && victim->GetTypeId() == TYPEID_PLAYER)
+                otherOwner = victim->ToPlayer();
+        }
+    };
+
+    if (state.EventPhase == 0)
+    {
+        // Lock: the event already runs for someone else (its actors fight another player): join and tag them
+        // instead of sending the trigger again (a second invoker is ignored by the script anyway).
+        if (step.EventEnd == BotGuideEventEnd::TargetsAttackable)
+        {
+            bool attackable = false;
+            Player* other = nullptr;
+            actorState(attackable, other);
+            if (other || attackable)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} already running{}{}; joining the fight on entry {}",
+                    bot->GetName(), state.Step, trigger, questId, other ? " for " : "", other ? other->GetName() : std::string(),
+                    step.NpcId);
+                state.EventPhase = 2;
+                return false;
+            }
+        }
+
+        bool started = false;
+        switch (step.EventTrigger)
+        {
+            case BotGuideEventTrigger::Use:
+            {
+                int32 const used = WalkAndUseSceneItem(bot, state, step, questId, step.EventTriggerId);
+                if (used < 0)
+                {
+                    DiagStep(bot, state, "scripted event " + trigger + ": the item or the step point is missing");
+                    state.EventPhase = 2;           // the step's own path reports what is missing
+                    return false;
+                }
+                if (used == 0)
+                    return true;
+                started = true;
+                break;
+            }
+            case BotGuideEventTrigger::AreaTrigger:
+            {
+                AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(step.EventTriggerId);
+                if (!at || uint32(at->ContinentID) != bot->GetMapId())
+                {
+                    DiagStep(bot, state, "scripted event " + trigger + ": no such areatrigger on this map");
+                    state.EventPhase = 2;
+                    return false;
+                }
+                if (!bot->IsInAreaTrigger(at))
+                {
+                    if (!state.EventWalkLogged)
+                    {
+                        state.EventWalkLogged = true;
+                        TC_LOG_INFO("bots", "Bot '{}' step {}: walking {:.1f} yd into areatrigger {} ({:.1f}, {:.1f}, {:.1f}) for quest {}",
+                            bot->GetName(), state.Step, bot->GetDistance(at->Pos.X, at->Pos.Y, at->Pos.Z), step.EventTriggerId,
+                            at->Pos.X, at->Pos.Y, at->Pos.Z, questId);
+                    }
+                    WalkToTarget(bot, state, at->Pos.X, at->Pos.Y, at->Pos.Z);
+                    return true;
+                }
+                if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+                    BotTravelMgr::Dismount(bot);
+                if (bot->isMoving())
+                    bot->StopMoving();
+                // The packet the client sends on entering (AnnounceQuestAreaTrigger's): the trigger id comes from
+                // the row - GetQuestAreaTriggers only knows areatrigger_involvedrelation triggers.
+                WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
+                packet.AreaTriggerID = int32(step.EventTriggerId);
+                packet.Entered = true;
+                bot->GetSession()->HandleAreaTriggerOpcode(packet);
+                started = true;
+                break;
+            }
+            case BotGuideEventTrigger::Talk:
+            case BotGuideEventTrigger::Click:
+            {
+                // The step's own talk / click path does the interaction: the hold starts once the bot is at the
+                // target, and this tick still runs that path.
+                WorldObject* target = step.EventTrigger == BotGuideEventTrigger::Talk
+                    ? static_cast<WorldObject*>(bot->FindNearestCreature(step.EventTriggerId, INTERACTION_DISTANCE))
+                    : static_cast<WorldObject*>(bot->FindNearestGameObject(step.EventTriggerId, INTERACTION_DISTANCE));
+                if (!target)
+                    return false;
+                state.EventPhase = 1;
+                state.EventStartMs = now;
+                ++state.EventSends;
+                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} started (hold {} ms, {}, end {})",
+                    bot->GetName(), state.Step, trigger, questId, step.EventHoldMs,
+                    step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc, EventEndName(step.EventEnd));
+                return false;
+            }
+            default:
+                return false;
+        }
+
+        if (started)
+        {
+            state.EventPhase = 1;
+            state.EventStartMs = now;
+            state.EventSeated = false;
+            ++state.EventSends;
+            RefreshStepBudget(state, now);
+            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} started (hold {} ms, {}, end {})",
+                bot->GetName(), state.Step, trigger, questId, step.EventHoldMs,
+                step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc, EventEndName(step.EventEnd));
+        }
+        return true;
+    }
+
+    // The hold: stay at the point, pull nothing, attack nothing the scene keeps immune.
+    uint32 const elapsed = getMSTimeDiff(state.EventStartMs, now);
+    if (bot->GetVehicle())
+        state.EventSeated = true;
+
+    char const* ended = nullptr;
+    switch (step.EventEnd)
+    {
+        case BotGuideEventEnd::VehicleExit:
+            if (state.EventSeated && !bot->GetVehicle())
+                ended = "vehicle_exit";
+            break;
+        case BotGuideEventEnd::TargetsAttackable:
+        {
+            bool attackable = false;
+            Player* other = nullptr;
+            actorState(attackable, other);
+            if (attackable)
+                ended = "targets_attackable";
+            break;
+        }
+        default:
+            break;
+    }
+
+    uint32 const capMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.SceneHoldSeconds", 120))) * IN_MILLISECONDS;
+    uint32 const limitMs = step.EventHoldMs ? step.EventHoldMs + ScriptedEventMarginMs(step.EventHoldMs) : capMs;
+    bool const busy = bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING);
+    if (!ended && elapsed >= limitMs && !busy)
+    {
+        // A known hold with no signal of its own (`credit`) is simply over: act.
+        if (step.EventEnd == BotGuideEventEnd::Credit && step.EventHoldMs)
+            ended = "hold";
+        else if (state.EventSends < 2)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no {} after {} ms; starting it again",
+                bot->GetName(), state.Step, trigger, questId, EventEndName(step.EventEnd), elapsed);
+            state.EventPhase = 0;
+            state.EventWalkLogged = false;
+            return true;
+        }
+        else
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no {} after {} ms ({} triggers); giving up",
+                bot->GetName(), state.Step, trigger, questId, EventEndName(step.EventEnd), elapsed, state.EventSends);
+            FailStep(bot, state, questId, STOP_SCRIPTED_EVENT_TIMEOUT, "scripted event " + trigger + " sent "
+                + std::to_string(state.EventSends) + " times, no " + EventEndName(step.EventEnd) + " within "
+                + std::to_string(limitMs) + " ms");
+            return true;
+        }
+    }
+    // Still seated past the hold: the scene owns the bot until the cap on top of the hold.
+    if (!ended && busy && elapsed >= limitMs + capMs)
+    {
+        FailStep(bot, state, questId, STOP_SCRIPTED_EVENT_TIMEOUT, "scripted event " + trigger + " still running after "
+            + std::to_string(elapsed) + " ms");
+        return true;
+    }
+
+    if (ended)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended ({}) after {} ms",
+            bot->GetName(), state.Step, ended, elapsed);
+        state.EventPhase = 2;
+        return false;                               // this tick already acts on the step
+    }
+
+    if (bot->isMoving() && !bot->GetVehicle())
+        bot->StopMoving();
+    if (Unit* victim = bot->GetVictim())
+        if (!bot->IsValidAttackTarget(victim))
+            bot->AttackStop();
+    RefreshStepBudget(state, now);
     return true;
 }
 

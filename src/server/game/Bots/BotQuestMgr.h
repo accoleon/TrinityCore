@@ -284,6 +284,16 @@ private:
         uint32 SceneWalkStep = UINT32_MAX;
         float SceneX = 0.0f, SceneY = 0.0f, SceneZ = 0.0f;
         bool SceneSeated = false;
+        // Item 799: the scripted event of the current step (DoScriptedEvent): which step/quest it is for,
+        // its phase (0 start, 1 hold, 2 done - the step's own action runs), when the trigger went out,
+        // how often it was sent, and whether the bot was seated in the scene's vehicle during the hold.
+        uint32 EventStep = UINT32_MAX;
+        uint32 EventQuest = 0;
+        uint8 EventPhase = 0;
+        uint32 EventStartMs = 0;
+        uint32 EventSends = 0;
+        bool EventSeated = false;
+        bool EventWalkLogged = false;
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -1314,6 +1324,20 @@ private:
     /// the item on the bot itself, and hold while the scene runs: while the bot rides the scene's
     /// vehicle, else up to Bot.Questing.SceneHoldSeconds. True while it owns the tick.
     bool UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+
+    /// UseSceneItem's start half, shared with the item-799 executor: walk to the step point (resolved once
+    /// per step) and use the item on the bot itself. -1 = the item / point is missing, 0 = walking, 1 = used.
+    int32 WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+
+    /// Item 799: the one scripted-event executor. A step whose row carries an event (`bot_guide_step.event_*`,
+    /// BotGuideStep::HasScriptedEvent) is STARTED (use the item, enter the areatrigger and send its packet,
+    /// talk to / click the named target), HELD at the point (no walk, no pull, no attack on the immune
+    /// actors) until its end signal (vehicle_exit / targets_attackable / credit) or event_hold_ms + a
+    /// margin, then the step's own action runs on the now-attackable targets. Targets already fighting
+    /// another player are joined without a trigger. No end signal by the cap (Bot.Questing.SceneHoldSeconds
+    /// when the hold is unknown) after two triggers: FailStep(scripted_event_timeout). True while it owns
+    /// the tick.
+    bool DoScriptedEvent(Player* bot, State& state, BotGuideStep const& step);
 
     /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
     /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -
