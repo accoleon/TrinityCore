@@ -4971,7 +4971,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Item 798: a Zygor sticky step's quest mob within reach is killed on the way - but not while a scripted
     // event of this step holds the bot at its point (item 799).
-    bool const eventHolding = step.HasScriptedEvent() && state.EventStep == state.Step && state.EventPhase == 1;
+    bool const eventHolding = step.HasScriptedEvent() && state.EventStep == step.Order && state.EventPhase == 1;
     if (!eventHolding && DoStickyKill(bot, state, step))
         return;
 
@@ -11977,9 +11977,11 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     if (!questId || !step.HasScriptedEvent())
         return false;
 
-    if (state.EventStep != state.Step || state.EventQuest != questId)
+    // One event per guide step (its step_order), shared by the rows of a bound group: the talk row that starts
+    // it and the kill row that acts on it are the same event.
+    if (state.EventStep != step.Order || state.EventQuest != questId)
     {
-        state.EventStep = state.Step;
+        state.EventStep = step.Order;
         state.EventQuest = questId;
         state.EventPhase = 0;
         state.EventStartMs = 0;
@@ -12013,10 +12015,18 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     {
         attackable = false;
         otherOwner = nullptr;
-        if (!step.NpcId)
-            return;
+        // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
+        std::set<uint32> entries;
+        if (state.Route)
+            for (BotGuideStep const& row : state.Route->Steps)
+                if (row.Order == step.Order && row.NpcId
+                    && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+                    entries.insert(row.NpcId);
+        if (entries.empty() && step.NpcId && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
+            entries.insert(step.NpcId);
         std::list<Creature*> actors;
-        bot->GetCreatureListWithEntryInGrid(actors, step.NpcId, SCRIPTED_EVENT_ACTOR_RANGE);
+        for (uint32 entry : entries)
+            bot->GetCreatureListWithEntryInGrid(actors, entry, SCRIPTED_EVENT_ACTOR_RANGE);
         for (Creature* c : actors)
         {
             if (!c->IsAlive())
@@ -12040,9 +12050,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             actorState(attackable, other);
             if (other || attackable)
             {
-                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} already running{}{}; joining the fight on entry {}",
-                    bot->GetName(), state.Step, trigger, questId, other ? " for " : "", other ? other->GetName() : std::string(),
-                    step.NpcId);
+                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} already running{}{}; joining the fight",
+                    bot->GetName(), state.Step, trigger, questId, other ? " for " : "", other ? other->GetName() : std::string());
                 state.EventPhase = 2;
                 return false;
             }
