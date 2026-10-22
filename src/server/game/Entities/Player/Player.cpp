@@ -19241,16 +19241,20 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
     if (!m_taxi.LoadTaxiMask(fields.taximask))                   // must be before InitTaxiNodesForLevel
         TC_LOG_WARN("entities.player.loading", "Player::LoadFromDB: Player ({}) has invalid taximask ({}) in DB. Forced partial load.", GetGUID().ToString(), fields.taximask);
 
-    if (PreparedQueryResult warbandTaxiResult = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_MASK))
+    if (PreparedQueryResult warbandTaxiResult = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WARBAND_TAXI_NODES))
     {
-        TaxiMask accountMask = PlayerTaxi::LoadTaxiMaskFromString((*warbandTaxiResult)[0].GetString());
+        TaxiMask accountMask;
+        do
+        {
+            uint32 nodeId = (*warbandTaxiResult)[0].GetUInt32();
+            if (nodeId && (nodeId - 1) / 8 < accountMask.size())
+                accountMask[(nodeId - 1) / 8] |= TaxiMask::value_type(1 << ((nodeId - 1) % 8));
+        } while (warbandTaxiResult->NextRow());
+
         m_taxi.MergeAccountTaxiMask(accountMask);
 
-        // the merged mask equals the stored account row in the common case: nothing to write on the next save
-        std::ostringstream mergedMask;
-        mergedMask << m_taxi;
-        if (mergedMask.str() == (*warbandTaxiResult)[0].GetString())
-            m_savedAccountTaxiMask = mergedMask.str();
+        // everything in the account table is known: later saves only add what this character learns on top
+        m_savedAccountTaxiMask = accountMask;
     }
 
     if (PreparedQueryResult maxLevelResult = holder.GetPreparedResult(PLAYER_LOGIN_QUERY_LOAD_WARBAND_MAX_LEVEL_COUNT))
@@ -22767,18 +22771,44 @@ void Player::_SaveCharacterBankTabSettings(CharacterDatabaseTransaction trans) c
 
 void Player::_SaveAccountTaxiMask(CharacterDatabaseTransaction trans) const
 {
-    std::ostringstream ss;
-    ss << m_taxi;
+    // additive only: a character's mask never removes a node another character of the account learned
+    TaxiMask const& taxiMask = m_taxi.GetTaxiMask();
+    for (size_t i = 0; i < taxiMask.size() && i < m_savedAccountTaxiMask.size(); ++i)
+    {
+        TaxiMask::value_type diff = taxiMask[i] & ~m_savedAccountTaxiMask[i];
+        for (uint32 bit = 0; diff && bit < 8; ++bit)
+        {
+            TaxiMask::value_type flag = TaxiMask::value_type(1 << bit);
+            if (!(diff & flag))
+                continue;
 
-    if (ss.str() == m_savedAccountTaxiMask)
+            diff &= ~flag;
+            uint32 nodeId = uint32(i * 8 + bit + 1);
+            TaxiNodesEntry const* node = sTaxiNodesStore.LookupEntry(nodeId);
+            if (!node || node->GetFlags().HasFlag(TaxiNodeFlags::NotAccountWide))
+                continue;
+
+            m_savedAccountTaxiMask[i] |= flag;
+
+            CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_WARBAND_TAXI_NODE);
+            stmt->setUInt32(0, GetSession()->GetBattlenetAccountId());
+            stmt->setUInt32(1, nodeId);
+            trans->Append(stmt);
+        }
+    }
+}
+
+void Player::SaveAccountTaxiNode(uint32 nodeId)
+{
+    if (!nodeId || (nodeId - 1) / 8 >= m_savedAccountTaxiMask.size())
         return;
 
-    m_savedAccountTaxiMask = ss.str();
+    m_savedAccountTaxiMask[(nodeId - 1) / 8] |= TaxiMask::value_type(1 << ((nodeId - 1) % 8));
 
-    auto stmt = CharacterDatabase.GetPreparedStatement(CHAR_REP_WARBAND_TAXI_MASK);
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_INS_WARBAND_TAXI_NODE);
     stmt->setUInt32(0, GetSession()->GetBattlenetAccountId());
-    stmt->setString(1, ss.str());
-    trans->Append(stmt);
+    stmt->setUInt32(1, nodeId);
+    CharacterDatabase.Execute(stmt);
 }
 
 void Player::_SaveAccountBankTabSettings(LoginDatabaseTransaction trans) const
