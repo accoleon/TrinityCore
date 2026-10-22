@@ -10592,6 +10592,10 @@ bool BotQuestMgr::DoStickyKill(Player* bot, State& state, BotGuideStep const& st
         if (index < 1 || size_t(index) > objectives.size())
             return true;
         QuestObjective const& objective = objectives[size_t(index - 1)];
+        // An objective with no storage slot (progress bar, reputation, ...) has no data to read
+        // (the read logs a core ERROR and returns 0): ask the core whether it is complete instead.
+        if (objective.StorageIndex < 0)
+            return !bot->IsQuestObjectiveComplete(questId, objective.ID);
         return bot->GetQuestObjectiveData(objective) < objective.Amount;
     };
 
@@ -12026,7 +12030,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
         QuestObjective const* open = nullptr;
         for (QuestObjective const& objective : quest->GetObjectives())
             if (std::find(served.begin(), served.end(), objective.ID) != served.end()
-                && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                && (objective.StorageIndex < 0
+                    ? !bot->IsQuestObjectiveComplete(quest->GetQuestId(), objective.ID)
+                    : bot->GetQuestObjectiveData(objective) < objective.Amount))
             {
                 open = &objective;
                 break;
