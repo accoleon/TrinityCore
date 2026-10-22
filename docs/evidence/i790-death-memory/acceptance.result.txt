@@ -1,0 +1,10 @@
+PASS  3  db  2 == 2  SELECT COUNT(DISTINCT class) FROM bot_problematic_quests WHE
+PASS  5  db  2 == 2  SELECT COUNT(DISTINCT guid) FROM bot_route_history WHERE gui
+FAIL  6  db  0 >= 1  SELECT COUNT(*) FROM bot_route_history WHERE name='Vexwarloc
+FAIL  7  log  2 >= 3  Bot '(Draven|Phillip|Vexwarlock)' advancing to next guide 'L
+PASS  8  log  0 == 0  ledger records as killing bots
+PASS  10  log  0 == 0  prereq_missing
+PASS  11  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE reason='pr
+PASS  13  log  1 >= 1  refuses guide 'Leveling Guides.Classic \(1-70\).Kalimdor.Blo
+PASS  14  log  0 == 0  selects (off-map )?guide 'Leveling Guides.Classic \(1-70\).K
+check: 7 passed, 2 failed
