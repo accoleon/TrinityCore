@@ -277,6 +277,13 @@ private:
         ObjectGuid StickyTarget;
         uint32 StickyQuest = 0;
         uint32 StickyScanMs = 0;
+        // Item 798: the scene item's use on this step (UseSceneItem): when it was used and how often.
+        uint32 SceneUseMs = 0;
+        uint32 SceneStep = UINT32_MAX;
+        uint32 SceneUses = 0;
+        uint32 SceneWalkStep = UINT32_MAX;
+        float SceneX = 0.0f, SceneY = 0.0f, SceneZ = 0.0f;
+        bool SceneSeated = false;
         // The gameobject the current step is working on: the drop source of an
         // item objective, or the target of a GAMEOBJECT objective. Kept like
         // AttackTarget, so the hunt does not re-run a 250 yd grid search every
@@ -1300,6 +1307,13 @@ private:
     /// Death Gate): use the scripted gameobject at the step point for a quest with
     /// a spawn-less MONSTER objective, and wait for its cast/teleport to credit it.
     bool UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
+
+    /// Item 798: a `use` step whose quest has no objective to aim the item at - it completes on a
+    /// scripted event (quest 26228 "Livin' the Life": Two-Shoed Lou's Old House 57761 seats the bot in
+    /// creature 42500 for a scene whose end casts the credit spell 79275). Walk to the step point, use
+    /// the item on the bot itself, and hold while the scene runs: while the bot rides the scene's
+    /// vehicle, else up to Bot.Questing.SceneHoldSeconds. True while it owns the tick.
+    bool UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
 
     /// Execute a `click` step (roadmap item 103): Zygor's `click <gameobject>##<id>`,
     /// compiled into `bot_guide_step.gameobject_id`. The bot walks to the object -
