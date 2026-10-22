@@ -1,0 +1,14 @@
+# item 799 phase 2 acceptance (slice-799, GM-staged; run with: observe slice-799 check --since-boot <this file>)
+log Bots.log "Bot 'Harold' step 47: scripted event areatrigger:5988 for quest 26232 started \(hold 37000 ms, cpp, end targets_attackable\)" >= 1
+log Bots.log "Bot 'Harold' step 47: scripted event ended \(targets_attackable\) after 3[6-9][0-9]{3} ms" >= 1
+log Bots.log "Bot 'Harold' turned in quest 26232" >= 1
+log Bots.log "Bot 'Bruce' step 38: scripted event use:57761 for quest 26228 started \(hold 65700 ms, smartai, end vehicle_exit\)" >= 1
+log Bots.log "Bot 'Bruce' step 38: scripted event ended \(vehicle_exit\)" >= 1
+log Bots.log "Bot 'Bruce' turned in quest 26228" >= 1
+log Bots.log "scripted event .*hold 120000" == 0
+log Bots.log "scripted event use:57761 for quest 26228: no vehicle_exit" == 0
+log Bots.log "interaction_no_credit.*2623[2]|2623[2].*interaction_no_credit" == 0
+log Bots.log "scripted_event_timeout" == 0
+db world "SELECT SUM(event_param1) FROM smart_scripts WHERE entryorguid=4250000 AND source_type=9" == 65700
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=26232 AND guid=19" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=26228 AND guid=18" == 1

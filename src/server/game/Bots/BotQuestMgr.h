@@ -299,6 +299,7 @@ private:
         uint8 EventPhase = 0;
         uint32 EventStartMs = 0;
         uint32 EventSends = 0;
+        uint8 EventRearms = 0;
         bool EventSeated = false;
         bool EventWalkLogged = false;
         // The gameobject the current step is working on: the drop source of an

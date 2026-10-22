@@ -12037,6 +12037,9 @@ namespace
     /// Item 799: how far around the bot the step's actors are looked for (the Westfall Thugs stand ~5 yd
     /// from the areatrigger's centre; a scene's actors are inside its phase around the point).
     constexpr float SCRIPTED_EVENT_ACTOR_RANGE = 40.0f;
+    // Item 799: how often one step's event is started again after it ended without this bot's credit
+    // (another player was its invoker); each start then has its own two sends.
+    constexpr uint8 SCRIPTED_EVENT_MAX_REARMS = 3;
     /// The margin after a known hold before the hold is over without its signal: a fifth of the hold, at
     /// least 10 s (the server's event timers run on its own update, the bot's tick on another).
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
@@ -12125,6 +12128,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventPhase = 0;
         state.EventStartMs = 0;
         state.EventSends = 0;
+        state.EventRearms = 0;
         state.EventSeated = false;
         state.EventWalkLogged = false;
         state.SceneWalkStep = UINT32_MAX;
@@ -12144,10 +12148,33 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         }
         return false;
     }
-    if (state.EventPhase == 2)
-        return false;                               // the step's own action runs (the act phase)
-
     std::string const trigger = std::string(EventTriggerName(step.EventTrigger)) + ":" + std::to_string(step.EventTriggerId);
+
+    if (state.EventPhase == 2)
+    {
+        // The act phase of an event another player invoked: its script credits its invoker only
+        // (zone_westfall.cpp ThugCredit reads the trigger NPC's own tap list, which stays empty), so
+        // once its actors are dead or immune again and this bot is still uncredited and out of the
+        // fight, the event is this bot's to start - after the script's reset it takes a new invoker.
+        if (step.EventEnd == BotGuideEventEnd::TargetsAttackable && !bot->IsInCombat()
+            && state.EventRearms < SCRIPTED_EVENT_MAX_REARMS)
+        {
+            bool attackable = false;
+            Player* other = nullptr;
+            ScriptedEventActors(bot, state, step, attackable, other);
+            if (!attackable && !other)
+            {
+                ++state.EventRearms;
+                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} ended without this bot's credit; starting it again (re-arm {} of {})",
+                    bot->GetName(), state.Step, trigger, questId, state.EventRearms, SCRIPTED_EVENT_MAX_REARMS);
+                state.EventPhase = 0;
+                state.EventSends = 0;
+                state.EventWalkLogged = false;
+                return true;
+            }
+        }
+        return false;                               // the step's own action runs (the act phase)
+    }
 
     // The step's named actors near the bot: attackable by it, or fighting it / another player.
     auto actorState = [&](bool& attackable, Player*& otherOwner) { ScriptedEventActors(bot, state, step, attackable, otherOwner); };
