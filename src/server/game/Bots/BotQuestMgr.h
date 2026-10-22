@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_QUEST_MGR_H
 
 #include "BotGuideMgr.h"
+#include "BotRouter.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
@@ -693,6 +694,21 @@ private:
         uint32 PlanActionMs = 0;
         // Log throttle for a plan that is waiting (at a pier, for a teleport).
         uint32 TravelPlanLogMs = 0;
+        // Item 751: the routed trip (BotTravelMode::Routed, Bot.Travel.Router = 1): BotRouter's plan, run hop by
+        // hop. An edge hop reuses PlanFromMap / PlanActionDone / PlanActionMs above.
+        std::vector<BotRouterHop> RoutedHops;
+        uint32 RoutedHopIndex = 0;
+        uint32 RoutedTrip = 0;                  // this bot's trip counter (never cleared)
+        uint32 RoutedTripStartMs = 0;
+        uint32 RoutedReplans = 0;
+        std::vector<uint32> RoutedFailedEdges;  // the edges that failed in this trip (the second one abandons it)
+        uint32 RoutedFromMap = 0;
+        WorldLocation RoutedDest;               // what a replan aims at
+        uint32 RoutedDestUiMap = 0;
+        std::string RoutedTravelCfg;
+        bool RoutedNoTravel = false;
+        bool RoutedEdgeResolved = false;        // RoutedEdgeHop holds the current edge hop
+        BotTravelMgr::PlanHop RoutedEdgeHop;
 
         // Cross-map route travel: the route is known but its content is on another
         // map, so the bot travels there (portal or boat) before executing any of
@@ -818,7 +834,8 @@ private:
     /// which a lock spell of the bot's can shrink to the bare display box), so
     /// the ordinary arrival distance is what leaves the bot outside it (roadmap
     /// item 111: the Lightforged Arch refused the turn-in at the threshold).
-    void MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange);
+    /// \a allowFly = false: never TryFlyTo (item 751: a routed walk hop is walked, only a fly hop flies).
+    void MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog
@@ -923,8 +940,17 @@ private:
     /// line, re-logged when a mode's availability changes; the shrinking prices
     /// of a walking bot are not part of the throttle key.
     void LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step);
-    /// Item 744: with Bot.Travel.Router = 1, ask BotRouter for the plan to \a dest and log it next to the old pick. Writes no State.
-    void ShadowRoute(Player* bot, State const& state, char const* site, WorldLocation const& dest, std::string const& oldPick);
+    /// Item 751: the router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
+    BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
+    /// Item 751: with Bot.Travel.Router = 1, does the router reach \a route's first located step at or after
+    /// \a fromStep on \a map (the map-id-only reachability questions)?
+    bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;
+    /// Item 751: start a routed trip on plan \a r (\a site cross|same|map); logs `trip <t> start`.
+    void StartRoutedTrip(Player* bot, State& state, char const* site, WorldLocation const& dest, uint32 destUiMap,
+        std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute);
+    /// Item 751: travel stop - a `bot_stopped` row kind 'route' (reason no_route | hop_failed | replan_failed),
+    /// then the logout a quest stop queues.
+    void StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail);
 
     /// The coordinate a step's travel is aimed at. That is the step's own guide
     /// point, except for a `|noway` hop: there the guide point is what the hop
@@ -947,6 +973,7 @@ private:
     bool UpdatePortalPlan(Player* bot, State& state);
     bool UpdateTeleportPlan(Player* bot, State& state);
     bool UpdatePlannedPlan(Player* bot, State& state);
+    bool UpdateRoutedPlan(Player* bot, State& state);
     bool UpdateTransitPlan(Player* bot, State& state);
 
     /// The plan reached its end: clear it and - unless it was a trip to the

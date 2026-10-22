@@ -71,6 +71,7 @@ enum class BotTravelMode : uint8
     Transit,    // walk to a dock, board the boat/zeppelin/tram, ride across
     Air,        // summon a flying-capable mount; MoveToArriving's TryFlyTo then flies the leg
     Planned,    // one hop of the multi-hop planner (Bot.Travel.Planner, item 521)
+    Routed,     // a BotRouter trip run hop by hop by the bot (Bot.Travel.Router, item 751)
 };
 
 /// What a measured hop is (the `kind` of `characters.bot_travel_hop`).
@@ -389,8 +390,8 @@ public:
     bool ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary);
     /// A bot-state failure for \a bot (item 748: per-bot backoff): the edge is skipped by that bot's plans for a while.
     void BackOffPlanHop(Player* bot, uint32 edgeId);
-    /// Item 751: BotRouter::Plan skips an edge \a bot is backed off from.
-    bool IsHopBackedOff(Player* bot, uint32 edgeId) const;
+    /// Item 751: the edges \a bot is backed off from now (BotRouter::Plan skips them).
+    std::unordered_set<uint32> BackedOffHops(Player* bot) const;
     /// A deterministic failure (item 748): ban the edge's content key globally, persist the defect row, log it.
     void BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
     /// Route a failure to the ban (deterministic) or the per-bot backoff (bot state).

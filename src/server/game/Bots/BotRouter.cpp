@@ -566,12 +566,14 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     start.Region = RegionOf(start, ""); end.Region = RegionOf(end, "");
     auto node = [&](uint32 i) -> Node const& { return i == S ? start : (i == E ? end : _nodes[i]); };
     std::shared_ptr<BotTravelMgr::BanSnapshot const> const bans = sBotTravelMgr->GetBans();
+    std::unordered_set<uint32> const backedOff = sBotTravelMgr->BackedOffHops(bot);
     auto edgeOk = [&](uint32 ei)
     {
         EdgeRow const& e = _edges[ei];
         if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
         if (!e.ContentKey.empty() && bans->Keys.count(e.ContentKey)) return false;     // item 748: the global ban
+        if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // item 748: this bot's backoff
         return GateOk(bot, e.HasGate, e.Gate);
     };
 
@@ -689,6 +691,19 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         res.Hops.push_back(std::move(h));
     }
     return res;
+}
+
+BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap, std::string const* travelCfg, bool noTravel)
+{
+    if (!bot)
+        return BotRouterResult();
+    BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
+    BotRouterPos const to{ map, x, y, z, uiMap };
+    BotRouterConfig cfg;
+    cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
+    if (travelCfg)
+        cfg.ApplyTravelCfg(*travelCfg, noTravel);
+    return Plan(bot, from, to, cfg);
 }
 
 std::string BotRouter::RouteJson(std::string const& label, BotRouterResult const& r)

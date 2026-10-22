@@ -29,6 +29,7 @@
 #include "Log.h"
 #include "Map.h"
 #include "ObjectMgr.h"
+#include "BotRouter.h"
 #include "BotTravelMgr.h"
 #include "Player.h"
 #include "StringConvert.h"
@@ -326,7 +327,15 @@ void BotGuideMgr::Load()
             Field* f = startResult->Fetch();
             std::string const guide = f[0].GetString();
             if (!guide.empty() && !f[1].IsNull())
+            {
                 _guideStartMaps.emplace(guide, f[1].GetUInt32());
+                GuideStartPoint point;
+                point.Map = f[1].GetUInt32();
+                point.X = f[2].IsNull() ? 0.0f : f[2].GetFloat();
+                point.Y = f[3].IsNull() ? 0.0f : f[3].GetFloat();
+                point.UiMap = f[4].IsNull() ? 0u : f[4].GetUInt32();
+                _guideStartPoints.emplace(guide, point);
+            }
         } while (startResult->NextRow());
 
         TC_LOG_INFO("bots", "Bot guide start maps: {} guide(s) resolved from the first located step", _guideStartMaps.size());
@@ -1052,6 +1061,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     // Item 790: the reachable off-map candidates, in selection order; the first
     // whose opening is not prerequisite-blocked is the last resort below.
     std::vector<BotGuideCandidate const*> fallbacks;
+    std::unordered_map<uint32, bool> routerReach;      // item 751: map -> the router reaches it (this pass)
     for (uint32 pass = 0; pass < 2; ++pass)
     {
         for (BotGuideCandidate const& candidate : _guideCandidates)
@@ -1111,9 +1121,22 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             // The last resort below: band-appropriate, but only where the bot can
             // get to - a guide on a map no travel mode (portal, boat, hearthstone)
             // reaches would be executed against the bot's own map (item 497).
+            // Item 751: with Bot.Travel.Router = 1 the router answers (the guide's first located step on that map,
+            // memoised per map for this selection pass); the hearth term is dropped.
+            auto routerReaches = [&]() -> bool
+            {
+                if (auto const memo = routerReach.find(candidateMap); memo != routerReach.end())
+                    return memo->second;
+                bool found = false;
+                if (auto const point = _guideStartPoints.find(candidate.Key); point != _guideStartPoints.end() && point->second.Map == candidateMap)
+                    found = sBotRouter->Reach(bot, candidateMap, point->second.X, point->second.Y, 0.0f, point->second.UiMap).Found;
+                routerReach.emplace(candidateMap, found);
+                return found;
+            };
             if (pass == 0 && !refusedMaps.count(candidateMap)
                 && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
-                    || sBotTravelMgr->CanTravelTo(bot, candidateMap) || sBotTravelMgr->CanHearthTo(bot, candidateMap)))
+                    || (sBotRouter->Enabled() ? routerReaches()
+                        : (sBotTravelMgr->CanTravelTo(bot, candidateMap) || sBotTravelMgr->CanHearthTo(bot, candidateMap)))))
                 fallbacks.push_back(&candidate);
             bool const wanted = (pass == 0) ? candidateMap == mapId
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;

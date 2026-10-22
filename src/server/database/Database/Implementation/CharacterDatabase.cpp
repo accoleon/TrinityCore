@@ -991,7 +991,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // the majority of these, and knowing it up front lets route selection keep a
     // bot on the map it is standing on without loading every guide's steps.
     PrepareStatement(CHAR_SEL_BOT_GUIDE_MAPS, "SELECT guide, map_id, COUNT(*) FROM bot_guide_step WHERE map_id IS NOT NULL GROUP BY guide, map_id", CONNECTION_SYNCH);
-    PrepareStatement(CHAR_SEL_BOT_GUIDE_START_MAPS, "SELECT s.guide, s.map_id FROM bot_guide_step s JOIN (SELECT guide, MIN(step_order) AS first_order FROM bot_guide_step WHERE map_id IS NOT NULL AND world_x IS NOT NULL AND world_y IS NOT NULL AND loc_source IN ('zone','manual','inherited','npc','poi') GROUP BY guide) f ON f.guide = s.guide AND f.first_order = s.step_order WHERE s.map_id IS NOT NULL ORDER BY s.guide, s.faction", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_GUIDE_START_MAPS, "SELECT s.guide, s.map_id, s.world_x, s.world_y, s.loc_uimap FROM bot_guide_step s JOIN (SELECT guide, MIN(step_order) AS first_order FROM bot_guide_step WHERE map_id IS NOT NULL AND world_x IS NOT NULL AND world_y IS NOT NULL AND loc_source IN ('zone','manual','inherited','npc','poi') GROUP BY guide) f ON f.guide = s.guide AND f.first_order = s.step_order WHERE s.map_id IS NOT NULL ORDER BY s.guide, s.faction", CONNECTION_SYNCH);
     // Item 745: the guide's half of `bot_condition` (steps name theirs by only_cond / complete_cond), census only;
     // the rows themselves are loaded once by LoadBotConditions (BotGuideCondition.cpp).
     PrepareStatement(CHAR_SEL_BOT_GUIDE_CONDITION_KINDS, "SELECT kind, COUNT(*) FROM bot_condition WHERE owner = 'guide' GROUP BY kind", CONNECTION_SYNCH);

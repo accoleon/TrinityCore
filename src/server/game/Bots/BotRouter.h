@@ -3,8 +3,8 @@
  * PlayerState (the live Player*), the LibRover node/link model built from the compiled
  * bot_travel_edge rows and the item 701 walk-graph side tables, the walk link rules (Node:CanWalkTo /
  * DoLinkage / AddNode), a Dijkstra search and the portal/walk link costs of the 'librover' pricing mode.
- * Gated by Bot.Travel.Router (default 0); with it 1 the router is only asked for a shadow plan (logged next to the old pick) at BotQuestMgr::UpdateRouteTravel and
- * BotQuestMgr::LogTravelEstimate; nothing acts on it yet (item 744).
+ * Gated by Bot.Travel.Router (default 0); with it 1 every questing trip is planned here and executed hop by hop by
+ * BotQuestMgr::UpdateRoutedPlan (item 751), and the travel reachability questions are answered by Reach().
  */
 #ifndef TRINITYCORE_BOT_ROUTER_H
 #define TRINITYCORE_BOT_ROUTER_H
@@ -70,6 +70,10 @@ public:
     uint32 ContinentOfUiMap(uint32 uiMap) const { return ContinentOf(uiMap); }
 
     BotRouterResult Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
+    /// Item 751: the one request builder. From the bot's position to (map, x, y, z); \a uiMap 0 = derive it;
+    /// CanFly = expert riding (225) or better; a guide step's |travelcfg and |notravel when given.
+    BotRouterResult Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap = 0,
+        std::string const* travelCfg = nullptr, bool noTravel = false);
 
     static std::string RouteJson(std::string const& label, BotRouterResult const& r);
 
