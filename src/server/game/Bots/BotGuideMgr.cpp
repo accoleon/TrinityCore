@@ -638,6 +638,23 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 for (std::string_view token : Trinity::Tokenize(f[37].GetStringView(), ',', false))
                     if (Optional<uint32> order = Trinity::StringTo<uint32>(token))
                         step.StickyOrders.push_back(*order);
+            // Item 799: the scripted event the compiler resolved for this step (all NULL outside its scope).
+            if (!f[38].IsNull() && !f[39].IsNull())
+            {
+                std::string_view trig = f[38].GetStringView();
+                step.EventTrigger = trig == "use" ? BotGuideEventTrigger::Use
+                    : trig == "areatrigger" ? BotGuideEventTrigger::AreaTrigger
+                    : trig == "talk" ? BotGuideEventTrigger::Talk
+                    : trig == "click" ? BotGuideEventTrigger::Click : BotGuideEventTrigger::None;
+                step.EventTriggerId = f[39].GetUInt32();
+                step.EventHoldMs  = f[40].IsNull() ? 0u : f[40].GetUInt32();
+                step.EventHoldSrc = f[41].IsNull() ? std::string() : f[41].GetString();
+                std::string_view end = f[42].IsNull() ? std::string_view() : f[42].GetStringView();
+                step.EventEnd = end == "vehicle_exit" ? BotGuideEventEnd::VehicleExit
+                    : end == "targets_attackable" ? BotGuideEventEnd::TargetsAttackable
+                    : end == "credit" ? BotGuideEventEnd::Credit : BotGuideEventEnd::None;
+                step.EventRef = f[43].IsNull() ? std::string() : f[43].GetString();
+            }
 
             // Item 745: the step's |only / |complete conditions are bot_condition rows (owner 'guide') named by
             // only_cond / complete_cond; |future is the column. Same in-memory shape as before (step.Conditions).
