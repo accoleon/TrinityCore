@@ -348,28 +348,6 @@ struct BotGuideCandidate
     BotGuideKind Kind = BotGuideKind::Zone; // bot_guide_map.kind: anything but Zone is never for a levelling bot
 };
 
-/// One guide the *ledger* recorded as killing bots: a `bot_problematic_quests`
-/// row with reason `step_kills_bot` is written when a route gave up on a step in
-/// this guide after it died there three times. The records are aggregated per
-/// guide and per race/class because that is the ledger's own granularity (`0` =
-/// any, as in its columns), and only its unfixed rows count - closing a row makes
-/// its guide selectable again.
-///
-/// This is the one per-zone *level* signal the data actually carries for a bot:
-/// the compiled guide bands and the client's `ContentTuning` cannot separate the
-/// Classic zones (`Westfall (5-70)` is content 5..30, `The Cape of Stranglethorn
-/// (10-70)` is 10..30, and for a Chromie Time bot both resolve to 5..80 / 10..80),
-/// so a bot at level 12 is "in band" in either - while the ledger says bots of its
-/// race/class died in one of them and not in the other.
-struct BotGuideDeathRecord
-{
-    uint8 Race = 0;         // 0 = the row was recorded for any race (the ledger's own "any")
-    uint8 Class = 0;        // 0 = any class
-    uint32 Quests = 0;      // distinct quests whose step killed bots in this guide
-    uint32 Hits = 0;        // sum(occurrences)
-    uint32 FirstQuest = 0;  // lowest quest id recorded, for the log
-};
-
 /// Loads the compiled guide routes (M2) and resolves their data against the
 /// live server: which guide a bot should follow, where its zone coordinates are
 /// in the world, and which creature gives/ends a quest.
@@ -392,16 +370,6 @@ public:
     /// once from BotMgr::Initialize (before any bot logs in). Idempotent.
     void Load();
 
-    /// Re-read the ledger's `step_kills_bot` records (`bot_problematic_quests`,
-    /// unfixed rows only) into the lethal-guide index `SelectRoute` consults.
-    /// `Load` calls it once at startup; the controller calls it again when it is
-    /// about to re-select a route this pass has demonstrably failed in (roadmap
-    /// item 118), because the row that makes that guide lethal is very often the
-    /// one the pass just wrote - a row the startup read could not have seen, and
-    /// without which the refusal is invisible and the re-selection hands the same
-    /// guide back.
-    void ReloadLethalGuides();
-
     /// Pick the highest-priority route whose race/class/level band matches the
     /// bot, preferring one whose content is on the map the bot is standing on
     /// (including through Zygor's `next` chain, whose successors are loaded on
@@ -414,14 +382,11 @@ public:
     /// has to read the content's real level, not the guide's. A guide whose
     /// content level cannot be resolved is treated exactly as before.
     ///
-    /// A candidate the *ledger* already recorded as killing bots of the bot's
-    /// race/class (`bot_problematic_quests`, reason `step_kills_bot`) is refused
-    /// while any other candidate fits, and taken only when nothing else does: the
-    /// content bands cannot separate zones the bots die in from zones they do not
-    /// (that is what the recorded deaths add), and a route that killed a bot three
-    /// times at one step is not the route to hand the next bot of its kind. A
-    /// *persisted cursor* is untouched by this - a bot already in such a guide
-    /// walks on (see `BotQuestMgr::ResumeRouteCursor`).
+    /// A candidate whose opening accept is blocked by a prerequisite the bot lacks
+    /// and the guide does not contain (`OpeningPrerequisiteBlock`) is refused in
+    /// every pass: the bot would fail `prereq_missing` on its first step. Death
+    /// avoidance is per bot: the caller passes the routes this bot keeps dying in
+    /// (`BotQuestMgr::DeadlyRoutes`) in \a exclude.
     ///
     /// A `side` candidate (`bot_guide_map.kind`: a daily, blueprint, glyph,
     /// tutorial or `(Story Only)` guide) is never a candidate for a bot below the
@@ -541,7 +506,21 @@ public:
     /// on demand from `bot_guide_next` + `bot_guide_step`. Returns nullptr when
     /// the guide has no successor (or its steps are not imported). The returned
     /// pointer is stable for the lifetime of the manager.
-    BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey);
+    ///
+    /// Item 790: a successor in \a exclude (the bot's own deadly routes,
+    /// `BotQuestMgr::DeadlyRoutes`) or one whose opening accept is blocked
+    /// (`OpeningPrerequisiteBlock`) is left for later exactly like an above-content
+    /// one; \a exclude is also passed to the on-map re-selection it falls back to.
+    BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey,
+        std::vector<std::string> const* exclude = nullptr);
+
+    /// Item 790: the prerequisite that blocks \a route's opening for \a bot, or 0.
+    /// The opening is the route's first `accept` step whose quest the bot has not
+    /// rewarded, does not hold, and is not variant-excluded from (class/race); it is
+    /// blocked when `BotQuestMgr::GetBlockingPrerequisite` names a quest and that
+    /// quest has no step anywhere in \a route (a guide that contains its own
+    /// prerequisite walks the bot through it). \a openingQuest receives the quest.
+    static uint32 OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& route, uint32* openingQuest = nullptr);
 
     /// The raw `next` successor of \a currentKey, without `GetNextRoute`'s on-map
     /// preference: the cross-map travel path needs the guide the chain actually
@@ -602,13 +581,6 @@ private:
     BotGuideMgr() = default;
     ~BotGuideMgr() = default;
 
-    /// First guide along \a key's `next` chain whose content is on \a mapId, is
-    /// open to a \a botLevel bot, and (unless \a allowLethal) has not killed bots
-    /// of \a race/\a botClass, or nullptr. Loads that guide's steps (bounded by
-    /// MAX_CHAIN_WALK hops).
-    BotGuideRoute const* FindChainedRouteOnMap(std::string const& key, uint32 mapId, uint8 faction,
-        uint16 botLevel, uint8 race, uint8 botClass, bool allowLethal);
-
     /// What one `SelectRouteInternal` pass refused, for the log: without it a
     /// refusal is invisible in a run that only ever prints the winner.
     struct RouteRefusals
@@ -617,32 +589,34 @@ private:
         /// and its content floor.
         BotGuideCandidate const* FirstContentAbove = nullptr;
         uint16 FirstContentAboveMin = 0;
-        /// The first candidate refused because the ledger records bot deaths in
-        /// it, its record, and how many candidates were refused for that reason.
-        BotGuideCandidate const* FirstLethal = nullptr;
-        BotGuideDeathRecord const* FirstLethalRecord = nullptr;
         uint32 ContentAboveCount = 0;
-        uint32 LethalCount = 0;
+        /// Item 790: candidates refused because their opening accept is blocked by
+        /// a prerequisite the bot lacks and the guide does not contain.
+        uint32 PrerequisiteCount = 0;
+        std::set<std::string> PrerequisiteKeys;
         /// Candidates refused because they are `side` guides and the bot is
         /// still levelling, and the first of them.
         BotGuideCandidate const* FirstSide = nullptr;
         uint32 SideCount = 0;
     };
 
-    /// The lethal two-pass selection for one candidate kind; \a quiet drops the
+    /// First guide along \a key's `next` chain whose content is on \a mapId, is
+    /// open to \a bot, is not in \a exclude and whose opening is not blocked by a
+    /// prerequisite (`OpeningPrerequisiteBlock`), or nullptr. Loads that guide's
+    /// steps (bounded by MAX_CHAIN_WALK hops).
+    BotGuideRoute const* FindChainedRouteOnMap(Player* bot, std::string const& key, uint32 mapId, uint8 faction,
+        std::vector<std::string> const* exclude, RouteRefusals& refusals);
+
+    /// Item 790: true (and counted/logged once in \a refusals) when \a route's
+    /// opening is prerequisite-blocked for \a bot (`OpeningPrerequisiteBlock`).
+    static bool PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
+
+    /// The selection for one candidate kind; \a quiet drops the
     /// "no guide" logs (a ladder rung that is empty is logged by the ladder).
     BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet);
 
-    /// The selection itself: \a allowLethal = false keeps the ledger's
-    /// bot-killers out of the candidate set, which is what `SelectRoute` runs
-    /// first; `true` is the retry that keeps a bot from being left routeless when
-    /// every candidate it matches is one the ledger already recorded a death in.
-    BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, bool allowLethal, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
-
-    /// The ledger's `step_kills_bot` record for \a key matching \a race /
-    /// \a botClass (a record's `0` matches any), or nullptr when the guide has
-    /// killed no bot of that kind.
-    BotGuideDeathRecord const* GuideDeathRecord(std::string const& key, uint8 race, uint8 botClass) const;
+    /// The selection itself, for one candidate kind.
+    BotGuideRoute const* SelectRouteInternal(Player* bot, BotGuideKind kind, RouteRefusals& refusals, std::vector<std::string> const* exclude = nullptr);
 
     /// Fill \a route with the rows of `bot_guide_step` for its source/key that
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
@@ -692,10 +666,6 @@ private:
     /// real level without loading any candidate's steps. A guide absent here has
     /// no resolvable content level and is selected exactly as before.
     std::map<std::string, std::pair<uint16, uint16>> _guideContentLevels;
-    /// guide key -> the ledger's `step_kills_bot` records for it (`fixed = 0`), one
-    /// per race/class the deaths were observed for. Loaded by `Load`; a guide
-    /// absent here has killed no bot and is selected exactly as before.
-    std::map<std::string, std::vector<BotGuideDeathRecord>> _lethalGuides;
     /// instance map -> the (source, guide) of the dungeon guide compiled for it
     /// (`bot_dungeon_guide`). Loaded by `Load`; a map absent here has no dungeon
     /// guide and keeps the proximity-pack behaviour.

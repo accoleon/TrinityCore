@@ -78,6 +78,8 @@
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <map>
+#include <string_view>
 #include <cmath>
 #include <limits>
 #include <mutex>
@@ -4021,15 +4023,32 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             TC_LOG_INFO("bots", "Bot '{}' route history: {} guide(s) finished in earlier sessions will be excluded from re-selection",
                 bot->GetName(), state.FinishedRoutes.size());
         }
+
+        // Item 790: death avoidance is this bot's own, from its route history - not
+        // a guide-wide ledger of other bots' deaths.
+        CharacterDatabasePreparedStatement* dstmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROUTE_HISTORY_DEATHS);
+        dstmt->setUInt64(0, bot->GetGUID().GetCounter());
+        if (PreparedQueryResult dres = CharacterDatabase.Query(dstmt))
+        {
+            do
+            {
+                Field* f = dres->Fetch();
+                state.RouteDeaths.push_back({ f[0].GetString(), f[1].GetUInt8(), f[2].GetUInt32() });
+            } while (dres->NextRow());
+        }
+        std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
+        TC_LOG_INFO("bots", "Bot '{}' route history: {} guide(s) this bot died in {}+ times at or above level {} will be avoided{}",
+            bot->GetName(), deadly.size(), DEATH_GIVEUP_COUNT, bot->GetLevel(),
+            deadly.empty() ? "" : Trinity::StringFormat(", first '{}'", deadly.front()));
     }
 
     if (!route)
     {
         std::vector<std::string> excluded = state.FinishedRoutes;
         excluded.insert(excluded.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
-        route = excluded.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &excluded);
+        route = SelectRouteFor(bot, state, excluded);
         if (!route && !state.FinishedRoutes.empty())
-            route = state.RefusedRoutes.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &state.RefusedRoutes);   // everything fitting is finished: better a repeat than idling
+            route = SelectRouteFor(bot, state, state.RefusedRoutes);   // everything fitting is finished: better a repeat than idling
     }
 
     if (!route)
@@ -4622,7 +4641,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // guide instead of idling, then keep questing.
         if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
         {
-            BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key);
+            std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
+            BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key, &deadly);
             auto const refusedKey = [&](BotGuideRoute const* r)
             {
                 return r && std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), r->Key) != state.RefusedRoutes.end();
@@ -4639,7 +4659,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (BotGuideRoute const* offMap = sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot)))
             {
                 if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
-                    && sBotTravelMgr->CanTravelTo(bot, offMap->MapId))
+                    && sBotTravelMgr->CanTravelTo(bot, offMap->MapId)
+                    && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
+                    && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap))
                     next = offMap;
             }
 
@@ -4668,7 +4690,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
             std::vector<std::string> excludedNext = state.FinishedRoutes;
             excludedNext.insert(excludedNext.end(), state.RefusedRoutes.begin(), state.RefusedRoutes.end());
-            if (BotGuideRoute const* replacement = sBotGuideMgr->SelectRoute(bot, &excludedNext))
+            if (BotGuideRoute const* replacement = SelectRouteFor(bot, state, excludedNext))
             {
                 ++state.RouteTransitions;
                 std::string const leftKey = state.Route->Key;
@@ -6040,6 +6062,62 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
         stmt->setString(i++, successorKey);
     stmt->setUInt32(i++, state.RouteTransitions);
     CharacterDatabase.Execute(stmt);
+
+    // Item 790: the row just written joins this bot's death memory, so a route it
+    // keeps dying in is avoided from this exit on, not only after the next login.
+    if (h.Deaths && std::string_view(reason) != "goal_change")
+    {
+        auto const isDeadly = [&]
+        {
+            std::vector<std::string> const deadly = DeadlyRoutes(state, h.LastLevel);
+            return std::find(deadly.begin(), deadly.end(), h.RouteKey) != deadly.end();
+        };
+        bool const wasDeadly = isDeadly();
+        state.RouteDeaths.push_back({ h.RouteKey, h.LastLevel, h.Deaths });
+        if (!wasDeadly && isDeadly())
+            TC_LOG_INFO("bots", "Bot '{}' route '{}' reached {} death(s) at level {}+ in its route history; avoiding it in selection",
+                h.Name, h.RouteKey, DEATH_GIVEUP_COUNT, h.LastLevel);
+    }
+}
+
+std::vector<std::string> BotQuestMgr::DeadlyRoutes(State const& state, uint16 level)
+{
+    std::map<std::string, uint32> sums;
+    for (State::RouteDeathRow const& row : state.RouteDeaths)
+        if (row.LevelExit >= level)
+            sums[row.Key] += row.Deaths;
+
+    std::vector<std::string> deadly;
+    for (auto const& [key, deaths] : sums)
+        if (deaths >= DEATH_GIVEUP_COUNT)
+            deadly.push_back(key);
+    return deadly;
+}
+
+BotGuideRoute const* BotQuestMgr::SelectRouteFor(Player* bot, State& state, std::vector<std::string> const& exclude)
+{
+    std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
+    if (deadly.empty())
+        return exclude.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &exclude);
+
+    std::vector<std::string> withDeadly = exclude;
+    withDeadly.insert(withDeadly.end(), deadly.begin(), deadly.end());
+    if (BotGuideRoute const* route = sBotGuideMgr->SelectRoute(bot, &withDeadly))
+        return route;
+
+    // Nothing else fits: better a route this bot has died in than none at all.
+    if (!state.DeadlyFallbackLogged)
+    {
+        state.DeadlyFallbackLogged = true;
+        TC_LOG_INFO("bots", "Bot '{}' (level {}) matches only guides it keeps dying in ({} excluded, first '{}'); selecting without that exclusion",
+            bot->GetName(), bot->GetLevel(), deadly.size(), deadly.front());
+    }
+    return exclude.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &exclude);
+}
+
+uint32 BotQuestMgr::GetBlockingPrerequisite(Player* bot, Quest const* quest)
+{
+    return ::GetBlockingPrerequisite(bot, quest);
 }
 
 void BotQuestMgr::OnGoalChange(ObjectGuid guid)
@@ -7764,7 +7842,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             state.RefusedRoutes.push_back(state.Route->Key);
         sBotGuideMgr->NoteTravelRefused(bot->GetGUID(), tgtMap);   // item 614: the whole map, not just this guide
 
-        BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot, &state.RefusedRoutes);
+        BotGuideRoute const* onMap = SelectRouteFor(bot, state, state.RefusedRoutes);
         if (onMap && onMap->Key == state.Route->Key)
             onMap = nullptr;
         if (onMap)
