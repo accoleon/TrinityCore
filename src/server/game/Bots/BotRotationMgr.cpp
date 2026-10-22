@@ -19,6 +19,7 @@
 #include "BotAI.h"
 #include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
+#include "BotTravelMgr.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotQuestMgr.h"

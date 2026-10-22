@@ -22,6 +22,7 @@
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTravelMgr.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "Config.h"
