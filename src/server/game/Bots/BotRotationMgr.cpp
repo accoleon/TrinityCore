@@ -5998,6 +5998,21 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
                     bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
 
+            // A summon-pet cast logs the pet state the ladder's `has_pet`/`pet_has_spell` gates
+            // read on this tick: a re-summon while the pet is out names which gate passed.
+            if (debug && spellInfo->HasEffect(SPELL_EFFECT_SUMMON_PET))
+            {
+                Pet* const pet = bot->GetPet();
+                std::string marks;
+                for (uint32 mark : { 17735u, 19647u, 30213u, 3110u })
+                    marks += Trinity::StringFormat(" {}={}", mark, pet && pet->HasSpell(mark) ? 1 : 0);
+                TC_LOG_INFO("bots", "Bot '{}' [{}] pet probe at summon {} (ladder line {}): pet guid {} resolved {} entry {} alive {} in world {} loading {} spells {}{}",
+                    bot->GetName(), strategyName, spellId, rule.Line, bot->GetPetGUID().ToString(),
+                    pet ? 1 : 0, pet ? pet->GetEntry() : 0, pet && pet->IsAlive() ? 1 : 0,
+                    pet && pet->IsInWorld() ? 1 : 0, pet && pet->IsLoading() ? 1 : 0,
+                    pet ? uint32(pet->m_spells.size()) : 0, marks);
+            }
+
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
             QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE);
             return true;
