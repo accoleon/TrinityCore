@@ -12045,10 +12045,12 @@ namespace
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
 }
 
-void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner) const
+void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner, uint32* alive) const
 {
     attackable = false;
     otherOwner = nullptr;
+    if (alive)
+        *alive = 0;
     // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
     std::set<uint32> entries;
     if (state.Route)
@@ -12065,6 +12067,8 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
     {
         if (!c->IsAlive())
             continue;
+        if (alive)
+            ++*alive;
         Unit* victim = c->GetVictim();
         if (victim == bot || (bot->IsValidAttackTarget(c) && !c->IsImmuneToPC()))
             attackable = true;
@@ -12154,15 +12158,18 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     {
         // The act phase of an event another player invoked: its script credits its invoker only
         // (zone_westfall.cpp ThugCredit reads the trigger NPC's own tap list, which stays empty), so
-        // once its actors are dead or immune again and this bot is still uncredited and out of the
-        // fight, the event is this bot's to start - after the script's reset it takes a new invoker.
+        // once its actors are back and immune again (the script reset, so it takes a new invoker) and
+        // this bot is still uncredited and out of the fight, the event is this bot's to start. While
+        // they are dead the script has not reset yet (Westfall: 60 s after the 4th death) and a
+        // trigger sent then is ignored - the step's own wait for a respawn runs instead.
         if (step.EventEnd == BotGuideEventEnd::TargetsAttackable && !bot->IsInCombat()
             && state.EventRearms < SCRIPTED_EVENT_MAX_REARMS)
         {
             bool attackable = false;
             Player* other = nullptr;
-            ScriptedEventActors(bot, state, step, attackable, other);
-            if (!attackable && !other)
+            uint32 alive = 0;
+            ScriptedEventActors(bot, state, step, attackable, other, &alive);
+            if (alive && !attackable && !other)
             {
                 ++state.EventRearms;
                 TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} ended without this bot's credit; starting it again (re-arm {} of {})",
