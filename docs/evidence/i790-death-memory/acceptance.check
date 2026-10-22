@@ -1,0 +1,14 @@
+# item 790 acceptance (slice-790): run with `tools/observe/observe slice-790 check --since-boot <this file>`
+# 1. the slice still holds the Elwynn step_kills_bot ledger rows for Human warrior (1,1) and warlock (1,9)
+db "SELECT COUNT(DISTINCT class) FROM bot_problematic_quests WHERE reason='step_kills_bot' AND fixed=0 AND race=1 AND class IN (1,9) AND guide_key LIKE '%Elwynn Forest (1-70)'" == 2
+# 3. Human Starter -> Elwynn Forest (1-70) chain transitions (next_chain) for Draven, Phillip and the warlock Vexwarlock
+db "SELECT COUNT(DISTINCT guid) FROM bot_route_history WHERE guid IN (37,40) AND route_key LIKE '%Human Starter' AND exit_reason='next_chain' AND successor_key LIKE '%Elwynn Forest (1-70)'" == 2
+db "SELECT COUNT(*) FROM bot_route_history WHERE name='Vexwarlock' AND route_key LIKE '%Human Starter' AND exit_reason='next_chain' AND successor_key LIKE '%Elwynn Forest (1-70)'" >= 1
+log Bots.log "Bot '(Draven|Phillip|Vexwarlock)' advancing to next guide 'Leveling Guides.Classic \(1-70\).Eastern Kingdoms.Elwynn Forest \(1-70\)'" >= 3
+log Bots.log "ledger records as killing bots" == 0
+# 4. no prereq_missing anywhere this boot
+log Bots.log "prereq_missing" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE reason='prereq_missing' AND step_index <= 2 AND last_seen > NOW() - INTERVAL 6 HOUR" == 0
+# 5. the opening-prerequisite gate refuses Bloodmyst Isle (9625 blocked by 9623) and never selects it
+log Bots.log "refuses guide 'Leveling Guides.Classic \(1-70\).Kalimdor.Bloodmyst Isle \(1-70\)': its opening quest 9625 is blocked by prerequisite 9623" >= 1
+log Bots.log "selects (off-map )?guide 'Leveling Guides.Classic \(1-70\).Kalimdor.Bloodmyst Isle" == 0
