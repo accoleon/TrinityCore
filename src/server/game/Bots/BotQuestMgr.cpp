@@ -31,6 +31,7 @@
 #include "BotMgr.h"
 #include "BotPerf.h"
 #include "BotRouter.h"
+#include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "BotVendorMgr.h"
 #include "CellImpl.h"
@@ -6524,7 +6525,8 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
 }
 
-bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly)
+bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
+    char const* caller, BotSteer::Issue* issue)
 {
     if (bot->GetDistance(x, y, z) <= arrivalRange)
     {
@@ -6544,19 +6546,14 @@ bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         return false;
     }
 
-    // Don't reset an in-flight path to the same destination every tick.
-    if (state.HasMoveTarget
-        && std::fabs(state.MoveX - x) < 0.5f
-        && std::fabs(state.MoveY - y) < 0.5f
-        && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
-        return false;
-
     state.HasMoveTarget = true;
     state.MoveX = x;
     state.MoveY = y;
     state.MoveZ = z;
-    bot->GetMotionMaster()->MovePoint(0, x, y, z);
-    return true;
+    // Item 826: the walk steers within the visible horizon. An in-flight path to the same destination
+    // is not reset every tick (BotSteer compares against this target); a horizon leg hands over to the
+    // next one when it ends. Arrival stays the range check above.
+    return BotSteer::MoveTo(bot, x, y, z, caller, issue);
 }
 
 bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
@@ -8351,11 +8348,13 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             return true;
         }
         RefreshStepBudget(state, now);
-        if (MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly") && sBotEventLog->Enabled())
+        BotSteer::Issue steer;
+        if (MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly", "router", &steer) && sBotEventLog->Enabled())
         {
-            // What TC's PathGenerator (the MovePoint planner) builds from here to the hop's Dst.
+            // What TC's PathGenerator (the MovePoint planner) builds from here to the point the bot was
+            // sent to: the hop's Dst, or the steering leg toward it (item 826).
             PathGenerator path(bot);
-            bool const found = path.CalculatePath(x, y, z, false);
+            bool const found = path.CalculatePath(steer.X, steer.Y, steer.Z, false);
             Movement::PointsArray const& pts = path.GetPath();
             G3D::Vector3 const end = pts.empty() ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : pts.back();
             float len = 0.0f;
@@ -8364,7 +8363,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             BotEvent("Travel", "executor", "move").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
                 .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
                 .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
-                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Emit();
+                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut).Emit();
         }
         return true;
     }

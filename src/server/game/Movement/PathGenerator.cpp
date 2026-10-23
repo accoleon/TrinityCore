@@ -74,14 +74,25 @@ bool PathGenerator::CalculatePath(float srcX, float srcY, float srcZ, float dest
     // make sure navMesh works - we can run on map w/o mmap
     // check if the start and end point have a .mmtile loaded (can we pass via not loaded tile on the way?)
     Unit const* _sourceUnit = _source->ToUnit();
-    if (!_navMesh || !_navMeshQuery || (_sourceUnit && _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING)) ||
-        !HaveTile(start) || !HaveTile(dest))
+    if (!_navMesh || !_navMeshQuery)
+        _shortcutCause = "no_navmesh";
+    else if (_sourceUnit && _sourceUnit->HasUnitState(UNIT_STATE_IGNORE_PATHFINDING))
+        _shortcutCause = "ignore_pathfinding";
+    else if (!HaveTile(start))
+        _shortcutCause = "start_tile";
+    else if (!HaveTile(dest))
+        _shortcutCause = "dest_tile";
+    else
+        _shortcutCause = nullptr;
+
+    if (_shortcutCause)
     {
         BuildShortcut();
         _type = PathType(PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH);
         return true;
     }
 
+    _shortcutCause = "none";
     UpdateFilter();
 
     BuildPolyPath(start, dest);

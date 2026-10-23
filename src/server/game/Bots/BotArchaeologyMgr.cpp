@@ -20,6 +20,7 @@
 #include "BotLootMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRouter.h"
+#include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "Config.h"
 #include "DB2Stores.h"
@@ -77,7 +78,7 @@ namespace
     void WalkTo(Player* bot, float x, float y)
     {
         float const z = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
-        bot->GetMotionMaster()->MovePoint(0, x, y, z > INVALID_HEIGHT ? z : bot->GetPositionZ());
+        BotSteer::MoveTo(bot, x, y, z > INVALID_HEIGHT ? z : bot->GetPositionZ(), "archaeology");
     }
 }
 

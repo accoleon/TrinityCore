@@ -16,6 +16,7 @@
  */
 
 #include "BotAI.h"
+#include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
@@ -657,7 +658,8 @@ void BotAI::UpdateSpacing(uint32 now)
             // file is relative too (`BOT_FOLLOW_ANGLE`).
             float const bearing = victim->GetRelativeAngle(me) + std::cos(SpacingAngleForGuid(me->GetGUID())) * 0.6f;
 
-            me->GetMotionMaster()->MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, float(M_PI_4)));
+            if (!BotSteer::SteerBeyondHorizon(me, victim, "chase"))
+                me->GetMotionMaster()->MoveChase(victim, ChaseRange(minRange, maxRange), ChaseAngle(bearing, float(M_PI_4)));
             _nextBandRetryMs = now + BOT_COMBAT_BAND_RETRY_MS;
 
             // One line per mob, not one per sweep.
@@ -728,7 +730,7 @@ void BotAI::UpdateSpacing(uint32 now)
         float const y = other->GetPositionY() + std::sin(angle) * BOT_SPACING_STEP_YARDS;
         float z = other->GetPositionZ();
         me->UpdateGroundPositionZ(x, y, z);
-        me->GetMotionMaster()->MovePoint(0, x, y, z);
+        BotSteer::MoveTo(me, x, y, z, "spacing");
 
         TC_LOG_INFO("bots", "Bot '{}' [spacing] steps aside from '{}' (both parked {:.2f} yd apart; bot {}-{})",
             me->GetName(), other->GetName(), me->GetDistance(other),
@@ -1910,6 +1912,8 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
     // melee range. A ranged posture approaches until it is inside its stand-off
     // and no further: the minimum of 0 means a mob that walks onto the caster
     // does not walk it back out (the user's decision: stand and cast, no kite).
+    if (BotSteer::SteerBeyondHorizon(bot, target, "chase"))
+        return;
     if (standOff <= 0.0f)
         bot->GetMotionMaster()->MoveChase(target);
     else
@@ -1963,7 +1967,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
             // An installed chase may be motionless after its spline is rejected,
             // and a chase of the *previous* assist target must not hold this one
             // at a distance. Retry at most every two seconds while stuck.
-            motion->MoveChase(target);
+            if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                motion->MoveChase(target);
             _nextMeleeChaseRetryMs = now + 2000;
         }
     }
@@ -2000,7 +2005,8 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
         uint32 const nowMs = getMSTime();
         if ((tooClose && (!chasing || nowMs >= _nextBandRetryMs)) || (range > maxRange && !chasing))
         {
-            motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
+            if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                motion->MoveChase(target, ChaseRange(minRange, maxRange), bearing);
             _nextBandRetryMs = nowMs + BOT_COMBAT_BAND_RETRY_MS;
         }
     }
@@ -2232,7 +2238,7 @@ bool BotAI::UpdateCombatHazardAvoidance()
         _hazardHasMove = true;
         _hazardMoveX = x;
         _hazardMoveY = y;
-        me->GetMotionMaster()->MovePoint(0, x, y, z);
+        BotSteer::MoveTo(me, x, y, z, "hazard");
     }
 
     return true;
@@ -2259,7 +2265,8 @@ void BotAI::StartFollow(Unit* target)
     TC_LOG_DEBUG("bots", "BotAI: '{}' follows in slot {}/{} (chase angle {:.2f} rad, tolerance {:.3f})",
         me->GetName(), slot.Index, slot.Followers, slot.Angle, slot.Tolerance);
 
-    me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
+    if (!BotSteer::SteerBeyondHorizon(me, target, "follow"))
+        me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
 }
 
 void BotAI::StopFollow()

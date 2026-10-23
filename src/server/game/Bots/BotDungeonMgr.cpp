@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotSteer.h"
 #include "BotCombatMetrics.h"
 #include "AbstractFollower.h"
 #include "BotGuideMgr.h"
@@ -2508,7 +2509,7 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     {
         float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), run.EntranceX, run.EntranceY, MAX_HEIGHT);
         float const z = std::isfinite(height) && height > -10000.0f ? height : run.EntranceZ;
-        bot->GetMotionMaster()->MovePoint(0, run.EntranceX, run.EntranceY, z);
+        BotSteer::MoveTo(bot, run.EntranceX, run.EntranceY, z, "dungeon_retreat");
     }
 
     return true;
@@ -3183,7 +3184,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
 
     if (!samePath)
-        bot->GetMotionMaster()->MovePoint(0, step.WorldX, step.WorldY, destZ);
+        BotSteer::MoveTo(bot, step.WorldX, step.WorldY, destZ, "dungeon_guide");
 
     return true;
 }
@@ -3406,7 +3407,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     {
         run.RouteMoveKey = key;
         run.RouteMoveKeySet = true;
-        bot->GetMotionMaster()->MovePoint(0, anchorX, anchorY, destZ);
+        BotSteer::MoveTo(bot, anchorX, anchorY, destZ, "dungeon_route");
     }
 
     return true;
@@ -4206,7 +4207,8 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
     if (chase && chase->GetTarget() == target)
         return;
 
-    motion->MoveChase(target);
+    if (!BotSteer::SteerBeyondHorizon(bot, target, "dungeon_chase"))
+        motion->MoveChase(target);
 }
 
 void BotDungeonMgr::ClearNavState(ObjectGuid guid)
