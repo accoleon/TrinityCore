@@ -21,6 +21,7 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
+#include "MoveSplineInit.h"
 #include "MovementDefines.h"
 #include "PathGenerator.h"
 #include "Player.h"
@@ -53,6 +54,7 @@ namespace
     constexpr int32 TURNS_DEG[] = { 0, 30, -30, 60, -60 };
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
+    constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -118,6 +120,40 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float const bz = bot->GetPositionZ();
     float const d2 = std::hypot(x - bx, y - by);
 
+    // A bot has no client to apply gravity: one saved or left in mid-air (a dismount, a flight that ended
+    // above ground, CAN_FLY without FLYING) hovers there, off the navmesh, so no path starts from it. It
+    // falls first, as a player would, and steers from the ground.
+    if (!bot->GetTransport() && !bot->IsFlying() && !bot->IsInWater())
+    {
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz, true, MAX_FALL_DISTANCE);
+        if (ground > INVALID_HEIGHT && bz - ground > FALL_MIN_YD)
+        {
+            if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE && !bot->movespline->Finalized())
+                return false;
+            motion->LaunchMoveSpline([bx, by, ground](Movement::MoveSplineInit& init)
+            {
+                init.MoveTo(bx, by, ground, false);
+                init.SetFall();
+            }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+            if (events)
+                BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("drop", bz - ground).Emit();
+            {
+                std::lock_guard<std::mutex> lock(StateLock);
+                States[guid] = st;
+            }
+            if (issue)
+            {
+                issue->Issued = true;
+                issue->X = bx;
+                issue->Y = by;
+                issue->Z = ground;
+                issue->Leg = true;
+            }
+            return true;
+        }
+    }
+
     float px = x, py = y, pz = z;
     int32 turn = 0;
     bool far = false;
@@ -161,6 +197,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             float const lx = bx + STEER_HORIZON_YD * std::cos(a);
             float const ly = by + STEER_HORIZON_YD * std::sin(a);
             float lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, bz + 50.0f, true, MAX_FALL_DISTANCE);
+            // Ground rising more than 50 yd above the bot within the leg: probe from the top instead.
+            if (!(lz > INVALID_HEIGHT))
+                lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
             if (!(lz > INVALID_HEIGHT))
                 lz = bz;
 
@@ -198,7 +237,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
                 .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries)
-                .Bool("flying", bot->IsFlying()).Bool("swimming", bot->IsInWater()).Emit();
+                .Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
         }
         std::lock_guard<std::mutex> lock(StateLock);
         States[guid] = st;
