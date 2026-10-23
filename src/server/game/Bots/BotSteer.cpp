@@ -46,6 +46,7 @@ namespace
         char const* DstShortcut = nullptr; // computed once per target (events only)
         uint32 BlockedUntilMs = 0;      // no new bearing search before this
         uint32 BlockedEmitMs = 0;       // last Travel.steer.blocked for this target
+        bool Falling = false;           // a fall to the ground was launched and has not landed
     };
 
     std::mutex StateLock;
@@ -94,6 +95,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         && !bot->movespline->Finalized();
     bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
 
+    // The fall launched below runs until the bot lands; nothing steers from mid-air.
+    if (st.Falling)
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE && !bot->movespline->Finalized())
+            return false;
+        st.Falling = false;
+    }
+
     if (sameTarget)
     {
         if (issue)
@@ -128,8 +137,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz, true, MAX_FALL_DISTANCE);
         if (ground > INVALID_HEIGHT && bz - ground > FALL_MIN_YD)
         {
-            if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE && !bot->movespline->Finalized())
-                return false;
+            st.Falling = true;
             motion->LaunchMoveSpline([bx, by, ground](Movement::MoveSplineInit& init)
             {
                 init.MoveTo(bx, by, ground, false);
