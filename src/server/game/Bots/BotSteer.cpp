@@ -173,17 +173,44 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     if (d2 <= STEER_HORIZON_YD)
     {
-        // Inside the horizon: the target itself, as every bot walk always did.
-        accepted = true;
-        if (events)
+        // Inside the horizon: the target itself, when the navmesh has a path to it. A target whose z is
+        // off the mesh (a guide point under or over the ground) is walked to the ground under it instead:
+        // TrinityCore answers either with a straight line (PATHFIND_NOT_USING_PATH / NOPATH) that walks
+        // the bot into the terrain.
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, z, false);
+        if (!st.DstShortcut)
+            st.DstShortcut = ShortcutCause(path);
+        if (Walkable(path.GetPathType()))
         {
-            PathGenerator path(bot);
-            path.CalculatePath(x, y, z, false);
+            accepted = true;
             pathType = path.GetPathType();
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
-            if (!st.DstShortcut)
-                st.DstShortcut = ShortcutCause(path);
+        }
+        else
+        {
+            tries = Trinity::StringFormat("direct:{}:{:.1f}:{}", uint32(path.GetPathType()), z,
+                (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
+            float gz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, std::max(z, bz) + 50.0f, true, MAX_FALL_DISTANCE);
+            if (!(gz > INVALID_HEIGHT))
+                gz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+            if (gz > INVALID_HEIGHT && std::fabs(gz - z) > 0.5f)
+            {
+                PathGenerator ground(bot);
+                ground.CalculatePath(x, y, gz, false);
+                if (Walkable(ground.GetPathType()))
+                {
+                    accepted = true;
+                    pz = gz;
+                    pathType = ground.GetPathType();
+                    points = ground.GetPath().size();
+                    pathLen = PathLength(ground.GetPath());
+                }
+                else
+                    tries += Trinity::StringFormat(" ground:{}:{:.1f}:{}", uint32(ground.GetPathType()), gz,
+                        (ground.GetPathType() & PATHFIND_NOT_USING_PATH) ? ground.GetShortcutCause() : "-");
+            }
         }
     }
     else
