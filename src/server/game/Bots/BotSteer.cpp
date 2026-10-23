@@ -24,9 +24,11 @@
 #include "MovementDefines.h"
 #include "PathGenerator.h"
 #include "Player.h"
+#include "StringFormat.h"
 #include "Timer.h"
 #include <cmath>
 #include <mutex>
+#include <string>
 #include <unordered_map>
 
 namespace
@@ -123,6 +125,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     size_t points = 0;
     float pathLen = 0.0f;
     bool accepted = false;
+    std::string tries;
 
     if (d2 <= STEER_HORIZON_YD)
     {
@@ -149,6 +152,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             st.DstShortcut = ShortcutCause(direct);
         }
 
+        // Each refused bearing, for Travel.steer.blocked: turn:path_type:leg z:shortcut cause.
+
         float const bearing = std::atan2(y - by, x - bx);
         for (int32 t : TURNS_DEG)
         {
@@ -162,7 +167,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
             if (!Walkable(path.GetPathType()))
+            {
+                if (events)
+                    tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
+                        (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
                 continue;
+            }
 
             accepted = true;
             px = lx;
@@ -187,7 +197,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             st.BlockedEmitMs = now;
             BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
-                .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+                .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries)
+                .Bool("flying", bot->IsFlying()).Bool("swimming", bot->IsInWater()).Emit();
         }
         std::lock_guard<std::mutex> lock(StateLock);
         States[guid] = st;
