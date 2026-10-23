@@ -383,6 +383,8 @@ public:
     /// executor runs (item 748). The old planner keeps HopExecutable above.
     static bool RouterHopExecutable(HopShape const& shape);
     static HopShape ShapeOf(PlanHop const& hop);
+    /// Item 751: \a node is a valid TaxiNodes id inside the bot's taximask and known to the bot (node <= 0: no).
+    static bool KnowsTaxiNode(Player* bot, int32 node);
     /// Execute one hop: returns false with \a summary on failure. \a walkTo is set (and true returned
     /// with \a needsWalk) while the bot must still walk to the hop's source.
     /// A hop that failed for \a bot: the edge is skipped by that bot's plans for a while.

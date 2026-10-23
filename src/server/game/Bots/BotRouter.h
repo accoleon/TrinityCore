@@ -101,6 +101,11 @@ private:
     {
         uint32 Id; uint8 Kind; uint8 Faction; bool HasGate; uint32 Gate; float Cost; bool HasCost;
         std::string Title, ContentKey;
+        // Item 751: the per-bot usability inputs of kinds 11 (both taxi nodes known), 9 (item held, its spell ready)
+        // and 8 (spell known and ready).
+        int32 TaxiSrc = 0, TaxiDst = 0;
+        uint32 RefId = 0, SpellId = 0;
+        uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
     };
     struct Region
     {
@@ -127,6 +132,9 @@ private:
     bool _loaded = false;
     bool _loadFailed = false;
     uint32 _skippedEdges = 0;
+    std::vector<uint32> _instant;       // item 751: edge indexes of kinds 8/9 (no source: usable from the start node)
+    std::map<uint8, uint32> _loadedByKind;
+    bool EdgeUsableFor(Player* bot, EdgeRow const& e) const;
     std::vector<Node> _nodes;           // persistent nodes (edge endpoints)
     std::vector<EdgeRow> _edges;
     std::vector<Region> _regions;
