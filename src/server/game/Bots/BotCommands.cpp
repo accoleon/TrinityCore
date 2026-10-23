@@ -62,6 +62,10 @@ EndScriptData */
 #include "TemporarySummon.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "MMapManager.h"
+#include "DetourNavMeshQuery.h"
+#include "DetourCommon.h"
+#include "GridDefines.h"
 #include "RaceMask.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -2285,6 +2289,41 @@ public:
 
         if (!location.Online)
             handler->SendSysMessage("(parked: the saved position, i.e. where the next login starts)");
+        else if (Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName)); bot && bot->IsInWorld())
+        {
+            // Ground and navmesh at the bot (the steering diagnostics): the floor with and without vmaps,
+            // the grid cell, and the nearest navmesh poly within a growing horizontal box (50 yd vertical).
+            Map* map = bot->GetMap();
+            float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
+            GridCoord const grid = Trinity::ComputeGridCoord(x, y);
+            handler->PSendSysMessage("  ground: vmap %.2f, no-vmap %.2f, from top %.2f; grid [%u, %u]; flying %u can_fly %u swimming %u",
+                map->GetHeight(bot->GetPhaseShift(), x, y, z, true, MAX_FALL_DISTANCE),
+                map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE),
+                map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE),
+                63 - grid.x_coord, 63 - grid.y_coord, uint32(bot->IsFlying()), uint32(bot->CanFly()), uint32(bot->IsInWater()));
+            uint32 const meshMapId = PhasingHandler::GetTerrainMapId(bot->GetPhaseShift(), bot->GetMapId(), map->GetTerrain(), x, y);
+            if (dtNavMeshQuery const* query = MMAP::MMapManager::instance()->GetNavMeshQuery(meshMapId, bot->GetMapId(), bot->GetInstanceId()))
+            {
+                dtQueryFilter filter;
+                float const point[3] = { y, z, x };
+                std::string found = "none within 50 yd";
+                for (float r : { 3.0f, 10.0f, 25.0f, 50.0f })
+                {
+                    float const extents[3] = { r, 50.0f, r };
+                    float closest[3] = { 0.0f, 0.0f, 0.0f };
+                    dtPolyRef ref = 0;
+                    if (dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) && ref)
+                    {
+                        found = Trinity::StringFormat("box {:.0f} yd: poly at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd away", r,
+                            closest[2], closest[0], closest[1], dtVdist(closest, point));
+                        break;
+                    }
+                }
+                handler->PSendSysMessage("  navmesh (map %u): nearest poly %s", meshMapId, found.c_str());
+            }
+            else
+                handler->PSendSysMessage("  navmesh (map %u): no query (mmaps not loaded)", meshMapId);
+        }
 
         return true;
     }
