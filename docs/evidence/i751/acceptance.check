@@ -1,0 +1,24 @@
+# Item 751 phase 2 acceptance (Bot.Travel.Router = 1, boot 04c0163a1968): observe i751 check --since-boot <this file>
+# boot: the router loads kinds 11/9/8 too; the global ban is gone
+log Server.log "BotRouter: loaded .* by kind \[1:88 2:1 3:4 4:1 8:31 9:26 10:100 11:1431 12:226 13:196\]" >= 1
+log Server.log "travel bans: loaded" == 0
+log DBErrors.log "bot_travel" == 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_10_22_05_characters_bot_travel_edge_gossip.sql'" == 1
+db "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA='characters' AND TABLE_NAME='bot_travel_edge_defect'" == 0
+# kind 11: Hinterlands step 6 staged from step 5 (Aerie Peak)
+log Bots.log "Furybot' trip 1 hop 2/3 11 edge 805 'Aerie Peak, The Hinterlands -> 618' done" >= 1
+log Bots.log "Furybot' trip 1 arrived map 0" >= 1
+# kind 1: Chromie Time step 9 staged from step 7 (Hellfire, edge 70 -> Stormwind)
+log Bots.log "Gloriana' trip 2 hop 2/3 1 edge 70 '' done" >= 1
+log Bots.log "Gloriana' trip 2 arrived map 0" >= 1
+# kind 12 PORTAL walk-on: Badlands step 4 staged from step 3 (edge 1838, pad 6321)
+log Bots.log "Gloriana' trip 4 hop 2/7 12 edge 1838 '' done" >= 1
+log Bots.log "Gloriana' trip 4 arrived map 0" >= 1
+# kind 10: edge 217 (Halls of Reflection) is not usable for the bot (Map::PlayerCannotEnter), so the staged step has no route
+log Bots.log "Furybot' route stop: no_route \(from map 571 .* to map 668 " >= 1
+# soak and everything else: no synthetic edge ids, no old path
+log Bots.log "edge (214748364[89]|21474836[5-9][0-9]|2147483[7-9][0-9]{2}|214748[4-9][0-9]{3}|21474[89][0-9]{4}|2147[5-9][0-9]{5}|214[89][0-9]{6}|21[5-9][0-9]{7}|2[2-9][0-9]{8}|[3-9][0-9]{9})" == 0
+log Bots.log "planner:|planner hop" == 0
+log Bots.log "by portal:|by transit:|by taxi:" == 0
+log Bots.log "hearths from map" == 0
+log Bots.log "router shadow" == 0
