@@ -948,7 +948,7 @@ private:
     /// Item 751: start a routed trip on plan \a r (\a site cross|same|map); logs `trip <t> start`.
     void StartRoutedTrip(Player* bot, State& state, char const* site, WorldLocation const& dest, uint32 destUiMap,
         std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute);
-    /// Item 751: travel stop - a `bot_stopped` row kind 'route' (reason no_route | hop_failed | replan_failed),
+    /// Item 751: travel stop - a `bot_stopped` row kind 'route' (reason no_route | hop_failed),
     /// then the logout a quest stop queues.
     void StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail);
 

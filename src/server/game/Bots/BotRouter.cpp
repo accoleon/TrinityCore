@@ -591,14 +591,12 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     start.Continent = ContinentOf(start.UiMap); end.Continent = ContinentOf(end.UiMap);
     start.Region = RegionOf(start, ""); end.Region = RegionOf(end, "");
     auto node = [&](uint32 i) -> Node const& { return i == S ? start : (i == E ? end : _nodes[i]); };
-    std::shared_ptr<BotTravelMgr::BanSnapshot const> const bans = sBotTravelMgr->GetBans();
     std::unordered_set<uint32> const backedOff = sBotTravelMgr->BackedOffHops(bot);
     auto edgeOk = [&](uint32 ei)
     {
         EdgeRow const& e = _edges[ei];
         if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
-        if (!e.ContentKey.empty() && bans->Keys.count(e.ContentKey)) return false;     // item 748: the global ban
         if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // item 748: this bot's backoff
         if (!GateOk(bot, e.HasGate, e.Gate)) return false;
         return EdgeUsableFor(bot, e);                                                   // item 751: kinds 11 / 9 / 8

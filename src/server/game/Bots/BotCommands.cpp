@@ -528,21 +528,12 @@ public:
             { "stage",    HandleBotsGuideStageCommand,     rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
-        // Item 748: the global travel-edge ban (docs/librover-port.md section 8). `.bots wedge`'s permission: both
-        // clear a defect record, and it is already in auth.rbac_permissions (no auth migration).
-        static ChatCommandTable botsTravelCommandTable =
-        {
-            { "unban",   HandleBotsTravelUnbanCommand,   rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
-            { "defects", HandleBotsTravelDefectsCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
-        };
-
         static ChatCommandTable botsCommandTable =
         {
             { "guide", botsGuideCommandTable },
             // Item 799: `.bots quest <bot> add|complete|reward|remove <questId>` - staging on a named
             // online bot's quest log through the Player quest API (`.quest`'s sequence), never a DB row.
             { "quest", HandleBotsQuestCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
-            { "travel", botsTravelCommandTable },
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
@@ -758,41 +749,6 @@ public:
     }
 
     // .bots guide condstats : the per-kind true/false/unknown totals of the |only/|future evaluator
-    // `.bots travel unban <key|all>`: banned = 0 (the defect row is kept for history), the key leaves the ban set.
-    static bool HandleBotsTravelUnbanCommand(ChatHandler* handler, std::string keyOrAll)
-    {
-        if (keyOrAll != "all" && keyOrAll.size() != 16)
-        {
-            handler->PSendSysMessage("Usage: .bots travel unban <content_key (16 hex)|all>");
-            handler->SetSentErrorMessage(true);
-            return false;
-        }
-        uint32 const lifted = sBotTravelMgr->UnbanTravelEdges(keyOrAll);
-        handler->PSendSysMessage("travel unban %s: %u key(s) lifted", keyOrAll.c_str(), lifted);
-        return true;
-    }
-
-    // `.bots travel defects [all]`: the defect rows (banned ones unless `all`).
-    static bool HandleBotsTravelDefectsCommand(ChatHandler* handler, Optional<std::string_view> mode)
-    {
-        bool const all = mode && *mode == "all";
-        QueryResult result = CharacterDatabase.PQuery("SELECT content_key, edge_id, CAST(reason AS CHAR), count, banned, last_map, "
-            "DATE_FORMAT(last_seen, '%Y-%m-%d %H:%i:%s'), last_detail FROM bot_travel_edge_defect {} ORDER BY last_seen DESC LIMIT 50",
-            all ? "" : "WHERE banned = 1");
-        if (!result)
-        {
-            handler->PSendSysMessage("travel defects: none%s", all ? "" : " banned");
-            return true;
-        }
-        do
-        {
-            Field* f = result->Fetch();
-            handler->PSendSysMessage("%s edge %u %s x%u banned %u map %u last %s: %s", f[0].GetString().c_str(), f[1].GetUInt32(),
-                f[2].GetString().c_str(), f[3].GetUInt32(), uint32(f[4].GetUInt8()), uint32(f[5].GetUInt16()), f[6].GetString().c_str(), f[7].GetString().c_str());
-        } while (result->NextRow());
-        return true;
-    }
-
     static bool HandleBotsGuideCondStatsCommand(ChatHandler* handler)
     {
         handler->PSendSysMessage("Guide conditions (kind=true/false/unknown): %s", BotGuideCondCounterSummary().c_str());
