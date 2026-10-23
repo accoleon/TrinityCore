@@ -971,6 +971,10 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROTATION, "DELETE FROM character_bot_rotation WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_DARING, "DELETE FROM bot_daring WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_DEL_BOT_STOPPED, "DELETE FROM bot_stopped WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_LEVEL_HISTORY, "DELETE FROM bot_level_history WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_ROUTE_HISTORY, "DELETE FROM bot_route_history WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_FIGHT_EVENTS, "DELETE e FROM bot_fight_event e INNER JOIN bot_fight f ON f.id = e.fight_id WHERE f.guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_FIGHTS, "DELETE FROM bot_fight WHERE guid = ?", CONNECTION_ASYNC);
     // The specialization every roster bot carries (the damage-spec policy's
     // diversity counts). `class` is a reserved word, hence the backticks.
     PrepareStatement(CHAR_SEL_BOT_ROSTER_SPECS, "SELECT c.guid, c.`class`, c.primarySpecialization FROM characters c INNER JOIN character_bot_roster r ON r.guid = c.guid", CONNECTION_SYNCH);
