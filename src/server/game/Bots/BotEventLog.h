@@ -26,6 +26,7 @@
 #include <string>
 #include <string_view>
 #include <thread>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -56,7 +57,24 @@ class TC_GAME_API BotEventLog
 {
 public:
     /// Bump with every change to the tables or to an event's fields.
-    static constexpr int32 SCHEMA_VERSION = 1;
+    static constexpr int32 SCHEMA_VERSION = 2;
+
+    /// One bound value of a span statement. `Run` binds the current run id.
+    struct SqlVal
+    {
+        enum Kind : uint8 { Null, Int, Real, Text, Run } K = Null;
+        int64 I = 0;
+        double R = 0.0;
+        std::string S;
+        SqlVal() = default;
+        static SqlVal Nul() { return SqlVal(); }
+        static SqlVal Integer(int64 v) { SqlVal x; x.K = Int; x.I = v; return x; }
+        static SqlVal Number(double v) { SqlVal x; x.K = Real; x.R = v; return x; }
+        static SqlVal Str(std::string_view v) { SqlVal x; x.K = Text; x.S = v; return x; }
+        static SqlVal RunId() { SqlVal x; x.K = Run; return x; }
+        /// NULL when `v` is 0 (an id that is not set).
+        static SqlVal IdOrNull(uint64 v) { return v ? Integer(int64(v)) : Nul(); }
+    };
 
     struct Record
     {
@@ -73,7 +91,29 @@ public:
         std::string Name;               // set with the bot: fills the `bot` table once per run
         uint8 Race = 0, Class = 0;
         std::string Payload;            // a JSON object, "{}" when empty
+        uint64 AttemptId = 0;           // 0 = NULL: the guide-step attempt open when the event was emitted (item 828)
+        uint64 TripId = 0;              // 0 = NULL: the routed trip open when it was emitted
+        // A span statement (Sql != nullptr) instead of an event row: an INSERT at open / UPDATE at close of a
+        // step, attempt, trip or hop row, run by the writer in the batch's transaction.
+        char const* Sql = nullptr;
+        std::vector<SqlVal> Args;
     };
+
+    // Span rows (item 828). Each Open* returns the id the row got (from a process counter seeded from the file's
+    // MAX(id)), 0 while the log is off; the row is INSERTed now (ended_ms NULL) and the matching Close* UPDATEs it.
+    // A crash leaves the open row. Everything goes through the same queue as events, so the order is kept.
+    struct StepKey { uint64 Guid; std::string Guide; uint32 Index; uint32 ZygorStep; std::string Action; uint32 QuestId; };
+    uint64 OpenAttempt(StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem);
+    void CloseAttempt(uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts);
+    struct TripOpen
+    {
+        uint64 Guid = 0; uint64 AttemptId = 0; uint32 TripNo = 0; std::string Site;
+        uint32 FromUiMap = 0, ToUiMap = 0, ToMap = 0; float ToX = 0, ToY = 0, ToZ = 0; double CostS = 0; uint32 Hops = 0;
+    };
+    uint64 OpenTrip(TripOpen const& t);
+    void CloseTrip(uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans);
+    uint64 OpenHop(uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title);
+    void CloseHop(uint64 id, char const* outcome, std::string_view how);
 
     static BotEventLog* instance();
 
@@ -84,6 +124,7 @@ public:
 
     bool Enabled() const { return _running.load(std::memory_order_relaxed); }
     void Push(Record&& record);
+    void PushSql(char const* sql, std::vector<SqlVal>&& args);
 
 private:
     BotEventLog() = default;
@@ -106,6 +147,8 @@ private:
     sqlite3* _db = nullptr;
     sqlite3_stmt* _insertEvent = nullptr;
     sqlite3_stmt* _upsertBot = nullptr;
+    std::unordered_map<std::string, sqlite3_stmt*> _spanStmts;
+    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 };
     int64 _runId = 0;
     std::unordered_set<uint64> _botsSeen;
 };
@@ -131,6 +174,8 @@ public:
     BotEvent& GuidCounter(uint64 counter);
     /// Who caused it: "bot" (default), "gm" (a GM command) or "framework" (the pool, a shutdown).
     BotEvent& By(char const* by);
+    /// The guide-step attempt and the routed trip the event belongs to (0 = none): the ids BotEventLog::Open* gave.
+    BotEvent& Span(uint64 attemptId, uint64 tripId);
 
     BotEvent& Str(char const* key, std::string_view value);
     BotEvent& Int(char const* key, int64 value);
