@@ -2930,6 +2930,12 @@ namespace
     }
 }
 
+bool BotTravelMgr::KnowsTaxiNode(Player* bot, int32 node)
+{
+    // Signed: the compiler writes a negative id for a node it could not resolve (2e3856ea35's validation).
+    return bot && node > 0 && BotKnowsTaxiNode(bot, uint32(node));
+}
+
 bool BotTravelMgr::PlannerEnabled() const
 {
     return _plannerOn;
@@ -3777,6 +3783,8 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             SpellCastResult const r = bot->CastSpell(bot, hop.SpellId, CastSpellExtraArgs(TRIGGERED_NONE).SetCastItem(item));
             return castVerdict(r, "used item " + std::to_string(hop.RefId) + " '" + item->GetTemplate()->GetDefaultLocaleName() + "' (spell " + std::to_string(hop.SpellId) + ")");
         }
+        if (!bot->HasSpell(hop.SpellId))
+            return fail(HopFailReason::BotState, "the bot does not know spell " + std::to_string(hop.SpellId));
         if (!bot->GetSpellHistory()->IsReady(info))
             return fail(HopFailReason::Cooldown, "spell " + std::to_string(hop.SpellId) + " is on cooldown");
         if (!prepareAction("spell cast"))

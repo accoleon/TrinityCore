@@ -13,6 +13,9 @@
 #include "Log.h"
 #include "ObjectMgr.h"
 #include "Player.h"
+#include "SpellHistory.h"
+#include "SpellMgr.h"
+#include "SpellInfo.h"
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
@@ -202,8 +205,11 @@ bool BotRouter::EnsureLoaded()
     for (EdgeRow const& e : _edges) countGate(e.HasGate, e.Gate, gatedEdges);
     for (GreenBorder const& g : _green) countGate(g.HasGate, g.Gate, gatedGreen);
     for (Wall const& w : _walls) countGate(w.HasGate, w.Gate, gatedWalls);
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor) in {} ms",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, getMSTimeDiff(t0, getMSTime()));
+    std::string byKind;
+    for (auto const& [kind, n] : _loadedByKind)
+        byKind += (byKind.empty() ? "" : " ") + std::to_string(uint32(kind)) + ":" + std::to_string(n);
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor), by kind [{}] in {} ms",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, byKind, getMSTimeDiff(t0, getMSTime()));
     return true;
 }
 
@@ -295,8 +301,8 @@ bool BotRouter::LoadTables(std::string& error)
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
         "CAST(gate_id AS CHAR), CAST(cost_s AS CHAR), CAST(title AS CHAR), CAST(content_key AS CHAR), CAST(src_uimap AS CHAR), CAST(dst_uimap AS CHAR), "
         "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR), CAST(db_ref_type AS CHAR), CAST(spell_id AS CHAR), "
-        "CAST(taxi_src_node AS CHAR), CAST(taxi_dst_node AS CHAR), CAST(gossip_menu_id AS CHAR) FROM bot_travel_edge "
-        "WHERE kind IN (1,2,3,4,10,12,13) AND src_map IS NOT NULL ORDER BY id");
+        "CAST(taxi_src_node AS CHAR), CAST(taxi_dst_node AS CHAR), CAST(gossip_menu_id AS CHAR), CAST(db_ref_id AS CHAR) FROM bot_travel_edge "
+        "WHERE (kind IN (1,2,3,4,10,11,12,13) AND src_map IS NOT NULL) OR kind IN (8,9) ORDER BY id");
     if (!edges)
     {
         error = "bot_travel_edge has no rows (or the walk-graph migration is missing)";
@@ -340,8 +346,26 @@ bool BotRouter::LoadTables(std::string& error)
         }
         row.Title = Str0(f[14]);
         row.ContentKey = Str0(f[15]);
+        row.TaxiSrc = f[25].IsNull() ? 0 : int32(Num0(f[25]));
+        row.TaxiDst = f[26].IsNull() ? 0 : int32(Num0(f[26]));
+        row.RefId = f[28].IsNull() ? 0 : uint32(Num0(f[28]));
+        row.SpellId = shape.SpellId;
         uint32 const ei = uint32(_edges.size());
         _edges.push_back(row);
+        ++_loadedByKind[kind];
+
+        if (!shape.HasSrc)
+        {
+            // Item 751: a spell / item teleport is cast from anywhere: only its landing is a node; Plan links it from the
+            // start node when the bot can use it now.
+            Node b;
+            b.Map = uint32(Num0(f[6])); b.X = float(Num0(f[7])); b.Y = float(Num0(f[8])); b.Z = float(Num0(f[9]));
+            b.UiMap = uint32(Num0(f[17])); b.Indoors = !f[21].IsNull() && Num0(f[21]) != 0;
+            b.Region = RegionOf(b, Str0(f[19]));
+            _edges[ei].DstNode = AddNode(std::move(b));
+            _instant.push_back(ei);
+            continue;
+        }
 
         std::string const tag = Str0(f[19]);
         Node a, b;
@@ -357,7 +381,9 @@ bool BotRouter::LoadTables(std::string& error)
         uint32 const ai = AddNode(std::move(a));
         uint32 const bi = AddNode(std::move(b));
         _nodes[ai].Out.push_back({ bi, portalLike, ei, 0.0f, false });
-        if (twoWay)
+        // A clicked or talked-to creature, an areatrigger and a dungeon entrance sit at the source: only a portal
+        // gameobject, a flight and a walk link run from their far end (item 748's executor rule).
+        if (twoWay && (walkLink || kind == 1 || kind == 11))
             _nodes[bi].Out.push_back({ ai, portalLike, ei, 0.0f, true });
         if (walkLink)
         {
@@ -574,7 +600,8 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
         if (!e.ContentKey.empty() && bans->Keys.count(e.ContentKey)) return false;     // item 748: the global ban
         if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // item 748: this bot's backoff
-        return GateOk(bot, e.HasGate, e.Gate);
+        if (!GateOk(bot, e.HasGate, e.Gate)) return false;
+        return EdgeUsableFor(bot, e);                                                   // item 751: kinds 11 / 9 / 8
     };
 
     if (cfg.ForceDirect)
@@ -598,6 +625,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     std::vector<double> dist(n0 + 2, 1e18);
     std::vector<int64> parent(n0 + 2, -1);
     std::vector<int64> via(n0 + 2, -1);             // edge row used (-1 = implicit walk)
+    std::vector<uint8> viaPortal(n0 + 2, 0), viaReverse(n0 + 2, 0);
     std::vector<uint8> closed(n0 + 2, 0);
     using QE = std::pair<double, uint32>;
     std::priority_queue<QE, std::vector<QE>, std::greater<QE>> open;
@@ -605,13 +633,13 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     open.emplace(0.0, S);
 
     std::vector<uint32> startEnd = { S, E };
-    auto relax = [&](uint32 u, uint32 v, double cost, int64 edge)
+    auto relax = [&](uint32 u, uint32 v, double cost, int64 edge, bool portal = false, bool reverse = false)
     {
         if (closed[v]) return;
         double const nd = dist[u] + cost;
         if (nd < dist[v])
         {
-            dist[v] = nd; parent[v] = u; via[v] = edge;
+            dist[v] = nd; parent[v] = u; via[v] = edge; viaPortal[v] = portal; viaReverse[v] = reverse;
             open.emplace(nd, v);
         }
     };
@@ -640,7 +668,17 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
                     c = e.Cost * COSTMOD_WALK;                                                          // :3396 explicit cost, :3540
                 else
                     c = Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK;   // :3444-3451, :3540
-                relax(u, l.To, c, l.Edge);
+                relax(u, l.To, c, l.Edge, l.Portal, l.Reverse);
+            }
+
+        // Item 751: a spell / item teleport (kinds 8/9) is cast where the bot stands - from the start node.
+        if (u == S)
+            for (uint32 ei : _instant)
+            {
+                EdgeRow const& e = _edges[ei];
+                if (e.DstNode == UINT32_MAX || !edgeOk(ei)) continue;
+                if (!cfg.UseSpells && e.Kind == 8) continue;
+                relax(u, e.DstNode, e.HasCost ? e.Cost : COST_PORTAL, ei, true, false);
             }
 
         auto it = _byMap.find(a.Map);
@@ -675,8 +713,8 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         if (e >= 0)
         {
             EdgeRow const& row = _edges[e];
-            bool reverse = false;
-            for (Link const& l : a.Out) if (l.Edge == uint32(e) && l.To == path[i]) { portal = l.Portal; reverse = l.Reverse; }
+            bool const reverse = viaReverse[path[i]] != 0;
+            portal = viaPortal[path[i]] != 0;
             h.Title = row.Title;
             if (portal)
             {
@@ -693,6 +731,31 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     return res;
 }
 
+bool BotRouter::EdgeUsableFor(Player* bot, EdgeRow const& e) const
+{
+    switch (e.Kind)
+    {
+        case 11:    // a flight: the bot knows both nodes
+            return BotTravelMgr::KnowsTaxiNode(bot, e.TaxiSrc) && BotTravelMgr::KnowsTaxiNode(bot, e.TaxiDst);
+        case 9:     // an item: held, and its spell off cooldown
+        {
+            if (!e.RefId || !bot->HasItemCount(e.RefId))
+                return false;
+            SpellInfo const* info = e.SpellId ? sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE) : nullptr;
+            return info && bot->GetSpellHistory()->IsReady(info, e.RefId);
+        }
+        case 8:     // a spell: known and off cooldown
+        {
+            if (!e.SpellId || !bot->HasSpell(e.SpellId))
+                return false;
+            SpellInfo const* info = sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE);
+            return info && bot->GetSpellHistory()->IsReady(info);
+        }
+        default:
+            return true;
+    }
+}
+
 BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap, std::string const* travelCfg, bool noTravel)
 {
     if (!bot)
@@ -703,7 +766,11 @@ BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, floa
     cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
     if (travelCfg)
         cfg.ApplyTravelCfg(*travelCfg, noTravel);
-    return Plan(bot, from, to, cfg);
+    uint32 const t0 = getMSTime();
+    BotRouterResult r = Plan(bot, from, to, cfg);
+    TC_LOG_DEBUG("bots", "Bot '{}' router plan map {} -> map {}: found={} hops={} expanded={} in {} ms", bot->GetName(), from.Map, map,
+        r.Found, uint32(r.Hops.size()), r.Expanded, getMSTimeDiff(t0, getMSTime()));
+    return r;
 }
 
 std::string BotRouter::RouteJson(std::string const& label, BotRouterResult const& r)
