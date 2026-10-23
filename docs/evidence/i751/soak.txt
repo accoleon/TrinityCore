@@ -1,0 +1,46 @@
+bot | starts | arrived | abandoned | open | route stops | hops by kind | step fails | relog-retries
+Todd | 9 | 9 | 0 | 0 | - | {'walk': 9} | 1 | 1
+Goane | 0 | 0 | 0 | 0 | - | {} | 0 | 1
+Ceresam | 0 | 0 | 0 | 0 | - | {} | 1 | 0
+Hydro | 0 | 0 | 0 | 0 | - | {} | 0 | 1
+Tritus | 1 | 0 | 1 | 0 | no_route | {'walk': 1} | 0 | 0
+Jessie | 1 | 0 | 1 | 0 | hop_failed | {'walk': 4} | 0 | 0
+Cathal | 2 | 2 | 0 | 0 | - | {'walk': 8} | 1 | 0
+Denaian | 11 | 11 | 0 | 0 | - | {'walk': 15} | 1 | 1
+Broach | 1 | 0 | 1 | 0 | hop_failed | {'walk': 20} | 0 | 0
+Thaalides | 1 | 0 | 1 | 0 | no_route | {'walk': 1} | 0 | 0
+Nakaghul | 1 | 0 | 1 | 0 | hop_failed | {} | 0 | 1
+Murdoch | 1 | 0 | 1 | 0 | hop_failed | {} | 0 | 0
+Orddon | 3 | 2 | 1 | 0 | hop_failed | {'walk': 6, '8': 2} | 0 | 0
+Donwaz | 1 | 1 | 0 | 0 | no_route | {'walk': 9, '11': 2} | 0 | 1
+Amorllan | 0 | 0 | 0 | 0 | no_route | {} | 0 | 0
+Worg | 1 | 0 | 1 | 0 | hop_failed | {'walk': 3} | 0 | 1
+Deacon | 1 | 0 | 1 | 0 | hop_failed | {} | 0 | 0
+Aitruk | 1 | 0 | 1 | 0 | hop_failed | {'walk': 2} | 0 | 1
+Hakzarn | 0 | 0 | 0 | 0 | no_route | {} | 0 | 0
+Danash | 0 | 0 | 0 | 0 | no_route | {} | 0 | 0
+TOTALS {'start': 35, 'arr': 25, 'ab': 10, 'open': 0, 'stops': 14, 'kwalk': 78, 'k8': 2, 'k11': 2} synthetic_edge_ids 0 old_path 0
+
+OPEN trips:
+
+FAILS:
+Tritus 2026-10-23_00:53:53 1 62 did_not_move backoff the action ran and did not move the bot (still on map 0 (-8991, 941, 68))
+Thaalides 2026-10-23_00:53:59 1 62 did_not_move backoff the action ran and did not move the bot (still on map 0 (-8990, 941, 68))
+
+STOPS:
+Tritus 2026-10-23_00:53:53 no_route from map 0 (-8991, 941, 68) to map 530 (-215, 5433) after edge 62 'Click the Portal to Shattrath Inside the Mage Tower' (kind 1, content_key 73288ba2cfade658, src_line data_transit.lua:1692) did_not_move: the action ran and did not move the bot (still on map 0
+Jessie 2026-10-23_01:01:38 hop_failed from map 0 (-7098, -1173, 299) to map 0 (1917, -2650): walk hop 5/31 'walk' to (-6929, -1945, 280) made no progress for 45 s (790 yd left)
+Broach 2026-10-23_01:12:32 hop_failed from map 0 (190, -2330, 156) to map 0 (1917, -2650): walk hop 21/25 'walk' to (386, -2511, 205) made no progress for 45 s (267 yd left)
+Thaalides 2026-10-23_00:54:00 no_route from map 0 (-8990, 941, 68) to map 530 (-1606, 5167) after edge 62 'Click the Portal to Shattrath Inside the Mage Tower' (kind 1, content_key 73288ba2cfade658, src_line data_transit.lua:1692) did_not_move: the action ran and did not move the bot (still on map 
+Nakaghul 2026-10-23_00:55:13 hop_failed from map 1 (1395, -1904, 135) to map 1 (3969, -1326): walk hop 1/7 'walk' to (314, -3766, 53) made no progress for 45 s (2153 yd left)
+Murdoch 2026-10-23_00:54:36 hop_failed from map 0 (1700, 1707, 136) to map 1 (2042, -4384): walk hop 1/5 'walk' to (1670, 1662, 140) made no progress for 45 s (53 yd left)
+Orddon 2026-10-23_01:19:01 hop_failed from map 1 (6324, -2023, 570) to map 1 (3999, -1288): walk hop 4/4 'walk' to (3999, -1288, 246) made no progress for 45 s (2439 yd left)
+Donwaz 2026-10-23_01:09:57 no_route from map 1 (3969, -1326, 245) to (3987, -1319, 246) for guide 'Leveling Guides\Classic (1-70)\Kalimdor\Felwood (15-70)' step 2: the router finds no route
+Amorllan 2026-10-23_00:53:55 no_route from map 530 (10350, -6357, 33) to (-1835, 5356, 33) for guide 'Leveling Guides\The Burning Crusade (10-70)\Netherstorm (25-70)' step 0: the router finds no route
+Worg 2026-10-23_01:03:29 hop_failed from map 1 (1611, -2022, 113) to map 1 (3969, -1326): walk hop 4/7 '' to (1337, -2256, 91) made no progress for 45 s (360 yd left)
+Deacon 2026-10-23_00:54:42 hop_failed from map 0 (1700, 1707, 136) to map 1 (2042, -4384): walk hop 1/5 'walk' to (1670, 1662, 140) made no progress for 45 s (53 yd left)
+Aitruk 2026-10-23_01:00:59 hop_failed from map 1 (-1990, -1974, 93) to map 1 (3969, -1326): walk hop 3/9 'walk' to (-33, -1364, 95) made no progress for 45 s (2050 yd left)
+Hakzarn 2026-10-23_00:53:59 no_route from map 1 (3968, -1326, 245) to (3987, -1319, 246) for guide 'Leveling Guides\Classic (1-70)\Kalimdor\Felwood (15-70)' step 2: the router finds no route
+Danash 2026-10-23_00:54:00 no_route from map 530 (10350, -6357, 33) to (-1835, 5356, 33) for guide 'Leveling Guides\The Burning Crusade (10-70)\Netherstorm (25-70)' step 0: the router finds no route
+
+same-edge-twice-in-trip: []
