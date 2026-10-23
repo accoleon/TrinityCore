@@ -317,8 +317,9 @@ public:
     bool LogoutBotByName(std::string const& name, std::string& error);
 
     /// Delete a roster bot's character (`.bots delete`): the character (Player::DeleteFromDB, final),
-    /// its per-character bot state rows and its pool entry. The history tables (bot_level_history,
-    /// bot_route_history, bot_fight*) and the game account (reused by the next bot) stay. An online
+    /// its bot state and history rows (character_bot_*, bot_daring, bot_stopped, bot_level_history,
+    /// bot_route_history, bot_fight*) and its pool entry. The game account (reused by the next bot)
+    /// stays. An online
     /// bot is logged out without a save at once and erased by Update() once its session is gone, so
     /// no logout write lands after the delete; \a deferred tells the caller which case ran.
     /// @return true on success; on failure \a error receives a user-facing reason.

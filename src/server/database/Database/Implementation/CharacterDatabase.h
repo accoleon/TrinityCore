@@ -774,13 +774,17 @@ enum CharacterDatabaseStatements : uint32
     CHAR_UPS_BOT_ROSTER,
     CHAR_UPD_BOT_ROSTER_LOGIN,
     CHAR_UPD_BOT_ROSTER_LOGOUT,
-    // Bots (local): `.bots delete` - a deleted bot's per-character bot state.
+    // Bots (local): `.bots delete` - a deleted bot's bot state and history rows.
     CHAR_DEL_BOT_ROSTER,
     CHAR_DEL_CHARACTER_BOT_GOAL,
     CHAR_DEL_CHARACTER_BOT_ROUTE,
     CHAR_DEL_CHARACTER_BOT_ROTATION,
     CHAR_DEL_BOT_DARING,
     CHAR_DEL_BOT_STOPPED,
+    CHAR_DEL_BOT_LEVEL_HISTORY,
+    CHAR_DEL_BOT_ROUTE_HISTORY,
+    CHAR_DEL_BOT_FIGHT_EVENTS,
+    CHAR_DEL_BOT_FIGHTS,
 
     // Bots (local): the specialization each roster bot carries, for the
     // damage-spec policy's diversity counts (`BotSpecMgr`). Joined against the

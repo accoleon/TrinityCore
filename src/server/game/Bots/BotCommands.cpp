@@ -892,7 +892,7 @@ public:
         if (deferred)
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' left the roster and is logging out; its character is erased once the session is gone (a \"Bot '<name>' ... deleted\" line in Bots.log confirms it).", botName));
         else
-            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' deleted: character and bot state erased.", botName));
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' deleted: character, bot state and history erased.", botName));
         return true;
     }
 
