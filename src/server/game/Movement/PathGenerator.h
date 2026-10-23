@@ -88,6 +88,9 @@ class TC_GAME_API PathGenerator
         float GetPathLength() const;
 
         PathType GetPathType() const { return _type; }
+        // Which check made the last CalculatePath a shortcut (PATHFIND_NOT_USING_PATH):
+        // "none", "no_navmesh", "ignore_pathfinding", "start_tile" or "dest_tile".
+        char const* GetShortcutCause() const { return _shortcutCause; }
 
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
@@ -99,6 +102,7 @@ class TC_GAME_API PathGenerator
 
         Movement::PointsArray _pathPoints;  // our actual (x,y,z) path to the target
         PathType _type;                     // tells what kind of path this is
+        char const* _shortcutCause = "none"; // first check that failed in CalculatePath
 
         bool _useStraightPath;  // type of path will be generated
         bool _forceDestination; // when set, we will always arrive at given point

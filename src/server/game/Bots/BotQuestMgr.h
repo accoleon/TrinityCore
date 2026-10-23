@@ -20,6 +20,7 @@
 
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
+#include "BotSteer.h"
 #include "BotTargetMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
@@ -824,7 +825,8 @@ private:
     /// item 111: the Lightforged Arch refused the turn-in at the threshold).
     /// \a allowFly = false: never TryFlyTo (item 751: a routed walk hop is walked, only a fly hop flies).
     /// True when it issued a new MovePoint (not an arrival, a flight or the same in-flight point).
-    bool MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true);
+    bool MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
+        char const* caller = "quest", BotSteer::Issue* issue = nullptr);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog

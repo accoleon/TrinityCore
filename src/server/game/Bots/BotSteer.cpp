@@ -1,0 +1,237 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#include "BotSteer.h"
+#include "BotEventLog.h"
+#include "GridDefines.h"
+#include "Map.h"
+#include "MotionMaster.h"
+#include "MoveSpline.h"
+#include "MovementDefines.h"
+#include "PathGenerator.h"
+#include "Player.h"
+#include "Timer.h"
+#include <cmath>
+#include <mutex>
+#include <unordered_map>
+
+namespace
+{
+    // Per-bot steering state: the caller's target, the current leg point and its bearing offset.
+    struct SteerState
+    {
+        bool Has = false;
+        float DstX = 0.0f, DstY = 0.0f, DstZ = 0.0f;
+        bool LegIsFar = false;          // the current point is a horizon leg, not the target
+        float LegX = 0.0f, LegY = 0.0f, LegZ = 0.0f;
+        int32 TurnDeg = 0;
+        uint32 Legs = 0;                // legs issued toward this target
+        char const* DstShortcut = nullptr; // computed once per target (events only)
+        uint32 BlockedUntilMs = 0;      // no new bearing search before this
+        uint32 BlockedEmitMs = 0;       // last Travel.steer.blocked for this target
+    };
+
+    std::mutex StateLock;
+    std::unordered_map<ObjectGuid, SteerState> States;
+
+    constexpr int32 TURNS_DEG[] = { 0, 30, -30, 60, -60 };
+    constexpr uint32 BLOCKED_RETRY_MS = 1000;
+    constexpr uint32 BLOCKED_EMIT_MS = 10000;
+
+    float PathLength(Movement::PointsArray const& pts)
+    {
+        float len = 0.0f;
+        for (size_t i = 1; i < pts.size(); ++i)
+            len += (pts[i] - pts[i - 1]).length();
+        return len;
+    }
+
+    bool Walkable(PathType type)
+    {
+        return !(type & (PATHFIND_NOT_USING_PATH | PATHFIND_NOPATH));
+    }
+
+    char const* ShortcutCause(PathGenerator const& path)
+    {
+        return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
+    }
+}
+
+bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue, float sameTargetYd)
+{
+    if (issue)
+        *issue = Issue();
+
+    ObjectGuid const guid = bot->GetGUID();
+    SteerState st;
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        st = States[guid];
+    }
+
+    uint32 const now = getMSTime();
+    bool const events = sBotEventLog->Enabled();
+    MotionMaster* const motion = bot->GetMotionMaster();
+    bool const pointRunning = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
+        && !bot->movespline->Finalized();
+    bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
+
+    if (sameTarget)
+    {
+        if (issue)
+            issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
+        // A direct walk is never re-issued while it runs (the MoveToArriving rule); a horizon leg
+        // hands over to the next one when it ended or the bot is within LEG_REPLAN_YD of its point.
+        if (pointRunning && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
+            return false;
+        if (st.BlockedUntilMs && now < st.BlockedUntilMs)
+            return false;
+    }
+    else
+    {
+        st = SteerState();
+        st.Has = true;
+    }
+    // A moving chase target keeps its steering state but steers to where the target is now.
+    st.DstX = x;
+    st.DstY = y;
+    st.DstZ = z;
+
+    float const bx = bot->GetPositionX();
+    float const by = bot->GetPositionY();
+    float const bz = bot->GetPositionZ();
+    float const d2 = std::hypot(x - bx, y - by);
+
+    float px = x, py = y, pz = z;
+    int32 turn = 0;
+    bool far = false;
+    PathType pathType = PATHFIND_BLANK;
+    size_t points = 0;
+    float pathLen = 0.0f;
+    bool accepted = false;
+
+    if (d2 <= STEER_HORIZON_YD)
+    {
+        // Inside the horizon: the target itself, as every bot walk always did.
+        accepted = true;
+        if (events)
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(x, y, z, false);
+            pathType = path.GetPathType();
+            points = path.GetPath().size();
+            pathLen = PathLength(path.GetPath());
+            if (!st.DstShortcut)
+                st.DstShortcut = ShortcutCause(path);
+        }
+    }
+    else
+    {
+        far = true;
+        if (events && !st.DstShortcut)
+        {
+            PathGenerator direct(bot);
+            direct.CalculatePath(x, y, z, false);
+            st.DstShortcut = ShortcutCause(direct);
+        }
+
+        float const bearing = std::atan2(y - by, x - bx);
+        for (int32 t : TURNS_DEG)
+        {
+            float const a = bearing + float(t) * float(M_PI) / 180.0f;
+            float const lx = bx + STEER_HORIZON_YD * std::cos(a);
+            float const ly = by + STEER_HORIZON_YD * std::sin(a);
+            float lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, bz + 50.0f, true, MAX_FALL_DISTANCE);
+            if (!(lz > INVALID_HEIGHT))
+                lz = bz;
+
+            PathGenerator path(bot);
+            path.CalculatePath(lx, ly, lz, false);
+            if (!Walkable(path.GetPathType()))
+                continue;
+
+            accepted = true;
+            px = lx;
+            py = ly;
+            pz = lz;
+            turn = t;
+            pathType = path.GetPathType();
+            points = path.GetPath().size();
+            pathLen = PathLength(path.GetPath());
+            break;
+        }
+    }
+
+    if (issue)
+        issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
+
+    if (!accepted)
+    {
+        st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
+        if (events && (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS))
+        {
+            st.BlockedEmitMs = now;
+            BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
+                .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+        }
+        std::lock_guard<std::mutex> lock(StateLock);
+        States[guid] = st;
+        return false;
+    }
+
+    st.BlockedUntilMs = 0;
+    st.LegIsFar = far;
+    st.LegX = px;
+    st.LegY = py;
+    st.LegZ = pz;
+    st.TurnDeg = turn;
+    ++st.Legs;
+
+    motion->MovePoint(0, px, py, pz);
+
+    if (events)
+        BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+            .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+            .Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
+            .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
+            .UInt("path_type", uint32(pathType)).UInt("points", points).Real("path_len", pathLen)
+            .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+
+    if (issue)
+    {
+        issue->Issued = true;
+        issue->X = px;
+        issue->Y = py;
+        issue->Z = pz;
+        issue->Leg = far;
+    }
+
+    std::lock_guard<std::mutex> lock(StateLock);
+    States[guid] = st;
+    return true;
+}
+
+bool BotSteer::SteerBeyondHorizon(Player* bot, Unit const* target, char const* caller)
+{
+    if (!target || target->GetMap() != bot->GetMap() || bot->GetExactDist2d(target) <= STEER_HORIZON_YD)
+        return false;
+
+    // A chase target moves: the same steering state holds while it stays within 30 yd of where it was.
+    MoveTo(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), caller, nullptr, 30.0f);
+    return true;
+}

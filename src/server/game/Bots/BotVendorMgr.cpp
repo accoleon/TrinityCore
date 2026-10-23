@@ -17,6 +17,7 @@
 
 
 #include "BotVendorMgr.h"
+#include "BotSteer.h"
 #include "BotLootMgr.h"
 #include "Config.h"
 #include "Creature.h"
@@ -171,7 +172,7 @@ bool BotVendorMgr::Update(Player* bot)
             return true;
         }
         if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
-            bot->GetMotionMaster()->MovePoint(0, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
+            BotSteer::MoveTo(bot, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ(), "vendor");
         return true;
     }
 
@@ -243,7 +244,7 @@ bool BotVendorMgr::Update(Player* bot)
     st.StartMs = now;
     TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd): repair work {}, {} sellable item(s)",
         bot->GetName(), hit->Entry, vendor->GetName(), dist, repairWork, surplus.size());
-    bot->GetMotionMaster()->MovePoint(0, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
+    BotSteer::MoveTo(bot, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ(), "vendor");
     return true;
 }
 
