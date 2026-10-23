@@ -305,7 +305,8 @@ public:
         char const* reason, char const* by);
 
     /// Log a bot out and destroy its session. \a reason and \a by go to the `Pool.logout.logout` event.
-    void LogoutBot(ObjectGuid guid, char const* reason, char const* by);
+    /// \a save = false skips the character save and the route-cursor flush (a bot about to be deleted).
+    void LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save = true);
 
     /// Resolve an existing character by name and log it in with a bot session.
     /// @return true on success; on failure \a error receives a user-facing reason.
@@ -314,6 +315,14 @@ public:
     /// Resolve an existing bot character by name and log it out.
     /// @return true on success; on failure \a error receives a user-facing reason.
     bool LogoutBotByName(std::string const& name, std::string& error);
+
+    /// Delete a roster bot's character (`.bots delete`): the character (Player::DeleteFromDB, final),
+    /// its per-character bot state rows and its pool entry. The history tables (bot_level_history,
+    /// bot_route_history, bot_fight*) and the game account (reused by the next bot) stay. An online
+    /// bot is logged out without a save at once and erased by Update() once its session is gone, so
+    /// no logout write lands after the delete; \a deferred tells the caller which case ran.
+    /// @return true on success; on failure \a error receives a user-facing reason.
+    bool DeleteBotByName(std::string const& name, bool& deferred, std::string& error);
 
     /// React to a group/raid invite that was delivered to a bot session.
     /// Honours `Bot.AcceptInvites` (1 = accept, 0 = ignore). Invoked from
@@ -599,6 +608,17 @@ private:
     /// resurrected, and the guid leaves the set on logout so the next login
     /// re-runs the pass (which is idempotent - that is what makes a relog safe).
     std::set<ObjectGuid> _bagsEnsured;
+    /// `.bots delete` of an online bot: logged out without a save, erased by Update() once its
+    /// session has left World and a grace period has passed (the session's last async writes).
+    struct PendingBotDelete
+    {
+        ObjectGuid Guid;
+        uint32 AccountId = 0;
+        std::string Name;
+        uint32 NotBeforeMs = 0;
+    };
+    std::vector<PendingBotDelete> _pendingDeletes;
+    void EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name);
     /// Bots whose resurrect request was answered but whose stand-up has not landed
     /// yet: `Player::ResurrectUsingRequestData` starts the world port (or the near
     /// teleport) first and the revive follows when it completes, so the guid is

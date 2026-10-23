@@ -248,6 +248,19 @@ void BotMgr::Update(uint32 diff)
         if (IsBotLoggedIn(guid))
             LogoutBot(guid, reason, "bot");
 
+    // `.bots delete` of an online bot: erase it once World has dropped its session.
+    if (!_pendingDeletes.empty())
+    {
+        uint32 const nowMs = getMSTime();
+        std::erase_if(_pendingDeletes, [this, nowMs](PendingBotDelete const& pending)
+        {
+            if (nowMs < pending.NotBeforeMs || sWorld->FindSession(pending.AccountId))
+                return false;
+            EraseBot(pending.Guid, pending.AccountId, pending.Name);
+            return true;
+        });
+    }
+
     // Re-read the Chromie Time policy (a `.reload config` may change the timeline or turn it
     // off) - the bots' own sweep below then follows it.
     uint32 const now = getMSTime();
@@ -1132,7 +1145,7 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
     return true;
 }
 
-void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by)
+void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool save /*= true*/)
 {
     auto itr = _botSessions.find(guid);
     if (itr == _botSessions.end())
@@ -1154,8 +1167,9 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by)
     // Persist the questing frontier before the cursor cache is dropped: the
     // throttled writes can lag the live cursor by a tick or two, and a logout
     // is the one moment the bot stops moving on its own.
-    if (Player* player = session->GetPlayer())
-        sBotQuestMgr->FlushRouteCursor(player);
+    if (save)
+        if (Player* player = session->GetPlayer())
+            sBotQuestMgr->FlushRouteCursor(player);
 
     {
         std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
@@ -1177,7 +1191,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by)
     sBotDungeonMgr->StopBot(guid);
 
     if (session->GetPlayer())
-        session->LogoutPlayer(true);
+        session->LogoutPlayer(save);
 
     // The session is owned by World (it is registered via World::AddSession),
     // so do not delete it here: deleting would leave a dangling pointer in
@@ -1265,6 +1279,76 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
 
     LogoutBot(entry->Guid, "parked", "gm");
     return true;
+}
+
+bool BotMgr::DeleteBotByName(std::string const& name, bool& deferred, std::string& error)
+{
+    deferred = false;
+
+    std::string normalizedName = name;
+    if (!normalizePlayerName(normalizedName))
+    {
+        error = Trinity::StringFormat("'{}' is not a valid character name.", name);
+        return false;
+    }
+
+    CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalizedName);
+    if (!entry)
+    {
+        error = Trinity::StringFormat("No character named '{}' exists.", name);
+        return false;
+    }
+
+    // Only a roster bot: `.bots delete` must never erase a real player's character.
+    if (!sBotPoolMgr->IsInRoster(entry->Guid))
+    {
+        error = Trinity::StringFormat("'{}' is not a bot (not on the bot roster); use .character erase for a player.", entry->Name);
+        return false;
+    }
+
+    ObjectGuid const guid = entry->Guid;
+    uint32 const accountId = entry->AccountId;
+    std::string const charName = entry->Name;   // the cache entry dies with the character
+
+    // Off the roster at once, in memory and in the DB, so neither the pool's reconcile nor its
+    // periodic roster reload logs the bot back in before it is erased.
+    sBotPoolMgr->ForgetBot(guid);
+    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_DEL_BOT_ROSTER);
+    stmt->setUInt64(0, guid.GetCounter());
+    CharacterDatabase.Execute(stmt);
+
+    if (WorldSession* session = GetBotSession(guid))
+    {
+        // An async character save queued at logout could land after the delete's own transaction
+        // (the character DB runs several async workers) and leave orphan rows, so the bot leaves
+        // without a save and the erase waits for its session to be gone.
+        LogoutBot(guid, "deleted", "gm", false);
+        _pendingDeletes.push_back({ guid, session->GetAccountId(), charName, getMSTime() + 2000 });
+        deferred = true;
+        return true;
+    }
+
+    EraseBot(guid, accountId, charName);
+    return true;
+}
+
+void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name)
+{
+    Player::DeleteFromDB(guid, accountId, true, true);
+
+    CharacterDatabaseTransaction trans = CharacterDatabase.BeginTransaction();
+    for (CharacterDatabaseStatements stmtId : { CHAR_DEL_BOT_ROSTER, CHAR_DEL_CHARACTER_BOT_GOAL, CHAR_DEL_CHARACTER_BOT_ROUTE,
+        CHAR_DEL_CHARACTER_BOT_ROTATION, CHAR_DEL_BOT_DARING, CHAR_DEL_BOT_STOPPED })
+    {
+        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(stmtId);
+        stmt->setUInt64(0, guid.GetCounter());
+        trans->Append(stmt);
+    }
+    CharacterDatabase.CommitTransaction(trans);
+
+    sBotPoolMgr->ForgetBot(guid);
+    TC_LOG_INFO("bots", "Bot '{}' ({}) deleted (.bots delete): character and bot state erased, game account {} kept",
+        name, guid.ToString(), accountId);
 }
 
 void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIndex)

@@ -146,6 +146,11 @@ public:
     /// the pool's retry bookkeeping so the bot is logged in immediately.
     void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled);
     bool IsBotEnabled(ObjectGuid guid) const;
+    bool IsInRoster(ObjectGuid guid) const;
+
+    /// Drop a deleted bot from the in-memory roster and its login/hold bookkeeping
+    /// (`.bots delete`; the caller deletes the roster row).
+    void ForgetBot(ObjectGuid guid);
 
     /// Hold (or release) a bot beyond `Bot.AutoLogin.Max`. A held bot is not
     /// logged out for being outside the desired online set, and, if it has no

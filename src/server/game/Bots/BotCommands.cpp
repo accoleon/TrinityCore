@@ -538,6 +538,7 @@ public:
             { "create", HandleBotsCreateCommand, rbac::RBAC_PERM_COMMAND_BOTS_CREATE, Console::Yes },
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
+            { "delete", HandleBotsDeleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_DELETE, Console::Yes },
             { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
@@ -874,6 +875,24 @@ public:
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).", botName));
+        return true;
+    }
+
+    static bool HandleBotsDeleteCommand(ChatHandler* handler, std::string_view botName)
+    {
+        bool deferred = false;
+        std::string error;
+        if (!sBotMgr->DeleteBotByName(std::string(botName), deferred, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (deferred)
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' left the roster and is logging out; its character is erased once the session is gone (a \"Bot '<name>' ... deleted\" line in Bots.log confirms it).", botName));
+        else
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' deleted: character and bot state erased.", botName));
         return true;
     }
 
