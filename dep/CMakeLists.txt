@@ -34,6 +34,7 @@ if(SERVERS)
   add_subdirectory(gsoap)
   add_subdirectory(rapidjson)
   add_subdirectory(protobuf)
+  add_subdirectory(sqlite)
 endif()
 
 if(SERVERS AND BUILD_EFSW)

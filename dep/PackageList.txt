@@ -72,3 +72,7 @@ protobuf (Protocol Buffers - Google's data interchange format https://developers
 short_alloc (Stack based allocator) https://howardhinnant.github.io/stack_alloc.html
   https://howardhinnant.github.io/short_alloc.h
   Version: N/A
+
+SQLite (A self-contained, serverless, zero-configuration, transactional SQL database engine https://www.sqlite.org/)
+  https://www.sqlite.org/2026/sqlite-amalgamation-3540100.zip
+  Version: 3.54.1

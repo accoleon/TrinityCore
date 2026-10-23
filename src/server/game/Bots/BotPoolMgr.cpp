@@ -444,7 +444,7 @@ void BotPoolMgr::Reconcile()
         if (!entry.Enabled && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
         {
             TC_LOG_INFO("bots", "Bot '{}' is disabled in the roster but online; logging it out", BotName(entry.Guid));
-            sBotMgr->LogoutBot(entry.Guid);
+            sBotMgr->LogoutBot(entry.Guid, "roster_disabled", "framework");
         }
     }
 
@@ -507,7 +507,7 @@ void BotPoolMgr::Reconcile()
             // or an operator logged in a higher-guid bot by hand).
             TC_LOG_INFO("bots", "Bot '{}' is online beyond Bot.AutoLogin.Max = {}; logging it out",
                 BotName(guid), _max);
-            sBotMgr->LogoutBot(guid);
+            sBotMgr->LogoutBot(guid, "over_max", "framework");
         }
     }
 }
@@ -528,7 +528,7 @@ bool BotPoolMgr::AttemptLogin(BotRosterEntry const& entry)
     state.Pending = true;
     state.PendingIn = LOGIN_GRACE_MS;
 
-    if (!sBotMgr->LoginBot(entry.GameAccountId, bnetAccountId, bnetEmail, entry.Guid))
+    if (!sBotMgr->LoginBot(entry.GameAccountId, bnetAccountId, bnetEmail, entry.Guid, "pool", "framework"))
     {
         state.Pending = false;
         RecordLoginFailure(entry.Guid, state, "the login was refused");
@@ -546,7 +546,7 @@ void BotPoolMgr::RecordLoginFailure(ObjectGuid guid, LoginState& state, std::str
     // A login that never produced a player still has a session in the world
     // session map: tear it down so the next attempt starts clean.
     if (sBotMgr->GetBotSession(guid) && !sBotMgr->IsBotLoggedIn(guid))
-        sBotMgr->LogoutBot(guid);
+        sBotMgr->LogoutBot(guid, "login_failed", "framework");
 
     if (state.Failures >= MAX_LOGIN_FAILURES)
     {
