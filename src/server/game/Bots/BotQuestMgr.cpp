@@ -59,6 +59,7 @@
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
 #include "Opcodes.h"
+#include "PathGenerator.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "QuestDef.h"
@@ -4428,6 +4429,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
             .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
 
+    // Item 825: the step the bot works on now, written once each time it changes (advance, skip, rewind, stage, resume).
+    if (state.Route && state.Step < state.Route->Steps.size() && (state.EvRoute != state.Route || state.EvStep != state.Step))
+    {
+        BotGuideStep const& cur = state.Route->Steps[state.Step];
+        BotEvent ev("Guide", "step", "open");
+        ev.Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", cur.Order)
+            .Str("action", ActionName(cur.Action)).UInt("quest_id", cur.QuestId).Int("objective", cur.ObjectiveIndex)
+            .UInt("npc_id", cur.NpcId).Str("npc_name", cur.NpcName).UInt("gameobject_id", cur.GameObjectId).UInt("item_id", cur.ItemId)
+            .Int("from_step", state.EvRoute == state.Route && state.EvStep != UINT32_MAX ? int64(state.EvStep) : -1);
+        if (cur.HasMapId)
+            ev.UInt("step_map", cur.MapId);
+        if (cur.HasWorldCoordinate)
+            ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
+        ev.Emit();
+        state.EvRoute = state.Route;
+        state.EvStep = state.Step;
+        state.EvStepOpenMs = now;
+    }
+
     if (state.Step >= state.Route->Steps.size())
     {
         // The route ended but a quest it started may still be open (its
@@ -4950,7 +4970,10 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
         --_pendingGoalChangeCount;
     auto itr = _states.find(guid);
     if (itr != _states.end())
+    {
+        CloseTripEvent(nullptr, itr->second, "logout", "");
         WriteRouteExit(guid, itr->second, "logout", "");
+    }
     _states.erase(guid);
     sBotGuideMgr->ClearRefusedMaps(guid);
     ForgetProgress(guid);
@@ -6039,6 +6062,9 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         state.FailStepIndex = UINT32_MAX;
         state.StepAttempts = 0;
     }
+    if (state.Route && state.Step < state.Route->Steps.size() && state.EvRoute == state.Route && state.EvStep == state.Step)
+        BotEvent("Guide", "step", "done").Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step)
+            .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime())).Emit();
     ++state.Step;
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
     RefreshStepBudget(state, getMSTime());
@@ -6429,12 +6455,12 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
 }
 
-void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly)
+bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly)
 {
     if (bot->GetDistance(x, y, z) <= arrivalRange)
     {
         sBotTravelMgr->NoteArrival(bot);
-        return;
+        return false;
     }
 
     // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
@@ -6446,7 +6472,7 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         state.MoveX = x;
         state.MoveY = y;
         state.MoveZ = z;
-        return;
+        return false;
     }
 
     // Don't reset an in-flight path to the same destination every tick.
@@ -6454,13 +6480,14 @@ void BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         && std::fabs(state.MoveX - x) < 0.5f
         && std::fabs(state.MoveY - y) < 0.5f
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
-        return;
+        return false;
 
     state.HasMoveTarget = true;
     state.MoveX = x;
     state.MoveY = y;
     state.MoveZ = z;
     bot->GetMotionMaster()->MovePoint(0, x, y, z);
+    return true;
 }
 
 bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
@@ -7059,8 +7086,26 @@ bool BotQuestMgr::ResolveTravelTarget(Player* bot, State& state, BotGuideStep co
     return sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
 }
 
+void BotQuestMgr::CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail)
+{
+    if (!state.EvTripOpen)
+        return;
+    state.EvTripOpen = false;
+    BotEvent ev("Travel", "executor", "trip_close");
+    if (bot)
+        ev.Bot(bot);
+    else
+        ev.GuidCounter(state.EvGuid);
+    ev.UInt("trip_no", state.RoutedTrip).Str("outcome", outcome).Str("detail", detail)
+        .UInt("ms", state.RoutedTripStartMs ? getMSTimeDiff(state.RoutedTripStartMs, getMSTime()) : 0)
+        .UInt("hops_done", state.RoutedHopIndex).UInt("hops", state.RoutedHops.size()).UInt("replans", state.RoutedReplans)
+        .Emit();
+}
+
 void BotQuestMgr::ClearTravelPlan(State& state)
 {
+    // Any trip still open ends here (a goal change, a halt, a step that moved on): the paths that know why close it first.
+    CloseTripEvent(nullptr, state, "cleared", "");
     state.TravelPlan = 0;
     state.TaxiSourceNode = 0;
     state.TaxiDestNode = 0;
@@ -7931,6 +7976,7 @@ void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, W
     std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute)
 {
     uint32 const now = getMSTime();
+    CloseTripEvent(bot, state, "superseded", site);
     ClearTravelPlan(state);
     state.TravelPlan = uint8(BotTravelMode::Routed);
     state.TravelPlanStartedMs = now;
@@ -7950,9 +7996,22 @@ void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, W
     state.RoutedTravelCfg = travelCfg;
     state.RoutedNoTravel = noTravel;
     state.RoutedEdgeResolved = false;
-    TC_LOG_INFO("bots", "Bot '{}' trip {} start site={} map {} -> map {} hops={} total_s={:.0f} route {}",
-        bot->GetName(), state.RoutedTrip, site, bot->GetMapId(), dest.GetMapId(), uint32(r.Hops.size()), r.TotalS,
-        BotRouter::RouteJson(bot->GetName(), r));
+    state.EvTripOpen = true;
+    state.EvGuid = bot->GetGUID().GetCounter();
+    state.EvHopOpen = UINT32_MAX;
+    state.EvWatch = 0;
+    float planLen = 0.0f;
+    for (BotRouterHop const& h : r.Hops)
+        if (h.Src.Map == h.Dst.Map)
+            planLen += std::hypot(h.Dst.X - h.Src.X, h.Dst.Y - h.Src.Y);
+    BotEvent ev("Travel", "executor", "trip_open");
+    ev.Bot(bot).UInt("trip_no", state.RoutedTrip).Str("site", site)
+        .UInt("to_map", dest.GetMapId()).Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY()).Real("to_z", dest.GetPositionZ())
+        .UInt("to_uimap", destUiMap).UInt("from_uimap", r.FromUiMap).UInt("plan_to_uimap", r.ToUiMap)
+        .Real("cost_s", r.TotalS).Real("plan_len_yd", planLen);
+    if (dest.GetMapId() == bot->GetMapId())
+        ev.Real("straight_yd", std::hypot(dest.GetPositionX() - bot->GetPositionX(), dest.GetPositionY() - bot->GetPositionY()));
+    ev.Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
 }
 
 void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail)
@@ -8000,7 +8059,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
 
     auto abandon = [&](char const* reason, std::string const& detail) -> bool
     {
-        TC_LOG_INFO("bots", "Bot '{}' trip {} abandoned: {}", bot->GetName(), trip, reason);
+        CloseTripEvent(bot, state, reason, detail);
         StopForRoute(bot, state, reason, detail);
         return true;                        // halted: nothing else runs this tick
     };
@@ -8019,7 +8078,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         RefreshStepBudget(state, now);
         if (state.RoutedHopIndex < state.RoutedHops.size())
             return true;
-        TC_LOG_INFO("bots", "Bot '{}' trip {} arrived map {} in {} s", bot->GetName(), trip, bot->GetMapId(), (now - state.RoutedTripStartMs) / IN_MILLISECONDS);
+        CloseTripEvent(bot, state, "arrived", "");
         ClearTravelPlan(state);
         state.HasMoveTarget = false;
         return false;
@@ -8030,9 +8089,10 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         ++state.RoutedReplans;
         BotRouterResult const r = sBotRouter->Reach(bot, state.RoutedDest.GetMapId(), state.RoutedDest.GetPositionX(), state.RoutedDest.GetPositionY(),
             state.RoutedDest.GetPositionZ(), state.RoutedDestUiMap, &state.RoutedTravelCfg, state.RoutedNoTravel);
-        TC_LOG_INFO("bots", "Bot '{}' trip {} replan from map {} ({:.0f}, {:.0f}) to {} after {}: found={} hops={} total_s={:.0f} route {}",
-            bot->GetName(), trip, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), target(), why, r.Found, uint32(r.Hops.size()), r.TotalS,
-            BotRouter::RouteJson(bot->GetName(), r));
+        BotEvent("Travel", "executor", "replan").Bot(bot).UInt("trip_no", trip).Str("why", why).Bool("found", r.Found)
+            .Real("cost_s", r.TotalS).Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
+        state.EvHopOpen = UINT32_MAX;
+        state.EvWatch = 0;
         if (!r.Found || r.Hops.empty())
             return abandon("no_route", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
         state.RoutedHops = r.Hops;
@@ -8054,8 +8114,9 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     {
         uint32 const k = uint32(state.RoutedHops.size());
         bool const deterministic = BotTravelMgr::IsDeterministic(reason);
-        TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} edge {} failed: {} [{}: {}]", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
-            hop.EdgeId, summary, BotTravelMgr::HopFailReasonName(reason), deterministic ? "stop" : "backoff");
+        BotEvent("Travel", "executor", "hop_failed").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+            .UInt("edge_id", hop.EdgeId).Str("title", hop.Title).Str("reason", BotTravelMgr::HopFailReasonName(reason)).Str("summary", summary)
+            .Str("then", deterministic ? "stop" : "backoff").Emit();
         state.RoutedFailedEdges.push_back(hop.EdgeId);
         std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind))
             + ", content_key " + (hop.ContentKey.empty() ? std::string("-") : hop.ContentKey) + ", src_line " + (hop.SrcLine.empty() ? std::string("-") : hop.SrcLine)
@@ -8091,6 +8152,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
                 + ", the bot is on map " + std::to_string(bot->GetMapId()));
 
         float x = h.Dst.X, y = h.Dst.Y, z = h.Dst.Z;
+        char const* zSource = "given";
         if (z == 0.0f)
         {
             // No z (a guide step's world point, a node whose source row has none): the floor near the bot's own height
@@ -8098,27 +8160,68 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
             float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
             z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
+            zSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
+        }
+        if (state.EvHopOpen != state.RoutedHopIndex)
+        {
+            state.EvHopOpen = state.RoutedHopIndex;
+            state.EvHopOpenMs = now;
+            state.EvWatch = 0;
+            BotEvent("Travel", "executor", "hop_open").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
+                .Real("dst_x", x).Real("dst_y", y).Real("z_given", h.Dst.Z).Real("z_used", z).Str("z_source", zSource)
+                .Real("d2", std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y))
+                .Emit();
         }
         float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
-        if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD || bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING))
+        bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
+        if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD || held)
         {
             if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest)
                 state.RoutedWalkBest = d2;
             state.RoutedWalkBestMs = now;
         }
         else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS && d2 > ROUTED_WALK_ARRIVE_YD)
+        {
+            BotEvent("Travel", "executor", "watchdog").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .Str("change", "fired").Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
             return abandon("hop_failed", Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
                 where(), target(), state.RoutedHopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2));
+        }
+        // The watchdog's own state, written when it changes: held by combat/a cast, progressing, or 5 s without progress.
+        uint8 const watch = held ? 2 : (now - state.RoutedWalkBestMs > 5000 ? 3 : 1);
+        if (watch != state.EvWatch)
+        {
+            static char const* const WATCH[] = { "", "progress", "held", "no_progress_5s" };
+            BotEvent("Travel", "executor", "watchdog").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .Str("change", WATCH[watch]).Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
+            state.EvWatch = watch;
+        }
         if (d2 <= ROUTED_WALK_ARRIVE_YD)
         {
-            TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' done", bot->GetName(), trip, state.RoutedHopIndex + 1, k, h.Kind, h.EdgeId, h.Title);
+            BotEvent("Travel", "executor", "hop_done").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).UInt("ms", now - state.EvHopOpenMs).Emit();
             if (!nextHop())
                 return false;
             return true;
         }
         RefreshStepBudget(state, now);
-        MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly");
+        if (MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly") && sBotEventLog->Enabled())
+        {
+            // What TC's PathGenerator (the MovePoint planner) builds from here to the hop's Dst.
+            PathGenerator path(bot);
+            bool const found = path.CalculatePath(x, y, z, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            G3D::Vector3 const end = pts.empty() ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : pts.back();
+            float len = 0.0f;
+            for (size_t i = 1; i < pts.size(); ++i)
+                len += (pts[i] - pts[i - 1]).length();
+            BotEvent("Travel", "executor", "move").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
+                .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
+                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Emit();
+        }
         return true;
     }
 
@@ -8135,6 +8238,14 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             return hopFailed(missing, BotTravelMgr::HopFailReason::BotState, "edge " + std::to_string(h.EdgeId) + " is not in the travel edge list");
         }
         state.RoutedEdgeResolved = true;
+        if (state.EvHopOpen != state.RoutedHopIndex)
+        {
+            state.EvHopOpen = state.RoutedHopIndex;
+            state.EvHopOpenMs = now;
+            BotEvent("Travel", "executor", "hop_open").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .UInt("hops", uint32(state.RoutedHops.size())).Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title)
+                .Real("cost_s", h.CostS).UInt("edge_kind", state.RoutedEdgeHop.Kind).Emit();
+        }
         state.PlanFromMap = bot->GetMapId();
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
@@ -8154,8 +8265,9 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
             && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
     {
-        TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' done", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
-            uint32(hop.Kind), hop.EdgeId, hop.Title);
+        BotEvent("Travel", "executor", "hop_done").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+            .Str("kind", h.Kind).UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).UInt("ms", now - state.EvHopOpenMs)
+            .Str("how", taxiLanded ? "landed" : (jumped ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst"))).Emit();
         if (!nextHop())
             return false;
         return true;
@@ -8200,8 +8312,8 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     state.RoutedActionPos.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
     state.HasMoveTarget = false;
     RefreshStepBudget(state, now);
-    TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' executed: {}", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
-        uint32(hop.Kind), hop.EdgeId, hop.Title, summary);
+    BotEvent("Travel", "executor", "hop_action").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+        .UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).Str("title", hop.Title).Str("summary", summary).Emit();
     return true;
 }
 

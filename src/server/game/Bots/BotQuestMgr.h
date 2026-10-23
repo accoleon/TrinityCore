@@ -675,6 +675,16 @@ private:
         float RoutedWalkBest = 0.0f;            // a walk hop's best 2D distance to its Dst so far (0 = not measured)
         uint32 RoutedWalkBestMs = 0;            // when it last improved by ROUTED_WALK_PROGRESS_YD
         BotTravelMgr::PlanHop RoutedEdgeHop;
+        // Item 825: what the event log last wrote for this bot - the guide step a Guide.step.open was written for,
+        // the routed trip a trip_open was written for (closed by CloseTripEvent), its hop and the walk watchdog state.
+        BotGuideRoute const* EvRoute = nullptr;
+        uint32 EvStep = UINT32_MAX;
+        uint32 EvStepOpenMs = 0;
+        uint64 EvGuid = 0;
+        bool EvTripOpen = false;
+        uint32 EvHopOpen = UINT32_MAX;
+        uint32 EvHopOpenMs = 0;
+        uint8 EvWatch = 0;                      // 0 none, 1 progress, 2 held (combat/cast), 3 no progress for 5 s
 
         // Cross-map route travel: the route is known but its content is on another
         // map, so the bot travels there (portal or boat) before executing any of
@@ -801,7 +811,8 @@ private:
     /// the ordinary arrival distance is what leaves the bot outside it (roadmap
     /// item 111: the Lightforged Arch refused the turn-in at the threshold).
     /// \a allowFly = false: never TryFlyTo (item 751: a routed walk hop is walked, only a fly hop flies).
-    void MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true);
+    /// True when it issued a new MovePoint (not an arrival, a flight or the same in-flight point).
+    bool MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog
@@ -959,6 +970,8 @@ private:
     /// `Advance`, a quest rewind, a guide transition - has to clear it, or the bot
     /// keeps walking/flying towards a node the step no longer wants.
     void ClearTravelPlan(State& state);
+    /// Item 825: the open routed trip's Travel.executor.trip_close (once; \a bot may be null).
+    void CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail);
 
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not
