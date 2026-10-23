@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotEventLog.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include "BotArchaeologyMgr.h"
@@ -146,6 +147,9 @@ BotMgr::~BotMgr()
 
 void BotMgr::Initialize()
 {
+    // Item 824: the structured event log, before anything that emits events.
+    sBotEventLog->Start();
+
     // Load the compiled guide routes regardless of Bot.Enabled: `.bots login`
     // can put a Questing bot in the world even when auto-spawn is off.
     // Item 745: the one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
@@ -240,9 +244,9 @@ void BotMgr::Update(uint32 diff)
     // Item 775: the logouts the quest controller queued from a map thread (a failed step's
     // relog retry, or its stop). After the pool's reconcile on purpose, so a relog's login
     // is a later reconcile's, never one in the same tick as the logout.
-    for (ObjectGuid const& guid : sBotQuestMgr->TakePendingLogouts())
+    for (auto const& [guid, reason] : sBotQuestMgr->TakePendingLogouts())
         if (IsBotLoggedIn(guid))
-            LogoutBot(guid);
+            LogoutBot(guid, reason, "bot");
 
     // Re-read the Chromie Time policy (a `.reload config` may change the timeline or turn it
     // off) - the bots' own sweep below then follows it.
@@ -324,7 +328,7 @@ void BotMgr::Update(uint32 diff)
             continue;
 
         player->SetPlayerAI(new BotAI(player));
-        TC_LOG_INFO("bots", "Attached BotAI to bot '{}'", player->GetName());
+        BotEvent("Pool", "login", "attached").Bot(player).Emit();
     }
 
     // Item 444: the Dungeon Finder layer, on the world thread. It writes the core finder's state
@@ -539,7 +543,10 @@ void BotMgr::Shutdown()
         guids.push_back(entry.first);
 
     for (ObjectGuid const& guid : guids)
-        LogoutBot(guid);
+        LogoutBot(guid, "shutdown", "framework");
+
+    // After the logouts above, so their events are in the file.
+    sBotEventLog->Stop();
 }
 
 uint32 BotMgr::EnsureBattlenetAccount(std::string const& email, std::string const& password)
@@ -1077,7 +1084,8 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     return added;
 }
 
-bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid)
+bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid,
+    char const* reason, char const* by)
 {
     if (guid.IsEmpty())
         return false;
@@ -1120,24 +1128,25 @@ bool BotMgr::LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string co
 
     sBotPoolMgr->MarkBotLogin(guid);
 
-    // Log the character name when it is known: `Player` is only available after
-    // the login holder resolves, but the character cache has it already, and a
-    // name is what the pool's own log lines use.
-    std::string botName = guid.ToString();
-    if (CharacterCacheEntry const* cached = sCharacterCache->GetCharacterCacheByGuid(guid))
-        botName = cached->Name;
-
-    TC_LOG_INFO("bots", "Logging in bot '{}' ({}) on account {} ({})", botName, guid.ToString(), gameAccountId, gameAccountName);
+    BotEvent("Pool", "login", "requested").Guid(guid).By(by).Str("reason", reason).UInt("account", gameAccountId).Emit();
     return true;
 }
 
-void BotMgr::LogoutBot(ObjectGuid guid)
+void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by)
 {
     auto itr = _botSessions.find(guid);
     if (itr == _botSessions.end())
         return;
 
     WorldSession* session = itr->second;
+    {
+        BotEvent ev("Pool", "logout", "logout");
+        if (Player* player = session->GetPlayer())
+            ev.Bot(player);
+        else
+            ev.Guid(guid);
+        ev.By(by).Str("reason", reason).Emit();
+    }
     _botSessions.erase(itr);
 
     sBotPoolMgr->MarkBotLogout(guid);
@@ -1219,7 +1228,7 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
     // bring it back after an unexpected session loss.
     sBotPoolMgr->SetBotEnabled(entry->Guid, gameAccountId, true);
 
-    if (!LoginBot(gameAccountId, bnetAccountId, bnetEmail, entry->Guid))
+    if (!LoginBot(gameAccountId, bnetAccountId, bnetEmail, entry->Guid, "gm_login", "gm"))
     {
         error = Trinity::StringFormat("Failed to log in bot '{}'. See the server log for details.", entry->Name);
         return false;
@@ -1254,7 +1263,7 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
     // auto-login pool does not log it straight back in.
     sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false);
 
-    LogoutBot(entry->Guid);
+    LogoutBot(entry->Guid, "parked", "gm");
     return true;
 }
 
@@ -2211,5 +2220,5 @@ void BotMgr::SpawnTestBot()
     }
 
     std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
-    LoginBot(result.GameAccountId, result.BnetAccountId, email, result.Guid);
+    LoginBot(result.GameAccountId, result.BnetAccountId, email, result.Guid, "created", "gm");
 }

@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
+#include "BotEventLog.h"
 #include "BotAI.h"
 #include "BotFightMgr.h"
 #include "AreaTriggerPackets.h"
@@ -3759,8 +3760,6 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
                 if (std::find(state.FinishedRoutes.begin(), state.FinishedRoutes.end(), key) == state.FinishedRoutes.end())
                     state.FinishedRoutes.push_back(std::move(key));
             } while (hres->NextRow());
-            TC_LOG_INFO("bots", "Bot '{}' route history: {} guide(s) finished in earlier sessions will be excluded from re-selection",
-                bot->GetName(), state.FinishedRoutes.size());
         }
 
         // Item 790: death avoidance is this bot's own, from its route history - not
@@ -3776,9 +3775,17 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             } while (dres->NextRow());
         }
         std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
-        TC_LOG_INFO("bots", "Bot '{}' route history: {} guide(s) this bot died in {}+ times at or above level {} will be avoided{}",
-            bot->GetName(), deadly.size(), DEATH_GIVEUP_COUNT, bot->GetLevel(),
-            deadly.empty() ? "" : Trinity::StringFormat(", first '{}'", deadly.front()));
+        auto list = [](std::vector<std::string> const& keys)
+        {
+            std::string o = "[";
+            for (std::string const& k : keys)
+                o += (o.size() > 1 ? "," : "") + BotEvent::Quote(k);
+            return o + "]";
+        };
+        BotEvent("Guide", "selection", "history").Bot(bot)
+            .Json("finished", list(state.FinishedRoutes))
+            .Json("deadly", list(deadly)).UInt("deadly_deaths", DEATH_GIVEUP_COUNT)
+            .Emit();
     }
 
     if (!route)
@@ -3819,8 +3826,10 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             {
                 state.StepAttempts = cursor->StepAttempts;
                 state.FailStepIndex = cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? cursor->FailStep : step;
-                TC_LOG_INFO("bots", "Bot '{}' retrying {} step {} after a relog ({} failed attempt(s) so far; resumed at step {})",
-                    bot->GetName(), route->Key, state.FailStepIndex, uint32(state.StepAttempts), step);
+                BotEvent("Guide", "step", "retry").Bot(bot).Str("guide", route->Key)
+                    .UInt("fail_step", state.FailStepIndex).UInt("resumed_at", step)
+                    .UInt("cursor_fail_step", cursor->FailStep).UInt("framework_attempts", state.StepAttempts)
+                    .Emit();
             }
 
     // A *selected* route replaces whatever the row still said - including a guide
@@ -3858,15 +3867,17 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     {
         BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID());
         BotGuideStep const* at = step < route->Steps.size() ? &route->Steps[step] : nullptr;
-        TC_LOG_INFO("bots", "Bot '{}' resumed guide route '{}' at step {}/{} (Zygor step {}{}: {} quest {}; cursor {})",
-            bot->GetName(), route->Key, step, uint32(route->Steps.size()),
-            at ? at->Order : 0u, at ? "" : " - end", at ? ActionName(at->Action) : "-", at ? at->QuestId : 0u,
-            !cursor || cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? "raw index"
-                : cursor->StepOrder == BOT_ROUTE_STEP_ORDER_END ? "route end" : "step_order");
+        BotEvent("Guide", "cursor", "resumed").Bot(bot).Str("guide", route->Key)
+            .UInt("step", step).UInt("steps", route->Steps.size())
+            .UInt("zygor_step", at ? at->Order : 0u).Str("action", at ? ActionName(at->Action) : "-")
+            .UInt("quest_id", at ? at->QuestId : 0u)
+            .Str("cursor", !cursor || cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? "raw_index"
+                : cursor->StepOrder == BOT_ROUTE_STEP_ORDER_END ? "route_end" : "step_order")
+            .Emit();
     }
     else
-        TC_LOG_INFO("bots", "Bot '{}' starting guide route '{}' ({} steps)",
-            bot->GetName(), route->Key, uint32(route->Steps.size()));
+        BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key)
+            .UInt("steps", route->Steps.size()).Emit();
 }
 
 void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
@@ -4408,8 +4419,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // walks hundreds of yards to each finished step - or to a quest it is not
     // even on - just to find out on arrival that there is nothing to do there.
     if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
-        TC_LOG_INFO("bots", "Bot '{}' skipped {} already-satisfied step(s), now at {}/{}",
-            bot->GetName(), skipped, state.Step, uint32(state.Route->Steps.size()));
+        BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
+            .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
 
     if (state.Step >= state.Route->Steps.size())
     {
@@ -5014,10 +5025,10 @@ uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared)
     return count;
 }
 
-std::vector<ObjectGuid> BotQuestMgr::TakePendingLogouts()
+std::vector<std::pair<ObjectGuid, char const*>> BotQuestMgr::TakePendingLogouts()
 {
     std::lock_guard<std::mutex> lock(_stopMutex);
-    std::vector<ObjectGuid> out;
+    std::vector<std::pair<ObjectGuid, char const*>> out;
     out.swap(_pendingLogouts);
     return out;
 }
@@ -5045,8 +5056,10 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
         state.FailStepIndex = stepIndex;
         state.StepAttempts = 1;
         SaveRouteCursor(bot, state);
-        TC_LOG_INFO("bots", "Bot '{}' failed {} step {} ({}, quest {}): {} - {}; relogging to retry the step once",
-            bot->GetName(), guide, stepIndex, ActionName(step.Action), questId, reason, detail);
+        BotEvent("Guide", "step", "failed").Bot(bot).Str("guide", guide).UInt("step", stepIndex)
+            .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId)
+            .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts)
+            .Str("then", "relog").Emit();
     }
     else
     {
@@ -5067,12 +5080,14 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
             std::lock_guard<std::mutex> lock(_stopMutex);
             _stopped.insert(bot->GetGUID());
         }
-        TC_LOG_INFO("bots", "Bot '{}' stopped at {} step {} (quest {}): {} - {}",
-            bot->GetName(), guide, stepIndex, questId, reason, detail);
+        BotEvent("Guide", "step", "failed").Bot(bot).Str("guide", guide).UInt("step", stepIndex)
+            .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId)
+            .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts)
+            .Str("then", "stop").Emit();
     }
 
     std::lock_guard<std::mutex> lock(_stopMutex);
-    _pendingLogouts.push_back(bot->GetGUID());
+    _pendingLogouts.emplace_back(bot->GetGUID(), state.StepAttempts >= 2 ? "step_stopped" : "step_relog");
 }
 
 bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uint32 questId, bool done,
@@ -7967,7 +7982,7 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     TC_LOG_INFO("bots", "Bot '{}' route stop: {} ({})", bot->GetName(), reason, detail);
 
     std::lock_guard<std::mutex> lock(_stopMutex);
-    _pendingLogouts.push_back(bot->GetGUID());
+    _pendingLogouts.emplace_back(bot->GetGUID(), "route_stopped");
 }
 
 bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)

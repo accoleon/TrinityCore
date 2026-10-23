@@ -300,10 +300,12 @@ public:
     uint32 EnsureBotBags(Player* bot);
 
     /// Log the character into the world using a socket-less bot session.
-    bool LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid);
+    /// \a reason and \a by go to the `Pool.login.requested` event (pool, gm_login, created, lfg_fill).
+    bool LoginBot(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail, ObjectGuid guid,
+        char const* reason, char const* by);
 
-    /// Log a bot out and destroy its session.
-    void LogoutBot(ObjectGuid guid);
+    /// Log a bot out and destroy its session. \a reason and \a by go to the `Pool.logout.logout` event.
+    void LogoutBot(ObjectGuid guid, char const* reason, char const* by);
 
     /// Resolve an existing character by name and log it in with a bot session.
     /// @return true on success; on failure \a error receives a user-facing reason.

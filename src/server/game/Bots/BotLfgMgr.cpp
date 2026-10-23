@@ -3696,7 +3696,7 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             sBotPoolMgr->SetBotHeld(request.Creation.Guid, true);
 
             std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
-            if (!sBotMgr->LoginBot(request.Creation.GameAccountId, request.Creation.BnetAccountId, email, request.Creation.Guid))
+            if (!sBotMgr->LoginBot(request.Creation.GameAccountId, request.Creation.BnetAccountId, email, request.Creation.Guid, "lfg_fill", "framework"))
             {
                 TC_LOG_ERROR("bots", "Generated bot '{}' ({}) could not be logged in for the wait of '{}'; it stays in the roster.",
                     request.Name, request.Creation.Guid.ToString(), request.HumanName);

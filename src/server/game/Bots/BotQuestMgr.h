@@ -174,7 +174,8 @@ public:
     uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr);
     /// The bots `FailStep` queued for a logout (relog retry or stop); drained by
     /// `BotMgr::Update` on the world thread, where a logout is safe.
-    std::vector<ObjectGuid> TakePendingLogouts();
+    /// The logouts queued from map threads, each with its `Pool.logout` reason (step_relog, step_stopped, route_stopped).
+    std::vector<std::pair<ObjectGuid, char const*>> TakePendingLogouts();
 
     /// Called from the general BotAI corpse-recovery layer after a bot is
     /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
@@ -1614,7 +1615,7 @@ private:
     mutable std::mutex _statesMutex;
     /// Item 775: the stopped bots (`bot_stopped`) and the logouts `FailStep` queued.
     std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex
-    std::vector<ObjectGuid> _pendingLogouts;          // guarded by _stopMutex
+    std::vector<std::pair<ObjectGuid, char const*>> _pendingLogouts;  // guarded by _stopMutex
     mutable std::mutex _stopMutex;
     State* FindState(ObjectGuid guid) const;
     State& StateFor(ObjectGuid guid);

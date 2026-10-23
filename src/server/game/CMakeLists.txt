@@ -47,6 +47,10 @@ target_link_libraries(game
   PUBLIC
     game-interface)
 
+target_link_libraries(game
+  PRIVATE
+    sqlite)
+
 if(TARGET efsw)
   target_link_libraries(game
     PRIVATE
