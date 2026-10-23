@@ -655,6 +655,8 @@ private:
         bool PlanReverse = false;
         uint32 PlanFromMap = 0;
         uint32 PlanActionMs = 0;
+        // Last tick the hop's action was still pending (casting, teleporting, in flight); the hop wait's grace runs from it.
+        uint32 PlanPendingMs = 0;
         // Log throttle for a plan that is waiting (at a pier, for a teleport).
         uint32 TravelPlanLogMs = 0;
         // Item 751: the routed trip (BotTravelMode::Routed, Bot.Travel.Router = 1): BotRouter's plan, run hop by

@@ -7128,6 +7128,7 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.PlanReverse = false;
     state.PlanFromMap = 0;
     state.PlanActionMs = 0;
+    state.PlanPendingMs = 0;
     state.RoutedHops.clear();
     state.RoutedHopIndex = 0;
     state.RoutedTripStartMs = 0;
@@ -7414,7 +7415,10 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
 
     if (state.PlanActionDone)
     {
-        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || now - state.PlanActionMs < 8000)
+        // Effect 15 portals teleport MiscValue ms after the cast ends, so the grace runs from the last pending tick.
+        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING))
+            state.PlanPendingMs = now;
+        if (now - state.PlanPendingMs < 8000)
         {
             RefreshStepBudget(state, now);
             return true;
@@ -7453,6 +7457,7 @@ bool BotQuestMgr::UpdatePlannedPlan(Player* bot, State& state)
 
     state.PlanActionDone = true;
     state.PlanActionMs = now;
+    state.PlanPendingMs = now;
     state.HasMoveTarget = false;
     RefreshStepBudget(state, now);
     TC_LOG_INFO("bots", "Bot '{}' planner hop {} '{}' executed: {}", bot->GetName(), hop.EdgeId, hop.Title, summary);
@@ -8079,6 +8084,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         state.RoutedWalkHeld = false;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
+        state.PlanPendingMs = 0;
         state.HasMoveTarget = false;
         state.TravelPlanStartedMs = now;    // a finished hop is progress: the hold bounds one hop, not the trip
         state.RouteTravelFailures = 0;
@@ -8110,6 +8116,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         state.RoutedWalkHeld = false;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
+        state.PlanPendingMs = 0;
         state.HasMoveTarget = false;
         state.TravelPlanStartedMs = now;
         RefreshStepBudget(state, now);
@@ -8273,6 +8280,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         state.PlanFromMap = bot->GetMapId();
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
+        state.PlanPendingMs = 0;
     }
     BotTravelMgr::PlanHop const hop = state.RoutedEdgeHop;
 
@@ -8299,7 +8307,10 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
 
     if (state.PlanActionDone)
     {
-        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight() || now - state.PlanActionMs < 8000)
+        // Effect 15 portals teleport MiscValue ms after the cast ends, so the grace runs from the last pending tick.
+        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight())
+            state.PlanPendingMs = now;
+        if (now - state.PlanPendingMs < 8000)
         {
             RefreshStepBudget(state, now);
             return true;
@@ -8333,6 +8344,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
 
     state.PlanActionDone = true;
     state.PlanActionMs = now;
+    state.PlanPendingMs = now;
     state.RoutedActionPos.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
     state.HasMoveTarget = false;
     RefreshStepBudget(state, now);
