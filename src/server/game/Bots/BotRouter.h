@@ -105,6 +105,7 @@ private:
         // and 8 (spell known and ready).
         int32 TaxiSrc = 0, TaxiDst = 0;
         uint32 RefId = 0, SpellId = 0;
+        uint32 DstMap = 0;              // kind 10: the instance map Map::PlayerCannotEnter is asked about
         uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
     };
     struct Region

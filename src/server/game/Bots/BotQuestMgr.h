@@ -709,6 +709,8 @@ private:
         bool RoutedNoTravel = false;
         bool RoutedEdgeResolved = false;        // RoutedEdgeHop holds the current edge hop
         WorldLocation RoutedActionPos;          // where the bot stood when the edge hop's action ran
+        float RoutedWalkBest = 0.0f;            // a walk hop's best 2D distance to its Dst so far (0 = not measured)
+        uint32 RoutedWalkBestMs = 0;            // when it last improved by ROUTED_WALK_PROGRESS_YD
         BotTravelMgr::PlanHop RoutedEdgeHop;
 
         // Cross-map route travel: the route is known but its content is on another
