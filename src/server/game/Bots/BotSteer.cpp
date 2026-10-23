@@ -30,6 +30,7 @@
 #include <cmath>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 
 namespace
@@ -65,14 +66,25 @@ namespace
         return len;
     }
 
-    bool Walkable(PathType type)
-    {
-        return !(type & (PATHFIND_NOT_USING_PATH | PATHFIND_NOPATH));
-    }
-
     char const* ShortcutCause(PathGenerator const& path)
     {
         return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
+    }
+
+    // A path the bot may walk: a navmesh path, or TrinityCore's deliberate straight line (a unit that can
+    // swim or fly far from a poly: NOT_USING_PATH with cause "none"). A straight line caused by missing
+    // navmesh data (no_navmesh, ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
+    bool Walkable(PathGenerator const& path)
+    {
+        PathType const type = path.GetPathType();
+        if (type & PATHFIND_NOPATH)
+            return false;
+        if (type & PATHFIND_NOT_USING_PATH)
+        {
+            char const* cause = path.GetShortcutCause();
+            return cause && std::string_view(cause) == "none";
+        }
+        return true;
     }
 }
 
@@ -173,6 +185,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     int32 turn = 0;
     bool far = false;
     PathType pathType = PATHFIND_BLANK;
+    char const* legCause = "none";
     size_t points = 0;
     float pathLen = 0.0f;
     bool accepted = false;
@@ -188,10 +201,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(path.GetPathType()))
+        if (Walkable(path))
         {
             accepted = true;
             pathType = path.GetPathType();
+            legCause = ShortcutCause(path);
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
         }
@@ -199,25 +213,40 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         {
             tries = Trinity::StringFormat("direct:{}:{:.1f}:{}", uint32(path.GetPathType()), z,
                 (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
-            float gz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, std::max(z, bz) + 50.0f, true, MAX_FALL_DISTANCE);
-            if (!(gz > INVALID_HEIGHT))
-                gz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
-            if (gz > INVALID_HEIGHT && std::fabs(gz - z) > 0.5f)
+            // The target's (x, y) on another floor: first the floor near the bot's own height (a guide z
+            // on an overhang above the bot's floor), then the top-down ground. Each candidate within
+            // 0.5 yd of a z already tried is skipped.
+            Map* const map = bot->GetMap();
+            float tried[3] = { z, 0.0f, 0.0f };
+            uint32 nTried = 1;
+            auto probe = [&](char const* label, float gz)
             {
+                if (accepted || !(gz > INVALID_HEIGHT))
+                    return;
+                for (uint32 i = 0; i < nTried; ++i)
+                    if (std::fabs(gz - tried[i]) <= 0.5f)
+                        return;
+                tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(ground.GetPathType()))
+                if (Walkable(ground))
                 {
                     accepted = true;
                     pz = gz;
                     pathType = ground.GetPathType();
+                    legCause = ShortcutCause(ground);
                     points = ground.GetPath().size();
                     pathLen = PathLength(ground.GetPath());
                 }
                 else
-                    tries += Trinity::StringFormat(" ground:{}:{:.1f}:{}", uint32(ground.GetPathType()), gz,
+                    tries += Trinity::StringFormat(" {}:{}:{:.1f}:{}", label, uint32(ground.GetPathType()), gz,
                         (ground.GetPathType() & PATHFIND_NOT_USING_PATH) ? ground.GetShortcutCause() : "-");
-            }
+            };
+            probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
+            float gz = map->GetHeight(bot->GetPhaseShift(), x, y, std::max(z, bz) + 50.0f, true, MAX_FALL_DISTANCE);
+            if (!(gz > INVALID_HEIGHT))
+                gz = map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+            probe("ground", gz);
         }
     }
     else
@@ -247,7 +276,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(path.GetPathType()))
+            if (!Walkable(path))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
@@ -261,6 +290,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             pz = lz;
             turn = t;
             pathType = path.GetPathType();
+            legCause = ShortcutCause(path);
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
             break;
@@ -302,6 +332,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Real("leg_x", px).Real("leg_y", py).Real("leg_z", pz)
             .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
             .UInt("path_type", uint32(pathType)).UInt("points", points).Real("path_len", pathLen)
+            .Str("leg_cause", legCause ? legCause : "none")
             .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
 
     if (issue)
