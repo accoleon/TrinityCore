@@ -965,6 +965,12 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     PrepareStatement(CHAR_UPS_BOT_ROSTER, "INSERT INTO character_bot_roster (guid, account_id, enabled) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), enabled = VALUES(enabled)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGIN, "UPDATE character_bot_roster SET last_login = NOW() WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGOUT, "UPDATE character_bot_roster SET last_logout = NOW() WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_ROSTER, "DELETE FROM character_bot_roster WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_GOAL, "DELETE FROM character_bot_goal WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROUTE, "DELETE FROM character_bot_route WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_CHARACTER_BOT_ROTATION, "DELETE FROM character_bot_rotation WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_DARING, "DELETE FROM bot_daring WHERE guid = ?", CONNECTION_ASYNC);
+    PrepareStatement(CHAR_DEL_BOT_STOPPED, "DELETE FROM bot_stopped WHERE guid = ?", CONNECTION_ASYNC);
     // The specialization every roster bot carries (the damage-spec policy's
     // diversity counts). `class` is a reserved word, hence the backticks.
     PrepareStatement(CHAR_SEL_BOT_ROSTER_SPECS, "SELECT c.guid, c.`class`, c.primarySpecialization FROM characters c INNER JOIN character_bot_roster r ON r.guid = c.guid", CONNECTION_SYNCH);

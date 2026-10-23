@@ -624,6 +624,18 @@ bool BotPoolMgr::IsBotEnabled(ObjectGuid guid) const
     return itr != _roster.end() && itr->second.Enabled;
 }
 
+bool BotPoolMgr::IsInRoster(ObjectGuid guid) const
+{
+    return _roster.find(guid) != _roster.end();
+}
+
+void BotPoolMgr::ForgetBot(ObjectGuid guid)
+{
+    _roster.erase(guid);
+    _logins.erase(guid);
+    _held.erase(guid);
+}
+
 void BotPoolMgr::SetBotHeld(ObjectGuid guid, bool held)
 {
     if (held)
