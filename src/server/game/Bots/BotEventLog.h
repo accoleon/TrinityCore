@@ -127,6 +127,8 @@ public:
     BotEvent& Bot(Player const* bot);
     /// A bot that is not in the world (a login being requested, a logout of a session without a player).
     BotEvent& Guid(ObjectGuid const& guid);
+    /// The same, from a player guid's counter.
+    BotEvent& GuidCounter(uint64 counter);
     /// Who caused it: "bot" (default), "gm" (a GM command) or "framework" (the pool, a shutdown).
     BotEvent& By(char const* by);
 

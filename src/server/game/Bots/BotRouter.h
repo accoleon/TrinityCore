@@ -54,6 +54,8 @@ struct BotRouterResult
     double TotalS = 0.0;
     std::vector<BotRouterHop> Hops;
     uint32 Expanded = 0;
+    uint32 FromUiMap = 0;                   // the UiMaps Plan resolved for its start and end node
+    uint32 ToUiMap = 0;
 };
 
 class TC_GAME_API BotRouter

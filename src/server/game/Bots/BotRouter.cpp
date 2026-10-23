@@ -4,6 +4,7 @@
  * :3088 StepPath, :3396-3640 link costs, :148-164 constants.
  */
 #include "BotRouter.h"
+#include "BotEventLog.h"
 #include "BotGuideCondition.h"
 #include "AchievementMgr.h"
 #include "DatabaseEnv.h"
@@ -590,6 +591,8 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     start.UiMap = ResolveUiMap(from);
     end.Type = NT_END; end.Map = to.Map; end.X = to.X; end.Y = to.Y; end.Z = to.Z;
     end.UiMap = ResolveUiMap(to);
+    res.FromUiMap = start.UiMap;
+    res.ToUiMap = end.UiMap;
     start.Continent = ContinentOf(start.UiMap); end.Continent = ContinentOf(end.UiMap);
     start.Region = RegionOf(start, ""); end.Region = RegionOf(end, "");
     auto node = [&](uint32 i) -> Node const& { return i == S ? start : (i == E ? end : _nodes[i]); };
@@ -776,8 +779,12 @@ BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, floa
         cfg.ApplyTravelCfg(*travelCfg, noTravel);
     uint32 const t0 = getMSTime();
     BotRouterResult r = Plan(bot, from, to, cfg);
-    TC_LOG_DEBUG("bots", "Bot '{}' router plan map {} -> map {}: found={} hops={} expanded={} in {} ms", bot->GetName(), from.Map, map,
-        r.Found, uint32(r.Hops.size()), r.Expanded, getMSTimeDiff(t0, getMSTime()));
+    BotEvent("Travel", "plan", "planned").Bot(bot)
+        .UInt("from_map", from.Map).Real("from_x", from.X).Real("from_y", from.Y).Real("from_z", from.Z).UInt("from_uimap", r.FromUiMap)
+        .UInt("to_map", map).Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("to_uimap", r.ToUiMap)
+        .Bool("found", r.Found).UInt("hops", r.Hops.size()).UInt("expanded", r.Expanded)
+        .UInt("ms", getMSTimeDiff(t0, getMSTime())).Real("cost_s", r.TotalS)
+        .Emit();
     return r;
 }
 

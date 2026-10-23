@@ -344,6 +344,13 @@ BotEvent& BotEvent::Guid(ObjectGuid const& guid)
     return *this;
 }
 
+BotEvent& BotEvent::GuidCounter(uint64 counter)
+{
+    if (_on)
+        _r.Guid = counter;
+    return *this;
+}
+
 BotEvent& BotEvent::By(char const* by)
 {
     if (_on)
