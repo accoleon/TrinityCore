@@ -3826,6 +3826,12 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
             {
                 state.StepAttempts = cursor->StepAttempts;
                 state.FailStepIndex = cursor->StepOrder == BOT_ROUTE_STEP_ORDER_NONE ? cursor->FailStep : step;
+                // Item 823: a Zygor step of several rows resumes at its first row, but the row that failed
+                // can be a later one (the cursor skips to it); keep that row while it is still a row of the
+                // same Zygor step in this route, or its second failure never matches and the bot relogs forever.
+                if (cursor->StepOrder != BOT_ROUTE_STEP_ORDER_NONE && cursor->FailStep < route->Steps.size()
+                    && step < route->Steps.size() && route->Steps[cursor->FailStep].Order == route->Steps[step].Order)
+                    state.FailStepIndex = cursor->FailStep;
                 BotEvent("Guide", "step", "retry").Bot(bot).Str("guide", route->Key)
                     .UInt("fail_step", state.FailStepIndex).UInt("resumed_at", step)
                     .UInt("cursor_fail_step", cursor->FailStep).UInt("framework_attempts", state.StepAttempts)
