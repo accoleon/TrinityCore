@@ -12,6 +12,7 @@
 #include "Config.h"
 #include "Log.h"
 #include "ObjectMgr.h"
+#include "Map.h"
 #include "Player.h"
 #include "SpellHistory.h"
 #include "SpellMgr.h"
@@ -350,6 +351,7 @@ bool BotRouter::LoadTables(std::string& error)
         row.TaxiDst = f[26].IsNull() ? 0 : int32(Num0(f[26]));
         row.RefId = f[28].IsNull() ? 0 : uint32(Num0(f[28]));
         row.SpellId = shape.SpellId;
+        row.DstMap = uint32(Num0(f[6]));
         uint32 const ei = uint32(_edges.size());
         _edges.push_back(row);
         ++_loadedByKind[kind];
@@ -755,6 +757,8 @@ bool BotRouter::EdgeUsableFor(Player* bot, EdgeRow const& e) const
             SpellInfo const* info = sSpellMgr->GetSpellInfo(e.SpellId, DIFFICULTY_NONE);
             return info && bot->GetSpellHistory()->IsReady(info);
         }
+        case 10:    // a dungeon entrance: the instance must let the bot in (level, expansion, difficulty, group)
+            return !Map::PlayerCannotEnter(e.DstMap, bot);
         default:
             return true;
     }

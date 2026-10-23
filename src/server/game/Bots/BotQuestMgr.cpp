@@ -4554,6 +4554,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // Item 751: a routed trip owns the step's clock (its own hold bounds a stuck hop): a fight, a meal or a vendor
+    // visit on the way must not spend the step's 30 s interaction budget.
+    if (state.TravelPlan == uint8(BotTravelMode::Routed))
+        RefreshStepBudget(state, now);
+
     if (!bot->IsAlive())
         return;
 
@@ -7407,6 +7412,8 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.RoutedTravelCfg.clear();
     state.RoutedNoTravel = false;
     state.RoutedEdgeResolved = false;
+    state.RoutedWalkBest = 0.0f;
+    state.RoutedWalkBestMs = 0;
 }
 
 // The plan reached its end. A plan for the current step is what the step asked
@@ -8213,6 +8220,9 @@ namespace
     constexpr float ROUTED_WALK_ARRIVE_YD = 5.0f;
     /// A plan of one walk hop shorter than this needs no trip: it is the step's own walk.
     constexpr float ROUTED_TRIP_MIN_YD = 30.0f;
+    /// A walk hop that does not get this much closer within ROUTED_WALK_STALL_MS (out of combat) is stuck.
+    constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
+    constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
 }
 
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
@@ -8319,6 +8329,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     {
         ++state.RoutedHopIndex;
         state.RoutedEdgeResolved = false;
+        state.RoutedWalkBest = 0.0f;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
         state.HasMoveTarget = false;
@@ -8346,6 +8357,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         state.RoutedHops = r.Hops;
         state.RoutedHopIndex = 0;
         state.RoutedEdgeResolved = false;
+        state.RoutedWalkBest = 0.0f;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
         state.HasMoveTarget = false;
@@ -8400,11 +8412,23 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         float x = h.Dst.X, y = h.Dst.Y, z = h.Dst.Z;
         if (z == 0.0f)
         {
-            // A guide step's world point carries no z: the terrain's.
+            // No z (a guide step's world point, a node whose source row has none): the floor near the bot's own height
+            // first (vmaps: a crypt or a building), else the terrain.
+            float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
             float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
-            z = ground > INVALID_HEIGHT ? ground : bot->GetPositionZ();
+            z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
         }
         float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
+        // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
+        if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD || bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING))
+        {
+            if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest)
+                state.RoutedWalkBest = d2;
+            state.RoutedWalkBestMs = now;
+        }
+        else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS && d2 > ROUTED_WALK_ARRIVE_YD)
+            return abandon("hop_failed", Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
+                where(), target(), state.RoutedHopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2));
         if (d2 <= ROUTED_WALK_ARRIVE_YD)
         {
             TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' done", bot->GetName(), trip, state.RoutedHopIndex + 1, k, h.Kind, h.EdgeId, h.Title);
@@ -8484,7 +8508,9 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     if (outcome == BotTravelMgr::HopOutcome::Walk)
     {
         RefreshStepBudget(state, now);
-        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), BOT_ARRIVE_RANGE, /*allowFly*/ false);
+        // 1 yd: the executor decides when the bot is close enough (a walk-on pad's radius can be under 2 yd, and
+        // BOT_ARRIVE_RANGE would stop the bot 3 yd out and walk it there again every tick).
+        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), 1.0f, /*allowFly*/ false);
         return true;
     }
 
