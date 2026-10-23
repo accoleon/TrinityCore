@@ -1,0 +1,21 @@
+# Item 751 phase 1 smoke (Bot.Travel.Router = 1), run with: observe i751 check --since-boot <this file>
+# boot
+log Server.log "travel bans: loaded 0 " >= 1
+log Server.log "BotRouter: loaded [0-9]+ node\(s\) from [0-9]+ edge\(s\).* [0-9]+ edge\(s\) skipped \(no executor\)" >= 1
+log DBErrors.log "bot_travel" == 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_10_22_05_characters_bot_travel_edge_defect.sql'" == 1
+# (a) same-map trip, then the bot works the step
+log Bots.log "Trailbot' trip 2 start site=same map 2444 -> map 2444" >= 1
+log Bots.log "Trailbot' trip 2 arrived map 2444" >= 1
+# (b) cross-map trip through a kind-1 portal hop
+log Bots.log "Furybot' trip 1 start site=cross map 0 -> map 1643" >= 1
+log Bots.log "Furybot' trip 1 hop 2/3 1 edge 61 'Click the Portal to Boralus Inside the Mage Tower' done" >= 1
+log Bots.log "Furybot' trip 1 arrived map 1643" >= 1
+# (c) unreachable target: route stop + one bot_stopped row kind 'route'
+log Bots.log "Furybot' route stop: no_route \(from map 1643 .* to map 1642 " >= 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE kind='route' AND reason='no_route' AND guide_key LIKE '%Mistvine Ledge%'" == 1
+# old paths never run with Router = 1
+log Bots.log "planner:|planner hop" == 0
+log Bots.log "by portal:|by transit:|by taxi:" == 0
+log Bots.log "hearths from map" == 0
+log Bots.log "router shadow" == 0
