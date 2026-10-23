@@ -1,0 +1,22 @@
+           kind             n   with_attempt  with_trip
+--------------------------  --  ------------  ---------
+Guide.step.done              4             4          0
+Guide.step.failed           11            11          0
+Guide.step.open             25            25          0
+Guide.step.retry             6             0          0
+Travel.executor.hop_action   5             5          5
+Travel.executor.hop_done    13            13         13
+Travel.executor.hop_open    18            18         18
+Travel.executor.move        17            17         17
+Travel.executor.trip_close   5             5          5
+Travel.executor.trip_open    7             7          7
+Travel.executor.watchdog    16            16         16
+                           what                              n
+-----------------------------------------------------------  -
+executor events in a closed trip window without its trip_id  0
+                                    what                                      n
+----------------------------------------------------------------------------  -
+Guide.step.done/failed events whose attempt_id is not an attempt of that bot  0
+                       what                          n
+---------------------------------------------------  -
+hop_open/hop_done events without a matching hop row  0
