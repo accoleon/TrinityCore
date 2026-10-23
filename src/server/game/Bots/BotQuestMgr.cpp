@@ -94,9 +94,6 @@ namespace
     // often; the search/DB work is throttled to this interval.
     constexpr uint32 ACTION_INTERVAL_MS = 250;
 
-    // Item 471: Recuperate (no cooldown); a bot that knows it rests to the fixed engage line.
-    constexpr uint32 BOT_SPELL_RECUPERATE_KNOWN = 1231411;
-
     /// The scaling context of a quest *for this bot*: the quest level its content tuning
     /// resolves to with the bot's `CtrOptions` flags (i.e. its Chromie Time state) and the XP
     /// its turn-in grants. Logged next to every accept/turn-in so the effect of a timeline is
@@ -382,15 +379,14 @@ namespace
     //
     // The retreat is the honest lever (a `creature_template_difficulty` change
     // would be a data lie for content that is fine for a human player at that
-    // level): when the fight is going badly - either it is outnumbered, or it is
-    // below the health line - the bot walks out of it, holds until it is out of
-    // combat and recovered, and the step re-approaches. `step_kills_bot` stays
-    // the last resort it was designed to be.
+    // level): when the fight is going badly - item 810: its projection says the
+    // bot dies before it kills, or it is below the health floor - the bot walks
+    // out of it, holds until it is out of combat and recovered, and the step
+    // re-approaches. `step_kills_bot` stays the last resort it was designed to be.
     //
     // A victim that is nearly dead is finished instead: retreating from a fight
     // the bot is winning wastes the kill (and the loot/credit) for nothing.
-    constexpr float BOT_RETREAT_HEALTH_PCT = 30.0f;
-    constexpr uint32 BOT_RETREAT_MAX_ATTACKERS = 1;
+    constexpr float BOT_RETREAT_FLOOR_PCT = 20.0f;
     constexpr float BOT_RETREAT_FINISH_PCT = 25.0f;
     constexpr float BOT_RETREAT_DISTANCE = 40.0f;
     constexpr float BOT_RETREAT_RECOVER_PCT = 80.0f;
@@ -439,77 +435,6 @@ namespace
     /// line to count as walkable. Below it the line is blocked and the direction
     /// is re-chosen.
     constexpr float BOT_RETREAT_PROGRESS_YD = 2.0f;
-    /// How many break-offs one step may spend before the pre-item-150 behaviour
-    /// comes back (resume the step at whatever health the bot has). The cap keeps
-    /// the change's blast radius at `MaxMs` x this per step: it is the *escape*
-    /// that is given a second and third chance, not an eternal one.
-    constexpr uint32 BOT_RETREAT_MAX_CYCLES = 3;
-
-    // --- Not opening a fight the bot cannot finish (roadmap item 150) --------
-    // The framework gives a bot no consumable, no food and no healer (there is no
-    // consumable code at all - `Bot.Heal.*` is the *party* healer of item 96), so
-    // the only thing that restores health between fights is out-of-combat
-    // regeneration. The retreat's own exits hand the step back at whatever health
-    // the bot has (measured above: 66 of 118 budget ends below 40 %), and the step
-    // action then re-engages. A bot below this line therefore rests where the step walked it
-    // until regeneration raises it, instead of starting the next fight already
-    // lost. 0 turns the rule off.
-    constexpr float BOT_ENGAGE_HEALTH_PCT = 80.0f;
-
-    // --- The engagement gate (roadmap item 107, route 1) --------------------
-    // Item 106 measured why the retreat cannot save the live bots: the deaths are
-    // 2-5 correctly-scaled mobs at once, and the core has no distance leash for
-    // open-world creatures, so a fight that is lost cannot be broken - only not
-    // started. The gate therefore sits *before* the fight: a step's target is
-    // scored by how many spawns of the step's own target entries share its
-    // neighbourhood (the same `creature` rows item 106 measured the Kurzen camp
-    // with), the least crowded one is preferred, and a target over the limit is
-    // not opened on - the bot walks to the least crowded spawn of those entries
-    // instead.
-    //
-    // How far around a candidate the other spawns count. A spawn this close is one
-    // the fight actually spreads over: at the assist's own leash distance (40 yd,
-    // `Bot.Assist.Leash`) plus the social-aggro chain that brings the rest of the
-    // camp in.
-    constexpr float BOT_ENGAGE_DENSITY_RADIUS = 40.0f;
-    // The default limit: the candidate itself plus how many of its neighbours are
-    // tolerated. 1 refuses everything that does not stand alone, which is the same
-    // line the retreat draws (`Bot.Retreat.MaxAttackers = 1`: a fight with more than
-    // one enemy on the bot is the one it cannot finish). The A/B on the Kurzen camp
-    // showed why the looser reading is not enough: a target scored 2 (itself and one
-    // neighbour) still ended in the item-106 death, while the count-1 spawn 68 yd away
-    // did not - and a camp's *other* mobs are not in the step's target entries at all,
-    // so the count is a floor, not the whole pack. 0 disables the gate, which is the
-    // "exactly as before item 107" control.
-    constexpr uint32 BOT_MAX_ENGAGE_TARGETS = 1;
-    // How far the walk to a less crowded spawn may go. Beyond this the bot would be
-    // leaving the step's own area, which is a different decision (route selection),
-    // so the hold is not started and the step behaves as it did before.
-    constexpr float BOT_ENGAGE_HOLD_SEARCH_RANGE = 250.0f;
-    // --- The camp measurement (roadmap item 126) ----------------------------
-    // The spawn-table score above is the *floor* of a camp: it counts the step's
-    // own entries at their spawn points, and the conf block has said since item
-    // 107 that "a camp's other mobs (an entry the step does not target) are not
-    // counted". Item 126 measured what that blind spot costs on the live fleet
-    // (4 h 13 min, 264 death give-ups): **76 %** of them had at least one
-    // attacking entry the step never counted, 13 % of the named attackers had no
-    // spawn of their own entry within 100 yd of the bot, and only 2.8 % of the
-    // attacker entries were elite - so the deaths are ordinary local camps, not
-    // an elite problem and not a level gap. The fight's real size is therefore
-    // read from the world (`CountNearbyHostiles`) when the decision is made:
-    // the living, attackable creatures around the spot, whatever their entry.
-    // 0 turns the measurement off, which is the "exactly as before item 126"
-    // control (the pre-126 spawn-table-only gate).
-    constexpr uint32 BOT_MAX_ENGAGE_CAMP = 2;
-    // How many candidate spawns the destination search measures live. The static
-    // score orders them, so the best few of a camp are probed and the emptiest
-    // living neighbourhood among them wins; an unbounded probe would visit the
-    // grid once per spawn of every entry in the step's search range.
-    constexpr std::size_t BOT_ENGAGE_CAMP_PROBES = 8;
-    // How long the bot waits at the least crowded spawn before taking the only
-    // fight there is. A hold whose spawn stays empty (the creature is dead or
-    // despawned) must end, and the step's own watchdog is far too coarse for it.
-    constexpr uint32 BOT_ENGAGE_HOLD_MAX_MS = 20000;
 
     /// A step budget from the config, in seconds (patch 0019's tunables): a
     /// stuck-route tune-up must not need a rebuild (`.reload config`), and a
@@ -566,124 +491,6 @@ namespace
         auto const& index = GetCreatureSpawnIndex();
         auto itr = index.find(entry);
         return itr != index.end() ? itr->second : empty;
-    }
-
-    /// The gate's density score: how many spawns of \a entries lie within \a radius
-    /// of (x, y) on \a mapId (roadmap item 107, route 1). The point's own spawn is
-    /// part of it, so a lone spawn scores 1 and a target in a camp of four scores 4+.
-    ///
-    /// Deliberately the *spawn table*, not the live creatures around the candidate:
-    /// it is the measurement item 106 used, it is the same answer no matter which
-    /// bot asks, and it still sees the camp when the creature grids are not loaded
-    /// (a bot 200 yd away has to make this decision before it can see anything).
-    /// Its blind spots - a despawned or other-phase spawn still counts - are the
-    /// reason the hold below is bounded and the fallback always exists.
-    uint32 CountNearbySpawns(uint32 mapId, float x, float y, std::vector<uint32> const& entries, float radius)
-    {
-        float const radiusSq = radius * radius;
-        uint32 count = 0;
-
-        for (uint32 entry : entries)
-            for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
-            {
-                if (spawn.Map != mapId)
-                    continue;
-
-                float const dx = spawn.X - x;
-                float const dy = spawn.Y - y;
-                if (dx * dx + dy * dy <= radiusSq)
-                    ++count;
-            }
-
-        return count;
-    }
-
-    /// Roadmap item 126: the living creatures that would join a fight opened at
-    /// (x, y) - the same question the rotation's AoE gate asks of a victim
-    /// (`CountNearbyEnemies`, BotRotationMgr.cpp), asked of a *place*.
-    ///
-    /// Why the spawn-table score is not enough: it sees only the step's own entries
-    /// and only where they were placed. A patrolling cat, a mob that wandered, or one
-    /// still chasing the bot from an earlier step stands nowhere near a spawn point of
-    /// its entry, and a camp's other mobs are not in `entries` at all. Item 126
-    /// measured the cost on the live fleet: of 264 death give-ups, 76 % had at least
-    /// one attacking entry the step's spawn table never counted and 13 % of the named
-    /// attackers had no spawn of their entry within 100 yd of the bot.
-    ///
-    /// A critter or a totem never joins a fight, so it is not camp; everything the bot
-    /// could actually attack is.
-    uint32 CountNearbyHostiles(Player* bot, float x, float y, float radius)
-    {
-        struct CampCheck
-        {
-            Player* Bot;
-            float X;
-            float Y;
-            float RadiusSq;
-
-            bool operator()(Unit* unit) const
-            {
-                Creature* const creature = unit ? unit->ToCreature() : nullptr;
-                if (!creature || !creature->IsAlive())
-                    return false;
-
-                float const dx = creature->GetPositionX() - X;
-                float const dy = creature->GetPositionY() - Y;
-                if (dx * dx + dy * dy > RadiusSq)
-                    return false;
-
-                if (CreatureTemplate const* const info = creature->GetCreatureTemplate())
-                    if (info->type == CREATURE_TYPE_CRITTER || info->type == CREATURE_TYPE_TOTEM
-                        || info->type == CREATURE_TYPE_NON_COMBAT_PET)
-                        return false;
-
-                return Bot->IsValidAttackTarget(creature);
-            }
-        } check{ bot, x, y, radius * radius };
-
-        std::vector<Unit*> units;
-        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
-        Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius);
-
-        return uint32(units.size());
-    }
-
-    /// Item 513: the summed pressure weight (BotFightMgr::WeightOf) of the same set
-    /// CountNearbyHostiles counts - the projected pressure of fighting at (x, y).
-    float SumNearbyHostileWeight(Player* bot, float x, float y, float radius)
-    {
-        struct WeightCheck
-        {
-            Player* Bot;
-            float X;
-            float Y;
-            float RadiusSq;
-
-            bool operator()(Unit* unit) const
-            {
-                Creature* const creature = unit ? unit->ToCreature() : nullptr;
-                if (!creature || !creature->IsAlive())
-                    return false;
-                float const dx = creature->GetPositionX() - X;
-                float const dy = creature->GetPositionY() - Y;
-                if (dx * dx + dy * dy > RadiusSq)
-                    return false;
-                if (CreatureTemplate const* const info = creature->GetCreatureTemplate())
-                    if (info->type == CREATURE_TYPE_CRITTER || info->type == CREATURE_TYPE_TOTEM
-                        || info->type == CREATURE_TYPE_NON_COMBAT_PET)
-                        return false;
-                return Bot->IsValidAttackTarget(creature);
-            }
-        } check{ bot, x, y, radius * radius };
-
-        std::vector<Unit*> units;
-        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
-        Cell::VisitAllObjects(x, y, bot->GetMap(), searcher, radius);
-
-        float sum = 0.0f;
-        for (Unit* u : units)
-            sum += sBotFightMgr->WeightOf(bot, u);
-        return sum;
     }
 
     /// Roadmap item 150: how many living, attackable creatures stand within
@@ -796,98 +603,26 @@ namespace
         return bestScore;
     }
 
-    /// The gate's threshold from the config: 0 turns the whole gate off.
-    uint32 GetMaxEngageTargets()
+    /// The nearest live creature of \a entries within \a range (\a attackableOnly: one the bot
+    /// may attack). Item 810: the target layer picks every fight; this is only what a step walks
+    /// toward, or credits by interaction, when the layer has nothing to engage.
+    Creature* FindNearestOfEntries(Player* bot, std::vector<uint32> const& entries, float range, bool attackableOnly)
     {
-        return uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.MaxEngageTargets", int32(BOT_MAX_ENGAGE_TARGETS))));
-    }
-
-    /// The gate's density radius from the config.
-    float GetEngageDensityRadius()
-    {
-        return std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Questing.EngageDensityRadius", BOT_ENGAGE_DENSITY_RADIUS));
-    }
-
-    /// Roadmap item 126: how many living, attackable creatures the fight opened on a
-    /// spot may draw around it, whatever their entry (the spawn-table score above is
-    /// entry-scoped and therefore a floor). 0 turns the measurement off, leaving the
-    /// pre-item-126 spawn-table-only gate - the A/B's control.
-    uint32 GetMaxEngageCamp()
-    {
-        return uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Questing.MaxEngageCamp", int32(BOT_MAX_ENGAGE_CAMP))));
-    }
-
-    /// The creature of \a entries the step should open on (roadmap item 107, route 1).
-    /// With the gate on that is the live, in-range candidate whose neighbourhood holds
-    /// the fewest spawns of the same entries - the isolated spawn - and only when two
-    /// score the same does distance decide; the returned pick carries that score, the
-    /// score of the *nearest* candidate (the pick the controller made before item 107)
-    /// and how many candidates there were. \a attackableOnly keeps the item-hunt
-    /// contract (a dropper the bot cannot attack is not a dropper), while a `kill` leg
-    /// must see the friendly interaction targets too: it credits them instead of
-    /// attacking, and `DoKill` owns that decision.
-    ///
-    /// With the gate off (`Bot.Questing.MaxEngageTargets = 0`) this is exactly the
-    /// nearest live creature of any of the entries, i.e. what the controller picked
-    /// before item 107.
-    BotQuestMgr::EngagePick ChooseEngageTarget(Player* bot, std::vector<uint32> const& entries, float range,
-        bool attackableOnly)
-    {
-        uint32 const maxTargets = GetMaxEngageTargets();
-        float const radius = GetEngageDensityRadius();
-
-        BotQuestMgr::EngagePick pick;
+        Creature* best = nullptr;
         float bestDistance = 0.0f;
-        float nearestDistance = 0.0f;
-
         for (uint32 entry : entries)
         {
-            if (!maxTargets)
-            {
-                Creature* const creature = bot->FindNearestCreature(entry, range, true);
-                if (!creature || (attackableOnly && !bot->IsValidAttackTarget(creature)))
-                    continue;
-
-                float const distance = bot->GetDistance(creature);
-                if (!pick.Target || distance < bestDistance)
-                {
-                    pick.Target = creature;
-                    bestDistance = distance;
-                }
-
+            Creature* const creature = bot->FindNearestCreature(entry, range, true);
+            if (!creature || (attackableOnly && !bot->IsValidAttackTarget(creature)))
                 continue;
-            }
-
-            std::list<Creature*> creatures;
-            bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
-            for (Creature* creature : creatures)
+            float const distance = bot->GetDistance(creature);
+            if (!best || distance < bestDistance)
             {
-                if (!creature->IsAlive() || (attackableOnly && !bot->IsValidAttackTarget(creature)))
-                    continue;
-
-                ++pick.Candidates;
-
-                uint32 const neighbours = CountNearbySpawns(bot->GetMapId(), creature->GetPositionX(),
-                    creature->GetPositionY(), entries, radius);
-
-                float const distance = bot->GetDistance(creature);
-                if (pick.Candidates == 1 || distance < nearestDistance)
-                {
-                    nearestDistance = distance;
-                    pick.NearestNeighbours = neighbours;
-                }
-
-                if (pick.Target && (neighbours > pick.Neighbours
-                    || (neighbours == pick.Neighbours && distance >= bestDistance)))
-                    continue;
-
-                pick.Target = creature;
-                pick.Neighbours = neighbours;
+                best = creature;
                 bestDistance = distance;
             }
         }
-
-        return pick;
+        return best;
     }
 
     // --- Ground-effect avoidance (patch 0012) -----------------------------
@@ -4172,8 +3907,6 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
         state.TravelPlanStartedMs += held;
     if (state.RetreatStartMs)
         state.RetreatStartMs += held;
-    if (state.EngageHoldStartMs)
-        state.EngageHoldStartMs += held;
 
     // The walk the assist's chase replaced is re-issued by the step's own MoveTo on the next tick.
     state.LastRunMs = 0;
@@ -4657,6 +4390,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         state.RouteTravelLogMs = 0;
     }
 
+    // Item 810: a route-travel leg is travelling - the target layer answers what catches the bot.
+    if (state.RouteTravelActive && RunTargetLayer(bot, state, nullptr))
+    {
+        state.RestExit = "target layer";
+        return;
+    }
+
     if (state.RouteTravelActive && UpdateRouteTravel(bot, state, now))
     {
         state.RestExit = "travel";
@@ -4921,7 +4661,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // fire underfoot is the more immediate danger, so this runs after hazard
     // avoidance - and before every step action, which is what keeps the step
     // from walking the bot back into the mobs it is running from.
+    sBotTargetMgr->Sample(bot, state.Layer);
     if (RetreatFromFight(bot, state))
+        return;
+
+    // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
+    // the way and the step's own objectives (the step names them to it). The step action runs only
+    // on a tick it yields.
+    if (RunTargetLayer(bot, state, &step))
         return;
 
     DiagEnterStep(bot, state, step);
@@ -5006,12 +4753,6 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Whatever landed the killing blow, its corpse is looted here: a `collect`
     // step kills the drop source of its item objective just like a `kill` step.
     LootKilledTarget(bot, state);
-
-    // Item 798: a Zygor sticky step's quest mob within reach is killed on the way - but not while a scripted
-    // event of this step holds the bot at its point (item 799).
-    bool const eventHolding = step.HasScriptedEvent() && state.EventStep == step.Order && state.EventPhase == 1;
-    if (!eventHolding && DoStickyKill(bot, state, step))
-        return;
 
     // A quest this route already gave up on (see the timeout path above) is not entered again:
     // its steps are skipped as a unit, which is what keeps a data gap from costing the route.
@@ -5351,7 +5092,6 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         state.GrindStartLevel = uint8(bot->GetLevel());
         state.GrindKills = 0;
         state.GrindNoMobMs = 0;
-        state.GrindTarget.Clear();
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.GrindX, state.GrindY, state.GrindZ))
         {
             state.GrindX = bot->GetPositionX();
@@ -5377,7 +5117,6 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         TC_LOG_INFO("bots", "Bot '{}' step {} ({}): level grind done ({}); the step resumes",
             bot->GetName(), state.Step, ActionName(step.Action), detail);
         state.GrindStep = UINT32_MAX;
-        state.GrindTarget.Clear();
         RefreshStepBudget(state, now);
         return false;
     }
@@ -5393,101 +5132,27 @@ bool BotQuestMgr::Grind(Player* bot, State& state, BotGuideStep const& step, uin
         return true;
     }
 
-    // The current target: counted as a kill once it dies.
-    Creature* target = nullptr;
-    if (!state.GrindTarget.IsEmpty())
+    // Item 810: the target layer fights the grind - its `grinding` situation ranks the grind
+    // area's mobs, and it counts the kills - so this runs on a tick it had nothing to engage.
+    if (bot->GetDistance2d(state.GrindX, state.GrindY) > radius)
     {
-        target = ObjectAccessor::GetCreature(*bot, state.GrindTarget);
-        if (!target || !target->IsAlive())
-        {
-            if (target && !target->IsAlive())
-            {
-                ++state.GrindKills;
-                TC_LOG_INFO("bots", "Bot '{}' grind kill {}: '{}' (entry {}), bot level {}",
-                    bot->GetName(), state.GrindKills, target->GetName(), target->GetEntry(), uint32(bot->GetLevel()));
-            }
-            target = nullptr;
-            state.GrindTarget.Clear();
-        }
+        DiagStep(bot, state, "walking back to the grind area", gate);
+        WalkToTarget(bot, state, state.GrindX, state.GrindY, state.GrindZ);
+        return true;
     }
 
-    if (bot->IsInCombat() && !target)
-        if (Unit* victim = bot->GetVictim())
-            if (Creature* c = victim->ToCreature(); c && c->IsAlive())
-                target = c;
-
-    if (!target)
+    if (!state.GrindNoMobMs)
+        state.GrindNoMobMs = now;
+    if (now - state.GrindNoMobMs >= GRIND_NO_MOB_GRACE_MS)
     {
-        if (bot->GetDistance2d(state.GrindX, state.GrindY) > radius)
-        {
-            DiagStep(bot, state, "walking back to the grind area", gate);
-            WalkToTarget(bot, state, state.GrindX, state.GrindY, state.GrindZ);
-            return true;
-        }
-
-        struct GrindCheck
-        {
-            Player* Bot;
-            float X;
-            float Y;
-            float RadiusSq;
-
-            bool operator()(Unit* unit) const
-            {
-                Creature* const c = unit ? unit->ToCreature() : nullptr;
-                if (!c || !c->IsAlive() || c->IsElite() || c->isWorldBoss() || c->IsCritter())
-                    return false;
-                float const dx = c->GetPositionX() - X;
-                float const dy = c->GetPositionY() - Y;
-                if (dx * dx + dy * dy > RadiusSq)
-                    return false;
-                if (CreatureTemplate const* const info = c->GetCreatureTemplate())
-                    if (info->type == CREATURE_TYPE_TOTEM || info->type == CREATURE_TYPE_NON_COMBAT_PET)
-                        return false;
-                if (c->IsInCombat() && c->GetVictim() != Bot)
-                    return false;   // someone else's fight
-                if (uint32(c->GetLevelForTarget(Bot)) > uint32(Bot->GetLevel()))
-                    return false;   // at most the bot's level
-                return Bot->IsValidAttackTarget(c) && Bot->isHonorOrXPTarget(c);
-            }
-        } check{ bot, state.GrindX, state.GrindY, radius * radius };
-
-        std::vector<Unit*> units;
-        Trinity::UnitListSearcher searcher(bot->GetPhaseShift(), units, check);
-        Cell::VisitAllObjects(state.GrindX, state.GrindY, bot->GetMap(), searcher, radius);
-
-        float best = 0.0f;
-        for (Unit* unit : units)
-        {
-            float const d = bot->GetDistance(unit);
-            if (!target || d < best)
-            {
-                target = unit->ToCreature();
-                best = d;
-            }
-        }
-
-        if (!target)
-        {
-            if (!state.GrindNoMobMs)
-                state.GrindNoMobMs = now;
-            if (now - state.GrindNoMobMs >= GRIND_NO_MOB_GRACE_MS)
-            {
-                std::string const detail = describe(Trinity::StringFormat(
-                    "; no killable mob (gives XP, level <= {}) within Bot.Questing.GrindRadius = {:.0f} yd for {} s",
-                    uint32(bot->GetLevel()), radius, GRIND_NO_MOB_GRACE_MS / IN_MILLISECONDS).c_str());
-                RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
-                FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
-                return true;
-            }
-            DiagStep(bot, state, "grind: no killable mob in range yet", gate);
-            return true;
-        }
-        state.GrindNoMobMs = 0;
-        state.GrindTarget = target->GetGUID();
+        std::string const detail = describe(Trinity::StringFormat(
+            "; no killable mob (gives XP, level <= {}) within Bot.Questing.GrindRadius = {:.0f} yd for {} s",
+            uint32(bot->GetLevel()), radius, GRIND_NO_MOB_GRACE_MS / IN_MILLISECONDS).c_str());
+        RecordProblem(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+        FailStep(bot, state, questId, PROBLEM_LEVEL_GRIND_FAILED, detail);
+        return true;
     }
-
-    EngageObjectiveCreature(bot, state, target, 0, 0, true);
+    DiagStep(bot, state, "grind: no killable mob in range yet", gate);
     return true;
 }
 
@@ -5677,10 +5342,7 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     state.HazardAvoidCount = 0;
     // A death ends any retreat: the bot comes back at full health somewhere
     // else, and the fight it was running from is not the fight it will resume.
-    // The engagement hold is the same decision the other way round (where *not*
-    // to fight), so it ends with the fight.
     state.RetreatActive = false;
-    state.EngageHoldActive = false;
 
     // The count is what the step's give-up acts on, and the work list is built
     // from the log, so it is named where it is incremented.
@@ -5899,7 +5561,6 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     EnterRoute(bot, state, route);
     state.Step = at;
     state.GrindStep = UINT32_MAX;
-    state.GrindTarget.Clear();
     state.GameObjectTarget.Clear();
     state.SourceCloseInStep = UINT32_MAX;
     state.SourceCloseInDistance = 0.0f;
@@ -6359,7 +6020,6 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     }
     ++state.Step;
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
-    state.GrindTarget.Clear();
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
     state.GameObjectTarget.Clear();
@@ -10068,33 +9728,13 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     std::vector<uint32> const& sources = GetItemSourceCreatures(itemId, /*withoutQuest*/ true);
     if (!sources.empty())
     {
-        Creature* source = nullptr;
-        if (!state.AttackTarget.IsEmpty())
+        // Item 810: the droppers are the target layer's objectives; the step only walks.
+        if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
+            return true;
+
+        if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true))
         {
-            source = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
-            if (source && (!source->IsAlive() || !IsItemSourceCreature(itemId, source->GetEntry(), /*withoutQuest*/ true)))
-                source = nullptr;
-        }
-
-        EngagePick pick;
-        if (!source)
-        {
-            pick = ChooseEngageTarget(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true);
-            source = pick.Target;
-        }
-
-        if (source)
-        {
-            state.AttackTarget = source->GetGUID();
-
-            // Item 107, route 1: a dropper that stands in a camp is not opened on - the
-            // gate walks the bot to the least crowded spawn of the item's own sources
-            // and the hunt resumes there (the dropper is re-picked from wherever the
-            // bot then stands).
-            if (HoldOffPackedFight(bot, state, source, sources, pick))
-                return true;
-
-            EngageObjectiveCreature(bot, state, source, step.QuestId, itemId, false);
+            ApproachUnfoughtObjective(bot, state, source);
             return true;
         }
 
@@ -10839,70 +10479,51 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
     return true;
 }
 
+void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct)
+{
+    // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
+    // out-of-combat regeneration (Recuperate, food - the ladder's recovery rungs) is what restores
+    // it: the bot stands where it is until the block stops asking, and the step's own watchdog
+    // still bounds the wait. The bookkeeping is item 471's rest window.
+    float const line = float(restPct);
+    uint32 const now = getMSTime();
+    if (!state.RestActive)
+    {
+        if (state.RestReleaseMs && now - state.RestReleaseMs < 3000 && state.RestReleaseStep == state.Step)
+            ++state.RestSeg;
+        else
+        {
+            ++state.RestCounter;
+            state.RestId = state.RestCounter;
+            state.RestSeg = 1;
+            state.RecupEnd = nullptr;
+        }
+        state.RestActive = true;
+        state.RestStartMs = now;
+        state.RestStep = state.Step;
+        state.RestStartPct = bot->GetHealthPct();
+        state.RestRecuperate = false;
+    }
+    state.RestHeldMs = now;
+    state.RestLine = line;
+    state.RestLineDaring = false;
+    if (bot->HasAura(1231418))
+        state.RestRecuperate = true;
+    state.RestExit = nullptr;
+
+    // Item 471 run 5: stand still; a walk would cancel the Recuperate aura.
+    if (bot->isMoving())
+        bot->StopMoving();
+    state.HasMoveTarget = false;
+    state.ApproachTarget.Clear();
+    DiagStep(bot, state, "resting before the next fight",
+        Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
+}
+
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
     uint32 itemId, bool isKillObjective)
 {
     float const distance = bot->GetDistance(target);
-
-    // A bot that is still hurt does not open a fight (roadmap item 150). The
-    // framework has no consumable, no food and no healer behind a solo bot (there
-    // is no consumable code at all), so out-of-combat regeneration is the only
-    // thing that restores it - and the retreat's own exits hand the step back at
-    // whatever health the bot has (measured over one live window: 66 of 118 budget
-    // ends below 40 % health, 76 of those with an attacker still on the bot). The step
-    // action resumed there starts the next fight already lost, which is the death
-    // the step's give-up row is written for. The bot stands where the step walked
-    // it and lets the regeneration raise it to the line; the step's own watchdog
-    // bounds the wait, so a step that cannot be stopped waiting is still abandoned.
-    float engageLine = sConfigMgr->GetFloatDefault("Bot.Questing.EngageHealthPct", BOT_ENGAGE_HEALTH_PCT);
-    // Item 471 run 4: a bot that knows Recuperate (no cooldown) rests to the fixed line; daring's learned
-    // line (up to 90) is kept only for a bot without it.
-    bool const lineDaring = sBotFightMgr->DaringEnabled() && !bot->HasSpell(BOT_SPELL_RECUPERATE_KNOWN);
-    if (lineDaring)
-    {
-        // Item 513: the learned line of the projected pressure's bucket, plus the margin.
-        float const projected = SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), GetEngageDensityRadius());
-        engageLine = sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(projected));
-    }
-    if (engageLine > 0.0f && !bot->IsInCombat() && bot->GetHealthPct() < engageLine)
-    {
-        {
-            uint32 const restNow = getMSTime();
-            if (!state.RestActive)
-            {
-                if (state.RestReleaseMs && restNow - state.RestReleaseMs < 3000 && state.RestReleaseStep == state.Step)
-                    ++state.RestSeg;
-                else
-                {
-                    ++state.RestCounter;
-                    state.RestId = state.RestCounter;
-                    state.RestSeg = 1;
-                    state.RecupEnd = nullptr;
-                }
-                state.RestActive = true;
-                state.RestStartMs = restNow;
-                state.RestStep = state.Step;
-                state.RestStartPct = bot->GetHealthPct();
-                state.RestLine = engageLine;
-                state.RestRecuperate = false;
-            }
-            state.RestHeldMs = restNow;
-            state.RestLine = engageLine;
-            state.RestLineDaring = lineDaring;
-            if (bot->HasAura(1231418))
-                state.RestRecuperate = true;
-        }
-        state.RestExit = nullptr;
-        // Item 471 run 5: stand still; a walk would cancel the Recuperate aura.
-        if (bot->isMoving())
-            bot->StopMoving();
-        state.HasMoveTarget = false;
-        state.ApproachTarget.Clear();
-        DiagStep(bot, state, "resting before opening the fight",
-            Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat, '{}' (entry {}) {} yd away",
-                bot->GetHealthPct(), engageLine, target->GetName(), target->GetEntry(), uint32(distance)));
-        return;
-    }
 
     // Long approach: walk it as a point move, the way every guide step travels.
     // The chase generator is only reliable over a short distance. Roadmap item
@@ -11020,14 +10641,16 @@ void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* t
         BotAI::ChaseForEngage(bot, target, standOff);
 }
 
-bool BotQuestMgr::DoStickyKill(Player* bot, State& state, BotGuideStep const& step)
+void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuideStep const& step, std::vector<uint32>& out) const
 {
     // Zygor shows a `stickystart "L"` window's step beside every step it covers (Parser.lua:2077-2085,
     // ZygorGuidesViewer.lua:2554-2573): a player kills those quest mobs on the way to the current
-    // objective instead of making a second trip. The kill rows of those steps are the kill list.
-    float const radius = sConfigMgr->GetFloatDefault("Bot.Questing.StickyKillRadius", 30.0f);
-    if (radius <= 0.0f || !state.Route)
-        return false;
+    // objective instead of making a second trip. The kill rows of those steps whose objective is
+    // still open are the kill list; item 810's target layer fights them as objectives within
+    // `Bot.Questing.StickyKillRadius`.
+    out.clear();
+    if (step.StickyOrders.empty() || !state.Route)
+        return;
 
     // The objective a sticky kill row serves is still open (Zygor's `|q q/n`, 1-based).
     auto const objectiveOpen = [bot](uint32 questId, int32 index)
@@ -11048,39 +10671,6 @@ bool BotQuestMgr::DoStickyKill(Player* bot, State& state, BotGuideStep const& st
         return bot->GetQuestObjectiveData(objective) < objective.Amount;
     };
 
-    if (!state.StickyTarget.IsEmpty())
-    {
-        Creature* target = ObjectAccessor::GetCreature(*bot, state.StickyTarget);
-        if (target && target->IsAlive() && bot->IsValidAttackTarget(target)
-            && bot->GetDistance(target) <= radius * 2.0f && objectiveOpen(state.StickyQuest, -1))
-        {
-            EngageObjectiveCreature(bot, state, target, state.StickyQuest, 0, true);
-            return true;
-        }
-        TC_LOG_DEBUG("bots", "Bot '{}' sticky kill of {} for quest {} ends ({})", bot->GetName(),
-            target ? target->GetName() : std::string("a despawned creature"), state.StickyQuest,
-            !target ? "gone" : !target->IsAlive() ? "dead" : "out of reach or credited");
-        state.StickyTarget.Clear();
-        state.StickyQuest = 0;
-        return false;
-    }
-
-    if (step.StickyOrders.empty() || bot->IsInCombat() || bot->IsFlying() || bot->IsInFlight()
-        || bot->GetVehicle() || bot->HasUnitState(UNIT_STATE_CASTING))
-        return false;
-    // The step's own kill target comes first.
-    if (!state.AttackTarget.IsEmpty())
-        if (Creature* own = ObjectAccessor::GetCreature(*bot, state.AttackTarget); own && own->IsAlive())
-            return false;
-
-    // Search at most twice a second: a scan is a grid visit per entry.
-    uint32 const now = getMSTime();
-    if (state.StickyScanMs && getMSTimeDiff(state.StickyScanMs, now) < 500)
-        return false;
-    state.StickyScanMs = now;
-
-    std::vector<uint32> entries;
-    std::unordered_map<uint32, std::pair<uint32, uint32>> rowOf;   // entry -> (quest, sticky step_order)
     for (BotGuideStep const& row : state.Route->Steps)
     {
         if (row.Action != BotGuideAction::Kill && row.Action != BotGuideAction::Mob)
@@ -11091,27 +10681,9 @@ bool BotQuestMgr::DoStickyKill(Player* bot, State& state, BotGuideStep const& st
             continue;
         std::vector<uint32> const rowEntries = row.NpcId ? std::vector<uint32>{ row.NpcId } : GetQuestKillTargets(bot, row.QuestId);
         for (uint32 entry : rowEntries)
-            if (rowOf.emplace(entry, std::make_pair(row.QuestId, row.Order)).second)
-                entries.push_back(entry);
+            if (std::find(out.begin(), out.end(), entry) == out.end())
+                out.push_back(entry);
     }
-    if (entries.empty())
-        return false;
-
-    EngagePick const pick = ChooseEngageTarget(bot, entries, radius, /*attackableOnly*/ true);
-    if (!pick.Target || !bot->IsValidAttackTarget(pick.Target))
-        return false;
-
-    auto const [questId, order] = rowOf[pick.Target->GetEntry()];
-    state.StickyTarget = pick.Target->GetGUID();
-    state.StickyQuest = questId;
-    state.AttackTarget = pick.Target->GetGUID();
-    // The detour is objective progress, not a stall of the current step.
-    RefreshStepBudget(state, now);
-    TC_LOG_INFO("bots", "Bot '{}' sticky kill: engages '{}' (entry {}) at {:.1f} yd for quest {} (sticky step order {}) while on step {} order {} ({})",
-        bot->GetName(), pick.Target->GetName(), pick.Target->GetEntry(), bot->GetDistance(pick.Target), questId,
-        order, state.Step, step.Order, ActionName(step.Action));
-    EngageObjectiveCreature(bot, state, pick.Target, questId, 0, true);
-    return true;
 }
 
 void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
@@ -11126,6 +10698,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             // Conditional variant that is not on this bot's quest log.
             DiagStep(bot, state, std::string("kill step's quest is not in the log (")
                 + QuestStatusName(status) + ")");
+            ForgetObjectiveRow(state);
             Advance(bot, state);
             return;
         }
@@ -11134,6 +10707,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         {
             StopCombat(bot, state);
             TC_LOG_INFO("bots", "Bot '{}' completed objectives for quest {}", bot->GetName(), questId);
+            ForgetObjectiveRow(state);
             Advance(bot, state);
             return;
         }
@@ -11167,26 +10741,32 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // Item 810: the target layer fights the step's objectives - it is told them here and engages
+    // them on its own decision, after whatever is attacking the bot or standing in its way. What
+    // is left to the step is what the layer cannot fight: an interaction-only objective, one that
+    // is not the bot's to take yet, and the walk to where the objectives are.
+    if (HandObjectivesToLayer(bot, state, candidates, questId, 0))
+        return;
+
+    // The nearest one the bot may fight is the one to walk to; only without one is a busy or
+    // interaction-only objective the step's business.
     Creature* target = nullptr;
-    if (!state.AttackTarget.IsEmpty())
-        target = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
-
-    // What the search below chose, for the gate's log: empty when the target came from
-    // the step's own cache (then nothing was searched, and nothing was decided).
-    EngagePick pick;
-
-    if (!target || !target->IsAlive())
     {
-        // Item 107, route 1: among the entries' candidates this is the one whose
-        // neighbourhood holds the fewest spawns of those same entries - the isolated
-        // spawn - and only a tie is decided by distance. With the gate off
-        // (`Bot.Questing.MaxEngageTargets = 0`) it is the nearest candidate, exactly
-        // what this loop picked before.
-        pick = ChooseEngageTarget(bot, candidates, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false);
-        target = pick.Target;
-        state.AttackTarget = target ? target->GetGUID() : ObjectGuid::Empty;
+        float best = 0.0f;
+        for (uint32 entry : candidates)
+        {
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_CREATURE_SEARCH_RANGE);
+            for (Creature* creature : creatures)
+                if (BotTargetMgr::IsFightable(bot, creature) && (!target || bot->GetDistance(creature) < best))
+                {
+                    target = creature;
+                    best = bot->GetDistance(creature);
+                }
+        }
     }
-
+    if (!target)
+        target = FindNearestOfEntries(bot, candidates, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false);
     if (!target)
     {
         uint32 const walkEntry = candidates.front();
@@ -11320,14 +10900,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
-    // Item 107, route 1: the fight is not started when this target stands in a pack -
-    // the gate walks the bot to the least crowded spawn of the step's own targets and
-    // returns true for as long as that takes. The retreat (item 106) still applies to
-    // every fight that *is* opened, and nothing here touches the party assist.
-    if (HoldOffPackedFight(bot, state, target, candidates, pick))
-        return;
-
-    EngageObjectiveCreature(bot, state, target, questId, 0, true);
+    ApproachUnfoughtObjective(bot, state, target);
 }
 
 bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 questId)
@@ -11577,38 +11150,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             std::vector<uint32> const& sources = GetItemSourceCreatures(itemId);
             if (!sources.empty())
             {
-                // Look for the dropper from wherever the bot stands, before walking
-                // to the guide's point: once the approach is under way the bot is
-                // moving *away* from that point, so insisting on it would make the
-                // two movements fight each other every tick. A dropper already in
-                // hand is kept (the search is a wide grid scan; a kill step caches
-                // its target the same way).
-                Creature* source = nullptr;
-                if (!state.AttackTarget.IsEmpty())
+                // Item 810: the droppers are the target layer's objectives (it engages them on
+                // its decision, from wherever the bot stands); the step walks to them and hunts
+                // their spawns.
+                if (HandObjectivesToLayer(bot, state, sources, step.QuestId, itemId))
+                    return;
+
+                if (Creature* const source = FindNearestOfEntries(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true))
                 {
-                    source = ObjectAccessor::GetCreature(*bot, state.AttackTarget);
-                    if (source && (!source->IsAlive() || !IsItemSourceCreature(itemId, source->GetEntry())))
-                        source = nullptr;
-                }
-
-                EngagePick pick;
-                if (!source)
-                {
-                    pick = ChooseEngageTarget(bot, sources, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ true);
-                    source = pick.Target;
-                }
-
-                if (source)
-                {
-                    state.AttackTarget = source->GetGUID();
-
-                    // Item 107, route 1: the dropper is scored and gated like a `kill`
-                    // leg's target - an item objective is farmed where the dropping
-                    // creatures are thinnest, not where the nearest one happens to be.
-                    if (HoldOffPackedFight(bot, state, source, sources, pick))
-                        return;
-
-                    EngageObjectiveCreature(bot, state, source, step.QuestId, itemId, false);
+                    ApproachUnfoughtObjective(bot, state, source);
                     return;
                 }
 
@@ -13531,239 +13081,345 @@ bool BotQuestMgr::AvoidHazards(Player* bot, State& state)
     return true;
 }
 
-bool BotQuestMgr::HoldOffPackedFight(Player* bot, State& state, Creature* target, std::vector<uint32> const& entries,
-    EngagePick const& pick)
+namespace
 {
-    bool const daring = sBotFightMgr->DaringEnabled();
-    // Item 513: with the learner on the pack limits are replaced by the learned line, so the
-    // camp is always measured and the count limits never bind.
-    uint32 const maxTargets = daring ? 1u << 20 : GetMaxEngageTargets();
-    uint32 const maxCamp = daring ? 1u << 20 : GetMaxEngageCamp();
-
-    // The gate is off, the caller handed nothing to fight, or the objective has no
-    // entries to score (`step.NpcId` 0 with no spawned kill target): the step behaves
-    // exactly as it did before item 107.
-    if (!maxTargets || !target || !target->IsAlive() || entries.empty() || !bot->IsValidAttackTarget(target))
+    /// The step actions that work an objective in the world (the same list the step's travel/interact
+    /// budget split reads as an objective leg).
+    bool IsObjectiveLegAction(BotGuideAction action)
     {
-        state.EngageHoldActive = false;
-        return false;
+        return action == BotGuideAction::Kill || action == BotGuideAction::Mob
+            || action == BotGuideAction::Collect || action == BotGuideAction::Objective
+            || action == BotGuideAction::Complete || action == BotGuideAction::Use
+            || action == BotGuideAction::Cast || action == BotGuideAction::Click;
     }
 
-    // A hold from a step the cursor has left is not this step's decision.
-    if (state.EngageHoldActive && state.EngageHoldStep != state.Step)
-        state.EngageHoldActive = false;
+    constexpr uint32 LOOT_QUEUE_MAX_MS = 30 * IN_MILLISECONDS;   // a corpse not reached by then is left
+    constexpr float LOOT_QUEUE_RANGE = 60.0f;                    // ... and one farther than this
+    constexpr float LOOT_REACH = 25.0f;                          // inside the loot manager's own 30 yd
+}
 
-    float const radius = GetEngageDensityRadius();
-    uint32 const here = CountNearbySpawns(bot->GetMapId(), target->GetPositionX(),
-        target->GetPositionY(), entries, radius);
-    // The living camp around the target (roadmap item 126): the spawn-table score above
-    // counts the step's own entries only, and a spawn that is empty or foreign is what
-    // the live fleet actually dies to. Only measured when the camp limit is on, so the
-    // control (`Bot.Questing.MaxEngageCamp = 0`) costs exactly the pre-126 work.
-    uint32 const hereCamp = maxCamp
-        ? CountNearbyHostiles(bot, target->GetPositionX(), target->GetPositionY(), radius)
-        : 0;
-    float const margin = sBotFightMgr->EngageMargin();
-    float const herePressure = daring
-        ? SumNearbyHostileWeight(bot, target->GetPositionX(), target->GetPositionY(), radius) : 0.0f;
-    // hp - R[b] >= margin, capped so a line above 100 - margin is still reachable at full health.
-    auto const daringOk = [&](float pressure)
-    {
-        return bot->GetHealthPct() >= sBotFightMgr->RecoverLine(bot, BotFightMgr::Bucket(pressure));
-    };
-    bool const campOver = daring ? !daringOk(herePressure) : (maxCamp && hereCamp > maxCamp);
-    (void)margin;
+bool BotQuestMgr::TargetLayerOwns(Player* bot) const
+{
+    State const* const state = bot ? FindState(bot->GetGUID()) : nullptr;
+    return state && state->Layer.LastRunMs && getMSTimeDiff(state->Layer.LastRunMs, getMSTime()) < 1000;
+}
 
-    // This target stands among few enough creatures to be fought where it is - few
-    // enough of the step's own spawns *and*, when the camp is measured, few enough
-    // living ones of any entry: either way the fight is opened here.
-    if (here <= maxTargets && !campOver)
-    {
-        if (state.EngageHoldActive)
-        {
-            state.EngageHoldActive = false;
-            TC_LOG_INFO("bots", "Bot '{}' opens the fight it held off at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) and {} living creature(s) (limit {})",
-                bot->GetName(), state.Step,
-                state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
-                target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp);
-        }
-        else if (pick.Candidates > 1 && here < pick.NearestNeighbours)
-        {
-            // The score *was* the decision: the creature the controller would have
-            // walked to before item 107 (the nearest one of the step's entries) stands
-            // in a thicker part of the camp than this one, so this one is opened on.
-            // Throttled per step by `DiagStep`, and only when the two differ.
-            DiagStep(bot, state, "the least crowded target of the step's entries is engaged",
-                Trinity::StringFormat("'{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}); the nearest of the {} in range has {}",
-                    target->GetName(), target->GetEntry(), here, radius, maxTargets,
-                    pick.Candidates, pick.NearestNeighbours));
-        }
+std::string BotQuestMgr::DescribeTargetLayer(Player* bot) const
+{
+    State const* const state = bot ? FindState(bot->GetGUID()) : nullptr;
+    if (!state)
+        return std::string();
+    return sBotTargetMgr->Describe(bot, state->Layer, state->LayerHints)
+        + Trinity::StringFormat("\nloot queue: {} corpse(s)", state->PendingLoot.size());
+}
 
+bool BotQuestMgr::GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const
+{
+    if (step.Action == BotGuideAction::Ding)
+        return step.DingLevel && bot->GetLevel() < step.DingLevel;
+
+    int32 const delta = sConfigMgr->GetIntDefault("Bot.Questing.MaxTargetLevelDelta", MAX_TARGET_LEVEL_DELTA);
+    if (delta < 0)
         return false;
+    uint32 entry = 0;
+    uint16 const targetLevel = GetStepTargetLevel(bot, state, step, entry);
+    return targetLevel && int32(targetLevel) > int32(bot->GetLevel()) + delta;
+}
+
+uint32 BotQuestMgr::TargetHintKey(State& state, BotGuideStep const* step) const
+{
+    // A bound group's rows are worked as one (the cursor moves between them as each runs out of
+    // targets), so they share one set of hints: keyed by the group's first row.
+    if (!step)
+        return UINT32_MAX;
+    if (!step->Bound)
+        return state.Step;
+    uint32 first = 0;
+    uint32 end = 0;
+    BoundGroupRange(state, state.Step, first, end);
+    return first;
+}
+
+void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const* step)
+{
+    BotTargetHints& hints = state.LayerHints;
+    uint32 const cursor = TargetHintKey(state, step);
+    if (hints.Step != cursor)
+    {
+        hints = BotTargetHints();
+        hints.Step = cursor;
     }
 
-    // --- A hold already in flight -------------------------------------------
-    if (state.EngageHoldActive)
+    uint32 const now = getMSTime();
+    hints.ObjectiveLeg = step && IsObjectiveLegAction(step->Action);
+    if (step && !hints.QuestId)
+        hints.QuestId = ResolveStepQuest(state, *step);
+
+    // The hunt point: the guide's coordinate, else the nearest spawn of the step's first objective.
+    if (step && hints.ObjectiveLeg)
     {
-        uint32 const now = getMSTime();
-
-        // The least crowded spawn did not deliver a fightable creature (its creature
-        // is dead, despawned or out of phase), or its living camp did not clear, and the
-        // budget is spent: the step takes the fight it can reach instead of waiting
-        // forever. The step is then exactly the pre-item-107 step plus the retreat, and
-        // its watchdog still bounds it.
-        if (now - state.EngageHoldStartMs >= BOT_ENGAGE_HOLD_MAX_MS)
+        float x = 0.0f;
+        float y = 0.0f;
+        float z = 0.0f;
+        if (!hints.PointTried)
         {
-            state.EngageHoldActive = false;
-            TC_LOG_INFO("bots", "Bot '{}' ends the hold-off at guide step {} ({}): the least crowded spot of the step's targets stayed without a fightable creature for {:.0f} s, so the fight is taken here ('{}', entry {}, {} spawn(s) of the step's targets and {} living creature(s) within {:.0f} yd, limit {} / {})",
-                bot->GetName(), state.Step,
-                state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
-                float(now - state.EngageHoldStartMs) / 1000.0f, target->GetName(), target->GetEntry(),
-                here, hereCamp, radius, maxTargets, maxCamp);
-            return false;
+            hints.PointTried = true;
+            if (sBotGuideMgr->ResolveCoordinate(bot, *step, x, y, z))
+            {
+                hints.HasPoint = true;
+                hints.X = x;
+                hints.Y = y;
+                hints.Z = z;
+            }
         }
-
-        // Keep the walk alive. A rejected spline leaves the point generator installed
-        // but motionless (the same retry `EngageObjectiveCreature` does for a long
-        // approach), so the move is re-issued when the distance has not shrunk -
-        // throttled, or a hold point the bot cannot reach would flood the movement log.
-        if (now >= state.EngageHoldMoveMs)
+        if (!hints.HasPoint && !hints.SpawnTried && !hints.Entries.empty())
         {
-            state.EngageHoldMoveMs = now + BOT_APPROACH_RETRY_MS;
-
-            float const distance = bot->GetExactDist2d(state.EngageHoldX, state.EngageHoldY);
-            if (state.EngageHoldDistance > 0.0f && distance >= state.EngageHoldDistance - 1.0f)
-                state.HasMoveTarget = false;
-
-            state.EngageHoldDistance = distance;
-            MoveTo(bot, state, state.EngageHoldX, state.EngageHoldY, state.EngageHoldZ);
+            hints.SpawnTried = true;
+            if (FindCreatureSpawn(bot, hints.Entries.front(), x, y, z))
+            {
+                hints.HasPoint = true;
+                hints.X = x;
+                hints.Y = y;
+                hints.Z = z;
+            }
         }
+    }
 
+    // The heading the approach corridor looks along: where the bot is walking, else the hunt point.
+    hints.HasHeading = state.HasMoveTarget || hints.HasPoint;
+    hints.HeadingX = state.HasMoveTarget ? state.MoveX : hints.X;
+    hints.HeadingY = state.HasMoveTarget ? state.MoveY : hints.Y;
+
+    // Sticky kills, refreshed on a timer (an objective that fills drops off the list) - but not
+    // while a scripted event of this step holds the bot at its point (item 799).
+    if (step && (!hints.StickyMs || getMSTimeDiff(hints.StickyMs, now) >= 2000))
+    {
+        hints.StickyMs = now;
+        bool const eventHolding = step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1;
+        if (eventHolding)
+            hints.StickyEntries.clear();
+        else
+            CollectStickyEntries(bot, state, *step, hints.StickyEntries);
+    }
+
+    // What the step itself works on is never "in the way" (killing the creature a quest item is
+    // used on loses the credit), and a bot an event holds at its point or an escort leads answers
+    // its attackers only.
+    hints.Protected.clear();
+    if (step && step->NpcId && (step->Action == BotGuideAction::Use || step->Action == BotGuideAction::Cast
+        || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
+        || step->Action == BotGuideAction::Target))
+        hints.Protected.push_back(step->NpcId);
+    hints.HoldPosition = (step && step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1)
+        || bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
+
+    hints.Grinding = step && state.GrindStep == state.Step && GrindStillNeeded(bot, state, *step);
+    if (hints.Grinding)
+    {
+        hints.GrindX = state.GrindX;
+        hints.GrindY = state.GrindY;
+        hints.GrindRadius = std::max(10.0f, sConfigMgr->GetFloatDefault("Bot.Questing.GrindRadius", GRIND_RADIUS_DEFAULT));
+    }
+}
+
+void BotQuestMgr::ForgetObjectiveRow(State& state)
+{
+    BotTargetHints& hints = state.LayerHints;
+    if (hints.RowEntries.erase(state.Step))
+    {
+        std::vector<uint32> wanted;
+        for (auto const& [row, rowEntries] : hints.RowEntries)
+            for (uint32 entry : rowEntries)
+                if (std::find(wanted.begin(), wanted.end(), entry) == wanted.end())
+                    wanted.push_back(entry);
+        hints.Entries = std::move(wanted);
+    }
+}
+
+bool BotQuestMgr::HandObjectivesToLayer(Player* bot, State& state, std::vector<uint32> const& entries, uint32 questId, uint32 itemId)
+{
+    BotGuideStep const* const step = state.Route && state.Step < state.Route->Steps.size()
+        ? &state.Route->Steps[state.Step] : nullptr;
+    uint32 const key = TargetHintKey(state, step);
+
+    BotTargetHints& hints = state.LayerHints;
+    if (hints.Step != key)
+    {
+        hints = BotTargetHints();
+        hints.Step = key;
+    }
+
+    // A bound group's entries are the union of its rows' own (a row that is done drops its share,
+    // `ForgetObjectiveRow`); a plain step's are its own.
+    std::vector<uint32> wanted = entries;
+    if (step && step->Bound)
+    {
+        hints.RowEntries[state.Step] = entries;
+        wanted.clear();
+        for (auto const& [row, rowEntries] : hints.RowEntries)
+            for (uint32 entry : rowEntries)
+                if (std::find(wanted.begin(), wanted.end(), entry) == wanted.end())
+                    wanted.push_back(entry);
+    }
+    bool const fresh = hints.Entries != wanted;
+    hints.Entries = std::move(wanted);
+    hints.QuestId = questId;
+    hints.ItemId = itemId;
+    if (!fresh)
+        return false;
+    hints.SpawnTried = false;
+
+    // The layer decided this tick without them: let it decide again with them.
+    return RunTargetLayer(bot, state, step);
+}
+
+void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature* target)
+{
+    float const distance = bot->GetDistance(target);
+    std::string const what = "'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ")";
+    if (distance > BOT_APPROACH_RANGE * 0.5f)
+    {
+        DiagStep(bot, state, "walking to objective " + what + " the target layer has not engaged ("
+            + BotSituationName(state.Layer.Situation) + ")", std::to_string(uint32(distance)) + " yd away");
+        MoveTo(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return;
+    }
+
+    if (bot->isMoving())
+        bot->StopMoving();
+    state.HasMoveTarget = false;
+    DiagStep(bot, state, "waiting beside objective " + what + ": it is not the bot's to fight yet (tapped, or in another fight)",
+        std::to_string(uint32(distance)) + " yd away");
+}
+
+bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
+{
+    if (state.PendingLoot.empty() || bot->IsInCombat())
+        return false;
+
+    uint32 const now = getMSTime();
+    Creature* nearest = nullptr;
+    float nearestDistance = 0.0f;
+    for (auto itr = state.PendingLoot.begin(); itr != state.PendingLoot.end();)
+    {
+        Creature* const corpse = ObjectAccessor::GetCreature(*bot, itr->first);
+        float const distance = corpse ? bot->GetDistance(corpse) : 0.0f;
+        if (!corpse || corpse->IsAlive() || !bot->isAllowedToLoot(corpse)
+            || getMSTimeDiff(itr->second, now) > LOOT_QUEUE_MAX_MS || distance > LOOT_QUEUE_RANGE)
+        {
+            itr = state.PendingLoot.erase(itr);
+            continue;
+        }
+        if (!nearest || distance < nearestDistance)
+        {
+            nearest = corpse;
+            nearestDistance = distance;
+        }
+        ++itr;
+    }
+    if (!nearest)
+        return false;
+
+    if (nearestDistance > LOOT_REACH)
+    {
+        DiagStep(bot, state, "walking to loot '" + nearest->GetName() + "' (entry " + std::to_string(nearest->GetEntry()) + ")",
+            std::to_string(uint32(nearestDistance)) + " yd away");
+        MoveTo(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
         return true;
     }
 
-    // --- Should a hold start? -----------------------------------------------
-    // Score every spawn of the step's target entries on this map within the walk this
-    // step is allowed: the static score orders them, and - when the camp is measured -
-    // the emptiest *living* neighbourhood among the best few wins.
-    struct CampSpot
-    {
-        float X;
-        float Y;
-        float Z;
-        float Distance;
-        uint32 Neighbours;
-        uint32 Camp;        // 0 when the camp was not measured
-        float Pressure = 0.0f; // item 513: summed weight, measured when the learner is on
-    };
-
-    std::vector<CampSpot> spots;
-
-    for (uint32 entry : entries)
-        for (BotCreatureSpawnPoint const& spawn : GetCreatureSpawnPoints(entry))
-        {
-            if (spawn.Map != bot->GetMapId())
-                continue;
-
-            float const distance = bot->GetExactDist2d(spawn.X, spawn.Y);
-            if (distance > BOT_ENGAGE_HOLD_SEARCH_RANGE)
-                continue;
-
-            spots.push_back({ spawn.X, spawn.Y, spawn.Z, distance,
-                CountNearbySpawns(spawn.Map, spawn.X, spawn.Y, entries, radius), 0 });
-        }
-
-    // No spawn of these entries in the world DB (a spawn-less objective, a phase the
-    // table does not carry): there is nothing to score, so the engagement is left
-    // exactly as the caller chose it.
-    if (spots.empty())
-        return false;
-
-    std::stable_sort(spots.begin(), spots.end(), [](CampSpot const& left, CampSpot const& right)
-    {
-        if (left.Neighbours != right.Neighbours)
-            return left.Neighbours < right.Neighbours;
-        return left.Distance < right.Distance;
-    });
-
-    // The living camp is measured for the statically best few (the walk is bounded, and
-    // an unbounded probe would visit the grid once per spawn of every entry in range).
-    std::size_t bestIndex = 0;
-    if (maxCamp)
-    {
-        std::size_t const probes = std::min<std::size_t>(spots.size(), BOT_ENGAGE_CAMP_PROBES);
-        for (std::size_t i = 0; i < probes; ++i)
-        {
-            spots[i].Camp = CountNearbyHostiles(bot, spots[i].X, spots[i].Y, radius);
-            if (daring)
-                spots[i].Pressure = SumNearbyHostileWeight(bot, spots[i].X, spots[i].Y, radius);
-        }
-
-        for (std::size_t i = 1; i < probes; ++i)
-            if (daring ? spots[i].Pressure < spots[bestIndex].Pressure : spots[i].Camp < spots[bestIndex].Camp)
-                bestIndex = i;
-    }
-
-    CampSpot const& best = spots[bestIndex];
-
-    // Every spot the step can reach is itself in a camp - by the spawn table, or in the
-    // world: there is nowhere better to stand, so walking somewhere else would only
-    // trade this fight for the same one. That is the honest fallback - the step is
-    // otherwise unachievable, the bot fights the least crowded target the caller found,
-    // and the retreat still runs on top of it. Logged once per step and target entry:
-    // the controller re-decides every tick, and a camp with no better spot logged every
-    // tick is what buried every other line in the item-126 measurement window (4 780 of
-    // 5 341 fallback lines in 4 h came from one bot on one step).
-    bool const packed = daring ? !daringOk(best.Pressure)
-                               : (best.Neighbours > maxTargets || (maxCamp && best.Camp > maxCamp));
-    if (packed)
-    {
-        if (state.EngageFallbackStep != state.Step || state.EngageFallbackEntry != target->GetEntry())
-        {
-            state.EngageFallbackStep = state.Step;
-            state.EngageFallbackEntry = target->GetEntry();
-            TC_LOG_INFO("bots", "Bot '{}' takes the pack fight at guide step {} ({}): every spawn of the step's targets within {:.0f} yd is in a camp (least crowded one has {} spawn(s) of the step's targets and {} living creature(s) within {:.0f} yd, limit {} / {}), so '{}' (entry {}, {} spawn(s), {} living within {:.0f} yd) is engaged",
-                bot->GetName(), state.Step,
-                state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
-                float(BOT_ENGAGE_HOLD_SEARCH_RANGE), best.Neighbours, best.Camp, radius, maxTargets, maxCamp,
-                target->GetName(), target->GetEntry(), here, hereCamp, radius);
-        }
-        return false;
-    }
-
-    // There is a less crowded place to fight. Hold the engagement and walk there: the
-    // step must not keep the target it was about to open on, or the search would hand
-    // the same packed creature back on the next tick and the walk would never happen.
-    state.EngageHoldActive = true;
-    state.EngageHoldStep = state.Step;
-    state.EngageHoldStartMs = getMSTime();
-    state.EngageHoldMoveMs = 0;
-    state.EngageHoldDistance = 0.0f;
-    state.EngageHoldX = best.X;
-    state.EngageHoldY = best.Y;
-    state.EngageHoldZ = best.Z;
-    ++state.EngageHoldCount;
-    state.AttackTarget.Clear();
-    MoveTo(bot, state, best.X, best.Y, best.Z);
-
-    // The refusal that did not exist before item 126: the target itself stood alone by
-    // the spawn table (`here <= maxTargets`) and only the living camp refused it - the
-    // shape of the 76 % of measured death windows whose extra attackers the step never
-    // counted. Logged every time the hold starts (bounded by the step's own budget).
-    if (here <= maxTargets)
-        TC_LOG_INFO("bots", "Bot '{}' holds off the camp at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) but {} living creature(s) (limit {}), so the fight is not opened; walking to the least crowded living spot of the same targets ({} spawn(s), {} living within {:.0f} yd) {:.0f} yd away, hold {} of this step",
-            bot->GetName(), state.Step,
-            state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
-            target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp,
-            best.Neighbours, best.Camp, radius, best.Distance, state.EngageHoldCount);
-    else
-        TC_LOG_INFO("bots", "Bot '{}' holds off the pack at guide step {} ({}): '{}' (entry {}) stands with {} spawn(s) of the step's targets within {:.0f} yd (limit {}) and {} living creature(s) (limit {}), so the fight is not opened; walking to the least crowded spawn of the same targets ({} spawn(s), {} living within {:.0f} yd) {:.0f} yd away, hold {} of this step",
-            bot->GetName(), state.Step,
-            state.Route && state.Step < state.Route->Steps.size() ? ActionName(state.Route->Steps[state.Step].Action) : "?",
-            target->GetName(), target->GetEntry(), here, radius, maxTargets, hereCamp, maxCamp,
-            best.Neighbours, best.Camp, radius, best.Distance, state.EngageHoldCount);
-
+    // The same looting the step's own kill gets (`LootKilledTarget`): the item objective credit and
+    // the emptied hunt spawn.
+    ObjectGuid const saved = state.AttackTarget;
+    state.AttackTarget = nearest->GetGUID();
+    LootKilledTarget(bot, state);
+    state.AttackTarget = saved == nearest->GetGUID() ? ObjectGuid::Empty : saved;
+    state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
+        [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == nearest->GetGUID(); }), state.PendingLoot.end());
     return true;
+}
+
+bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
+{
+    // Riding a vehicle, on a flight path, airborne and unbothered, or mid-cast: nothing to decide.
+    if (bot->GetVehicle() || bot->IsInFlight() || (bot->IsFlying() && bot->getAttackers().empty())
+        || bot->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    uint32 const now = getMSTime();
+    BuildTargetHints(bot, state, step);
+
+    // The creature the layer engaged has died: its corpse joins the loot queue, the kill is the
+    // step's progress (the watchdog is refreshed), and a grind counts it.
+    if (!state.Layer.Target.IsEmpty())
+    {
+        Creature* const previous = ObjectAccessor::GetCreature(*bot, state.Layer.Target);
+        if (!previous || !previous->IsAlive())
+        {
+            if (previous)
+            {
+                if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
+                    [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == previous->GetGUID(); }))
+                    state.PendingLoot.emplace_back(previous->GetGUID(), now);
+                // An objective's death is the step's progress; clearing the way to it is not, so
+                // trash that keeps respawning cannot hold the step's watchdog off forever.
+                if (state.Layer.TargetIsObjective)
+                    RefreshStepBudget(state, now);
+                if (state.GrindStep == state.Step)
+                {
+                    ++state.GrindKills;
+                    TC_LOG_INFO("bots", "Bot '{}' grind kill {}: '{}' (entry {}), bot level {}",
+                        bot->GetName(), state.GrindKills, previous->GetName(), previous->GetEntry(), uint32(bot->GetLevel()));
+                }
+            }
+            if (state.AttackTarget == state.Layer.Target)
+                state.AttackTarget.Clear();
+            state.Layer.Target.Clear();
+        }
+    }
+
+    // Nothing on the bot: the corpses before the next pull.
+    if (bot->getAttackers().empty() && ServeLootQueue(bot, state))
+    {
+        if (state.GrindStep == state.Step)
+            state.GrindNoMobMs = 0;
+        return true;
+    }
+
+    BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
+    // A grind's "no mob" clock runs only on ticks the layer had nothing to do (a rest or a loot walk
+    // is not an empty grind area).
+    if (decision.Verb != BotTargetDecision::Kind::Yield && state.GrindStep == state.Step)
+        state.GrindNoMobMs = 0;
+    switch (decision.Verb)
+    {
+        case BotTargetDecision::Kind::Engage:
+        {
+            state.AttackTarget = decision.Target->GetGUID();
+            if (state.RestActive)
+                state.RestExit = "engage";
+            bool const item = decision.IsObjective && state.LayerHints.ItemId;
+            EngageObjectiveCreature(bot, state, decision.Target, decision.IsObjective ? state.LayerHints.QuestId : 0,
+                item ? state.LayerHints.ItemId : 0, !item);
+            return true;
+        }
+        case BotTargetDecision::Kind::Rest:
+            RestInPlace(bot, state, decision.RestPct);
+            return true;
+        case BotTargetDecision::Kind::Hold:
+            if (bot->isMoving())
+                bot->StopMoving();
+            state.HasMoveTarget = false;
+            return true;
+        case BotTargetDecision::Kind::Yield:
+            break;
+    }
+
+    // Yielded: a victim the layer no longer wants is let go - a pick it dropped, or an attacker a
+    // travelling bot outruns instead of answering.
+    if (bot->GetVictim())
+        StopCombat(bot, state);
+    return false;
 }
 
 bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
@@ -13843,32 +13499,15 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         }
 
         // The budget's own purpose is the *route's*: a bot chased forever must not
-        // stand in a corner (item 106). Resuming the step from it, though, is what
-        // the item-150 measurement caught 118 times out of 133 ends doing - 66 below
-        // 40 % health and 76 with an attacker still on the bot - and the step action
-        // resumed there walks the bot straight back into the fight it is losing.
-        // A bot that is still in a fight gets another break-off instead, up to
-        // `Bot.Retreat.MaxCycles`: the escape is given a second and a third chance,
-        // and the cap keeps the step's own duration bounded rather than leaning on
-        // its watchdog alone.
-        if (expired && attackers && !recovered)
-        {
-            uint32 const maxCycles = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxCycles", int32(BOT_RETREAT_MAX_CYCLES))));
-            if (state.RetreatCount < maxCycles)
-            {
-                state.RetreatStartMs = now;
-                state.RetreatMoveMs = 0;        // re-choose a line on the next tick
-                TC_LOG_INFO("bots", "Bot '{}' step {} ({}): the retreat's budget is spent and the fight is still on it (health {:.1f}%, {} attacker(s)); breaking off again ({}) instead of resuming into it",
-                    bot->GetName(), state.Step, action, healthPct, attackers, state.RetreatCount);
-                return true;
-            }
-
-            TC_LOG_INFO("bots", "Bot '{}' step {} ({}): the retreat has spent its {} break-offs and the fight is still on it (health {:.1f}%, {} attacker(s)); resuming the step",
-                bot->GetName(), state.Step, action, maxCycles, healthPct, attackers);
-        }
-
+        // stand in a corner (item 106). Item 810: when it is spent the step resumes and
+        // the target layer fights whatever is still on the bot (attackers first); the
+        // projection then decides afresh whether the fight is worth breaking off again.
         if (expired)
         {
+            // Item 810: a bot the fight followed out is not turned round again at once - it fights
+            // for `Bot.Retreat.CooldownMs` (the floor and the projection are held off meanwhile).
+            if (attackers)
+                state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
             TC_LOG_INFO("bots", "Bot '{}' resumes guide step {} ({}) after the retreat (its budget is spent): health {:.1f}% (recover line {:.0f}%), {} attacker(s), {:.1f} s spent; the step's own target is re-resolved",
                 bot->GetName(), state.Step, action, healthPct, recoverPct, attackers,
                 float(now - state.RetreatStartMs) / 1000.0f);
@@ -13969,23 +13608,28 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     }
 
     // --- Should a retreat start? -------------------------------------------
-    // Something has to be hitting the bot: the controller never pulls, so an
-    // attacker is the shape of "this step's fight is on".
+    // Something has to be hitting the bot: an attacker is the shape of "this step's fight is on".
     if (!attackers)
+        return false;
+    if (state.RetreatQuietUntilMs && int32(state.RetreatQuietUntilMs - now) > 0)
         return false;
 
     // Item 513: with the learner on, the bucket of the current attackers' pressure picks one
     // learned line and the bot retreats when hp <= R[b]; off, the fixed rules below.
     bool const daring = sBotFightMgr->DaringEnabled();
     uint8 const daringBucket = daring ? BotFightMgr::Bucket(sBotFightMgr->AttackerPressure(bot)) : uint8(1);
-    uint32 const maxAttackers = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxAttackers", int32(BOT_RETREAT_MAX_ATTACKERS))));
-    bool const outnumbered = !daring && attackers > maxAttackers;
+    // Item 810: off, the fight's projection - time to die against time to kill, from the target
+    // layer's samples - and a health floor whatever the numbers. How many attackers there are is
+    // not itself a reason: a bot that kills them faster than they kill it stays.
+    float timeToDie = 0.0f;
+    float timeToKill = 0.0f;
+    bool const losing = !daring && sBotTargetMgr->ProjectsLoss(bot, state.Layer, timeToDie, timeToKill);
 
     float const healthLine = daring ? sBotFightMgr->Line(bot, daringBucket)
-                                    : sConfigMgr->GetFloatDefault("Bot.Retreat.HealthPct", BOT_RETREAT_HEALTH_PCT);
+                                    : sConfigMgr->GetFloatDefault("Bot.Retreat.FloorPct", BOT_RETREAT_FLOOR_PCT);
     bool const lowHealth = daring ? healthPct <= healthLine : (healthLine > 0.0f && healthPct <= healthLine);
 
-    if (!outnumbered && !lowHealth)
+    if (!losing && !lowHealth)
         return false;
 
     // The fight is nearly won: finish it. Retreating from a kill that is one
@@ -14047,8 +13691,9 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (daring)
         TC_LOG_INFO("bots", "Bot '{}' daring retreat at guide step {} ({}): health {:.1f}% <= learned line {:.1f}% of bucket {}, {} attacker(s) - {}",
             bot->GetName(), state.Step, action, healthPct, healthLine, uint32(daringBucket), attackers, attackersText);
-    TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (line {:.0f}%), {} attacker(s) (outnumbered above {}) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
-        bot->GetName(), state.Step, action, healthPct, healthLine, attackers, maxAttackers,
+    TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (floor {:.0f}%), time to die {:.1f} s vs time to kill {:.1f} s{}, {} attacker(s) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
+        bot->GetName(), state.Step, action, healthPct, healthLine, timeToDie, timeToKill,
+        losing ? " (losing)" : "", attackers,
         attackersText, distance, x, y, z, newHostiles,
         std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS)),
         state.RetreatCount);

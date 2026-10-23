@@ -20,6 +20,7 @@
 
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
+#include "BotTargetMgr.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <atomic>
@@ -52,22 +53,14 @@ class Quest;
 class TC_GAME_API BotQuestMgr
 {
 public:
-    /// Roadmap item 107, route 1: what the step's target search found and the density
-    /// that chose it. `Neighbours` is how many spawns of the step's own target entries
-    /// share the chosen creature's neighbourhood (`Bot.Questing.EngageDensityRadius`),
-    /// `NearestNeighbours` the same count around the *nearest* candidate of those
-    /// entries - the creature the controller walked to before item 107 - and
-    /// `Candidates` how many candidates the search had. The gate reads the difference
-    /// to say in the log that the isolated spawn was chosen over the nearest one.
-    struct EngagePick
-    {
-        Creature* Target = nullptr;
-        uint32 Neighbours = 0;
-        uint32 NearestNeighbours = 0;
-        uint32 Candidates = 0;
-    };
-
     static BotQuestMgr* instance();
+
+    /// Item 810: whether the target layer ran for this bot just now - while it does it owns the
+    /// victim, and the rotation's own self-defence stands down.
+    bool TargetLayerOwns(Player* bot) const;
+
+    /// Item 810: the `.bots target` read-out (empty when the bot has no quest state).
+    std::string DescribeTargetLayer(Player* bot) const;
 
     /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`
     /// or breadcrumb target - or 0 (a prerequisite the bot can never be offered
@@ -280,11 +273,11 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         ObjectGuid AttackTarget;
-        // Item 798: the creature a Zygor sticky step's kill row is being killed on the way
-        // (DoStickyKill), and that row's quest. Also put in AttackTarget so its corpse is looted.
-        ObjectGuid StickyTarget;
-        uint32 StickyQuest = 0;
-        uint32 StickyScanMs = 0;
+        // Item 810: the target layer's memory, the hints the step gives it, and the corpses its
+        // kills left to loot (with the time each died).
+        BotTargetState Layer;
+        BotTargetHints LayerHints;
+        std::vector<std::pair<ObjectGuid, uint32>> PendingLoot;
         // Item 798: the scene item's use on this step (UseSceneItem): when it was used and how often.
         uint32 SceneUseMs = 0;
         uint32 SceneStep = UINT32_MAX;
@@ -368,12 +361,11 @@ private:
         // re-aim that follows a walk which did not move it re-chooses the line
         // instead of re-issuing a blocked one), `RetreatStartMs` bounds one
         // break-off **cycle**, and `RetreatCount` is how many times the current
-        // step has been abandoned this way (the number the log and the A/B read -
-        // and, up to `Bot.Retreat.MaxCycles`, how many cycles a single being-chased
-        // episode may spend before the step is resumed as it was before item 150).
+        // step has been abandoned this way (the number the log reads).
         // Reset by every step change and by a death: a retreat is about the fight
         // that is happening, not about the step.
         bool RetreatActive = false;
+        uint32 RetreatQuietUntilMs = 0;     // item 810: no new break-off before this (a spent retreat)
         uint8 RetreatBucket = 1;            // item 513: the pressure bucket the retreat started in
         float RetreatX = 0.0f;
         float RetreatY = 0.0f;
@@ -389,35 +381,6 @@ private:
         uint32 RetreatMoveMs = 0;
         uint32 RetreatLogMs = 0;
         uint32 RetreatCount = 0;
-
-        // The engagement gate (roadmap item 107, route 1): set while the step's
-        // chosen target stands in a pack and the bot is walking to - then waiting
-        // at - the least crowded spawn of the step's target entries instead of
-        // opening the fight. `EngageHoldX/Y/Z` is that spawn, `EngageHoldStartMs`
-        // bounds the wait (a spawn that stays empty must not freeze the step),
-        // `EngageHoldMoveMs`/`EngageHoldDistance` are the stalled-spline retry, and
-        // `EngageHoldCount` is how often the current step has been held off this way
-        // (the number the log and the A/B read). `EngageHoldStep` is the step the
-        // hold belongs to: a hold from a step the cursor has left is ignored, so a
-        // step change or a rewind cannot leave a stale walk behind. A death ends it
-        // too (`OnBotResurrected`), like the retreat.
-        bool EngageHoldActive = false;
-        float EngageHoldX = 0.0f;
-        float EngageHoldY = 0.0f;
-        float EngageHoldZ = 0.0f;
-        uint32 EngageHoldStep = 0;
-        uint32 EngageHoldStartMs = 0;
-        uint32 EngageHoldMoveMs = 0;
-        float EngageHoldDistance = 0.0f;
-        uint32 EngageHoldCount = 0;
-
-        // The step and target entry the honest fallback (`takes the pack fight`) was
-        // last logged for (roadmap item 126). The controller re-decides the engagement
-        // every tick, so without this the fallback line repeats for as long as the bot
-        // stands in a camp with nowhere better to walk: 4 780 of the 5 341 fallback
-        // lines in the item-126 measurement window came from one bot on one step.
-        uint32 EngageFallbackStep = 0;
-        uint32 EngageFallbackEntry = 0;
 
         // How many times the current step has killed the bot (roadmap item 90).
         // The corpse-recovery layer (`BotAI::HandleCorpseRecovery`) revives a dead
@@ -518,7 +481,6 @@ private:
         uint8 GrindStartLevel = 0;
         uint32 GrindKills = 0;
         uint32 GrindNoMobMs = 0;            // when the search last found nothing (0 = it did)
-        ObjectGuid GrindTarget;
         float GrindX = 0.0f;                // the grind's anchor: the step point, else where it began
         float GrindY = 0.0f;
         float GrindZ = 0.0f;
@@ -1171,11 +1133,10 @@ private:
     /// have landed the killing blow (a `collect` step kills its drop source too).
     void LootKilledTarget(Player* bot, State& state);
 
-    /// Item 798: Zygor's `stickystart` kill list. While the current step works, a live, attackable
-    /// creature within `Bot.Questing.StickyKillRadius` that a kill row of one of the step's sticky
-    /// steps (`BotGuideStep::StickyOrders`) names, and whose objective is still open, is engaged and
-    /// fought to its death. True while it owns the tick.
-    bool DoStickyKill(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 798: Zygor's `stickystart` kill list - the creatures the kill rows of the step's sticky
+    /// steps (`BotGuideStep::StickyOrders`) name, whose objective is still open. Item 810's target
+    /// layer fights them as objectives within `Bot.Questing.StickyKillRadius`.
+    void CollectStickyEntries(Player* bot, State const& state, BotGuideStep const& step, std::vector<uint32>& out) const;
 
     /// Attack \a target and keep it in `state.AttackTarget` so its corpse is
     /// looted on a later tick. Shared by the `kill` action and by a `collect`
@@ -1505,35 +1466,38 @@ private:
     /// caller must skip the current guide step); false once it is clear.
     bool AvoidHazards(Player* bot, State& state);
 
-    /// Roadmap item 107, route 1: the engagement gate. The step's chosen target is
-    /// scored by how many spawns of the step's own target entries share its
-    /// neighbourhood (`Bot.Questing.EngageDensityRadius`, the `creature` rows item
-    /// 106 measured the Kurzen camp with). Over `Bot.Questing.MaxEngageTargets` the
-    /// fight is *not* opened: the bot walks to the least crowded spawn of those
-    /// entries and waits there, because item 106 proved the retreat cannot break
-    /// such a fight - the core has no distance leash for open-world creatures, so a
-    /// pack fight is only ever not started. `Bot.Questing.MaxEngageTargets = 0` turns
-    /// the gate off, which is the "exactly as before item 107" control.
-    ///
-    /// Returns true while the caller must not engage (the bot is walking to, or
-    /// waiting at, the least crowded spot); false when the fight is opened here:
-    /// the target is within the limit, there is no less crowded spot to walk to
-    /// (the honest fallback - every spot is in a camp, so refusing forever would
-    /// stall the step), or the wait at the least crowded spot has spent its budget
-    /// with the spot still empty. \a pick is what the step's own search chose for
-    /// this target (empty when the target came from the step's cache); it only
-    /// feeds the log line that names the score.
-    ///
-    /// Roadmap item 126 completes the measurement: the spawn-table score is the
-    /// *floor* of a camp (it counts the step's own entries at their spawn points),
-    /// so with `Bot.Questing.MaxEngageCamp` on the living, attackable creatures
-    /// around a spot are counted too - the step's own entries and every foreign camp
-    /// mob, the patrollers and the stragglers the spawn table cannot see. Both
-    /// limits have to hold for a spot to be opened on, and the walk target is the
-    /// statically least crowded spot whose *living* neighbourhood is emptiest.
-    /// `Bot.Questing.MaxEngageCamp = 0` is the pre-item-126 gate.
-    bool HoldOffPackedFight(Player* bot, State& state, Creature* target, std::vector<uint32> const& entries,
-        EngagePick const& pick);
+    /// Item 810: run the target layer (`BotTargetMgr`) and execute its decision - engage a
+    /// creature, rest in place or hold. \a step is null on a route-travel leg. True when the layer
+    /// consumed the tick (the caller skips the step action); false when it yielded.
+    bool RunTargetLayer(Player* bot, State& state, BotGuideStep const* step);
+
+    /// Item 810: refresh the hints the layer reads (the step's kind, its hunt point, the heading,
+    /// the sticky kills and the grind area); the objective entries are the step's own to set.
+    void BuildTargetHints(Player* bot, State& state, BotGuideStep const* step);
+
+    /// Item 810: a bound row that is done drops its entries from the group's objectives.
+    void ForgetObjectiveRow(State& state);
+
+    /// Item 810: the cursor the hints belong to - the step, or a bound group's first row.
+    uint32 TargetHintKey(State& state, BotGuideStep const* step) const;
+
+    /// Item 810: tell the layer the step's objective creatures. When they are new, the layer
+    /// decides again at once and true is returned if it took the tick.
+    bool HandObjectivesToLayer(Player* bot, State& state, std::vector<uint32> const& entries, uint32 questId, uint32 itemId);
+
+    /// Item 810: an attackable objective the layer did not engage - tapped by another player or in
+    /// someone else's fight. The bot closes on it and waits; its death or reset frees it.
+    void ApproachUnfoughtObjective(Player* bot, State& state, Creature* target);
+
+    /// Item 810: loot the corpses the layer's kills left, nearest first, walking to the ones out of
+    /// reach. True while it owns the tick.
+    bool ServeLootQueue(Player* bot, State& state);
+
+    /// Item 810: whether a level grind this step started still has levels to make up.
+    bool GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const;
+
+    /// Item 810: a target block's `rest <pct>` - stand still in item 471's rest window.
+    void RestInPlace(Player* bot, State& state, uint8 restPct);
 
     /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
     /// breaking off a fight it is losing (the caller must skip the current guide
@@ -1541,11 +1505,13 @@ private:
     /// mobs); false when there is nothing to run from, or when the retreat just
     /// ended and the step should proceed normally.
     ///
-    /// The decision is made on two reads, either one enough: how many live
-    /// enemies are on the bot (> `Bot.Retreat.MaxAttackers` = outnumbered) and
-    /// how hurt it is (<= `Bot.Retreat.HealthPct`). A victim that is nearly dead
-    /// is finished instead (`Bot.Retreat.FinishPct`), so a fight the bot is
-    /// winning is never abandoned. While retreating the bot walks to a regroup
+    /// Item 810: the decision is the fight's projection - the bot's time to die
+    /// (its health over the net damage it takes) against its time to kill every
+    /// attacker (their health over the damage it deals), over `Bot.Retreat.WindowMs`
+    /// once `Bot.Retreat.MinSampleMs` of samples exist: the fight is broken off when
+    /// time to die x `Bot.Retreat.Margin` falls short, or at `Bot.Retreat.FloorPct`
+    /// health whatever the numbers. A victim that is nearly dead is finished instead
+    /// (`Bot.Retreat.FinishPct`), so a fight the bot is winning is never abandoned. While retreating the bot walks to a regroup
     /// point `Bot.Retreat.Distance` yards away from the attackers' centre, holds
     /// there until it is out of the fight and back to `Bot.Retreat.RecoverPct`,
     /// and then clears its target so the step re-approaches on its own terms -

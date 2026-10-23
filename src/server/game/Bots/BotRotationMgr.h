@@ -651,6 +651,11 @@ private:
     Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const override;
     Unit* PeelTargetFiltered(Player* bot, float range) const override;
 
+public:
+    /// Item 810: the DSL's engine facts, for the target layer's own source to delegate to.
+    BotRotationDsl::TargetSource const& DslSource() const { return *this; }
+
+private:
     /// Play one DSL ladder: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
     bool RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug);

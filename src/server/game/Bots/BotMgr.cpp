@@ -29,6 +29,7 @@
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTargetMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTalentMgr.h"
 #include "BotRouter.h"
@@ -164,6 +165,8 @@ void BotMgr::Initialize()
 
     // Load the compiled ability rotations (M4) for the same reason.
     sBotRotationMgr->Load();
+    // Item 810: the target blocks the strategies map each situation to.
+    sBotTargetMgr->Load();
     sBotTalentMgr->Load();
 
     // Resolve the damage/threat metrics logger (Bot.Debug.CombatMetrics, roadmap
