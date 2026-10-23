@@ -47,9 +47,34 @@ namespace
         "CREATE TABLE IF NOT EXISTS event ("
         "  id INTEGER PRIMARY KEY, run_id INTEGER NOT NULL, t INTEGER NOT NULL, guid INTEGER,"
         "  subsystem TEXT NOT NULL, feature TEXT NOT NULL, type TEXT NOT NULL, by TEXT NOT NULL,"
-        "  map INTEGER, x REAL, y REAL, z REAL, level INTEGER, payload TEXT NOT NULL);"
+        "  map INTEGER, x REAL, y REAL, z REAL, level INTEGER, payload TEXT NOT NULL,"
+        "  attempt_id INTEGER, trip_id INTEGER);"
         "CREATE INDEX IF NOT EXISTS event_guid_t ON event (guid, t);"
-        "CREATE INDEX IF NOT EXISTS event_kind ON event (subsystem, feature, type);";
+        "CREATE INDEX IF NOT EXISTS event_kind ON event (subsystem, feature, type);"
+        "CREATE INDEX IF NOT EXISTS event_attempt ON event (attempt_id);"
+        "CREATE INDEX IF NOT EXISTS event_trip ON event (trip_id);"
+        // Item 828: the spans. A step is one row per (character, guide, step index), kept across logins and runs.
+        // An attempt / trip / hop row is INSERTed when it opens (ended_ms NULL) and UPDATEd when it closes.
+        "CREATE TABLE IF NOT EXISTS step ("
+        "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, guide TEXT NOT NULL, step_index INTEGER NOT NULL,"
+        "  zygor_step INTEGER, action TEXT, quest_id INTEGER, UNIQUE (guid, guide, step_index));"
+        "CREATE TABLE IF NOT EXISTS attempt ("
+        "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, step_id INTEGER, run_id INTEGER NOT NULL,"
+        "  opened_ms INTEGER NOT NULL, opened_by TEXT NOT NULL, ended_ms INTEGER, ended_by TEXT, reason TEXT,"
+        "  framework_attempts INTEGER, target_npc INTEGER, target_go INTEGER, target_item INTEGER);"
+        "CREATE INDEX IF NOT EXISTS attempt_step ON attempt (step_id);"
+        "CREATE INDEX IF NOT EXISTS attempt_guid ON attempt (guid, opened_ms);"
+        "CREATE TABLE IF NOT EXISTS trip ("
+        "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, attempt_id INTEGER, run_id INTEGER NOT NULL, trip_no INTEGER,"
+        "  site TEXT, opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, detail TEXT,"
+        "  from_uimap INTEGER, to_uimap INTEGER, to_map INTEGER, to_x REAL, to_y REAL, to_z REAL, cost_s REAL,"
+        "  hops INTEGER, hops_done INTEGER, replans INTEGER);"
+        "CREATE INDEX IF NOT EXISTS trip_attempt ON trip (attempt_id);"
+        "CREATE INDEX IF NOT EXISTS trip_guid ON trip (guid, opened_ms);"
+        "CREATE TABLE IF NOT EXISTS hop ("
+        "  id INTEGER PRIMARY KEY, trip_id INTEGER NOT NULL, hop INTEGER NOT NULL, kind TEXT, edge_id INTEGER, title TEXT,"
+        "  opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, how TEXT);"
+        "CREATE INDEX IF NOT EXISTS hop_trip ON hop (trip_id);";
 
     bool Exec(sqlite3* db, char const* sql)
     {
@@ -159,6 +184,18 @@ bool BotEventLog::Open(std::string const& path)
         return false;
     }
 
+    for (auto const& [table, counter] : { std::pair<char const*, std::atomic<uint64>*>{ "attempt", &_lastAttempt },
+            { "trip", &_lastTrip }, { "hop", &_lastHop } })
+    {
+        sqlite3_stmt* max = nullptr;
+        uint64 last = 0;
+        if (sqlite3_prepare_v2(_db, Trinity::StringFormat("SELECT COALESCE(MAX(id), 0) FROM {}", table).c_str(), -1, &max, nullptr) == SQLITE_OK
+            && sqlite3_step(max) == SQLITE_ROW)
+            last = uint64(sqlite3_column_int64(max, 0));
+        sqlite3_finalize(max);
+        counter->store(last);
+    }
+
     sqlite3_stmt* run = nullptr;
     if (sqlite3_prepare_v2(_db, "INSERT INTO run (started_ms, build) VALUES (?, ?)", -1, &run, nullptr) != SQLITE_OK)
     {
@@ -177,8 +214,8 @@ bool BotEventLog::Open(std::string const& path)
     _runId = sqlite3_last_insert_rowid(_db);
 
     if (sqlite3_prepare_v2(_db,
-            "INSERT INTO event (run_id, t, guid, subsystem, feature, type, by, map, x, y, z, level, payload) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", -1, &_insertEvent, nullptr) != SQLITE_OK
+            "INSERT INTO event (run_id, t, guid, subsystem, feature, type, by, map, x, y, z, level, payload, attempt_id, trip_id) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", -1, &_insertEvent, nullptr) != SQLITE_OK
         || sqlite3_prepare_v2(_db, "INSERT OR REPLACE INTO bot (guid, name, race, class) VALUES (?, ?, ?, ?)", -1,
             &_upsertBot, nullptr) != SQLITE_OK)
     {
@@ -208,6 +245,9 @@ void BotEventLog::Close()
 {
     sqlite3_finalize(_insertEvent);
     sqlite3_finalize(_upsertBot);
+    for (auto& [sql, st] : _spanStmts)
+        sqlite3_finalize(st);
+    _spanStmts.clear();
     _insertEvent = nullptr;
     _upsertBot = nullptr;
     if (_db)
@@ -226,6 +266,14 @@ void BotEventLog::Push(Record&& record)
         return;
     }
     _queue.push_back(std::move(record));
+}
+
+void BotEventLog::PushSql(char const* sql, std::vector<SqlVal>&& args)
+{
+    Record r;
+    r.Sql = sql;
+    r.Args = std::move(args);
+    Push(std::move(r));
 }
 
 void BotEventLog::WriterLoop()
@@ -272,6 +320,34 @@ void BotEventLog::WriteBatch(std::vector<Record>& batch)
 
     for (Record const& r : batch)
     {
+        if (r.Sql)
+        {
+            sqlite3_stmt*& st = _spanStmts[r.Sql];
+            if (!st && sqlite3_prepare_v2(_db, r.Sql, -1, &st, nullptr) != SQLITE_OK)
+            {
+                TC_LOG_ERROR("bots", "BotEventLog: cannot prepare `{:.80}`: {}", r.Sql, sqlite3_errmsg(_db));
+                st = nullptr;
+                continue;
+            }
+            int i = 0;
+            for (SqlVal const& v : r.Args)
+            {
+                ++i;
+                switch (v.K)
+                {
+                    case SqlVal::Null: sqlite3_bind_null(st, i); break;
+                    case SqlVal::Int: sqlite3_bind_int64(st, i, v.I); break;
+                    case SqlVal::Real: sqlite3_bind_double(st, i, v.R); break;
+                    case SqlVal::Text: sqlite3_bind_text(st, i, v.S.c_str(), int(v.S.size()), SQLITE_STATIC); break;
+                    case SqlVal::Run: sqlite3_bind_int64(st, i, _runId); break;
+                }
+            }
+            if (sqlite3_step(st) != SQLITE_DONE)
+                TC_LOG_ERROR("bots", "BotEventLog: `{:.60}` failed: {}", r.Sql, sqlite3_errmsg(_db));
+            sqlite3_reset(st);
+            continue;
+        }
+
         if (r.Guid && !r.Name.empty() && _botsSeen.insert(r.Guid).second)
         {
             sqlite3_bind_int64(_upsertBot, 1, int64(r.Guid));
@@ -302,12 +378,80 @@ void BotEventLog::WriteBatch(std::vector<Record>& batch)
                 sqlite3_bind_null(st, i);
         if (r.Level) sqlite3_bind_int(st, 12, int(r.Level)); else sqlite3_bind_null(st, 12);
         sqlite3_bind_text(st, 13, r.Payload.c_str(), int(r.Payload.size()), SQLITE_STATIC);
+        if (r.AttemptId) sqlite3_bind_int64(st, 14, int64(r.AttemptId)); else sqlite3_bind_null(st, 14);
+        if (r.TripId) sqlite3_bind_int64(st, 15, int64(r.TripId)); else sqlite3_bind_null(st, 15);
         if (sqlite3_step(st) != SQLITE_DONE)
             TC_LOG_ERROR("bots", "BotEventLog: insert of {}.{}.{} failed: {}", r.Subsystem, r.Feature, r.Type, sqlite3_errmsg(_db));
         sqlite3_reset(st);
     }
 
     Exec(_db, "COMMIT");
+}
+
+using SV = BotEventLog::SqlVal;
+
+uint64 BotEventLog::OpenAttempt(StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem)
+{
+    if (!Enabled())
+        return 0;
+    uint64 const id = ++_lastAttempt;
+    PushSql("INSERT OR IGNORE INTO step (guid, guide, step_index, zygor_step, action, quest_id) VALUES (?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(step.Guid)), SV::Str(step.Guide), SV::Integer(step.Index), SV::Integer(step.ZygorStep), SV::Str(step.Action),
+          SV::Integer(step.QuestId) });
+    PushSql("INSERT INTO attempt (id, guid, step_id, run_id, opened_ms, opened_by, target_npc, target_go, target_item) "
+        "VALUES (?, ?, (SELECT id FROM step WHERE guid = ? AND guide = ? AND step_index = ?), ?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(id)), SV::Integer(int64(step.Guid)), SV::Integer(int64(step.Guid)), SV::Str(step.Guide), SV::Integer(step.Index),
+          SV::RunId(), SV::Integer(NowMs()), SV::Str(openedBy), SV::Integer(targetNpc), SV::Integer(targetGo), SV::Integer(targetItem) });
+    return id;
+}
+
+void BotEventLog::CloseAttempt(uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts)
+{
+    if (!id || !Enabled())
+        return;
+    PushSql("UPDATE attempt SET ended_ms = ?, ended_by = ?, reason = ?, framework_attempts = ? WHERE id = ?",
+        { SV::Integer(NowMs()), SV::Str(endedBy), SV::Str(reason), SV::Integer(frameworkAttempts), SV::Integer(int64(id)) });
+}
+
+uint64 BotEventLog::OpenTrip(TripOpen const& t)
+{
+    if (!Enabled())
+        return 0;
+    uint64 const id = ++_lastTrip;
+    PushSql("INSERT INTO trip (id, guid, attempt_id, run_id, trip_no, site, opened_ms, from_uimap, to_uimap, to_map, to_x, to_y, to_z, cost_s, hops) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(id)), SV::Integer(int64(t.Guid)), SV::IdOrNull(t.AttemptId), SV::RunId(), SV::Integer(t.TripNo), SV::Str(t.Site),
+          SV::Integer(NowMs()), SV::Integer(t.FromUiMap), SV::Integer(t.ToUiMap), SV::Integer(t.ToMap), SV::Number(t.ToX), SV::Number(t.ToY),
+          SV::Number(t.ToZ), SV::Number(t.CostS), SV::Integer(t.Hops) });
+    return id;
+}
+
+void BotEventLog::CloseTrip(uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans)
+{
+    if (!id || !Enabled())
+        return;
+    PushSql("UPDATE trip SET ended_ms = ?, outcome = ?, detail = ?, hops_done = ?, hops = ?, replans = ? WHERE id = ?",
+        { SV::Integer(NowMs()), SV::Str(outcome), SV::Str(detail), SV::Integer(hopsDone), SV::Integer(hops), SV::Integer(replans),
+          SV::Integer(int64(id)) });
+}
+
+uint64 BotEventLog::OpenHop(uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title)
+{
+    if (!tripId || !Enabled())
+        return 0;
+    uint64 const id = ++_lastHop;
+    PushSql("INSERT INTO hop (id, trip_id, hop, kind, edge_id, title, opened_ms) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(id)), SV::Integer(int64(tripId)), SV::Integer(hop), SV::Str(kind), SV::Integer(edgeId), SV::Str(title),
+          SV::Integer(NowMs()) });
+    return id;
+}
+
+void BotEventLog::CloseHop(uint64 id, char const* outcome, std::string_view how)
+{
+    if (!id || !Enabled())
+        return;
+    PushSql("UPDATE hop SET ended_ms = ?, outcome = ?, how = ? WHERE id = ?",
+        { SV::Integer(NowMs()), SV::Str(outcome), SV::Str(how), SV::Integer(int64(id)) });
 }
 
 BotEvent::BotEvent(char const* subsystem, char const* feature, char const* type) : _on(sBotEventLog->Enabled())
@@ -355,6 +499,16 @@ BotEvent& BotEvent::By(char const* by)
 {
     if (_on)
         _r.By = by;
+    return *this;
+}
+
+BotEvent& BotEvent::Span(uint64 attemptId, uint64 tripId)
+{
+    if (_on)
+    {
+        _r.AttemptId = attemptId;
+        _r.TripId = tripId;
+    }
     return *this;
 }
 

@@ -689,6 +689,14 @@ private:
         uint32 EvHopOpen = UINT32_MAX;
         uint32 EvHopOpenMs = 0;
         uint8 EvWatch = 0;                      // 0 none, 1 progress, 2 held (combat/cast), 3 no progress for 5 s
+        // Item 828: the span rows open for this bot (0 = none): the guide-step attempt, the routed trip and its hop.
+        uint64 EvAttemptId = 0;
+        uint64 EvTripId = 0;
+        uint64 EvHopId = 0;
+        // Why the next step change closes the open attempt as interrupted (null = superseded), and what `Advance`
+        // closes it as when the caller is not completing the step (skipped).
+        char const* EvWhy = nullptr;
+        char const* EvAdvanceAs = nullptr;
 
         // Cross-map route travel: the route is known but its content is on another
         // map, so the bot travels there (portal or boat) before executing any of
@@ -767,7 +775,7 @@ private:
 
     /// Move the cursor past every remaining step of \a questId (a quest whose steps cannot
     /// credit anything is skipped as a unit - see State::GivenUpQuests).
-    void AdvancePastQuest(Player* bot, State& state, uint32 questId);
+    void AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy = "skipped");
 
     /// Select and resume the bot's route on the first tick of a session: the
     /// persisted `character_bot_route` cursor when it still applies to this bot,
@@ -976,6 +984,9 @@ private:
     void ClearTravelPlan(State& state);
     /// Item 825: the open routed trip's Travel.executor.trip_close (once; \a bot may be null).
     void CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail);
+    /// Item 828: ends the open attempt row (no-op when none) with the framework's attempt count as it stands.
+    static void CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason);
+    static void CloseHopEvent(State& state, char const* outcome, std::string_view how);
 
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not
