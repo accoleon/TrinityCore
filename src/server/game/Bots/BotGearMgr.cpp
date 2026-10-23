@@ -83,6 +83,15 @@ namespace
         }
     }
 
+    /// An item tuned for a special mode, not for the open world: its ContentTuning
+    /// names no real expansion (ExpansionID < 0 - the Timerunning / MoP Remix
+    /// pieces). The core has no such mode, so it scales them far past their own
+    /// item level; a bot neither wears nor is given one.
+    bool HasSpecialTuning(ItemTemplate const* proto)
+    {
+        ContentTuningEntry const* tuning = sContentTuningStore.LookupEntry(proto->GetScalingStatContentTuning());
+        return tuning && tuning->ExpansionID < 0;
+    }
 }
 
 BotGearMgr* BotGearMgr::instance()
@@ -209,6 +218,10 @@ float BotGearMgr::ScoreItem(Item* item, Player* bot, uint32 specId) const
 
     ItemTemplate const* proto = item->GetTemplate();
     BotGearRuleset const& ruleset = rulesetItr->second;
+
+    // Worth nothing, so a worn one loses its slot to any real piece.
+    if (HasSpecialTuning(proto))
+        return 0.0f;
 
     float score = 0.0f;
 
@@ -475,9 +488,9 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     uint8 const level = uint8(bot->GetLevel());
 
     // The main hand: empty, holding a type this spec cannot use (a Fury
-    // two-hander on a Protection warrior), or - for a spec that carries a shield -
-    // holding a two-hander at all, because that locks the off hand and the shield
-    // never goes on.
+    // two-hander on a Protection warrior) or a special-mode piece, or - for a
+    // spec that carries a shield - holding a two-hander at all, because that
+    // locks the off hand and the shield never goes on.
     if (weaponType)
     {
         Item* mainhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
@@ -494,6 +507,14 @@ std::vector<uint8> BotGearMgr::MissingWeaponSlots(Player* bot, uint32 specId) co
     {
         Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
         if (!offhand || GetTypeKey(offhand->GetTemplate()) != "SHIELD")
+            slots.push_back(EQUIPMENT_SLOT_OFFHAND);
+    }
+    // ... and a special-mode off hand is replaced whatever the spec, as it is
+    // worth nothing (`ScoreItem`).
+    else if (weaponType)
+    {
+        Item* offhand = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+        if (offhand && HasSpecialTuning(offhand->GetTemplate()))
             slots.push_back(EQUIPMENT_SLOT_OFFHAND);
     }
 
@@ -664,6 +685,12 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     if (proto->GetQuality() >= ITEM_QUALITY_HEIRLOOM)
     {
         verdict.Reason = "heirloom quality";
+        return verdict;
+    }
+
+    if (HasSpecialTuning(proto))
+    {
+        verdict.Reason = "special-mode tuning (Timerunning)";
         return verdict;
     }
 
@@ -987,7 +1014,7 @@ void BotGearMgr::StopBot(ObjectGuid guid)
 
 bool BotGearMgr::IsRoleLegal(ItemTemplate const* proto, uint32 specId, uint8 level) const
 {
-    if (!proto)
+    if (!proto || HasSpecialTuning(proto))
         return false;
 
     auto rulesetItr = _rulesets.find(specId);
@@ -1175,24 +1202,32 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     };
     std::map<uint8, Pick> picks;
 
+    // The level band: the item must be wearable now, and within the window below
+    // the bot's level, so the set is level-appropriate instead of a level-1 item
+    // that happens to size up. A special-mode piece is never in it.
+    auto inBand = [&](ItemTemplate const* proto)
+    {
+        int32 const requiredLevel = proto->GetBaseRequiredLevel();
+        if (requiredLevel <= 0 || requiredLevel > int32(level) || requiredLevel <= int32(level) - int32(window))
+            return false;
+
+        uint32 const quality = proto->GetQuality();
+        return quality >= minQuality && quality <= maxQuality && !HasSpecialTuning(proto);
+    };
+
     uint32 scanned = 0;
     uint32 scored = 0;
     uint32 carried = 0;
+    uint32 scaledUp = 0;
 
     for (auto const& storeEntry : sObjectMgr->GetItemTemplateStore())
     {
         ItemTemplate const* proto = &storeEntry.second;
+        if (!inBand(proto))
+            continue;
 
-        // The level band: the item must be wearable now, and within the window
-        // below the bot's level, so the set is level-appropriate instead of a
-        // level-1 item that happens to size up.
         int32 const requiredLevel = proto->GetBaseRequiredLevel();
-        if (requiredLevel <= 0 || requiredLevel > int32(level) || requiredLevel <= int32(level) - int32(window))
-            continue;
-
         uint32 const quality = proto->GetQuality();
-        if (quality < minQuality || quality > maxQuality)
-            continue;
 
         // Class restriction (a warrior-only plate piece for a warrior) and the
         // profession-gated items (an item with a skill requirement is not loot).
@@ -1207,6 +1242,12 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         // The type has to be the role's business: the Zygor key of the item must
         // be one this role spec's ruleset lists (and not expired).
         if (!IsRoleLegal(proto, specId, level))
+            continue;
+
+        // The core's own usability check, which `Evaluate` applies before the swap:
+        // a race-locked piece (a Haranir-only weapon for a human) would be conjured
+        // only to be refused at equip time.
+        if (bot->CanUseItem(proto) != EQUIP_ERR_OK)
             continue;
 
         uint8 const slot = SlotForInventoryType(proto->GetInventoryType());
@@ -1251,8 +1292,17 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
 
         candidate->SetFixedLevel(bot);
+        uint32 const itemLevel = candidate->GetItemLevel(bot);
         float const score = ScoreItem(candidate, bot, specId);
         delete candidate;
+
+        // The band is chosen by the template's level; a piece the core stores at a
+        // higher one (a scaling curve, a bonus list) would out-gear it.
+        if (itemLevel > proto->GetBaseItemLevel())
+        {
+            ++scaledUp;
+            continue;
+        }
 
         if (score <= 0.0f)
             continue;
@@ -1321,8 +1371,8 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     if (picks.empty())
     {
         TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}): nothing to provision ({} candidate(s) in the level band, "
-            "{} scored, {} already carried).", bot->GetName(), reason,
-            BotRotationMgr::GetSpecName(specId), scanned, scored, carried);
+            "{} scored, {} already carried, {} scaled above their item level).", bot->GetName(), reason,
+            BotRotationMgr::GetSpecName(specId), scanned, scored, carried, scaledUp);
         return 0;
     }
 
@@ -1359,14 +1409,20 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (item->GetBagSlot() == INVENTORY_SLOT_BAG_0 && item->GetSlot() < EQUIPMENT_SLOT_END)
             continue; // worn
 
+        BotGearVerdict const verdict = Evaluate(item, bot, specId);
+        TC_LOG_INFO("bots", "Bot '{}' role {}: the generated item {} (slot {}) did not go on: usable {}, upgrade {}, "
+            "best slot {}, score {:.2f} vs {:.2f} worn ({}).", bot->GetName(), reason, pick.second.Entry,
+            uint32(pick.first), verdict.Usable, verdict.Upgrade, uint32(verdict.BestSlot), verdict.Score,
+            verdict.EquippedScore, verdict.Reason);
         bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
         ++dropped;
     }
 
     TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}, shield tank {}) set: {} slot(s) provisioned ({} in the level band, "
-        "{} scored, {} already carried), {} item(s) conjured, {} equipped, {} dropped as surplus.",
+        "{} scored, {} already carried, {} scaled above their item level), {} item(s) conjured, {} equipped, "
+        "{} dropped as surplus.",
         bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), needsShield ? "yes" : "no",
-        uint32(picks.size()), scanned, scored, carried, stored, equipped, dropped);
+        uint32(picks.size()), scanned, scored, carried, scaledUp, stored, equipped, dropped);
 
     return equipped;
 }
