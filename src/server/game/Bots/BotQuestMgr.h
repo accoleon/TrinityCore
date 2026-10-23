@@ -708,6 +708,7 @@ private:
         std::string RoutedTravelCfg;
         bool RoutedNoTravel = false;
         bool RoutedEdgeResolved = false;        // RoutedEdgeHop holds the current edge hop
+        WorldLocation RoutedActionPos;          // where the bot stood when the edge hop's action ran
         BotTravelMgr::PlanHop RoutedEdgeHop;
 
         // Cross-map route travel: the route is known but its content is on another
