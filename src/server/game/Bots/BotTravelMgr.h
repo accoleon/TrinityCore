@@ -314,7 +314,8 @@ public:
         uint32 SpellId = 0;
         float Seconds = 0.0f;           // priced cost of this hop (incl. the walk to its source)
         std::string Title;
-        std::string ContentKey;         // item 748: the ban key (bot_travel_edge.content_key, or a synthetic key)
+        std::string ContentKey;         // bot_travel_edge.content_key (empty for a synthetic edge)
+        std::string SrcLine;            // item 751: bot_travel_edge.src_line, named by a hop_failed stop
         uint32 TaxiSrcNode = 0;         // kind 11, already swapped for a reverse hop
         uint32 TaxiDstNode = 0;
         uint32 GossipMenuId = 0;        // kind 4
@@ -394,27 +395,12 @@ public:
     void BackOffPlanHop(Player* bot, uint32 edgeId);
     /// Item 751: the edges \a bot is backed off from now (BotRouter::Plan skips them).
     std::unordered_set<uint32> BackedOffHops(Player* bot) const;
-    /// A deterministic failure (item 748): ban the edge's content key globally, persist the defect row, log it.
-    void BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
-    /// Route a failure to the ban (deterministic) or the per-bot backoff (bot state).
-    void ReportPlanHopFailure(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail);
     /// Execute one hop. Walk: \a walkTo is where the bot must go first. Failed: \a reason says why, \a summary the detail.
     /// UsePortal with the failure classified (item 748); the legacy overload above drops the reason.
     bool UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason);
     bool UsePortalImpl(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason, bool classify);
     HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason);
 
-    // ---- Item 748: the global ban set (read by BotRouter only; the old planner never sees a ban) ----
-    struct BanSnapshot
-    {
-        std::unordered_set<std::string> Keys;           // the banned keys plus their portal twins' keys
-    };
-    std::shared_ptr<BanSnapshot const> GetBans() const;
-    bool IsContentKeyBanned(std::string const& key) const;
-    /// `.bots travel unban <key|all>`: banned = 0 (rows kept). Returns how many keys were lifted.
-    uint32 UnbanTravelEdges(std::string const& keyOrAll);
-    /// The synthetic edges' key: sha256("synthetic|<refType>:<refId>"), first 16 hex characters.
-    static std::string SyntheticContentKey(uint8 refType, uint32 refId);
 
     /// Whether the hearthstone is the way to \a mapId: the bot's homebind is on it
     /// (the bot is not), the bot carries the item and its charge is ready. This is
@@ -693,6 +679,7 @@ private:
         uint32 GossipOptionId = 0;
         bool HasGossip = false;
         bool WalkPortal = false;
+        std::string SrcLine;
         uint32 SrcNode = UINT32_MAX;
         uint32 DstNode = UINT32_MAX;
     };
@@ -714,11 +701,6 @@ private:
     struct PlanCacheEntry { uint32 ExpiresMs = 0; bool Found = false; float Total = 0.0f; std::vector<PlanHop> Hops; };
     mutable std::map<std::tuple<uint64, uint32, int32, int32>, PlanCacheEntry> _planCache;
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
-    // Item 748: banned content keys (bot_travel_edge_defect.banned = 1) and the derived per-edge snapshot.
-    std::unordered_set<std::string> _bannedKeys;
-    std::shared_ptr<BanSnapshot const> _bans;
-    void LoadTravelBans();
-    void RebuildBansLocked();                           // _stateMutex held
     void FillPlanHop(PlannerEdge const& e, bool reverse, PlanHop& h) const;
     std::vector<PlannerNode> _plannerNodes;
 

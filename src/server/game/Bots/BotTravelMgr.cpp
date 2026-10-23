@@ -22,7 +22,6 @@
 #include "CollectionMgr.h"
 #include "ConditionMgr.h"
 #include "CreatureAI.h"
-#include "CryptoHash.h"
 #include "Config.h"
 #include "DB2Stores.h"
 #include "DatabaseEnv.h"
@@ -2963,7 +2962,7 @@ void BotTravelMgr::LoadPlanner()
     // Read once (not hot-reloaded). With the planner off the tables are not even queried: a missing table
     // makes the MySQL connection abort, so only a stack that has applied the planner migration may turn it on.
     _plannerOn = sConfigMgr->GetBoolDefault("Bot.Travel.Planner", false);
-    // Item 751: BotRouter resolves its edge hops (GetPlanHop) and the global ban set from this edge list, so the
+    // Item 751: BotRouter resolves its edge hops (GetPlanHop) from this edge list, so the
     // rows are read with Bot.Travel.Router = 1 as well; PlannerEnabled() still answers Bot.Travel.Planner alone.
     bool const routerOn = sConfigMgr->GetBoolDefault("Bot.Travel.Router", false);
     if (!_plannerOn && !routerOn)
@@ -2976,7 +2975,7 @@ void BotTravelMgr::LoadPlanner()
     if (QueryResult edges = CharacterDatabase.Query(
         "SELECT id, kind, src_map, src_x, src_y, src_z, dst_map, dst_x, dst_y, dst_z, two_way, faction, gate_id, "
         "db_ref_type, db_ref_id, spell_id, cost_s, title, content_key, taxi_src_node, taxi_dst_node, gossip_menu_id, gossip_option_id, "
-        "walk_mode FROM bot_travel_edge"))
+        "walk_mode, src_line FROM bot_travel_edge"))
     {
         do
         {
@@ -3017,6 +3016,7 @@ void BotTravelMgr::LoadPlanner()
             e.GossipMenuId = f[21].IsNull() ? 0 : f[21].GetUInt32();
             e.GossipOptionId = f[22].IsNull() ? 0 : f[22].GetUInt32();
             e.WalkPortal = !f[23].IsNull() && f[23].GetString() == "PORTAL";
+            e.SrcLine = f[24].IsNull() ? std::string() : f[24].GetString();
             _plannerEdges.push_back(std::move(e));
             ++dbEdges;
         }
@@ -3038,7 +3038,6 @@ void BotTravelMgr::LoadPlanner()
         e.SpellId = p.SpellId;
         e.CostS = PORTAL_SECONDS;
         e.Title = p.Name;
-        e.ContentKey = SyntheticContentKey(2, p.Entry);     // item 748: sha256("synthetic|2:<GO entry>")[:16]
         _plannerEdges.push_back(std::move(e));
     }
 
@@ -3091,8 +3090,6 @@ void BotTravelMgr::LoadPlanner()
         _plannerEdges.size(), dbEdges, portalEdges, _plannerRefused, _plannerMalformed, gatedEdges, gateIds.size(), gatesMissing,
         _plannerNodes.size(), uint32(PLANNER_CLUSTER_YD), _teleports.size());
 
-    // Item 748: the persisted bans, now that the edge list (and its synthetic twins) exists.
-    LoadTravelBans();
 }
 
 bool BotTravelMgr::HasPlannerExecutor(PlannerEdge const& e) const
@@ -3427,7 +3424,6 @@ bool BotTravelMgr::GetPlanHop(uint32 edgeId, bool reverse, PlanHop& h) const
         h = PlanHop();
         h.EdgeId = edgeId; h.Kind = 8; h.RefType = 3; h.RefId = itr->first; h.SpellId = itr->first;
         h.Dst = itr->second.Dest; h.Title = itr->second.Name;
-        h.ContentKey = SyntheticContentKey(3, itr->first);
         return true;
     }
     for (PlannerEdge const& e : _plannerEdges)
@@ -3450,6 +3446,7 @@ void BotTravelMgr::FillPlanHop(PlannerEdge const& e, bool reverse, PlanHop& h) c
     h.TaxiDstNode = reverse ? e.TaxiSrcNode : e.TaxiDstNode;
     h.HasGossip = e.HasGossip; h.GossipMenuId = e.GossipMenuId; h.GossipOptionId = e.GossipOptionId;
     h.WalkPortal = e.WalkPortal;
+    h.SrcLine = e.SrcLine;
 }
 
 char const* BotTravelMgr::HopFailReasonName(HopFailReason r)
@@ -3516,130 +3513,6 @@ BotTravelMgr::HopFailReason BotTravelMgr::ClassifyCastResult(Player* bot, uint32
         default:
             return HopFailReason::CastResult;
     }
-}
-
-std::string BotTravelMgr::SyntheticContentKey(uint8 refType, uint32 refId)
-{
-    std::string const text = "synthetic|" + std::to_string(uint32(refType)) + ":" + std::to_string(refId);
-    return ByteArrayToHexStr(Trinity::Crypto::SHA256::GetDigestOf(text)).substr(0, 16);
-}
-
-std::shared_ptr<BotTravelMgr::BanSnapshot const> BotTravelMgr::GetBans() const
-{
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    if (!_bans)
-        return std::make_shared<BanSnapshot const>();
-    return _bans;
-}
-
-bool BotTravelMgr::IsContentKeyBanned(std::string const& key) const
-{
-    if (key.empty())
-        return false;
-    std::shared_ptr<BanSnapshot const> const bans = GetBans();
-    return bans->Keys.count(key) != 0;
-}
-
-void BotTravelMgr::RebuildBansLocked()
-{
-    auto snap = std::make_shared<BanSnapshot>();
-    snap->Keys = _bannedKeys;
-
-    // A portal gameobject is one object however many rows name it: a banned kind-1 edge also covers every other
-    // portal edge of the same GO entry whose source is the same spot (its key joins the snapshot), so the twin cannot
-    // keep the failing loop alive. Only BotRouter reads the snapshot; the old planner never sees a ban.
-    struct Twin { uint32 Entry; uint32 Map; float X, Y; };
-    std::vector<Twin> twins;
-    for (PlannerEdge const& e : _plannerEdges)
-        if (!e.ContentKey.empty() && _bannedKeys.count(e.ContentKey) && e.Kind == 1 && e.RefType == 2 && e.HasSrc)
-            twins.push_back({ e.RefId, e.Src.GetMapId(), e.Src.GetPositionX(), e.Src.GetPositionY() });
-    if (!twins.empty())
-        for (PlannerEdge const& e : _plannerEdges)
-        {
-            if (e.ContentKey.empty() || snap->Keys.count(e.ContentKey) || e.Kind != 1 || e.RefType != 2 || !e.HasSrc)
-                continue;
-            for (Twin const& t : twins)
-                if (t.Entry == e.RefId && t.Map == e.Src.GetMapId()
-                    && Dist2D(t.X, t.Y, e.Src.GetPositionX(), e.Src.GetPositionY()) <= PORTAL_SEARCH_RANGE_YD)
-                {
-                    snap->Keys.insert(e.ContentKey);
-                    break;
-                }
-        }
-    _bans = std::move(snap);
-}
-
-void BotTravelMgr::LoadTravelBans()
-{
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    _bannedKeys.clear();
-    if (QueryResult result = CharacterDatabase.Query("SELECT content_key FROM bot_travel_edge_defect WHERE banned = 1"))
-    {
-        do
-            _bannedKeys.insert(result->Fetch()[0].GetString());
-        while (result->NextRow());
-    }
-    RebuildBansLocked();
-    uint32 const twinKeys = uint32(_bans->Keys.size() - _bannedKeys.size());
-    TC_LOG_INFO("server.loading", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} portal twin key(s) covered)", _bannedKeys.size(), twinKeys);
-    TC_LOG_INFO("bots", "travel bans: loaded {} (bot_travel_edge_defect banned = 1; {} portal twin key(s) covered)", _bannedKeys.size(), twinKeys);
-}
-
-uint32 BotTravelMgr::UnbanTravelEdges(std::string const& keyOrAll)
-{
-    uint32 lifted = 0;
-    std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-    if (keyOrAll == "all")
-    {
-        lifted = uint32(_bannedKeys.size());
-        _bannedKeys.clear();
-        CharacterDatabase.DirectExecute("UPDATE bot_travel_edge_defect SET banned = 0 WHERE banned = 1");
-    }
-    else
-    {
-        lifted = uint32(_bannedKeys.erase(keyOrAll));
-        CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_TRAVEL_EDGE_DEFECT_UNBAN);
-        stmt->setString(0, keyOrAll);
-        CharacterDatabase.DirectExecute(stmt);
-    }
-    RebuildBansLocked();
-    TC_LOG_INFO("bots", "travel unban: {} key(s) lifted ({})", lifted, keyOrAll);
-    return lifted;
-}
-
-void BotTravelMgr::BanPlanHop(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail)
-{
-    if (!bot)
-        return;
-    if (hop.ContentKey.empty())
-    {
-        // No key to ban by (cannot happen for a bot_travel_edge row: content_key is never NULL there).
-        TC_LOG_INFO("bots", "travel ban: edge {} has no content key; backing off for '{}' only ({})", hop.EdgeId, bot->GetName(), HopFailReasonName(reason));
-        BackOffPlanHop(bot, hop.EdgeId);
-        return;
-    }
-    {
-        std::lock_guard<std::recursive_mutex> lock(_stateMutex);
-        _bannedKeys.insert(hop.ContentKey);
-        RebuildBansLocked();
-    }
-    CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPS_BOT_TRAVEL_EDGE_DEFECT);
-    stmt->setString(0, hop.ContentKey);
-    stmt->setUInt32(1, hop.EdgeId);
-    stmt->setString(2, std::string(HopFailReasonName(reason)));
-    stmt->setUInt32(3, uint32(bot->GetGUID().GetCounter()));
-    stmt->setUInt16(4, uint16(bot->GetMapId()));
-    stmt->setString(5, detail.substr(0, 255));
-    CharacterDatabase.Execute(stmt);
-    TC_LOG_INFO("bots", "travel ban: edge {} key {} reason {} by '{}': {}", hop.EdgeId, hop.ContentKey, HopFailReasonName(reason), bot->GetName(), detail);
-}
-
-void BotTravelMgr::ReportPlanHopFailure(Player* bot, PlanHop const& hop, HopFailReason reason, std::string const& detail)
-{
-    if (IsDeterministic(reason))
-        BanPlanHop(bot, hop, reason, detail);
-    else
-        BackOffPlanHop(bot, hop.EdgeId);
 }
 
 bool BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, bool& needsWalk, WorldLocation& walkTo, std::string& summary)

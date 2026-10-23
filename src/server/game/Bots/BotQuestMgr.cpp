@@ -8342,7 +8342,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             bot->GetName(), trip, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), target(), why, r.Found, uint32(r.Hops.size()), r.TotalS,
             BotRouter::RouteJson(bot->GetName(), r));
         if (!r.Found || r.Hops.empty())
-            return abandon("replan_failed", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
+            return abandon("no_route", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
         state.RoutedHops = r.Hops;
         state.RoutedHopIndex = 0;
         state.RoutedEdgeResolved = false;
@@ -8354,17 +8354,22 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         return true;
     };
 
-    // An edge hop failed: ban or back off (748), then replan once; a second failure in this trip abandons it.
+    // An edge hop failed. A deterministic reason is a compile-time defect of the edge: the bot stops and reports it
+    // (edge, content key, src_line), no replan. Bot state backs this bot off the edge and replans once; a second
+    // failure in the trip stops the bot.
     auto hopFailed = [&](BotTravelMgr::PlanHop const& hop, BotTravelMgr::HopFailReason reason, std::string const& summary) -> bool
     {
         uint32 const k = uint32(state.RoutedHops.size());
-        bool const ban = BotTravelMgr::IsDeterministic(reason);
+        bool const deterministic = BotTravelMgr::IsDeterministic(reason);
         TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} edge {} failed: {} [{}: {}]", bot->GetName(), trip, state.RoutedHopIndex + 1, k,
-            hop.EdgeId, summary, BotTravelMgr::HopFailReasonName(reason), ban ? "ban" : "backoff");
-        sBotTravelMgr->ReportPlanHopFailure(bot, hop, reason, summary);
+            hop.EdgeId, summary, BotTravelMgr::HopFailReasonName(reason), deterministic ? "stop" : "backoff");
         state.RoutedFailedEdges.push_back(hop.EdgeId);
-        std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind)) + ") "
-            + BotTravelMgr::HopFailReasonName(reason) + ": " + summary;
+        std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind))
+            + ", content_key " + (hop.ContentKey.empty() ? std::string("-") : hop.ContentKey) + ", src_line " + (hop.SrcLine.empty() ? std::string("-") : hop.SrcLine)
+            + ") " + BotTravelMgr::HopFailReasonName(reason) + ": " + summary;
+        if (deterministic)
+            return abandon("hop_failed", "from " + where() + " to " + target() + ": " + why);
+        sBotTravelMgr->BackOffPlanHop(bot, hop.EdgeId);
         if (state.RoutedFailedEdges.size() >= 2)
             return abandon("hop_failed", "from " + where() + " to " + target() + ": second failure in the trip, " + why);
         return replan(why);
@@ -8421,6 +8426,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             missing.EdgeId = h.EdgeId;
             missing.Title = h.Title;
             missing.ContentKey = h.ContentKey;
+            missing.Kind = 0;
             return hopFailed(missing, BotTravelMgr::HopFailReason::BotState, "edge " + std::to_string(h.EdgeId) + " is not in the travel edge list");
         }
         state.RoutedEdgeResolved = true;
