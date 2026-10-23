@@ -137,6 +137,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz, true, MAX_FALL_DISTANCE);
         if (ground > INVALID_HEIGHT && bz - ground > FALL_MIN_YD)
         {
+            if (events && !st.DstShortcut)
+            {
+                PathGenerator direct(bot);
+                direct.CalculatePath(x, y, z, false);
+                st.DstShortcut = ShortcutCause(direct);
+            }
             st.Falling = true;
             motion->LaunchMoveSpline([bx, by, ground](Movement::MoveSplineInit& init)
             {
@@ -145,7 +151,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("drop", bz - ground).Emit();
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("drop", bz - ground)
+                    .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
             {
                 std::lock_guard<std::mutex> lock(StateLock);
                 States[guid] = st;
