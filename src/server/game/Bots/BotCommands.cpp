@@ -75,6 +75,7 @@ EndScriptData */
 #include <charconv>
 #include <cstring>
 #include <map>
+#include <sstream>
 
 using namespace Trinity::ChatCommands;
 
@@ -541,6 +542,7 @@ public:
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "daring", HandleBotsDaringCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
+            { "target", HandleBotsTargetCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "coverage", HandleBotsCoverageCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "goal",   HandleBotsGoalCommand,   rbac::RBAC_PERM_COMMAND_BOTS_GOAL,   Console::Yes },
             { "rotation", HandleBotsRotationCommand, rbac::RBAC_PERM_COMMAND_BOTS_ROTATION, Console::Yes },
@@ -804,6 +806,36 @@ public:
 
     /// Item 513: `.bots daring <name>` - the bot's learned retreat lines R[1..5], the counters, and
     /// what the `daring` / `retreat_line` DSL gates resolve to right now.
+    // Item 810: the target layer's live state for one bot - situation and score, the block that
+    // plays, the last decision, the candidate counts and the retreat projection.
+    static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName)
+    {
+        std::string normalized(botName);
+        CharacterCacheEntry const* entry = normalizePlayerName(normalized) ? sCharacterCache->GetCharacterCacheByName(normalized) : nullptr;
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("No online bot named '{}'.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        std::string const text = sBotQuestMgr->DescribeTargetLayer(bot);
+        if (text.empty())
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has no quest state, so no target layer.", bot->GetName()));
+            return true;
+        }
+        std::istringstream lines(text);
+        std::string line;
+        while (std::getline(lines, line))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("target '{}': {}", bot->GetName(), line));
+            TC_LOG_INFO("bots", "target '{}': {}", bot->GetName(), line);
+        }
+        return true;
+    }
+
     static bool HandleBotsDaringCommand(ChatHandler* handler, std::string_view botName)
     {
         std::string normalized(botName);

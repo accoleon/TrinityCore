@@ -761,6 +761,7 @@ namespace BotRotationDsl
         G_DispelMagicCurse, G_DispelMagicDiseasePoison, G_DispelMagicPoison,
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
+        G_Caught, G_Reach,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs,
@@ -772,7 +773,9 @@ namespace BotRotationDsl
         // exactly like `max_hp`/`G_ElemMaxHp`. Without this a `role`/`is_casting` inside
         // `any(party_members, ...)` silently read the bot's own fact (the name collision).
         G_ElemRole, G_ElemIsCasting,
-        G_ElemDurationMs
+        G_ElemDurationMs,
+        // item 810: the target blocks' element facts (the target source answers them)
+        G_ElemDistance, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff
     };
 
     // `Arity` is the minimum number of arguments the gate's *body* reads (`0` = none, which is the
@@ -928,7 +931,15 @@ namespace BotRotationDsl
         { "spell_id",                G_ElemSpellId,          true  },
         { "stacks",                  G_ElemStacks,           true  },
         { "remaining_ms",            G_ElemRemainingMs,      true  },
-        { "duration_ms",             G_ElemDurationMs,       true  }
+        { "duration_ms",             G_ElemDurationMs,       true  },
+        // Item 810: the target blocks' facts - `caught` is the bot's, the rest an element's.
+        { "caught",                  G_Caught,               false },
+        { "reach",                   G_Reach,                false },
+        { "distance",                G_ElemDistance,         true  },
+        { "pack",                    G_ElemPack,             true  },
+        { "is_objective",            G_ElemIsObjective,      true  },
+        { "attacking_me",            G_ElemAttackingMe,      true  },
+        { "level_diff",              G_ElemLevelDiff,        true  }
     };
 
     // The enum constants a bare name may be: the family's globals plus the inner-enum values its
@@ -990,7 +1001,11 @@ namespace BotRotationDsl
         { "nearby_enemies",         Set::AliveNearbyEnemies },
         { "own_auras",              Set::OwnAuras },
         { "target_auras",           Set::TargetAuras },
-        { "party_members",          Set::PartyMembers }
+        { "party_members",          Set::PartyMembers },
+        // Item 810: the target blocks' candidate sets.
+        { "in_the_way",             Set::InTheWay },
+        { "objectives",             Set::Objectives },
+        { "party_fights",           Set::PartyFights }
     };
 
     // The grammar's action targets (`dslcheck.py`'s `TARGETS`).
@@ -1087,7 +1102,7 @@ namespace BotRotationDsl
         class Parser
         {
         public:
-            explicit Parser(Program& out) : _out(out) { }
+            explicit Parser(Program& out, ParseMode mode) : _out(out), _mode(mode) { }
 
             /// Parse one rule line into \a _out. Throws ParseError.
             void ParseLine(std::string_view line, uint32 lineNumber)
@@ -1341,8 +1356,9 @@ namespace BotRotationDsl
 
                 bool const called = !AtEnd() && Current().Type == Token::Kind::Punct && Current().Text == "(";
 
-                // any(<set>, <expr>) / count(<set>, <expr>) / first(<set>, <expr>)
-                if (called && (name == "any" || name == "count" || name == "first"))
+                // any(<set>, <expr>) / count(<set>, <expr>) / first(<set>, <expr>), and item 810's
+                // rankings nearest / lowest_hp / edge(<set>, <expr>)
+                if (called && IsQuantifier(name))
                 {
                     ++_index;   // '('
                     if (AtEnd() || Current().Type != Token::Kind::Name)
@@ -1371,6 +1387,9 @@ namespace BotRotationDsl
                     Expr expr;
                     expr.Type = name == "any" ? Expr::Kind::Any
                         : name == "count" ? Expr::Kind::Count
+                        : name == "nearest" ? Expr::Kind::Nearest
+                        : name == "lowest_hp" ? Expr::Kind::LowestHp
+                        : name == "edge" ? Expr::Kind::Edge
                         : Expr::Kind::First;
                     expr.Args = { _out.Alloc(std::move(setExpr)), element };
                     return _out.Alloc(std::move(expr));
@@ -1450,6 +1469,29 @@ namespace BotRotationDsl
                 // Item 266: the two id-less, target-less verbs (the mapper's `DoNothing` and
                 // `DoCancelHealForSwap`), handled before the spell-id block below.
                 if (verb == "noop")         { action.Kind = ActionKind::Noop; return action; }
+
+                // Item 810: a target block engages, rests or holds (`noop`) and does nothing else; a
+                // ladder never engages or rests (the target layer owns the victim).
+                if (verb == "engage" || verb == "rest")
+                {
+                    if (_mode != ParseMode::Targeting)
+                        throw ParseError{ Trinity::StringFormat("'{}' is a target-block verb, not a ladder action", verb) };
+                    if (verb == "engage")
+                    {
+                        action.Kind = ActionKind::Engage;
+                        action.Target = ParseTarget(&action.TargetExpr);
+                        return action;
+                    }
+                    action.Kind = ActionKind::Rest;
+                    if (AtEnd() || Current().Type != Token::Kind::Num || Current().Number < 1 || Current().Number > 100)
+                        throw ParseError{ Trinity::StringFormat("'rest' needs a health percentage 1..100, got '{}'",
+                            AtEnd() ? "<end of rule>" : Current().Text) };
+                    action.RestPct = uint8(Current().Number);
+                    ++_index;
+                    return action;
+                }
+                if (_mode == ParseMode::Targeting)
+                    throw ParseError{ Trinity::StringFormat("a target block only engages, rests or holds (noop), got '{}'", verb) };
                 if (verb == "cancel_cast")  { action.Kind = ActionKind::CancelCast; return action; }
 
                 if (verb == "start_attack")
@@ -1555,13 +1597,19 @@ namespace BotRotationDsl
                     return info.Kind;
                 }
 
-                if (gateExpr && (name == "first" || name == "any" || name == "count"))
+                if (gateExpr && IsQuantifier(name))
                 {
                     *gateExpr = ParseExpr();
                     return TargetKind::None;
                 }
 
                 throw ParseError{ Trinity::StringFormat("unknown target '{}'", name) };
+            }
+
+            static bool IsQuantifier(std::string const& name)
+            {
+                return name == "any" || name == "count" || name == "first"
+                    || name == "nearest" || name == "lowest_hp" || name == "edge";
             }
 
             static bool ComparisonOp(std::string const& text, uint32& op)
@@ -1623,13 +1671,14 @@ namespace BotRotationDsl
             std::vector<Token> _tokens;
             size_t _index = 0;
             Program& _out;
+            ParseMode _mode;
         };
     }
 
-    bool Parse(std::string_view text, Program& out, std::string& error)
+    bool Parse(std::string_view text, Program& out, std::string& error, ParseMode mode)
     {
         Program program;
-        Parser parser(program);
+        Parser parser(program, mode);
 
         uint32 lineNumber = 0;
         std::string textCopy(text);
@@ -1703,6 +1752,8 @@ namespace BotRotationDsl
         };
 
         Value Evaluate(Expr const& node, Context& ctx, Element const* element);
+
+        Unit* Rank(Expr const& node, Context& ctx);
 
         int64 EvalNumber(Expr const& node, Context& ctx, Element const* element)
         {
@@ -1948,6 +1999,11 @@ namespace BotRotationDsl
                         || unit->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
                         || unit->HasUnitState(UNIT_STATE_CASTING))) ? 1 : 0);
                 case G_ElemDurationMs:   return Value::Num(aura ? int64(aura->GetMaxDuration()) : 0);
+                case G_ElemDistance:     return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Distance) : 0);
+                case G_ElemPack:         return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::Pack) : 0);
+                case G_ElemIsObjective:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::IsObjective) : 0);
+                case G_ElemAttackingMe:  return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::AttackingMe) : 0);
+                case G_ElemLevelDiff:    return Value::Num(unit ? ctx.Source.ElementFactOf(ctx.Bot, unit, ElementFact::LevelDiff) : 0);
                 default:                 return Value::Num(0);
             }
         }
@@ -1970,6 +2026,8 @@ namespace BotRotationDsl
                 case G_InCombat:            return Value::Num(bot->IsInCombat()
                     || (victim && victim->IsAlive() && bot->IsValidAttackTarget(victim)) ? 1 : 0);
                 case G_IsAlive:             return Value::Num(bot->IsAlive() ? 1 : 0);
+                case G_Caught:              return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Caught));
+                case G_Reach:               return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Reach));
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
@@ -2586,7 +2644,7 @@ namespace BotRotationDsl
                 case Expr::Kind::Gate:
                 {
                     GateId const gate = GateId(node.Gate);
-                    if (element && gate >= G_ElemHp && gate <= G_ElemDurationMs && node.Args.empty())
+                    if (element && gate >= G_ElemHp && gate <= G_ElemLevelDiff && node.Args.empty())
                         return ElementField(gate, *element, ctx);
 
                     return GateValue(gate, node, ctx, element);
@@ -2635,6 +2693,10 @@ namespace BotRotationDsl
                     int64 const divisor = EvalNumber(*node.Args[1], ctx, element);
                     return Value::Num(divisor == 0 ? 0 : EvalNumber(*node.Args[0], ctx, element) / divisor);
                 }
+                case Expr::Kind::Nearest:
+                case Expr::Kind::LowestHp:
+                case Expr::Kind::Edge:
+                    return Value::Unit_(Rank(node, ctx));
                 case Expr::Kind::Any:
                 case Expr::Kind::Count:
                 case Expr::Kind::First:
@@ -2668,6 +2730,54 @@ namespace BotRotationDsl
             }
 
             return Value::Num(0);
+        }
+
+        // Item 810: a target block's ranking over the matching elements of a set. `nearest` and `lowest_hp`
+        // are the smallest distance / health; `edge` takes the candidates within `Bot.Target.EdgeWindow`
+        // yd of the nearest one and keeps the one with the fewest neighbours (`pack`), then the nearest -
+        // so a pack is peeled from its edge instead of opened at its centre.
+        Unit* Rank(Expr const& node, Context& ctx)
+        {
+            std::vector<Element> elements;
+            ctx.Source.CollectSet(ctx.Bot, ctx.Victim, Set(node.Args[0]->Number), elements);
+
+            struct Candidate { Unit* Unit; float Distance; };
+            std::vector<Candidate> matching;
+            for (Element const& candidate : elements)
+                if (candidate.Unit && EvalTruth(*node.Args[1], ctx, &candidate))
+                    matching.push_back({ candidate.Unit, ctx.Bot->GetDistance(candidate.Unit) });
+            if (matching.empty())
+                return nullptr;
+
+            auto const nearest = std::min_element(matching.begin(), matching.end(),
+                [](Candidate const& a, Candidate const& b) { return a.Distance < b.Distance; });
+            if (node.Type == Expr::Kind::Nearest)
+                return nearest->Unit;
+
+            if (node.Type == Expr::Kind::LowestHp)
+                return std::min_element(matching.begin(), matching.end(), [](Candidate const& a, Candidate const& b)
+                {
+                    return a.Unit->GetHealth() != b.Unit->GetHealth() ? a.Unit->GetHealth() < b.Unit->GetHealth()
+                        : a.Distance < b.Distance;
+                })->Unit;
+
+            float const window = nearest->Distance + std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Target.EdgeWindow", 15.0f));
+            Unit* best = nullptr;
+            int64 bestPack = 0;
+            float bestDistance = 0.0f;
+            for (Candidate const& candidate : matching)
+            {
+                if (candidate.Distance > window)
+                    continue;
+                int64 const pack = ctx.Source.ElementFactOf(ctx.Bot, candidate.Unit, ElementFact::Pack);
+                if (!best || pack < bestPack || (pack == bestPack && candidate.Distance < bestDistance))
+                {
+                    best = candidate.Unit;
+                    bestPack = pack;
+                    bestDistance = candidate.Distance;
+                }
+            }
+            return best;
         }
     }
 
@@ -5562,6 +5672,11 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
                 out.push_back(BotRotationDsl::Element{ nullptr, entry.second->GetBase() });
             return;
         }
+        case BotRotationDsl::Set::InTheWay:
+        case BotRotationDsl::Set::Objectives:
+        case BotRotationDsl::Set::PartyFights:
+            // Item 810: the target blocks' sets - only the target layer's source collects them.
+            return;
         case BotRotationDsl::Set::PartyMembers:
         {
             // Item 266: the family's `ctx.group.members()` - the bot's party on its own map, the
@@ -6230,7 +6345,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         victim = nullptr;
     }
 
-    if (inCombat && !victim)
+    // Item 810: a questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
+    // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
+    if (inCombat && !victim && !sBotQuestMgr->TargetLayerOwns(bot))
     {
         victim = FindNearbyAttacker(bot);
         if (victim)

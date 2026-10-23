@@ -98,7 +98,12 @@ namespace BotRotationDsl
     /// `start_attack` (the family's original surface) plus item 266's `noop` (the mapper's
     /// `DoNothing`, an idle rung that consumes the tick and blocks later rules) and `cancel_cast`
     /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
-    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast };
+    // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a ladder refuses them and a
+    // target block refuses every other verb but `noop` (`ParseMode`).
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest };
+
+    /// Item 810: a ladder plays casts; a target block only engages, rests or holds (`noop`).
+    enum class ParseMode : uint8 { Ladder, Targeting };
 
     struct Expr;   // defined below; `Action` carries a gate expression for `at <pointer-gate>`
 
@@ -157,6 +162,8 @@ namespace BotRotationDsl
         Expr const* TargetExpr = nullptr;
         /// Item 516: `empower N` - the rank an empower spell is released at; 0 = max (the core's own release).
         uint8 EmpowerRank = 0;
+        /// Item 810: `rest <pct>` - the health the rest holds the bot until.
+        uint8 RestPct = 0;
     };
 
     /// One AST node. The tree is owned by the `Program` that parsed it and is
@@ -177,8 +184,14 @@ namespace BotRotationDsl
             Ternary,  // Args[0] ? Args[1] : Args[2]
             Any,      // Args[0]: the set name (a Gate node), Args[1]: the element expression
             Count,
-            First     // Args[0]: the set name, Args[1]: the element expression; the first matching
+            First,    // Args[0]: the set name, Args[1]: the element expression; the first matching
                       // element's unit (`Value::Unit_`), or a null unit when none matches
+            // Item 810, the target blocks' rankings, shaped like `First`: the matching element
+            // nearest the bot, the one with the least health, or the pack's edge (the fewest
+            // neighbours among the candidates near the nearest one, then the nearest).
+            Nearest,
+            LowestHp,
+            Edge
         };
 
         Kind Type;
@@ -203,8 +216,20 @@ namespace BotRotationDsl
         TargetAuras,         // the victim's auras
         /// `party_members` (roadmap item 266): the bot's group members, the bot itself included
         /// (the family's `ctx.group.members()` counts self, which is what the solo branches read).
-        PartyMembers
+        PartyMembers,
+        /// Item 810: the target blocks' candidate sets - only a target block's source collects
+        /// them; a ladder's collects nothing.
+        InTheWay,            // at-level hostiles in reach of the bot or on its approach line
+        Objectives,          // living, attackable creatures of the step's objective entries
+        PartyFights          // enemies fighting a party member
     };
+
+    /// Item 810: the per-element facts a target block ranks and filters on (`distance`, `pack`,
+    /// ...), answered by the target source; a ladder's source answers 0.
+    enum class ElementFact : uint8 { Distance, Pack, IsObjective, AttackingMe, LevelDiff };
+
+    /// Item 810: the bot-level facts only a target block reads (`caught`, `reach`).
+    enum class BotFact : uint8 { Caught, Reach };
 
     /// One element of an aggregate set: a unit, or an aura (an aura set's).
     struct Element
@@ -248,6 +273,10 @@ namespace BotRotationDsl
         /// (`ResolvePeelTarget`) inside \a range. The bare `untaunted` target asks through
         /// `UnitFor` with the family's own 30-yard default, so both reach the same scan.
         virtual Unit* PeelTargetFiltered(Player* bot, float range) const = 0;
+
+        virtual int64 ElementFactOf(Player* /*bot*/, Unit* /*unit*/, ElementFact /*fact*/) const { return 0; }
+
+        virtual int64 BotFactOf(Player* /*bot*/, BotFact /*fact*/) const { return 0; }
     };
 
     /// Roadmap item 232's clock half, as the one override a `ready()` gate accepts: the *global*
@@ -366,7 +395,7 @@ namespace BotRotationDsl
         void NoteDerived(DerivedSpell spell) { _derivedRefs |= (1u << uint8(spell)); }
 
     private:
-        friend bool Parse(std::string_view text, Program& out, std::string& error);
+        friend bool Parse(std::string_view text, Program& out, std::string& error, ParseMode mode);
 
         std::vector<std::unique_ptr<Expr>> _pool;
         std::vector<Rule> _rules;
@@ -377,7 +406,7 @@ namespace BotRotationDsl
     /// Parse one ladder's text. On failure \a error is "line N: <what>", the
     /// shape the loader logs (the strategy and the spec are added by the caller).
     /// Every non-comment, non-blank line must parse: a ladder is all-or-nothing.
-    bool Parse(std::string_view text, Program& out, std::string& error);
+    bool Parse(std::string_view text, Program& out, std::string& error, ParseMode mode = ParseMode::Ladder);
 
     /// The unit a generic `at <pointer-gate>` / `at first(...)` target expression names this tick
     /// (`nullptr` when none): the expression's `Value::Unit_`, resolved through the same evaluator

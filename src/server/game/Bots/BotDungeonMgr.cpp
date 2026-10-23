@@ -2699,9 +2699,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
     // within `Bot.Dungeon.PackRadius`. The pack is what the pull actually draws
     // in: `Bot.Dungeon.MaxPackSize` now *bounds* the members this pull commits to
     // (nearest first) rather than refusing the pull, and the pass-over decision is
-    // the density gate's (`PullDensity`), taken per candidate below - the quest
-    // layer measures the same density with `Bot.Questing.MaxEngageCamp` before a
-    // step opens a fight.
+    // the density gate's (`PullDensity`), taken per candidate below.
     uint32 const probes = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.PackProbes", BOT_DUNGEON_PACK_PROBES)));
 
     // Nearest first: the pull is the closest eligible pack the puller can

@@ -1,0 +1,839 @@
+/*
+ * Player bots (local/out-of-tree), roadmap item 810: see BotTargetMgr.h.
+ */
+#include "BotTargetMgr.h"
+#include "BotAI.h"
+#include "BotRotationMgr.h"
+#include "CellImpl.h"
+#include "Config.h"
+#include "Creature.h"
+#include "CreatureAI.h"
+#include "DatabaseEnv.h"
+#include "GridNotifiersImpl.h"
+#include "Group.h"
+#include "Log.h"
+#include "Map.h"
+#include "ObjectAccessor.h"
+#include "Pet.h"
+#include "Player.h"
+#include "SpellAuraDefines.h"
+#include "StringFormat.h"
+#include "Timer.h"
+#include <algorithm>
+#include <cmath>
+#include <limits>
+#include <set>
+
+namespace
+{
+    using BotRotationDsl::Element;
+    using BotRotationDsl::ElementFact;
+    using BotRotationDsl::BotFact;
+    using BotRotationDsl::Set;
+
+    constexpr float OBJECTIVE_SEARCH_RANGE = 120.0f;   // the quest controller's creature search
+    constexpr uint32 SAMPLE_INTERVAL_MS = 200;
+
+    char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding" };
+
+    // The block every situation plays when no strategy maps it (an empty or missing table): the
+    // same text `bot_rotations_dsl/_targeting/` ships, so a stack without the rows still fights.
+    char const* const BUILTIN_CLEAR =
+        "when any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
+        "when any(attackers, true) -> engage nearest(attackers, true)\n"
+        "when any(party_fights, true) -> engage nearest(party_fights, true)\n"
+        "when not in_combat and self_hp_pct < 80 -> rest 80\n"
+        "when any(in_the_way, true) -> engage edge(in_the_way, true)\n"
+        "when any(objectives, true) -> engage edge(objectives, true)\n";
+    char const* const BUILTIN_TRAVEL =
+        "when caught -> engage lowest_hp(attackers, distance <= reach + 5)\n"
+        "when caught -> engage nearest(attackers, true)\n"
+        "when any(party_fights, true) -> engage nearest(party_fights, true)\n"
+        "when not in_combat and self_hp_pct < 80 and any(objectives, distance <= 30) -> rest 80\n"
+        "when any(objectives, distance <= 30) -> engage nearest(objectives, distance <= 30)\n";
+
+    float Cfg(char const* key, float def) { return sConfigMgr->GetFloatDefault(key, def); }
+
+    bool OwnedByPlayer(Unit const* unit)
+    {
+        return unit->GetCharmerOrOwnerPlayerOrPlayerItself() != nullptr;
+    }
+
+    /// The bot, its pet or one of its party: a fight they are in is not "someone else's".
+    bool IsOurs(Player* bot, Unit const* unit)
+    {
+        if (!unit)
+            return false;
+        if (unit == bot || unit->GetCharmerOrOwnerGUID() == bot->GetGUID())
+            return true;
+        Player const* const player = unit->GetCharmerOrOwnerPlayerOrPlayerItself();
+        return player && (player == bot || (bot->GetGroup() && player->GetGroup() == bot->GetGroup()));
+    }
+
+    /// A creature a bot may take on at all: alive, a fighting creature, attackable, and not in
+    /// another player's fight (one fighting a guard or a quest ally is fair game).
+    bool Fightable(Player* bot, Creature* c)
+    {
+        if (!c || !c->IsAlive() || c->IsCritter() || c->IsTotem() || c->IsInEvadeMode())
+            return false;
+        if (CreatureTemplate const* const info = c->GetCreatureTemplate())
+            if (info->type == CREATURE_TYPE_NON_COMBAT_PET || info->type == CREATURE_TYPE_TOTEM)
+                return false;
+        if (OwnedByPlayer(c) || !bot->IsValidAttackTarget(c))
+            return false;
+        if (Unit* const victim = c->GetVictim())
+            if (victim->GetCharmerOrOwnerPlayerOrPlayerItself() && !IsOurs(bot, victim))
+                return false;
+        return true;
+    }
+
+    struct CreatureCheck
+    {
+        WorldObject const* Center;
+        float Range;
+        bool operator()(Unit* unit) const
+        {
+            return unit && unit->GetTypeId() == TYPEID_UNIT && unit->IsAlive() && Center->IsWithinDist(unit, Range);
+        }
+    };
+
+    std::vector<Unit*> CreaturesAround(WorldObject* center, float range)
+    {
+        std::vector<Unit*> units;
+        CreatureCheck check{ center, range };
+        Trinity::UnitListSearcher searcher(center->GetPhaseShift(), units, check);
+        Cell::VisitAllObjects(center, searcher, range);
+        return units;
+    }
+
+    /// The facts one decision reads: the candidate sets, built once, and the element facts.
+    class TargetFacts : public BotRotationDsl::TargetSource
+    {
+    public:
+        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught)
+            : _bot(bot), _hints(hints), _caught(caught), _base(sBotRotationMgr->DslSource())
+        {
+            for (uint32 entry : hints.Entries)
+                _objectiveEntries.insert(entry);
+            for (uint32 entry : hints.StickyEntries)
+                _objectiveEntries.insert(entry);
+
+            float const standOff = BotAI::ResolveEngageStandOff(bot);
+            _reach = standOff > 0.0f ? standOff : 5.0f;
+
+            for (uint32 entry : hints.Protected)
+                _protected.insert(entry);
+
+            BuildAttackers();
+            BuildPartyFights();
+            // A held bot (a scripted event's point, an escort) answers attackers and nothing else; a
+            // grind fights the grind area, never the step's own (too high) objectives.
+            if (!hints.HoldPosition)
+            {
+                if (!hints.Grinding)
+                    BuildObjectives();
+                BuildInTheWay();
+            }
+        }
+
+        std::vector<Unit*> const& Attackers() const { return _attackers; }
+        size_t InTheWayCount() const { return _inTheWay.size(); }
+        size_t ObjectiveCount() const { return _objectives.size(); }
+        size_t PartyFightCount() const { return _partyFights.size(); }
+        bool IsObjectiveEntry(uint32 entry) const { return _objectiveEntries.count(entry) != 0; }
+
+        Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct) const override
+        {
+            if (kind == BotRotationDsl::TargetKind::Attacker)
+                return Nearest(_attackers);
+            return _base.UnitFor(bot, victim, kind, healBandPct);
+        }
+
+        uint32 EnemiesWithin(Player* bot, WorldObject* center, float range) const override
+        {
+            return _base.EnemiesWithin(bot, center, range);
+        }
+
+        void CollectSet(Player* bot, Unit* victim, Set set, std::vector<Element>& out) const override
+        {
+            std::vector<Unit*> const* units = nullptr;
+            switch (set)
+            {
+                case Set::Attackers:
+                case Set::AliveAttackers:
+                case Set::FightableAttackers: units = &_attackers; break;
+                case Set::InTheWay:           units = &_inTheWay; break;
+                case Set::Objectives:         units = &_objectives; break;
+                case Set::PartyFights:        units = &_partyFights; break;
+                default:
+                    _base.CollectSet(bot, victim, set, out);
+                    return;
+            }
+            out.clear();
+            for (Unit* unit : *units)
+                out.push_back(Element{ unit, nullptr });
+        }
+
+        Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const override
+        {
+            return _base.LowestHpOnMapFiltered(bot, role, range, mapId);
+        }
+
+        Unit* PeelTargetFiltered(Player* bot, float range) const override
+        {
+            return _base.PeelTargetFiltered(bot, range);
+        }
+
+        int64 ElementFactOf(Player* bot, Unit* unit, ElementFact fact) const override
+        {
+            switch (fact)
+            {
+                case ElementFact::Distance:    return int64(bot->GetDistance(unit));
+                case ElementFact::Pack:        return PackOf(unit);
+                case ElementFact::IsObjective: return unit->GetTypeId() == TYPEID_UNIT && IsObjectiveEntry(unit->GetEntry()) ? 1 : 0;
+                case ElementFact::AttackingMe:
+                    return (unit->GetVictim() == bot
+                        || std::find(_attackers.begin(), _attackers.end(), unit) != _attackers.end()) ? 1 : 0;
+                case ElementFact::LevelDiff:   return int64(unit->GetLevelForTarget(bot)) - int64(bot->GetLevel());
+            }
+            return 0;
+        }
+
+        int64 BotFactOf(Player* /*bot*/, BotFact fact) const override
+        {
+            switch (fact)
+            {
+                case BotFact::Caught: return _caught ? 1 : 0;
+                case BotFact::Reach:  return int64(_reach);
+            }
+            return 0;
+        }
+
+    private:
+        Unit* Nearest(std::vector<Unit*> const& units) const
+        {
+            Unit* best = nullptr;
+            float bestDistance = 0.0f;
+            for (Unit* unit : units)
+            {
+                float const distance = _bot->GetDistance(unit);
+                if (!best || distance < bestDistance)
+                {
+                    best = unit;
+                    bestDistance = distance;
+                }
+            }
+            return best;
+        }
+
+        void AddUnique(std::vector<Unit*>& out, Unit* unit) const
+        {
+            if (std::find(out.begin(), out.end(), unit) == out.end())
+                out.push_back(unit);
+        }
+
+        // The live enemies on the bot and on its pet - the fight it is already in.
+        void BuildAttackers()
+        {
+            auto const take = [this](Unit* owner)
+            {
+                for (Unit* attacker : owner->getAttackers())
+                {
+                    Creature* const c = attacker ? attacker->ToCreature() : nullptr;
+                    if (c && c->IsAlive() && !OwnedByPlayer(c) && _bot->IsValidAttackTarget(c))
+                        AddUnique(_attackers, c);
+                }
+            };
+            take(_bot);
+            if (Pet* const pet = _bot->GetPet())
+                take(pet);
+        }
+
+        // Enemies fighting a party member in reach (`Bot.Assist.Leash`): the party's fight.
+        void BuildPartyFights()
+        {
+            Group* const group = _bot->GetGroup();
+            if (!group)
+                return;
+            float const leash = Cfg("Bot.Assist.Leash", 40.0f);
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (!member || member == _bot || member->GetMap() != _bot->GetMap() || !member->IsAlive()
+                    || !_bot->IsWithinDist(member, leash))
+                    continue;
+                for (Unit* attacker : member->getAttackers())
+                {
+                    Creature* const c = attacker ? attacker->ToCreature() : nullptr;
+                    if (c && c->IsAlive() && !OwnedByPlayer(c) && _bot->IsValidAttackTarget(c)
+                        && std::find(_attackers.begin(), _attackers.end(), c) == _attackers.end())
+                        AddUnique(_partyFights, c);
+                }
+            }
+        }
+
+        // The step's objective creatures in reach of the search, and its sticky kills in theirs.
+        void BuildObjectives()
+        {
+            float const stickyRadius = Cfg("Bot.Questing.StickyKillRadius", 30.0f);
+            auto const take = [this](uint32 entry, float range)
+            {
+                std::list<Creature*> creatures;
+                _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
+                for (Creature* c : creatures)
+                    if (Fightable(_bot, c))
+                        AddUnique(_objectives, c);
+            };
+            for (uint32 entry : _hints.Entries)
+                take(entry, OBJECTIVE_SEARCH_RANGE);
+            if (stickyRadius > 0.0f)
+                for (uint32 entry : _hints.StickyEntries)
+                    take(entry, stickyRadius);
+        }
+
+        // At-level hostiles in reach: around the bot (its aggro reach, and the corridor ahead of it),
+        // or - for a level grind - anywhere in the grind area at most the bot's level.
+        void BuildInTheWay()
+        {
+            uint32 const botLevel = _bot->GetLevel();
+            bool const grind = _hints.Grinding;
+            int32 const above = grind ? 0 : sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+            float const margin = Cfg("Bot.Target.AggroMargin", 10.0f);
+            float const cap = Cfg("Bot.Target.AggroCap", 30.0f);
+            float const corridorLength = Cfg("Bot.Target.CorridorLength", 35.0f);
+            float const corridorHalfWidth = Cfg("Bot.Target.CorridorHalfWidth", 10.0f);
+            bool const grouped = _bot->GetGroup() != nullptr;
+
+            float headX = 0.0f;
+            float headY = 0.0f;
+            bool corridor = !grind && _hints.HasHeading;
+            if (corridor)
+            {
+                headX = _hints.HeadingX - _bot->GetPositionX();
+                headY = _hints.HeadingY - _bot->GetPositionY();
+                float const length = std::sqrt(headX * headX + headY * headY);
+                corridor = length > 1.0f;
+                if (corridor)
+                {
+                    headX /= length;
+                    headY /= length;
+                }
+            }
+
+            std::vector<Unit*> units;
+            if (grind)
+            {
+                // The grind area's own centre, not the bot: the grind walks back to it.
+                std::vector<Unit*> around = CreaturesAround(_bot, std::min(2.0f * _hints.GrindRadius,
+                    std::max(cap, _hints.GrindRadius + _bot->GetExactDist2d(_hints.GrindX, _hints.GrindY))));
+                for (Unit* unit : around)
+                    if (unit->GetExactDist2d(_hints.GrindX, _hints.GrindY) <= _hints.GrindRadius)
+                        units.push_back(unit);
+            }
+            else
+                units = CreaturesAround(_bot, std::max(cap, corridorLength + corridorHalfWidth));
+
+            for (Unit* unit : units)
+            {
+                Creature* const c = unit->ToCreature();
+                if (!Fightable(_bot, c) || c->isWorldBoss())
+                    continue;
+                if (_protected.count(c->GetEntry()))
+                    continue;   // the step uses, casts on or clicks this one: killing it loses the credit
+                bool const objective = IsObjectiveEntry(c->GetEntry());
+                if (!objective && !c->IsHostileTo(_bot))
+                    continue;   // a neutral creature is only fair game when the step needs it
+                if (!_bot->isHonorOrXPTarget(c))
+                    continue;   // grey or no experience: not worth the fight
+                if (int32(c->GetLevelForTarget(_bot)) > int32(botLevel) + above)
+                    continue;
+                if (c->IsElite() && !grouped)
+                    continue;
+
+                if (!grind)
+                {
+                    float const distance = _bot->GetDistance(c);
+                    bool const inReach = distance <= std::min(c->GetAggroRange(_bot) + margin, cap);
+                    bool onLine = false;
+                    if (corridor)
+                    {
+                        float const dx = c->GetPositionX() - _bot->GetPositionX();
+                        float const dy = c->GetPositionY() - _bot->GetPositionY();
+                        float const along = dx * headX + dy * headY;
+                        float const across = std::fabs(dx * headY - dy * headX);
+                        onLine = along >= 0.0f && along <= corridorLength && across <= corridorHalfWidth;
+                    }
+                    if (!inReach && !onLine)
+                        continue;
+                }
+
+                AddUnique(_inTheWay, c);
+            }
+        }
+
+        // How many other fighting creatures stand within `Bot.Target.PackRadius` of the unit.
+        int64 PackOf(Unit* unit) const
+        {
+            auto const itr = _pack.find(unit);
+            if (itr != _pack.end())
+                return itr->second;
+
+            float const radius = Cfg("Bot.Target.PackRadius", 10.0f);
+            int64 count = 0;
+            for (Unit* other : CreaturesAround(unit, radius))
+            {
+                Creature* const c = other->ToCreature();
+                if (other == unit || !c || c->IsCritter() || c->IsTotem() || OwnedByPlayer(c))
+                    continue;
+                if (c->IsHostileTo(_bot) || IsObjectiveEntry(c->GetEntry()))
+                    ++count;
+            }
+            _pack.emplace(unit, count);
+            return count;
+        }
+
+        Player* _bot;
+        BotTargetHints const& _hints;
+        bool _caught;
+        BotRotationDsl::TargetSource const& _base;
+        float _reach = 5.0f;
+        std::set<uint32> _objectiveEntries;
+        std::set<uint32> _protected;
+        std::vector<Unit*> _attackers;
+        std::vector<Unit*> _partyFights;
+        std::vector<Unit*> _objectives;
+        std::vector<Unit*> _inTheWay;
+        mutable std::map<Unit*, int64> _pack;
+    };
+}
+
+bool BotTargetMgr::IsFightable(Player* bot, Creature* creature)
+{
+    return Fightable(bot, creature);
+}
+
+char const* BotSituationName(BotSituation situation)
+{
+    return uint8(situation) < uint8(BotSituation::Count) ? SITUATION_NAMES[uint8(situation)] : "?";
+}
+
+BotTargetMgr* BotTargetMgr::instance()
+{
+    static BotTargetMgr inst;
+    return &inst;
+}
+
+void BotTargetMgr::Load()
+{
+    // The built-in blocks first: they are what a strategy without a mapping plays.
+    char const* const builtinText[] = { BUILTIN_TRAVEL, BUILTIN_CLEAR, BUILTIN_CLEAR };
+    char const* const builtinName[] = { "builtin_avoid_unless_caught", "builtin_lowest_health_in_reach",
+        "builtin_lowest_health_in_reach" };
+    for (uint8 i = 0; i < uint8(BotSituation::Count); ++i)
+    {
+        auto program = std::make_shared<BotRotationDsl::Program>();
+        std::string error;
+        if (!BotRotationDsl::Parse(builtinText[i], *program, error, BotRotationDsl::ParseMode::Targeting))
+            TC_LOG_ERROR("bots", "Bot target layer: the built-in {} block does not parse: {}", SITUATION_NAMES[i], error);
+        _builtin[i] = Block{ builtinName[i], std::move(program) };
+    }
+
+    std::map<std::tuple<std::string, uint32, uint8>, Block> blocks;
+    uint32 refused = 0;
+    if (QueryResult result = CharacterDatabase.Query("SELECT strategy, spec_id, situation, block, rules FROM bot_target_strategies"))
+    {
+        do
+        {
+            Field* const f = result->Fetch();
+            std::string const strategy = f[0].GetString();
+            uint32 const spec = f[1].GetUInt32();
+            std::string const situationName = f[2].GetString();
+            std::string const blockName = f[3].GetString();
+            std::string const rules = f[4].GetString();
+
+            uint8 situation = uint8(BotSituation::Count);
+            for (uint8 i = 0; i < uint8(BotSituation::Count); ++i)
+                if (situationName == SITUATION_NAMES[i])
+                    situation = i;
+            if (situation == uint8(BotSituation::Count))
+            {
+                TC_LOG_ERROR("bots", "Bot target layer: strategy '{}' spec {} maps unknown situation '{}' - row refused",
+                    strategy, spec, situationName);
+                ++refused;
+                continue;
+            }
+
+            auto program = std::make_shared<BotRotationDsl::Program>();
+            std::string error;
+            if (!BotRotationDsl::Parse(rules, *program, error, BotRotationDsl::ParseMode::Targeting))
+            {
+                TC_LOG_ERROR("bots", "Bot target layer: block '{}' (strategy '{}' spec {} situation {}) refused: {}",
+                    blockName, strategy, spec, situationName, error);
+                ++refused;
+                continue;
+            }
+            blocks[{ strategy, spec, situation }] = Block{ blockName, std::move(program) };
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", ">> Loaded {} bot target block mapping(s) ({} refused)", blocks.size(), refused);
+
+    std::lock_guard<std::mutex> lock(_blocksMutex);
+    _blocks = std::move(blocks);
+}
+
+BotTargetMgr::Block BotTargetMgr::ResolveBlock(Player* bot, BotSituation situation) const
+{
+    std::string const strategy = sBotRotationMgr->GetStrategyName(bot);
+    std::string const fallback = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
+    uint32 const spec = uint32(bot->GetPrimarySpecialization());
+
+    std::lock_guard<std::mutex> lock(_blocksMutex);
+    for (std::string const* name : { &strategy, &fallback })
+        for (uint32 key : { spec, 0u })
+        {
+            auto const itr = _blocks.find({ *name, key, uint8(situation) });
+            if (itr != _blocks.end())
+                return itr->second;
+        }
+    return _builtin[uint8(situation)];
+}
+
+std::string BotTargetMgr::BlockNameFor(Player* bot, BotSituation situation) const
+{
+    return ResolveBlock(bot, situation).Name;
+}
+
+void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
+{
+    BotSituation wanted = BotSituation::Travelling;
+    float score = 0.0f;
+    if (hints.Grinding)
+        wanted = BotSituation::Grinding;
+    else if (hints.ObjectiveLeg)
+    {
+        // The objective-area score: the hunt point's proximity weighs most, an objective in view less.
+        float const pointWeight = Cfg("Bot.Target.Area.PointWeight", 0.7f);
+        float const viewWeight = Cfg("Bot.Target.Area.ViewWeight", 0.3f);
+        float const pointRange = std::max(1.0f, Cfg("Bot.Target.Area.PointRange", 120.0f));
+        float const viewRange = Cfg("Bot.Target.Area.ViewRange", 60.0f);
+
+        if (hints.HasPoint)
+            score += pointWeight * std::max(0.0f, 1.0f - bot->GetDistance(hints.X, hints.Y, hints.Z) / pointRange);
+
+        bool inView = false;
+        for (std::vector<uint32> const* entries : { &hints.Entries, &hints.StickyEntries })
+            for (uint32 entry : *entries)
+                if (!inView && bot->FindNearestCreature(entry, viewRange, true))
+                    inView = true;
+        if (inView)
+            score += viewWeight;
+
+        float const enter = Cfg("Bot.Target.Area.Enter", 0.6f);
+        float const exit = Cfg("Bot.Target.Area.Exit", 0.35f);
+        bool const inArea = state.Situation == BotSituation::ObjectiveArea && state.SituationStep == hints.Step;
+        wanted = (inArea ? score >= exit : score >= enter) ? BotSituation::ObjectiveArea : BotSituation::Travelling;
+    }
+    state.Score = score;
+
+    if (wanted == state.Situation)
+    {
+        state.SituationStep = hints.Step;
+        return;
+    }
+
+    // The minimum dwell keeps the edge from flapping; a new step is classified at once.
+    uint32 const dwell = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Area.DwellMs", 10000)));
+    if (state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
+        return;
+
+    TC_LOG_INFO("bots", "Bot '{}' target situation {} -> {} (step {}, score {:.2f}, block '{}')",
+        bot->GetName(), BotSituationName(state.Situation), BotSituationName(wanted), hints.Step, score,
+        ResolveBlock(bot, wanted).Name);
+    state.Situation = wanted;
+    state.SituationSinceMs = now;
+    state.SituationStep = hints.Step;
+}
+
+bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const
+{
+    uint32 const caughtMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.CaughtMs", 6000)));
+    bool caught = false;
+    std::map<ObjectGuid, uint32> melee;
+    for (Unit* attacker : bot->getAttackers())
+    {
+        if (!attacker || !attacker->IsAlive())
+            continue;
+        // A fight the bot opened itself (the layer's own pick, or its victim) is its own to finish.
+        if (attacker->GetGUID() == state.Target || attacker == bot->GetVictim())
+            caught = true;
+        // Still on the bot after `Bot.Target.CaughtMs` - in melee or shooting from range - it was
+        // not outrun.
+        auto const itr = state.AttackerSinceMs.find(attacker->GetGUID());
+        uint32 const since = itr != state.AttackerSinceMs.end() ? itr->second : now;
+        melee[attacker->GetGUID()] = since;
+        if (now - since >= caughtMs)
+            caught = true;
+        // In melee and the bot is slower than it: it cannot be outrun.
+        if (attacker->IsWithinMeleeRange(bot) && bot->GetSpeed(MOVE_RUN) + 0.01f < attacker->GetSpeed(MOVE_RUN))
+            caught = true;
+    }
+    state.AttackerSinceMs = std::move(melee);
+
+    if (!bot->getAttackers().empty()
+        && (bot->HasAuraWithMechanic(uint64(1) << MECHANIC_DAZE) || bot->HasUnitState(UNIT_STATE_ROOT)
+            || bot->HasRootAura()))
+        caught = true;
+    return caught;
+}
+
+BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTargetHints const& hints)
+{
+    uint32 const now = getMSTime();
+    state.LastRunMs = now;
+    Sample(bot, state);
+
+    // Idle - nothing on the bot, nothing picked, nothing to rest for: the world scan is repeated at
+    // most every `Bot.Target.IdleDecisionMs` (the scans are grid visits at the quest tick's 4 Hz).
+    uint32 const idleMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.IdleDecisionMs", 750)));
+    if (state.Target.IsEmpty() && bot->getAttackers().empty() && !bot->IsInCombat()
+        && state.LastFullDecisionMs && now - state.LastFullDecisionMs < idleMs
+        && state.LastDecisionKey.find(Trinity::StringFormat("|{}|", uint8(BotTargetDecision::Kind::Yield))) != std::string::npos)
+        return BotTargetDecision();
+    state.LastFullDecisionMs = now;
+
+    UpdateSituation(bot, state, hints, now);
+    bool const caught = IsCaught(bot, state, now);
+
+    Block const block = ResolveBlock(bot, state.Situation);
+    state.Block = block.Name;
+
+    BotTargetDecision decision;
+    if (!block.Program)
+        return decision;
+
+    TargetFacts facts(bot, hints, caught);
+    state.Candidates[0] = uint32(facts.InTheWayCount());
+    state.Candidates[1] = uint32(facts.ObjectiveCount());
+    state.Candidates[2] = uint32(facts.PartyFightCount());
+
+    Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
+    bool const currentLive = current && Fightable(bot, current);
+
+    BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
+    for (BotRotationDsl::Rule const& rule : block.Program->Rules())
+    {
+        if (!BotRotationDsl::Program::Match(rule, ctx))
+            continue;
+
+        switch (rule.Action.Kind)
+        {
+            case BotRotationDsl::ActionKind::Noop:
+                decision.Verb = BotTargetDecision::Kind::Hold;
+                decision.RuleLine = rule.Line;
+                break;
+            case BotRotationDsl::ActionKind::Rest:
+                if (bot->IsInCombat() || bot->GetHealthPct() >= float(rule.Action.RestPct))
+                    continue;
+                decision.Verb = BotTargetDecision::Kind::Rest;
+                decision.RestPct = rule.Action.RestPct;
+                decision.RuleLine = rule.Line;
+                break;
+            case BotRotationDsl::ActionKind::Engage:
+            {
+                Unit* const unit = rule.Action.TargetExpr
+                    ? BotRotationDsl::ResolveUnitGate(*rule.Action.TargetExpr, ctx)
+                    : ctx.UnitFor(rule.Action.Target);
+                Creature* pick = unit ? unit->ToCreature() : nullptr;
+                if (!pick || !pick->IsAlive() || !bot->IsValidAttackTarget(pick))
+                    continue;   // the action does not resolve: the next rule is asked
+
+                // One fight at a time: the creature already picked is kept unless an earlier rule
+                // wants another (an add on the bot outranks a pull in progress), or another one is
+                // much nearer than it was when it was picked (`Bot.Target.SwitchYd`).
+                float const switchYd = Cfg("Bot.Target.SwitchYd", 10.0f);
+                if (currentLive && current != pick && rule.Line >= state.TargetRule
+                    && (bot->GetVictim() == current || bot->GetDistance(pick) + switchYd > bot->GetDistance(current)))
+                    pick = current;
+                decision.Verb = BotTargetDecision::Kind::Engage;
+                decision.Target = pick;
+                decision.RuleLine = pick == current && current ? std::min(rule.Line, state.TargetRule) : rule.Line;
+                decision.IsObjective = facts.IsObjectiveEntry(pick->GetEntry());
+                break;
+            }
+            default:
+                continue;
+        }
+        break;
+    }
+
+    // Nothing matched, but the pick of a moment ago is still live and about where it was: keep it
+    // (a rule's edge - `distance <= 30` - must not drop a pull the bot is walking into).
+    uint32 const keepMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.KeepPickMs", 15000)));
+    if (decision.Verb == BotTargetDecision::Kind::Yield && currentLive && state.TargetPickMs
+        && now - state.TargetPickMs < keepMs
+        && bot->GetDistance(current) <= state.TargetPickDistance + Cfg("Bot.Target.SwitchYd", 10.0f))
+    {
+        decision.Verb = BotTargetDecision::Kind::Engage;
+        decision.Target = current;
+        decision.RuleLine = state.TargetRule;
+        decision.IsObjective = state.TargetIsObjective;
+    }
+
+    // The decision line: logged when the verb or the pick changes, which is what a reader follows.
+    std::string const line = Trinity::StringFormat("{} {} ({}{}) by '{}' line {}",
+        BotSituationName(state.Situation),
+        decision.Verb == BotTargetDecision::Kind::Engage ? "engage"
+            : decision.Verb == BotTargetDecision::Kind::Rest ? "rest"
+            : decision.Verb == BotTargetDecision::Kind::Hold ? "hold" : "yield",
+        decision.Target ? decision.Target->GetName() : std::string(decision.Verb == BotTargetDecision::Kind::Rest
+            ? Trinity::StringFormat("to {}%", uint32(decision.RestPct)) : "-"),
+        decision.Target ? Trinity::StringFormat(", entry {}, {:.0f} yd, {:.0f}% hp{}", decision.Target->GetEntry(),
+            bot->GetDistance(decision.Target), decision.Target->GetHealthPct(), decision.IsObjective ? ", objective" : "")
+            : std::string(),
+        block.Name, decision.RuleLine);
+    // Logged when the situation, the verb, the pick or the rule changes - not its distance or health.
+    std::string const key = Trinity::StringFormat("{}|{}|{}|{}|{}", uint8(state.Situation), uint8(decision.Verb),
+        decision.Target ? decision.Target->GetGUID().ToString() : std::string(), decision.RuleLine, block.Name);
+    state.LastDecision = line;
+    if (key != state.LastDecisionKey)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' target {}; candidates: {} attacker(s), {} party fight(s), {} in the way, {} objective(s); hp {:.0f}%",
+            bot->GetName(), line, facts.Attackers().size(), facts.PartyFightCount(), facts.InTheWayCount(),
+            facts.ObjectiveCount(), bot->GetHealthPct());
+        state.LastDecisionKey = key;
+    }
+
+    if (decision.Verb == BotTargetDecision::Kind::Engage)
+    {
+        if (state.Target != decision.Target->GetGUID())
+        {
+            state.TargetPickDistance = bot->GetDistance(decision.Target);
+            state.TargetPickMs = now;
+        }
+        state.Target = decision.Target->GetGUID();
+        state.TargetRule = decision.RuleLine;
+        state.TargetIsObjective = decision.IsObjective;
+    }
+    else
+    {
+        state.Target.Clear();
+        state.TargetRule = 0;
+        state.TargetPickMs = 0;
+        state.TargetIsObjective = false;
+    }
+    return decision;
+}
+
+void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
+{
+    uint32 const now = getMSTime();
+    if (state.LastSampleMs && now - state.LastSampleMs < SAMPLE_INTERVAL_MS)
+        return;
+    state.LastSampleMs = now;
+
+    std::map<ObjectGuid, uint64> seen;
+    for (Unit* attacker : bot->getAttackers())
+        if (attacker && attacker->IsAlive())
+            seen[attacker->GetGUID()] = attacker->GetHealth();
+
+    if (seen.empty())
+    {
+        // Out of the fight: the next one starts its own samples.
+        state.Samples.clear();
+        state.EnemyHp.clear();
+        state.Dealt = 0.0;
+        state.Taken = 0.0;
+        state.LastBotHp = bot->GetHealth();
+        return;
+    }
+
+    // Damage dealt: what every known enemy lost since the last sample - all of it, for one that died.
+    for (auto const& [guid, lastHp] : state.EnemyHp)
+    {
+        auto const itr = seen.find(guid);
+        if (itr != seen.end())
+        {
+            if (itr->second < lastHp)
+                state.Dealt += double(lastHp - itr->second);
+        }
+        else if (Unit* const unit = ObjectAccessor::GetUnit(*bot, guid); !unit || !unit->IsAlive())
+            state.Dealt += double(lastHp);
+    }
+    state.EnemyHp = std::move(seen);
+
+    // Damage taken, net of healing - the rate the bot's health actually falls at.
+    uint64 const hp = bot->GetHealth();
+    if (state.LastBotHp)
+        state.Taken += double(int64(state.LastBotHp) - int64(hp));
+    state.LastBotHp = hp;
+
+    state.Samples.push_back({ now, state.Dealt, state.Taken });
+    uint32 const window = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Retreat.WindowMs", 5000)));
+    while (!state.Samples.empty() && now - state.Samples.front().Ms > window)
+        state.Samples.pop_front();
+}
+
+bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float& timeToDie, float& timeToKill) const
+{
+    timeToDie = std::numeric_limits<float>::infinity();
+    timeToKill = std::numeric_limits<float>::infinity();
+    if (state.Samples.size() < 2)
+        return false;
+
+    BotTargetState::Sample const& first = state.Samples.front();
+    BotTargetState::Sample const& last = state.Samples.back();
+    uint32 const minSpan = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MinSampleMs", 3000)));
+    uint32 const span = last.Ms - first.Ms;
+    if (span < minSpan || span == 0)
+        return false;
+
+    double const seconds = double(span) / 1000.0;
+    double const dealtRate = (last.Dealt - first.Dealt) / seconds;
+    double const takenRate = (last.Taken - first.Taken) / seconds;
+
+    uint64 enemyHp = 0;
+    for (auto const& [guid, hp] : state.EnemyHp)
+        enemyHp += hp;
+
+    if (takenRate > 0.0)
+        timeToDie = float(double(bot->GetHealth()) / takenRate);
+    if (dealtRate > 0.0)
+        timeToKill = float(double(enemyHp) / dealtRate);
+
+    // No damage dealt yet is no projection - a melee bot closing on a caster, an opener in flight -
+    // so the kill rate must have been measured (the health floor answers a bot that cannot hurt its
+    // attacker at all). A fight the bot outlasts for longer than the horizon is not lost yet either:
+    // five seconds of rates are too noisy to abandon a long fight on.
+    float const margin = Cfg("Bot.Retreat.Margin", 1.25f);
+    float const horizon = float(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.HorizonMs", 20000))) / 1000.0f;
+    return std::isfinite(timeToDie) && std::isfinite(timeToKill) && timeToDie <= horizon
+        && timeToDie * margin < timeToKill;
+}
+
+std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, BotTargetHints const& hints) const
+{
+    float ttd = 0.0f;
+    float ttk = 0.0f;
+    bool const loss = ProjectsLoss(bot, state, ttd, ttk);
+    Creature* const target = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
+    return Trinity::StringFormat(
+        "situation {} (score {:.2f}, step {}, since {:.0f} s), block '{}', last ran {} ms ago\n"
+        "last decision: {}\n"
+        "target: {}\n"
+        "hints: {} objective entr(y/ies), {} sticky, quest {}, item {}, point {}, grinding {}\n"
+        "candidates (last decision): {} in the way, {} objective(s), {} party fight(s); {} attacker(s) now\n"
+        "projection: time to die {:.1f} s, time to kill {:.1f} s, {} sample(s){}",
+        BotSituationName(state.Situation), state.Score, state.SituationStep,
+        state.SituationSinceMs ? float(getMSTime() - state.SituationSinceMs) / 1000.0f : 0.0f, state.Block,
+        state.LastRunMs ? getMSTime() - state.LastRunMs : 0,
+        state.LastDecision.empty() ? "-" : state.LastDecision,
+        target ? Trinity::StringFormat("'{}' (entry {}, {:.0f} yd, {:.0f}% hp, rule line {})", target->GetName(),
+            target->GetEntry(), bot->GetDistance(target), target->GetHealthPct(), state.TargetRule) : std::string("-"),
+        hints.Entries.size(), hints.StickyEntries.size(), hints.QuestId, hints.ItemId,
+        hints.HasPoint ? Trinity::StringFormat("({:.0f}, {:.0f}) {:.0f} yd", hints.X, hints.Y, bot->GetDistance(hints.X, hints.Y, hints.Z))
+            : std::string("-"),
+        hints.Grinding ? "yes" : "no",
+        state.Candidates[0], state.Candidates[1], state.Candidates[2], bot->getAttackers().size(),
+        ttd, ttk, state.Samples.size(), loss ? " - LOSING" : "");
+}
