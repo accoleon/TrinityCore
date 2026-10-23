@@ -8441,7 +8441,11 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
     if (taxiLanded && state.PlanActionMs)
         sBotTravelMgr->RecordTravelHop(BotTravelKind::Taxi, hop.TaxiSrcNode, hop.TaxiDstNode, 0, 0, (now - state.PlanActionMs) / IN_MILLISECONDS);
-    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded
+    // A same-map teleport lands where its spell puts the bot, which can be tens of yards off the compiled dst: the bot
+    // stands still while the action settles, so a jump of more than 30 yd from where it acted is the landing.
+    bool const jumped = state.PlanActionDone && hop.Kind != 11 && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
+        && state.RoutedActionPos.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(state.RoutedActionPos) > 30.0f;
+    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded || jumped
         || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
             && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
     {
@@ -8486,6 +8490,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
 
     state.PlanActionDone = true;
     state.PlanActionMs = now;
+    state.RoutedActionPos.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
     state.HasMoveTarget = false;
     RefreshStepBudget(state, now);
     TC_LOG_INFO("bots", "Bot '{}' trip {} hop {}/{} {} edge {} '{}' executed: {}", bot->GetName(), trip, state.RoutedHopIndex + 1, k,

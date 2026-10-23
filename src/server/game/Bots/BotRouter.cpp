@@ -733,8 +733,14 @@ bool BotRouter::EdgeUsableFor(Player* bot, EdgeRow const& e) const
 {
     switch (e.Kind)
     {
-        case 11:    // a flight: the bot knows both nodes
-            return BotTravelMgr::KnowsTaxiNode(bot, e.TaxiSrc) && BotTravelMgr::KnowsTaxiNode(bot, e.TaxiDst);
+        case 11:    // a flight: the bot knows both nodes and can pay the fare (the core refuses a flight it cannot)
+        {
+            if (!BotTravelMgr::KnowsTaxiNode(bot, e.TaxiSrc) || !BotTravelMgr::KnowsTaxiNode(bot, e.TaxiDst))
+                return false;
+            uint32 path = 0, cost = 0;
+            sObjectMgr->GetTaxiPath(uint32(e.TaxiSrc), uint32(e.TaxiDst), path, cost);
+            return path && bot->GetMoney() >= cost;
+        }
         case 9:     // an item: held, and its spell off cooldown
         {
             if (!e.RefId || !bot->HasItemCount(e.RefId))
