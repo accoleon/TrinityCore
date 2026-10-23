@@ -1,0 +1,3 @@
+log Bots.log "Everard.*hop 2/3 1 edge 118 .* done" >= 1
+log Bots.log "Everard.*hop 3/4 1 edge 111 .* done" >= 1
+log Bots.log "did not move the bot" == 0
