@@ -3834,18 +3834,32 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         {
             if (!hop.WalkPortal)
                 break;
-            if (HorizontalDistance(bot, hop.Src) > 2.0f)
-                return walk(hop.Src);
+            // The pad is the AreaTrigger.db2 entry nearest the compiled source (a pad's radius can be under 2 yd, and the
+            // source coordinate is a few yards off its centre): enterAreaTrigger walks to its centre.
             AreaTriggerEntry const* pick = nullptr;
+            float best = 0.0f;
             for (AreaTriggerEntry const* at : sAreaTriggerStore)
-                if (uint32(at->ContinentID) == bot->GetMapId() && bot->IsInAreaTrigger(at))
+            {
+                if (uint32(at->ContinentID) != bot->GetMapId())
+                    continue;
+                float const d = Dist2D(at->Pos.X, at->Pos.Y, hop.Src.GetPositionX(), hop.Src.GetPositionY());
+                if (d > 10.0f || (hop.Src.GetPositionZ() != 0.0f && std::fabs(at->Pos.Z - hop.Src.GetPositionZ()) > 15.0f))
+                    continue;
+                bool const tp = sObjectMgr->GetAreaTrigger(at->ID) != nullptr;
+                bool const pickTp = pick && sObjectMgr->GetAreaTrigger(pick->ID) != nullptr;
+                bool const better = !pick || (tp != pickTp ? tp : d < best);     // a teleport row first, then the nearest
+                if (better)
                 {
                     pick = at;
-                    if (sObjectMgr->GetAreaTrigger(at->ID))
-                        break;                              // prefer the one with a teleport row
+                    best = d;
                 }
+            }
             if (!pick)
-                return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry contains the walk-on source");
+            {
+                if (HorizontalDistance(bot, hop.Src) > 2.0f)
+                    return walk(hop.Src);
+                return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry within 10 yd of the walk-on source");
+            }
             return enterAreaTrigger(pick);
         }
         case 4:     // gossip option of a creature
