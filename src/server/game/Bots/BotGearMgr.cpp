@@ -1219,6 +1219,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     uint32 scored = 0;
     uint32 carried = 0;
     uint32 scaledUp = 0;
+    uint32 levelScaling = 0;
 
     for (auto const& storeEntry : sObjectMgr->GetItemTemplateStore())
     {
@@ -1294,7 +1295,22 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         candidate->SetFixedLevel(bot);
         uint32 const itemLevel = candidate->GetItemLevel(bot);
         float const score = ScoreItem(candidate, bot, specId);
+
+        // Only a fixed-level piece is conjured. One whose stored level follows the
+        // player's (the same two branches as `Item::GetItemLevel`: a player-level
+        // curve, or a scaling config read at the player's level) grows with the bot
+        // like an heirloom, so loot never replaces it - a Dragonflight quest reward
+        // stored at ilvl = level up to 80.
+        BonusData const* bonus = candidate->GetBonus();
+        bool const followsLevel = bonus->ItemLevelOffsetCurveId ? bonus->ScalingConfigUsesPlayerLevel
+                                                                : bonus->PlayerLevelToItemLevelCurveId != 0;
         delete candidate;
+
+        if (followsLevel)
+        {
+            ++levelScaling;
+            continue;
+        }
 
         // The band is chosen by the template's level; a piece the core stores at a
         // higher one (a scaling curve, a bonus list) would out-gear it.
@@ -1371,8 +1387,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     if (picks.empty())
     {
         TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}): nothing to provision ({} candidate(s) in the level band, "
-            "{} scored, {} already carried, {} scaled above their item level).", bot->GetName(), reason,
-            BotRotationMgr::GetSpecName(specId), scanned, scored, carried, scaledUp);
+            "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level).",
+            bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), scanned, scored, carried, scaledUp,
+            levelScaling);
         return 0;
     }
 
@@ -1419,10 +1436,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     }
 
     TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}, shield tank {}) set: {} slot(s) provisioned ({} in the level band, "
-        "{} scored, {} already carried, {} scaled above their item level), {} item(s) conjured, {} equipped, "
+        "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level), {} item(s) conjured, {} equipped, "
         "{} dropped as surplus.",
         bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), needsShield ? "yes" : "no",
-        uint32(picks.size()), scanned, scored, carried, scaledUp, stored, equipped, dropped);
+        uint32(picks.size()), scanned, scored, carried, scaledUp, levelScaling, stored, equipped, dropped);
 
     return equipped;
 }
