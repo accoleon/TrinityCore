@@ -1,0 +1,32 @@
+== bot A (Furybot, guid 7)
+step  zyg  action  att  run   opened_by      att_end       reason     trip  trip_end  hop   kind     hop_end      how
+----  ---  ------  ---  ---  ------------  -----------  ------------  ----  --------  ---  ------  -----------  -------
+ 360  174  turnin    2    1  boot_resume   failed       step_timeout     1  arrived     1  walk    done         arrived
+ 360  174  turnin    6    1  relog_resume  interrupted  stage
+ 221  108  talk      7    1  gm_stage      interrupted  stage            2  cleared     1  walk    trip_closed  cleared
+  57   33  talk      8    1  gm_stage      done                          3  arrived     1  walk    done         arrived
+  57   33  talk      8    1  gm_stage      done                          3  arrived     2  portal  done         at_dst
+  57   33  talk      8    1  gm_stage      done                          3  arrived     3  walk    done         arrived
+  57   33  talk      8    1  gm_stage      done                          3  arrived     4  portal  done         at_dst
+  57   33  talk      8    1  gm_stage      done                          3  arrived     5  walk    done         arrived
+  57   33  talk      8    1  gm_stage      done                          3  arrived     6  portal  done         at_dst
+  57   33  talk      8    1  gm_stage      done                          3  arrived     7  walk    done         arrived
+  57   33  talk      8    1  gm_stage      done                          3  arrived     8  portal  done         at_dst
+  57   33  talk      8    1  gm_stage      done                          3  arrived     9  walk    done         arrived
+  59   33  accept   22    1  fresh         OPEN
+  57   33  talk     23    2  boot_resume   done
+  59   33  accept   25    2  fresh         OPEN
+
+== bot B (Hadrian, guid 11)
+step  zyg  action  att  run   opened_by     att_end    reason  trip  trip_end  hop  kind    hop_end      how
+----  ---  ------  ---  ---  -----------  -----------  ------  ----  --------  ---  ----  -----------  -------
+  19    9  kill     20    1  boot_resume  interrupted  logout     5  logout      1  walk  done         arrived
+  19    9  kill     20    1  boot_resume  interrupted  logout     5  logout      2  walk  done         arrived
+  19    9  kill     20    1  boot_resume  interrupted  logout     5  logout      3  walk  trip_closed  logout
+
+== bot C (Nolen, guid 12)
+step  zyg  action  att  run   opened_by   att_end  reason  trip  trip_end  hop  kind  hop_end  how
+----  ---  ------  ---  ---  -----------  -------  ------  ----  --------  ---  ----  -------  ---
+ 184   85  kill     21    1  boot_resume  OPEN                6  OPEN        1  walk  OPEN
+ 184   85  kill     24    2  boot_resume  OPEN                7  OPEN        1  walk  OPEN
+
