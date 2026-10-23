@@ -7140,6 +7140,8 @@ void BotQuestMgr::ClearTravelPlan(State& state)
     state.RoutedEdgeResolved = false;
     state.RoutedWalkBest = 0.0f;
     state.RoutedWalkBestMs = 0;
+    state.RoutedWalkTickMs = 0;
+    state.RoutedWalkHeld = false;
 }
 
 // The plan reached its end. A plan for the current step is what the step asked
@@ -7949,6 +7951,9 @@ namespace
     /// A walk hop that does not get this much closer within ROUTED_WALK_STALL_MS (out of combat) is stuck.
     constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
     constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
+    /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
+    /// the step's objective): the watchdog restarts from where the bot is now (item 814).
+    constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
 }
 
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
@@ -8070,6 +8075,8 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         ++state.RoutedHopIndex;
         state.RoutedEdgeResolved = false;
         state.RoutedWalkBest = 0.0f;
+        state.RoutedWalkTickMs = 0;
+        state.RoutedWalkHeld = false;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
         state.HasMoveTarget = false;
@@ -8099,6 +8106,8 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         state.RoutedHopIndex = 0;
         state.RoutedEdgeResolved = false;
         state.RoutedWalkBest = 0.0f;
+        state.RoutedWalkTickMs = 0;
+        state.RoutedWalkHeld = false;
         state.PlanActionDone = false;
         state.PlanActionMs = 0;
         state.HasMoveTarget = false;
@@ -8170,16 +8179,31 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             BotEvent("Travel", "executor", "hop_open").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
                 .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
                 .Real("dst_x", x).Real("dst_y", y).Real("z_given", h.Dst.Z).Real("z_used", z).Str("z_source", zSource)
-                .Real("d2", std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y))
+                .Real("d2", std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y)).Real("bot_z", bot->GetPositionZ())
                 .Emit();
         }
         float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
+        // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
+        // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
+        // from where the bot is then - never from a best distance the bot had before something else moved it.
         bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
-        if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD || held)
+        uint32 const gap = state.RoutedWalkTickMs ? now - state.RoutedWalkTickMs : 0;
+        bool const rebase = !held && (state.RoutedWalkHeld || gap > ROUTED_WALK_GAP_MS);
+        if (rebase)
+            BotEvent("Travel", "executor", "watchdog").Bot(bot).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .Str("change", "rebase").Str("why", state.RoutedWalkHeld ? "hold_ended" : "gap").UInt("gap_ms", gap)
+                .Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
+        state.RoutedWalkTickMs = now;
+        state.RoutedWalkHeld = held;
+        if (!state.RoutedWalkBest || held || rebase)
         {
-            if (!state.RoutedWalkBest || d2 < state.RoutedWalkBest)
-                state.RoutedWalkBest = d2;
+            state.RoutedWalkBest = d2;
+            state.RoutedWalkBestMs = now;
+        }
+        else if (d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD)
+        {
+            state.RoutedWalkBest = d2;
             state.RoutedWalkBestMs = now;
         }
         else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS && d2 > ROUTED_WALK_ARRIVE_YD)

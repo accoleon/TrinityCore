@@ -674,6 +674,8 @@ private:
         WorldLocation RoutedActionPos;          // where the bot stood when the edge hop's action ran
         float RoutedWalkBest = 0.0f;            // a walk hop's best 2D distance to its Dst so far (0 = not measured)
         uint32 RoutedWalkBestMs = 0;            // when it last improved by ROUTED_WALK_PROGRESS_YD
+        uint32 RoutedWalkTickMs = 0;            // the walk executor's last tick (a gap = another layer had the bot)
+        bool RoutedWalkHeld = false;            // combat or a cast held the watchdog on the last tick
         BotTravelMgr::PlanHop RoutedEdgeHop;
         // Item 825: what the event log last wrote for this bot - the guide step a Guide.step.open was written for,
         // the routed trip a trip_open was written for (closed by CloseTripEvent), its hop and the walk watchdog state.
