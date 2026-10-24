@@ -104,7 +104,8 @@ enum class BotGuideCondKind : uint8
 
 /// One typed atom of a step's |only / |complete / |future expression
 /// (`bot_condition` rows, owner 'guide', item 745). Item 508 evaluates the `only` and `future` roles
-/// (BotGuideCondition.h); `complete` stays loaded only (item 586).
+/// (BotGuideCondition.h); `complete` is a bound row's done rule (item 484) and, on an unbound step, ORed
+/// with the action's done rule in SkipSatisfiedSteps (item 586).
 struct BotGuideStepCondition
 {
     enum class Role : uint8 { Only, Complete, Future };

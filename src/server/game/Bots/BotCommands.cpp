@@ -744,7 +744,7 @@ public:
         for (RoleInfo const& ri : { RoleInfo{ BotGuideStepCondition::Role::Only, "only", true },
             RoleInfo{ BotGuideStepCondition::Role::Future, "future", true },
             RoleInfo{ BotGuideStepCondition::Role::Complete,
-                step->Bound ? "complete (bound row: the controller's done rule)" : "complete (unbound row: not evaluated by the controller)", false } })
+                step->Bound ? "complete (bound row: the controller's done rule)" : "complete (unbound row: OR with the action's done rule)", false } })
         {
             std::string trace, failing;
             bool any = false;
