@@ -270,6 +270,14 @@ private:
         // objective that made progress, a resurrection, a turn-in retry (see
         // BotQuestMgr::RefreshStepBudget).
         uint32 BudgetStartedMs = 0;
+        /// Item 848: the time the current phase segment has run at `now`. A start stamped later in the
+        /// same tick (`Advance` stamps getMSTime(), after the tick captured `now`) has spent nothing.
+        uint32 PhaseElapsedMs(uint32 now) const
+        {
+            if (!BudgetStartedMs || int32(now - BudgetStartedMs) < 0)
+                return 0;
+            return now - BudgetStartedMs;
+        }
         // What the current step has spent so far, per phase. Both are *cumulative
         // over the step* - the phases' own segments plus everything accumulated
         // before - so a step that oscillates between walking and failing

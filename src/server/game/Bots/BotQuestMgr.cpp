@@ -3954,7 +3954,7 @@ void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
     TC_LOG_INFO("bots", "Bot '{}' hold: guide route '{}' held for the party assist at step {}/{} (budget clock {} ms started, travel charged {} ms, interact charged {} ms; no move, no skip, no cursor write)",
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
         state.Route ? uint32(state.Route->Steps.size()) : 0,
-        state.BudgetStartedMs ? now - state.BudgetStartedMs : 0, state.TravelChargedMs, state.InteractChargedMs);
+        state.PhaseElapsedMs(now), state.TravelChargedMs, state.InteractChargedMs);
 }
 
 void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
@@ -3985,7 +3985,7 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
     TC_LOG_INFO("bots", "Bot '{}' release: guide route '{}' resumes at step {}/{} after {} ms held (budget clock {} ms started, travel charged {} ms, interact charged {} ms; the held interval is not charged)",
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
         state.Route ? uint32(state.Route->Steps.size()) : 0, held,
-        state.BudgetStartedMs ? now - state.BudgetStartedMs : 0, state.TravelChargedMs, state.InteractChargedMs);
+        state.PhaseElapsedMs(now), state.TravelChargedMs, state.InteractChargedMs);
 }
 
 bool BotQuestMgr::IsResting(Player const* bot) const
@@ -4614,7 +4614,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // target no longer spends it walking (that is the travel clock's job, checked
     // at the end of the tick where the action's own answer is known).
     uint32 const interactCharged = state.InteractChargedMs
-        + (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs ? now - state.BudgetStartedMs : 0);
+        + (state.Phase == State::BudgetPhase::Interact && state.PhaseElapsedMs(now));
 
     if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
@@ -4906,7 +4906,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         LogTravelHandover(bot, state);
 
     uint32 const travelCharged = state.TravelChargedMs
-        + (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs ? getMSTime() - state.BudgetStartedMs : 0);
+        + (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs ? state.PhaseElapsedMs(getMSTime()) : 0);
 
     if (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs
         && state.Step == stepIndex && state.Route && state.Step < state.Route->Steps.size()
@@ -6599,8 +6599,7 @@ void BotQuestMgr::BeginTravelPhase(State& state, uint32 now)
     if (state.Phase == State::BudgetPhase::Travel)
         return;
 
-    if (state.BudgetStartedMs)
-        state.InteractChargedMs += now - state.BudgetStartedMs;
+    state.InteractChargedMs += state.PhaseElapsedMs(now);
 
     state.Phase = State::BudgetPhase::Travel;
     state.BudgetStartedMs = now;
@@ -6613,8 +6612,7 @@ void BotQuestMgr::BeginInteractPhase(State& state, uint32 now)
     if (state.Phase == State::BudgetPhase::Interact)
         return;
 
-    if (state.BudgetStartedMs)
-        state.TravelChargedMs += now - state.BudgetStartedMs;
+    state.TravelChargedMs += state.PhaseElapsedMs(now);
 
     state.Phase = State::BudgetPhase::Interact;
     state.BudgetStartedMs = now;
