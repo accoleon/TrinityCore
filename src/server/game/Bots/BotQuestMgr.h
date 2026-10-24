@@ -146,8 +146,8 @@ public:
     bool RouteInTransit(Player* bot) const;
 
     /// Item 441(a): the cross-map trip of the questing route travel, offered to another goal
-    /// (the Archaeology goal) without a guide route. Drives the same travel plan
-    /// (`UpdateRouteTravel`'s portal / transit / taxi plans, `UpdateTravelPlan` each call) towards
+    /// (the Archaeology goal) without a guide route. Drives the same routed trip
+    /// (`UpdateTravelPlan` each call) towards
     /// \a dest; call it every tick until it stops returning Travelling.
     enum class CrossMapTravel : uint8 { Arrived, Travelling, Failed };
     CrossMapTravel TravelToMap(Player* bot, WorldLocation const& dest);
@@ -599,72 +599,31 @@ private:
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
 
-        // Travel-mode estimates (patch 0043, Bot.Travel.Estimates): the step and
-        // the last computation time of its estimate, plus the availability key
-        // it was logged under. A step is recomputed at most once per
-        // TRAVEL_ESTIMATE_INTERVAL_MS (an estimate costs a path query) and logs
-        // when the destination or a mode's availability changed.
-        uint32 TravelEstimateStep = UINT32_MAX;
-        uint32 TravelEstimateMs = 0;
-        std::string TravelEstimateKey;
-        // The step the executor already started a travel action for (patch 0051).
-        // A successful hearthstone cast sets its own cooldown, but a failed one
-        // (in combat, an interrupted cast) must not be retried every action tick.
+        // The step the router was last asked about and when: a step is checked at most
+        // once per TRAVEL_CHECK_INTERVAL_MS (a check costs a plan).
+        uint32 TravelCheckStep = UINT32_MAX;
+        uint32 TravelCheckMs = 0;
+        // The step a routed trip was already started for (patch 0051): one trip per step.
         uint32 TravelStartedStep = UINT32_MAX;
 
-        // Travel plan (roadmap item 5's taxi slice). A plan is the *movement* the
-        // controller promised the bot for the current step: walking to a flight
-        // master and flying. While it is active the plan owns the movement and the
-        // step's own action must not run (a flight cannot be interrupted, and the
-        // bot is walking to the master it chose, not to the step's guide point).
-        // `TravelMode` is a `BotTravelMode` (0 = None = no plan).
+        // Travel plan: the *movement* the controller promised the bot for the current
+        // step - a routed trip. While it is active the plan owns the movement and the
+        // step's own action must not run (a flight cannot be interrupted).
+        // `TravelPlan` is a `BotTravelMode` (0 = None = no plan).
         uint8 TravelPlan = 0;
         uint32 TravelPlanStartedMs = 0;
-        uint32 TaxiSourceNode = 0;
-        uint32 TaxiDestNode = 0;
-        bool TaxiBoarded = false;
-        // The portal plan: the gameobject entry the bot walks to and the map its
-        // spawn is on (the same entry exists on several maps), plus whether the
-        // interaction already happened - after it the plan waits for the teleport
-        // the framework acknowledges instead of pressing `Use` again.
-        uint32 PortalEntry = 0;
-        uint32 PortalMap = 0;
-
-        /// When the taxi flight / transit ride the plan started actually began, so the hop's real
-        /// seconds can be measured on landing (roadmap item 5's last slice). 0 = not boarded.
-        uint32 TaxiBoardedMs = 0;
-        uint32 TransitBoardedMs = 0;
-
-        /// Teleport plan (`BotTravelMode::Teleport`): the spell the plan casts, and the map it was
-        /// cast from - a cast that finished without moving the bot must not look like a landing.
-        uint32 TeleportSpellId = 0;
-        uint32 TeleportFromMap = 0;
         bool PlanActionDone = false;
-        // The transit plan: the transport (`transports` spawn id = the
-        // gameobject guid), the dock it boards at and the dock it steps off at,
-        // whether it is aboard, and whether the transport has left the boarding
-        // pier yet (a route whose two docks sit at the same spot must not end the
-        // ride before it started).
-        uint64 TransitGuid = 0;
-        uint32 TransitBoardStop = 0;
-        uint32 TransitLandStop = 0;
-        bool TransitBoarded = false;
-        bool TransitLeftDock = false;
         // True while the plan was started to reach the *route's* map (a cross-map
         // guide) rather than the current step's destination: such a plan ends the
         // trip, not the step, so it does not advance the cursor.
         bool TravelPlanForRoute = false;
-        // Item 521: the planner hop being executed (BotTravelMode::Planned).
-        uint32 PlanEdgeId = 0;
-        bool PlanReverse = false;
+        // The edge hop being executed: the map it started on and when its action ran.
         uint32 PlanFromMap = 0;
         uint32 PlanActionMs = 0;
         // Last tick the hop's action was still pending (casting, teleporting, in flight); the hop wait's grace runs from it.
         uint32 PlanPendingMs = 0;
-        // Log throttle for a plan that is waiting (at a pier, for a teleport).
-        uint32 TravelPlanLogMs = 0;
-        // Item 751: the routed trip (BotTravelMode::Routed, Bot.Travel.Router = 1): BotRouter's plan, run hop by
-        // hop. An edge hop reuses PlanFromMap / PlanActionDone / PlanActionMs above.
+        // Item 751: the routed trip (BotTravelMode::Routed): BotRouter's plan, run hop by hop. An edge hop uses
+        // PlanFromMap / PlanActionDone / PlanActionMs above.
         std::vector<BotRouterHop> RoutedHops;
         uint32 RoutedHopIndex = 0;
         uint32 RoutedTrip = 0;                  // this bot's trip counter (never cleared)
@@ -682,6 +641,7 @@ private:
         uint32 RoutedWalkBestMs = 0;            // when it last improved by ROUTED_WALK_PROGRESS_YD
         uint32 RoutedWalkTickMs = 0;            // the walk executor's last tick (a gap = another layer had the bot)
         bool RoutedWalkHeld = false;            // combat or a cast held the watchdog on the last tick
+        uint32 RoutedMountMs = 0;               // the walk executor's last mount attempt (TryStartMount)
         BotTravelMgr::PlanHop RoutedEdgeHop;
         // Item 825: what the event log last wrote for this bot - the guide step a Guide.step.open was written for,
         // the routed trip a trip_open was written for (closed by CloseTripEvent), its hop and the walk watchdog state.
@@ -703,32 +663,18 @@ private:
         char const* EvAdvanceAs = nullptr;
 
         // Cross-map route travel: the route is known but its content is on another
-        // map, so the bot travels there (portal or boat) before executing any of
+        // map, so the bot travels there (a routed trip) before executing any of
         // its steps. Cleared as soon as the bot stands on the route's map.
         bool RouteTravelActive = false;
-        // Item 441(a): a TravelToMap trip is under way (no guide route involved), and the map the
-        // current leg started on (a leg that ends without the map changing counts as a failure).
+        // Item 441(a): a TravelToMap trip is under way (no guide route involved).
         bool CrossMapActive = false;
-        bool CrossMapAboardLogged = false;  // item 443: "still aboard" said once per trip
-        uint32 CrossMapLegMap = 0;
-        uint32 CrossMapFailures = 0;
         // Log throttle for a cross-map route that cannot be reached at all.
         uint32 RouteTravelLogMs = 0;
-        /// The route trip is a hearthstone cast (item 497); arms the one INFO line.
-        bool RouteHearthing = false;
         // Trips to a cross-map route that ended without landing the bot: after
         // MAX_ROUTE_TRAVEL_ATTEMPTS the guide is abandoned for one on the bot's map.
         uint32 RouteTravelFailures = 0;
         // Guides whose trip was refused this session (item 503): excluded from every later selection.
         std::vector<std::string> RefusedRoutes;
-        // The step a mount has already been attempted for (the same once-per-step
-        // throttle as the hearthstone: a mount refused indoors must not be retried
-        // every action tick).
-        uint32 MountTriedStep = UINT32_MAX;
-        // Log throttle for "no usable travel mode" on a hop that must not be
-        // walked: recorded in the ledger once per step.
-        uint32 NoTravelModeStep = UINT32_MAX;
-
         // Quest-defect ledger (bot_problematic_quests): the step the ledger
         // writes are throttled to, and the reasons already handed to it for that
         // step. The controller retries a step every ACTION_INTERVAL_MS, so a
@@ -924,19 +870,15 @@ private:
     /// is spawned nowhere on that map.
     bool FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float& y, float& z);
 
-    /// Price the candidate travel modes (walk / mount / hearth) for the travel
-    /// target of the step the controller just entered, and log them
-    /// (Bot.Travel.Estimates; see BotTravelMgr). Called once per step entry next
-    /// to DiagEnterStep - the place the step's guide point is reported from, so
-    /// `goto`, `talk`, `kill`, `objective`, `collect` and `turnin` targets are
-    /// all priced. Pure diagnostics: nothing is executed, and a step is
-    /// recomputed at most once per TRAVEL_ESTIMATE_INTERVAL_MS. A step logs one
-    /// line, re-logged when a mode's availability changes; the shrinking prices
-    /// of a walking bot are not part of the throttle key.
-    void LogTravelEstimate(Player* bot, State& state, BotGuideStep const& step);
+    /// Start the routed trip the step the controller just entered needs: BotRouter plans
+    /// from the bot to the step's travel target (`goto`, `talk`, `kill`, `objective`,
+    /// `collect` and `turnin` targets alike) and the bot runs it (UpdateRoutedPlan); a
+    /// plan of one short walk is the step's own walk. Asked at most once per
+    /// TRAVEL_CHECK_INTERVAL_MS, one trip per step.
+    void StartStepTravel(Player* bot, State& state, BotGuideStep const& step);
     /// Item 751: the router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
-    /// Item 751: with Bot.Travel.Router = 1, does the router reach \a route's first located step at or after
+    /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
     bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;
     /// Item 751: start a routed trip on plan \a r (\a site cross|same|map); logs `trip <t> start`.
@@ -954,21 +896,13 @@ private:
     /// to the same place through the next step, so one rule covers both shapes.
     bool ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const;
 
-    /// Advance the current travel plan. A plan is the *movement* the controller
-    /// promised the bot for the current step: walking to a flight master and
-    /// flying, walking to a portal and stepping through it, or walking to a pier,
-    /// boarding and riding across. Returns true when it acted and the caller must
-    /// not run the step's own action this tick.
+    /// Advance the current travel plan - the routed trip the controller promised
+    /// the bot. Returns true when it acted and the caller must not run the step's
+    /// own action this tick.
     bool UpdateTravelPlan(Player* bot, State& state);
 
-    /// The per-mode plan phases (`UpdateTravelPlan` dispatches on
-    /// `State::TravelPlan`, and each owns its own movement and hold).
-    bool UpdateTaxiPlan(Player* bot, State& state);
-    bool UpdatePortalPlan(Player* bot, State& state);
-    bool UpdateTeleportPlan(Player* bot, State& state);
-    bool UpdatePlannedPlan(Player* bot, State& state);
+    /// Run the routed trip hop by hop: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
     bool UpdateRoutedPlan(Player* bot, State& state);
-    bool UpdateTransitPlan(Player* bot, State& state);
 
     /// The plan reached its end: clear it and - unless it was a trip to the
     /// route's map rather than to the current step's destination - advance the

@@ -1119,10 +1119,9 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 : (mapItr == _guideMaps.end() ? BotGuideRoute::MAP_UNKNOWN : mapItr->second);
 
             // The last resort below: band-appropriate, but only where the bot can
-            // get to - a guide on a map no travel mode (portal, boat, hearthstone)
-            // reaches would be executed against the bot's own map (item 497).
-            // Item 751: with Bot.Travel.Router = 1 the router answers (the guide's first located step on that map,
-            // memoised per map for this selection pass); the hearth term is dropped.
+            // get to - a guide on a map the router does not reach would be executed
+            // against the bot's own map (item 497). Item 751: the router answers for the
+            // guide's first located step on that map, memoised per map for this selection pass.
             auto routerReaches = [&]() -> bool
             {
                 if (auto const memo = routerReach.find(candidateMap); memo != routerReach.end())
@@ -1135,8 +1134,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             };
             if (pass == 0 && !refusedMaps.count(candidateMap)
                 && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
-                    || (sBotRouter->Enabled() ? routerReaches()
-                        : (sBotTravelMgr->CanTravelTo(bot, candidateMap) || sBotTravelMgr->CanHearthTo(bot, candidateMap)))))
+                    || routerReaches()))
                 fallbacks.push_back(&candidate);
             bool const wanted = (pass == 0) ? candidateMap == mapId
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;

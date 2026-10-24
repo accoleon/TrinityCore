@@ -174,10 +174,9 @@ struct BotGuideStep
     /// anywhere, so a stale row is skipped with a reason instead of stalling.
     uint32 GameObjectId = 0;                            // gameobject a `click` step uses (0 = none)
     /// Zygor's `|noway`: the step must not be walked - the guide expects a flight
-    /// path, a portal or a boat to cover it. The controller refuses the walk mode
-    /// for such a step (`BotTravelMgr::EstimateTravelTime`'s `walkAllowed`) and
-    /// asks for an actionable one; the hop's destination is the coordinate of the
-    /// following step, because the hop's own coordinate is what it starts from
+    /// path, a portal or a boat to cover it. The hop's destination is the
+    /// coordinate of the following step (`ResolveTravelTarget`), because the
+    /// hop's own coordinate is what it starts from
     /// (`Fly to Goldshire |goto Stormwind 70.9,72.5 > 30`).
     bool NoWalk = false;
     /// Zygor's `|invehicle` (roadmap item 84): the guide expects a vehicle or a

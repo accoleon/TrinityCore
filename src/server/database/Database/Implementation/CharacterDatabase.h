@@ -727,7 +727,6 @@ enum CharacterDatabaseStatements : uint32
 
     // Bots (local): measured travel hop times (roadmap item 5). One row per hop the bots have
     // actually travelled, its seconds averaged over the trips that produced them.
-    CHAR_REP_BOT_TRAVEL_HOP,
 
     // Bots (local): the Chromie Time timeline of a parked bot (the live value of an
     // online one comes from the update field, so only the write needs a statement).

@@ -174,8 +174,8 @@ bool BotArchaeologyMgr::TrySolve(Player* bot)
 }
 
 // Item 441(a): the bot's current map has no active site with finds left. Pick the cheapest own site
-// on another map that the travel estimator can reach (one candidate per map: the first with finds
-// left), priced by BotTravelMgr::EstimateTravelTime (portal / transit / taxi / teleport seconds).
+// on another map that the router reaches (one candidate per map: the first with finds left), priced
+// by the router's trip seconds.
 bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
 {
     std::set<uint32> maps;
@@ -195,32 +195,15 @@ bool BotArchaeologyMgr::ChooseCrossMapSite(Player* bot, State& state)
             if (!info || progress >= info->FindCount || IsSiteBlacklisted(state, siteId, getMSTime()) || !SitePoint(bot, siteId, x, y))
                 continue;
 
-            float seconds = std::numeric_limits<float>::max();
-            if (sBotRouter->Enabled())
+            // Item 751: the router prices the trip (its total seconds); no route = unreachable.
+            BotRouterResult const r = sBotRouter->Reach(bot, mapId, x, y, 0.0f);
+            if (!r.Found)
             {
-                // Item 751: the router prices the trip (its total seconds); no route = unreachable.
-                BotRouterResult const r = sBotRouter->Reach(bot, mapId, x, y, 0.0f);
-                if (!r.Found)
-                {
-                    TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} on map {} is unreachable (the router finds no route)",
-                        bot->GetName(), siteId, mapId);
-                    break;
-                }
-                seconds = float(r.TotalS);
+                TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} on map {} is unreachable (the router finds no route)",
+                    bot->GetName(), siteId, mapId);
+                break;
             }
-            else
-            {
-                BotTravelEstimate const est = sBotTravelMgr->EstimateTravelTime(bot, WorldLocation(mapId, x, y, 0.0f), /*walkAllowed*/ false);
-                if (sBotTravelMgr->PickTravelMode(est) == BotTravelMode::None)
-                {
-                    TC_LOG_INFO("bots", "Bot '{}' archaeology: site {} on map {} is unreachable ({})",
-                        bot->GetName(), siteId, mapId, est.Describe());
-                    break;
-                }
-                for (BotTravelModeEstimate const* m : { &est.Taxi, &est.Portal, &est.Teleport, &est.Transit })
-                    if (m->IsReady())
-                        seconds = std::min(seconds, m->Seconds);
-            }
+            float const seconds = float(r.TotalS);
             if (seconds < bestSeconds)
             {
                 bestSeconds = seconds;
