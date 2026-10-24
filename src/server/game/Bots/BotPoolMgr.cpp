@@ -16,6 +16,9 @@
  */
 
 #include "BotPoolMgr.h"
+#include "BotEventLog.h"
+#include <chrono>
+#include <limits>
 #include "BotQuestMgr.h"
 #include "BotMgr.h"
 #include "BattlenetAccountMgr.h"
@@ -336,6 +339,9 @@ void BotPoolMgr::EnsureMinimumRoster()
     if (!_min)
         return;
 
+    auto const started = std::chrono::steady_clock::now();
+    uint32 created = 0;
+
     if (sConfigMgr->GetBoolDefault("Bot.AutoLogin.CoverCombinations", false))
     {
         bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
@@ -369,27 +375,107 @@ void BotPoolMgr::EnsureMinimumRoster()
                 continue;
             }
 
-            TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) for race {} class {} (Bot.AutoLogin.CoverCombinations)",
-                name, result.Guid.ToString(), result.GameAccountName, pair.first, pair.second);
+            ++created;
+            TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) for race {} class {} gender {} (Bot.AutoLogin.CoverCombinations)",
+                name, result.Guid.ToString(), result.GameAccountName, pair.first, pair.second, gender);
+            BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name)
+                .UInt("race", pair.first).UInt("class", pair.second).UInt("gender", gender).Str("source", "cover").Emit();
         }
 
         BotPoolCoverage const coverage = GetCoverage();
         TC_LOG_INFO("bots", "Bot pool covers {}/{} Alliance race/class combination(s)", coverage.Covered, coverage.Total);
     }
 
-    uint8 const race = uint8(sConfigMgr->GetIntDefault("Bot.Test.Race", RACE_HUMAN));
-    uint8 const charClass = uint8(sConfigMgr->GetIntDefault("Bot.Test.Class", CLASS_WARRIOR));
-    uint8 const gender = uint8(sConfigMgr->GetIntDefault("Bot.Test.Gender", GENDER_MALE));
+    // Overflow (item 600): spread over every Alliance (race, gender). Each new bot takes the class
+    // the roster holds fewest of, restricted to classes with a (race, gender) that still has free
+    // names; within the class the races rotate and the gender alternates.
     bool const useNPE = sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false);
+    std::map<uint8, std::vector<uint8>> classRaces;
+    for (std::pair<uint8, uint8> const& pair : AlliancePairs())
+        classRaces[pair.second].push_back(pair.first);
 
-    for (uint32 count = CountEnabled(); count < _min; ++count)
+    std::map<uint8, uint32> census = ClassCensus();   // read once; incremented locally
+    for (auto const& entry : classRaces)
+        census.emplace(entry.first, 0u);
+
+    std::set<std::pair<uint8, uint8>> exhausted;       // (race, gender)
+    std::map<std::pair<uint8, uint8>, uint32> emptyStreak;
+    std::map<uint8, uint32> raceCursor, genderCursor;
+
+    auto classHasFree = [&](uint8 charClass)
     {
-        std::string const name = sBotMgr->GenerateBotName(race, gender);
+        for (uint8 race : classRaces[charClass])
+            for (uint8 gender = 0; gender < 2; ++gender)
+                if (!exhausted.count({ race, gender }))
+                    return true;
+        return false;
+    };
+
+    bool stopped = false;
+    for (uint32 count = CountEnabled(); count < _min;)
+    {
+        // The class the roster holds fewest of that can still be created.
+        uint8 charClass = 0;
+        uint32 fewest = std::numeric_limits<uint32>::max();
+        for (auto const& [cls, held] : census)
+            if (classRaces.count(cls) && held < fewest && classHasFree(cls))
+            {
+                fewest = held;
+                charClass = cls;
+            }
+
+        if (!charClass)
+        {
+            TC_LOG_ERROR("bots", "Bot pool cannot reach Bot.AutoLogin.Min = {}: no free random name for any Alliance race/gender",
+                _min);
+            stopped = true;
+            break;
+        }
+
+        // Next valid (race, gender) of the class in rotation.
+        std::vector<uint8> const& races = classRaces[charClass];
+        uint8 race = 0, gender = 0;
+        bool found = false;
+        for (uint32 tries = 0; tries < races.size() * 2 && !found; ++tries)
+        {
+            uint32 const r = raceCursor[charClass];
+            uint8 const wantGender = uint8(genderCursor[charClass] % 2);
+            for (uint8 g : { wantGender, uint8(1 - wantGender) })
+            {
+                if (!exhausted.count({ races[r % races.size()], g }))
+                {
+                    race = races[r % races.size()];
+                    gender = g;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found)
+                ++raceCursor[charClass];
+        }
+        if (!found)
+            break;   // classHasFree said otherwise; cannot happen
+        ++raceCursor[charClass];
+        ++genderCursor[charClass];
+
+        std::string name;
+        for (int attempt = 0; attempt < 2 && name.empty(); ++attempt)
+        {
+            name = sBotMgr->GenerateBotName(race, gender);
+            if (name.empty())
+            {
+                ChrRacesEntry const* raceEntry = sChrRacesStore.LookupEntry(race);
+                if (raceEntry && raceEntry->NeutralRaceID > 0)
+                    name = sBotMgr->GenerateBotName(uint8(raceEntry->NeutralRaceID), gender);
+            }
+        }
         if (name.empty())
         {
-            TC_LOG_ERROR("bots", "Bot pool cannot reach Bot.AutoLogin.Min = {}: no free random name for race {} gender {}",
-                _min, race, gender);
-            return;
+            // Two consecutive empty draws: GenerateBotName is random, one empty can be false.
+            exhausted.insert({ race, gender });
+            TC_LOG_INFO("bots", "Bot pool: race {} gender {} has no free NameGen name left", race, gender);
+            BotEvent("Pool", "roster", "exhausted").By("framework").UInt("race", race).UInt("gender", gender).Emit();
+            continue;
         }
 
         std::string error;
@@ -397,12 +483,24 @@ void BotPoolMgr::EnsureMinimumRoster()
         if (!result.Ok())
         {
             TC_LOG_ERROR("bots", "Bot pool could not create bot '{}' (Bot.AutoLogin.Min = {}): {}", name, _min, error);
-            return;
+            break;
         }
 
-        TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) to reach Bot.AutoLogin.Min = {}",
-            name, result.Guid.ToString(), result.GameAccountName, _min);
+        ++census[charClass];
+        ++count;
+        ++created;
+        TC_LOG_INFO("bots", "Bot pool created bot '{}' (guid {}, account {}) race {} class {} gender {} to reach Bot.AutoLogin.Min = {}",
+            name, result.Guid.ToString(), result.GameAccountName, race, charClass, gender, _min);
+        BotEvent("Pool", "roster", "created").Guid(result.Guid).By("framework").Str("name", name)
+            .UInt("race", race).UInt("class", charClass).UInt("gender", gender).Str("source", "min").Emit();
     }
+
+    uint64 const ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - started).count();
+    uint32 const enabled = CountEnabled();
+    TC_LOG_INFO("bots", "Bot pool roster filled in {} ms: created {} bot(s), {} enabled, Bot.AutoLogin.Min = {}, stopped {}",
+        ms, created, enabled, _min, stopped ? "yes" : "no");
+    BotEvent("Pool", "roster", "filled").By("framework").UInt("ms", ms).UInt("created", created)
+        .UInt("enabled", enabled).UInt("min", _min).Bool("stopped", stopped).Emit();
 }
 
 void BotPoolMgr::StartPool()
