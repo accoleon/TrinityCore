@@ -4614,7 +4614,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // target no longer spends it walking (that is the travel clock's job, checked
     // at the end of the tick where the action's own answer is known).
     uint32 const interactCharged = state.InteractChargedMs
-        + (state.Phase == State::BudgetPhase::Interact && state.PhaseElapsedMs(now));
+        + (state.Phase == State::BudgetPhase::Interact ? state.PhaseElapsedMs(now) : 0);
 
     if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
