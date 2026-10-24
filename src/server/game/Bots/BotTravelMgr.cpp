@@ -893,12 +893,13 @@ BotTravelMgr::HopFailReason BotTravelMgr::ClassifyCastResult(Player* bot, uint32
     }
 }
 
-BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason)
+BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, float& walkArriveYd, std::string& summary, HopFailReason& reason)
 {
     summary.clear();
     reason = HopFailReason::None;
     auto fail = [&](HopFailReason r, std::string text) { reason = r; summary = std::move(text); return HopOutcome::Failed; };
-    auto walk = [&](WorldLocation const& to) { walkTo = to; return HopOutcome::Walk; };
+    // The walk carries the radius its caller tested (`HorizontalDistance(...) > R`): the executor walks until the bot is within R.
+    auto walk = [&](WorldLocation const& to, float arriveYd) { walkTo = to; walkArriveYd = arriveYd; return HopOutcome::Walk; };
     auto here = [&](Position const& p) { return WorldLocation(bot->GetMapId(), p.GetPositionX(), p.GetPositionY(), p.GetPositionZ(), 0.0f); };
 
     if (!bot || !bot->IsInWorld())
@@ -988,7 +989,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         if (!target)
         {
             if (HorizontalDistance(bot, hop.Src) > HOP_NEAR_SOURCE_YD)
-                out = walk(hop.Src);
+                out = walk(hop.Src, HOP_NEAR_SOURCE_YD);
             else if (anyDead)
                 out = fail(HopFailReason::BotState, "creature " + std::to_string(hop.RefId) + " near the hop source is dead (respawn pending)");
             else if (SpawnData const* row = FindSpawnRowNear(sObjectMgr->GetAllCreatureData(), hop.RefId, hop.Src, PORTAL_SEARCH_RANGE_YD))
@@ -1000,7 +1001,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         }
         if (HorizontalDistance(bot, target->GetPosition()) > PORTAL_USE_RANGE_YD)
         {
-            out = walk(here(target->GetPosition()));
+            out = walk(here(target->GetPosition()), PORTAL_USE_RANGE_YD);
             return nullptr;
         }
         return target;
@@ -1017,7 +1018,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         {
             WorldLocation const centre(bot->GetMapId(), at->Pos.X, at->Pos.Y, at->Pos.Z, 0.0f);
             if (HorizontalDistance(bot, centre) > 1.5f)
-                return walk(centre);
+                return walk(centre, 1.5f);
             return fail(HopFailReason::BotState, "the bot stands at areatrigger " + std::to_string(at->ID) + "'s centre but not inside it");
         }
         if (!prepareAction("areatrigger"))
@@ -1082,7 +1083,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 return portalVerdict();
             }
             if (HorizontalDistance(bot, target) > PORTAL_USE_RANGE_YD)
-                return walk(target);
+                return walk(target, PORTAL_USE_RANGE_YD);
             if (!prepareAction("portal"))
                 return HopOutcome::Failed;
             return portalVerdict();
@@ -1152,7 +1153,7 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (!pick)
             {
                 if (HorizontalDistance(bot, hop.Src) > 2.0f)
-                    return walk(hop.Src);
+                    return walk(hop.Src, 2.0f);
                 return fail(HopFailReason::AreaTriggerNoTeleport, "no AreaTrigger.db2 entry within 10 yd of the walk-on source");
             }
             return enterAreaTrigger(pick);

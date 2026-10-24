@@ -174,8 +174,9 @@ public:
     /// Use the portal \a entry on the bot's map: resolve the nearest live spawn and, in range, run the same
     /// `GameObject::Use` a client's right-click runs. False with the classified \a reason and \a summary otherwise.
     bool UsePortal(Player* bot, uint32 entry, std::string& summary, HopFailReason& reason);
-    /// Execute one hop. Walk: \a walkTo is where the bot must go first. Failed: \a reason says why, \a summary the detail.
-    HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, std::string& summary, HopFailReason& reason);
+    /// Execute one hop. Walk: \a walkTo is where the bot must go first and \a walkArriveYd the horizontal radius the walk test used
+    /// (the bot has arrived when HorizontalDistance <= it). Failed: \a reason says why, \a summary the detail.
+    HopOutcome ExecutePlanHop(Player* bot, PlanHop const& hop, WorldLocation& walkTo, float& walkArriveYd, std::string& summary, HopFailReason& reason);
 
 
     /// Give the bot the riding and the ground mount a level-10 character has in

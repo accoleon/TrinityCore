@@ -36,6 +36,12 @@ struct BotRouteCursor;
 class Player;
 class Quest;
 
+/// What `BotQuestMgr::MoveToArriving` did: Arrived (within range, no move), Flying (TryFlyTo took it), Walking (a new MovePoint
+/// was issued) or Holding (nothing issued: the same target is in flight, or the move is blocked).
+enum class BotMoveOutcome : uint8 { Arrived, Flying, Walking, Holding };
+/// The distance `MoveToArriving` tests the range with: Reach is `GetDistance` (3D less combat reach), Horizontal the 2D distance.
+enum class BotArriveMetric : uint8 { Reach, Horizontal };
+
 /// Questing controller (M2) for server-side bots.
 ///
 /// A bot with `BotGoal::Questing` walks a route selected from the compiled
@@ -773,9 +779,12 @@ private:
     /// the ordinary arrival distance is what leaves the bot outside it (roadmap
     /// item 111: the Lightforged Arch refused the turn-in at the threshold).
     /// \a allowFly = false: never TryFlyTo (item 751: a routed walk hop is walked, only a fly hop flies).
-    /// True when it issued a new MovePoint (not an arrival, a flight or the same in-flight point).
-    bool MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
-        char const* caller = "quest", BotSteer::Issue* issue = nullptr);
+    /// The result is the one arrival test of its callers: Arrived (the bot is within \a arrivalRange by \a metric; no
+    /// move is issued), Flying (TryFlyTo took the leg), Walking (BotSteer issued a new MovePoint) or Holding (BotSteer
+    /// issued nothing: the same target is in flight, or the move is blocked). \a metric Reach is `GetDistance` (3D
+    /// less the bot's combat reach), Horizontal is `BotTravelMgr::HorizontalDistance` (the travel code's 2D measure).
+    BotMoveOutcome MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly = true,
+        char const* caller = "quest", BotSteer::Issue* issue = nullptr, BotArriveMetric metric = BotArriveMetric::Reach);
 
     /// Walk to what the current step must interact with (roadmap item 110): the
     /// walk is charged to the step's travel clock instead of its own watchdog
