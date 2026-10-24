@@ -64,7 +64,6 @@ namespace BotPerf
         RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
         SyncPhasedSpawnCount,   // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (spawn count)
         SyncPhasedSpawnPhases,  // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (phase ids)
-        SyncKillCredit,         // WorldDatabase.Query for creature_template KillCredit entries
         SyncAreaTrigger,        // WorldDatabase.Query for areatrigger_involvedrelation
         SyncRouteHistory,       // CharacterDatabase.Query for finished route history
         SyncGameobjectSpawns,   // WorldDatabase.Query for gameobject spawns of an entry
