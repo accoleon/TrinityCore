@@ -278,6 +278,12 @@ private:
                 return 0;
             return now - BudgetStartedMs;
         }
+        /// Item 848: what `phase` has spent on this step at `now` - its closed segments plus the open one.
+        uint32 ChargedMs(BudgetPhase phase, uint32 now) const
+        {
+            uint32 const closed = phase == BudgetPhase::Interact ? InteractChargedMs : TravelChargedMs;
+            return closed + (Phase == phase ? PhaseElapsedMs(now) : 0);
+        }
         // What the current step has spent so far, per phase. Both are *cumulative
         // over the step* - the phases' own segments plus everything accumulated
         // before - so a step that oscillates between walking and failing
