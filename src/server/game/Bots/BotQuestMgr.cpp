@@ -4613,8 +4613,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the ticks the action did not ask to walk are what this bounds, so a distant
     // target no longer spends it walking (that is the travel clock's job, checked
     // at the end of the tick where the action's own answer is known).
-    uint32 const interactCharged = state.InteractChargedMs
-        + (state.Phase == State::BudgetPhase::Interact ? state.PhaseElapsedMs(now) : 0);
+    uint32 const interactCharged = state.ChargedMs(State::BudgetPhase::Interact, now);
 
     if (state.Phase == State::BudgetPhase::Interact && state.BudgetStartedMs && interactCharged > timeout)
     {
@@ -4905,8 +4904,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     else
         LogTravelHandover(bot, state);
 
-    uint32 const travelCharged = state.TravelChargedMs
-        + (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs ? state.PhaseElapsedMs(getMSTime()) : 0);
+    uint32 const travelCharged = state.ChargedMs(State::BudgetPhase::Travel, getMSTime());
 
     if (state.Phase == State::BudgetPhase::Travel && state.BudgetStartedMs
         && state.Step == stepIndex && state.Route && state.Step < state.Route->Steps.size()
