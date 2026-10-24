@@ -174,9 +174,30 @@ BotRouter* BotRouter::instance()
 
 void BotRouter::Load()
 {
-    _flag = sConfigMgr->GetBoolDefault("Bot.Travel.Router", false);
-    if (_flag)
-        EnsureLoaded();
+    EnsureLoaded();
+}
+
+bool BotRouter::GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& h) const
+{
+    // _edges is in id order (LoadTables reads ORDER BY id).
+    auto itr = std::lower_bound(_edges.begin(), _edges.end(), edgeId, [](EdgeRow const& e, uint32 id) { return e.Id < id; });
+    if (itr == _edges.end() || itr->Id != edgeId)
+        return false;
+    EdgeRow const& e = *itr;
+    // A negative id is a node the compiler could not resolve; a node must exist in TaxiNodes.db2 to index a taximask.
+    bool const taxi = e.TaxiSrc > 0 && e.TaxiDst > 0 && sTaxiNodesStore.LookupEntry(uint32(e.TaxiSrc)) && sTaxiNodesStore.LookupEntry(uint32(e.TaxiDst));
+    uint32 const taxiSrc = taxi ? uint32(e.TaxiSrc) : 0, taxiDst = taxi ? uint32(e.TaxiDst) : 0;
+    h = BotTravelMgr::PlanHop();
+    h.EdgeId = e.Id; h.Reverse = reverse; h.Kind = e.Kind; h.HasSrc = e.HasSrc; h.HasDstZ = e.HasDstZ;
+    h.Src = reverse ? e.Dst : e.Src; h.Dst = reverse ? e.Src : e.Dst;
+    h.RefType = e.RefType; h.RefId = e.RefId; h.SpellId = e.SpellId; h.Title = e.Title;
+    h.ContentKey = e.ContentKey;
+    h.TaxiSrcNode = reverse ? taxiDst : taxiSrc;
+    h.TaxiDstNode = reverse ? taxiSrc : taxiDst;
+    h.HasGossip = e.HasGossip; h.GossipMenuId = e.GossipMenuId; h.GossipOptionId = e.GossipOptionId;
+    h.WalkPortal = e.WalkPortal;
+    h.SrcLine = e.SrcLine;
+    return true;
 }
 
 bool BotRouter::EnsureLoaded()
@@ -304,7 +325,8 @@ bool BotRouter::LoadTables(std::string& error)
         "CAST(dst_map AS CHAR), CAST(dst_x AS CHAR), CAST(dst_y AS CHAR), CAST(dst_z AS CHAR), CAST(two_way AS CHAR), CAST(faction AS CHAR), "
         "CAST(gate_id AS CHAR), CAST(cost_s AS CHAR), CAST(title AS CHAR), CAST(content_key AS CHAR), CAST(src_uimap AS CHAR), CAST(dst_uimap AS CHAR), "
         "CAST(walk_mode AS CHAR), CAST(region_tag AS CHAR), CAST(src_indoors AS CHAR), CAST(dst_indoors AS CHAR), CAST(walk_extra AS CHAR), CAST(db_ref_type AS CHAR), CAST(spell_id AS CHAR), "
-        "CAST(taxi_src_node AS CHAR), CAST(taxi_dst_node AS CHAR), CAST(gossip_menu_id AS CHAR), CAST(db_ref_id AS CHAR) FROM bot_travel_edge "
+        "CAST(taxi_src_node AS CHAR), CAST(taxi_dst_node AS CHAR), CAST(gossip_menu_id AS CHAR), CAST(db_ref_id AS CHAR), "
+        "CAST(gossip_option_id AS CHAR), CAST(src_line AS CHAR) FROM bot_travel_edge "
         "WHERE (kind IN (1,2,3,4,10,11,12,13) AND src_map IS NOT NULL) OR kind IN (8,9) ORDER BY id");
     if (!edges)
     {
@@ -354,6 +376,18 @@ bool BotRouter::LoadTables(std::string& error)
         row.RefId = f[28].IsNull() ? 0 : uint32(Num0(f[28]));
         row.SpellId = shape.SpellId;
         row.DstMap = uint32(Num0(f[6]));
+        // What ExecutePlanHop runs the edge with (GetHop).
+        row.HasSrc = shape.HasSrc;
+        if (row.HasSrc)
+            row.Src = WorldLocation(uint32(Num0(f[2])), float(Num0(f[3])), float(Num0(f[4])), float(Num0(f[5])));
+        row.HasDstZ = !f[9].IsNull();
+        row.Dst = WorldLocation(row.DstMap, float(Num0(f[7])), float(Num0(f[8])), float(Num0(f[9])));
+        row.RefType = shape.RefType;
+        row.HasGossip = shape.HasGossip;
+        row.GossipMenuId = uint32(Num0(f[27]));
+        row.GossipOptionId = uint32(Num0(f[29]));
+        row.WalkPortal = walkPortal;
+        row.SrcLine = Str0(f[30]);
         uint32 const ei = uint32(_edges.size());
         _edges.push_back(row);
         ++_loadedByKind[kind];

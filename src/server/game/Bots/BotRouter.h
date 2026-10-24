@@ -3,8 +3,8 @@
  * PlayerState (the live Player*), the LibRover node/link model built from the compiled
  * bot_travel_edge rows and the item 701 walk-graph side tables, the walk link rules (Node:CanWalkTo /
  * DoLinkage / AddNode), a Dijkstra search and the portal/walk link costs of the 'librover' pricing mode.
- * Gated by Bot.Travel.Router (default 0); with it 1 every questing trip is planned here and executed hop by hop by
- * BotQuestMgr::UpdateRoutedPlan (item 751), and the travel reachability questions are answered by Reach().
+ * Every questing trip is planned here and executed hop by hop by BotQuestMgr::UpdateRoutedPlan (item 751), and the
+ * travel reachability questions are answered by Reach().
  */
 #ifndef TRINITYCORE_BOT_ROUTER_H
 #define TRINITYCORE_BOT_ROUTER_H
@@ -64,9 +64,8 @@ class TC_GAME_API BotRouter
 public:
     static BotRouter* instance();
 
-    /// Reads Bot.Travel.Router; loads the tables when it is 1 (Plan() loads lazily regardless).
+    /// Loads the tables at startup (Plan() loads lazily regardless).
     void Load();
-    bool Enabled() const { return _flag; }
     bool EnsureLoaded();
     /// The UiMap Plan() would use for a position / the continent of a UiMap (the shadow line reports both).
     uint32 UiMapOf(BotRouterPos const& p) { return EnsureLoaded() ? ResolveUiMap(p) : p.UiMap; }
@@ -91,6 +90,10 @@ public:
         std::string const* travelCfg = nullptr, bool noTravel = false);
 
     static std::string RouteJson(std::string const& label, BotRouterResult const& r);
+
+    /// The executor's view of a planned edge hop (BotRouterHop::EdgeId, used dst->src when \a reverse); false when
+    /// the edge is not one the router loaded.
+    bool GetHop(uint32 edgeId, bool reverse, BotTravelMgr::PlanHop& hop) const;
 
 private:
     BotRouter() = default;
@@ -122,6 +125,12 @@ private:
         uint32 RefId = 0, SpellId = 0;
         uint32 DstMap = 0;              // kind 10: the instance map Map::PlayerCannotEnter is asked about
         uint32 DstNode = UINT32_MAX;    // kinds 8/9: the instant edge's landing node (linked from the start node)
+        // What the executor runs the edge with (GetHop).
+        bool HasSrc = false, HasDstZ = true, HasGossip = false, WalkPortal = false;
+        WorldLocation Src, Dst;
+        uint8 RefType = 0;
+        uint32 GossipMenuId = 0, GossipOptionId = 0;
+        std::string SrcLine;
     };
     struct Region
     {
@@ -160,7 +169,6 @@ private:
     bool GateOk(PlanCtx& cx, bool has, uint32 gate) const;
     bool RestOfLink(Node const& a, Node const& b) const;
 
-    bool _flag = false;
     bool _loaded = false;
     bool _loadFailed = false;
     uint32 _skippedEdges = 0;
