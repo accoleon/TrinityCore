@@ -21,6 +21,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -210,8 +211,8 @@ bool BotRouter::EnsureLoaded()
     std::string byKind;
     for (auto const& [kind, n] : _loadedByKind)
         byKind += (byKind.empty() ? "" : " ") + std::to_string(uint32(kind)) + ":" + std::to_string(n);
-    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor), by kind [{}] in {} ms",
-        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, byKind, getMSTimeDiff(t0, getMSTime()));
+    TC_LOG_INFO("server.worldserver", "BotRouter: loaded {} node(s) from {} edge(s), {} region(s), {} green border(s), {} wall(s), {} zone meta, gated: {} edge(s) {} green border(s) {} wall(s) over {} bot_condition gate(s) ({} missing: closed), {} uimap continent(s), {} edge(s) skipped (no executor), by kind [{}] in {} ms; implicit links: {} precomputed in {} ms, ~{} KiB",
+        _nodes.size(), _edges.size(), _regions.size(), _green.size(), _walls.size(), _zone.size(), gatedEdges, gatedGreen, gatedWalls, gateIds.size(), gatesMissing, _uiContinent.size(), _skippedEdges, byKind, getMSTimeDiff(t0, getMSTime()), _linkCount, _linkBuildMs, _linkBytes / 1024);
     return true;
 }
 
@@ -225,7 +226,7 @@ uint32 BotRouter::AddNode(Node n)
 
 bool BotRouter::LoadTables(std::string& error)
 {
-    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _uiContinent.clear(); _skippedEdges = 0;
+    _nodes.clear(); _edges.clear(); _regions.clear(); _green.clear(); _walls.clear(); _zone.clear(); _byMap.clear(); _links.clear(); _linkGates.clear(); _greenByPair.clear(); _wallsByUi.clear(); _uiContinent.clear(); _skippedEdges = 0;
 
     if (QueryResult r = CharacterDatabase.Query("SELECT CAST(id AS CHAR), CAST(name AS CHAR), CAST(center_uimap AS CHAR), CAST(center_x AS CHAR), CAST(center_y AS CHAR), CAST(radius AS CHAR), CAST(zonematch AS CHAR), CAST(indoors AS CHAR), CAST(dark AS CHAR), CAST(greenborders AS CHAR) FROM bot_travel_region ORDER BY id"))
         do
@@ -408,6 +409,7 @@ bool BotRouter::LoadTables(std::string& error)
     for (Node& n : _nodes)
         if (auto it = _zone.find(n.UiMap); it != _zone.end() && it->second.Dark)
             n.Dark = true;
+    BuildImplicitLinks();
     return true;
 }
 
@@ -479,21 +481,37 @@ uint32 BotRouter::UiMapNear(uint32 map, float x, float y) const
     return ui;
 }
 
-bool BotRouter::GateOk(Player* bot, bool has, uint32 gate) const
+bool BotRouter::GateOk(PlanCtx& cx, bool has, uint32 gate) const
 {
     if (!has)
         return true;
+    if (!cx.Reference)
+        if (auto m = cx.Memo.find(gate); m != cx.Memo.end())
+            return m->second;
     // Item 745: the shared evaluator; an Unknown/unparsed row (or a missing gate) keeps the edge closed.
     std::vector<BotGuideStepCondition> const* rows = FindBotCondition(BotConditionOwner::Travel, gate);
-    return rows && EvaluateBotConditionRows(bot, *rows, /*unknownValue*/ false);
+    bool const ok = rows && EvaluateBotConditionRows(cx.Bot, *rows, /*unknownValue*/ false);
+    if (!cx.Reference)
+        cx.Memo.emplace(gate, ok);
+    return ok;
 }
 
-bool BotRouter::CanCrossGreen(Player* bot, uint32 a, uint32 b) const
+bool BotRouter::CanCrossGreen(PlanCtx& cx, uint32 a, uint32 b) const
 {
     if (a == b)
         return false;
-    for (GreenBorder const& g : _green)
-        if (((g.A == a && g.B == b) || (g.TwoWay && g.A == b && g.B == a)) && GateOk(bot, g.HasGate, g.Gate))
+    if (cx.Reference)
+    {
+        for (GreenBorder const& g : _green)
+            if (((g.A == a && g.B == b) || (g.TwoWay && g.A == b && g.B == a)) && GateOk(cx, g.HasGate, g.Gate))
+                return true;
+        return false;
+    }
+    auto it = _greenByPair.find((uint64(a) << 32) | b);
+    if (it == _greenByPair.end())
+        return false;
+    for (GateRef const& g : it->second)
+        if (GateOk(cx, g.Has, g.Gate))
             return true;
     return false;
 }
@@ -510,14 +528,14 @@ namespace
     }
 }
 
-bool BotRouter::Walled(Player* bot, Node const& a, Node const& b) const
+bool BotRouter::Walled(PlanCtx& cx, Node const& a, Node const& b) const
 {
     if (a.UiMap != b.UiMap)
         return false;
-    for (Wall const& w : _walls)
+    auto test = [&](Wall const& w)
     {
-        if (w.UiMap != a.UiMap || !GateOk(bot, w.HasGate, w.Gate))
-            continue;
+        if (w.UiMap != a.UiMap || !GateOk(cx, w.HasGate, w.Gate))
+            return false;
         size_t const n = w.Pts.size();
         for (size_t i = 0; i + 1 < n + (w.Loop ? 1 : 0); ++i)
         {
@@ -526,31 +544,27 @@ bool BotRouter::Walled(Player* bot, Node const& a, Node const& b) const
             if (SegmentsCross(a.X, a.Y, b.X, b.Y, p.first, p.second, q.first, q.second))
                 return true;
         }
+        return false;
+    };
+    if (cx.Reference)
+    {
+        for (Wall const& w : _walls)
+            if (test(w))
+                return true;
+        return false;
     }
+    auto it = _wallsByUi.find(a.UiMap);
+    if (it == _wallsByUi.end())
+        return false;
+    for (uint32 wi : it->second)
+        if (test(_walls[wi]))
+            return true;
     return false;
 }
 
-// E:Node.lua:135 DoLinkage + :413 CanWalkTo, ground player (no flight: the smoke cases and the port doc section 10 item 6).
-bool BotRouter::CanLink(Player* bot, Node const& a, uint32 ai, Node const& b, uint32 bi) const
+// The part of CanLink after the green-border crossing (Node.lua:448-454): the region rules and the zone Ms table.
+bool BotRouter::RestOfLink(Node const& a, Node const& b) const
 {
-    if (ai == bi || a.Type == NT_END || b.Type == NT_START)
-        return false;
-    if (a.Map != b.Map)
-        return false;
-    if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
-        return false;                                       // Node.lua:151-156: both rules, same TC map AND same continent
-    if (a.NoWalk || b.NoWalk)
-        return false;
-    if (a.Border != -1 && a.BorderMeta && a.Border >= 0 && !_nodes[a.Border].BorderMeta && uint32(a.Border) != bi)
-        return false;                                       // Node.lua:160 one-way start
-    if (b.Border != -1 && !b.BorderMeta && uint32(b.Border) != ai)
-        return false;                                       // Node.lua:161 one-way end
-    if (a.Type == NT_NORMAL && b.Type == NT_NORMAL && (a.Dark || b.Dark))
-        return false;                                       // Node.lua:439
-    if (Walled(bot, a, b))
-        return false;                                       // Node.lua:434
-    if (a.UiMap != b.UiMap && CanCrossGreen(bot, a.UiMap, b.UiMap))
-        return true;                                        // Node.lua:442
     if (a.Region >= 0)
         for (uint32 g : _regions[a.Region].GreenBorders)
             if (g == b.UiMap) return true;                  // Node.lua:448
@@ -565,6 +579,140 @@ bool BotRouter::CanLink(Player* bot, Node const& a, uint32 ai, Node const& b, ui
     return it != _zone.end() && it->second.Ms.count(a.UiMap) != 0;   // Node.lua:454
 }
 
+// E:Node.lua:135 DoLinkage + :413 CanWalkTo, ground player (no flight: the smoke cases and the port doc section 10 item 6).
+bool BotRouter::CanLink(PlanCtx& cx, Node const& a, uint32 ai, Node const& b, uint32 bi) const
+{
+    ++cx.Links;
+    if (ai == bi || a.Type == NT_END || b.Type == NT_START)
+        return false;
+    if (a.Map != b.Map)
+        return false;
+    if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
+        return false;                                       // Node.lua:151-156: both rules, same TC map AND same continent
+    if (a.NoWalk || b.NoWalk)
+        return false;
+    if (a.Border != -1 && a.BorderMeta && a.Border >= 0 && !_nodes[a.Border].BorderMeta && uint32(a.Border) != bi)
+        return false;                                       // Node.lua:160 one-way start
+    if (b.Border != -1 && !b.BorderMeta && uint32(b.Border) != ai)
+        return false;                                       // Node.lua:161 one-way end
+    if (a.Type == NT_NORMAL && b.Type == NT_NORMAL && (a.Dark || b.Dark))
+        return false;                                       // Node.lua:439
+    if (Walled(cx, a, b))
+        return false;                                       // Node.lua:434
+    if (a.UiMap != b.UiMap && CanCrossGreen(cx, a.UiMap, b.UiMap))
+        return true;                                        // Node.lua:442
+    return RestOfLink(a, b);
+}
+
+// The bot-independent half of CanLink for two persistent nodes. False: no bot state links them. Otherwise \a out says what
+// is left for plan time: a wall's gates (the link needs all closed) or a green border's gates (it needs one open).
+bool BotRouter::StaticLink(Node const& a, uint32 ai, Node const& b, uint32 bi, ImplicitLink& out, std::vector<uint32>& gates) const
+{
+    gates.clear();
+    out.Mode = 0;
+    if (ai == bi || a.Map != b.Map)
+        return false;
+    if (a.Continent != b.Continent && !((a.Continent == 13 && b.Continent == 2537) || (a.Continent == 2537 && b.Continent == 13)))
+        return false;
+    if (a.NoWalk || b.NoWalk)
+        return false;
+    if (a.Border != -1 && a.BorderMeta && a.Border >= 0 && !_nodes[a.Border].BorderMeta && uint32(a.Border) != bi)
+        return false;
+    if (b.Border != -1 && !b.BorderMeta && uint32(b.Border) != ai)
+        return false;
+    if (a.Dark || b.Dark)
+        return false;
+    if (a.UiMap == b.UiMap)
+    {
+        if (auto it = _wallsByUi.find(a.UiMap); it != _wallsByUi.end())
+            for (uint32 wi : it->second)
+            {
+                Wall const& w = _walls[wi];
+                size_t const n = w.Pts.size();
+                bool crosses = false;
+                for (size_t i = 0; i + 1 < n + (w.Loop ? 1 : 0) && !crosses; ++i)
+                {
+                    auto const& p = w.Pts[i];
+                    auto const& q = w.Pts[(i + 1) % n];
+                    crosses = SegmentsCross(a.X, a.Y, b.X, b.Y, p.first, p.second, q.first, q.second);
+                }
+                if (!crosses)
+                    continue;
+                if (!w.HasGate)
+                    return false;                   // an ungated wall blocks every bot
+                gates.push_back(w.Gate);
+            }
+        if (!RestOfLink(a, b))
+            return false;
+        out.Mode = gates.empty() ? 0 : 1;
+        return true;
+    }
+    if (auto it = _greenByPair.find((uint64(a.UiMap) << 32) | b.UiMap); it != _greenByPair.end())
+    {
+        for (GateRef const& g : it->second)
+            if (!g.Has)
+                return true;                        // an ungated crossing: open for every bot
+        if (RestOfLink(a, b))
+            return true;
+        for (GateRef const& g : it->second)
+            gates.push_back(g.Gate);
+        out.Mode = 2;
+        return !gates.empty();
+    }
+    return RestOfLink(a, b);
+}
+
+bool BotRouter::LinkOpen(PlanCtx& cx, ImplicitLink const& l) const
+{
+    if (l.Mode == 0)
+        return true;
+    bool anyOk = false;
+    for (uint32 i = 0; i < l.GateCount && !anyOk; ++i)
+        anyOk = GateOk(cx, true, _linkGates[l.GateFirst + i]);
+    return l.Mode == 1 ? !anyOk : anyOk;
+}
+
+void BotRouter::BuildImplicitLinks()
+{
+    uint32 const t0 = getMSTime();
+    _greenByPair.clear(); _wallsByUi.clear();
+    for (GreenBorder const& g : _green)
+    {
+        _greenByPair[(uint64(g.A) << 32) | g.B].push_back({ g.HasGate, g.Gate });
+        if (g.TwoWay)
+            _greenByPair[(uint64(g.B) << 32) | g.A].push_back({ g.HasGate, g.Gate });
+    }
+    for (uint32 i = 0; i < _walls.size(); ++i)
+        _wallsByUi[_walls[i].UiMap].push_back(i);
+
+    _links.assign(_nodes.size(), {});
+    _linkGates.clear();
+    _linkCount = 0;
+    std::vector<uint32> gates;
+    for (auto const& [map, list] : _byMap)
+        for (uint32 u : list)
+        {
+            Node const& a = _nodes[u];
+            for (uint32 v : list)
+            {
+                Node const& b = _nodes[v];
+                ImplicitLink l{};
+                if (!StaticLink(a, u, b, v, l, gates))
+                    continue;
+                l.To = v;
+                l.Cost = Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK;
+                l.GateFirst = uint32(_linkGates.size());
+                l.GateCount = uint8(gates.size());
+                _linkGates.insert(_linkGates.end(), gates.begin(), gates.end());
+                _links[u].push_back(l);
+                ++_linkCount;
+            }
+            _links[u].shrink_to_fit();
+        }
+    _linkBytes = _linkCount * sizeof(ImplicitLink) + _linkGates.size() * sizeof(uint32) + _nodes.size() * sizeof(std::vector<ImplicitLink>);
+    _linkBuildMs = getMSTimeDiff(t0, getMSTime());
+}
+
 uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
 {
     if (p.UiMap)
@@ -576,9 +724,12 @@ uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
     return UiMapNear(p.Map, p.X, p.Y);
 }
 
-BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg)
+BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg, bool reference)
 {
     BotRouterResult res;
+    PlanCtx cx;
+    cx.Bot = bot;
+    cx.Reference = reference;
     if (!EnsureLoaded())
         return res;
 
@@ -603,7 +754,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
         if (e.Faction == 1 && bot->GetTeamId() != TEAM_ALLIANCE) return false;
         if (e.Faction == 2 && bot->GetTeamId() == TEAM_ALLIANCE) return false;
         if (!backedOff.empty() && backedOff.count(e.Id)) return false;                 // item 748: this bot's backoff
-        if (!GateOk(bot, e.HasGate, e.Gate)) return false;
+        if (!GateOk(cx, e.HasGate, e.Gate)) return false;
         return EdgeUsableFor(bot, e);                                                   // item 751: kinds 11 / 9 / 8
     };
 
@@ -684,18 +835,28 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
                 relax(u, e.DstNode, e.HasCost ? e.Cost : COST_PORTAL, ei, true, false);
             }
 
-        auto it = _byMap.find(a.Map);
         auto tryLink = [&](uint32 v)
         {
-            if (closed[v] || !CanLink(bot, a, u, node(v), v)) return;
+            if (closed[v] || !CanLink(cx, a, u, node(v), v)) return;
             Node const& b = node(v);
             relax(u, v, Dist2D(a.X, a.Y, b.X, b.Y) / (WALK_RUNSPEED * BASE_MOVEMENT_SPEED) * COSTMOD_WALK, -1);
         };
-        if (it != _byMap.end())
+        if (!reference && u < n0)
+        {
+            // The persistent -> persistent walk links were decided at load; only their gates are asked here.
+            for (ImplicitLink const& l : _links[u])
+            {
+                if (closed[l.To]) continue;
+                ++cx.Links;
+                if (LinkOpen(cx, l)) relax(u, l.To, l.Cost, -1);
+            }
+        }
+        else if (auto it = _byMap.find(a.Map); it != _byMap.end())
             for (uint32 v : it->second) tryLink(v);
         for (uint32 v : startEnd) if (v != u) tryLink(v);
     }
 
+    res.Links = cx.Links;
     if (dist[E] >= 1e17)
         return res;
     res.Found = true;
@@ -778,14 +939,74 @@ BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, floa
     if (travelCfg)
         cfg.ApplyTravelCfg(*travelCfg, noTravel);
     uint32 const t0 = getMSTime();
+    auto const c0 = std::chrono::steady_clock::now();
     BotRouterResult r = Plan(bot, from, to, cfg);
+    uint64 const us = uint64(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - c0).count());
     BotEvent("Travel", "plan", "planned").Bot(bot)
         .UInt("from_map", from.Map).Real("from_x", from.X).Real("from_y", from.Y).Real("from_z", from.Z).UInt("from_uimap", r.FromUiMap)
         .UInt("to_map", map).Real("to_x", x).Real("to_y", y).Real("to_z", z).UInt("to_uimap", r.ToUiMap)
         .Bool("found", r.Found).UInt("hops", r.Hops.size()).UInt("expanded", r.Expanded)
-        .UInt("ms", getMSTimeDiff(t0, getMSTime())).Real("cost_s", r.TotalS)
+        .UInt("ms", getMSTimeDiff(t0, getMSTime())).UInt("us", us).UInt("links", r.Links).Real("cost_s", r.TotalS)
         .Emit();
     return r;
+}
+
+std::vector<std::string> BotRouter::Parity(std::vector<ParityTarget> const& targets)
+{
+    std::vector<std::string> lines;
+    std::vector<uint64> fastUs, refUs;
+    uint32 mismatches = 0;
+    auto us = [](auto t0) { return uint64(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count()); };
+    auto posEq = [](BotRouterPos const& a, BotRouterPos const& b) { return a.Map == b.Map && a.X == b.X && a.Y == b.Y && a.Z == b.Z; };
+    for (ParityTarget const& t : targets)
+    {
+        Player* bot = t.Bot;
+        BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
+        BotRouterPos const to{ t.Map, t.X, t.Y, t.Z, t.UiMap };
+        BotRouterConfig cfg;
+        cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;
+        if (t.HasTravelCfg)
+            cfg.ApplyTravelCfg(t.TravelCfg, t.NoTravel);
+        auto c0 = std::chrono::steady_clock::now();
+        BotRouterResult const f = Plan(bot, from, to, cfg, false);
+        uint64 const fu = us(c0);
+        c0 = std::chrono::steady_clock::now();
+        BotRouterResult const r = Plan(bot, from, to, cfg, true);
+        uint64 const ru = us(c0);
+        fastUs.push_back(fu); refUs.push_back(ru);
+
+        std::string why;
+        if (f.Found != r.Found) why = "found";
+        else if (f.Hops.size() != r.Hops.size()) why = "hops";
+        else if (f.TotalS != r.TotalS) why = "total";
+        else
+            for (size_t i = 0; i < f.Hops.size() && why.empty(); ++i)
+            {
+                BotRouterHop const& x = f.Hops[i]; BotRouterHop const& y = r.Hops[i];
+                if (x.Kind != y.Kind || x.EdgeId != y.EdgeId || x.Reverse != y.Reverse) why = Trinity::StringFormat("hop {} kind/edge", i);
+                else if (!posEq(x.Src, y.Src) || !posEq(x.Dst, y.Dst)) why = Trinity::StringFormat("hop {} src/dst", i);
+            }
+        bool const mismatch = !why.empty();
+        mismatches += mismatch ? 1 : 0;
+        lines.push_back(Trinity::StringFormat("router parity: {} [{}] map {} ({:.0f}, {:.0f}) found={} hops={} cost {:.3f}s fast {} us ({} links, {} expanded) reference {} us ({} links, {} expanded) {}",
+            bot->GetName(), t.Source, t.Map, t.X, t.Y, f.Found ? 1 : 0, f.Hops.size(), f.TotalS, fu, f.Links, f.Expanded, ru, r.Links, r.Expanded,
+            mismatch ? "MISMATCH " + why : "ok"));
+        BotEvent("Travel", "plan", "parity").Bot(bot)
+            .Str("source", t.Source).UInt("to_map", t.Map).Real("to_x", t.X).Real("to_y", t.Y)
+            .Bool("found", f.Found).UInt("hops", f.Hops.size()).Real("cost_s", f.TotalS)
+            .UInt("fast_us", fu).UInt("ref_us", ru).UInt("fast_links", f.Links).UInt("ref_links", r.Links)
+            .Bool("match", !mismatch).Str("why", why)
+            .Emit();
+    }
+    auto p99 = [](std::vector<uint64> v) -> uint64
+    {
+        if (v.empty()) return 0;
+        std::sort(v.begin(), v.end());
+        return v[(v.size() * 99 + 99) / 100 - 1];
+    };
+    lines.push_back(Trinity::StringFormat("router parity: {} plan(s), {} mismatch(es), fast p99 {} us, reference p99 {} us",
+        targets.size(), mismatches, p99(fastUs), p99(refUs)));
+    return lines;
 }
 
 std::string BotRouter::RouteJson(std::string const& label, BotRouterResult const& r)

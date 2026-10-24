@@ -56,6 +56,7 @@ struct BotRouterResult
     uint32 Expanded = 0;
     uint32 FromUiMap = 0;                   // the UiMaps Plan resolved for its start and end node
     uint32 ToUiMap = 0;
+    uint32 Links = 0;                       // implicit-link checks made (CanLink calls, or precomputed entries tried)
 };
 
 class TC_GAME_API BotRouter
@@ -71,7 +72,19 @@ public:
     uint32 UiMapOf(BotRouterPos const& p) { return EnsureLoaded() ? ResolveUiMap(p) : p.UiMap; }
     uint32 ContinentOfUiMap(uint32 uiMap) const { return ContinentOf(uiMap); }
 
-    BotRouterResult Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg);
+    /// \a reference selects the per-pair CanLink scan over _byMap with no gate memo (the parity command's reference path).
+    BotRouterResult Plan(Player* bot, BotRouterPos const& from, BotRouterPos const& to, BotRouterConfig const& cfg, bool reference = false);
+
+    /// One `.bots router parity` request: the bot and the destination the way Reach takes them.
+    struct ParityTarget
+    {
+        Player* Bot = nullptr;
+        uint32 Map = 0; float X = 0, Y = 0, Z = 0; uint32 UiMap = 0;
+        std::string TravelCfg; bool HasTravelCfg = false; bool NoTravel = false;
+        char const* Source = "";            // "trip" | "step"
+    };
+    /// Plans every target both ways; returns one line per target and the summary line, emits Travel.plan.parity.
+    std::vector<std::string> Parity(std::vector<ParityTarget> const& targets);
     /// Item 751: the one request builder. From the bot's position to (map, x, y, z); \a uiMap 0 = derive it;
     /// CanFly = expert riding (225) or better; a guide step's |travelcfg and |notravel when given.
     BotRouterResult Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap = 0,
@@ -126,10 +139,26 @@ private:
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
     uint32 ResolveUiMap(BotRouterPos const& p) const;
-    bool CanCrossGreen(Player* bot, uint32 a, uint32 b) const;
-    bool Walled(Player* bot, Node const& a, Node const& b) const;
-    bool CanLink(Player* bot, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
-    bool GateOk(Player* bot, bool has, uint32 gate) const;
+    /// Per-plan state: the bot, the path (reference = old scans, no memo) and the gate memo (a local, never a member).
+    struct PlanCtx
+    {
+        Player* Bot = nullptr;
+        bool Reference = false;
+        uint32 Links = 0;
+        std::unordered_map<uint32, bool> Memo;
+    };
+    /// A precomputed implicit walk link u -> To between persistent nodes. Mode 0 static; 1 open unless a gate of the
+    /// walls that cross it is open; 2 open only when a gate of the green borders that join its UiMaps is open.
+    struct ImplicitLink { uint32 To; float Cost; uint32 GateFirst; uint8 Mode; uint8 GateCount; };
+    struct GateRef { bool Has; uint32 Gate; };
+    void BuildImplicitLinks();
+    bool LinkOpen(PlanCtx& cx, ImplicitLink const& l) const;
+    bool StaticLink(Node const& a, uint32 ai, Node const& b, uint32 bi, ImplicitLink& out, std::vector<uint32>& gates) const;
+    bool CanCrossGreen(PlanCtx& cx, uint32 a, uint32 b) const;
+    bool Walled(PlanCtx& cx, Node const& a, Node const& b) const;
+    bool CanLink(PlanCtx& cx, Node const& a, uint32 ai, Node const& b, uint32 bi) const;
+    bool GateOk(PlanCtx& cx, bool has, uint32 gate) const;
+    bool RestOfLink(Node const& a, Node const& b) const;
 
     bool _flag = false;
     bool _loaded = false;
@@ -147,6 +176,11 @@ private:
     std::unordered_map<uint32, uint32> _uiContinent;   // bot_travel_uimap: uimap -> continent
     uint32 ContinentOf(uint32 uiMap) const;
     std::unordered_map<uint32, std::vector<uint32>> _byMap;
+    std::vector<std::vector<ImplicitLink>> _links;                      // per persistent node, in _byMap order
+    std::vector<uint32> _linkGates;
+    std::unordered_map<uint64, std::vector<GateRef>> _greenByPair;     // (A<<32|B) -> rows, TwoWay reverse included
+    std::unordered_map<uint32, std::vector<uint32>> _wallsByUi;        // UiMap -> indexes in _walls
+    uint64 _linkCount = 0, _linkBytes = 0; uint32 _linkBuildMs = 0;
 };
 
 #define sBotRouter BotRouter::instance()

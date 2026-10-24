@@ -525,6 +525,11 @@ public:
             { "turnin", HandleBotsSimTurnInCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
+        static ChatCommandTable botsRouterCommandTable =
+        {
+            { "parity", HandleBotsRouterParityCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+        };
+
         static ChatCommandTable botsGuideCommandTable =
         {
             { "cond",     HandleBotsGuideCondCommand,      rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
@@ -583,6 +588,7 @@ public:
             // probe needs no auth migration (the console, which is how it is
             // driven, bypasses RBAC entirely).
             { "sim", botsSimCommandTable },
+            { "router", botsRouterCommandTable },
         };
 
         static ChatCommandTable wthCommandTable =
@@ -2243,6 +2249,22 @@ public:
         handler->PSendSysMessage("aura %u %s: present stacks %u remaining %dms caster %s", spellId,
             aura->GetSpellInfo()->SpellName->Str[sWorld->GetDefaultDbcLocale()], uint32(aura->GetStackAmount()),
             aura->GetDuration(), caster ? caster->GetName().c_str() : "none");
+        return true;
+    }
+
+    /// `.bots router parity` - plans every online bot's routed destination with the precomputed links and with the
+    /// per-pair reference scan; one line per bot and a summary.
+    static bool HandleBotsRouterParityCommand(ChatHandler* handler)
+    {
+        if (!sBotRouter->EnsureLoaded())
+        {
+            handler->SendSysMessage("router parity: the router tables are not loaded");
+            return true;
+        }
+        std::vector<BotRouter::ParityTarget> targets;
+        sBotQuestMgr->CollectRouterParityTargets(targets);
+        for (std::string const& line : sBotRouter->Parity(targets))
+            handler->SendSysMessage(line);
         return true;
     }
 
