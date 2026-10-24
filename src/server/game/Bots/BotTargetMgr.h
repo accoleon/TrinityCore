@@ -69,6 +69,8 @@ struct BotTargetHints
     float GrindX = 0.0f;
     float GrindY = 0.0f;
     float GrindRadius = 0.0f;
+    uint64 EvAttemptId = 0;                 // the guide-step attempt and routed trip open now (event spans)
+    uint64 EvTripId = 0;
 };
 
 /// The layer's per-bot memory, kept in the quest controller's state.

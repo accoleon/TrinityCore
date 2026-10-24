@@ -13672,6 +13672,8 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         return true;
     }
 
+    state.LayerHints.EvAttemptId = state.EvAttemptId;
+    state.LayerHints.EvTripId = state.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
     // A grind's "no mob" clock runs only on ticks the layer had nothing to do (a rest or a loot walk
     // is not an empty grind area).

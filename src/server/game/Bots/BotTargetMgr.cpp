@@ -3,6 +3,7 @@
  */
 #include "BotTargetMgr.h"
 #include "BotAI.h"
+#include "BotEventLog.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "Config.h"
@@ -547,9 +548,10 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
     if (state.SituationStep == hints.Step && state.SituationSinceMs && now - state.SituationSinceMs < dwell)
         return;
 
-    TC_LOG_INFO("bots", "Bot '{}' target situation {} -> {} (step {}, score {:.2f}, block '{}')",
-        bot->GetName(), BotSituationName(state.Situation), BotSituationName(wanted), hints.Step, score,
-        ResolveBlock(bot, wanted).Name);
+    BotEvent("Combat", "target", "situation").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+        .Str("from", BotSituationName(state.Situation)).Str("to", BotSituationName(wanted))
+        .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).Real("score", score)
+        .Str("block", ResolveBlock(bot, wanted).Name).Emit();
     state.Situation = wanted;
     state.SituationSinceMs = now;
     state.SituationStep = hints.Step;
@@ -698,9 +700,21 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.LastDecision = line;
     if (key != state.LastDecisionKey)
     {
-        TC_LOG_INFO("bots", "Bot '{}' target {}; candidates: {} attacker(s), {} party fight(s), {} in the way, {} objective(s); hp {:.0f}%",
-            bot->GetName(), line, facts.Attackers().size(), facts.PartyFightCount(), facts.InTheWayCount(),
-            facts.ObjectiveCount(), bot->GetHealthPct());
+        BotEvent ev("Combat", "target", "decision");
+        ev.Bot(bot).Span(hints.EvAttemptId, hints.EvTripId).Str("situation", BotSituationName(state.Situation))
+            .Str("verb", decision.Verb == BotTargetDecision::Kind::Engage ? "engage"
+                : decision.Verb == BotTargetDecision::Kind::Rest ? "rest"
+                : decision.Verb == BotTargetDecision::Kind::Hold ? "hold" : "yield");
+        if (decision.Target)
+            ev.UInt("entry", decision.Target->GetEntry()).Str("guid", decision.Target->GetGUID().ToString())
+                .Str("name", decision.Target->GetName()).Real("distance", bot->GetDistance(decision.Target))
+                .Real("hp", decision.Target->GetHealthPct()).Bool("objective", decision.IsObjective);
+        if (decision.Verb == BotTargetDecision::Kind::Rest)
+            ev.UInt("rest_pct", decision.RestPct);
+        ev.Str("rule", block.Name).UInt("line", decision.RuleLine).Real("bot_hp", bot->GetHealthPct())
+            .Json("candidates", Trinity::StringFormat(R"({{"attackers":{},"party_fights":{},"in_the_way":{},"objectives":{}}})",
+                facts.Attackers().size(), facts.PartyFightCount(), facts.InTheWayCount(), facts.ObjectiveCount()))
+            .Emit();
         state.LastDecisionKey = key;
     }
 
