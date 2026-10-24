@@ -6452,13 +6452,17 @@ void BotQuestMgr::MoveTo(Player* bot, State& state, float x, float y, float z)
     MoveToArriving(bot, state, x, y, z, BOT_ARRIVE_RANGE);
 }
 
-bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
-    char const* caller, BotSteer::Issue* issue)
+BotMoveOutcome BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, float z, float arrivalRange, bool allowFly,
+    char const* caller, BotSteer::Issue* issue, BotArriveMetric metric)
 {
-    if (bot->GetDistance(x, y, z) <= arrivalRange)
+    // Horizontal is BotTravelMgr::HorizontalDistance, the measure the travel code tests its own radii with.
+    float const distance = metric == BotArriveMetric::Horizontal
+        ? BotTravelMgr::HorizontalDistance(bot, Position(x, y, z))
+        : bot->GetDistance(x, y, z);
+    if (distance <= arrivalRange)
     {
         sBotTravelMgr->NoteArrival(bot);
-        return false;
+        return BotMoveOutcome::Arrived;
     }
 
     // Item 472: a mounted bot with a flying capability takes the air leg - unless the step is
@@ -6470,7 +6474,7 @@ bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
         state.MoveX = x;
         state.MoveY = y;
         state.MoveZ = z;
-        return false;
+        return BotMoveOutcome::Flying;
     }
 
     state.HasMoveTarget = true;
@@ -6480,7 +6484,7 @@ bool BotQuestMgr::MoveToArriving(Player* bot, State& state, float x, float y, fl
     // Item 826: the walk steers within the visible horizon. An in-flight path to the same destination
     // is not reset every tick (BotSteer compares against this target); a horizon leg hands over to the
     // next one when it ends. Arrival stays the range check above.
-    return BotSteer::MoveTo(bot, x, y, z, caller, issue);
+    return BotSteer::MoveTo(bot, x, y, z, caller, issue) ? BotMoveOutcome::Walking : BotMoveOutcome::Holding;
 }
 
 bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
@@ -7622,11 +7626,53 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
                 .Emit();
         }
         float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
+        bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
+        // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
+        // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
+        if (!held && !bot->IsMounted() && now - state.RoutedMountMs > ROUTED_MOUNT_RETRY_MS)
+        {
+            state.RoutedMountMs = now;
+            std::string summary;
+            bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
+            if (mounted || !summary.empty())
+                BotEvent("Travel", "executor", "mount").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                    .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary).Emit();
+        }
+        RefreshStepBudget(state, now);
+        BotSteer::Issue steer;
+        BotMoveOutcome const outcome = MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly", "router", &steer,
+            BotArriveMetric::Horizontal);
+        // Item 853: the mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
+        // judges an arrived bot (d2 is its progress measure and the mount distance, not an arrival test).
+        if (outcome == BotMoveOutcome::Arrived)
+        {
+            BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
+                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).UInt("ms", now - state.EvHopOpenMs).Emit();
+            CloseHopEvent(state, "done", "arrived");
+            if (!nextHop())
+                return false;
+            return true;
+        }
+        if (outcome == BotMoveOutcome::Walking && sBotEventLog->Enabled())
+        {
+            // What TC's PathGenerator (the MovePoint planner) builds from here to the point the bot was
+            // sent to: the hop's Dst, or the steering leg toward it (item 826).
+            PathGenerator path(bot);
+            bool const found = path.CalculatePath(steer.X, steer.Y, steer.Z, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            G3D::Vector3 const end = pts.empty() ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : pts.back();
+            float len = 0.0f;
+            for (size_t i = 1; i < pts.size(); ++i)
+                len += (pts[i] - pts[i - 1]).length();
+            BotEvent("Travel", "executor", "move").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
+                .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
+                .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
+                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut).Emit();
+        }
         // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
         // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
         // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
         // from where the bot is then - never from a best distance the bot had before something else moved it.
-        bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
         uint32 const gap = state.RoutedWalkTickMs ? now - state.RoutedWalkTickMs : 0;
         bool const rebase = !held && (state.RoutedWalkHeld || gap > ROUTED_WALK_GAP_MS);
         if (rebase)
@@ -7645,7 +7691,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             state.RoutedWalkBest = d2;
             state.RoutedWalkBestMs = now;
         }
-        else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS && d2 > ROUTED_WALK_ARRIVE_YD)
+        else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS)
         {
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
                 .Str("change", "fired").Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
@@ -7661,44 +7707,6 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
                 .Str("change", WATCH[watch]).Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
             state.EvWatch = watch;
-        }
-        if (d2 <= ROUTED_WALK_ARRIVE_YD)
-        {
-            BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).UInt("ms", now - state.EvHopOpenMs).Emit();
-            CloseHopEvent(state, "done", "arrived");
-            if (!nextHop())
-                return false;
-            return true;
-        }
-        // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
-        // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
-        if (!held && !bot->IsMounted() && now - state.RoutedMountMs > ROUTED_MOUNT_RETRY_MS)
-        {
-            state.RoutedMountMs = now;
-            std::string summary;
-            bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
-            if (mounted || !summary.empty())
-                BotEvent("Travel", "executor", "mount").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                    .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary).Emit();
-        }
-        RefreshStepBudget(state, now);
-        BotSteer::Issue steer;
-        if (MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly", "router", &steer) && sBotEventLog->Enabled())
-        {
-            // What TC's PathGenerator (the MovePoint planner) builds from here to the point the bot was
-            // sent to: the hop's Dst, or the steering leg toward it (item 826).
-            PathGenerator path(bot);
-            bool const found = path.CalculatePath(steer.X, steer.Y, steer.Z, false);
-            Movement::PointsArray const& pts = path.GetPath();
-            G3D::Vector3 const end = pts.empty() ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : pts.back();
-            float len = 0.0f;
-            for (size_t i = 1; i < pts.size(); ++i)
-                len += (pts[i] - pts[i - 1]).length();
-            BotEvent("Travel", "executor", "move").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
-                .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
-                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut).Emit();
         }
         return true;
     }
@@ -7766,9 +7774,10 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     }
 
     WorldLocation walkTo;
+    float walkArriveYd = 0.0f;
     std::string summary;
     BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
-    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, hop, walkTo, summary, reason);
+    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, hop, walkTo, walkArriveYd, summary, reason);
     if (outcome == BotTravelMgr::HopOutcome::Failed)
     {
         // Combat is the rotation's business, not the hop's: no failure is counted and the hop is tried again.
@@ -7783,9 +7792,10 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     if (outcome == BotTravelMgr::HopOutcome::Walk)
     {
         RefreshStepBudget(state, now);
-        // 1 yd: the executor decides when the bot is close enough (a walk-on pad's radius can be under 2 yd, and
-        // BOT_ARRIVE_RANGE would stop the bot 3 yd out and walk it there again every tick).
-        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), 1.0f, /*allowFly*/ false);
+        // The walk stops at the radius ExecutePlanHop tested (walkArriveYd, a horizontal distance): the bot is never left in a
+        // band where ExecutePlanHop still says walk and the mover says arrived, or the reverse.
+        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), walkArriveYd, /*allowFly*/ false,
+            "quest", nullptr, BotArriveMetric::Horizontal);
         return true;
     }
 
