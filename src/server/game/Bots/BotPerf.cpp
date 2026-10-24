@@ -60,7 +60,6 @@ char const* Name(Id id)
         case Id::RouteLoad:             return "route_load";
         case Id::SyncPhasedSpawnCount:  return "sync_db_phased_spawn_count";
         case Id::SyncPhasedSpawnPhases: return "sync_db_phased_spawn_phases";
-        case Id::SyncKillCredit:        return "sync_db_kill_credit";
         case Id::SyncAreaTrigger:       return "sync_db_area_trigger";
         case Id::SyncRouteHistory:      return "sync_db_route_history";
         case Id::SyncGameobjectSpawns:  return "sync_db_gameobject_spawns";

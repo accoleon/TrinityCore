@@ -3144,6 +3144,27 @@ namespace
         return std::find(entries.begin(), entries.end(), entry) != entries.end();
     }
 
+    /// KillCredit entry -> the creature template entries that name it in
+    /// `KillCredit[0..MAX_KILL_CREDIT)`, ascending. Built once (item 509).
+    std::unordered_map<uint32, std::vector<uint32>> const& GetKillCreditIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            auto const start = std::chrono::steady_clock::now();
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& [entry, tmpl] : sObjectMgr->GetCreatureTemplates())
+                for (uint32 credit : tmpl.KillCredit)
+                    if (credit)
+                        built[credit].push_back(entry);
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            TC_LOG_INFO("bots.perf", "Bot kill credit index built: {} credit entries in {} us", built.size(),
+                std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count());
+            return built;
+        }();
+        return index;
+    }
+
     /// The creatures whose death credits \a creditEntry: the entry itself when the
     /// world spawns it, plus every template whose `KillCredit1` / `KillCredit2` names
     /// it, most-spawned first.
@@ -3160,6 +3181,12 @@ namespace
     std::vector<uint32> const& GetKillCreditCreatures(uint32 creditEntry)
     {
         static std::unordered_map<uint32, std::vector<uint32>> cache;
+        // Item 509: map threads call this; the index is built before the lock is taken.
+        static std::mutex cacheMutex;
+
+        auto const& index = GetKillCreditIndex();
+
+        std::lock_guard<std::mutex> lock(cacheMutex);
 
         auto itr = cache.find(creditEntry);
         if (itr != cache.end())
@@ -3173,17 +3200,11 @@ namespace
         if (GetPhasedSpawnInfo("creature", creditEntry).Spawns)
             candidates.push_back(creditEntry);
 
-        std::string const id = std::to_string(creditEntry);
-        std::string const sql = "SELECT entry FROM creature_template WHERE KillCredit1 = " + id
-            + " OR KillCredit2 = " + id;
-        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncKillCredit,
-                [&] { return WorldDatabase.Query(sql.c_str()); }))
-            do
-            {
-                uint32 const entry = result->Fetch()[0].GetUInt32();
+        auto const credited = index.find(creditEntry);
+        if (credited != index.end())
+            for (uint32 entry : credited->second)
                 if (std::find(candidates.begin(), candidates.end(), entry) == candidates.end())
                     candidates.push_back(entry);
-            } while (result->NextRow());
 
         for (uint32 entry : candidates)
             if (GetPhasedSpawnInfo("creature", entry).Spawns)
