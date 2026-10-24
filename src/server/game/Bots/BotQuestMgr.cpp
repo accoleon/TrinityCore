@@ -83,6 +83,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <map>
+#include <sstream>
 #include <unordered_map>
 #include <string_view>
 #include <cmath>
@@ -5396,7 +5397,44 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
             lastQuest = sideQuest;
 
         uint32 const questId = step.QuestId ? step.QuestId : lastQuest;
-        if (!questId || !IsStepSatisfied(bot, step, questId))
+        bool const satisfied = questId && IsStepSatisfied(bot, step, questId);
+
+        // Item 586: an unbound step's Zygor `|complete` is ORed with the action's done rule, on every pass
+        // (also a step with no quest id). An unknown/unparsed row counts false. The per-kind counters are fed
+        // only by the advancing evaluation, so a step that stays false does not grow them each tick. A bound
+        // row keeps its item 484 rule (IsBoundStepDone).
+        if (!satisfied && !step.Bound && step.HasComplete
+            && EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr))
+        {
+            std::string trace;
+            EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, true, &trace, nullptr);
+            // Keep only the alts whose rows are all true (the satisfied alt).
+            std::map<std::string, std::pair<bool, std::string>> alts;
+            std::istringstream in(trace);
+            for (std::string line; std::getline(in, line);)
+            {
+                size_t const colon = line.find(':');
+                if (colon == std::string::npos)
+                    continue;
+                auto& a = alts.try_emplace(line.substr(0, colon), true, std::string()).first->second;
+                a.first = a.first && line.size() >= 7 && line.compare(line.size() - 7, 7, " = true") == 0;
+                a.second += (a.second.empty() ? "" : ", ") + line.substr(colon + 2, line.size() - colon - 2 - (line.size() >= 7 ? 7 : 0));
+            }
+            std::string satisfiedAlt;
+            for (auto const& [name, a] : alts)
+                if (a.first)
+                {
+                    satisfiedAlt = "(" + name.substr(name.find_first_not_of(' ')) + ": " + a.second + ")";
+                    break;
+                }
+            DiagStep(bot, state, "cond complete=true advance", satisfiedAlt);
+            BotGuideCondMaybeLogCounters();
+            Advance(bot, state);
+            ++skipped;
+            continue;
+        }
+
+        if (!satisfied)
             break;                              // the live frontier: stop here
 
         if (step.QuestId)
