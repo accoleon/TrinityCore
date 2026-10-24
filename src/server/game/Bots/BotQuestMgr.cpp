@@ -8048,6 +8048,37 @@ namespace
     constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
 }
 
+void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget>& out) const
+{
+    std::lock_guard<std::mutex> lock(_statesMutex);
+    for (auto const& [guid, state] : _states)
+    {
+        Player* bot = ObjectAccessor::FindPlayer(guid);
+        if (!bot || !bot->IsInWorld())
+            continue;
+        BotRouter::ParityTarget t;
+        t.Bot = bot;
+        if (state.TravelPlan == uint8(BotTravelMode::Routed))
+        {
+            t.Map = state.RoutedDest.GetMapId(); t.X = state.RoutedDest.GetPositionX(); t.Y = state.RoutedDest.GetPositionY();
+            t.Z = state.RoutedDest.GetPositionZ(); t.UiMap = state.RoutedDestUiMap;
+            t.TravelCfg = state.RoutedTravelCfg; t.HasTravelCfg = true; t.NoTravel = state.RoutedNoTravel;
+            t.Source = "trip";
+        }
+        else if (state.Route && state.Step < state.Route->Steps.size()
+            && StepTargetMap(state.Route, state.Step) != BotGuideRoute::MAP_UNKNOWN)
+        {
+            BotGuideStep const& step = state.Route->Steps[state.Step];
+            t.Map = StepTargetMap(state.Route, state.Step); t.X = step.WorldX; t.Y = step.WorldY; t.Z = 0.0f; t.UiMap = step.LocUiMap;
+            t.TravelCfg = step.TravelCfg; t.HasTravelCfg = true; t.NoTravel = step.NoTravel;
+            t.Source = "step";
+        }
+        else
+            continue;
+        out.push_back(std::move(t));
+    }
+}
+
 BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const
 {
     BotGuideStep const* gstep = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;

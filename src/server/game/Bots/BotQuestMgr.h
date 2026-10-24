@@ -200,6 +200,9 @@ public:
     /// the resulting step index.
     bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey);
 
+    /// `.bots router parity`: the router destination of every online bot with a routed trip, else a located current guide step.
+    void CollectRouterParityTargets(std::vector<BotRouter::ParityTarget>& out) const;
+
 private:
     BotQuestMgr() = default;
     ~BotQuestMgr() = default;
