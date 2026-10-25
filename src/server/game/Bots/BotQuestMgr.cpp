@@ -21,6 +21,7 @@
 #include "BotEventLog.h"
 #include "BotAI.h"
 #include "BotFightMgr.h"
+#include "AreaTrigger.h"
 #include "AreaTriggerPackets.h"
 #include "BotGearMgr.h"
 #include "BotHazardMgr.h"
@@ -9880,6 +9881,71 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     return true;
 }
 
+namespace
+{
+    /// A static, scripted area trigger spawn within range of a point (item 616).
+    struct ScriptedStaticAreaTriggerNearPoint
+    {
+        Position Point;
+        float Range;
+        bool operator()(AreaTrigger const* at) const
+        {
+            return at->IsStaticSpawn() && at->GetScriptId() && at->GetExactDist(Point) <= Range;
+        }
+    };
+}
+
+bool BotQuestMgr::EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || state.ObjectiveCreditStalled || !step.HasCoordinate())
+        return false;
+
+    if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
+        return false;
+
+    // The step's own walk gets the bot to the point first (as for the object path),
+    // so a trigger elsewhere on the map is never matched.
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        return false;
+
+    constexpr float TRIGGER_SEARCH_RANGE = 10.0f;
+    constexpr float TRIGGER_ARRIVE_RANGE = 0.2f;
+
+    std::vector<AreaTrigger*> triggers;
+    ScriptedStaticAreaTriggerNearPoint check{ Position(x, y, z), TRIGGER_SEARCH_RANGE };
+    Trinity::AreaTriggerListSearcher<ScriptedStaticAreaTriggerNearPoint> searcher(bot, triggers, check);
+    Cell::VisitGridObjects(bot, searcher, TRIGGER_SEARCH_RANGE + BOT_ARRIVE_RANGE);
+
+    AreaTrigger* target = nullptr;
+    for (AreaTrigger* at : triggers)
+        if (!target || at->GetExactDist(Position(x, y, z)) < target->GetExactDist(Position(x, y, z)))
+            target = at;
+    if (!target)
+        return false;
+
+    // Already inside: the script ran on entry (its credit is the objective this
+    // step waits on), so there is nothing left for this path to do.
+    if (target->GetInsideUnits().count(bot->GetGUID()))
+        return false;
+
+    BotMoveOutcome const outcome = MoveToArriving(bot, state, target->GetPositionX(), target->GetPositionY(),
+        target->GetPositionZ(), TRIGGER_ARRIVE_RANGE, /*allowFly*/ false, "quest", nullptr, BotArriveMetric::Horizontal);
+    if (outcome == BotMoveOutcome::Arrived)
+    {
+        // On the spot but not (yet) inside: the trigger's own update tick enters it.
+        // Leave the step's diagnostics to say so when that never happens.
+        return false;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' steps onto scripted area trigger {} (script '{}') at ({:.1f}, {:.1f}, {:.1f}) for quest {}",
+        bot->GetName(), target->GetEntry(), sObjectMgr->GetScriptName(target->GetScriptId()), target->GetPositionX(),
+        target->GetPositionY(), target->GetPositionZ(), step.QuestId);
+    return true;
+}
+
 bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!bot || !step.QuestId || state.ObjectiveCreditStalled || !step.HasCoordinate())
@@ -10838,6 +10904,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // ... or by a text emote at a creature: quest 58877's "Fealty sworn" is a
     // `/kneel` before The Lich King (the allied death knight starter, item 506).
     if (CreditEmoteDeliveredObjective(bot, state, step))
+        return;
+
+    // ... or by standing inside a scripted area trigger at the point: quest 58146's
+    // "Teleport to Stormwind" is the Mechagon teleporter's OnUnitEnter (item 616).
+    if (EnterObjectiveAreaTrigger(bot, state, step))
         return;
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only

@@ -1296,6 +1296,14 @@ private:
     /// sent through WorldSession::HandleTextEmoteOpcode, the client's own path.
     bool CreditEmoteDeliveredObjective(Player* bot, State& state, BotGuideStep const& step);
 
+    /// The spawn-less MONSTER objective delivered by *standing inside* a scripted
+    /// server-side area trigger (roadmap item 616): quest 58146's "Teleport to
+    /// Stormwind" credit is given by `areatrigger_stormwind_teleport_unit`'s
+    /// OnUnitEnter, a 0.5 yd cylinder that the step's 3 yd arrival leaves the bot
+    /// outside of. The bot walks onto the trigger's own spot; the core's
+    /// AreaTrigger::UpdateTargetList then runs the script as for a player.
+    bool EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideStep const& step);
+
     /// A `talk` leg naming no NPC (roadmap item 506, quest 58902 "Speak with
     /// Highlord Darion Mograine"): walk to the step point, open the gossip of the
     /// friendly NPC there whose SmartAI has SMART_EVENT_GOSSIP_SELECT rows and pick
