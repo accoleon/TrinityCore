@@ -34,6 +34,9 @@ struct BotRosterEntry
     ObjectGuid Guid;
     uint32 GameAccountId = 0;
     bool Enabled = false;
+    /// Item 599: a staged bot is a test's or an agent's bot. The pool never caps or sweeps
+    /// it, does not count it, and logs it in only while its row is enabled.
+    bool Staged = false;
 };
 
 /// Alliance race/class coverage of the roster (`Bot.AutoLogin.CoverCombinations`).
@@ -147,6 +150,9 @@ public:
     void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled);
     bool IsBotEnabled(ObjectGuid guid) const;
     bool IsInRoster(ObjectGuid guid) const;
+    /// Set (or clear) the staged mode of a roster bot, persisting it. False when the roster does not hold it.
+    bool SetBotStaged(ObjectGuid guid, bool staged);
+    bool IsBotStaged(ObjectGuid guid) const;
 
     /// Drop a deleted bot from the in-memory roster and its login/hold bookkeeping
     /// (`.bots delete`; the caller deletes the roster row).

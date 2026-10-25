@@ -227,6 +227,7 @@ void BotPoolMgr::LoadRoster()
                 continue;
             entry.GameAccountId = fields[1].GetUInt32();
             entry.Enabled = fields[2].GetUInt8() != 0;
+            entry.Staged = fields[3].GetUInt8() != 0;
 
             _roster[entry.Guid] = entry;
         } while (result->NextRow());
@@ -539,7 +540,7 @@ void BotPoolMgr::Reconcile()
         // A held bot is exempt: the Dungeon Finder fill drafts a parked character
         // for a real player's wait (`WakeMember`) and holds it until the wait
         // releases it, and dropping the hold is what parks it again here.
-        if (!entry.Enabled && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
+        if (!entry.Enabled && !entry.Staged && !IsBotHeld(entry.Guid) && sBotMgr->IsBotLoggedIn(entry.Guid))
         {
             TC_LOG_INFO("bots", "Bot '{}' is disabled in the roster but online; logging it out", BotName(entry.Guid));
             sBotMgr->LogoutBot(entry.Guid, "roster_disabled", "framework");
@@ -559,6 +560,19 @@ void BotPoolMgr::Reconcile()
 
     for (auto const& [guid, entry] : _roster)
     {
+        // Item 599: a staged bot sits outside the cap and the desired set. It is logged
+        // in (again) only while its row is enabled and no guide stop keeps it out.
+        if (entry.Staged)
+        {
+            if (entry.Enabled && !sBotMgr->IsBotLoggedIn(guid) && !sBotQuestMgr->IsStepStopped(guid))
+            {
+                auto staged = _logins.find(guid);
+                if (staged == _logins.end() || (!staged->second.Pending && !staged->second.RetryIn))
+                    AttemptLogin(entry);
+            }
+            continue;
+        }
+
         bool const held = IsBotHeld(guid);
 
         // A held bot (`SetBotHeld`) is wanted even when the roster has it disabled:
@@ -716,6 +730,26 @@ void BotPoolMgr::SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabl
     WriteRosterRow(itr->second);
 }
 
+bool BotPoolMgr::SetBotStaged(ObjectGuid guid, bool staged)
+{
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
+        return false;
+
+    itr->second.Staged = staged;
+    if (staged)
+        _held.erase(guid);
+
+    WriteRosterRow(itr->second);
+    return true;
+}
+
+bool BotPoolMgr::IsBotStaged(ObjectGuid guid) const
+{
+    auto itr = _roster.find(guid);
+    return itr != _roster.end() && itr->second.Staged;
+}
+
 bool BotPoolMgr::IsBotEnabled(ObjectGuid guid) const
 {
     auto itr = _roster.find(guid);
@@ -782,6 +816,7 @@ void BotPoolMgr::WriteRosterRow(BotRosterEntry const& entry)
     stmt->setUInt64(0, entry.Guid.GetCounter());
     stmt->setUInt32(1, entry.GameAccountId);
     stmt->setUInt8(2, entry.Enabled ? 1 : 0);
+    stmt->setUInt8(3, entry.Staged ? 1 : 0);
     CharacterDatabase.Execute(stmt);
 }
 
@@ -796,14 +831,14 @@ bool BotPoolMgr::ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, 
 
 uint32 BotPoolMgr::CountEnabled() const
 {
-    return uint32(std::ranges::count_if(_roster, [](auto const& entry) { return entry.second.Enabled; }));
+    return uint32(std::ranges::count_if(_roster, [](auto const& entry) { return entry.second.Enabled && !entry.second.Staged; }));
 }
 
 uint32 BotPoolMgr::CountOnlineEnabled() const
 {
     return uint32(std::ranges::count_if(_roster, [](auto const& entry)
     {
-        return entry.second.Enabled && sBotMgr->IsBotLoggedIn(entry.first);
+        return entry.second.Enabled && !entry.second.Staged && sBotMgr->IsBotLoggedIn(entry.first);
     }));
 }
 

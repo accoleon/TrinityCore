@@ -1251,7 +1251,7 @@ bool BotMgr::LoginBotByName(std::string const& name, std::string& error)
     return true;
 }
 
-bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
+bool BotMgr::LogoutBotByName(std::string const& name, std::string& error, bool* wasOffline)
 {
     std::string normalizedName = name;
     if (!normalizePlayerName(normalizedName))
@@ -1269,8 +1269,17 @@ bool BotMgr::LogoutBotByName(std::string const& name, std::string& error)
 
     if (!GetBotSession(entry->Guid))
     {
-        error = Trinity::StringFormat("Bot '{}' is not currently logged in.", entry->Name);
-        return false;
+        // Item 599: an offline bot is parked anyway, so a row a test left enabled is closed.
+        if (!sBotPoolMgr->IsInRoster(entry->Guid))
+        {
+            error = Trinity::StringFormat("Bot '{}' is not currently logged in.", entry->Name);
+            return false;
+        }
+
+        sBotPoolMgr->SetBotEnabled(entry->Guid, entry->AccountId, false);
+        if (wasOffline)
+            *wasOffline = true;
+        return true;
     }
 
     // An explicit logout parks the bot: the roster entry is disabled so the

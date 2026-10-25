@@ -314,7 +314,7 @@ public:
 
     /// Resolve an existing bot character by name and log it out.
     /// @return true on success; on failure \a error receives a user-facing reason.
-    bool LogoutBotByName(std::string const& name, std::string& error);
+    bool LogoutBotByName(std::string const& name, std::string& error, bool* wasOffline = nullptr);
 
     /// Delete a roster bot's character (`.bots delete`): the character (Player::DeleteFromDB, final),
     /// its bot state and history rows (character_bot_*, bot_stopped, bot_level_history,
