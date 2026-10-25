@@ -28,6 +28,9 @@ public:
     void Load();
     void UpdateBot(Player* bot);
     void StopBot(ObjectGuid guid);
+    /// True when `bot_talent_build` holds a (validated) build for \a specId.
+    /// `_builds` is filled once by `Load` at startup and only read afterwards.
+    bool HasBuild(uint32 specId) const;
 
 private:
     struct Step

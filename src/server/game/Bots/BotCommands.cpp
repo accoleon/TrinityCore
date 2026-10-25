@@ -1333,12 +1333,33 @@ public:
     }
 
     /// `.bots spec <botname> [<spec>]` - show a bot's specialization (and the
-    /// class's damage specs with the roster counts the automatic policy reads),
-    /// or set it through the same `Player::ActivateTalentGroup` path the policy
-    /// and the LFG roles use. `auto` lets the policy pick the diversity choice;
-    /// setting a spec while the bot's rotation is pinned is refused.
+    /// roster role counts plus the class's tank/heal/damage specs the automatic
+    /// policy reads), or set it through the same `Player::ActivateTalentGroup`
+    /// path the policy and the LFG roles use. `auto` lets the policy pick (role
+    /// toward 20/20/60, then the least-carried spec); setting a spec while the
+    /// bot's rotation is pinned is refused.
+    /// `.bots spec rebalance [apply]` - plan (no argument) or apply the one-time
+    /// move of idle, unpinned, online damage bots into short tank/heal roles
+    /// until the online roles reach round(0.2 N) tanks and healers.
     static bool HandleBotsSpecCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> const& specArg)
     {
+        if (StringEqualI(botName, "rebalance"))
+        {
+            bool const apply = specArg && StringEqualI(*specArg, "apply");
+            if (specArg && !apply)
+            {
+                handler->SendSysMessage("Usage: .bots spec rebalance [apply] (no argument = dry run)");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+
+            std::vector<std::string> lines;
+            sBotSpecMgr->Rebalance(apply, lines);
+            for (std::string const& line : lines)
+                handler->SendSysMessage(line);
+            return true;
+        }
+
         std::string normalized(botName);
         if (!normalizePlayerName(normalized))
         {

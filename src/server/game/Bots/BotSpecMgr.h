@@ -22,11 +22,13 @@
 #include "ObjectGuid.h"
 #include "Optional.h"
 #include <map>
+#include <set>
 #include <mutex>
 #include <string>
 #include <vector>
 
 class Player;
+enum class ChrSpecializationRole : int8;
 
 /// The damage-specialization policy for bots that never chose one.
 ///
@@ -87,21 +89,46 @@ public:
     /// data does not carry).
     static uint32 GetInitialSpec(uint8 charClass);
 
-    /// The damage specializations of \a charClass that have a compiled rotation,
-    /// in `OrderIndex` order (`ChrSpecialization.Role == Dps`,
-    /// `OrderIndex < INITIAL_SPECIALIZATION_INDEX`). This is the candidate set
-    /// both the policy and `.bots spec` describe.
-    std::vector<uint32> GetDamageSpecs(uint8 charClass) const;
+    /// The \a role specializations of \a charClass a bot can be given, in
+    /// `OrderIndex` order (`ChrSpecialization.Role == role`,
+    /// `OrderIndex < INITIAL_SPECIALIZATION_INDEX`). Every spec needs a compiled
+    /// rotation ladder; a tank or heal spec also needs a `bot_talent_build`. A
+    /// tank/heal spec that fails a check is warned about once per load.
+    std::vector<uint32> GetRoleSpecs(uint8 charClass, ChrSpecializationRole role) const;
+
+    /// Roster bots on a real specialization, per role (the `Initial` placeholder
+    /// and spec 0 are not counted).
+    struct RoleCounts
+    {
+        uint32 Tank = 0;
+        uint32 Heal = 0;
+        uint32 Dps = 0;
+        uint32 Total() const { return Tank + Heal + Dps; }
+        uint32& operator[](ChrSpecializationRole role);
+        uint32 operator[](ChrSpecializationRole role) const;
+    };
+    RoleCounts GetRoleCounts() const;
+
+    /// The role a newly specced bot of \a charClass fills: of the roles the class
+    /// can fill (a non-empty `GetRoleSpecs`), the one with the largest deficit
+    /// `share * (n + 1) - count` (shares 0.2 tank / 0.2 heal / 0.6 dps); a tie goes
+    /// tank > heal > dps. Empty when the class can fill no role.
+    Optional<ChrSpecializationRole> ChooseRole(uint8 charClass, RoleCounts const& counts) const;
+
+    /// `.bots spec rebalance [apply]`: move idle, unpinned online damage bots
+    /// into the short tank/heal roles until online roles reach 20/20/60. A dry
+    /// run (\a apply false) only plans. One output line per entry of \a out.
+    void Rebalance(bool apply, std::vector<std::string>& out);
 
     /// How many bots of \a charClass the persisted roster puts on \a specId.
     uint32 GetSpecCount(uint8 charClass, uint32 specId) const;
 
-    /// The diversity pick for \a charClass right now: the eligible damage spec
-    /// carried by the fewest bots of that class. A tie resolves to the class
-    /// default from `bot_rotation_spec` when it is one of the tied candidates
-    /// (the existing "which dps spec does this class use" decision), else to the
-    /// lowest `OrderIndex`. 0 when the class has no eligible damage spec.
-    uint32 ChooseDamageSpec(uint8 charClass) const;
+    /// The diversity pick for \a charClass within \a role right now: the
+    /// eligible spec carried by the fewest bots of that class. A tie resolves to
+    /// the class default from `bot_rotation_spec` when it is one of the tied
+    /// candidates, else to the lowest `OrderIndex`. 0 when the class has no
+    /// eligible spec of that role.
+    uint32 ChooseSpec(uint8 charClass, ChrSpecializationRole role) const;
 
     /// The last-known specialization of a roster bot (0 when the guid is not one
     /// the roster snapshot covers). Used by `.bots spec` for an offline bot,
@@ -147,7 +174,7 @@ private:
     /// The single decision + application step, shared by the tick and
     /// `.bots spec <bot> auto`.
     /// @return the specialization \a bot ended up in (0 when nothing was taken).
-    uint32 AssignDamageSpec(Player* bot);
+    uint32 AssignSpec(Player* bot);
 
     /// Cached spec of every roster bot, and the (class, spec) -> bot count the
     /// diversity rule reads.
@@ -160,6 +187,11 @@ private:
 
     /// Earliest next decision time per bot (the 5 s cadence).
     std::map<ObjectGuid, uint32> _nextCheckMs;
+
+    /// Tank/heal specs already warned about (no ladder / no talent build) since
+    /// the last `Load`.
+    mutable std::mutex _warnLock;
+    mutable std::set<uint32> _warnedSpecs;
 };
 
 #define sBotSpecMgr BotSpecMgr::instance()

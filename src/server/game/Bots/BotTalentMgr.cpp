@@ -125,6 +125,12 @@ void BotTalentMgr::Load()
     TC_LOG_INFO("bots", "Loaded {} bot talent builds ({} purchase steps, {} rejected).", _builds.size(), rows, rejected.size());
 }
 
+bool BotTalentMgr::HasBuild(uint32 specId) const
+{
+    // Read-only, like the lookup in UpdateBot: `_builds` is written by Load only.
+    return _builds.find(specId) != _builds.end();
+}
+
 void BotTalentMgr::StopBot(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> guard(_checkedLock);
