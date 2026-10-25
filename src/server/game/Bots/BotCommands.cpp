@@ -571,6 +571,8 @@ public:
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             // Item 775: clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
+            // Item 599: per-bot pool mode, auto or staged.
+            { "mode", HandleBotsModeCommand, rbac::RBAC_PERM_COMMAND_BOTS_MODE, Console::Yes },
             { "resume", HandleBotsResumeCommand, rbac::RBAC_PERM_COMMAND_BOTS_RESUME, Console::Yes },
             { "chromietime", HandleBotsChromieTimeCommand, rbac::RBAC_PERM_COMMAND_BOTS_CHROMIE_TIME, Console::Yes },
             { "scaling", HandleBotsScalingCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
@@ -846,11 +848,18 @@ public:
     static bool HandleBotsLogoutCommand(ChatHandler* handler, std::string_view botName)
     {
         std::string error;
-        if (!sBotMgr->LogoutBotByName(std::string(botName), error))
+        bool wasOffline = false;
+        if (!sBotMgr->LogoutBotByName(std::string(botName), error, &wasOffline))
         {
             handler->SendSysMessage(error);
             handler->SetSentErrorMessage(true);
             return false;
+        }
+
+        if (wasOffline)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' was already offline; it is parked (the auto-login pool will leave it offline; `.bots login` brings it back).", botName));
+            return true;
         }
 
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has been logged out and parked (the auto-login pool will leave it offline; `.bots login` brings it back).", botName));
@@ -2796,6 +2805,38 @@ public:
         }
 
         handler->PSendSysMessage("%u bot character row(s) saved; a DB read now shows the live state.", saved);
+        return true;
+    }
+
+    /// `.bots mode <name> [auto|staged]` (item 599): the pool mode of a roster bot. A staged bot
+    /// is outside `Bot.AutoLogin.Max`, never swept, and logged in only while its row is enabled.
+    /// The replies are parsed by startcheck: `Bot '<name>' mode: staged.` / `mode: auto.`
+    static bool HandleBotsModeCommand(ChatHandler* handler, std::string_view target, Optional<std::string_view> mode)
+    {
+        std::string name(target);
+        ObjectGuid guid;
+        if (normalizePlayerName(name))
+            guid = sCharacterCache->GetCharacterGuidByName(name);
+        if (guid.IsEmpty() || !sBotPoolMgr->IsInRoster(guid))
+        {
+            handler->PSendSysMessage("No roster bot named '%s'.", std::string(target).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        if (mode)
+        {
+            if (*mode != "auto" && *mode != "staged")
+            {
+                handler->PSendSysMessage("Mode must be 'auto' or 'staged'.");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            sBotPoolMgr->SetBotStaged(guid, *mode == "staged");
+            TC_LOG_INFO("bots", "Bot '{}' mode set to {} by a GM", name, *mode);
+        }
+
+        handler->PSendSysMessage("Bot '%s' mode: %s.", name.c_str(), sBotPoolMgr->IsBotStaged(guid) ? "staged" : "auto");
         return true;
     }
 
