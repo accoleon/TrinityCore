@@ -1,0 +1,8 @@
+PASS  1  log  5 >= 3  took (tank|healer) specialization '[a-z ]+' \(roster roles: 
+PASS  2  log  1 >= 1  Bot 'Berniy' took damage specialization
+PASS  3  log  0 == 0  Bot 'Galthis' took
+PASS  4  log  1 == 1  \(rebalance\)
+PASS  5  log  1 == 1  Bot spec manager loaded 13 roster bot\(s\); roles T 0 / H 0 
+PASS  6  log  1 >= 1  Applied compiled talent selection to bot 'Ander' \(spec 268
+PASS  7  log  1 >= 1  Applied compiled talent selection to bot 'Capp' \(spec 264
+check: 7 passed, 0 failed

@@ -1,0 +1,7 @@
+log Bots.log "took (tank|healer) specialization '[a-z ]+' \(roster roles: T [0-9]+ / H [0-9]+ / D [0-9]+ of [0-9]+" >= 3
+log Bots.log "Bot 'Berniy' took damage specialization" >= 1
+log Bots.log "Bot 'Galthis' took" == 0
+log Bots.log "\(rebalance\)" == 1
+log Bots.log "Bot spec manager loaded 13 roster bot\(s\); roles T 0 / H 0 / D 4\." == 1
+log Bots.log "Applied compiled talent selection to bot 'Ander' \(spec 268" >= 1
+log Bots.log "Applied compiled talent selection to bot 'Capp' \(spec 264" >= 1
