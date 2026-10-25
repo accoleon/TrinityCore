@@ -1,0 +1,11 @@
+log Bots.log.2026-10-25_03-03-29 "Bot 'Pmechc' steps onto scripted area trigger 6 \(script 'areatrigger_stormwind_teleport_unit'\)" >= 1
+log Bots.log.2026-10-25_03-03-29 "Bot 'Pmechc' MAP CHANGE 2268 .* -> 0 .* spell 312593" >= 1
+log Bots.log.2026-10-25_03-03-29 "Bot 'Pmechc' step 2 \(objective\) of quest 58146 is done and the bot left map 2268" >= 1
+log Bots.log.2026-10-25_03-03-29 "Bot 'Pmechc' advancing to next guide 'Leveling Guides.Starter Guides.Chromie Time'" >= 1
+log Bots.log.2026-10-25_03-03-29 "Pmechc.*no other guide fits it" == 0
+log Bots.log.2026-10-25_03-03-29 "Bot 'Plight' advancing to next guide 'Leveling Guides.Starter Guides.Chromie Time'" >= 1
+log Bots.log.2026-10-25_03-03-29 "Plight.*no other guide fits it" == 0
+log Bots.log.2026-10-25_02-55-28 "Bot 'Pmecha' route stop: no_route \(from map 2268" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Pmechc' AND r.quest IN (58146,58147)" == 2
+log Server.log.2026-10-25_03-03-29 "ASSERT" == 0
+log Bots.log.2026-10-25_03-07-08 "Scifbfvctxk.*selects guide 'Leveling Guides.Starter Guides.Earthen Starter \(10-11\)'" >= 1
