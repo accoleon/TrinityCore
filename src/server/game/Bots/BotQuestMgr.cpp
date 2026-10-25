@@ -4044,9 +4044,9 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         }
     }
     char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
-    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, line src {}, exit {}, aura end {}, rest id {}/{}, opened by {}",
+    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, exit {}, aura end {}, rest id {}/{}, opened by {}",
         bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
-        state.RestRecuperate ? "yes" : "no", reason, state.RestLineDaring ? "daring" : "fixed",
+        state.RestRecuperate ? "yes" : "no", reason,
         released ? (state.RestExit ? state.RestExit : "-") : "-", auraEnd, state.RestId, state.RestSeg, opened);
     state.RestActive = false;
     state.RestReleaseMs = released ? now : 0;
@@ -9986,7 +9986,6 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct)
     }
     state.RestHeldMs = now;
     state.RestLine = line;
-    state.RestLineDaring = false;
     if (bot->HasAura(1231418))
         state.RestRecuperate = true;
     state.RestExit = nullptr;
@@ -12951,9 +12950,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (state.RetreatActive)
     {
         uint32 const maxMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.MaxMs", int32(BOT_RETREAT_MAX_MS))));
-        float const recoverPct = sBotFightMgr->DaringEnabled()
-            ? sBotFightMgr->RecoverLine(bot, state.RetreatBucket)
-            : sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT);
+        float const recoverPct = sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT);
 
         bool const clear = attackers == 0;
         bool const recovered = healthPct >= recoverPct;
@@ -13083,8 +13080,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             state.RetreatLogMs = now + BOT_RETREAT_HOLD_LOG_MS;
             TC_LOG_INFO("bots", "Bot '{}' regrouped at guide step {} ({}): clear of the fight, health {:.1f}% and recovering to {:.0f}% before the step re-approaches",
                 bot->GetName(), state.Step, action, healthPct,
-                sBotFightMgr->DaringEnabled() ? sBotFightMgr->RecoverLine(bot, state.RetreatBucket)
-                                              : sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT));
+                recoverPct);
         }
 
         // The step does not run while the bot is breaking off: that is what
@@ -13099,20 +13095,15 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     if (state.RetreatQuietUntilMs && int32(state.RetreatQuietUntilMs - now) > 0)
         return false;
 
-    // Item 513: with the learner on, the bucket of the current attackers' pressure picks one
-    // learned line and the bot retreats when hp <= R[b]; off, the fixed rules below.
-    bool const daring = sBotFightMgr->DaringEnabled();
-    uint8 const daringBucket = daring ? BotFightMgr::Bucket(sBotFightMgr->AttackerPressure(bot)) : uint8(1);
-    // Item 810: off, the fight's projection - time to die against time to kill, from the target
+    // Item 810: the fight's projection - time to die against time to kill, from the target
     // layer's samples - and a health floor whatever the numbers. How many attackers there are is
     // not itself a reason: a bot that kills them faster than they kill it stays.
     float timeToDie = 0.0f;
     float timeToKill = 0.0f;
-    bool const losing = !daring && sBotTargetMgr->ProjectsLoss(bot, state.Layer, timeToDie, timeToKill);
+    bool const losing = sBotTargetMgr->ProjectsLoss(bot, state.Layer, timeToDie, timeToKill);
 
-    float const healthLine = daring ? sBotFightMgr->Line(bot, daringBucket)
-                                    : sConfigMgr->GetFloatDefault("Bot.Retreat.FloorPct", BOT_RETREAT_FLOOR_PCT);
-    bool const lowHealth = daring ? healthPct <= healthLine : (healthLine > 0.0f && healthPct <= healthLine);
+    float const healthLine = sConfigMgr->GetFloatDefault("Bot.Retreat.FloorPct", BOT_RETREAT_FLOOR_PCT);
+    bool const lowHealth = healthLine > 0.0f && healthPct <= healthLine;
 
     if (!losing && !lowHealth)
         return false;
@@ -13154,7 +13145,6 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     uint32 const newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
 
     state.RetreatActive = true;
-    state.RetreatBucket = daringBucket;
     sBotFightMgr->OnRetreat(bot); // item 512
     state.RetreatStartMs = now;
     state.RetreatMoveMs = 0;        // re-aim on the next tick
@@ -13173,9 +13163,6 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // the ownership of the movement generator stays in one place.
     MoveTo(bot, state, x, y, z);
 
-    if (daring)
-        TC_LOG_INFO("bots", "Bot '{}' daring retreat at guide step {} ({}): health {:.1f}% <= learned line {:.1f}% of bucket {}, {} attacker(s) - {}",
-            bot->GetName(), state.Step, action, healthPct, healthLine, uint32(daringBucket), attackers, attackersText);
     TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (floor {:.0f}%), time to die {:.1f} s vs time to kill {:.1f} s{}, {} attacker(s) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
         bot->GetName(), state.Step, action, healthPct, healthLine, timeToDie, timeToKill,
         losing ? " (losing)" : "", attackers,
