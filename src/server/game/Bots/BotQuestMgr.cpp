@@ -4366,6 +4366,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 Advance(bot, state);
             }
 
+    // The same for an objective step whose credit came with a teleport off its map: the
+    // Mechagon teleporter (area trigger 6, item 616) casts 312593 to Stormwind and credits
+    // quest 58146 on entry. The step is done, so it must not send the bot back to map 2268.
+    if (state.Route && state.Step < state.Route->Steps.size() && !bot->IsBeingTeleported())
+    {
+        BotGuideStep const& step = state.Route->Steps[state.Step];
+        uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+        if (step.QuestId && step.Action == BotGuideAction::Objective && stepMap != BotGuideRoute::MAP_UNKNOWN
+            && stepMap != bot->GetMapId() && IsStepSatisfied(bot, step, step.QuestId))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {} (objective) of quest {} is done and the bot left map {} with it (now on map {}); advancing",
+                bot->GetName(), state.Step, step.QuestId, stepMap, bot->GetMapId());
+            Advance(bot, state);
+        }
+    }
+
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
         && stepMap != bot->GetMapId() && !bot->IsBeingTeleported())
