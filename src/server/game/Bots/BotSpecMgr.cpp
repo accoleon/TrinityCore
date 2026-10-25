@@ -16,11 +16,15 @@
  */
 
 #include "BotSpecMgr.h"
+#include "BotMgr.h"
 #include "BotRotationMgr.h"
+#include "BotTalentMgr.h"
 #include "CharacterDatabase.h"
 #include "Config.h"
 #include "DB2Stores.h"
+#include "LFGMgr.h"
 #include "Log.h"
+#include "Map.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "StringFormat.h"
@@ -28,6 +32,7 @@
 #include "WorldSession.h"
 #include <algorithm>
 #include <limits>
+#include <tuple>
 
 namespace
 {
@@ -36,12 +41,45 @@ namespace
     // per character (the state it acts on is gone afterwards).
     constexpr uint32 SPEC_CHECK_INTERVAL_MS = 5000;
 
-    // The tally the choice is logged with: "4 arms, 1 fury" - the eligible damage
-    // specs of the class and how many of its bots each carries right now.
-    std::string DescribeCounts(BotSpecMgr const& mgr, uint8 charClass)
+    // The party shape the roster is balanced toward: 1 tank, 1 healer, 3 damage
+    // (shares in fifths). The order is also the tie-break order.
+    constexpr ChrSpecializationRole ROLE_ORDER[] = { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer, ChrSpecializationRole::Dps };
+
+    int64 RoleShareFifths(ChrSpecializationRole role)
+    {
+        return role == ChrSpecializationRole::Dps ? 3 : 1;
+    }
+
+    char const* RoleName(ChrSpecializationRole role)
+    {
+        switch (role)
+        {
+            case ChrSpecializationRole::Tank:   return "tank";
+            case ChrSpecializationRole::Healer: return "healer";
+            default:                            return "damage";
+        }
+    }
+
+    // The role of a real, selectable specialization; empty for spec 0, the
+    // `Initial` pseudo-spec and anything the client data does not carry.
+    Optional<ChrSpecializationRole> GetSpecRole(uint32 specId)
+    {
+        ChrSpecializationEntry const* spec = specId ? sChrSpecializationStore.LookupEntry(specId) : nullptr;
+        if (!spec || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX)
+            return {};
+
+        ChrSpecializationRole const role = spec->GetRole();
+        if (role != ChrSpecializationRole::Tank && role != ChrSpecializationRole::Healer && role != ChrSpecializationRole::Dps)
+            return {};
+        return role;
+    }
+
+    // The tally the choice is logged with: "4 arms, 1 fury" - the eligible specs
+    // of the role for the class and how many of its bots each carries right now.
+    std::string DescribeCounts(BotSpecMgr const& mgr, uint8 charClass, ChrSpecializationRole role)
     {
         std::string counts;
-        for (uint32 specId : mgr.GetDamageSpecs(charClass))
+        for (uint32 specId : mgr.GetRoleSpecs(charClass, role))
         {
             if (!counts.empty())
                 counts.append(", ");
@@ -50,6 +88,62 @@ namespace
 
         return counts;
     }
+
+    std::string DescribeRoles(BotSpecMgr::RoleCounts const& counts)
+    {
+        return Trinity::StringFormat("T {} / H {} / D {} of {}", counts.Tank, counts.Heal, counts.Dps, counts.Total());
+    }
+
+    std::string DescribeShortRoles(BotSpecMgr::RoleCounts const& counts)
+    {
+        return Trinity::StringFormat("T {}/H {}/D {}", counts.Tank, counts.Heal, counts.Dps);
+    }
+
+    std::string ClassName(uint8 charClass)
+    {
+        if (ChrClassesEntry const* entry = sChrClassesStore.LookupEntry(charClass))
+            if (char const* name = entry->Name[LOCALE_enUS]; name && *name)
+                return name;
+        return Trinity::StringFormat("class {}", charClass);
+    }
+
+    char const* TakeReason(BotRotationMgr::BotSpecTake take)
+    {
+        switch (take)
+        {
+            case BotRotationMgr::BotSpecTake::Pinned:   return "pinned";
+            case BotRotationMgr::BotSpecTake::Already:  return "already on it";
+            case BotRotationMgr::BotSpecTake::InCombat: return "in combat";
+            case BotRotationMgr::BotSpecTake::Took:     return "took";
+            default:                                    return "unavailable";
+        }
+    }
+
+    // One line per assignment, by the tick, `.bots spec <bot> auto` and
+    // `rebalance apply`; \a roles and \a classCounts are read before the take.
+    void LogTake(Player const* bot, ChrSpecializationRole role, uint32 specId, uint32 previous,
+        BotSpecMgr::RoleCounts const& roles, std::string const& classCounts, char const* suffix)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' took {} specialization '{}' (roster roles: {}; class {}: {}); primary specialization {} -> {}.{}",
+            bot->GetName(), RoleName(role), BotRotationMgr::GetSpecName(specId), DescribeRoles(roles),
+            uint32(bot->GetClass()), classCounts, BotRotationMgr::GetSpecName(previous),
+            BotRotationMgr::GetSpecName(specId), suffix);
+    }
+}
+
+uint32& BotSpecMgr::RoleCounts::operator[](ChrSpecializationRole role)
+{
+    switch (role)
+    {
+        case ChrSpecializationRole::Tank:   return Tank;
+        case ChrSpecializationRole::Healer: return Heal;
+        default:                            return Dps;
+    }
+}
+
+uint32 BotSpecMgr::RoleCounts::operator[](ChrSpecializationRole role) const
+{
+    return const_cast<RoleCounts&>(*this)[role];
 }
 
 BotSpecMgr* BotSpecMgr::instance()
@@ -68,7 +162,11 @@ void BotSpecMgr::Load()
     // The join against `character_bot_roster` is what keeps a human's own
     // characters (which share the `characters` table) out of the counts.
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROSTER_SPECS);
-    uint32 onDamage = 0;
+    RoleCounts roles;
+    {
+        std::lock_guard<std::mutex> warnGuard(_warnLock);
+        _warnedSpecs.clear();
+    }
     if (PreparedQueryResult result = CharacterDatabase.Query(stmt))
     {
         do
@@ -84,15 +182,13 @@ void BotSpecMgr::Load()
             _bots[guid] = BotSpec{ charClass, specId };
             ++_counts[charClass][specId];
 
-            ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
-            if (spec && spec->GetRole() == ChrSpecializationRole::Dps
-                && spec->OrderIndex < INITIAL_SPECIALIZATION_INDEX)
-                ++onDamage;
+            if (Optional<ChrSpecializationRole> role = GetSpecRole(specId))
+                ++roles[*role];
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot spec manager loaded {} roster bot(s), {} of them on a damage specialization.",
-        uint32(_bots.size()), onDamage);
+    TC_LOG_INFO("bots", "Bot spec manager loaded {} roster bot(s); roles T {} / H {} / D {}.",
+        uint32(_bots.size()), roles.Tank, roles.Heal, roles.Dps);
 }
 
 bool BotSpecMgr::IsInitialSpec(Player const* bot)
@@ -110,31 +206,78 @@ uint32 BotSpecMgr::GetInitialSpec(uint8 charClass)
     return spec ? spec->ID : 0;
 }
 
-std::vector<uint32> BotSpecMgr::GetDamageSpecs(uint8 charClass) const
+std::vector<uint32> BotSpecMgr::GetRoleSpecs(uint8 charClass, ChrSpecializationRole role) const
 {
     std::vector<uint32> specs;
 
     // `OrderIndex` 0..3 are the selectable specializations; `INITIAL_SPECIALIZATION_INDEX`
     // is the `Initial` pseudo-spec itself, which has no Single Button Assistant
-    // list and therefore no damage rotation to give a bot.
+    // list and therefore no rotation to give a bot.
     for (uint32 i = 0; i < INITIAL_SPECIALIZATION_INDEX; ++i)
     {
         ChrSpecializationEntry const* spec = sDB2Manager.GetChrSpecializationByIndex(charClass, i);
         if (!spec)
             continue;
 
-        if (spec->GetRole() != ChrSpecializationRole::Dps)
+        if (spec->GetRole() != role)
             continue;
 
-        // A damage spec the compiler produced no rotation for would trade the
-        // class baseline for a bot that only auto-attacks.
-        if (!sBotRotationMgr->HasRotationForSpec(spec->ID))
+        // A spec the compiler produced no rotation for would trade the class
+        // baseline for a bot that only auto-attacks. Damage specs keep this as
+        // their only gate (a damage spec with no talent build is still taken).
+        bool const hasLadder = sBotRotationMgr->HasRotationForSpec(spec->ID);
+        bool const hasBuild = role == ChrSpecializationRole::Dps || sBotTalentMgr->HasBuild(spec->ID);
+        if (!hasLadder || !hasBuild)
+        {
+            if (role != ChrSpecializationRole::Dps)
+            {
+                std::lock_guard<std::mutex> guard(_warnLock);
+                if (_warnedSpecs.insert(spec->ID).second)
+                    TC_LOG_WARN("bots", "Bot spec manager: {} specialization '{}' ({}) of class {} is not assigned: {}.",
+                        RoleName(role), BotRotationMgr::GetSpecName(spec->ID), spec->ID, uint32(charClass),
+                        !hasLadder ? "no compiled rotation ladder" : "no bot_talent_build");
+            }
             continue;
+        }
 
         specs.push_back(spec->ID);
     }
 
     return specs;
+}
+
+BotSpecMgr::RoleCounts BotSpecMgr::GetRoleCounts() const
+{
+    RoleCounts roles;
+    std::lock_guard<std::mutex> guard(_lock);
+    for (auto const& [charClass, perSpec] : _counts)
+        for (auto const& [specId, count] : perSpec)
+            if (Optional<ChrSpecializationRole> role = GetSpecRole(specId))
+                roles[*role] += count;
+    return roles;
+}
+
+Optional<ChrSpecializationRole> BotSpecMgr::ChooseRole(uint8 charClass, RoleCounts const& counts) const
+{
+    // Deficit in fifths: 5 * (share * (n + 1) - count). The bot being specced is
+    // the "+ 1"; integers keep the tank/heal ties exact.
+    int64 const next = int64(counts.Total()) + 1;
+    Optional<ChrSpecializationRole> best;
+    int64 bestDeficit = 0;
+    for (ChrSpecializationRole role : ROLE_ORDER)
+    {
+        if (GetRoleSpecs(charClass, role).empty())
+            continue;
+
+        int64 const deficit = RoleShareFifths(role) * next - 5 * int64(counts[role]);
+        if (!best || deficit > bestDeficit)
+        {
+            best = role;
+            bestDeficit = deficit;
+        }
+    }
+
+    return best;
 }
 
 uint32 BotSpecMgr::GetSpecCount(uint8 charClass, uint32 specId) const
@@ -148,9 +291,9 @@ uint32 BotSpecMgr::GetSpecCount(uint8 charClass, uint32 specId) const
     return spec == perClass->second.end() ? 0 : spec->second;
 }
 
-uint32 BotSpecMgr::ChooseDamageSpec(uint8 charClass) const
+uint32 BotSpecMgr::ChooseSpec(uint8 charClass, ChrSpecializationRole role) const
 {
-    std::vector<uint32> const candidates = GetDamageSpecs(charClass);
+    std::vector<uint32> const candidates = GetRoleSpecs(charClass, role);
     if (candidates.empty())
         return 0;
 
@@ -159,8 +302,8 @@ uint32 BotSpecMgr::ChooseDamageSpec(uint8 charClass) const
         least = std::min(least, GetSpecCount(charClass, specId));
 
     // A tie resolves to the class's own default (`bot_rotation_spec` - the
-    // existing "which dps spec does this class use" decision, and the rotation a
-    // damage bot of the class already keeps) when it is one of the tied specs.
+    // existing "which spec does this class use" decision) when it is one of the
+    // tied specs of the role.
     uint32 const classDefault = sBotRotationMgr->GetClassDefaultSpec(charClass);
     if (classDefault && std::find(candidates.begin(), candidates.end(), classDefault) != candidates.end()
         && GetSpecCount(charClass, classDefault) == least)
@@ -187,16 +330,34 @@ std::string BotSpecMgr::DescribeSpec(std::string const& name, uint32 charClass, 
     std::string text = Trinity::StringFormat("Bot '{}': specialization '{}' ({}), rotation '{}'.",
         name, BotRotationMgr::GetSpecName(primarySpec), primarySpec, BotRotationMgr::GetSpecName(rotationSpec));
 
-    std::vector<uint32> const candidates = GetDamageSpecs(charClass);
-    if (candidates.empty())
-        return text.append(Trinity::StringFormat(" Class {} has no damage specialization with a compiled rotation.", charClass));
+    RoleCounts const roles = GetRoleCounts();
+    text.append(Trinity::StringFormat(" Roster roles: {}.", DescribeRoles(roles)));
 
-    // One line: the counts are what the diversity rule reads, and the pick is what
-    // it would do right now (only meaningful while the bot is still on `Initial`).
-    return text.append(Trinity::StringFormat(" Class {} damage specs: {}{}.", charClass, DescribeCounts(*this, uint8(charClass)),
-        (primarySpec && primarySpec == GetInitialSpec(uint8(charClass)))
-            ? Trinity::StringFormat("; auto pick '{}'", BotRotationMgr::GetSpecName(ChooseDamageSpec(uint8(charClass))))
-            : std::string()));
+    std::string perRole;
+    for (ChrSpecializationRole role : ROLE_ORDER)
+    {
+        std::string const counts = DescribeCounts(*this, uint8(charClass), role);
+        if (counts.empty())
+            continue;
+        if (!perRole.empty())
+            perRole.append("; ");
+        perRole.append(Trinity::StringFormat("{}: {}", RoleName(role), counts));
+    }
+
+    if (perRole.empty())
+        return text.append(Trinity::StringFormat(" Class {} has no specialization with a compiled rotation.", charClass));
+
+    // One line: the counts are what the role/diversity rule reads, and the pick is
+    // what it would do right now (only meaningful while the bot is still on `Initial`).
+    std::string pick;
+    if (primarySpec && primarySpec == GetInitialSpec(uint8(charClass)))
+    {
+        if (Optional<ChrSpecializationRole> role = ChooseRole(uint8(charClass), roles))
+            pick = Trinity::StringFormat("; auto pick {} '{}'", RoleName(*role),
+                BotRotationMgr::GetSpecName(ChooseSpec(uint8(charClass), *role)));
+    }
+
+    return text.append(Trinity::StringFormat(" Class {} specs: {}{}.", charClass, perRole, pick));
 }
 
 bool BotSpecMgr::IsRosterBot(ObjectGuid guid) const
@@ -252,31 +413,220 @@ void BotSpecMgr::NoteSpec(ObjectGuid guid, uint8 charClass, uint32 specId)
     ++_counts[charClass][specId];
 }
 
-uint32 BotSpecMgr::AssignDamageSpec(Player* bot)
+uint32 BotSpecMgr::AssignSpec(Player* bot)
 {
     uint8 const charClass = bot->GetClass();
-    uint32 const specId = ChooseDamageSpec(charClass);
+
+    // The tally is read before the change: it is the evidence of *why* this
+    // role and spec were the pick, and after `ActivateTalentGroup` the bot has
+    // already moved the counts it was chosen with.
+    RoleCounts const roles = GetRoleCounts();
+    Optional<ChrSpecializationRole> const role = ChooseRole(charClass, roles);
+    if (!role)
+        return 0;
+
+    uint32 const specId = ChooseSpec(charClass, *role);
     if (!specId)
         return 0;
 
     ObjectGuid const guid = bot->GetGUID();
     uint32 const current = uint32(bot->GetPrimarySpecialization());
-
-    // The tally is read before the change: it is the evidence of *why* this spec
-    // was the pick, and after `ActivateTalentGroup` the bot has already moved the
-    // count it was chosen with.
-    std::string const counts = DescribeCounts(*this, charClass);
+    std::string const counts = DescribeCounts(*this, charClass, *role);
 
     if (sBotRotationMgr->TakeSpecialization(bot, specId) != BotRotationMgr::BotSpecTake::Took)
         return 0;
 
     NoteSpec(guid, charClass, specId);
-
-    TC_LOG_INFO("bots", "Bot '{}' took damage specialization '{}' (class {}: {}); primary specialization {} -> {}.",
-        bot->GetName(), BotRotationMgr::GetSpecName(specId), charClass, counts,
-        BotRotationMgr::GetSpecName(current), BotRotationMgr::GetSpecName(specId));
-
+    LogTake(bot, *role, specId, current, roles, counts, "");
     return specId;
+}
+
+void BotSpecMgr::Rebalance(bool apply, std::vector<std::string>& out)
+{
+    struct OnlineBot
+    {
+        Player* Bot = nullptr;
+        uint8 Class = 0;
+        uint32 Spec = 0;
+        ChrSpecializationRole Role = ChrSpecializationRole::Dps;
+    };
+
+    // Population: roster bots in the world on a real specialization. A bot still
+    // on `Initial` is left to the automatic half (it is specced at level 10).
+    std::vector<OnlineBot> population;
+    uint32 initial = 0;
+    RoleCounts before;
+    for (BotInfo const& info : sBotMgr->GetBotInfos())
+    {
+        if (!info.InWorld)
+            continue;
+
+        WorldSession* session = sBotMgr->GetBotSession(info.Guid);
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot || !bot->IsInWorld() || !IsRosterBot(bot->GetGUID()))
+            continue;
+
+        SyncBot(bot);
+        if (IsInitialSpec(bot))
+        {
+            ++initial;
+            continue;
+        }
+
+        uint32 const specId = uint32(bot->GetPrimarySpecialization());
+        Optional<ChrSpecializationRole> const role = GetSpecRole(specId);
+        if (!role)
+            continue;
+
+        ++before[*role];
+        population.push_back({ bot, bot->GetClass(), specId, *role });
+    }
+
+    uint32 const n = before.Total();
+    // round(0.2 * N), half up.
+    uint32 const target = (n * 2 + 5) / 10;
+
+    std::map<std::pair<uint8, uint32>, uint32> crowd;
+    for (OnlineBot const& entry : population)
+        if (entry.Role == ChrSpecializationRole::Dps)
+            ++crowd[{ entry.Class, entry.Spec }];
+
+    struct Plan
+    {
+        OnlineBot const* Who = nullptr;
+        ChrSpecializationRole Role = ChrSpecializationRole::Tank;
+        uint32 NewSpec = 0;
+    };
+
+    std::vector<Plan> plans;
+    std::set<ObjectGuid> planned;
+    RoleCounts planAfter = before;
+    std::vector<std::pair<ChrSpecializationRole, uint32>> unfilled;
+
+    auto isCandidate = [&](OnlineBot const& entry, ChrSpecializationRole role)
+    {
+        Player* bot = entry.Bot;
+        if (entry.Role != ChrSpecializationRole::Dps || planned.count(bot->GetGUID()))
+            return false;
+        if (bot->GetLevel() < BotRotationMgr::BASELINE_MAX_LEVEL || bot->IsInCombat() || bot->GetGroup())
+            return false;
+        if (sLFGMgr->GetState(bot->GetGUID()) != lfg::LFG_STATE_NONE)
+            return false;
+        if (bot->GetMap() && bot->GetMap()->Instanceable())
+            return false;
+        if (sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()))
+            return false;
+        return !GetRoleSpecs(entry.Class, role).empty();
+    };
+
+    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer })
+    {
+        ChrSpecializationRole const other = role == ChrSpecializationRole::Tank ? ChrSpecializationRole::Healer : ChrSpecializationRole::Tank;
+        while (planAfter[role] < target)
+        {
+            std::vector<OnlineBot const*> candidates;
+            for (OnlineBot const& entry : population)
+                if (isCandidate(entry, role))
+                    candidates.push_back(&entry);
+
+            if (candidates.empty())
+            {
+                unfilled.emplace_back(role, target - planAfter[role]);
+                break;
+            }
+
+            // A class that can fill only this extra role first (its bot is no
+            // use to the other one), then the most crowded (class, damage spec),
+            // then guid ascending.
+            auto key = [&](OnlineBot const* entry)
+            {
+                bool const hybrid = !GetRoleSpecs(entry->Class, other).empty();
+                return std::make_tuple(hybrid ? 1 : 0, -int64(crowd[{ entry->Class, entry->Spec }]), entry->Bot->GetGUID().GetCounter());
+            };
+            OnlineBot const* pick = *std::min_element(candidates.begin(), candidates.end(),
+                [&](OnlineBot const* a, OnlineBot const* b) { return key(a) < key(b); });
+
+            uint32 const newSpec = ChooseSpec(pick->Class, role);
+            if (!newSpec)
+            {
+                unfilled.emplace_back(role, target - planAfter[role]);
+                break;
+            }
+
+            plans.push_back({ pick, role, newSpec });
+            planned.insert(pick->Bot->GetGUID());
+            --crowd[{ pick->Class, pick->Spec }];
+            ++planAfter[role];
+            --planAfter.Dps;
+        }
+    }
+
+    auto describeUnfilled = [](std::vector<std::pair<ChrSpecializationRole, uint32>> const& list)
+    {
+        std::string text;
+        for (auto const& [role, missing] : list)
+        {
+            if (!missing)
+                continue;
+            text.append(text.empty() ? "; unfilled: " : ", ");
+            text.append(Trinity::StringFormat("{} {} (no idle candidates)", RoleName(role), missing));
+        }
+        return text;
+    };
+
+    if (!apply)
+    {
+        for (Plan const& plan : plans)
+            out.push_back(Trinity::StringFormat("{} L{} {}: {} -> {} ({})", plan.Who->Bot->GetName(), uint32(plan.Who->Bot->GetLevel()),
+                ClassName(plan.Who->Class), BotRotationMgr::GetSpecName(plan.Who->Spec), BotRotationMgr::GetSpecName(plan.NewSpec), RoleName(plan.Role)));
+
+        out.push_back(Trinity::StringFormat("Rebalance dry run: {} planned change(s); '.bots spec rebalance apply' applies them.", uint32(plans.size())));
+        out.push_back(Trinity::StringFormat("online roles before: {} of {} (initial {}); after: {}{}",
+            DescribeShortRoles(before), n, initial, DescribeShortRoles(planAfter), describeUnfilled(unfilled)));
+        return;
+    }
+
+    uint32 applied = 0;
+    uint32 skipped = 0;
+    for (Plan const& plan : plans)
+    {
+        Player* bot = plan.Who->Bot;
+        RoleCounts const roles = GetRoleCounts();
+        std::string const counts = DescribeCounts(*this, plan.Who->Class, plan.Role);
+        BotRotationMgr::BotSpecTake const take = sBotRotationMgr->TakeSpecialization(bot, plan.NewSpec);
+        std::string line = Trinity::StringFormat("{} L{} {}: {} -> {} ({})", bot->GetName(), uint32(bot->GetLevel()),
+            ClassName(plan.Who->Class), BotRotationMgr::GetSpecName(plan.Who->Spec), BotRotationMgr::GetSpecName(plan.NewSpec), RoleName(plan.Role));
+        if (take == BotRotationMgr::BotSpecTake::Took)
+        {
+            NoteSpec(bot->GetGUID(), plan.Who->Class, plan.NewSpec);
+            LogTake(bot, plan.Role, plan.NewSpec, plan.Who->Spec, roles, counts, " (rebalance)");
+            ++applied;
+            line.append(" applied");
+        }
+        else
+        {
+            ++skipped;
+            line.append(Trinity::StringFormat(" skipped ({})", TakeReason(take)));
+        }
+        out.push_back(std::move(line));
+    }
+
+    // The real result: read every population bot's specialization back.
+    RoleCounts after;
+    for (OnlineBot const& entry : population)
+        if (Optional<ChrSpecializationRole> role = GetSpecRole(uint32(entry.Bot->GetPrimarySpecialization())))
+            ++after[*role];
+
+    std::vector<std::pair<ChrSpecializationRole, uint32>> short_;
+    for (ChrSpecializationRole role : { ChrSpecializationRole::Tank, ChrSpecializationRole::Healer })
+        if (after[role] < target)
+            short_.emplace_back(role, target - after[role]);
+
+    out.push_back(Trinity::StringFormat("Rebalance applied {} of {} planned change(s), {} skipped.", applied, uint32(plans.size()), skipped));
+    out.push_back(Trinity::StringFormat("online roles before: {} of {} (initial {}); after: {}{}",
+        DescribeShortRoles(before), n, initial, DescribeShortRoles(after), describeUnfilled(short_)));
+    TC_LOG_INFO("bots", "Bot spec rebalance applied {} of {} change(s), {} skipped; online roles before {} of {}, after {}.",
+        applied, uint32(plans.size()), skipped, DescribeShortRoles(before), n, DescribeShortRoles(after));
 }
 
 void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
@@ -318,7 +668,7 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()))
         return;
 
-    AssignDamageSpec(bot);
+    AssignSpec(bot);
 }
 
 void BotSpecMgr::StopBot(ObjectGuid guid)
@@ -349,10 +699,10 @@ Optional<uint32> BotSpecMgr::SetSpec(Player* bot, uint32 specId, std::string& er
             return {};
         }
 
-        uint32 const chosen = AssignDamageSpec(bot);
+        uint32 const chosen = AssignSpec(bot);
         if (!chosen)
         {
-            error = Trinity::StringFormat("Bot '{}' could not be given a damage specialization (no eligible spec, in combat, or pinned?).",
+            error = Trinity::StringFormat("Bot '{}' could not be given a specialization (no eligible spec, in combat, or pinned?).",
                 bot->GetName());
             return {};
         }
@@ -379,7 +729,7 @@ Optional<uint32> BotSpecMgr::SetSpec(Player* bot, uint32 specId, std::string& er
         case BotRotationMgr::BotSpecTake::Took:
             NoteSpec(bot->GetGUID(), charClass, specId);
             TC_LOG_INFO("bots", "Bot '{}' (.bots spec) took specialization '{}' (class {}); {}",
-                bot->GetName(), BotRotationMgr::GetSpecName(specId), charClass, DescribeCounts(*this, charClass));
+                bot->GetName(), BotRotationMgr::GetSpecName(specId), charClass, DescribeCounts(*this, charClass, spec->GetRole()));
             return specId;
 
         case BotRotationMgr::BotSpecTake::Already:
