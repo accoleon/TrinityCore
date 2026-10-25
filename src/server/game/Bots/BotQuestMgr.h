@@ -223,7 +223,6 @@ private:
         float RestStartPct = 0.0f;
         float RestLine = 0.0f;
         bool RestRecuperate = false;
-        bool RestLineDaring = false;
         // Item 471 run 5: why a rest ended, and which rest this is.
         char const* RestExit = nullptr;     // label of the last quest-tick path that ran instead of the gate
         char const* RecupEnd = nullptr;     // how the last aura 1231418 ended
@@ -391,7 +390,6 @@ private:
         // that is happening, not about the step.
         bool RetreatActive = false;
         uint32 RetreatQuietUntilMs = 0;     // item 810: no new break-off before this (a spent retreat)
-        uint8 RetreatBucket = 1;            // item 513: the pressure bucket the retreat started in
         float RetreatX = 0.0f;
         float RetreatY = 0.0f;
         float RetreatZ = 0.0f;
