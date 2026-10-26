@@ -1989,7 +1989,7 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
             if (ignorable)
                 damageInfo.ModifyDamage(-absorbIgnoringDamage);
 
-            hammerAbsorb = RoundToInterval(std::max(hammerEff->GetAmountAsInt(), 0), 0, int32(damageInfo.GetDamage()));
+            hammerAbsorb = std::clamp(hammerEff->GetAmountAsInt(), 0, int32(damageInfo.GetDamage()));
             damageInfo.AbsorbDamage(hammerAbsorb);
 
             if (ignorable)
