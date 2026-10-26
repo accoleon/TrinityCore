@@ -18906,7 +18906,7 @@ bool Player::LoadFromDB(ObjectGuid guid, CharacterDatabaseQueryHolder const& hol
                 .ModifyValue(&UF::CTROptions::ChromieTimeExpansionMask),
                 uint32(entry->ExpansionMask));
 
-            SetChromieTimeConditionalFlags(true);
+            SetChromieTimeConditionalFlags(fields.chromieTimeExpansionId);
         }
     }
 
@@ -33746,7 +33746,7 @@ void Player::SetChromieTime(int32 expansionId)
         .ModifyValue(&UF::PlayerData::CtrOptions)
         .ModifyValue(&UF::CTROptions::ChromieTimeExpansionMask), expansionMask);
 
-    SetChromieTimeConditionalFlags(expansionId > 0);
+    SetChromieTimeConditionalFlags(expansionId);
 
     // FactionGroup stays populated from the player's faction independent of the Chromie Time
     // state, so it is refreshed here and never reset on a deselect.
@@ -33932,8 +33932,18 @@ void Player::CastChromieTimeSpell(int32 expansionId)
         SetChromieTime(expansionId);
 }
 
-void Player::SetChromieTimeConditionalFlags(bool enabled)
+void Player::SetChromieTimeConditionalFlags(int32 expansionId)
 {
+    bool const enabled = expansionId > 0;
+
+    // ConditionalContentTuning rows redirect a creature's ContentTuning only when the viewer's
+    // bit for the row's RedirectEnum is set (DB2Manager::GetRedirectedContentTuningId). Only the
+    // Dragonflight timeline (UIChromieTimeExpansionInfo 16 -> RedirectEnum 5) is mapped; the other
+    // timelines' enums are unmapped and out of scope.
+    uint32 redirectBits = 0;
+    if (expansionId == 16)
+        redirectBits |= 1u << 5;
+
     // Read the current flags, modify, and write them back as a whole
     std::vector<uint32> conditionalFlags(m_playerData->CtrOptions->ConditionalFlags.begin(),
         m_playerData->CtrOptions->ConditionalFlags.end());
@@ -33945,6 +33955,10 @@ void Player::SetChromieTimeConditionalFlags(bool enabled)
         conditionalFlags[0] |= 1;
     else
         conditionalFlags[0] &= ~1u;
+
+    // Clear the mapped bits first so a timeline switch or clear leaves none behind.
+    conditionalFlags[0] &= ~(1u << 5);
+    conditionalFlags[0] |= redirectBits;
 
     SetUpdateFieldValue(m_values.ModifyValue(&Player::m_playerData)
         .ModifyValue(&UF::PlayerData::CtrOptions)

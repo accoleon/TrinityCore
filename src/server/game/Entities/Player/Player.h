@@ -2507,7 +2507,7 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         static constexpr uint8 ChromieTimeDeactivationLevel = 81;
         // expansionId is a UIChromieTimeExpansionInfo record id (NOT an Expansions enum value); 0 clears.
         void SetChromieTime(int32 expansionId);
-        void SetChromieTimeConditionalFlags(bool enabled);
+        void SetChromieTimeConditionalFlags(int32 expansionId);
 
         /// Select a timeline the way the client's own data describes it: cast the spell that
         /// carries SPELL_EFFECT_SET_CHROMIE_TIME for \a expansionId (the record id it puts in its
