@@ -31,6 +31,7 @@
 #include <string>
 #include <vector>
 
+namespace BotConsumables { enum class Category : uint8; }
 class GameObject;
 struct BotRouteCursor;
 class Player;
@@ -141,6 +142,14 @@ public:
     /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
     bool IsResting(Player const* bot) const;
 
+    /// Item 666: the rotation's `use_item food|drink` used a consumable (\a spellId is its on-use spell);
+    /// the rest window records it, and the `eating` / `drinking` gates read the aura of that spell.
+    void NoteConsumable(Player* bot, BotConsumables::Category category, uint32 spellId);
+    /// Item 666: the DSL gates `eating` / `drinking` - the aura of the bot's last `use_item food` /
+    /// `use_item drink` is on it.
+    bool IsEating(Player const* bot) const;
+    bool IsDrinking(Player const* bot) const;
+
     /// True while the route holds a target of its own (a private `AttackTarget` that is
     /// still alive, or a pack retreat in progress): the assist must not
     /// override it.
@@ -235,6 +244,15 @@ private:
         uint32 RestSeg = 0;
         uint32 RestReleaseMs = 0;
         uint32 RestReleaseStep = 0;
+        // Item 666: the consumables of the rest window, and which resource held it.
+        uint32 FoodSpell = 0;           // on-use spell of the last `use_item food`
+        uint32 DrinkSpell = 0;          // on-use spell of the last `use_item drink`
+        float RestStartMana = 100.0f;
+        bool RestHeldHealth = false;
+        bool RestHeldMana = false;
+        bool RestLastMana = false;      // the latest tick's rule held on mana (RestLine is a mana pct)
+        bool RestUsedFood = false;
+        bool RestUsedDrink = false;
 
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;
@@ -1494,7 +1512,7 @@ private:
     bool GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const;
 
     /// Item 810: a target block's `rest <pct>` - stand still in item 471's rest window.
-    void RestInPlace(Player* bot, State& state, uint8 restPct);
+    void RestInPlace(Player* bot, State& state, uint8 restPct, bool mana);
 
     /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
     /// breaking off a fight it is losing (the caller must skip the current guide

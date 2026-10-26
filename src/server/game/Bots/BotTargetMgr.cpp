@@ -641,10 +641,17 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 decision.RuleLine = rule.Line;
                 break;
             case BotRotationDsl::ActionKind::Rest:
-                if (bot->IsInCombat() || bot->GetHealthPct() >= float(rule.Action.RestPct))
+                // Item 666: `rest mana <pct>` compares the bot's mana (a bot with no mana pool skips the
+                // rule); a plain `rest <pct>` compares health.
+                if (bot->IsInCombat())
+                    continue;
+                if (rule.Action.RestMana
+                    ? (bot->GetMaxPower(POWER_MANA) <= 0 || bot->GetPowerPct(POWER_MANA) >= float(rule.Action.RestPct))
+                    : bot->GetHealthPct() >= float(rule.Action.RestPct))
                     continue;
                 decision.Verb = BotTargetDecision::Kind::Rest;
                 decision.RestPct = rule.Action.RestPct;
+                decision.RestMana = rule.Action.RestMana;
                 decision.RuleLine = rule.Line;
                 break;
             case BotRotationDsl::ActionKind::Engage:

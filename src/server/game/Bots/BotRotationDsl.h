@@ -100,7 +100,8 @@ namespace BotRotationDsl
     /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
     // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a ladder refuses them and a
     // target block refuses every other verb but `noop` (`ParseMode`).
-    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest };
+    // `UseItem` (roadmap item 666) is a ladder verb: `use_item <category>` uses a bag consumable on the bot.
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem };
 
     /// Item 810: a ladder plays casts; a target block only engages, rests or holds (`noop`).
     enum class ParseMode : uint8 { Ladder, Targeting };
@@ -164,6 +165,10 @@ namespace BotRotationDsl
         uint8 EmpowerRank = 0;
         /// Item 810: `rest <pct>` - the health the rest holds the bot until.
         uint8 RestPct = 0;
+        /// Item 666: `rest mana <pct>` - the rest holds on the bot's mana instead of its health.
+        bool RestMana = false;
+        /// Item 666: `use_item <category>` - the BotConsumables::Category byte.
+        uint8 ItemCategory = 0;
     };
 
     /// One AST node. The tree is owned by the `Program` that parsed it and is

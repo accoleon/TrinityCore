@@ -18,6 +18,7 @@
 #include "GameTime.h"
 #include "GitRevision.h"
 #include "BotQuestMgr.h"
+#include "BotConsumables.h"
 #include "BotEventLog.h"
 #include "BotAI.h"
 #include "BotFightMgr.h"
@@ -3997,6 +3998,37 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category, uint32 spellId)
+{
+    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
+    if (!stp)
+        return;
+    if (category == BotConsumables::Category::Food)
+    {
+        stp->FoodSpell = spellId;
+        if (stp->RestActive)
+            stp->RestUsedFood = true;
+    }
+    else if (category == BotConsumables::Category::Drink)
+    {
+        stp->DrinkSpell = spellId;
+        if (stp->RestActive)
+            stp->RestUsedDrink = true;
+    }
+}
+
+bool BotQuestMgr::IsEating(Player const* bot) const
+{
+    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
+    return stp && stp->FoodSpell && bot->HasAura(stp->FoodSpell);
+}
+
+bool BotQuestMgr::IsDrinking(Player const* bot) const
+{
+    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
+    return stp && stp->DrinkSpell && bot->HasAura(stp->DrinkSpell);
+}
+
 void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
 {
     // Item 471 run 5: how the last Recuperate (aura 1231418) ended, tracked every tick.
@@ -4026,7 +4058,8 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
     bool const combat = alive && bot->IsInCombat();
     char const* reason = !alive ? "died" : combat ? "combat"
         : state.Step != state.RestStep ? "step changed"
-        : bot->GetHealthPct() >= state.RestLine ? "health reached the line" : "gate released";
+        : (state.RestLastMana ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct()) >= state.RestLine
+            ? (state.RestLastMana ? "mana reached the line" : "health reached the line") : "gate released";
     bool const released = !strcmp(reason, "gate released");
     std::string opened = "-";
     if (combat)
@@ -4045,10 +4078,15 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         }
     }
     char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
-    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, exit {}, aura end {}, rest id {}/{}, opened by {}",
+    // Item 666: the mana of the window, which resource held it, and the consumables used inside it.
+    bool const usedFood = state.RestUsedFood, usedDrink = state.RestUsedDrink;
+    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, exit {}, aura end {}, rest id {}/{}, opened by {}, mana {:.0f}% -> {:.0f}%, held for {}, consumed {}",
         bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
         state.RestRecuperate ? "yes" : "no", reason,
-        released ? (state.RestExit ? state.RestExit : "-") : "-", auraEnd, state.RestId, state.RestSeg, opened);
+        released ? (state.RestExit ? state.RestExit : "-") : "-", auraEnd, state.RestId, state.RestSeg, opened,
+        state.RestStartMana, bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f,
+        state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health",
+        usedFood && usedDrink ? "both" : usedFood ? "food" : usedDrink ? "drink" : "-");
     state.RestActive = false;
     state.RestReleaseMs = released ? now : 0;
     state.RestReleaseStep = state.RestStep;
@@ -10047,7 +10085,7 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
     return true;
 }
 
-void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct)
+void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana)
 {
     // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
     // out-of-combat regeneration (Recuperate, food - the ladder's recovery rungs) is what restores
@@ -10071,9 +10109,17 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct)
         state.RestStep = state.Step;
         state.RestStartPct = bot->GetHealthPct();
         state.RestRecuperate = false;
+        // Item 666: the window's mana side and its consumables.
+        state.RestStartMana = bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f;
+        state.RestHeldHealth = false;
+        state.RestHeldMana = false;
+        state.RestUsedFood = false;
+        state.RestUsedDrink = false;
     }
     state.RestHeldMs = now;
     state.RestLine = line;
+    state.RestLastMana = mana;
+    (mana ? state.RestHeldMana : state.RestHeldHealth) = true;
     if (bot->HasAura(1231418))
         state.RestRecuperate = true;
     state.RestExit = nullptr;
@@ -10084,7 +10130,8 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct)
     state.HasMoveTarget = false;
     state.ApproachTarget.Clear();
     DiagStep(bot, state, "resting before the next fight",
-        Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
+        mana ? Trinity::StringFormat("mana {:.1f}% (line {:.0f}%), out of combat", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f, line)
+             : Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
 }
 
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
@@ -12938,7 +12985,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             return true;
         }
         case BotTargetDecision::Kind::Rest:
-            RestInPlace(bot, state, decision.RestPct);
+            RestInPlace(bot, state, decision.RestPct, decision.RestMana);
             return true;
         case BotTargetDecision::Kind::Hold:
             if (bot->isMoving())

@@ -1,0 +1,53 @@
+/*
+ * This file is part of the TrinityCore Project. See AUTHORS file for Copyright information
+ *
+ * This program is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the
+ * Free Software Foundation; either version 2 of the License, or (at your
+ * option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+#ifndef TRINITYCORE_BOT_CONSUMABLES_H
+#define TRINITYCORE_BOT_CONSUMABLES_H
+
+#include "Define.h"
+#include <string_view>
+
+class Item;
+class Player;
+struct ItemTemplate;
+
+/// Roadmap item 666 (471 Phase 2): the consumable categories the rotation DSL's `use_item <category>` verb
+/// names, the classifier that maps a bag item to them (by its on-use spell's effects), the strength rank
+/// (item 571's vendor loop reuses `Strength`/`Classify` to buy "the best food/drink by level"), and the
+/// one-shot use with its fall-through reasons.
+namespace BotConsumables
+{
+    enum class Category : uint8 { Drink = 0, Food, HealPotion, ManaPotion, Healthstone, Count };
+
+    char const* Name(Category category);
+    bool ParseCategory(std::string_view text, Category& out);
+
+    /// Bitmask (1 << Category) of the categories an item template serves; 0 = not a consumable of ours.
+    uint32 Classify(ItemTemplate const* proto);
+    /// The on-use spell of an item template, 0 when none.
+    uint32 UseSpell(ItemTemplate const* proto);
+    /// Rank key: higher level first, then item level, then entry.
+    uint64 Strength(ItemTemplate const* proto);
+
+    enum class UseResult : uint8 { Used, Empty, Cooldown, AuraUp };
+
+    /// Use the strongest usable item of \a category on \a bot (dismounts first). On Used, \a itemEntry and
+    /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`.
+    UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
+}
+
+#endif

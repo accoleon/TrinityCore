@@ -579,6 +579,7 @@ public:
             { "lootscale", HandleBotsLootScaleCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
+            { "give", HandleBotsGiveCommand, rbac::RBAC_PERM_COMMAND_BOTS_GIVE, Console::Yes },
             { "aura", HandleBotsAuraCommand, rbac::RBAC_PERM_COMMAND_BOTS_AURA, Console::Yes },
             { "perf", HandleBotsPerfCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
@@ -2216,6 +2217,58 @@ public:
             handler->PSendSysMessage("Bot '%s' teleported to (%.1f, %.1f, %.1f) map %u (%s).",
                 botName.c_str(), x, y, z, mapId, source.c_str());
 
+        return true;
+    }
+
+    /// `.bots give <botname> <itemId> [count]` - staged-acceptance helper (roadmap item 666): hand an online bot an
+    /// item through the normal bag path (Player::StoreNewItem), the way a GM `.additem` does.
+    static bool HandleBotsGiveCommand(ChatHandler* handler, std::string_view botName, uint32 itemId, Optional<uint32> count)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Usage: .bots give <botname> <itemId> [count]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!sObjectMgr->GetItemTemplate(itemId))
+        {
+            handler->PSendSysMessage("Item %u does not exist.", itemId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        uint32 const wanted = std::max<uint32>(count.value_or(1), 1);
+        ItemPosCountVec dest;
+        uint32 noSpace = 0;
+        InventoryResult const result = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, itemId, wanted, &noSpace);
+        if (result != EQUIP_ERR_OK)
+            noSpace = wanted;
+        uint32 const stored = wanted - noSpace;
+        if (stored == 0 || dest.empty())
+        {
+            handler->PSendSysMessage("Bot '%s' has no room for item %u.", normalized.c_str(), itemId);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Item* item = bot->StoreNewItem(dest, itemId, true);
+        if (!item)
+        {
+            handler->SendSysMessage("StoreNewItem failed.");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        bot->SendNewItem(item, stored, true, false);
+        TC_LOG_INFO("bots", "Bot '{}' give: item {} x{}", bot->GetName(), itemId, stored);
+        handler->PSendSysMessage("Gave %u x item %u to '%s'.", stored, itemId, normalized.c_str());
         return true;
     }
 
