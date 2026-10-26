@@ -128,6 +128,7 @@ struct BotTargetDecision
     Kind Verb = Kind::Yield;
     Creature* Target = nullptr;
     uint8 RestPct = 0;
+    bool RestMana = false;   // item 666: `rest mana <pct>` - RestPct is a mana percentage
     uint32 RuleLine = 0;
     bool IsObjective = false;
 };

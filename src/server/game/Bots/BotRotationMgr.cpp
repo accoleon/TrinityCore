@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotAI.h"
+#include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
 #include "BotLfgMgr.h"
@@ -761,6 +762,8 @@ namespace BotRotationDsl
         G_DispelDiseasePoisonMagic,
         G_HammerOfJusticeTarget, G_HamstringTarget, G_LowestFriend, G_PrescienceTarget,
         G_Caught, G_Reach,
+        // item 666: the consumables gates
+        G_SelfManaPct, G_Eating, G_Drinking,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs,
@@ -795,6 +798,9 @@ namespace BotRotationDsl
         { "in_combat",               G_InCombat,             false },
         { "is_alive",                G_IsAlive,              false },
         { "self_hp_pct",             G_SelfHpPct,            false },
+        { "self_mana_pct",           G_SelfManaPct,          false },
+        { "eating",                  G_Eating,               false },
+        { "drinking",                G_Drinking,             false },
         { "is_moving",               G_IsMoving,             false },
         { "has_pet",                 G_HasPet,               false },
         { "self_dispellable",        G_SelfDispellable,      false, 1 },
@@ -1480,6 +1486,12 @@ namespace BotRotationDsl
                         return action;
                     }
                     action.Kind = ActionKind::Rest;
+                    // Item 666: `rest mana <pct>` holds on the bot's mana (the name token before the number).
+                    if (!AtEnd() && Current().Type == Token::Kind::Name && Current().Text == "mana")
+                    {
+                        action.RestMana = true;
+                        ++_index;
+                    }
                     if (AtEnd() || Current().Type != Token::Kind::Num || Current().Number < 1 || Current().Number > 100)
                         throw ParseError{ Trinity::StringFormat("'rest' needs a health percentage 1..100, got '{}'",
                             AtEnd() ? "<end of rule>" : Current().Text) };
@@ -1490,6 +1502,20 @@ namespace BotRotationDsl
                 if (_mode == ParseMode::Targeting)
                     throw ParseError{ Trinity::StringFormat("a target block only engages, rests or holds (noop), got '{}'", verb) };
                 if (verb == "cancel_cast")  { action.Kind = ActionKind::CancelCast; return action; }
+
+                // Item 666: `use_item <category>` - the strongest usable bag item of the category, on the bot.
+                if (verb == "use_item")
+                {
+                    if (AtEnd() || Current().Type != Token::Kind::Name)
+                        throw ParseError{ "use_item needs a category (drink, food, heal_potion, mana_potion or healthstone)" };
+                    BotConsumables::Category category;
+                    if (!BotConsumables::ParseCategory(Current().Text, category))
+                        throw ParseError{ Trinity::StringFormat("unknown use_item category '{}' (expected drink, food, heal_potion, mana_potion or healthstone)", Current().Text) };
+                    ++_index;
+                    action.Kind = ActionKind::UseItem;
+                    action.ItemCategory = uint8(category);
+                    return action;
+                }
 
                 if (verb == "start_attack")
                 {
@@ -1507,7 +1533,7 @@ namespace BotRotationDsl
                 else if (verb == "pet_cast") action.Kind = ActionKind::PetCast;
                 else if (verb == "cast_at")  action.Kind = ActionKind::CastAt;
                 else
-                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, noop or cancel_cast)", verb) };
+                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, use_item, noop or cancel_cast)", verb) };
 
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
@@ -2026,6 +2052,11 @@ namespace BotRotationDsl
                 case G_Caught:              return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Caught));
                 case G_Reach:               return Value::Num(ctx.Source.BotFactOf(bot, BotFact::Reach));
                 case G_SelfHpPct:           return Value::Num(int64(bot->GetHealthPct()));
+                // Item 666: 100 for a bot without a mana pool, so a `self_mana_pct < N` rule never fires for it.
+                case G_SelfManaPct:         return Value::Num(bot->GetMaxPower(POWER_MANA) > 0 ? int64(bot->GetPowerPct(POWER_MANA)) : 100);
+                // Item 666: the aura of the bot's last `use_item food` / `use_item drink` is on it.
+                case G_Eating:              return Value::Num(sBotQuestMgr->IsEating(bot) ? 1 : 0);
+                case G_Drinking:            return Value::Num(sBotQuestMgr->IsDrinking(bot) ? 1 : 0);
                 case G_IsMoving:            return Value::Num(bot->isMoving() ? 1 : 0);
                 case G_HasPet:              return Value::Num(bot->GetPet() && bot->GetPet()->IsAlive() ? 1 : 0);
                 case G_SelfDispellable:     return Value::Num(node.Args.empty() ? 0 : (HasDebuffOfType(bot, DispelType(uint32(EvalNumber(*node.Args[0], ctx, element)))) ? 1 : 0));
@@ -5857,6 +5888,19 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (action.Kind == BotRotationDsl::ActionKind::CancelCast)
         {
             bot->InterruptNonMeleeSpells(false);
+            return true;
+        }
+
+        // Item 666: `use_item <category>` uses the strongest usable bag item of the category on the bot
+        // itself. No item, a cooldown or the item's aura already up falls through to the next rule
+        // (the tick is not consumed), like an unresolved cast.
+        if (action.Kind == BotRotationDsl::ActionKind::UseItem)
+        {
+            BotConsumables::Category const category = BotConsumables::Category(action.ItemCategory);
+            uint32 itemEntry = 0, itemSpell = 0;
+            if (BotConsumables::Use(bot, category, bot->IsInCombat(), itemEntry, itemSpell) != BotConsumables::UseResult::Used)
+                continue;
+            sBotQuestMgr->NoteConsumable(bot, category, itemSpell);
             return true;
         }
 

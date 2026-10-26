@@ -16,6 +16,7 @@
  */
 
 #include "BotLootMgr.h"
+#include "BotConsumables.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
 #include "Config.h"
@@ -223,6 +224,9 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
         if (proto->GetQuality() >= ITEM_QUALITY_HEIRLOOM)
             return ItemSearchCallbackResult::Continue;
         if (item->IsBag() || item->IsNotEmptyBag())
+            return ItemSearchCallbackResult::Continue;
+        // Item 666: the rotation's `use_item` consumables (food, drink, potions, healthstone) are what the bags are for.
+        if (BotConsumables::Classify(proto))
             return ItemSearchCallbackResult::Continue;
         if (item->GetSellPrice(bot, true) == 0)
             return ItemSearchCallbackResult::Continue;
