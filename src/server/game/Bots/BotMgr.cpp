@@ -38,6 +38,7 @@
 #include "BotVendorMgr.h"
 #include "BotWedgeMgr.h"
 #include "AccountMgr.h"
+#include "AreaTriggerPackets.h"
 #include "Bag.h"
 #include "BattlenetAccountMgr.h"
 #include "CharacterCache.h"
@@ -65,6 +66,9 @@
 #include "World.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <limits>
 #include <chrono>
 #include <mutex>
 
@@ -154,6 +158,7 @@ void BotMgr::Initialize()
     // can put a Questing bot in the world even when auto-spawn is off.
     // Item 745: the one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
     LoadBotConditions();
+    BuildAreaTriggerIndex();
     sBotGuideMgr->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (roadmap
@@ -313,6 +318,10 @@ void BotMgr::Update(uint32 diff)
         // far teleport, which the acknowledgement above then completes.
         ContinueTaxiAtMapBoundary(player);
 
+        // The client's area-trigger check (CMSG_AREA_TRIGGER on entry and exit), every tick whatever the bot
+        // is doing - a bot fighting inside an exploration trigger is credited as a player is.
+        ReportAreaTriggers(player, session);
+
         // Give the bot its inventory bags (roadmap item 137) - at creation for a
         // new bot, and here for one created before the bags existed (a parked
         // bot's first login is where it gets them). The pass is idempotent, and a
@@ -397,6 +406,145 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
     TeleportState const state = bot->GetTeleportState();
     if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
         session->HandleMoveWorldportAck();
+}
+
+namespace
+{
+    constexpr uint32 AREA_TRIGGER_SCAN_MS = 250;
+    constexpr uint32 AREA_TRIGGER_TELEPORT_LOOP_MS = 10 * IN_MILLISECONDS;
+}
+
+void BotMgr::BuildAreaTriggerIndex()
+{
+    _areaTriggerIndex.clear();
+    uint32 count = 0;
+    for (AreaTriggerEntry const* at : sAreaTriggerStore)
+    {
+        IndexedAreaTrigger indexed;
+        indexed.Entry = at;
+        float reach = 0.0f;
+        switch (at->GetShapeType())
+        {
+            case AreaTriggerShapeType::Sphere:
+            case AreaTriggerShapeType::Cylinder:
+                reach = at->Radius;
+                break;
+            case AreaTriggerShapeType::Box:
+                reach = std::sqrt(at->BoxLength * at->BoxLength + at->BoxWidth * at->BoxWidth) / 2.0f;
+                break;
+            default:    // polygon (vertices in ObjectMgr) or unknown: no box, IsInAreaTrigger decides
+                reach = -1.0f;
+                break;
+        }
+        if (reach >= 0.0f)
+        {
+            reach += 1.0f;
+            indexed.MinX = at->Pos.X - reach; indexed.MaxX = at->Pos.X + reach;
+            indexed.MinY = at->Pos.Y - reach; indexed.MaxY = at->Pos.Y + reach;
+        }
+        else
+        {
+            indexed.MinX = indexed.MinY = -std::numeric_limits<float>::max();
+            indexed.MaxX = indexed.MaxY = std::numeric_limits<float>::max();
+        }
+        _areaTriggerIndex[at->ContinentID].push_back(indexed);
+        ++count;
+    }
+    TC_LOG_INFO("server.loading", ">> Bot area-trigger stand-in: indexed {} AreaTrigger.db2 entries on {} maps", count, _areaTriggerIndex.size());
+}
+
+void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
+{
+    if (!bot->IsInWorld() || bot->IsInFlight() || bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    uint32 const now = getMSTime();
+    AreaTriggerPresence& presence = _areaTriggerPresence[bot->GetGUID()];
+    if (presence.MapId != bot->GetMapId())
+    {
+        // A new map: what the bot stood in on the old one is gone, and the first scan reports what it lands in.
+        presence.MapId = bot->GetMapId();
+        presence.Inside.clear();
+        presence.NextScanMs = now;
+    }
+    if (int32(now - presence.NextScanMs) < 0)
+        return;
+    presence.NextScanMs = now + AREA_TRIGGER_SCAN_MS;
+
+    BotPerf::Scope const perfScope(BotPerf::Id::AreaTriggerScan);
+
+    float const x = bot->GetPositionX();
+    float const y = bot->GetPositionY();
+    std::vector<uint32> inside;
+    auto scanMap = [&](uint32 mapId)
+    {
+        auto itr = _areaTriggerIndex.find(mapId);
+        if (itr == _areaTriggerIndex.end())
+            return;
+        for (IndexedAreaTrigger const& indexed : itr->second)
+        {
+            if (x < indexed.MinX || x > indexed.MaxX || y < indexed.MinY || y > indexed.MaxY)
+                continue;
+            if (bot->IsInAreaTrigger(indexed.Entry))
+                inside.push_back(indexed.Entry->ID);
+        }
+    };
+    scanMap(bot->GetMapId());
+    for (auto const& [visibleMapId, _] : bot->GetPhaseShift().GetVisibleMapIds())
+        if (visibleMapId != bot->GetMapId())
+            scanMap(visibleMapId);
+    std::sort(inside.begin(), inside.end());
+    inside.erase(std::unique(inside.begin(), inside.end()), inside.end());
+
+    if (inside == presence.Inside)
+        return;
+
+    uint32 const mapId = bot->GetMapId();
+    std::vector<uint32> left;
+    std::set_difference(presence.Inside.begin(), presence.Inside.end(), inside.begin(), inside.end(), std::back_inserter(left));
+    std::vector<uint32> entered;
+    std::set_difference(inside.begin(), inside.end(), presence.Inside.begin(), presence.Inside.end(), std::back_inserter(entered));
+    presence.Inside = inside;
+
+    // The packet the client sends (CMSG_AREA_TRIGGER), through the core's own handler: it re-tests containment and
+    // runs the quest credit, scripts, rested state and teleports as for a player. The framework's only sender.
+    auto sendAreaTrigger = [&](uint32 id, bool enteredTrigger)
+    {
+        WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
+        packet.AreaTriggerID = int32(id);
+        packet.Entered = enteredTrigger;
+        session->HandleAreaTriggerOpcode(packet);
+    };
+
+    for (uint32 id : left)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' leaves area trigger {} (map {})", bot->GetName(), id, mapId);
+        sendAreaTrigger(id, false);
+    }
+
+    for (auto itr = entered.begin(); itr != entered.end(); ++itr)
+    {
+        uint32 const id = *itr;
+        // The handler may teleport the bot (areatrigger_teleport, a script): the rest of this scan's entries
+        // belong to a position the bot no longer holds - they were never reported, so they leave the set and
+        // the next scan after the transfer re-reads them.
+        if (!bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting || bot->GetMapId() != mapId)
+        {
+            for (auto unsent = itr; unsent != entered.end(); ++unsent)
+                presence.Inside.erase(std::remove(presence.Inside.begin(), presence.Inside.end(), *unsent), presence.Inside.end());
+            break;
+        }
+        bool const teleportTrigger = sObjectMgr->GetAreaTrigger(id) != nullptr;
+        TC_LOG_INFO("bots", "Bot '{}' enters area trigger {} (map {})", bot->GetName(), id, mapId);
+        if (teleportTrigger && presence.LastTeleportTrigger == id && getMSTimeDiff(presence.LastTeleportMs, now) < AREA_TRIGGER_TELEPORT_LOOP_MS)
+            TC_LOG_INFO("bots", "Bot '{}' re-enters teleport trigger {} within 10 s", bot->GetName(), id);
+        sendAreaTrigger(id, true);
+        if (teleportTrigger && (bot->IsBeingTeleported() || bot->GetMapId() != mapId))
+        {
+            presence.LastTeleportTrigger = id;
+            presence.LastTeleportMs = now;
+        }
+    }
 }
 
 void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
@@ -1161,6 +1309,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         ev.By(by).Str("reason", reason).Emit();
     }
     _botSessions.erase(itr);
+    _areaTriggerPresence.erase(guid);
 
     sBotPoolMgr->MarkBotLogout(guid);
 

@@ -29,6 +29,7 @@
 #include <string_view>
 #include <vector>
 
+struct AreaTriggerEntry;
 class Group;
 class Player;
 class WorldSession;
@@ -582,6 +583,38 @@ private:
     /// packet, so the flight would stand at the boundary forever; this does the
     /// handler's own work (no-op for a flight that stays on one map).
     void ContinueTaxiAtMapBoundary(Player* bot);
+
+    /// Report the AreaTrigger.db2 entries the bot walks into and out of, as a client does.
+    ///
+    /// A game client tests its own position against every AreaTrigger.db2 entry on its map each frame and
+    /// sends `CMSG_AREA_TRIGGER` (Entered on entry, not Entered on exit) whatever the player is doing; the
+    /// server credits exploration objectives, rested state, scripts and teleports only from that packet.
+    /// This is the bot's stand-in for that check and the only place the framework sends the packet: at most
+    /// every AREA_TRIGGER_SCAN_MS per bot it tests the entries on the bot's map (and its visible terrain-swap
+    /// maps) with `Player::IsInAreaTrigger`, the handler's own containment test, and drives
+    /// the core's area-trigger handler for every change. Skipped in flight and mid-teleport; the set
+    /// is cleared on a map change and starts empty, so a bot that lands inside a trigger reports it.
+    void ReportAreaTriggers(Player* bot, WorldSession* session);
+    /// Build `_areaTriggerIndex` from sAreaTriggerStore (Initialize; read-only afterwards).
+    void BuildAreaTriggerIndex();
+
+    struct IndexedAreaTrigger
+    {
+        AreaTriggerEntry const* Entry = nullptr;
+        float MinX = 0.0f, MaxX = 0.0f, MinY = 0.0f, MaxY = 0.0f;   // horizontal bounding box (unbounded for polygons)
+    };
+    /// AreaTrigger.db2 entries per ContinentID.
+    std::map<uint32, std::vector<IndexedAreaTrigger>> _areaTriggerIndex;
+    struct AreaTriggerPresence
+    {
+        uint32 MapId = 0;
+        uint32 NextScanMs = 0;
+        std::vector<uint32> Inside;         // trigger ids the bot stands in, as last reported
+        uint32 LastTeleportTrigger = 0;     // the teleport trigger that last moved the bot ...
+        uint32 LastTeleportMs = 0;          // ... and when (the re-entry loop detector)
+    };
+    /// World thread only (BotMgr::Update and LogoutBot).
+    std::map<ObjectGuid, AreaTriggerPresence> _areaTriggerPresence;
 
     /// Load a bot's persisted goal into the cache; if it has no row yet,
     /// derive the default and persist it. Called from LoginBot.

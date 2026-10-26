@@ -7781,14 +7781,20 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     // stands still while the action settles, so a jump of more than 30 yd from where it acted is the landing.
     bool const jumped = state.PlanActionDone && hop.Kind != 11 && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
         && state.RoutedActionPos.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(state.RoutedActionPos) > 30.0f;
-    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded || jumped
+    // An areatrigger hop is ported by the client stand-in (BotMgr::ReportAreaTriggers) the moment the walk crosses the
+    // trigger's edge, which can land before this executor ever saw the bot inside: standing at a far Dst is the landing.
+    bool const areaTriggerHop = hop.Kind == 3 || (hop.Kind == 10 && hop.RefType == 4) || ((hop.Kind == 12 || hop.Kind == 13) && hop.WalkPortal);
+    bool const portedOnTheWalk = areaTriggerHop && !state.PlanActionDone && !bot->IsBeingTeleported() && hop.HasSrc
+        && hop.Dst.GetMapId() == bot->GetMapId() && hop.Src.GetMapId() == hop.Dst.GetMapId() && hop.Src.GetExactDist2d(hop.Dst) > 50.0f
+        && bot->GetExactDist2d(hop.Dst) <= 25.0f;
+    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded || jumped || portedOnTheWalk
         || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
             && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
     {
         BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
             .Str("kind", h.Kind).UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).UInt("ms", now - state.EvHopOpenMs)
-            .Str("how", taxiLanded ? "landed" : (jumped ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst"))).Emit();
-        CloseHopEvent(state, "done", taxiLanded ? "landed" : (jumped ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst")));
+            .Str("how", taxiLanded ? "landed" : (jumped || portedOnTheWalk ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst"))).Emit();
+        CloseHopEvent(state, "done", taxiLanded ? "landed" : (jumped || portedOnTheWalk ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst")));
         if (!nextHop())
             return false;
         return true;
@@ -10474,16 +10480,8 @@ bool BotQuestMgr::AnnounceQuestAreaTrigger(Player* bot, State& state, uint32 que
 
         if (bot->IsInAreaTrigger(at))
         {
-            // Send the packet the client sends. The handler credits the quest's
-            // AREATRIGGER objective and runs its conditions, scripts and criteria
-            // as usual. Bots have no client, so nothing else would deliver this.
-            WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
-            packet.AreaTriggerID = int32(triggerId);
-            packet.Entered = true;
-            bot->GetSession()->HandleAreaTriggerOpcode(packet);
-
-            TC_LOG_INFO("bots", "Bot '{}' announced entering area trigger {} for quest {}",
-                bot->GetName(), triggerId, questId);
+            // Inside: the client stand-in (BotMgr::ReportAreaTriggers) reports the entry,
+            // as a client does, and the handler credits the objective. The step waits.
             return true;
         }
 
@@ -10929,17 +10927,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 
     // An AREATRIGGER objective ("explore the Fargodeep Mine") is credited only
     // when the *client* reports entering the trigger the quest is bound to
-    // (WorldSession::HandleAreaTriggerOpcode). A socket-less bot never sends that
+    // (CMSG_AREA_TRIGGER). A socket-less bot never sends that
     // packet, so the objective stayed at zero: the step advanced, and its turn-in
     // then looped between rewind and retry forever, wedging the whole Goldshire
     // chain behind it.
     //
-    // The guide's own coordinate is where Zygor says to go for that objective, so
-    // the bot walks there and credits the objective exactly the way the area
-    // trigger handler does. Announcing a trigger is still preferred when the bot
-    // happens to stand inside one (it runs the quest's conditions, scripts and
-    // criteria), but the bound rows cannot be trusted as a destination: quest
-    // 62's point at triggers that sit at (-9830, 123, z 4.6), under the world.
+    // The client stand-in (BotMgr::ReportAreaTriggers) sends that packet for every
+    // trigger the bot walks into, whatever it is doing, so this step only gets the
+    // bot there: into a bound trigger near the guide's point, else to the point
+    // itself, and waits for the objective. Nothing here credits it.
     if (step.QuestId && NeedsExplorationCredit(bot, step.QuestId))
     {
         if (AnnounceQuestAreaTrigger(bot, state, step.QuestId))
@@ -10959,45 +10955,16 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             }
         }
 
-        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
-        {
-            for (QuestObjective const& objective : quest->GetObjectives())
-            {
-                if (objective.Type != QUEST_OBJECTIVE_AREATRIGGER)
-                    continue;
-                if (bot->GetQuestObjectiveData(objective))
-                    continue;
-
-                bot->SetQuestObjectiveData(objective, 1);
-                bot->SendQuestUpdateAddCreditSimple(objective);
-                TC_LOG_INFO("bots", "Bot '{}' credited exploration objective of quest {} at the guide point",
-                    bot->GetName(), step.QuestId);
-            }
-
-            // An exploration quest is only completable once its "explored" flag is
-            // set: CanCompleteQuest refuses a quest with
-            // QUEST_FLAGS_COMPLETION_AREA_TRIGGER while QuestStatusData::Explored is
-            // false, which is why crediting the objective alone left quest 62
-            // INCOMPLETE and its turn-in looping. HandleAreaTriggerOpcode makes
-            // exactly this call after crediting.
-            if (quest->HasFlag(QUEST_FLAGS_COMPLETION_AREA_TRIGGER))
-                bot->AreaExploredOrEventHappens(step.QuestId);
-
-            if (bot->CanCompleteQuest(step.QuestId))
-                bot->CompleteQuest(step.QuestId);
-        }
-
         std::string detail;
         for (uint32 triggerId : GetQuestAreaTriggers(step.QuestId))
             detail += (detail.empty() ? "" : "; ") + DescribeAreaTrigger(sAreaTriggerStore.LookupEntry(triggerId));
         if (!detail.empty())
         {
-            // Bound rows exist, but none of them could be walked to or announced
-            // (quest 62's sit at (x, 0, 0) under the world): a data defect, not a
-            // missing feature - the objective is credited at the guide point
-            // above, which is why the step can still finish.
+            // Bound rows exist, but the bot stands at the guide point and inside none of
+            // them (none sits within reach of the point): a data defect. Nothing credits
+            // the objective without the client packet, so it is reported, not credited.
             RecordProblem(bot, state, step.QuestId, PROBLEM_AREATRIGGER_STALE, detail);
-            DiagStep(bot, state, "credited the exploration at the guide point instead of its bound trigger(s)", detail);
+            DiagStep(bot, state, "at the guide point, outside every bound trigger: the exploration is not credited", detail);
             return;
         }
     }
@@ -11761,12 +11728,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                         return true;
                     }
                 }
-                // The packet the client sends on entering (AnnounceQuestAreaTrigger's): the trigger id comes from
-                // the row - GetQuestAreaTriggers only knows areatrigger_involvedrelation triggers.
-                WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
-                packet.AreaTriggerID = int32(step.EventTriggerId);
-                packet.Entered = true;
-                bot->GetSession()->HandleAreaTriggerOpcode(packet);
+                // Inside the trigger: the client stand-in (BotMgr::ReportAreaTriggers) sent the packet on entry,
+                // as a client does; the event runs from there.
                 started = true;
                 break;
             }

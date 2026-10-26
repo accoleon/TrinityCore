@@ -1006,7 +1006,10 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
         }
         return target;
     };
-    // Kinds 3, 10 (ref 4) and the walk-on links: stand inside the AreaTrigger.db2 entry and send what a client sends.
+    // Kinds 3, 10 (ref 4) and the walk-on links: walk into the AreaTrigger.db2 entry. The client stand-in
+    // (BotMgr::ReportAreaTriggers) sends the entry as a client does and the handler ports the bot; the hop only
+    // walks there, and once the bot stands inside it is the action done - the executor's grace then waits for the
+    // teleport (IsBeingTeleported, the map change or the jump) and fails the hop when none comes.
     auto enterAreaTrigger = [&](AreaTriggerEntry const* at) -> HopOutcome
     {
         AreaTriggerTeleport const* tp = sObjectMgr->GetAreaTrigger(at->ID);
@@ -1014,6 +1017,11 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
             if (TransferAbortParams const deny = Map::PlayerCannotEnter(tp->Loc.GetMapId(), bot))
                 return fail(HopFailReason::CannotEnter, "areatrigger " + std::to_string(at->ID) + " leads to map " + std::to_string(tp->Loc.GetMapId())
                     + ", which refuses the bot (transfer abort " + std::to_string(uint32(deny.Reason)) + ")");
+        if (bot->IsBeingTeleported())
+        {
+            summary = "entered areatrigger " + std::to_string(at->ID) + ", the teleport is in flight";
+            return HopOutcome::Executed;
+        }
         if (!bot->IsInAreaTrigger(at))
         {
             WorldLocation const centre(bot->GetMapId(), at->Pos.X, at->Pos.Y, at->Pos.Z, 0.0f);
@@ -1021,20 +1029,11 @@ BotTravelMgr::HopOutcome BotTravelMgr::ExecutePlanHop(Player* bot, PlanHop const
                 return walk(centre, 1.5f);
             return fail(HopFailReason::BotState, "the bot stands at areatrigger " + std::to_string(at->ID) + "'s centre but not inside it");
         }
-        if (!prepareAction("areatrigger"))
-            return HopOutcome::Failed;
-        WorldPackets::AreaTrigger::AreaTrigger packet((WorldPacket(CMSG_AREA_TRIGGER)));
-        packet.AreaTriggerID = int32(at->ID);
-        packet.Entered = true;
-        bot->GetSession()->HandleAreaTriggerOpcode(packet);
-        if (bot->IsBeingTeleported())
-        {
-            summary = "entered areatrigger " + std::to_string(at->ID) + ", the teleport is in flight";
-            return HopOutcome::Executed;
-        }
-        if (!tp)
-            return fail(HopFailReason::AreaTriggerNoTeleport, "areatrigger " + std::to_string(at->ID) + " has no areatrigger_teleport row and its script did not move the bot");
-        return fail(HopFailReason::DidNotMove, "areatrigger " + std::to_string(at->ID) + " did not teleport the bot (its conditions or script refused)");
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
+        bot->StopMoving();
+        summary = "stands inside areatrigger " + std::to_string(at->ID) + (tp ? ", waiting for its teleport" : ", waiting for its script");
+        return HopOutcome::Executed;
     };
 
     switch (hop.Kind)
