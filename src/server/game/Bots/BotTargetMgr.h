@@ -23,6 +23,7 @@
 #include "ObjectGuid.h"
 #include <deque>
 #include <map>
+#include <set>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -95,6 +96,14 @@ struct BotTargetState
     uint32 TargetPickMs = 0;
     bool TargetIsObjective = false;
     uint32 LastFullDecisionMs = 0;
+
+    // Item 867: a creature the layer engaged that stayed unhittable (no line of sight) while the bot made no
+    // progress toward it is excluded until the step changes (Bot.Target.UnreachableMs).
+    std::set<ObjectGuid> Excluded;
+    uint32 ExcludedStep = UINT32_MAX;
+    ObjectGuid UnhitTarget;
+    uint32 UnhitSinceMs = 0;
+    float UnhitBestDistance = 0.0f;
 
     // The retreat projection's samples: cumulative damage dealt to / taken from the fight.
     struct Sample

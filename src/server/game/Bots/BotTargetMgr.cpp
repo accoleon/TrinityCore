@@ -111,8 +111,8 @@ namespace
     class TargetFacts : public BotRotationDsl::TargetSource
     {
     public:
-        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught)
-            : _bot(bot), _hints(hints), _caught(caught), _base(sBotRotationMgr->DslSource())
+        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught, std::set<ObjectGuid> const& excluded)
+            : _bot(bot), _hints(hints), _caught(caught), _excluded(excluded), _base(sBotRotationMgr->DslSource())
         {
             for (uint32 entry : hints.Entries)
                 _objectiveEntries.insert(entry);
@@ -282,7 +282,7 @@ namespace
                 std::list<Creature*> creatures;
                 _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
                 for (Creature* c : creatures)
-                    if (Fightable(_bot, c))
+                    if (Fightable(_bot, c) && !_excluded.count(c->GetGUID()))
                         AddUnique(_objectives, c);
             };
             for (uint32 entry : _hints.Entries)
@@ -337,7 +337,7 @@ namespace
             for (Unit* unit : units)
             {
                 Creature* const c = unit->ToCreature();
-                if (!Fightable(_bot, c) || c->isWorldBoss())
+                if (!Fightable(_bot, c) || _excluded.count(c->GetGUID()) || c->isWorldBoss())
                     continue;
                 if (_protected.count(c->GetEntry()))
                     continue;   // the step uses, casts on or clicks this one: killing it loses the credit
@@ -396,6 +396,7 @@ namespace
         Player* _bot;
         BotTargetHints const& _hints;
         bool _caught;
+        std::set<ObjectGuid> const& _excluded;
         BotRotationDsl::TargetSource const& _base;
         float _reach = 5.0f;
         std::set<uint32> _objectiveEntries;
@@ -614,13 +615,18 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     if (!block.Program)
         return decision;
 
-    TargetFacts facts(bot, hints, caught);
+    if (state.ExcludedStep != hints.Step)
+    {
+        state.Excluded.clear();
+        state.ExcludedStep = hints.Step;
+    }
+    TargetFacts facts(bot, hints, caught, state.Excluded);
     state.Candidates[0] = uint32(facts.InTheWayCount());
     state.Candidates[1] = uint32(facts.ObjectiveCount());
     state.Candidates[2] = uint32(facts.PartyFightCount());
 
     Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
-    bool const currentLive = current && Fightable(bot, current);
+    bool const currentLive = current && Fightable(bot, current) && !state.Excluded.count(current->GetGUID());
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
     for (BotRotationDsl::Rule const& rule : block.Program->Rules())
@@ -681,6 +687,41 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         decision.RuleLine = state.TargetRule;
         decision.IsObjective = state.TargetIsObjective;
     }
+
+    // Item 867: an engaged creature the bot cannot hit (no line of sight) and is not closing on is dropped.
+    if (decision.Verb == BotTargetDecision::Kind::Engage && decision.Target && !bot->getAttackers().count(decision.Target))
+    {
+        Creature* const t = decision.Target;
+        float const dist = bot->GetDistance(t);
+        if (state.UnhitTarget != t->GetGUID())
+        {
+            state.UnhitTarget = t->GetGUID();
+            state.UnhitSinceMs = now;
+            state.UnhitBestDistance = dist;
+        }
+        else if (dist < state.UnhitBestDistance - 1.0f || bot->IsWithinLOSInMap(t))
+        {
+            state.UnhitSinceMs = now;
+            state.UnhitBestDistance = std::min(dist, state.UnhitBestDistance);
+            if (bot->IsWithinLOSInMap(t))
+                state.UnhitBestDistance = dist;
+        }
+        else if (now - state.UnhitSinceMs >= uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.UnreachableMs", 8000))))
+        {
+            state.Excluded.insert(t->GetGUID());
+            TC_LOG_INFO("bots", "Bot '{}' drops unreachable target '{}' (entry {}, guid {}): no line of sight and no progress for {} ms (closest {:.1f} yd, now {:.1f} yd)",
+                bot->GetName(), t->GetName(), t->GetEntry(), t->GetSpawnId(), now - state.UnhitSinceMs, state.UnhitBestDistance, dist);
+            state.UnhitTarget.Clear();
+            state.Target.Clear();
+            state.TargetRule = 0;
+            state.TargetPickMs = 0;
+            state.TargetIsObjective = false;
+            state.LastFullDecisionMs = 0;
+            return Decide(bot, state, hints);
+        }
+    }
+    else
+        state.UnhitTarget.Clear();
 
     // The decision line: logged when the verb or the pick changes, which is what a reader follows.
     std::string const line = Trinity::StringFormat("{} {} ({}{}) by '{}' line {}",

@@ -35,6 +35,8 @@
 #include "StringConvert.h"
 #include "Util.h"
 #include "World.h"
+#include "Config.h"
+#include <limits>
 #include <cmath>
 #include <cstdlib>
 #include <unordered_map>
@@ -1367,6 +1369,107 @@ bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, R
     return true;
 }
 
+namespace
+{
+    /// Item 867 rule 1: the candidate floors at (x, y), highest first - a top-down probe, then again from just
+    /// under each floor found - and the first one whose position the client maps to \a uiMapId.
+    bool FindFloorInUiMap(Map* map, PhaseShift const& phaseShift, float x, float y, uint32 uiMapId, float& floorZ)
+    {
+        float from = MAX_HEIGHT;
+        float previous = std::numeric_limits<float>::infinity();
+        for (uint32 i = 0; i < 8; ++i)
+        {
+            float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : DEFAULT_HEIGHT_SEARCH);
+            if (!std::isfinite(h) || h < -10000.0f || h > previous - 0.5f)
+                break;
+            previous = h;
+            from = h - 0.5f;
+
+            PositionFullTerrainStatus status;
+            map->GetFullTerrainStatusForPosition(phaseShift, x, y, h + 1.0f, status);
+            uint32 ui = 0;
+            int32 placement = status.wmoLocation ? int32(status.wmoLocation->UniqueId) : 0;
+            int32 group = status.wmoLocation ? status.wmoLocation->GroupId : 0;
+            if (DB2Manager::GetUiMapPosition(x, y, h, int32(map->GetId()), int32(status.areaId), placement, group,
+                    UI_MAP_SYSTEM_WORLD, false, &ui) && ui == uiMapId)
+            {
+                floorZ = h;
+                return true;
+            }
+        }
+        return false;
+    }
+}
+
+/// Item 867 rule 2: the spawn of the step's named target nearest the point within Bot.Questing.TargetSnapYd.
+bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const
+{
+    float const range = sConfigMgr->GetFloatDefault("Bot.Questing.TargetSnapYd", 15.0f);
+    if (range <= 0.0f || !step.HasWorldCoordinate)
+        return false;
+
+    std::vector<uint32> creatures;
+    std::vector<uint32> objects;
+    switch (step.Action)
+    {
+        case BotGuideAction::Accept:
+            if (step.QuestId)
+            {
+                if (uint32 c = GetQuestStarter(step.QuestId)) creatures.push_back(c);
+                if (uint32 g = GetQuestStarterGameObject(step.QuestId)) objects.push_back(g);
+            }
+            break;
+        case BotGuideAction::TurnIn:
+            if (step.QuestId)
+            {
+                for (auto const& [q, e] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(step.QuestId)) creatures.push_back(e);
+                for (auto const& [q, e] : sObjectMgr->GetGOQuestInvolvedRelationReverseBounds(step.QuestId)) objects.push_back(e);
+            }
+            break;
+        case BotGuideAction::Talk:
+        case BotGuideAction::Kill:
+            if (step.NpcId) creatures.push_back(step.NpcId);
+            break;
+        default:
+            return false;
+    }
+    if (creatures.empty() && objects.empty())
+        return false;
+
+    std::lock_guard<std::mutex> lock(_snapMutex);
+    auto const [it, inserted] = _snapCache.try_emplace(&step);
+    if (inserted)
+    {
+        SnapResult& r = it->second;
+        float best = range;
+        auto scan = [&](auto const& rows, std::vector<uint32> const& entries)
+        {
+            for (auto const& [spawnId, data] : rows)
+            {
+                if (data.mapId != mapId || std::find(entries.begin(), entries.end(), data.id) == entries.end())
+                    continue;
+                float const d = std::hypot(data.spawnPoint.GetPositionX() - step.WorldX, data.spawnPoint.GetPositionY() - step.WorldY);
+                if (d <= best)
+                {
+                    best = d;
+                    r.Found = true;
+                    r.X = data.spawnPoint.GetPositionX();
+                    r.Y = data.spawnPoint.GetPositionY();
+                    r.Z = data.spawnPoint.GetPositionZ();
+                }
+            }
+        };
+        scan(sObjectMgr->GetAllCreatureData(), creatures);
+        scan(sObjectMgr->GetAllGameObjectData(), objects);
+    }
+    if (!it->second.Found)
+        return false;
+    x = it->second.X;
+    y = it->second.Y;
+    z = it->second.Z;
+    return true;
+}
+
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
 {
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
@@ -1374,6 +1477,29 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
 
     x = step.WorldX;
     y = step.WorldY;
+
+    // Item 867 rule 1: a step with a UiMap takes the floor at (x, y) the client maps to that UiMap.
+    if (step.LocUiMap)
+    {
+        float uiFloor = 0.0f;
+        if (FindFloorInUiMap(bot->GetMap(), bot->GetPhaseShift(), x, y, step.LocUiMap, uiFloor))
+        {
+            z = uiFloor;
+            return true;
+        }
+    }
+
+    // Item 867 rule 2: the step's named target spawns within Bot.Questing.TargetSnapYd of the point.
+    {
+        float tx, ty, tz;
+        if (FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
+        {
+            x = tx;
+            y = ty;
+            z = tz;
+            return true;
+        }
+    }
 
     float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
 

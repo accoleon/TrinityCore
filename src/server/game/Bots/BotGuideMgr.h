@@ -22,6 +22,7 @@
 #include <deque>
 #include <map>
 #include <set>
+#include <unordered_map>
 #include <mutex>
 #include <string>
 #include <vector>
@@ -487,6 +488,8 @@ public:
     /// Resolve a step's compiled world coordinate (world_x/world_y) on the bot's current map;
     /// the height is sampled from the terrain. Returns false when the coordinate cannot be resolved.
     bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
+    bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
 
     /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
     /// `creature_queststarter` / `creature_questender` relations).
@@ -680,6 +683,9 @@ private:
     struct GuideStartPoint { uint32 Map = 0; float X = 0.0f, Y = 0.0f; uint32 UiMap = 0; };
     std::map<std::string, GuideStartPoint> _guideStartPoints;
     std::mutex _refusedMapsMutex;
+    struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
+    mutable std::mutex _snapMutex;
+    mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
