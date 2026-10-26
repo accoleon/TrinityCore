@@ -1,0 +1,6 @@
+# item 651 counterfactual B (RegisterSpellScript(spell_pal_blessed_hammer) commented out, same staging, 6 hammer casts)
+# (c) the 204301 aura is on the berserker (budget_before 0: no amount calc) and every swing at Andra absorbs 0
+log "BlessedHammerReduction: attacker Frenzied Berserker \(entry 248684\) victim Andra damage [0-9]+ absorbed 0 budget_before 0 budget_left 0" >= 3
+log "BlessedHammerReduction: .* absorbed [1-9]" == 0
+log "BlessedHammerBudget:" == 0
+log "spells.cast GO caster=Andra spell=204019" >= 6

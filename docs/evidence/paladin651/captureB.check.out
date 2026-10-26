@@ -1,0 +1,5 @@
+PASS  3  log  11 >= 3  BlessedHammerReduction: attacker Frenzied Berserker \(entry 
+PASS  4  log  0 == 0  BlessedHammerReduction: .* absorbed [1-9]
+PASS  5  log  0 == 0  BlessedHammerBudget:
+PASS  6  log  6 >= 6  spells.cast GO caster=Andra spell=204019
+check: 4 passed, 0 failed
