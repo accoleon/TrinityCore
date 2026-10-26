@@ -1,0 +1,13 @@
+# item 651 staging: Andra (Prot, 204019 on bar slot 1) on flat Stormwind ground, one 248684 2 yd in front
+wth-char Andra
+key Escape
+type .gm off
+type .cheat god on
+type .go xyz -8738 345 101.2 0 0
+type .npc add 248684
+type .go xyz -8740 345 101.2 0 0
+expect 'eval return GetSpecialization()' results[0] == 2
+expect 'eval return IsPlayerSpell(204019)' results[0] == true
+expect 'eval return select(2, GetActionInfo(1))' results[0] == 204019
+expect 'eval return GetZoneText()' results[0] == 'Stormwind City'
+shot staged

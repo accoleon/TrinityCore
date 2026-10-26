@@ -1,0 +1,8 @@
+PASS  3  log  7 >= 3  BlessedHammerReduction: attacker Frenzied Berserker \(entry 
+PASS  5  log  0 == 0  BlessedHammerReduction: .* budget_left -[2-9]
+PASS  7  log  9 >= 3  BlessedHammerBudget: caster Andra target Frenzied Berserker 
+PASS  9  log  58 >= 3  BlessedHammerReduction: attacker Frenzied Berserker \(entry 
+PASS  11  log  0 == 0  BlessedHammerReduction: .* budget_before (9[0-9][0-9]|[0-9]{
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=20430
+PASS  14  log  0 == 0  spell_pal_blessed_hammer
+check: 7 passed, 0 failed

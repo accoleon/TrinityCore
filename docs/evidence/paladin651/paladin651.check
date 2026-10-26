@@ -1,0 +1,14 @@
+# item 651 capture A (fix on): the 204301 eff1 budget absorbs the berserker's next swing at Andra
+# (a) >= 3 swings of the 248684 berserker at Andra absorbed > 0, absorbed == budget_before (= min(budget, damage): every swing > budget), budget spent to 0
+log "BlessedHammerReduction: attacker Frenzied Berserker \(entry 248684\) victim Andra damage [0-9]+ absorbed ([1-9][0-9]*) budget_before \1 budget_left 0" >= 3
+# no swing ever absorbs more than its damage or leaves a negative budget
+log "BlessedHammerReduction: .* budget_left -[2-9]" == 0
+# (b) budget on apply = floor(AP * 30 / 100), AP logged at amount calc; client oracle in RAW-WINDOWS.md (tooltip 500, UnitAttackPower 1531 + UnitWeaponAttackPower 110)
+log "BlessedHammerBudget: caster Andra target Frenzied Berserker AP 164[0-9.]+ pct 30 budget 49[0-9]" >= 3
+# baseline in the same window: swings with no live budget absorb 0
+log "BlessedHammerReduction: attacker Frenzied Berserker \(entry 248684\) victim Andra damage [0-9]+ absorbed 0 budget_before -1" >= 3
+# refresh, no stack: a budget never exceeds one hammer's 30% AP
+log "BlessedHammerReduction: .* budget_before (9[0-9][0-9]|[0-9]{4,})" == 0
+# script row loaded, no DB error for it
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=204301 AND ScriptName='spell_pal_blessed_hammer'" == 1
+log DBErrors.log "spell_pal_blessed_hammer" == 0
