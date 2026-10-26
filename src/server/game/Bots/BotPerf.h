@@ -68,6 +68,7 @@ namespace BotPerf
         SyncRouteHistory,       // CharacterDatabase.Query for finished route history
         SyncGameobjectSpawns,   // WorldDatabase.Query for gameobject spawns of an entry
         CacheMutexWait,         // lock acquisition of the GetPhasedSpawnInfo cache mutex
+        AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         COUNT
     };
 
