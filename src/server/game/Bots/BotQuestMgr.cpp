@@ -4706,8 +4706,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         // Item 471 run 5: the Recuperate cast itself is "casting" - it must keep the hold fresh,
         // or the gate (which this return precedes) goes stale 750 ms into the rest.
+        // Item 666: a `rest mana` window compares mana (100 without a pool), any other health.
+        float const restResource = state.RestLastMana
+            ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct();
         if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat()
-            && bot->GetHealthPct() < state.RestLine)
+            && restResource < state.RestLine)
         {
             state.RestHeldMs = now;
             return;
