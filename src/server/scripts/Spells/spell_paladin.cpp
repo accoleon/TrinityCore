@@ -56,6 +56,7 @@ enum PaladinSpells
     SPELL_PALADIN_BLINDING_LIGHT_EFFECT          = 105421,
     SPELL_PALADIN_CONCENTRACTION_AURA            = 19746,
     SPELL_PALADIN_CONSECRATION_DEBUFF            = 204242,
+    SPELL_PALADIN_BLESSED_HAMMER                 = 204019,
     SPELL_PALADIN_BLESSED_HAMMER_DAMAGE          = 204301,
     SPELL_PALADIN_CONSECRATION                   = 26573,
     SPELL_PALADIN_CONSECRATION_DAMAGE            = 81297,
@@ -504,6 +505,34 @@ struct areatrigger_pal_blessed_hammer : AreaTriggerAI
             return;
 
         caster->CastSpell(unit, SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, TRIGGERED_FULL_MASK);
+    }
+};
+
+// 204301 - Blessed Hammer (damage + eff1 dummy on the enemy)
+// eff1 budget = $AP * 204019 $s1 / 100; Unit::CalcAbsorbResist spends it on the enemy's damage to the caster (item 651)
+class spell_pal_blessed_hammer : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PALADIN_BLESSED_HAMMER, EFFECT_0 } });
+    }
+
+    void CalculateAmount(AuraEffect const* /*aurEff*/, SpellEffectValue& amount, bool& /*canBeRecalculated*/)
+    {
+        Unit* caster = GetCaster();
+        if (!caster)
+            return;
+
+        float attackPower = caster->GetTotalAttackPowerValue(BASE_ATTACK);
+        SpellEffectValue pct = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_BLESSED_HAMMER, DIFFICULTY_NONE)->GetEffect(EFFECT_0).CalcValue(caster);
+        amount = std::floor(CalculatePct(attackPower, pct));
+        TC_LOG_DEBUG("spells.aura", "BlessedHammerBudget: caster {} target {} AP {} pct {} budget {}",
+            caster->GetName(), GetUnitOwner()->GetName(), attackPower, pct, int32(amount));
+    }
+
+    void Register() override
+    {
+        DoEffectCalcAmount += AuraEffectCalcAmountFn(spell_pal_blessed_hammer::CalculateAmount, EFFECT_1, SPELL_AURA_DUMMY);
     }
 };
 
@@ -2407,6 +2436,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_art_of_war);
     RegisterAreaTriggerAI(areatrigger_pal_ashen_hallow);
     RegisterAreaTriggerAI(areatrigger_pal_blessed_hammer);
+    RegisterSpellScript(spell_pal_blessed_hammer);
     RegisterSpellScript(spell_pal_awakening);
     RegisterSpellScript(spell_pal_blade_of_vengeance);
     RegisterSpellScript(spell_pal_blade_of_vengeance_aoe_target_selector);

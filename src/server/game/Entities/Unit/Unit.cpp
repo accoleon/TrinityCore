@@ -1974,6 +1974,53 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
         }
     }
 
+    // Blessed Hammer (item 651): the attacker's 204301 eff1 budget reduces its damage to the hammer's caster
+    constexpr uint32 SPELL_PALADIN_BLESSED_HAMMER_DAMAGE = 204301;
+    if (Unit* attacker = damageInfo.GetAttacker())
+    {
+        Unit* victim = damageInfo.GetVictim();
+        AuraEffect* hammerEff = attacker->GetAuraEffect(SPELL_PALADIN_BLESSED_HAMMER_DAMAGE, EFFECT_1, victim->GetGUID());
+        bool const traced = hammerEff || (victim->IsPlayer() && victim->ToPlayer()->HasSpell(204019));
+        uint32 const originalDamage = damageInfo.GetDamage();
+        int32 hammerAbsorb = 0;
+        if (hammerEff && originalDamage > 0)
+        {
+            bool const ignorable = !hammerEff->GetSpellInfo()->HasAttribute(SPELL_ATTR6_ABSORB_CANNOT_BE_IGNORE);
+            if (ignorable)
+                damageInfo.ModifyDamage(-absorbIgnoringDamage);
+
+            hammerAbsorb = RoundToInterval(std::max(hammerEff->GetAmountAsInt(), 0), 0, int32(damageInfo.GetDamage()));
+            damageInfo.AbsorbDamage(hammerAbsorb);
+
+            if (ignorable)
+                damageInfo.ModifyDamage(absorbIgnoringDamage);
+
+            if (hammerAbsorb)
+            {
+                hammerEff->ChangeAmount(hammerEff->GetAmount() - hammerAbsorb);
+
+                WorldPackets::CombatLog::SpellAbsorbLog absorbLog;
+                absorbLog.Attacker = attacker->GetGUID();
+                absorbLog.Victim = victim->GetGUID();
+                absorbLog.Caster = victim->GetGUID();
+                absorbLog.AbsorbedSpellID = damageInfo.GetSpellInfo() ? damageInfo.GetSpellInfo()->Id : 0;
+                absorbLog.AbsorbSpellID = SPELL_PALADIN_BLESSED_HAMMER_DAMAGE;
+                absorbLog.Absorbed = hammerAbsorb;
+                absorbLog.OriginalDamage = damageInfo.GetOriginalDamage();
+                absorbLog.LogData.Initialize(victim);
+                victim->SendCombatLogMessage(&absorbLog);
+            }
+        }
+
+        if (traced)
+            TC_LOG_DEBUG("spells.aura", "BlessedHammerReduction: attacker {} (entry {}) victim {} damage {} absorbed {} budget_before {} budget_left {}",
+                attacker->GetName(), attacker->GetEntry(), victim->GetName(), originalDamage, hammerAbsorb,
+                hammerEff ? hammerEff->GetAmountAsInt() + hammerAbsorb : -1, hammerEff ? hammerEff->GetAmountAsInt() : -1);
+
+        if (hammerEff && hammerAbsorb && hammerEff->GetAmount() <= 0)
+            hammerEff->GetBase()->Remove(AURA_REMOVE_BY_ENEMY_SPELL);
+    }
+
     // absorb by mana cost
     AuraEffectVector vManaShieldCopy = CopyAuraEffectList(damageInfo.GetVictim()->GetAuraEffectsByType(SPELL_AURA_MANA_SHIELD));
     for (auto itr = vManaShieldCopy.begin(); (itr != vManaShieldCopy.end()) && (damageInfo.GetDamage() > 0); ++itr)
