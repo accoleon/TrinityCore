@@ -1,0 +1,11 @@
+wth-char Andra
+expect 'eval return GetSpecialization()' results[0] == 2
+expect 'eval return IsPlayerSpell(204019)' results[0] == true
+expect 'eval return select(2, GetActionInfo(1))' results[0] == 204019
+expect 'eval return GetZoneText()' results[0] == 'Stormwind City'
+shot staged
+key Tab
+expect 'eval return UnitName("target")' results[0] == 'Frenzied Berserker'
+expect 'eval return UnitLevel("target")' results[0] >= 1
+expect 'eval return UnitCanAttack("player","target")' results[0] == true
+expect 'eval return (function() local b,p,n=UnitAttackPower("player") return b+p+n end)()' results[0] > 0

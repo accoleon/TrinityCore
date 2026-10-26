@@ -1,0 +1,15 @@
+# out-of-combat attack-power oracle (UnitAttackPower is a secret value in combat), then the berserker back 2 yd in front
+# $AP in the 204019 tooltip ($shield=${$AP*$s1/100}) is the client's own 30%-of-AP number; UnitWeaponAttackPower is the weapon share
+wth-char Andra
+key Escape
+type .die
+expect 'eval return UnitAffectingCombat("player")' results[0] == false 20
+expect 'eval return UnitAttackPower("player")' results[0] > 0
+expect 'eval return UnitWeaponAttackPower("player")' results[0] >= 0
+expect 'eval return C_Spell.GetSpellDescription(204019)' results[0] ~= 'reducing the next damage they deal to you by [0-9]+'
+type .npc add 248684
+type .go xyz -8740 345 101.2 0 0
+key Tab
+expect 'eval return UnitName("target")' results[0] == 'Frenzied Berserker'
+expect 'eval return UnitIsDead("target")' results[0] == false
+expect 'eval return UnitLevel("target")' results[0] == 90
