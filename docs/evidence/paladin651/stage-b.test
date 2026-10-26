@@ -1,0 +1,14 @@
+# item 651 counterfactual B staging: same spot and berserkers (their spawns persist across the restart), no new GM step
+wth-char Andra
+key Escape
+type .gm off
+type .cheat god on
+type .go xyz -8740 345 101.2 0 0
+expect 'eval return GetSpecialization()' results[0] == 2
+expect 'eval return IsPlayerSpell(204019)' results[0] == true
+expect 'eval return select(2, GetActionInfo(1))' results[0] == 204019
+expect 'eval return GetZoneText()' results[0] == 'Stormwind City'
+key Tab
+expect 'eval return UnitName("target")' results[0] == 'Frenzied Berserker'
+expect 'eval return UnitLevel("target")' results[0] == 90
+expect 'eval return UnitIsDead("target")' results[0] == false

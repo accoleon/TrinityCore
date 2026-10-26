@@ -2436,7 +2436,7 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_art_of_war);
     RegisterAreaTriggerAI(areatrigger_pal_ashen_hallow);
     RegisterAreaTriggerAI(areatrigger_pal_blessed_hammer);
-    RegisterSpellScript(spell_pal_blessed_hammer);
+    // RegisterSpellScript(spell_pal_blessed_hammer); // item 651 counterfactual B
     RegisterSpellScript(spell_pal_awakening);
     RegisterSpellScript(spell_pal_blade_of_vengeance);
     RegisterSpellScript(spell_pal_blade_of_vengeance_aoe_target_selector);
