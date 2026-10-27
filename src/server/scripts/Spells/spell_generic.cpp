@@ -5659,6 +5659,24 @@ struct at_gen_spatial_rift : AreaTriggerAI
     }
 };
 
+enum Recuperate
+{
+    SPELL_GEN_RECUPERATE = 1231411
+};
+
+// 38187 - Recuperate (campfire areatrigger created by 1231411)
+// Leaving the campfire clears the caster's Recuperate lockout aura, allowing an immediate recast.
+struct at_gen_recuperate : AreaTriggerAI
+{
+    using AreaTriggerAI::AreaTriggerAI;
+
+    void OnUnitExit(Unit* unit, AreaTriggerExitReason /*reason*/) override
+    {
+        if (unit->GetGUID() == at->GetCasterGuid())
+            unit->RemoveAurasDueToSpell(SPELL_GEN_RECUPERATE);
+    }
+};
+
 class spell_gen_force_phase_update : public AuraScript
 {
     void AfterApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
@@ -5919,6 +5937,7 @@ void AddSC_generic_spell_scripts()
     RegisterSpellScript(spell_gen_saddlechute);
     RegisterSpellScript(spell_gen_spatial_rift);
     RegisterAreaTriggerAI(at_gen_spatial_rift);
+    RegisterAreaTriggerAI(at_gen_recuperate);
     RegisterSpellScript(spell_gen_force_phase_update);
     RegisterSpellScriptWithArgs(spell_gen_no_npc_damage_below_override, "spell_gen_no_npc_damage_below_override_70", 70.0f);
     RegisterSpellScript(spell_gen_abandon_vehicle);
