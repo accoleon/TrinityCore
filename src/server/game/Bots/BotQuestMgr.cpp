@@ -11370,6 +11370,15 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             return;
         }
 
+        // The key spell has a cast time and the core refuses it while moving
+        // (SPELL_FAILED_MOVING): the walk that brought the bot into range stops first,
+        // and the cast goes out on the next tick from a standstill, as a player's would.
+        if (bot->isMoving())
+        {
+            bot->StopMoving();
+            return;
+        }
+
         int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
         SpellCastResult const result = bot->CastSpell(go, keySpell->Id, CastSpellExtraArgs());
         TC_LOG_INFO("bots", "Bot '{}' clicked gameobject '{}' (entry {}, guid {}) by casting its lock key spell {} for quest {}: {} (objective total {})",
