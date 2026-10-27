@@ -580,6 +580,7 @@ public:
             { "dungeon", HandleBotsDungeonCommand, rbac::RBAC_PERM_COMMAND_BOTS_DUNGEON, Console::Yes },
             { "navlinks", HandleBotsNavLinksCommand, rbac::RBAC_PERM_COMMAND_BOTS_NAVLINKS, Console::Yes },
             { "give", HandleBotsGiveCommand, rbac::RBAC_PERM_COMMAND_BOTS_GIVE, Console::Yes },
+            { "rest", HandleBotsRestCommand, rbac::RBAC_PERM_COMMAND_BOTS_REST, Console::Yes },
             { "aura", HandleBotsAuraCommand, rbac::RBAC_PERM_COMMAND_BOTS_AURA, Console::Yes },
             { "perf", HandleBotsPerfCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
@@ -2217,6 +2218,44 @@ public:
             handler->PSendSysMessage("Bot '%s' teleported to (%.1f, %.1f, %.1f) map %u (%s).",
                 botName.c_str(), x, y, z, mapId, source.c_str());
 
+        return true;
+    }
+
+    /// `.bots rest <botname> [seconds=30]` - staged-acceptance helper (roadmap item 668): open a rest window on an
+    /// online bot (health line = its current health) and hold it for the given seconds, standing still, so the
+    /// ladder's `resting` rungs run; combat or death drops it and it closes through the normal `rest ended:` line.
+    static bool HandleBotsRestCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> seconds)
+    {
+        std::string normalized(botName);
+        if (!normalizePlayerName(normalized))
+        {
+            handler->SendSysMessage("Usage: .bots rest <botname> [seconds]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByName(normalized);
+        WorldSession* session = entry ? sBotMgr->GetBotSession(entry->Guid) : nullptr;
+        Player* bot = session ? session->GetPlayer() : nullptr;
+        if (!bot)
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", normalized.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        uint32 const wanted = std::clamp<uint32>(seconds.value_or(30), 1, 600);
+        if (bot->IsInCombat() || !bot->IsAlive())
+        {
+            handler->PSendSysMessage("Bot '%s' is %s; no rest.", normalized.c_str(), bot->IsAlive() ? "in combat" : "dead");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!sBotQuestMgr->ForceRest(bot, wanted))
+        {
+            handler->PSendSysMessage("Bot '%s' has no quest state; no rest.", normalized.c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->PSendSysMessage("Bot '%s' rests for %u s.", normalized.c_str(), wanted);
         return true;
     }
 

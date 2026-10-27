@@ -140,6 +140,24 @@ uint64 Strength(ItemTemplate const* proto)
     return (uint64(proto->GetBaseRequiredLevel()) << 48) | (uint64(proto->GetBaseItemLevel()) << 32) | uint64(proto->GetId());
 }
 
+uint32 Count(Player const* bot, Category category)
+{
+    if (!bot)
+        return 0;
+    uint32 count = 0;
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        ItemTemplate const* proto = item ? item->GetTemplate() : nullptr;
+        if (!proto || !(Classify(proto) & BIT(category)))
+            return ItemSearchCallbackResult::Continue;
+        if (bot->CanUseItem(proto) != EQUIP_ERR_OK)
+            return ItemSearchCallbackResult::Continue;
+        count += item->GetCount();
+        return ItemSearchCallbackResult::Continue;
+    });
+    return count;
+}
+
 UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId)
 {
     Item* best = nullptr;

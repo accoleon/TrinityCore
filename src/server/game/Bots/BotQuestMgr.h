@@ -141,6 +141,10 @@ public:
     /// True while the "resting before opening the fight" gate holds this bot (item 471): the gate
     /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
     bool IsResting(Player const* bot) const;
+    /// Item 668: `.bots rest <bot> [seconds]` - open a rest window (health line = current health) and keep it
+    /// fresh for \a seconds; the bot stands still and the rest closes through the normal `rest ended:` path.
+    /// False when the bot has no quest state.
+    bool ForceRest(Player* bot, uint32 seconds);
 
     /// Item 666: the rotation's `use_item food|drink` used a consumable (\a spellId is its on-use spell);
     /// the rest window records it, and the `eating` / `drinking` gates read the aura of that spell.
@@ -228,6 +232,9 @@ private:
         bool RestActive = false;
         uint32 RestStartMs = 0;
         uint32 RestHeldMs = 0;      // last tick the gate held
+        // Item 668: `.bots rest <bot> [seconds]` holds a rest open until this tick (0 = none).
+        uint32 ForcedRestUntilMs = 0;
+        float ForcedRestLine = 0.0f;
         uint32 RestStep = 0;
         float RestStartPct = 0.0f;
         float RestLine = 0.0f;
