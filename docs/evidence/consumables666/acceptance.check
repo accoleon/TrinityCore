@@ -1,0 +1,12 @@
+log Bots.log "consumable used: drink.*in combat 0" >= 1
+log Bots.log "rest ended:.*held for mana, consumed drink" >= 1
+log Bots.log "rest ended:.*held for mana, consumed -" >= 1
+log Bots.log "consumable used: mana_potion.*in combat 1" >= 1
+log Bots.log "consumable used: healthstone.*in combat 1" >= 1
+log Bots.log "consumable used: heal_potion.*in combat 1" >= 1
+log Bots.log "rest ended:.*consumed (food|both)" >= 1
+log Bots.log "consumable none: food \(empty\)" >= 1
+log Server.log "ASSERT|Crash" == 0
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ladder LIKE '%use_item food%'" >= 91
+db "SELECT COUNT(*) FROM bot_target_strategies WHERE rules LIKE '%rest mana 95%'" >= 3
+db auth "SELECT COUNT(*) FROM rbac_linked_permissions WHERE id=192 AND linkedId=1027" == 1
