@@ -10373,6 +10373,30 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     else if (questId)
         candidates = GetQuestKillTargets(bot, questId);
 
+    // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
+    // spell is still running on the bot: the spell is the event - "survive for 2 minutes"
+    // (14154's 68218 triggers the QUEST_COMPLETE spell 66915 when its aura ticks) - so the
+    // step holds where the guide stands it and lets the aura finish, fighting whatever
+    // comes at it, instead of failing for want of a creature to kill.
+    if (candidates.empty() && questId)
+    {
+        Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+        if (quest && quest->HasFlag(QUEST_FLAGS_COMPLETION_EVENT) && quest->GetSrcSpell()
+            && bot->HasAura(quest->GetSrcSpell()))
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+                && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            {
+                WalkToTarget(bot, state, x, y, z);
+                return;
+            }
+            DiagStep(bot, state, "waiting for quest " + std::to_string(questId)
+                + "'s completion event (its accept spell " + std::to_string(quest->GetSrcSpell()) + " is running)");
+            return;
+        }
+    }
+
     if (candidates.empty())
     {
         // No explicit creature id and nothing in the quest's objectives the world can
