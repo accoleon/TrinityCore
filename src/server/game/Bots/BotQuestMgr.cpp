@@ -4027,6 +4027,22 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
+{
+    if (!bot || !bot->IsInWorld())
+        return false;
+    State& state = StateFor(bot->GetGUID());
+    uint32 const now = getMSTime();
+    state.ForcedRestLine = bot->GetHealthPct();
+    state.ForcedRestUntilMs = now + std::max<uint32>(seconds, 1) * IN_MILLISECONDS;
+    if (!state.ForcedRestUntilMs)
+        state.ForcedRestUntilMs = 1;
+    RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false);
+    TC_LOG_INFO("bots", "Bot '{}' rest forced: {} s, health {:.0f}%, rest id {}/{}", bot->GetName(), seconds,
+        bot->GetHealthPct(), state.RestId, state.RestSeg);
+    return true;
+}
+
 void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category, uint32 spellId)
 {
     State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
@@ -4327,6 +4343,19 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
     CheckRestEnd(bot, state, now);
+
+    // Item 668: a GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
+    // death drops it, and the window then goes stale and closes through CheckRestEnd above.
+    if (state.ForcedRestUntilMs)
+    {
+        if (state.Halted || !bot->IsAlive() || bot->IsInCombat() || int32(state.ForcedRestUntilMs - now) <= 0)
+            state.ForcedRestUntilMs = 0;
+        else
+        {
+            RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false);
+            return;
+        }
+    }
 
     // Item 775: a failed step queued this bot's logout (relog retry or stop) - nothing runs
     // until it lands. A stopped bot a GM logged in by hand stays online and idle, stop kept.

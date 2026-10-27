@@ -68,6 +68,7 @@ namespace rbac
     constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_DELETE       = static_cast<RBACPermissions>(1025);
     constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_MODE         = static_cast<RBACPermissions>(1026);
     constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_GIVE         = static_cast<RBACPermissions>(1027);
+    constexpr RBACPermissions RBAC_PERM_COMMAND_BOTS_REST         = static_cast<RBACPermissions>(1028);
 }
 
 #endif // TRINITYCORE_BOT_RBAC_H

@@ -48,6 +48,10 @@ namespace BotConsumables
     /// Use the strongest usable item of \a category on \a bot (dismounts first). On Used, \a itemEntry and
     /// \a spellId name what was cast. Logs `consumable used` / a rate-limited `consumable none`.
     UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, uint32& spellId);
+
+    /// Item 668: how many usable items of \a category \a bot carries (stack counts summed), walking the
+    /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.
+    uint32 Count(Player const* bot, Category category);
 }
 
 #endif

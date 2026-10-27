@@ -48,10 +48,12 @@
 #include "Timer.h"
 #include "Util.h"
 #include <algorithm>
+#include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
 #include <mutex>
+#include <unordered_map>
 #include <set>
 
 // Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
@@ -764,6 +766,8 @@ namespace BotRotationDsl
         G_Caught, G_Reach,
         // item 666: the consumables gates
         G_SelfManaPct, G_Eating, G_Drinking,
+        // item 668: carried count of a use_item category (the conjure rungs' stock gate)
+        G_Carries,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
         G_ElemRemainingMs,
@@ -885,6 +889,7 @@ namespace BotRotationDsl
         { "movement",                G_Movement,             false },
         { "movement_is_mounted",     G_MovementIsMounted,    false },
         { "resting",                 G_Resting,              false },
+        { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
         { "pet_guid",                G_PetGuid,              false },
@@ -1424,6 +1429,33 @@ namespace BotRotationDsl
                     symbol.Type = Expr::Kind::Symbol;
                     symbol.Number = LookupSymbol(name);
                     return _out.Alloc(std::move(symbol));
+                }
+
+                // item 668: `carries(<category>)` takes a use_item category **name**
+                // (drink|food|heal_potion|mana_potion|healthstone), resolved here to its number;
+                // an unknown name refuses the ladder like an unknown set.
+                if (called && gateInfo->Id == G_Carries)
+                {
+                    ++_index;   // '('
+                    BotConsumables::Category category;
+                    if (AtEnd() || Current().Type != Token::Kind::Name
+                        || !BotConsumables::ParseCategory(Current().Text, category))
+                        throw ParseError{ Trinity::StringFormat("'carries'() needs a category (drink|food|heal_potion|mana_potion|healthstone), got '{}'",
+                            AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+                    if (AtEnd() || Current().Text != ")")
+                        throw ParseError{ Trinity::StringFormat("expected ')', got '{}'", AtEnd() ? "<end of rule>" : Current().Text) };
+                    ++_index;
+
+                    Expr arg;
+                    arg.Type = Expr::Kind::Number;
+                    arg.Number = uint32(category);
+
+                    Expr expr;
+                    expr.Type = Expr::Kind::Gate;
+                    expr.Gate = uint32(G_Carries);
+                    expr.Args = { _out.Alloc(std::move(arg)) };
+                    return _out.Alloc(std::move(expr));
                 }
 
                 Expr expr;
@@ -2595,6 +2627,15 @@ namespace BotRotationDsl
                 }
                 case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
                 case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
+                case G_Carries:
+                {
+                    if (node.Args.empty())
+                        return Value::Num(0);
+                    uint32 const category = uint32(EvalNumber(*node.Args[0], ctx, element));
+                    if (category >= uint32(BotConsumables::Category::Count))
+                        return Value::Num(0);
+                    return Value::Num(BotConsumables::Count(bot, BotConsumables::Category(category)));
+                }
                 case G_MovementIsFlying:    return Value::Num(bot->IsFlying() ? 1 : 0);
                 case G_VictimInfoX:         return Value::Num(victim ? int64(victim->GetPositionX()) : 0);
                 case G_VictimInfoY:         return Value::Num(victim ? int64(victim->GetPositionY()) : 0);
@@ -5867,6 +5908,80 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
 }
 
+namespace
+{
+    // Item 668: the conjure log. A ladder cast of Conjure Refreshment (190336) or Create Healthstone
+    // (6201) that the core accepts remembers the carried count of the item it makes; a later tick
+    // that sees the count rise says so once (`conjured:`). Read from the bags only - no core hook.
+    struct ConjureWatch
+    {
+        uint32 Spell = 0;
+        std::array<uint32, 2> Items{};
+        std::array<uint32, 2> Before{};
+        uint32 StartMs = 0;
+    };
+    constexpr uint32 CONJURE_WATCH_MS = 15000;
+    std::mutex ConjureLock;
+    std::unordered_map<ObjectGuid, ConjureWatch> ConjureWatches;
+
+    std::array<uint32, 2> ConjureItems(uint32 spellId)
+    {
+        switch (spellId)
+        {
+            case 190336: return { 80610, 0 };       // Conjure Refreshment -> Conjured Mana Pudding (solo)
+            case 6201:   return { 5512, 235895 };   // Create Healthstone -> Healthstone / Bloodstone
+            default:     return { 0, 0 };
+        }
+    }
+
+    void NoteConjureCast(Player* bot, uint32 spellId)
+    {
+        std::array<uint32, 2> const items = ConjureItems(spellId);
+        if (!items[0])
+            return;
+        ConjureWatch watch;
+        watch.Spell = spellId;
+        watch.Items = items;
+        for (size_t i = 0; i < items.size(); ++i)
+            watch.Before[i] = items[i] ? bot->GetItemCount(items[i]) : 0;
+        watch.StartMs = getMSTime();
+        std::lock_guard<std::mutex> lock(ConjureLock);
+        ConjureWatches[bot->GetGUID()] = watch;
+    }
+
+    void CheckConjure(Player* bot)
+    {
+        ConjureWatch watch;
+        {
+            std::lock_guard<std::mutex> lock(ConjureLock);
+            auto const itr = ConjureWatches.find(bot->GetGUID());
+            if (itr == ConjureWatches.end())
+                return;
+            watch = itr->second;
+        }
+
+        bool risen = false;
+        for (size_t i = 0; i < watch.Items.size(); ++i)
+        {
+            if (!watch.Items[i])
+                continue;
+            uint32 const now = bot->GetItemCount(watch.Items[i]);
+            if (now > watch.Before[i])
+            {
+                risen = true;
+                TC_LOG_INFO("bots", "Bot '{}' conjured: spell {} -> item {} x{}", bot->GetName(), watch.Spell,
+                    watch.Items[i], now - watch.Before[i]);
+            }
+        }
+
+        if (risen || GetMSTimeDiffToNow(watch.StartMs) > CONJURE_WATCH_MS)
+        {
+            std::lock_guard<std::mutex> lock(ConjureLock);
+            ConjureWatches.erase(bot->GetGUID());
+        }
+    }
+}
+
 bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
@@ -6112,6 +6227,8 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 sBotQuestMgr->IsResting(bot) ? 1 : 0, bot->GetHealthPct());
         }
         if (result == SPELL_CAST_OK)
+            NoteConjureCast(bot, spellId);   // item 668
+        if (result == SPELL_CAST_OK)
         {
             // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
             if (action.EmpowerRank && spellInfo->IsEmpowerSpell())
@@ -6282,6 +6399,8 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
     // ladder is skipped (out of combat, no spec, a channel in progress).
     VerifyPendingCasts(bot);
+    // Item 668: a conjure cast whose item has landed in the bags since says so.
+    CheckConjure(bot);
 
     uint32 const now = getMSTime();
 
