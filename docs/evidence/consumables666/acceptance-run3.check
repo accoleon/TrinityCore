@@ -1,0 +1,7 @@
+log Bots.log "rest ended:.*held for mana, consumed drink" >= 1
+log Bots.log "rest ended:.*held for mana, consumed -" >= 1
+log Bots.log "Bot 'Paul' consumable used: drink" == 0
+log Server.log "ASSERT|Crash" == 0
+db "SELECT COUNT(*) FROM bot_target_strategies WHERE rules LIKE '%rest mana 95%'" == 3
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ladder LIKE '%resting and self_mana_pct < 60%'" == 91
+db "SELECT COUNT(*) FROM updates WHERE name='2026_10_26_02_characters_bot_rotation_drink_resting.sql'" == 1
