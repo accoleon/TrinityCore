@@ -1,0 +1,45 @@
+# item 666 run 2 - staged lines from slice-consum666b Bots.log (this boot, binary 3caeefabcb-equivalent tree)
+# command: tools/observe/observe slice-consum666b logs --log Bots.log --since-boot --grep '<re>' --match tail
+
+## grep: ' give: item 
+INFO Bot 'Paul' give: item 6149 x3
+INFO Bot 'Paul' give: item 5512 x1
+INFO Bot 'Paul' give: item 3928 x3
+INFO Bot 'Maddox' give: item 1645 x5
+INFO Bot 'Gerrick' give: item 4601 x5
+
+## grep: consumable used: drink.*in combat 0
+INFO Bot 'Paul' consumable used: drink item 1645 'Moonberry Juice', hp 100%, mana 47%, in combat 0
+INFO Bot 'Paul' consumable used: drink item 159 'Refreshing Spring Water', hp 100%, mana 53%, in combat 0
+INFO Bot 'Paul' consumable used: drink item 1645 'Moonberry Juice', hp 100%, mana 57%, in combat 0
+INFO Bot 'Maddox' consumable used: drink item 1645 'Moonberry Juice', hp 100%, mana 56%, in combat 0
+
+## grep: consumable used: mana_potion.*in combat 1
+INFO Bot 'Paul' consumable used: mana_potion item 6149 'Greater Mana Potion', hp 67%, mana 15%, in combat 1
+
+## grep: consumable used: healthstone.*in combat 1
+INFO Bot 'Paul' consumable used: healthstone item 5512 'Healthstone', hp 32%, mana 100%, in combat 1
+
+## grep: consumable used: heal_potion.*in combat 1
+INFO Bot 'Gerrick' consumable used: heal_potion item 118 'Minor Healing Potion', hp 18%, mana 100%, in combat 1
+INFO Bot 'Paul' consumable used: heal_potion item 3928 'Superior Healing Potion', hp 14%, mana 100%, in combat 1
+INFO Bot 'Maddox' consumable used: heal_potion item 858 'Lesser Healing Potion', hp 23%, mana 100%, in combat 1
+INFO Bot 'Maddox' consumable used: heal_potion item 858 'Lesser Healing Potion', hp 20%, mana 34%, in combat 1
+
+## grep: Gerrick' (recuperate cast|consumable used: food|rest ended)
+INFO Bot 'Gerrick' recuperate cast: result success, mounted 0, resting 0, hp 72%
+INFO Bot 'Gerrick' recuperate cast: result success, mounted 0, resting 0, hp 77%
+INFO Bot 'Gerrick' recuperate cast: result success, mounted 0, resting 1, hp 30%
+INFO Bot 'Gerrick' rest ended: 9583 ms, health 30% -> 82% (line 80%), recuperate yes, end health reached the line, exit -, aura end up, rest id 2/1, opened by -, mana 100% -> 100%, held for health, consumed -
+INFO Bot 'Gerrick' consumable used: food item 4601 'Soft Banana Bread', hp 40%, mana 100%, in combat 0
+INFO Bot 'Gerrick' rest ended: 14570 ms, health 40% -> 97% (line 95%), recuperate no, end health reached the line, exit -, aura end none, rest id 3/1, opened by -, mana 100% -> 100%, held for health, consumed food
+
+## grep: consumable none: food \(empty\)
+INFO Bot 'Paul' consumable none: food (empty)
+INFO Bot 'Paul' consumable none: food (empty)
+INFO Bot 'Paul' consumable none: food (empty)
+INFO Bot 'Paul' consumable none: food (empty)
+INFO Bot 'Ander' consumable none: food (empty)
+INFO Bot 'Ander' consumable none: food (empty)
+
+## grep: rest ended:.*held for (mana|both)
