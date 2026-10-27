@@ -1,0 +1,6 @@
+# item 668 run 2: one forced rest, one drink per drink aura (run: observe slice-i668 check --since-boot <this file>)
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ladder LIKE '%not drinking%'" > 0
+log Bots.log "Paul' consumable used: drink" >= 1
+log Bots.log "Paul' consumable used: drink" <= 1
+log Bots.log "Paul' rest ended.*mana 32% -> 100%" == 1
+log Server.log "ASSERT|Crash" == 0
