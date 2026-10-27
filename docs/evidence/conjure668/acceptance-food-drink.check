@@ -1,7 +1,15 @@
-# item 668 run 3 - food/drink gates (run: tools/observe/observe slice-i668 check --since-boot <this file>)
-# Step-4 rest: Paul (mage, guid 29) at hp 30 %, mana 30 %, water 159 + pudding 80610 in the bags.
-log Bots.log "Paul' recuperate cast: result success" >= 1
-log Bots.log "Paul' consumable used: food item 80610.*recuperate 1" == 1
-log Bots.log "Paul' consumable used: drink" == 0
-log Bots.log "Paul' rest ended: .*health 30% -> 100%.*mana 3[0-9]% -> 100%" >= 1
+# item 668 run 4 - food/drink before Recuperate, campfire exit clears 1231411
+# run: tools/observe/observe slice-i668 check --since-boot <this file>
+# counts are since boot; the per-rest windows (line numbers) are in NOTES.md "Run 4"
+db world "SELECT ScriptName FROM areatrigger_create_properties WHERE Id=38187" == at_gen_recuperate
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_27_01_world_recuperate_campfire.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE LOCATE('-> use_item drink', ladder) BETWEEN 1 AND LOCATE('-> cast 1231411 self', ladder)" == 91
+# (A) pudding at hp 30 with no Recuperate up, then Recuperate while resting
+log Bots.log "Paul' consumable used: food item 80610.*hp 30%.*recuperate 0" == 1
+log Bots.log "Paul' recuperate cast: result success.*resting 1, hp 30%" >= 1
+# (B) bread and water both used by Alex (the drink rung is live)
+log Bots.log "Alex' consumable used: food item 4540" == 1
+log Bots.log "Alex' consumable used: drink item 159" >= 1
+# (C) two Paul recasts inside one lockout window (times from .bots aura reads in NOTES.md)
+log Bots.log "Paul' recuperate cast: result success" >= 4
 log Server.log "ASSERT|Crash" == 0

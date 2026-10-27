@@ -35,3 +35,22 @@ heal: the ladder does not reach rungs 31/32 while 1231418 is up. Same in all fou
 food/drink use reads `recuperate 0`). Hypothesis to test next: `BotRotationMgr::UpdateBot` returns at the
 `UNIT_STATE_CASTING` gate (diag 1 "casting/channeling", BotRotationMgr.cpp ~6447) while Recuperate's heal runs;
 `Bot.Rotation.Debug`'s diag is log-once per bot+code, so this run could not attribute the idle tick.
+
+## Run 4 - eat/drink before Recuperate, campfire exit (boot 23:02:58Z, binary 735bdc3e58)
+Code: `at_gen_recuperate` (spell_generic.cpp, AreaTriggerAI::OnUnitExit removes 1231411 when the unit is the
+caster), world migration `2026_10_27_01_world_recuperate_campfire.sql` (ScriptName on areatrigger_create_properties 38187).
+Bots.log line numbers below are from the current boot (archived run4-Bots.log).
+- Run 1 staging repeated: 491 Paul conjured 80610 x20, 493 Alex conjured 5512, 977 Alex healthstone (summon 589).
+  Alex logs out after each rest start (step-stop quest 26257, objective 256435 has no spawn) and the pool logs him
+  back in with the rest counter reset, so `rest id 2/1` at health 100% never appears for Alex; Paul's second rest
+  began at 93% after a fight (737). acceptance.check row 8 fails on this text only; conjured: == 2 holds (no extra conjure).
+- (A) 1063 drink 159 at hp 100 / mana 32 (bot reacted between `.bots set power` and `.bots set hp`), 1064 food 80610
+  hp 30 recuperate 0, 1065 recuperate success resting 1 hp 30, 1069 rest forced id 3, 1143 rest ended mana 31 -> 99,
+  consumed both, no drink line in 1064..1143. Aura read 23:09:46: 167152 present (14.3 s), 1231418 present (3.4 s).
+  A re-run with hp set first (rest id 4, 1218..1258) used no rung at all: health 35 -> 100 and mana 32 -> 100 by
+  plain regen, recuperate no, consumed -. Not explained in this run.
+- (B) 1446 Alex drink 159 hp 98 mana 33, 1454 food 4540 hp 30, 1455 recuperate success resting 1. Alex's forced
+  rest (1457) was cut short by a Coyote Packleader fight, so it has no `rest ended` line.
+- (C) see run4-aura-reads.log: first cast 1324 (~23:13:27.35), 1231411 present at +4 s and +15 s in place, teleport 5 yd
+  at 23:13:45 -> absent at 23:13:45.97; second cast 1370 (~23:13:55.37), 28.0 s after the first.
+- check: acceptance-food-drink.check 9/9 PASS; acceptance.check 6/7 (row 8 above). Server.log ASSERT|Crash 0.
