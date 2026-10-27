@@ -52,6 +52,12 @@ namespace BotConsumables
     /// Item 668: how many usable items of \a category \a bot carries (stack counts summed), walking the
     /// bags as `Use` does but without its cooldown/aura checks. The rotation DSL's `carries(<category>)`.
     uint32 Count(Player const* bot, Category category);
+
+    /// Item 668: the heal-over-time aura of the Recuperate channel (spell 1231411), read once from that spell's
+    /// SPELL_EFFECT_TRIGGER_SPELL; 0 when the spell or the effect is missing.
+    uint32 RecuperateHealSpell();
+    /// Item 668: \a bot has Recuperate's heal aura up.
+    bool HasRecuperateHeal(Player const* bot);
 }
 
 #endif

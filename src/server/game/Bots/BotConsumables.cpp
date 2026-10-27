@@ -212,10 +212,31 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     if (bot->IsMounted())
         bot->Dismount();
     bot->CastItemUseSpell(best, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' consumable used: {} item {} '{}', hp {:.0f}%, mana {:.0f}%, in combat {}",
+    TC_LOG_INFO("bots", "Bot '{}' consumable used: {} item {} '{}', hp {:.0f}%, mana {:.0f}%, in combat {}, recuperate {}",
         bot->GetName(), Name(category), itemEntry, best->GetTemplate()->GetName(DEFAULT_LOCALE),
-        hpBefore, manaBefore, inCombat ? 1 : 0);
+        hpBefore, manaBefore, inCombat ? 1 : 0, HasRecuperateHeal(bot) ? 1 : 0);
     return UseResult::Used;
+}
+
+uint32 RecuperateHealSpell()
+{
+    static uint32 const healSpell = []() -> uint32
+    {
+        SpellInfo const* channel = sSpellMgr->GetSpellInfo(1231411, DIFFICULTY_NONE);
+        if (!channel)
+            return 0;
+        for (SpellEffectInfo const& effect : channel->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TRIGGER_SPELL) && effect.TriggerSpell)
+                return effect.TriggerSpell;
+        return 0;
+    }();
+    return healSpell;
+}
+
+bool HasRecuperateHeal(Player const* bot)
+{
+    uint32 const heal = RecuperateHealSpell();
+    return bot && heal && bot->HasAura(heal);
 }
 
 }
