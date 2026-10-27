@@ -1,0 +1,9 @@
+# item 668 acceptance (run: tools/observe/observe slice-i668 check --since-boot <this file>)
+log Bots.log "Paul' conjured: spell 190336 -> item 80610" >= 1
+log Bots.log "Alex' conjured: spell 6201 -> item" >= 1
+log Bots.log "Paul' consumable used: (drink|food) item 80610" >= 1
+log Bots.log "Alex' consumable used: healthstone" >= 1
+# counterfactual (step 5) and the restock rest: no conjure beyond the one per bot in steps 1/3
+log Bots.log "conjured: spell" == 2
+log Bots.log "rest forced: 60 s, health 100%, rest id 2/1" == 2
+log Server.log "ASSERT|Crash" == 0
