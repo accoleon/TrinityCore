@@ -173,6 +173,31 @@ namespace
     // search only matters once the bot is near it.
     constexpr float BOT_GAMEOBJECT_SEARCH_RANGE = 120.0f;
 
+    // How long a `click` step waits after its lock key spell landed for the credit the
+    // spell's effect delivers (a summoned NPC walking to its stalker, Gilneas' Knocking
+    // 67869) before it clicks the next instance.
+    constexpr uint32 BOT_CLICK_CREDIT_WAIT_MS = 12000;
+
+    // The spell a gameobject's lock names as its key (LOCK_KEY_SPELL), the one a
+    // client's click casts at the object (WorldSession::HandleCastSpellOpcode lets a
+    // player cast it unlearned: Player.cpp's GetSpellForLock check). Use() alone skips
+    // the lock and the spell, so a door that summons by its key spell does nothing.
+    SpellInfo const* GetLockKeySpell(GameObject const* go)
+    {
+        if (!go)
+            return nullptr;
+
+        LockEntry const* lock = sLockStore.LookupEntry(go->GetGOInfo()->GetLockId());
+        if (!lock)
+            return nullptr;
+
+        for (uint8 i = 0; i < MAX_LOCK_CASE; ++i)
+            if (lock->Type[i] == LOCK_KEY_SPELL)
+                return sSpellMgr->GetSpellInfo(lock->Index[i], go->GetMap()->GetDifficultyID());
+
+        return nullptr;
+    }
+
     // Re-trying an incomplete quest must not loop forever: after this many
     // rewinds the step is skipped (and the route can move on).
     constexpr uint32 MAX_QUEST_RETRIES = 30;
@@ -6167,6 +6192,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.TravelCheckStep = UINT32_MAX;
     state.TravelStartedStep = UINT32_MAX;
     state.ItemUseSelfStep = UINT32_MAX;
+    state.ClickAbsentStep = UINT32_MAX;
+    state.ClickCastStep = UINT32_MAX;
     // A plan belongs to the step that chose it: a flight to the *next* step's
     // coordinate must not be re-issued for the step after that.
     ClearTravelPlan(state);
@@ -6362,6 +6389,8 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
     state.ItemUseSelfStep = UINT32_MAX;
+    state.ClickAbsentStep = UINT32_MAX;
+    state.ClickCastStep = UINT32_MAX;
     ClearTravelPlan(state);
     state.CursorDirty = true;
 }
@@ -11227,14 +11256,57 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             go = nullptr;
     }
 
+    // A click whose lock key spell is in flight, or whose effect's credit is still on
+    // its way (the summoned citizen walking to its stalker): hold still - a walk would
+    // interrupt the cast - and let the credit land before the next click.
+    uint32 const nowMs = getMSTime();
+    if (state.ClickCastStep == state.Step)
+    {
+        if (bot->IsNonMeleeSpellCast(false))
+            return;
+
+        if (getMSTimeDiff(state.ClickCastMs, nowMs) < BOT_CLICK_CREDIT_WAIT_MS
+            && GetQuestObjectiveTotal(bot, step.QuestId) == state.ClickCastBefore)
+            return;
+
+        if (!step.QuestId || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' finished the lock key spell clicks of gameobject {} for quest {}: objective total {}",
+                bot->GetName(), step.GameObjectId, step.QuestId, GetQuestObjectiveTotal(bot, step.QuestId));
+            Advance(bot, state);
+            return;
+        }
+    }
+
     if (!go)
         go = bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+
+    // An object opened by its lock key spell is clicked once per instance until it
+    // resets (a Merchant Square Door stays open for its autoClose time): take the
+    // nearest instance that is still closed, so a quest needing several clicks walks
+    // from door to door instead of re-casting at an open one.
+    if (go && go->GetGoState() != GO_STATE_READY && GetLockKeySpell(go))
+    {
+        std::list<GameObject*> instances;
+        bot->GetGameObjectListWithEntryInGrid(instances, step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE);
+        GameObject* ready = nullptr;
+        for (GameObject* candidate : instances)
+            if (candidate->isSpawned() && candidate->GetGoState() == GO_STATE_READY && bot->InSamePhase(candidate)
+                && (!ready || bot->GetDistance(candidate) < bot->GetDistance(ready)))
+                ready = candidate;
+        if (ready)
+            go = ready;
+    }
 
     if (!go)
     {
         // Nothing of that entry is in the bot's grid yet. Walk to where the guide -
-        // or the spawn table - says it is, and look again from there.
-        if (havePoint && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        // or the spawn table - says it is, and look again from there - once: a bot that
+        // already stood there and found nothing keeps the hint fallback below (it walks
+        // to a loot source of the objective's item, say), instead of being pulled back
+        // to the empty point every other tick (Worgen Starter's Supply Crate 234563 for
+        // quest 14094, whose real crates are 195306 spawns 20 yd off the point).
+        if (havePoint && state.ClickAbsentStep != state.Step && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
         {
             DiagStep(bot, state, "walking to gameobject " + std::to_string(step.GameObjectId)
                 + " for quest " + std::to_string(step.QuestId),
@@ -11251,6 +11323,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         DiagStep(bot, state, "no gameobject " + std::to_string(step.GameObjectId)
             + " within " + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd of the guide point for quest "
             + std::to_string(step.QuestId) + " (`click` step's object is not spawned here)");
+        state.ClickAbsentStep = state.Step;
         DoHint(bot, state, step);
         return;
     }
@@ -11278,6 +11351,45 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
     if (step.QuestId && CreditGameObjectDeliveredObjective(bot, state, step))
         return;
+
+    // A locked object whose lock names a key spell: a client's click casts that spell at
+    // the object (CMSG_CAST_SPELL; Spell::EffectOpenLock then calls GameObject::Use), and
+    // the spell's own effects are what the quest credits - Knocking (67869) at a Merchant
+    // Square Door summons a Frightened Citizen whose walk to the evacuation stalker
+    // credits quest 14098. `Use` alone skips the spell. While the step's quest is
+    // incomplete the step holds and clicks the next closed instance after each credit.
+    if (SpellInfo const* keySpell = GetLockKeySpell(go))
+    {
+        bool const questOpen = step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE;
+
+        if (go->GetGoState() != GO_STATE_READY)
+        {
+            DiagStep(bot, state, "waiting for gameobject '" + go->GetName() + "' (entry "
+                + std::to_string(go->GetEntry()) + ") to close before casting its lock key spell "
+                + std::to_string(keySpell->Id));
+            return;
+        }
+
+        int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+        SpellCastResult const result = bot->CastSpell(go, keySpell->Id, CastSpellExtraArgs());
+        TC_LOG_INFO("bots", "Bot '{}' clicked gameobject '{}' (entry {}, guid {}) by casting its lock key spell {} for quest {}: {} (objective total {})",
+            bot->GetName(), go->GetName(), go->GetEntry(), go->GetGUID().ToString(), keySpell->Id, step.QuestId,
+            result == SPELL_CAST_OK ? std::string("cast started") : "refused, result " + std::to_string(uint32(result)),
+            before);
+        if (result == SPELL_CAST_OK)
+        {
+            if (questOpen)
+            {
+                state.ClickCastStep = state.Step;
+                state.ClickCastMs = nowMs;
+                state.ClickCastBefore = before;
+            }
+            else
+                Advance(bot, state);
+            return;
+        }
+        // Refused: fall through to the plain use below, which advances the step.
+    }
 
     // Nothing credited. Either the step is a navigation click with no quest of its
     // own (Zygor uses the line for a mail box, a waygate, a soulwell), or the quest's

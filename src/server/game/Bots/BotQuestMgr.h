@@ -546,6 +546,19 @@ private:
         // Cleared by Advance with every other per-step field.
         uint32 ItemUseSelfStep = UINT32_MAX;
 
+        // A `click` step whose named object was not found at its guide point: the step
+        // falls back to its hint (DoHint) for the rest of this step entry instead of
+        // walking back to the empty point every other tick. Keyed by the step index.
+        uint32 ClickAbsentStep = UINT32_MAX;
+
+        // A `click` step whose object is opened by its lock's key spell (the cast a
+        // client's click sends, CMSG_CAST_SPELL at the object): the step index, the
+        // time the cast was issued and the quest's objective total before it, so the
+        // step waits for the cast and the credit its effect delivers before clicking again.
+        uint32 ClickCastStep = UINT32_MAX;
+        uint32 ClickCastMs = 0;
+        int32 ClickCastBefore = -1;
+
         // Phases this step put the bot into to reach a target whose every spawn is
         // in a non-default phase (patch 0056). Removed by Advance, so a step's
         // phasing does not leak into the next one.
