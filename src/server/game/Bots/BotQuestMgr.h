@@ -252,8 +252,6 @@ private:
         uint32 RestReleaseMs = 0;
         uint32 RestReleaseStep = 0;
         // Item 666: the consumables of the rest window, and which resource held it.
-        uint32 FoodSpell = 0;           // on-use spell of the last `use_item food`
-        uint32 DrinkSpell = 0;          // on-use spell of the last `use_item drink`
         float RestStartMana = 100.0f;
         bool RestHeldHealth = false;
         bool RestHeldMana = false;

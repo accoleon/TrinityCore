@@ -4043,35 +4043,45 @@ bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
     return true;
 }
 
-void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category, uint32 spellId)
+void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category, uint32 /*spellId*/)
 {
     State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
     if (!stp)
         return;
     if (category == BotConsumables::Category::Food)
     {
-        stp->FoodSpell = spellId;
         if (stp->RestActive)
             stp->RestUsedFood = true;
     }
     else if (category == BotConsumables::Category::Drink)
     {
-        stp->DrinkSpell = spellId;
         if (stp->RestActive)
             stp->RestUsedDrink = true;
     }
 }
 
+// Item 668: any food aura (OBS_MOD_HEALTH) counts, whatever item, rung or table put it up - except
+// Recuperate's heal, which food stacks with.
 bool BotQuestMgr::IsEating(Player const* bot) const
 {
-    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
-    return stp && stp->FoodSpell && bot->HasAura(stp->FoodSpell);
+    if (!bot)
+        return false;
+    uint32 const recuperate = BotConsumables::RecuperateHealSpell();
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
+        if (eff->GetId() != recuperate)
+            return true;
+    return false;
 }
 
+// Item 668: any mana drink aura (OBS_MOD_POWER, MiscValue POWER_MANA), including a combined food+drink item's.
 bool BotQuestMgr::IsDrinking(Player const* bot) const
 {
-    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
-    return stp && stp->DrinkSpell && bot->HasAura(stp->DrinkSpell);
+    if (!bot)
+        return false;
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
+        if (eff->GetMiscValue() == POWER_MANA)
+            return true;
+    return false;
 }
 
 void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
