@@ -24,3 +24,14 @@ so `carries(food) == 0` held without a destroy step (no characters write was mad
 
 Observed, not changed (item 666 surface): inside one rest the drink rung used 159, then 80610, then 159 again
 within a few seconds (`drinking` follows the last drink spell only; 159 outranks 80610 in `Strength`).
+
+## Run 3 - food/drink gates (acceptance fail)
+Gates changed (IsEating = any OBS_MOD_HEALTH aura but Recuperate's heal; IsDrinking = any OBS_MOD_POWER mana aura;
+heal id from 1231411's TRIGGER_SPELL effect). Step-4 rest (hp 30 %, mana 35 %, 159 + 80610 carried):
+Recuperate cast at hp 30, then **no** consumable line while heal 1231418 was up (~10 s, hp 30 -> 88), neither food
+(hp < 80) nor drink (mana < 60); the drink rung fired the moment the heal ended (`hp 88%, mana 55%, recuperate 0`,
+water 159). No `consumable none` line for food/drink this boot, so `BotConsumables::Use` was never called during the
+heal: the ladder does not reach rungs 31/32 while 1231418 is up. Same in all four Recuperate windows this boot (every
+food/drink use reads `recuperate 0`). Hypothesis to test next: `BotRotationMgr::UpdateBot` returns at the
+`UNIT_STATE_CASTING` gate (diag 1 "casting/channeling", BotRotationMgr.cpp ~6447) while Recuperate's heal runs;
+`Bot.Rotation.Debug`'s diag is log-once per bot+code, so this run could not attribute the idle tick.

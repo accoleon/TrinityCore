@@ -1,0 +1,7 @@
+# item 668 run 3 - food/drink gates (run: tools/observe/observe slice-i668 check --since-boot <this file>)
+# Step-4 rest: Paul (mage, guid 29) at hp 30 %, mana 30 %, water 159 + pudding 80610 in the bags.
+log Bots.log "Paul' recuperate cast: result success" >= 1
+log Bots.log "Paul' consumable used: food item 80610.*recuperate 1" == 1
+log Bots.log "Paul' consumable used: drink" == 0
+log Bots.log "Paul' rest ended: .*health 30% -> 100%.*mana 3[0-9]% -> 100%" >= 1
+log Server.log "ASSERT|Crash" == 0
