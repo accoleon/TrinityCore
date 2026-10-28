@@ -1,0 +1,37 @@
+### 14293 (Wolfrid, build 18e364a204; GM staging: .bots quest reward <prereqs>, .bots teleport next to Genn, .bots guide stage Wolfrid 30)
+INFO Bot 'Wolfrid' accepted quest 14078 (quest level 1, bot level 1)
+INFO Bot 'Wolfrid' turned in quest 14078 (quest level 1, bot level 1, 200 xp)
+INFO Bot 'Wolfrid' turned in quest 14091 (quest level 2, bot level 2, 340 xp)
+INFO Bot 'Wolfrid' accepted quest 14093 (quest level 2, bot level 2)
+INFO Bot 'Wolfrid' accepted quest 14098 (quest level 2, bot level 2)
+INFO Bot 'Wolfrid' accepted quest 14094 (quest level 2, bot level 2)
+INFO Bot 'Wolfrid' turned in quest 14094 (quest level 3, bot level 3, 600 xp)
+INFO Bot 'Wolfrid' step 89/426 (accept) quest 14293 npc 0: guide point (-1803, 1406) is 9 yd away
+INFO Bot 'Wolfrid' accepted quest 14293 (quest level 5, bot level 5)
+INFO Bot 'Wolfrid' step 90/426 (use) quest 14293 npc 0: guide point (-1673, 1345) is 138 yd away
+INFO Bot 'Wolfrid' cast vehicle spell 68219 from 'King Greymane's Horse' (entry 35905) at 'Krennan Aranas' (entry 35753, 2.0 yd) for quest 14293: cast
+INFO Bot 'Wolfrid' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 90 (use, quest 14293/1), group rows 90..90 - advancing past the group
+INFO Bot 'Wolfrid' step 93/426 (turnin) quest 14293 npc 0: guide point (-1785, 1437) is 0 yd away
+INFO Bot 'Wolfrid' turned in quest 14293 (quest level 5, bot level 5, 370 xp)
+INFO Bot 'Wolfrid' accepted quest 14294 (quest level 5, bot level 5)
+
+### 14294 and 14212 (Wolfrid / Wolfhor / Wolfrdr, builds 8689a31c5e and later)
+INFO Bot 'Wolfhor' DIED: killer 'Bloodfang Stalker' (entry 35229, level 20, level for victim 4, max hp 2404), bot max hp 409, map 654 at (-1536.8, 1577.7, 28.1)
+INFO Bot 'Wolfhor' route stop: hop_failed (from map 654 (-1557, 1556, 11) to map 654 (-1540, 1573): walk hop 1/1 'walk' to (-1540, 1573, 20) made no progress for 45 s (24 yd left))
+INFO Bot 'Wolfrdr' accepted quest 14212 (quest level 5, bot level 5)
+INFO Bot 'Wolfrdr' spellclicks 'Crowley's Horse' (entry 44427, click spell 67766) to ride it for quest 14212
+INFO Bot 'Wolfrdr' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 101 (use, quest 14212/1), group rows 101..101 - advancing past the group
+INFO Bot 'Wolfrdr' step 103 (talk) quest 0: driving quest vehicle 'Crowley's Horse' (entry 35231) to the step's point (212 yd away)
+INFO Bot 'Wolfrdr' DIED: killer 'Bloodfang Stalker' (entry 35229, level 20, level for victim 5, max hp 2404), bot max hp 409, map 654 at (-1551.1, 1557.1, 10.7)
+INFO Bot 'Wolfrdr' route stop: hop_failed (from map 654 (-1574, 1538, 11) to map 654 (-1540, 1573): walk hop 1/1 'walk' to (-1540, 1573, 20) made no progress for 45 s (49 yd left))
+
+### 14212 vehicle spell casts (Wolfrdr)
+INFO Bot 'Wolfrdr' cast vehicle spell 67063 from 'Crowley's Horse' (entry 35231) at 'Bloodfang Stalker' (entry 35229, 37.1 yd) for quest 14212: cast
+INFO Bot 'Wolfrdr' cast vehicle spell 67063 from 'Crowley's Horse' (entry 35231) at 'Bloodfang Stalker' (entry 35229, 36.4 yd) for quest 14212: cast
+INFO Bot 'Wolfrdr' cast vehicle spell 67063 from 'Crowley's Horse' (entry 35231) at 'Bloodfang Stalker' (entry 35229, 24.2 yd) for quest 14212: cast
+INFO Bot 'Wolfrdr' cast vehicle spell 67063 from 'Crowley's Horse' (entry 35231) at 'Bloodfang Stalker' (entry 35229, 12.0 yd) for quest 14212: cast
+INFO Bot 'Wolfrdr' cast vehicle spell 67063 from 'Crowley's Horse' (entry 35231) at 'Bloodfang Stalker' (entry 35229, 0.6 yd) for quest 14212: cast
+INFO Bot 'Wolfrid' turned in quest 14294 (quest level 5, bot level 5, 95 xp)
+INFO Bot 'Wolfrid' accepted quest 14294 (quest level 5, bot level 5)
+INFO Bot 'Wolfhor' spellclicks 'Crowley's Horse' (entry 44427, click spell 67766) to ride it for quest 14212
+INFO Bot 'Wolfhor' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 101 (use, quest 14212/1), group rows 101..101 - advancing past the group

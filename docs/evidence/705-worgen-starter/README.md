@@ -46,3 +46,31 @@ Slice `slice-i705`, guide `Leveling Guides\Starter Guides\Worgen Starter`. Bots 
   after 14159 is missing. Bots only reach King Genn Greymane 35550 (PhaseId 171) through
   `BotQuestMgr::PhaseBotInto`. That function reads only `PhaseId` (a PhaseGroup spawn counts as unphased),
   which is why Wolfhun times out at step 94: "giver 35906 not in range".
+
+## Vehicles and Gilneas phases (LoA 5.4.8 world DB as the source)
+
+- `2026_10_27_04`:
+  - VehicleId 494 (35905) and 463 (35231).
+  - Horse spellclicks.
+  - The `spell_area` phase progression 171..191 for zone 4714/4755.
+  - 49416 held from 14159 to 14222.
+  - The existing 59073, 49416 (area 4756) and 68630 rows are kept.
+- `2026_10_27_05`: Krennan Aranas Focus 195660. 68219 needs spell focus 1630, and no source spawns the
+  object, so its point is derived from Krennan's own spawn (376850).
+- `2026_10_27_06`: `summon_properties_addon` 3552 = RideSpell. Without it, 68221 never seats the summoner.
+  Every other user of 3552 also carries an aura-236 spell.
+- `2026_10_27_07`: 14212 Crowley's Horse.
+  - The 44427 click spell 67766 (gated on 14212) and the Throw Torch target conditions.
+  - The 35231/35230 SmartAI plus waypoint path 35231.
+  - 35229's spellhit credit 35582.
+- Bot side (BotQuestMgr):
+  - `UseQuestVehicleSpell`: while seated, cast the vehicle's own spells at the open objective. The targets
+    are the objective entry, its KillCredit creatures and the spell's implicit-target-condition entries.
+  - `DriveVehicleLeg`: an `|invehicle` leg spellclicks a vehicle that accepts this bot, then holds while
+    seated.
+  - `DriveControlledVehicle`: a vehicle the bot's seat charms is driven to the step's point and left there.
+- `run3-lines.txt`: 14293 is accepted, credited by 68219 from the horse, and turned in. 14294 is turned
+  in. 14212 is credited by Throw Torch from Crowley's Horse.
+- 14212 is not turned in. On the cathedral steps at (-1540, 1573), Tobias Mistmantle's point, the bot dies
+  to the Bloodfang Stalkers (35229, PhaseGroup 460) that follow the ride. After the revive, the walk back
+  up the steps stops with `hop_failed` 24-49 yd short. The guide z is 20; the steps are at z 28-29.
