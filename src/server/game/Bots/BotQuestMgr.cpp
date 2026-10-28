@@ -1408,7 +1408,10 @@ namespace
 
         for (uint32 entry : creatures)
         {
-            Creature* const c = bot->FindNearestCreature(entry, 150.f, false);
+            // The live ender first, its corpse after: the `alive` argument matches one state only.
+            Creature* c = bot->FindNearestCreature(entry, 150.f, true);
+            if (!c)
+                c = bot->FindNearestCreature(entry, 150.f, false);
             if (!c)
                 continue;
             detail += "; found creature " + std::to_string(entry) + " " + c->GetGUID().ToString() + " at "
