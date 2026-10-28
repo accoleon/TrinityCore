@@ -1371,20 +1371,28 @@ bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, R
 
 namespace
 {
-    /// Item 867 rule 1: the candidate floors at (x, y), highest first - a top-down probe, then again from just
-    /// under each floor found - and the first one whose position the client maps to \a uiMapId.
-    bool FindFloorInUiMap(Map* map, PhaseShift const& phaseShift, float x, float y, uint32 uiMapId, float& floorZ)
+    /// Item 867 rule 1: of the floors at (x, y) the client maps to \a uiMapId, the one nearest \a refZ. The floors
+    /// are found top-down - a probe from MAX_HEIGHT whose ray reaches every floor below it, then again from just
+    /// under each floor found; a zone UiMap (Acherus, map 609 = UiMap 124 at every height) matches the terrain,
+    /// the platform and the roof alike, so the highest match is not the step's floor.
+    bool FindFloorInUiMap(Map* map, PhaseShift const& phaseShift, float x, float y, uint32 uiMapId, float refZ, float& floorZ)
     {
+        std::vector<float> floors;
         float from = MAX_HEIGHT;
         float previous = std::numeric_limits<float>::infinity();
-        for (uint32 i = 0; i < 8; ++i)
+        for (uint32 i = 0; i < 12; ++i)
         {
-            float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : DEFAULT_HEIGHT_SEARCH);
+            float const h = map->GetHeight(phaseShift, x, y, from, true, i ? 500.0f : 2.0f * MAX_HEIGHT);
             if (!std::isfinite(h) || h < -10000.0f || h > previous - 0.5f)
                 break;
             previous = h;
             from = h - 0.5f;
+            floors.push_back(h);
+        }
 
+        std::stable_sort(floors.begin(), floors.end(), [refZ](float a, float b) { return std::fabs(a - refZ) < std::fabs(b - refZ); });
+        for (float const h : floors)
+        {
             PositionFullTerrainStatus status;
             map->GetFullTerrainStatusForPosition(phaseShift, x, y, h + 1.0f, status);
             uint32 ui = 0;
@@ -1478,11 +1486,15 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     x = step.WorldX;
     y = step.WorldY;
 
-    // Item 867 rule 1: a step with a UiMap takes the floor at (x, y) the client maps to that UiMap.
+    // Item 867 rule 1: a step with a UiMap takes the floor at (x, y) the client maps to that UiMap - of several,
+    // the one nearest its named target's spawn (rule 2's snap), else the one nearest the bot.
     if (step.LocUiMap)
     {
+        float refZ = bot->GetPositionZ();
+        float tx, ty;
+        FindTargetSnap(bot->GetMapId(), step, tx, ty, refZ);
         float uiFloor = 0.0f;
-        if (FindFloorInUiMap(bot->GetMap(), bot->GetPhaseShift(), x, y, step.LocUiMap, uiFloor))
+        if (FindFloorInUiMap(bot->GetMap(), bot->GetPhaseShift(), x, y, step.LocUiMap, refZ, uiFloor))
         {
             z = uiFloor;
             return true;
