@@ -73,6 +73,7 @@
 #include "Spell.h"
 #include "SpellAuraEffects.h"
 #include "SpellAuras.h"
+#include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
 #include "StringConvert.h"
@@ -11439,6 +11440,59 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId)
+{
+    Unit* const vehicleBase = bot->GetVehicleBase();
+    if (!vehicleBase)
+    {
+        // The ride aura is on but the seat is joined on the vehicle's next update
+        // (Unit::_EnterVehicle's VehicleJoinEvent): hold instead of failing the step.
+        if (bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
+        {
+            DiagStep(bot, state, "boarding a quest vehicle for quest " + std::to_string(questId));
+            return true;
+        }
+        return false;
+    }
+
+    Creature* const vehicle = vehicleBase->ToCreature();
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!vehicle || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->IsQuestObjectiveComplete(questId, objective.ID))
+            continue;
+
+        for (uint32 spellId : vehicle->m_spells)
+        {
+            SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+            if (!spellInfo)
+                continue;
+
+            float const reach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+            Creature* const target = vehicle->FindNearestCreature(uint32(objective.ObjectID), reach, true);
+            if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
+                continue;
+
+            SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd) for quest {}: {}",
+                bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
+                vehicle->GetDistance(target), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
+            if (result == SPELL_CAST_OK)
+                return true;
+        }
+    }
+
+    DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+        + ") for quest " + std::to_string(questId) + ": no objective target in reach of its spells yet");
+    return true;
+}
+
 void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 {
     // `use` steps name the item to use (`use the Milly's Fire Extinguisher##58362`, now
@@ -11450,6 +11504,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     uint32 const guideItemId = step.Action == BotGuideAction::Use ? step.ItemId : 0;
     uint32 const questId = ResolveUseStepQuest(bot,
         step.QuestId ? step.QuestId : state.CurrentQuest, guideItemId);
+
+    if (questId && UseQuestVehicleSpell(bot, state, questId))
+        return;
 
     if (questId && TryUseQuestItemOnObjective(bot, state, questId, guideItemId))
     {
