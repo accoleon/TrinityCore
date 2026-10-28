@@ -1,0 +1,32 @@
+# Worgen Starter (map 654) give-ups
+
+Slice `slice-i705`, guide `Leveling Guides\Starter Guides\Worgen Starter`. Bots are created with `.bots create`
+(race 22) and set to `staged` mode.
+
+- `counterfactual-lines.txt`: the unfixed bot code (`BotQuestMgr.{cpp,h}` from `0fd7cea726`, the slice base).
+  Fresh `Cfwar` (warrior) and `Cfrog` (rogue). Cfrog is staged at step_order 6 after it accepts 14098.
+- `afterfix-lines.txt`: the fixed build `5156778dea`. Fresh `Wolfpri` (priest) runs from L1 untouched.
+  `Wolfwar` (warrior) is teleported onto Crowley's roof twice. That teleport is GM staging past the 28850
+  head, so that the 14154 fix and the heads after it can be reached.
+- `acceptance.check`: `observe slice-i705 check` on the migration, the counterfactual ledger rows and the
+  heads that remain.
+
+## Fixed heads
+
+| quest | baseline give-up | cause | fix |
+|---|---|---|---|
+| 14094 Salvage the Supplies | `objective_unreachable`: objective total 2 after 900000 ms of travel, guide point (-1478, 1413) 4 yd away | The guide's click object 234563 has no spawn on map 654; the crates are 195306 (19 spawns, phase 170). `DoClick` falls back to `DoHint`, which walks to a 195306 crate about 20 yd away. On the next tick the bot is pulled back to the empty point, and the two keep alternating. | `DoClick` latches `ClickAbsentStep` once the point is reached empty, so the hint fallback keeps the step. |
+| 14098 Evacuate the Merchant Square | `objective_no_credit`: objective total 0 after 180000 ms | Door 195327 has lock 1944, whose key is spell 67869 Knocking (LOCK_KEY_SPELL). A client click casts that spell at the door. `GameObject::Use` skips the lock spell, so no Frightened Citizen is summoned and 35830 is never credited. | `DoClick` stops moving, casts the lock key spell at the object and holds the step while the cast and its credit land. It then goes to the next closed door until the quest completes. |
+| 14099 Royal Orders | `quest_declined` (cascade: needs 14093 + 14094 + 14098) | - | Passes once the two fixes above are in. |
+| 14154 By the Skin of His Teeth | `kill_no_target` (Wolfmag, build 111ecc164e63+) | The quest has no objectives and has QUEST_FLAGS_COMPLETION_EVENT. Its event is 68218 (periodic 119 s, which fires 66915 QUEST_COMPLETE 14154), and nothing applies 68218. | Migration `2026_10_27_02_world_worgen_14154_source_spell.sql` sets SourceSpellID 68218. `DoKill` holds while the accept spell of a completion-event quest is still running. |
+
+## Remaining heads
+
+- **28850 turn-in, plus the accept/turn-in of 14154 and 26129.** All three are at Lord Darius Crowley
+  (35077, spawn 376582, z 52.37), who stands on a roof. The navmesh has a poly there, but the path from the
+  street is PATHFIND_INCOMPLETE and ends on the ground below at z 18.7. The ledger reason
+  `turnin_ender_phase` is wrong: `DiagnoseTurnInFailure` searches `FindNearestCreature(entry, 150, false)`,
+  which finds only dead creatures.
+- **14293 Save Krennan Aranas.** `quest_item_missing`. The vehicle event has no script: 35905 King
+  Greymane's Horse has VehicleId 0, no spawn and no script.
+- 14320, 14366, 14401 and 14465 come after 14293 in the chain and are not reached.
