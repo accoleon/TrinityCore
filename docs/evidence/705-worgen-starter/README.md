@@ -30,3 +30,19 @@ Slice `slice-i705`, guide `Leveling Guides\Starter Guides\Worgen Starter`. Bots 
 - **14293 Save Krennan Aranas.** `quest_item_missing`. The vehicle event has no script: 35905 King
   Greymane's Horse has VehicleId 0, no spawn and no script.
 - 14320, 14366, 14401 and 14465 come after 14293 in the chain and are not reached.
+
+## 14293 port and the heads after it
+
+- The scripts for 14293 come from RoleplayCore's `zone_gilneas_city1.cpp`: King Genn Greymane's accept
+  hook (68232), King Greymane's Horse 35905 (both waypoint legs, the jump, the eject), Krennan 35907 (seat 2,
+  84275) and 68219 Rescue Krennan. Migration `2026_10_27_03_world_worgen_14293_save_krennan.sql` sets their
+  ScriptName rows. Cast from the vehicle bar, 68219's KILL_CREDIT targets the horse, so the script credits
+  the rider instead.
+- 35905 has `VehicleId` 0. No sourced value exists: not in the world DB, DB2 or any third-party core's SQL.
+  Without a vehicle kit, 68221 cannot seat the player, so 14293 still ends in `quest_item_missing`
+  (Wolfpri, build a4c95700e021).
+- 14294 (Lord Godfrey 35906): Godfrey is spawned with PhaseGroup 367 (phases 171/172). No `spell_area` or
+  `phase_area` row on map 654 grants phase 171 or 172 (59074 or 59087), so Gilneas City's phase progression
+  after 14159 is missing. Bots only reach King Genn Greymane 35550 (PhaseId 171) through
+  `BotQuestMgr::PhaseBotInto`. That function reads only `PhaseId` (a PhaseGroup spawn counts as unphased),
+  which is why Wolfhun times out at step 94: "giver 35906 not in range".
