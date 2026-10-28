@@ -11474,9 +11474,29 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
             if (!spellInfo)
                 continue;
 
+            // What the spell is for: the objective's own entry, the creatures whose death
+            // credits it (KillCredit), and the creatures the spell's implicit-target
+            // conditions let it hit (Throw Torch 67063 -> Bloodfang Stalker 35229, whose
+            // spellhit credits "Bloodfang Stalker rounded up" 35582).
+            std::vector<uint32> entries = { uint32(objective.ObjectID) };
+            for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+                entries.push_back(entry);
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                if (effect.ImplicitTargetConditions)
+                    for (Condition const& condition : *effect.ImplicitTargetConditions)
+                        if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && !condition.NegativeCondition
+                            && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2)
+                            entries.push_back(condition.ConditionValue2);
+
             float const reach = std::max(spellInfo->GetMaxRange(false), 50.0f);
-            Creature* const target = vehicle->FindNearestCreature(uint32(objective.ObjectID), reach, true);
-            if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
+            Creature* target = nullptr;
+            for (uint32 entry : entries)
+            {
+                Creature* const candidate = vehicle->FindNearestCreature(entry, reach, true);
+                if (candidate && (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target)))
+                    target = candidate;
+            }
+            if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
                 continue;
 
             SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
