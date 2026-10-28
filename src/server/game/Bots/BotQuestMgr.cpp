@@ -11751,6 +11751,9 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 
+    if (questId && guideItemId && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId))
+        return;
+
     // Item 799: a row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
     // the rows of an older import without the event columns.
     if (questId && guideItemId && !step.HasScriptedEvent() && UseSceneItem(bot, state, step, questId, guideItemId))
@@ -11842,6 +11845,79 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
                                      : "use step without a quest to use the item on");
 
     Advance(bot, state);
+}
+
+bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId)
+{
+    if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    // Only while an ITEM objective is open: the item is used to make that item, not to credit a
+    // creature or object objective (TryUseQuestItemOnObjective owns those).
+    uint32 objectiveItemId = 0;
+    if (!FindIncompleteItemObjective(bot, questId, objectiveItemId))
+        return false;
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    if (!item || !spellInfo)
+        return false;
+
+    // The creature entries the spell's own target selection accepts: an implicit nearby-entry
+    // target is filtered by the effect's `conditions` (CONDITION_OBJECT_ENTRY_GUID on a unit), so
+    // those rows name where the item works (51769 Emblazon Runeblade -> 28481 Runeforge).
+    std::vector<uint32> entries;
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+    {
+        if (!effect.IsEffect() || !effect.ImplicitTargetConditions)
+            continue;
+        if (effect.TargetA.GetTarget() != TARGET_UNIT_NEARBY_ENTRY && effect.TargetB.GetTarget() != TARGET_UNIT_NEARBY_ENTRY)
+            continue;
+        for (Condition const& condition : *effect.ImplicitTargetConditions)
+            if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && condition.ConditionValue1 == TYPEID_UNIT
+                && condition.ConditionValue2 && !condition.NegativeCondition)
+                entries.push_back(condition.ConditionValue2);
+    }
+    if (entries.empty())
+        return false;
+
+    Creature* target = FindNearestOfEntries(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false);
+    if (!target)
+        return false;
+
+    // The spell is in flight: its cast, or the aura it put on the creature (the item is made when
+    // the aura's periodic trigger fires).
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || target->HasAura(spellId, bot->GetGUID()))
+    {
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
+    float const range = std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
+    if (bot->GetDistance(target) > range || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to use item " + std::to_string(guideItemId) + " in its spell's range",
+            std::to_string(uint32(bot->GetDistance(target))) + " yd away");
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+    state.LastItemUseMs = now;
+
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: the spell makes objective item {}",
+        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId, objectiveItemId);
+    RefreshStepBudget(state, now);
+    return true;
 }
 
 bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
