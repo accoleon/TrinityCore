@@ -18,6 +18,9 @@
 #include "ScriptMgr.h"
 #include "CreatureAIImpl.h"
 #include "MotionMaster.h"
+#include "PassiveAI.h"
+#include "Vehicle.h"
+#include "WaypointDefines.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "PhasingHandler.h"
@@ -162,6 +165,256 @@ class spell_gilneas_knocking : public SpellScript
         OnCast += SpellCastFn(spell_gilneas_knocking::HandleEffect);
     }
 };
+
+// Save Krennan Aranas (14293). Ported from RoleplayCore's zone_gilneas_city1.cpp
+// (npc_king_genn_greymane_35550::OnQuestAccept, npc_king_greymanes_horse_35905,
+// npc_krennan_aranas_35907, spell_rescue_krennan_68219), limited to what the quest needs.
+//
+// The spell chain is the client's: 68232 Forcecast Summon Greymane's Horse makes the
+// player cast 68221, which summons the horse 35905 (SummonProperties 3552, vehicle) and
+// seats the player with Ride Vehicle 43671. The horse's vehicle bar (creature_template_spell)
+// carries 68219 Rescue Krennan, whose trigger 68228 summons Krennan-on-horse 35907 and
+// KILL_CREDITs 35753, and whose second effect removes 49416.
+namespace SaveKrennanAranas
+{
+    static constexpr uint32 QuestSaveKrennanAranas = 14293;
+
+    static constexpr uint32 NpcKrennanAranasTree = 35753;
+    static constexpr uint32 NpcGreymanesHorse = 35905;
+    static constexpr uint32 NpcKrennanAranasRescued = 35907;
+
+    static constexpr uint32 SpellForcecastSummonGreymanesHorse = 68232;
+    static constexpr uint32 SpellRideBunnySeat2 = 84275;
+    static constexpr uint32 SpellGenericQuestInvisibilityDetection1 = 49416;
+
+    static constexpr uint32 EventJumpToKrennan = 1;
+    static constexpr uint32 EventResumePath = 2;
+    static constexpr uint32 EventStartPath = 3;
+
+    static constexpr uint32 PointJumpToKrennan = 102;
+    static constexpr uint32 PathToKrennan = 3590500;
+    static constexpr uint32 PathBackToGodfrey = 3590501;
+
+    static constexpr uint32 SayKrennanTree = 0;     // "Help!  Up here!"
+    static constexpr uint32 SayKrennanRescued = 0;  // "Thank you!  I owe you my life."
+
+    Position const KrennanJumpPos = { -1676.16f, 1346.19f, 15.1349f };
+
+    WaypointPath const& GetPathToKrennan()
+    {
+        static WaypointPath const path(PathToKrennan, {
+            { 0, -1800.89f, 1407.40f, 19.8611f },
+            { 1, -1797.47f, 1396.97f, 20.0717f },
+            { 2, -1788.72f, 1378.22f, 20.0717f },
+            { 3, -1780.72f, 1368.97f, 20.0717f },
+            { 4, -1767.47f, 1358.22f, 19.8217f },
+            { 5, -1746.47f, 1358.72f, 20.0717f },
+            { 6, -1726.22f, 1354.22f, 19.8217f },
+            { 7, -1709.06f, 1348.53f, 19.7823f }
+        }, WaypointMoveType::Run);
+        return path;
+    }
+
+    WaypointPath const& GetPathBackToGodfrey()
+    {
+        static WaypointPath const path(PathBackToGodfrey, {
+            { 8,  -1676.16f, 1346.19f, 15.1349f },
+            { 9,  -1664.81f, 1345.01f, 15.4850f },
+            { 10, -1662.81f, 1354.51f, 15.4850f },
+            { 11, -1667.31f, 1362.51f, 15.4850f },
+            { 12, -1674.31f, 1363.76f, 15.4850f },
+            { 13, -1686.06f, 1355.01f, 15.4850f },
+            { 14, -1691.06f, 1347.26f, 15.4850f },
+            { 15, -1705.81f, 1350.01f, 19.9850f },
+            { 16, -1731.31f, 1360.01f, 19.9850f },
+            { 17, -1744.81f, 1370.51f, 20.2350f },
+            { 18, -1758.81f, 1389.51f, 19.9850f },
+            { 19, -1768.31f, 1410.01f, 19.9850f },
+            { 20, -1771.56f, 1423.01f, 19.9850f },
+            { 21, -1770.95f, 1430.33f, 19.8351f }
+        }, WaypointMoveType::Run);
+        return path;
+    }
+}
+
+// 35550 - King Genn Greymane (Military District): the quest giver seats the player on his horse.
+struct npc_king_genn_greymane_save_krennan : public ScriptedAI
+{
+    npc_king_genn_greymane_save_krennan(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnQuestAccept(Player* player, Quest const* quest) override
+    {
+        using namespace SaveKrennanAranas;
+        if (quest->GetQuestId() != QuestSaveKrennanAranas)
+            return;
+
+        player->AddAura(SpellGenericQuestInvisibilityDetection1, player);
+        DoCast(player, SpellForcecastSummonGreymanesHorse, true);
+    }
+};
+
+// 35905 - King Greymane's Horse
+struct npc_king_greymanes_horse : public NullCreatureAI
+{
+    npc_king_greymanes_horse(Creature* creature) : NullCreatureAI(creature) { }
+
+    void WaypointReached(uint32 nodeId, uint32 /*pathId*/) override
+    {
+        using namespace SaveKrennanAranas;
+        switch (nodeId)
+        {
+            case 6:
+                if (_krennanGUID.IsEmpty())
+                    if (Creature* krennan = me->FindNearestCreature(NpcKrennanAranasTree, 100.0f, true))
+                        if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGUID))
+                            krennan->AI()->Talk(SayKrennanTree, player);
+                break;
+            case 7:
+                _events.ScheduleEvent(EventJumpToKrennan, 1ms);
+                break;
+            case 21:
+                if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGUID))
+                {
+                    if (Creature* krennan = ObjectAccessor::GetCreature(*me, _krennanGUID))
+                    {
+                        krennan->AI()->Talk(SayKrennanRescued, player);
+                        krennan->DespawnOrUnsummon(5s);
+                    }
+                    player->RemoveUnitFlag(UNIT_FLAG_IMMUNE_TO_NPC);
+                    player->ExitVehicle();
+                }
+                me->DespawnOrUnsummon(5s);
+                break;
+            default:
+                break;
+        }
+    }
+
+    void PassengerBoarded(Unit* who, int8 /*seatId*/, bool apply) override
+    {
+        using namespace SaveKrennanAranas;
+        if (!apply)
+            return;
+
+        if (Player* player = who->ToPlayer())
+        {
+            if (!_playerGUID.IsEmpty())
+                return;
+
+            _playerGUID = player->GetGUID();
+            player->SetClientControl(me, false);
+            player->SetUnitFlag(UNIT_FLAG_IMMUNE_TO_NPC);
+            me->SetFaction(player->GetFaction());
+            me->SetReactState(REACT_PASSIVE);
+            _events.ScheduleEvent(EventStartPath, 500ms);
+        }
+        else if (who->GetEntry() == NpcKrennanAranasRescued && _krennanGUID.IsEmpty())
+        {
+            _krennanGUID = who->GetGUID();
+            who->SetUnitFlag(UNIT_FLAG_IMMUNE_TO_NPC);
+            _events.ScheduleEvent(EventResumePath, 1ms);
+        }
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        damage = 0;
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        using namespace SaveKrennanAranas;
+        if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGUID))
+        {
+            player->FailQuest(QuestSaveKrennanAranas);
+            player->RemoveAurasDueToSpell(SpellGenericQuestInvisibilityDetection1);
+            player->RemoveUnitFlag(UNIT_FLAG_IMMUNE_TO_NPC);
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        using namespace SaveKrennanAranas;
+        _events.Update(diff);
+
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EventJumpToKrennan:
+                    me->GetMotionMaster()->MoveJump(PointJumpToKrennan, KrennanJumpPos, 25.0f, 10.0f);
+                    break;
+                case EventResumePath:
+                    me->GetMotionMaster()->MovePath(GetPathBackToGodfrey(), false);
+                    break;
+                case EventStartPath:
+                    me->ClearUnitState(UNIT_STATE_ROOT);
+                    me->RemoveUnitMovementFlag(MOVEMENTFLAG_ROOT);
+                    me->GetMotionMaster()->MovePath(GetPathToKrennan(), false);
+                    break;
+                default:
+                    break;
+            }
+        }
+    }
+
+private:
+    EventMap _events;
+    ObjectGuid _playerGUID;
+    ObjectGuid _krennanGUID;
+};
+
+// 35907 - Krennan Aranas (rescued): summoned by 68228, takes the horse's second seat.
+struct npc_krennan_aranas_rescued : public ScriptedAI
+{
+    npc_krennan_aranas_rescued(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* /*summoner*/) override
+    {
+        using namespace SaveKrennanAranas;
+        if (Creature* horse = me->FindNearestCreature(NpcGreymanesHorse, 20.0f))
+            DoCast(horse, SpellRideBunnySeat2, true);
+    }
+};
+
+// 68219 - Rescue Krennan: the spell data summons 35907 and credits 35753 (68228); the
+// script adds the range rule (Krennan in the tree must be near) and despawns that Krennan.
+class spell_gilneas_rescue_krennan : public SpellScript
+{
+    SpellCastResult CheckCast()
+    {
+        if (!GetCaster()->FindNearestCreature(SaveKrennanAranas::NpcKrennanAranasTree, 50.0f, true))
+            return SPELL_FAILED_OUT_OF_RANGE;
+        return SPELL_CAST_OK;
+    }
+
+    void HandleCast()
+    {
+        using namespace SaveKrennanAranas;
+        Unit* caster = GetCaster();
+
+        // The vehicle bar casts this as the horse, so 68228's KILL_CREDIT (target: caster)
+        // lands on the horse, which EffectKillCredit ignores: the rider gets the credit here,
+        // as the source script's AreaExploredOrEventHappens meant to.
+        Player* player = caster->ToPlayer();
+        if (!player)
+            if (Vehicle* kit = caster->GetVehicleKit())
+                if (Unit* rider = kit->GetPassenger(0))
+                    player = rider->ToPlayer();
+
+        if (player)
+            player->KilledMonsterCredit(NpcKrennanAranasTree);
+
+        if (Creature* krennanTree = caster->FindNearestCreature(NpcKrennanAranasTree, 50.0f, true))
+            krennanTree->DespawnOrUnsummon();
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_gilneas_rescue_krennan::CheckCast);
+        OnCast += SpellCastFn(spell_gilneas_rescue_krennan::HandleCast);
+    }
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -170,7 +423,11 @@ void AddSC_gilneas_chapter_1()
 
     // Creatures
     RegisterCreatureAI(npc_frightened_citizen);
+    RegisterCreatureAI(npc_king_genn_greymane_save_krennan);
+    RegisterCreatureAI(npc_king_greymanes_horse);
+    RegisterCreatureAI(npc_krennan_aranas_rescued);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
+    RegisterSpellScript(spell_gilneas_rescue_krennan);
 }
