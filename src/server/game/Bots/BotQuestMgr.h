@@ -1358,6 +1358,13 @@ private:
     /// spells (`creature_template_spell`, the client's vehicle bar) the vehicle casts it, as the
     /// player's click on the bar does. True while the bot is seated (or its seat is pending).
     bool UseQuestVehicleSpell(Player* bot, State& state, uint32 questId);
+    /// A guide leg marked `|invehicle`: board the quest vehicle a player would (a spellclick
+    /// creature within 30 yd that accepts this bot), then hold while seated, casting the
+    /// vehicle's spells via UseQuestVehicleSpell. False when there is no such vehicle.
+    bool DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step);
+    /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
+    /// and leave it on arrival. False when the bot controls no vehicle.
+    bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
 
     /// UseSceneItem's start half, shared with the item-799 executor: walk to the step point (resolved once
     /// per step) and use the item on the bot itself. -1 = the item / point is missing, 0 = walking, 1 = used.

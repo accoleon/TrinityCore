@@ -4775,8 +4775,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // bot never had to reach (the Cape vision chain's 1 868 yd walk is the worst
     // case). The step's own action cannot complete it either, so it is advanced
     // past like a satisfied one rather than entered.
+    // A vehicle the bot controls (its seat charms it: Crowley's Horse 35231 for 14212) carries
+    // the bot to every later step: the bot drives it to the step's point - a player steers it -
+    // and leaves it there, as a player clicks "leave vehicle" on arrival.
+    if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
+        return;
+
     if (step.InVehicle)
     {
+        // A quest vehicle the bot can board the way a player does - right-clicking a
+        // creature whose npc_spellclick_spells row (and its conditions) accept this bot,
+        // Crowley's Horse 44427 for 14212 - is ridden: the leg holds while the bot is
+        // seated and casts the vehicle's own spells at the quest's targets. Only a leg
+        // with no such vehicle (a client scene) is skipped.
+        if (DriveVehicleLeg(bot, state, step))
+            return;
+
         DiagStep(bot, state, "guide marks this leg `|invehicle`: a vehicle/scene the framework cannot drive, skipping");
         Advance(bot, state);
         return;
@@ -11440,6 +11454,113 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
+{
+    Unit* const vehicle = bot->GetVehicleBase();
+    if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
+        return false;
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
+        && vehicle->GetMapId() == bot->GetMapId() && vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f)
+    {
+        if (!state.HasMoveTarget || std::fabs(state.MoveX - x) > 1.0f || std::fabs(state.MoveY - y) > 1.0f
+            || vehicle->movespline->Finalized())
+        {
+            state.HasMoveTarget = true;
+            state.MoveX = x;
+            state.MoveY = y;
+            state.MoveZ = z;
+            vehicle->GetMotionMaster()->MovePoint(0, x, y, z, true);
+            DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry "
+                + std::to_string(vehicle->GetEntry()) + ") to the step's point",
+                std::to_string(uint32(vehicle->GetDistance(x, y, z))) + " yd away");
+        }
+        return true;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' leaves the vehicle '{}' (entry {}) at step {}{}",
+        bot->GetName(), vehicle->GetName(), vehicle->GetEntry(), state.Step,
+        step.HasCoordinate() ? " (arrived at the step's point)" : " (the step has no point to drive to)");
+    state.HasMoveTarget = false;
+    bot->ExitVehicle();
+    return true;
+}
+
+bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const& step)
+{
+    uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
+    if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+    {
+        if (bot->GetVehicleBase())
+        {
+            DiagStep(bot, state, "riding a quest vehicle whose quest " + std::to_string(questId) + " is done; waiting for the ride to end");
+            return true;
+        }
+        return false;
+    }
+
+    // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
+    if (bot->GetVehicleBase() || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
+    {
+        UseQuestVehicleSpell(bot, state, questId);
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
+    // Not seated yet: the nearest creature the bot may spellclick, the last talked-to
+    // NPC's entry first (the guide's `talk` line before an `|invehicle` leg names it).
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithEntryInGrid(creatures, 0, 30.0f);
+    Creature* best = nullptr;
+    uint32 bestSpell = 0;
+    for (Creature* creature : creatures)
+    {
+        if (!creature->IsAlive() || !creature->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(creature))
+            continue;
+
+        uint32 clickSpell = 0;
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(creature->GetEntry()))
+            if (info.IsFitToRequirements(bot, creature)
+                && sConditionMgr->IsObjectMeetingSpellClickConditions(creature->GetEntry(), info.spellId, bot, creature))
+            {
+                clickSpell = info.spellId;
+                break;
+            }
+        if (!clickSpell)
+            continue;
+
+        bool const named = creature->GetEntry() == state.LastInteractNpcId;
+        bool const bestNamed = best && best->GetEntry() == state.LastInteractNpcId;
+        if (!best || (named && !bestNamed) || (named == bestNamed && bot->GetDistance(creature) < bot->GetDistance(best)))
+        {
+            best = creature;
+            bestSpell = clickSpell;
+        }
+    }
+
+    if (!best)
+        return false;
+
+    if (!best->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+    {
+        DiagStep(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
+            + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId));
+        MoveTo(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ());
+        return true;
+    }
+
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    // The client's right-click: CMSG_SPELL_CLICK -> Unit::HandleSpellClick.
+    TC_LOG_INFO("bots", "Bot '{}' spellclicks '{}' (entry {}, click spell {}) to ride it for quest {}",
+        bot->GetName(), best->GetName(), best->GetEntry(), bestSpell, questId);
+    best->HandleSpellClick(bot);
+    RefreshStepBudget(state, getMSTime());
+    return true;
+}
+
 bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId)
 {
     Unit* const vehicleBase = bot->GetVehicleBase();
@@ -11500,6 +11621,8 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
                 continue;
 
             SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+            if (result == SPELL_FAILED_NOT_READY)
+                continue;
             TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd) for quest {}: {}",
                 bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
                 vehicle->GetDistance(target), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
