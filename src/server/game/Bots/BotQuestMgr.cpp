@@ -2954,6 +2954,44 @@ namespace
         return false;
     }
 
+    /// Item 706: true when \a step is a `collect` whose own item is not one of
+    /// its quest's ITEM objectives - a source item the quest hands out through
+    /// its `ItemDrop` list and the player turns into the objective item (a sword
+    /// looted from a rack and channelled at a runeforge into the item the quest
+    /// asks for). Holding such an item credits nothing, so the objective-driven
+    /// hunt never looks for it: the step's own item is the one to loot.
+    bool IsCollectSourceItemStep(BotGuideStep const& step)
+    {
+        if (step.Action != BotGuideAction::Collect || !step.QuestId || !step.ItemId)
+            return false;
+
+        Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        if (!quest)
+            return false;
+
+        for (QuestObjective const& objective : quest->GetObjectives())
+            if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == step.ItemId)
+                return false;
+
+        return true;
+    }
+
+    /// The item a `collect`/hint step hunts: the step's own source item while the
+    /// bot does not hold it (IsCollectSourceItemStep), else the first incomplete
+    /// ITEM objective of the step's quest (FindIncompleteItemObjective).
+    bool FindStepHuntItem(Player* bot, BotGuideStep const& step, uint32& itemId)
+    {
+        if (IsCollectSourceItemStep(step))
+        {
+            if (bot->HasItemCount(step.ItemId, 1, true))
+                return false;
+            itemId = step.ItemId;
+            return true;
+        }
+
+        return FindIncompleteItemObjective(bot, step.QuestId, itemId);
+    }
+
     /// creature loot id (`CreatureDifficulty::LootID`, what `Creature::GetLootId`
     /// reads) -> the creature entries that carry it on any difficulty, ascending.
     std::unordered_map<uint32, std::vector<uint32>> const& GetCreatureLootIdIndex()
@@ -5370,9 +5408,13 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // rewarded or not on the log at all. A `click` leg is the same: the object
         // is used for the step's quest, so a quest that is done with has nothing
         // left to click.
+        // Item 706: a `collect` of a source item (not an objective of its quest,
+        // IsCollectSourceItemStep) is also done once the bot holds the item - the
+        // quest only finishes after a later step turns it into the objective item.
+        case BotGuideAction::Collect:
+            return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, 1, true));
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
-        case BotGuideAction::Collect:
         case BotGuideAction::Objective:
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
@@ -10830,7 +10872,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     if (step.QuestId)
     {
         uint32 itemId = 0;
-        if (FindIncompleteItemObjective(bot, step.QuestId, itemId)
+        if (FindStepHuntItem(bot, step, itemId)
             && GetItemSourceCreatures(itemId).empty() && GetItemSourceGameObjects(itemId).empty())
         {
             std::string const detail = DescribeMissingDropSource(itemId);
@@ -10847,10 +10889,15 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // guides omit even that. Resolve the drop source from the world database and
     // hunt it exactly like a `kill` step. Item objectives with no known drop
     // source fall through to the hint-coordinate handling below.
+    //
+    // Item 706: a `collect` of a source item (one the quest hands out and the
+    // player turns into the objective item, not an objective itself) hunts the
+    // step's own item - the objective item has no loot source, and the gate
+    // above would otherwise give the quest up at the step that loots its source.
     if (step.QuestId)
     {
         uint32 itemId = 0;
-        if (FindIncompleteItemObjective(bot, step.QuestId, itemId))
+        if (FindStepHuntItem(bot, step, itemId))
         {
             // Roadmap item 117: the spawns the hunt below empties are remembered
             // for *this* step and *this* item. A different step - or a hunt that
