@@ -185,7 +185,6 @@ namespace SaveKrennanAranas
 
     static constexpr uint32 SpellForcecastSummonGreymanesHorse = 68232;
     static constexpr uint32 SpellRideBunnySeat2 = 84275;
-    static constexpr uint32 SpellGenericQuestInvisibilityDetection1 = 49416;
 
     static constexpr uint32 EventJumpToKrennan = 1;
     static constexpr uint32 EventResumePath = 2;
@@ -248,7 +247,7 @@ struct npc_king_genn_greymane_save_krennan : public ScriptedAI
         if (quest->GetQuestId() != QuestSaveKrennanAranas)
             return;
 
-        player->AddAura(SpellGenericQuestInvisibilityDetection1, player);
+        // 49416 comes from spell_area (14159..14293), not from here.
         DoCast(player, SpellForcecastSummonGreymanesHorse, true);
     }
 };
@@ -327,7 +326,6 @@ struct npc_king_greymanes_horse : public NullCreatureAI
         if (Player* player = ObjectAccessor::GetPlayer(*me, _playerGUID))
         {
             player->FailQuest(QuestSaveKrennanAranas);
-            player->RemoveAurasDueToSpell(SpellGenericQuestInvisibilityDetection1);
             player->RemoveUnitFlag(UNIT_FLAG_IMMUNE_TO_NPC);
         }
     }
