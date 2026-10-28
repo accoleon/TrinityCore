@@ -1,0 +1,60 @@
+### after-fix boot (build 5156778dea), Bots.log --since-boot
+INFO Bot 'Wolfwar' retrying turn-in of quest 28850 (attempt 1)
+INFO Bot 'Wolfpri' accepted quest 14078 (quest level 1, bot level 1)
+INFO Bot 'Wolfpri' turned in quest 14078 (quest level 1, bot level 1, 200 xp)
+INFO Bot 'Wolfpri' turned in quest 14091 (quest level 2, bot level 2, 340 xp)
+INFO Bot 'Wolfpri' accepted quest 14093 (quest level 2, bot level 2)
+INFO Bot 'Wolfpri' accepted quest 14098 (quest level 2, bot level 2)
+INFO Bot 'Wolfpri' accepted quest 14094 (quest level 2, bot level 2)
+INFO Bot 'Wolfpri' looted gameobject 'Supply Crate' (entry 195306) for item 46896 of quest 14094
+INFO Bot 'Wolfpri' looted gameobject 'Supply Crate' (entry 195306) for item 46896 of quest 14094
+INFO Bot 'Wolfwar' teleported to (-1679.9, 1442.1, 52.5) map 654
+INFO Bot 'Wolfwar' turned in quest 28850 (quest level 5, bot level 5, 95 xp)
+INFO Bot 'Wolfwar' accepted quest 14154 (quest level 5, bot level 5)
+INFO Bot 'Wolfpri' looted gameobject 'Supply Crate' (entry 195306) for item 46896 of quest 14094
+INFO Bot 'Wolfpri' looted gameobject 'Supply Crate' (entry 195306) for item 46896 of quest 14094
+INFO Bot 'Wolfpri' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 12 (click, quest 14094/1), group rows 12..12 - advancing past the group
+INFO Bot 'Wolfwar' step 69 (kill) quest 14154: waiting for quest 14154's completion event (its accept spell 68218 is running)
+INFO Bot 'Wolfpri' clicked gameobject 'Merchant Square Door' (entry 195327, guid GameObject-0-1-654-0-195327-00000000BE) by casting its lock key spell 67869 for quest 14098: cast started (objective total 0)
+INFO Bot 'Wolfpri' clicked gameobject 'Merchant Square Door' (entry 195327, guid GameObject-0-1-654-0-195327-00000000BE) by casting its lock key spell 67869 for quest 14098: cast started (objective total 1)
+INFO Bot 'Wolfpri' clicked gameobject 'Merchant Square Door' (entry 195327, guid GameObject-0-1-654-0-195327-00000000C1) by casting its lock key spell 67869 for quest 14098: cast started (objective total 2)
+INFO Bot 'Wolfpri' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 14 (click, quest 14098/1), group rows 14..14 - advancing past the group
+INFO Bot 'Wolfpri' turned in quest 14094 (quest level 3, bot level 3, 600 xp)
+INFO Bot 'Wolfpri' turned in quest 14093 (quest level 3, bot level 3, 600 xp)
+INFO Bot 'Wolfpri' turned in quest 14098 (quest level 4, bot level 4, 750 xp)
+INFO Bot 'Wolfpri' turned in quest 14099 (quest level 4, bot level 4, 600 xp)
+INFO Bot 'Wolfpri' accepted quest 14278 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' accepted quest 14286 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' accepted quest 14285 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' accepted quest 14287 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' accepted quest 14290 (quest level 4, bot level 4)
+INFO Bot 'Wolfwar' bound step complete: Leveling Guides\Starter Guides\Worgen Starter step 69 (kill, quest 14154/1), group rows 69..69 - advancing past the group
+INFO Bot 'Wolfpri' accepted quest 14288 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' turned in quest 14278 (quest level 4, bot level 4, 600 xp)
+INFO Bot 'Wolfpri' accepted quest 14291 (quest level 4, bot level 4)
+INFO Bot 'Wolfpri' turned in quest 14286 (quest level 4, bot level 4, 150 xp)
+INFO Bot 'Wolfpri' turned in quest 14285 (quest level 4, bot level 4, 150 xp)
+INFO Bot 'Wolfpri' turned in quest 14287 (quest level 4, bot level 4, 150 xp)
+INFO Bot 'Wolfpri' turned in quest 14290 (quest level 4, bot level 4, 150 xp)
+INFO Bot 'Wolfpri' turned in quest 14288 (quest level 5, bot level 5, 190 xp)
+INFO Bot 'Wolfpri' turned in quest 14289 (quest level 5, bot level 5, 190 xp)
+INFO Bot 'Wolfpri' turned in quest 14291 (quest level 5, bot level 5, 190 xp)
+INFO Bot 'Wolfpri' accepted quest 24930 (quest level 5, bot level 5)
+INFO Bot 'Wolfpri' turned in quest 14157 (quest level 5, bot level 5, 95 xp)
+INFO Bot 'Wolfwar' retrying turn-in of quest 14154 (attempt 1)
+INFO Bot 'Wolfpri' retrying turn-in of quest 28850 (attempt 1)
+INFO Bot 'Wolfwar' teleported to (-1679.9, 1442.1, 52.5) map 654
+INFO Bot 'Wolfwar' turned in quest 14154 (quest level 5, bot level 5, 750 xp)
+INFO Bot 'Wolfwar' turned in quest 24930 (quest level 5, bot level 5, 550 xp)
+INFO Bot 'Wolfwar' turned in quest 26129 (quest level 5, bot level 5, 95 xp)
+INFO Bot 'Wolfwar' accepted quest 14159 (quest level 5, bot level 5)
+INFO Bot 'Wolfwar' turned in quest 14159 (quest level 5, bot level 5, 0 xp)
+INFO Bot 'Wolfwar' accepted quest 14204 (quest level 5, bot level 5)
+INFO Bot 'Wolfwar' turned in quest 14204 (quest level 6, bot level 6, 875 xp)
+INFO Bot 'Wolfwar' turned in quest 14214 (quest level 6, bot level 6, 220 xp)
+INFO Bot 'Wolfwar' accepted quest 14293 (quest level 6, bot level 6)
+INFO Bot 'Wolfpri' retrying turn-in of quest 28850 (attempt 1)
+
+### Quest defect lines this boot
+ERRORQuest defect (quest 26152, reason step_kills_bot, kind quest, race 1, class 2, guide 'Leveling Guides\Classic (1-70)\Eastern Kingdoms\Elwynn Forest (1-70)' step 99): died 3 time(s) at this step (kill), no progress
+ERRORQuest defect (quest 14293, reason quest_item_missing, kind quest, race 22, class 1, guide 'Leveling Guides\Starter Guides\Worgen Starter' step 90): no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective

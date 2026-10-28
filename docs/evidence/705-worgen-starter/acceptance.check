@@ -1,0 +1,6 @@
+db world "SELECT SourceSpellID FROM quest_template_addon WHERE ID=14154" == 68218
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_27_02_world_worgen_14154_source_spell.sql'" == 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE race=22 AND quest_id=14094 AND reason='objective_unreachable' AND last_seen > '2026-10-28 00:00'" == 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE race=22 AND quest_id=14098 AND reason='objective_no_credit' AND last_seen > '2026-10-28 00:00'" == 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE race=22 AND class=5 AND quest_id=28850 AND reason='turnin_ender_phase' AND last_seen > '2026-10-28 00:00'" == 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE race=22 AND class=1 AND quest_id=14293 AND reason='quest_item_missing' AND last_seen > '2026-10-28 00:00'" == 1
