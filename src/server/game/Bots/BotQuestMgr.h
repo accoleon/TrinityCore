@@ -1352,6 +1352,12 @@ private:
     /// the item on the bot itself, and hold while the scene runs: while the bot rides the scene's
     /// vehicle, else up to Bot.Questing.SceneHoldSeconds. True while it owns the tick.
     bool UseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+    /// A quest vehicle the bot is seated in (a script or spell put it there - King Greymane's
+    /// Horse for 14293): the ride is the vehicle's, so the step holds still, and once a living
+    /// creature of the quest's open MONSTER objective is in reach of one of the vehicle's own
+    /// spells (`creature_template_spell`, the client's vehicle bar) the vehicle casts it, as the
+    /// player's click on the bar does. True while the bot is seated (or its seat is pending).
+    bool UseQuestVehicleSpell(Player* bot, State& state, uint32 questId);
 
     /// UseSceneItem's start half, shared with the item-799 executor: walk to the step point (resolved once
     /// per step) and use the item on the bot itself. -1 = the item / point is missing, 0 = walking, 1 = used.
