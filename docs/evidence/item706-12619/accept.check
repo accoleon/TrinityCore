@@ -1,0 +1,8 @@
+# Item 706 Part A: quest 12619 "The Emblazoned Runeblade" on a fresh Human DK bot (Dkfixb),
+# 12593 rewarded + 12619 added by `.bots quest`, `.bots teleport` to Razuvious (2487,-5566,420 map 609).
+log Bots.log "Bot 'Dkfixb' looted gameobject 'Battle-worn Sword' \(entry 190584\) for item 38607 of quest 12619" >= 1
+log Bots.log "Bot 'Dkfixb' used quest item 38607 \(spell 51769\) at 'Runeforge \(SE\)' \(entry 28481\) for quest 12619" >= 1
+log Bots.log "Bot 'Dkfixb' bound step complete: .* step 7 \(use, quest 12619/1\)" >= 1
+log Bots.log "Bot 'Dkfixb' turned in quest 12619 " >= 1
+log Bots.log "Bot 'Dkfixb' .*no_drop_source" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=12619 AND reason='no_drop_source' AND last_seen >= '2026-10-28'" == 0
