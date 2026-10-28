@@ -1,0 +1,40 @@
+### counterfactual boot (BotQuestMgr.{cpp,h} from 0fd7cea726, built as 5156778deaa0+), Bots.log --since-boot
+INFO Bot 'Cfwar' accepted quest 14078 (quest level 1, bot level 1)
+INFO Bot 'Cfrog' accepted quest 14078 (quest level 1, bot level 1)
+INFO Bot 'Cfwar' turned in quest 14078 (quest level 1, bot level 1, 200 xp)
+INFO Bot 'Cfrog' turned in quest 14078 (quest level 1, bot level 1, 200 xp)
+INFO Bot 'Cfwar' turned in quest 14091 (quest level 2, bot level 2, 340 xp)
+INFO Bot 'Cfwar' accepted quest 14093 (quest level 2, bot level 2)
+INFO Bot 'Cfwar' accepted quest 14098 (quest level 2, bot level 2)
+INFO Bot 'Cfrog' turned in quest 14091 (quest level 2, bot level 2, 340 xp)
+INFO Bot 'Cfrog' accepted quest 14093 (quest level 2, bot level 2)
+INFO Bot 'Cfrog' accepted quest 14098 (quest level 2, bot level 2)
+INFO Bot 'Cfwar' accepted quest 14094 (quest level 2, bot level 2)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+INFO Bot 'Cfrog' clicked gameobject 'Merchant Square Door' (entry 195327) (no objective of quest 14098 credited by it)
+...
+INFO Bot 'Cfwar' step 12 (click) quest 14094: the walk to its target spent the whole 900000 ms travel budget (guide point (-1478, 1413) is 4 yd away)
+
+### ledger rows (characters.bot_problematic_quests, race 22, this boot)
+quest_id	reason	class	detail	last_seen
+14094	objective_unreachable	1	objective total 2 after 900000 ms of travel: the bot never came into range of what the step walks to; guide point (-1478, 1413) is 4 yd away	2026-10-28 00:42:35
+14098	objective_no_credit	4	objective total 0 after 180000 ms	2026-10-28 00:32:55
+guid	name	step	quest_id	reason	detail	build	stopped_at
+41	Cfrog	14	14098	objective_no_credit	objective total 0 after 180000 ms in place	5156778deaa0+	2026-10-28 00:32:55
