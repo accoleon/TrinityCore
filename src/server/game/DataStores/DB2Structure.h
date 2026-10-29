@@ -3780,6 +3780,15 @@ struct SceneScriptPackageEntry
     int32 Unknown915;
 };
 
+struct SceneScriptPackageMemberEntry
+{
+    uint32 ID;
+    uint32 SceneScriptPackageID;
+    int32 SceneScriptID;
+    int32 ChildSceneScriptPackageID;
+    int32 OrderIndex;
+};
+
 struct SceneScriptTextEntry
 {
     uint32 ID;

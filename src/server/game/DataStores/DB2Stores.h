@@ -237,7 +237,10 @@ TC_GAME_API extern DB2Storage<RewardPackEntry>                      sRewardPackS
 TC_GAME_API extern DB2Storage<ScenarioEntry>                        sScenarioStore;
 TC_GAME_API extern DB2Storage<ScenarioStepEntry>                    sScenarioStepStore;
 TC_GAME_API extern DB2Storage<SkillLineEntry>                       sSkillLineStore;
+TC_GAME_API extern DB2Storage<SceneScriptEntry>                     sSceneScriptStore;
 TC_GAME_API extern DB2Storage<SceneScriptPackageEntry>              sSceneScriptPackageStore;
+TC_GAME_API extern DB2Storage<SceneScriptPackageMemberEntry>        sSceneScriptPackageMemberStore;
+TC_GAME_API extern DB2Storage<SceneScriptTextEntry>                 sSceneScriptTextStore;
 TC_GAME_API extern DB2Storage<ServerMessagesEntry>                  sServerMessagesStore;
 TC_GAME_API extern DB2Storage<SkillLineAbilityEntry>                sSkillLineAbilityStore;
 TC_GAME_API extern DB2Storage<SkillLineXTraitTreeEntry>             sSkillLineXTraitTreeStore;

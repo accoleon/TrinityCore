@@ -305,6 +305,7 @@ DB2Storage<ScenarioStepEntry>                   sScenarioStepStore("ScenarioStep
 DB2Storage<SceneScriptEntry>                    sSceneScriptStore("SceneScript.db2", &SceneScriptLoadInfo::Instance);
 DB2Storage<SceneScriptGlobalTextEntry>          sSceneScriptGlobalTextStore("SceneScriptGlobalText.db2", &SceneScriptGlobalTextLoadInfo::Instance);
 DB2Storage<SceneScriptPackageEntry>             sSceneScriptPackageStore("SceneScriptPackage.db2", &SceneScriptPackageLoadInfo::Instance);
+DB2Storage<SceneScriptPackageMemberEntry>       sSceneScriptPackageMemberStore("SceneScriptPackageMember.db2", &SceneScriptPackageMemberLoadInfo::Instance);
 DB2Storage<SceneScriptTextEntry>                sSceneScriptTextStore("SceneScriptText.db2", &SceneScriptTextLoadInfo::Instance);
 DB2Storage<ServerMessagesEntry>                 sServerMessagesStore("ServerMessages.db2", &ServerMessagesLoadInfo::Instance);
 DB2Storage<SkillLineEntry>                      sSkillLineStore("SkillLine.db2", &SkillLineLoadInfo::Instance);
@@ -960,6 +961,7 @@ uint32 DB2Manager::LoadStores(std::string const& dataPath, LocaleConstant defaul
     LOAD_DB2(sSceneScriptStore);
     LOAD_DB2(sSceneScriptGlobalTextStore);
     LOAD_DB2(sSceneScriptPackageStore);
+    LOAD_DB2(sSceneScriptPackageMemberStore);
     LOAD_DB2(sSceneScriptTextStore);
     LOAD_DB2(sServerMessagesStore);
     LOAD_DB2(sSkillLineStore);

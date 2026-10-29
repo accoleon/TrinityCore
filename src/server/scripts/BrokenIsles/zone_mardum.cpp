@@ -22,6 +22,7 @@
 #include "Conversation.h"
 #include "ConversationAI.h"
 #include "CreatureAIImpl.h"
+#include "DB2Stores.h"
 #include "EventProcessor.h"
 #include "GridNotifiersImpl.h"
 #include "MapUtils.h"
@@ -31,6 +32,7 @@
 #include "PassiveAI.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "PlayerChoice.h"
 #include "ScriptMgr.h"
 #include "ScriptedCreature.h"
 #include "ScriptedGossip.h"
@@ -2247,8 +2249,130 @@ class spell_fel_lord_caza_disarmed : public AuraScript
     }
 };
 
+enum BeforeWereOverrunData
+{
+    // Spells
+    SPELL_BELIASH_SHADOW_BLAZE          = 195401,
+    SPELL_BELIASH_SHADOW_BOLT_VOLLEY    = 196403,
+    SPELL_BELIASH_SHADOW_RETREAT        = 196625,
+
+    // Events
+    EVENT_BELIASH_SHADOW_BLAZE          = 1,
+    EVENT_BELIASH_SHADOW_BOLT_VOLLEY,
+    EVENT_BELIASH_SHADOW_RETREAT,
+
+    NPC_BELIASH_KILL_CREDIT             = 106003
+};
+
+// 93221 - Doom Commander Beliash
+struct npc_doom_commander_beliash : public ScriptedAI
+{
+    npc_doom_commander_beliash(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _events.Reset();
+    }
+
+    void JustEngagedWith(Unit* /*who*/) override
+    {
+        _events.ScheduleEvent(EVENT_BELIASH_SHADOW_BOLT_VOLLEY, 8s);
+        _events.ScheduleEvent(EVENT_BELIASH_SHADOW_BLAZE, 10s);
+        _events.ScheduleEvent(EVENT_BELIASH_SHADOW_RETREAT, 12s);
+    }
+
+    void JustDied(Unit* /*killer*/) override
+    {
+        // 'Beliash slain & power taken': every player that tapped him gets the credit
+        for (ObjectGuid tapperGUID : me->GetTapList())
+            if (Player* tapper = ObjectAccessor::GetPlayer(*me, tapperGUID))
+                tapper->KilledMonsterCredit(NPC_BELIASH_KILL_CREDIT);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        if (!UpdateVictim())
+            return;
+
+        _events.Update(diff);
+
+        if (me->HasUnitState(UNIT_STATE_CASTING))
+            return;
+
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            switch (eventId)
+            {
+                case EVENT_BELIASH_SHADOW_BLAZE:
+                    DoCastVictim(SPELL_BELIASH_SHADOW_BLAZE);
+                    _events.Repeat(10s);
+                    break;
+                case EVENT_BELIASH_SHADOW_BOLT_VOLLEY:
+                    DoCastSelf(SPELL_BELIASH_SHADOW_BOLT_VOLLEY);
+                    _events.Repeat(8s);
+                    break;
+                case EVENT_BELIASH_SHADOW_RETREAT:
+                    DoCastSelf(SPELL_BELIASH_SHADOW_RETREAT);
+                    _events.Repeat(12s);
+                    break;
+                default:
+                    break;
+            }
+
+            if (me->HasUnitState(UNIT_STATE_CASTING))
+                return;
+        }
+    }
+
+private:
+    EventMap _events;
+};
+
+enum FelSecretsData
+{
+    PLAYERCHOICE_RESPONSE_FEL_SECRETS_HAVOC     = 478,
+    PLAYERCHOICE_RESPONSE_FEL_SECRETS_VENGEANCE = 479,
+
+    SPELL_FEL_SECRETS_HAVOC_CHOSEN              = 194939, // kill credit 99071 + completes tracking quest 39517
+    SPELL_FEL_SECRETS_VENGEANCE_CHOSEN          = 194940  // kill credit 99071 + completes tracking quest 39518
+};
+
+// 231 - Fel Secrets (quest 40051, sent by spell 194938 from the Tome of Fel Secrets)
+class playerchoice_fel_secrets : public PlayerChoiceScript
+{
+public:
+    playerchoice_fel_secrets() : PlayerChoiceScript("playerchoice_fel_secrets") { }
+
+    void OnResponse(WorldObject* /*object*/, Player* player, PlayerChoice const* /*choice*/, PlayerChoiceResponse const* response, uint16 /*clientIdentifier*/) override
+    {
+        uint32 chosenSpell = 0;
+        ChrSpecialization spec = ChrSpecialization::None;
+        switch (response->ResponseId)
+        {
+            case PLAYERCHOICE_RESPONSE_FEL_SECRETS_HAVOC:
+                chosenSpell = SPELL_FEL_SECRETS_HAVOC_CHOSEN;
+                spec = ChrSpecialization::DemonHunterHavoc;
+                break;
+            case PLAYERCHOICE_RESPONSE_FEL_SECRETS_VENGEANCE:
+                chosenSpell = SPELL_FEL_SECRETS_VENGEANCE_CHOSEN;
+                spec = ChrSpecialization::DemonHunterVengeance;
+                break;
+            default:
+                return;
+        }
+
+        player->CastSpell(player, chosenSpell, CastSpellExtraArgsInit{ .TriggerFlags = TRIGGERED_FULL_MASK });
+
+        if (ChrSpecializationEntry const* specEntry = sChrSpecializationStore.LookupEntry(AsUnderlyingType(spec)))
+            player->ActivateTalentGroup(specEntry);
+    }
+};
+
 void AddSC_zone_mardum()
 {
+    RegisterCreatureAI(npc_doom_commander_beliash);
+    new playerchoice_fel_secrets();
+
     // Creature
     RegisterCreatureAI(npc_kayn_sunfury_invasion_begins);
     RegisterCreatureAI(npc_jayce_darkweaver_invasion_begins);

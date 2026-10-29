@@ -1346,6 +1346,15 @@ private:
     /// friendly NPC there whose SmartAI has SMART_EVENT_GOSSIP_SELECT rows and pick
     /// the offered option it acts on, through HandleGossipSelectOptionOpcode.
     bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// A `talk` leg naming an NPC that is the target of an incomplete kill/talk objective of a quest in the bot's
+    /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling), where that
+    /// NPC's SmartAI acts on a gossip option: open its gossip and pick the offered option the SmartAI acts on, as a
+    /// client does. True while it walks/retries or once the objective moved (the step then advances).
+    bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// The quest of the branch the bot took instead of \a quest: a quest with the same NextQuestID whose own
+    /// PrevQuestID (not \a blocking, the unmet prerequisite of \a quest) the bot has rewarded, or that the bot
+    /// holds or has rewarded. 0 when \a quest is not the other branch of such a split.
+    uint32 FindTakenBranchSibling(Player* bot, Quest const* quest, uint32 blocking) const;
 
     /// A `use` step naming no item and no object (roadmap item 506, the allied DK
     /// Death Gate): use the scripted gameobject at the step point for a quest with

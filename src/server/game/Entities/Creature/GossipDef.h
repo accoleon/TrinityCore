@@ -251,6 +251,8 @@ public:
     void SetChoiceId(uint32 choiceId) { _choiceId = choiceId; }
 
     Optional<uint32> FindIdByClientIdentifier(uint16 clientIdentifier) const;
+    /// The identifier the client was sent for response \a id (a bot answers the choice with it).
+    Optional<uint16> FindClientIdentifierById(uint32 id) const;
     void AddResponse(uint32 id, uint16 clientIdentifier);
 
     Optional<SystemTimePoint> GetExpireTime() const { return _expireTime; }

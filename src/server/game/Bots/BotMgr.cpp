@@ -48,6 +48,7 @@
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "FlightPathMovementGenerator.h"
+#include "GossipDef.h"
 #include "Group.h"
 #include "InstanceScript.h"
 #include "Log.h"
@@ -57,8 +58,10 @@
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
+#include "ScenePackets.h"
 #include "Opcodes.h"
 #include "PartyPackets.h"
+#include "QuestPackets.h"
 #include "Player.h"
 #include "StringFormat.h"
 #include "Timer.h"
@@ -68,6 +71,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iterator>
+#include <regex>
 #include <limits>
 #include <chrono>
 #include <mutex>
@@ -159,6 +163,7 @@ void BotMgr::Initialize()
     // Item 745: the one condition store (guide steps' only/complete + travel gates) first; read-only afterwards.
     LoadBotConditions();
     BuildAreaTriggerIndex();
+    BuildSceneTriggerIndex();
     sBotGuideMgr->Load();
 
     // The event-summoned bosses a dungeon run's full clear excludes (roadmap
@@ -322,6 +327,9 @@ void BotMgr::Update(uint32 diff)
         // is doing - a bot fighting inside an exploration trigger is credited as a player is.
         ReportAreaTriggers(player, session);
 
+        // A PlayerChoice the core opened on the bot (a spell, a gossip) waits for the client's answer.
+        AnswerPlayerChoice(player, session);
+
         // Give the bot its inventory bags (roadmap item 137) - at creation for a
         // new bot, and here for one created before the bags existed (a parked
         // bot's first login is where it gets them). The pass is idempotent, and a
@@ -451,6 +459,185 @@ void BotMgr::BuildAreaTriggerIndex()
         ++count;
     }
     TC_LOG_INFO("server.loading", ">> Bot area-trigger stand-in: indexed {} AreaTrigger.db2 entries on {} maps", count, _areaTriggerIndex.size());
+}
+
+namespace
+{
+    /// A scene's Lua text: the SceneScript chain from \a sceneScriptId (NextSceneScriptID), each record's SceneScriptText.
+    void AppendSceneScriptChain(int32 sceneScriptId, std::string& out)
+    {
+        for (uint32 guard = 0; sceneScriptId > 0 && guard < 64; ++guard)
+        {
+            if (SceneScriptTextEntry const* text = sSceneScriptTextStore.LookupEntry(uint32(sceneScriptId)))
+                if (text->Script)
+                {
+                    out += text->Script;
+                    out += '\n';
+                }
+
+            SceneScriptEntry const* script = sSceneScriptStore.LookupEntry(uint32(sceneScriptId));
+            if (!script)
+                break;
+            sceneScriptId = int32(script->NextSceneScriptID);
+        }
+    }
+
+    /// The Lua of a scene package: its members in OrderIndex order, a child package inlined where it is a member.
+    void AppendScenePackage(std::unordered_map<uint32, std::vector<SceneScriptPackageMemberEntry const*>> const& members,
+        uint32 packageId, std::string& out, uint32 depth)
+    {
+        if (depth > 4)
+            return;
+        auto itr = members.find(packageId);
+        if (itr == members.end())
+            return;
+        for (SceneScriptPackageMemberEntry const* member : itr->second)
+        {
+            if (member->SceneScriptID > 0)
+                AppendSceneScriptChain(member->SceneScriptID, out);
+            if (member->ChildSceneScriptPackageID > 0 && uint32(member->ChildSceneScriptPackageID) != packageId)
+                AppendScenePackage(members, uint32(member->ChildSceneScriptPackageID), out, depth + 1);
+        }
+    }
+
+    /// Longest a bot holds a scene for its scripted waits before it sends the remaining events at once.
+    constexpr uint32 SCENE_TRIGGER_MAX_DELAY_MS = 30 * IN_MILLISECONDS;
+}
+
+void BotMgr::BuildSceneTriggerIndex()
+{
+    _sceneTriggerIndex.clear();
+
+    std::unordered_map<uint32, std::vector<SceneScriptPackageMemberEntry const*>> members;
+    for (SceneScriptPackageMemberEntry const* member : sSceneScriptPackageMemberStore)
+        if (member->SceneScriptPackageID)
+            members[member->SceneScriptPackageID].push_back(member);
+    for (auto& [packageId, list] : members)
+        std::stable_sort(list.begin(), list.end(), [](SceneScriptPackageMemberEntry const* a, SceneScriptPackageMemberEntry const* b)
+        {
+            return a->OrderIndex < b->OrderIndex;
+        });
+
+    // Source order of the three calls that matter to the server: `Wait(<s>)` (time), `WaitForTrigger("<x>")`
+    // (a block on a trigger) and `TriggerServerEvent("<NAME>")` (the CMSG_SCENE_TRIGGER_EVENT a client sends).
+    static std::regex const callRe(R"re((?:^|[^\w:.])Wait\s*\(\s*([0-9]*\.?[0-9]+)\s*\)|WaitForTrigger\s*\(\s*"([^"]*)"\s*\)|TriggerServerEvent\s*\(\s*"([^"]+)"\s*\))re");
+    static std::regex const commentRe(R"re(--[^\n]*)re");
+
+    uint32 events = 0;
+    for (SceneScriptPackageEntry const* package : sSceneScriptPackageStore)
+    {
+        std::string lua;
+        AppendScenePackage(members, package->ID, lua, 0);
+        if (lua.find("TriggerServerEvent") == std::string::npos)
+            continue;
+
+        lua = std::regex_replace(lua, commentRe, "");
+        std::vector<SceneTriggerEvent> list;
+        float delaySeconds = 0.0f;
+        std::string waitFor;
+        for (std::sregex_iterator itr(lua.begin(), lua.end(), callRe), end; itr != end; ++itr)
+        {
+            std::smatch const& call = *itr;
+            if (call[1].matched)
+                delaySeconds += std::stof(call[1].str());
+            else if (call[2].matched)
+                waitFor = call[2].str();
+            else if (call[3].matched)
+            {
+                SceneTriggerEvent& event = list.emplace_back();
+                event.Name = call[3].str();
+                event.DelayMs = std::min(uint32(delaySeconds * 1000.0f), SCENE_TRIGGER_MAX_DELAY_MS);
+                event.WaitFor = waitFor;
+                waitFor.clear();
+            }
+        }
+
+        if (list.empty())
+            continue;
+        events += list.size();
+        _sceneTriggerIndex.emplace(package->ID, std::move(list));
+    }
+
+    TC_LOG_INFO("server.loading", ">> Bot scene triggers: {} TriggerServerEvent calls in {} scene packages ({} package members)",
+        events, _sceneTriggerIndex.size(), sSceneScriptPackageMemberStore.GetNumRows());
+}
+
+std::vector<BotMgr::SceneTriggerEvent> const* BotMgr::GetSceneTriggerEvents(uint32 sceneScriptPackageId) const
+{
+    auto itr = _sceneTriggerIndex.find(sceneScriptPackageId);
+    return itr == _sceneTriggerIndex.end() ? nullptr : &itr->second;
+}
+
+bool BotMgr::PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemplate const* sceneTemplate, uint32 elapsedMs, uint32& nextEvent) const
+{
+    if (!bot || !sceneTemplate)
+        return true;
+
+    std::vector<SceneTriggerEvent> const* events = GetSceneTriggerEvents(sceneTemplate->ScenePackageId);
+    if (!events)
+        return true;
+
+    while (nextEvent < events->size())
+    {
+        SceneTriggerEvent const& event = (*events)[nextEvent];
+        if (elapsedMs < event.DelayMs)
+            return false;
+
+        ++nextEvent;
+        TC_LOG_INFO("bots", "Bot '{}' scene {} trigger '{}' (package {}, instance {}, {} ms{}{})", bot->GetName(), sceneTemplate->SceneId,
+            event.Name, sceneTemplate->ScenePackageId, sceneInstanceId, elapsedMs,
+            event.WaitFor.empty() ? "" : ", after WaitForTrigger ", event.WaitFor);
+
+        WorldPackets::Scenes::SceneTriggerEvent packet((WorldPacket(CMSG_SCENE_TRIGGER_EVENT)));
+        packet.SceneInstanceID = sceneInstanceId;
+        packet.Event = event.Name;
+        bot->GetSession()->HandleSceneTriggerEvent(packet);
+
+        // A trigger can end the scene (or move the bot off the map): the rest is the scene's no longer.
+        if (!bot->IsInWorld() || !bot->GetSceneMgr().HasScene(sceneInstanceId))
+            return true;
+    }
+    return true;
+}
+
+void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
+{
+    if (!bot->IsInWorld())
+        return;
+
+    InteractionData& interaction = bot->PlayerTalkClass->GetInteractionData();
+    if (interaction.Type != PlayerInteractionType::PlayerChoice)
+        return;
+    PlayerChoiceData* choice = interaction.GetPlayerChoice();
+    if (!choice)
+        return;
+
+    uint32 const choiceId = choice->GetChoiceId();
+    uint32 specId = 0;
+    uint32 const responseId = sBotSpecMgr->ChooseSpecChoiceResponse(bot, choiceId, specId);
+    if (!responseId)
+        return;
+
+    Optional<uint16> const identifier = choice->FindClientIdentifierById(responseId);
+    if (!identifier)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' PlayerChoice {}: response {} (spec {}) was not offered; closing the choice",
+            bot->GetName(), choiceId, responseId, specId);
+        interaction.Reset();
+        return;
+    }
+
+    TC_LOG_INFO("bots", "Bot '{}' PlayerChoice {} response {} (spec pick {} {})",
+        bot->GetName(), choiceId, responseId, specId, BotRotationMgr::GetSpecName(specId));
+
+    WorldPackets::Quest::ChoiceResponse packet((WorldPacket(CMSG_CHOICE_RESPONSE)));
+    packet.ChoiceID = int32(choiceId);
+    packet.ResponseIdentifier = *identifier;
+    session->HandlePlayerChoiceResponse(packet);
+
+    // The client closes the choice frame once it answered.
+    if (bot->IsInWorld() && bot->PlayerTalkClass->GetInteractionData().Type == PlayerInteractionType::PlayerChoice)
+        bot->PlayerTalkClass->GetInteractionData().Reset();
 }
 
 void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
