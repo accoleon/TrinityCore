@@ -75,7 +75,7 @@ namespace
     // A path the bot may walk: a navmesh path, or TrinityCore's deliberate straight line (a unit that can
     // swim or fly far from a poly: NOT_USING_PATH with cause "none"). A straight line caused by missing
     // navmesh data (no_navmesh, ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
-    bool Walkable(PathGenerator const& path)
+    bool Walkable(Player* bot, PathGenerator const& path)
     {
         PathType const type = path.GetPathType();
         if (type & PATHFIND_NOPATH)
@@ -83,9 +83,24 @@ namespace
         if (type & PATHFIND_NOT_USING_PATH)
         {
             char const* cause = path.GetShortcutCause();
-            return cause && std::string_view(cause) == "none";
+            if (!cause || std::string_view(cause) != "none")
+                return false;
         }
-        return true;
+        if (type == PATHFIND_NORMAL)
+            return true;
+
+        // A path the navmesh did not complete ends in a straight line to the point, and a spline has no
+        // collision: one through a floor or a wall moves the bot through it. A player's client collides there,
+        // so the line is walkable only when nothing solid lies between its ends (each lifted
+        // FALL_PROBE_LIFT_YD, so a line along a ramp does not start under its surface).
+        Movement::PointsArray const& pts = path.GetPath();
+        if (pts.size() < 2)
+            return true;
+        G3D::Vector3 const& a = pts[pts.size() - 2];
+        G3D::Vector3 const& b = pts.back();
+        bool const los = bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), a.x, a.y, a.z + FALL_PROBE_LIFT_YD,
+            b.x, b.y, b.z + FALL_PROBE_LIFT_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
+        return los;
     }
 }
 
@@ -204,7 +219,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(path))
+        if (Walkable(bot, path))
         {
             accepted = true;
             pathType = path.GetPathType();
@@ -232,7 +247,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(ground))
+                if (Walkable(bot, ground))
                 {
                     accepted = true;
                     pz = gz;
@@ -279,7 +294,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(path))
+            if (!Walkable(bot, path))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
