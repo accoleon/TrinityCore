@@ -1,0 +1,50 @@
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM creature_queststarter WHERE (id,quest) 
+PASS  6  db  2 == 2  SELECT COUNT(*) FROM playerchoice_response WHERE ChoiceId=23
+PASS  7  db  2 == 2  SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND i
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_world
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_hotfi
+PASS  10  log  1 >= 1  Bot scene triggers: [0-9]+ TriggerServerEvent calls in [0-9]
+PASS  12  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  14  log  1 == 1  Bot 'Overthree' accepted quest 38766
+PASS  15  log  3 >= 1  Bot 'Overthree' attacking 'Doom Commander Beliash' \(entry 9
+PASS  16  log  1 == 1  Bot 'Overthree' turned in quest 38766
+PASS  17  log  1 == 1  Bot 'Overthree' accepted quest 38813
+PASS  19  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  20  log  1 == 1  Bot 'Rituc' accepted quest 39050
+PASS  21  log  1 == 1  Bot 'Rituc' waits up to 12000 ms for the credit of gameobjec
+PASS  22  log  0 == 0  Bot 'Rituc' credited spawn-less objective
+PASS  23  log  1 == 1  Bot 'Rituc' turned in quest 39050
+PASS  25  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  26  log  1 == 1  Bot 'Ashfour' scene 1053 trigger 'SEEFELSABERCREDIT'
+PASS  27  log  2 >= 1  Bot 'Ashfour' spell-clicked 'Felsaber' \(entry 101518\) for 
+PASS  28  log  0 == 0  Bot 'Ashfour' (bound step [0-9]+ \(talk\) interacted|credite
+PASS  29  log  1 == 1  Bot 'Ashfour' accepted quest 40378
+PASS  30  log  1 == 1  Bot 'Ashfour' turned in quest 40378
+PASS  31  db  1 == 1  SELECT COUNT(*) FROM creature_questender WHERE quest=40378 A
+PASS  33  log  1 == 1  Bot 'Felsece' PlayerChoice 231 response 479 \(spec pick 581 
+PASS  34  log  1 == 1  Bot 'Felsecd' PlayerChoice 231 response 478 \(spec pick 577 
+PASS  35  log  1 == 1  Bot 'Felsecc' PlayerChoice 231 response 478 \(spec pick 1480
+PASS  36  log  1 == 1  Bot 'Felsecc' takes specialization 1480 \(devourer\), its Pl
+PASS  37  db  6 == 6  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (g
+PASS  38  db  0 == 0  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (g
+PASS  40  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (g
+PASS  41  db  0 == 0  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (g
+PASS  42  db  0 == 0  SELECT COUNT(*) FROM character_queststatus WHERE (guid=47 AN
+PASS  43  log  1 == 1  Bot 'Felsece' accepted quest 39515
+PASS  44  log  5 == 5  Bot 'Felsece' picked gossip menu [0-9]+ option [0-9]+ of '.*
+PASS  45  log  1 == 1  Bot 'Felsece' turned in quest 39515
+PASS  46  log  2 == 2  Bot 'Felsec[cd]' accepted quest 39516
+PASS  47  log  10 == 10  Bot 'Felsec[cd]' picked gossip menu [0-9]+ option [0-9]+ of 
+PASS  48  log  2 == 2  Bot 'Felsec[cd]' turned in quest 39516
+PASS  49  log  0 == 0  Bot 'Felsec[cde]' bound step [0-9]+ \(talk\) interacted
+PASS  50  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id I
+PASS  51  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE guid IN (45,46,47) AN
+PASS  53  log  3 == 3  Bot 'Felsec[cde]' accepted quest 39663
+PASS  54  log  3 == 3  Bot 'Felsec[cde]' picked gossip menu 18776 option 0 of 'Izal
+PASS  55  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_objectives WHERE 
+PASS  57  log  1 == 1  Bot 'Westy' step [0-9]+: scripted event use:57761 for quest 
+PASS  58  log  1 == 1  Bot 'Westy' step [0-9]+: scripted event ended \(vehicle_exit
+PASS  59  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  60  log  1 == 1  Bot 'Westy' turned in quest 26228
+check: 49 passed, 0 failed

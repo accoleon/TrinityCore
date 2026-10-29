@@ -1,0 +1,60 @@
+# item 707 acceptance (slice-707, GM-staged per head; run with: observe slice-707 check <this file>)
+# Bots (characters.guid): 43 Overthree 38766 | 49 Rituc 39050 | 50 Ashfour 40378 | 47 Felsece (Vengeance) 46 Felsecd (Havoc)
+# 45 Felsecc (Devourer) 40051/39515/39516/39663 | 44 Westy 26228. Boot of build 6: Bots.log.2026-10-29_22-30-30; build 7: Bots.log.
+# --- shipped data (the vplan's live reads, run here)
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id,quest) IN ((93759,38766),(93127,39515),(93127,39516),(93127,39663))" == 4
+db world "SELECT COUNT(*) FROM playerchoice_response WHERE ChoiceId=231 AND ResponseId IN (478,479)" == 2
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND id IN (99045,96652)" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_world_mardum_dh_starter_heads.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_hotfixes_scene_script_package_member.sql'" == 1
+log Server.log "Bot scene triggers: [0-9]+ TriggerServerEvent calls in [0-9]+ scene packages" >= 1
+# --- 1. 38766: accepted from Jace, Beliash credit 106003, turned in to Kayn, then 38813 accepted
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=43 AND quest IN (38765,38766)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=43 AND quest=38813" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Overthree' accepted quest 38766" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Overthree' attacking 'Doom Commander Beliash' \(entry 93221" >= 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Overthree' turned in quest 38766" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Overthree' accepted quest 38813" == 1
+# --- 2. 39050: crucible -> spell 198253 -> scene 1061 credit 100722 (no by-entry fallback), turned in to Jace
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=49 AND quest=39050" == 1
+log Bots.log "Bot 'Rituc' accepted quest 39050" == 1
+log Bots.log "Bot 'Rituc' waits up to 12000 ms for the credit of gameobject 'Nether Crucible' \(entry 243335\) for quest 39050" == 1
+log Bots.log "Bot 'Rituc' credited spawn-less objective" == 0
+log Bots.log "Bot 'Rituc' turned in quest 39050" == 1
+# --- 3. 40378: scene 1053 trigger SEEFELSABERCREDIT, 101534 credited, felsaber spell-click, turned in to Allari 94410
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=50 AND quest=40378" == 1
+log Bots.log "Bot 'Ashfour' scene 1053 trigger 'SEEFELSABERCREDIT'" == 1
+log Bots.log "Bot 'Ashfour' spell-clicked 'Felsaber' \(entry 101518\) for quest 40378" >= 1
+log Bots.log "Bot 'Ashfour' (bound step [0-9]+ \(talk\) interacted|credited spawn-less objective)" == 0
+log Bots.log "Bot 'Ashfour' accepted quest 40378" == 1
+log Bots.log "Bot 'Ashfour' turned in quest 40378" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE quest=40378 AND id=94410" == 1
+# --- 4. 40051: PlayerChoice 231 response = ChooseSpec pick (581->479, 577/1480->478); tracking quest rewarded
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsece' PlayerChoice 231 response 479 \(spec pick 581 vengeance\)" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsecd' PlayerChoice 231 response 478 \(spec pick 577 havoc\)" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsecc' PlayerChoice 231 response 478 \(spec pick 1480 devourer\)" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsecc' takes specialization 1480 \(devourer\), its PlayerChoice pick" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (guid=47 AND quest IN (40051,39518)) OR (guid IN (45,46) AND quest IN (40051,39517))" == 6
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (guid=47 AND quest=39517) OR (guid IN (45,46) AND quest=39518)" == 0
+# --- 5. 39515 (Vengeance) / 39516 (Havoc): accepted from Kayn, 5 'taught' gossip credits, turned in; other branch untouched
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (guid=47 AND quest=39515) OR (guid IN (45,46) AND quest=39516)" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE (guid=47 AND quest=39516) OR (guid IN (45,46) AND quest=39515)" == 0
+db "SELECT COUNT(*) FROM character_queststatus WHERE (guid=47 AND quest=39516) OR (guid IN (45,46) AND quest=39515)" == 0
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsece' accepted quest 39515" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsece' picked gossip menu [0-9]+ option [0-9]+ of '.*' \(entry [0-9]+\) for quest 39515 \(objective total [0-9] -> [0-9]\)" == 5
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsece' turned in quest 39515" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cd]' accepted quest 39516" == 2
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cd]' picked gossip menu [0-9]+ option [0-9]+ of '.*' \(entry [0-9]+\) for quest 39516 \(objective total [0-9] -> [0-9]\)" == 10
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cd]' turned in quest 39516" == 2
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cde]' bound step [0-9]+ \(talk\) interacted" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id IN (39515,39516) AND last_seen > '2026-10-29'" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid IN (45,46,47) AND quest_id IN (39515,39516,40051)" == 0
+# --- 6. 39663: accepted from Kayn, credit 96653 (Izal's fel bat gossip)
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cde]' accepted quest 39663" == 3
+log Bots.log.2026-10-29_22-30-30 "Bot 'Felsec[cde]' picked gossip menu 18776 option 0 of 'Izal Whitemoon' \(entry 96653\) for quest 39663 \(objective total 0 -> 1\)" == 3
+db "SELECT COUNT(*) FROM character_queststatus_objectives WHERE guid IN (45,46,47) AND quest=39663 AND objective=0 AND data=1" == 3
+# --- 7. regression: 26228 (item 57761 / vehicle 42500) still completes
+log Bots.log.2026-10-29_22-30-30 "Bot 'Westy' step [0-9]+: scripted event use:57761 for quest 26228 started" == 1
+log Bots.log.2026-10-29_22-30-30 "Bot 'Westy' step [0-9]+: scripted event ended \(vehicle_exit\)" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=44 AND quest=26228" == 1
+log Bots.log "Bot 'Westy' turned in quest 26228" == 1
