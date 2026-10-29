@@ -318,6 +318,49 @@ uint32 BotSpecMgr::ChooseSpec(uint8 charClass, ChrSpecializationRole role) const
     return 0;
 }
 
+namespace
+{
+    /// The specialization choices the game offers through a PlayerChoice: which response stands for a spec.
+    struct SpecChoiceResponse
+    {
+        uint32 ChoiceId;
+        uint32 SpecId;
+        uint32 ResponseId;
+    };
+    constexpr SpecChoiceResponse SPEC_CHOICE_RESPONSES[] =
+    {
+        // 231 Fel Secrets (quest 40051): 479 Vengeance; 478 Havoc, which Devourer starts from as well
+        { 231, uint32(ChrSpecialization::DemonHunterVengeance), 479 },
+        { 231, uint32(ChrSpecialization::DemonHunterHavoc),     478 },
+        { 231, uint32(ChrSpecialization::DemonHunterDevourer),  478 },
+    };
+}
+
+uint32 BotSpecMgr::ChooseSpecChoiceResponse(Player* bot, uint32 choiceId, uint32& specId)
+{
+    specId = 0;
+    if (!bot || std::none_of(std::begin(SPEC_CHOICE_RESPONSES), std::end(SPEC_CHOICE_RESPONSES),
+        [choiceId](SpecChoiceResponse const& r) { return r.ChoiceId == choiceId; }))
+        return 0;
+
+    uint8 const charClass = bot->GetClass();
+    Optional<ChrSpecializationRole> const role = ChooseRole(charClass, GetRoleCounts());
+    if (!role)
+        return 0;
+    uint32 const pick = ChooseSpec(charClass, *role);
+    for (SpecChoiceResponse const& r : SPEC_CHOICE_RESPONSES)
+    {
+        if (r.ChoiceId != choiceId || r.SpecId != pick)
+            continue;
+
+        specId = pick;
+        std::lock_guard<std::mutex> guard(_lock);
+        _choicePicks[bot->GetGUID()] = pick;
+        return r.ResponseId;
+    }
+    return 0;
+}
+
 uint32 BotSpecMgr::GetKnownSpec(ObjectGuid guid) const
 {
     std::lock_guard<std::mutex> guard(_lock);
@@ -648,6 +691,42 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (now < nextCheck)
             return;
         nextCheck = now + SPEC_CHECK_INTERVAL_MS;
+    }
+
+    // A specialization the bot picked in a PlayerChoice (ChooseSpecChoiceResponse) is the one it takes, as soon
+    // as it may hold one - whatever the choice's own script activated.
+    uint32 picked = 0;
+    {
+        std::lock_guard<std::mutex> guard(_lock);
+        if (auto itr = _choicePicks.find(bot->GetGUID()); itr != _choicePicks.end())
+            picked = itr->second;
+    }
+    if (picked)
+    {
+        bool done = uint32(bot->GetPrimarySpecialization()) == picked;
+        if (!done && bot->GetLevel() >= BotRotationMgr::BASELINE_MAX_LEVEL && !sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()))
+        {
+            switch (sBotRotationMgr->TakeSpecialization(bot, picked))
+            {
+                case BotRotationMgr::BotSpecTake::Took:
+                    NoteSpec(bot->GetGUID(), bot->GetClass(), picked);
+                    TC_LOG_INFO("bots", "Bot '{}' takes specialization {} ({}), its PlayerChoice pick",
+                        bot->GetName(), picked, BotRotationMgr::GetSpecName(picked));
+                    done = true;
+                    break;
+                case BotRotationMgr::BotSpecTake::Already:
+                    done = true;
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (done)
+        {
+            std::lock_guard<std::mutex> guard(_lock);
+            _choicePicks.erase(bot->GetGUID());
+        }
+        return;
     }
 
     // The one state this policy owns: a bot that never chose a specialization is

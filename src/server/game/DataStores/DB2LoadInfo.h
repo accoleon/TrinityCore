@@ -5195,6 +5195,20 @@ struct SceneScriptPackageLoadInfo
     static constexpr DB2LoadInfo Instance{ Fields, 4, &SceneScriptPackageMeta::Instance, HOTFIX_SEL_SCENE_SCRIPT_PACKAGE };
 };
 
+struct SceneScriptPackageMemberLoadInfo
+{
+    static constexpr DB2FieldMeta Fields[5] =
+    {
+        { .IsSigned = false, .Type = FT_INT, .Name = "ID" },
+        { .IsSigned = false, .Type = FT_INT, .Name = "SceneScriptPackageID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "SceneScriptID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "ChildSceneScriptPackageID" },
+        { .IsSigned = true, .Type = FT_INT, .Name = "OrderIndex" },
+    };
+
+    static constexpr DB2LoadInfo Instance{ Fields, 5, &SceneScriptPackageMemberMeta::Instance, HOTFIX_SEL_SCENE_SCRIPT_PACKAGE_MEMBER };
+};
+
 struct SceneScriptTextLoadInfo
 {
     static constexpr DB2FieldMeta Fields[3] =

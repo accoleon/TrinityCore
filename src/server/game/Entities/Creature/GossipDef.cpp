@@ -359,6 +359,12 @@ Optional<uint32> PlayerChoiceData::FindIdByClientIdentifier(uint16 clientIdentif
     return itr != _responses.end() ? itr->Id : Optional<uint32>();
 }
 
+Optional<uint16> PlayerChoiceData::FindClientIdentifierById(uint32 id) const
+{
+    auto itr = std::ranges::find(_responses, id, &Response::Id);
+    return itr != _responses.end() ? itr->ClientIdentifier : Optional<uint16>();
+}
+
 void PlayerChoiceData::AddResponse(uint32 id, uint16 clientIdentifier)
 {
     _responses.push_back({ .Id = id, .ClientIdentifier = clientIdentifier });

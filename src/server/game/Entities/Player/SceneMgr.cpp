@@ -16,6 +16,7 @@
  */
 
 #include "SceneMgr.h"
+#include "BotMgr.h"
 #include "Log.h"
 #include "Chat.h"
 #include "DB2Stores.h"
@@ -25,6 +26,7 @@
 #include "ScenePackets.h"
 #include "ScriptMgr.h"
 #include "SpellAuraEffects.h"
+#include "Timer.h"
 #include "WorldSession.h"
 
 SceneMgr::SceneMgr(Player* player) : _player(player)
@@ -77,9 +79,9 @@ uint32 SceneMgr::PlaySceneByTemplate(SceneTemplate const* sceneTemplate, Positio
 
     AddInstanceIdToSceneMap(sceneInstanceID, sceneTemplate);
 
-    // Item 519: no client will acknowledge a bot's scene; complete it on the next tick instead.
+    // Item 519: no client will acknowledge a bot's scene; send its trigger events and complete it from the tick instead.
     if (GetPlayer()->GetSession()->IsBotSession())
-        _pendingBotSceneCompletes.push_back(sceneInstanceID);
+        _pendingBotSceneCompletes.push_back({ sceneInstanceID, getMSTime(), 0 });
 
     sScriptMgr->OnSceneStart(GetPlayer(), sceneInstanceID, sceneTemplate);
 
@@ -149,20 +151,38 @@ void SceneMgr::Update()
     if (_pendingBotSceneCompletes.empty() || !GetPlayer()->IsInWorld())
         return;
 
-    // Swap first: a completion may play the next scene, which is then completed one tick later.
-    std::vector<uint32> pending;
+    // Swap first: a completion may play the next scene, which is then handled from the next tick.
+    std::vector<PendingBotScene> pending;
     pending.swap(_pendingBotSceneCompletes);
-    for (uint32 sceneInstanceID : pending)
+    std::vector<PendingBotScene> running;
+    for (std::size_t i = 0; i < pending.size(); ++i)
     {
-        if (!HasScene(sceneInstanceID))
+        PendingBotScene& scene = pending[i];
+        if (!HasScene(scene.SceneInstanceID))
+            continue;
+
+        if (!GetPlayer()->IsInWorld())
+        {
+            running.push_back(scene);
+            continue;
+        }
+
+        if (!sBotMgr->PlayBotSceneTriggers(GetPlayer(), scene.SceneInstanceID, GetSceneTemplateFromInstanceId(scene.SceneInstanceID),
+            getMSTimeDiff(scene.StartMs, getMSTime()), scene.NextEvent))
+        {
+            running.push_back(scene);
+            continue;
+        }
+
+        if (!HasScene(scene.SceneInstanceID) || !GetPlayer()->IsInWorld())
             continue;
 
         TC_LOG_INFO("bots", "SceneMgr: bot '{}' completes scene instance {} server-side (no client)",
-            GetPlayer()->GetName(), sceneInstanceID);
-        OnSceneComplete(sceneInstanceID);
-        if (!GetPlayer()->IsInWorld())
-            break;
+            GetPlayer()->GetName(), scene.SceneInstanceID);
+        OnSceneComplete(scene.SceneInstanceID);
     }
+
+    _pendingBotSceneCompletes.insert(_pendingBotSceneCompletes.begin(), running.begin(), running.end());
 }
 
 void SceneMgr::OnSceneComplete(uint32 sceneInstanceID)

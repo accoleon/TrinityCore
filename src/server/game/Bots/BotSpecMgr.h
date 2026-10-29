@@ -151,6 +151,13 @@ public:
     ///         failure, with \a error set to a user-facing reason.
     Optional<uint32> SetSpec(Player* bot, uint32 specId, std::string& error);
 
+    /// A specialization the game asks a bot to pick through a PlayerChoice (Fel Secrets, choice 231): the
+    /// policy's own pick over every specialization of the class (`ChooseRole`, then `ChooseSpec` in that role)
+    /// and the choice's response that stands for it. The pick is remembered: `UpdateBot` makes it the bot's
+    /// specialization once the bot is allowed one (a response may stand for several specs, e.g. Havoc answers
+    /// for Devourer too). 0 when \a choiceId is not a specialization choice or the class has no pick.
+    uint32 ChooseSpecChoiceResponse(Player* bot, uint32 choiceId, uint32& specId);
+
 private:
     BotSpecMgr() = default;
     ~BotSpecMgr() = default;
@@ -187,6 +194,9 @@ private:
 
     /// Earliest next decision time per bot (the 5 s cadence).
     std::map<ObjectGuid, uint32> _nextCheckMs;
+
+    /// The specialization a bot picked in a PlayerChoice, until it holds it (guarded by _lock).
+    std::map<ObjectGuid, uint32> _choicePicks;
 
     /// Tank/heal specs already warned about (no ladder / no talent build) since
     /// the last `Load`.

@@ -5021,6 +5021,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
                     break;      // walking to the NPC, or credited it
 
+                if (CreditNpcGossipObjective(bot, state, step))
+                    break;      // walking to the NPC, picking its scripted gossip, or credited it
+
                 DiagStep(bot, state, "recorded interaction NPC " + std::to_string(step.NpcId)
                     + " for the next objective step");
             }
@@ -6213,6 +6216,26 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     // immediately rather than letting the throttle pair a new key with an old step.
     SaveRouteCursor(bot, state);
     StampRouteEntry(bot, state);
+}
+
+uint32 BotQuestMgr::FindTakenBranchSibling(Player* bot, Quest const* quest, uint32 blocking) const
+{
+    uint32 const next = quest->GetNextQuestId();
+    if (!next || bot->IsQuestRewarded(blocking) || bot->GetQuestStatus(blocking) != QUEST_STATUS_NONE)
+        return 0;
+
+    for (auto const& [id, sibling] : sObjectMgr->GetQuestTemplates())
+    {
+        if (id == quest->GetQuestId() || sibling->GetNextQuestId() != next)
+            continue;
+        int32 const prev = sibling->GetPrevQuestId();
+        if (prev <= 0 || uint32(prev) == blocking)
+            continue;
+        // The sibling's own gate is one the bot passed (its prerequisite rewarded) or the bot holds the sibling.
+        if (bot->IsQuestRewarded(uint32(prev)) || bot->GetQuestStatus(id) != QUEST_STATUS_NONE || bot->IsQuestRewarded(id))
+            return id;
+    }
+    return 0;
 }
 
 void BotQuestMgr::AdvancePastQuest(Player* bot, State& state, uint32 questId, char const* endedBy)
@@ -8445,6 +8468,20 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             {
                 uint32 const blocking = GetBlockingPrerequisite(bot, quest);
 
+                // The other branch of a split the bot already took: this quest and a sibling lead to the same next
+                // quest, each behind its own prerequisite, and the bot holds the sibling's (Fel Secrets' spec
+                // choice: 39515 needs 39518 Vengeance, 39516 needs 39517 Havoc, both lead to 39663). The step is
+                // not this bot's - a correct skip like a class variant, with no ledger row and no stop.
+                if (uint32 const sibling = blocking ? FindTakenBranchSibling(bot, quest, blocking) : 0)
+                {
+                    TC_LOG_INFO("bots", "Bot '{}' quest {} is not applicable: the bot took the other branch {} (its prerequisite {} is not this bot's)",
+                        bot->GetName(), step.QuestId, sibling, blocking);
+                    DiagStep(bot, state, "quest " + std::to_string(step.QuestId) + " not applicable: other branch "
+                        + std::to_string(sibling) + " taken");
+                    Advance(bot, state);
+                    return;
+                }
+
                 // The prerequisite is one this route's *own* steps still owe: its turn-in sits
                 // behind the cursor (the same step group holds both, and the controller reached
                 // this accept after the turn-in's step was left behind - a give-up that moved past
@@ -10069,6 +10106,95 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     TC_LOG_INFO("bots", "Bot '{}' picked gossip menu {} option {} of '{}' (entry {}) for quest {} (objective total {} -> {})",
         bot->GetName(), menuId, orderIndex, npc->GetName(), npc->GetEntry(), step.QuestId, before, after);
+
+    if (after == before)
+        return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
+
+    Advance(bot, state);
+    return true;
+}
+
+bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.NpcId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+
+    // The quest the NPC's credit is for: an incomplete kill/talk objective naming the NPC.
+    auto creditsNpc = [bot, &step](uint32 questId) -> bool
+    {
+        Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+            return false;
+        uint16 const slot = bot->FindQuestSlot(questId);
+        if (slot >= MAX_QUEST_LOG_SIZE)
+            return false;
+        for (QuestObjective const& objective : quest->Objectives)
+            if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_TALKTO)
+                && uint32(objective.ObjectID) == step.NpcId && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+                return true;
+        return false;
+    };
+    uint32 questId = creditsNpc(step.QuestId) ? step.QuestId : 0;
+    for (uint16 slot = 0; !questId && slot < MAX_QUEST_LOG_SIZE; ++slot)
+        if (uint32 const logged = bot->GetQuestSlotQuestId(slot); logged && creditsNpc(logged))
+            questId = logged;
+    if (!questId)
+        return false;
+
+    Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (!npc || !npc->IsGossip() || bot->IsValidAttackTarget(npc) || GetSmartGossipSelects(npc).empty())
+        return false;
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to pick its scripted gossip for quest " + std::to_string(questId));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
+    GossipMenuItem const* pick = nullptr;
+    for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+    {
+        for (auto const& [sender, action] : selects)
+            if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
+                pick = &item;
+        if (pick)
+            break;
+    }
+    if (!pick)
+    {
+        bot->PlayerTalkClass->SendCloseGossip();
+        DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId));
+        return false;
+    }
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+    uint32 const orderIndex = pick->OrderIndex;
+
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = pick->GossipOptionID;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+
+    state.LastInteractNpcId = npc->GetEntry();
+    int32 const after = GetQuestObjectiveTotal(bot, questId);
+    TC_LOG_INFO("bots", "Bot '{}' picked gossip menu {} option {} of '{}' (entry {}) for quest {} (objective total {} -> {})",
+        bot->GetName(), menuId, orderIndex, npc->GetName(), npc->GetEntry(), questId, before, after);
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap

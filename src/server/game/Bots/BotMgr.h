@@ -27,9 +27,11 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 struct AreaTriggerEntry;
+struct SceneTemplate;
 class Group;
 class Player;
 class WorldSession;
@@ -523,7 +525,31 @@ public:
     /// per-wait era match tell the two apart (see `BotLfgMgr`).
     int32 GetChromieTimePolicyExpansion() const { return _chromieTimeExpansion; }
 
+    /// One `scene:TriggerServerEvent("<Name>")` of a scene package's Lua (SceneScriptText.db2), in source order.
+    /// \a DelayMs is the sum of the script's `Wait(<s>)` calls before it; \a WaitFor names the
+    /// `WaitForTrigger("<x>")` the script blocks on before it (empty when none).
+    struct SceneTriggerEvent
+    {
+        std::string Name;
+        uint32 DelayMs = 0;
+        std::string WaitFor;
+    };
+    /// The trigger events a client playing \a sceneScriptPackageId sends, in source order (nullptr when none).
+    std::vector<SceneTriggerEvent> const* GetSceneTriggerEvents(uint32 sceneScriptPackageId) const;
+    /// A bot has no client to run a scene's Lua: `SceneMgr::Update` calls this every tick for each scene playing
+    /// to a bot, \a elapsedMs after it started. Sends every trigger event of the scene's package that is due
+    /// (index \a nextEvent onward) through `WorldSession::HandleSceneTriggerEvent`, the handler of a client's
+    /// CMSG_SCENE_TRIGGER_EVENT, and logs `Bot '<n>' scene <SceneId> trigger '<NAME>'` for each. The core never
+    /// sends a scene a trigger, so a `WaitForTrigger` is passed once the script's waits before it have run.
+    /// @return true once every event was sent: the scene may then be completed like a client completes it.
+    bool PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemplate const* sceneTemplate, uint32 elapsedMs, uint32& nextEvent) const;
+
 private:
+    /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
+    /// inlined) -> SceneScript chain (NextSceneScriptID) -> SceneScriptText, parsed once (Initialize; read-only afterwards).
+    void BuildSceneTriggerIndex();
+    std::unordered_map<uint32, std::vector<SceneTriggerEvent>> _sceneTriggerIndex;
+
     BotMgr() = default;
 
     /// The character half of a creation: every gate `EnsureCharacter` passes, the
@@ -595,6 +621,10 @@ private:
     /// the core's area-trigger handler for every change. Skipped in flight and mid-teleport; the set
     /// is cleared on a map change and starts empty, so a bot that lands inside a trigger reports it.
     void ReportAreaTriggers(Player* bot, WorldSession* session);
+    /// The client's answer to a PlayerChoice (SMSG_DISPLAY_PLAYER_CHOICE -> CMSG_CHOICE_RESPONSE): a choice open on
+    /// a bot that is a specialization choice (`BotSpecMgr::ChooseSpecChoiceResponse`) is answered through
+    /// `WorldSession::HandlePlayerChoiceResponse` with the response its spec pick stands for, then closed.
+    void AnswerPlayerChoice(Player* bot, WorldSession* session);
     /// Build `_areaTriggerIndex` from sAreaTriggerStore (Initialize; read-only afterwards).
     void BuildAreaTriggerIndex();
 
