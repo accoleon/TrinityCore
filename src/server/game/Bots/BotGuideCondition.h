@@ -70,6 +70,12 @@ TC_GAME_API BotConditionRows const* FindBotCondition(BotConditionOwner owner, ui
 /// `ownQuest` is the bare `questpossible` fallback (a guide step's quest; 0 for a travel gate). No rows = true.
 TC_GAME_API bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool unknownValue, uint32 ownQuest = 0);
 
+/// Item 743: a guide's `condition_valid` (`bot_guide_valid` -> a `bot_condition` id). Same OR-of-ANDs as
+/// EvaluateBotConditionRows with two guide-validity rules: an Unknown row is true (the guide stays selectable) and
+/// a `chromie_time` row is true (bots sit in Chromie Time; the 145 legacy-zone guides gate on it). \a failing
+/// receives the failing alt's rows (`alt 0: level >=; quest_completed 86522 ...`) when it returns false.
+TC_GAME_API bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing = nullptr);
+
 TC_GAME_API std::string BotGuideCondCounterSummary();
 /// Called by the step controller; logs the counter summary every N row evaluations.
 TC_GAME_API void BotGuideCondMaybeLogCounters();

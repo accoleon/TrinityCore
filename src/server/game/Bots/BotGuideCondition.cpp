@@ -37,6 +37,7 @@
 #include <atomic>
 #include <cstring>
 #include <map>
+#include <set>
 #include <unordered_map>
 
 namespace
@@ -350,6 +351,33 @@ QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index)
             return &objective;
     }
     return nullptr;
+}
+
+bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing)
+{
+    if (rows.empty())
+        return true;
+    std::map<uint32, std::string> altFail;
+    std::set<uint32> alts;
+    for (BotGuideStepCondition const& cond : rows)
+    {
+        alts.insert(cond.Alt);
+        if (altFail.count(cond.Alt))
+            continue;                                   // this alt already failed on an earlier row
+        if (cond.KindId == BotGuideCondKind::ChromieTime)
+            continue;                                   // true for guide validity, whatever the negate
+        if (EvaluateRow(bot, 0, cond) == BotCondValue::False)
+            altFail.emplace(cond.Alt, Describe(cond));
+    }
+    if (altFail.size() < alts.size())
+        return true;                                    // some alt has no false row
+    if (failing)
+    {
+        failing->clear();
+        for (auto const& [alt, why] : altFail)
+            *failing += Trinity::StringFormat("{}alt {}: {}", failing->empty() ? "" : "; ", alt, why);
+    }
+    return false;
 }
 
 BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond)

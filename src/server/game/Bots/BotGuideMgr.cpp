@@ -430,6 +430,24 @@ void BotGuideMgr::Load()
             uint32(_guideClasses.size()));
     }
 
+    // Item 743: each guide's own `condition_valid`, a bot_condition id (owner guide) the compiler wrote.
+    _guideValid.clear();
+    if (QueryResult validResult = CharacterDatabase.Query("SELECT guide, cond_id FROM bot_guide_valid WHERE source = 'zygor'"))
+    {
+        do
+        {
+            Field* validFields = validResult->Fetch();
+            std::string const guide = validFields[0].GetString();
+            uint32 const condId = validFields[1].GetUInt32();
+            if (!FindBotCondition(BotConditionOwner::Guide, condId))
+                TC_LOG_ERROR("bots", "Bot guide validity: guide '{}' names cond {} which has no bot_condition rows (owner guide)", guide, condId);
+            else
+                _guideValid.emplace(guide, condId);
+        } while (validResult->NextRow());
+
+        TC_LOG_INFO("bots", "Bot guide validity: {} guide(s) carry a condition_valid (bot_guide_valid)", uint32(_guideValid.size()));
+    }
+
     CharacterDatabasePreparedStatement* mapStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAP);
     if (PreparedQueryResult mapResult = CharacterDatabase.Query(mapStmt))
     {
@@ -858,6 +876,16 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
         return nullptr;
     }
 
+    // Item 743: a successor whose own `condition_valid` the bot fails is left for later like any refused guide.
+    if (!GuideValidOrLog(bot, next->Key))
+    {
+        if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
+            if (onMap->Key != currentKey)
+                return onMap;
+
+        return nullptr;
+    }
+
     // A chain successor this bot cannot walk - a class guide it is not that class
     // for, or a band it has left - is not walked into either, for the same reason it
     // is not selected: the chain is Zygor's zone order, and the order does not know
@@ -1094,6 +1122,10 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             if (candidate.Kind != kind)
                 continue;
 
+            // Item 743: the guide's own `condition_valid` (Zygor hides the guide from a player who fails it).
+            if (ValidityRefused(bot, candidate.Key, refusals))
+                continue;
+
             // The band in `bot_guide_map` is Zygor's *guide-level* label
             // (`Stormsong Valley (10-70)`), which is wide and says nothing about
             // where inside the guide the content sits. The content's own level -
@@ -1233,6 +1265,9 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
         // Zygor's own zone order, and the order assumes a level the bot may not
         // have reached (which is exactly the "walked into content above its
         // level" this selection fix exists to stop a bot doing).
+        if (ValidityRefused(bot, current, refusals))
+            continue;
+
         BotGuideRoute const* route = LoadRoute("zygor", current, faction);
         if (!route)
             continue;
@@ -1260,6 +1295,36 @@ BotGuideRoute const* BotGuideMgr::FindChainedRouteOnMap(Player* bot, std::string
     }
 
     return nullptr;
+}
+
+bool BotGuideMgr::GuideValidForBot(Player* bot, std::string const& key, std::string* why) const
+{
+    auto const itr = _guideValid.find(key);
+    if (itr == _guideValid.end() || !bot)
+        return true;
+    BotConditionRows const* rows = FindBotCondition(BotConditionOwner::Guide, itr->second);
+    return !rows || EvaluateBotGuideValidity(bot, *rows, why);
+}
+
+bool BotGuideMgr::GuideValidOrLog(Player* bot, std::string const& key) const
+{
+    std::string why;
+    if (GuideValidForBot(bot, key, &why))
+        return true;
+    TC_LOG_INFO("bots", "Bot '{}' skips guide '{}': condition_valid false ({})", bot->GetName(), key, why);
+    return false;
+}
+
+bool BotGuideMgr::ValidityRefused(Player* bot, std::string const& key, RouteRefusals& refusals) const
+{
+    if (GuideValidForBot(bot, key))
+        return false;
+    if (refusals.InvalidKeys.insert(key).second)
+    {
+        ++refusals.InvalidCount;
+        GuideValidOrLog(bot, key);
+    }
+    return true;
 }
 
 uint16 BotGuideMgr::GetGuideContentMinLevel(std::string const& key) const

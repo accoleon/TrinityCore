@@ -458,6 +458,13 @@ public:
     bool IsSideGuide(std::string const& key) const;
     bool GuideFitsBot(std::string const& key, uint8 botClass, uint16 botLevel, std::string* reason = nullptr) const;
 
+    /// Item 743: false when the guide has a compiled `condition_valid` (`bot_guide_valid`) the bot fails (a
+    /// `chromie_time` or unparsed row counts as true). \a why receives the failing row text. Every path that hands
+    /// a bot a guide asks; a guide with no row is valid.
+    bool GuideValidForBot(Player* bot, std::string const& key, std::string* why = nullptr) const;
+    /// GuideValidForBot, and on false logs `Bot '<name>' skips guide '<key>': condition_valid false (<row>)`.
+    bool GuideValidOrLog(Player* bot, std::string const& key) const;
+
     /// Resolve one step's content level: the `ContentTuning` band of \a questId
     /// when it has one, else of \a npcId's default creature difficulty. Returns
     /// false when neither resolves to a level-bearing band (no tuning id, no
@@ -621,6 +628,9 @@ private:
         /// still levelling, and the first of them.
         BotGuideCandidate const* FirstSide = nullptr;
         uint32 SideCount = 0;
+        /// Item 743: guides refused because the bot fails their `condition_valid` (each key once per pass).
+        uint32 InvalidCount = 0;
+        std::set<std::string> InvalidKeys;
     };
 
     /// First guide along \a key's `next` chain whose content is on \a mapId, is
@@ -663,6 +673,10 @@ private:
     /// `Class` at load, and consulted for a key no selection row covers. A key
     /// absent here has no class marker and is available to every class.
     std::map<std::string, uint8> _guideClasses;
+    /// Item 743: guide key -> the `bot_condition` (owner guide) id of its `condition_valid` (`bot_guide_valid`).
+    std::map<std::string, uint32> _guideValid;
+    /// Refuses \a key once per \a refusals pass: logs, counts and returns true when the bot fails its validity.
+    bool ValidityRefused(Player* bot, std::string const& key, RouteRefusals& refusals) const;
 
     // std::deque so pointers handed to BotQuestMgr stay valid when a chained
     // guide is appended at runtime.

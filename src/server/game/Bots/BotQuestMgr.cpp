@@ -4612,7 +4612,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->MapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
-                    && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap))
+                    && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
+                    && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key))      // item 743
                     next = offMap;
             }
 
@@ -5897,6 +5898,15 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     {
         TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not a route for it ({}); leaving it and selecting a route that fits",
             bot->GetName(), cursor->GuideKey, why);
+        route = nullptr;      // the caller falls back to SelectRoute()
+        return false;
+    }
+
+    // Item 743: a persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
+    if (!sBotGuideMgr->GuideValidOrLog(bot, cursor->GuideKey))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' fails its condition_valid; leaving it and selecting a route that fits",
+            bot->GetName(), cursor->GuideKey);
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
