@@ -6022,7 +6022,11 @@ void BotQuestMgr::TouchRouteHist(Player* bot, State& state, uint32 now)
         h.TravelMs += std::min<uint32>(delta, 5000);
     h.LastTickMs = now;
     h.LastLevel = uint8(bot->GetLevel());
-    h.LastXp = BotTotalXp(bot->GetLevel(), bot->GetXP());
+    uint64 const totalXp = BotTotalXp(bot->GetLevel(), bot->GetXP());
+    // XP earned while travelling to the guide is not the guide's: tally it apart.
+    if (state.RouteTravelActive && totalXp > h.LastXp)
+        h.TravelXp += totalXp - h.LastXp;
+    h.LastXp = totalXp;
     h.LastRewarded = bot->GetRewardedQuestCount();
 }
 
@@ -6075,6 +6079,7 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
     stmt->setUInt32(i++, other);
     stmt->setUInt32(i++, h.Deaths);
     stmt->setUInt64(i++, h.TravelMs);
+    stmt->setUInt64(i++, h.TravelXp);
     stmt->setString(i++, std::string(reason));
     if (successorKey.empty())
         stmt->setNull(i++);

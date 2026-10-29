@@ -611,6 +611,7 @@ private:
             uint32 EnteredMs = 0;
             uint32 LastTickMs = 0;
             uint32 TravelMs = 0;
+            uint64 TravelXp = 0;
             uint8 LevelEntry = 0;
             uint64 XpEntry = 0;
             uint8 LastLevel = 0;
