@@ -490,6 +490,8 @@ public:
     bool ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 2: the spawn of the step's named target within Bot.Questing.TargetSnapYd of its point.
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
+    /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
+    float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
 
     /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
     /// `creature_queststarter` / `creature_questender` relations).
@@ -686,6 +688,9 @@ private:
     struct SnapResult { bool Found = false; float X = 0.0f, Y = 0.0f, Z = 0.0f; };
     mutable std::mutex _snapMutex;
     mutable std::unordered_map<BotGuideStep const*, SnapResult> _snapCache;
+    struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; };
+    mutable std::mutex _floorMutex;
+    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
