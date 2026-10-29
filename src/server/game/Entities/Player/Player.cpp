@@ -15130,7 +15130,9 @@ bool Player::CanRewardQuest(Quest const* quest, bool msg) const
     {
         for (QuestObjective const& obj : quest->GetObjectives())
         {
-            if (obj.Type != QUEST_OBJECTIVE_ITEM || obj.Flags2 & QUEST_OBJECTIVE_FLAG_2_QUEST_BOUND_ITEM)
+            // An optional objective is not required to complete the quest, so its item is not required to reward it
+            // (84424's optional journal item 229165 would otherwise refuse the reward for every player without it).
+            if (obj.Type != QUEST_OBJECTIVE_ITEM || obj.Flags2 & QUEST_OBJECTIVE_FLAG_2_QUEST_BOUND_ITEM || obj.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL)
                 continue;
 
             if (GetItemCount(obj.ObjectID) < uint32(obj.Amount))
