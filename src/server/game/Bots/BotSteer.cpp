@@ -58,6 +58,7 @@ namespace
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
+    constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -75,7 +76,7 @@ namespace
     // A path the bot may walk: a navmesh path, or TrinityCore's deliberate straight line (a unit that can
     // swim or fly far from a poly: NOT_USING_PATH with cause "none"). A straight line caused by missing
     // navmesh data (no_navmesh, ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
-    bool Walkable(Player* bot, PathGenerator const& path)
+    bool Walkable(PathGenerator const& path)
     {
         PathType const type = path.GetPathType();
         if (type & PATHFIND_NOPATH)
@@ -90,17 +91,15 @@ namespace
             return true;
 
         // A path the navmesh did not complete ends in a straight line to the point, and a spline has no
-        // collision: one through a floor or a wall moves the bot through it. A player's client collides there,
-        // so the line is walkable only when nothing solid lies between its ends (each lifted
-        // FALL_PROBE_LIFT_YD, so a line along a ramp does not start under its surface).
+        // collision: one steeper than a walkable slope (a guide point on a deck under the bot's) moves the bot
+        // through the floor between. A shallower line is walked as before - across props, rocks and gaps the
+        // navmesh does not link.
         Movement::PointsArray const& pts = path.GetPath();
         if (pts.size() < 2)
             return true;
         G3D::Vector3 const& a = pts[pts.size() - 2];
         G3D::Vector3 const& b = pts.back();
-        bool const los = bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), a.x, a.y, a.z + FALL_PROBE_LIFT_YD,
-            b.x, b.y, b.z + FALL_PROBE_LIFT_YD, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing);
-        return los;
+        return std::fabs(b.z - a.z) <= std::hypot(b.x - a.x, b.y - a.y) * WALKABLE_GRADE + FALL_PROBE_LIFT_YD;
     }
 }
 
@@ -219,7 +218,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(bot, path))
+        if (Walkable(path))
         {
             accepted = true;
             pathType = path.GetPathType();
@@ -247,7 +246,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(bot, ground))
+                if (Walkable(ground))
                 {
                     accepted = true;
                     pz = gz;
@@ -294,7 +293,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(bot, path))
+            if (!Walkable(path))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
