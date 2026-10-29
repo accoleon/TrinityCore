@@ -1153,6 +1153,8 @@ private:
     bool AbandonLogQuest(Player* bot, uint32 questId, std::string const& why);
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
+    /// An `accept` step on a `QUEST_TYPE_TURNIN` quest: hands it in at its ender.
+    void DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoKill(Player* bot, State& state, BotGuideStep const& step);
     void DoHint(Player* bot, State& state, BotGuideStep const& step);
     void DoUse(Player* bot, State& state, BotGuideStep const& step);

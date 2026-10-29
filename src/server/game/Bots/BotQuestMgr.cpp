@@ -8455,6 +8455,15 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // A turn-in-type quest (`QUEST_TYPE_TURNIN`, `Quest::IsTurnIn`) is never accepted: it has no
+    // starter, its ender lists it in the quest menu and the reward handler takes it at any status.
+    // The guide's `accept` step hands it in at its ender instead.
+    if (quest->IsTurnIn())
+    {
+        DoTurnInTypeAccept(bot, state, step);
+        return;
+    }
+
     // The compiler flattens the guide's class/race conditionals: a step group
     // contains one accept per variant. Skip every variant this bot cannot take,
     // but say which gate rejected it: a skipped accept is otherwise invisible,
@@ -8767,6 +8776,81 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     RecordProblem(bot, state, step.QuestId, PROBLEM_NO_STARTER,
         DescribeMissingStarter(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
     FailStep(bot, state, step.QuestId, PROBLEM_NO_STARTER, "no quest giver id: " + DescribeMissingStarter(step.QuestId));
+}
+
+void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep const& step)
+{
+    // Same ender order as DoTurnIn: the guide's npc when it really is an ender, the DB's ender,
+    // then the last interaction (which must be an ender too), then the gameobject ender.
+    uint32 npcId = 0;
+    if (IsQuestEnderCreature(step.QuestId, step.NpcId))
+        npcId = step.NpcId;
+    if (!npcId)
+        npcId = sBotGuideMgr->GetQuestEnder(step.QuestId);
+    if (!npcId && IsQuestEnderCreature(step.QuestId, state.LastInteractNpcId))
+        npcId = state.LastInteractNpcId;
+
+    uint32 const goEntry = sBotGuideMgr->GetQuestEnderGameObject(step.QuestId);
+
+    if (npcId)
+    {
+        Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
+        if (!npc)
+        {
+            bool addedPhases = false;
+            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
+            {
+                DiagStep(bot, state, "phased into the ender's phase, retrying");
+                return;
+            }
+
+            DiagStep(bot, state, "turn-in-type quest: ender " + std::to_string(npcId) + " not in range",
+                DescribeTravelTarget(bot, step));
+            MoveToResolved(bot, state, step, npcId);
+            return;
+        }
+
+        if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+        {
+            MoveTo(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+            return;
+        }
+
+        uint32 sentChoiceItemId = 0;
+        if (SendQuestReward(bot, npc->GetGUID(), step.QuestId, &sentChoiceItemId))
+        {
+            QuestScaling const scaling = GetQuestScaling(bot, step.QuestId);
+            TC_LOG_INFO("bots", "Bot '{}' turned in quest {} (quest level {}, bot level {}, {} xp)",
+                bot->GetName(), step.QuestId, scaling.Level, uint32(bot->GetLevel()), scaling.XP);
+            state.CurrentQuest = 0;
+            state.RetryQuestId = 0;
+            state.RetryCount = 0;
+            Advance(bot, state);
+            return;
+        }
+
+        if (!goEntry)
+        {
+            std::string const rejected = DescribeRewardRejection(bot, npc->GetGUID(), step.QuestId, sentChoiceItemId);
+            DiagStep(bot, state, "reward refused", rejected);
+            RecordProblem(bot, state, step.QuestId, PROBLEM_REWARD_REJECTED,
+                rejected + "; " + DescribeTravelTarget(bot, step));
+            return;
+        }
+    }
+
+    if (goEntry)
+    {
+        if (!UseGameObjectQuestSource(bot, state, step, goEntry, true))
+            FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "gameobject quest ender refused: "
+                + DescribeGameObjectQuestSource("gameobject_questender", goEntry));
+        return;
+    }
+
+    DiagStep(bot, state, "turn-in-type quest with no quest ender id (guide named none, world DB has no ender)");
+    RecordProblem(bot, state, step.QuestId, PROBLEM_NO_ENDER,
+        DescribeMissingEnder(step.QuestId) + "; " + DescribeTravelTarget(bot, step));
+    FailStep(bot, state, step.QuestId, PROBLEM_NO_ENDER, "no quest ender id: " + DescribeMissingEnder(step.QuestId));
 }
 
 void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
