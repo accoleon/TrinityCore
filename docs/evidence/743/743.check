@@ -1,0 +1,9 @@
+db "SELECT COUNT(*) FROM bot_guide_valid" > 200
+db "SELECT COUNT(*) FROM bot_guide_valid WHERE guide LIKE '%Voidstorm (Full Zone)'" == 1
+db "SELECT COUNT(*) FROM bot_guide_valid WHERE guide LIKE '%Voidstorm (Story Only)'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=35 AND quest=86522" == 1
+db "SELECT COUNT(*) FROM character_achievement WHERE guid=35 AND achievement=42045" == 0
+log Bots.log "Bot 'Voidmage' skips guide '[^']*Voidstorm \(Full Zone\)': condition_valid false \(alt 0: quest_completed 86522; alt 1: achievement 42045\)" >= 2
+log Bots.log "Bot 'Voidmage' persisted guide .* fails its condition_valid" >= 1
+log Bots.log "skips guide .*chromie_time" == 0
+log Bots.log "Bot '(Alex|Paul|Kaylan)' skips guide" == 0
