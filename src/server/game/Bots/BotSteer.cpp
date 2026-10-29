@@ -57,6 +57,7 @@ namespace
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
+    constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -143,10 +144,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     // A bot has no client to apply gravity: one saved or left in mid-air (a dismount, a flight that ended
     // above ground, CAN_FLY without FLYING) hovers there, off the navmesh, so no path starts from it. It
-    // falls first, as a player would, and steers from the ground.
+    // falls first, as a player would, and steers from the ground. The probe starts FALL_PROBE_LIFT_YD above the
+    // bot: on a ramp the bot's (navmesh) z lies under the collision surface, and a ray from there passes through
+    // the ramp to the floor below it.
     if (!bot->GetTransport() && !bot->IsFlying() && !bot->IsInWater())
     {
-        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz, true, MAX_FALL_DISTANCE);
+        float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + FALL_PROBE_LIFT_YD, true, MAX_FALL_DISTANCE);
         if (ground > INVALID_HEIGHT && bz - ground > FALL_MIN_YD)
         {
             if (events && !st.DstShortcut)
