@@ -24,6 +24,8 @@
 #include <vector>
 
 class Player;
+class Quest;
+struct QuestObjective;
 
 /// Result of one condition row. Unknown = the server cannot see it (an `unparsed` row, an unrecognized
 /// kind, a missing DB2 entry); a role decides what unknown means (`only`: true, so the step still runs).
@@ -31,6 +33,11 @@ enum class BotCondValue : uint8 { False = 0, True, Unknown };
 
 TC_GAME_API BotGuideCondKind ParseBotGuideCondKind(std::string const& kind);
 TC_GAME_API char const* BotGuideCondKindName(BotGuideCondKind kind);
+
+/// The objective a guide's `|q <quest>/<n>` names: Zygor's 1-based index counts the objectives the client's quest log
+/// shows, in `Order` - a HIDDEN objective (a scene's or a script's hidden credit) is not one of them. nullptr when
+/// \a index is out of range.
+TC_GAME_API QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index);
 
 /// One row, negate applied (an Unknown stays Unknown).
 TC_GAME_API BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond);
