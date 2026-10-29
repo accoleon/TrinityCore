@@ -5401,7 +5401,14 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // without travelling anywhere) once it is on the log there is nothing
         // left to accept.
         case BotGuideAction::Accept:
+        {
+            // A turn-in-type quest is handed in by its accept step (DoTurnInTypeAccept), so it is
+            // only done once rewarded, whatever the log holds.
+            Quest const* acceptQuest = sObjectMgr->GetQuestTemplate(questId);
+            if (acceptQuest && acceptQuest->IsTurnIn())
+                return rewarded;
             return status != QUEST_STATUS_NONE;
+        }
         // Nothing to turn in while the quest is not on the log (or already
         // rewarded); an INCOMPLETE quest is deliberately *not* satisfied, because
         // the turn-in is what rewinds to its unfinished objective.
