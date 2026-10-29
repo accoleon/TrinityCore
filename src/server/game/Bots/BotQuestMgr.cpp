@@ -6321,6 +6321,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.ItemUseSelfStep = UINT32_MAX;
     state.ClickAbsentStep = UINT32_MAX;
     state.ClickCastStep = UINT32_MAX;
+    state.ClickUseWaitStep = UINT32_MAX;
     // A plan belongs to the step that chose it: a flight to the *next* step's
     // coordinate must not be re-issued for the step after that.
     ClearTravelPlan(state);
@@ -6518,6 +6519,7 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.ItemUseSelfStep = UINT32_MAX;
     state.ClickAbsentStep = UINT32_MAX;
     state.ClickCastStep = UINT32_MAX;
+    state.ClickUseWaitStep = UINT32_MAX;
     ClearTravelPlan(state);
     state.CursorDirty = true;
 }
@@ -6641,6 +6643,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                 if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == step.NpcId
                     && bot->GetQuestObjectiveData(objective) < objective.Amount)
                     needsInteraction = true;
+
+        // The client's own interaction first: the NPC's spellclick or its scripted gossip option.
+        if (needsInteraction && CreditNpcGossipObjective(bot, state, step, false))
+            return;
 
         if (needsInteraction)
         {
@@ -9948,6 +9954,20 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         bot->GetName(), go->GetName(), go->GetEntry(), step.QuestId);
     go->Use(bot);
 
+    // The use's own credit may land later than this tick: the object's spell, the scene it plays or a script's
+    // delayed credit. A client's player waits for it; so does the step, once per step, before the by-entry
+    // fallback below (DoClick holds while ClickCastStep is this step).
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before && step.GameObjectId && state.ClickUseWaitStep != state.Step)
+    {
+        state.ClickUseWaitStep = state.Step;
+        state.ClickCastStep = state.Step;
+        state.ClickCastMs = getMSTime();
+        state.ClickCastBefore = before;
+        TC_LOG_INFO("bots", "Bot '{}' waits up to {} ms for the credit of gameobject '{}' (entry {}) for quest {}",
+            bot->GetName(), BOT_CLICK_CREDIT_WAIT_MS, go->GetName(), go->GetEntry(), step.QuestId);
+        return true;
+    }
+
     // Nothing moved: the object's data credits nothing for this quest (there is no
     // script, or a script that does not grant it). A `click` step's object is the one
     // the guide names, so the interaction itself is the credit: `Player::KilledMonsterCredit`
@@ -10114,7 +10134,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     return true;
 }
 
-bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step)
+bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance)
 {
     if (!bot || !step.NpcId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
         return false;
@@ -10142,7 +10162,18 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return false;
 
     Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (!npc || !npc->IsGossip() || bot->IsValidAttackTarget(npc) || GetSmartGossipSelects(npc).empty())
+    if (!npc || bot->IsValidAttackTarget(npc))
+        return false;
+
+    // The client's right-click on a spellclick NPC (CMSG_SPELL_CLICK -> Unit::HandleSpellClick).
+    bool spellClick = false;
+    if (npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
+        for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(npc->GetEntry()))
+            if (info.IsFitToRequirements(bot, npc)
+                && sConditionMgr->IsObjectMeetingSpellClickConditions(npc->GetEntry(), info.spellId, bot, npc))
+                spellClick = true;
+
+    if (!spellClick && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
         return false;
 
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
@@ -10156,6 +10187,22 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     uint32 const now = getMSTime();
     if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
         return true;
+
+    if (spellClick)
+    {
+        if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle())
+            return true;
+        state.LastPaidGossipMs = now;
+        ++state.PaidGossipAttempts;
+        int32 const before = GetQuestObjectiveTotal(bot, questId);
+        npc->HandleSpellClick(bot);
+        state.LastInteractNpcId = npc->GetEntry();
+        TC_LOG_INFO("bots", "Bot '{}' spell-clicked '{}' (entry {}) for quest {} (objective total {} -> {})",
+            bot->GetName(), npc->GetName(), npc->GetEntry(), questId, before, GetQuestObjectiveTotal(bot, questId));
+        if (advance && GetQuestObjectiveTotal(bot, questId) != before)
+            Advance(bot, state);
+        return true;    // a credit the click's spell delivers lands on a later tick; retried up to the attempt cap
+    }
 
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
@@ -10199,7 +10246,8 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
 
-    Advance(bot, state);
+    if (advance)
+        Advance(bot, state);
     return true;
 }
 
@@ -10536,10 +10584,10 @@ void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuide
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             return false;
-        auto const& objectives = quest->GetObjectives();
-        if (index < 1 || size_t(index) > objectives.size())
+        QuestObjective const* guideObjective = GetGuideQuestObjective(quest, index);
+        if (!guideObjective)
             return true;
-        QuestObjective const& objective = objectives[size_t(index - 1)];
+        QuestObjective const& objective = *guideObjective;
         // An objective with no storage slot (progress bar, reputation, ...) has no data to read
         // (the read logs a core ERROR and returns 0): ask the core whether it is complete instead.
         if (objective.StorageIndex < 0)
@@ -11489,6 +11537,34 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         FailStep(bot, state, step.QuestId, STOP_CLICK_NO_GAMEOBJECT, "the gameobject the click names (entry "
             + std::to_string(step.GameObjectId) + ") has no gameobject_template");
         return;
+    }
+
+    // The guide names one entry for objects a player tells apart only by place: Mardum's three Legion Gateway
+    // Activators are 241751 (Ashtongue), 241756 (Coilskar) and 241757 (Shivarra), and every click line names 241757.
+    // A player clicks the object in front of them: when no object of the named entry is in reach but one of the
+    // same name and type is, the step clicks that one.
+    if (GameObjectTemplate const* named = sObjectMgr->GetGameObjectTemplate(step.GameObjectId);
+        named && !bot->FindNearestGameObject(step.GameObjectId, BOT_GAMEOBJECT_SEARCH_RANGE, true))
+    {
+        std::list<GameObject*> candidates;
+        FindGameObjectOptions options;
+        options.GameObjectType = GameobjectTypes(named->type);
+        bot->GetGameObjectListWithOptionsInGrid(candidates, BOT_GAMEOBJECT_SEARCH_RANGE, options);
+        GameObject* alias = nullptr;
+        for (GameObject* candidate : candidates)
+            if (candidate->GetEntry() != step.GameObjectId && candidate->GetGOInfo()->name == named->name
+                && (!alias || bot->GetDistance(candidate) < bot->GetDistance(alias)))
+                alias = candidate;
+        if (alias)
+        {
+            if (state.GameObjectTarget != alias->GetGUID())
+                TC_LOG_INFO("bots", "Bot '{}' step {}: no gameobject {} in reach, clicking '{}' of the same name (entry {})",
+                    bot->GetName(), state.Step, step.GameObjectId, alias->GetName(), alias->GetEntry());
+            BotGuideStep aliased = step;
+            aliased.GameObjectId = alias->GetEntry();
+            DoClick(bot, state, aliased);
+            return;
+        }
     }
 
     if (step.QuestId)

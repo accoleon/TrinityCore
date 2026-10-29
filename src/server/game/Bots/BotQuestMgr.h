@@ -563,6 +563,10 @@ private:
         uint32 ClickCastStep = UINT32_MAX;
         uint32 ClickCastMs = 0;
         int32 ClickCastBefore = -1;
+        // A `click` step whose object's use credited nothing on the spot: the step index whose use already had
+        // BOT_CLICK_CREDIT_WAIT_MS for a credit its spell, scene or script delivers later (the Nether Crucible's
+        // spell plays scene 1061, whose start credits quest 39050) before the by-entry fallback applies.
+        uint32 ClickUseWaitStep = UINT32_MAX;
 
         // Phases this step put the bot into to reach a target whose every spawn is
         // in a non-default phase (patch 0056). Removed by Advance, so a step's
@@ -1347,10 +1351,11 @@ private:
     /// the offered option it acts on, through HandleGossipSelectOptionOpcode.
     bool CreditGossipSelectObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A `talk` leg naming an NPC that is the target of an incomplete kill/talk objective of a quest in the bot's
-    /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling), where that
-    /// NPC's SmartAI acts on a gossip option: open its gossip and pick the offered option the SmartAI acts on, as a
-    /// client does. True while it walks/retries or once the objective moved (the step then advances).
-    bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step);
+    /// log (the step's own quest first, else any - a branch quest the guide lists under its sibling): interact the
+    /// way a client does - the NPC's spellclick (CMSG_SPELL_CLICK, a felsaber to mount) or, where its SmartAI acts
+    /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
+    /// (the step then advances when \a advance).
+    bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
     /// The quest of the branch the bot took instead of \a quest: a quest with the same NextQuestID whose own
     /// PrevQuestID (not \a blocking, the unmet prerequisite of \a quest) the bot has rewarded, or that the bot
     /// holds or has rewarded. 0 when \a quest is not the other branch of such a split.

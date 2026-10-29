@@ -133,10 +133,10 @@ namespace
                     return Compare(0, c.Op, true, c.Arg3);
                 if (bot->GetQuestStatus(a1) == QUEST_STATUS_NONE)
                     return BotCondValue::Unknown;   // not in the log: no progress to read
-                auto const& objs = quest->GetObjectives();
-                if (c.Arg2 < 1 || size_t(c.Arg2) > objs.size())
+                QuestObjective const* guideObjective = GetGuideQuestObjective(quest, c.Arg2);
+                if (!guideObjective)
                     return BotCondValue::Unknown;
-                QuestObjective const& obj = objs[size_t(c.Arg2 - 1)];     // Zygor's 1-based objective index
+                QuestObjective const& obj = *guideObjective;
                 if (!obj.IsStoringValue())
                     return BotCondValue::Unknown;
                 int32 const remaining = std::max<int32>(0, obj.Amount - bot->GetQuestObjectiveData(obj));
@@ -336,6 +336,20 @@ bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& rows, bool un
             return true;
     }
     return false;
+}
+
+QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index)
+{
+    if (!quest || index < 1)
+        return nullptr;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Flags & QUEST_OBJECTIVE_FLAG_HIDDEN)
+            continue;
+        if (--index == 0)
+            return &objective;
+    }
+    return nullptr;
 }
 
 BotCondValue EvaluateBotGuideCondition(Player* bot, BotGuideStep const& step, BotGuideStepCondition const& cond)
