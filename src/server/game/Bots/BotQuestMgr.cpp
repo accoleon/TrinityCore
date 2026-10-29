@@ -8433,6 +8433,17 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // A turn-in-type quest (`QUEST_TYPE_TURNIN`, `Quest::IsTurnIn`) is never accepted: it has no
+    // starter, its ender lists it in the quest menu and the reward handler takes it at any status
+    // (the core may also have put it in the log already). The guide's `accept` step hands it in at
+    // its ender instead; a rewarded one falls through to the skip below.
+    if (Quest const* turnInQuest = sObjectMgr->GetQuestTemplate(step.QuestId);
+        turnInQuest && turnInQuest->IsTurnIn() && bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_REWARDED)
+    {
+        DoTurnInTypeAccept(bot, state, step);
+        return;
+    }
+
     QuestStatus const currentStatus = bot->GetQuestStatus(step.QuestId);
     if (currentStatus != QUEST_STATUS_NONE)
     {
@@ -8452,15 +8463,6 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             "the guide names this quest but the server has no quest_template row for it");
         FailStep(bot, state, step.QuestId, PROBLEM_QUEST_MISSING,
             "the guide names this quest but the server has no quest_template row for it");
-        return;
-    }
-
-    // A turn-in-type quest (`QUEST_TYPE_TURNIN`, `Quest::IsTurnIn`) is never accepted: it has no
-    // starter, its ender lists it in the quest menu and the reward handler takes it at any status.
-    // The guide's `accept` step hands it in at its ender instead.
-    if (quest->IsTurnIn())
-    {
-        DoTurnInTypeAccept(bot, state, step);
         return;
     }
 
