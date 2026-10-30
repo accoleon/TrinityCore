@@ -1,0 +1,7 @@
+# log counts are over all rotations (grep -h Bots.log*); see RAW-WINDOWS.md. db oracles below run through observe check.
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Scfcbgxzahx' AND r.quest IN (84423,84424)" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Tbseven' AND r.quest=70940" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Tcten' AND q.quest=9671" == 1
+log Bots.log "Tcten.*accepted quest 9671 " >= 1
+log Bots.log "Tcten.*turned in quest 9671 " == 0
+log Bots.log "Tcten.*(reward_rejected|turn-in-type quest)" == 0
