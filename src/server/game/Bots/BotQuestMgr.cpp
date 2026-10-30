@@ -5377,6 +5377,24 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
     Grind(bot, state, step, 0, false, gate);
 }
 
+namespace
+{
+// A pure turn-in quest: QUEST_TYPE_TURNIN, no creature or gameobject starter, and no objective that
+// is required. Only such a quest is handed in at its ender by an `accept` step; every other
+// turn-in-typed quest accepts through the normal path.
+bool IsPureTurnInQuest(Quest const* quest)
+{
+    if (!quest || !quest->IsTurnIn())
+        return false;
+    if (sBotGuideMgr->GetQuestStarter(quest->GetQuestId()) || sBotGuideMgr->GetQuestStarterGameObject(quest->GetQuestId()))
+        return false;
+    for (QuestObjective const& objective : quest->GetObjectives())
+        if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL))
+            return false;
+    return true;
+}
+}
+
 bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 questId) const
 {
     // Item 484: a bound row has one done rule, whatever its action.
@@ -5405,7 +5423,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             // A turn-in-type quest is handed in by its accept step (DoTurnInTypeAccept), so it is
             // only done once rewarded, whatever the log holds.
             Quest const* acceptQuest = sObjectMgr->GetQuestTemplate(questId);
-            if (acceptQuest && acceptQuest->IsTurnIn())
+            if (IsPureTurnInQuest(acceptQuest))
                 return rewarded;
             return status != QUEST_STATUS_NONE;
         }
@@ -8445,7 +8463,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // (the core may also have put it in the log already). The guide's `accept` step hands it in at
     // its ender instead; a rewarded one falls through to the skip below.
     if (Quest const* turnInQuest = sObjectMgr->GetQuestTemplate(step.QuestId);
-        turnInQuest && turnInQuest->IsTurnIn() && bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_REWARDED)
+        IsPureTurnInQuest(turnInQuest) && bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_REWARDED)
     {
         DoTurnInTypeAccept(bot, state, step);
         return;
