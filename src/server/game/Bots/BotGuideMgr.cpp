@@ -1105,10 +1105,6 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
             if (exclude && std::find(exclude->begin(), exclude->end(), candidate.Key) != exclude->end())
                 continue;
 
-            // Item 743: the guide's own `condition_valid` (Zygor hides the guide from a player who fails it).
-            if (ValidityRefused(bot, candidate.Key, refusals))
-                continue;
-
             // A levelling bot is never handed a side guide (daily, blueprint,
             // glyph, tutorial, `(Story Only)`): it would finish it and park. Not a
             // fallback either - this holds in both passes, so no zone guide that
@@ -1124,6 +1120,10 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
 
             // Item 486: one kind per call (zone first, then each post-cap rung).
             if (candidate.Kind != kind)
+                continue;
+
+            // Item 743: the guide's own `condition_valid` (Zygor hides the guide from a player who fails it).
+            if (ValidityRefused(bot, candidate.Key, refusals))
                 continue;
 
             // The band in `bot_guide_map` is Zygor's *guide-level* label
