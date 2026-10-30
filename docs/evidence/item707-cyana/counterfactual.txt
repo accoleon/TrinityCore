@@ -1,0 +1,11 @@
+# unfixed build 89305c29610f (bots tip), bot Felhama (guid 35) staged per the brief at (1470.5,1411.5,244.0) map 1481, guide step 56
+# observe slice-707b logs --log Bots.log --grep "Felhama'.*39663|quest 39663, reason" --match tail
+INFO Bot 'Felhama' quest 39663 staged (add): status 3
+INFO Bot 'Felhama' quest 39663 staged (complete): status 1
+INFO Bot 'Felhama' retrying turn-in of quest 39663 (attempt 1)
+INFO Bot 'Felhama' retrying turn-in of quest 39663 (attempt 2)
+INFO Bot 'Felhama' retrying turn-in of quest 39663 (attempt 3)
+ERRORQuest defect (quest 39663, reason turnin_ender_not_spawned, kind quest, race 4, class 12, guide 'Leveling Guides\Starter Guides\Demon Hunter Starter' step 108): creature enders 97297, gameobject enders none; bot phases 7 map 1481
+INFO Bot 'Felhama' retrying turn-in of quest 39663 (attempt 1)
+quest_id	reason	detail	last_seen
+39663	turnin_ender_not_spawned	creature enders 97297, gameobject enders none; bot phases 7 map 1481	2026-10-30 04:21:26

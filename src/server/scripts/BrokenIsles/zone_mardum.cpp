@@ -2368,6 +2368,74 @@ public:
     }
 };
 
+enum TheKeystoneData
+{
+    QUEST_THE_KEYSTONE                  = 38728,
+
+    NPC_KORVAS_BLOODTHORN_FEL_HAMMER    = 98712,
+    NPC_JACE_DARKWEAVER_FEL_HAMMER      = 97959,
+    NPC_KAYN_SUNFURY_FEL_HAMMER         = 97244,
+    NPC_ALLARI_THE_SOULEATER_FEL_HAMMER = 97962,
+    NPC_BROOD_QUEEN_TYRANNA_FEL_HAMMER  = 93802,
+
+    SAY_CYANA_SECURE_EXIT_PORTAL        = 0,
+    SAY_CYANA_KAYN_LAUNCHED_ATTACK      = 1
+};
+
+static constexpr float FEL_HAMMER_SEARCH_RANGE = 150.0f; // Cyana -> Tyranna is ~103 yd on the Fel Hammer deck
+
+// 97297 - Cyana Nightglaive (Fel Hammer)
+// On accepting "The Keystone" she talks, then the Fel Hammer Illidari engage Brood Queen Tyranna.
+struct npc_cyana_nightglaive_fel_hammer : public ScriptedAI
+{
+    npc_cyana_nightglaive_fel_hammer(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnQuestAccept(Player* player, Quest const* quest) override
+    {
+        if (quest->GetQuestId() != QUEST_THE_KEYSTONE)
+            return;
+
+        Talk(SAY_CYANA_SECURE_EXIT_PORTAL, player);
+        TC_LOG_DEBUG("scripts.ai.mardum", "npc_cyana_nightglaive_fel_hammer: {} accepted quest {}, text {}", player->GetName(), QUEST_THE_KEYSTONE, SAY_CYANA_SECURE_EXIT_PORTAL);
+
+        ObjectGuid playerGuid = player->GetGUID();
+        _scheduler.Schedule(5s, [this, playerGuid](TaskContext const& /*task*/)
+        {
+            if (Player* player = ObjectAccessor::GetPlayer(*me, playerGuid))
+            {
+                Talk(SAY_CYANA_KAYN_LAUNCHED_ATTACK, player);
+                TC_LOG_DEBUG("scripts.ai.mardum", "npc_cyana_nightglaive_fel_hammer: text {} to {}", SAY_CYANA_KAYN_LAUNCHED_ATTACK, player->GetName());
+            }
+        });
+
+        EngageIllidariOnTyranna();
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    void EngageIllidariOnTyranna()
+    {
+        Creature* tyranna = me->FindNearestCreatureWithOptions(FEL_HAMMER_SEARCH_RANGE, { .CreatureId = NPC_BROOD_QUEEN_TYRANNA_FEL_HAMMER, .IgnorePhases = true });
+        if (!tyranna)
+            return;
+
+        for (uint32 entry : { NPC_KORVAS_BLOODTHORN_FEL_HAMMER, NPC_JACE_DARKWEAVER_FEL_HAMMER, NPC_KAYN_SUNFURY_FEL_HAMMER, NPC_ALLARI_THE_SOULEATER_FEL_HAMMER })
+        {
+            if (Creature* illidari = me->FindNearestCreatureWithOptions(FEL_HAMMER_SEARCH_RANGE, { .CreatureId = entry, .IgnorePhases = true }))
+            {
+                illidari->EngageWithTarget(tyranna);
+                TC_LOG_DEBUG("scripts.ai.mardum", "npc_cyana_nightglaive_fel_hammer: {} ({}) engages {} ({}), in combat {}", illidari->GetName(), entry, tyranna->GetName(), tyranna->GetEntry(), illidari->IsInCombatWith(tyranna));
+            }
+        }
+    }
+
+    TaskScheduler _scheduler;
+};
+
 void AddSC_zone_mardum()
 {
     RegisterCreatureAI(npc_doom_commander_beliash);
@@ -2385,6 +2453,7 @@ void AddSC_zone_mardum()
     RegisterCreatureAI(npc_baleful_beaming_eye);
     RegisterCreatureAI(npc_sevis_brightflame_shivarra_gateway);
     RegisterCreatureAI(npc_fel_lord_caza_cryptic_hollow);
+    RegisterCreatureAI(npc_cyana_nightglaive_fel_hammer);
 
     // AISelector
     new FactoryCreatureScript<CreatureAI, &KaynSunfuryNearLegionBannerAISelector>("npc_kayn_sunfury_ashtongue_intro");
