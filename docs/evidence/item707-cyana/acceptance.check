@@ -1,0 +1,36 @@
+# item 707, 39663 head: Cyana Nightglaive 97297 on the Fel Hammer (slice-707b; run: observe slice-707b check --since-boot <this file>)
+# Bots (characters.guid): 35 Felhama (counterfactual, unfixed build 89305c2961, previous boot) | 36 Felhamb (fixed build, previous boot)
+# 37 Felhamc (staged at Cyana) | 38 Felhamd (staged at Izal 96653, felbat ride) | 39 Felhame (staged at Cyana, Tyranna alive)
+# --- slice-707 shipped data (item707/acceptance.check, its world/hotfixes lines; its bot lines name slice-707 characters)
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE (id,quest) IN ((93759,38766),(93127,39515),(93127,39516),(93127,39663))" == 4
+db world "SELECT COUNT(*) FROM playerchoice_response WHERE ChoiceId=231 AND ResponseId IN (478,479)" == 2
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND id IN (99045,96652)" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_world_mardum_dh_starter_heads.sql'" == 1
+db hotfixes "SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_hotfixes_scene_script_package_member.sql'" == 1
+# --- this run's data
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_10_29_04_world_mardum_fel_hammer_cyana_keystone.sql','2026_10_29_05_world_mardum_fel_hammer_jace_faction.sql')" == 2
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND PhaseId=101 AND id IN (97297,98712,97959,97244,97962,93802)" == 6
+db world "SELECT COUNT(*) FROM creature WHERE map=1481 AND PhaseId=102 AND id=97303" == 1
+db world "SELECT COUNT(*) FROM creature_queststarter WHERE id=97297 AND quest=38728" == 1
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=97297 AND ScriptName='npc_cyana_nightglaive_fel_hammer'" == 1
+db world "SELECT COUNT(*) FROM creature_text WHERE CreatureID=97297 AND GroupID IN (0,1)" == 2
+db world "SELECT COUNT(*) FROM phase_area WHERE AreaId=7749 AND PhaseId IN (101,102)" == 2
+db world "SELECT COUNT(*) FROM creature_template WHERE entry=97959 AND faction=2843" == 1
+# --- 1. 39663 rewarded (turned in to Cyana)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (37,38,39) AND quest=39663" == 3
+log Bots.log "Bot 'Felham[cde]' turned in quest 39663" == 3
+# --- 2. 38728 accepted from 97297
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid IN (37,38,39) AND quest=38728" == 3
+log Bots.log "Bot 'Felham[cde]' accepted quest 38728" == 3
+# --- 3. Cyana's script on the accept (Mardum.log: timestamped appender of logger scripts.ai.mardum)
+log Mardum.log "npc_cyana_nightglaive_fel_hammer: Felham[cde] accepted quest 38728, text 0" == 3
+log Mardum.log "npc_cyana_nightglaive_fel_hammer: text 1 to Felham[cde]" == 3
+log Mardum.log "2026-10-30_04:35:48 npc_cyana_nightglaive_fel_hammer: Felhame accepted quest 38728, text 0" == 1
+log Mardum.log "2026-10-30_04:35:53 npc_cyana_nightglaive_fel_hammer: text 1 to Felhame" == 1
+log Mardum.log "04:35:48 .*\((98712|97959|97244|97962)\) engages Brood Queen Tyranna \(93802\), in combat true" == 4
+# --- 4. no new give-up for 39663 on the fixed builds (the 04:21:26 row is the counterfactual's)
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=39663 AND last_seen > '2026-10-30 04:22:00'" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE quest_id IN (39663,38728)" == 0
+log Bots.log "Bot 'Felham[cde]'.*(turnin_ender_not_spawned|retrying turn-in of quest 39663)" == 0
+# --- felbat ride (second run): Izal's gossip credit, then the ride ends at Cyana
+log Bots.log "Bot 'Felhamd' picked gossip menu 18776 option 0 of 'Izal Whitemoon' \(entry 96653\) for quest 39663 \(objective total 0 -> 1\)" == 1

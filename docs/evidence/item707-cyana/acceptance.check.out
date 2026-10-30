@@ -1,0 +1,27 @@
+PASS  5  db  4 == 4  SELECT COUNT(*) FROM creature_queststarter WHERE (id,quest) 
+PASS  6  db  2 == 2  SELECT COUNT(*) FROM playerchoice_response WHERE ChoiceId=23
+PASS  7  db  2 == 2  SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND i
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_world
+PASS  9  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_10_29_01_hotfi
+PASS  11  db  2 == 2  SELECT COUNT(*) FROM updates WHERE name IN ('2026_10_29_04_w
+PASS  12  db  6 == 6  SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND P
+PASS  13  db  1 == 1  SELECT COUNT(*) FROM creature WHERE map=1481 AND PhaseId=102
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM creature_queststarter WHERE id=97297 AN
+PASS  15  db  1 == 1  SELECT COUNT(*) FROM creature_template WHERE entry=97297 AND
+PASS  16  db  2 == 2  SELECT COUNT(*) FROM creature_text WHERE CreatureID=97297 AN
+PASS  17  db  2 == 2  SELECT COUNT(*) FROM phase_area WHERE AreaId=7749 AND PhaseI
+PASS  18  db  1 == 1  SELECT COUNT(*) FROM creature_template WHERE entry=97959 AND
+PASS  20  db  3 == 3  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  21  log  3 == 3  Bot 'Felham[cde]' turned in quest 39663
+PASS  23  db  3 == 3  SELECT COUNT(*) FROM character_queststatus WHERE guid IN (37
+PASS  24  log  3 == 3  Bot 'Felham[cde]' accepted quest 38728
+PASS  26  log  3 == 3  npc_cyana_nightglaive_fel_hammer: Felham[cde] accepted quest
+PASS  27  log  3 == 3  npc_cyana_nightglaive_fel_hammer: text 1 to Felham[cde]
+PASS  28  log  1 == 1  2026-10-30_04:35:48 npc_cyana_nightglaive_fel_hammer: Felham
+PASS  29  log  1 == 1  2026-10-30_04:35:53 npc_cyana_nightglaive_fel_hammer: text 1
+PASS  30  log  4 == 4  04:35:48 .*\((98712|97959|97244|97962)\) engages Brood Queen
+PASS  32  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=3
+PASS  33  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE quest_id IN (39663,38
+PASS  34  log  0 == 0  Bot 'Felham[cde]'.*(turnin_ender_not_spawned|retrying turn-i
+PASS  36  log  1 == 1  Bot 'Felhamd' picked gossip menu 18776 option 0 of 'Izal Whi
+check: 26 passed, 0 failed

@@ -1,0 +1,4 @@
+$ observe slice-707b logs --log Bots.log --since-boot --match count --grep "Bot .Felham[cde]. turned in quest 39663|Bot .Felham[cde]. accepted quest 38728|Felham[cde].*turnin_ender_not_spawned"
+3	Bot .Felham[cde]. turned in quest 39663
+3	Bot .Felham[cde]. accepted quest 38728
+0	Felham[cde].*turnin_ender_not_spawned
