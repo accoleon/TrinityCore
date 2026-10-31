@@ -1,0 +1,123 @@
+# item888 key lines (verbatim, from the slice's Server.log*/Mardum.log/Bots.log*; files and md5 in RAW-WINDOWS.md)
+
+## 39663 - shared hub NPCs at both accepts and 45 s later (Mardum.log)
+DEBUGquest_on_felbat_wings: accept+45s shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+DEBUGquest_on_felbat_wings: Zfwc accepted - 4 personal escort clones
+DEBUGquest_on_felbat_wings: accept shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+DEBUGquest_on_felbat_wings: Zfwd accepted - 4 personal escort clones
+DEBUGquest_on_felbat_wings: accept shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 93127 (Creature-0-1-1481-0-93127-00000000D9) present at (1456.0, 1763.7, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 99045 (Creature-0-1-1481-0-99045-0000000128) present at (1451.3, 1766.2, 54.4) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96420 (Creature-0-1-1481-0-96420-00000000DA) present at (1453.3, 1762.3, 54.5) alive true
+DEBUGquest_on_felbat_wings: accept+45s shared 96655 (Creature-0-1-1481-0-96655-00000000D8) present at (1458.2, 1763.1, 54.5) alive true
+
+## 38727 - three bots back to back on the same banners (Server.log.2026-10-31_20-25-49 run)
+DEBUGgo_mardum_illidari_banner: Kbana report-use on 243968, credit 96734
+DEBUGnpc_illidari_banner_trigger: personal 96562 for Player-1-00000034 sabotages devastator 96732
+DEBUGnpc_illidari_banner_trigger: Kbana credited devastator 96732
+DEBUGgo_mardum_illidari_banner: Klegion report-use on 243968, credit 96734
+DEBUGnpc_illidari_banner_trigger: personal 96562 for Player-1-00000035 sabotages devastator 96732
+DEBUGnpc_illidari_banner_trigger: Klegion credited devastator 96732
+DEBUGgo_mardum_illidari_banner: Kcreche report-use on 243968, credit 96734
+DEBUGnpc_illidari_banner_trigger: personal 96562 for Player-1-00000036 sabotages devastator 96732
+DEBUGnpc_illidari_banner_trigger: Kcreche credited devastator 96732
+
+## 883 - Fel Hammer Illidari engage on Tyranna's aggro, shared Kayn after her death (all runs)
+DEBUGnpc_brood_queen_tyranna: aggro on Kfwb - Kor'vas Bloodthorn (98712) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Kfwb - Jace Darkweaver (97959) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Kfwb - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Kfwb - Allari the Souleater (97962) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: died - shared Kayn Creature-0-1-1481-0-97244-000000013D at (1560.0, 1412.4, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: died+45s - shared Kayn Creature-0-1-1481-0-97244-000000013D at (1546.5, 1408.2, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwa - Kor'vas Bloodthorn (98712) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwa - Jace Darkweaver (97959) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwa - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwa - Allari the Souleater (97962) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: died - shared Kayn Creature-0-1-1481-0-97244-000000013D at (1565.5, 1412.5, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: died+45s - shared Kayn Creature-0-1-1481-0-97244-000000013D at (1546.5, 1408.2, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwd - Kor'vas Bloodthorn (98712) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwd - Jace Darkweaver (97959) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwd - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Zfwd - Allari the Souleater (97962) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: died - shared Kayn Creature-0-1-1481-0-97244-000000013D at (1566.6, 1412.7, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: aggro on Gfwa - Kor'vas Bloodthorn (98712) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Gfwa - Jace Darkweaver (97959) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Gfwa - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: aggro on Gfwa - Allari the Souleater (97962) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_brood_queen_tyranna: died - shared Kayn Creature-0-1-1481-0-97244-00000003F0 at (1561.6, 1412.7, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: died+45s - shared Kayn Creature-0-1-1481-0-97244-00000003F0 at (1546.5, 1408.2, 237.1) alive true
+DEBUGnpc_brood_queen_tyranna: aggro on Gfwb - Kor'vas Bloodthorn (98712) engages Brood Queen Tyranna (93802), in combat true
+
+## 38728 abandon + retake (Xkey)
+DEBUGnpc_cyana_nightglaive_fel_hammer: Xkey accepted quest 38728, text 0
+DEBUGnpc_brood_queen_tyranna: aggro on Xkey - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_keystone_downstairs_kill_credit: Xkey credited 101760
+DEBUGnpc_cyana_nightglaive_fel_hammer: Xkey accepted quest 38728, text 0
+DEBUGnpc_brood_queen_tyranna: aggro on Xkey - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+DEBUGnpc_keystone_downstairs_kill_credit: Xkey credited 101760
+DEBUGnpc_cyana_nightglaive_fel_hammer: Xkey accepted quest 38728, text 0
+DEBUGnpc_brood_queen_tyranna: aggro on Xkey - Kayn Sunfury (97244) engages Brood Queen Tyranna (93802), in combat true
+
+## 38765 sacrifice path
+INFO Bot 'Xsaca' picked scripted gossip menu 19016 option 0 ('Sevis, I need to sacrifice you in order to power the final gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsaca' picked scripted gossip menu 19133 option 1 ('Hold a moment, Sevis. I'm reconsidering.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19016 option 1 ('I want you to sacrifice me in order to power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19132 option 1 ('Hold a moment, Sevis. I'm reconsidering.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19016 option 1 ('I want you to sacrifice me in order to power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19132 option 1 ('Hold a moment, Sevis. I'm reconsidering.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19016 option 1 ('I want you to sacrifice me in order to power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' picked scripted gossip menu 19132 option 0 ('I've made up my mind. Sacrifice me, Sevis, and power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsacb' DIED: killer <environmental/self> (entry 0, level 0, level for victim 0, max hp 0), bot max hp 547, map 1481 at (1602.3, 2529.7, 68.5)
+INFO Bot 'Xsacb' resurrected at full health (map 1481 at 1622.2, 2507.2, 72.8, away from the camp that killed it)
+INFO Bot 'Xsacb' credited the spawn-less objective of quest 38765 with gameobject 'Legion Gateway Activator' (entry 241757): objective total 1 -> 2
+INFO Bot 'Xsaca' picked scripted gossip menu 19016 option 1 ('I want you to sacrifice me in order to power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsaca' picked scripted gossip menu 19132 option 0 ('I've made up my mind. Sacrifice me, Sevis, and power the gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+INFO Bot 'Xsaca' picked scripted gossip menu 19016 option 0 ('Sevis, I need to sacrifice you in order to power the final gateway.') of 'Sevis Brightflame' (entry 99915) for quest 38765
+DEBUGnpc_sevis_brightflame_shivarra_gateway: sacrifice-the-player kills Xsacb
+DEBUGnpc_sevis_brightflame_shivarra_gateway: sacrifice-the-player kills Xsaca
+
+## 38729 - keystone, portal, movie, teleport
+INFO Bot 'Kfwa' go 245728 report-use
+INFO Bot 'Kfwa' go 244466 report-use
+INFO Bot 'Kfwa' turned in quest 38729 at gameobject 'Fel Portal' (entry 244466, quest level 11, bot level 11, 1550 xp)
+INFO Bot 'Kfwa' movie 471 started
+INFO Bot 'Kfwa' movie 471 complete
+INFO Bot 'Kfwa' route stop: no_route (from map 1468 (4325, -621, -281) to (4326, -606, -282) for guide 'Leveling Guides\Starter Guides\Demon Hunter Starter' step 120: the router finds no route)
+INFO Bot 'Kfwa' go 245728 report-use
+INFO Bot 'Lrtb' go 245728 report-use
+INFO Bot 'Lrtb' go 244466 report-use
+INFO Bot 'Lrtb' turned in quest 38729 at gameobject 'Fel Portal' (entry 244466, quest level 11, bot level 11, 1550 xp)
+INFO Bot 'Lrtb' movie 471 started
+INFO Bot 'Lrtb' movie 471 complete
+DEBUGnpc_kayn_sunfury_keystone: Kfwa has 38729 open and no keystone - summoning it
+DEBUGnpc_kayn_sunfury_keystone: Xkey has 38729 open and no keystone - summoning it
+
+## worldserver crash before migration 04 (core 620480, SIGSEGV 13:25:48 PDT; gdb on the binary deployed at 13:20, captured in the session)
+#0  0x0000558ff212e7c9 in WorldObject::MovePositionToFirstCollision(Position&, float, float) const ()
+#1  0x0000558ff26761cd in Spell::SelectImplicitDestDestTargets(SpellEffectInfo const&, SpellImplicitTargetInfo const&, SpellTargetIndex) ()
+#2  0x0000558ff2670375 in Spell::SelectSpellTargets() ()
+#3  0x0000558ff26820ac in Spell::_cast(bool) ()
+#4  0x0000558ff267db4f in Spell::prepare(SpellCastTargets const&, AuraEffect const*) ()
+#5  0x0000558ff27410e4 in AuraEffect::HandlePeriodicTriggerSpellAuraTick(Unit*, Unit*) const ()
+#9  0x0000558ff22808c0 in Unit::_UpdateSpells(unsigned int) ()
+#11 0x0000558ff20be27f in Creature::Update(unsigned int) ()
+#12 0x0000558ff20ddec2 in TempSummon::Update(unsigned int) ()
+a callee-saved register in the aura frames held 0x30265 = 197221 (Fel Geyser, effect 0 TRIGGER_MISSILE with ImplicitTarget 125/91),
+the trigger of Prolifica's 197217 (EffectAura 23, TARGET_UNIT_SRC_AREA_ENTRY, no conditions row) -> migration 04
