@@ -4440,6 +4440,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!bot->IsAlive())
         return;
 
+    // A movie the core started is playing on the client, which neither moves nor routes until it reports the movie
+    // complete (BotMgr::CompleteBotMovie); the movie's own completion script may move the bot (38729's teleport).
+    if (bot->GetMovie())
+    {
+        RefreshStepBudget(state, now);
+        state.RestExit = "movie";
+        return;
+    }
+
     // Roadmap item 356: the party assist holds the route - no move, no skip, no cursor write.
     if (state.AssistHoldMs)
     {
@@ -5022,6 +5031,43 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         case BotGuideAction::Home:                                 DoHome(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
+            // The guide names a creature the world never spawns, and the thing a player interacts with there is a
+            // gameobject of the same name (Mardum's "Jailer Cage": the guide's creature 103381, the world's goobers
+            // 242987/242989/242990/244916): the player clicks the object, so the step is that object's click.
+            if (step.NpcId && step.QuestId && !CreatureEntryIsSpawned(step.NpcId))
+            {
+                if (CreatureTemplate const* named = sObjectMgr->GetCreatureTemplate(step.NpcId))
+                {
+                    float px = 0.0f, py = 0.0f, pz = 0.0f;
+                    if (!sBotGuideMgr->ResolveCoordinate(bot, step, px, py, pz))
+                    {
+                        px = bot->GetPositionX();
+                        py = bot->GetPositionY();
+                        pz = bot->GetPositionZ();
+                    }
+                    std::list<GameObject*> candidates;
+                    bot->GetGameObjectListWithOptionsInGrid(candidates, BOT_GAMEOBJECT_SEARCH_RANGE, FindGameObjectOptions());
+                    GameObject* alias = nullptr;
+                    for (GameObject* candidate : candidates)
+                        if (candidate->GetGOInfo()->name == named->Name && candidate->isSpawned() && bot->InSamePhase(candidate)
+                            && (!alias || candidate->GetDistance(px, py, pz) < alias->GetDistance(px, py, pz)))
+                            alias = candidate;
+                    if (alias)
+                    {
+                        if (state.GameObjectTarget != alias->GetGUID())
+                            TC_LOG_INFO("bots", "Bot '{}' step {}: creature {} ('{}') has no spawn, clicking the gameobject of the same name (entry {}) nearest the step point",
+                                bot->GetName(), state.Step, step.NpcId, named->Name, alias->GetEntry());
+                        BotGuideStep aliased = step;
+                        aliased.Action = BotGuideAction::Click;
+                        aliased.GameObjectId = alias->GetEntry();
+                        aliased.NpcId = 0;
+                        aliased.Bound = false;
+                        DoClick(bot, state, aliased);
+                        break;
+                    }
+                }
+            }
+
             if (step.Bound)
             {
                 DoBoundTalk(bot, state, step);
