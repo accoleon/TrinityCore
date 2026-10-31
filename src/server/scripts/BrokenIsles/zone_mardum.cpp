@@ -4725,9 +4725,31 @@ namespace Scripts::BrokenIsles::Mardum
             if (quest->GetQuestId() == Quests::ReturnToTheBlackTemple)
             {
                 Talk(0, player);
-                me->SummonGameObject(GameObjects::SargeriteKeystone, Positions::SargeriteKeystone,
-                    QuaternionData(), 0s, GO_SUMMON_TIMED_OR_CORPSE_DESPAWN, player->GetGUID());
+                SummonKeystoneFor(player);
             }
+        }
+
+        // Port fix: the keystone is a personal summon that a relog or a restart takes away; a player who still has
+        // 38729's objective open gets it back when they come to Kayn.
+        void MoveInLineOfSight(Unit* who) override
+        {
+            if (Player* player = who->ToPlayer())
+                if (player->GetQuestStatus(Quests::ReturnToTheBlackTemple) == QUEST_STATUS_INCOMPLETE
+                    && me->IsWithinDist(player, 30.0f)
+                    && !player->FindNearestGameObjectWithOptions(60.0f, { .GameObjectId = GameObjects::SargeriteKeystone }))
+                {
+                    TC_LOG_DEBUG("scripts.ai.mardum", "npc_kayn_sunfury_keystone: {} has 38729 open and no keystone - summoning it", player->GetName());
+                    SummonKeystoneFor(player);
+                }
+
+            ScriptedAI::MoveInLineOfSight(who);
+        }
+
+    private:
+        void SummonKeystoneFor(Player* player)
+        {
+            me->SummonGameObject(GameObjects::SargeriteKeystone, Positions::SargeriteKeystone,
+                QuaternionData(), 0s, GO_SUMMON_TIMED_OR_CORPSE_DESPAWN, player->GetGUID());
         }
     };
 
