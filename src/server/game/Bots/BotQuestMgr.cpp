@@ -11796,9 +11796,19 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         // not carry, or this map simply has none. Fall back to the step's own hint
         // handling - which is what the runtime did with this line before the click
         // was compiled - instead of holding the step on an object that is not here.
+        // What the search could not see: an instance hidden by phase or not spawned, or none in the grid at all.
+        std::string seen = "none in the grid even ignoring phases";
+        FindGameObjectOptions anyPhase;
+        anyPhase.GameObjectId = step.GameObjectId;
+        anyPhase.IgnorePhases = true;
+        if (GameObject const* hidden = bot->FindNearestGameObjectWithOptions(BOT_GAMEOBJECT_SEARCH_RANGE, anyPhase))
+            seen = "an instance " + std::to_string(uint32(bot->GetDistance(hidden))) + " yd away, spawned "
+                + (hidden->isSpawned() ? "yes" : "no") + ", in the bot's phase " + (bot->InSamePhase(hidden) ? "yes" : "no")
+                + ", its phases [" + PhasingHandler::FormatPhases(hidden->GetPhaseShift()) + "], the bot's ["
+                + PhasingHandler::FormatPhases(bot->GetPhaseShift()) + "]";
         DiagStep(bot, state, "no gameobject " + std::to_string(step.GameObjectId)
             + " within " + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd of the guide point for quest "
-            + std::to_string(step.QuestId) + " (`click` step's object is not spawned here)");
+            + std::to_string(step.QuestId) + " (`click` step's object is not spawned here)", seen);
         state.ClickAbsentStep = state.Step;
         DoHint(bot, state, step);
         return;
