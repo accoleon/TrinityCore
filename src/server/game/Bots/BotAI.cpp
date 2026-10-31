@@ -2344,8 +2344,17 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
 
     float const x = me->GetPositionX() + dx * offset;
     float const y = me->GetPositionY() + dy * offset;
-    float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, MAX_HEIGHT);
-    float const z = std::isfinite(height) && height > -10000.0f ? height : me->GetPositionZ();
+    // The floor under the new point at the corpse's own level: searched down from just above the corpse, with the
+    // vmaps, so a cave revive stays on the cave floor (from MAX_HEIGHT the search found the terrain above the cave -
+    // a Foul Creche revive at z 446 over a z 80 floor). No floor within reach keeps the corpse's own spot.
+    float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, me->GetPositionZ() + 5.0f, true, 30.0f);
+    if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - me->GetPositionZ()) > 25.0f)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: no floor at ({:.1f}, {:.1f}) within reach of the corpse's height {:.1f} for the {:.0f} yd offset away from '{}' (entry {})",
+            me->GetName(), x, y, me->GetPositionZ(), offset, nearest->GetName(), nearest->GetEntry());
+        return false;
+    }
+    float const z = height;
 
     TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd to ({:.1f}, {:.1f}, {:.1f}) map {} (Bot.Dungeon.WipeReviveOffsetYards)",
         me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, offset, x, y, z, me->GetMapId());
