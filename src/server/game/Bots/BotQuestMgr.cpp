@@ -12090,7 +12090,9 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 vehicle->GetCreatureListWithEntryInGrid(found, entry, searchReach);
                 for (Creature* candidate : found)
                 {
-                    if (!candidate->IsAlive() || (drive && candidate->GetAreaId() != vehicle->GetAreaId()))
+                    // Never the vehicle itself: its own entry can be the quest's credit (42601 is
+                    // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
+                    if (candidate == vehicle || !candidate->IsAlive() || (drive && candidate->GetAreaId() != vehicle->GetAreaId()))
                         continue;
                     if (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target))
                         target = candidate;
