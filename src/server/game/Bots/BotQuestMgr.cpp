@@ -11874,6 +11874,21 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
         return false;
 
+    // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
+    // (the Overloaded Harvest Golem 42601's Reaping Blows at Energized Harvest Reapers 42342 for
+    // 26257) is the step's weapon: drive it to the targets and cast, instead of riding it to the
+    // step's point and leaving it - leaving despawns such a vehicle and the objective with it.
+    // With no target in its area yet it is driven to the step's point and held there, seated.
+    bool holdSeated = false;
+    if (Creature* const quested = vehicle->ToCreature())
+    {
+        uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
+        VehicleEngage const engage = questId ? EngageFromQuestVehicle(bot, state, questId, quested, /*drive*/ true) : VehicleEngage::None;
+        if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
+            return true;
+        holdSeated = engage == VehicleEngage::Waiting;
+    }
+
     float x = 0.0f, y = 0.0f, z = 0.0f;
     if (step.HasCoordinate() && sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z)
         && vehicle->GetMapId() == bot->GetMapId() && vehicle->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 2.0f)
@@ -11890,6 +11905,13 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                 + std::to_string(vehicle->GetEntry()) + ") to the step's point",
                 std::to_string(uint32(vehicle->GetDistance(x, y, z))) + " yd away");
         }
+        return true;
+    }
+
+    if (holdSeated)
+    {
+        DiagStep(bot, state, "holding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+            + "): its spells serve an open objective with no target in its area yet");
         return true;
     }
 
@@ -11991,13 +12013,47 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
     }
 
     Creature* const vehicle = vehicleBase->ToCreature();
-    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
-    if (!vehicle || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+    if (!vehicle || !sObjectMgr->GetQuestTemplate(questId) || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
 
     if (bot->isMoving())
         bot->StopMoving();
 
+    // Item 804: a vehicle the bot controls is driven into its spell's range (Reaping Blows only lands
+    // within melee reach); one a script drives keeps its own ride.
+    bool const drive = vehicle->GetCharmerGUID() == bot->GetGUID();
+    VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, vehicle, drive);
+    if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
+        return true;
+
+    DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+        + ") for quest " + std::to_string(questId) + ": no objective target in reach of its spells yet");
+    return true;
+}
+
+namespace
+{
+    /// \a caster is in \a spellInfo's range of \a target: the melee reach for a melee-range spell
+    /// (Spell::GetMinMaxRange), else the spell's max range less a margin; a spell that takes no unit
+    /// target (a self buff) is "in range" of anything within \a selfReach.
+    bool IsInSpellReach(Unit const* caster, Unit const* target, SpellInfo const* spellInfo, float selfReach)
+    {
+        if (!(spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK))
+            return caster->GetDistance(target) <= selfReach;
+        if (spellInfo->RangeEntry && (spellInfo->RangeEntry->Flags & SPELL_RANGE_MELEE))
+            return caster->IsWithinMeleeRange(target);
+        return caster->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, caster) - 1.5f);
+    }
+}
+
+BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive)
+{
+    Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
+    if (!vehicle || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return VehicleEngage::None;
+
+    Creature* driveTarget = nullptr;
+    bool serves = false;
     for (QuestObjective const& objective : quest->GetObjectives())
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || bot->IsQuestObjectiveComplete(questId, objective.ID))
@@ -12023,15 +12079,36 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
                             && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2)
                             entries.push_back(condition.ConditionValue2);
 
-            float const reach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+            float const castReach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+            // Driving: the nearest target in the vehicle's area within the creature search range
+            // (the vehicle's script may despawn it outside the area it was given in).
+            float const searchReach = drive ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
             Creature* target = nullptr;
             for (uint32 entry : entries)
             {
-                Creature* const candidate = vehicle->FindNearestCreature(entry, reach, true);
-                if (candidate && (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target)))
-                    target = candidate;
+                std::list<Creature*> found;
+                vehicle->GetCreatureListWithEntryInGrid(found, entry, searchReach);
+                for (Creature* candidate : found)
+                {
+                    if (!candidate->IsAlive() || (drive && candidate->GetAreaId() != vehicle->GetAreaId()))
+                        continue;
+                    if (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target))
+                        target = candidate;
+                }
             }
-            if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
+            serves = true;
+            if (!target)
+                continue;
+
+            bool const inReach = drive ? IsInSpellReach(vehicle, target, spellInfo, castReach)
+                                       : vehicle->GetDistance(target) <= castReach;
+            if (!inReach)
+            {
+                if (!driveTarget || vehicle->GetDistance(target) < vehicle->GetDistance(driveTarget))
+                    driveTarget = target;
+                continue;
+            }
+            if (vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
                 continue;
 
             SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
@@ -12041,13 +12118,32 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
                 bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
                 vehicle->GetDistance(target), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
             if (result == SPELL_CAST_OK)
-                return true;
+            {
+                RefreshStepBudget(state, getMSTime());
+                return VehicleEngage::Cast;
+            }
         }
     }
 
-    DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
-        + ") for quest " + std::to_string(questId) + ": no objective target in reach of its spells yet");
-    return true;
+    if (!drive || !driveTarget)
+        return drive && serves ? VehicleEngage::Waiting : VehicleEngage::None;
+
+    // Steer the vehicle at the target, as a player drives it into the spell's reach; re-aimed when the
+    // target moved or the last leg ended.
+    if (!state.HasMoveTarget || std::fabs(state.MoveX - driveTarget->GetPositionX()) > 1.0f
+        || std::fabs(state.MoveY - driveTarget->GetPositionY()) > 1.0f || vehicle->movespline->Finalized())
+    {
+        state.HasMoveTarget = true;
+        state.MoveX = driveTarget->GetPositionX();
+        state.MoveY = driveTarget->GetPositionY();
+        state.MoveZ = driveTarget->GetPositionZ();
+        vehicle->GetMotionMaster()->MovePoint(0, state.MoveX, state.MoveY, state.MoveZ, true);
+        DiagStep(bot, state, "driving quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+            + ") into its spell's range of '" + driveTarget->GetName() + "' (entry " + std::to_string(driveTarget->GetEntry())
+            + ") for quest " + std::to_string(questId),
+            std::to_string(uint32(vehicle->GetDistance(driveTarget))) + " yd away");
+    }
+    return VehicleEngage::Driving;
 }
 
 void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
@@ -12065,6 +12161,17 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
+    // Item 804: the row names the creature the item works on (compiled from its spell's conditions).
+    if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
+        return;
+
+    // A row compile left without a creature (its spell's conditions name several): the conditions
+    // pick the nearest of them while a creature objective is open, before the objective-target and
+    // self-cast paths below aim the item elsewhere.
+    if (questId && guideItemId && !step.NpcId
+        && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId, /*interactionObjective*/ true))
+        return;
+
     if (questId && TryUseQuestItemOnObjective(bot, state, questId, guideItemId))
     {
         if (step.Bound)
@@ -12079,7 +12186,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && !guideItemId && UseStepPointGameObject(bot, state, step, questId))
         return;
 
-    if (questId && guideItemId && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId))
+    if (questId && guideItemId && !step.NpcId && UseItemAtSpellTargetCreature(bot, state, questId, guideItemId))
         return;
 
     // Item 799: a row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
@@ -12175,16 +12282,20 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
-bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId)
+bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
 {
     if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
 
-    // Only while an ITEM objective is open: the item is used to make that item, not to credit a
-    // creature or object objective (TryUseQuestItemOnObjective owns those).
-    uint32 objectiveItemId = 0;
-    if (!FindIncompleteItemObjective(bot, questId, objectiveItemId))
-        return false;
+    // The row's own objective (Zygor's 1-based `|q` index) already full: nothing to use the item for.
+    if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
+        {
+            QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
+            if (objective.StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective.ID)
+                                           : bot->GetQuestObjectiveData(objective) >= objective.Amount)
+                return false;
+        }
 
     Item* item = FindUsableQuestItem(bot, guideItemId);
     uint32 const spellId = GetItemOnUseSpell(item);
@@ -12192,19 +12303,117 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     if (!item || !spellInfo)
         return false;
 
-    // The creature entries the spell's own target selection accepts: an implicit nearby-entry
-    // target is filtered by the effect's `conditions` (CONDITION_OBJECT_ENTRY_GUID on a unit), so
-    // those rows name where the item works (51769 Emblazon Runeblade -> 28481 Runeforge).
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
+    Creature* target = FindNearestOfEntries(bot, { step.NpcId }, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false);
+    if (!target)
+    {
+        // None living in reach: walk to the row's point, then a bound row waits there for a respawn.
+        // Never the self-cast the paths below fall back to - the row says what the item is for.
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
+        {
+            DiagStep(bot, state, "no creature " + std::to_string(step.NpcId) + " for item " + std::to_string(guideItemId)
+                + " in reach; walking to the use step's point", DescribeTravelTarget(bot, step));
+            WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+        if (step.Bound)
+            return HoldBoundRow(bot, state, step, questId, step.NpcId, /*walkToPoint*/ true);
+        return false;
+    }
+
+    // The spell is in flight on it (an aura the item's spell keeps on the creature).
+    if (target->HasAura(spellId, bot->GetGUID()))
+    {
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
+    if (!IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE) || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to use item " + std::to_string(guideItemId) + " on it",
+            std::to_string(uint32(bot->GetDistance(target))) + " yd away");
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+    state.LastItemUseMs = now;
+
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
+    if (bot->isMoving())
+        bot->StopMoving();
+    bot->SetInFront(target);
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
+    SpellCastTargets targets;
+    targets.SetUnitTarget(target);
+    bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on the step's creature '{}' (entry {}, {:.1f} yd) for quest {}",
+        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), bot->GetDistance(target), questId);
+    RefreshStepBudget(state, now);
+    if (step.Bound)
+    {
+        state.BoundIdleRows = 0;
+        state.BoundWaitStep = UINT32_MAX;
+    }
+    return true;
+}
+
+bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId,
+    bool interactionObjective)
+{
+    if (bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+
+    // Item mode: only while an ITEM objective is open (the item is used to make that item).
+    // Interaction mode (item 804): only while a MONSTER/TALKTO objective is open - the spell's
+    // conditions then name the creature whose hit credits it.
+    uint32 objectiveItemId = 0;
+    if (!interactionObjective && !FindIncompleteItemObjective(bot, questId, objectiveItemId))
+        return false;
+    if (interactionObjective)
+    {
+        Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+        bool open = false;
+        if (quest)
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_TALKTO)
+                    && (objective.StorageIndex < 0 ? !bot->IsQuestObjectiveComplete(questId, objective.ID)
+                                                   : bot->GetQuestObjectiveData(objective) < objective.Amount))
+                    open = true;
+        if (!open)
+            return false;
+    }
+
+    Item* item = FindUsableQuestItem(bot, guideItemId);
+    uint32 const spellId = GetItemOnUseSpell(item);
+    SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+    if (!item || !spellInfo)
+        return false;
+
+    // The creature entries the spell's own target selection accepts: an effect's `conditions`
+    // (CONDITION_OBJECT_ENTRY_GUID on a unit) name where the item works (51769 Emblazon Runeblade ->
+    // 28481 Runeforge; 79436 Wake Harvest Golem -> 42381), whatever the effect's target type.
     std::vector<uint32> entries;
     for (SpellEffectInfo const& effect : spellInfo->GetEffects())
     {
         if (!effect.IsEffect() || !effect.ImplicitTargetConditions)
             continue;
-        if (effect.TargetA.GetTarget() != TARGET_UNIT_NEARBY_ENTRY && effect.TargetB.GetTarget() != TARGET_UNIT_NEARBY_ENTRY)
-            continue;
         for (Condition const& condition : *effect.ImplicitTargetConditions)
             if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && condition.ConditionValue1 == TYPEID_UNIT
-                && condition.ConditionValue2 && !condition.NegativeCondition)
+                && condition.ConditionValue2 && !condition.NegativeCondition
+                && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
                 entries.push_back(condition.ConditionValue2);
     }
     if (entries.empty())
@@ -12222,8 +12431,10 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         return true;
     }
 
-    float const range = std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
-    if (bot->GetDistance(target) > range || !bot->IsWithinLOSInMap(target))
+    bool const explicitUnit = (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK) != 0;
+    bool const inReach = explicitUnit ? IsInSpellReach(bot, target, spellInfo, BOT_QUEST_ITEM_RANGE)
+        : bot->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, bot) - 3.0f);
+    if (!inReach || !bot->IsWithinLOSInMap(target))
     {
         DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
             + ") to use item " + std::to_string(guideItemId) + " in its spell's range",
@@ -12241,9 +12452,19 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
         bot->StopMoving();
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
-    bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: the spell makes objective item {}",
-        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId, objectiveItemId);
+    SpellCastTargets targets;
+    if (explicitUnit)
+    {
+        bot->SetInFront(target);
+        targets.SetUnitTarget(target);
+    }
+    bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
+    if (interactionObjective)
+        TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: its spell's conditions name the creature",
+            bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId);
+    else
+        TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: the spell makes objective item {}",
+            bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId, objectiveItemId);
     RefreshStepBudget(state, now);
     return true;
 }

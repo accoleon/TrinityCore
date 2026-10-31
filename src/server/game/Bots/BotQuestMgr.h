@@ -1378,7 +1378,23 @@ private:
     /// spell picks by itself (an implicit nearby-entry target named by `conditions` source type 13):
     /// walk into the spell's range of the nearest such creature, use the item, and hold while the
     /// spell's aura on it runs. True while it owns the tick.
-    bool UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId);
+    /// Also, before the objective-target paths (\a interactionObjective), while a MONSTER/TALKTO
+    /// objective is open: the conditions on any of the spell's effects name the creatures it works
+    /// on, and the item is cast at the nearest of them (explicitly when the spell takes a unit).
+    bool UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId,
+        bool interactionObjective = false);
+    /// Item 804: a `use` row that names a creature (`bot_guide_step.npc_id`, compiled from the item's
+    /// spell conditions) acts on it: walk into the spell's range and line of sight of the nearest
+    /// living one and cast the item with it as the explicit target, never on the bot itself. With
+    /// none in reach a bound row holds for a respawn. False when the row's item/spell is not usable
+    /// or (unbound) no such creature is near; the caller's other paths then run.
+    bool UseItemOnStepCreature(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId);
+    /// What EngageFromQuestVehicle did this tick.
+    enum class VehicleEngage : uint8 { None, Cast, Driving, Waiting };
+    /// The vehicle's own spells at the quest's open MONSTER objective targets: cast one that is in
+    /// reach; with \a drive (the bot controls the vehicle) drive it into the spell's range of the
+    /// nearest target in the vehicle's current area (a quest vehicle is bound to it) first.
+    VehicleEngage EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive);
     /// A quest vehicle the bot is seated in (a script or spell put it there - King Greymane's
     /// Horse for 14293): the ride is the vehicle's, so the step holds still, and once a living
     /// creature of the quest's open MONSTER objective is in reach of one of the vehicle's own
