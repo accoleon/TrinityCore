@@ -23,6 +23,7 @@
 #include "Config.h"
 #include "DB2Stores.h"
 #include "Item.h"
+#include "ItemBonusMgr.h"
 #include "ItemTemplate.h"
 #include "LFG.h"
 #include "Log.h"
@@ -33,6 +34,7 @@
 #include "Timer.h"
 #include "World.h"
 #include <algorithm>
+#include <memory>
 
 namespace
 {
@@ -49,6 +51,25 @@ namespace
     constexpr float TYPE_SCORE_GRACE = 0.9f;
     constexpr float TYPE_SCORE_EXPIRED = 0.5f;
     constexpr uint8 TYPE_GRACE_LEVELS = 10;
+
+    /// An item built only to be scored, as `Item::CreateItem` would build it, and
+    /// never stored. It takes no item GUID: the generator's ids are for items that
+    /// exist, and a pass scores hundreds of probes.
+    std::unique_ptr<Item> MakeScoreProbe(uint32 entry, ItemContext context, Player const* bot, bool addDefaultBonuses)
+    {
+        ItemTemplate const* proto = sObjectMgr->GetItemTemplate(entry);
+        if (!proto)
+            return nullptr;
+
+        std::unique_ptr<Item> probe(NewItemOrBag(proto));
+        if (!probe->Create(UI64LIT(0), entry, context, bot))
+            return nullptr;
+
+        if (addDefaultBonuses)
+            probe->SetBonuses(ItemBonusMgr::GetBonusListsForItem(entry, context));
+
+        return probe;
+    }
 
     /// InventoryType -> the slot an upgrade would take (weapons handled separately).
     uint8 SlotForInventoryType(InventoryType inventoryType)
@@ -588,15 +609,14 @@ BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
         // created with the context the core uses when it hands the reward out
         // (ItemContext::Quest_Reward). The reward's random bonus list is left off -
         // it is rolled per instance, and the ranking is by base stats.
-        Item* reward = Item::CreateItem(candidates[c].ItemId, 1, ItemContext::Quest_Reward, bot, false);
+        std::unique_ptr<Item> const reward = MakeScoreProbe(candidates[c].ItemId, ItemContext::Quest_Reward, bot, false);
         if (!reward)
             continue;
 
-        BotGearVerdict const verdict = Evaluate(reward, bot);
+        BotGearVerdict const verdict = Evaluate(reward.get(), bot);
         // The same number `BotLootMgr::SellSurplus` credits for the item, compared
         // per *stack* as Zygor does (`sellPrice * itemStackCount`).
         uint64 const sellValue = uint64(reward->GetSellPrice(bot, true)) * candidates[c].Count;
-        delete reward;
 
         // Zygor's own reward comparison (`Item-Quest.lua`'s `GetQuestRewardIndex`):
         // the biggest score change wins; with no upgrade, a future upgrade; with
@@ -785,10 +805,11 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 
     // A slot can be filled at most once per pass, and the items list is walked
     // while items move between bag and equipment slots, so collect the verdicts
-    // first.
+    // first. A candidate is held by GUID and looked up again before each use, so
+    // nothing in the pass can leave it pointing at a freed item.
     struct Candidate
     {
-        Item* Item;
+        ObjectGuid Guid;
         uint8 Slot;
         float Score;
     };
@@ -819,7 +840,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         {
             BotGearVerdict const verdict = Evaluate(item, bot, scoreSpec);
             if (verdict.Usable && verdict.Upgrade && !blockedBy2H(verdict.BestSlot))
-                candidates.push_back({ item, verdict.BestSlot, verdict.Score });
+                candidates.push_back({ item->GetGUID(), verdict.BestSlot, verdict.Score });
         }
 
         return ItemSearchCallbackResult::Continue;
@@ -830,14 +851,19 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         [](Candidate const& a, Candidate const& b) { return a.Score > b.Score; });
 
     std::vector<uint8> filled;
+    bool sweep = false;
 
     for (Candidate const& candidate : candidates)
     {
         if (std::find(filled.begin(), filled.end(), candidate.Slot) != filled.end())
             continue;
 
+        Item* item = bot->GetItemByGuid(candidate.Guid);
+        if (!item)
+            continue;
+
         // Re-check: a previous swap may have changed what is in the slot.
-        BotGearVerdict const verdict = Evaluate(candidate.Item, bot, scoreSpec);
+        BotGearVerdict const verdict = Evaluate(item, bot, scoreSpec);
         if (!verdict.Usable || !verdict.Upgrade || blockedBy2H(candidate.Slot))
             continue;
 
@@ -846,17 +872,17 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         // Ask the core first: with `swap` it also requires room for the item
         // being replaced, so a failed check leaves the bags untouched.
         uint16 dest = 0;
-        InventoryResult const result = bot->CanEquipItem(candidate.Slot, dest, candidate.Item, true);
+        InventoryResult const result = bot->CanEquipItem(candidate.Slot, dest, item, true);
         if (result != EQUIP_ERR_OK)
         {
             TC_LOG_INFO("bots", "Bot '{}' cannot equip item {} in slot {} ({}): result {}",
-                bot->GetName(), candidate.Item->GetEntry(), uint32(candidate.Slot), verdict.TypeKey, uint32(result));
+                bot->GetName(), item->GetEntry(), uint32(candidate.Slot), verdict.TypeKey, uint32(result));
             continue;
         }
 
-        uint8 const srcBag = candidate.Item->GetBagSlot();
-        uint8 const srcSlot = candidate.Item->GetSlot();
-        if (candidate.Item->GetPos() == dest)
+        uint8 const srcBag = item->GetBagSlot();
+        uint8 const srcSlot = item->GetSlot();
+        if (item->GetPos() == dest)
             continue; // already there
 
         Item* replaced = bot->GetItemByPos(dest);
@@ -873,7 +899,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
             if (bot->CanUnequipItem(dest, true) != EQUIP_ERR_OK)
             {
                 TC_LOG_DEBUG("bots", "Bot '{}' cannot unequip slot {} for item {}: slot locked",
-                    bot->GetName(), uint32(candidate.Slot), candidate.Item->GetEntry());
+                    bot->GetName(), uint32(candidate.Slot), item->GetEntry());
                 continue;
             }
 
@@ -887,19 +913,19 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
             if (storeResult != EQUIP_ERR_OK)
             {
                 TC_LOG_DEBUG("bots", "Bot '{}' keeps item {}: no room for the replaced item {}",
-                    bot->GetName(), candidate.Item->GetEntry(), replaced->GetEntry());
+                    bot->GetName(), item->GetEntry(), replaced->GetEntry());
                 continue;
             }
 
             bot->RemoveItem(replaced->GetBagSlot(), replaced->GetSlot(), false);
             bot->RemoveItem(srcBag, srcSlot, false);
-            bot->EquipItem(dest, candidate.Item, true);
+            bot->EquipItem(dest, item, true);
             bot->StoreItem(replacedDest, replaced, true);
         }
         else
         {
             bot->RemoveItem(srcBag, srcSlot, false);
-            bot->EquipItem(dest, candidate.Item, true);
+            bot->EquipItem(dest, item, true);
         }
 
         bot->AutoUnequipOffhandIfNeed();
@@ -908,14 +934,17 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         ++equipped;
 
         TC_LOG_INFO("bots", "Bot '{}' equipped {} (item {}) in slot {}: score {:.2f} > {:.2f}",
-            bot->GetName(), verdict.TypeKey, candidate.Item->GetEntry(), uint32(candidate.Slot),
+            bot->GetName(), verdict.TypeKey, item->GetEntry(), uint32(candidate.Slot),
             verdict.Score, replacedScore);
 
-        // The replaced item is in the bags now; the surplus pass (the next loot or
-        // the periodic sweep) decides whether it is worth keeping.
+        // The replaced item is in the bags now; the surplus sweep decides whether
+        // it is worth keeping, once the swaps are done.
         if (replaced && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
-            sBotLootMgr->SellSurplus(bot);
+            sweep = true;
     }
+
+    if (sweep)
+        sBotLootMgr->SellSurplus(bot);
 
     return equipped;
 }
@@ -1288,13 +1317,13 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
         // Score it exactly as the stored item will score: the same default bonus
         // lists and the same fixed level `Player::StoreNewItem` applies.
-        Item* candidate = Item::CreateItem(proto->GetId(), 1, ItemContext::NONE, bot, true);
+        std::unique_ptr<Item> const candidate = MakeScoreProbe(proto->GetId(), ItemContext::NONE, bot, true);
         if (!candidate)
             continue;
 
         candidate->SetFixedLevel(bot);
         uint32 const itemLevel = candidate->GetItemLevel(bot);
-        float const score = ScoreItem(candidate, bot, specId);
+        float const score = ScoreItem(candidate.get(), bot, specId);
 
         // Only a fixed-level piece is conjured. One whose stored level follows the
         // player's (the same two branches as `Item::GetItemLevel`: a player-level
@@ -1304,7 +1333,6 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         BonusData const* bonus = candidate->GetBonus();
         bool const followsLevel = bonus->ItemLevelOffsetCurveId ? bonus->ScalingConfigUsesPlayerLevel
                                                                 : bonus->PlayerLevelToItemLevelCurveId != 0;
-        delete candidate;
 
         if (followsLevel)
         {
@@ -1384,12 +1412,40 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         }
     }
 
+    // A slot whose worn piece already scores at least the pick is skipped: the
+    // swap would refuse the pick and it would be conjured only to be destroyed.
+    // The question is the swap's own (`Evaluate` on the pick as it would be
+    // stored), so the slot it weighs is the one the swap would take - the weaker
+    // ring, a ranged weapon's main hand - and the two-hander moved to the bags
+    // above leaves the shield spec's main hand open.
+    uint32 wornBetter = 0;
+    for (auto pickItr = picks.begin(); pickItr != picks.end(); )
+    {
+        std::unique_ptr<Item> const probe = MakeScoreProbe(pickItr->second.Entry, ItemContext::NONE, bot, true);
+        if (probe)
+            probe->SetFixedLevel(bot);
+
+        BotGearVerdict const verdict = Evaluate(probe.get(), bot, specId);
+        if (!verdict.Usable || !verdict.Upgrade)
+        {
+            TC_LOG_DEBUG("bots", "Bot '{}' role {}: skips the generated item {} (slot {}): {} (score {:.2f} vs {:.2f} worn).",
+                bot->GetName(), reason, pickItr->second.Entry, uint32(pickItr->first), verdict.Reason,
+                verdict.Score, verdict.EquippedScore);
+            ++wornBetter;
+            pickItr = picks.erase(pickItr);
+            continue;
+        }
+
+        ++pickItr;
+    }
+
     if (picks.empty())
     {
         TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}): nothing to provision ({} candidate(s) in the level band, "
-            "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level).",
+            "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level, "
+            "{} not better than the worn piece).",
             bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), scanned, scored, carried, scaledUp,
-            levelScaling);
+            levelScaling, wornBetter);
         return 0;
     }
 
@@ -1414,12 +1470,25 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue;
         }
 
-        Item* item = bot->StoreNewItem(dest, pick.second.Entry, true);
-        if (!item)
+        ObjectGuid itemGuid;
+        if (Item* newItem = bot->StoreNewItem(dest, pick.second.Entry, true))
+            itemGuid = newItem->GetGUID();
+        if (itemGuid.IsEmpty())
             continue;
 
         ++stored;
         equipped += TryEquipUpgrades(bot, specId);
+
+        // The swap's surplus sweep may have destroyed the piece (a new item is
+        // freed at once), so it is looked up again by GUID, never held across it.
+        Item* item = bot->GetItemByGuid(itemGuid);
+        if (!item)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' role {}: the generated item {} (slot {}) was taken by the surplus sweep.",
+                bot->GetName(), reason, pick.second.Entry, uint32(pick.first));
+            ++dropped;
+            continue;
+        }
 
         // Still in a bag after its swap: it was never looted, so leaving it there
         // would be silt (item 43).
@@ -1436,10 +1505,10 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     }
 
     TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}, shield tank {}) set: {} slot(s) provisioned ({} in the level band, "
-        "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level), {} item(s) conjured, {} equipped, "
-        "{} dropped as surplus.",
+        "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level, {} not better than the worn piece), "
+        "{} item(s) conjured, {} equipped, {} dropped as surplus.",
         bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), needsShield ? "yes" : "no",
-        uint32(picks.size()), scanned, scored, carried, scaledUp, levelScaling, stored, equipped, dropped);
+        uint32(picks.size()), scanned, scored, carried, scaledUp, levelScaling, wornBetter, stored, equipped, dropped);
 
     return equipped;
 }
