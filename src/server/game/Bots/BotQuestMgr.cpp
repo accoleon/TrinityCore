@@ -47,6 +47,7 @@
 #include "DynamicObject.h"
 #include "GameObject.h"
 #include "GameObjectPackets.h"
+#include "Containers.h"
 #include "GossipDef.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
@@ -10360,7 +10361,12 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
                 && sConditionMgr->IsObjectMeetingSpellClickConditions(npc->GetEntry(), info.spellId, bot, npc))
                 spellClick = true;
 
-    if (!spellClick && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
+    // A gossip NPC scripted in C++ (its AI's OnGossipSelect) lists no SmartAI option to match: a client's player reads
+    // the menu and picks an option, following its submenus.
+    bool const scriptedGossip = !spellClick && npc->IsGossip() && GetSmartGossipSelects(npc).empty()
+        && npc->GetScriptId() && npc->GetAIName() != "SmartAI";
+
+    if (!spellClick && !scriptedGossip && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
         return false;
 
     if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
@@ -10394,6 +10400,43 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
     hello.Unit = npc->GetGUID();
     bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    if (scriptedGossip)
+    {
+        // Pick an option at random (a player's choice), follow the submenu it opens, never back to a menu already
+        // shown, up to three menus deep; the script's OnGossipSelect runs on each pick as it does for a client.
+        state.LastPaidGossipMs = now;
+        ++state.PaidGossipAttempts;
+        int32 const before = GetQuestObjectiveTotal(bot, questId);
+        std::set<uint32> shown;
+        for (uint32 depth = 0; depth < 3; ++depth)
+        {
+            uint32 const shownMenu = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+            GossipMenuItemContainer const& items = bot->PlayerTalkClass->GetGossipMenu().GetMenuItems();
+            if (!shownMenu || items.empty() || !shown.insert(shownMenu).second)
+                break;
+            std::vector<GossipMenuItem const*> choices;
+            for (GossipMenuItem const& item : items)
+                if (!item.ActionMenuID || !shown.contains(item.ActionMenuID))
+                    choices.push_back(&item);
+            if (choices.empty())
+                break;
+            GossipMenuItem const* choice = Trinity::Containers::SelectRandomContainerElement(choices);
+            TC_LOG_INFO("bots", "Bot '{}' picked scripted gossip menu {} option {} ('{}') of '{}' (entry {}) for quest {}",
+                bot->GetName(), shownMenu, choice->OrderIndex, choice->OptionText, npc->GetName(), npc->GetEntry(), questId);
+            WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+            select.GossipUnit = npc->GetGUID();
+            select.GossipOptionID = choice->GossipOptionID;
+            select.GossipID = int32(shownMenu);
+            bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+            if (!bot->IsInWorld() || bot->PlayerTalkClass->GetGossipMenu().GetMenuId() == shownMenu)
+                break;
+        }
+        state.LastInteractNpcId = npc->GetEntry();
+        TC_LOG_INFO("bots", "Bot '{}' scripted gossip of '{}' (entry {}) for quest {}: objective total {} -> {}",
+            bot->GetName(), npc->GetName(), npc->GetEntry(), questId, before, GetQuestObjectiveTotal(bot, questId));
+        return true;    // the script's credit may land later (an event, a scene); retried up to the attempt cap
+    }
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
