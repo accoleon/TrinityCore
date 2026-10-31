@@ -68,6 +68,11 @@ namespace
         if (addDefaultBonuses)
             probe->SetBonuses(ItemBonusMgr::GetBonusListsForItem(entry, context));
 
+        // A new item's slot is 0, which `Item::IsEquipped` reads as worn, and the
+        // equip checks skip the core's `CanEquipItem` for a worn item (an off hand
+        // behind a two-hander would pass). The probe is in no slot.
+        probe->SetSlot(NULL_SLOT);
+
         return probe;
     }
 
@@ -1417,26 +1422,33 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     // The question is the swap's own (`Evaluate` on the pick as it would be
     // stored), so the slot it weighs is the one the swap would take - the weaker
     // ring, a ranged weapon's main hand - and the two-hander moved to the bags
-    // above leaves the shield spec's main hand open.
+    // above leaves the shield spec's main hand open. It is asked again right
+    // before each piece is stored, because an earlier piece of the same pass (a
+    // two-hander) can close a slot (the off hand) that was open when the set
+    // was picked.
     uint32 wornBetter = 0;
-    for (auto pickItr = picks.begin(); pickItr != picks.end(); )
+    auto swapWouldTake = [&](uint8 slot, Pick const& pick)
     {
-        std::unique_ptr<Item> const probe = MakeScoreProbe(pickItr->second.Entry, ItemContext::NONE, bot, true);
+        std::unique_ptr<Item> const probe = MakeScoreProbe(pick.Entry, ItemContext::NONE, bot, true);
         if (probe)
             probe->SetFixedLevel(bot);
 
         BotGearVerdict const verdict = Evaluate(probe.get(), bot, specId);
-        if (!verdict.Usable || !verdict.Upgrade)
-        {
-            TC_LOG_DEBUG("bots", "Bot '{}' role {}: skips the generated item {} (slot {}): {} (score {:.2f} vs {:.2f} worn).",
-                bot->GetName(), reason, pickItr->second.Entry, uint32(pickItr->first), verdict.Reason,
-                verdict.Score, verdict.EquippedScore);
-            ++wornBetter;
-            pickItr = picks.erase(pickItr);
-            continue;
-        }
+        if (verdict.Usable && verdict.Upgrade)
+            return true;
 
-        ++pickItr;
+        TC_LOG_DEBUG("bots", "Bot '{}' role {}: skips the generated item {} (slot {}): {} (score {:.2f} vs {:.2f} worn).",
+            bot->GetName(), reason, pick.Entry, uint32(slot), verdict.Reason, verdict.Score, verdict.EquippedScore);
+        ++wornBetter;
+        return false;
+    };
+
+    for (auto pickItr = picks.begin(); pickItr != picks.end(); )
+    {
+        if (!swapWouldTake(pickItr->first, pickItr->second))
+            pickItr = picks.erase(pickItr);
+        else
+            ++pickItr;
     }
 
     if (picks.empty())
@@ -1462,6 +1474,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
     uint32 dropped = 0;
     for (auto const& pick : picks)
     {
+        if (!swapWouldTake(pick.first, pick.second))
+            continue;
+
         ItemPosCountVec dest;
         if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, pick.second.Entry, 1) != EQUIP_ERR_OK)
         {
