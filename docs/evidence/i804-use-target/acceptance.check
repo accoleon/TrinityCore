@@ -1,0 +1,11 @@
+# Item 804 acceptance - slice-804, binary fd5317f538, Gerrick staged at Westfall (5-70) step_order 34 at 2026-10-31T05:02:53Z
+db "select npc_id from bot_guide_step where quest_id=26257 and step_order=34 and action='use'" == 42381
+log "spells.cast GO caster=Gerrick spell=79436 target=Overloaded Harvest Golem" >= 1
+log "spells.cast FAIL caster=\w+ spell=79436 result=13" == 0
+log Bots.log "Gerrick' used quest item 57954 \(spell 79436\) on the step's creature 'Overloaded Harvest Golem' \(entry 42381" >= 1
+log Bots.log "Gerrick' bound step complete: .* \(use, quest 26257/1\)" >= 1
+log Bots.log "Gerrick' cast vehicle spell 79425 from 'Overloaded Harvest Golem' \(entry 42601\) at 'Energized Harvest Reaper' \(entry 42342.*: cast" >= 1
+log Bots.log "Gerrick' cast vehicle spell .*refused" == 0
+log Bots.log "Gerrick' turned in quest 26257" == 1
+log Bots.log "quest 26257, reason objective_no_credit" == 0
+db "select count(*) from bot_stopped where quest_id=26257" == 0
