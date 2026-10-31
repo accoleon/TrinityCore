@@ -4916,6 +4916,10 @@ namespace Scripts::BrokenIsles::Mardum
     {
         go_cylinder_collision(GameObject* go) : GameObjectAI(go)
         {
+            // Port fix: 246280 is also spawned outside Mardum; the Well of Souls is Count Nefarious' (38819) only.
+            if (me->GetMapId() != Maps::Mardum)
+                return;
+
             if (Creature* well = me->SummonCreature(Creatures::WellOfSouls, me->GetPosition()))
                 PhasingHandler::SetAlwaysVisible(well, true, true);
         }
