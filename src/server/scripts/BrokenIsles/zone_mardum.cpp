@@ -4545,7 +4545,7 @@ namespace Scripts::BrokenIsles::Mardum
             ReleaseGrabbedPlayer();
             DespawnBrood();
             // Port fix: the shared Fel Hammer Kayn (97244) stays; the next player still finds him here.
-            if (Creature* kayn = me->FindNearestCreatureWithOptions(Misc::FelHammerSearchRange, { .CreatureId = Creatures::KaynFelHammer, .IgnorePhases = true }))
+            if (Creature* kayn = me->FindNearestCreatureWithOptions(Misc::FelHammerSearchRange, { .CreatureId = Creatures::KaynFelHammer, .IgnorePhases = true, .IgnorePrivateObjects = true }))
             {
                 TC_LOG_DEBUG("scripts.ai.mardum", "npc_brood_queen_tyranna: died - shared Kayn {} at ({:.1f}, {:.1f}, {:.1f}) alive {}",
                     kayn->GetGUID().ToString(), kayn->GetPositionX(), kayn->GetPositionY(), kayn->GetPositionZ(), kayn->IsAlive());
@@ -4621,7 +4621,7 @@ namespace Scripts::BrokenIsles::Mardum
         {
             for (uint32 entry : { Creatures::KorvasFelHammer, Creatures::JaceFelHammer, Creatures::KaynFelHammer, Creatures::AllariFelHammer })
             {
-                Creature* illidari = me->FindNearestCreatureWithOptions(Misc::FelHammerSearchRange, { .CreatureId = entry, .IgnorePhases = true });
+                Creature* illidari = me->FindNearestCreatureWithOptions(Misc::FelHammerSearchRange, { .CreatureId = entry, .IgnorePhases = true, .IgnorePrivateObjects = true });
                 if (!illidari || !illidari->IsAlive() || illidari->IsInCombatWith(me))
                     continue;
                 illidari->EngageWithTarget(me);
@@ -4804,10 +4804,14 @@ namespace Scripts::BrokenIsles::Mardum
             if (player->GetQuestStatus(Quests::StopTheBombardment) != QUEST_STATUS_INCOMPLETE)
                 return true;
 
+            // One sabotage per player at a time: the user's own trigger clone is still on its way.
+            if (player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = _triggerEntry, .IsSummon = true, .IgnorePhases = true, .PrivateObjectOwnerGuid = player->GetGUID() }))
+                return true;
+
             player->KilledMonsterCredit(_killCreditEntry);
             TC_LOG_DEBUG("scripts.ai.mardum", "go_mardum_illidari_banner: {} report-use on {}, credit {}", player->GetName(), me->GetEntry(), _killCreditEntry);
 
-            if (Creature* trigger = me->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = _triggerEntry, .IgnorePhases = true }))
+            if (Creature* trigger = me->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = _triggerEntry, .IgnorePhases = true, .IgnorePrivateObjects = true }))
                 if (TempSummon* clone = trigger->SummonPersonalClone(trigger->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 60s, 0, 0, player))
                     if (clone->AI())
                         clone->AI()->SetData(Misc::BannerTriggered, 1);
@@ -5138,7 +5142,7 @@ namespace Scripts::BrokenIsles::Mardum
             if (newStatus != QUEST_STATUS_INCOMPLETE)
                 return;
 
-            Creature* kayn = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = Creatures::KaynFoothold, .IgnorePhases = true });
+            Creature* kayn = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = Creatures::KaynFoothold, .IgnorePhases = true, .IgnorePrivateObjects = true });
             if (!kayn)
                 return;
 
@@ -5148,7 +5152,7 @@ namespace Scripts::BrokenIsles::Mardum
 
             std::vector<ObjectGuid> escort{ kaynClone->GetGUID() };
             for (uint32 entry : { Creatures::KorvasFoothold, Creatures::CyanaFoothold, Creatures::AllariFoothold })
-                if (Creature* follower = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = entry, .IgnorePhases = true }))
+                if (Creature* follower = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = entry, .IgnorePhases = true, .IgnorePrivateObjects = true }))
                     if (TempSummon* clone = follower->SummonPersonalClone(follower->GetPosition(), TEMPSUMMON_TIMED_DESPAWN, 40s, 0, 0, player))
                     {
                         clone->GetMotionMaster()->MoveFollow(kaynClone, Misc::FelbatWingsFollowDist);
@@ -5160,7 +5164,7 @@ namespace Scripts::BrokenIsles::Mardum
             // Shared-state check: the four shared hub NPCs, live, at the accept and after the clones are gone.
             std::vector<ObjectGuid> shared;
             for (uint32 entry : { Creatures::KaynFoothold, Creatures::KorvasFoothold, Creatures::CyanaFoothold, Creatures::AllariFoothold })
-                if (Creature* npc = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = entry, .IgnorePhases = true }))
+                if (Creature* npc = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = entry, .IgnorePhases = true, .IgnorePrivateObjects = true }))
                     shared.push_back(npc->GetGUID());
             auto logShared = [shared](Player* p, char const* when)
             {
