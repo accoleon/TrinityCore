@@ -1,0 +1,38 @@
+PASS  8  db  5 == 5  SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND i
+PASS  9  db  2 == 2  SELECT (SELECT COUNT(*) FROM creature_queststarter WHERE que
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM creature_loot_template WHERE Item=12467
+PASS  11  db  125 <= 126  SELECT COUNT(*) FROM (SELECT id FROM creature WHERE map=1481
+PASS  12  db  0 == 0  SELECT COUNT(*) FROM (SELECT id FROM creature WHERE map=1481
+PASS  13  db  5 == 5  SELECT COUNT(*) FROM updates WHERE name LIKE '2026_10_31_0%_
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM phase_area WHERE PhaseId=5077 AND AreaI
+PASS  15  db  0 == 0  SELECT COUNT(*) FROM creature WHERE map=1481 AND phaseUseFla
+PASS  18  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  19  db  4 == 4  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  20  db  7 == 7  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  21  db  7 == 7  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  22  db  2 == 2  SELECT (SELECT COUNT(*) FROM character_queststatus WHERE que
+PASS  23  log  4 == 4  Bot 'Zfw[a-d]' turned in quest 38729
+PASS  24  log  4 == 4  Bot 'Zfw[a-d]' accepted quest 39663
+PASS  27  log  3 == 3  go_mardum_illidari_banner: (Kbana|Klegion|Kcreche) report-us
+PASS  28  log  3 == 3  npc_illidari_banner_trigger: (Kbana|Klegion|Kcreche) credite
+PASS  29  log  3 == 3  go_mardum_illidari_banner: (Kbana|Klegion|Kcreche) report-us
+PASS  30  log  3 == 3  npc_illidari_banner_trigger: (Kbana|Klegion|Kcreche) credite
+PASS  31  log  20 >= 8  quest_on_felbat_wings: accept\+45s shared (93127|99045|96420
+PASS  32  log  0 == 0  quest_on_felbat_wings: .*MISSING
+PASS  33  log  8 >= 1  npc_brood_queen_tyranna: died\+45s - shared Kayn .* alive tr
+PASS  36  log  55 >= 1  go 24396[578] report-use
+PASS  37  log  8 >= 4  go 245728 report-use
+PASS  38  log  7 >= 4  movie 471 complete
+PASS  39  log  0 == 0  go (244439|244440) report-use
+PASS  40  log  0 == 0  go (245995|246012) report-use
+PASS  41  log  0 == 0  bound step [0-9]+ \(talk\) interacted with .* for quest (403
+PASS  43  log  1 == 1  credited spawn-less objective [0-9]+ of quest (40378|39049|3
+PASS  46  log  5 >= 3  npc_brood_queen_tyranna: aggro on [A-Za-z]+ - Kayn Sunfury \
+PASS  49  log  2 == 2  sacrifice-the-player kills Xsac[ab]
+PASS  50  log  2 == 2  Bot 'Xsac[ab]' resurrected at full health
+PASS  51  log  2 == 2  npc_keystone_downstairs_kill_credit: Xkey credited 101760
+PASS  54  log  1 == 1  Bot 'Wreg' step [0-9]+: scripted event use:57761 for quest 2
+PASS  55  log  1 >= 1  Bot 'Wreg' step [0-9]+: scripted event ended \(vehicle_exit\
+PASS  56  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+FAIL  59  db  0 == 2  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+check: 36 passed, 1 failed

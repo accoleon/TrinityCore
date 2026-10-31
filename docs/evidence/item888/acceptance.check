@@ -1,0 +1,59 @@
+# item888 acceptance on slice-888. Log files are the slice's per-boot rotations (RAW-WINDOWS.md):
+#   R9  = *.2026-10-31_20-25-49 (K* heads, 3-bot banners; ends in the Fel Geyser crash fixed by migration 04)
+#   R11 = *.2026-10-31_20-45-08 (Xsaca/Xsacb sacrifice, Xkey 38728 abandon + retake)
+#   R12 = *.2026-10-31_21-47-19 (unaided Yaa/Yab 20:45:53-21:45:53 UTC, Zfwa-d, Kfwa keystone, Wreg 26228)
+#   Mardum.log = scripts.ai.mardum, appended since R11
+
+# --- 7. data (the vplan's live queries, on the slice)
+db world "SELECT COUNT(DISTINCT id) FROM creature WHERE map=1481 AND id IN (98711,97057,97058,97059,101760)" == 5
+db world "SELECT (SELECT COUNT(*) FROM creature_queststarter WHERE quest=38729) + (SELECT COUNT(*) FROM gameobject WHERE id=244466 AND map=1481)" == 2
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Item=124672 AND Entry=(SELECT LootID FROM creature_template_difficulty WHERE Entry=93802 AND DifficultyID=0)" == 1
+db world "SELECT COUNT(*) FROM (SELECT id FROM creature WHERE map=1481 GROUP BY id, ROUND(position_x), ROUND(position_y), ROUND(position_z) HAVING COUNT(*) > 1) d" <= 126
+db world "SELECT COUNT(*) FROM (SELECT id FROM creature WHERE map=1481 GROUP BY id, ROUND(position_x), ROUND(position_y), ROUND(position_z) HAVING COUNT(*) > 1 AND MAX(guid) >= 70708000) d" == 0
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_10_31_0%_world_mardum%' AND state='RELEASED'" == 5
+db world "SELECT COUNT(*) FROM phase_area WHERE PhaseId=5077 AND AreaId=7754" == 1
+db world "SELECT COUNT(*) FROM creature WHERE map=1481 AND phaseUseFlags=1 AND guid >= 70708000 AND id <> 97142" == 0
+
+# --- 2. GM-staged heads: the rewarded rows (oracle)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Ylegion','Ycreche') AND r.quest=38725" == 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zfwa','Zfwb','Zfwc','Zfwd') AND r.quest=39663" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zfwa','Zfwb','Zfwc','Zfwd','Kfwa','Kfwb','Xkey') AND r.quest=38728" == 7
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Zfwa','Zfwb','Zfwc','Zfwd','Kfwa','Lrtb','Xkey') AND r.quest=38729" == 7
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE quest=38765 AND status=1 AND guid IN (SELECT guid FROM characters WHERE name IN ('Xsaca','Xsacb'))) + (SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=38765 AND guid IN (SELECT guid FROM characters WHERE name IN ('Xsaca','Xsacb')))" == 2
+log Bots.log.2026-10-31_21-47-19 "Bot 'Zfw[a-d]' turned in quest 38729" == 4
+log Bots.log.2026-10-31_21-47-19 "Bot 'Zfw[a-d]' accepted quest 39663" == 4
+
+# --- 3. shared state
+log Server.log.2026-10-31_20-25-49 "go_mardum_illidari_banner: (Kbana|Klegion|Kcreche) report-use on 243968" == 3
+log Server.log.2026-10-31_20-25-49 "npc_illidari_banner_trigger: (Kbana|Klegion|Kcreche) credited devastator 96732" == 3
+log Server.log.2026-10-31_20-29-23 "go_mardum_illidari_banner: (Kbana|Klegion|Kcreche) report-use on 243967" == 3
+log Server.log.2026-10-31_20-29-23 "npc_illidari_banner_trigger: (Kbana|Klegion|Kcreche) credited devastator 96731" == 3
+log Mardum.log "quest_on_felbat_wings: accept\+45s shared (93127|99045|96420|96655) \(Creature-0-1-1481-0-[0-9]+-0000000(0D9|128|0DA|0D8)\) present at" >= 8
+log Mardum.log "quest_on_felbat_wings: .*MISSING" == 0
+log Mardum.log "npc_brood_queen_tyranna: died\+45s - shared Kayn .* alive true" >= 1
+
+# --- 4. framework lines
+log Bots.log.2026-10-31_21-47-19 "go 24396[578] report-use" >= 1
+log Bots.log.2026-10-31_21-47-19 "go 245728 report-use" >= 4
+log Bots.log.2026-10-31_21-47-19 "movie 471 complete" >= 4
+log Bots.log.2026-10-31_21-47-19 "go (244439|244440) report-use" == 0
+log Bots.log.2026-10-31_21-47-19 "go (245995|246012) report-use" == 0
+log Bots.log.2026-10-31_21-47-19 "bound step [0-9]+ \(talk\) interacted with .* for quest (40378|39049|38759|40379|39050|38765|38766|38813|39262|39495|38727|38819|38725|40222|40051|39515|39516|39663|38728|38729)\b" == 0
+# the one by-entry fallback: Xkey's 38729 keystone use straddled the 20:45:19 restart (README "Fallbacks")
+log Bots.log.2026-10-31_21-47-19 "credited spawn-less objective [0-9]+ of quest (40378|39049|38759|40379|39050|38765|38766|38813|39262|39495|38727|38819|38725|40222|40051|39515|39516|39663|38728|38729) by using" == 1
+
+# --- 5. item 883: the engage on every 38728 attempt (R12 attempts: Kfwb, Zfwa..d)
+log Server.log.2026-10-31_21-47-19 "npc_brood_queen_tyranna: aggro on [A-Za-z]+ - Kayn Sunfury \(97244\) engages Brood Queen Tyranna \(93802\), in combat true" >= 3
+
+# --- 38765 sacrifice path, 38728 retake
+log Server.log.2026-10-31_20-45-08 "sacrifice-the-player kills Xsac[ab]" == 2
+log Bots.log.2026-10-31_20-45-08 "Bot 'Xsac[ab]' resurrected at full health" == 2
+log Server.log.2026-10-31_20-45-08 "npc_keystone_downstairs_kill_credit: Xkey credited 101760" == 2
+
+# --- 6. regression 26228
+log Bots.log.2026-10-31_21-47-19 "Bot 'Wreg' step [0-9]+: scripted event use:57761 for quest 26228 started" == 1
+log Bots.log.2026-10-31_21-47-19 "Bot 'Wreg' step [0-9]+: scripted event ended \(vehicle_exit\)" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wreg' AND r.quest=26228" == 1
+
+# --- 1. unaided (expected to FAIL: see README "Unaided")
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Yaa','Yab') AND r.quest=38729" == 2
