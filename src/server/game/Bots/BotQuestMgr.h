@@ -32,10 +32,14 @@
 #include <vector>
 
 namespace BotConsumables { enum class Category : uint8; }
+
 class GameObject;
 struct BotRouteCursor;
 class Player;
 class Quest;
+
+/// Drive `WorldSession::HandleGameobjectReportUse` for \a go as a client does after it uses the object (BotQuestMgr.cpp).
+void BotReportGameObjectUse(Player* bot, GameObject const* go);
 
 /// What `BotQuestMgr::MoveToArriving` did: Arrived (within range, no move), Flying (TryFlyTo took it), Walking (a new MovePoint
 /// was issued) or Holding (nothing issued: the same target is in flight, or the move is blocked).

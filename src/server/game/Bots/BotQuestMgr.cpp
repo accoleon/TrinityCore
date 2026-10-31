@@ -46,6 +46,7 @@
 #include "DisableMgr.h"
 #include "DynamicObject.h"
 #include "GameObject.h"
+#include "GameObjectPackets.h"
 #include "GossipDef.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
@@ -94,6 +95,22 @@
 #include <mutex>
 #include <unordered_map>
 #include <unordered_set>
+
+// The client's report after it interacts with a gameobject: a right-click on a world gameobject sends
+// CMSG_GAME_OBJ_REPORT_USE (after the CMSG_CAST_SPELL of the opening spell when the object has a lock),
+// which runs `GameObjectAI::OnReportUse` and the UseGameobject criteria. The bot drives the same handler
+// with a synthetic packet after each use it makes, so an object scripted on the report credits a bot as it
+// credits a player.
+void BotReportGameObjectUse(Player* bot, GameObject const* go)
+{
+    if (!bot || !go || !bot->GetSession() || !bot->IsInWorld())
+        return;
+    TC_LOG_INFO("bots", "Bot '{}' go {} report-use", bot->GetName(), go->GetEntry());
+    WorldPackets::GameObject::GameObjReportUse packet((WorldPacket(CMSG_GAME_OBJ_REPORT_USE)));
+    packet.Guid = go->GetGUID();
+    bot->GetSession()->HandleGameobjectReportUse(packet);
+}
+
 
 namespace
 {
@@ -9476,6 +9493,7 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
     // reads GameObject::hasQuest / hasInvolvedQuest, i.e. the
     // gameobject_quest{starter,ender} relations).
     go->Use(bot);
+    BotReportGameObjectUse(bot, go);
 
     if (turnIn)
     {
@@ -9773,6 +9791,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {}",
             bot->GetName(), go->GetName(), goEntry, questId);
         go->Use(bot);
+        BotReportGameObjectUse(bot, go);
     }
 
     // Re-read the progress: Use() may have credited the objective (the goober
@@ -10074,6 +10093,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {} (its MONSTER objective has no spawn)",
         bot->GetName(), go->GetName(), go->GetEntry(), step.QuestId);
     go->Use(bot);
+    BotReportGameObjectUse(bot, go);
 
     // The use's own credit may land later than this tick: the object's spell, the scene it plays or a script's
     // delayed credit. A client's player waits for it; so does the step, once per step, before the by-entry
@@ -11837,6 +11857,8 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
         int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
         SpellCastResult const result = bot->CastSpell(go, keySpell->Id, CastSpellExtraArgs());
+        if (result == SPELL_CAST_OK)
+            BotReportGameObjectUse(bot, go);
         TC_LOG_INFO("bots", "Bot '{}' clicked gameobject '{}' (entry {}, guid {}) by casting its lock key spell {} for quest {}: {} (objective total {})",
             bot->GetName(), go->GetName(), go->GetEntry(), go->GetGUID().ToString(), keySpell->Id, step.QuestId,
             result == SPELL_CAST_OK ? std::string("cast started") : "refused, result " + std::to_string(uint32(result)),
@@ -11865,6 +11887,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         bot->GetName(), go->GetName(), go->GetEntry(),
         step.QuestId ? " (no objective of quest " + std::to_string(step.QuestId) + " credited by it)" : std::string());
     go->Use(bot);
+    BotReportGameObjectUse(bot, go);
     Advance(bot, state);
 }
 
@@ -13024,6 +13047,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     TC_LOG_INFO("bots", "Bot '{}' step {} (use) used gameobject '{}' (entry {}) at the step point for quest {}",
         bot->GetName(), state.Step, go->GetName(), go->GetEntry(), questId);
     go->Use(bot);
+    BotReportGameObjectUse(bot, go);
     return true;
 }
 

@@ -625,6 +625,12 @@ private:
     /// a bot that is a specialization choice (`BotSpecMgr::ChooseSpecChoiceResponse`) is answered through
     /// `WorldSession::HandlePlayerChoiceResponse` with the response its spec pick stands for, then closed.
     void AnswerPlayerChoice(Player* bot, WorldSession* session);
+    /// The client's end of a movie (SMSG_TRIGGER_MOVIE -> CMSG_COMPLETE_MOVIE): a movie the core started on a bot
+    /// (`Player::GetMovie`) is completed through `WorldSession::HandleCompleteMovie` once it has played for
+    /// BOT_MOVIE_HOLD_MS, so `PlayerScript::OnMovieComplete` runs as it does for a client.
+    void CompleteBotMovie(Player* bot, WorldSession* session);
+    std::unordered_map<ObjectGuid::LowType, std::pair<uint32 /*movie*/, uint32 /*startMs*/>> _botMovieStart;
+    std::mutex _botMovieMutex;
     /// Build `_areaTriggerIndex` from sAreaTriggerStore (Initialize; read-only afterwards).
     void BuildAreaTriggerIndex();
 

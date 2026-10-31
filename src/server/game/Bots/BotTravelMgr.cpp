@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
@@ -337,6 +338,7 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     uint32 const spellId = portal->GetGoType() == GAMEOBJECT_TYPE_GOOBER ? goInfo->goober.spell
         : portal->GetGoType() == GAMEOBJECT_TYPE_SPELLCASTER ? goInfo->spellCaster.spell : 0;
     portal->Use(bot);
+    BotReportGameObjectUse(bot, portal);
 
     bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
     SpellCastResult result = SPELL_CAST_OK;
