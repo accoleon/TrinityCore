@@ -4545,6 +4545,16 @@ namespace Scripts::BrokenIsles::Mardum
             ReleaseGrabbedPlayer();
             DespawnBrood();
             // Port fix: the shared Fel Hammer Kayn (97244) stays; the next player still finds him here.
+            if (Creature* kayn = me->FindNearestCreatureWithOptions(Misc::FelHammerSearchRange, { .CreatureId = Creatures::KaynFelHammer, .IgnorePhases = true }))
+            {
+                TC_LOG_DEBUG("scripts.ai.mardum", "npc_brood_queen_tyranna: died - shared Kayn {} at ({:.1f}, {:.1f}, {:.1f}) alive {}",
+                    kayn->GetGUID().ToString(), kayn->GetPositionX(), kayn->GetPositionY(), kayn->GetPositionZ(), kayn->IsAlive());
+                kayn->m_Events.AddEventAtOffset([kayn]()
+                {
+                    TC_LOG_DEBUG("scripts.ai.mardum", "npc_brood_queen_tyranna: died+45s - shared Kayn {} at ({:.1f}, {:.1f}, {:.1f}) alive {}",
+                        kayn->GetGUID().ToString(), kayn->GetPositionX(), kayn->GetPositionY(), kayn->GetPositionZ(), kayn->IsAlive());
+                }, 45s);
+            }
         }
 
         void UpdateAI(uint32 diff) override
@@ -5146,6 +5156,24 @@ namespace Scripts::BrokenIsles::Mardum
                     }
 
             TC_LOG_DEBUG("scripts.ai.mardum", "quest_on_felbat_wings: {} accepted - {} personal escort clones", player->GetName(), escort.size());
+
+            // Shared-state check: the four shared hub NPCs, live, at the accept and after the clones are gone.
+            std::vector<ObjectGuid> shared;
+            for (uint32 entry : { Creatures::KaynFoothold, Creatures::KorvasFoothold, Creatures::CyanaFoothold, Creatures::AllariFoothold })
+                if (Creature* npc = player->FindNearestCreatureWithOptions(Misc::SearchRange, { .CreatureId = entry, .IgnorePhases = true }))
+                    shared.push_back(npc->GetGUID());
+            auto logShared = [shared](Player* p, char const* when)
+            {
+                for (ObjectGuid guid : shared)
+                {
+                    Creature* npc = ObjectAccessor::GetCreature(*p, guid);
+                    TC_LOG_DEBUG("scripts.ai.mardum", "quest_on_felbat_wings: {} shared {} ({}) {} at ({:.1f}, {:.1f}, {:.1f}) alive {}",
+                        when, guid.GetEntry(), guid.ToString(), npc ? "present" : "MISSING",
+                        npc ? npc->GetPositionX() : 0.f, npc ? npc->GetPositionY() : 0.f, npc ? npc->GetPositionZ() : 0.f, npc && npc->IsAlive());
+                }
+            };
+            logShared(player, "accept");
+            player->m_Events.AddEventAtOffset([player, logShared]() { logShared(player, "accept+45s"); }, 45s);
 
             kaynClone->m_Events.AddEventAtOffset([kaynClone, escort]()
             {
