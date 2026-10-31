@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotQuestMgr.h"
 #include "BotLootMgr.h"
 #include "BotConsumables.h"
 #include "BotGearMgr.h"
@@ -106,6 +107,7 @@ bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
     // It also opens the loot view (SendLoot is the last thing it does), so the
     // view is *not* opened again below.
     go->Use(bot);
+    BotReportGameObjectUse(bot, go);
 
     Loot* loot = go->GetLootForPlayer(bot);
     if (!loot || loot->isLooted())

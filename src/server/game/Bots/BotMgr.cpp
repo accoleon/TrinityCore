@@ -330,6 +330,9 @@ void BotMgr::Update(uint32 diff)
         // A PlayerChoice the core opened on the bot (a spell, a gossip) waits for the client's answer.
         AnswerPlayerChoice(player, session);
 
+        // A movie the core started on the bot waits for the client's CMSG_COMPLETE_MOVIE.
+        CompleteBotMovie(player, session);
+
         // Give the bot its inventory bags (roadmap item 137) - at creation for a
         // new bot, and here for one created before the bags existed (a parked
         // bot's first login is where it gets them). The pass is idempotent, and a
@@ -598,6 +601,42 @@ bool BotMgr::PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemp
             return true;
     }
     return true;
+}
+
+void BotMgr::CompleteBotMovie(Player* bot, WorldSession* session)
+{
+    // Movie.db2 carries no length; a client plays the file and then reports. A fixed hold stands in for it.
+    static constexpr uint32 BOT_MOVIE_HOLD_MS = 10000;
+
+    ObjectGuid::LowType const key = bot->GetGUID().GetCounter();
+    uint32 const movie = bot->GetMovie();
+    uint32 const nowMs = getMSTime();
+    {
+        std::lock_guard<std::mutex> lock(_botMovieMutex);
+        auto itr = _botMovieStart.find(key);
+        if (!movie)
+        {
+            if (itr != _botMovieStart.end())
+                _botMovieStart.erase(itr);
+            return;
+        }
+        if (itr == _botMovieStart.end() || itr->second.first != movie)
+        {
+            _botMovieStart[key] = { movie, nowMs };
+            TC_LOG_INFO("bots", "Bot '{}' movie {} started", bot->GetName(), movie);
+            return;
+        }
+        if (getMSTimeDiff(itr->second.second, nowMs) < BOT_MOVIE_HOLD_MS)
+            return;
+        _botMovieStart.erase(itr);
+    }
+
+    if (!bot->IsInWorld())
+        return;
+
+    TC_LOG_INFO("bots", "Bot '{}' movie {} complete", bot->GetName(), movie);
+    WorldPackets::Misc::CompleteMovie packet((WorldPacket(CMSG_COMPLETE_MOVIE)));
+    session->HandleCompleteMovie(packet);
 }
 
 void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
