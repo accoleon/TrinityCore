@@ -1,0 +1,30 @@
+# binary 7793cb34fcc4 (counterfactual: quest 26228 skips DoScriptedEvent/UseSceneItem); bots-events.sqlite, guid 22 Gerrick
+# sqlite3 bots-events.sqlite "SELECT id,datetime(t/1000,'unixepoch'),subsystem||'.'||feature||'.'||type,payload FROM event WHERE guid=22 AND run_id=2 AND subsystem IN ('Guide','Pool') ORDER BY id"
+64|2026-11-01 00:50:52|Pool.login.requested|{"reason":"pool","account":16}
+66|2026-11-01 00:50:52|Pool.login.attached|{}
+68|2026-11-01 00:50:52|Guide.selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+69|2026-11-01 00:50:52|Guide.cursor.resumed|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":96,"steps":230,"zygor_step":44,"action":"use","quest_id":26271,"cursor":"step_order"}
+70|2026-11-01 00:50:52|Guide.step.open|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":96,"zygor_step":44,"action":"use","quest_id":26271,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":57991,"from_step":-1,"step_map":0,"step_x":-10743.9814453125,"step_y":1025.16796875}
+86|2026-11-01 00:51:14|Guide.step.open|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":37,"zygor_step":16,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":96,"step_map":0,"step_x":-9987.0576171875,"step_y":1457.76904296875}
+153|2026-11-01 00:52:51|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":37,"zygor_step":16,"ms":96747}
+154|2026-11-01 00:52:51|Guide.step.open|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":38,"zygor_step":16,"action":"use","quest_id":26228,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":57761,"from_step":37,"step_map":0,"step_x":-9848.693359375,"step_y":1390.31201171875}
+181|2026-11-01 00:53:50|Guide.step.failed|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":38,"zygor_step":16,"action":"use","quest_id":26228,"reason":"objective_no_credit","detail":"quest has no objectives (credit is its completion event), status incomplete after 30000 ms in place","framework_attempts":1,"then":"relog"}
+182|2026-11-01 00:53:50|Pool.logout.logout|{"reason":"step_relog"}
+183|2026-11-01 00:53:52|Pool.login.requested|{"reason":"pool","account":16}
+184|2026-11-01 00:53:52|Pool.login.attached|{}
+185|2026-11-01 00:53:52|Guide.selection.history|{"finished":[],"deadly":[],"deadly_deaths":3}
+186|2026-11-01 00:53:52|Guide.step.retry|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","fail_step":38,"resumed_at":37,"cursor_fail_step":38,"framework_attempts":1}
+187|2026-11-01 00:53:52|Guide.cursor.resumed|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":37,"steps":230,"zygor_step":16,"action":"objective","quest_id":0,"cursor":"step_order"}
+188|2026-11-01 00:53:52|Guide.step.open|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":37,"zygor_step":16,"action":"objective","quest_id":0,"objective":-1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":0,"step_x":-9987.0576171875,"step_y":1457.76904296875}
+317|2026-11-01 00:57:29|Guide.step.done|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":37,"zygor_step":16,"ms":217135}
+318|2026-11-01 00:57:30|Guide.step.open|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":38,"zygor_step":16,"action":"use","quest_id":26228,"objective":1,"npc_id":0,"npc_name":"","gameobject_id":0,"item_id":57761,"from_step":37,"step_map":0,"step_x":-9848.693359375,"step_y":1390.31201171875}
+336|2026-11-01 00:58:16|Guide.step.failed|{"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":38,"zygor_step":16,"action":"use","quest_id":26228,"reason":"objective_no_credit","detail":"quest has no objectives (credit is its completion event), status incomplete after 30000 ms in place","framework_attempts":2,"then":"stop"}
+337|2026-11-01 00:58:16|Pool.logout.logout|{"reason":"step_stopped"}
+
+# SELECT guid,step,quest_id,reason,detail,attempts,build,stopped_at FROM bot_stopped
+guid	step	quest_id	reason	detail	attempts	build	stopped_at
+22	38	26228	objective_no_credit	quest has no objectives (credit is its completion event), status incomplete after 30000 ms in place	2	7793cb34fcc4	2026-11-01 00:58:16
+23	96	26271	objective_no_credit	objective total 0 after 30000 ms in place	2	7793cb34fcc4	2026-11-01 00:51:57
+
+# observe logs --log Bots.log --since-boot --grep 'Gerrick.*57761' --match count
+0	Gerrick.*57761
