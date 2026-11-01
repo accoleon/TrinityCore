@@ -5929,6 +5929,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.SceneUses = 0;
     state.SceneUseMs = 0;
     state.SceneWalkStep = UINT32_MAX;
+    state.SceneFocusStep = UINT32_MAX;
     state.SceneSeated = false;
     {
         uint32 const map = StepTargetMap(route, at);
@@ -12632,6 +12633,7 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
         state.SceneUses = 0;
         state.SceneSeated = false;
         state.SceneWalkStep = UINT32_MAX;
+        state.SceneFocusStep = UINT32_MAX;
     }
 
     uint32 const now = getMSTime();
@@ -12676,6 +12678,33 @@ bool BotQuestMgr::UseSceneItem(Player* bot, State& state, BotGuideStep const& st
     return true;
 }
 
+namespace
+{
+    /// Item 794: how far around a scene step's point its item spell's spell-focus object is looked for.
+    constexpr float SCENE_FOCUS_SEARCH_RANGE = 60.0f;
+
+    /// The nearest spawned spell-focus gameobject of one focus type (GameObjectFocusCheck without its
+    /// in-radius test: the bot is walking to it, not yet casting).
+    class NearestSpellFocus
+    {
+    public:
+        NearestSpellFocus(WorldObject const* bot, uint32 focusId, float range) : _bot(bot), _focusId(focusId), _range(range) { }
+
+        bool operator()(GameObject* go)
+        {
+            if (go->GetGOInfo()->GetSpellFocusType() != _focusId || !go->isSpawned() || !_bot->IsWithinDist(go, _range))
+                return false;
+            _range = _bot->GetDistance(go);
+            return true;
+        }
+
+    private:
+        WorldObject const* _bot;
+        uint32 _focusId;
+        float _range;
+    };
+}
+
 int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 guideItemId)
 {
     Item* item = FindUsableQuestItem(bot, guideItemId);
@@ -12691,8 +12720,40 @@ int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep c
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, state.SceneX, state.SceneY, state.SceneZ))
             return -1;
     }
-    float const x = state.SceneX, y = state.SceneY, z = state.SceneZ;
-    if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+    float x = state.SceneX, y = state.SceneY, z = state.SceneZ;
+
+    // A scene spell that needs a spell focus (79262 Summon Lou's House: focus 1672, the Jangolode Mine
+    // Spell Focus at the back of the cave) is cast at that object. The guide point's height is a probe
+    // from wherever the walk started: from the hill above the cave it is the hillside (z 45.5 against the
+    // focus' 38.1 and the bot's 51.5), which the bot never comes within BOT_ARRIVE_RANGE of. Near the
+    // point, the focus object itself is the target, and the use is due once the core's own focus check
+    // (radius and line of sight) would pass.
+    GameObject* focus = nullptr;
+    if (SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE); spellInfo && spellInfo->RequiresSpellFocus
+        && bot->GetExactDist2d(x, y) <= SCENE_FOCUS_SEARCH_RANGE)
+    {
+        NearestSpellFocus check(bot, spellInfo->RequiresSpellFocus, SCENE_FOCUS_SEARCH_RANGE);
+        Trinity::GameObjectLastSearcher<NearestSpellFocus> searcher(bot, focus, check);
+        Cell::VisitGridObjects(bot, searcher, SCENE_FOCUS_SEARCH_RANGE);
+    }
+    if (focus)
+    {
+        x = focus->GetPositionX();
+        y = focus->GetPositionY();
+        z = focus->GetPositionZ();
+        if (state.SceneFocusStep != state.Step)
+        {
+            state.SceneFocusStep = state.Step;
+            TC_LOG_INFO("bots", "Bot '{}' step {} (use): item {} needs spell focus {}: its point is '{}' (entry {}) at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd away (bot z {:.1f}, guide point z {:.1f})",
+                bot->GetName(), state.Step, guideItemId, focus->GetGOInfo()->GetSpellFocusType(), focus->GetName(), focus->GetEntry(),
+                x, y, z, bot->GetDistance(focus), bot->GetPositionZ(), state.SceneZ);
+        }
+    }
+    bool const arrived = focus
+        ? (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE
+            || (focus->IsWithinDist(bot, focus->GetGOInfo()->GetSpellFocusRadius() - BOT_ARRIVE_RANGE) && bot->IsWithinLOSInMap(focus)))
+        : bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE;
+    if (!arrived)
     {
         if (state.SceneWalkStep != state.Step)
         {
@@ -12711,7 +12772,7 @@ int32 BotQuestMgr::WalkAndUseSceneItem(Player* bot, State& state, BotGuideStep c
     SpellCastTargets targets;
     targets.SetUnitTarget(bot);
     bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' step {} (use): used scene item {} (spell {}) for quest {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the step point",
+    TC_LOG_INFO("bots", "Bot '{}' step {} (use): used scene item {} (spell {}) for quest {} at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd from the scene point",
         bot->GetName(), state.Step, guideItemId, spellId, questId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
         bot->GetDistance(x, y, z));
     return 1;
@@ -12845,6 +12906,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
         state.EventSeated = false;
         state.EventWalkLogged = false;
         state.SceneWalkStep = UINT32_MAX;
+        state.SceneFocusStep = UINT32_MAX;
     }
 
     uint32 const now = getMSTime();
