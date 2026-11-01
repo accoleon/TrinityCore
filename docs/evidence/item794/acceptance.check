@@ -1,0 +1,7 @@
+# item 794 acceptance (a), slice-i794, binary 756a6c804a; run: observe slice-i794 check --since-boot <this file> (after console saveall)
+log Bots.log "Bot 'Gerrick' step 38: scripted event use:57761 for quest 26228 started \(hold 65700 ms, smartai, end vehicle_exit\)" >= 1
+log Bots.log "Bot 'Gerrick' step 38: scripted event ended \(vehicle_exit\)" >= 1
+log Bots.log "Gerrick.*scripted event use:57761 for quest 26228: no vehicle_exit" == 0
+log Bots.log "scripted_event_timeout" == 0
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE guid=22 AND quest=26228 AND status=1) + (SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=22 AND quest=26228)" == 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=22 AND quest_id=26228" == 0
