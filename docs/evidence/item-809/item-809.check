@@ -1,0 +1,14 @@
+# Item 809 acceptance (Bots.log since the boot of the branch tip). Steps 3-7 of the brief.
+db "SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_01_01_characters_bot_rotation_rogue_stealth.sql','2026_11_01_02_characters_bot_rotation_rogue_stealth_hold.sql')" == 2
+# step 3 (259): a stealthed Assassination engage (Kaylan) - melee started after Stealth, two pulls
+log Bots.log "Bot 'Kaylan' starts melee on .*\(stealth gone\)" >= 2
+# step 4 (260): Outlaw Ambush landed, two pulls
+log Bots.log "Bot 'Sneakyone' rotation cast verified: spell 8676 landed" >= 2
+log Bots.log "Bot 'Sneakyone' starts melee on .*\(stealth gone\)" >= 2
+# step 5: dismounted out of combat, engage held for Stealth, Stealth landed
+log Bots.log "Bot '[A-Za-z]+' holds the engage on .* for Stealth" >= 2
+log Bots.log "Bot '[A-Za-z]+' dismount: mount aura 130092 removed" >= 2
+# step 6: an NPC interaction (turn-in / vendor) by a rogue
+log Bots.log "Bot '(Lapsey|Sneakyone|Shadowy)' (turned in quest|vendor [0-9]+ .*: repaired)" >= 1
+# step 7: the 2.5 s hold lapse
+log Bots.log "starts melee on .*\(stealth hold lapsed, opener did not fire\)" >= 1

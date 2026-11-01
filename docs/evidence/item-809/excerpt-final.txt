@@ -1,0 +1,53 @@
+# Item 809 - curated lines, slice-809 binary bfe4e071b9 (Bots.log line numbers of slice-809-bots-final-bfe4e071b9.log)
+
+## step 4 (260 Outlaw, Sneakyone): Stealth -> Ambush 8676 landed -> melee, two pulls
+401:INFO Bot 'Sneakyone' looted 'Riverpaw Outrunner' (entry 478)
+402:DEBUGBot 'Sneakyone' rotation cast verified: spell 1784 landed on 'Sneakyone' (hp 1234 -> 1234, aura applied); site BotRotationMgr.cpp:6312; cast at 0.0 yd
+404:INFO Bot 'Sneakyone' attacking 'Riverpaw Outrunner' (entry 478, guid Creature-0-1-0-0-478-000000017D, level 30 (for this bot 12), bot level 12, bot hp 100%)
+405:INFO Bot 'Sneakyone' engages 'Riverpaw Outrunner' (entry 478) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 28.9 yd
+408:INFO Bot 'Sneakyone' starts melee on 'Riverpaw Outrunner' (stealth gone) at 0.5 yd, bot in combat true, victim targets bot false
+409:DEBUGBot 'Sneakyone' rotation cast verified: spell 8676 landed on 'Riverpaw Outrunner' (hp 3485 -> 2949); site BotRotationMgr.cpp:6312; cast at 1.2 yd
+538:INFO Bot 'Sneakyone' attacking 'Riverpaw Outrunner' (entry 478, guid Creature-0-1-0-0-478-000000015C, level 30 (for this bot 12), bot level 12, bot hp 100%)
+539:DEBUGBot 'Sneakyone' dismount: mount aura 130092 removed
+540:INFO Bot 'Sneakyone' holds the engage on 'Riverpaw Outrunner' (entry 478) at 23.7 yd for Stealth (out of combat, stealth cooldown 0 ms, up to 2500 ms)
+541:INFO Bot 'Sneakyone' attacking 'Riverpaw Outrunner' (entry 478, guid Creature-0-1-0-0-478-000000015C, level 30 (for this bot 12), bot level 12, bot hp 100%)
+542:INFO Bot 'Sneakyone' engages 'Riverpaw Outrunner' (entry 478) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 23.6 yd
+543:DEBUGBot 'Sneakyone' rotation cast verified: spell 1784 landed on 'Sneakyone' (hp 1234 -> 1234, aura applied); site BotRotationMgr.cpp:6312; cast at 0.0 yd
+544:INFO Bot 'Sneakyone' starts melee on 'Riverpaw Outrunner' (stealth gone) at 0.5 yd, bot in combat true, victim targets bot false
+545:DEBUGBot 'Sneakyone' rotation cast verified: spell 8676 landed on 'Riverpaw Outrunner' (hp 2576 -> 1396); site BotRotationMgr.cpp:6312; cast at 1.1 yd
+
+## step 5: dismount out of combat -> engage held -> Stealth 1784 landed (second case)
+611:INFO Bot 'Sneakyone' attacking 'Riverpaw Outrunner' (entry 478, guid Creature-0-1-0-0-478-0000000173, level 30 (for this bot 12), bot level 12, bot hp 100%)
+612:DEBUGBot 'Sneakyone' dismount: mount aura 130092 removed
+613:INFO Bot 'Sneakyone' holds the engage on 'Riverpaw Outrunner' (entry 478) at 23.1 yd for Stealth (out of combat, stealth cooldown 0 ms, up to 2500 ms)
+614:INFO Bot 'Sneakyone' attacking 'Riverpaw Outrunner' (entry 478, guid Creature-0-1-0-0-478-0000000173, level 30 (for this bot 12), bot level 12, bot hp 100%)
+615:INFO Bot 'Sneakyone' engages 'Riverpaw Outrunner' (entry 478) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 23.1 yd
+616:DEBUGBot 'Sneakyone' rotation cast verified: spell 1784 landed on 'Sneakyone' (hp 1234 -> 1234, aura applied); site BotRotationMgr.cpp:6312; cast at 0.0 yd
+
+## step 6 (Lapsey): Stealth up -> quest turn-in + vendor sale -> next pull with Stealth still up (no 1784 recast, no hold/decline line, then the stealthed melee-hold line)
+890:DEBUGBot 'Lapsey' rotation cast verified: spell 1784 landed on 'Lapsey' (hp 292 -> 292, aura applied); site BotRotationMgr.cpp:6312; cast at 0.0 yd
+945:INFO Bot 'Lapsey' turned in quest 28764 (quest level 2, bot level 2, 675 xp)
+977:INFO Bot 'Lapsey' detours to vendor 190 'Dermot Johns' (12 yd): repair work false, 1 sellable item(s)
+981:INFO Bot 'Lapsey' vendor 190 'Dermot Johns': repaired 0c, sold 1 item(s) for 2c
+1040:INFO Bot 'Lapsey' attacking 'Blackrock Spy' (entry 49874, guid Creature-0-1-0-0-49874-00000010F5, level 30 (for this bot 1), bot level 2, bot hp 100%)
+1041:INFO Bot 'Lapsey' engages 'Blackrock Spy' (entry 49874) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 21.8 yd
+1065:INFO Bot 'Lapsey' starts melee on 'Blackrock Spy' (stealth hold lapsed, opener did not fire) at 0.5 yd, bot in combat false, victim targets bot false
+
+## step 7 (Lapsey, level 1-2: Stealth known, no opener): lapse lines with container timestamps
+2026-11-01T20:33:38.131811398Z Bot 'Lapsey' engages 'Blackrock Worg' (entry 49871) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 0.0 yd
+2026-11-01T20:33:40.817153941Z Bot 'Lapsey' starts melee on 'Blackrock Worg' (stealth hold lapsed, opener did not fire) at 0.0 yd, bot in combat false, victim targets bot false
+2026-11-01T20:33:49.453075314Z Bot 'Lapsey' engages 'Blackrock Worg' (entry 49871) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 9.2 yd
+2026-11-01T20:33:52.883276979Z Bot 'Lapsey' starts melee on 'Blackrock Worg' (stealth hold lapsed, opener did not fire) at 0.5 yd, bot in combat false, victim targets bot false
+2026-11-01T20:34:17.875346052Z Bot 'Lapsey' engages 'Blackrock Worg' (entry 49871) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 17.8 yd
+2026-11-01T20:34:23.073404337Z Bot 'Lapsey' starts melee on 'Blackrock Worg' (stealth hold lapsed, opener did not fire) at 0.7 yd, bot in combat false, victim targets bot false
+2026-11-01T20:34:53.356803463Z Bot 'Lapsey' engages 'Blackrock Worg' (entry 49871) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 15.1 yd
+2026-11-01T20:34:58.079764111Z Bot 'Lapsey' starts melee on 'Blackrock Worg' (stealth hold lapsed, opener did not fire) at 0.8 yd, bot in combat false, victim targets bot false
+
+## early aggro: engages without the hold (count by bot)
+      7 Kaylan in combat 
+      7 Shadowy in combat 
+     11 Sneakyone in combat 
+
+## Ambush 8676 outcomes (Sneakyone)
+landed: 4  did NOT land: 4
+## lapse lines: 14  holds: 4
