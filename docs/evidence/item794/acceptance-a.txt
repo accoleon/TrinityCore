@@ -31,3 +31,9 @@ PASS  5  log  0 == 0  scripted_event_timeout
 PASS  6  db  1 == 1  SELECT (SELECT COUNT(*) FROM character_queststatus WHERE gui
 PASS  7  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE guid=22 AND quest_id=
 check: 6 passed, 0 failed
+
+# observe slice-i794 wait --log Bots.log --grep "Bot 'Gerrick' turned in quest 26228" --from boot --count 1 --timeout 240
+matched /Bot 'Gerrick' turned in quest 26228/ x1 after 195s (Bots.log)
+INFO Bot 'Gerrick' turned in quest 26228 (quest level 15, bot level 15, 1550 xp)
+
+[exited with code 0]
