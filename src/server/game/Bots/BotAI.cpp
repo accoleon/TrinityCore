@@ -1921,6 +1921,35 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
         bot->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, standOff));
 }
 
+bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
+{
+    static constexpr uint32 SPELL_ROGUE_STEALTH = 1784;
+    static constexpr uint32 HOLD_MS = 1500;
+    static std::mutex lock;
+    static std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> holds;
+    std::lock_guard<std::mutex> guard(lock);
+
+    if (!bot || !target)
+        return false;
+    if (bot->GetClass() != CLASS_ROGUE || bot->IsInCombat() || bot->HasAuraType(SPELL_AURA_MOD_STEALTH)
+        || !bot->HasSpell(SPELL_ROGUE_STEALTH) || bot->GetSpellHistory()->HasCooldown(SPELL_ROGUE_STEALTH))
+    {
+        holds.erase(bot->GetGUID());
+        return false;
+    }
+
+    uint32 const now = getMSTime();
+    auto it = holds.find(bot->GetGUID());
+    if (it == holds.end() || it->second.first != target->GetGUID())
+    {
+        holds[bot->GetGUID()] = { target->GetGUID(), now };
+        TC_LOG_INFO("bots", "Bot '{}' holds the engage on '{}' (entry {}) at {:.1f} yd for Stealth (out of combat, up to {} ms)",
+            bot->GetName(), target->GetName(), target->GetEntry(), bot->GetDistance(target), HOLD_MS);
+        return true;
+    }
+    return getMSTimeDiff(it->second.second, now) < HOLD_MS;
+}
+
 bool BotAI::StealthHoldsMelee(Player* bot, Unit* target)
 {
     static std::mutex lock;
@@ -1949,6 +1978,15 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     // while `IsMounted()`); the client dismounts when the player attacks.
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
+
+    // Item 809: a rogue that rode up to its target is out of combat and unstealthed here; the
+    // `Attack` below puts it in combat and kills the Stealth rung for the whole fight. Walk in
+    // without attacking until the next rotation tick has cast Stealth (bounded, once per target).
+    if (HoldsEngageForStealth(bot, target))
+    {
+        ChaseForEngage(bot, target, 0.0f);
+        return;
+    }
 
     uint32 spellId = 0;
     float spellRange = 0.0f;
