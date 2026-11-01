@@ -335,6 +335,8 @@ private:
         uint32 SceneUses = 0;
         uint32 SceneWalkStep = UINT32_MAX;
         float SceneX = 0.0f, SceneY = 0.0f, SceneZ = 0.0f;
+        // Item 794: the step whose scene point was moved onto the item spell's spell-focus object (logged once).
+        uint32 SceneFocusStep = UINT32_MAX;
         bool SceneSeated = false;
         // Item 799: the scripted event of the current step (DoScriptedEvent): which step/quest it is for,
         // its phase (0 start, 1 hold, 2 done - the step's own action runs), when the trigger went out,
