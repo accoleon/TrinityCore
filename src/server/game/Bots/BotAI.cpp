@@ -16,6 +16,8 @@
  */
 
 #include "BotAI.h"
+#include <mutex>
+#include <unordered_map>
 #include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
 #include "BotDungeonMgr.h"
@@ -1665,7 +1667,7 @@ bool BotAI::AssistEngageTarget(Unit* target, Player* anchor)
                 me->GetName(), target->GetName(), target->GetEntry());
         }
 
-        me->Attack(target, true);
+        me->Attack(target, !StealthHoldsMelee(me, target));
 
         // A player's `Attack` alone does not put it in combat with its victim -
         // only the victim's own retaliation or the first damage does - and the
@@ -1919,6 +1921,28 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
         bot->GetMotionMaster()->MoveChase(target, ChaseRange(0.0f, standOff));
 }
 
+bool BotAI::StealthHoldsMelee(Player* bot, Unit* target)
+{
+    static std::mutex lock;
+    static std::unordered_map<ObjectGuid, uint32> inRangeSince;
+    std::lock_guard<std::mutex> guard(lock);
+
+    if (!bot || bot->GetClass() != CLASS_ROGUE || !bot->HasAuraType(SPELL_AURA_MOD_STEALTH))
+    {
+        if (bot)
+            inRangeSince.erase(bot->GetGUID());
+        return false;
+    }
+    if (!target || !bot->IsWithinMeleeRange(target))
+    {
+        inRangeSince.erase(bot->GetGUID());
+        return true;
+    }
+    uint32 const now = getMSTime();
+    auto it = inRangeSince.emplace(bot->GetGUID(), now).first;
+    return getMSTimeDiff(it->second, now) < 2500;
+}
+
 void BotAI::EngageTarget(Player* bot, Unit* target)
 {
     // A mounted player cannot start an attack at all (`Unit::Attack` returns false
@@ -1935,7 +1959,7 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
             bot->GetName(), target->GetName(), target->GetEntry(), standOff > 0.0f ? "from range" : "melee",
             standOff > 0.0f ? standOff : bot->GetMeleeRange(target), spellId, spellRange, bot->GetDistance(target));
 
-    bot->Attack(target, true);
+    bot->Attack(target, !StealthHoldsMelee(bot, target));
     ChaseForEngage(bot, target, standOff);
 }
 
