@@ -540,6 +540,36 @@ void BotGuideMgr::Load()
     if (routePoints)
         TC_LOG_INFO("bots", "Instance route layer loaded: {} waypoint(s) over {} instance map(s) (bot_instance_route)",
             routePoints, routeMaps);
+
+    // Hunt points of the bound rows (item 796): a plain query like the instance route above - load-time data,
+    // and an older characters DB without the table must not fail the prepared-statement pass.
+    uint32 huntZygor = 0;
+    uint32 huntSpawns = 0;
+    if (QueryResult huntResult = CharacterDatabase.Query(
+        "SELECT step_id, idx, map_id, x, y, z, source FROM bot_guide_step_point ORDER BY step_id, idx"))
+    {
+        do
+        {
+            Field* f = huntResult->Fetch();
+            BotGuideHuntPoint point;
+            point.Idx = f[1].GetUInt8();
+            point.MapId = f[2].GetUInt16();
+            point.X = f[3].GetFloat();
+            point.Y = f[4].GetFloat();
+            point.HasZ = !f[5].IsNull();
+            point.Z = point.HasZ ? f[5].GetFloat() : 0.0f;
+            point.Spawns = f[6].GetString() == "spawns";
+            ++(point.Spawns ? huntSpawns : huntZygor);
+            _huntPoints[f[0].GetUInt32()].push_back(point);
+        } while (huntResult->NextRow());
+    }
+    TC_LOG_INFO("bots", "Loaded {} bot guide hunt points (zygor {}, spawns {})", huntZygor + huntSpawns, huntZygor, huntSpawns);
+}
+
+std::vector<BotGuideHuntPoint> const* BotGuideMgr::GetHuntPoints(uint32 stepId) const
+{
+    auto const itr = _huntPoints.find(stepId);
+    return itr == _huntPoints.end() ? nullptr : &itr->second;
 }
 
 BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)

@@ -6350,6 +6350,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.BoundWrapGroup = UINT32_MAX;
     state.BoundIdleRows = 0;
     state.BoundTalkWaitStep = UINT32_MAX;
+    ClearHuntPoints(state);
     state.AttackTarget.Clear();
     state.HasMoveTarget = false;
     StopCombat(bot, state);
@@ -6435,6 +6436,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         state.StepAttempts = 0;
     }
     ++state.Step;
+    if (state.HuntGroup != UINT32_MAX && (state.Step < state.HuntGroup || state.Step >= state.HuntGroupEnd))
+        ClearHuntPoints(state);     // item 796: the rotation belongs to the bound group it left
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
     RefreshStepBudget(state, getMSTime());
     state.AttackTarget.Clear();
@@ -6608,6 +6611,7 @@ void BotQuestMgr::AdvancePastBoundGroup(Player* bot, State& state)
     state.BoundIdleRows = 0;
     state.BoundIdleSinceMs = 0;
     state.BoundTalkWaitStep = UINT32_MAX;
+    ClearHuntPoints(state);
 }
 
 void BotQuestMgr::NextBoundRow(Player* bot, State& state)
@@ -6702,6 +6706,10 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         }
     }
 
+    // Item 796: the group's other hunt points before the respawn wait.
+    if (RotateHuntPoints(bot, state, step, questId, entry, first, end))
+        return true;
+
     if (walkToPoint)
     {
         float x = 0.0f;
@@ -6725,6 +6733,169 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
             StepInteractionTimeout(bot, step));
     }
     return walkToPoint;
+}
+
+void BotQuestMgr::ClearHuntPoints(State& state)
+{
+    state.HuntRoute = nullptr;
+    state.HuntGroup = UINT32_MAX;
+    state.HuntGroupEnd = UINT32_MAX;
+    state.HuntSpots.clear();
+    state.HuntEmpty.clear();
+    state.HuntCurrent = 0;
+    state.HuntAllEmptyLogged = false;
+}
+
+bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
+    uint32 first, uint32 end)
+{
+    if (sConfigMgr->GetIntDefault("Bot.Quest.HuntPoints", 1) == 0 || !state.Route)
+        return false;
+
+    constexpr float HUNT_POINT_MERGE_YD = 30.0f;    // the compiler's de-duplication distance
+    constexpr float HUNT_POINT_ARRIVE_YD = 10.0f;   // at the point: its search is the bot's
+
+    // The group's points, built once per group: each row's own guide point, then every row's hunt points,
+    // on the bot's map, one per 30 yd.
+    if (state.HuntRoute != state.Route || state.HuntGroup != first || state.HuntGroupEnd != end)
+    {
+        ClearHuntPoints(state);
+        state.HuntRoute = state.Route;
+        state.HuntGroup = first;
+        state.HuntGroupEnd = end;
+        uint32 const mapId = bot->GetMapId();
+        auto add = [&](float x, float y, float z, bool hasZ, char const* source)
+        {
+            for (State::HuntSpot const& spot : state.HuntSpots)
+                if (std::hypot(spot.X - x, spot.Y - y) <= HUNT_POINT_MERGE_YD)
+                    return;
+            State::HuntSpot spot;
+            spot.X = x;
+            spot.Y = y;
+            spot.Z = z;
+            spot.HasZ = hasZ;
+            spot.Source = source;
+            state.HuntSpots.push_back(spot);
+        };
+        for (uint32 row = first; row < end && row < state.Route->Steps.size(); ++row)
+        {
+            BotGuideStep const& rowStep = state.Route->Steps[row];
+            if (rowStep.HasCoordinate() && (!rowStep.HasMapId || rowStep.MapId == mapId))
+                add(rowStep.WorldX, rowStep.WorldY, 0.0f, false, "guide");
+        }
+        for (uint32 row = first; row < end && row < state.Route->Steps.size(); ++row)
+            if (std::vector<BotGuideHuntPoint> const* points = sBotGuideMgr->GetHuntPoints(state.Route->Steps[row].StepId))
+                for (BotGuideHuntPoint const& point : *points)
+                    if (point.MapId == mapId)
+                        add(point.X, point.Y, point.Z, point.HasZ, point.Spawns ? "spawns" : "zygor");
+        state.HuntEmpty.assign(state.HuntSpots.size(), false);
+
+        // The hunt starts at the point nearest the bot (the row's own point when it stands there).
+        float best = 0.0f;
+        for (uint32 i = 0; i < state.HuntSpots.size(); ++i)
+        {
+            float const d = std::hypot(state.HuntSpots[i].X - bot->GetPositionX(), state.HuntSpots[i].Y - bot->GetPositionY());
+            if (i == 0 || d < best)
+            {
+                best = d;
+                state.HuntCurrent = i;
+            }
+        }
+    }
+
+    uint32 const count = uint32(state.HuntSpots.size());
+    if (count <= 1)
+        return false;   // one point: today's single-point hold
+
+    // The group's targets: every row's entries the target layer was told, this row's own, each row's npc.
+    std::vector<uint32> entries;
+    auto addEntry = [&entries](uint32 e) { if (e && std::find(entries.begin(), entries.end(), e) == entries.end()) entries.push_back(e); };
+    for (auto const& [row, rowEntries] : state.LayerHints.RowEntries)
+        if (row >= first && row < end)
+            for (uint32 e : rowEntries)
+                addEntry(e);
+    addEntry(entry);
+    for (uint32 row = first; row < end && row < state.Route->Steps.size(); ++row)
+        addEntry(state.Route->Steps[row].NpcId);
+    if (entries.empty())
+        return false;
+
+    // A living target in reach: the rows act on it; every point may hold targets again.
+    if (FindNearestOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false))
+    {
+        std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
+        state.HuntAllEmptyLogged = false;
+        return false;
+    }
+
+    if (state.HuntAllEmptyLogged)
+        return false;   // every point was found empty: the respawn wait
+
+    auto resolve = [bot](State::HuntSpot const& spot, float& x, float& y, float& z)
+    {
+        x = spot.X;
+        y = spot.Y;
+        z = spot.Z;
+        if (!spot.HasZ)
+        {
+            float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
+            z = (std::isfinite(ground) && ground > -10000.0f) ? ground : bot->GetPositionZ();
+        }
+    };
+    auto walk = [&](uint32 index)
+    {
+        float x, y, z;
+        resolve(state.HuntSpots[index], x, y, z);
+        BotTargetHints& hints = state.LayerHints;
+        hints.HasPoint = true;
+        hints.PointTried = true;
+        hints.X = x;
+        hints.Y = y;
+        hints.Z = z;
+        WalkToTarget(bot, state, x, y, z);
+        return std::make_tuple(x, y, z);
+    };
+
+    // Not at the current point yet: walk on to it (its search is the bot's once there).
+    State::HuntSpot const& current = state.HuntSpots[state.HuntCurrent];
+    if (std::hypot(current.X - bot->GetPositionX(), current.Y - bot->GetPositionY()) > HUNT_POINT_ARRIVE_YD)
+    {
+        DiagStep(bot, state, "bound group: walking to hunt point " + std::to_string(state.HuntCurrent + 1) + "/"
+            + std::to_string(count) + " (" + current.Source + ")");
+        walk(state.HuntCurrent);
+        return true;
+    }
+
+    // At the current point with nothing living in reach: it is empty; the nearest unvisited point is next.
+    state.HuntEmpty[state.HuntCurrent] = true;
+    uint32 next = UINT32_MAX;
+    float best = 0.0f;
+    for (uint32 i = 0; i < count; ++i)
+    {
+        if (state.HuntEmpty[i])
+            continue;
+        float const d = std::hypot(state.HuntSpots[i].X - bot->GetPositionX(), state.HuntSpots[i].Y - bot->GetPositionY());
+        if (next == UINT32_MAX || d < best)
+        {
+            next = i;
+            best = d;
+        }
+    }
+
+    if (next == UINT32_MAX)
+    {
+        state.HuntAllEmptyLogged = true;
+        TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: all {} hunt points empty",
+            bot->GetName(), state.Step, questId, count);
+        return false;
+    }
+
+    state.HuntCurrent = next;
+    auto const [x, y, z] = walk(next);
+    TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: hunt point {}/{} ({}) -> ({:.1f},{:.1f},{:.1f})",
+        bot->GetName(), state.Step, questId, next + 1, count, state.HuntSpots[next].Source, x, y, z);
+    (void)step;
+    return true;
 }
 
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)

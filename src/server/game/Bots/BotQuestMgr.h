@@ -657,6 +657,18 @@ private:
         uint32 BoundTalkWaitStep = UINT32_MAX;  // the talk row whose "not idle" wait was logged
         uint32 BoundTalkStallMs = 0;            // when a bound talk last credited nothing
 
+        // Item 796: the hunt-point rotation of a bound group - the union of its rows' guide points and
+        // `bot_guide_step_point` rows. Keyed by the group (route + first row), so NextBoundRow's row swap keeps it;
+        // leaving the group clears it (ClearHuntPoints).
+        struct HuntSpot { float X = 0.0f, Y = 0.0f, Z = 0.0f; bool HasZ = false; char const* Source = "guide"; };
+        BotGuideRoute const* HuntRoute = nullptr;
+        uint32 HuntGroup = UINT32_MAX;          // the group's first row (UINT32_MAX = none built)
+        uint32 HuntGroupEnd = UINT32_MAX;       // one past its last row
+        std::vector<HuntSpot> HuntSpots;
+        std::vector<bool> HuntEmpty;            // per spot: found with no living target of the group
+        uint32 HuntCurrent = 0;                 // the spot the bot hunts at / walks to
+        bool HuntAllEmptyLogged = false;
+
         // Step diagnostics (patch 0023, Bot.Questing.Debug): the step index and
         // reason last logged, so a step that retries every tick explains itself
         // once instead of flooding; DiagEnteredStep tracks the cursor log.
@@ -823,6 +835,11 @@ private:
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
+    /// Item 796: walk a bound group whose current hunt point is empty to the nearest unvisited one; false
+    /// when the rotation does not apply (off, one point) or every point is empty (the respawn wait follows).
+    bool RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
+        uint32 first, uint32 end);
+    static void ClearHuntPoints(State& state);
     /// A bound row with no living target: try the group's other rows once, then hold at the
     /// row's point (`walkToPoint`; else the caller's own search walk is the hold) and wait for a
     /// respawn, logged once per wait. False only when the caller is to do its own hold walk.
