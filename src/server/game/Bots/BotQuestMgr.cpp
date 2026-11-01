@@ -6453,6 +6453,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.ObjectiveCreditStalled = false;
     state.PaidGossipAttempts = 0;
     state.LastPaidGossipMs = 0;
+    state.StepGossipTotal = -1;
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
     state.DiagStepIndex = UINT32_MAX;
@@ -10373,6 +10374,12 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
 {
     if (!bot || !step.NpcId || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return false;
+    // The cap counts picks that credited nothing: one spar per credit, six credits for six spars.
+    if (int32 const total = GetQuestObjectiveTotal(bot, questId); state.StepGossipTotal >= 0 && total > state.StepGossipTotal)
+    {
+        state.PaidGossipAttempts = 0;
+        state.StepGossipTotal = total;
+    }
     if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
     {
         DiagStep(bot, state, "scripted gossip of npc " + std::to_string(step.NpcId) + " for quest " + std::to_string(questId)
@@ -10391,6 +10398,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     for (Creature* creature : creatures)
     {
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
+            || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
             || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature) || GetSmartGossipSelects(creature).empty())
             continue;
         if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
@@ -10438,6 +10446,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     state.LastPaidGossipMs = now;
     ++state.PaidGossipAttempts;
     int32 const before = GetQuestObjectiveTotal(bot, questId);
+    state.StepGossipTotal = before;
     uint32 const orderIndex = pick->OrderIndex;
     std::string const text = pick->OptionText;
 

@@ -473,6 +473,9 @@ private:
         // priced option credits nothing at all. Cleared by Advance.
         uint32 PaidGossipAttempts = 0;
         uint32 LastPaidGossipMs = 0;
+        // CreditStepQuestSmartGossip: the quest's objective total at its last pick; a pick after the total grew
+        // starts the attempt count over (the cap counts picks that credited nothing). -1 = none yet. Cleared by Advance.
+        int32 StepGossipTotal = -1;
 
         // A step-point gameobject use in flight (roadmap item 506): the objective
         // total before the use (-1 = none), the object's entry and the use time.

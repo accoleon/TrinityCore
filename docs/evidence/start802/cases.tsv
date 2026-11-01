@@ -1,0 +1,4 @@
+# race	class	map	near	radius	within	label
+# The acceptance runs these as `startcheck <slice> --race R --class C --expect-map M --near X,Y --quest Q --within 1500` (Q = 81887 / 81889, staggered 30 s).
+85	1	0	-8200,746	120	1500	earthen-alliance-81887
+84	1	1	1554,-4215	120	1500	earthen-horde-81889
