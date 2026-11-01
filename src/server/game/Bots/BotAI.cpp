@@ -1924,7 +1924,7 @@ void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
 bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
 {
     static constexpr uint32 SPELL_ROGUE_STEALTH = 1784;
-    static constexpr uint32 HOLD_MS = 1500;
+    static constexpr uint32 HOLD_MS = 2500;
     static std::mutex lock;
     static std::unordered_map<ObjectGuid, std::pair<ObjectGuid, uint32>> holds;
     std::lock_guard<std::mutex> guard(lock);
@@ -1942,10 +1942,12 @@ bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
     auto it = holds.find(bot->GetGUID());
     if (it == holds.end() || it->second.first != target->GetGUID())
     {
-        // A fresh hold only while Stealth can be cast. A running one outlasts the cooldown the cast
-        // itself starts: the aura lands a moment after it, and releasing on the cooldown let the
-        // engage swing and break the Stealth that was just cast.
-        if (bot->GetSpellHistory()->HasCooldown(SPELL_ROGUE_STEALTH))
+        // A fresh hold only when Stealth can be cast inside the window: its 2 s cooldown starts when
+        // the aura goes (a mount removes it), so a short mounted hop dismounts with part of it left.
+        // A running hold outlasts the cooldown the cast itself starts: the aura lands a moment after
+        // it, and releasing on the cooldown let the engage swing and break the Stealth just cast.
+        SpellInfo const* stealth = sSpellMgr->GetSpellInfo(SPELL_ROGUE_STEALTH, DIFFICULTY_NONE);
+        if (!stealth || bot->GetSpellHistory()->GetRemainingCooldown(stealth) > Milliseconds(HOLD_MS - 500))
             return false;
         holds[bot->GetGUID()] = { target->GetGUID(), now };
         TC_LOG_INFO("bots", "Bot '{}' holds the engage on '{}' (entry {}) at {:.1f} yd for Stealth (out of combat, up to {} ms)",
