@@ -914,6 +914,28 @@ namespace
         return total;
     }
 
+    /// The progress a no-credit / unreachable detail names: "objective total N" for a quest with
+    /// objectives; for one without any (its credit is its own completion event, e.g. a scene item's
+    /// vehicle script ending in a QUEST_COMPLETE spell) a total is always 0 and says nothing, so the
+    /// detail names that and the quest's status instead.
+    std::string DescribeQuestProgress(Player* bot, uint32 questId)
+    {
+        Quest const* quest = bot && questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (!quest || !quest->GetObjectives().empty())
+            return "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId));
+
+        char const* status = "none";
+        switch (bot->GetQuestStatus(questId))
+        {
+            case QUEST_STATUS_INCOMPLETE: status = "incomplete"; break;
+            case QUEST_STATUS_COMPLETE:   status = "complete"; break;
+            case QUEST_STATUS_FAILED:     status = "failed"; break;
+            case QUEST_STATUS_REWARDED:   status = "rewarded"; break;
+            default: break;
+        }
+        return std::string("quest has no objectives (credit is its completion event), status ") + status;
+    }
+
     // --- Step diagnostics (patch 0023) ------------------------------------
     // A step that cannot proceed is otherwise silent until the watchdog skips
     // it, which says nothing about *why*. Bot.Questing.Debug=1 makes the
@@ -7034,7 +7056,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
         char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
             " after " + std::to_string(timeout) + " ms");
         FailStep(bot, state, step.QuestId, recorded ? recorded : PROBLEM_OBJECTIVE_NO_CREDIT,
-            "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId)) + " after "
+            DescribeQuestProgress(bot, step.QuestId) + " after "
             + std::to_string(timeout) + " ms in place"
             + (state.NoCoordinateStep == state.Step ? " (the step has no usable coordinate: it waited for the credit)" : ""));
         return;
@@ -7044,7 +7066,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     // data/path - `objective_unreachable`, not `objective_no_credit`.
     if (travel && step.QuestId && bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
     {
-        std::string detail = "objective total " + std::to_string(GetQuestObjectiveTotal(bot, step.QuestId))
+        std::string detail = DescribeQuestProgress(bot, step.QuestId)
             + " after " + std::to_string(timeout) + " ms of travel: the bot never came into range of what the step walks to";
         if (step.HasCoordinate())
             detail += "; " + DescribeTravelTarget(bot, step);
@@ -7364,7 +7386,7 @@ char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32
     // deliver (unspawned, nothing credits it - 26674's 315, 26720's 43860, 26777's
     // 43930), that *is* the defect, and the row has to carry it: it is the only row a
     // quest whose item-use step has no target ever produces.
-    std::string detail = "objective total " + std::to_string(GetQuestObjectiveTotal(bot, questId)) + outcome;
+    std::string detail = DescribeQuestProgress(bot, questId) + outcome;
     if (std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId); !undeliverable.empty())
         detail += "; " + undeliverable;
 
