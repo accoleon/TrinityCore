@@ -1364,6 +1364,16 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
+    /// A bound `talk` row naming an NPC that no objective of its incomplete quest names (Zygor `talk Awakened
+    /// Machinist |q 79202/1` + `Select "Let's spar!"`): the credit comes from what the NPC's SmartAI gossip option
+    /// starts (a spar, an event), so open the gossip of the nearest idle, friendly NPC of that entry and pick the
+    /// option its SmartAI acts on, as CreditGossipSelectObjective does for a talk row without an npc id. Repeats
+    /// while the quest stays incomplete, within the BOT_PAID_GOSSIP_* limits. True while it walks or picked.
+    bool CreditStepQuestSmartGossip(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
+    /// An objective step whose Zygor `|complete` is a zone change (`area_zone`, not met yet) with a spellcaster
+    /// gameobject at its point (a portal: `click Portal to Stormwind` + `|complete zone("Stormwind City")`): that
+    /// object, else null. The step is not done until the zone condition holds, and the object is how it is met.
+    GameObject* FindStepZoneExitCaster(Player* bot, BotGuideStep const& step) const;
     /// The quest of the branch the bot took instead of \a quest: a quest with the same NextQuestID whose own
     /// PrevQuestID (not \a blocking, the unmet prerequisite of \a quest) the bot has rewarded, or that the bot
     /// holds or has rewarded. 0 when \a quest is not the other branch of such a split.
