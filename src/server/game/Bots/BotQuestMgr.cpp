@@ -13316,9 +13316,10 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
 
     if (state.EventPhase == 2)
     {
-        // The act phase of an event another player invoked: its script credits its invoker only
-        // (zone_westfall.cpp ThugCredit reads the trigger NPC's own tap list, which stays empty), so
-        // once its actors are back and immune again (the script reset, so it takes a new invoker) and
+        // The act phase of an event another player invoked: its script credits its invoker and every
+        // player on its actors' tap lists or in the invoker's group within range (zone_westfall.cpp
+        // ThugCredit), so this covers only a bot that got no credit (e.g. one out of range). Once its
+        // actors are back and immune again (the script reset, so it takes a new invoker) and
         // this bot is still uncredited and out of the fight, the event is this bot's to start. While
         // they are dead the script has not reset yet (Westfall: 60 s after the 4th death) and a
         // trigger sent then is ignored - the step's own wait for a respawn runs instead.
