@@ -1,0 +1,75 @@
+diff -ru bot_rotations_dsl/native/100004_rogue_baseline.dsl bot_rotations_dsl/native/100004_rogue_baseline.dsl
+--- bot_rotations_dsl/native/100004_rogue_baseline.dsl	2026-11-01 12:23:58.636355992 -0800
++++ bot_rotations_dsl/native/100004_rogue_baseline.dsl	2026-11-01 12:24:07.913336840 -0800
+@@ -8,6 +8,8 @@
+ # `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+ 
+ include _shared/recovery.dsl
++# Item 809: Stealth whenever on foot and out of combat (below the recovery rungs, so those win).
++when not in_combat and not movement_is_mounted and knows(1784) and ready(1784) and not has_aura(1784) -> cast 1784 self
+ 
+ # step 0: 1766 Kick
+ when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim
+@@ -15,6 +17,9 @@
+ when knows(185311) and self_level >= 8 and ready(185311) and in_combat and self_hp_pct <= 50 -> cast 185311 self
+ # step 2: 8676 Ambush - only from Stealth, the opener
+ when knows(8676) and self_level >= 7 and ready(8676) and victim and has_aura(1784) -> cast 8676 victim
++# Item 809: while stealthed on a victim nothing but the opener above fires - a ranged or other attack
++# (Pistol Shot, Shuriken Toss, Poisoned Knife) would break Stealth first; the engage's 2.5 s swing hold ends it.
++when victim and has_aura(1784) -> noop
+ # step 3: 315496 Slice and Dice - a finisher: spend 3+ combo points on it while the target is worth it
+ when knows(315496) and self_level >= 9 and ready(315496) and victim and in_combat and not own_aura_up(315496) and power(4) >= 3 and (victim_hp * 100) / victim_max_hp >= 40 -> cast 315496
+ # step 4: 196819 Eviscerate - at full combo points, or 2+ when the target is nearly dead
+diff -ru bot_rotations_dsl/native/259_assassination.dsl bot_rotations_dsl/native/259_assassination.dsl
+--- bot_rotations_dsl/native/259_assassination.dsl	2026-11-01 12:23:58.636231056 -0800
++++ bot_rotations_dsl/native/259_assassination.dsl	2026-11-01 12:24:07.913199280 -0800
+@@ -8,6 +8,14 @@
+ # `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+ 
+ include _shared/recovery.dsl
++# Item 809: Stealth whenever on foot and out of combat (below the recovery rungs, so those win).
++when not in_combat and not movement_is_mounted and knows(1784) and ready(1784) and not has_aura(1784) -> cast 1784 self
++# Item 809 stealth opener: Garrote, else Ambush - before any white swing (the engage holds the swing while stealthed).
++when knows(703) and ready(703) and victim and has_aura(1784) -> cast 703 victim
++when knows(8676) and ready(8676) and victim and has_aura(1784) -> cast 8676 victim
++# Item 809: while stealthed on a victim nothing but the opener above fires - a ranged or other attack
++# (Pistol Shot, Shuriken Toss, Poisoned Knife) would break Stealth first; the engage's 2.5 s swing hold ends it.
++when victim and has_aura(1784) -> noop
+ 
+ # step 0: 1766 Kick
+ when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim
+diff -ru bot_rotations_dsl/native/260_outlaw.dsl bot_rotations_dsl/native/260_outlaw.dsl
+--- bot_rotations_dsl/native/260_outlaw.dsl	2026-11-01 12:23:58.636240013 -0800
++++ bot_rotations_dsl/native/260_outlaw.dsl	2026-11-01 12:24:07.913223616 -0800
+@@ -8,6 +8,13 @@
+ # `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+ 
+ include _shared/recovery.dsl
++# Item 809: Stealth whenever on foot and out of combat (below the recovery rungs, so those win).
++when not in_combat and not movement_is_mounted and knows(1784) and ready(1784) and not has_aura(1784) -> cast 1784 self
++# Item 809 stealth opener: Ambush - before any white swing.
++when knows(8676) and ready(8676) and victim and has_aura(1784) -> cast 8676 victim
++# Item 809: while stealthed on a victim nothing but the opener above fires - a ranged or other attack
++# (Pistol Shot, Shuriken Toss, Poisoned Knife) would break Stealth first; the engage's 2.5 s swing hold ends it.
++when victim and has_aura(1784) -> noop
+ 
+ # step 0: 1766 Kick
+ when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim
+diff -ru bot_rotations_dsl/native/261_subtlety.dsl bot_rotations_dsl/native/261_subtlety.dsl
+--- bot_rotations_dsl/native/261_subtlety.dsl	2026-11-01 12:23:58.636253077 -0800
++++ bot_rotations_dsl/native/261_subtlety.dsl	2026-11-01 12:24:07.913238805 -0800
+@@ -8,6 +8,14 @@
+ # `tools/rotation-dsl/compile_dsl.py` to regenerate the SQL rows.
+ 
+ include _shared/recovery.dsl
++# Item 809: Stealth whenever on foot and out of combat (below the recovery rungs, so those win).
++when not in_combat and not movement_is_mounted and knows(1784) and ready(1784) and not has_aura(1784) -> cast 1784 self
++# Item 809 stealth opener: Shadowstrike, else Ambush - before any white swing.
++when knows(185438) and ready(185438) and victim and has_aura(1784) -> cast 185438 victim
++when knows(8676) and ready(8676) and victim and has_aura(1784) -> cast 8676 victim
++# Item 809: while stealthed on a victim nothing but the opener above fires - a ranged or other attack
++# (Pistol Shot, Shuriken Toss, Poisoned Knife) would break Stealth first; the engage's 2.5 s swing hold ends it.
++when victim and has_aura(1784) -> noop
+ 
+ # step 0: 1766 Kick
+ when knows(1766) and self_level >= 6 and ready(1766) and victim and in_combat and interruptible_caster -> cast 1766 victim

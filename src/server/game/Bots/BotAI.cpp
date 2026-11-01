@@ -1932,7 +1932,7 @@ bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
     if (!bot || !target)
         return false;
     if (bot->GetClass() != CLASS_ROGUE || bot->IsInCombat() || bot->HasAuraType(SPELL_AURA_MOD_STEALTH)
-        || !bot->HasSpell(SPELL_ROGUE_STEALTH) || bot->GetSpellHistory()->HasCooldown(SPELL_ROGUE_STEALTH))
+        || !bot->HasSpell(SPELL_ROGUE_STEALTH))
     {
         holds.erase(bot->GetGUID());
         return false;
@@ -1942,6 +1942,11 @@ bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
     auto it = holds.find(bot->GetGUID());
     if (it == holds.end() || it->second.first != target->GetGUID())
     {
+        // A fresh hold only while Stealth can be cast. A running one outlasts the cooldown the cast
+        // itself starts: the aura lands a moment after it, and releasing on the cooldown let the
+        // engage swing and break the Stealth that was just cast.
+        if (bot->GetSpellHistory()->HasCooldown(SPELL_ROGUE_STEALTH))
+            return false;
         holds[bot->GetGUID()] = { target->GetGUID(), now };
         TC_LOG_INFO("bots", "Bot '{}' holds the engage on '{}' (entry {}) at {:.1f} yd for Stealth (out of combat, up to {} ms)",
             bot->GetName(), target->GetName(), target->GetEntry(), bot->GetDistance(target), HOLD_MS);
