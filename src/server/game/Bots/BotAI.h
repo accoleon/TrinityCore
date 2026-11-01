@@ -104,9 +104,10 @@ public:
     /// \a target) for no more than 2.5 s - a failed opener must not leave the bot without melee.
     static bool StealthHoldsMelee(Player* bot, Unit* target);
 
-    /// Item 809: true while a rogue out of combat, unstealthed, with Stealth known and off cooldown
-    /// holds its engage on \a target (no `Attack`, which would put it in combat) so the rotation's
-    /// Stealth rung fires first - the case of a rogue that rode up mounted. At most 1.5 s per target.
+    /// Item 809: true while a rogue out of combat, unstealthed, with Stealth known and castable within
+    /// the window holds its engage on \a target (no `Attack`, which would put it in combat) so the
+    /// rotation's Stealth rung fires first - the case of a rogue that rode up mounted. At most 2.5 s
+    /// per target.
     static bool HoldsEngageForStealth(Player* bot, Unit* target);
 
     /// The posture's chase alone (no `Attack`): what the quest controller's
