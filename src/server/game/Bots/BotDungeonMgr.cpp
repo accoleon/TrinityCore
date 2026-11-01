@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotAI.h"
 #include "BotSteer.h"
 #include "BotCombatMetrics.h"
 #include "AbstractFollower.h"
@@ -4178,7 +4179,7 @@ void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
 
     if (bot->GetVictim() != target)
     {
-        if (!bot->Attack(target, true))
+        if (!bot->Attack(target, !BotAI::StealthHoldsMelee(bot, target)))
             return;
 
         // As in the assist: `Attack` alone does not put the attacker *in combat*

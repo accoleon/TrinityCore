@@ -98,6 +98,12 @@ public:
     /// `engages` line when the victim changes.
     static void EngageTarget(Player* bot, Unit* target);
 
+    /// Item 809: a stealthed rogue sets its victim without starting the melee swing, so the first
+    /// white hit cannot break Stealth before the opener rung (Ambush, Garrote, Shadowstrike) fires.
+    /// True while the hold applies: rogue, MOD_STEALTH aura up, and (once inside melee range of
+    /// \a target) for no more than 2.5 s - a failed opener must not leave the bot without melee.
+    static bool StealthHoldsMelee(Player* bot, Unit* target);
+
     /// The posture's chase alone (no `Attack`): what the quest controller's
     /// per-tick re-issue uses. \a standOff is `ResolveEngageStandOff`'s answer.
     static void ChaseForEngage(Player* bot, Unit* target, float standOff);

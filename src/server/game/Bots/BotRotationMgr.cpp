@@ -6503,6 +6503,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         victim = nullptr;
     }
 
+    // Item 809: a stealthed rogue engaged with the swing held (BotAI::EngageTarget) starts it once
+    // Stealth is gone (the opener landed) or the hold lapsed (the opener could not fire).
+    if (victim && bot->GetClass() == CLASS_ROGUE && !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
+        && !BotAI::StealthHoldsMelee(bot, victim))
+        bot->Attack(victim, true);
+
     // Item 810: a questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
     // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
     if (inCombat && !victim && !sBotQuestMgr->TargetLayerOwns(bot))
