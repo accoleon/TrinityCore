@@ -5528,9 +5528,12 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         // quest only finishes after a later step turns it into the objective item.
         case BotGuideAction::Collect:
             return finished || (IsCollectSourceItemStep(step) && bot->HasItemCount(step.ItemId, 1, true));
+        // An objective step whose `|complete` is a zone change made through a portal at its point is done
+        // once the bot is in that zone, not when its quest is complete (FindStepZoneExitCaster).
+        case BotGuideAction::Objective:
+            return finished && !FindStepZoneExitCaster(bot, step);
         case BotGuideAction::Kill:
         case BotGuideAction::Mob:
-        case BotGuideAction::Objective:
         case BotGuideAction::Complete:
         case BotGuideAction::Use:
         case BotGuideAction::Click:
@@ -6788,6 +6791,10 @@ void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& ste
                 return;
             }
         }
+
+        // No objective names the NPC: its SmartAI gossip option starts what credits the quest (a spar).
+        if (!needsInteraction && questId && CreditStepQuestSmartGossip(bot, state, step, questId))
+            return;
     }
     else if (questId)
     {
@@ -10345,6 +10352,127 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     return true;
 }
 
+bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    if (!bot || !step.NpcId || !questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    if (state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+    {
+        DiagStep(bot, state, "scripted gossip of npc " + std::to_string(step.NpcId) + " for quest " + std::to_string(questId)
+            + " given up (" + std::to_string(state.PaidGossipAttempts) + " attempt(s))");
+        return false;
+    }
+
+    CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(step.NpcId);
+    if (!tmpl || tmpl->AIName != "SmartAI")
+        return false;
+
+    // The nearest idle one: alive, friendly, out of combat and not resetting (one that just sparred is evading home).
+    std::list<Creature*> creatures;
+    bot->GetCreatureListWithEntryInGrid(creatures, step.NpcId, BOT_NPC_SEARCH_RANGE);
+    Creature* npc = nullptr;
+    for (Creature* creature : creatures)
+    {
+        if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
+            || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature) || GetSmartGossipSelects(creature).empty())
+            continue;
+        if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
+            npc = creature;
+    }
+    if (!npc)
+        return false;
+
+    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") to pick its scripted gossip for quest " + std::to_string(questId));
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+
+    WorldPackets::NPC::Hello hello((WorldPacket(CMSG_TALK_TO_GOSSIP)));
+    hello.Unit = npc->GetGUID();
+    bot->GetSession()->HandleGossipHelloOpcode(hello);
+
+    uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
+    std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
+    GossipMenuItem const* pick = nullptr;
+    for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
+    {
+        for (auto const& [sender, action] : selects)
+            if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
+                pick = &item;
+        if (pick)
+            break;
+    }
+    if (!pick)
+    {
+        bot->PlayerTalkClass->SendCloseGossip();
+        state.ObjectiveCreditStalled = true;
+        DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
+            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId));
+        return false;
+    }
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+    int32 const before = GetQuestObjectiveTotal(bot, questId);
+    uint32 const orderIndex = pick->OrderIndex;
+    std::string const text = pick->OptionText;
+
+    WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+    select.GossipUnit = npc->GetGUID();
+    select.GossipOptionID = pick->GossipOptionID;
+    select.GossipID = int32(menuId);
+    bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+
+    state.LastInteractNpcId = npc->GetEntry();
+    TC_LOG_INFO("bots", "Bot '{}' bound step {} (talk) picked gossip menu {} option {} ('{}') of '{}' (entry {}) for quest {} "
+        "(no objective names the npc; objective total {} -> {}, attempt {}/{})",
+        bot->GetName(), state.Step, menuId, orderIndex, text, npc->GetName(), npc->GetEntry(), questId,
+        before, GetQuestObjectiveTotal(bot, questId), state.PaidGossipAttempts, BOT_PAID_GOSSIP_MAX_ATTEMPTS);
+    return true;    // what the option starts (a fight) credits later; the talk row repeats while the quest is incomplete
+}
+
+GameObject* BotQuestMgr::FindStepZoneExitCaster(Player* bot, BotGuideStep const& step) const
+{
+    if (!bot || !step.HasComplete || !step.HasCoordinate() || (step.HasMapId && step.MapId != bot->GetMapId()))
+        return nullptr;
+
+    bool zoneComplete = false;
+    for (BotGuideStepCondition const& c : step.Conditions)
+        if (c.StepRole == BotGuideStepCondition::Role::Complete)
+        {
+            if (c.KindId != BotGuideCondKind::AreaZone)
+                return nullptr;
+            zoneComplete = true;
+        }
+    if (!zoneComplete || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Complete, false, false, nullptr, nullptr))
+        return nullptr;
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+        return nullptr;
+
+    constexpr float ZONE_EXIT_CASTER_RANGE = 15.0f;
+    std::list<GameObject*> objects;
+    bot->GetGameObjectListWithOptionsInGrid(objects, BOT_GAMEOBJECT_SEARCH_RANGE, FindGameObjectOptions());
+    GameObject* best = nullptr;
+    for (GameObject* go : objects)
+    {
+        if (go->GetGoType() != GAMEOBJECT_TYPE_SPELLCASTER || !go->isSpawned() || !bot->InSamePhase(go)
+            || !go->GetGOInfo()->spellCaster.spell || go->GetExactDist2d(x, y) > ZONE_EXIT_CASTER_RANGE)
+            continue;
+        if (!best || go->GetExactDist2d(x, y) < best->GetExactDist2d(x, y))
+            best = go;
+    }
+    return best;
+}
+
 bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance)
 {
     if (!bot || !step.NpcId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
@@ -10928,6 +11056,23 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         }
     }
 
+    if (candidates.empty() && step.Bound && questId)
+    {
+        // A bound kill row whose credit no spawned creature's death gives (79202's 'Earthen in Combat', credited by a
+        // sparring NPC at low health): its group's other rows start the fight (a gossip option), and the target layer
+        // fights whatever then attacks the bot. The row holds instead of stopping the bot, as a row with no living
+        // target does.
+        uint32 first = 0, end = 0;
+        BoundGroupRange(state, state.Step, first, end);
+        if (end - first > 1)
+        {
+            DiagStep(bot, state, "bound kill row: no spawned creature's death credits quest " + std::to_string(questId)
+                + "; the group's other rows and the target layer act");
+            HoldBoundRow(bot, state, step, questId, 0, /*walkToPoint*/ true);
+            return;
+        }
+    }
+
     if (candidates.empty())
     {
         // No explicit creature id and nothing in the quest's objectives the world can
@@ -11241,6 +11386,38 @@ bool BotQuestMgr::QuestHasActionableStep(State const& state, uint32 questId) con
 
 void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
 {
+    // A zone change through the spellcaster object at the step point (a portal): use it the way a client's click
+    // does (GameObject::Use casts its spell on the user); the step ends when the zone condition holds.
+    if (step.Action == BotGuideAction::Objective)
+    {
+        if (GameObject* caster = FindStepZoneExitCaster(bot, step))
+        {
+            if (step.QuestId)
+                state.CurrentQuest = step.QuestId;
+            if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING))
+                return;
+            if (!caster->IsWithinDistInMap(bot))
+            {
+                DiagStep(bot, state, "walking to spellcaster '" + caster->GetName() + "' (entry "
+                    + std::to_string(caster->GetEntry()) + ") for the step's zone change",
+                    std::to_string(uint32(bot->GetDistance(caster))) + " yd away");
+                WalkToTarget(bot, state, caster->GetPositionX(), caster->GetPositionY(), caster->GetPositionZ());
+                return;
+            }
+            uint32 const now = getMSTime();
+            if (state.LastPaidGossipMs && getMSTimeDiff(state.LastPaidGossipMs, now) < 5000)
+                return;     // the last use's cast/teleport is still under way
+            state.LastPaidGossipMs = now;
+            if (bot->isMoving())
+                bot->StopMoving();
+            TC_LOG_INFO("bots", "Bot '{}' step {} (objective) used spellcaster '{}' (entry {}, spell {}) for the step's zone change (quest {})",
+                bot->GetName(), state.Step, caster->GetName(), caster->GetEntry(), caster->GetGOInfo()->spellCaster.spell, step.QuestId);
+            caster->Use(bot);
+            BotReportGameObjectUse(bot, caster);
+            return;
+        }
+    }
+
     if (step.QuestId)
     {
         state.CurrentQuest = step.QuestId;
