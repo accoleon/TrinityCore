@@ -4575,6 +4575,23 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
+    // A step on another map whose Zygor `|only if` excludes this bot (the other faction's capital leg after a
+    // faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
+    if (!state.RouteTravelActive && !bot->IsBeingTeleported())
+    {
+        for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
+        {
+            BotGuideStep const& step = state.Route->Steps[state.Step];
+            uint32 const stepMap = StepTargetMap(state.Route, state.Step);
+            if (stepMap == BotGuideRoute::MAP_UNKNOWN || stepMap == bot->GetMapId() || !step.HasOnly
+                || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
+                break;
+            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) on map {} does not apply to this bot (cond only=false); skipped without travelling there",
+                bot->GetName(), state.Step, ActionName(step.Action), stepMap);
+            Advance(bot, state);
+        }
+    }
+
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
         && stepMap != bot->GetMapId() && !bot->IsBeingTeleported())
