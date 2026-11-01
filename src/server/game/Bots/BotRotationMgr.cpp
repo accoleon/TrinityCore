@@ -6507,7 +6507,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Stealth is gone (the opener landed) or the hold lapsed (the opener could not fire).
     if (victim && bot->GetClass() == CLASS_ROGUE && !bot->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
         && !BotAI::StealthHoldsMelee(bot, victim))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' starts melee on '{}' ({}) at {:.1f} yd, bot in combat {}, victim targets bot {}", bot->GetName(), victim->GetName(),
+            bot->HasAuraType(SPELL_AURA_MOD_STEALTH) ? "stealth hold lapsed, opener did not fire" : "stealth gone",
+            bot->GetDistance(victim), bot->IsInCombat(), victim->GetVictim() == bot);
         bot->Attack(victim, true);
+    }
 
     // Item 810: a questing bot's victim is the target layer's (`BotTargetMgr`) - it answers the
     // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
