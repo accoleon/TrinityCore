@@ -18,6 +18,7 @@
 #include "CombatAI.h"
 #include "Containers.h"
 #include "CreatureAIImpl.h"
+#include "Group.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
@@ -872,13 +873,28 @@ struct npc_westfall_lous_parting_thoughts_trigger : public ScriptedAI
                     if (invoker)
                     {
                         invoker->CastSpell(invoker, Spells::HoboInformation, TriggerCastFlags(TRIGGERED_FULL_MASK));
-                        for (ObjectGuid tapperGUID : me->GetTapList())
+
+                        // HoboInformation credits its caster only: credit every other player who fought
+                        // the Thugs (their tap lists; the corpses stay 60 s) or is in the invoker's group.
+                        GuidUnorderedSet creditGUIDs;
+                        for (ObjectGuid const& thugGUID : _summonGUIDs)
+                            if (Creature* thug = ObjectAccessor::GetCreature(*me, thugGUID))
+                                for (ObjectGuid const& tapperGUID : thug->GetTapList())
+                                    creditGUIDs.insert(tapperGUID);
+
+                        if (Group* group = invoker->GetGroup())
+                            for (GroupReference const& itr : group->GetMembers())
+                                creditGUIDs.insert(itr.GetSource()->GetGUID());
+
+                        creditGUIDs.erase(invoker->GetGUID());
+
+                        for (ObjectGuid const& creditGUID : creditGUIDs)
                         {
-                            Player* tapper = ObjectAccessor::GetPlayer(*me, tapperGUID);
-                            if (!tapper || tapper->GetQuestStatus(Quests::LousPartingThoughts) != QUEST_STATUS_INCOMPLETE || tapper->GetDistance(me) > 75.f)
+                            Player* player = ObjectAccessor::GetPlayer(*me, creditGUID);
+                            if (!player || player->GetQuestStatus(Quests::LousPartingThoughts) != QUEST_STATUS_INCOMPLETE || player->GetDistance(me) > 75.f)
                                 continue;
 
-                            tapper->CastSpell(tapper, Spells::HoboInformation, false);
+                            player->CastSpell(player, Spells::HoboInformation, TriggerCastFlags(TRIGGERED_FULL_MASK));
                         }
                     }
                     _events.ScheduleEvent(Events::LousPartingThoughts::ThugShoot1, 1s + 500ms);
