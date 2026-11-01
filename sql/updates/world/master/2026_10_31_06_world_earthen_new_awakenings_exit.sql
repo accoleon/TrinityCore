@@ -13,6 +13,9 @@ DELETE FROM `creature` WHERE `guid` = 99275074;
 -- Templates used by no other spawn or script.
 UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (227273, 221898, 221890);
 UPDATE `creature_template` SET `faction` = 14 WHERE `entry` = 221917;   -- Phalanx of Authorization: the 79203 kill target
+-- The fighting NPCs scale to the player as the quests do (ContentTuning 863, the chain's: min level 10, scaling);
+-- without it they spawn at the expansion's top level.
+UPDATE `creature_template_difficulty` SET `ContentTuningID` = 863 WHERE `Entry` IN (227273, 221917) AND `DifficultyID` = 0;
 
 DELETE FROM `creature` WHERE `guid` BETWEEN 99275090 AND 99275105;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `unit_flags`, `unit_flags2`, `unit_flags3`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
