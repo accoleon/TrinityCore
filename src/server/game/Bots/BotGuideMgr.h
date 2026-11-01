@@ -276,6 +276,19 @@ struct BotInstanceRoutePoint
     std::string Source;          // compiled | boss | entrance
 };
 
+/// One row of `characters.bot_guide_step_point`: another place a bound row's targets stand
+/// (the compiler's Zygor "find more around" points, else its spawn-cluster centroids).
+struct BotGuideHuntPoint
+{
+    uint32 Idx = 0;              // order within the step's points
+    uint32 MapId = 0;
+    float X = 0.0f;
+    float Y = 0.0f;
+    float Z = 0.0f;
+    bool HasZ = false;           // false: the ground height at (X, Y), taken at use time
+    bool Spawns = false;         // source 'spawns' (else 'zygor')
+};
+
 /// A route selected from `characters.bot_guide_map` plus the steps of the
 /// referenced `bot_guide_step` guide.
 struct BotGuideRoute
@@ -600,6 +613,9 @@ public:
     /// no rows. The pointer is stable for the manager's lifetime.
     std::vector<BotInstanceRoutePoint> const* GetInstanceRoute(uint32 instanceMap) const;
 
+    /// The hunt points of the step with this `bot_guide_step.id`, ordered by idx; nullptr when it has none.
+    std::vector<BotGuideHuntPoint> const* GetHuntPoints(uint32 stepId) const;
+
     bool IsLoaded() const { return _loaded; }
     /// The loaded step with this `bot_guide_step.id`; when no loaded route has it, the route is
     /// loaded for the bot's faction first (the `.bots guide cond` GM command, item 508).
@@ -730,6 +746,8 @@ private:
     /// absent here has none and the runtime falls back to the map-wide nearest
     /// live spawn anchor.
     std::map<uint32, std::vector<BotInstanceRoutePoint>> _instanceRoutes;
+    /// bot_guide_step.id -> its hunt points (`bot_guide_step_point`), loaded once by `Load`.
+    std::unordered_map<uint32, std::vector<BotGuideHuntPoint>> _huntPoints;
     /// quest id -> starter creature entry (reverse of creature_queststarter).
     std::map<uint32, uint32> _questStarters;
     /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).
