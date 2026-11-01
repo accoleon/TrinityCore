@@ -5033,7 +5033,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     state.BoundGuard = step.Bound;
 
     // Item 799: a scripted-event step is started and held by its executor; the switch below is its act phase.
-    if (step.QuestId != 26228 && step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
+    if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
         return;
 
     switch (step.Action)
@@ -12337,7 +12337,7 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
 
     // Item 799: a row carrying a scripted event is the executor's (DoScriptedEvent); UseSceneItem stays for
     // the rows of an older import without the event columns.
-    if (questId && questId != 26228 && guideItemId && !step.HasScriptedEvent() && UseSceneItem(bot, state, step, questId, guideItemId))
+    if (questId && guideItemId && !step.HasScriptedEvent() && UseSceneItem(bot, state, step, questId, guideItemId))
         return;
 
     // The step cannot be executed. Only the *item* being absent is this bucket's defect:
