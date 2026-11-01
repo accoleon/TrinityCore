@@ -1,0 +1,21 @@
+INFO Bot 'Shadowy' attacking 'Blackrock Spy' (entry 49874, guid Creature-0-1-0-0-49874-0000001091, level 30 (for this bot 9), bot level 10, bot hp 100%)
+DEBUGBot 'Shadowy' dismount: mount aura 130092 removed
+INFO Bot 'Shadowy' engages 'Blackrock Spy' (entry 49874) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 12.0 yd
+INFO Bot 'Shadowy' [native] rotation spell 196819 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotatio
+INFO Bot 'Shadowy' [native] rotation spell 196819 REFUSED by the core: SPELL_FAILED_NO_POWER (108) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site BotRotatio
+INFO Bot 'Shadowy' rotation cast verification FAILED: spell 196819 did NOT land on 'Blackrock Spy' - the core applied nothing measurable (no health change and no aura) (hp 528 -> 528, no aura); site B
+INFO Bot 'Shadowy' looted 'Blackrock Spy' (entry 49874)
+DEBUGBot 'Shadowy' rotation cast verified: spell 1784 landed on 'Shadowy' (hp 1005 -> 1005, aura applied); site BotRotationMgr.cpp:6312; cast at 0.0 yd
+INFO Bot 'Shadowy' attacking 'Blackrock Spy' (entry 49874, guid Creature-0-1-0-0-49874-0000001093, level 30 (for this bot 9), bot level 10, bot hp 96%)
+INFO Bot 'Shadowy' engages 'Blackrock Spy' (entry 49874) melee stand-off 5.0 yd (spell 0 max 0.0 yd) at 9.8 yd
+DEBUGShadowy cast 8676 -> 185438
+DEBUGShadowy cast 8676 -> 185438
+DEBUGShadowy cast 8676 -> 185438
+INFO Bot 'Shadowy' rest ended: 5281 ms, health 91% -> 96% (line 95%), recuperate no, end health reached the line, exit -, aura end none, rest id 2/1, opened by -, mana 100% -> 100%, held for health, c
+DEBUGShadowy cast 8676 -> 185438
+DEBUGShadowy cast 8676 -> 185438
+DEBUGShadowy cast 8676 -> 185438
+INFO Bot 'Shadowy' starts melee on 'Blackrock Spy' (stealth gone) at 0.5 yd, bot in combat true, victim targets bot false
+DEBUGBot 'Shadowy' rotation cast verified: spell 185438 landed on 'Blackrock Spy' (hp 2096 -> 1515); site BotRotationMgr.cpp:6312; cast at 1.3 yd
+INFO Bot 'Shadowy' looted 'Blackrock Spy' (entry 49874)
+INFO Bot 'Shadowy' attacking 'Blackrock Spy' (entry 49874, guid Creature-0-1-0-0-49874-00000010A2, level 30 (for this bot 9), bot level 10, bot hp 94%)
