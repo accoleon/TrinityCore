@@ -1,0 +1,5 @@
+db "SELECT COUNT(*) FROM bot_guide_step_point WHERE source='zygor'" == 625
+db "SELECT COUNT(*) FROM bot_guide_step_point WHERE source='spawns'" == 15778
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_01_01_characters_bot_guide_step_point.sql'" == 1
+log Bots.log "Loaded 16403 bot guide hunt points \(zygor 625, spawns 15778\)" >= 1
+log DBErrors.log "bot_guide_step_point" == 0

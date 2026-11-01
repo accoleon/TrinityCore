@@ -6706,9 +6706,24 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
         }
     }
 
-    // Item 796: the group's other hunt points before the respawn wait.
-    if (RotateHuntPoints(bot, state, step, questId, entry, first, end))
-        return true;
+    // Item 796: the group's other hunt points before the respawn wait. A target of another row in reach is
+    // that row's to act on: the cursor moves to it instead of logging a wait for this row's entry.
+    switch (RotateHuntPoints(bot, state, step, questId, entry, first, end))
+    {
+        case HuntRotation::Walking:
+            return true;
+        case HuntRotation::TargetInReach:
+            if (size > 1)
+            {
+                uint32 const before = state.Step;
+                NextBoundRow(bot, state);
+                if (state.Step != before)
+                    return true;
+            }
+            break;
+        default:
+            break;
+    }
 
     if (walkToPoint)
     {
@@ -6746,11 +6761,11 @@ void BotQuestMgr::ClearHuntPoints(State& state)
     state.HuntAllEmptyLogged = false;
 }
 
-bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
-    uint32 first, uint32 end)
+BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId,
+    uint32 entry, uint32 first, uint32 end)
 {
     if (sConfigMgr->GetIntDefault("Bot.Quest.HuntPoints", 1) == 0 || !state.Route)
-        return false;
+        return HuntRotation::Off;
 
     constexpr float HUNT_POINT_MERGE_YD = 30.0f;    // the compiler's de-duplication distance
     constexpr float HUNT_POINT_ARRIVE_YD = 10.0f;   // at the point: its search is the bot's
@@ -6805,7 +6820,7 @@ bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const
 
     uint32 const count = uint32(state.HuntSpots.size());
     if (count <= 1)
-        return false;   // one point: today's single-point hold
+        return HuntRotation::Off;   // one point: today's single-point hold
 
     // The group's targets: every row's entries the target layer was told, this row's own, each row's npc.
     std::vector<uint32> entries;
@@ -6818,18 +6833,18 @@ bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const
     for (uint32 row = first; row < end && row < state.Route->Steps.size(); ++row)
         addEntry(state.Route->Steps[row].NpcId);
     if (entries.empty())
-        return false;
+        return HuntRotation::Off;
 
     // A living target in reach: the rows act on it; every point may hold targets again.
     if (FindNearestOfEntries(bot, entries, BOT_CREATURE_SEARCH_RANGE, /*attackableOnly*/ false))
     {
         std::fill(state.HuntEmpty.begin(), state.HuntEmpty.end(), false);
         state.HuntAllEmptyLogged = false;
-        return false;
+        return HuntRotation::TargetInReach;
     }
 
     if (state.HuntAllEmptyLogged)
-        return false;   // every point was found empty: the respawn wait
+        return HuntRotation::AllEmpty;   // every point was found empty: the respawn wait
 
     auto resolve = [bot](State::HuntSpot const& spot, float& x, float& y, float& z)
     {
@@ -6863,7 +6878,7 @@ bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const
         DiagStep(bot, state, "bound group: walking to hunt point " + std::to_string(state.HuntCurrent + 1) + "/"
             + std::to_string(count) + " (" + current.Source + ")");
         walk(state.HuntCurrent);
-        return true;
+        return HuntRotation::Walking;
     }
 
     // At the current point with nothing living in reach: it is empty; the nearest unvisited point is next.
@@ -6887,7 +6902,7 @@ bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const
         state.HuntAllEmptyLogged = true;
         TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: all {} hunt points empty",
             bot->GetName(), state.Step, questId, count);
-        return false;
+        return HuntRotation::AllEmpty;
     }
 
     state.HuntCurrent = next;
@@ -6895,7 +6910,7 @@ bool BotQuestMgr::RotateHuntPoints(Player* bot, State& state, BotGuideStep const
     TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: hunt point {}/{} ({}) -> ({:.1f},{:.1f},{:.1f})",
         bot->GetName(), state.Step, questId, next + 1, count, state.HuntSpots[next].Source, x, y, z);
     (void)step;
-    return true;
+    return HuntRotation::Walking;
 }
 
 void BotQuestMgr::DoBoundTalk(Player* bot, State& state, BotGuideStep const& step)
