@@ -835,9 +835,11 @@ private:
     /// The cursor's bound row has done its action (or has nothing to do now): the next bound
     /// row of its group, wrapping to the first; a group of one repeats its row.
     void NextBoundRow(Player* bot, State& state);
-    /// Item 796: walk a bound group whose current hunt point is empty to the nearest unvisited one; false
-    /// when the rotation does not apply (off, one point) or every point is empty (the respawn wait follows).
-    bool RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
+    /// Item 796: walk a bound group whose current hunt point is empty to the nearest unvisited one. Off: the
+    /// rotation does not apply (off, one point); TargetInReach: a group target is in reach (another row acts);
+    /// AllEmpty: every point was found empty (the respawn wait follows).
+    enum class HuntRotation { Off, Walking, TargetInReach, AllEmpty };
+    HuntRotation RotateHuntPoints(Player* bot, State& state, BotGuideStep const& step, uint32 questId, uint32 entry,
         uint32 first, uint32 end);
     static void ClearHuntPoints(State& state);
     /// A bound row with no living target: try the group's other rows once, then hold at the
