@@ -56,8 +56,22 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
     if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
         return false;
 
-    // Reuse the exact checks a client's CMSG_LOOT goes through.
-    if (creature->IsAlive())
+    bool lootedAnything = false;
+    OpenAndStoreCorpse(bot, creature, lootedAnything);
+
+    // Fresh loot may be an upgrade: the autogear pass runs right away instead of
+    // waiting for the next throttled scan (it is also what the level / login
+    // catch-all would do a few seconds later).
+    if (lootedAnything)
+        sBotGearMgr->TryEquipUpgrades(bot);
+
+    return lootedAnything;
+}
+
+bool BotLootMgr::OpenAndStoreCorpse(Player* bot, Creature* creature, bool& lootedAnything)
+{
+    // Reuse the exact checks a client's CMSG_LOOT goes through (AELootCreatureCheck).
+    if (!creature || creature->IsAlive())
         return false;
 
     if (!bot->IsWithinDist(creature, BOT_LOOT_RANGE))
@@ -74,17 +88,56 @@ bool BotLootMgr::LootCreature(Player* bot, Creature* creature)
     // looting state. The outgoing packet is dropped by the bot session.
     bot->SendLoot(*loot);
 
-    bool const lootedAnything = StoreLootView(bot, *loot);
+    if (StoreLootView(bot, *loot))
+        lootedAnything = true;
 
     bot->GetSession()->DoLootRelease(loot);
+    return true;
+}
 
-    // Fresh loot may be an upgrade: the autogear pass runs right away instead of
-    // waiting for the next throttled scan (it is also what the level / login
-    // catch-all would do a few seconds later).
+bool BotLootMgr::LootCreatures(Player* bot, std::vector<Creature*> const& corpses, std::vector<Creature*>& opened)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+        return false;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Enabled", true))
+        return false;
+
+    // The core's area loot opens the clicked corpse and up to 49 more; with it off, one.
+    size_t const cap = sWorld->getBoolConfig(CONFIG_ENABLE_AE_LOOT) ? 50 : 1;
+    bool lootedAnything = false;
+    for (Creature* creature : corpses)
+    {
+        if (opened.size() >= cap)
+            break;
+        if (OpenAndStoreCorpse(bot, creature, lootedAnything))
+            opened.push_back(creature);
+    }
+
+    // One autogear pass for the whole set.
     if (lootedAnything)
         sBotGearMgr->TryEquipUpgrades(bot);
 
     return lootedAnything;
+}
+
+bool BotLootMgr::HoldsNeededQuestItem(Player* bot, Creature* creature, uint32 wantedItemId)
+{
+    if (!bot || !creature || creature->IsAlive())
+        return false;
+
+    Loot* loot = creature->GetLootForPlayer(bot);
+    if (!loot || loot->isLooted())
+        return false;
+
+    for (LootItem const& item : loot->items)
+    {
+        if (item.is_looted || item.type != LootItemType::Item || !item.HasAllowedLooter(bot->GetGUID()))
+            continue;
+        if ((item.needs_quest || item.itemid == wantedItemId) && bot->HasQuestForItem(item.itemid))
+            return true;
+    }
+    return false;
 }
 
 bool BotLootMgr::LootGameObject(Player* bot, GameObject* go)
