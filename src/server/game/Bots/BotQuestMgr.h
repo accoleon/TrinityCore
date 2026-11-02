@@ -1463,6 +1463,7 @@ private:
     /// Item 799: the step's actor creatures near the bot - \a attackable when one is fighting the bot or
     /// is a valid, non-immune target; \a otherOwner when one fights another player.
     void ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner, uint32* alive = nullptr) const;
+    std::vector<uint32> ScriptedEventActorEntries(Player* bot, State const& state, BotGuideStep const* step) const;
     /// Item 799: log a held scripted event's end signal on the tick it happens (UpdateBot), whoever owns the tick.
     void NoteScriptedEventEnd(Player* bot, State& state);
 

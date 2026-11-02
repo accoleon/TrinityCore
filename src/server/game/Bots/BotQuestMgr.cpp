@@ -11316,7 +11316,7 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             std::list<Creature*> creatures;
             bot->GetCreatureListWithEntryInGrid(creatures, entry, BOT_CREATURE_SEARCH_RANGE);
             for (Creature* creature : creatures)
-                if (BotTargetMgr::IsFightable(bot, creature) && (!target || bot->GetDistance(creature) < best))
+                if (BotTargetMgr::IsFightable(bot, creature, &state.LayerHints.EventActors) && (!target || bot->GetDistance(creature) < best))
                 {
                     target = creature;
                     best = bot->GetDistance(creature);
@@ -13221,18 +13221,56 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
     std::list<Creature*> actors;
     for (uint32 entry : entries)
         bot->GetCreatureListWithEntryInGrid(actors, entry, SCRIPTED_EVENT_ACTOR_RANGE);
+    uint32 living = 0;
     for (Creature* c : actors)
     {
         if (!c->IsAlive())
             continue;
-        if (alive)
-            ++*alive;
+        ++living;
         Unit* victim = c->GetVictim();
         if (victim == bot || (bot->IsValidAttackTarget(c) && !c->IsImmuneToPC()))
             attackable = true;
         if (victim && victim != bot && victim->GetTypeId() == TYPEID_PLAYER)
             otherOwner = victim->ToPlayer();
     }
+    if (alive)
+        *alive = living;
+
+    // Item 803: the event's talk phase. An areatrigger event's actors stand there immune whether or not
+    // it runs (Westfall's trigger NPC summons its Thugs on spawn and on every reset, before any invoker), so
+    // a living actor says nothing; another player with the quest incomplete standing inside the trigger
+    // is the one the trigger fired for - the script takes the first player in and ignores the rest.
+    if (!otherOwner && living && !attackable && step.EventTrigger == BotGuideEventTrigger::AreaTrigger)
+        if (AreaTriggerEntry const* at = sAreaTriggerStore.LookupEntry(step.EventTriggerId))
+        {
+            std::list<Player*> players;
+            bot->GetPlayerListInGrid(players, SCRIPTED_EVENT_ACTOR_RANGE);
+            for (Player* player : players)
+                if (player != bot && player->IsAlive() && player->IsInAreaTrigger(at)
+                    && player->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE)
+                {
+                    otherOwner = player;
+                    break;
+                }
+        }
+}
+
+std::vector<uint32> BotQuestMgr::ScriptedEventActorEntries(Player* bot, State const& state, BotGuideStep const* step) const
+{
+    // Item 803: the act phase of this step's event only - its actors are then fought even in another
+    // player's fight (the script credits every tapper); every other creature keeps Fightable's rule.
+    std::vector<uint32> entries;
+    if (!bot || !step || !step->HasScriptedEvent() || state.EventStep != step->Order
+        || state.EventQuest != step->QuestId || state.EventPhase != 2 || !state.Route)
+        return entries;
+    for (BotGuideStep const& row : state.Route->Steps)
+        if (row.Order == step->Order && row.NpcId
+            && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob)
+            && std::find(entries.begin(), entries.end(), row.NpcId) == entries.end())
+            entries.push_back(row.NpcId);
+    if (entries.empty() && step->NpcId && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob))
+        entries.push_back(step->NpcId);
+    return entries;
 }
 
 void BotQuestMgr::NoteScriptedEventEnd(Player* bot, State& state)
@@ -13316,9 +13354,12 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
 
     if (state.EventPhase == 2)
     {
-        // The act phase of an event another player invoked: its script credits its invoker and every
-        // player on its actors' tap lists or in the invoker's group within range (zone_westfall.cpp
-        // ThugCredit), so this covers only a bot that got no credit (e.g. one out of range). Once its
+        // The act phase, also of an event another player invoked (joined in its talk phase or its fight):
+        // the bot waits beside the actors while they are immune, then fights them even in the invoker's fight
+        // (ScriptedEventActorEntries -> the target layer's EventActors), so it is on their tap lists. The
+        // script credits its invoker and every player on those tap lists or in the invoker's group within
+        // range (zone_westfall.cpp ThugCredit), so this covers only a bot that got no credit (e.g. one out
+        // of range). Once its
         // actors are back and immune again (the script reset, so it takes a new invoker) and
         // this bot is still uncredited and out of the fight, the event is this bot's to start. While
         // they are dead the script has not reset yet (Westfall: 60 s after the 4th death) and a
@@ -13350,8 +13391,9 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
 
     if (state.EventPhase == 0)
     {
-        // Lock: the event already runs for someone else (its actors fight another player): join and tag them
-        // instead of sending the trigger again (a second invoker is ignored by the script anyway).
+        // Lock: the event already runs for someone else (its actors fight another player, or - still in its talk
+        // phase - another uncredited player stands in its areatrigger): join and tag them instead of sending the
+        // trigger again (a second invoker is ignored by the script anyway).
         if (step.EventEnd == BotGuideEventEnd::TargetsAttackable)
         {
             bool attackable = false;
@@ -14450,6 +14492,7 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
         || step->Action == BotGuideAction::Click || step->Action == BotGuideAction::Talk
         || step->Action == BotGuideAction::Target))
         hints.Protected.push_back(step->NpcId);
+    hints.EventActors = ScriptedEventActorEntries(bot, state, step);
     hints.HoldPosition = (step && step->HasScriptedEvent() && state.EventStep == step->Order && state.EventPhase == 1)
         || bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FOLLOW_MOTION_TYPE;
 

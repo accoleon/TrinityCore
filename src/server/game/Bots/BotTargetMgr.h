@@ -63,6 +63,7 @@ struct BotTargetHints
     std::map<uint32, std::vector<uint32>> RowEntries;   // a bound group's rows, each its own entries
     std::vector<uint32> Protected;          // creatures the step itself works on (use/cast/click/talk)
     bool HoldPosition = false;              // a scripted event or an escort holds the bot: answer attackers only
+    std::vector<uint32> EventActors;        // a scripted event's actors in its act phase: fair game in another player's fight
     bool HasHeading = false;                // where the bot is walking (the approach corridor)
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
@@ -160,7 +161,7 @@ public:
 
     /// A creature a bot may take on: alive, a fighting creature, attackable, and not in another
     /// player's fight.
-    static bool IsFightable(Player* bot, Creature* creature);
+    static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr);
 
 private:
     BotTargetMgr() = default;

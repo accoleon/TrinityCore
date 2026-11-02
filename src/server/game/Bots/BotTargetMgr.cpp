@@ -72,8 +72,10 @@ namespace
     }
 
     /// A creature a bot may take on at all: alive, a fighting creature, attackable, and not in
-    /// another player's fight (one fighting a guard or a quest ally is fair game).
-    bool Fightable(Player* bot, Creature* c)
+    /// another player's fight (one fighting a guard or a quest ally is fair game). \a eventActors:
+    /// the entries of the scripted event the bot is in the act phase of - those are fought even in
+    /// another player's fight (the event's script credits every player on their tap lists).
+    bool Fightable(Player* bot, Creature* c, std::vector<uint32> const* eventActors = nullptr)
     {
         if (!c || !c->IsAlive() || c->IsCritter() || c->IsTotem() || c->IsInEvadeMode())
             return false;
@@ -83,7 +85,8 @@ namespace
         if (OwnedByPlayer(c) || !bot->IsValidAttackTarget(c))
             return false;
         if (Unit* const victim = c->GetVictim())
-            if (victim->GetCharmerOrOwnerPlayerOrPlayerItself() && !IsOurs(bot, victim))
+            if (victim->GetCharmerOrOwnerPlayerOrPlayerItself() && !IsOurs(bot, victim)
+                && !(eventActors && std::find(eventActors->begin(), eventActors->end(), c->GetEntry()) != eventActors->end()))
                 return false;
         return true;
     }
@@ -282,7 +285,7 @@ namespace
                 std::list<Creature*> creatures;
                 _bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
                 for (Creature* c : creatures)
-                    if (Fightable(_bot, c) && !_excluded.count(c->GetGUID()))
+                    if (Fightable(_bot, c, &_hints.EventActors) && !_excluded.count(c->GetGUID()))
                         AddUnique(_objectives, c);
             };
             for (uint32 entry : _hints.Entries)
@@ -337,7 +340,7 @@ namespace
             for (Unit* unit : units)
             {
                 Creature* const c = unit->ToCreature();
-                if (!Fightable(_bot, c) || _excluded.count(c->GetGUID()) || c->isWorldBoss())
+                if (!Fightable(_bot, c, &_hints.EventActors) || _excluded.count(c->GetGUID()) || c->isWorldBoss())
                     continue;
                 if (_protected.count(c->GetEntry()))
                     continue;   // the step uses, casts on or clicks this one: killing it loses the credit
@@ -409,9 +412,9 @@ namespace
     };
 }
 
-bool BotTargetMgr::IsFightable(Player* bot, Creature* creature)
+bool BotTargetMgr::IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors)
 {
-    return Fightable(bot, creature);
+    return Fightable(bot, creature, eventActors);
 }
 
 char const* BotSituationName(BotSituation situation)
@@ -626,7 +629,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.Candidates[2] = uint32(facts.PartyFightCount());
 
     Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
-    bool const currentLive = current && Fightable(bot, current) && !state.Excluded.count(current->GetGUID());
+    bool const currentLive = current && Fightable(bot, current, &hints.EventActors) && !state.Excluded.count(current->GetGUID());
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
     for (BotRotationDsl::Rule const& rule : block.Program->Rules())
