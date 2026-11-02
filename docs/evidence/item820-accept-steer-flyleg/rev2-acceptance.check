@@ -1,0 +1,2 @@
+log Bots.log "Barthilas' accepted quest 45 from gameobject 'A half-eaten body' \(entry 55" >= 1
+log Bots.log "Barthilas.*step_timeout.*quest 45" == 0
