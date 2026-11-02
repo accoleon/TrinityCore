@@ -14624,6 +14624,9 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
 
 bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
 {
+    // Item 811: the yards a fighting stint walks (a vehicle or a flight path is not walking).
+    sBotTargetMgr->Odometer(bot, state.Layer, !bot->GetVehicle() && !bot->IsInFlight() && !bot->IsFlying());
+
     // Riding a vehicle, on a flight path, airborne and unbothered, or mid-cast: nothing to decide.
     if (bot->GetVehicle() || bot->IsInFlight() || (bot->IsFlying() && bot->getAttackers().empty())
         || bot->HasUnitState(UNIT_STATE_CASTING))
@@ -14641,6 +14644,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         {
             if (previous)
             {
+                sBotTargetMgr->NoteKill(state.Layer);
                 if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
                     [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == previous->GetGUID(); }))
                     state.PendingLoot.emplace_back(previous->GetGUID(), now);

@@ -89,7 +89,19 @@ struct BotTargetState
     std::string Block;                      // the block that is playing
     std::string LastDecision;               // for `.bots target`
     std::string LastDecisionKey;            // what changed decides whether it is logged
-    uint32 Candidates[3] = { 0, 0, 0 };     // in_the_way / objectives / party_fights sizes, last decision
+    uint32 Candidates[4] = { 0, 0, 0, 0 };  // in_the_way / objectives / party_fights / in_range sizes, last decision
+
+    // Item 811: the odometer of a stint in a fighting situation (objective_area, grinding) on one step -
+    // the yards the bot walked and the layer's picks it killed, written as `Combat.target.area`.
+    uint32 AreaSinceMs = 0;
+    uint32 AreaStep = UINT32_MAX;
+    BotSituation AreaSituation = BotSituation::Travelling;
+    float AreaYards = 0.0f;
+    uint32 AreaKills = 0;
+    bool HasLastPos = false;
+    uint32 LastPosMap = 0;
+    float LastPosX = 0.0f;
+    float LastPosY = 0.0f;
 
     // `caught` (travelling): the first moment each attacker was seen on the bot.
     std::map<ObjectGuid, uint32> AttackerSinceMs;
@@ -147,6 +159,11 @@ public:
     /// Classify, resolve the block and play it. The quest controller executes the answer.
     BotTargetDecision Decide(Player* bot, BotTargetState& state, BotTargetHints const& hints);
 
+    /// Item 811: the odometer - fold the bot's movement since the last tick into the stint (\a own: the
+    /// bot moved under its own power, not on a vehicle or a flight path), and a pick's death.
+    void Odometer(Player* bot, BotTargetState& state, bool own) const;
+    void NoteKill(BotTargetState& state) const;
+
     /// Fold this tick's health into the fight's samples (cheap; throttled internally).
     void Sample(Player* bot, BotTargetState& state);
 
@@ -174,6 +191,7 @@ private:
 
     void UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
     bool IsCaught(Player* bot, BotTargetState& state, uint32 now) const;
+    void CloseArea(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const;
     Block ResolveBlock(Player* bot, BotSituation situation) const;
 
     mutable std::mutex _blocksMutex;

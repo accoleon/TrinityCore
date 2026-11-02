@@ -1013,7 +1013,9 @@ namespace BotRotationDsl
         // Item 810: the target blocks' candidate sets.
         { "in_the_way",             Set::InTheWay },
         { "objectives",             Set::Objectives },
-        { "party_fights",           Set::PartyFights }
+        { "party_fights",           Set::PartyFights },
+        // Item 811: the ranged stand-and-pull set.
+        { "in_range",               Set::InRange }
     };
 
     // The grammar's action targets (`dslcheck.py`'s `TARGETS`).
@@ -5742,6 +5744,7 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
         case BotRotationDsl::Set::InTheWay:
         case BotRotationDsl::Set::Objectives:
         case BotRotationDsl::Set::PartyFights:
+        case BotRotationDsl::Set::InRange:
             // Item 810: the target blocks' sets - only the target layer's source collects them.
             return;
         case BotRotationDsl::Set::PartyMembers:
