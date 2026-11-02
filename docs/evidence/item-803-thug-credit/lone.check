@@ -1,0 +1,4 @@
+log Bots.log "for quest 26232 started" == 2
+log Bots.log "for quest 26232 already running" == 1
+log Bots.log "Gerrick' turned in quest 26232" == 2
+log Bots.log "for quest 26232 ended without this bot's credit" == 0
