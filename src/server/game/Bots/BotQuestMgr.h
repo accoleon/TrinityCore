@@ -816,6 +816,7 @@ private:
         std::set<std::string> ProblemKeys;
         // Item 835: the last count seen per QuestObjective id for a quest on the log (ObserveQuestObjectives).
         std::map<uint32, int32> ObjSeen;
+        std::set<uint32> ObjDone;               // quests whose Guide.quest.objectives_done was written while they stayed on the log
 
         // Persisted route cursor (patch 0034): the cursor is written to
         // `character_bot_route` as it moves, throttled to one write per

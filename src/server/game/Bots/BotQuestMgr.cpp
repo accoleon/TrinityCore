@@ -8891,6 +8891,7 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
     // One compare per objective of each quest on the log; an event only where the count moved. A count first seen
     // is the baseline (a relog, a quest accepted before the log was on), not a change.
     std::set<uint32> live;
+    std::set<uint32> liveQuests;
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
     {
         uint32 const questId = bot->GetQuestSlotQuestId(slot);
@@ -8899,6 +8900,10 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
         if (!quest)
             continue;
+        // The objectives of a quest on the log are all met (the quest reads COMPLETE): announced once while it stays.
+        liveQuests.insert(questId);
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE && state.ObjDone.insert(questId).second)
+            GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.StorageIndex < 0)
@@ -8916,6 +8921,8 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
     }
     for (auto it = state.ObjSeen.begin(); it != state.ObjSeen.end();)
         it = live.count(it->first) ? std::next(it) : state.ObjSeen.erase(it);
+    for (auto it = state.ObjDone.begin(); it != state.ObjDone.end();)
+        it = liveQuests.count(*it) ? std::next(it) : state.ObjDone.erase(it);
 }
 
 void BotQuestMgr::EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const
@@ -11650,7 +11657,8 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (status == QUEST_STATUS_COMPLETE)
         {
             StopCombat(bot, state);
-            GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
+            if (state.ObjDone.insert(questId).second)
+                GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
             ForgetObjectiveRow(state);
             Advance(bot, state);
             return;
