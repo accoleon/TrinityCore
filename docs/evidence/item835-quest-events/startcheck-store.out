@@ -1,0 +1,10 @@
+events db: /home/accoleon/wowmidnight/stacks/active/slice-835-questev/logs/worldserver/bots-events.sqlite
+_quest_rewarded(Qevtwo, 26150) = True
+_quest_rewarded(Qevtwo, 60) = True
+_quest_rewarded(Qevtwo, 999999) = False
+last events:
+22:22:23.650 Combat.target.decision {"situation":"travelling","verb":"yield","rule":"avoid_unless_caught","line":0,"bot_hp":90.22004699707031,"candida
+22:22:23.650 Travel.steer.leg {"caller":"router","dst_x":-9923.6796875,"dst_y":38.38710021972656,"dst_z":32.59510040283203,"leg_x":-9905.8798828125,"l
+22:22:23.650 Travel.executor.move {"trip_no":19,"hop":1,"d2":204.0194091796875,"path_found":true,"path_type":1,"points":22,"path_len":90.7539138793945
+22:22:27.670 Combat.target.decision {"situation":"travelling","verb":"engage","entry":475,"guid":"Creature-0-1-0-0-475-00000010B3","name":"Kobold Tunn
+22:22:31.192 Combat.target.decision {"situation":"travelling","verb":"engage","entry":475,"guid":"Creature-0-1-0-0-475-00000010B4","name":"Kobold Tunn
