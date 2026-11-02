@@ -147,7 +147,7 @@ private:
     uint32 AddNode(Node n);
     int32 RegionOf(Node const& n, std::string const& tag) const;
     uint32 UiMapNear(uint32 map, float x, float y) const;
-    uint32 ResolveUiMap(BotRouterPos const& p) const;
+    uint32 ResolveUiMap(BotRouterPos const& p, Player const* bot = nullptr) const;
     /// Per-plan state: the bot, the path (reference = old scans, no memo) and the gate memo (a local, never a member).
     struct PlanCtx
     {
