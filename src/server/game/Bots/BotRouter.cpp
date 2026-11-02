@@ -747,10 +747,54 @@ void BotRouter::BuildImplicitLinks()
     _linkBuildMs = getMSTimeDiff(t0, getMSTime());
 }
 
-uint32 BotRouter::ResolveUiMap(BotRouterPos const& p) const
+extern DB2Storage<UiMapAssignmentEntry> sUiMapAssignmentStore;
+
+// The UiMap of the zone the bot is really in: walk the bot's area chain (own area first, then each ParentAreaID) and
+// take the World-system assignment on the bot's map for that area whose region contains the position. Among several
+// for one area, TC's order: the smallest Region/UiSize scale, then the nearest region centre. 0 when none matches.
+static uint32 UiMapFromAreaChain(Player const* bot, BotRouterPos const& p)
+{
+    uint32 areaId = bot->GetAreaId();
+    for (uint32 depth = 0; areaId && depth < 16; ++depth)
+    {
+        UiMapAssignmentEntry const* best = nullptr;
+        float bestScale = 0.0f, bestCentre = 0.0f;
+        for (UiMapAssignmentEntry const* a : sUiMapAssignmentStore)
+        {
+            if (uint32(a->AreaID) != areaId || a->MapID != int32(p.Map) || a->WmoGroupID || a->WmoDoodadPlacementID)
+                continue;
+            UiMapEntry const* ui = sUiMapStore.LookupEntry(a->UiMapID);
+            if (!ui || ui->System != UI_MAP_SYSTEM_WORLD)
+                continue;
+            if (p.X < a->Region[0].X || p.X > a->Region[1].X || p.Y < a->Region[0].Y || p.Y > a->Region[1].Y
+                || p.Z < a->Region[0].Z || p.Z > a->Region[1].Z)
+                continue;
+            float const sx = a->UiMax.X - a->UiMin.X;
+            float const scale = sx > 1e-6f ? (a->Region[1].X - a->Region[0].X) / sx : 1e30f;
+            float const cx = p.X - (a->Region[0].X + a->Region[1].X) * 0.5f, cy = p.Y - (a->Region[0].Y + a->Region[1].Y) * 0.5f;
+            float const centre = cx * cx + cy * cy;
+            if (!best || scale < bestScale || (scale == bestScale && centre < bestCentre))
+            {
+                best = a; bestScale = scale; bestCentre = centre;
+            }
+        }
+        if (best)
+            return best->UiMapID;
+        AreaTableEntry const* area = sAreaTableStore.LookupEntry(areaId);
+        if (!area)
+            break;
+        areaId = area->ParentAreaID;
+    }
+    return 0;
+}
+
+uint32 BotRouter::ResolveUiMap(BotRouterPos const& p, Player const* bot) const
 {
     if (p.UiMap)
         return p.UiMap;
+    if (bot)
+        if (uint32 byArea = UiMapFromAreaChain(bot, p))
+            return byArea;
     uint32 ui = 0;
     // areaId 0: an AreaID-0 assignment outranks a matching one, DB2Stores.cpp:3183
     if (DB2Manager::GetUiMapPosition(p.X, p.Y, p.Z, int32(p.Map), 0, 0, 0, UI_MAP_SYSTEM_WORLD, false, &ui) && ui)
@@ -773,7 +817,7 @@ BotRouterResult BotRouter::Plan(Player* bot, BotRouterPos const& from, BotRouter
     uint32 const S = n0, E = n0 + 1;
     Node start, end;
     start.Type = NT_START; start.Map = from.Map; start.X = from.X; start.Y = from.Y; start.Z = from.Z;
-    start.UiMap = ResolveUiMap(from);
+    start.UiMap = ResolveUiMap(from, bot);
     end.Type = NT_END; end.Map = to.Map; end.X = to.X; end.Y = to.Y; end.Z = to.Z;
     end.UiMap = ResolveUiMap(to);
     res.FromUiMap = start.UiMap;
