@@ -329,6 +329,12 @@ private:
         BotTargetState Layer;
         BotTargetHints LayerHints;
         std::vector<std::pair<ObjectGuid, uint32>> PendingLoot;
+        // Item 812: the one walk leg an area-loot pass may take to its stand spot - whether it is
+        // under way, when it started, the yards walked so far and where the bot was last tick.
+        bool LootLegActive = false;
+        uint32 LootLegStartMs = 0;
+        float LootLegYards = 0.0f;
+        float LootLegLastX = 0.0f, LootLegLastY = 0.0f;
         // Item 798: the scene item's use on this step (UseSceneItem): when it was used and how often.
         uint32 SceneUseMs = 0;
         uint32 SceneStep = UINT32_MAX;
@@ -1615,6 +1621,14 @@ private:
     /// Item 810: loot the corpses the layer's kills left, nearest first, walking to the ones out of
     /// reach. True while it owns the tick.
     bool ServeLootQueue(Player* bot, State& state);
+
+    /// Item 812: area loot - one pass loots every queued corpse within the core's 30 yd of where the
+    /// bot stands (`BotLootMgr::LootCreatures`), runs the per-corpse bookkeeping, drops them from the
+    /// queue and logs the `loot pass:` line and the `Items.loot.pass` event. Returns the corpses opened.
+    uint32 RunLootPass(Player* bot, State& state, uint32 legs, float yards, char const* why);
+
+    /// Item 812: the per-corpse bookkeeping a looted corpse gets (the hunt's emptied spawn, item 117).
+    void NoteLootedCorpse(Player* bot, State& state, Creature* killed);
 
     /// Item 810: whether a level grind this step started still has levels to make up.
     bool GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const;

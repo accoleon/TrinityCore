@@ -69,6 +69,19 @@ public:
     /// @return true if at least one thing (money or item) was looted.
     bool LootCreature(Player* bot, Creature* creature);
 
+    /// Item 812: area loot - what a client's loot click does with `Loot.EnableAELoot` on. Every
+    /// corpse in \a corpses that passes the core's own checks (`AELootCreatureCheck`: dead, within
+    /// 30 yd, `isAllowedToLoot`, loot not empty) is opened and emptied in this one call, at most 50,
+    /// in the order given; with `Loot.EnableAELoot = 0` only the first valid one is. The autogear
+    /// pass runs once for the whole set. The corpses opened go to \a opened.
+    ///
+    /// @return true if at least one thing (money or item) was looted.
+    bool LootCreatures(Player* bot, std::vector<Creature*> const& corpses, std::vector<Creature*>& opened);
+
+    /// Item 812: whether the corpse still holds an item one of the bot's quests needs (a quest
+    /// drop, or \a wantedItemId) that the bot may take.
+    static bool HoldsNeededQuestItem(Player* bot, Creature* creature, uint32 wantedItemId);
+
     /// Loot a gameobject the bot is allowed to interact with: money and items,
     /// exactly what right-clicking it in a client does.
     ///
@@ -129,6 +142,10 @@ private:
     ///
     /// @return true if at least one thing (money or item) was stored.
     bool StoreLootView(Player* bot, Loot& loot);
+
+    /// Open, empty and release one corpse's loot view after the core's loot checks; no autogear.
+    /// @return false when the corpse is not a valid loot target (it was not opened).
+    bool OpenAndStoreCorpse(Player* bot, Creature* creature, bool& lootedAnything);
 };
 
 #define sBotLootMgr BotLootMgr::instance()

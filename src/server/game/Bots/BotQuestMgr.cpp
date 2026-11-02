@@ -9592,12 +9592,18 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
     // found (not the walk) is marked here; the walk marks its own destination once
     // the bot is standing on it with no dropper in sight. The step and the item
     // are the hunt's own (`HuntSpawn*`), so a `kill` step can never match them.
+    if (killed)
+        NoteLootedCorpse(bot, state, killed);
+
+    state.AttackTarget.Clear();
+}
+
+void BotQuestMgr::NoteLootedCorpse(Player* bot, State& state, Creature* killed)
+{
     if (killed && state.HuntSpawnItemId && state.HuntSpawnStep == state.Step
         && IsItemSourceCreature(state.HuntSpawnItemId, killed->GetEntry()))
         RememberEmptiedHuntSpawn(bot, state, killed->GetEntry(),
             killed->GetPositionX(), killed->GetPositionY(), killed->GetPositionZ());
-
-    state.AttackTarget.Clear();
 }
 
 bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go, uint32 questId, uint32 itemId)
@@ -14375,9 +14381,12 @@ namespace
             || action == BotGuideAction::Cast || action == BotGuideAction::Click;
     }
 
-    constexpr uint32 LOOT_QUEUE_MAX_MS = 30 * IN_MILLISECONDS;   // a corpse not reached by then is left
+    // Item 812: a corpse lasts `Corpse.Decay.Normal` (300 s); the queue keeps one for 120 s.
+    constexpr uint32 LOOT_QUEUE_MAX_MS = 120 * IN_MILLISECONDS;  // a corpse not reached by then is left
     constexpr float LOOT_QUEUE_RANGE = 60.0f;                    // ... and one farther than this
     constexpr float LOOT_REACH = 25.0f;                          // inside the loot manager's own 30 yd
+    constexpr float LOOT_COVER = 28.0f;                          // where the bot stands covers a corpse
+    constexpr uint32 LOOT_LEG_MAX_MS = 20 * IN_MILLISECONDS;     // a loot leg not done by then loots where it is
 }
 
 bool BotQuestMgr::TargetLayerOwns(Player* bot) const
@@ -14578,11 +14587,16 @@ void BotQuestMgr::ApproachUnfoughtObjective(Player* bot, State& state, Creature*
 bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
 {
     if (state.PendingLoot.empty() || bot->IsInCombat())
+    {
+        // A fight (or an empty queue) ends a loot leg; the next lull plans afresh.
+        state.LootLegActive = false;
         return false;
+    }
 
     uint32 const now = getMSTime();
     Creature* nearest = nullptr;
     float nearestDistance = 0.0f;
+    std::vector<Creature*> corpses;
     for (auto itr = state.PendingLoot.begin(); itr != state.PendingLoot.end();)
     {
         Creature* const corpse = ObjectAccessor::GetCreature(*bot, itr->first);
@@ -14593,6 +14607,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
             itr = state.PendingLoot.erase(itr);
             continue;
         }
+        corpses.push_back(corpse);
         if (!nearest || distance < nearestDistance)
         {
             nearest = corpse;
@@ -14601,25 +14616,181 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
         ++itr;
     }
     if (!nearest)
-        return false;
-
-    if (nearestDistance > LOOT_REACH)
     {
-        DiagStep(bot, state, "walking to loot '" + nearest->GetName() + "' (entry " + std::to_string(nearest->GetEntry()) + ")",
-            std::to_string(uint32(nearestDistance)) + " yd away");
-        MoveTo(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+        state.LootLegActive = false;
+        return false;
+    }
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Loot.Area", true))
+    {
+        // One corpse per tick, nearest first, walking to each one out of reach.
+        if (nearestDistance > LOOT_REACH)
+        {
+            DiagStep(bot, state, "walking to loot '" + nearest->GetName() + "' (entry " + std::to_string(nearest->GetEntry()) + ")",
+                std::to_string(uint32(nearestDistance)) + " yd away");
+            MoveTo(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+            return true;
+        }
+
+        // The same looting the step's own kill gets (`LootKilledTarget`): the item objective credit and
+        // the emptied hunt spawn.
+        ObjectGuid const saved = state.AttackTarget;
+        state.AttackTarget = nearest->GetGUID();
+        LootKilledTarget(bot, state);
+        state.AttackTarget = saved == nearest->GetGUID() ? ObjectGuid::Empty : saved;
+        state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
+            [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == nearest->GetGUID(); }), state.PendingLoot.end());
         return true;
     }
 
-    // The same looting the step's own kill gets (`LootKilledTarget`): the item objective credit and
-    // the emptied hunt spawn.
-    ObjectGuid const saved = state.AttackTarget;
-    state.AttackTarget = nearest->GetGUID();
-    LootKilledTarget(bot, state);
-    state.AttackTarget = saved == nearest->GetGUID() ? ObjectGuid::Empty : saved;
-    state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
-        [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == nearest->GetGUID(); }), state.PendingLoot.end());
+    // Item 812: area loot. The leg under way: the yards it walked since the last tick.
+    float const bx = bot->GetPositionX();
+    float const by = bot->GetPositionY();
+    if (state.LootLegActive)
+    {
+        float const moved = std::sqrt((bx - state.LootLegLastX) * (bx - state.LootLegLastX)
+            + (by - state.LootLegLastY) * (by - state.LootLegLastY));
+        if (moved < 20.0f)
+            state.LootLegYards += moved;
+        state.LootLegLastX = bx;
+        state.LootLegLastY = by;
+    }
+
+    // The stand spot: the candidate within LOOT_REACH of the most queued corpses, the nearest one
+    // on a tie. Candidates are each corpse, the point short of each corpse by LOOT_REACH on the
+    // line from the bot, and the midpoint of each pair.
+    auto coverAt = [&](float x, float y, float z, float reach)
+    {
+        uint32 n = 0;
+        for (Creature* corpse : corpses)
+            if (corpse->GetExactDist(x, y, z) <= reach)
+                ++n;
+        return n;
+    };
+    struct Spot { float x, y, z; };
+    std::vector<Spot> candidates;
+    for (size_t i = 0; i < corpses.size(); ++i)
+    {
+        Creature* const a = corpses[i];
+        candidates.push_back({ a->GetPositionX(), a->GetPositionY(), a->GetPositionZ() });
+        float const d = bot->GetExactDist2d(a);
+        if (d > LOOT_REACH)
+        {
+            float const f = (d - (LOOT_REACH - 2.0f)) / d;
+            Spot spot{ bx + (a->GetPositionX() - bx) * f, by + (a->GetPositionY() - by) * f,
+                bot->GetPositionZ() + (a->GetPositionZ() - bot->GetPositionZ()) * f };
+            bot->UpdateAllowedPositionZ(spot.x, spot.y, spot.z);
+            candidates.push_back(spot);
+        }
+        for (size_t j = i + 1; j < corpses.size(); ++j)
+        {
+            Creature* const b = corpses[j];
+            Spot spot{ (a->GetPositionX() + b->GetPositionX()) / 2.0f, (a->GetPositionY() + b->GetPositionY()) / 2.0f,
+                (a->GetPositionZ() + b->GetPositionZ()) / 2.0f };
+            bot->UpdateAllowedPositionZ(spot.x, spot.y, spot.z);
+            candidates.push_back(spot);
+        }
+    }
+    Spot best{ bx, by, bot->GetPositionZ() };
+    uint32 bestCount = 0;
+    float bestDistance = 0.0f;
+    for (Spot const& spot : candidates)
+    {
+        uint32 const n = coverAt(spot.x, spot.y, spot.z, LOOT_REACH);
+        float const d = bot->GetExactDist(spot.x, spot.y, spot.z);
+        if (n > bestCount || (n == bestCount && d < bestDistance))
+        {
+            best = spot;
+            bestCount = n;
+            bestDistance = d;
+        }
+    }
+
+    // Where the bot stands already covers the chosen set (or the leg is spent): one pass, here.
+    uint32 const legs = state.LootLegActive ? 1 : 0;
+    bool const legSpent = state.LootLegActive && getMSTimeDiff(state.LootLegStartMs, now) > LOOT_LEG_MAX_MS;
+    if (coverAt(bx, by, bot->GetPositionZ(), LOOT_COVER) >= bestCount || legSpent)
+    {
+        float const yards = state.LootLegYards;
+        state.LootLegActive = false;
+        if (bot->isMoving())
+            bot->StopMoving();
+        state.HasMoveTarget = false;
+        if (!RunLootPass(bot, state, legs, yards, "lull"))
+        {
+            // Nothing in reach could be opened from here: those corpses are dropped, never re-walked.
+            state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
+                [&](std::pair<ObjectGuid, uint32> const& entry)
+                {
+                    Creature* const corpse = ObjectAccessor::GetCreature(*bot, entry.first);
+                    return !corpse || corpse->GetExactDist(bx, by, bot->GetPositionZ()) <= LOOT_COVER || legSpent;
+                }), state.PendingLoot.end());
+        }
+        return true;
+    }
+
+    // One leg to the stand spot.
+    if (!state.LootLegActive)
+    {
+        state.LootLegActive = true;
+        state.LootLegStartMs = now;
+        state.LootLegYards = 0.0f;
+        state.LootLegLastX = bx;
+        state.LootLegLastY = by;
+    }
+    DiagStep(bot, state, "walking to a loot spot",
+        Trinity::StringFormat("{} queued corpse(s) within {:.0f} yd of it, {:.0f} yd away", bestCount, LOOT_REACH, bestDistance));
+    if (MoveToArriving(bot, state, best.x, best.y, best.z, 2.0f) == BotMoveOutcome::Arrived)
+    {
+        // Standing on the spot without covering the set (a height difference): loot what is in reach.
+        float const yards = state.LootLegYards;
+        state.LootLegActive = false;
+        state.HasMoveTarget = false;
+        if (!RunLootPass(bot, state, 1, yards, "lull"))
+            state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
+                [&](std::pair<ObjectGuid, uint32> const& entry)
+                {
+                    Creature* const corpse = ObjectAccessor::GetCreature(*bot, entry.first);
+                    return !corpse || corpse->GetExactDist(best.x, best.y, best.z) <= LOOT_COVER;
+                }), state.PendingLoot.end());
+    }
     return true;
+}
+
+uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float yards, char const* why)
+{
+    // Every queued corpse within the core's loot range, nearest first.
+    std::vector<Creature*> inReach;
+    for (auto const& [guid, diedMs] : state.PendingLoot)
+        if (Creature* const corpse = ObjectAccessor::GetCreature(*bot, guid))
+            if (!corpse->IsAlive() && bot->IsWithinDist(corpse, 30.0f))
+                inReach.push_back(corpse);
+    std::sort(inReach.begin(), inReach.end(),
+        [&](Creature* a, Creature* b) { return bot->GetExactDistSq(a) < bot->GetExactDistSq(b); });
+
+    std::vector<Creature*> opened;
+    sBotLootMgr->LootCreatures(bot, inReach, opened);
+    if (opened.empty())
+        return 0;
+
+    for (Creature* corpse : opened)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {})", bot->GetName(), corpse->GetName(), corpse->GetEntry());
+        NoteLootedCorpse(bot, state, corpse);
+        if (state.AttackTarget == corpse->GetGUID())
+            state.AttackTarget.Clear();
+    }
+    state.PendingLoot.erase(std::remove_if(state.PendingLoot.begin(), state.PendingLoot.end(),
+        [&](std::pair<ObjectGuid, uint32> const& entry)
+        {
+            return std::any_of(opened.begin(), opened.end(), [&](Creature* corpse) { return corpse->GetGUID() == entry.first; });
+        }), state.PendingLoot.end());
+
+    TC_LOG_INFO("bots", "Bot '{}' loot pass: {} corpse(s), {} leg(s), {:.0f} yd walked", bot->GetName(),
+        uint32(opened.size()), legs, yards);
+    BotEvent("Items", "loot", "pass").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+        .UInt("corpses", opened.size()).UInt("legs", legs).Real("yards", yards).Str("why", why).Emit();
+    return uint32(opened.size());
 }
 
 bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* step)
@@ -14648,6 +14819,11 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
                 if (std::none_of(state.PendingLoot.begin(), state.PendingLoot.end(),
                     [&](std::pair<ObjectGuid, uint32> const& entry) { return entry.first == previous->GetGUID(); }))
                     state.PendingLoot.emplace_back(previous->GetGUID(), now);
+                // Item 812: a corpse holding an item a quest still needs, in reach, is looted now
+                // with no walking - in the same pass as every other queued corpse in reach.
+                if (sConfigMgr->GetBoolDefault("Bot.Loot.Area", true) && bot->IsWithinDist(previous, LOOT_COVER)
+                    && BotLootMgr::HoldsNeededQuestItem(bot, previous, state.LayerHints.ItemId))
+                    RunLootPass(bot, state, 0, 0.0f, "quest_item");
                 // An objective's death is the step's progress; clearing the way to it is not, so
                 // trash that keeps respawning cannot hold the step's watchdog off forever.
                 if (state.Layer.TargetIsObjective)
