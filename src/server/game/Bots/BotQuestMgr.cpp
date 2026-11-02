@@ -4995,7 +4995,26 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Item 571 P1: between guide steps (and right after a turn-in, whose next tick lands
     // here) a friendly vendor near the route is visited when the bot has repair / sell work.
-    if (sBotVendorMgr->Update(bot))
+    // The visit is judged against where the bot is going: the routed hop's walk
+    // destination (an edge hop's start), else the step's own point on this map.
+    Position heading;
+    bool haveHeading = false;
+    if (state.TravelPlan && state.RoutedHopIndex < state.RoutedHops.size())
+    {
+        BotRouterHop const& h = state.RoutedHops[state.RoutedHopIndex];
+        BotRouterPos const& p = (h.Kind == "walk" || h.Kind == "fly") ? h.Dst : h.Src;
+        if (p.Map == bot->GetMapId())
+        {
+            heading.Relocate(p.X, p.Y, p.Z);
+            haveHeading = true;
+        }
+    }
+    else if (step.HasCoordinate() && step.HasMapId && step.MapId == bot->GetMapId())
+    {
+        heading.Relocate(step.WorldX, step.WorldY, bot->GetPositionZ());
+        haveHeading = true;
+    }
+    if (sBotVendorMgr->Update(bot, haveHeading ? &heading : nullptr))
     {
         state.RestExit = "vendor visit";
         return;
