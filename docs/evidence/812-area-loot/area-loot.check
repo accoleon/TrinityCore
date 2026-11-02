@@ -1,0 +1,7 @@
+log Bots.log "Aelmage' loot pass: " >= 1
+log Bots.log "Aelwarr' loot pass: " >= 1
+log Bots.log "Ael(mage|warr)' loot pass: [0-9]+ corpse\(s\), [2-9][0-9]* leg" == 0
+log Bots.log "Ael(mage|warr)' step .*walking to loot '" == 0
+log Bots.log "Ael(mage|warr)' bound step complete: .* step 116 \(kill, quest 46/1\)" >= 2
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=46 AND c.name='Aelwarr'" == 1
+db "SELECT data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE o.quest=46 AND c.name='Aelmage'" >= 1
