@@ -68,6 +68,9 @@ class TC_GAME_API BotQuestMgr
 public:
     static BotQuestMgr* instance();
 
+    /// Item 835: the attempt, trip and guide step an event for this bot belongs to (0, 0, -1 = none).
+    void EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const;
+
     /// Item 810: whether the target layer ran for this bot just now - while it does it owns the
     /// victim, and the rotation's own self-defence stands down.
     bool TargetLayerOwns(Player* bot) const;
@@ -811,6 +814,8 @@ private:
         // instead of four times a second.
         uint32 ProblemStep = UINT32_MAX;
         std::set<std::string> ProblemKeys;
+        // Item 835: the last count seen per QuestObjective id for a quest on the log (ObserveQuestObjectives).
+        std::map<uint32, int32> ObjSeen;
 
         // Persisted route cursor (patch 0034): the cursor is written to
         // `character_bot_route` as it moves, throttled to one write per
@@ -1096,6 +1101,10 @@ private:
     /// remaining travel distance). Purely diagnostic; never changes behaviour.
     /// Item 471: closes the open rest window (logs the INFO line) once the gate stopped holding.
     void CheckRestEnd(Player* bot, State& state, uint32 now);
+    /// Item 835: compares every objective of every quest on the bot's log with the count last seen (State::ObjSeen)
+    /// and writes a Guide.quest.objective event per change. One compare per objective per controller tick.
+    void ObserveQuestObjectives(Player* bot, State& state);
+
     void DiagStep(Player* bot, State& state, std::string const& reason,
         std::string const& detail = std::string());
 
@@ -1238,6 +1247,8 @@ private:
     /// script hooks run as they do for a client. \a why is the one-line reason for the log.
     /// @return true when the quest left the log.
     bool AbandonLogQuest(Player* bot, uint32 questId, std::string const& why);
+    /// Item 835: a Guide.quest.given_up event under construction (the bot's open attempt/trip when it has a state).
+    BotEvent GivenUpEv(Player* bot, uint32 questId, std::string const& reason, char const* then) const;
     void DoAccept(Player* bot, State& state, BotGuideStep const& step);
     void DoTurnIn(Player* bot, State& state, BotGuideStep const& step);
     /// An `accept` step on a `QUEST_TYPE_TURNIN` quest: hands it in at its ender.
