@@ -1,49 +1,182 @@
 id | utc | ev | step | quest | entry | from | to | required | xp | item | result | action
-141 | 21:50:39.763 | Guide.quest.accepted | 6 | 28766 | 197 | npc |  |  |  |  |  | 
-165 | 21:50:53.081 | Guide.quest.objective | 16 | 28766 |  | 0 | 1 | 6 |  |  |  | 
-170 | 21:50:56.846 | Guide.quest.objective | 16 | 28766 |  | 1 | 2 | 6 |  |  |  | 
-175 | 21:51:02.623 | Guide.quest.objective | 16 | 28766 |  | 2 | 3 | 6 |  |  |  | 
-179 | 21:51:10.671 | Guide.quest.objective | 16 | 28766 |  | 3 | 4 | 6 |  |  |  | 
-184 | 21:51:20.724 | Guide.quest.objective | 16 | 28766 |  | 4 | 5 | 6 |  |  |  | 
-193 | 21:51:28.019 | Guide.quest.given_up | 2 | 28766 |  |  |  |  |  |  |  | 
-247 | 21:53:37.164 | Guide.quest.accepted | 4 | 62 | 240 | npc |  |  |  |  |  | 
-260 | 21:53:41.691 | Guide.quest.accepted | 6 | 47 | 241 | npc |  |  |  |  |  | 
-274 | 21:53:50.234 | Guide.quest.accepted | 8 | 60 | 253 | npc |  |  |  |  |  | 
-298 | 21:54:03.312 | Guide.quest.accepted | 14 | 26393 | 514 | npc |  |  |  |  |  | 
-306 | 21:54:08.304 | Guide.quest.turned_in | 16 | 26393 | 42983 |  | npc |  | 50 | 0 |  | 
-309 | 21:54:08.586 | Guide.quest.accepted | 17 | 26394 | 42983 | npc |  |  |  |  |  | 
-333 | 21:55:04.096 | Guide.quest.turned_in | 19 | 26394 | 1323 |  | npc |  | 170 | 0 |  | 
-336 | 21:55:04.350 | Guide.quest.accepted | 20 | 26395 | 1323 | npc |  |  |  |  |  | 
-357 | 21:56:04.157 | Guide.quest.turned_in | 22 | 26395 | 352 |  | npc |  | 85 | 0 |  | 
-360 | 21:56:04.413 | Guide.quest.accepted | 23 | 26396 | 352 | npc |  |  |  |  |  | 
-384 | 21:56:40.362 | Guide.quest.turned_in | 28 | 26396 | 514 |  | npc |  | 340 | 0 |  | 
-417 | 21:57:37.171 | Guide.quest.objective | 29 | 47 |  | 0 | 1 | 10 |  |  |  | 
-418 | 21:57:37.171 | Guide.quest.objective | 29 | 60 |  | 0 | 1 | 8 |  |  |  | 
-427 | 21:57:49.487 | Guide.quest.objective | 29 | 47 |  | 1 | 2 | 10 |  |  |  | 
-428 | 21:57:49.487 | Guide.quest.objective | 29 | 60 |  | 1 | 2 | 8 |  |  |  | 
-446 | 21:58:30.190 | Guide.quest.objective | 29 | 47 |  | 2 | 3 | 10 |  |  |  | 
-447 | 21:58:30.190 | Guide.quest.objective | 29 | 60 |  | 2 | 3 | 8 |  |  |  | 
-452 | 21:58:50.793 | Guide.quest.objective | 29 | 60 |  | 3 | 4 | 8 |  |  |  | 
-466 | 21:59:05.120 | Guide.quest.objective | 29 | 60 |  | 4 | 5 | 8 |  |  |  | 
-475 | 21:59:19.698 | Guide.quest.objective | 29 | 62 |  | 0 | 1 | 0 |  |  |  | 
-483 | 21:59:22.209 | Guide.quest.objective | 30 | 47 |  | 3 | 4 | 10 |  |  |  | 
-484 | 21:59:22.209 | Guide.quest.objective | 30 | 60 |  | 5 | 6 | 8 |  |  |  | 
-491 | 21:59:28.238 | Guide.quest.objective | 30 | 60 |  | 6 | 7 | 8 |  |  |  | 
-494 | 21:59:32.509 | Guide.quest.objective | 30 | 60 |  | 7 | 8 | 8 |  |  |  | 
-550 | 22:00:18.760 | Guide.quest.objective | 30 | 47 |  | 4 | 5 | 10 |  |  |  | 
-568 | 22:00:40.880 | Guide.quest.objective | 30 | 47 |  | 5 | 6 | 10 |  |  |  | 
-572 | 22:00:46.410 | Guide.quest.objective | 30 | 47 |  | 6 | 7 | 10 |  |  |  | 
-577 | 22:00:49.930 | Guide.quest.objective | 30 | 47 |  | 7 | 8 | 10 |  |  |  | 
-599 | 22:01:25.124 | Guide.quest.objective | 30 | 47 |  | 8 | 9 | 10 |  |  |  | 
-626 | 22:02:00.065 | Guide.quest.objective | 31 | 47 |  | 9 | 10 | 10 |  |  |  | 
-687 | 22:04:02.363 | Guide.quest.reward_picked | 33 | 60 |  |  |  |  |  | 57399 |  | 
-688 | 22:04:02.365 | Guide.quest.turned_in | 33 | 60 | 253 |  | npc |  | 470 | 57399 |  | 
-691 | 22:04:02.617 | Guide.quest.accepted | 34 | 26150 | 253 | npc |  |  |  |  |  | 
-704 | 22:04:10.156 | Guide.quest.turned_in | 36 | 62 | 240 |  | npc |  | 600 | 0 |  | 
-707 | 22:04:10.409 | Guide.quest.accepted | 37 | 76 | 240 | npc |  |  |  |  |  | 
-720 | 22:04:14.685 | Guide.quest.reward_picked | 39 | 47 |  |  |  |  |  | 57401 |  | 
-721 | 22:04:14.686 | Guide.quest.turned_in | 39 | 47 | 241 |  | npc |  | 600 | 57401 |  | 
-748 | 22:05:30.061 | Guide.quest.turned_in | 41 | 26150 | 251 |  | npc |  | 75 | 0 |  | 
-751 | 22:05:30.314 | Guide.quest.accepted | 42 | 106 | 251 | npc |  |  |  |  |  | 
-780 | 22:06:22.361 | Guide.quest.accepted | 44 | 85 | 246 | npc |  |  |  |  |  | 
-788 | 22:06:23.088 | Guide.quest.accepted | 46 | 88 | 244 | npc |  |  |  |  |  | 
+883 | 22:07:57.609 | Guide.step.open | 0 |  |  |  |  |  |  |  |  | talk
+885 | 22:07:57.640 | Guide.step.done | 0 |  |  |  |  |  |  |  |  | 
+886 | 22:07:57.864 | Guide.step.open | 1 |  |  |  |  |  |  |  |  | accept
+887 | 22:07:57.895 | Guide.step.done | 1 |  |  |  |  |  |  |  |  | 
+888 | 22:07:58.117 | Guide.step.open | 2 |  |  |  |  |  |  |  |  | accept
+889 | 22:07:58.150 | Guide.step.done | 2 |  |  |  |  |  |  |  |  | 
+890 | 22:07:58.704 | Guide.step.open | 3 |  |  |  |  |  |  |  |  | accept
+891 | 22:07:58.735 | Guide.step.done | 3 |  |  |  |  |  |  |  |  | 
+892 | 22:07:58.956 | Guide.step.open | 4 |  |  |  |  |  |  |  |  | accept
+893 | 22:07:58.987 | Guide.step.done | 4 |  |  |  |  |  |  |  |  | 
+894 | 22:07:59.208 | Guide.step.open | 5 |  |  |  |  |  |  |  |  | accept
+895 | 22:07:59.239 | Guide.step.done | 5 |  |  |  |  |  |  |  |  | 
+896 | 22:07:59.460 | Guide.step.open | 6 |  |  |  |  |  |  |  |  | accept
+897 | 22:07:59.492 | Guide.quest.accepted | 6 | 28766 | 197 | npc |  |  |  |  |  | 
+898 | 22:07:59.492 | Guide.step.done | 6 |  |  |  |  |  |  |  |  | 
+899 | 22:07:59.714 | Guide.step.open | 7 |  |  |  |  |  |  |  |  | accept
+900 | 22:07:59.746 | Guide.step.done | 7 |  |  |  |  |  |  |  |  | 
+901 | 22:07:59.967 | Guide.step.open | 8 |  |  |  |  |  |  |  |  | accept
+902 | 22:07:59.997 | Guide.step.done | 8 |  |  |  |  |  |  |  |  | 
+903 | 22:08:00.220 | Guide.step.open | 9 |  |  |  |  |  |  |  |  | accept
+904 | 22:08:00.251 | Guide.step.done | 9 |  |  |  |  |  |  |  |  | 
+905 | 22:08:00.475 | Guide.step.open | 10 |  |  |  |  |  |  |  |  | accept
+906 | 22:08:00.475 | Guide.step.done | 10 |  |  |  |  |  |  |  |  | 
+908 | 22:08:00.725 | Guide.step.open | 16 |  |  |  |  |  |  |  |  | kill
+921 | 22:08:12.796 | Guide.quest.objective | 16 | 28766 |  | 0 | 1 | 6 |  |  |  | 
+927 | 22:08:21.343 | Guide.quest.objective | 16 | 28766 |  | 1 | 2 | 6 |  |  |  | 
+932 | 22:08:26.119 | Guide.quest.objective | 16 | 28766 |  | 2 | 3 | 6 |  |  |  | 
+938 | 22:08:35.924 | Guide.quest.objective | 16 | 28766 |  | 3 | 4 | 6 |  |  |  | 
+943 | 22:08:44.207 | Guide.step.open | 2 |  |  |  |  |  |  |  |  | talk
+947 | 22:08:44.459 | Guide.quest.objective | 2 | 28766 |  | 4 | 5 | 6 |  |  |  | 
+956 | 22:08:47.978 | Guide.quest.given_up | 2 | 28766 |  |  |  |  |  |  |  | 
+1000 | 22:10:55.218 | Guide.step.done | 2 |  |  |  |  |  |  |  |  | 
+1002 | 22:10:55.470 | Guide.step.open | 4 |  |  |  |  |  |  |  |  | accept
+1003 | 22:10:55.501 | Guide.quest.accepted | 4 | 62 | 240 | npc |  |  |  |  |  | 
+1004 | 22:10:55.501 | Guide.step.done | 4 |  |  |  |  |  |  |  |  | 
+1005 | 22:10:55.722 | Guide.step.open | 5 |  |  |  |  |  |  |  |  | talk
+1014 | 22:10:59.490 | Guide.step.done | 5 |  |  |  |  |  |  |  |  | 
+1015 | 22:10:59.739 | Guide.step.open | 6 |  |  |  |  |  |  |  |  | accept
+1016 | 22:10:59.770 | Guide.quest.accepted | 6 | 47 | 241 | npc |  |  |  |  |  | 
+1017 | 22:10:59.770 | Guide.step.done | 6 |  |  |  |  |  |  |  |  | 
+1018 | 22:10:59.990 | Guide.step.open | 7 |  |  |  |  |  |  |  |  | talk
+1027 | 22:11:08.051 | Guide.step.done | 7 |  |  |  |  |  |  |  |  | 
+1028 | 22:11:08.301 | Guide.step.open | 8 |  |  |  |  |  |  |  |  | accept
+1030 | 22:11:08.332 | Guide.quest.accepted | 8 | 60 | 253 | npc |  |  |  |  |  | 
+1031 | 22:11:08.332 | Guide.step.done | 8 |  |  |  |  |  |  |  |  | 
+1032 | 22:11:08.554 | Guide.step.open | 9 |  |  |  |  |  |  |  |  | talk
+1034 | 22:11:08.586 | Guide.step.done | 9 |  |  |  |  |  |  |  |  | 
+1036 | 22:11:08.806 | Guide.step.open | 11 |  |  |  |  |  |  |  |  | talk
+1038 | 22:11:08.837 | Guide.step.done | 11 |  |  |  |  |  |  |  |  | 
+1039 | 22:11:09.059 | Guide.step.open | 12 |  |  |  |  |  |  |  |  | home
+1042 | 22:11:10.567 | Guide.step.done | 12 |  |  |  |  |  |  |  |  | 
+1043 | 22:11:10.818 | Guide.step.open | 13 |  |  |  |  |  |  |  |  | talk
+1052 | 22:11:20.864 | Guide.step.done | 13 |  |  |  |  |  |  |  |  | 
+1053 | 22:11:21.114 | Guide.step.open | 14 |  |  |  |  |  |  |  |  | accept
+1054 | 22:11:21.146 | Guide.quest.accepted | 14 | 26393 | 514 | npc |  |  |  |  |  | 
+1055 | 22:11:21.146 | Guide.step.done | 14 |  |  |  |  |  |  |  |  | 
+1056 | 22:11:21.367 | Guide.quest.objectives_done | 15 | 26393 |  |  |  |  |  |  |  | 
+1057 | 22:11:21.367 | Guide.step.open | 15 |  |  |  |  |  |  |  |  | talk
+1059 | 22:11:21.398 | Guide.step.done | 15 |  |  |  |  |  |  |  |  | 
+1060 | 22:11:21.620 | Guide.step.open | 16 |  |  |  |  |  |  |  |  | turnin
+1063 | 22:11:26.140 | Guide.quest.turned_in | 16 | 26393 | 42983 |  | npc |  | 50 | 0 |  | 
+1064 | 22:11:26.140 | Guide.step.done | 16 |  |  |  |  |  |  |  |  | 
+1065 | 22:11:26.388 | Guide.step.open | 17 |  |  |  |  |  |  |  |  | accept
+1066 | 22:11:26.419 | Guide.quest.accepted | 17 | 26394 | 42983 | npc |  |  |  |  |  | 
+1067 | 22:11:26.419 | Guide.step.done | 17 |  |  |  |  |  |  |  |  | 
+1068 | 22:11:26.640 | Guide.quest.objectives_done | 18 | 26394 |  |  |  |  |  |  |  | 
+1069 | 22:11:26.640 | Guide.step.open | 18 |  |  |  |  |  |  |  |  | talk
+1089 | 22:12:22.034 | Guide.step.done | 18 |  |  |  |  |  |  |  |  | 
+1090 | 22:12:22.286 | Guide.step.open | 19 |  |  |  |  |  |  |  |  | turnin
+1091 | 22:12:22.318 | Guide.quest.turned_in | 19 | 26394 | 1323 |  | npc |  | 170 | 0 |  | 
+1092 | 22:12:22.318 | Guide.step.done | 19 |  |  |  |  |  |  |  |  | 
+1093 | 22:12:22.539 | Guide.step.open | 20 |  |  |  |  |  |  |  |  | accept
+1094 | 22:12:22.570 | Guide.quest.accepted | 20 | 26395 | 1323 | npc |  |  |  |  |  | 
+1095 | 22:12:22.570 | Guide.step.done | 20 |  |  |  |  |  |  |  |  | 
+1096 | 22:12:22.792 | Guide.quest.objectives_done | 21 | 26395 |  |  |  |  |  |  |  | 
+1097 | 22:12:22.792 | Guide.step.open | 21 |  |  |  |  |  |  |  |  | talk
+1114 | 22:13:22.121 | Guide.step.done | 21 |  |  |  |  |  |  |  |  | 
+1115 | 22:13:22.373 | Guide.step.open | 22 |  |  |  |  |  |  |  |  | turnin
+1116 | 22:13:22.405 | Guide.quest.turned_in | 22 | 26395 | 352 |  | npc |  | 85 | 0 |  | 
+1117 | 22:13:22.405 | Guide.step.done | 22 |  |  |  |  |  |  |  |  | 
+1118 | 22:13:22.626 | Guide.step.open | 23 |  |  |  |  |  |  |  |  | accept
+1119 | 22:13:22.657 | Guide.quest.accepted | 23 | 26396 | 352 | npc |  |  |  |  |  | 
+1120 | 22:13:22.657 | Guide.step.done | 23 |  |  |  |  |  |  |  |  | 
+1121 | 22:13:22.879 | Guide.quest.objectives_done | 24 | 26396 |  |  |  |  |  |  |  | 
+1122 | 22:13:22.879 | Guide.step.open | 24 |  |  |  |  |  |  |  |  | talk
+1123 | 22:13:22.911 | Guide.step.done | 24 |  |  |  |  |  |  |  |  | 
+1125 | 22:13:23.134 | Guide.step.open | 27 |  |  |  |  |  |  |  |  | talk
+1142 | 22:13:58.584 | Guide.step.done | 27 |  |  |  |  |  |  |  |  | 
+1143 | 22:13:58.833 | Guide.step.open | 28 |  |  |  |  |  |  |  |  | turnin
+1144 | 22:13:58.864 | Guide.quest.turned_in | 28 | 26396 | 514 |  | npc |  | 340 | 0 |  | 
+1145 | 22:13:58.864 | Guide.step.done | 28 |  |  |  |  |  |  |  |  | 
+1146 | 22:13:59.086 | Guide.step.open | 29 |  |  |  |  |  |  |  |  | objective
+1178 | 22:15:02.006 | Guide.quest.objective | 29 | 47 |  | 0 | 1 | 10 |  |  |  | 
+1184 | 22:15:14.310 | Guide.quest.objective | 29 | 60 |  | 0 | 1 | 8 |  |  |  | 
+1188 | 22:15:28.640 | Guide.quest.objective | 29 | 47 |  | 1 | 2 | 10 |  |  |  | 
+1191 | 22:15:30.395 | Guide.quest.objective | 29 | 60 |  | 1 | 2 | 8 |  |  |  | 
+1194 | 22:15:36.183 | Guide.quest.objective | 29 | 60 |  | 2 | 3 | 8 |  |  |  | 
+1202 | 22:15:54.523 | Guide.quest.objective | 29 | 47 |  | 2 | 3 | 10 |  |  |  | 
+1205 | 22:15:56.537 | Guide.quest.objective | 29 | 47 |  | 3 | 4 | 10 |  |  |  | 
+1208 | 22:16:02.067 | Guide.quest.objective | 29 | 60 |  | 3 | 4 | 8 |  |  |  | 
+1211 | 22:16:12.617 | Guide.quest.objectives_done | 29 | 62 |  |  |  |  |  |  |  | 
+1212 | 22:16:12.617 | Guide.quest.objective | 29 | 62 |  | 0 | 1 | 0 |  |  |  | 
+1213 | 22:16:12.617 | Guide.step.done | 29 |  |  |  |  |  |  |  |  | 
+1215 | 22:16:12.617 | Guide.step.open | 30 |  |  |  |  |  |  |  |  | collect
+1224 | 22:16:18.149 | Guide.quest.objective | 30 | 47 |  | 4 | 5 | 10 |  |  |  | 
+1227 | 22:16:21.420 | Guide.quest.objective | 30 | 47 |  | 5 | 6 | 10 |  |  |  | 
+1228 | 22:16:21.420 | Guide.quest.objective | 30 | 60 |  | 4 | 5 | 8 |  |  |  | 
+1242 | 22:16:27.711 | Guide.quest.objective | 30 | 47 |  | 6 | 7 | 10 |  |  |  | 
+1243 | 22:16:27.711 | Guide.quest.objective | 30 | 60 |  | 5 | 6 | 8 |  |  |  | 
+1248 | 22:16:35.251 | Guide.quest.objective | 30 | 47 |  | 7 | 8 | 10 |  |  |  | 
+1249 | 22:16:35.251 | Guide.quest.objective | 30 | 60 |  | 6 | 7 | 8 |  |  |  | 
+1253 | 22:16:38.525 | Guide.quest.objective | 30 | 47 |  | 8 | 9 | 10 |  |  |  | 
+1254 | 22:16:38.525 | Guide.quest.objectives_done | 30 | 60 |  |  |  |  |  |  |  | 
+1255 | 22:16:38.525 | Guide.quest.objective | 30 | 60 |  | 7 | 8 | 8 |  |  |  | 
+1280 | 22:17:08.934 | Guide.quest.objectives_done | 30 | 47 |  |  |  |  |  |  |  | 
+1281 | 22:17:08.934 | Guide.quest.objective | 30 | 47 |  | 9 | 10 | 10 |  |  |  | 
+1282 | 22:17:08.934 | Guide.step.done | 30 |  |  |  |  |  |  |  |  | 
+1284 | 22:17:08.934 | Guide.step.open | 32 |  |  |  |  |  |  |  |  | talk
+1316 | 22:18:33.368 | Guide.step.done | 32 |  |  |  |  |  |  |  |  | 
+1317 | 22:18:33.620 | Guide.step.open | 33 |  |  |  |  |  |  |  |  | turnin
+1318 | 22:18:33.651 | Guide.quest.reward_picked | 33 | 60 |  |  |  |  |  | 57399 |  | 
+1319 | 22:18:33.652 | Guide.quest.turned_in | 33 | 60 | 253 |  | npc |  | 470 | 57399 |  | 
+1320 | 22:18:33.652 | Guide.step.done | 33 |  |  |  |  |  |  |  |  | 
+1321 | 22:18:33.874 | Guide.step.open | 34 |  |  |  |  |  |  |  |  | accept
+1322 | 22:18:33.904 | Guide.quest.accepted | 34 | 26150 | 253 | npc |  |  |  |  |  | 
+1323 | 22:18:33.904 | Guide.step.done | 34 |  |  |  |  |  |  |  |  | 
+1324 | 22:18:34.124 | Guide.quest.objectives_done | 35 | 26150 |  |  |  |  |  |  |  | 
+1325 | 22:18:34.124 | Guide.step.open | 35 |  |  |  |  |  |  |  |  | talk
+1334 | 22:18:41.163 | Guide.step.done | 35 |  |  |  |  |  |  |  |  | 
+1335 | 22:18:41.413 | Guide.step.open | 36 |  |  |  |  |  |  |  |  | turnin
+1336 | 22:18:41.445 | Guide.quest.turned_in | 36 | 62 | 240 |  | npc |  | 470 | 0 |  | 
+1337 | 22:18:41.445 | Guide.step.done | 36 |  |  |  |  |  |  |  |  | 
+1338 | 22:18:41.666 | Guide.step.open | 37 |  |  |  |  |  |  |  |  | accept
+1339 | 22:18:41.697 | Guide.quest.accepted | 37 | 76 | 240 | npc |  |  |  |  |  | 
+1340 | 22:18:41.697 | Guide.step.done | 37 |  |  |  |  |  |  |  |  | 
+1341 | 22:18:41.919 | Guide.step.open | 38 |  |  |  |  |  |  |  |  | talk
+1350 | 22:18:45.690 | Guide.step.done | 38 |  |  |  |  |  |  |  |  | 
+1351 | 22:18:45.940 | Guide.step.open | 39 |  |  |  |  |  |  |  |  | turnin
+1352 | 22:18:45.971 | Guide.quest.reward_picked | 39 | 47 |  |  |  |  |  | 57401 |  | 
+1353 | 22:18:45.972 | Guide.quest.turned_in | 39 | 47 | 241 |  | npc |  | 600 | 57401 |  | 
+1354 | 22:18:45.972 | Guide.step.done | 39 |  |  |  |  |  |  |  |  | 
+1355 | 22:18:46.192 | Guide.step.open | 40 |  |  |  |  |  |  |  |  | talk
+1378 | 22:20:02.345 | Guide.step.done | 40 |  |  |  |  |  |  |  |  | 
+1379 | 22:20:02.597 | Guide.step.open | 41 |  |  |  |  |  |  |  |  | turnin
+1380 | 22:20:02.629 | Guide.quest.turned_in | 41 | 26150 | 251 |  | npc |  | 75 | 0 |  | 
+1381 | 22:20:02.629 | Guide.step.done | 41 |  |  |  |  |  |  |  |  | 
+1382 | 22:20:02.850 | Guide.step.open | 42 |  |  |  |  |  |  |  |  | accept
+1383 | 22:20:02.881 | Guide.quest.accepted | 42 | 106 | 251 | npc |  |  |  |  |  | 
+1384 | 22:20:02.881 | Guide.step.done | 42 |  |  |  |  |  |  |  |  | 
+1385 | 22:20:03.102 | Guide.quest.objectives_done | 43 | 106 |  |  |  |  |  |  |  | 
+1386 | 22:20:03.102 | Guide.step.open | 43 |  |  |  |  |  |  |  |  | talk
+1403 | 22:20:50.098 | Guide.step.done | 43 |  |  |  |  |  |  |  |  | 
+1404 | 22:20:50.349 | Guide.step.open | 44 |  |  |  |  |  |  |  |  | accept
+1405 | 22:20:50.380 | Guide.quest.accepted | 44 | 85 | 246 | npc |  |  |  |  |  | 
+1406 | 22:20:50.380 | Guide.step.done | 44 |  |  |  |  |  |  |  |  | 
+1407 | 22:20:50.603 | Guide.quest.objectives_done | 45 | 85 |  |  |  |  |  |  |  | 
+1408 | 22:20:50.603 | Guide.step.open | 45 |  |  |  |  |  |  |  |  | talk
+1410 | 22:20:50.634 | Guide.step.done | 45 |  |  |  |  |  |  |  |  | 
+1411 | 22:20:50.855 | Guide.step.open | 46 |  |  |  |  |  |  |  |  | accept
+1414 | 22:20:51.108 | Guide.quest.accepted | 46 | 88 | 244 | npc |  |  |  |  |  | 
+1415 | 22:20:51.108 | Guide.step.done | 46 |  |  |  |  |  |  |  |  | 
+1416 | 22:20:51.358 | Guide.step.open | 47 |  |  |  |  |  |  |  |  | kill
+1434 | 22:21:05.439 | Guide.step.done | 47 |  |  |  |  |  |  |  |  | 
+1435 | 22:21:05.690 | Guide.quest.objectives_done | 48 | 88 |  |  |  |  |  |  |  | 
+1436 | 22:21:05.690 | Guide.quest.objective | 48 | 88 |  | 0 | 1 | 1 |  |  |  | 
+1438 | 22:21:05.690 | Guide.step.open | 49 |  |  |  |  |  |  |  |  | talk
+1450 | 22:21:13.737 | Guide.step.done | 49 |  |  |  |  |  |  |  |  | 
+1451 | 22:21:13.988 | Guide.step.open | 50 |  |  |  |  |  |  |  |  | turnin
+1452 | 22:21:14.019 | Guide.quest.reward_picked | 50 | 88 |  |  |  |  |  | 1182 |  | 
+1453 | 22:21:14.019 | Guide.quest.turned_in | 50 | 88 | 244 |  | npc |  | 600 | 1182 |  | 
+1454 | 22:21:14.019 | Guide.step.done | 50 |  |  |  |  |  |  |  |  | 
+1455 | 22:21:14.243 | Guide.step.open | 51 |  |  |  |  |  |  |  |  | talk
+1468 | 22:21:38.120 | Guide.step.done | 51 |  |  |  |  |  |  |  |  | 
+1469 | 22:21:38.371 | Guide.step.open | 52 |  |  |  |  |  |  |  |  | turnin
+1470 | 22:21:38.372 | Guide.quest.turned_in | 52 | 106 | 252 |  | npc |  | 150 | 0 |  | 
+1471 | 22:21:38.372 | Guide.step.done | 52 |  |  |  |  |  |  |  |  | 
+1472 | 22:21:38.621 | Guide.step.open | 53 |  |  |  |  |  |  |  |  | accept
+1473 | 22:21:38.622 | Guide.quest.accepted | 53 | 111 | 252 | npc |  |  |  |  |  | 
+1474 | 22:21:38.622 | Guide.step.done | 53 |  |  |  |  |  |  |  |  | 
+1475 | 22:21:38.873 | Guide.quest.objectives_done | 54 | 111 |  |  |  |  |  |  |  | 
+1476 | 22:21:38.873 | Guide.step.open | 54 |  |  |  |  |  |  |  |  | talk

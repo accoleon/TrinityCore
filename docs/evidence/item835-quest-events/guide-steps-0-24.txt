@@ -1,0 +1,55 @@
+step_order	action	quest_id	objective_index	npc_id	gameobject_id	item_id	nm
+0	talk	NULL	NULL	6774	NULL	NULL	Falkhaan Isenstrider
+0	accept	37112	NULL	NULL	NULL	NULL	Rest and Relaxation
+1	talk	NULL	NULL	240	NULL	NULL	Marshal Dughan
+1	turnin	54	NULL	NULL	NULL	NULL	Report to Goldshire
+1	accept	62	NULL	NULL	NULL	NULL	The Fargodeep Mine
+2	talk	NULL	NULL	241	NULL	NULL	Remy "Two Times"
+2	accept	47	NULL	NULL	NULL	NULL	Gold Dust Exchange
+3	talk	NULL	NULL	253	NULL	NULL	William Pestle
+3	accept	60	NULL	NULL	NULL	NULL	Kobold Candles
+4	talk	NULL	NULL	295	NULL	NULL	Innkeeper Farley
+4	turnin	37112	NULL	NULL	NULL	NULL	Rest and Relaxation
+5	talk	NULL	NULL	295	NULL	NULL	Innkeeper Farley
+5	home	26393	NULL	295	NULL	NULL	NULL
+6	talk	NULL	NULL	514	NULL	NULL	Smith Argus
+6	accept	26393	NULL	NULL	NULL	NULL	A Swift Message
+7	talk	NULL	NULL	42983	NULL	NULL	Bartlett the Brave
+7	turnin	26393	NULL	NULL	NULL	NULL	A Swift Message
+7	accept	26394	NULL	NULL	NULL	NULL	Continue to Stormwind
+8	talk	NULL	NULL	1323	NULL	NULL	Osric Strang
+8	turnin	26394	NULL	NULL	NULL	NULL	Continue to Stormwind
+8	accept	26395	NULL	NULL	NULL	NULL	Dungar Longdrink
+9	talk	NULL	NULL	352	NULL	NULL	Dungar Longdrink
+9	turnin	26395	NULL	NULL	NULL	NULL	Dungar Longdrink
+9	accept	26396	NULL	NULL	NULL	NULL	Return to Argus
+10	talk	NULL	NULL	352	NULL	NULL	Dungar Longdrink
+10	objective	26396	NULL	NULL	NULL	NULL	NULL
+11	objective	26396	NULL	NULL	NULL	NULL	NULL
+12	talk	NULL	NULL	514	NULL	NULL	Smith Argus
+12	turnin	26396	NULL	NULL	NULL	NULL	Return to Argus
+13	objective	62	1	NULL	NULL	NULL	NULL
+14	collect	47	1	NULL	NULL	773	NULL
+15	collect	60	1	NULL	NULL	772	NULL
+16	talk	NULL	NULL	253	NULL	NULL	William Pestle
+16	turnin	60	NULL	NULL	NULL	NULL	Kobold Candles
+16	accept	26150	NULL	NULL	NULL	NULL	A Visit With Maybell
+17	talk	NULL	NULL	240	NULL	NULL	Marshal Dughan
+17	turnin	62	NULL	NULL	NULL	NULL	The Fargodeep Mine
+17	accept	76	NULL	NULL	NULL	NULL	The Jasperlode Mine
+18	talk	NULL	NULL	241	NULL	NULL	Remy "Two Times"
+18	turnin	47	NULL	NULL	NULL	NULL	Gold Dust Exchange
+19	talk	NULL	NULL	251	NULL	NULL	Maybell Maclure
+19	turnin	26150	NULL	NULL	NULL	NULL	A Visit With Maybell
+19	accept	106	NULL	NULL	NULL	NULL	Young Lovers
+20	talk	NULL	NULL	246	NULL	NULL	"Auntie" Bernice Stonefi
+20	accept	85	NULL	NULL	NULL	NULL	Lost Necklace
+21	talk	NULL	NULL	244	NULL	NULL	Ma Stonefield
+21	accept	88	NULL	NULL	NULL	NULL	Princess Must Die!
+22	kill	88	1	330	NULL	NULL	Princess
+22	collect	88	1	NULL	NULL	1006	NULL
+23	talk	NULL	NULL	244	NULL	NULL	Ma Stonefield
+23	turnin	88	NULL	NULL	NULL	NULL	Princess Must Die!
+24	talk	NULL	NULL	252	NULL	NULL	Tommy Joe Stonefield
+24	turnin	106	NULL	NULL	NULL	NULL	Young Lovers
+24	accept	111	NULL	NULL	NULL	NULL	Speak with Gramma

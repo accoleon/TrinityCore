@@ -1,0 +1,26 @@
+-- accepted: (quest, entry) in creature_queststarter / gameobject_queststarter / item start
+accepted quest=28766 entry=197 from=npc starter_rows=1
+accepted quest=62 entry=240 from=npc starter_rows=1
+accepted quest=47 entry=241 from=npc starter_rows=1
+accepted quest=60 entry=253 from=npc starter_rows=1
+accepted quest=26393 entry=514 from=npc starter_rows=1
+accepted quest=26394 entry=42983 from=npc starter_rows=1
+accepted quest=26395 entry=1323 from=npc starter_rows=1
+accepted quest=26396 entry=352 from=npc starter_rows=1
+accepted quest=26150 entry=253 from=npc starter_rows=1
+accepted quest=76 entry=240 from=npc starter_rows=1
+accepted quest=106 entry=251 from=npc starter_rows=1
+accepted quest=85 entry=246 from=npc starter_rows=1
+accepted quest=88 entry=244 from=npc starter_rows=1
+accepted quest=111 entry=252 from=npc starter_rows=1
+-- turned_in: (quest, entry) in creature_questender; xp
+turned_in quest=26393 entry=42983 xp=50 ender_rows=1
+turned_in quest=26394 entry=1323 xp=170 ender_rows=1
+turned_in quest=26395 entry=352 xp=85 ender_rows=1
+turned_in quest=26396 entry=514 xp=340 ender_rows=1
+turned_in quest=60 entry=253 xp=470 ender_rows=1
+turned_in quest=62 entry=240 xp=470 ender_rows=1
+turned_in quest=47 entry=241 xp=600 ender_rows=1
+turned_in quest=26150 entry=251 xp=75 ender_rows=1
+turned_in quest=88 entry=244 xp=600 ender_rows=1
+turned_in quest=106 entry=252 xp=150 ender_rows=1
