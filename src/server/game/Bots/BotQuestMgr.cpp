@@ -8954,10 +8954,22 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // `creature_queststarter` relation at all: the guide's own `npc_id` is
     // approximate (the compiler leaves it empty on an item-sourced accept step and
     // puts the quest's title in `npc_name` - 26353's), and `state.LastInteractNpcId`
-    // is simply the last `talk` leg. Such a guess that is not in range must not
-    // block a gameobject or item source the quest really has; a quest whose giver
-    // is a real creature relation keeps the old behaviour (walk to where it is).
+    // is simply the last `talk` leg. A quest with no creature relation cannot be
+    // handed over by any creature (`Creature::hasQuest`), so when it has a
+    // gameobject or item source the guess is dropped here and never walked to or
+    // driven: the source the quest really has runs instead. Quest 45's accept row
+    // has no npc, its only source is the gameobject 55 it stands on, and the last
+    // `talk` leg is Marshal Patterson 345 yd back - found in search range, the
+    // guess used to walk the bot back to him, where the accept can only be refused,
+    // until the step's budget ran out. A guess with no other source keeps the old
+    // behaviour (walk to where it is, then try it).
     bool const npcIsGuess = starterEntry == 0;
+    if (npcIsGuess && npcId && (goEntry || itemEntry))
+    {
+        DiagStep(bot, state, "npc " + std::to_string(npcId) + " is a guess (no creature starts this quest); using its "
+            + std::string(goEntry ? "gameobject" : "item") + " source");
+        npcId = 0;
+    }
 
     if (npcId)
     {
