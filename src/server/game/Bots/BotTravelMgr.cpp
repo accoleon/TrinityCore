@@ -555,8 +555,24 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     FlightLeg& leg = _flightByBot[bot->GetGUID()];
-    TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo leg ({:.0f},{:.0f}) done {} refused {}", bot->GetName(), leg.X, leg.Y, leg.Done, leg.Refused);
+    TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo target ({:.0f},{:.0f}) leg ({:.0f},{:.0f}) done {} refused {}",
+        bot->GetName(), x, y, leg.X, leg.Y, leg.Done, leg.Refused);
     bool sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
+
+    // One leg per bot, and more than one caller per tick can ask for a flight (two MoveToArriving
+    // callers with different targets). A launched leg that is still in the air belongs to the call
+    // that launched it: a short-target or other-target call must not overwrite it - the overwrite
+    // (and the short call's reset to (0,0)) used to cancel the flight every tick, so neither caller
+    // ever flew. The bot is moving under the spline; the other caller waits for the landing.
+    // A launched leg is the only one with a target, Done and Refused both false (a short call
+    // stores (0,0), a refusal sets Refused).
+    bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
+    if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
+    {
+        TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo target ({:.0f},{:.0f}) kept the in-air leg ({:.0f},{:.0f})",
+            bot->GetName(), x, y, leg.X, leg.Y);
+        return true;
+    }
     if (sameTarget && leg.Refused)
     {
         if (getMSTime() - leg.AtMs < 30000)
