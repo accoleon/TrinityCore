@@ -85,7 +85,7 @@ public:
     /// Plans every target both ways; returns one line per target and the summary line, emits Travel.plan.parity.
     std::vector<std::string> Parity(std::vector<ParityTarget> const& targets);
     /// Item 751: the one request builder. From the bot's position to (map, x, y, z); \a uiMap 0 = derive it;
-    /// CanFly = expert riding (225) or better; a guide step's |travelcfg and |notravel when given.
+    /// CanFly = BotTravelMgr::CanFlyByTravel (Skyriding Basics known, or expert riding 225); a guide step's |travelcfg and |notravel when given.
     BotRouterResult Reach(Player* bot, uint32 map, float x, float y, float z, uint32 uiMap = 0,
         std::string const* travelCfg = nullptr, bool noTravel = false);
 

@@ -548,6 +548,12 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     return plan;
 }
 
+bool BotTravelMgr::CanFlyByTravel(Player const* bot)
+{
+    return bot && sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true)
+        && (bot->HasSpell(SKYRIDING_BASICS_SPELL) || bot->GetSkillValue(SKILL_RIDING) >= 225);
+}
+
 bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 {
     if (!sConfigMgr->GetBoolDefault("Bot.Travel.Fly.Enable", true) || !bot->IsMounted())
