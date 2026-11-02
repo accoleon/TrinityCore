@@ -1,0 +1,9 @@
+log Bots.log "for quest 26232 started" == 1
+log Bots.log "for quest 26232 already running" == 1
+log Bots.log "Gerrick' turned in quest 26232" == 1
+log Bots.log "Barthilas' turned in quest 26232" == 1
+log Bots.log "for quest 26232 ended without this bot's credit" == 0
+log Bots.log "interaction_no_credit.*26232" == 0
+log Bots.log "Gerrick' attacking 'Thug' \(entry 42387" >= 1
+log Bots.log "Barthilas' attacking 'Thug' \(entry 42387" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest=26232 AND guid IN (22,23)" == 2
