@@ -226,7 +226,10 @@ namespace BotRotationDsl
         /// them; a ladder's collects nothing.
         InTheWay,            // at-level hostiles in reach of the bot or on its approach line
         Objectives,          // living, attackable creatures of the step's objective entries
-        PartyFights          // enemies fighting a party member
+        PartyFights,         // enemies fighting a party member
+        /// Item 811: what a ranged posture can open on from where it stands - in_the_way's
+        /// creatures and the objectives within the stand-off and in line of sight (empty for melee).
+        InRange
     };
 
     /// Item 810: the per-element facts a target block ranks and filters on (`distance`, `pack`,

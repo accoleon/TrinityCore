@@ -44,6 +44,7 @@ namespace
         "when any(attackers, true) -> engage nearest(attackers, true)\n"
         "when any(party_fights, true) -> engage nearest(party_fights, true)\n"
         "when not in_combat and self_hp_pct < 80 -> rest 80\n"
+        "when any(in_range, true) -> engage edge(in_range, true)\n"
         "when any(in_the_way, true) -> engage edge(in_the_way, true)\n"
         "when any(objectives, true) -> engage edge(objectives, true)\n";
     char const* const BUILTIN_TRAVEL =
@@ -124,6 +125,7 @@ namespace
 
             float const standOff = BotAI::ResolveEngageStandOff(bot);
             _reach = standOff > 0.0f ? standOff : 5.0f;
+            _ranged = standOff > 0.0f;
 
             for (uint32 entry : hints.Protected)
                 _protected.insert(entry);
@@ -137,11 +139,16 @@ namespace
                 if (!hints.Grinding)
                     BuildObjectives();
                 BuildInTheWay();
+                // Item 811: the objectives a ranged posture can open on from where it stands.
+                for (Unit* unit : _objectives)
+                    if (InRangeOfSpot(unit))
+                        AddUnique(_inRange, unit);
             }
         }
 
         std::vector<Unit*> const& Attackers() const { return _attackers; }
         size_t InTheWayCount() const { return _inTheWay.size(); }
+        size_t InRangeCount() const { return _inRange.size(); }
         size_t ObjectiveCount() const { return _objectives.size(); }
         size_t PartyFightCount() const { return _partyFights.size(); }
         bool IsObjectiveEntry(uint32 entry) const { return _objectiveEntries.count(entry) != 0; }
@@ -169,6 +176,7 @@ namespace
                 case Set::InTheWay:           units = &_inTheWay; break;
                 case Set::Objectives:         units = &_objectives; break;
                 case Set::PartyFights:        units = &_partyFights; break;
+                case Set::InRange:            units = &_inRange; break;
                 default:
                     _base.CollectSet(bot, victim, set, out);
                     return;
@@ -295,8 +303,17 @@ namespace
                     take(entry, stickyRadius);
         }
 
+        /// Item 811: a ranged posture can open on the unit without taking a step - inside its
+        /// stand-off and in its line of sight.
+        bool InRangeOfSpot(Unit* unit) const
+        {
+            return _ranged && _bot->GetDistance(unit) <= _reach && _bot->IsWithinLOSInMap(unit);
+        }
+
         // At-level hostiles in reach: around the bot (its aggro reach, and the corridor ahead of it),
-        // or - for a level grind - anywhere in the grind area at most the bot's level.
+        // or - for a level grind - anywhere in the grind area at most the bot's level. The same
+        // creatures inside a ranged posture's stand-off and sight, wherever they stand, are its
+        // `in_range` (item 811).
         void BuildInTheWay()
         {
             uint32 const botLevel = _bot->GetLevel();
@@ -335,7 +352,7 @@ namespace
                         units.push_back(unit);
             }
             else
-                units = CreaturesAround(_bot, std::max(cap, corridorLength + corridorHalfWidth));
+                units = CreaturesAround(_bot, std::max({ cap, corridorLength + corridorHalfWidth, _ranged ? _reach : 0.0f }));
 
             for (Unit* unit : units)
             {
@@ -353,6 +370,9 @@ namespace
                     continue;
                 if (c->IsElite() && !grouped)
                     continue;
+
+                if (InRangeOfSpot(c))
+                    AddUnique(_inRange, c);
 
                 if (!grind)
                 {
@@ -402,12 +422,14 @@ namespace
         std::set<ObjectGuid> const& _excluded;
         BotRotationDsl::TargetSource const& _base;
         float _reach = 5.0f;
+        bool _ranged = false;
         std::set<uint32> _objectiveEntries;
         std::set<uint32> _protected;
         std::vector<Unit*> _attackers;
         std::vector<Unit*> _partyFights;
         std::vector<Unit*> _objectives;
         std::vector<Unit*> _inTheWay;
+        std::vector<Unit*> _inRange;
         mutable std::map<Unit*, int64> _pack;
     };
 }
@@ -543,6 +565,14 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
     if (wanted == state.Situation)
     {
+        // A new step in the same fighting situation is a new stint on the odometer.
+        if (state.AreaSinceMs && state.AreaStep != hints.Step)
+        {
+            CloseArea(bot, state, hints, "step", now);
+            state.AreaSinceMs = now;
+            state.AreaStep = hints.Step;
+            state.AreaSituation = wanted;
+        }
         state.SituationStep = hints.Step;
         return;
     }
@@ -556,9 +586,53 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
         .Str("from", BotSituationName(state.Situation)).Str("to", BotSituationName(wanted))
         .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).Real("score", score)
         .Str("block", ResolveBlock(bot, wanted).Name).Emit();
+    if (state.AreaSinceMs)
+        CloseArea(bot, state, hints, "situation", now);
     state.Situation = wanted;
     state.SituationSinceMs = now;
     state.SituationStep = hints.Step;
+    if (wanted != BotSituation::Travelling)
+    {
+        state.AreaSinceMs = now;
+        state.AreaStep = hints.Step;
+        state.AreaSituation = wanted;
+    }
+}
+
+void BotTargetMgr::CloseArea(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const
+{
+    BotEvent("Combat", "target", "area").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+        .Str("situation", BotSituationName(state.AreaSituation))
+        .Int("step", state.AreaStep == UINT32_MAX ? -1 : int64(state.AreaStep))
+        .UInt("ms", now - state.AreaSinceMs).Real("yards", state.AreaYards).UInt("kills", state.AreaKills)
+        .Str("ended_by", endedBy).Emit();
+    state.AreaSinceMs = 0;
+    state.AreaStep = UINT32_MAX;
+    state.AreaYards = 0.0f;
+    state.AreaKills = 0;
+}
+
+void BotTargetMgr::Odometer(Player* bot, BotTargetState& state, bool own) const
+{
+    float const x = bot->GetPositionX();
+    float const y = bot->GetPositionY();
+    if (own && state.AreaSinceMs && state.HasLastPos && state.LastPosMap == bot->GetMapId())
+    {
+        // A step longer than a tick's run is a teleport, a summon or a relog, not walking.
+        float const moved = std::sqrt((x - state.LastPosX) * (x - state.LastPosX) + (y - state.LastPosY) * (y - state.LastPosY));
+        if (moved < 20.0f)
+            state.AreaYards += moved;
+    }
+    state.HasLastPos = true;
+    state.LastPosMap = bot->GetMapId();
+    state.LastPosX = x;
+    state.LastPosY = y;
+}
+
+void BotTargetMgr::NoteKill(BotTargetState& state) const
+{
+    if (state.AreaSinceMs)
+        ++state.AreaKills;
 }
 
 bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const
@@ -627,6 +701,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     state.Candidates[0] = uint32(facts.InTheWayCount());
     state.Candidates[1] = uint32(facts.ObjectiveCount());
     state.Candidates[2] = uint32(facts.PartyFightCount());
+    state.Candidates[3] = uint32(facts.InRangeCount());
 
     Creature* const current = state.Target.IsEmpty() ? nullptr : ObjectAccessor::GetCreature(*bot, state.Target);
     bool const currentLive = current && Fightable(bot, current, &hints.EventActors) && !state.Excluded.count(current->GetGUID());
@@ -763,8 +838,8 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         if (decision.Verb == BotTargetDecision::Kind::Rest)
             ev.UInt("rest_pct", decision.RestPct);
         ev.Str("rule", block.Name).UInt("line", decision.RuleLine).Real("bot_hp", bot->GetHealthPct())
-            .Json("candidates", Trinity::StringFormat(R"({{"attackers":{},"party_fights":{},"in_the_way":{},"objectives":{}}})",
-                facts.Attackers().size(), facts.PartyFightCount(), facts.InTheWayCount(), facts.ObjectiveCount()))
+            .Json("candidates", Trinity::StringFormat(R"({{"attackers":{},"party_fights":{},"in_the_way":{},"objectives":{},"in_range":{}}})",
+                facts.Attackers().size(), facts.PartyFightCount(), facts.InTheWayCount(), facts.ObjectiveCount(), facts.InRangeCount()))
             .Emit();
         state.LastDecisionKey = key;
     }
@@ -887,8 +962,9 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
         "last decision: {}\n"
         "target: {}\n"
         "hints: {} objective entr(y/ies), {} sticky, quest {}, item {}, point {}, grinding {}\n"
-        "candidates (last decision): {} in the way, {} objective(s), {} party fight(s); {} attacker(s) now\n"
-        "projection: time to die {:.1f} s, time to kill {:.1f} s, {} sample(s){}",
+        "candidates (last decision): {} in the way, {} objective(s), {} party fight(s), {} in range; {} attacker(s) now\n"
+        "projection: time to die {:.1f} s, time to kill {:.1f} s, {} sample(s){}\n"
+        "area: {}",
         BotSituationName(state.Situation), state.Score, state.SituationStep,
         state.SituationSinceMs ? float(getMSTime() - state.SituationSinceMs) / 1000.0f : 0.0f, state.Block,
         state.LastRunMs ? getMSTime() - state.LastRunMs : 0,
@@ -899,6 +975,9 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
         hints.HasPoint ? Trinity::StringFormat("({:.0f}, {:.0f}) {:.0f} yd", hints.X, hints.Y, bot->GetDistance(hints.X, hints.Y, hints.Z))
             : std::string("-"),
         hints.Grinding ? "yes" : "no",
-        state.Candidates[0], state.Candidates[1], state.Candidates[2], bot->getAttackers().size(),
-        ttd, ttk, state.Samples.size(), loss ? " - LOSING" : "");
+        state.Candidates[0], state.Candidates[1], state.Candidates[2], state.Candidates[3], bot->getAttackers().size(),
+        ttd, ttk, state.Samples.size(), loss ? " - LOSING" : "",
+        state.AreaSinceMs ? Trinity::StringFormat("{} on step {}, {:.0f} s, {:.0f} yd walked, {} kill(s)",
+            BotSituationName(state.AreaSituation), state.AreaStep, float(getMSTime() - state.AreaSinceMs) / 1000.0f,
+            state.AreaYards, state.AreaKills) : std::string("-"));
 }
