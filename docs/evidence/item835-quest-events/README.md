@@ -13,3 +13,9 @@ Slice `slice-835-questev`, bot `Qevtwo` (Human Warrior, level 1, `.bots guide st
 | `startcheck-store.out` | check 5: startcheck's store lookup against Qevtwo |
 | `botperf-quest_update_bot.out` | check 6: BOTPERF windows |
 | `root-repo.patch` | `git apply` from the repo root: `tools/startcheck/startcheck`, its test, `docs/bot-events.md` |
+
+## Rerun: objectives_done after the completing objective row (bot Qevthree, build rev b54ce05fb4c5)
+
+`order.sql`/`rerun-order.out` (quests 47 and 60: the `to = required` objective row id 483/433 < `objectives_done` id 484/434),
+`order2.sql`/`rerun-order2.out` (count of quests with done.id < completing objective id = 0),
+`once.sql`/`rerun-once.out` (one `objectives_done` per quest).

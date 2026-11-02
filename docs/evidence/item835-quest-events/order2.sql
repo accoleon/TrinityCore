@@ -1,0 +1,2 @@
+SELECT COUNT(*) AS bad FROM (SELECT d.id FROM event d JOIN bot b USING(guid) WHERE b.name='Qevthree' AND d.type='objectives_done' AND d.feature='quest'
+ AND d.id < (SELECT MAX(o.id) FROM event o WHERE o.guid=d.guid AND o.feature='quest' AND o.type='objective' AND json_extract(o.payload,'$.quest')=json_extract(d.payload,'$.quest') AND json_extract(o.payload,'$.to')=json_extract(o.payload,'$.required')));
