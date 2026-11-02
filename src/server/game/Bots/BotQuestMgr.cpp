@@ -14711,7 +14711,7 @@ bool BotQuestMgr::ServeLootQueue(Player* bot, State& state)
     bool const legSpent = state.LootLegActive && getMSTimeDiff(state.LootLegStartMs, now) > LOOT_LEG_MAX_MS;
     if (coverAt(bx, by, bot->GetPositionZ(), LOOT_COVER) >= bestCount || legSpent)
     {
-        float const yards = state.LootLegYards;
+        float const yards = state.LootLegActive ? state.LootLegYards : 0.0f;
         state.LootLegActive = false;
         if (bot->isMoving())
             bot->StopMoving();
