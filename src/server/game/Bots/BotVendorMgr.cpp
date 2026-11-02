@@ -271,12 +271,15 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     }
     if (!hit)
     {
-        // The work stays for a vendor on the way: say once which vendor was passed.
-        if (way && st.PassedSpawn != any->Guid)
+        // The work stays for a vendor on the way: say once which vendor was passed (the
+        // nearest one that could do the work - a repair vendor when only repair is due).
+        float nd = dist;
+        Spawn const* near = repairWork && !sellWork ? FindNearest(bot, true, &nd) : any;
+        if (way && near && nd <= range && st.PassedSpawn != near->Guid)
         {
-            st.PassedSpawn = any->Guid;
+            st.PassedSpawn = near->Guid;
             TC_LOG_INFO("bots", "Bot '{}' passes vendor {} ({:.0f} yd): {:.0f} yd off its way to ({:.0f}, {:.0f}), over the {:.0f} yd allowance; repair work {}, {} sellable item(s)",
-                bot->GetName(), any->Entry, dist, dist + way->GetExactDist2d(any->X, any->Y) - bot->GetExactDist2d(way),
+                bot->GetName(), near->Entry, nd, nd + way->GetExactDist2d(near->X, near->Y) - bot->GetExactDist2d(way),
                 way->GetPositionX(), way->GetPositionY(), budget, repairWork, surplus.size());
         }
         return false;
