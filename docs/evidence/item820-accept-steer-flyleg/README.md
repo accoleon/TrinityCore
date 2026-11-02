@@ -50,8 +50,10 @@ Quest-caller steers to (-9468,-1305) after the accept open: 0. Bots.log since th
 Build cd79a10e3b+ with BotQuestMgr.cpp checked out at 1982500e0f (B without A), same staging. A flight leg
 to Patterson (-9468,-1306) launched; while it flew, a second caller with target (-9336,-986) logged
 `TryFlyTo target (-9336,-986) kept the in-air leg (-9468,-1306)` and the leg ended with one
-`landed at -9468,-1306,44 (0 yd from the target)`. The reverse leg to (-9336,-986) gave 29 `kept the in-air
-leg (-9336,-986)` for target (-9468,-1306) calls and one `landed at -9336,-986,67`. Window totals: 30 kept, 2 landed.
+`landed at -9468,-1306,44 (0 yd from the target)`. The reverse leg to (-9336,-986) gave `kept the in-air
+leg (-9336,-986)` for target (-9468,-1306) calls and one `landed at -9336,-986,67`. Archived window totals
+(grep -c on the archived Bots.log): 2 `target (-9336,-986) kept the in-air leg (-9468,-1306)`,
+40 `target (-9468,-1306) kept the in-air leg (-9336,-986)`, 3 `landed at` (one per launched leg).
 On 076a0a520b (no B) the same window shows the leg re-armed and reset to `(0,0)` between ticks
 (164 `leg (-9468,-1306)`, 151 `leg (0,0)` lines).
 
