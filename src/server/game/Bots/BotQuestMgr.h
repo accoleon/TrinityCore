@@ -18,6 +18,7 @@
 #ifndef TRINITYCORE_BOT_QUEST_MGR_H
 #define TRINITYCORE_BOT_QUEST_MGR_H
 
+#include "BotEventLog.h"
 #include "BotGuideMgr.h"
 #include "BotRouter.h"
 #include "BotSteer.h"
@@ -180,7 +181,11 @@ public:
     void CancelCrossMapTravel(Player* bot);
 
     /// Drop the per-bot state (called from BotMgr::LogoutBot).
-    void StopBot(ObjectGuid guid);
+    /// \a endedBy: what the bot's open segment ends as (`logout` | `shutdown`).
+    void StopBot(ObjectGuid guid, char const* endedBy = "logout");
+    /// Item 829: the per-update accounting. Classifies what \a bot does this update, adds the elapsed ms to that class,
+    /// the 2D move to the odometer and keeps the bot's segment row. Called once per bot update from BotAI::UpdateAI.
+    void UpdateActivity(Player* bot);
 
     /// Item 775: the guide-step stops (`bot_stopped`). Boot: delete the rows another build
     /// wrote (logged with their count) and load the rest. The pool does not log a stopped
@@ -743,6 +748,44 @@ private:
         uint64 EvAttemptId = 0;
         uint64 EvTripId = 0;
         uint64 EvHopId = 0;
+        // Item 829: the per-update accounting (UpdateActivity). Running counters since the bot's State was made; each
+        // open span and the open segment keep a snapshot of them taken when they opened (Snap), so a close writes the
+        // difference. `LastMs` is the last time the counters were flushed to (an update, or a span edge between two).
+        struct ActivitySnap
+        {
+            bool Open = false;
+            int64 AtMs = 0;
+            int64 Ms[BOT_ACTIVITY_CLASSES] = {};
+            double OdometerYd = 0.0;
+            uint32 Repaths = 0;
+            double MaxStepYd = 0.0;                 // the largest single-update move while open (not a difference)
+        };
+        struct Activity
+        {
+            uint64 Guid = 0;
+            int64 LastMs = 0;                       // 0 = never flushed
+            BotActivityClass Cur = BotActivityClass::Unclassified;  // the class of the last update
+            int64 Ms[BOT_ACTIVITY_CLASSES] = {};
+            double OdometerYd = 0.0;
+            uint32 Repaths = 0;
+            bool HasPos = false;                    // the position of the last update
+            uint32 Map = 0;
+            float X = 0.0f, Y = 0.0f;
+            bool PointActive = false;               // a point movement generator was active at the last update
+            uint32 SplineId = 0;                    // the point movement's spline id last seen
+            int32 PathResult = -1;                  // its PathGenerator result (BotSteer's leg), -1 = not known
+            ActivitySnap Attempt, Trip, Hop, Seg;
+            // The open segment: its row (written at the first update after it opened, so a segment that closes in
+            // the same ms it opened is never written) and the descriptors whose change ends it.
+            bool SegWritten = false;
+            uint64 SegId = 0;
+            BotEventLog::SegmentOpen SegRow;
+            uint8 Goal = 0;
+            uint8 Situation = 0;
+            ObjectGuid Target;
+            bool Ending = false;                    // logout: no segment opens after the one it closed
+        };
+        Activity Act;
         // Why the next step change closes the open attempt as interrupted (null = superseded), and what `Advance`
         // closes it as when the caller is not completing the step (skipped).
         char const* EvWhy = nullptr;
@@ -1022,6 +1065,16 @@ private:
     /// Item 828: ends the open attempt row (no-op when none) with the framework's attempt count as it stands.
     static void CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason);
     static void CloseHopEvent(State& state, char const* outcome, std::string_view how);
+    /// Item 829: a span edge. Flushes the accounting to now, closes the open segment (`span`) and returns now: the
+    /// time the span opens or closes at. ActEdgeEnd then opens the segment that follows it.
+    static int64 ActEdgeBegin(State& state);
+    static void ActEdgeEnd(State& state, int64 now);
+    static void ActFlush(State::Activity& a, int64 now);
+    static void ActSnap(State::Activity const& a, State::ActivitySnap& snap);
+    static BotSpanTotals ActTotals(State::Activity const& a, State::ActivitySnap const& snap);
+    static void ActSegStart(State& state, int64 at);
+    static void ActSegWrite(State& state);
+    static void ActSegEnd(State& state, int64 at, char const* endedBy);
 
     /// True when \a step can never do anything for \a bot again: the quest it
     /// serves is rewarded, its objective is already complete, or the quest is not

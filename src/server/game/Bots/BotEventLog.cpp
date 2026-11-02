@@ -36,8 +36,17 @@ namespace
 
     int64 NowMs()
     {
-        return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
+        return BotEventLog::NowMs();
     }
+
+    // Item 829: the per-update accounting's totals, the same columns on attempt, trip, hop and segment.
+#define BOT_TOTALS_COLS \
+        "  dead_ms INTEGER, transit_ms INTEGER, combat_ms INTEGER, retreat_ms INTEGER, rest_ms INTEGER, cast_ms INTEGER," \
+        "  walking_ms INTEGER, moving_other_ms INTEGER, standing_ms INTEGER, unclassified_ms INTEGER, odometer_yd REAL," \
+        "  max_step_yd REAL, repaths INTEGER"
+#define BOT_TOTALS_SET \
+        "dead_ms = ?, transit_ms = ?, combat_ms = ?, retreat_ms = ?, rest_ms = ?, cast_ms = ?, walking_ms = ?," \
+        " moving_other_ms = ?, standing_ms = ?, unclassified_ms = ?, odometer_yd = ?, max_step_yd = ?, repaths = ?"
 
     char const* const SCHEMA_SQL =
         "CREATE TABLE IF NOT EXISTS run ("
@@ -61,20 +70,29 @@ namespace
         "CREATE TABLE IF NOT EXISTS attempt ("
         "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, step_id INTEGER, run_id INTEGER NOT NULL,"
         "  opened_ms INTEGER NOT NULL, opened_by TEXT NOT NULL, ended_ms INTEGER, ended_by TEXT, reason TEXT,"
-        "  framework_attempts INTEGER, target_npc INTEGER, target_go INTEGER, target_item INTEGER);"
+        "  framework_attempts INTEGER, target_npc INTEGER, target_go INTEGER, target_item INTEGER," BOT_TOTALS_COLS ");"
         "CREATE INDEX IF NOT EXISTS attempt_step ON attempt (step_id);"
         "CREATE INDEX IF NOT EXISTS attempt_guid ON attempt (guid, opened_ms);"
         "CREATE TABLE IF NOT EXISTS trip ("
         "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, attempt_id INTEGER, run_id INTEGER NOT NULL, trip_no INTEGER,"
         "  site TEXT, opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, detail TEXT,"
         "  from_uimap INTEGER, to_uimap INTEGER, to_map INTEGER, to_x REAL, to_y REAL, to_z REAL, cost_s REAL,"
-        "  hops INTEGER, hops_done INTEGER, replans INTEGER);"
+        "  hops INTEGER, hops_done INTEGER, replans INTEGER," BOT_TOTALS_COLS ");"
         "CREATE INDEX IF NOT EXISTS trip_attempt ON trip (attempt_id);"
         "CREATE INDEX IF NOT EXISTS trip_guid ON trip (guid, opened_ms);"
         "CREATE TABLE IF NOT EXISTS hop ("
         "  id INTEGER PRIMARY KEY, trip_id INTEGER NOT NULL, hop INTEGER NOT NULL, kind TEXT, edge_id INTEGER, title TEXT,"
-        "  opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, how TEXT);"
-        "CREATE INDEX IF NOT EXISTS hop_trip ON hop (trip_id);";
+        "  opened_ms INTEGER NOT NULL, ended_ms INTEGER, outcome TEXT, how TEXT," BOT_TOTALS_COLS ");"
+        "CREATE INDEX IF NOT EXISTS hop_trip ON hop (trip_id);"
+        // Item 829: one row per stretch of a bot's timeline with one goal, situation, target, activity and movement
+        // command; a segment never crosses an attempt/trip/hop boundary.
+        "CREATE TABLE IF NOT EXISTS segment ("
+        "  id INTEGER PRIMARY KEY, guid INTEGER NOT NULL, run_id INTEGER NOT NULL, attempt_id INTEGER, trip_id INTEGER,"
+        "  hop_id INTEGER, opened_ms INTEGER NOT NULL, ended_ms INTEGER, ended_by TEXT, goal TEXT, situation TEXT,"
+        "  target_guid INTEGER, target_entry INTEGER, activity TEXT," BOT_TOTALS_COLS ", path_result INTEGER, path_left_yd REAL);"
+        "CREATE INDEX IF NOT EXISTS segment_guid ON segment (guid, opened_ms);"
+        "CREATE INDEX IF NOT EXISTS segment_trip ON segment (trip_id);"
+        "CREATE INDEX IF NOT EXISTS segment_attempt ON segment (attempt_id);";
 
     bool Exec(sqlite3* db, char const* sql)
     {
@@ -118,6 +136,30 @@ namespace
         TC_LOG_INFO("bots", "BotEventLog: {} was written under schema v{} (this build writes v{}); kept as {}",
             path, version, BotEventLog::SCHEMA_VERSION, aside);
     }
+}
+
+char const* BotActivityClassName(BotActivityClass c)
+{
+    switch (c)
+    {
+        case BotActivityClass::Dead:         return "dead";
+        case BotActivityClass::Transit:      return "transit";
+        case BotActivityClass::Combat:       return "combat";
+        case BotActivityClass::Retreat:      return "retreat";
+        case BotActivityClass::Rest:         return "rest";
+        case BotActivityClass::Cast:         return "cast";
+        case BotActivityClass::Walking:      return "walking";
+        case BotActivityClass::MovingOther:  return "moving_other";
+        case BotActivityClass::Standing:     return "standing";
+        case BotActivityClass::Unclassified: return "unclassified";
+        case BotActivityClass::Count:        break;
+    }
+    return "unclassified";
+}
+
+int64 BotEventLog::NowMs()
+{
+    return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count();
 }
 
 BotEventLog* BotEventLog::instance()
@@ -185,7 +227,7 @@ bool BotEventLog::Open(std::string const& path)
     }
 
     for (auto const& [table, counter] : { std::pair<char const*, std::atomic<uint64>*>{ "attempt", &_lastAttempt },
-            { "trip", &_lastTrip }, { "hop", &_lastHop } })
+            { "trip", &_lastTrip }, { "hop", &_lastHop }, { "segment", &_lastSegment } })
     {
         sqlite3_stmt* max = nullptr;
         uint64 last = 0;
@@ -390,7 +432,20 @@ void BotEventLog::WriteBatch(std::vector<Record>& batch)
 
 using SV = BotEventLog::SqlVal;
 
-uint64 BotEventLog::OpenAttempt(StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem)
+namespace
+{
+    /// The totals' 13 values in BOT_TOTALS_SET order, NULLs when there are none.
+    void AppendTotals(std::vector<SV>& args, BotSpanTotals const* t)
+    {
+        for (size_t i = 0; i < BOT_ACTIVITY_CLASSES; ++i)
+            args.push_back(t ? SV::Integer(t->Ms[i]) : SV::Nul());
+        args.push_back(t ? SV::Number(t->OdometerYd) : SV::Nul());
+        args.push_back(t ? SV::Number(t->MaxStepYd) : SV::Nul());
+        args.push_back(t ? SV::Integer(t->Repaths) : SV::Nul());
+    }
+}
+
+uint64 BotEventLog::OpenAttempt(int64 nowMs, StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem)
 {
     if (!Enabled())
         return 0;
@@ -401,19 +456,23 @@ uint64 BotEventLog::OpenAttempt(StepKey const& step, char const* openedBy, uint3
     PushSql("INSERT INTO attempt (id, guid, step_id, run_id, opened_ms, opened_by, target_npc, target_go, target_item) "
         "VALUES (?, ?, (SELECT id FROM step WHERE guid = ? AND guide = ? AND step_index = ?), ?, ?, ?, ?, ?, ?)",
         { SV::Integer(int64(id)), SV::Integer(int64(step.Guid)), SV::Integer(int64(step.Guid)), SV::Str(step.Guide), SV::Integer(step.Index),
-          SV::RunId(), SV::Integer(NowMs()), SV::Str(openedBy), SV::Integer(targetNpc), SV::Integer(targetGo), SV::Integer(targetItem) });
+          SV::RunId(), SV::Integer(nowMs), SV::Str(openedBy), SV::Integer(targetNpc), SV::Integer(targetGo), SV::Integer(targetItem) });
     return id;
 }
 
-void BotEventLog::CloseAttempt(uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts)
+void BotEventLog::CloseAttempt(int64 nowMs, uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts,
+    BotSpanTotals const* totals)
 {
     if (!id || !Enabled())
         return;
-    PushSql("UPDATE attempt SET ended_ms = ?, ended_by = ?, reason = ?, framework_attempts = ? WHERE id = ?",
-        { SV::Integer(NowMs()), SV::Str(endedBy), SV::Str(reason), SV::Integer(frameworkAttempts), SV::Integer(int64(id)) });
+    std::vector<SV> args{ SV::Integer(nowMs), SV::Str(endedBy), SV::Str(reason), SV::Integer(frameworkAttempts) };
+    AppendTotals(args, totals);
+    args.push_back(SV::Integer(int64(id)));
+    PushSql("UPDATE attempt SET ended_ms = ?, ended_by = ?, reason = ?, framework_attempts = ?, " BOT_TOTALS_SET " WHERE id = ?",
+        std::move(args));
 }
 
-uint64 BotEventLog::OpenTrip(TripOpen const& t)
+uint64 BotEventLog::OpenTrip(int64 nowMs, TripOpen const& t)
 {
     if (!Enabled())
         return 0;
@@ -421,37 +480,67 @@ uint64 BotEventLog::OpenTrip(TripOpen const& t)
     PushSql("INSERT INTO trip (id, guid, attempt_id, run_id, trip_no, site, opened_ms, from_uimap, to_uimap, to_map, to_x, to_y, to_z, cost_s, hops) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         { SV::Integer(int64(id)), SV::Integer(int64(t.Guid)), SV::IdOrNull(t.AttemptId), SV::RunId(), SV::Integer(t.TripNo), SV::Str(t.Site),
-          SV::Integer(NowMs()), SV::Integer(t.FromUiMap), SV::Integer(t.ToUiMap), SV::Integer(t.ToMap), SV::Number(t.ToX), SV::Number(t.ToY),
+          SV::Integer(nowMs), SV::Integer(t.FromUiMap), SV::Integer(t.ToUiMap), SV::Integer(t.ToMap), SV::Number(t.ToX), SV::Number(t.ToY),
           SV::Number(t.ToZ), SV::Number(t.CostS), SV::Integer(t.Hops) });
     return id;
 }
 
-void BotEventLog::CloseTrip(uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans)
+void BotEventLog::CloseTrip(int64 nowMs, uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans,
+    BotSpanTotals const* totals)
 {
     if (!id || !Enabled())
         return;
-    PushSql("UPDATE trip SET ended_ms = ?, outcome = ?, detail = ?, hops_done = ?, hops = ?, replans = ? WHERE id = ?",
-        { SV::Integer(NowMs()), SV::Str(outcome), SV::Str(detail), SV::Integer(hopsDone), SV::Integer(hops), SV::Integer(replans),
-          SV::Integer(int64(id)) });
+    std::vector<SV> args{ SV::Integer(nowMs), SV::Str(outcome), SV::Str(detail), SV::Integer(hopsDone), SV::Integer(hops), SV::Integer(replans) };
+    AppendTotals(args, totals);
+    args.push_back(SV::Integer(int64(id)));
+    PushSql("UPDATE trip SET ended_ms = ?, outcome = ?, detail = ?, hops_done = ?, hops = ?, replans = ?, " BOT_TOTALS_SET " WHERE id = ?",
+        std::move(args));
 }
 
-uint64 BotEventLog::OpenHop(uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title)
+uint64 BotEventLog::OpenHop(int64 nowMs, uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title)
 {
     if (!tripId || !Enabled())
         return 0;
     uint64 const id = ++_lastHop;
     PushSql("INSERT INTO hop (id, trip_id, hop, kind, edge_id, title, opened_ms) VALUES (?, ?, ?, ?, ?, ?, ?)",
         { SV::Integer(int64(id)), SV::Integer(int64(tripId)), SV::Integer(hop), SV::Str(kind), SV::Integer(edgeId), SV::Str(title),
-          SV::Integer(NowMs()) });
+          SV::Integer(nowMs) });
     return id;
 }
 
-void BotEventLog::CloseHop(uint64 id, char const* outcome, std::string_view how)
+void BotEventLog::CloseHop(int64 nowMs, uint64 id, char const* outcome, std::string_view how, BotSpanTotals const* totals)
 {
     if (!id || !Enabled())
         return;
-    PushSql("UPDATE hop SET ended_ms = ?, outcome = ?, how = ? WHERE id = ?",
-        { SV::Integer(NowMs()), SV::Str(outcome), SV::Str(how), SV::Integer(int64(id)) });
+    std::vector<SV> args{ SV::Integer(nowMs), SV::Str(outcome), SV::Str(how) };
+    AppendTotals(args, totals);
+    args.push_back(SV::Integer(int64(id)));
+    PushSql("UPDATE hop SET ended_ms = ?, outcome = ?, how = ?, " BOT_TOTALS_SET " WHERE id = ?", std::move(args));
+}
+
+uint64 BotEventLog::OpenSegment(SegmentOpen const& g)
+{
+    if (!Enabled())
+        return 0;
+    uint64 const id = ++_lastSegment;
+    PushSql("INSERT INTO segment (id, guid, run_id, attempt_id, trip_id, hop_id, opened_ms, goal, situation, target_guid, target_entry, activity) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        { SV::Integer(int64(id)), SV::Integer(int64(g.Guid)), SV::RunId(), SV::IdOrNull(g.AttemptId), SV::IdOrNull(g.TripId), SV::IdOrNull(g.HopId),
+          SV::Integer(g.OpenedMs), SV::Str(g.Goal), SV::Str(g.Situation), SV::IdOrNull(g.TargetGuid),
+          g.TargetGuid ? SV::Integer(g.TargetEntry) : SV::Nul(), SV::Str(g.Activity) });
+    return id;
+}
+
+void BotEventLog::CloseSegment(int64 nowMs, uint64 id, char const* endedBy, BotSpanTotals const& totals, int32 pathResult, double pathLeftYd)
+{
+    if (!id || !Enabled())
+        return;
+    std::vector<SV> args{ SV::Integer(nowMs), SV::Str(endedBy) };
+    AppendTotals(args, &totals);
+    args.push_back(pathResult >= 0 ? SV::Integer(pathResult) : SV::Nul());
+    args.push_back(pathLeftYd >= 0.0 ? SV::Number(pathLeftYd) : SV::Nul());
+    args.push_back(SV::Integer(int64(id)));
+    PushSql("UPDATE segment SET ended_ms = ?, ended_by = ?, " BOT_TOTALS_SET ", path_result = ?, path_left_yd = ? WHERE id = ?", std::move(args));
 }
 
 BotEvent::BotEvent(char const* subsystem, char const* feature, char const* type) : _on(sBotEventLog->Enabled())

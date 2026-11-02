@@ -1561,7 +1561,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
         // time gets its bags on the login that finds it alive.
         _bagsEnsured.erase(guid);
     }
-    sBotQuestMgr->StopBot(guid);
+    sBotQuestMgr->StopBot(guid, std::string_view(reason) == "shutdown" ? "shutdown" : "logout");
     sBotRotationMgr->StopBot(guid);
     sBotSpecMgr->StopBot(guid);
     sBotTalentMgr->StopBot(guid);

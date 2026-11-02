@@ -32,6 +32,25 @@
 
 class ObjectGuid;
 class Player;
+
+/// Item 829: what a bot is doing in one update, the per-update accounting's classes (first match wins, see
+/// BotQuestMgr::UpdateActivity). The order is the column order of the totals.
+enum class BotActivityClass : uint8
+{
+    Dead, Transit, Combat, Retreat, Rest, Cast, Walking, MovingOther, Standing, Unclassified, Count
+};
+constexpr size_t BOT_ACTIVITY_CLASSES = size_t(BotActivityClass::Count);
+TC_GAME_API char const* BotActivityClassName(BotActivityClass c);
+
+/// The per-update accounting over one span or segment: ms per class (their sum is the span's ended_ms - opened_ms),
+/// the 2D odometer, the largest single-update move and the re-path count.
+struct BotSpanTotals
+{
+    int64 Ms[BOT_ACTIVITY_CLASSES] = {};
+    double OdometerYd = 0.0;
+    double MaxStepYd = 0.0;
+    uint32 Repaths = 0;
+};
 struct sqlite3;
 struct sqlite3_stmt;
 
@@ -57,7 +76,7 @@ class TC_GAME_API BotEventLog
 {
 public:
     /// Bump with every change to the tables or to an event's fields.
-    static constexpr int32 SCHEMA_VERSION = 2;
+    static constexpr int32 SCHEMA_VERSION = 3;
 
     /// One bound value of a span statement. `Run` binds the current run id.
     struct SqlVal
@@ -103,17 +122,39 @@ public:
     // MAX(id)), 0 while the log is off; the row is INSERTed now (ended_ms NULL) and the matching Close* UPDATEs it.
     // A crash leaves the open row. Everything goes through the same queue as events, so the order is kept.
     struct StepKey { uint64 Guid; std::string Guide; uint32 Index; uint32 ZygorStep; std::string Action; uint32 QuestId; };
-    uint64 OpenAttempt(StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem);
-    void CloseAttempt(uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts);
+    // Item 829: `nowMs` is the time the caller's accounting flushed to (opened_ms / ended_ms), `totals` the span's
+    // accounting (nullptr leaves the totals NULL).
+    uint64 OpenAttempt(int64 nowMs, StepKey const& step, char const* openedBy, uint32 targetNpc, uint32 targetGo, uint32 targetItem);
+    void CloseAttempt(int64 nowMs, uint64 id, char const* endedBy, std::string_view reason, uint32 frameworkAttempts, BotSpanTotals const* totals);
     struct TripOpen
     {
         uint64 Guid = 0; uint64 AttemptId = 0; uint32 TripNo = 0; std::string Site;
         uint32 FromUiMap = 0, ToUiMap = 0, ToMap = 0; float ToX = 0, ToY = 0, ToZ = 0; double CostS = 0; uint32 Hops = 0;
     };
-    uint64 OpenTrip(TripOpen const& t);
-    void CloseTrip(uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans);
-    uint64 OpenHop(uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title);
-    void CloseHop(uint64 id, char const* outcome, std::string_view how);
+    uint64 OpenTrip(int64 nowMs, TripOpen const& t);
+    void CloseTrip(int64 nowMs, uint64 id, char const* outcome, std::string_view detail, uint32 hopsDone, uint32 hops, uint32 replans,
+        BotSpanTotals const* totals);
+    uint64 OpenHop(int64 nowMs, uint64 tripId, uint32 hop, std::string_view kind, uint32 edgeId, std::string_view title);
+    void CloseHop(int64 nowMs, uint64 id, char const* outcome, std::string_view how, BotSpanTotals const* totals);
+
+    /// Item 829: a segment row - one stretch of a bot's timeline with one goal, situation, target, activity class and
+    /// movement command, never crossing a span boundary. INSERTed with the open columns, UPDATEd by CloseSegment.
+    struct SegmentOpen
+    {
+        uint64 Guid = 0, AttemptId = 0, TripId = 0, HopId = 0;
+        int64 OpenedMs = 0;
+        char const* Goal = "";
+        char const* Situation = "";
+        uint64 TargetGuid = 0;          // 0 = NULL
+        uint32 TargetEntry = 0;
+        char const* Activity = "";
+    };
+    uint64 OpenSegment(SegmentOpen const& s);
+    /// `pathResult` < 0 and `pathLeftYd` < 0 are NULL (no point movement active).
+    void CloseSegment(int64 nowMs, uint64 id, char const* endedBy, BotSpanTotals const& totals, int32 pathResult, double pathLeftYd);
+
+    /// The clock opened_ms / ended_ms / event `t` are written in: UTC epoch milliseconds.
+    static int64 NowMs();
 
     static BotEventLog* instance();
 
@@ -148,7 +189,7 @@ private:
     sqlite3_stmt* _insertEvent = nullptr;
     sqlite3_stmt* _upsertBot = nullptr;
     std::unordered_map<std::string, sqlite3_stmt*> _spanStmts;
-    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 };
+    std::atomic<uint64> _lastAttempt{ 0 }, _lastTrip{ 0 }, _lastHop{ 0 }, _lastSegment{ 0 };
     int64 _runId = 0;
     std::unordered_set<uint64> _botsSeen;
 };
