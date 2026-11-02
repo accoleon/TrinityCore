@@ -41,12 +41,18 @@ constexpr uint32 CHECK_INTERVAL_MS = 10000;
 constexpr uint32 WALK_TIMEOUT_MS = 60000;
 constexpr uint32 REVISIT_MS = 10 * 60 * 1000;
 constexpr float INTERACT_DIST = 4.5f;
+// Below this durability the repair visit goes to the nearest repair vendor in range,
+// whatever the bot's heading: gear about to break outweighs the walk back.
+constexpr uint32 URGENT_REPAIR_PCT = 25;
 
 // Lowest durability percent among the worn items (101 when nothing is damaged).
-uint32 MinDurabilityPct(Player* bot, uint64& repairCost)
+// `cheapest` receives the smallest single-item repair cost (0 when nothing is damaged).
+uint32 MinDurabilityPct(Player* bot, uint64& repairCost, uint64* cheapest = nullptr)
 {
     uint32 minPct = 101;
     repairCost = 0;
+    if (cheapest)
+        *cheapest = 0;
     for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
     {
         Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
@@ -59,6 +65,8 @@ uint32 MinDurabilityPct(Player* bot, uint64& repairCost)
         if (!cost)
             continue;
         repairCost += cost;
+        if (cheapest && (!*cheapest || cost < *cheapest))
+            *cheapest = cost;
         minPct = std::min(minPct, uint32(uint64(*item->m_itemData->Durability) * 100 / maxDur));
     }
     return minPct;
@@ -74,10 +82,10 @@ BotVendorMgr* BotVendorMgr::instance()
 void BotVendorMgr::Load()
 {
     _byMap.clear();
-    uint32 total = 0, repair = 0;
+    uint32 total = 0, repair = 0, moving = 0;
 
     QueryResult result = WorldDatabase.Query(
-        "SELECT c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, ct.faction, COALESCE(c.npcflag, ct.npcflag) "
+        "SELECT c.guid, c.id, c.map, c.position_x, c.position_y, c.position_z, ct.faction, COALESCE(c.npcflag, ct.npcflag), c.MovementType "
         "FROM creature c JOIN creature_template ct ON ct.entry = c.id "
         "WHERE (COALESCE(c.npcflag, ct.npcflag) & 4224) != 0");
     if (result)
@@ -94,6 +102,9 @@ void BotVendorMgr::Load()
             s.Z = f[5].GetFloat();
             s.Faction = f[6].GetUInt32();
             s.Repair = (f[7].GetUInt64() & UNIT_NPC_FLAG_REPAIR) != 0;
+            s.Moves = f[8].GetUInt8() != 0;
+            if (s.Moves)
+                ++moving;
             _byMap[s.Map].push_back(s);
             ++total;
             if (s.Repair)
@@ -101,40 +112,58 @@ void BotVendorMgr::Load()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot vendor index: {} vendors ({} repair) on {} maps", total, repair, _byMap.size());
+    TC_LOG_INFO("bots", "Bot vendor index: {} vendors ({} repair, {} patrolling) on {} maps", total, repair, moving, _byMap.size());
 }
 
-BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wantRepair, float* distance) const
+BotVendorMgr::Spawn const* BotVendorMgr::FindNearest(Player const* bot, bool wantRepair, float* distance,
+    Position const* heading, float budget, float* detour) const
 {
     auto it = _byMap.find(bot->GetMapId());
     if (it == _byMap.end())
         return nullptr;
 
+    float const straight = heading ? bot->GetExactDist2d(heading) : 0.0f;
     Spawn const* best = nullptr;
     float bestDist = 0.0f;
+    float bestKey = 0.0f;
+    float bestDetour = 0.0f;
     for (Spawn const& s : it->second)
     {
         if (wantRepair && !s.Repair)
             continue;
-        float const dx = s.X - bot->GetPositionX();
-        float const dy = s.Y - bot->GetPositionY();
-        float const d = std::sqrt(dx * dx + dy * dy);
+        // A patrolling vendor is not where its spawn row says: the visit would chase
+        // it along its path. Only a stationary one is a known detour.
+        if (s.Moves)
+            continue;
+        float const d = bot->GetExactDist2d(s.X, s.Y);
         if (std::fabs(s.Z - bot->GetPositionZ()) > 30.0f)
             continue;
-        if (best && d >= bestDist)
+        float extra = 0.0f;
+        if (heading)
+        {
+            extra = d + heading->GetExactDist2d(s.X, s.Y) - straight;
+            if (extra > budget)
+                continue;
+        }
+        float const key = heading ? extra : d;
+        if (best && key >= bestKey)
             continue;
         FactionTemplateEntry const* ft = sFactionTemplateStore.LookupEntry(s.Faction);
         if (!ft || WorldObject::GetFactionReactionTo(ft, bot) < REP_NEUTRAL)
             continue;
         best = &s;
         bestDist = d;
+        bestKey = key;
+        bestDetour = extra;
     }
     if (best && distance)
         *distance = bestDist;
+    if (best && detour)
+        *detour = bestDetour;
     return best;
 }
 
-bool BotVendorMgr::Update(Player* bot)
+bool BotVendorMgr::Update(Player* bot, Position const* heading)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
@@ -189,7 +218,12 @@ bool BotVendorMgr::Update(Player* bot)
     uint32 const sellMin = std::max<uint32>(1, sConfigMgr->GetIntDefault("Bot.Vendor.SellMinItems", 1));
 
     uint64 repairCost = 0;
-    bool const repairWork = MinDurabilityPct(bot, repairCost) < repairBelow;
+    uint64 cheapestRepair = 0;
+    uint32 const minPct = MinDurabilityPct(bot, repairCost, &cheapestRepair);
+    // A purse that cannot pay even the cheapest damaged item has no repair work: the
+    // visit would repair nothing, and every other repair vendor in range (the revisit
+    // guard is per spawn) would draw the same walk again.
+    bool const repairWork = minPct < repairBelow && bot->HasEnoughMoney(cheapestRepair);
 
     // Cheap geometry first: skip the item scan when no vendor is near at all.
     float dist = 0.0f;
@@ -203,18 +237,50 @@ bool BotVendorMgr::Update(Player* bot)
     if (!repairWork && !sellWork)
         return false;
 
+    // The detour is judged against where the bot is going: a vendor counts only when
+    // going by it costs at most a third of the range over the straight walk. Without a
+    // heading (or once there), the nearest one in range, as before; urgent repair too.
+    float const budget = range / 3.0f;
+    Position const* way = heading && bot->GetExactDist2d(heading) > INTERACT_DIST ? heading : nullptr;
     Spawn const* hit = nullptr;
+    float hitDist = 0.0f;
+    float hitDetour = 0.0f;
     if (repairWork)
     {
-        float rd = 0.0f;
-        Spawn const* r = FindNearest(bot, true, &rd);
+        float rd = 0.0f, rx = 0.0f;
+        Spawn const* r = FindNearest(bot, true, &rd, minPct < URGENT_REPAIR_PCT ? nullptr : way, budget, &rx);
         if (r && rd <= range)
+        {
             hit = r;
+            hitDist = rd;
+            hitDetour = rx;
+        }
     }
     if (!hit && sellWork)
-        hit = any;
+    {
+        float sd = 0.0f, sx = 0.0f;
+        Spawn const* s = way ? FindNearest(bot, false, &sd, way, budget, &sx) : any;
+        if (!way)
+            sd = dist;
+        if (s && sd <= range)
+        {
+            hit = s;
+            hitDist = sd;
+            hitDetour = sx;
+        }
+    }
     if (!hit)
+    {
+        // The work stays for a vendor on the way: say once which vendor was passed.
+        if (way && st.PassedSpawn != any->Guid)
+        {
+            st.PassedSpawn = any->Guid;
+            TC_LOG_INFO("bots", "Bot '{}' passes vendor {} ({:.0f} yd): {:.0f} yd off its way to ({:.0f}, {:.0f}), over the {:.0f} yd allowance; repair work {}, {} sellable item(s)",
+                bot->GetName(), any->Entry, dist, dist + way->GetExactDist2d(any->X, any->Y) - bot->GetExactDist2d(way),
+                way->GetPositionX(), way->GetPositionY(), budget, repairWork, surplus.size());
+        }
         return false;
+    }
 
     // Oscillation guard: the same vendor is not revisited within 10 minutes unless
     // there is new work (more sellable items, or more repair cost) than it left.
@@ -242,8 +308,13 @@ bool BotVendorMgr::Update(Player* bot)
     st.Vendor = vendor->GetGUID();
     st.VendorSpawn = hit->Guid;
     st.StartMs = now;
-    TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd): repair work {}, {} sellable item(s)",
-        bot->GetName(), hit->Entry, vendor->GetName(), dist, repairWork, surplus.size());
+    st.PassedSpawn = 0;
+    if (way)
+        TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd, {:.0f} yd off its way to ({:.0f}, {:.0f})): repair work {}, {} sellable item(s)",
+            bot->GetName(), hit->Entry, vendor->GetName(), hitDist, hitDetour, way->GetPositionX(), way->GetPositionY(), repairWork, surplus.size());
+    else
+        TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd): repair work {}, {} sellable item(s)",
+            bot->GetName(), hit->Entry, vendor->GetName(), hitDist, repairWork, surplus.size());
     BotSteer::MoveTo(bot, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ(), "vendor");
     return true;
 }

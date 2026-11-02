@@ -27,6 +27,7 @@
 
 class Creature;
 class Player;
+struct Position;
 
 /// Vendor index and the opportunistic vendor visit of server-side bots (roadmap
 /// item 571 P1; design after Voidspark Playerbot V2's RepairVendorIndex and
@@ -38,6 +39,13 @@ class Player;
 /// `Bot.Vendor.DetourRange` walks to it and repairs (`DurabilityRepairAll` with the
 /// reputation discount, paid from its money) and sells the `BotLootMgr` surplus as a
 /// real vendor sale (`Player::SellItemToVendor`, the buyback slot included).
+///
+/// The detour is chosen against where the bot is going (`heading`: the routed hop's
+/// walk destination, or the step's own point): only a vendor whose detour costs at
+/// most a third of the range over the straight walk is taken, so a bot crossing a
+/// town of vendors is not pulled back and forth by whichever is nearest each check.
+/// A patrolling vendor (a spawn with a movement type) is not indexed for the visit:
+/// its spawn point says nothing about where it walks.
 class TC_GAME_API BotVendorMgr
 {
 public:
@@ -54,17 +62,23 @@ public:
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
         uint32 Faction = 0;
         bool Repair = false;
+        bool Moves = false;     // MovementType != IDLE: it patrols or wanders
     };
 
     /// Build the index from the world DB; logs `Bot vendor index: ...`.
     void Load();
 
     /// Nearest same-map spawn the bot is not hostile to (repair-capable only when
-    /// `wantRepair`), or null. `distance` receives the 2D distance.
-    Spawn const* FindNearest(Player const* bot, bool wantRepair, float* distance = nullptr) const;
+    /// `wantRepair`) and stationary, or null. `distance` receives the 2D distance. With
+    /// `heading`, only a spawn whose detour (bot -> vendor -> heading, less bot ->
+    /// heading) is at most `budget` yards counts, and the smallest detour wins;
+    /// `detour` receives it.
+    Spawn const* FindNearest(Player const* bot, bool wantRepair, float* distance = nullptr,
+        Position const* heading = nullptr, float budget = 0.0f, float* detour = nullptr) const;
 
-    /// One quest-tick step. @return true while the visit owns the bot's movement.
-    bool Update(Player* bot);
+    /// One quest-tick step. `heading`: where the bot's movement is going, when known.
+    /// @return true while the visit owns the bot's movement.
+    bool Update(Player* bot, Position const* heading = nullptr);
 
 private:
     BotVendorMgr() = default;
@@ -76,6 +90,7 @@ private:
         ObjectGuid Vendor;
         ObjectGuid::LowType VendorSpawn = 0;
         uint32 StartMs = 0;
+        ObjectGuid::LowType PassedSpawn = 0; // the last vendor logged as off the way (one line per vendor)
     };
     struct Visit
     {
