@@ -1,0 +1,9 @@
+# Item 845 acceptance on the fixed build (run with: observe <slice> check --since-boot <this file>)
+# the index skips patrolling vendors (Kira Songshine's road patrol through Goldshire among them)
+log Bots.log "Bot vendor index: .* patrolling" >= 1
+# the staged bot (Pestle -> Maybell -> Dughan) never walks back north to the smithy vendors
+log Bots.log "Galthis' detours to vendor (2046|54|74) " == 0
+# the passed vendor is named, once, with its detour
+log Bots.log "Galthis' passes vendor [0-9]+ \([0-9]+ yd\): [0-9]+ yd off its way" >= 1
+# every detour taken is on the way (names its detour)
+log Bots.log "Galthis' detours to vendor [0-9]+ '[^']+' \([0-9]+ yd\):" == 0

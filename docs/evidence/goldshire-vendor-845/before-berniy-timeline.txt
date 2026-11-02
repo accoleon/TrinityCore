@@ -1,0 +1,40 @@
+22:07:57|executor.trip_close||||||cleared
+22:07:58|step.open|talk|-9605.0|69.7|||William Pestle
+22:07:58|executor.trip_open||-9605.0|69.7|-9460.3|31.9|
+22:07:58|steer.leg|router|-9605.0|69.7|-9460.3|31.9|
+22:08:08|target.decision|engage|-9536.9|59.7|||
+22:08:08|loot.pass||-9536.2|59.4|||lull
+22:08:08|target.decision|yield|-9536.2|59.4|||
+22:08:08|steer.leg|vendor|-9536.2|59.4|-9488.1|92.3|
+22:08:17|steer.leg|vendor|-9488.1|92.3|-9482.8|112.9|
+22:08:20|steer.leg|vendor|-9482.8|112.9|-9481.3|120.9|
+22:08:21|steer.leg|router|-9482.5|114.5|-9460.3|31.9|
+22:08:31|steer.leg|router|-9460.8|46.0|-9460.3|31.9|
+22:08:33|executor.hop_done||-9462.3|36.1|||
+22:08:33|executor.trip_close||-9462.3|36.1|||arrived
+22:08:33|step.done||-9462.3|36.1|||
+22:08:33|step.open|turnin|-9463.3|35.1|||Note to William
+22:08:33|step.done||-9463.3|35.1|||
+22:08:33|step.open|accept|-9465.1|35.3|||Collecting Kelp
+22:08:33|step.done||-9465.1|35.3|||
+22:08:33|step.open|talk|-9466.7|35.4|||Remy "Two Times"
+22:08:33|executor.trip_open||-9466.7|35.4|-9496.3|72.8|
+22:08:33|steer.leg|router|-9466.7|35.4|-9496.3|72.8|
+22:08:41|executor.hop_done||-9493.0|70.3|||
+22:08:41|executor.trip_close||-9493.0|70.3|||arrived
+22:08:41|step.done||-9493.0|70.3|||
+22:08:42|step.open|accept|-9494.4|71.4|||A Fishy Peril
+22:08:42|step.done||-9494.4|71.4|||
+22:08:42|step.open|talk|-9495.8|72.4|||Marshal Dughan
+22:08:42|executor.trip_open||-9495.8|72.4|-9465.5|74.0|
+22:08:42|steer.leg|router|-9495.8|72.4|-9465.5|74.0|
+22:08:46|executor.hop_done||-9469.8|73.8|||
+22:08:46|executor.trip_close||-9469.8|73.8|||arrived
+22:08:46|step.done||-9469.8|73.8|||
+22:08:46|step.open|turnin|-9468.1|73.9|||A Fishy Peril
+22:08:46|step.done||-9468.1|73.9|||
+22:08:46|step.open|accept|-9466.3|74.0|||Further Concerns
+22:08:46|step.done||-9466.3|74.0|||
+22:08:46|step.open|kill|-9465.5|74.0|||Murloc
+22:08:46|executor.trip_open||-9465.5|74.0|-9474.2|-182.6|
+22:08:46|steer.leg|router|-9465.5|74.0|-9474.2|-182.6|

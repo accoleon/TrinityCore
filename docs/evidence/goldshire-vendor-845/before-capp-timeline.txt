@@ -1,0 +1,26 @@
+22:18:02|step.open|talk|-9583.2|79.2|||William Pestle
+22:18:02|executor.trip_open||-9583.2|79.2|-9460.3|31.9|
+22:18:02|steer.leg|router|-9583.2|79.2|-9460.3|31.9|
+22:18:12|steer.leg|router|-9517.6|54.0|-9460.3|31.9|
+22:18:17|steer.leg|vendor|-9480.2|45.8|-9466.0|48.1|
+22:18:19|steer.leg|router|-9470.3|42.2|-9460.3|31.9|
+22:18:24|executor.hop_done||-9464.2|32.6|||
+22:18:24|executor.trip_close||-9464.2|32.6|||arrived
+22:18:24|step.done||-9464.2|32.6|||
+22:18:25|cursor.skipped||-9462.5|32.2|||
+22:18:25|step.open|accept|-9462.5|32.2|||Collecting Kelp
+22:18:25|step.open|accept|-9460.8|31.9|||Note to William
+22:18:25|executor.trip_open||-9460.8|31.9|-9880.6|322.6|
+22:18:25|steer.leg|router|-9460.8|31.9|-9880.6|322.6|
+22:18:38|steer.leg|router|-9517.5|75.6|-9880.6|322.6|
+22:18:48|steer.leg|router|-9576.3|116.8|-9880.6|322.6|
+22:18:59|steer.leg|router|-9635.3|157.4|-9880.6|322.6|
+22:19:09|steer.leg|router|-9693.3|197.0|-9880.6|322.6|
+22:19:15|target.decision|engage|-9728.3|220.5|||
+22:19:25|loot.pass||-9725.1|218.3|||lull
+22:19:25|target.decision|yield|-9725.1|218.3|||
+22:19:25|steer.leg|router|-9725.1|218.3|-9880.6|322.6|
+22:19:36|steer.leg|router|-9783.4|260.4|-9880.6|322.6|
+22:19:46|steer.leg|router|-9842.5|298.2|-9880.6|322.6|
+22:19:55|steer.leg|vendor|-9883.9|324.3|-9858.5|366.0|
+22:20:02|steer.leg|router|-9861.6|360.4|-9880.6|322.6|

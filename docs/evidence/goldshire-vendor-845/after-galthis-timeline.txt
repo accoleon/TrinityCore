@@ -1,0 +1,73 @@
+22:26:04|executor.replan||-9600.0|78.0|||hop 1/21 walks on map 1, the bot is on map 0
+22:26:04|steer.leg|router|-9600.0|78.0|-9460.3|32.5|
+22:26:07|executor.trip_close||||||cleared
+22:26:07|step.open|talk|-9583.5|73.6|||William Pestle
+22:26:07|executor.trip_open||-9583.5|73.6|-9460.3|31.9|
+22:26:07|steer.leg|router|-9583.5|73.6|-9460.3|31.9|
+22:26:17|steer.leg|vendor|-9515.6|51.4|-9466.0|48.1|
+22:26:24|steer.leg|router|-9470.5|42.5|-9460.3|31.9|
+22:26:30|executor.hop_done||-9464.3|32.7|||
+22:26:30|executor.trip_close||-9464.3|32.7|||arrived
+22:26:30|step.done||-9464.3|32.7|||
+22:26:30|step.open|turnin|-9462.6|32.2|||Note to William
+22:26:30|step.done||-9462.6|32.2|||
+22:26:31|step.open|accept|-9460.8|31.9|||Collecting Kelp
+22:26:31|step.done||-9460.8|31.9|||
+22:26:31|step.open|talk|-9460.3|31.9|||Remy "Two Times"
+22:26:31|executor.trip_open||-9460.3|31.9|-9496.3|72.8|
+22:26:31|steer.leg|router|-9460.3|31.9|-9496.3|72.8|
+22:26:40|executor.hop_done||-9492.7|70.1|||
+22:26:40|executor.trip_close||-9492.7|70.1|||arrived
+22:26:40|step.done||-9492.7|70.1|||
+22:26:40|step.open|accept|-9494.2|71.2|||A Fishy Peril
+22:26:40|step.done||-9494.2|71.2|||
+22:26:40|step.open|talk|-9495.6|72.3|||Marshal Dughan
+22:26:40|executor.trip_open||-9495.6|72.3|-9465.5|74.0|
+22:26:40|steer.leg|router|-9495.6|72.3|-9465.5|74.0|
+22:26:44|executor.hop_done||-9469.2|73.8|||
+22:26:44|executor.trip_close||-9469.2|73.8|||arrived
+22:26:44|step.done||-9469.2|73.8|||
+22:26:44|step.open|turnin|-9467.4|73.9|||A Fishy Peril
+22:26:44|step.done||-9467.4|73.9|||
+22:26:45|step.open|accept|-9465.5|74.0|||Further Concerns
+22:26:45|step.done||-9465.5|74.0|||
+22:26:45|step.open|kill|-9465.5|74.0|||Murloc
+22:26:45|executor.trip_open||-9465.5|74.0|-9474.2|-182.6|
+22:26:45|steer.leg|router|-9465.5|74.0|-9474.2|-182.6|
+22:26:55|steer.leg|router|-9432.2|10.8|-9474.2|-182.6|
+22:27:05|steer.leg|router|-9449.5|-58.4|-9474.2|-182.6|
+22:27:15|steer.leg|router|-9463.4|-128.2|-9474.2|-182.6|
+22:27:50|steer.leg|router|-9483.1|-198.8|-9474.2|-182.6|
+22:27:52|executor.hop_done||-9476.3|-186.4|||
+22:27:52|executor.trip_close||-9476.3|-186.4|||arrived
+22:28:32|logout.logout||-9464.0|-211.2|||
+22:28:54|login.requested||||||
+22:28:55|login.attached||-9464.0|-211.2|||
+22:28:55|selection.history||-9464.0|-211.2|||
+22:28:55|cursor.resumed|kill|-9464.0|-211.2|||
+22:28:55|step.open|kill|-9464.0|-211.2|||Murloc
+22:28:55|executor.trip_open||-9464.0|-211.2|-9474.2|-182.6|
+22:28:55|steer.leg|router|-9464.0|-211.2|-9474.2|-182.6|
+22:28:59|executor.hop_done||-9470.7|-185.8|||
+22:28:59|executor.trip_close||-9470.7|-185.8|||arrived
+22:33:48|step.done||-9485.8|-233.0|||
+22:33:48|cursor.skipped||-9485.8|-233.0|||
+22:33:48|step.open|talk|-9485.8|-233.0|||William Pestle
+22:34:15|executor.trip_open||-9493.5|-217.1|-9460.3|31.9|
+22:34:15|steer.leg|router|-9493.5|-217.1|-9460.3|31.9|
+22:34:25|steer.leg|router|-9485.8|-146.6|-9460.3|31.9|
+22:34:35|steer.leg|router|-9473.8|-75.9|-9460.3|31.9|
+22:34:45|steer.leg|vendor|-9502.5|-11.0|-9462.7|16.2|
+22:35:00|steer.leg|router|-9466.3|22.4|-9460.3|31.9|
+22:35:02|executor.hop_done||-9464.9|30.5|||
+22:35:02|executor.trip_close||-9464.9|30.5|||arrived
+22:35:02|step.done||-9464.9|30.5|||
+22:35:02|step.open|turnin|-9463.3|31.0|||Collecting Kelp
+22:35:02|step.done||-9463.3|31.0|||
+22:35:02|step.open|accept|-9461.6|31.5|||The Escape
+22:35:02|step.done||-9461.6|31.5|||
+22:35:02|step.open|talk|-9460.3|31.9|||Maybell Maclure
+22:35:02|executor.trip_open||-9460.3|31.9|-10014.0|37.6|
+22:35:02|steer.leg|router|-9460.3|31.9|-10014.0|37.6|
+22:35:18|steer.leg|router|-9531.4|36.4|-10014.0|37.6|
+22:35:28|steer.leg|router|-9602.8|38.8|-10014.0|37.6|
