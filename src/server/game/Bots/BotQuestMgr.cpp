@@ -8902,8 +8902,6 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
             continue;
         // The objectives of a quest on the log are all met (the quest reads COMPLETE): announced once while it stays.
         liveQuests.insert(questId);
-        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE && state.ObjDone.insert(questId).second)
-            GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.StorageIndex < 0)
@@ -8918,6 +8916,9 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
                 .Int("from", it->second).Int("to", now).Int("required", objective.Amount).Emit();
             it->second = now;
         }
+        // After this quest's objective rows, so the row that reaches `required` has the lower id.
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE && state.ObjDone.insert(questId).second)
+            GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
     }
     for (auto it = state.ObjSeen.begin(); it != state.ObjSeen.end();)
         it = live.count(it->first) ? std::next(it) : state.ObjSeen.erase(it);
