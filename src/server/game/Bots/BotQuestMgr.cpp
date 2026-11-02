@@ -8550,7 +8550,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         }
         RefreshStepBudget(state, now);
         BotSteer::Issue steer;
-        BotMoveOutcome const outcome = MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly", "router", &steer,
+        BotMoveOutcome const outcome = MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly" || BotTravelMgr::CanFlyByTravel(bot), "router", &steer,
             BotArriveMetric::Horizontal);
         // Item 853: the mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
         // judges an arrived bot (d2 is its progress measure and the mount distance, not an arrival test).

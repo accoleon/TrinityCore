@@ -6,6 +6,7 @@
 #include "BotRouter.h"
 #include "BotEventLog.h"
 #include "BotGuideCondition.h"
+#include "BotTravelMgr.h"
 #include "AchievementMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -1013,7 +1014,7 @@ BotRouterResult BotRouter::Reach(Player* bot, uint32 map, float x, float y, floa
     BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
     BotRouterPos const to{ map, x, y, z, uiMap };
     BotRouterConfig cfg;
-    cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;       // flight needs expert riding or better
+    cfg.CanFly = BotTravelMgr::CanFlyByTravel(bot);            // Skyriding Basics known (or expert riding)
     if (travelCfg)
         cfg.ApplyTravelCfg(*travelCfg, noTravel);
     uint32 const t0 = getMSTime();
@@ -1042,7 +1043,7 @@ std::vector<std::string> BotRouter::Parity(std::vector<ParityTarget> const& targ
         BotRouterPos const from{ bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0 };
         BotRouterPos const to{ t.Map, t.X, t.Y, t.Z, t.UiMap };
         BotRouterConfig cfg;
-        cfg.CanFly = bot->GetSkillValue(SKILL_RIDING) >= 225;
+        cfg.CanFly = BotTravelMgr::CanFlyByTravel(bot);
         if (t.HasTravelCfg)
             cfg.ApplyTravelCfg(t.TravelCfg, t.NoTravel);
         auto c0 = std::chrono::steady_clock::now();

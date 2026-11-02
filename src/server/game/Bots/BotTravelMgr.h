@@ -203,6 +203,10 @@ public:
     /// the air leg (caller must not issue a ground move); false = ground travel.
     bool TryFlyTo(Player* bot, float x, float y, float z);
 
+    /// Item 846: the one "can fly" predicate - Bot.Travel.Fly.Enable on and the bot knows Skyriding Basics (or has
+    /// the expert riding skill, 225). The router's CanFly and the routed walk hop's allowFly both ask it.
+    static bool CanFlyByTravel(Player const* bot);
+
     /// Item 474: the line probe TryFlyTo flies, shared with the air price: samples the ground
     /// every 25 yd, refuses on a no-fly area, on cruise - min(z) > 400 and on a vmap block.
     struct FlightPlan
