@@ -1751,6 +1751,9 @@ class TC_GAME_API Player final : public Unit, public GridObject<Player>
         void IncompleteQuest(uint32 quest_id);
         uint32 GetQuestMoneyReward(Quest const* quest) const;
         uint32 GetQuestXPReward(Quest const* quest);
+        /// The XP the last `RewardQuest` granted this player (0 at max level); the bot event log reads it after a turn-in.
+        uint32 GetLastQuestXPGranted() const { return _lastQuestXPGranted; }
+        uint32 _lastQuestXPGranted = 0;
         bool CanSelectQuestPackageItem(QuestPackageItemEntry const* questPackageItem) const;
         void RewardQuestPackage(uint32 questPackageId, ItemContext context, uint32 onlyItemId = 0);
         void RewardQuest(Quest const* quest, LootItemType rewardType, uint32 rewardId, Object* questGiver, bool announce = true);

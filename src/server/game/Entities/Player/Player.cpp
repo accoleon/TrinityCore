@@ -15717,6 +15717,7 @@ void Player::RewardQuest(Quest const* quest, LootItemType rewardType, uint32 rew
     uint32 XP = GetQuestXPReward(quest);
 
     int32 moneyRew = 0;
+    _lastQuestXPGranted = IsMaxLevel() ? 0 : XP;
     if (!IsMaxLevel())
         GiveXP(XP, nullptr);
     else
