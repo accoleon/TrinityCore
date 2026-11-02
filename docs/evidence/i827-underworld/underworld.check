@@ -1,0 +1,3 @@
+db auth "SELECT COUNT(*) FROM updates WHERE name='2026_11_02_01_auth_bots_underworld_commands.sql'" == 1
+db auth "SELECT COUNT(*) FROM rbac_linked_permissions WHERE id=192 AND linkedId IN (1029,1030)" == 2
+log Bots.log "Travel.underworld.recovered trigger=login map=1 from=5543.0,-3582.0,0.1 .* method=ground to=5543.0,-3582.0,1567.7" >= 1
