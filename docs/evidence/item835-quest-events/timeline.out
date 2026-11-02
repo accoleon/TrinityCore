@@ -1,0 +1,49 @@
+id | utc | ev | step | quest | entry | from | to | required | xp | item | result | action
+141 | 21:50:39.763 | Guide.quest.accepted | 6 | 28766 | 197 | npc |  |  |  |  |  | 
+165 | 21:50:53.081 | Guide.quest.objective | 16 | 28766 |  | 0 | 1 | 6 |  |  |  | 
+170 | 21:50:56.846 | Guide.quest.objective | 16 | 28766 |  | 1 | 2 | 6 |  |  |  | 
+175 | 21:51:02.623 | Guide.quest.objective | 16 | 28766 |  | 2 | 3 | 6 |  |  |  | 
+179 | 21:51:10.671 | Guide.quest.objective | 16 | 28766 |  | 3 | 4 | 6 |  |  |  | 
+184 | 21:51:20.724 | Guide.quest.objective | 16 | 28766 |  | 4 | 5 | 6 |  |  |  | 
+193 | 21:51:28.019 | Guide.quest.given_up | 2 | 28766 |  |  |  |  |  |  |  | 
+247 | 21:53:37.164 | Guide.quest.accepted | 4 | 62 | 240 | npc |  |  |  |  |  | 
+260 | 21:53:41.691 | Guide.quest.accepted | 6 | 47 | 241 | npc |  |  |  |  |  | 
+274 | 21:53:50.234 | Guide.quest.accepted | 8 | 60 | 253 | npc |  |  |  |  |  | 
+298 | 21:54:03.312 | Guide.quest.accepted | 14 | 26393 | 514 | npc |  |  |  |  |  | 
+306 | 21:54:08.304 | Guide.quest.turned_in | 16 | 26393 | 42983 |  | npc |  | 50 | 0 |  | 
+309 | 21:54:08.586 | Guide.quest.accepted | 17 | 26394 | 42983 | npc |  |  |  |  |  | 
+333 | 21:55:04.096 | Guide.quest.turned_in | 19 | 26394 | 1323 |  | npc |  | 170 | 0 |  | 
+336 | 21:55:04.350 | Guide.quest.accepted | 20 | 26395 | 1323 | npc |  |  |  |  |  | 
+357 | 21:56:04.157 | Guide.quest.turned_in | 22 | 26395 | 352 |  | npc |  | 85 | 0 |  | 
+360 | 21:56:04.413 | Guide.quest.accepted | 23 | 26396 | 352 | npc |  |  |  |  |  | 
+384 | 21:56:40.362 | Guide.quest.turned_in | 28 | 26396 | 514 |  | npc |  | 340 | 0 |  | 
+417 | 21:57:37.171 | Guide.quest.objective | 29 | 47 |  | 0 | 1 | 10 |  |  |  | 
+418 | 21:57:37.171 | Guide.quest.objective | 29 | 60 |  | 0 | 1 | 8 |  |  |  | 
+427 | 21:57:49.487 | Guide.quest.objective | 29 | 47 |  | 1 | 2 | 10 |  |  |  | 
+428 | 21:57:49.487 | Guide.quest.objective | 29 | 60 |  | 1 | 2 | 8 |  |  |  | 
+446 | 21:58:30.190 | Guide.quest.objective | 29 | 47 |  | 2 | 3 | 10 |  |  |  | 
+447 | 21:58:30.190 | Guide.quest.objective | 29 | 60 |  | 2 | 3 | 8 |  |  |  | 
+452 | 21:58:50.793 | Guide.quest.objective | 29 | 60 |  | 3 | 4 | 8 |  |  |  | 
+466 | 21:59:05.120 | Guide.quest.objective | 29 | 60 |  | 4 | 5 | 8 |  |  |  | 
+475 | 21:59:19.698 | Guide.quest.objective | 29 | 62 |  | 0 | 1 | 0 |  |  |  | 
+483 | 21:59:22.209 | Guide.quest.objective | 30 | 47 |  | 3 | 4 | 10 |  |  |  | 
+484 | 21:59:22.209 | Guide.quest.objective | 30 | 60 |  | 5 | 6 | 8 |  |  |  | 
+491 | 21:59:28.238 | Guide.quest.objective | 30 | 60 |  | 6 | 7 | 8 |  |  |  | 
+494 | 21:59:32.509 | Guide.quest.objective | 30 | 60 |  | 7 | 8 | 8 |  |  |  | 
+550 | 22:00:18.760 | Guide.quest.objective | 30 | 47 |  | 4 | 5 | 10 |  |  |  | 
+568 | 22:00:40.880 | Guide.quest.objective | 30 | 47 |  | 5 | 6 | 10 |  |  |  | 
+572 | 22:00:46.410 | Guide.quest.objective | 30 | 47 |  | 6 | 7 | 10 |  |  |  | 
+577 | 22:00:49.930 | Guide.quest.objective | 30 | 47 |  | 7 | 8 | 10 |  |  |  | 
+599 | 22:01:25.124 | Guide.quest.objective | 30 | 47 |  | 8 | 9 | 10 |  |  |  | 
+626 | 22:02:00.065 | Guide.quest.objective | 31 | 47 |  | 9 | 10 | 10 |  |  |  | 
+687 | 22:04:02.363 | Guide.quest.reward_picked | 33 | 60 |  |  |  |  |  | 57399 |  | 
+688 | 22:04:02.365 | Guide.quest.turned_in | 33 | 60 | 253 |  | npc |  | 470 | 57399 |  | 
+691 | 22:04:02.617 | Guide.quest.accepted | 34 | 26150 | 253 | npc |  |  |  |  |  | 
+704 | 22:04:10.156 | Guide.quest.turned_in | 36 | 62 | 240 |  | npc |  | 600 | 0 |  | 
+707 | 22:04:10.409 | Guide.quest.accepted | 37 | 76 | 240 | npc |  |  |  |  |  | 
+720 | 22:04:14.685 | Guide.quest.reward_picked | 39 | 47 |  |  |  |  |  | 57401 |  | 
+721 | 22:04:14.686 | Guide.quest.turned_in | 39 | 47 | 241 |  | npc |  | 600 | 57401 |  | 
+748 | 22:05:30.061 | Guide.quest.turned_in | 41 | 26150 | 251 |  | npc |  | 75 | 0 |  | 
+751 | 22:05:30.314 | Guide.quest.accepted | 42 | 106 | 251 | npc |  |  |  |  |  | 
+780 | 22:06:22.361 | Guide.quest.accepted | 44 | 85 | 246 | npc |  |  |  |  |  | 
+788 | 22:06:23.088 | Guide.quest.accepted | 46 | 88 | 244 | npc |  |  |  |  |  | 
