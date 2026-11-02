@@ -1,0 +1,128 @@
+== 1. class-ms sum = ended_ms - opened_ms on every closed row of the current run (closed, mismatches) ==
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT 'attempt' AS tbl, COUNT(*) AS closed, SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms) AS mismatches, SUM(dead_ms IS NULL) AS null_totals FROM attempt WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+tbl|closed|mismatches|null_totals
+attempt|76|0|0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT 'trip' AS tbl, COUNT(*) AS closed, SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms) AS mismatches, SUM(dead_ms IS NULL) AS null_totals FROM trip WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+tbl|closed|mismatches|null_totals
+trip|29|0|0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT 'segment' AS tbl, COUNT(*) AS closed, SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms) AS mismatches, SUM(dead_ms IS NULL) AS null_totals FROM segment WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+tbl|closed|mismatches|null_totals
+segment|615|0|0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT 'hop' AS tbl, COUNT(*) AS closed, SUM((h.dead_ms+h.transit_ms+h.combat_ms+h.retreat_ms+h.rest_ms+h.cast_ms+h.walking_ms+h.moving_other_ms+h.standing_ms+h.unclassified_ms) <> h.ended_ms - h.opened_ms) AS mismatches, SUM(h.dead_ms IS NULL) AS null_totals FROM hop h JOIN trip t ON t.id = h.trip_id WHERE t.run_id=(SELECT MAX(run_id) FROM run) AND h.ended_ms IS NOT NULL"
+tbl|closed|mismatches|null_totals
+hop|55|0|0
+
+== 2. per closed trip: duration, class ms, odometer, max step, repaths; oracle straight(trip_open -> trip_close) <= odometer_yd ==
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT t.id, b.name, t.outcome, t.ended_ms-t.opened_ms AS dur_ms, t.dead_ms, t.transit_ms, t.combat_ms, t.retreat_ms, t.rest_ms, t.cast_ms, t.walking_ms, t.moving_other_ms, t.standing_ms, t.unclassified_ms, ROUND(t.odometer_yd,1) AS odometer_yd, ROUND(t.max_step_yd,1) AS max_step_yd, t.repaths, ROUND((SELECT SQRT((c.x-o.x)*(c.x-o.x)+(c.y-o.y)*(c.y-o.y)) FROM event o, event c WHERE o.trip_id=t.id AND o.type='trip_open' AND c.trip_id=t.id AND c.type='trip_close' AND o.map=c.map),1) AS straight_yd FROM trip t JOIN bot b USING(guid) WHERE t.run_id=(SELECT MAX(run_id) FROM run) AND t.ended_ms IS NOT NULL ORDER BY t.id"
+id|name|outcome|dur_ms|dead_ms|transit_ms|combat_ms|retreat_ms|rest_ms|cast_ms|walking_ms|moving_other_ms|standing_ms|unclassified_ms|odometer_yd|max_step_yd|repaths|straight_yd
+1|Gerrick|cleared|5194|0|0|0|0|0|1498|3685|0|11|0|51.4|0.7|1|
+2|Barthilas|cleared|3974|0|0|0|0|0|1496|2466|0|12|0|33.5|0.2|1|
+3|Berniy|cleared|5628|0|5379|0|0|0|0|249|0|0|0|170.6|1.8|0|
+4|Barthilas|cleared|201|0|0|0|0|0|0|201|0|0|0|3.5|0.7|1|
+5|Barthilas|cleared|211|0|0|0|0|0|0|211|0|0|0|3.6|0.6|1|
+6|Barthilas|arrived|42403|0|23746|0|0|0|1497|16694|39|427|0|977.2|23.6|6|789.3
+7|Gerrick|cleared|213|0|0|0|0|0|0|213|0|0|0|3.6|0.6|1|
+8|Gerrick|arrived|41435|0|23732|0|0|0|1492|16069|10|132|0|969.3|19.8|4|788.8
+9|Berniy|logout|13662|0|13662|0|0|0|0|0|0|0|0|420.1|20.2|0|
+10|Berniy|arrived|35463|0|4518|0|0|0|0|30686|20|239|0|356.6|12.8|4|244.1
+11|Berniy|arrived|89770|0|29820|0|0|0|0|59880|20|50|0|1348.6|2.2|5|789.1
+12|Berniy|cleared|26095|0|25842|0|0|0|0|253|0|0|0|1459.2|676.5|0|
+13|Berniy|cleared|181871|0|42697|14079|0|0|41674|83071|10|340|0|3029.5|718.6|18|
+14|Capp|logout|2826|0|2568|0|0|0|0|0|0|258|0|78.1|0.5|0|
+15|Capp|cleared|160338|0|40321|0|0|0|0|119827|20|170|0|2502.3|457.8|11|
+16|Galthis|cleared|3403|0|2901|0|0|0|0|0|0|502|0|89.0|0.5|0|
+17|Capp|arrived|240810|0|43416|34911|0|0|10010|150891|31|1551|0|2512.1|12.8|19|697.0
+18|Galthis|arrived|146778|0|20719|0|0|0|0|125786|21|252|0|1534.6|12.8|12|140.4
+19|Berniy|logout|35777|0|23725|0|0|0|0|11861|0|191|0|829.5|12.8|4|
+20|Galthis|arrived|10296|0|0|0|0|0|0|10296|0|0|0|73.2|0.2|1|64.4
+21|Galthis|arrived|54631|0|23805|0|0|0|0|30775|10|41|0|958.9|12.8|6|793.9
+22|Galthis|arrived|58121|0|0|0|0|0|0|57596|30|495|0|404.4|0.1|4|170.7
+23|Capp|arrived|89887|0|29824|0|0|0|0|59834|19|210|0|1348.6|2.2|5|789.2
+24|Galthis|arrived|35163|0|29840|0|0|0|0|5322|0|1|0|974.0|2.2|3|744.1
+26|Capp|arrived|55013|0|23749|0|0|0|0|30923|21|320|0|954.0|12.8|5|786.4
+27|Capp|arrived|59359|0|0|0|0|0|0|58714|31|614|0|404.2|0.4|4|170.6
+28|Capp|arrived|35468|0|29840|0|0|0|0|5618|0|10|0|975.3|2.2|3|743.4
+29|Capp|arrived|7531|0|0|0|0|0|0|7531|0|0|0|52.5|0.1|1|51.8
+30|Capp|arrived|10080|0|0|0|0|0|0|10080|0|0|0|70.3|0.5|1|65.3
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT COUNT(*) AS trips_with_both_positions, SUM(straight > odo + 0.01) AS oracle_violations FROM (SELECT t.odometer_yd AS odo, (SELECT SQRT((c.x-o.x)*(c.x-o.x)+(c.y-o.y)*(c.y-o.y)) FROM event o, event c WHERE o.trip_id=t.id AND o.type='trip_open' AND c.trip_id=t.id AND c.type='trip_close' AND o.map=c.map) AS straight FROM trip t WHERE t.run_id=(SELECT MAX(run_id) FROM run) AND t.ended_ms IS NOT NULL) WHERE straight IS NOT NULL"
+trips_with_both_positions|oracle_violations
+16|0
+
+== 3. bot B combat segments ==
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT s.id, b.name, s.activity, s.ended_by, s.ended_ms-s.opened_ms AS dur_ms, s.combat_ms, s.target_entry FROM segment s JOIN bot b USING(guid) WHERE b.name='Galthis' AND s.run_id=(SELECT MAX(run_id) FROM run) AND s.ended_ms IS NOT NULL AND s.combat_ms > 0 AND (s.activity='combat' OR s.ended_by='combat') ORDER BY s.id LIMIT 10"
+id|name|activity|ended_by|dur_ms|combat_ms|target_entry
+497|Galthis|combat|target|6175|6175|
+498|Galthis|combat|move|4527|4527|475
+500|Galthis|combat|move|250|250|475
+501|Galthis|combat|move|3016|3016|475
+502|Galthis|combat|move|3015|3015|475
+507|Galthis|combat|move|3016|3016|475
+508|Galthis|combat|move|3024|3024|475
+509|Galthis|combat|move|3008|3008|475
+515|Galthis|combat|move|3012|3012|475
+518|Galthis|combat|target|1759|1759|475
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT b.name, COUNT(*) AS combat_segments, SUM(s.combat_ms) AS combat_ms FROM segment s JOIN bot b USING(guid) WHERE s.run_id=(SELECT MAX(run_id) FROM run) AND s.activity='combat' AND s.ended_ms IS NOT NULL GROUP BY 1"
+name|combat_segments|combat_ms
+Berniy|5|14079
+Capp|17|80922
+Galthis|46|179068
+
+== 4. segment volume: closed segments per bot-hour, counts per ended_by ==
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT b.name, COUNT(*) AS segments, ROUND(SUM(s.ended_ms-s.opened_ms)/3600000.0,3) AS bot_hours, ROUND(COUNT(*)/(SUM(s.ended_ms-s.opened_ms)/3600000.0)) AS per_bot_hour FROM segment s JOIN bot b USING(guid) WHERE s.run_id=(SELECT MAX(run_id) FROM run) AND s.ended_ms IS NOT NULL GROUP BY 1 ORDER BY 1"
+name|segments|bot_hours|per_bot_hour
+Alex|41|0.017|2450.0
+Barthilas|62|0.024|2556.0
+Berniy|89|0.121|736.0
+Capp|175|0.214|817.0
+Galthis|165|0.185|894.0
+Gerrick|34|0.024|1399.0
+Kaylan|18|0.017|1075.0
+Maddox|7|0.006|1164.0
+Marius|6|0.041|146.0
+Paul|18|0.017|1072.0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT ended_by, COUNT(*) AS n, ROUND(AVG(ended_ms-opened_ms)) AS mean_ms FROM segment WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL GROUP BY 1 ORDER BY n DESC"
+ended_by|n|mean_ms
+activity|237|3998.0
+span|172|2954.0
+move|168|4733.0
+target|24|3263.0
+logout|10|6161.0
+situation|4|1577.0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT activity, COUNT(*) AS n, SUM(ended_ms-opened_ms<1000) AS under_1s FROM segment WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL GROUP BY 1 ORDER BY n DESC"
+activity|n|under_1s
+walking|193|82
+standing|183|117
+combat|68|12
+cast|65|9
+transit|41|19
+moving_other|39|38
+unclassified|24|24
+retreat|1|0
+dead|1|0
+
+== vplan 1-3 ==
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT COUNT(*), SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms) FROM trip WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+COUNT(*)|SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms)
+29|0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT COUNT(*), SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms) FROM segment WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+COUNT(*)|SUM((dead_ms+transit_ms+combat_ms+retreat_ms+rest_ms+cast_ms+walking_ms+moving_other_ms+standing_ms+unclassified_ms) <> ended_ms - opened_ms)
+615|0
+
+$ sqlite3 -readonly -header "stacks/active/slice-829-acct/logs/worldserver/bots-events.sqlite" "SELECT ROUND(100.0*SUM(unclassified_ms)/SUM(ended_ms-opened_ms),2) FROM trip WHERE run_id=(SELECT MAX(run_id) FROM run) AND ended_ms IS NOT NULL"
+ROUND(100.0*SUM(unclassified_ms)/SUM(ended_ms-opened_ms),2)
+0.0
+
+
+== 5. cost ==
+$ tools/observe/observe slice-829-acct logs --log Bots.log --since-boot --match tail --lines 1 --grep 'BOTPERF bot_activity'
+INFO BOTPERF bot_activity bots=2 window_s=60 calls=11918 acted=0 total_us=4843 mean_us=0.406 p50_us=2 p95_us=2 p99_us=2 max_us=11 core_pct=0.0081
+$ tools/observe/observe slice-829-acct logs --log Bots.log --since-boot --match tail --lines 1 --grep 'BOTPERF quest_update_bot'
+INFO BOTPERF quest_update_bot bots=2 window_s=60 calls=11520 acted=461 total_us=39854 mean_us=3.460 p50_us=2 p95_us=4 p99_us=128 max_us=526 core_pct=0.0664
