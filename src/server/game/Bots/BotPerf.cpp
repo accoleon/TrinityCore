@@ -65,6 +65,7 @@ char const* Name(Id id)
         case Id::SyncGameobjectSpawns:  return "sync_db_gameobject_spawns";
         case Id::CacheMutexWait:        return "cache_mutex_wait";
         case Id::AreaTriggerScan:       return "area_trigger_scan";
+        case Id::BotActivity:           return "bot_activity";
         case Id::COUNT:                 break;
     }
     return "unknown";

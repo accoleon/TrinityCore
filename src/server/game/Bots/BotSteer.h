@@ -22,6 +22,7 @@
 #include <initializer_list>
 
 class Map;
+class ObjectGuid;
 class Player;
 class PhaseShift;
 class Unit;
@@ -116,6 +117,9 @@ namespace BotSteer
     TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
     /// ProbeUnderworld + RecoverUnderworld when it says under the world.
     TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
+    /// Item 829: the PathGenerator result (PathType) of the last leg MoveTo issued for \a guid, when that leg's point
+    /// lies within 3 yd (2D) of (x, y) - the end of the bot's running point spline. False when it was not MoveTo's leg.
+    TC_GAME_API bool LegPathResult(ObjectGuid const& guid, float x, float y, uint32& pathType);
 }
 
 #endif

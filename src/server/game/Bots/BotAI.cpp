@@ -357,6 +357,9 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+    // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
+    sBotQuestMgr->UpdateActivity(me);
+
     // Give a bot that never chose one a real damage specialization (the class's
     // `Initial` placeholder ships no rotation and no talent build). Before the
     // talent pass below, so the spec is already real when the compiled build for

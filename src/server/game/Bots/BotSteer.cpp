@@ -56,6 +56,7 @@ namespace
         uint32 BlockedUntilMs = 0;      // no new bearing search before this
         uint32 BlockedEmitMs = 0;       // last Travel.steer.blocked for this target
         bool Falling = false;           // a fall to the ground was launched and has not landed
+        uint32 LegPathType = 0;         // item 829: the PathGenerator result of the issued leg
     };
 
     std::mutex StateLock;
@@ -390,6 +391,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.LegY = py;
     st.LegZ = pz;
     st.TurnDeg = turn;
+    st.LegPathType = uint32(pathType);
     ++st.Legs;
 
     motion->MovePoint(0, px, py, pz);
@@ -598,4 +600,18 @@ bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
     if (!probe.Under)
         return false;
     return RecoverUnderworld(bot, trigger, probe);
+}
+
+bool BotSteer::LegPathResult(ObjectGuid const& guid, float x, float y, uint32& pathType)
+{
+    std::lock_guard<std::mutex> lock(StateLock);
+    auto itr = States.find(guid);
+    if (itr == States.end() || !itr->second.Has || itr->second.Legs == 0 || itr->second.Falling)
+        return false;
+    SteerState const& st = itr->second;
+    // The spline's end is the navmesh path's last point: within a few yd of the leg point it was issued to.
+    if (std::hypot(st.LegX - x, st.LegY - y) > 3.0f)
+        return false;
+    pathType = st.LegPathType;
+    return true;
 }

@@ -60,6 +60,7 @@
 #include "Map.h"
 #include "MotionMaster.h"
 #include "MovementDefines.h"
+#include "MoveSpline.h"
 #include "NPCPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -4628,8 +4629,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // A step change no named close covered ends the previous attempt as interrupted.
         CloseAttemptEvent(state, "interrupted", state.EvWhy ? state.EvWhy : "superseded");
         state.EvWhy = nullptr;
-        state.EvAttemptId = sBotEventLog->OpenAttempt({ bot->GetGUID().GetCounter(), state.Route->Key, state.Step, cur.Order,
-            ActionName(cur.Action), cur.QuestId }, TakeOpenHint(bot->GetGUID().GetCounter()), cur.NpcId, cur.GameObjectId, cur.ItemId);
+        {
+            int64 const at = ActEdgeBegin(state);
+            ActSnap(state.Act, state.Act.Attempt);
+            state.EvAttemptId = sBotEventLog->OpenAttempt(at, { bot->GetGUID().GetCounter(), state.Route->Key, state.Step, cur.Order,
+                ActionName(cur.Action), cur.QuestId }, TakeOpenHint(bot->GetGUID().GetCounter()), cur.NpcId, cur.GameObjectId, cur.ItemId);
+            state.Act.Attempt.Open = state.EvAttemptId != 0;
+            ActEdgeEnd(state, at);
+        }
         BotEvent ev("Guide", "step", "open");
         ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", cur.Order)
             .Str("action", ActionName(cur.Action)).UInt("quest_id", cur.QuestId).Int("objective", cur.ObjectiveIndex)
@@ -5216,7 +5223,7 @@ BotQuestMgr::State& BotQuestMgr::StateFor(ObjectGuid guid)
     return _states[guid];
 }
 
-void BotQuestMgr::StopBot(ObjectGuid guid)
+void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
 {
     std::lock_guard<std::mutex> lock(_statesMutex);
     if (_pendingGoalChange.erase(guid))
@@ -5224,6 +5231,14 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     auto itr = _states.find(guid);
     if (itr != _states.end())
     {
+        // Item 829: the open segment ends as the logout / shutdown first; the spans close after it with no new segment.
+        {
+            State& st = itr->second;
+            int64 const at = BotEventLog::NowMs();
+            ActFlush(st.Act, at);
+            ActSegEnd(st, at, endedBy);
+            st.Act.Ending = true;
+        }
         CloseTripEvent(nullptr, itr->second, "logout", "");
         CloseAttemptEvent(itr->second, "interrupted", "logout");
         WriteRouteExit(guid, itr->second, "logout", "");
@@ -5231,6 +5246,257 @@ void BotQuestMgr::StopBot(ObjectGuid guid)
     _states.erase(guid);
     sBotGuideMgr->ClearRefusedMaps(guid);
     ForgetProgress(guid);
+}
+
+// --- Item 829: per-update accounting ---------------------------------------------
+
+void BotQuestMgr::ActFlush(State::Activity& a, int64 now)
+{
+    // The interval since the last flush goes to the class of the last update, so every ms is counted once.
+    if (a.LastMs)
+        a.Ms[size_t(a.Cur)] += now - a.LastMs;
+    a.LastMs = now;
+}
+
+void BotQuestMgr::ActSnap(State::Activity const& a, State::ActivitySnap& snap)
+{
+    snap.Open = true;
+    snap.AtMs = a.LastMs;
+    std::copy(std::begin(a.Ms), std::end(a.Ms), std::begin(snap.Ms));
+    snap.OdometerYd = a.OdometerYd;
+    snap.Repaths = a.Repaths;
+    snap.MaxStepYd = 0.0;
+}
+
+BotSpanTotals BotQuestMgr::ActTotals(State::Activity const& a, State::ActivitySnap const& snap)
+{
+    BotSpanTotals t;
+    for (size_t i = 0; i < BOT_ACTIVITY_CLASSES; ++i)
+        t.Ms[i] = a.Ms[i] - snap.Ms[i];
+    t.OdometerYd = a.OdometerYd - snap.OdometerYd;
+    t.MaxStepYd = snap.MaxStepYd;
+    t.Repaths = a.Repaths - snap.Repaths;
+    return t;
+}
+
+int64 BotQuestMgr::ActEdgeBegin(State& state)
+{
+    int64 const now = BotEventLog::NowMs();
+    ActFlush(state.Act, now);
+    ActSegEnd(state, now, "span");
+    return now;
+}
+
+void BotQuestMgr::ActEdgeEnd(State& state, int64 now)
+{
+    if (!state.Act.Ending && state.Act.Guid && sBotEventLog->Enabled())
+        ActSegStart(state, now);
+}
+
+void BotQuestMgr::ActSegStart(State& state, int64 at)
+{
+    State::Activity& a = state.Act;
+    ActSnap(a, a.Seg);
+    a.Seg.AtMs = at;
+    a.SegWritten = false;
+    a.SegId = 0;
+    BotEventLog::SegmentOpen& r = a.SegRow;
+    r.Guid = a.Guid;
+    r.AttemptId = state.EvAttemptId;
+    r.TripId = state.EvTripId;
+    r.HopId = state.EvHopId;
+    r.OpenedMs = at;
+    r.Goal = GetBotGoalName(BotGoal(a.Goal));
+    r.Situation = BotSituationName(BotSituation(a.Situation));
+    r.TargetGuid = a.Target.IsEmpty() ? 0 : a.Target.GetCounter();
+    r.TargetEntry = a.Target.IsEmpty() ? 0 : a.Target.GetEntry();
+    r.Activity = BotActivityClassName(a.Cur);
+}
+
+void BotQuestMgr::ActSegWrite(State& state)
+{
+    State::Activity& a = state.Act;
+    if (a.Seg.Open && !a.SegWritten)
+    {
+        a.SegId = sBotEventLog->OpenSegment(a.SegRow);
+        a.SegWritten = true;
+    }
+}
+
+void BotQuestMgr::ActSegEnd(State& state, int64 at, char const* endedBy)
+{
+    State::Activity& a = state.Act;
+    if (!a.Seg.Open)
+        return;
+    a.Seg.Open = false;
+    if (!a.SegWritten && at == a.SegRow.OpenedMs)
+        return;     // closed in the ms it opened: never written
+    ActSegWrite(state);
+
+    // Where the running point movement stands: its path result and the distance left along its spline.
+    int32 pathResult = -1;
+    double pathLeft = -1.0;
+    if (a.PointActive)
+    {
+        pathResult = a.PathResult;
+        if (Player* bot = ObjectAccessor::FindConnectedPlayer(ObjectGuid::Create<HighGuid::Player>(a.Guid)))
+        {
+            Movement::MoveSpline const* spline = bot->movespline.get();
+            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE || spline->Finalized())
+                pathLeft = 0.0;
+            else
+            {
+                // The rest of the current spline segment, then every segment after it.
+                auto const& sp = spline->_Spline();
+                int32 const last = sp.last();
+                int32 const next = spline->_currentSplineIdx() + 1;
+                pathLeft = 0.0;
+                if (next <= last)
+                {
+                    G3D::Vector3 const here(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+                    pathLeft = (sp.getPoint(next) - here).length();
+                    for (int32 i = next; i < last; ++i)
+                        pathLeft += (sp.getPoint(i + 1) - sp.getPoint(i)).length();
+                }
+            }
+        }
+    }
+    sBotEventLog->CloseSegment(at, a.SegId, endedBy, ActTotals(a, a.Seg), pathResult, pathLeft);
+}
+
+void BotQuestMgr::UpdateActivity(Player* bot)
+{
+    if (!sBotEventLog->Enabled())
+        return;
+
+    State* sp = nullptr;
+    char const* change = nullptr;
+    int64 now = 0;
+    BotActivityClass c = BotActivityClass::Unclassified;
+    uint8 goal = 0, situation = 0;
+    ObjectGuid target;
+    double step = 0.0;
+    bool sameMap = false, newMove = false;
+    {
+        BotPerf::Scope const perfScope(BotPerf::Id::BotActivity);
+        BotGoal const g = sBotMgr->GetBotGoal(bot);
+        sp = FindState(bot->GetGUID());
+        if (!sp)
+        {
+            // A bot that is not questing has no controller state and no spans: nothing to account into.
+            if (g != BotGoal::Questing)
+                return;
+            sp = &StateFor(bot->GetGUID());
+        }
+        State& state = *sp;
+        State::Activity& a = state.Act;
+        if (a.Ending)
+            return;
+        a.Guid = bot->GetGUID().GetCounter();
+        now = BotEventLog::NowMs();
+
+        // The move since the last update: 2D, same map only (a map change is a teleport: counted 0).
+        float const x = bot->GetPositionX(), y = bot->GetPositionY();
+        sameMap = a.HasPos && a.Map == bot->GetMapId();
+        if (sameMap)
+            step = std::hypot(double(x) - a.X, double(y) - a.Y);
+        bool const moved = step > 0.01;
+
+        // Re-path, the one definition: an update that finds a point movement running a spline id it has not seen
+        // before (a new MovePoint, a leg handed over, or the point generator relaunching its path).
+        bool const point = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        if (point && !bot->movespline->Finalized() && bot->movespline->GetId() != a.SplineId)
+        {
+            a.SplineId = bot->movespline->GetId();
+            newMove = true;
+            G3D::Vector3 const& end = bot->movespline->FinalDestination();
+            uint32 pathType = 0;
+            a.PathResult = BotSteer::LegPathResult(bot->GetGUID(), end.x, end.y, pathType) ? int32(pathType) : -1;
+        }
+
+        // The classes, the first that matches wins.
+        bool interaction = !bot->GetLootGUID().IsEmpty();
+        if (!interaction)
+        {
+            ObjectGuid const src = bot->PlayerTalkClass->GetInteractionData().SourceGuid;
+            if (!src.IsEmpty())
+                if (WorldObject const* o = ObjectAccessor::GetWorldObject(*bot, src))
+                    interaction = bot->IsWithinDist(o, 10.0f);
+        }
+        if (!bot->IsAlive() || bot->HasPlayerFlag(PLAYER_FLAGS_GHOST))
+            c = BotActivityClass::Dead;
+        else if (bot->IsInFlight() || bot->GetTransport() || bot->GetVehicle() || bot->IsBeingTeleported() || bot->IsFlying()
+            || (a.HasPos && !sameMap))
+            c = BotActivityClass::Transit;
+        else if (bot->IsInCombat())
+            c = BotActivityClass::Combat;
+        else if (state.RetreatActive)
+            c = BotActivityClass::Retreat;
+        else if (state.RestActive)
+            c = BotActivityClass::Rest;
+        else if (bot->IsNonMeleeSpellCast(false) || interaction)
+            c = BotActivityClass::Cast;
+        else if (!a.HasPos)
+            c = BotActivityClass::Unclassified;     // no movement reading yet (the first update)
+        else if (point && moved)
+            c = BotActivityClass::Walking;
+        else if (moved)
+            c = BotActivityClass::MovingOther;
+        else
+            c = BotActivityClass::Standing;
+
+        goal = uint8(g);
+        situation = uint8(state.Layer.Situation);
+        target = state.Layer.Target;
+
+        if (a.Seg.Open)
+        {
+            if (goal != a.Goal)
+                change = "goal";
+            else if (situation != a.Situation)
+                change = "situation";
+            else if (target != a.Target)
+                change = "target";
+            else if (c != a.Cur)
+                change = "activity";
+            else if (newMove)
+                change = "move";
+        }
+
+        a.PointActive = point;
+        a.HasPos = true;
+        a.Map = bot->GetMapId();
+        a.X = x;
+        a.Y = y;
+    }
+
+    State& state = *sp;
+    State::Activity& a = state.Act;
+    // A segment that changes ends at the last flush and the next starts there: the interval since belongs to the
+    // new one, whose class it is counted in.
+    bool const first = !a.LastMs;
+    if (change)
+        ActSegEnd(state, a.LastMs, change);
+    a.Goal = goal;
+    a.Situation = situation;
+    a.Target = target;
+    a.Cur = c;
+    if (first)
+        a.LastMs = now;
+    if (!a.Seg.Open)
+        ActSegStart(state, a.LastMs);
+
+    ActFlush(a, now);
+    if (sameMap)
+    {
+        a.OdometerYd += step;
+        for (State::ActivitySnap* snap : { &a.Attempt, &a.Trip, &a.Hop, &a.Seg })
+            if (snap->Open && step > snap->MaxStepYd)
+                snap->MaxStepYd = step;
+    }
+    if (newMove)
+        ++a.Repaths;
+    ActSegWrite(state);
 }
 
 // --- Item 775: a step the bot cannot complete stops it ------------------------
@@ -7657,16 +7923,24 @@ void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::stri
 {
     if (!state.EvAttemptId)
         return;
-    sBotEventLog->CloseAttempt(state.EvAttemptId, endedBy, reason, state.StepAttempts);
+    int64 const at = ActEdgeBegin(state);
+    BotSpanTotals const totals = ActTotals(state.Act, state.Act.Attempt);
+    sBotEventLog->CloseAttempt(at, state.EvAttemptId, endedBy, reason, state.StepAttempts, state.Act.Attempt.Open ? &totals : nullptr);
     state.EvAttemptId = 0;
+    state.Act.Attempt.Open = false;
+    ActEdgeEnd(state, at);
 }
 
 void BotQuestMgr::CloseHopEvent(State& state, char const* outcome, std::string_view how)
 {
     if (!state.EvHopId)
         return;
-    sBotEventLog->CloseHop(state.EvHopId, outcome, how);
+    int64 const at = ActEdgeBegin(state);
+    BotSpanTotals const totals = ActTotals(state.Act, state.Act.Hop);
+    sBotEventLog->CloseHop(at, state.EvHopId, outcome, how, state.Act.Hop.Open ? &totals : nullptr);
     state.EvHopId = 0;
+    state.Act.Hop.Open = false;
+    ActEdgeEnd(state, at);
 }
 
 void BotQuestMgr::CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail)
@@ -7686,8 +7960,16 @@ void BotQuestMgr::CloseTripEvent(Player const* bot, State& state, char const* ou
         .Emit();
     // The trip's open hop ends with it; the trip row is updated last.
     CloseHopEvent(state, "trip_closed", outcome);
-    sBotEventLog->CloseTrip(state.EvTripId, outcome, detail, state.RoutedHopIndex, uint32(state.RoutedHops.size()), state.RoutedReplans);
-    state.EvTripId = 0;
+    if (state.EvTripId)
+    {
+        int64 const at = ActEdgeBegin(state);
+        BotSpanTotals const totals = ActTotals(state.Act, state.Act.Trip);
+        sBotEventLog->CloseTrip(at, state.EvTripId, outcome, detail, state.RoutedHopIndex, uint32(state.RoutedHops.size()), state.RoutedReplans,
+            state.Act.Trip.Open ? &totals : nullptr);
+        state.EvTripId = 0;
+        state.Act.Trip.Open = false;
+        ActEdgeEnd(state, at);
+    }
 }
 
 void BotQuestMgr::ClearTravelPlan(State& state)
@@ -8009,7 +8291,11 @@ void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, W
         t.ToZ = dest.GetPositionZ();
         t.CostS = r.TotalS;
         t.Hops = uint32(r.Hops.size());
-        state.EvTripId = sBotEventLog->OpenTrip(t);
+        int64 const at = ActEdgeBegin(state);
+        ActSnap(state.Act, state.Act.Trip);
+        state.EvTripId = sBotEventLog->OpenTrip(at, t);
+        state.Act.Trip.Open = state.EvTripId != 0;
+        ActEdgeEnd(state, at);
     }
     state.EvWatch = 0;
     float planLen = 0.0f;
@@ -8188,7 +8474,16 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             state.EvHopOpen = state.RoutedHopIndex;
             state.EvHopOpenMs = now;
             state.EvWatch = 0;
-            state.EvHopId = sBotEventLog->OpenHop(state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
+            if (state.EvTripId)
+            {
+                int64 const at = ActEdgeBegin(state);
+                ActSnap(state.Act, state.Act.Hop);
+                state.EvHopId = sBotEventLog->OpenHop(at, state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
+                state.Act.Hop.Open = state.EvHopId != 0;
+                ActEdgeEnd(state, at);
+            }
+            else
+                state.EvHopId = 0;
             BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
                 .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
                 .Real("dst_x", x).Real("dst_y", y).Real("z_given", h.Dst.Z).Real("z_used", z).Str("z_source", zSource)
@@ -8298,7 +8593,16 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
         {
             state.EvHopOpen = state.RoutedHopIndex;
             state.EvHopOpenMs = now;
-            state.EvHopId = sBotEventLog->OpenHop(state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
+            if (state.EvTripId)
+            {
+                int64 const at = ActEdgeBegin(state);
+                ActSnap(state.Act, state.Act.Hop);
+                state.EvHopId = sBotEventLog->OpenHop(at, state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
+                state.Act.Hop.Open = state.EvHopId != 0;
+                ActEdgeEnd(state, at);
+            }
+            else
+                state.EvHopId = 0;
             BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
                 .UInt("hops", uint32(state.RoutedHops.size())).Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title)
                 .Real("cost_s", h.CostS).UInt("edge_kind", state.RoutedEdgeHop.Kind).Emit();
