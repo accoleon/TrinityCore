@@ -19,9 +19,13 @@
 #define TRINITY_BOT_STEER_H
 
 #include "Define.h"
+#include <initializer_list>
 
+class Map;
 class Player;
+class PhaseShift;
 class Unit;
+class dtNavMeshQuery;
 
 /**
  * Every bot walk steers within a visible horizon. Planning (the Router, the guide, a dungeon route, a
@@ -38,6 +42,15 @@ class Unit;
  *
  * Events: `Travel.steer.leg` per issued leg, `Travel.steer.blocked` when every bearing fails
  * (docs/bot-events.md).
+ *
+ * Under the world: a bot far below the terrain, off the navmesh, with no floor under it, never gets a path
+ * (PathGenerator finds no start poly). `ProbeUnderworld` is the one detector: alive, not flying/swimming/
+ * on a transport, no floor within UNDERWORLD_FLOOR_YD below, the top-down ground more than
+ * UNDERWORLD_GROUND_ABOVE_YD above and no navmesh poly within UNDERWORLD_POLY_YD. It runs when a bot enters
+ * the world (`login`) and after UNDERWORLD_BLOCKED_RUNS consecutive `Travel.steer.blocked` at one spot
+ * (`travel`); `RecoverUnderworld` moves the bot to the ground above (a poly within 3 yd of it), else the
+ * nearest graveyard, else its homebind, and emits `Travel.underworld.recovered`. `.bots underworld` scans
+ * the roster with the same probe (offline characters against the map's terrain and navmesh).
  */
 namespace BotSteer
 {
@@ -61,6 +74,48 @@ namespace BotSteer
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.
     /// Inside the horizon it returns false and the caller's chase/follow runs unchanged.
     TC_GAME_API bool SteerBeyondHorizon(Player* bot, Unit const* target, char const* caller);
+
+    constexpr float UNDERWORLD_FLOOR_YD = 5.0f;         // a floor this close below the bot is a floor
+    constexpr float UNDERWORLD_GROUND_ABOVE_YD = 10.0f; // the top-down ground this far above is "under"
+    constexpr float UNDERWORLD_POLY_YD = 5.0f;          // a navmesh poly this close is on the mesh
+    constexpr float UNDERWORLD_GROUND_POLY_YD = 3.0f;   // the ground target needs a poly this close
+    constexpr float UNDERWORLD_SPOT_YD = 5.0f;          // blocked runs within this of one spot count together
+    constexpr uint32 UNDERWORLD_BLOCKED_RUNS = 3;       // consecutive Travel.steer.blocked before the probe
+
+    /// The nearest navmesh poly to (x, y, z): the first growing horizontal box in `boxes` (vertical extent
+    /// `vert`) with one. `Dist` is the 3D distance to its closest point.
+    struct PolyHit
+    {
+        bool Found = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Dist = -1.0f;
+        float Box = 0.0f;
+    };
+    TC_GAME_API PolyHit NearestPoly(dtNavMeshQuery const* query, float x, float y, float z, std::initializer_list<float> boxes, float vert);
+
+    /// The navmesh query for (x, y) on `map` (the phase's terrain map); null when the mmaps are not loaded.
+    TC_GAME_API dtNavMeshQuery const* NavQuery(Map* map, PhaseShift const& phaseShift, float x, float y, uint32* meshMapId = nullptr);
+
+    struct UnderworldProbe
+    {
+        bool Checked = false;       // the tests ran (terrain and a navmesh query)
+        bool Under = false;         // all tests hold
+        char const* Skip = "";      // why not checked: dead, flying, swimming, transport, not_in_world, no_navmesh, no_map
+        float FloorBelow = -200000.0f;  // Map::GetHeight from z + 2 (vmap), INVALID_HEIGHT when none
+        float GroundZ = -200000.0f;     // the top-down ground at (x, y) (terrain + vmap from MAX_HEIGHT)
+        float NearPolyDist = -1.0f;     // nearest poly within UNDERWORLD_POLY_YD, -1 none
+        PolyHit Nearest;                // nearest poly, growing box 3/10/25/50 yd (50 yd vertical)
+    };
+
+    /// The detector for an online bot.
+    TC_GAME_API UnderworldProbe ProbeUnderworld(Player* bot);
+    /// The detector for a saved position (an offline character): the map's terrain, grids and navmesh tile
+    /// loaded on demand; a map with no instance-0 Map object is reported as `no_map` (not checked).
+    TC_GAME_API UnderworldProbe ProbeUnderworldAt(uint32 mapId, float x, float y, float z);
+    /// Moves an under-the-world bot out (ground / graveyard / homebind) and emits Travel.underworld.recovered.
+    TC_GAME_API bool RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe);
+    /// ProbeUnderworld + RecoverUnderworld when it says under the world.
+    TC_GAME_API bool CheckUnderworld(Player* bot, char const* trigger);
 }
 
 #endif

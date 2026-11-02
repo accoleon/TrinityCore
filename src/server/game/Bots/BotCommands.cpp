@@ -37,6 +37,7 @@ EndScriptData */
 #include "BotQuestMgr.h"
 #include "BotGearMgr.h"
 #include "BotRbac.h"
+#include "BotSteer.h"
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTravelMgr.h"
@@ -569,6 +570,9 @@ public:
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            // Item 827: the under-the-world scan of the roster (read-only) and the exact-point staging teleport.
+            { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
+            { "place", HandleBotsPlaceCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             // Item 775: clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
             // Item 599: per-bot pool mode, auto or staged.
@@ -2380,6 +2384,116 @@ public:
         return true;
     }
 
+    /// `.bots underworld [online]` (item 827) - read-only: every `character_bot_roster` character (online from
+    /// the world object, offline from its saved position against the map's terrain and navmesh) through the
+    /// under-the-world detector. One line per hit, then the total.
+    static bool HandleBotsUnderworldCommand(ChatHandler* handler, Optional<std::string_view> scope)
+    {
+        bool const onlineOnly = scope && *scope == "online";
+        if (scope && !onlineOnly)
+        {
+            handler->SendSysMessage("Usage: .bots underworld [online]");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        QueryResult result = CharacterDatabase.Query("SELECT c.guid, c.name, c.map, c.position_x, c.position_y, c.position_z, "
+            "c.playerFlags, c.health, c.transguid FROM characters c INNER JOIN character_bot_roster r ON r.guid = c.guid ORDER BY c.guid");
+        uint32 total = 0, hits = 0, unchecked = 0;
+        std::map<std::string, uint32> skips;
+        if (result)
+        {
+            do
+            {
+                Field* fields = result->Fetch();
+                ObjectGuid const guid = ObjectGuid::Create<HighGuid::Player>(fields[0].GetUInt64());
+                std::string const name = fields[1].GetString();
+                Player* bot = ObjectAccessor::FindConnectedPlayer(guid);
+                bool const online = bot && bot->IsInWorld();
+                if (onlineOnly && !online)
+                    continue;
+                ++total;
+
+                uint32 mapId;
+                float x, y, z;
+                BotSteer::UnderworldProbe probe;
+                if (online)
+                {
+                    mapId = bot->GetMapId();
+                    x = bot->GetPositionX();
+                    y = bot->GetPositionY();
+                    z = bot->GetPositionZ();
+                    probe = BotSteer::ProbeUnderworld(bot);
+                }
+                else
+                {
+                    mapId = fields[2].GetUInt16();
+                    x = fields[3].GetFloat();
+                    y = fields[4].GetFloat();
+                    z = fields[5].GetFloat();
+                    if (fields[6].GetUInt32() & PLAYER_FLAGS_GHOST || !fields[7].GetUInt32())
+                        probe.Skip = "dead";
+                    else if (fields[8].GetUInt64())
+                        probe.Skip = "transport";
+                    else
+                        probe = BotSteer::ProbeUnderworldAt(mapId, x, y, z);
+                }
+
+                if (!probe.Checked)
+                {
+                    ++unchecked;
+                    ++skips[probe.Skip];
+                    continue;
+                }
+                if (!probe.Under)
+                    continue;
+
+                ++hits;
+                handler->PSendSysMessage("  %s guid %s %s map %u (%.1f %.1f %.2f) ground_z %.2f floor_below %.2f nearest_poly_dist %s",
+                    name.c_str(), std::to_string(guid.GetCounter()).c_str(), online ? "online" : "offline", mapId, x, y, z,
+                    probe.GroundZ, probe.FloorBelow,
+                    probe.Nearest.Found ? Trinity::StringFormat("{:.1f}", probe.Nearest.Dist).c_str() : "none_within_50");
+            } while (result->NextRow());
+        }
+
+        if (unchecked)
+        {
+            std::string why;
+            for (auto const& [skip, n] : skips)
+                why += Trinity::StringFormat("{}{} {}", why.empty() ? "" : ", ", n, skip);
+            handler->PSendSysMessage("  not checked: %u (%s)", unchecked, why.c_str());
+        }
+        if (onlineOnly)
+            handler->PSendSysMessage("underworld: %u of %u online", hits, total);
+        else
+            handler->PSendSysMessage("underworld: %u of %u roster characters", hits, total);
+        return true;
+    }
+
+    /// `.bots place <bot> <map> <x> <y> <z>` (item 827) - staging: teleport an online bot to exactly that
+    /// point, no ground snapping and no under-the-world probe (so a bot can be staged under the world).
+    static bool HandleBotsPlaceCommand(ChatHandler* handler, std::string_view botName, uint32 mapId, float x, float y, float z)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        std::string error;
+        if (!sBotMgr->TeleportBotTo(std::string(botName), mapId, x, y, z, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        handler->PSendSysMessage("Bot '%s' placed at (%.2f, %.2f, %.2f) map %u (exact point).", std::string(botName).c_str(), x, y, z, mapId);
+        return true;
+    }
+
     /// `.bots position <botname>` - where the bot is *now*. An online bot answers
     /// from the world object; a parked one from its character row, which is what
     /// its next login will load. Needed because the `characters` row is only a
@@ -2414,28 +2528,24 @@ public:
                 map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE),
                 map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE),
                 63 - grid.x_coord, 63 - grid.y_coord, uint32(bot->IsFlying()), uint32(bot->CanFly()), uint32(bot->IsInWater()));
-            uint32 const meshMapId = PhasingHandler::GetTerrainMapId(bot->GetPhaseShift(), bot->GetMapId(), map->GetTerrain(), x, y);
-            if (dtNavMeshQuery const* query = MMAP::MMapManager::instance()->GetNavMeshQuery(meshMapId, bot->GetMapId(), bot->GetInstanceId()))
+            uint32 meshMapId = 0;
+            if (dtNavMeshQuery const* query = BotSteer::NavQuery(map, bot->GetPhaseShift(), x, y, &meshMapId))
             {
-                dtQueryFilter filter;
-                float const point[3] = { y, z, x };
-                std::string found = "none within 50 yd";
-                for (float r : { 3.0f, 10.0f, 25.0f, 50.0f })
-                {
-                    float const extents[3] = { r, 50.0f, r };
-                    float closest[3] = { 0.0f, 0.0f, 0.0f };
-                    dtPolyRef ref = 0;
-                    if (dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) && ref)
-                    {
-                        found = Trinity::StringFormat("box {:.0f} yd: poly at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd away", r,
-                            closest[2], closest[0], closest[1], dtVdist(closest, point));
-                        break;
-                    }
-                }
+                BotSteer::PolyHit const hit = BotSteer::NearestPoly(query, x, y, z, { 3.0f, 10.0f, 25.0f, 50.0f }, 50.0f);
+                std::string const found = hit.Found
+                    ? Trinity::StringFormat("box {:.0f} yd: poly at ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd away", hit.Box, hit.X, hit.Y, hit.Z, hit.Dist)
+                    : std::string("none within 50 yd");
                 handler->PSendSysMessage("  navmesh (map %u): nearest poly %s", meshMapId, found.c_str());
             }
             else
                 handler->PSendSysMessage("  navmesh (map %u): no query (mmaps not loaded)", meshMapId);
+
+            // Item 827: the under-the-world detector's verdict on the same spot.
+            BotSteer::UnderworldProbe const probe = BotSteer::ProbeUnderworld(bot);
+            handler->PSendSysMessage("  underworld: %s (floor below %.2f, top-down ground %.2f, poly within %.0f yd %s)",
+                !probe.Checked ? (std::string("not checked: ") + probe.Skip).c_str() : probe.Under ? "yes" : "no",
+                probe.FloorBelow, probe.GroundZ, BotSteer::UNDERWORLD_POLY_YD,
+                probe.NearPolyDist >= 0.0f ? Trinity::StringFormat("{:.1f} yd", probe.NearPolyDist).c_str() : "none");
         }
 
         return true;

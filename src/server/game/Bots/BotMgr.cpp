@@ -16,6 +16,7 @@
  */
 
 #include "BotMgr.h"
+#include "BotSteer.h"
 #include "BotEventLog.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
@@ -362,6 +363,11 @@ void BotMgr::Update(uint32 diff)
 
         player->SetPlayerAI(new BotAI(player));
         BotEvent("Pool", "login", "attached").Bot(player).Emit();
+
+        // Item 827: a bot saved under the world (off the navmesh, no floor under it, the ground far above)
+        // never gets a path; the login probe moves it out before its first walk.
+        if (player->IsInWorld())
+            BotSteer::CheckUnderworld(player, "login");
     }
 
     // Item 444: the Dungeon Finder layer, on the world thread. It writes the core finder's state

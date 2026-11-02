@@ -17,8 +17,16 @@
 
 #include "BotSteer.h"
 #include "BotEventLog.h"
+#include "DetourCommon.h"
+#include "DetourNavMeshQuery.h"
 #include "GridDefines.h"
+#include "Log.h"
+#include "MMapManager.h"
 #include "Map.h"
+#include "MapManager.h"
+#include "ObjectMgr.h"
+#include "PhasingHandler.h"
+#include "TerrainMgr.h"
 #include "MotionMaster.h"
 #include "MoveSpline.h"
 #include "MoveSplineInit.h"
@@ -52,6 +60,16 @@ namespace
 
     std::mutex StateLock;
     std::unordered_map<ObjectGuid, SteerState> States;
+
+    // Consecutive Travel.steer.blocked (at the event cadence, BLOCKED_EMIT_MS) within UNDERWORLD_SPOT_YD of one
+    // spot, whatever the target: the travel trigger of the under-the-world probe. Reset by a leg or a move.
+    struct BlockedRun
+    {
+        uint32 MapId = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 Count = 0;
+    };
+    std::unordered_map<ObjectGuid, BlockedRun> BlockedRuns;  // under StateLock
 
     constexpr int32 TURNS_DEG[] = { 0, 30, -30, 60, -60 };
     constexpr uint32 BLOCKED_RETRY_MS = 1000;
@@ -173,6 +191,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 st.DstShortcut = ShortcutCause(direct);
             }
             st.Falling = true;
+            {
+                std::lock_guard<std::mutex> lock(StateLock);
+                BlockedRuns.erase(guid);
+            }
             motion->LaunchMoveSpline([bx, by, ground](Movement::MoveSplineInit& init)
             {
                 init.MoveTo(bx, by, ground, false);
@@ -320,17 +342,46 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (!accepted)
     {
         st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
-        if (events && (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS))
+        bool probeUnderworld = false;
+        if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
         {
             st.BlockedEmitMs = now;
-            BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
-                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
-                .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries)
-                .Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
+            if (events)
+                BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
+                    .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries)
+                    .Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
+
+            // The travel trigger: UNDERWORLD_BLOCKED_RUNS of these at one spot run the under-the-world probe.
+            std::lock_guard<std::mutex> lock(StateLock);
+            BlockedRun& run = BlockedRuns[guid];
+            if (run.Count && (run.MapId != bot->GetMapId() || bot->GetExactDist(run.X, run.Y, run.Z) > UNDERWORLD_SPOT_YD))
+                run.Count = 0;
+            if (!run.Count)
+            {
+                run.MapId = bot->GetMapId();
+                run.X = bx;
+                run.Y = by;
+                run.Z = bz;
+            }
+            if (++run.Count >= UNDERWORLD_BLOCKED_RUNS)
+            {
+                run.Count = 0;
+                probeUnderworld = true;
+            }
         }
-        std::lock_guard<std::mutex> lock(StateLock);
-        States[guid] = st;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            States[guid] = st;
+        }
+        if (probeUnderworld)
+            CheckUnderworld(bot, "travel");
         return false;
+    }
+
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        BlockedRuns.erase(guid);
     }
 
     st.BlockedUntilMs = 0;
@@ -374,4 +425,177 @@ bool BotSteer::SteerBeyondHorizon(Player* bot, Unit const* target, char const* c
     // A chase target moves: the same steering state holds while it stays within 30 yd of where it was.
     MoveTo(bot, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ(), caller, nullptr, 30.0f);
     return true;
+}
+
+BotSteer::PolyHit BotSteer::NearestPoly(dtNavMeshQuery const* query, float x, float y, float z, std::initializer_list<float> boxes, float vert)
+{
+    PolyHit hit;
+    if (!query)
+        return hit;
+
+    dtQueryFilter filter;
+    float const point[3] = { y, z, x };
+    for (float r : boxes)
+    {
+        float const extents[3] = { r, vert, r };
+        float closest[3] = { 0.0f, 0.0f, 0.0f };
+        dtPolyRef ref = 0;
+        if (dtStatusSucceed(query->findNearestPoly(point, extents, &filter, &ref, closest)) && ref)
+        {
+            hit.Found = true;
+            hit.X = closest[2];
+            hit.Y = closest[0];
+            hit.Z = closest[1];
+            hit.Dist = dtVdist(closest, point);
+            hit.Box = r;
+            break;
+        }
+    }
+    return hit;
+}
+
+dtNavMeshQuery const* BotSteer::NavQuery(Map* map, PhaseShift const& phaseShift, float x, float y, uint32* meshMapId)
+{
+    uint32 const meshId = PhasingHandler::GetTerrainMapId(phaseShift, map->GetId(), map->GetTerrain(), x, y);
+    if (meshMapId)
+        *meshMapId = meshId;
+    return MMAP::MMapManager::instance()->GetNavMeshQuery(meshId, map->GetId(), map->GetInstanceId());
+}
+
+namespace
+{
+    // The tests shared by the online and the saved-position probe: `map` gives the heights (static + dynamic)
+    // and the navmesh; the caller has already excluded dead / flying / swimming / transport.
+    BotSteer::UnderworldProbe ProbeAt(Map* map, PhaseShift const& phaseShift, float x, float y, float z)
+    {
+        using namespace BotSteer;
+        UnderworldProbe probe;
+        probe.FloorBelow = map->GetHeight(phaseShift, x, y, z + FALL_PROBE_LIFT_YD, true, DEFAULT_HEIGHT_SEARCH);
+        probe.GroundZ = map->GetHeight(phaseShift, x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+
+        dtNavMeshQuery const* query = NavQuery(map, phaseShift, x, y);
+        if (!query)
+        {
+            probe.Skip = "no_navmesh";
+            return probe;
+        }
+
+        probe.Checked = true;
+        probe.Nearest = NearestPoly(query, x, y, z, { 3.0f, 10.0f, 25.0f, 50.0f }, 50.0f);
+        PolyHit const close = NearestPoly(query, x, y, z, { UNDERWORLD_POLY_YD }, UNDERWORLD_POLY_YD);
+        if (close.Found && close.Dist <= UNDERWORLD_POLY_YD)
+            probe.NearPolyDist = close.Dist;
+
+        bool const noFloor = !(probe.FloorBelow > INVALID_HEIGHT) || z - probe.FloorBelow > UNDERWORLD_FLOOR_YD;
+        bool const groundAbove = probe.GroundZ > INVALID_HEIGHT && probe.GroundZ - z > UNDERWORLD_GROUND_ABOVE_YD;
+        bool const offMesh = probe.NearPolyDist < 0.0f;
+        probe.Under = noFloor && groundAbove && offMesh;
+        return probe;
+    }
+}
+
+BotSteer::UnderworldProbe BotSteer::ProbeUnderworld(Player* bot)
+{
+    UnderworldProbe probe;
+    if (!bot->IsInWorld())
+        probe.Skip = "not_in_world";
+    else if (!bot->IsAlive())
+        probe.Skip = "dead";
+    else if (bot->IsFlying() || bot->IsInFlight())
+        probe.Skip = "flying";
+    else if (bot->IsInWater())
+        probe.Skip = "swimming";
+    else if (bot->GetTransport())
+        probe.Skip = "transport";
+    else
+        probe = ProbeAt(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    return probe;
+}
+
+BotSteer::UnderworldProbe BotSteer::ProbeUnderworldAt(uint32 mapId, float x, float y, float z)
+{
+    UnderworldProbe probe;
+    // A world map's single Map object (instance 0). Its terrain loads a missing grid (heights + vmap) on
+    // demand; the navmesh tile under (x, y) is loaded the way the map loads it for a grid.
+    Map* map = sMapMgr->FindMap(mapId, 0);
+    if (!map || !MapManager::IsValidMapCoord(mapId, x, y, z))
+    {
+        probe.Skip = "no_map";
+        return probe;
+    }
+
+    GridCoord const grid = Trinity::ComputeGridCoord(x, y);
+    map->GetTerrain()->LoadMMap(map->GetInstanceId(), int32(MAX_NUMBER_OF_GRIDS - 1 - grid.x_coord), int32(MAX_NUMBER_OF_GRIDS - 1 - grid.y_coord));
+    return ProbeAt(map, PhasingHandler::GetEmptyPhaseShift(), x, y, z);
+}
+
+bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldProbe const& probe)
+{
+    if (!probe.Under || bot->IsBeingTeleported())
+        return false;
+
+    uint32 const mapId = bot->GetMapId();
+    float const fx = bot->GetPositionX(), fy = bot->GetPositionY(), fz = bot->GetPositionZ();
+    char const* method = nullptr;
+    WorldLocation to;
+
+    // a) the ground above, when the navmesh reaches it
+    if (probe.GroundZ > INVALID_HEIGHT)
+    {
+        PolyHit const atGround = NearestPoly(NavQuery(bot->GetMap(), bot->GetPhaseShift(), fx, fy), fx, fy, probe.GroundZ,
+            { UNDERWORLD_GROUND_POLY_YD }, UNDERWORLD_GROUND_POLY_YD);
+        if (atGround.Found && atGround.Dist <= UNDERWORLD_GROUND_POLY_YD)
+        {
+            method = "ground";
+            to.WorldRelocate(mapId, fx, fy, probe.GroundZ, bot->GetOrientation());
+        }
+    }
+
+    // b) the nearest graveyard for the bot's team (TrinityCore's own graveyard choice)
+    if (!method)
+        if (WorldSafeLocsEntry const* graveyard = sObjectMgr->GetClosestGraveyard(WorldLocation(mapId, fx, fy, fz), bot->GetTeam(), bot))
+        {
+            method = "graveyard";
+            to = graveyard->Loc;
+        }
+
+    // c) the homebind
+    if (!method)
+    {
+        method = "homebind";
+        to = bot->m_homebind;
+    }
+
+    bool const ok = to.GetMapId() == mapId
+        ? (bot->NearTeleportTo(to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(), bot->GetOrientation()), true)
+        : bot->TeleportTo(to);
+
+    TC_LOG_INFO("bots", "Bot '{}' Travel.underworld.recovered trigger={} map={} from={:.1f},{:.1f},{:.1f} ground_z={:.2f} floor_below={:.2f} "
+        "nearest_poly_dist={:.1f} method={} to={:.1f},{:.1f},{:.1f} to_map={}{}",
+        bot->GetName(), trigger, mapId, fx, fy, fz, probe.GroundZ, probe.FloorBelow,
+        probe.Nearest.Found ? probe.Nearest.Dist : -1.0f, method, to.GetPositionX(), to.GetPositionY(), to.GetPositionZ(),
+        to.GetMapId(), ok ? "" : " (the core refused the teleport)");
+    BotEvent("Travel", "underworld", "recovered").Bot(bot).Str("trigger", trigger).UInt("map", mapId)
+        .Str("from", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", fx, fy, fz))
+        .Real("ground_z", probe.GroundZ).Real("floor_below", probe.FloorBelow)
+        .Real("nearest_poly_dist", probe.Nearest.Found ? probe.Nearest.Dist : -1.0f).Str("method", method)
+        .Str("to", Trinity::StringFormat("{:.1f},{:.1f},{:.1f}", to.GetPositionX(), to.GetPositionY(), to.GetPositionZ()))
+        .UInt("to_map", to.GetMapId()).Bool("teleported", ok).Emit();
+
+    if (!ok)
+        return false;
+
+    // The walk re-plans from the new position: the steering state (target, leg, blocked back-off) starts over.
+    std::lock_guard<std::mutex> lock(StateLock);
+    States.erase(bot->GetGUID());
+    BlockedRuns.erase(bot->GetGUID());
+    return true;
+}
+
+bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
+{
+    UnderworldProbe const probe = ProbeUnderworld(bot);
+    if (!probe.Under)
+        return false;
+    return RecoverUnderworld(bot, trigger, probe);
 }
