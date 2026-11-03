@@ -167,6 +167,10 @@ public:
     /// override it.
     bool HoldsRouteTarget(Player* bot) const;
 
+    /// Item 855: true while the route's pack retreat is running. The rotation starts no cast-time or
+    /// channelled spell then (the bot stands still to channel and the retreat's re-aim finds it blocked).
+    bool IsRetreating(Player* bot) const;
+
     /// True while the route owns the bot's movement for a trip that must not be interrupted:
     /// a travel plan (taxi / portal / transit / teleport), a cross-map route trip, a flight
     /// or a transport ride.
