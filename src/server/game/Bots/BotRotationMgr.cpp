@@ -1416,7 +1416,7 @@ namespace BotRotationDsl
 
                     // A **derived** spell before a constant symbol: `ready(taunt)` is how a ladder
                     // asks whether the bot's own class taunt is up, and a ladder that names one is
-                    // recorded as referencing it (the id is resolved and taught per bot at runtime).
+                    // recorded as referencing it (the id is resolved per bot at runtime).
                     if (DerivedSpellInfo const* const derived = DerivedNamed(name))
                     {
                         _out.NoteDerived(derived->Id);
@@ -1572,7 +1572,7 @@ namespace BotRotationDsl
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
                 // literal in a ladder row that every class plays. The ladder records the reference
-                // so the resolved id can be taught at runtime (`LearnRotationSpells`).
+                // so a consumer can ask whether it names one.
                 if (!AtEnd() && Current().Type == Token::Kind::Name)
                     if (DerivedSpellInfo const* const derived = DerivedNamed(Current().Text))
                     {
@@ -2989,7 +2989,7 @@ void BotRotationMgr::Load()
             }
 
             // The ladder's own spell list, in the shape every other consumer already reads
-            // (`HasSpec`, the spell teaching, the healer guard): the DSL is the executable ladder,
+            // (`HasSpec`, the healer guard): the DSL is the executable ladder,
             // the list is the spells it can cast.
             std::vector<uint32> spellIds;
             program.CollectSpellIds(spellIds);
@@ -4028,41 +4028,6 @@ uint32 BotRotationMgr::GetRoleSpec(uint8 charClass, uint8 lfgRole) const
     return firstCandidate;
 }
 
-void BotRotationMgr::LearnRotationSpells(Player* bot, uint32 specId)
-{
-    if (!sConfigMgr->GetBoolDefault("Bot.Rotation.LearnSpells", true))
-        return;
-
-    std::vector<BotRotationStep> const* steps = ResolveLadder(bot, specId);
-    if (steps && !steps->empty())
-        EnsureSpellsKnown(bot, *steps);
-
-    // A **derived** spell has no id at load (`CollectSpellIds` cannot list one), so it is not in the
-    // ladder's spell list; the ladder records that it names one (`Program::ReferencesDerived`) and
-    // the id is resolved for *this* bot and taught here. This is what replaces the `LearnSpell`
-    // `BotAI::TryTankTaunt` used to do on its way to casting - a bot never visits a class trainer,
-    // and the SBA ladders carry no taunt step, so without this the `cast taunt` rule would never be
-    // castable. Idempotent and cheap: the resolution is cached per bot, `LearnSpell` is a no-op once
-    // it is known, and a spec whose ladder names none (the overwhelming majority) walks no table.
-    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, specId);
-    if (!program)
-        return;
-
-    for (BotRotationDsl::DerivedSpellInfo const& derived : BotRotationDsl::DERIVED_SPELLS)
-    {
-        if (!program->ReferencesDerived(derived.Id))
-            continue;
-
-        uint32 const spellId = ResolveDerivedSpellId(bot, derived.Id);
-        if (!spellId || bot->HasSpell(spellId))
-            continue;
-
-        bot->LearnSpell(spellId, false, 0, true);
-        TC_LOG_DEBUG("bots", "Bot '{}' learned derived rotation spell {} (the ladder '{}' names the derived '{}')",
-            bot->GetName(), spellId, GetSpecName(specId), derived.Name);
-    }
-}
-
 uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
 {
     if (!bot || !lfgRole)
@@ -4148,13 +4113,9 @@ BotRotationMgr::BotSpecTake BotRotationMgr::TakeSpecialization(Player* bot, uint
         return BotSpecTake::Pinned;
 
     // Idempotent, and the path a re-apply takes: the spec is already the one
-    // asked for, so only the rotation's spells are re-taught (a level-up
-    // un-gates steps, a new rotation list may have been loaded).
+    // asked for.
     if (uint32(bot->GetPrimarySpecialization()) == specId)
-    {
-        LearnRotationSpells(bot, specId);
         return BotSpecTake::Already;
-    }
 
     // A respec is not done mid-fight (the core refuses a talent change in combat
     // for the same reason), and `ActivateTalentGroup` interrupts casts, drops
@@ -4176,11 +4137,6 @@ BotRotationMgr::BotSpecTake BotRotationMgr::TakeSpecialization(Player* bot, uint
     // that did not happen; the caller's own bookkeeping reads the spec back.
     if (uint32(bot->GetPrimarySpecialization()) != specId)
         return BotSpecTake::Unavailable;
-
-    // ... and its rotation's spells *before* the rotation for that spec is
-    // selected, so the list that gets picked is one the bot can cast. Passives
-    // among the steps are proc providers and are learned all the same.
-    LearnRotationSpells(bot, specId);
 
     return BotSpecTake::Took;
 }
@@ -4969,8 +4925,7 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
     if (!readyDependent && (!known.Scanned || known.Level != bot->GetLevel()))
     {
         // First ask, or the bot's level moved: the ability-level gate is part of the answer, so
-        // every slot is recomputed in one scan (`EnsureSpellsKnown` resets its own throttle on a
-        // level change for the same reason). The walk is a per-bot cost, not a per-tick one.
+        // every slot is recomputed in one scan. The walk is a per-bot cost, not a per-tick one.
         known = DerivedSpells{};
         known.Level = bot->GetLevel();
         known.Scanned = true;
@@ -5000,7 +4955,7 @@ BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
 {
     // Item 438: `ResurrectSpellOf` asks this of other party members (humans included), so the
     // cache is not the asking bot's own state: read and write it under `_resurrectMutex`, and do
-    // the spellbook scan (which may teach a spell) outside the lock.
+    // the spellbook scan outside the lock.
     ObjectGuid const guid = bot->GetGUID();
     ResurrectSpells known;
     {
@@ -5024,49 +4979,6 @@ BotRotationMgr::ResurrectSpells BotRotationMgr::GetResurrectSpells(Player* bot)
     known = ResurrectSpells{};
     known.Scanned = true;
     known.LastScanMs = now;
-
-    // A bot's spellbook carries only what its rotation taught it, and the rotation
-    // ladders carry no resurrection at all (item 247's measurement: not one of the
-    // `native` ladders' spells has a resurrect effect, so no bot had ever learned
-    // its class's). The class's own resurrection
-    // is therefore taught here, the way `LearnRotationSpells` teaches a ladder's
-    // spells: from the core's own class-ability data (`SkillLineAbility`, the table
-    // the client's spellbook is built from), gated by the ability's own level and
-    // never by a list of ids. Bots only: the scan below answers for any spellbook
-    // (roadmap item 251 asks it of every party member, humans included), but only a
-    // socket-less bot is *taught* its class ability here - a human learns hers at a
-    // trainer, and a corpse's policy must not hand her one.
-    if (sConfigMgr->GetBoolDefault("Bot.Resurrect.Enabled", true)
-        && bot->GetSession() && bot->GetSession()->IsBotSession())
-    {
-        int32 const classBit = int32(1) << (bot->GetClass() - 1);
-
-        // A row without a class mask takes its class from its skill line (measured:
-        // druid Rebirth 20484 has ClassMask 0), so the class's skill lines come from
-        // the rows that do carry the mask - the same derivation `GetRoleSpec` makes
-        // from `ChrSpecialization`.
-        std::set<uint16> classSkillLines;
-        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
-            if (ability->ClassMask & classBit)
-                classSkillLines.insert(ability->SkillLine);
-
-        for (SkillLineAbilityEntry const* ability : sSkillLineAbilityStore)
-        {
-            if (!ability->Spell || bot->HasSpell(ability->Spell))
-                continue;
-            if (!(ability->ClassMask & classBit)
-                && !(!ability->ClassMask && classSkillLines.count(ability->SkillLine)))
-                continue;
-
-            SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(ability->Spell), DIFFICULTY_NONE);
-            if (!info || info->IsPassive() || info->BaseLevel > bot->GetLevel() || !HasResurrectEffect(info))
-                continue;
-
-            bot->LearnSpell(uint32(ability->Spell), false, 0, true);
-            TC_LOG_INFO("bots", "Bot '{}' learns its class resurrection {} from the class-ability data: no rotation ladder carries one",
-                bot->GetName(), ability->Spell);
-        }
-    }
 
     // The bot's *own* spellbook, not a table of ids: whatever class and spec it
     // is, its resurrection - the right rank, the spec variant, a future class's -
@@ -5219,57 +5131,6 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
     }
 
     return false;
-}
-
-void BotRotationMgr::EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps)
-{
-
-    // A level-up changes which steps are still gated, so the throttle resets.
-    BotRotationState& state = StateFor(bot);
-    if (state.SkipLogLevel != bot->GetLevel())
-    {
-        state.SkipLogLevel = bot->GetLevel();
-        state.SkipLogged.clear();
-    }
-
-    for (BotRotationStep const& step : steps)
-    {
-        if (!step.SpellId || bot->HasSpell(step.SpellId))
-            continue;
-
-        // Do not grant an ability before the character would normally have it.
-        // Baseline class abilities carry their real unlock level; spec/talent
-        // abilities are floored at the specialization unlock level (10).
-        if (bot->GetLevel() < step.MinLevel)
-        {
-            if (SkipLogOnce(bot, step.SpellId))
-                TC_LOG_DEBUG("bots", "Bot '{}' does not know rotation spell {} yet (level {} < {})",
-                    bot->GetName(), step.SpellId, bot->GetLevel(), step.MinLevel);
-            continue;
-        }
-
-        SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
-        if (!spellInfo)
-        {
-            if (SkipLogOnce(bot, step.SpellId))
-                TC_LOG_DEBUG("bots", "Bot '{}' cannot learn rotation spell {}: unknown spell",
-                    bot->GetName(), step.SpellId);
-            continue;
-        }
-
-        // Bots never go through the talent/specialization UI, so without this
-        // they would know no abilities at all. Learn the rotation's spells
-        // directly (persisted like any other learned spell).
-        //
-        // A *passive* step is a proc provider - e.g. warrior Victorious State
-        // (32215) procs the Victorious aura (32216) that makes Victory Rush
-        // (34428) castable. It can never be cast itself (the cast loop skips
-        // passives), but without it the ability it enables never becomes
-        // usable, so it is learned all the same.
-        bot->LearnSpell(step.SpellId, false, 0, true);
-        TC_LOG_DEBUG("bots", "Bot '{}' learned rotation spell {}{}", bot->GetName(), step.SpellId,
-            spellInfo->IsPassive() ? " (passive, proc provider)" : "");
-    }
 }
 
 namespace
@@ -6504,8 +6365,6 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (now < nextAction)
         return;
     nextAction = now + ROTATION_INTERVAL_MS;
-
-    LearnRotationSpells(bot, spec);
 
     bool const inCombat = bot->IsInCombat();
 
