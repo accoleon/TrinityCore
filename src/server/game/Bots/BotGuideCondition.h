@@ -76,6 +76,12 @@ TC_GAME_API bool EvaluateBotConditionRows(Player* bot, BotConditionRows const& r
 /// receives the failing alt's rows (`alt 0: level >=; quest_completed 86522 ...`) when it returns false.
 TC_GAME_API bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing = nullptr);
 
+/// Item 861: a step jump's condition (`bot_guide_step_jump.cond_id`). Same OR-of-ANDs, an Unknown row is false
+/// (an unreadable condition never moves the cursor), and a `chromie_time` row reads the bot's real timeline
+/// (UiChromieTimeExpansionID, the id Zygor's chromietime() compares with) - the guide's era dispatch.
+/// \a trace (optional) receives the rows of the alt that held.
+TC_GAME_API bool EvaluateBotGuideJumpCondition(Player* bot, BotConditionRows const& rows, std::string* trace = nullptr);
+
 TC_GAME_API std::string BotGuideCondCounterSummary();
 /// Called by the step controller; logs the counter summary every N row evaluations.
 TC_GAME_API void BotGuideCondMaybeLogCounters();

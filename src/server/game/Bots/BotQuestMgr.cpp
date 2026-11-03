@@ -276,6 +276,8 @@ namespace
     // Upper bound on Zygor `next` guide transitions, so a malformed chain
     // cannot loop forever.
     constexpr uint32 MAX_ROUTE_TRANSITIONS = 50;
+    // Item 861: the step jumps one route entry may take (a label cycle in a guide must not spin the cursor).
+    constexpr uint32 MAX_ROUTE_JUMPS = 64;
 
     // How often a hold that is still going is repeated in the log. A bot inside
     // an instance can hold for as long as the group is in there, so only the
@@ -4670,6 +4672,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
     }
 
+    // Item 861: the step's Zygor `|next` jumps, before any trip to the step's map: a jump that fires on entry
+    // (the Chromie Time era dispatch) moves the cursor before the bot travels to a step it leaves at once.
+    if (!state.RouteTravelActive && !bot->IsBeingTeleported())
+        ApplyStepJumps(bot, state);
+
     // A step on another map whose Zygor `|only if` excludes this bot (the other faction's capital leg after a
     // faction split) is skipped here, as the step itself would skip it, before it can start a trip to that map.
     if (!state.RouteTravelActive && !bot->IsBeingTeleported())
@@ -4752,7 +4759,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // The route ended but a quest it started may still be open (its
         // turn-in timed out earlier, or an objective was unsupported). Rewind
         // to the earliest unresolved quest instead of giving up on it.
-        if (RewindToUnfinishedQuest(bot, state))
+        // Item 861: a step's `|next "<guide>"` jump moved the cursor here; the guide it names is the successor
+        // (Zygor leaves the guide at once, so no rewind to the guide's other open quests).
+        std::string const jumpGuide = std::move(state.JumpGuide);
+        state.JumpGuide.clear();
+        if (jumpGuide.empty() && RewindToUnfinishedQuest(bot, state))
             return;
 
         // The guide ran to its end. Follow Zygor's `next` chain to the next
@@ -4760,7 +4771,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (state.RouteTransitions < MAX_ROUTE_TRANSITIONS)
         {
             std::vector<std::string> const deadly = DeadlyRoutes(state, bot->GetLevel());
-            BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key, &deadly);
+            BotGuideRoute const* next = sBotGuideMgr->GetNextRoute(bot, state.Route->Key, &deadly,
+                jumpGuide.empty() ? nullptr : &jumpGuide);
             auto const refusedKey = [&](BotGuideRoute const* r)
             {
                 return r && std::find(state.RefusedRoutes.begin(), state.RefusedRoutes.end(), r->Key) != state.RefusedRoutes.end();
@@ -4774,7 +4786,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // playable - so that guide is what the chain means, and the trip is
             // part of the transition. Only when no mode crosses is `GetNextRoute`'s
             // on-map successor used, as before.
-            if (BotGuideRoute const* offMap = sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot)))
+            if (BotGuideRoute const* offMap = jumpGuide.empty()
+                    ? sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot))
+                    : sBotGuideMgr->GetJumpRouteRaw(jumpGuide, sBotGuideMgr->FactionOf(bot)))
             {
                 if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
                     && RouterReachesRouteMap(bot, offMap, 0, offMap->MapId)
@@ -4793,9 +4807,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
-                TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}",
+                TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}{}",
                     bot->GetName(), nextKey, nextSteps,
-                    state.RouteTravelActive ? ", travelling to map " + std::to_string(nextMap) + " first" : "");
+                    state.RouteTravelActive ? ", travelling to map " + std::to_string(nextMap) + " first" : "",
+                    jumpGuide.empty() ? "" : (jumpGuide == nextKey ? " (step jump)" : " (step jump to '" + jumpGuide + "' not taken)"));
                 return;
             }
         }
@@ -5168,6 +5183,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Item 484: while a bound row's handler runs, an `Advance` it asks for (a hint reached, a
     // target not found) stays inside the step's group - see Advance.
     state.BoundGuard = step.Bound;
+
+    // Item 861: a step whose only completion is its entry jumps (`Choose an Expansion |complete false`) holds
+    // until one fires (ApplyStepJumps, each tick); the step's own watchdog still runs.
+    if (IsJumpHeldStep(state))
+    {
+        state.BoundGuard = false;
+        if (state.JumpHoldRoute != state.Route || state.JumpHoldOrder != step.Order)
+        {
+            state.JumpHoldRoute = state.Route;
+            state.JumpHoldOrder = step.Order;
+            TC_LOG_INFO("bots", "Bot '{}' guide '{}' Zygor step {} completes only through its jumps and none applies (timeline {}); holding",
+                bot->GetName(), state.Route->Key, step.Order, int32(bot->m_activePlayerData->UiChromieTimeExpansionID));
+        }
+        state.RestExit = "jump hold";
+        return;
+    }
 
     // Item 799: a scripted-event step is started and held by its executor; the switch below is its act phase.
     if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
@@ -5919,6 +5950,10 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
             Quest const* acceptQuest = sObjectMgr->GetQuestTemplate(questId);
             if (IsPureTurnInQuest(acceptQuest))
                 return rewarded;
+            // Item 861: one alternative of an `|or` accept group - any alternative held or done satisfies it.
+            for (uint32 alt : step.OrQuests)
+                if (bot->GetQuestStatus(alt) != QUEST_STATUS_NONE || bot->IsQuestRewarded(alt))
+                    return true;
             return status != QUEST_STATUS_NONE;
         }
         // Nothing to turn in while the quest is not on the log (or already
@@ -5971,6 +6006,15 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
 
     while (skipped < maxSteps && state.Step < state.Route->Steps.size())
     {
+        // Item 861: the step's jumps on every skip pass (a pending completion jump, then the entry jumps).
+        if (uint32 const jumped = ApplyStepJumps(bot, state))
+        {
+            skipped += jumped;
+            continue;
+        }
+        if (IsJumpHeldStep(state))
+            break;                              // the step completes only through its jumps
+
         BotGuideStep const& step = state.Route->Steps[state.Step];
 
         // The quest the step serves: its own, else one from the same guide step
@@ -6068,6 +6112,8 @@ uint32 BotQuestMgr::SkipSatisfiedSteps(Player* bot, State& state, uint32 maxStep
         Advance(bot, state);
         ++skipped;
     }
+    // Item 861: a completion jump the last Advance chose.
+    skipped += ApplyStepJumps(bot, state);
 
     return skipped;
 }
@@ -6715,6 +6761,10 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
 {
     state.Route = route;
     state.Step = 0;
+    state.PendingJump = nullptr;     // item 861: jumps belong to the guide they were chosen in
+    state.PendingJumpRoute = nullptr;
+    state.JumpGuide.clear();
+    state.JumpCount = 0;
     state.StepAttempts = 0;   // item 775: a new route pass has no failed step
     state.FailStepIndex = UINT32_MAX;
     RefreshStepBudget(state, getMSTime());
@@ -6827,6 +6877,22 @@ void BotQuestMgr::Advance(Player* bot, State& state)
         state.StepAttempts = 0;
     }
     ++state.Step;
+    // Item 861: the cursor left the last row of its Zygor step - the step completed. Its first completion jump
+    // whose condition holds is taken at the next ApplyStepJumps (a caller's loop never sees the cursor jump).
+    if (state.Route && !state.PendingJump && state.Step - 1 < state.Route->Steps.size())
+    {
+        uint32 const leftOrder = state.Route->Steps[state.Step - 1].Order;
+        if (state.Step >= state.Route->Steps.size() || state.Route->Steps[state.Step].Order != leftOrder)
+            if (std::vector<BotGuideStepJump> const* jumps = state.Route->JumpsAt(leftOrder))
+                for (BotGuideStepJump const& jump : *jumps)
+                    if (jump.OnComplete && EvaluateBotGuideJumpCondition(bot, jump.Cond))
+                    {
+                        state.PendingJump = &jump;
+                        state.PendingJumpRoute = state.Route;
+                        state.PendingJumpFrom = leftOrder;
+                        break;
+                    }
+    }
     if (state.HuntGroup != UINT32_MAX && (state.Step < state.HuntGroup || state.Step >= state.HuntGroupEnd))
         ClearHuntPoints(state);     // item 796: the rotation belongs to the bound group it left
     state.GrindStep = UINT32_MAX;   // a grind belongs to its gate step
@@ -6952,6 +7018,115 @@ void BotQuestMgr::ConvertRouteCursors()
 
     TC_LOG_INFO("bots", "Bot route cursors: {} converted from a raw index to a Zygor step, {} on a guide not loaded, {} past a guide's end",
         converted, unknownRoute, pastEnd);
+}
+
+uint32 BotQuestMgr::ApplyStepJumps(Player* bot, State& state)
+{
+    uint32 taken = 0;
+    for (uint32 guard = 0; guard < 8 && state.Route; ++guard)
+    {
+        if (state.JumpCount >= MAX_ROUTE_JUMPS)
+        {
+            state.PendingJump = nullptr;
+            state.PendingJumpRoute = nullptr;
+            break;
+        }
+
+        // A completion jump Advance chose when the cursor left its step.
+        if (BotGuideStepJump const* pending = state.PendingJump)
+        {
+            bool const sameRoute = state.PendingJumpRoute == state.Route;
+            state.PendingJump = nullptr;
+            state.PendingJumpRoute = nullptr;
+            if (sameRoute)
+            {
+                TakeStepJump(bot, state, *pending, state.PendingJumpFrom, "step completed", "");
+                ++taken;
+                continue;
+            }
+        }
+
+        if (state.Step >= state.Route->Steps.size())
+            break;
+        uint32 const order = state.Route->Steps[state.Step].Order;
+        std::vector<BotGuideStepJump> const* jumps = state.Route->JumpsAt(order);
+        if (!jumps)
+            break;
+        BotGuideStepJump const* fired = nullptr;
+        std::string trace;
+        for (BotGuideStepJump const& jump : *jumps)
+        {
+            if (jump.OnComplete || jump.Cond.empty() || (jump.HasTargetOrder && jump.TargetOrder == order))
+                continue;
+            if (EvaluateBotGuideJumpCondition(bot, jump.Cond, &trace))
+            {
+                fired = &jump;
+                break;
+            }
+        }
+        if (!fired)
+            break;
+        TakeStepJump(bot, state, *fired, order, "condition", trace);
+        ++taken;
+    }
+    return taken;
+}
+
+void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const& jump, uint32 fromOrder, char const* why,
+    std::string const& detail)
+{
+    BotGuideRoute const* route = state.Route;
+    uint32 const from = state.Step;
+    uint32 const target = jump.HasTargetOrder ? route->IndexOfOrder(jump.TargetOrder) : uint32(route->Steps.size());
+    ++state.JumpCount;
+    TC_LOG_INFO("bots", "Bot '{}' guide '{}' Zygor step {} jump {} ({}{}{}) to {}",
+        bot->GetName(), route->Key, fromOrder, jump.Ord, why, detail.empty() ? "" : ": ", detail,
+        !jump.HasTargetOrder ? "guide '" + jump.TargetGuide + "'"
+            : target >= route->Steps.size() ? std::string("the guide's end")
+            : Trinity::StringFormat("Zygor step {} '{}' (row {})", route->Steps[target].Order, jump.Label, target));
+    BotEvent("Guide", "step", "jump").Bot(bot).Str("guide", route->Key).UInt("zygor_step", fromOrder).UInt("ord", jump.Ord)
+        .Str("why", why).Str("label", jump.Label).UInt("from_step", from).UInt("to_step", target)
+        .Str("target_guide", jump.TargetGuide).Emit();
+
+    state.EvWhy = "jump";
+    state.JumpGuide = jump.HasTargetOrder ? std::string() : jump.TargetGuide;
+    state.Step = target;
+    state.BoundGuard = false;
+    state.GrindStep = UINT32_MAX;
+    ClearHuntPoints(state);
+    RefreshStepBudget(state, getMSTime());
+    state.AttackTarget.Clear();
+    state.GameObjectTarget.Clear();
+    state.HasMoveTarget = false;
+    state.HazardAvoidCount = 0;
+    state.DeathCount = 0;
+    state.RetreatActive = false;
+    state.RetreatCount = 0;
+    state.ObjectiveCreditStalled = false;
+    state.GoUseBefore = -1;
+    state.GoUseEntry = 0;
+    state.DiagStepIndex = UINT32_MAX;
+    state.DiagReason.clear();
+    state.TravelCheckStep = UINT32_MAX;
+    state.TravelStartedStep = UINT32_MAX;
+    ClearTravelPlan(state);
+    state.CursorDirty = true;
+}
+
+bool BotQuestMgr::IsJumpHeldStep(State const& state) const
+{
+    if (!state.Route || state.Step >= state.Route->Steps.size())
+        return false;
+    BotGuideStep const& step = state.Route->Steps[state.Step];
+    if (!step.HasComplete)
+        return false;
+    std::vector<BotGuideStepJump> const* jumps = state.Route->JumpsAt(step.Order);
+    if (!jumps || std::none_of(jumps->begin(), jumps->end(), [](BotGuideStepJump const& j) { return !j.OnComplete; }))
+        return false;
+    for (BotGuideStepCondition const& cond : step.Conditions)
+        if (cond.StepRole == BotGuideStepCondition::Role::Complete && cond.KindId != BotGuideCondKind::Never)
+            return false;
+    return true;
 }
 
 bool BotQuestMgr::IsBoundStepDone(Player* bot, BotGuideStep const& step) const
@@ -9331,6 +9506,35 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             + QuestStatusName(currentStatus) + ")");
         Advance(bot, state);
         return;
+    }
+
+    // Item 861: one alternative of the step's `|or` accept group. Another alternative held or done satisfies
+    // the step; an alternative nothing starts (no creature, gameobject or item starter - the server hands it,
+    // like the Chromie Time intro quests) is not tried while another alternative of the group has a starter.
+    if (!step.OrQuests.empty())
+    {
+        for (uint32 alt : step.OrQuests)
+            if (bot->GetQuestStatus(alt) != QUEST_STATUS_NONE || bot->IsQuestRewarded(alt))
+            {
+                TC_LOG_INFO("bots", "Bot '{}' accept {} is one alternative of an |or group whose quest {} the bot holds; skipped",
+                    bot->GetName(), step.QuestId, alt);
+                Advance(bot, state);
+                return;
+            }
+        auto const hasStarter = [](uint32 q)
+        {
+            return !sBotGuideMgr->GetQuestStarters(q).empty() || !sBotGuideMgr->GetQuestStarterGameObjects(q).empty()
+                || sBotGuideMgr->GetQuestStarterItem(q) != 0;
+        };
+        if (!hasStarter(step.QuestId))
+            for (uint32 alt : step.OrQuests)
+                if (hasStarter(alt))
+                {
+                    TC_LOG_INFO("bots", "Bot '{}' accept {} has no starter; its |or alternative {} has one - trying that instead",
+                        bot->GetName(), step.QuestId, alt);
+                    Advance(bot, state);
+                    return;
+                }
     }
 
     Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);

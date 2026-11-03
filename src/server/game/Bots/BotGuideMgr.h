@@ -150,6 +150,10 @@ struct BotGuideStep
     std::string EventRef;
     bool HasScriptedEvent() const { return EventTrigger != BotGuideEventTrigger::None && EventTriggerId != 0; }
     bool HasFuture = false;                             // a `future` condition row: the quest need not be in the log
+    /// Item 861: an `accept` row that is one alternative of its Zygor step's `|or` accept group
+    /// (`bot_guide_step.accept_or`); OrQuests are the group's other quests (filled at route load).
+    bool AcceptOr = false;
+    std::vector<uint32> OrQuests;
     bool HasOnly = false;                               // at least one `only` row
     std::vector<BotGuideStepCondition> Conditions;
     uint32 Order = 0;                                   // guide step_order (the "step" group)
@@ -289,6 +293,20 @@ struct BotGuideHuntPoint
     bool Spawns = false;         // source 'spawns' (else 'zygor')
 };
 
+/// Item 861: one row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
+struct BotGuideStepJump
+{
+    static constexpr uint32 END_ORDER = 65535;          // target_order: past the guide's last step
+    uint32 Ord = 0;
+    bool OnComplete = false;     // fires when the step completes; else checked on entry and every skip pass
+    uint32 CondId = 0;           // bot_condition id (owner guide); 0 = unconditional
+    std::vector<BotGuideStepCondition> Cond;    // its rows (alts ORed, rows of an alt ANDed)
+    bool HasTargetOrder = false;
+    uint32 TargetOrder = 0;      // a step_order of the same guide
+    std::string TargetGuide;     // another guide's key (when !HasTargetOrder)
+    std::string Label;           // the label / key the Zygor line names
+};
+
 /// A route selected from `characters.bot_guide_map` plus the steps of the
 /// referenced `bot_guide_step` guide.
 struct BotGuideRoute
@@ -319,6 +337,24 @@ struct BotGuideRoute
     uint16 ContentMinLevel = 0;
     uint16 ContentMaxLevel = 0;
     std::vector<BotGuideStep> Steps;
+    /// Item 861: Zygor step_order -> its jumps, in `ord` order (`bot_guide_step_jump`).
+    std::map<uint32, std::vector<BotGuideStepJump>> Jumps;
+
+    std::vector<BotGuideStepJump> const* JumpsAt(uint32 order) const
+    {
+        auto itr = Jumps.find(order);
+        return itr == Jumps.end() ? nullptr : &itr->second;
+    }
+
+    /// The row index of the first row of Zygor step \a order, or of the first step after it (Steps.size()
+    /// when none follows).
+    uint32 IndexOfOrder(uint32 order) const
+    {
+        uint32 i = 0;
+        while (i < Steps.size() && Steps[i].Order < order)
+            ++i;
+        return i;
+    }
 
     /// Whether this guide's content is open to a bot of \a level. Only a
     /// *known* content level that starts above the bot is a mismatch; a guide
@@ -560,8 +596,10 @@ public:
     /// `BotQuestMgr::DeadlyRoutes`) or one whose opening accept is blocked
     /// (`OpeningPrerequisiteBlock`) is left for later exactly like an above-content
     /// one; \a exclude is also passed to the on-map re-selection it falls back to.
+    /// Item 861: \a jumpTarget (not null) is the successor a step's `|next "<guide>"` jump names; it is
+    /// checked exactly like the `next` chain's successor.
     BotGuideRoute const* GetNextRoute(Player* bot, std::string const& currentKey,
-        std::vector<std::string> const* exclude = nullptr);
+        std::vector<std::string> const* exclude = nullptr, std::string const* jumpTarget = nullptr);
 
     /// Item 790: the prerequisite that blocks \a route's opening for \a bot, or 0.
     /// The opening is the route's first `accept` step whose quest the bot has not
@@ -577,6 +615,8 @@ public:
     /// re-routed onto the bot's own map. Returns nullptr when there is no
     /// successor or its steps are not imported.
     BotGuideRoute const* GetNextRouteRaw(std::string const& currentKey, uint8 faction = 0);
+    /// Item 861: the raw route a jump names (\a key), without GetNextRoute's checks; nullptr when not imported.
+    BotGuideRoute const* GetJumpRouteRaw(std::string const& key, uint8 faction) { return LoadRoute("zygor", key, faction); }
 
     /// 1 = Alliance, 2 = Horde, 0 = no bot (no faction filter). The compiled
     /// guides of one key often carry *both* factions' copies of the same zone -
@@ -676,6 +716,7 @@ private:
     /// Fill \a route with the rows of `bot_guide_step` for its source/key that
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
     void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
+    void LoadRouteJumps(BotGuideRoute& route);     // item 861
 
     /// Load (or return the already-loaded) route for \a key and \a faction: the
     /// cache is per (key, faction), because the same key can hold both factions'
