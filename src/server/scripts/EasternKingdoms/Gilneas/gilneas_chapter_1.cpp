@@ -413,6 +413,62 @@ class spell_gilneas_rescue_krennan : public SpellScript
         OnCast += SpellCastFn(spell_gilneas_rescue_krennan::HandleCast);
     }
 };
+
+// Quest 14218 "By Blood and Ash": the gunner rides a Rebel Cannon (spellclick Ride Vehicle) and
+// fires 67279, whose missile 67278 hits Bloodfang Stalkers 35229 (conditions) for the kill credit.
+namespace ByBloodAndAsh
+{
+    static constexpr uint32 NpcBloodfangStalker = 35229;
+
+    static constexpr uint32 EventBurnStalkers = 1;
+
+    // A stalker that reaches a cannon is burned off (RoleplayCore npc_rebel_cannon_35317: 4 yd, every 1 s).
+    static constexpr float StalkerBurnRange = 4.0f;
+}
+
+// 35317 - Rebel Cannon
+struct npc_gilneas_rebel_cannon : public ScriptedAI
+{
+    npc_gilneas_rebel_cannon(Creature* creature) : ScriptedAI(creature) { }
+
+    void JustAppeared() override
+    {
+        // LoA-Pandaria SmartAI 35317 id 0: On Respawn - Set Rooted On.
+        me->SetControlled(true, UNIT_STATE_ROOT);
+    }
+
+    void Reset() override
+    {
+        _events.Reset();
+        _events.ScheduleEvent(ByBloodAndAsh::EventBurnStalkers, 1s);
+    }
+
+    void PassengerBoarded(Unit* /*passenger*/, int8 /*seatId*/, bool apply) override
+    {
+        // LoA-Pandaria SmartAI 35317 id 1: On Passenger Off - Evade.
+        if (!apply)
+            EnterEvadeMode(EvadeReason::Other);
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _events.Update(diff);
+        while (uint32 eventId = _events.ExecuteEvent())
+        {
+            if (eventId != ByBloodAndAsh::EventBurnStalkers)
+                continue;
+
+            std::list<Creature*> stalkers;
+            me->GetCreatureListWithEntryInGrid(stalkers, ByBloodAndAsh::NpcBloodfangStalker, ByBloodAndAsh::StalkerBurnRange);
+            for (Creature* stalker : stalkers)
+                stalker->DespawnOrUnsummon(25ms);
+            _events.Repeat(1s);
+        }
+    }
+
+private:
+    EventMap _events;
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -424,6 +480,7 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_king_genn_greymane_save_krennan);
     RegisterCreatureAI(npc_king_greymanes_horse);
     RegisterCreatureAI(npc_krennan_aranas_rescued);
+    RegisterCreatureAI(npc_gilneas_rebel_cannon);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
