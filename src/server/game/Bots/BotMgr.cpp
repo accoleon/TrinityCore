@@ -405,22 +405,28 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
 {
     if (bot->GetTeleportState() == TeleportState::WaitingForTeleportAck)
     {
-        // Player::TeleportTo ends the bot's movement when it starts a near teleport, but the bot's own update runs
-        // between that and this ack and can start a new walk from the old position (a movement generator resuming,
-        // the travel executor's next leg). The ack only relocates the bot: that spline would carry it back along
-        // the old path on the next map update and undo the teleport (an area-trigger port lost: the bot is back in
-        // Darnassus two seconds after trigger 527 sent it to Rut'theran). A client resets its movement on a
-        // teleport; the stand-in drops the stale movement as TeleportTo does, and the next update plans from the
-        // landing.
-        if (bot->IsSplineEnabled() && !bot->IsInFlight())
+        // Movement planned from the old position is stale once the ack lands the bot. Player::TeleportTo interrupts the
+        // spline but only deactivates the top movement generator, which resumes after the teleport toward its old
+        // point (a bot GM-ported off its walk heads back for it, through the air where the old path has no floor),
+        // and the bot's own update runs between TeleportTo and this ack and can start a new walk from the old
+        // position: the ack only relocates the bot, and that spline carries it back along the old path on the next
+        // map update and undoes the teleport (trigger 527's port to Rut'theran lost: the bot back in Darnassus two
+        // seconds later). A client resets its movement on a teleport; the stand-in drops both before the ack, and
+        // the bot's next update plans from the landing. A taxi flight keeps its path.
+        MovementGeneratorType const motion = bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
+        bool const liveSpline = bot->IsSplineEnabled();
+        if (!bot->IsInFlight() && (liveSpline || motion != MAX_MOTION_TYPE))
         {
-            G3D::Vector3 const& fin = bot->movespline->FinalDestination();
-            TC_LOG_INFO("bots", "Bot '{}' drops a walk started while its teleport waited for the ack: at ({:.1f}, {:.1f}, {:.1f}), spline to ({:.1f}, {:.1f}, {:.1f}), motion {}; the teleport lands at ({:.1f}, {:.1f}, {:.1f})",
-                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), fin.x, fin.y, fin.z,
-                uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()), bot->GetTeleportDest().Location.GetPositionX(),
-                bot->GetTeleportDest().Location.GetPositionY(), bot->GetTeleportDest().Location.GetPositionZ());
-            bot->SetUnitMovementFlags(bot->GetUnitMovementFlags() & MOVEMENTFLAG_MASK_HAS_PLAYER_STATUS_OPCODE);
-            bot->movespline->_Interrupt();
+            G3D::Vector3 const fin = liveSpline ? bot->movespline->FinalDestination() : G3D::Vector3::zero();
+            TC_LOG_INFO("bots", "Bot '{}' drops movement planned before its teleport: at ({:.1f}, {:.1f}, {:.1f}), motion {}, {}; the teleport lands at ({:.1f}, {:.1f}, {:.1f})",
+                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), uint32(motion),
+                liveSpline ? Trinity::StringFormat("a walk started during the wait, spline to ({:.1f}, {:.1f}, {:.1f})", fin.x, fin.y, fin.z) : std::string("no live spline"),
+                bot->GetTeleportDest().Location.GetPositionX(), bot->GetTeleportDest().Location.GetPositionY(), bot->GetTeleportDest().Location.GetPositionZ());
+            if (liveSpline)
+            {
+                bot->SetUnitMovementFlags(bot->GetUnitMovementFlags() & MOVEMENTFLAG_MASK_HAS_PLAYER_STATUS_OPCODE);
+                bot->movespline->_Interrupt();
+            }
             bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
             bot->ClearUnitState(UNIT_STATE_MOVING);
         }
