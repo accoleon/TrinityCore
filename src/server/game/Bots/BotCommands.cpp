@@ -559,6 +559,7 @@ public:
             // Staging verbs for acceptance runs (item 639): act on a named online bot, since the
             // console has no selection for `.cast`/`.modify`.
             { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
@@ -1109,6 +1110,22 @@ public:
         handler->SendSysMessage(Trinity::StringFormat("cast {} on {}: result {} | before: {} | after: {}",
             spellId, target->GetName(), uint32(result), before, DescribeStagedBot(bot)));
         handler->SendSysMessage(Trinity::StringFormat("auras: {}", auras));
+        return true;
+    }
+
+    // .bots knows <bot> <spellId>: read-only `Player::HasSpell`. A skill-line spell the core grants
+    // on level-up is not a `character_spell` row, so the spellbook is read from the online bot.
+    static bool HandleBotsKnowsCommand(ChatHandler* handler, std::string_view botName, uint32 spellId)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' (class {}, level {}) HasSpell({}) = {}",
+            bot->GetName(), uint32(bot->GetClass()), uint32(bot->GetLevel()), spellId, bot->HasSpell(spellId) ? 1 : 0));
         return true;
     }
 
