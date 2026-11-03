@@ -1,0 +1,14 @@
+# item 859 - run against slice-i859 (binary b27d46d52260, Bot.Questing.Debug = 1 in the slice conf) with --since-boot
+# case 1: Berniy (guid 24, Alliance 15) staged at Dustwallow (15-70) step_order 6 (index 16) from Stormwind, teleported beside Calia Hastings mid-trip
+log Bots.log "Bot 'Berniy' route dropped: teleported mid-trip \(hop 1/7 walk\) to map 1 \(-3819, -4564, 9\); replanning from here" == 1
+log Bots.log "Bot 'Berniy' step 16/322 \(talk\) quest 0 npc 23566" >= 1
+log Bots.log "Bot 'Berniy' step 17/322 \(accept\) quest 27210" >= 1
+db "SELECT COUNT(*) FROM (SELECT quest FROM character_queststatus WHERE guid=24 AND quest=27210 UNION SELECT quest FROM character_queststatus_rewarded WHERE guid=24 AND quest=27210) q" == 1
+# case 2: Barthilas (guid 23) in bot_stopped (objective_no_credit, same build), logged in, teleported beside Calia, staged at step_order 6
+log Bots.log "Bot 'Barthilas' step 16/322 \(talk\) quest 0 npc 23566" >= 1
+log Bots.log "Bot 'Barthilas' step 17/322 \(accept\) quest 27210" >= 1
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=23" == 0
+# any bot, the whole boot: no route stop, no crash
+log Bots.log "route stop: hop_failed" == 0
+log Bots.log "route dropped: teleported mid-trip" >= 5
+log Server.log "ASSERT|Crash" == 0
