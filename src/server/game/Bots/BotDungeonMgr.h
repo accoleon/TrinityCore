@@ -168,10 +168,14 @@ public:
     /// gather, a wipe regroup), so the placing rung fires once per run.
     bool IsFirstGather(Player* bot) const;
 
-    /// Roadmap item 869: `bot` is walking to a placed party object to take from
-    /// it. The follow layer (`BotAI::UpdateInstanceParty`) yields the movement
-    /// for as long as this holds, as it does for a nav-link hop.
-    bool IsConjureWalking(Player* bot) const;
+    /// Roadmap item 869: the run's first gather owns `bot`'s movement - it is
+    /// walking to a placed party object to take from it, or it is a placer
+    /// (knows 190336 / 29893) that has not placed yet and must stand still for
+    /// the 3 s cast. The follow layer (`BotAI::UpdateInstanceParty`) and the
+    /// spacing step-aside (`BotAI::UpdateSpacing`) yield for as long as this
+    /// holds, as they do for a nav-link hop; it ends with the first pull, a wipe
+    /// or the spent `Bot.Dungeon.ConjureHoldSeconds`.
+    bool ConjureOwnsMovement(Player* bot) const;
 
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus

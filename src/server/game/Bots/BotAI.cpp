@@ -627,6 +627,12 @@ void BotAI::UpdateSpacing(uint32 now)
 
     _nextSpacingSweepMs = now + BOT_SPACING_SWEEP_MS;
 
+    // Roadmap item 869: the run's first gather owns this member's movement (a
+    // placer casting its Refreshment Table / Soulwell, a member walking to take
+    // from one) - a step-aside would interrupt the cast or the walk.
+    if (sBotDungeonMgr->ConjureOwnsMovement(me))
+        return;
+
     // `quiet`: the framework's Bot.* keys are documented in `configs/bots.d/bots.conf`, a root-repo
     // file a slice must not write; reading quietly keeps the worldserver from flooding
     // "Missing name" until the canonical config carries the key.
@@ -867,8 +873,9 @@ void BotAI::UpdateInstanceParty()
         return;
 
     // Roadmap item 869: a member walking to the party's Refreshment Table or
-    // Soulwell to take from it - the manager owns its movement until the take.
-    if (sBotDungeonMgr->IsConjureWalking(me))
+    // Soulwell to take from it, or a placer standing still to cast it - the
+    // run's first gather owns its movement until the take / the place.
+    if (sBotDungeonMgr->ConjureOwnsMovement(me))
         return;
 
     bool const assisting = UpdatePartyAssist(anchor);
