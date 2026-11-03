@@ -1,0 +1,5 @@
+db "SELECT gameobject_id FROM bot_guide_step WHERE quest_id=28715 AND action='click'" == 195074
+db world "SELECT displayId FROM gameobject_template WHERE entry=195074" == 323
+log Bots.log "Bot 'Galthis' completed objectives for quest 28715" >= 1
+db "SELECT COALESCE(MAX(data),0) FROM character_queststatus_objectives WHERE guid=32 AND quest=28715 AND objective=0" == 5
+log Bots.log "28715.*objective_unreachable" == 0
