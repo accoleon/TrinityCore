@@ -1,0 +1,11 @@
+# item 857 acceptance - vplan rows 1-3, 5 and case 2's refusal; row 4 (load line == table counts) is read by hand
+db world "SELECT PhaseId FROM gameobject WHERE guid=301205" == 0
+db world "SELECT COUNT(*) FROM gameobject_queststarter WHERE id=281339" == 6
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=19 AND ConditionTypeOrReference=61 AND SourceEntry IN (28562,27726,27724,27727,28558,28716)" == 6
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=19 AND SourceEntry=28562 AND ConditionTypeOrReference=8 AND ConditionValue1=26209 AND NegativeCondition=1" == 1
+db world "SELECT COUNT(DISTINCT quest) FROM gameobject_queststarter" == 854
+db world "SELECT COUNT(*) FROM gameobject_queststarter" == 1035
+log Bots.log "gameobject starter\(s\) \(1035 gameobject entries\)" >= 1
+log Bots.log "854 gameobject starter\(s\)" >= 1
+log Bots.log "no gameobject 206111 within" == 0
+log Bots.log "Barthilas.*not_takeable.*28558|quest 28558, reason not_takeable, .*class 2" >= 1
