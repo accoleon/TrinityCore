@@ -407,6 +407,7 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
         WorldPackets::Movement::MoveTeleportAck ack((WorldPacket(CMSG_MOVE_TELEPORT_ACK)));
         ack.MoverGUID = bot->GetGUID();
         session->HandleMoveTeleportAck(ack);
+        sBotQuestMgr->NoteTeleport(bot->GetGUID());
         return;
     }
 
@@ -422,7 +423,10 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
     // between continents land instead of stranding the bot between maps.
     TeleportState const state = bot->GetTeleportState();
     if (state == TeleportState::WaitingForSuspendTokenResponse || state == TeleportState::WaitingForWorldPortAck)
+    {
         session->HandleMoveWorldportAck();
+        sBotQuestMgr->NoteTeleport(bot->GetGUID());
+    }
 }
 
 namespace

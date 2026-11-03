@@ -208,6 +208,11 @@ public:
     /// same step with a fresh budget. Returns how many stops were cleared.
     uint32 ResumeStopped(ObjectGuid guid);
     uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr);
+    /// A teleport of \a guid completed (`BotMgr::AcknowledgeTeleport`, world thread). The bot's next routed-trip tick
+    /// (`UpdateRoutedPlan`) reads it: a teleport the trip did not plan ends the trip as `teleported`.
+    void NoteTeleport(ObjectGuid guid);
+    /// Read and clear the teleport notice of \a guid (map thread).
+    bool TakeTeleport(ObjectGuid guid);
     /// The bots `FailStep` queued for a logout (relog retry or stop); drained by
     /// `BotMgr::Update` on the world thread, where a logout is safe.
     /// The logouts queued from map threads, each with its `Pool.logout` reason (step_relog, step_stopped, route_stopped).
@@ -1827,6 +1832,8 @@ private:
     std::set<ObjectGuid> _stopped;                    // guarded by _stopMutex
     std::vector<std::pair<ObjectGuid, char const*>> _pendingLogouts;  // guarded by _stopMutex
     mutable std::mutex _stopMutex;
+    std::set<ObjectGuid> _teleported;                 // guarded by _teleportMutex: NoteTeleport / TakeTeleport
+    std::mutex _teleportMutex;
     State* FindState(ObjectGuid guid) const;
     State& StateFor(ObjectGuid guid);
 };
