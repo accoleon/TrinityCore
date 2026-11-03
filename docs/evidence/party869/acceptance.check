@@ -1,0 +1,14 @@
+# item 869 acceptance - run with: tools/observe/observe slice-i869 check --since-boot docs/evidence/party869/acceptance.check
+log Bots.log "Waylen' placed: Refreshment Table \(go 233282\)" == 1
+log Bots.log "Yves' placed: Soulwell \(go 303148\)" == 1
+log Bots.log "Bot '(Cayden|Agdem|Elrond|Yves)' took: item 113509" >= 1
+log Bots.log "Bot '(Cayden|Agdem|Elrond|Waylen)' took: item 5512" >= 1
+log Bots.log "pulling '" >= 3
+log Bots.log "placed: (Refreshment Table|Soulwell)" == 2
+db "SELECT COUNT(DISTINCT owner_guid) FROM item_instance WHERE itemEntry = 113509 AND owner_guid IN (14,15,17,20)" >= 1
+db "SELECT COUNT(DISTINCT owner_guid) FROM item_instance WHERE itemEntry = 5512 AND owner_guid IN (14,15,16,20)" >= 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id = 34130 AND ScriptName = 'spell_warl_create_healthstone'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ladder LIKE '%first_gather%cast 190336 self%'" >= 7
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ladder LIKE '%cast 29893 self%'" >= 7
+db "SELECT COUNT(*) FROM updates WHERE name LIKE '%_characters_bot_rotation_party_conjure.sql'" == 1
+log Server.log "ASSERT|Crash" == 0
