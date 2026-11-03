@@ -6137,7 +6137,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
         // Item 855: during the route's pack retreat only instants start - a cast-time or channelled
         // spell roots the bot while the retreat's re-aim needs it to move.
-        if (retreating && (spellInfo->IsChanneled() || spellInfo->CalcCastTime() > 0))
+        if ((spellInfo->IsChanneled() || spellInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 5u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the pack retreat is active and the spell is channelled or has a cast time; site {}",

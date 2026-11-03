@@ -15626,7 +15626,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     state.RetreatActive = true;
     sBotFightMgr->OnRetreat(bot); // item 512
     state.RetreatStartMs = now;
-    state.RetreatMoveMs = 0;        // re-aim on the next tick
+    // Item 855: the first walk is issued below; the first re-aim waits one interval. A re-aim on the
+    // next tick measured the bot's progress over ~0.2 s and logged 'the line is blocked' for a line
+    // that had not had time to move the bot 2 yd.
+    state.RetreatMoveMs = now + BOT_RETREAT_REAIM_MS;
     state.RetreatLogMs = 0;
     state.RetreatDirX = dirX;
     state.RetreatDirY = dirY;
