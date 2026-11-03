@@ -9055,10 +9055,56 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
     return true;
 }
 
+namespace
+{
+    /// The step's target when it rides the bot's own transport, in search range and visible
+    /// to the bot (nullptr when the bot is on no transport): a creature or gameobject of the
+    /// step's entry, or for an accept / turnin step a starter / ender of its quest.
+    WorldObject const* StepTargetOnTransport(Player const* bot, BotGuideStep const& step)
+    {
+        Transport const* const transport = dynamic_cast<Transport const*>(bot->GetTransport());
+        if (!transport)
+            return nullptr;
+
+        for (WorldObject* const passenger : transport->GetPassengers())
+        {
+            if (!passenger || passenger == bot || !bot->IsWithinDist(passenger, BOT_NPC_SEARCH_RANGE) || !bot->CanSeeOrDetect(passenger))
+                continue;
+            if (Creature const* const c = passenger->ToCreature())
+            {
+                if ((step.NpcId && c->GetEntry() == step.NpcId)
+                    || (step.QuestId && step.Action == BotGuideAction::Accept && c->hasQuest(step.QuestId))
+                    || (step.QuestId && step.Action == BotGuideAction::TurnIn && c->hasInvolvedQuest(step.QuestId)))
+                    return c;
+            }
+            else if (GameObject const* const go = passenger->ToGameObject())
+            {
+                if ((step.GameObjectId && go->GetEntry() == step.GameObjectId)
+                    || (step.QuestId && step.Action == BotGuideAction::Accept && go->hasQuest(step.QuestId))
+                    || (step.QuestId && step.Action == BotGuideAction::TurnIn && go->hasInvolvedQuest(step.QuestId)))
+                    return go;
+            }
+        }
+        return nullptr;
+    }
+}
+
 void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const& step)
 {
     if (!sBotTravelMgr->TravelEnabled())
         return;
+
+    // A bot riding a transport plans no trip when the step's target rides the same
+    // transport, whatever the step's coordinate says: the guide point is a copy of the
+    // target elsewhere (the NPE ship's Jaina is located at her beach spawn) or a
+    // transport-local point, neither reachable from the deck, while the step's own
+    // action finds the passenger by entry in search range.
+    if (WorldObject const* passenger = StepTargetOnTransport(bot, step))
+    {
+        DiagStep(bot, state, "target rides the bot's transport: no trip, the step's own action runs",
+            Trinity::StringFormat("{} entry {}", passenger->GetName(), passenger->GetEntry()));
+        return;
+    }
 
     // The controller retries the step every ACTION_INTERVAL_MS, so a step is
     // checked at most once per TRAVEL_CHECK_INTERVAL_MS: the check resolves the
