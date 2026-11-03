@@ -719,6 +719,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.DingLevel       = f[34].IsNull() ? 0u : uint32(f[34].GetUInt16());
             step.RespawnS        = (f[35].IsNull() || f[35].GetInt32() < 0) ? 0u : uint32(f[35].GetInt32());
             step.Bound           = !f[36].IsNull() && f[36].GetUInt8() != 0;
+            step.AcceptOr        = !f[44].IsNull() && f[44].GetUInt8() != 0;   // item 861
             // Item 798: the later steps this step's Zygor `stickystart` windows name (`17,21`).
             if (!f[37].IsNull())
                 for (std::string_view token : Trinity::Tokenize(f[37].GetStringView(), ',', false))
@@ -821,6 +822,20 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             route.ContentMaxLevel = std::max(route.ContentMaxLevel, step.ContentMaxLevel);
         }
 
+        // Item 861: an `|or` accept group - every accept row of one Zygor step marked accept_or - knows
+        // the group's other quests (IsStepSatisfied, DoAccept).
+        for (BotGuideStep& step : route.Steps)
+        {
+            if (!step.AcceptOr || step.Action != BotGuideAction::Accept || !step.QuestId)
+                continue;
+            for (BotGuideStep const& other : route.Steps)
+                if (&other != &step && other.Order == step.Order && other.AcceptOr
+                    && other.Action == BotGuideAction::Accept && other.QuestId && other.QuestId != step.QuestId)
+                    step.OrQuests.push_back(other.QuestId);
+        }
+
+        LoadRouteJumps(route);
+
         // The guide's map: the most frequent map_id among the steps. A canonical guide
         // carries a few capital-city legs (Stormwind / Orgrimmar) among hundreds of zone
         // steps, so the majority is what identifies the continent.
@@ -842,6 +857,59 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
         TC_LOG_WARN("bots", "Bot guide '{}' ({}) has no steps in bot_guide_step",
             route.Key, route.Source);
     }
+}
+
+void BotGuideMgr::LoadRouteJumps(BotGuideRoute& route)
+{
+    // Item 861: the guide's `|next` jumps (`bot_guide_step_jump`), keyed by the host row's Zygor step.
+    if (route.Steps.empty())
+        return;
+    std::unordered_map<uint32, uint32> orderOfId;
+    uint32 minId = UINT32_MAX, maxId = 0;
+    for (BotGuideStep const& step : route.Steps)
+    {
+        orderOfId.emplace(step.StepId, step.Order);
+        minId = std::min(minId, step.StepId);
+        maxId = std::max(maxId, step.StepId);
+    }
+    QueryResult result = CharacterDatabase.PQuery(
+        "SELECT step_id, ord, on_complete, cond_id, target_order, target_guide, label FROM bot_guide_step_jump "
+        "WHERE step_id BETWEEN {} AND {} ORDER BY step_id, ord", minId, maxId);
+    if (!result)
+        return;
+    uint32 loaded = 0;
+    do
+    {
+        Field* f = result->Fetch();
+        auto itr = orderOfId.find(f[0].GetUInt32());
+        if (itr == orderOfId.end())
+            continue;                                   // another guide's (or the other faction's) row
+        BotGuideStepJump jump;
+        jump.Ord = f[1].GetUInt8();
+        jump.OnComplete = f[2].GetUInt8() != 0;
+        jump.CondId = f[3].IsNull() ? 0u : f[3].GetUInt32();
+        if (jump.CondId)
+        {
+            BotConditionRows const* rows = FindBotCondition(BotConditionOwner::Guide, jump.CondId);
+            if (!rows)
+            {
+                TC_LOG_ERROR("bots", "Bot guide '{}': jump {}/{} names cond {} which has no bot_condition rows (owner guide); jump dropped",
+                    route.Key, f[0].GetUInt32(), jump.Ord, jump.CondId);
+                continue;
+            }
+            jump.Cond = *rows;
+        }
+        jump.HasTargetOrder = !f[4].IsNull();
+        jump.TargetOrder = jump.HasTargetOrder ? f[4].GetUInt32() : 0u;
+        jump.TargetGuide = f[5].IsNull() ? std::string() : f[5].GetString();
+        jump.Label = f[6].IsNull() ? std::string() : f[6].GetString();
+        if (!jump.HasTargetOrder && jump.TargetGuide.empty())
+            continue;
+        route.Jumps[itr->second].push_back(std::move(jump));
+        ++loaded;
+    } while (result->NextRow());
+    if (loaded)
+        TC_LOG_DEBUG("bots", "Bot guide '{}': {} jump(s) over {} step(s)", route.Key, loaded, uint32(route.Jumps.size()));
 }
 
 BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::string const& key, uint8 faction)
@@ -893,9 +961,10 @@ BotGuideRoute const* BotGuideMgr::GetNextRouteRaw(std::string const& currentKey,
 }
 
 BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& currentKey,
-    std::vector<std::string> const* exclude)
+    std::vector<std::string> const* exclude, std::string const* jumpTarget)
 {
-    BotGuideRoute const* next = GetNextRouteRaw(currentKey, FactionOf(bot));
+    BotGuideRoute const* next = jumpTarget ? LoadRoute("zygor", *jumpTarget, FactionOf(bot))
+        : GetNextRouteRaw(currentKey, FactionOf(bot));
     if (!next || !bot)
         return next;
 

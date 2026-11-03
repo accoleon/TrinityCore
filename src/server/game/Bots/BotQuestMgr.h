@@ -699,6 +699,16 @@ private:
         /// Item 508: the (route, step) whose |only/|future were last evaluated (once per entry).
         BotGuideRoute const* CondCheckedRoute = nullptr;
         uint32 CondCheckedStep = UINT32_MAX;
+        /// Item 861: a completion jump chosen by Advance when the cursor left its step (applied at the next
+        /// ApplyStepJumps), and the guide a fired jump names (taken by the route-end transition).
+        BotGuideRoute const* PendingJumpRoute = nullptr;
+        BotGuideStepJump const* PendingJump = nullptr;
+        uint32 PendingJumpFrom = 0;
+        std::string JumpGuide;
+        uint32 JumpCount = 0;       // jumps taken since the route was entered (MAX_ROUTE_JUMPS)
+        /// Item 861: the (route, Zygor step) whose jump hold was last logged.
+        BotGuideRoute const* JumpHoldRoute = nullptr;
+        uint32 JumpHoldOrder = UINT32_MAX;
         std::string DiagReason;
         uint32 DiagEnteredStep = UINT32_MAX;
 
@@ -1667,6 +1677,17 @@ private:
     /// Called when the route ends with quests still open. Bounded by
     /// MAX_ROUTE_REWINDS.
     bool RewindToUnfinishedQuest(Player* bot, State& state);
+
+    /// Item 861: Zygor's `|next` jumps. Applies a pending completion jump, then the current step's entry jumps
+    /// (`on_complete` 0: the first whose condition holds); repeated while a jump lands on a step with its own.
+    /// Returns the number of jumps taken. A same-guide jump moves the cursor to the target step; a jump to
+    /// another guide moves it past the route's end with JumpGuide set (the route-end transition takes it).
+    uint32 ApplyStepJumps(Player* bot, State& state);
+    void TakeStepJump(Player* bot, State& state, BotGuideStepJump const& jump, uint32 fromOrder, char const* why,
+        std::string const& detail);
+    /// Item 861: the current step's only completion is its entry jumps (`|complete false` + `|complete <expr>
+    /// |or |next` lines): it holds until one fires.
+    bool IsJumpHeldStep(State const& state) const;
 
     /// Walk the bot out of any harmful ground effect it is standing in: a
     /// persistent area aura (dynamic object) or a creature carrying a damaging

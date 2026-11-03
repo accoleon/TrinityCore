@@ -353,6 +353,45 @@ QuestObjective const* GetGuideQuestObjective(Quest const* quest, int32 index)
     return nullptr;
 }
 
+bool EvaluateBotGuideJumpCondition(Player* bot, BotConditionRows const& rows, std::string* trace)
+{
+    if (rows.empty())
+        return true;
+    int32 const timeline = bot->m_activePlayerData->UiChromieTimeExpansionID;
+    for (size_t i = 0; i < rows.size();)
+    {
+        uint32 const alt = rows[i].Alt;
+        bool ok = true;
+        std::string held;
+        for (; i < rows.size() && rows[i].Alt == alt; ++i)
+        {
+            if (!ok)
+                continue;
+            BotGuideStepCondition const& c = rows[i];
+            BotCondValue v;
+            if (c.KindId == BotGuideCondKind::ChromieTime)
+            {
+                // chromietime() == ERA (arg1 = the UIChromieTimeExpansionInfo id), bare chromietime(): in any era.
+                v = B(c.HasArg1 ? timeline == c.Arg1 : timeline != 0);
+                if (c.Negate)
+                    v = v == BotCondValue::True ? BotCondValue::False : BotCondValue::True;
+            }
+            else
+                v = EvaluateRow(bot, 0, c);
+            ok = v == BotCondValue::True;
+            if (ok && trace)
+                held += (held.empty() ? "" : ", ") + Describe(c);
+        }
+        if (ok)
+        {
+            if (trace)
+                *trace = Trinity::StringFormat("alt {}: {} (timeline {})", alt, held, timeline);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool EvaluateBotGuideValidity(Player* bot, BotConditionRows const& rows, std::string* failing)
 {
     if (rows.empty())
