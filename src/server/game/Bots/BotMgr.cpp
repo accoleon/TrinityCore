@@ -56,6 +56,7 @@
 #include "MapManager.h"
 #include "MiscPackets.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "MovementPackets.h"
 #include "ObjectAccessor.h"
 #include "ObjectMgr.h"
@@ -404,6 +405,25 @@ void BotMgr::AcknowledgeTeleport(Player* bot, WorldSession* session)
 {
     if (bot->GetTeleportState() == TeleportState::WaitingForTeleportAck)
     {
+        // Player::TeleportTo ends the bot's movement when it starts a near teleport, but the bot's own update runs
+        // between that and this ack and can start a new walk from the old position (a movement generator resuming,
+        // the travel executor's next leg). The ack only relocates the bot: that spline would carry it back along
+        // the old path on the next map update and undo the teleport (an area-trigger port lost: the bot is back in
+        // Darnassus two seconds after trigger 527 sent it to Rut'theran). A client resets its movement on a
+        // teleport; the stand-in drops the stale movement as TeleportTo does, and the next update plans from the
+        // landing.
+        if (bot->IsSplineEnabled() && !bot->IsInFlight())
+        {
+            G3D::Vector3 const& fin = bot->movespline->FinalDestination();
+            TC_LOG_INFO("bots", "Bot '{}' drops a walk started while its teleport waited for the ack: at ({:.1f}, {:.1f}, {:.1f}), spline to ({:.1f}, {:.1f}, {:.1f}), motion {}; the teleport lands at ({:.1f}, {:.1f}, {:.1f})",
+                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), fin.x, fin.y, fin.z,
+                uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()), bot->GetTeleportDest().Location.GetPositionX(),
+                bot->GetTeleportDest().Location.GetPositionY(), bot->GetTeleportDest().Location.GetPositionZ());
+            bot->SetUnitMovementFlags(bot->GetUnitMovementFlags() & MOVEMENTFLAG_MASK_HAS_PLAYER_STATUS_OPCODE);
+            bot->movespline->_Interrupt();
+            bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+            bot->ClearUnitState(UNIT_STATE_MOVING);
+        }
         WorldPackets::Movement::MoveTeleportAck ack((WorldPacket(CMSG_MOVE_TELEPORT_ACK)));
         ack.MoverGUID = bot->GetGUID();
         session->HandleMoveTeleportAck(ack);
@@ -433,6 +453,10 @@ namespace
 {
     constexpr uint32 AREA_TRIGGER_SCAN_MS = 250;
     constexpr uint32 AREA_TRIGGER_TELEPORT_LOOP_MS = 10 * IN_MILLISECONDS;
+    // An unconfirmed teleport trigger's enter is re-sent this often while the bot stays inside, at most
+    // AREA_TRIGGER_PORT_RETRIES times: the retries span the loop detector's 10 s window.
+    constexpr uint32 AREA_TRIGGER_PORT_RETRY_MS = 2 * IN_MILLISECONDS;
+    constexpr uint32 AREA_TRIGGER_PORT_RETRIES = 5;
 }
 
 void BotMgr::BuildAreaTriggerIndex()
@@ -732,15 +756,7 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
     std::sort(inside.begin(), inside.end());
     inside.erase(std::unique(inside.begin(), inside.end()), inside.end());
 
-    if (inside == presence.Inside)
-        return;
-
     uint32 const mapId = bot->GetMapId();
-    std::vector<uint32> left;
-    std::set_difference(presence.Inside.begin(), presence.Inside.end(), inside.begin(), inside.end(), std::back_inserter(left));
-    std::vector<uint32> entered;
-    std::set_difference(inside.begin(), inside.end(), presence.Inside.begin(), presence.Inside.end(), std::back_inserter(entered));
-    presence.Inside = inside;
 
     // The packet the client sends (CMSG_AREA_TRIGGER), through the core's own handler: it re-tests containment and
     // runs the quest credit, scripts, rested state and teleports as for a player. The framework's only sender.
@@ -751,6 +767,63 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         packet.Entered = enteredTrigger;
         session->HandleAreaTriggerOpcode(packet);
     };
+    // The port a teleport trigger's enter started; the pending entry is confirmed by the bot being found outside it.
+    auto notePort = [&](uint32 id)
+    {
+        if (bot->IsBeingTeleported() || bot->GetMapId() != mapId)
+        {
+            presence.LastTeleportTrigger = id;
+            presence.LastTeleportMs = now;
+        }
+        presence.PortPendingTrigger = id;
+        presence.PortRetryMs = now + AREA_TRIGGER_PORT_RETRY_MS;
+    };
+
+    // A teleport trigger's enter whose port did not happen: the handler refused it (a transfer abort, a condition), or
+    // the bot was moved back into the trigger before a scan saw it outside. A client in that spot has sent its packet
+    // and the server dropped it; the stand-in re-sends the enter while the bot stays inside, every
+    // AREA_TRIGGER_PORT_RETRY_MS and at most AREA_TRIGGER_PORT_RETRIES times (a trigger that always refuses the bot
+    // is not re-sent per scan). Leaving the trigger confirms the port and ends the retries.
+    if (presence.PortPendingTrigger)
+    {
+        uint32 const pending = presence.PortPendingTrigger;
+        bool const stillInside = std::binary_search(inside.begin(), inside.end(), pending)
+            && std::binary_search(presence.Inside.begin(), presence.Inside.end(), pending);
+        if (!stillInside)
+        {
+            presence.PortPendingTrigger = 0;
+            presence.PortRetries = 0;
+        }
+        else if (int32(now - presence.PortRetryMs) >= 0)
+        {
+            if (presence.PortRetries >= AREA_TRIGGER_PORT_RETRIES)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' stays in teleport trigger {} (map {}) after {} re-sent enters: its port never started; no more re-sends until it leaves",
+                    bot->GetName(), pending, mapId, presence.PortRetries);
+                presence.PortPendingTrigger = 0;
+                presence.PortRetries = 0;
+            }
+            else
+            {
+                ++presence.PortRetries;
+                TC_LOG_INFO("bots", "Bot '{}' re-sends its enter of teleport trigger {} (map {}, retry {}/{}): still inside at ({:.1f}, {:.1f}, {:.1f}), not teleported",
+                    bot->GetName(), pending, mapId, presence.PortRetries, AREA_TRIGGER_PORT_RETRIES, x, y, bot->GetPositionZ());
+                sendAreaTrigger(pending, true);
+                notePort(pending);
+                if (!bot->IsInWorld() || bot->GetTeleportState() != TeleportState::NotTeleporting || bot->GetMapId() != mapId)
+                    return;
+            }
+        }
+    }
+
+    if (inside == presence.Inside)
+        return;
+
+    std::vector<uint32> left;
+    std::set_difference(presence.Inside.begin(), presence.Inside.end(), inside.begin(), inside.end(), std::back_inserter(left));
+    std::vector<uint32> entered;
+    std::set_difference(inside.begin(), inside.end(), presence.Inside.begin(), presence.Inside.end(), std::back_inserter(entered));
+    presence.Inside = inside;
 
     for (uint32 id : left)
     {
@@ -775,10 +848,10 @@ void BotMgr::ReportAreaTriggers(Player* bot, WorldSession* session)
         if (teleportTrigger && presence.LastTeleportTrigger == id && getMSTimeDiff(presence.LastTeleportMs, now) < AREA_TRIGGER_TELEPORT_LOOP_MS)
             TC_LOG_INFO("bots", "Bot '{}' re-enters teleport trigger {} within 10 s", bot->GetName(), id);
         sendAreaTrigger(id, true);
-        if (teleportTrigger && (bot->IsBeingTeleported() || bot->GetMapId() != mapId))
+        if (teleportTrigger)
         {
-            presence.LastTeleportTrigger = id;
-            presence.LastTeleportMs = now;
+            presence.PortRetries = 0;
+            notePort(id);
         }
     }
 }

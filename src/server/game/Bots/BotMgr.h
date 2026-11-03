@@ -620,6 +620,9 @@ private:
     /// maps) with `Player::IsInAreaTrigger`, the handler's own containment test, and drives
     /// the core's area-trigger handler for every change. Skipped in flight and mid-teleport; the set
     /// is cleared on a map change and starts empty, so a bot that lands inside a trigger reports it.
+    /// A teleport trigger (an areatrigger_teleport row) is confirmed when a later scan finds the bot outside
+    /// it; while the bot still stands in an unconfirmed one, its enter is re-sent every
+    /// AREA_TRIGGER_PORT_RETRY_MS, at most AREA_TRIGGER_PORT_RETRIES times (a refused or undone port).
     void ReportAreaTriggers(Player* bot, WorldSession* session);
     /// The client's answer to a PlayerChoice (SMSG_DISPLAY_PLAYER_CHOICE -> CMSG_CHOICE_RESPONSE): a choice open on
     /// a bot that is a specialization choice (`BotSpecMgr::ChooseSpecChoiceResponse`) is answered through
@@ -648,6 +651,9 @@ private:
         std::vector<uint32> Inside;         // trigger ids the bot stands in, as last reported
         uint32 LastTeleportTrigger = 0;     // the teleport trigger that last moved the bot ...
         uint32 LastTeleportMs = 0;          // ... and when (the re-entry loop detector)
+        uint32 PortPendingTrigger = 0;      // a teleport trigger entered and not yet seen left (its port is unconfirmed) ...
+        uint32 PortRetryMs = 0;             // ... when its enter is re-sent if the bot still stands in it ...
+        uint32 PortRetries = 0;             // ... and how many re-sends it has had
     };
     /// World thread only (BotMgr::Update and LogoutBot).
     std::map<ObjectGuid, AreaTriggerPresence> _areaTriggerPresence;
