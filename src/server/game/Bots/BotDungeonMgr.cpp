@@ -787,10 +787,10 @@ bool BotDungeonMgr::IsFirstGather(Player* bot) const
         && r.ConjurePlaced.find(bot->GetGUID()) == r.ConjurePlaced.end();
 }
 
-bool BotDungeonMgr::IsConjureWalking(Player* bot) const
+bool BotDungeonMgr::ConjureOwnsMovement(Player* bot) const
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    if (!bot)
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
         return false;
 
     std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
@@ -798,7 +798,19 @@ bool BotDungeonMgr::IsConjureWalking(Player* bot) const
         return false;
 
     std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
-    return entry != _runs.end() && entry->second.ConjureWalks.count(bot->GetGUID()) != 0;
+    if (entry == _runs.end())
+        return false;
+
+    Run const& r = entry->second;
+    if (r.ConjureWalks.count(bot->GetGUID()))
+        return true;
+
+    // A placer that still owes its object stands still for the cast.
+    if (r.MapId != bot->GetMapId() || r.Pulls || r.Wipe || r.Ending || r.ConjureTimedOut
+        || r.ConjurePlaced.count(bot->GetGUID()))
+        return false;
+
+    return bot->HasSpell(190336) || bot->HasSpell(29893);
 }
 
 BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
@@ -1123,6 +1135,9 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     {
         // The use gave nothing (yet): stand down and try again later, so the
         // bounded hold - not this member - decides when the run moves on.
+        TC_LOG_DEBUG("bots", "Bot '{}' used {} (owner '{}', use spell {}) {:.1f} s ago and carries no item {} - it tries again in {} s",
+            bot->GetName(), take.Entry, take.PlacerName, go->GetGOInfo()->spellCaster.spell,
+            getMSTimeDiff(take.UsedMs, now) / 1000.0f, take.Item, CONJURE_TAKE_RETRY_MS / 1000);
         run.ConjureRetryMs[key] = now;
         run.ConjureWalks.erase(walk);
         return false;

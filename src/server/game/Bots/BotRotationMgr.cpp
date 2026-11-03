@@ -5149,6 +5149,13 @@ namespace
                 return false;
             if (!Center->IsWithinDist(unit, Range))
                 return false;
+            // Roadmap item 869: an ambient critter (the Beetles at Ruby Life Pools' landing
+            // point) is attackable but is no enemy - counting it kept every
+            // `enemies_within(15) == 0` rung (the first-gather table / Soulwell) false at
+            // the run's landing for the whole hold. One that is fighting still counts.
+            if (Creature const* const creature = unit->ToCreature())
+                if (creature->GetCreatureType() == CREATURE_TYPE_CRITTER && !creature->IsInCombat())
+                    return false;
             return !Bot->IsFriendlyTo(unit);
         }
     };
