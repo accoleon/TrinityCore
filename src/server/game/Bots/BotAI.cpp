@@ -866,6 +866,11 @@ void BotAI::UpdateInstanceParty()
     if (sBotDungeonMgr->IsCrossing(me))
         return;
 
+    // Roadmap item 869: a member walking to the party's Refreshment Table or
+    // Soulwell to take from it - the manager owns its movement until the take.
+    if (sBotDungeonMgr->IsConjureWalking(me))
+        return;
+
     bool const assisting = UpdatePartyAssist(anchor);
     if (!assisting)
     {

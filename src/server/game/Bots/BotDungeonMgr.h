@@ -161,6 +161,18 @@ public:
     /// entry at all, so nothing outside a dungeon run can be suspended.
     bool HumanLeashHolds(Player* bot) const;
 
+    /// Roadmap item 869, the rotation gate `first_gather`: `bot` is a member of a
+    /// run this manager drives on the run's map, the run has opened no pull yet,
+    /// and the run has not recorded a party object (Refreshment Table / Soulwell)
+    /// placed by this bot. False everywhere else (questing, no group, a later
+    /// gather, a wipe regroup), so the placing rung fires once per run.
+    bool IsFirstGather(Player* bot) const;
+
+    /// Roadmap item 869: `bot` is walking to a placed party object to take from
+    /// it. The follow layer (`BotAI::UpdateInstanceParty`) yields the movement
+    /// for as long as this holds, as it does for a nav-link hop.
+    bool IsConjureWalking(Player* bot) const;
+
     /// One entry per live run, for `.bots dungeon status`.
     struct RunStatus
     {
@@ -335,6 +347,38 @@ private:
         /// once, however many pulls it covers.
         uint32 GatherHoldSinceMs = 0;
         bool GatherTimedOut = false;
+        /// Roadmap item 869, the party's conjured objects at the run's first
+        /// gather. `ConjurePlaced` is the object each placer put down for the run
+        /// (placer guid -> what it placed), recorded once and only while the run
+        /// has opened no pull. `ConjureTaken` is each (member, object) take that
+        /// raised the member's count of the object's item; `ConjureWalks` the
+        /// takes in progress (the member walks to the object, uses it and waits
+        /// for the item); `ConjureRetryMs` when a (member, object) use that gave
+        /// nothing may be tried again. `ConjureHoldSinceMs`/`ConjureTimedOut` are
+        /// the bounded first-pull hold (`Bot.Dungeon.ConjureHoldSeconds`).
+        struct ConjurePlacement
+        {
+            ObjectGuid Object;
+            uint32 Entry = 0;
+            uint32 Item = 0;
+            std::string PlacerName;
+        };
+        struct ConjureWalk
+        {
+            ObjectGuid Object;
+            uint32 Entry = 0;
+            uint32 Item = 0;
+            uint32 Baseline = 0;
+            uint32 SinceMs = 0;
+            uint32 UsedMs = 0;
+            std::string PlacerName;
+        };
+        std::map<ObjectGuid, ConjurePlacement> ConjurePlaced;
+        std::set<std::pair<ObjectGuid, ObjectGuid>> ConjureTaken;
+        std::map<ObjectGuid, ConjureWalk> ConjureWalks;
+        std::map<std::pair<ObjectGuid, ObjectGuid>, uint32> ConjureRetryMs;
+        uint32 ConjureHoldSinceMs = 0;
+        bool ConjureTimedOut = false;
         /// Roadmap item 261, the *human leash* - the hold the team owes a person
         /// rather than a bot. `LeashHoldSinceMs` is when the current hold began
         /// (0 = the leash is not holding: no real player in the run on its map,
@@ -952,6 +996,17 @@ private:
     /// It is also where the run's **entry settle** sits (roadmap item 263): before
     /// either of the two rules above, a run that has just landed holds everything
     /// until its whole party is on the map and awake. See that block's own comment.
+    /// Roadmap item 869: per member, before the run's first pull - record the
+    /// party objects members placed, and walk this member to each one it has
+    /// not taken from yet. True when the take owns the member's movement.
+    bool UpdateConjure(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// Roadmap item 869: the bounded first-pull hold - true while a placer in
+    /// the party has not placed or a gathered member has not taken; logs once
+    /// when `Bot.Dungeon.ConjureHoldSeconds` is spent and the pull opens.
+    bool ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden);
+    /// The members still owed by the conjure hold ("'X' has not placed ...").
+    std::vector<std::string> ConjurePending(Player* bot, Run const& run) const;
+
     PartyHoldDecision PartyHoldHolds(Player* bot, Run& run, uint32 now, bool beforeWalk,
         bool movementOverridden);
 

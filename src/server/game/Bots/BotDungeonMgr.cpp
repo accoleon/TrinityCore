@@ -29,6 +29,7 @@
 #include "ChatPackets.h"
 #include "Config.h"
 #include "Creature.h"
+#include "GameObject.h"
 #include "DatabaseEnv.h"
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
@@ -767,6 +768,39 @@ bool BotDungeonMgr::HumanLeashHolds(Player* bot) const
     return entry != _runs.end() && entry->second.LeashHoldSinceMs != 0;
 }
 
+bool BotDungeonMgr::IsFirstGather(Player* bot) const
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    if (!bot || !bot->IsInWorld() || !bot->GetGroup())
+        return false;
+
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
+    if (run == _botRun.end())
+        return false;
+
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
+    if (entry == _runs.end())
+        return false;
+
+    Run const& r = entry->second;
+    return r.MapId == bot->GetMapId() && !r.Pulls && !r.Wipe && !r.Ending
+        && r.ConjurePlaced.find(bot->GetGUID()) == r.ConjurePlaced.end();
+}
+
+bool BotDungeonMgr::IsConjureWalking(Player* bot) const
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    if (!bot)
+        return false;
+
+    std::map<ObjectGuid, ObjectGuid>::const_iterator const run = _botRun.find(bot->GetGUID());
+    if (run == _botRun.end())
+        return false;
+
+    std::map<ObjectGuid, Run>::const_iterator const entry = _runs.find(run->second);
+    return entry != _runs.end() && entry->second.ConjureWalks.count(bot->GetGUID()) != 0;
+}
+
 BotDungeonMgr::Run& BotDungeonMgr::EnsureRun(Player* bot, Group* group)
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
@@ -886,6 +920,12 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
         return;
     }
 
+    // Roadmap item 869: the party's conjured objects at the run's first gather
+    // (place detection for everyone, the take for this member). A take in
+    // progress owns the member's movement for the tick.
+    if (UpdateConjure(bot, run, now, movementOverridden))
+        return;
+
     if (run.Tank == bot->GetGUID())
         // The leash's own end takes the whole tick: the run has been left and
         // `run` must not be touched again (the cohesion line below reads it).
@@ -893,6 +933,280 @@ void BotDungeonMgr::UpdateBot(Player* bot, uint32 /*diff*/, bool movementOverrid
             return;
 
     LogPartyCohesion(bot, run, now);
+}
+
+namespace
+{
+    /// Roadmap item 869: the party objects a run's placers put down, and the item
+    /// each one gives - the mage's Refreshment Table (190336 in a group -> 167145
+    /// -> GO 233282, Data0 167143 = Conjured Mana Bun 113509) and the warlock's
+    /// Soulwell (29893 -> GO 303148, Data0 34130 -> Healthstone 5512).
+    struct ConjureObject
+    {
+        uint32 GoEntry;
+        uint32 Item;
+        uint32 PlaceSpell;
+        char const* Name;
+    };
+
+    constexpr ConjureObject CONJURE_OBJECTS[] =
+    {
+        { 233282, 113509, 190336, "Refreshment Table" },
+        { 303148, 5512,   29893,  "Soulwell" },
+    };
+
+    constexpr uint32 CONJURE_TAKE_WALK_MS = 20000;  // a walk that never arrives is dropped
+    constexpr uint32 CONJURE_TAKE_WAIT_MS = 4000;   // after the use, how long the item may take
+    constexpr uint32 CONJURE_TAKE_RETRY_MS = 10000; // a use that gave nothing is tried again after this
+
+    ConjureObject const* FindConjureObject(uint32 goEntry)
+    {
+        for (ConjureObject const& object : CONJURE_OBJECTS)
+            if (object.GoEntry == goEntry)
+                return &object;
+        return nullptr;
+    }
+}
+
+bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    ObjectGuid const guid = bot->GetGUID();
+
+    // Only the run's first gather: once the first pull is open (and through a
+    // wipe regroup or the ending) nothing is placed, recorded or taken any more.
+    if (run.Pulls || run.Wipe || run.Ending)
+    {
+        run.ConjureWalks.erase(guid);
+        return false;
+    }
+
+    Group* const group = bot->GetGroup();
+    if (!group || !bot->IsAlive())
+    {
+        run.ConjureWalks.erase(guid);
+        return false;
+    }
+
+    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+
+    // --- place detection: an object of ours whose creator is a member --------
+    for (ConjureObject const& object : CONJURE_OBJECTS)
+    {
+        std::list<GameObject*> found;
+        bot->GetGameObjectListWithEntryInGrid(found, object.GoEntry, radius);
+        for (GameObject* const go : found)
+        {
+            ObjectGuid const owner = go->GetOwnerGUID();
+            if (owner.IsEmpty() || run.ConjurePlaced.count(owner))
+                continue;
+
+            Player* placer = nullptr;
+            for (GroupReference const& reference : group->GetMembers())
+            {
+                Player* const member = reference.GetSource();
+                if (member && member->GetGUID() == owner && member->IsInWorld() && member->GetMapId() == run.MapId)
+                    placer = member;
+            }
+            if (!placer)
+                continue;
+
+            Run::ConjurePlacement& placed = run.ConjurePlaced[owner];
+            placed.Object = go->GetGUID();
+            placed.Entry = object.GoEntry;
+            placed.Item = object.Item;
+            placed.PlacerName = placer->GetName();
+
+            TC_LOG_INFO("bots", "Bot '{}' placed: {} (go {}) for the run at first gather (map {})",
+                placer->GetName(), object.Name, object.GoEntry, run.MapId);
+        }
+    }
+
+    // --- the take ------------------------------------------------------------
+    if (bot->IsInCombat())
+    {
+        run.ConjureWalks.erase(guid);
+        return false;
+    }
+
+    std::map<ObjectGuid, Run::ConjureWalk>::iterator walk = run.ConjureWalks.find(guid);
+    if (walk == run.ConjureWalks.end())
+    {
+        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+        {
+            Run::ConjurePlacement const& placed = entry.second;
+            std::pair<ObjectGuid, ObjectGuid> const key(guid, placed.Object);
+            if (run.ConjureTaken.count(key))
+                continue;
+
+            std::map<std::pair<ObjectGuid, ObjectGuid>, uint32>::const_iterator const retry = run.ConjureRetryMs.find(key);
+            if (retry != run.ConjureRetryMs.end() && getMSTimeDiff(retry->second, now) < CONJURE_TAKE_RETRY_MS)
+                continue;
+
+            GameObject* const go = bot->GetMap()->GetGameObject(placed.Object);
+            if (!go || !go->isSpawned() || bot->GetDistance(go) > radius)
+                continue;
+
+            // A member that already carries the object's item has nothing to take.
+            if (bot->GetItemCount(placed.Item) > 0)
+                continue;
+
+            Run::ConjureWalk& started = run.ConjureWalks[guid];
+            started.Object = placed.Object;
+            started.Entry = placed.Entry;
+            started.Item = placed.Item;
+            started.Baseline = bot->GetItemCount(placed.Item);
+            started.SinceMs = now;
+            started.UsedMs = 0;
+            started.PlacerName = placed.PlacerName;
+            walk = run.ConjureWalks.find(guid);
+            break;
+        }
+
+        if (walk == run.ConjureWalks.end())
+            return false;
+    }
+
+    Run::ConjureWalk& take = walk->second;
+    std::pair<ObjectGuid, ObjectGuid> const key(guid, take.Object);
+    GameObject* const go = bot->GetMap()->GetGameObject(take.Object);
+    if (!go || !go->isSpawned())
+    {
+        run.ConjureWalks.erase(walk);
+        return false;
+    }
+
+    if (!take.UsedMs)
+    {
+        if (getMSTimeDiff(take.SinceMs, now) >= CONJURE_TAKE_WALK_MS)
+        {
+            run.ConjureRetryMs[key] = now;
+            run.ConjureWalks.erase(walk);
+            return false;
+        }
+
+        if (!bot->IsWithinDistInMap(go, INTERACTION_DISTANCE - 1.0f))
+        {
+            if (movementOverridden)
+                return false;
+
+            if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+                bot->GetMotionMaster()->MovePoint(0, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+            return true;
+        }
+
+        if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        {
+            bot->GetMotionMaster()->MoveIdle();
+            bot->StopMoving();
+        }
+
+        if (bot->IsNonMeleeSpellCast(false))
+            return true;
+
+        take.UsedMs = now ? now : 1;
+        go->Use(bot);
+        return true;
+    }
+
+    uint32 const count = bot->GetItemCount(take.Item);
+    if (count > take.Baseline)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' took: item {} x{} from {} (owner '{}')",
+            bot->GetName(), take.Item, count - take.Baseline, take.Entry, take.PlacerName);
+        run.ConjureTaken.insert(key);
+        run.ConjureRetryMs.erase(key);
+        run.ConjureWalks.erase(walk);
+        return false;
+    }
+
+    if (getMSTimeDiff(take.UsedMs, now) >= CONJURE_TAKE_WAIT_MS)
+    {
+        // The use gave nothing (yet): stand down and try again later, so the
+        // bounded hold - not this member - decides when the run moves on.
+        run.ConjureRetryMs[key] = now;
+        run.ConjureWalks.erase(walk);
+        return false;
+    }
+
+    return true;
+}
+
+std::vector<std::string> BotDungeonMgr::ConjurePending(Player* bot, Run const& run) const
+{
+    std::vector<std::string> pending;
+    Group* const group = bot->GetGroup();
+    if (!group)
+        return pending;
+
+    float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.PartyGatherRadius", BOT_DUNGEON_GATHER_RADIUS));
+
+    for (GroupReference const& reference : group->GetMembers())
+    {
+        Player* const member = reference.GetSource();
+        if (!member || !member->IsInWorld() || member->GetMapId() != run.MapId || !member->IsAlive())
+            continue;
+
+        // A placer that has not placed: alive, on the map, knows a place spell.
+        if (!run.ConjurePlaced.count(member->GetGUID()))
+            for (ConjureObject const& object : CONJURE_OBJECTS)
+                if (member->HasSpell(object.PlaceSpell))
+                {
+                    pending.push_back(Trinity::StringFormat("'{}' has not placed its {}", member->GetName(), object.Name));
+                    break;
+                }
+
+        // A gathered member that has not taken from a placed object.
+        for (std::pair<ObjectGuid const, Run::ConjurePlacement> const& entry : run.ConjurePlaced)
+        {
+            Run::ConjurePlacement const& placed = entry.second;
+            if (run.ConjureTaken.count(std::make_pair(member->GetGUID(), placed.Object)))
+                continue;
+
+            GameObject* const go = member->GetMap()->GetGameObject(placed.Object);
+            if (!go || !go->isSpawned() || member->GetDistance(go) > radius)
+                continue;
+
+            if (member->GetItemCount(placed.Item) > 0)
+                continue;
+
+            ConjureObject const* const object = FindConjureObject(placed.Entry);
+            pending.push_back(Trinity::StringFormat("'{}' has not taken item {} from '{}''s {}", member->GetName(),
+                placed.Item, placed.PlacerName, object ? object->Name : "object"));
+        }
+    }
+
+    return pending;
+}
+
+bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movementOverridden)
+{
+    if (run.Pulls || run.Wipe || run.Entry || run.ConjureTimedOut)
+        return false;
+
+    std::vector<std::string> const pending = ConjurePending(bot, run);
+    if (pending.empty())
+        return false;
+
+    uint32 const boundMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.ConjureHoldSeconds", 30))) * 1000u;
+    if (!boundMs)
+        return false;
+
+    if (!run.ConjureHoldSinceMs)
+        run.ConjureHoldSinceMs = now ? now : 1;
+
+    if (getMSTimeDiff(run.ConjureHoldSinceMs, now) < boundMs)
+    {
+        HoldAnchor(bot, movementOverridden);
+        return true;
+    }
+
+    run.ConjureTimedOut = true;
+    std::string who;
+    for (std::string const& line : pending)
+        who += (who.empty() ? "" : "; ") + line;
+    TC_LOG_INFO("bots", "Bot '{}' waited {} s at the run's first gather for the party's conjured objects: {} - the first pull opens (Bot.Dungeon.ConjureHoldSeconds = {})",
+        bot->GetName(), boundMs / 1000, who, boundMs / 1000);
+    return false;
 }
 
 bool BotDungeonMgr::IsRunFinished(Player* bot) const
@@ -1956,6 +2270,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
         return false;
     }
+
+    // Roadmap item 869: before the run's first pull, the party waits (bounded)
+    // for its placers to put down their Refreshment Table / Soulwell and for the
+    // gathered members to take from them - the walk and the pull alike.
+    if (!run.Pulls && ConjureHolds(bot, run, now, movementOverridden))
+        return false;
 
     // No pack: pick the next one.
     std::vector<ObjectGuid> pack;
