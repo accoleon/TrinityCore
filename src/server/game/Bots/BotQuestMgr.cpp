@@ -12824,6 +12824,64 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
         // Refused: fall through to the plain use below, which advances the step.
     }
 
+    // A chest whose loot holds the item of one of the step's quest's ITEM objectives
+    // ("click Melithar's Stolen Bag" for quest 28715's five Stolen Bags 46700): a
+    // client's click opens the loot window and takes the item, so the step loots it
+    // through the same path as the item hunt (`LootQuestGameObject`: Use, the loot
+    // view, StoreLootItem, release) instead of a bare `Use` that leaves the loot
+    // unread. The step holds while the objective is short - each emptied spawn
+    // despawns and the next tick takes the nearest one this bot has not emptied - and
+    // advances once every such objective is full; a plain `Use` and `Advance` would
+    // re-click the same spawn forever on a bound one-row group.
+    if (step.QuestId && bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_NONE)
+    {
+        uint32 lootItem = 0;
+        bool sourced = false;
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId))
+            for (QuestObjective const& objective : quest->Objectives)
+            {
+                if (objective.Type != QUEST_OBJECTIVE_ITEM || !IsItemSourceGameObject(uint32(objective.ObjectID), go->GetEntry()))
+                    continue;
+                sourced = true;
+                if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_INCOMPLETE
+                    && bot->GetQuestObjectiveData(objective) < objective.Amount)
+                {
+                    lootItem = uint32(objective.ObjectID);
+                    break;
+                }
+            }
+
+        if (sourced && !lootItem)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' step {}: the item objective(s) of quest {} that gameobject '{}' (entry {}) holds are full, step done",
+                bot->GetName(), state.Step, step.QuestId, go->GetName(), go->GetEntry());
+            Advance(bot, state);
+            return;
+        }
+
+        if (lootItem)
+        {
+            GameObject* source = go;
+            if (Loot const* loot = source->GetLootForPlayer(bot); loot && loot->isLooted())
+                source = FindItemSourceGameObject(bot, lootItem, BOT_QUEST_ITEM_SEARCH_RANGE);   // emptied: the next spawn
+
+            if (source)
+            {
+                state.GameObjectTarget = source->GetGUID();
+                if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
+                    return;   // looted, or walking to it; the next tick re-reads the objective
+            }
+
+            // No spawn in reach this bot has not emptied, or the chest yielded nothing:
+            // hold the step (the target is cleared, so the next tick searches again) and
+            // leave a credit that never comes to the quest's own give-up path.
+            DiagStep(bot, state, "no lootable gameobject yielding item " + std::to_string(lootItem)
+                + " of quest " + std::to_string(step.QuestId) + " for click step on entry "
+                + std::to_string(step.GameObjectId));
+            return;
+        }
+    }
+
     // Nothing credited. Either the step is a navigation click with no quest of its
     // own (Zygor uses the line for a mail box, a waygate, a soulwell), or the quest's
     // objectives are ones no path could move. Use the object - the step *is* the
