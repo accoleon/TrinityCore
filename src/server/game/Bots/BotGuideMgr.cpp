@@ -232,9 +232,19 @@ void BotGuideMgr::Load()
     // creature_queststarter is loaded into ObjectMgr as entry -> quest. Build
     // the reverse (quest -> entry) once so accept steps without an explicit NPC
     // id can find their giver.
+    // Every entry is kept, not one per quest: the lowest entry of a quest can be
+    // unspawned while another one stands where the guide points (quest 28558's
+    // gameobject 206111 has no spawn, its Stormwind boards 206294 / 281339 do).
     if (QuestRelations* relations = sObjectMgr->GetCreatureQuestRelationMapHACK())
         for (auto const& pair : *relations)
-            _questStarters.emplace(pair.second, pair.first);
+        {
+            std::vector<uint32>& entries = _questStarters[pair.second];
+            if (std::ranges::find(entries, pair.first) == entries.end())
+            {
+                entries.push_back(pair.first);
+                ++_questStarterEntries;
+            }
+        }
 
     // The same reverse for gameobject_queststarter. ObjectMgr keeps only the
     // entry -> quest direction for that table (the ender table has a reverse
@@ -242,7 +252,21 @@ void BotGuideMgr::Load()
     // creature map above.
     if (QuestRelations* relations = sObjectMgr->GetGOQuestRelationMapHACK())
         for (auto const& pair : *relations)
-            _questGoStarters.emplace(pair.second, pair.first);
+        {
+            std::vector<uint32>& entries = _questGoStarters[pair.second];
+            if (std::ranges::find(entries, pair.first) == entries.end())
+            {
+                entries.push_back(pair.first);
+                ++_questGoStarterEntries;
+            }
+        }
+
+    // QuestRelations is a multimap keyed by entry, so each quest's list is already
+    // ascending; sort anyway so GetQuestStarter* (the front) is the lowest entry.
+    for (auto& [quest, entries] : _questStarters)
+        std::ranges::sort(entries);
+    for (auto& [quest, entries] : _questGoStarters)
+        std::ranges::sort(entries);
 
     // The third source is an *item*: `Item::hasQuest` is
     // `GetTemplate()->GetStartQuest() == questId`, and item templates come from
@@ -533,8 +557,9 @@ void BotGuideMgr::Load()
         } while (routeResult->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot guide manager loaded {} route candidate(s), {} quest starter(s), {} gameobject starter(s), {} item starter(s), {} guide chain link(s), {} dungeon guide(s) keyed by instance map",
-        uint32(_guideCandidates.size()), uint32(_questStarters.size()), uint32(_questGoStarters.size()),
+    TC_LOG_INFO("bots", "Bot guide manager loaded {} route candidate(s), {} quest starter(s) ({} creature entries), {} gameobject starter(s) ({} gameobject entries), {} item starter(s), {} guide chain link(s), {} dungeon guide(s) keyed by instance map",
+        uint32(_guideCandidates.size()), uint32(_questStarters.size()), _questStarterEntries,
+        uint32(_questGoStarters.size()), _questGoStarterEntries,
         uint32(_questItemStarters.size()), uint32(_nextGuide.size()), uint32(_dungeonGuideKeys.size()));
 
     if (routePoints)
@@ -1540,8 +1565,8 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
         case BotGuideAction::Accept:
             if (step.QuestId)
             {
-                if (uint32 c = GetQuestStarter(step.QuestId)) creatures.push_back(c);
-                if (uint32 g = GetQuestStarterGameObject(step.QuestId)) objects.push_back(g);
+                for (uint32 c : GetQuestStarters(step.QuestId)) creatures.push_back(c);
+                for (uint32 g : GetQuestStarterGameObjects(step.QuestId)) objects.push_back(g);
             }
             break;
         case BotGuideAction::TurnIn:
@@ -1688,8 +1713,15 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
 
 uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const
 {
+    std::vector<uint32> const& entries = GetQuestStarters(questId);
+    return entries.empty() ? 0 : entries.front();
+}
+
+std::vector<uint32> const& BotGuideMgr::GetQuestStarters(uint32 questId) const
+{
+    static std::vector<uint32> const none;
     auto itr = _questStarters.find(questId);
-    return itr == _questStarters.end() ? 0 : itr->second;
+    return itr == _questStarters.end() ? none : itr->second;
 }
 
 uint32 BotGuideMgr::GetQuestEnder(uint32 questId) const
@@ -1701,8 +1733,15 @@ uint32 BotGuideMgr::GetQuestEnder(uint32 questId) const
 
 uint32 BotGuideMgr::GetQuestStarterGameObject(uint32 questId) const
 {
+    std::vector<uint32> const& entries = GetQuestStarterGameObjects(questId);
+    return entries.empty() ? 0 : entries.front();
+}
+
+std::vector<uint32> const& BotGuideMgr::GetQuestStarterGameObjects(uint32 questId) const
+{
+    static std::vector<uint32> const none;
     auto itr = _questGoStarters.find(questId);
-    return itr == _questGoStarters.end() ? 0 : itr->second;
+    return itr == _questGoStarters.end() ? none : itr->second;
 }
 
 uint32 BotGuideMgr::GetQuestStarterItem(uint32 questId) const
