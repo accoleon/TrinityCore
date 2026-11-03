@@ -12869,7 +12869,17 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
             {
                 state.GameObjectTarget = source->GetGUID();
                 if (LootQuestGameObject(bot, state, source, step.QuestId, lootItem))
+                {
+                    // The loot that fills the quest closes the step it was taken for (as
+                    // DoKill does for its last kill), rather than leaving it to be skipped
+                    // as satisfied on the next tick.
+                    if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE)
+                    {
+                        TC_LOG_INFO("bots", "Bot '{}' completed objectives for quest {}", bot->GetName(), step.QuestId);
+                        Advance(bot, state);
+                    }
                     return;   // looted, or walking to it; the next tick re-reads the objective
+                }
             }
 
             // No spawn in reach this bot has not emptied, or the chest yielded nothing:
