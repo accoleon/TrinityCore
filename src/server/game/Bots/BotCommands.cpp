@@ -1298,13 +1298,17 @@ public:
         }
         std::string error, usedKey;
         uint32 index = 0;
+        // A bot in the stopped set runs no step (UpdateBot returns on IsStepStopped): the stage clears the stop first
+        // (`.bots resume`'s path), then stages, so ResumeStopped's state reset never undoes the staged step.
+        bool const clearedStop = sBotQuestMgr->IsStepStopped(bot->GetGUID()) && sBotQuestMgr->ResumeStopped(bot->GetGUID()) != 0;
         if (!sBotQuestMgr->StageAtStep(bot, std::string(key), stepOrder, error, index, usedKey))
         {
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' not staged: {}", botName, error));
             handler->SetSentErrorMessage(true);
             return false;
         }
-        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' staged at guide '{}' step_order {} (index {})", botName, usedKey, stepOrder, index));
+        handler->SendSysMessage(Trinity::StringFormat("Bot '{}' staged at guide '{}' step_order {} (index {}){}", botName, usedKey, stepOrder, index,
+            clearedStop ? " (cleared stop)" : ""));
         return true;
     }
 

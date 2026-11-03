@@ -4521,6 +4521,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
+    // A teleport only concerns an open routed trip (UpdateRoutedPlan reads it): off a trip it is dropped, so a teleport
+    // before a trip opens never ends the next one.
+    if (state.TravelPlan != uint8(BotTravelMode::Routed))
+        TakeTeleport(bot->GetGUID());
     CheckRestEnd(bot, state, now);
 
     // Item 668: a GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
@@ -5683,6 +5687,18 @@ uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared)
                 cleared->push_back(guid);
         }
     return count;
+}
+
+void BotQuestMgr::NoteTeleport(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_teleportMutex);
+    _teleported.insert(guid);
+}
+
+bool BotQuestMgr::TakeTeleport(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(_teleportMutex);
+    return _teleported.erase(guid) != 0;
 }
 
 std::vector<std::pair<ObjectGuid, char const*>> BotQuestMgr::TakePendingLogouts()
@@ -8366,6 +8382,7 @@ void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, W
     uint32 const now = getMSTime();
     CloseTripEvent(bot, state, "superseded", site);
     ClearTravelPlan(state);
+    TakeTeleport(bot->GetGUID());           // a teleport before this trip opened is not this trip's
     state.TravelPlan = uint8(BotTravelMode::Routed);
     state.TravelPlanStartedMs = now;
     state.TravelPlanForRoute = forRoute;
@@ -8549,8 +8566,45 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
 
     if (state.RoutedHopIndex >= state.RoutedHops.size())
     {
+        TakeTeleport(bot->GetGUID());
         ClearTravelPlan(state);
         return false;
+    }
+
+    // A teleport completed since the last tick (BotMgr::AcknowledgeTeleport). The trip planned it only when the current
+    // hop is an edge hop that acted (a portal, a hearth, a flight) or an areatrigger hop the walk crosses (portedOnTheWalk
+    // below); the hop-done checks below take those. Any other teleport (a GM port, a summon, corpse recovery, a
+    // fast-forward) leaves the trip's next point wherever the bot was: the trip ends here and the step controller plans
+    // again from where the bot now stands on its next tick.
+    if (TakeTeleport(bot->GetGUID()))
+    {
+        BotRouterHop const& th = state.RoutedHops[state.RoutedHopIndex];
+        bool planned = false;
+        if (th.EdgeId != 0)
+        {
+            if (state.PlanActionDone)
+                planned = true;
+            else
+            {
+                BotTravelMgr::PlanHop eh;
+                bool const have = state.RoutedEdgeResolved ? (eh = state.RoutedEdgeHop, true) : sBotRouter->GetHop(th.EdgeId, th.Reverse, eh);
+                planned = have && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal));
+            }
+        }
+        if (!planned)
+        {
+            uint32 const hopNo = state.RoutedHopIndex + 1, hops = uint32(state.RoutedHops.size());
+            std::string const kind = th.Kind;
+            TC_LOG_INFO("bots", "Bot '{}' route dropped: teleported mid-trip (hop {}/{} {}) to map {} ({:.0f}, {:.0f}, {:.0f}); replanning from here",
+                bot->GetName(), hopNo, hops, kind, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            BotEvent("Travel", "executor", "teleported").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", hopNo).UInt("hops", hops)
+                .Str("kind", kind).UInt("edge_id", th.EdgeId).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
+            CloseTripEvent(bot, state, "teleported", Trinity::StringFormat("hop {}/{} {} to {}", hopNo, hops, kind, where()));
+            ClearTravelPlan(state);
+            state.HasMoveTarget = false;
+            state.RouteTravelActive = false;
+            return false;
+        }
     }
 
     // A flight or a teleport still settling (an edge hop's landing) is not the next hop's business: wait it out.
