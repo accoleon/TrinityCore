@@ -37,14 +37,13 @@ class Spell;
 
 /// One spell of a spec's ladder. The ladder itself is DSL text
 /// (`bot_rotation_strategies.ladder`, parsed into a `BotRotationDsl::Program`);
-/// this is the *spell list* derived from it at load - who the ladder teaches
-/// spells to (`EnsureSpellsKnown`) and the coverage every consumer asks
+/// this is the *spell list* derived from it at load - the coverage every consumer asks
 /// (`BotStrategy::HasSpec`) - so a per-tick path never has to walk the rules.
 struct BotRotationStep
 {
     uint32 SpellId = 0;
     /// Character level at which the spell becomes available (the DSL carries no
-    /// per-rule level, so a ladder's spells are taught from level 1).
+    /// per-rule level, so every ladder spell reads level 1).
     uint32 MinLevel = 1;
 };
 
@@ -325,8 +324,7 @@ public:
     /// ladder, else the config-default strategy's, else any strategy's (a
     /// strategy that covers only some specs - the tank port covered by
     /// `VoidSparkStrategy` - never empties a bot's rotation). Null when nothing
-    /// compiles the spec at all. The list is what the bot is taught; the ladder
-    /// itself is `ResolveLadderProgram`.
+    /// compiles the spec at all. The ladder itself is `ResolveLadderProgram`.
     std::vector<BotRotationStep> const* ResolveLadder(Player* bot, uint32 specId) const;
 
     /// The **parsed ladder** a bot plays for \a specId, resolved exactly the way
@@ -401,9 +399,7 @@ public:
     /// primary specialization *and* learns the spec kit
     /// (`LearnSpecializationSpells()` -> the spec's abilities, passives, stances
     /// and mastery), which is what makes the role load-bearing rather than
-    /// cosmetic. The new spec's compiled rotation spells are then taught before
-    /// the rotation is selected, so the list that gets picked is one the bot can
-    /// actually cast.
+    /// cosmetic. A ladder rung for a spell the bot does not know is skipped.
     ///
     /// Idempotent, and deliberately conservative:
     ///   * a bot below `BASELINE_MAX_LEVEL` keeps the pre-spec class baseline;
@@ -468,8 +464,7 @@ public:
     /// Take \a specId as the bot's primary specialization the way a real
     /// character takes one: `Player::ActivateTalentGroup` sets the primary
     /// specialization, the active talent group and the spec kit
-    /// (`LearnSpecializationSpells`), and the spec's compiled rotation spells are
-    /// taught with it. This is the one place a specialist is *chosen*, so
+    /// (`LearnSpecializationSpells`). This is the one place a specialist is *chosen*, so
     /// `ApplyRoleSpec` (the LFG role path) and the damage-spec policy
     /// (`BotSpecMgr`) cannot drift; it is **not** a policy, only the mechanics.
     ///
@@ -482,8 +477,7 @@ public:
     ///   * it is in combat (`Player::ActivateTalentGroup` interrupts casts, drops
     ///     pets and re-sends the action bars): the caller retries on a later tick.
     ///
-    /// Idempotent: the current specialization returns `Already` after only
-    /// re-teaching its rotation spells, and `ActivateTalentGroup`'s own early
+    /// Idempotent: the current specialization returns `Already`, and `ActivateTalentGroup`'s own early
     /// return (`ActiveTalentGroup == OrderIndex`) is reported as `Unavailable`
     /// rather than a spec change that did not happen.
     BotSpecTake TakeSpecialization(Player* bot, uint32 specId);
@@ -695,16 +689,6 @@ private:
     /// override interface, roadmap item 221).
     void SaveBotRotation(ObjectGuid guid, uint32 specId, std::string const& strategy);
 
-    /// Teach the bot the spells of its rotation (bots have no talent UI, so
-    /// they never learn a real spec kit). Gated by `Bot.Rotation.LearnSpells`.
-    void EnsureSpellsKnown(Player* bot, std::vector<BotRotationStep> const& steps);
-
-    /// Teach \a bot the compiled rotation of \a specId under its strategy (no-op
-    /// when no list is compiled for it or `Bot.Rotation.LearnSpells` is off). The
-    /// single place that pairs a spec with its rotation's spells, so a spec
-    /// change (`ApplyRoleSpec`) and the per-tick upkeep (`UpdateBot`) cannot
-    /// drift.
-    void LearnRotationSpells(Player* bot, uint32 specId);
     /// One `PartyMember` step's answer: the member to heal and the words for the
     /// log - why it was that one, or, when there is none, why there was none.
     /// Plain data: the per-tick path must not allocate.
@@ -825,10 +809,8 @@ private:
     /// the dungeon death rule's release-vs-wait decision asks it of every alive
     /// party member (roadmap item 251) - a human member exactly as a bot, since a
     /// party may hold both and the corpse must wait for whichever of them can
-    /// actually raise it. The *teaching* half below (a bot's class ability, which no
-    /// rotation ladder carries) is therefore bot-only: it runs for a socket-less bot
-    /// session and never for a human, who learns her spells at a trainer and must
-    /// not be handed one by a corpse's policy.
+    /// actually raise it. It reads the spellbook only: a bot knows its class
+    /// resurrection the way a player does, from the core's skill-line grants.
     ResurrectSpells GetResurrectSpells(Player* bot);   // item 438: by value, under `_resurrectMutex`
 
     /// Roadmap item 247: raise a dead party member with a resurrection the bot
