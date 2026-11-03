@@ -1344,6 +1344,11 @@ private:
     /// defect and moves on.
     bool UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
         uint32 goEntry, bool turnIn);
+    /// The same over every entry of a source (a quest's `gameobject_queststarter`
+    /// entries): the nearest spawn of any of them in range is used. \a usedEntry,
+    /// when given, receives the entry acted on or reported.
+    bool UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
+        std::vector<uint32> const& goEntries, bool turnIn, uint32* usedEntry);
 
     /// Item whose `StartQuestID` is this step's quest - the source a client
     /// right-clicks in its bags, which the accept handler resolves through

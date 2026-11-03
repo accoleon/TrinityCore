@@ -547,6 +547,64 @@ namespace
         return itr != index.end() ? itr->second : empty;
     }
 
+    /// The maps \a entry's `gameobject` rows stand on, built once from the
+    /// ObjectMgr's spawn store like the creature index above. A quest's starter
+    /// boards are one entry per city, so this tells the accept step which of
+    /// them belongs to the map the bot is on.
+    bool HasGameObjectSpawnOnMap(uint32 entry, uint32 mapId)
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            for (auto const& pair : sObjectMgr->GetAllGameObjectData())
+            {
+                std::vector<uint32>& maps = built[pair.second.id];
+                if (std::ranges::find(maps, pair.second.mapId) == maps.end())
+                    maps.push_back(pair.second.mapId);
+            }
+            return built;
+        }();
+
+        auto itr = index.find(entry);
+        return itr != index.end() && std::ranges::find(itr->second, mapId) != itr->second.end();
+    }
+
+    bool HasCreatureSpawnOnMap(uint32 entry, uint32 mapId)
+    {
+        return std::ranges::any_of(GetCreatureSpawnPoints(entry),
+            [mapId](BotCreatureSpawnPoint const& point) { return point.Map == mapId; });
+    }
+
+    /// Of a quest's starter creature entries, the one the accept step uses: the
+    /// nearest one found within BOT_NPC_SEARCH_RANGE, else the first with a spawn
+    /// on the bot's map, else the first with a spawn anywhere, else the lowest.
+    /// The lowest entry alone can be an unspawned one (quest 12973's 30107 Brann,
+    /// while 30382 Brann stands at the guide point), and one entry per quest made
+    /// the step search for a creature that does not exist. 0 when there is none.
+    uint32 PickStarterCreature(Player* bot, std::vector<uint32> const& entries)
+    {
+        if (entries.empty())
+            return 0;
+        if (entries.size() == 1)
+            return entries.front();
+
+        Creature* nearest = nullptr;
+        for (uint32 entry : entries)
+            if (Creature* found = bot->FindNearestCreature(entry, BOT_NPC_SEARCH_RANGE))
+                if (!nearest || bot->GetDistance(found) < bot->GetDistance(nearest))
+                    nearest = found;
+        if (nearest)
+            return nearest->GetEntry();
+
+        for (uint32 entry : entries)
+            if (HasCreatureSpawnOnMap(entry, bot->GetMapId()))
+                return entry;
+        for (uint32 entry : entries)
+            if (!GetCreatureSpawnPoints(entry).empty())
+                return entry;
+        return entries.front();
+    }
+
     /// Roadmap item 150: how many living, attackable creatures stand within
     /// \a radius of (x, y) that are *not* already attacking the bot - i.e. how
     /// many the bot would *add* to its fight by running there. The measured case
@@ -9358,7 +9416,12 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     // side has ordered the same three candidates this way since roadmap item 60
     // (`DoTurnIn`: the guide's npc counts only when it really is an ender, then the
     // DB's ender, then the last interaction).
-    uint32 const starterEntry = sBotGuideMgr->GetQuestStarter(step.QuestId);
+    //
+    // A quest can have several starter entries (one board per capital, a phased
+    // copy of an NPC), and the lowest can be unspawned: the step uses the nearest
+    // found, then one spawned on the bot's map (PickStarterCreature), and "no
+    // creature starter" means none of the entries.
+    uint32 const starterEntry = PickStarterCreature(bot, sBotGuideMgr->GetQuestStarters(step.QuestId));
     if (starterEntry && npcId && npcId != starterEntry
         && !IsQuestStarterCreature(step.QuestId, npcId))
         npcId = starterEntry;
@@ -9366,7 +9429,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
     if (!npcId)
         npcId = starterEntry;
 
-    uint32 const goEntry = sBotGuideMgr->GetQuestStarterGameObject(step.QuestId);
+    std::vector<uint32> const& goEntries = sBotGuideMgr->GetQuestStarterGameObjects(step.QuestId);
+    uint32 const goEntry = goEntries.empty() ? 0 : goEntries.front();
     uint32 const itemEntry = sBotGuideMgr->GetQuestStarterItem(step.QuestId);
 
     // Any npc id is a *guess about this quest* when the quest has no
@@ -9492,10 +9556,11 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
 
     if (goEntry)
     {
-        if (UseGameObjectQuestSource(bot, state, step, goEntry, false))
+        uint32 usedEntry = goEntry;
+        if (UseGameObjectQuestSource(bot, state, step, goEntries, false, &usedEntry))
             return;
 
-        std::string const detail = DescribeGameObjectQuestSource("gameobject_queststarter", goEntry);
+        std::string const detail = DescribeGameObjectQuestSource("gameobject_queststarter", usedEntry);
         DiagStep(bot, state, "gameobject quest source refused: " + detail);
 
         // The gameobject *is* this quest's starter (its entry came from
@@ -10119,19 +10184,49 @@ bool BotQuestMgr::PhaseBotInto(Player* bot, State& state, char const* table, uin
 bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
     uint32 goEntry, bool turnIn)
 {
+    std::vector<uint32> const entries{ goEntry };
+    return UseGameObjectQuestSource(bot, state, step, entries, turnIn, nullptr);
+}
+
+bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
+    std::vector<uint32> const& goEntries, bool turnIn, uint32* usedEntry)
+{
+    if (goEntries.empty())
+        return false;
+
+    auto const isSource = [&goEntries](uint32 entry) { return std::ranges::find(goEntries, entry) != goEntries.end(); };
+
     GameObject* go = nullptr;
     if (!state.GameObjectTarget.IsEmpty())
     {
         go = ObjectAccessor::GetGameObject(*bot, state.GameObjectTarget);
-        if (go && go->GetEntry() != goEntry)
+        if (go && !isSource(go->GetEntry()))
             go = nullptr;
     }
 
+    // Every entry of the source, nearest first: a quest posted on one board per
+    // capital has one entry per board, and the lowest can be unspawned (quest
+    // 28558's 206111 - its Trade District board is 281339).
     if (!go)
-        go = bot->FindNearestGameObject(goEntry, BOT_GAMEOBJECT_SEARCH_RANGE, true);
+        for (uint32 entry : goEntries)
+            if (GameObject* found = bot->FindNearestGameObject(entry, BOT_GAMEOBJECT_SEARCH_RANGE, true))
+                if (!go || bot->GetDistance(found) < bot->GetDistance(go))
+                    go = found;
 
     if (!go)
     {
+        // The entry the step reports and phases toward: the first one spawned on
+        // the bot's map, else the lowest.
+        uint32 goEntry = goEntries.front();
+        for (uint32 entry : goEntries)
+            if (HasGameObjectSpawnOnMap(entry, bot->GetMapId()))
+            {
+                goEntry = entry;
+                break;
+            }
+        if (usedEntry)
+            *usedEntry = goEntry;
+
         // Every spawn of it is in another phase: step into that phase so the search
         // can see it at all (once per step - a phase already entered is not a
         // defect, and the walk below still helps close the distance).
@@ -10139,14 +10234,21 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
             if (std::string const phased = DescribePhasedGameObject(goEntry); !phased.empty())
                 RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
 
+        std::string entryList;
+        for (uint32 entry : goEntries)
+            entryList += (entryList.empty() ? "" : ", ") + std::to_string(entry);
+
         DiagStep(bot, state, "no gameobject " + std::to_string(goEntry) + " within "
             + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd to "
             + (turnIn ? "turn in" : "accept") + " quest " + std::to_string(step.QuestId)
-            + " (gameobject quest source), walking to the guide point");
+            + " (gameobject quest source; entries " + entryList + "), walking to the guide point");
         MoveToResolved(bot, state, step);
         return true;
     }
 
+    uint32 const goEntry = go->GetEntry();
+    if (usedEntry)
+        *usedEntry = goEntry;
     state.GameObjectTarget = go->GetGUID();
 
     if (bot->GetDistance(go) > BOT_GAMEOBJECT_RANGE)

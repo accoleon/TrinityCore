@@ -514,8 +514,13 @@ public:
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
 
     /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
-    /// `creature_queststarter` / `creature_questender` relations).
+    /// `creature_queststarter` / `creature_questender` relations). A quest can have
+    /// several starter entries (one per city board, a phased copy of an NPC);
+    /// `GetQuestStarter` is the lowest of them and `GetQuestStarters` is all of
+    /// them - the accept step searches every entry, since the lowest can be an
+    /// unspawned one.
     uint32 GetQuestStarter(uint32 questId) const;
+    std::vector<uint32> const& GetQuestStarters(uint32 questId) const;
     uint32 GetQuestEnder(uint32 questId) const;
 
     /// Gameobject entry that starts / ends the quest (reverse of
@@ -529,6 +534,7 @@ public:
     /// without these a whole chain head is unstartable - and everything behind
     /// it records `prereq_missing`.
     uint32 GetQuestStarterGameObject(uint32 questId) const;
+    std::vector<uint32> const& GetQuestStarterGameObjects(uint32 questId) const;
     uint32 GetQuestEnderGameObject(uint32 questId) const;
 
     /// Item entry whose `StartQuestID` is \a questId - the third kind of quest
@@ -748,10 +754,13 @@ private:
     std::map<uint32, std::vector<BotInstanceRoutePoint>> _instanceRoutes;
     /// bot_guide_step.id -> its hunt points (`bot_guide_step_point`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuideHuntPoint>> _huntPoints;
-    /// quest id -> starter creature entry (reverse of creature_queststarter).
-    std::map<uint32, uint32> _questStarters;
-    /// quest id -> starter gameobject entry (reverse of gameobject_queststarter).
-    std::map<uint32, uint32> _questGoStarters;
+    /// quest id -> every starter creature entry, ascending (reverse of creature_queststarter).
+    std::map<uint32, std::vector<uint32>> _questStarters;
+    /// quest id -> every starter gameobject entry, ascending (reverse of gameobject_queststarter).
+    std::map<uint32, std::vector<uint32>> _questGoStarters;
+    /// Row totals of the two relations above (entries summed over quests), for the load line.
+    uint32 _questStarterEntries = 0;
+    uint32 _questGoStarterEntries = 0;
     /// quest id -> starter item entry (reverse of the item templates' StartQuestID).
     std::map<uint32, uint32> _questItemStarters;
     bool _loaded = false;
