@@ -8624,6 +8624,10 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             ClearTravelPlan(state);
             state.HasMoveTarget = false;
             state.RouteTravelActive = false;
+            // The step's one plan was this trip: without the reset its travel check never asks the router again, and
+            // the step steers straight at its point from the landing (through the air down Teldrassil).
+            state.TravelStartedStep = UINT32_MAX;
+            state.TravelCheckStep = UINT32_MAX;
             return false;
         }
     }
