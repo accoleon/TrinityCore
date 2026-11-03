@@ -1,0 +1,11 @@
+# item 868 acceptance, final build (observe slice-868 check --since-boot acceptance.check)
+# part 1: the staged walk-in over edge 46 (trigger 527) and the step's own clams afterwards
+log Bots.log "Halsey' enters area trigger 527" >= 1
+log Bots.log "Halsey' looted gameobject 'Teldrassil Clam'" >= 1
+# part 2/3: every GM port into 527's centre is followed by the 527 port (one enter, one leave per round)
+log Bots.log "Halsey' leaves area trigger 527" >= 10
+log Bots.log "drops movement planned before its teleport" >= 1
+# part 3: a refused port (AQ40 trigger 4010, a solo bot) is re-sent at most 5 times, then held until the bot leaves
+log Bots.log "re-sends its enter of teleport trigger 4010 \(map 1, retry 5/5\)" >= 1
+log Bots.log "re-sends its enter of teleport trigger 4010 \(map 1, retry 6/" == 0
+log Bots.log "stays in teleport trigger 4010 \(map 1\) after 5 re-sent enters" >= 1
