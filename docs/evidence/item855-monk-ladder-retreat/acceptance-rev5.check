@@ -1,0 +1,9 @@
+# item 855 rev 5: fresh Windwalker Sten (guid 11), current Bots.log window (Bot.Retreat.FloorPct = 20)
+db "SELECT COUNT(*) FROM character_spell WHERE guid=11 AND spell IN (392983,152175,388193,443028,461404,1249625,107428,113656)" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=11 AND quest=45" == 1
+log Bots.log "learned (derived )?rotation spell" == 0
+log Bots.log "learns its class resurrection" == 0
+log Bots.log "Sten' rotation cast verified: spell 100780 " > 0
+log Bots.log "Sten' rotation cast verified: spell 100784 " > 0
+log Bots.log "Sten' rotation cast verified: spell 117952 " == 0
+log Bots.log "Sten' \[native\] rotation spell 101546 not cast: the pack retreat is active" >= 1
