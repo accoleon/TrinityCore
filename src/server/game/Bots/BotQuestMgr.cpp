@@ -10206,7 +10206,7 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
 
     // Every entry of the source, nearest first: a quest posted on one board per
     // capital has one entry per board, and the lowest can be unspawned (quest
-    // 28558's 206111 - its Trade District board is 281339).
+    // 28558's 206111 - its Trade District board is 206294).
     if (!go)
         for (uint32 entry : goEntries)
             if (GameObject* found = bot->FindNearestGameObject(entry, BOT_GAMEOBJECT_SEARCH_RANGE, true))
