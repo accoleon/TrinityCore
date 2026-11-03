@@ -754,7 +754,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_Resting, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_FirstGather, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
@@ -889,6 +889,7 @@ namespace BotRotationDsl
         { "movement",                G_Movement,             false },
         { "movement_is_mounted",     G_MovementIsMounted,    false },
         { "resting",                 G_Resting,              false },
+        { "first_gather",            G_FirstGather,          false },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
         { "pet_can_bloodlust",       G_PetCanBloodlust,      false },
@@ -2629,6 +2630,7 @@ namespace BotRotationDsl
                 }
                 case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
                 case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
+                case G_FirstGather:         return Value::Num(sBotDungeonMgr->IsFirstGather(bot) ? 1 : 0);
                 case G_Carries:
                 {
                     if (node.Args.empty())
