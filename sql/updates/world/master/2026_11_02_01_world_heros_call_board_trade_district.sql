@@ -11,10 +11,6 @@
 --     shares ElseGroup 0 with 28562's existing not-rewarded-26209 row, so both hold.
 -- gameobject guid 70708117 is above the DB's max guid (70708116).
 
--- Undo the earlier revision of this file (a database that applied it): 281339 is untouched.
-UPDATE `gameobject` SET `PhaseId` = 169 WHERE `guid` = 301205 AND `id` = 281339;
-DELETE FROM `gameobject_queststarter` WHERE `id` = 281339;
-
 DELETE FROM `gameobject` WHERE `guid` = 70708117;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
 (70708117, 206294, 0, 1519, 5148, '0', 0, 0, 0, -1, -8823.85, 630.573, 94.3177, 3.83973, 0, 0, -0.939692, 0.342021, 120, 255, 1, '', NULL, 0);

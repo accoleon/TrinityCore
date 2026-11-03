@@ -234,7 +234,7 @@ void BotGuideMgr::Load()
     // id can find their giver.
     // Every entry is kept, not one per quest: the lowest entry of a quest can be
     // unspawned while another one stands where the guide points (quest 28558's
-    // gameobject 206111 has no spawn, its Stormwind boards 206294 / 281339 do).
+    // gameobject 206111 has no spawn, its Stormwind board 206294 does).
     if (QuestRelations* relations = sObjectMgr->GetCreatureQuestRelationMapHACK())
         for (auto const& pair : *relations)
         {
