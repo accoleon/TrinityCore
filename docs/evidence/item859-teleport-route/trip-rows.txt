@@ -1,0 +1,24 @@
+id | guid | run_id | trip_no | site | hops | hops_done | outcome | detail
+1 | 22 | 3 | 1 | same | 7 | 0 | cleared | 
+2 | 22 | 3 | 2 | cross | 9 | 2 | teleported | hop 3/9 walk to map 1 (-9323, -1130, 122)
+3 | 22 | 3 | 3 | same | 7 | 0 | teleported | hop 1/7 walk to map 1 (-9269, -1188, 112)
+4 | 22 | 3 | 4 | same | 7 | 0 | teleported | hop 1/7 walk to map 1 (-3819, -4564, 9)
+5 | 22 | 3 | 5 | same | 1 | 1 | arrived | 
+6 | 22 | 3 | 6 | same | 1 | 1 | arrived | 
+7 | 22 | 3 | 7 | same | 1 | 0 | logout | 
+8 | 24 | 3 | 1 | same | 1 | 0 | logout | 
+9 | 24 | 4 | 1 | same | 31 | 0 | teleported | hop 1/31 walk to map 0 (-8833, 623, 94)
+10 | 24 | 4 | 2 | same | 29 | 0 | cleared | 
+11 | 24 | 4 | 3 | cross | 9 | 2 | teleported | hop 3/9 walk to map 1 (-9328, -1164, 118)
+12 | 24 | 4 | 4 | same | 7 | 0 | teleported | hop 1/7 walk to map 1 (-3819, -4564, 9)
+13 | 24 | 4 | 5 | same | 1 | 1 | arrived | 
+14 | 24 | 4 | 6 | same | 1 | 1 | arrived | 
+15 | 24 | 4 | 7 | same | 1 | 0 | teleported | hop 1/1 walk to map 0 (-8833, 623, 94)
+16 | 23 | 4 | 1 | same | 1 | 1 | arrived | 
+17 | 23 | 4 | 2 | same | 1 | 1 | arrived | 
+18 | 23 | 4 | 3 | same | 1 | 1 | arrived | 
+19 | 23 | 4 | 4 | same | 1 | 1 | arrived | 
+20 | 23 | 4 | 5 | same | 1 | 1 | arrived | 
+21 | 24 | 4 | 8 | cross | 9 | 0 | teleported | hop 1/9 walk to map 1 (-4089, -4541, 0)
+22 | 23 | 4 | 6 | same | 1 | 1 | arrived | 
+23 | 23 | 4 | 7 | same | 1 |  |  | 
