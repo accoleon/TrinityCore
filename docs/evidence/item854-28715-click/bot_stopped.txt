@@ -1,2 +1,2 @@
-guid	kind	quest_id	reason	detail	attempts	stopped_at
-32	quest	28715	objective_no_credit	objective total 0 after 180000 ms in place	2	2026-11-03 00:39:47
+guid	kind	guide_key	step	quest_id	reason	detail	attempts	build	stopped_at
+24	quest	Leveling Guides\\Starter Guides\\Dwarf Starter	90	24492	no_drop_source	nothing in this world loots item 57541: item 57541 has no drop source in creature_loot_template or a gameobject loot table	2	56a265435c43+	2026-11-03 02:47:29

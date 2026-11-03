@@ -1,0 +1,16 @@
+PASS  1  db  195074 == 195074  SELECT gameobject_id FROM bot_guide_step WHERE quest_id=2871
+PASS  2  db  323 == 323  SELECT displayId FROM gameobject_template WHERE entry=195074
+PASS  3  db  0 == 0  SELECT bound FROM bot_guide_step WHERE quest_id=28715 AND ac
+PASS  4  db  1 == 1  SELECT bound FROM bot_guide_step WHERE quest_id=24492 AND ac
+PASS  5  log  5 >= 5  Bot 'Galthis' looted gameobject 'Melithar's Stolen Bags' \(e
+PASS  6  log  1 >= 1  Bot 'Galthis' completed objectives for quest 28715
+PASS  7  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded WHERE gu
+PASS  8  log  0 == 0  28715.*(objective_unreachable|objective_no_credit)
+PASS  9  log  0 == 0  clicked gameobject 'Melithar's Stolen Bags'.*no objective of
+PASS  10  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE quest_id=28715 AND st
+PASS  11  log  1 >= 1  Bot 'Berniy' looted gameobject 'Wolf-Hide Cloaks' \(entry 20
+PASS  12  db  1 == 1  SELECT COALESCE(MAX(data),0) FROM character_queststatus_obje
+PASS  13  log  0 == 0  24492.*(objective_unreachable|objective_no_credit)
+PASS  14  log  0 == 0  clicked gameobject 'Wolf-Hide Cloaks'.*no objective of quest
+PASS  15  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE quest_id=24492 AND st
+check: 15 passed, 0 failed
