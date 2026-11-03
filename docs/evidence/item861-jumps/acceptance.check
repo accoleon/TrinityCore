@@ -1,0 +1,6 @@
+db "SELECT COUNT(*) FROM bot_guide_step s JOIN bot_guide_step_jump j ON j.step_id=s.id WHERE s.guide LIKE '%Starter Guides%Chromie Time' AND j.cond_id IS NOT NULL AND j.on_complete=0" >= 18
+db "SELECT COUNT(*) FROM bot_guide_step s JOIN bot_guide_step_jump j ON j.step_id=s.id WHERE s.guide LIKE '%Starter Guides%Chromie Time'" >= 18
+db "SELECT COUNT(*) FROM bot_guide_step_jump WHERE target_guide LIKE '%Story Campaigns%Intro & The Waking Shores (Story Only)'" >= 2
+db "SELECT COUNT(*) FROM bot_guide_step_jump" > 0
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Starter Guides%Chromie Time' AND accept_or=1 AND quest_id IN (60120,60959,60123)" == 4
+log Bots.log "accept_refused.*(60120|60096|60891|60125|60545)|(60120|60096|60891|60125|60545).*accept_refused" == 0
