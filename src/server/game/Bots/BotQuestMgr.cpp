@@ -4258,6 +4258,14 @@ bool BotQuestMgr::IsRouteHeld(Player* bot) const
     return stp && (*stp).AssistHoldMs;
 }
 
+bool BotQuestMgr::IsRetreating(Player* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && (*stp).RetreatActive;
+}
+
 bool BotQuestMgr::HoldsRouteTarget(Player* bot) const
 {
     if (!bot)

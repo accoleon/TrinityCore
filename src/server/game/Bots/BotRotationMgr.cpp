@@ -6135,6 +6135,15 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         // (bot, spell, reason). The two checks below are the engine's own gates - the spell's own
         // cooldown and the global cooldown - and the cast-result line below carries the core's
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
+        // Item 855: during the route's pack retreat only instants start - a cast-time or channelled
+        // spell roots the bot while the retreat's re-aim needs it to move.
+        if (retreating && (spellInfo->IsChanneled() || spellInfo->CalcCastTime() > 0))
+        {
+            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 5u).second)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the pack retreat is active and the spell is channelled or has a cast time; site {}",
+                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
+            continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(spellInfo))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 1u).second)
@@ -6438,6 +6447,20 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // Never interrupt an in-flight cast/channel: the questing controller uses
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
     // otherwise be broken by the next rotation cast.
+    // Item 855: the pack retreat interrupts a running channel or cast-time spell and the ladder
+    // below then starts instants only.
+    bool const retreating = sBotQuestMgr->IsRetreating(bot);
+    if (retreating && bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        Spell const* const running = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL)
+            ? bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) : bot->GetCurrentSpell(CURRENT_GENERIC_SPELL);
+        if (running && running->m_spellInfo && (running->m_spellInfo->IsChanneled() || running->GetCastTime() > 0))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' retreat: interrupting spell {} (channelled or cast time); site {}",
+                bot->GetName(), running->m_spellInfo->Id, BOT_ROTATION_SITE);
+            bot->InterruptNonMeleeSpells(false);
+        }
+    }
     if (bot->HasUnitState(UNIT_STATE_CASTING))
     {
         ProbeInterruptMissedWhileCasting(bot);
