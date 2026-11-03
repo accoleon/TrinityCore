@@ -8591,6 +8591,27 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
                 planned = have && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal));
             }
         }
+        // The walk to an areatrigger hop's source ends inside the trigger (edge 46's source lies 9 yd into trigger 527's
+        // 10 yd sphere), so the client stand-in can port the bot before this walk hop sees its arrival. A port that
+        // lands at the next hop's destination is that hop's own teleport: the walk is done and the areatrigger hop's
+        // portedOnTheWalk rule closes it on this tick.
+        else if (state.RoutedHopIndex + 1 < state.RoutedHops.size() && state.RoutedHops[state.RoutedHopIndex + 1].EdgeId != 0)
+        {
+            BotRouterHop const& nh = state.RoutedHops[state.RoutedHopIndex + 1];
+            BotTravelMgr::PlanHop eh;
+            if (sBotRouter->GetHop(nh.EdgeId, nh.Reverse, eh)
+                && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal))
+                && eh.Dst.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(eh.Dst) <= 25.0f)
+            {
+                planned = true;
+                BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip)
+                    .UInt("hop", state.RoutedHopIndex + 1).UInt("hops", uint32(state.RoutedHops.size())).Str("kind", th.Kind).UInt("edge_id", 0)
+                    .UInt("ms", now - state.EvHopOpenMs).Str("how", "ported").Emit();
+                CloseHopEvent(state, "done", "ported");
+                if (!nextHop())
+                    return false;
+            }
+        }
         if (!planned)
         {
             uint32 const hopNo = state.RoutedHopIndex + 1, hops = uint32(state.RoutedHops.size());
