@@ -26,3 +26,27 @@ calls `go->Use(bot)` and advances without taking the loot. For a chest whose que
 `chestPersonalLoot`, `Use` only generates and sends the loot; `BotLootMgr.cpp` (~150-170) is the path that
 Uses then `StoreLootView`s it. Neither `CreditGameObjectObjective` (GAMEOBJECT objective) nor
 `CreditGameObjectDeliveredObjective` (MONSTER) covers an ITEM objective delivered by chest loot.
+
+## Fix run (slice i854, commits 56a265435c + b84e56e675)
+
+`DoClick` now loots a chest whose loot holds an unfilled ITEM objective of the step's quest
+(`LootQuestGameObject`), holds while the objective is short, advances (with DoKill's `completed objectives`
+line) on the loot that completes the quest, and advances without the plain `Use` when every such objective
+is already full. Other clicks keep the old fall-through.
+
+Routes: main's compiler (0c02ff0) into a scratch dir, imported into `wow-i854-db` only. Compile printed
+`gameobject index: 83022 entries`, `chest loot index: 2300 chests`, `1117 chest click(s) left unbound`.
+Oracle: 10396 click 195074 quest 28715 bound 0; 10069 click 201705 quest 24492 bound 1.
+
+Target A: Galthis (guid 32) staged as in the prior run at 02:31 UTC. 5 loots of 195074 for 46700, `completed
+objectives for quest 28715`, turned in 54 s after staging; telemetry attempt 35 (click 28715) `done`. 10 min
+window: 0 `objective_unreachable|objective_no_credit`, 0 old fall-through lines.
+
+Target B: Berniy (guid 24, Dwarf; a Night Elf leaves the race-3 Dwarf Starter guide and abandons 24492)
+put outside the pool cap with `.bots mode Berniy staged`, then `.bots quest Berniy reward 24491`, `add 24492`,
+`.bots teleport Berniy -6110.0 375.0 395.5 0`, `.bots guide stage Berniy 45 ...Dwarf Starter` at 02:47 UTC.
+One loot of 201705 for 49755, objective 1 data 1 after `saveall`, bound step 89 complete.
+The next step (90, `collect 57541 |q 24492/2`, Zygor's wrong item) stops `no_drop_source` (bot_stopped.txt):
+a route-data defect outside this change.
+
+`acceptance.check` -> `acceptance.out`: 15 passed, 0 failed.

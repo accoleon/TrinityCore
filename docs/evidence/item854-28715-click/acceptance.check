@@ -1,5 +1,15 @@
 db "SELECT gameobject_id FROM bot_guide_step WHERE quest_id=28715 AND action='click'" == 195074
 db world "SELECT displayId FROM gameobject_template WHERE entry=195074" == 323
+db "SELECT bound FROM bot_guide_step WHERE quest_id=28715 AND action='click'" == 0
+db "SELECT bound FROM bot_guide_step WHERE quest_id=24492 AND action='click' AND gameobject_id=201705" == 1
+log Bots.log "Bot 'Galthis' looted gameobject 'Melithar's Stolen Bags' \(entry 195074\) for item 46700 of quest 28715" >= 5
 log Bots.log "Bot 'Galthis' completed objectives for quest 28715" >= 1
-db "SELECT COALESCE(MAX(data),0) FROM character_queststatus_objectives WHERE guid=32 AND quest=28715 AND objective=0" == 5
-log Bots.log "28715.*objective_unreachable" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=32 AND quest=28715" == 1
+log Bots.log "28715.*(objective_unreachable|objective_no_credit)" == 0
+log Bots.log "clicked gameobject 'Melithar's Stolen Bags'.*no objective of quest 28715 credited" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE quest_id=28715 AND stopped_at > '2026-11-03 01:00:00'" == 0
+log Bots.log "Bot 'Berniy' looted gameobject 'Wolf-Hide Cloaks' \(entry 201705\) for item 49755 of quest 24492" >= 1
+db "SELECT COALESCE(MAX(data),0) FROM character_queststatus_objectives WHERE guid=24 AND quest=24492 AND objective=1" == 1
+log Bots.log "24492.*(objective_unreachable|objective_no_credit)" == 0
+log Bots.log "clicked gameobject 'Wolf-Hide Cloaks'.*no objective of quest 24492 credited" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE quest_id=24492 AND step=89 AND stopped_at > '2026-11-03 01:00:00'" == 0
