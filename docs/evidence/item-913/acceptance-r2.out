@@ -1,0 +1,86 @@
+== results
+ id   outcome  walk  steer  legs  l81  l81g  l81dry  bg  bg81  water  oh  sh  cast
+----  -------  ----  -----  ----  ---  ----  ------  --  ----  -----  --  --  ----
+6637  arrived     1      0    14    0     0       0  17     0      0   6   3   148
+6813  arrived     1      0    14    0     0       0  15     0      0  15   2     0
+7094  arrived     1      0    14    0     0       0   5     0      0  10   0     0
+8032  arrived     0      1     5    1     0       0   3     3      0   1   2     0
+8466  arrived     1      0    15    6     6       5  54    36      0  25   0   149
+== clause 1 (build A, 8096..8466): path-81 legs, can_fly=1 flying=0 in_water=0
+ id   leg  pt  can_fly  flying  in_water    z    leg_z
+----  ---  --  -------  ------  --------  -----  -----
+8190    2  81        1       0         0  186.6  168.1
+8219    3  81        1       0         0  170.4  135.2
+8225    4  81        1       0         0  139.6  160.9
+8259    5  81        1       0         0  158.3  152.6
+8269    6  81        1       0         0  153.3  109.2
+8370   10  81        1       0         1   43.1   59.4
+== clause 1: below_ground hits on path-81 legs (build A)
+n   min(id)  max(id)
+--  -------  -------
+36     8191     8281
+== clause 2 (fixed walks 6424..7094): path-81 legs with flying=0 and in_water=0
+n
+-
+0
+== clause 2: below_ground hits on path-81 legs (fixed walks)
+n
+-
+0
+== clause 2 (reported, not gated): hits on navmesh legs, fixed walks, by result window
+result  pt      kind      in_water  n
+------  --  ------------  --------  --
+  6637   1  below_ground         0   5
+  6637   1  overhang             0   4
+  6637   1  solid_hit            0   1
+  6637   4  below_ground         0  12
+  6637   4  overhang             0   2
+  6637   4  solid_hit            0   2
+  6813   1  below_ground         0   4
+  6813   1  overhang             0  10
+  6813   4  below_ground         0  11
+  6813   4  overhang             0   5
+  6813   4  solid_hit            0   2
+  7094   1  below_ground         0   5
+  7094   1  overhang             0   8
+  7094   4  overhang             0   2
+== clause 3 (control 7994..8032): steer legs while flying
+ id   leg  pt   flying  in_water  far     x        y      z    leg_z
+----  ---  ---  ------  --------  ---  -------  -------  ----  -----
+8012    6  209       1         0    1  -9367.9  -2095.0  70.0   45.9
+8014    7   81       1         1    1  -9334.1  -2156.4  48.9   61.6
+8022    8    1       1         0    1  -9300.3  -2217.8  60.0   70.7
+8026    9    1       1         0    1  -9265.9  -2279.1  70.0   90.7
+8027   10    1       1         0    0  -9234.6  -2342.3  86.1  100.9
+ id                                tries                               flying    z
+----  ---------------------------------------------------------------  ------  -----
+8002  0:8:112.2:- 30:8:109.5:- -30:8:73.2:- 60:8:118.4:- -60:8:69.4:-       1  283.2
+== step 3: the fall at the lake and the leg after it (fixed build before the fall fix; build-A-era 4203/4205 is in the archived final.sqlite)
+ id   type     x        y      z          drop_         ground_z  leg  pt  in_water  leg_z
+----  ----  -------  -------  ----  ------------------  --------  ---  --  --------  -----
+6577  fall  -9369.9  -2093.4  56.8  10.898139953613281      45.9                  0
+6578  leg   -9369.9  -2093.4  45.9                                 10   4         1   59.5
+6773  fall  -9369.8  -2093.4  56.8   10.91717529296875      45.9                  0
+6774  leg   -9369.8  -2093.4  45.9                                 24   4         1   59.5
+7044  leg   -9369.9  -2093.3  56.8                                 10   1         0   59.5
+ id       kind       z    ground_z  floor_z  pt  in_water
+----  ------------  ----  --------  -------  --  --------
+6582  below_ground  51.6      55.7     53.3   4         0
+6583  below_ground  52.0      59.9     50.1   4         0
+6584  solid_hit     52.0      59.9            4         0
+6585  below_ground  52.5      56.8     44.7   4         0
+6586  solid_hit     52.5      56.8            4         0
+6587  below_ground  52.9      58.3  -1000.0   4         0
+6588  below_ground  53.4      58.0  -1000.0   4         0
+6589  below_ground  53.8      58.4  -1000.0   4         0
+6590  below_ground  54.3      58.4  -1000.0   4         0
+6591  below_ground  54.7      58.4  -1000.0   4         0
+6592  below_ground  55.2      58.4  -1000.0   4         0
+6593  below_ground  55.6      58.4  -1000.0   4         0
+6595  below_ground  56.1      58.8  -1000.0   4         0
+6597  below_ground  56.5      58.4     58.4   4         0
+6598  overhang      57.0      58.4     58.4   4         0
+== step 3 after the fall fix (7036..7094): falls
+n
+-
+0
