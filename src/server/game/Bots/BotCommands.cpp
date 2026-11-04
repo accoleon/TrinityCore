@@ -577,6 +577,8 @@ public:
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // Item 827: the under-the-world scan of the roster (read-only) and the exact-point staging teleport.
             { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
+            // Item 913: staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
+            { "moveto", HandleBotsMoveToCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             { "place", HandleBotsPlaceCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             // Item 775: clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
@@ -2574,6 +2576,29 @@ public:
             st.Legs ? double(st.Rays) / double(st.Legs) : 0.0, reasons.empty() ? "-" : reasons, doReset ? " (reset)" : "");
         TC_LOG_INFO("bots", "{}", line);
         handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots moveto <bot> <x> <y> <z> [timeoutSec] [walk]`
+    static bool HandleBotsMoveToCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z,
+        Optional<uint32> timeoutSec, Optional<std::string_view> mode)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        bool const walk = mode && *mode == "walk";
+        std::string error;
+        if (!sBotQuestMgr->StartMoveTo(bot, x, y, z, timeoutSec.value_or(300), walk, error))
+        {
+            handler->SendSysMessage(error);
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        handler->PSendSysMessage("Bot '%s' moveto (%.2f, %.2f, %.2f) started%s.", std::string(botName).c_str(), x, y, z, walk ? " (walk)" : "");
         return true;
     }
 

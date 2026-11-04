@@ -61,6 +61,8 @@ namespace
         bool Falling = false;           // a fall to the ground was launched and has not landed
         uint32 LegPathType = 0;         // item 829: the PathGenerator result of the issued leg
         uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
+        uint32 Legs81 = 0;              // legs issued with path_type 81 (the flying-case line), any flying state
+        uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
     };
 
     std::mutex StateLock;
@@ -613,6 +615,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.LegPathType = uint32(pathType);
     st.LegIssuedMs = now;
     ++st.Legs;
+    if (uint32(pathType) == 81)
+    {
+        ++st.Legs81;
+        if (!bot->IsFlying())
+            ++st.Legs81Ground;
+    }
 
     motion->MovePoint(0, px, py, pz);
 
@@ -627,7 +635,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Str("walk", !walk.LastRan ? (walk.Hover ? "hover" : "skip") : BotWalkValidator::ReasonName(walk.Last.Why))
             .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
             .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
-            .Str("walk_tries", walkTries).Emit();
+            .Str("walk_tries", walkTries)
+            .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
 
     if (issue)
     {
@@ -640,6 +649,19 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
     std::lock_guard<std::mutex> lock(StateLock);
     States[guid] = st;
+    return true;
+}
+
+bool BotSteer::GetLegStats(ObjectGuid guid, LegStats& out)
+{
+    std::lock_guard<std::mutex> lock(StateLock);
+    auto itr = States.find(guid);
+    if (itr == States.end())
+        return false;
+    out.Legs = itr->second.Legs;
+    out.LegPathType = itr->second.LegPathType;
+    out.Legs81 = itr->second.Legs81;
+    out.Legs81Ground = itr->second.Legs81Ground;
     return true;
 }
 

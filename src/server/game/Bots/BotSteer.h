@@ -19,6 +19,7 @@
 #define TRINITY_BOT_STEER_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
 #include <initializer_list>
 
 class Map;
@@ -69,6 +70,15 @@ namespace BotSteer
     /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
     /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
     /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
+    /// The leg counters of the bot's current steering target (the `.bots moveto` result and collision hits).
+    struct LegStats
+    {
+        uint32 Legs = 0;
+        uint32 LegPathType = 0;         // the PathGenerator type of the last issued leg
+        uint32 Legs81 = 0;              // legs with path_type 81 (NORMAL|NOT_USING_PATH|FARFROMPOLY)
+        uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
+    };
+    TC_GAME_API bool GetLegStats(ObjectGuid guid, LegStats& out);
     TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
