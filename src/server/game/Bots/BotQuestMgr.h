@@ -34,10 +34,13 @@
 
 namespace BotConsumables { enum class Category : uint8; }
 
+class Creature;
 class GameObject;
+class Item;
 struct BotRouteCursor;
 class Player;
 class Quest;
+class SpellInfo;
 
 /// Drive `WorldSession::HandleGameobjectReportUse` for \a go as a client does after it uses the object (BotQuestMgr.cpp).
 void BotReportGameObjectUse(Player* bot, GameObject const* go);
@@ -1525,6 +1528,24 @@ private:
     /// on, and the item is cast at the nearest of them (explicitly when the spell takes a unit).
     bool UseItemAtSpellTargetCreature(Player* bot, State& state, uint32 questId, uint32 guideItemId,
         bool interactionObjective = false);
+    /// Item 893: an item spell that summons the open MONSTER objective's own creature, read from that
+    /// creature's SmartAI: the creature entries its rows target by range (CREATURE_DISTANCE/RANGE),
+    /// the smallest such range, and the spells those entries cast on themselves when their data is
+    /// set (the "already served" mark to skip). Empty Entries when the spell is not such a summon.
+    struct SummonReach
+    {
+        uint32 Summoned = 0;
+        float Range = 0.0f;
+        std::vector<uint32> Entries;
+        std::vector<uint32> Markers;
+    };
+    static SummonReach GetSummonReach(Player* bot, Quest const* quest, SpellInfo const* spellInfo);
+    static Creature* FindNearestUnmarkedOfEntries(Player* bot, std::vector<uint32> const& entries,
+        std::vector<uint32> const& markers, float range);
+    /// UseItemAtSpellTargetCreature's summon half: walk inside half the summon's script range of
+    /// \a target and use the item there (no explicit target: the summon lands at the caster).
+    bool UseSummonItemNear(Player* bot, State& state, uint32 questId, uint32 guideItemId, Item* item,
+        uint32 spellId, SummonReach const& reach, Creature* target);
     /// Item 804: a `use` row that names a creature (`bot_guide_step.npc_id`, compiled from the item's
     /// spell conditions) acts on it: walk into the spell's range and line of sight of the nearest
     /// living one and cast the item with it as the explicit target, never on the bot itself. With
