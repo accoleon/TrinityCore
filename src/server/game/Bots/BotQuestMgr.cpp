@@ -3244,54 +3244,12 @@ namespace
     /// lifetime), the ledger wording, and the phase ids the step can *use* -
     /// `BotQuestMgr::PhaseBotInto` puts the bot into them so the target becomes
     /// reachable instead of only reported.
-    struct PhasedSpawnInfo
-    {
-        uint32 Spawns = 0;
-        uint32 Unphased = 0;
-        std::vector<uint32> Phases;
-    };
+    using PhasedSpawnInfo = BotWorldIndex::SpawnSummary;
 
+    /// Item 887: the startup index (BotWorldIndex), no query; \a table is "creature" or "gameobject".
     PhasedSpawnInfo const& GetPhasedSpawnInfo(std::string const& table, uint32 entry)
     {
-        static std::map<std::pair<std::string, uint32>, PhasedSpawnInfo> cache;
-        // Item 73: guarded lookup-and-fill; the cached info is immutable once
-        // emplace() has published it.
-        static std::mutex cacheMutex;
-
-        std::unique_lock<std::mutex> lock(cacheMutex, std::defer_lock);
-        {
-            BotPerf::Scope const waitScope(BotPerf::Id::CacheMutexWait);
-            lock.lock();
-        }
-
-        auto const key = std::make_pair(table, entry);
-        auto itr = cache.find(key);
-        if (itr != cache.end())
-            return itr->second;
-
-        PhasedSpawnInfo info;
-        std::string const id = std::to_string(entry);
-
-        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncPhasedSpawnCount, [&] {
-                return WorldDatabase.Query(
-                    ("SELECT COUNT(*), SUM(PhaseId = 0) FROM " + table + " WHERE id = " + id).c_str()); }))
-        {
-            Field* f = result->Fetch();
-            info.Spawns = uint32(f[0].GetUInt64());
-            info.Unphased = f[1].IsNull() ? 0 : uint32(f[1].GetUInt64());
-        }
-
-        // Only the pathological case needs the phase ids themselves.
-        if (info.Spawns && !info.Unphased)
-            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncPhasedSpawnPhases, [&] {
-                    return WorldDatabase.Query(
-                        ("SELECT DISTINCT PhaseId FROM " + table + " WHERE id = " + id).c_str()); }))
-                do
-                {
-                    info.Phases.push_back(result->Fetch()[0].GetUInt32());
-                } while (result->NextRow());
-
-        return cache.emplace(key, std::move(info)).first->second;
+        return table == "gameobject" ? BotWorldIndex::GameObject(entry) : BotWorldIndex::Creature(entry);
     }
 
     /// The ledger wording for a target no grid search can reach: "" when the entry
@@ -3487,36 +3445,15 @@ namespace
         return false;
     }
 
-    /// The area triggers the world database binds to \a questId
-    /// (areatrigger_involvedrelation), cached for the lifetime of the process.
+    /// The area triggers the world database binds to \a questId (areatrigger_involvedrelation, through
+    /// ObjectMgr's quest area trigger store; item 887's BotWorldIndex).
     ///
     /// An AREATRIGGER objective has no usable ObjectID (the client stores -1 and
     /// resolves the trigger from that table), and it is only credited when the
     /// *client* reports entering the trigger; see AnnounceQuestAreaTrigger.
     std::vector<uint32> const& GetQuestAreaTriggers(uint32 questId)
     {
-        static std::unordered_map<uint32, std::vector<uint32>> cache;
-        // Item 73: guarded lookup-and-fill, like every cache in this file.
-        static std::mutex cacheMutex;
-
-        std::lock_guard<std::mutex> lock(cacheMutex);
-
-        auto itr = cache.find(questId);
-        if (itr != cache.end())
-            return itr->second;
-
-        std::vector<uint32>& triggers = cache[questId];
-        std::string const sql = "SELECT id FROM areatrigger_involvedrelation WHERE quest = " + std::to_string(questId);
-        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncAreaTrigger,
-                [&] { return WorldDatabase.Query(sql.c_str()); }))
-        {
-            do
-            {
-                triggers.push_back(result->Fetch()[0].GetUInt32());
-            } while (result->NextRow());
-        }
-
-        return triggers;
+        return BotWorldIndex::QuestAreaTriggers(questId);
     }
 
     /// True when \a questId is on the log, still incomplete, and is an exploration
@@ -4684,6 +4621,26 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         {
             TC_LOG_INFO("bots", "Bot '{}' step {} (objective) of quest {} is done and the bot left map {} with it (now on map {}); advancing",
                 bot->GetName(), state.Step, step.QuestId, stepMap, bot->GetMapId());
+            Advance(bot, state);
+        }
+    }
+
+    // Item 887: a step the offline compiler proved dead (`bot_guide_step_defect`: its quest, its starter or its
+    // ender cannot exist in this world data) is passed before any travel, search or interaction. No ledger row and
+    // no FailStep: the defect is the data's, not this run's. A bound row stays with its group's own loop.
+    if (!bot->IsBeingTeleported())
+    {
+        for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
+        {
+            BotGuideStep const& step = state.Route->Steps[state.Step];
+            std::vector<BotGuideStepDefect> const* defects = step.Bound ? nullptr : sBotGuideMgr->GetStepDefects(step.StepId);
+            if (!defects || defects->empty())
+                break;
+            BotGuideStepDefect const& defect = defects->front();
+            TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} quest {} is dead ({}: {}); skipped before any travel or search",
+                bot->GetName(), state.Route->Key, step.Order, step.QuestId, defect.Kind, defect.Detail);
+            BotEvent("Guide", "step", "skipped").Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step)
+                .UInt("zygor_step", step.Order).UInt("quest", step.QuestId).Str("kind", defect.Kind).Emit();
             Advance(bot, state);
         }
     }
@@ -8058,43 +8015,11 @@ bool BotQuestMgr::FindGameObjectSpawn(Player* bot, uint32 entry, float& x, float
     // The gameobject twin of FindCreatureSpawn, and for the same reason: a `click`
     // step may carry no coordinate of its own - the compiler copies the guide
     // block's point onto it, but a block whose lines have no `|goto` leaves none -
-    // and the object's own spawn is the only destination left. The spawn table is
-    // read once per entry and cached for the process lifetime.
-    struct Spawn
-    {
-        uint32 Map;
-        float X;
-        float Y;
-        float Z;
-    };
-
-    static std::unordered_map<uint32, std::vector<Spawn>> cache;
-    static std::mutex cacheMutex;
-
-    std::lock_guard<std::mutex> lock(cacheMutex);
-
-    auto itr = cache.find(entry);
-    if (itr == cache.end())
-    {
-        std::vector<Spawn> spawns;
-
-        std::string const sql = "SELECT map, position_x, position_y, position_z FROM gameobject WHERE id = "
-            + std::to_string(entry);
-        if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncGameobjectSpawns,
-                [&] { return WorldDatabase.Query(sql.c_str()); }))
-            do
-            {
-                Field* fields = result->Fetch();
-                spawns.push_back({ fields[0].GetUInt32(), fields[1].GetFloat(),
-                    fields[2].GetFloat(), fields[3].GetFloat() });
-            } while (result->NextRow());
-
-        itr = cache.emplace(entry, std::move(spawns)).first;
-    }
-
+    // and the object's own spawn is the only destination left. The spawns come
+    // from the startup index (BotWorldIndex, item 887).
     bool found = false;
     float nearest = 0.0f;
-    for (Spawn const& spawn : itr->second)
+    for (BotWorldIndex::SpawnPos const& spawn : BotWorldIndex::GameObjectSpawns(entry))
     {
         if (spawn.Map != bot->GetMapId())
             continue;
@@ -16643,4 +16568,115 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         state.RetreatCount);
 
     return true;
+}
+
+namespace BotWorldIndex
+{
+    namespace
+    {
+        bool s_built = false;
+        std::unordered_map<uint32, SpawnSummary> s_creatures;
+        std::unordered_map<uint32, SpawnSummary> s_gameObjects;
+        std::unordered_map<uint32, std::vector<SpawnPos>> s_gameObjectSpawns;
+        std::unordered_map<uint32, std::vector<uint32>> s_questAreaTriggers;
+        SpawnSummary const s_noSpawns;
+        std::vector<SpawnPos> const s_noSpawnPos;
+        std::vector<uint32> const s_noTriggers;
+
+        template <typename Data>
+        void Count(std::unordered_map<uint32, SpawnSummary>& index, Data const& data)
+        {
+            SpawnSummary& info = index[data.id];
+            ++info.Spawns;
+            if (!data.phaseId)
+                ++info.Unphased;
+            info.Phases.push_back(data.phaseId);
+        }
+
+        void SortPhases(std::unordered_map<uint32, SpawnSummary>& index)
+        {
+            for (auto& [entry, info] : index)
+            {
+                std::ranges::sort(info.Phases);
+                info.Phases.erase(std::unique(info.Phases.begin(), info.Phases.end()), info.Phases.end());
+            }
+        }
+
+        template <typename Map, typename Value>
+        Value const& Find(Map const& index, uint32 key, Value const& none)
+        {
+            auto const itr = index.find(key);
+            return itr == index.end() ? none : itr->second;
+        }
+    }
+
+    void Build()
+    {
+        if (s_built)
+            return;
+        s_built = true;
+
+        auto const start = std::chrono::steady_clock::now();
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllCreatureData())
+            Count(s_creatures, data);
+        for (auto const& [spawnId, data] : sObjectMgr->GetAllGameObjectData())
+        {
+            Count(s_gameObjects, data);
+            s_gameObjectSpawns[data.id].push_back({ data.mapId, data.spawnPoint.GetPositionX(),
+                data.spawnPoint.GetPositionY(), data.spawnPoint.GetPositionZ() });
+        }
+        SortPhases(s_creatures);
+        SortPhases(s_gameObjects);
+
+        // ObjectMgr keeps trigger -> quests; the questing code asks quest -> triggers. The store also holds the
+        // ObjectID of every AREATRIGGER objective, which is -1 (no trigger) on most of them: only a trigger the
+        // AreaTrigger DB2 has is a place to walk to.
+        for (auto const& [trigger, quests] : sObjectMgr->GetAllQuestAreaTriggers())
+        {
+            if (!sAreaTriggerStore.LookupEntry(trigger))
+                continue;
+            for (uint32 quest : quests)
+                s_questAreaTriggers[quest].push_back(trigger);
+        }
+        for (auto& [quest, triggers] : s_questAreaTriggers)
+            std::ranges::sort(triggers);
+
+        // I887-TEMP semantics-check dump (removed before the hand-back)
+        if (FILE* dump = std::fopen("/logs/i887-index-dump.tsv", "w"))
+        {
+            auto const put = [dump](char const* kind, std::unordered_map<uint32, SpawnSummary> const& index)
+            {
+                for (auto const& [entry, info] : index)
+                {
+                    std::string phases;
+                    for (uint32 phase : info.Phases)
+                        phases += (phases.empty() ? "" : ",") + std::to_string(phase);
+                    std::fprintf(dump, "%s\t%u\t%u\t%u\t%s\n", kind, entry, info.Spawns, info.Unphased, phases.c_str());
+                }
+            };
+            put("creature", s_creatures);
+            put("gameobject", s_gameObjects);
+            for (auto const& [quest, triggers] : s_questAreaTriggers)
+            {
+                std::string list;
+                for (uint32 trigger : triggers)
+                    list += (list.empty() ? "" : ",") + std::to_string(trigger);
+                std::fprintf(dump, "trigger\t%u\t%u\t0\t%s\n", quest, uint32(triggers.size()), list.c_str());
+            }
+            for (auto const& [entry, spawns] : s_gameObjectSpawns)
+                std::fprintf(dump, "gopos\t%u\t%u\t0\t\n", entry, uint32(spawns.size()));
+            std::fclose(dump);
+        }
+        // I887-TEMP end
+
+        TC_LOG_INFO("server.loading", "BotWorldIndex: {} creature entries, {} gameobject entries ({} gameobject spawns), "
+            "{} quests with area triggers, built in {} ms", uint32(s_creatures.size()), uint32(s_gameObjects.size()),
+            uint32(sObjectMgr->GetAllGameObjectData().size()), uint32(s_questAreaTriggers.size()),
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
+    }
+
+    SpawnSummary const& Creature(uint32 entry) { return Find(s_creatures, entry, s_noSpawns); }
+    SpawnSummary const& GameObject(uint32 entry) { return Find(s_gameObjects, entry, s_noSpawns); }
+    std::vector<SpawnPos> const& GameObjectSpawns(uint32 entry) { return Find(s_gameObjectSpawns, entry, s_noSpawnPos); }
+    std::vector<uint32> const& QuestAreaTriggers(uint32 questId) { return Find(s_questAreaTriggers, questId, s_noTriggers); }
 }
