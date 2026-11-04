@@ -18,6 +18,7 @@
 #include "CombatAI.h"
 #include "Containers.h"
 #include "CreatureAIImpl.h"
+#include "DB2Stores.h"
 #include "Group.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
@@ -50,6 +51,11 @@ namespace Quests
 {
     static constexpr uint32 MurderWasTheCaseThatTheyGaveMe = 26209;
     static constexpr uint32 LousPartingThoughts = 26232;
+}
+
+namespace AreaTriggers
+{
+    static constexpr uint32 TwoShoedLouThugs = 5988;
 }
 
 namespace Spells
@@ -795,6 +801,21 @@ struct npc_westfall_lous_parting_thoughts_trigger : public ScriptedAI
                     }
                     _eventInvokerGUID = ObjectGuid::Empty;
                     _thugDeathCount = 0;
+                    // A player already standing in the areatrigger sends no packet for the respawn: start their scene.
+                    if (AreaTriggerEntry const* areaTrigger = sAreaTriggerStore.LookupEntry(AreaTriggers::TwoShoedLouThugs))
+                    {
+                        std::vector<Player*> players;
+                        me->GetPlayerListInGrid(players, 50.0f);
+                        for (Player* player : players)
+                        {
+                            if (player->IsAlive() && player->GetQuestStatus(Quests::LousPartingThoughts) == QUEST_STATUS_INCOMPLETE
+                                && player->IsInAreaTrigger(areaTrigger))
+                            {
+                                SetGUID(player->GetGUID(), 0);
+                                break;
+                            }
+                        }
+                    }
                     break;
                 case Events::LousPartingThoughts::ThugSay0:
                 {

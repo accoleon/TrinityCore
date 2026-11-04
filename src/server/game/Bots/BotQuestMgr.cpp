@@ -14572,6 +14572,8 @@ namespace
     constexpr uint8 SCRIPTED_EVENT_MAX_REARMS = 3;
     /// The margin after a known hold before the hold is over without its signal: a fifth of the hold, at
     /// least 10 s (the server's event timers run on its own update, the bot's tick on another).
+    /// Longest a bot waits inside a trigger for the script's reset (an actor alive again) before it gives up.
+    constexpr uint32 SCRIPTED_EVENT_RESET_WAIT_MS = 120 * IN_MILLISECONDS;
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
 }
 
@@ -14828,7 +14830,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     bot->StopMoving();
                 // Inside the trigger and none of the event's actors alive: another player's run of it is over and
                 // the script has not reset yet (Westfall: 60 s after the 4th death, and until then it ignores a
-                // new invoker). Wait for them up to the hold + margin, then send anyway (actors the trigger itself
+                // new invoker). Stay inside and wait for them up to SCRIPTED_EVENT_RESET_WAIT_MS: the bot sends nothing,
+                // the script's respawn starts the scene for a player already inside (actors the trigger itself
                 // summons are never there before it).
                 if (step.EventEnd == BotGuideEventEnd::TargetsAttackable && step.EventHoldMs)
                 {
@@ -14836,7 +14839,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     Player* other = nullptr;
                     uint32 alive = 0;
                     ScriptedEventActors(bot, state, step, attackable, other, &alive);
-                    uint32 const waitMs = step.EventHoldMs + ScriptedEventMarginMs(step.EventHoldMs);
+                    uint32 const waitMs = SCRIPTED_EVENT_RESET_WAIT_MS;
                     if (!alive && (!state.EventResetWaitMs || getMSTimeDiff(state.EventResetWaitMs, now) < waitMs))
                     {
                         if (!state.EventResetWaitMs)
