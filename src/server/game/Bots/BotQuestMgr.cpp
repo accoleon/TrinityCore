@@ -4246,6 +4246,7 @@ bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 tim
     job.Z = z;
     job.Walk = walk;
     job.StartMs = getMSTime();
+    BotSteer::GetLegStats(bot->GetGUID(), job.Base);
     job.TimeoutMs = std::max<uint32>(timeoutSec, 1) * IN_MILLISECONDS;
     std::lock_guard<std::mutex> lock(_moveToMutex);
     _moveTo[bot->GetGUID()] = job;
@@ -4290,6 +4291,9 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
     bool const haveLegs = BotSteer::GetLegStats(bot->GetGUID(), legs);
     if (haveLegs)
     {
+        legs.Legs -= std::min(legs.Legs, job.Base.Legs);
+        legs.Legs81 -= std::min(legs.Legs81, job.Base.Legs81);
+        legs.Legs81Ground -= std::min(legs.Legs81Ground, job.Base.Legs81Ground);
         job.LastLegs = legs.Legs;
         job.LastLegPathType = legs.LegPathType;
     }

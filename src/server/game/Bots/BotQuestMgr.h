@@ -1892,6 +1892,7 @@ private:
         bool Walk = false;
         uint32 StartMs = 0, TimeoutMs = 0, NextSampleMs = 0;
         bool Mounted = false;
+        BotSteer::LegStats Base;                // the steer counters when the run started (they persist per target)
         uint32 LastMountMs = 0;
         bool HasPrev = false;
         float PX = 0.0f, PY = 0.0f, PZ = 0.0f;
