@@ -1,0 +1,7 @@
+# item 914 acceptance checks (observe <slice> check --since-boot <file> reads Bots.log across this boot)
+# The Galthis leg shape (map 1, (10999,951,1335) -> (11039,948,1231)) replayed through the validator is refused.
+log Bots.log "walkcheck map 1 \(10999\.0,951\.0,1335\.0\) -> \(11039\.1,948\.6,1231\.5\) walk: verdict=below_ground validated=1" >= 1
+# The validator's cost window line was printed (.bots walkstats).
+log Bots.log "WALKSTATS bots=" >= 1
+# The BotPerf timer for the validator reported this boot.
+log Bots.log "BOTPERF walk_validate" >= 1
