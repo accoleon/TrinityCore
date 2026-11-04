@@ -27,7 +27,9 @@
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
+#include "MotionMaster.h"
 #include "Vehicle.h"
+#include "WorldSession.h"
 #include "WorldStateMgr.h"
 
 // TO-DO: This should be done with SmartAI, but yet it does not correctly support vehicles's AIs.
@@ -249,6 +251,19 @@ class StartLaunchEvent : public BasicEvent
 
         bool Execute(uint64 /*time*/, uint32 /*diff*/) override
         {
+            // A player session with no client (a server-side bot) has nobody to simulate SMSG_MOVE_KNOCK_BACK, so the
+            // server flies the arc itself: off the seat, then a jump to the aimed point at the aim's speed.
+            if (Player* player = _target->ToPlayer(); player && player->GetSession()->IsBotSession())
+            {
+                if (player->GetVehicle())
+                    player->ExitVehicle();
+                if (_speedXY > 0.01f)
+                    player->GetMotionMaster()->MoveJump(EVENT_JUMP, _pos, _speedXY);
+                else
+                    player->GetMotionMaster()->MoveJump(EVENT_JUMP, _pos);
+                return true;
+            }
+
             _target->KnockbackFrom(_pos, _speedXY, _speedZ, 0);
             return true;
         }
