@@ -1,0 +1,12 @@
+time                 id  event                       by   att  trip  payload
+11-04 03:03:19.850  352  Travel.executor.trip_close  bot   14     6  {"trip_no":2,"outcome":"cleared","detail":"","ms":211019,"hops_done":0,"hops":1,"replans":0}
+11-04 03:03:20.077  353  Guide.step.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":234,"zygor_step":104,"action":"talk","quest":26385,"kind":"starter_unspawned","giver":48736}
+11-04 03:03:20.077  354  Guide.step.skipped          bot             {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":235,"zygor_step":104,"action":"accept","quest":26385,"kind":"starter_unspawned"}
+11-04 03:03:20.077  355  Guide.step.open             bot   15        {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":236,"zygor_step":105,"action":"talk","quest_id":0,"objective":-1,"npc_id":7999,"npc_name":"Tyrande Whisperwind","gameobject_id":0,"item_id":0,"from_step":32,"step_map":1,"step_x":9662.4306640625,"step_y":2525.47900390625}
+11-04 03:03:50.218  364  Guide.step.failed           bot   15        {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":236,"zygor_step":105,"action":"talk","quest_id":14039,"reason":"step_timeout","detail":"interaction budget of 30000 ms spent at step 236 (talk); guide point (9662, 2525) is 1416 yd away","framework_attempts":1,"then":"relog"}
+11-04 03:03:51.134  369  Guide.step.retry            bot             {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","fail_step":236,"resumed_at":236,"cursor_fail_step":236,"framework_attempts":1}
+11-04 03:03:51.134  371  Guide.step.open             bot   16        {"guide":"Leveling Guides\\Starter Guides\\Night Elf Starter","step":236,"zygor_step":105,"action":"talk","quest_id":0,"objective":-1,"npc_id":7999,"npc_name":"Tyrande Whisperwind","gameobject_id":0,"item_id":0,"from_step":-1,"step_map":1,"step_x":9662.4306640625,"step_y":2525.47900390625}
+11-04 03:03:51.135  374  Travel.executor.trip_open   bot   16     7  {"trip_no":1,"site":"same","to_map":1,"to_x":9662.7001953125,"to_y":2525.330078125,"to_z":1360.0799560546875,"to_uimap":89,"from_uimap":57,"plan_to_uimap":89,"cost_s":242.97710567712784,"plan_len_yd":1417.3663330078125,"straight_yd":1415.9522705078125,"route":{"case_id":"Sarsam","oracle":"cpp","found":true,"total_cost_s":242.9771
+(21 earlier rows not shown; --limit 0 for all)
+(times UTC)
+spans: tools/telemetry/telemetry slice-i887 attempts Sarsam | tools/telemetry/telemetry slice-i887 trips Sarsam

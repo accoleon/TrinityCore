@@ -1,0 +1,6 @@
+section: the step of the same build is accepted
+section: a ref_id that names no step is stale
+section: a step with another quest is stale
+section: a step at another order or in another guide is stale
+section: a src_line the compiler cut at 255 characters still matches its step
+Bot guide step defect stale-row guard: 9 passed, 0 failed

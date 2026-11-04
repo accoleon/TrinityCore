@@ -1,0 +1,14 @@
+creature: 26939/26939 match
+gameobject: 3129/3129 match
+trigger: 24757/24767 match
+  MISMATCH trigger 25: sql spawns=1 unphased=0 phases/triggers='2926'  index spawns=0 unphased=0 phases/triggers=''
+  MISMATCH trigger 9752: sql spawns=1 unphased=0 phases/triggers='4300'  index spawns=0 unphased=0 phases/triggers=''
+  MISMATCH trigger 12575: sql spawns=1 unphased=0 phases/triggers='5030'  index spawns=0 unphased=0 phases/triggers=''
+  MISMATCH trigger 37811: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10352'
+  MISMATCH trigger 37852: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10355'
+  MISMATCH trigger 37885: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10358'
+  MISMATCH trigger 37914: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10359'
+  MISMATCH trigger 37992: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10352'
+  MISMATCH trigger 37993: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10355'
+  MISMATCH trigger 37994: sql spawns=0 unphased=0 phases/triggers=''  index spawns=1 unphased=0 phases/triggers='10358'
+total: 54825 / 54835

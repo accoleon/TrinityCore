@@ -1,0 +1,11 @@
+PASS  2  log  1 == 1  BotGuideMgr: loaded 21019 dead guide steps \(0 rejected as s
+PASS  3  log  1 == 1  BotWorldIndex: [0-9]+ creature entries
+PASS  4  log  5 >= 5  BOTPERF quest_update_bot
+PASS  5  log  0 == 0  sync_db_(phased_spawn_count|phased_spawn_phases|area_trigger
+PASS  6  log  1 == 1  Bot 'Sarsam' guide '.*Night Elf Starter' step 104 quest 2638
+PASS  7  log  1 == 1  Bot 'Sarsam' guide '.*Night Elf Starter' step 104 talk to np
+PASS  8  log  0 == 0  sync_db_(phased_spawn_count|phased_spawn_phases|area_trigger
+PASS  9  db  21019 == 21019  SELECT COUNT(*) FROM bot_guide_step_defect WHERE owner = 'gu
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM bot_guide_step_defect d JOIN bot_guide_
+PASS  11  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_03_04_cha
+check: 10 passed, 0 failed

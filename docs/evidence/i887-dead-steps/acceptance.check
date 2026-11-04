@@ -1,0 +1,11 @@
+# Item 887 acceptance (slice-i887, final binary). Run: tools/observe/observe slice-i887 check --since-boot <this file>
+log Server.log "BotGuideMgr: loaded 21019 dead guide steps \(0 rejected as stale\)" == 1
+log Server.log "BotWorldIndex: [0-9]+ creature entries" == 1
+log Server.log "BOTPERF quest_update_bot" >= 5
+log Server.log "sync_db_(phased_spawn_count|phased_spawn_phases|area_trigger|gameobject_spawns)" == 0
+log Bots.log "Bot 'Sarsam' guide '.*Night Elf Starter' step 104 quest 26385 is dead \(starter_unspawned" == 1
+log Bots.log "Bot 'Sarsam' guide '.*Night Elf Starter' step 104 talk to npc 48736 goes with the dead row of quest 26385" == 1
+log Bots.log "sync_db_(phased_spawn_count|phased_spawn_phases|area_trigger|gameobject_spawns)" == 0
+db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE owner = 'guide'" == 21019
+db "SELECT COUNT(*) FROM bot_guide_step_defect d JOIN bot_guide_step s ON s.id = d.ref_id WHERE d.owner = 'guide' AND d.ref_id = 10636 AND s.step_order = 104 AND s.quest_id = 26385 AND d.kind = 'starter_unspawned'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_03_04_characters_bot_guide_step_defect.sql'" == 1
