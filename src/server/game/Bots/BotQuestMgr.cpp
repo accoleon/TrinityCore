@@ -16072,6 +16072,29 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
     if (step && !hints.QuestId)
         hints.QuestId = ResolveStepQuest(state, *step);
 
+    // A kill step's named creature is the layer's objective from the step's first tick, not only once `DoKill` runs:
+    // the routed trip to the guide point owns every tick until it arrives (`UpdateTravelPlan` returns first), and a
+    // layer without the objective fights only what catches it on the way. 14222 Last Stand: the guide point is in
+    // the middle of the cathedral's Frenzied Stalker pack, 73 yd from Crowley; a mage whose step opened into that trip
+    // walked into the pack and died to 2-4 stalkers, one whose layer had the objective killed them at range from
+    // beside Crowley, among the Northgate Rebels. An open objective only: a full row is `DoKill`'s to advance.
+    if (step && hints.Entries.empty() && !step->Bound && step->NpcId
+        && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob))
+    {
+        uint32 const questId = ResolveStepQuest(state, *step);
+        bool open = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
+        if (open && step->QuestId == questId && step->ObjectiveIndex >= 1)
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+                if (QuestObjective const* objective = GetGuideQuestObjective(quest, step->ObjectiveIndex))
+                    open = objective->StorageIndex < 0 ? !bot->IsQuestObjectiveComplete(questId, objective->ID)
+                                                       : bot->GetQuestObjectiveData(*objective) < objective->Amount;
+        if (open)
+        {
+            hints.Entries.push_back(step->NpcId);
+            hints.QuestId = questId;
+        }
+    }
+
     // The hunt point: the guide's coordinate, else the nearest spawn of the step's first objective.
     if (step && hints.ObjectiveLeg)
     {
