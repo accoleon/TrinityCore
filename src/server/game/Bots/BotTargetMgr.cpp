@@ -34,6 +34,9 @@ namespace
 
     constexpr float OBJECTIVE_SEARCH_RANGE = 120.0f;   // the quest controller's creature search
     constexpr uint32 SAMPLE_INTERVAL_MS = 200;
+    // Height between the bot and an unseen creature past which the creature stands on another floor (a deck, a
+    // ledge): the ship decks of Two By Sea lie 5-7 yd apart.
+    constexpr float IN_THE_WAY_FLOOR_DZ = 4.5f;
 
     char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding" };
 
@@ -388,6 +391,11 @@ namespace
                         onLine = along >= 0.0f && along <= corridorLength && across <= corridorHalfWidth;
                     }
                     if (!inReach && !onLine)
+                        continue;
+                    // The reach and the corridor are measured on the map, not on the walk: a creature on another floor
+                    // (a ship's upper deck over the hold the bot crosses - 14382's Forsaken Sailors over Captain Anson)
+                    // that the bot cannot see is not on its route, and chasing it turns the bot back up the stairs.
+                    if (std::fabs(c->GetPositionZ() - _bot->GetPositionZ()) > IN_THE_WAY_FLOOR_DZ && !_bot->IsWithinLOSInMap(c))
                         continue;
                 }
 
