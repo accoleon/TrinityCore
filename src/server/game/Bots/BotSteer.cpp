@@ -102,10 +102,13 @@ namespace
         return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
     }
 
-    // A path the bot may walk: a navmesh path, or TrinityCore's deliberate straight line (a unit that can
-    // swim or fly far from a poly: NOT_USING_PATH with cause "none"). A straight line caused by missing
-    // navmesh data (no_navmesh, ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
-    bool Walkable(PathGenerator const& path)
+    // A path the bot may walk: a navmesh path. TrinityCore's straight line (NOT_USING_PATH, cause "none") is
+    // what PathGenerator::BuildPolyPath builds for a unit that CanFly() when the start or end is more than 7 yd
+    // from a polygon: a two-point line from the bot to the raw target (path_type 81). A spline has no collision,
+    // so a bot on the ground (a routed hop mounts it, then walks) must not follow it: it is accepted only for a
+    // bot that is flying or in water. A straight line caused by missing navmesh data (no_navmesh,
+    // ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
+    bool Walkable(Player const* bot, PathGenerator const& path)
     {
         PathType const type = path.GetPathType();
         if (type & PATHFIND_NOPATH)
@@ -115,14 +118,16 @@ namespace
             char const* cause = path.GetShortcutCause();
             if (!cause || std::string_view(cause) != "none")
                 return false;
+            if (!bot->IsFlying() && !bot->IsInWater())
+                return false;
         }
         if (type == PATHFIND_NORMAL)
             return true;
 
-        // A path the navmesh did not complete ends in a straight line to the point, and a spline has no
-        // collision: one steeper than a walkable slope (a guide point on a deck under the bot's) moves the bot
-        // through the floor between. A shallower line is walked as before - across props, rocks and gaps the
-        // navmesh does not link.
+        // An INCOMPLETE path does not end in a straight non-navmesh tail: MovePoint's forceDestination=false
+        // clamps an off-mesh end to closestPointOnPoly and Detour clamps a partial path to its last polygon.
+        // The grade check below refuses a final segment steeper than a walkable slope (a guide point on a deck
+        // under the bot's) and accepts a shallower one.
         Movement::PointsArray const& pts = path.GetPath();
         if (pts.size() < 2)
             return true;
@@ -436,7 +441,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
+        if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
             pathType = path.GetPathType();
@@ -464,7 +469,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
+                if (Walkable(bot, ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
                 {
                     accepted = true;
                     pz = gz;
@@ -515,7 +520,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(path) || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
+            if (!Walkable(bot, path) || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
