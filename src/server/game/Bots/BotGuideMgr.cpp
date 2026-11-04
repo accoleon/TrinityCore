@@ -721,6 +721,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.RespawnS        = (f[35].IsNull() || f[35].GetInt32() < 0) ? 0u : uint32(f[35].GetInt32());
             step.Bound           = !f[36].IsNull() && f[36].GetUInt8() != 0;
             step.AcceptOr        = !f[44].IsNull() && f[44].GetUInt8() != 0;   // item 861
+            step.SpellId         = f[45].IsNull() ? 0u : f[45].GetUInt32();      // item 884
             // Item 798: the later steps this step's Zygor `stickystart` windows name (`17,21`).
             if (!f[37].IsNull())
                 for (std::string_view token : Trinity::Tokenize(f[37].GetStringView(), ',', false))

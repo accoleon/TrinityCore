@@ -6928,6 +6928,8 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     state.StepGossipTotal = -1;
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
+    state.CastBefore = -1;
+    state.CastSpell = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -7117,6 +7119,8 @@ void BotQuestMgr::TakeStepJump(Player* bot, State& state, BotGuideStepJump const
     state.ObjectiveCreditStalled = false;
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
+    state.CastBefore = -1;
+    state.CastSpell = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.TravelCheckStep = UINT32_MAX;
@@ -7238,6 +7242,8 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     state.ObjectiveCreditStalled = false;
     state.GoUseBefore = -1;
     state.GoUseEntry = 0;
+    state.CastBefore = -1;
+    state.CastSpell = 0;
     state.DiagStepIndex = UINT32_MAX;
     state.DiagReason.clear();
     state.DiagEnteredStep = UINT32_MAX;
@@ -13674,6 +13680,10 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
+    // Item 884: a `cast` step carrying its spell casts it (a trade-skill opener: one of its recipes).
+    if (step.Action == BotGuideAction::Cast && step.SpellId && CastStepSpell(bot, state, step, questId))
+        return;
+
     // Item 804: the row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
         return;
@@ -14636,6 +14646,127 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "used").UInt("gameobject", go->GetEntry()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+    return true;
+}
+
+/// Item 884: a `cast` step casts the spell it names. A spell that only opens a trade-skill window
+/// (SPELL_EFFECT_TRADE_SKILL: Runeforging 53428) stands for using that window, which a bot has none of: it
+/// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
+/// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point.
+/// The step advances once the quest's objective total rises (or at once when no quest is open).
+bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+{
+    bool const questOpen = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
+    if (state.CastSpell)
+    {
+        bool const credited = !questOpen
+            || (state.CastBefore >= 0 && GetQuestObjectiveTotal(bot, questId) > state.CastBefore);
+        if (credited)
+        {
+            InteractEv("cast", bot, state, state.CastSpell, ObjectGuid::Empty, questId, "credited")
+                .UInt("spell", state.CastSpell).Emit();
+            state.CastBefore = -1;
+            state.CastSpell = 0;
+            Advance(bot, state);
+            return true;
+        }
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
+            || getMSTimeDiff(state.CastMs, getMSTime()) < 10 * IN_MILLISECONDS)
+            return true;
+        DiagStep(bot, state, "spell " + std::to_string(state.CastSpell) + " credited nothing for quest "
+            + std::to_string(questId));
+        state.CastBefore = -1;
+        state.CastSpell = 0;
+        return false;
+    }
+
+    if (questId && !questOpen)
+        return false;
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+        return true;
+
+    SpellInfo const* stepSpell = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
+    if (!stepSpell || !bot->HasSpell(step.SpellId))
+    {
+        DiagStep(bot, state, "cast step spell " + std::to_string(step.SpellId) + " is not known");
+        return false;
+    }
+
+    uint32 castId = step.SpellId;
+    Item* targetItem = nullptr;
+    if (stepSpell->HasEffect(SPELL_EFFECT_TRADE_SKILL))
+    {
+        castId = 0;
+        Item* weapon = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        SkillLineAbilityMapBounds const bounds = sSpellMgr->GetSkillLineAbilityMapBounds(step.SpellId);
+        for (auto itr = bounds.first; itr != bounds.second && !castId && weapon; ++itr)
+            if (std::vector<SkillLineAbilityEntry const*> const* abilities = sDB2Manager.GetSkillLineAbilitiesBySkill(itr->second->SkillLine))
+                for (SkillLineAbilityEntry const* ability : *abilities)
+                {
+                    if (uint32(ability->Spell) == step.SpellId || !bot->HasSpell(ability->Spell))
+                        continue;
+                    SpellInfo const* recipe = sSpellMgr->GetSpellInfo(ability->Spell, DIFFICULTY_NONE);
+                    if (!recipe || !recipe->HasEffect(SPELL_EFFECT_ENCHANT_ITEM))
+                        continue;
+                    castId = ability->Spell;
+                    targetItem = weapon;
+                    break;
+                }
+        if (!castId)
+        {
+            DiagStep(bot, state, "trade skill spell " + std::to_string(step.SpellId)
+                + " has no known item-enchant ability for the equipped main-hand");
+            return false;
+        }
+    }
+
+    SpellInfo const* castInfo = sSpellMgr->GetSpellInfo(castId, DIFFICULTY_NONE);
+    if (uint32 const focus = castInfo->RequiresSpellFocus)
+    {
+        // The nearest spawned focus of that type: walk into its radius.
+        constexpr float FOCUS_SEARCH_RANGE = 60.0f;
+        std::list<GameObject*> objects;
+        bot->GetGameObjectListWithEntryInGrid(objects, 0, FOCUS_SEARCH_RANGE);
+        GameObject* nearest = nullptr;
+        for (GameObject* go : objects)
+            if (go->isSpawned() && go->GetGOInfo()->GetSpellFocusType() == focus
+                && (!nearest || bot->GetExactDist(go) < bot->GetExactDist(nearest)))
+                nearest = go;
+        if (nearest)
+        {
+            float const radius = std::max(1.0f, float(nearest->GetGOInfo()->GetSpellFocusRadius()) - 1.0f);
+            if (!nearest->IsWithinDist(bot, radius))
+            {
+                WalkToTarget(bot, state, nearest->GetPositionX(), nearest->GetPositionY(), nearest->GetPositionZ());
+                return true;
+            }
+        }
+        else if (step.HasCoordinate())
+        {
+            float x = 0.0f, y = 0.0f, z = 0.0f;
+            if (sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) && bot->GetExactDist2d(x, y) > 5.0f)
+            {
+                WalkToTarget(bot, state, x, y, z);
+                return true;
+            }
+        }
+    }
+
+    int32 const before = questOpen ? int32(GetQuestObjectiveTotal(bot, questId)) : -1;
+    SpellCastResult const result = targetItem
+        ? bot->CastSpell(CastSpellTargetArg(targetItem), castId)
+        : bot->CastSpell(bot, castId);
+    if (result != SPELL_CAST_OK)
+    {
+        DiagStep(bot, state, "cast step spell " + std::to_string(castId) + " (step spell "
+            + std::to_string(step.SpellId) + ") failed: " + std::to_string(uint32(result)));
+        return false;
+    }
+    state.CastBefore = before;
+    state.CastSpell = castId;
+    state.CastMs = getMSTime();
+    InteractEv("cast", bot, state, castId, ObjectGuid::Empty, questId, "cast")
+        .UInt("spell", castId).UInt("step_spell", step.SpellId).Emit();
     return true;
 }
 
