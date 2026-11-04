@@ -1299,19 +1299,10 @@ namespace
     }
 
     /// True when `prevId` is a prerequisite \a bot can never be offered at all: its own race/class
-    /// mask excludes the bot. That is exactly the rule `Player::SatisfyQuestPreviousQuest` applies
-    /// (its race/class exemption - measured in its own comment: 137 quests are Alliance-blocked by a
-    /// Horde-only prerequisite and 134 the other way), so such a prerequisite does *not* block the
-    /// accept. Every reader of the prerequisite gates has to apply the same rule, or the reader
-    /// disagrees with the core it is describing: before this helper the diagnostic and the
-    /// classification both reported the exempt prerequisite as the failing gate, so a refusal whose
-    /// real gate is elsewhere (a dependent quest, a condition, a cooldown) was written to the ledger
-    /// as `prereq_missing` - and, because the *blocker* was 0, without a rewind or a successor-skip,
-    /// i.e. re-counted once per pass instead of naming the gate that refused it. Retail's 583
-    /// "Welcome to the Jungle" is gated on the Horde-only 26340 and both factions take it (live row
-    /// 583/1/1 is that mislabel); 6391/6388 sit behind the Dwarf|Gnome|race-12 6387 and 26203 behind
-    /// the Gnome|race-15 27674 (roadmap item 122).
-    bool PrerequisiteExcludedForBot(Player* bot, uint32 prevId)
+    /// mask excludes the bot. Such a prerequisite is unsatisfiable for this bot, so a quest behind it
+    /// is another race's or class's variant of the flattened guide group - a correct skip, not a
+    /// quest-data defect.
+    bool PrerequisiteNeverOfferedToBot(Player* bot, uint32 prevId)
     {
         Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId);
         if (!prevQuest)
@@ -1345,11 +1336,6 @@ namespace
     {
         uint32 const questId = quest->GetQuestId();
         std::vector<std::string> failed;
-        // Gates that are inspected and *pass* because the core exempts them - the one prerequisite
-        // this bot can never be offered. They are not failures, but they are the reason a reader may
-        // expect one, so the result names them after the failing gates (see the tail of this
-        // function) instead of silently dropping them.
-        std::vector<std::string> exempted;
 
         // How many of `failed` are the structural gates below. Every hand-written
         // gate above them is a quest-data defect, so "no *defect* gate failed" is
@@ -1409,23 +1395,10 @@ namespace
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
-            // A prerequisite this bot can never be offered is *not* a failing gate: the core exempts
-            // it (`Player::SatisfyQuestPreviousQuest`) and so does `GetBlockingPrerequisite`. Listing
-            // it here was what pinned a refusal whose real gate is elsewhere on a prerequisite that
-            // cannot block anything - and `noGateFailed` then answered false for a refusal that was
-            // in fact structural (a dependent quest, a cooldown), so the ledger wrote `prereq_missing`
-            // with nothing blocking. Live row 583/1/1 (59 hits) is that shape; roadmap item 122.
             if (!satisfied)
-            {
-                if (PrerequisiteExcludedForBot(bot, prevId))
-                    exempted.emplace_back("prerequisite quest " + std::to_string(prevId)
-                        + " cannot be offered to this bot (its own race/class mask excludes it), so the"
-                        " core does not let it block");
-                else
-                    failed.emplace_back("prerequisite quest " + std::to_string(prevId) + " not "
-                        + (prev > 0 ? "rewarded" : "in progress") + " (it is "
-                        + QuestStatusName(bot->GetQuestStatus(prevId)) + ")");
-            }
+                failed.emplace_back("prerequisite quest " + std::to_string(prevId) + " not "
+                    + (prev > 0 ? "rewarded" : "in progress") + " (it is "
+                    + QuestStatusName(bot->GetQuestStatus(prevId)) + ")");
         }
 
         if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
@@ -1504,9 +1477,6 @@ namespace
                 ? std::string("no gate failed but the quest cannot be taken")
                 : std::string("no inspected gate failed but the core still refuses the quest");
 
-            for (std::string const& note : exempted)
-                result += "; " + note;
-
             return result;
         }
 
@@ -1517,11 +1487,6 @@ namespace
                 result += "; ";
             result += reason;
         }
-
-        // The exempt prerequisite is named after the gates that *did* fail: a reader that expected
-        // the prerequisite in the list finds it here, with the reason it cannot be the blocker.
-        for (std::string const& note : exempted)
-            result += "; " + note;
 
         return result;
     }
@@ -1813,12 +1778,8 @@ namespace
     /// Mirrors the gates DescribeTakeQuestGates lists, in the same precedence - a
     /// variant skip wins, because it says nothing about the quest's data.
     ///
-    /// The prerequisite gate is reported only when that prerequisite *can* block:
-    /// one this bot can never be offered (its own race/class mask excludes the bot)
-    /// is exempt, exactly as the core exempts it and as `GetBlockingPrerequisite`
-    /// already computed (roadmap item 122). So a successor of a race/class-restricted
-    /// prerequisite is judged by its own gates and the ones behind the exempt one -
-    /// and takes the accept whenever the core allows it.
+    /// An unsatisfied prerequisite outside the bot's race or class (its mask excludes
+    /// the bot) is a variant skip; any other unsatisfied prerequisite is `Prerequisite`.
     enum class TakeQuestFailure
     {
         Variant,        // correct skip: not this bot's class, race or level band
@@ -1836,12 +1797,6 @@ namespace
         if (int32 const prev = quest->GetPrevQuestId())
         {
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
-
-            // The same rule the core's Player::SatisfyQuestPreviousQuest applies: a prerequisite this
-            // bot can never be offered does not block, so the controller attempts the accept instead
-            // of skipping what the core would allow.
-            if (PrerequisiteExcludedForBot(bot, prevId))
-                return 0;
 
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
@@ -1879,17 +1834,9 @@ namespace
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
-            // A prerequisite this bot can never be offered does not block: the core exempts it
-            // (`Player::SatisfyQuestPreviousQuest`) and `GetBlockingPrerequisite` returns 0 for it, so
-            // the ledger write must not run with this as its reason. Reporting it was how a refusal
-            // whose real gate is elsewhere (a dependent quest, a condition, a cooldown) got recorded
-            // as `prereq_missing` with `blocking = 0` - which disables both `RewindToPrerequisite`
-            // and the successor-skip, so the row was re-counted every pass instead of the real gate
-            // being classified (roadmap item 122; live row 583/1/1, 59 hits). The gates below still
-            // decide: with the exempt prerequisite skipped, the dependent/structural and condition
-            // gates are what `noGateFailed` and `DescribeTakeQuestGates` now answer for.
-            if (!satisfied && !PrerequisiteExcludedForBot(bot, prevId))
-                return TakeQuestFailure::Prerequisite;
+            if (!satisfied)
+                return PrerequisiteNeverOfferedToBot(bot, prevId) ? TakeQuestFailure::Variant
+                                                                  : TakeQuestFailure::Prerequisite;
         }
 
         if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
@@ -10254,6 +10201,10 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         switch (ClassifyTakeQuestFailure(bot, quest))
         {
             case TakeQuestFailure::Variant:
+                if (uint32 const never = GetBlockingPrerequisite(bot, quest);
+                    never && PrerequisiteNeverOfferedToBot(bot, never))
+                    TC_LOG_INFO("bots", "Bot '{}' quest {} skipped as a variant: its prerequisite {} is outside this bot's race or class",
+                        bot->GetName(), step.QuestId, never);
                 break;
             case TakeQuestFailure::Prerequisite:
             {
