@@ -13199,9 +13199,13 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     uint32 bought = 0;
     for (uint32 i = 0; i < chunks; ++i)
     {
-        if (!bot->BuyItemFromVendorSlot(vendor->GetGUID(), index, itemId, stack, NULL_BAG, NULL_SLOT))
+        // The return value is "limited stock" (maxcount != 0), not success: the purchase is the item count that grew.
+        uint32 const heldBefore = bot->GetItemCount(itemId);
+        bot->BuyItemFromVendorSlot(vendor->GetGUID(), index, itemId, stack, NULL_BAG, NULL_SLOT);
+        uint32 const heldAfter = bot->GetItemCount(itemId);
+        if (heldAfter <= heldBefore)
             break;
-        bought += stack;
+        bought += heldAfter - heldBefore;
     }
     uint64 const spent = moneyBefore - bot->GetMoney();
     if (!bought)
