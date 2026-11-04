@@ -5916,15 +5916,20 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
 
 namespace
 {
-// A pure turn-in quest: QUEST_TYPE_TURNIN, no creature or gameobject starter, and no objective that
-// is required. Only such a quest is handed in at its ender by an `accept` step; every other
-// turn-in-typed quest accepts through the normal path.
+// A pure turn-in quest: QUEST_TYPE_TURNIN, no objective that is required, and no gameobject starter
+// nor a creature starter that is not also its ender. Only such a quest is handed in at its ender by
+// an `accept` step; every other turn-in-typed quest accepts through the normal path. A starter that
+// is its own ender (King Genn Greymane 36332, 14375) is the client's case too: the questgiver offers
+// a turn-in-typed quest straight as its hand-in (WorldSession::HandleQuestgiverQueryQuestOpcode).
 bool IsPureTurnInQuest(Quest const* quest)
 {
     if (!quest || !quest->IsTurnIn())
         return false;
-    if (sBotGuideMgr->GetQuestStarter(quest->GetQuestId()) || sBotGuideMgr->GetQuestStarterGameObject(quest->GetQuestId()))
+    if (sBotGuideMgr->GetQuestStarterGameObject(quest->GetQuestId()))
         return false;
+    for (uint32 starter : sBotGuideMgr->GetQuestStarters(quest->GetQuestId()))
+        if (!IsQuestEnderCreature(quest->GetQuestId(), starter))
+            return false;
     for (QuestObjective const& objective : quest->GetObjectives())
         if (!(objective.Flags & QUEST_OBJECTIVE_FLAG_OPTIONAL))
             return false;
