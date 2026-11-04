@@ -13619,6 +13619,10 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                 + ") on its own path; no target in its spell's range", "at (" + std::to_string(int32(vehicle->GetPositionX()))
                 + ", " + std::to_string(int32(vehicle->GetPositionY())) + ")");
+        // The ride is the step's progress while the vehicle moves (the next step - the turn-in at the path's end - timed
+        // out on the horse and the relog took the bot off it at node 18); a vehicle that stands still lets the budget run.
+        if (!vehicle->movespline->Finalized() || vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
+            RefreshStepBudget(state, getMSTime());
         return true;
     }
 
@@ -13671,9 +13675,11 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
     if (!questId || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
     {
-        if (bot->GetVehicleBase())
+        if (Unit* const ride = bot->GetVehicleBase())
         {
             DiagStep(bot, state, "riding a quest vehicle whose quest " + std::to_string(questId) + " is done; waiting for the ride to end");
+            if (!ride->movespline->Finalized() || ride->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
+                RefreshStepBudget(state, getMSTime());
             return true;
         }
         return false;
