@@ -13592,6 +13592,11 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     Advance(bot, state);
 }
 
+namespace
+{
+    bool VehicleRunsOwnPath(Creature const* vehicle);
+}
+
 bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
 {
     Unit* const vehicle = bot->GetVehicleBase();
