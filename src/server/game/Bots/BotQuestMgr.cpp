@@ -3678,15 +3678,63 @@ namespace
     /// GetKillCreditCreatures). No kill, no loot and no grid search can move such an objective, so
     /// the only thing left is what the client's own interaction does with it - a scripted
     /// gameobject, a priced gossip option, or the quest's own item.
+    /// Item 705: the creature entries a `smart_scripts` row credits by SMART_ACTION_CALL_KILLEDMONSTER (33) - the
+    /// spellhit credit of a scripted quest (Bloodfang Stalker 35229 hit by Throw Torch 67063 credits 35582 for 14212).
+    /// Read once from the world DB (the scripts do not change while the server runs).
+    bool SaiCreditsCreature(uint32 entry)
+    {
+        static std::unordered_set<uint32> const credited = []
+        {
+            std::unordered_set<uint32> built;
+            if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncSaiKillCredit, [] {
+                    return WorldDatabase.Query("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33"); }))
+                do
+                {
+                    built.insert(result->Fetch()[0].GetUInt32());
+                } while (result->NextRow());
+            return built;
+        }();
+        return credited.contains(entry);
+    }
+
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
     {
         if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
             return false;
-        if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+        // Item 705: an objective that already gained credit is deliverable by definition (14212 got 10-14 of 30
+        // and was still called "nothing can credit it").
+        int32 const data = bot->GetQuestObjectiveData(objective);
+        if (data >= objective.Amount || data > 0)
             return false;
 
         uint32 const entry = uint32(objective.ObjectID);
-        return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty();
+        return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry);
+    }
+
+    /// Item 705: each open MONSTER objective that has credit, as "objective 267253 (creature 35582) 14/30", and the
+    /// time since the last credit the progress watchdog saw for \a questId (\a lastCreditMs, 0 = none).
+    std::string DescribeCreditProgress(Player* bot, uint32 questId, uint32 lastCreditMs)
+    {
+        Quest const* quest = bot && questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+        if (!quest)
+            return "";
+
+        std::string result;
+        for (QuestObjective const& objective : quest->GetObjectives())
+        {
+            if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
+                continue;
+            int32 const data = bot->GetQuestObjectiveData(objective);
+            if (data <= 0 || data >= objective.Amount)
+                continue;
+            if (!result.empty())
+                result += "; ";
+            result += "objective " + std::to_string(objective.ID) + " (creature " + std::to_string(objective.ObjectID) + ") "
+                + std::to_string(data) + "/" + std::to_string(objective.Amount);
+        }
+        if (!result.empty() && lastCreditMs)
+            result += ", last credit " + std::to_string(getMSTimeDiff(lastCreditMs, getMSTime()) / IN_MILLISECONDS) + " s ago";
+        return result;
     }
 
     /// True when \a itemId's *creature* sources are all unspawned: the hunt's own resolution
@@ -7869,9 +7917,12 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     {
         char const* const recorded = RecordObjectiveDefect(bot, state, step.QuestId,
             " after " + std::to_string(timeout) + " ms");
+        std::string const progress = DescribeCreditProgress(bot, step.QuestId,
+            state.ProgressQuestId == step.QuestId ? state.LastObjectiveCreditMs : 0);
         FailStep(bot, state, step.QuestId, recorded ? recorded : PROBLEM_OBJECTIVE_NO_CREDIT,
             DescribeQuestProgress(bot, step.QuestId) + " after "
             + std::to_string(timeout) + " ms in place"
+            + (progress.empty() ? std::string() : " (" + progress + ")")
             + (state.NoCoordinateStep == state.Step ? " (the step has no usable coordinate: it waited for the credit)" : ""));
         return;
     }
@@ -8172,6 +8223,10 @@ char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32
     // 43930), that *is* the defect, and the row has to carry it: it is the only row a
     // quest whose item-use step has no target ever produces.
     std::string detail = DescribeQuestProgress(bot, questId) + outcome;
+    // Item 705: an objective that is gaining credit reports its progress, not a missing source.
+    if (std::string const progress = DescribeCreditProgress(bot, questId,
+            state.ProgressQuestId == questId ? state.LastObjectiveCreditMs : 0); !progress.empty())
+        detail += "; credit arrives but too slowly: " + progress;
     if (std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId); !undeliverable.empty())
         detail += "; " + undeliverable;
 
@@ -13548,6 +13603,20 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     // 26257) is the step's weapon: drive it to the targets and cast, instead of riding it to the
     // step's point and leaving it - leaving despawns such a vehicle and the objective with it.
     // With no target in its area yet it is driven to the step's point and held there, seated.
+    // Item 705: a vehicle whose own script runs a path (Crowley's Horse 35231: path 35231, eject at node 33) carries
+    // the bot: no movement is issued to it and the bot does not leave it - the script's eject ends the ride. Its
+    // spells are still the bot's part.
+    if (Creature* const scripted = vehicle->ToCreature(); scripted && VehicleRunsOwnPath(scripted))
+    {
+        uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
+        VehicleEngage const engage = questId ? EngageFromQuestVehicle(bot, state, questId, scripted, /*drive*/ false) : VehicleEngage::None;
+        if (engage != VehicleEngage::Cast)
+            DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
+                + ") on its own path; no target in its spell's range", "at (" + std::to_string(int32(vehicle->GetPositionX()))
+                + ", " + std::to_string(int32(vehicle->GetPositionY())) + ")");
+        return true;
+    }
+
     bool holdSeated = false;
     if (Creature* const quested = vehicle->ToCreature())
     {
@@ -13704,7 +13773,8 @@ bool BotQuestMgr::UseQuestVehicleSpell(Player* bot, State& state, uint32 questId
 
     // Item 804: a vehicle the bot controls is driven into its spell's range (Reaping Blows only lands
     // within melee reach); one a script drives keeps its own ride.
-    bool const drive = vehicle->GetCharmerGUID() == bot->GetGUID();
+    // Item 705: a vehicle whose own script runs a path (Crowley's Horse 35231 for 14212) is never driven.
+    bool const drive = vehicle->GetCharmerGUID() == bot->GetGUID() && !VehicleRunsOwnPath(vehicle);
     VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, vehicle, drive);
     if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
         return true;
@@ -13727,6 +13797,67 @@ namespace
             return caster->IsWithinMeleeRange(target);
         return caster->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, caster) - 1.5f);
     }
+
+    /// Item 705: \a caster's \a spellInfo reaches \a target by the server's own measure (Spell::GetMinMaxRange +
+    /// Spell::CheckRange, strict): the exact distance between the two against the spell's min/max range for that
+    /// target plus both combat reaches, with no movement bonus or spell mod (a conservative pick) and a 0.5 yd margin.
+    bool InServerSpellRange(Unit const* caster, Unit const* target, SpellInfo const* spellInfo)
+    {
+        if (!spellInfo->RangeEntry)
+            return true;
+        if (spellInfo->RangeEntry->Flags & SPELL_RANGE_MELEE)
+            return caster->IsWithinMeleeRange(target);
+
+        // A spell aimed at a point (Throw Torch 67063: TARGET_UNIT_DEST_AREA_ENTRY, explicit mask DEST_LOCATION) is
+        // cast at the target's position: Spell::InitExplicitTargets drops the unit, so the server measures the exact
+        // distance to that point with no combat reach - a stalker at 42 yd by GetDistance is out of its 45 yd.
+        bool const unitAimed = (spellInfo->GetExplicitTargetMask() & TARGET_FLAG_UNIT_MASK) != 0;
+        SpellRange range = caster->GetSpellMinMaxRangeForTarget(unitAimed ? target : nullptr, spellInfo);
+        if (spellInfo->RangeEntry->Flags & SPELL_RANGE_RANGED)
+            range.Min += caster->GetMeleeRange(unitAimed ? target : caster);
+        float const reach = unitAimed ? caster->GetCombatReach() + target->GetCombatReach() : 0.0f;
+        if (range.Min > 0.0f && !(spellInfo->RangeEntry->Flags & SPELL_RANGE_RANGED))
+            range.Min += reach;
+        float const maxRange = std::max(0.0f, range.Max + reach - 1.0f);
+        float const distSq = caster->GetExactDistSq(target);
+        return distSq <= maxRange * maxRange && (range.Min <= 0.0f || distSq >= (range.Min + 0.5f) * (range.Min + 0.5f));
+    }
+
+    /// Item 705: \a vehicle's own script moves it - its waypoint path is running, or its SmartAI starts one
+    /// (SMART_ACTION_WP_START in its creature script or in a timed actionlist the script calls). Crowley's Horse
+    /// 35231 starts path 35231 5 s after the summon and ejects the rider at the end: the rider only casts.
+    bool VehicleRunsOwnPath(Creature const* vehicle)
+    {
+        if (vehicle->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
+            return true;
+        if (vehicle->GetAIName() != "SmartAI")
+            return false;
+
+        static std::mutex cacheMutex;
+        static std::unordered_map<uint32, bool> cache;
+        uint32 const entry = vehicle->GetEntry();
+        std::lock_guard<std::mutex> lock(cacheMutex);
+        if (auto itr = cache.find(entry); itr != cache.end())
+            return itr->second;
+
+        bool starts = false;
+        for (SmartScriptHolder const& e : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+        {
+            if (e.GetActionType() == SMART_ACTION_WP_START)
+                starts = true;
+            else if (e.GetActionType() == SMART_ACTION_CALL_TIMED_ACTIONLIST)
+                for (SmartScriptHolder const& a : sSmartScriptMgr->GetScript(int32(e.action.timedActionList.id), SMART_SCRIPT_TYPE_TIMED_ACTIONLIST))
+                    if (a.GetActionType() == SMART_ACTION_WP_START)
+                        starts = true;
+            if (starts)
+                break;
+        }
+        cache.emplace(entry, starts);
+        return starts;
+    }
+
+    /// How long a quest vehicle's spell skips a target it hit or the server refused as out of range.
+    constexpr uint32 BOT_VEHICLE_TARGET_SKIP_MS = 30 * IN_MILLISECONDS;
 
     /// How far a bot throws itself with a vehicle's trajectory spell: the Two By Sea ships lie 115-140 yd off the catapults.
     constexpr float BOT_VEHICLE_LAUNCH_REACH = 200.0f;
@@ -13771,6 +13902,9 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
     if (!vehicle || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return VehicleEngage::None;
 
+    for (auto itr = state.VehicleTargetSkip.begin(); itr != state.VehicleTargetSkip.end();)
+        itr = getMSTimeDiff(itr->second, getMSTime()) >= BOT_VEHICLE_TARGET_SKIP_MS ? state.VehicleTargetSkip.erase(itr) : std::next(itr);
+
     Creature* driveTarget = nullptr;
     bool serves = false;
     for (QuestObjective const& objective : quest->GetObjectives())
@@ -13802,10 +13936,17 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // it throws the rider at one in another area (a ship off the shore), within a throw's reach.
             bool const launch = HasTrajDestEffect(spellInfo);
             float const castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
+            // A spell aimed at a unit is measured the server's way; a self spell (Reaping Blows) keeps its reach.
+            bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
             float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
+            // Item 705: the nearest live target the server's own range check accepts from the vehicle (the caster),
+            // never one it already hit (Throw Torch's stalker despawns 3 s later) or refused as out of range; the
+            // nearest other one is where a driven vehicle goes. A scripted ride waits for its path to bring one in.
+            uint32 const nowMs = getMSTime();
             Creature* target = nullptr;
+            Creature* nearest = nullptr;
             for (uint32 entry : entries)
             {
                 std::list<Creature*> found;
@@ -13816,20 +13957,23 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                     // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
                     if (candidate == vehicle || !candidate->IsAlive() || (drive && !launch && candidate->GetAreaId() != vehicle->GetAreaId()))
                         continue;
-                    if (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target))
+                    if (auto skip = state.VehicleTargetSkip.find(candidate->GetGUID());
+                        skip != state.VehicleTargetSkip.end() && getMSTimeDiff(skip->second, nowMs) < BOT_VEHICLE_TARGET_SKIP_MS)
+                        continue;
+                    bool const inRange = launch || !aimed ? IsInSpellReach(vehicle, candidate, spellInfo, castReach)
+                                                              : InServerSpellRange(vehicle, candidate, spellInfo);
+                    float const distSq = vehicle->GetExactDistSq(candidate);
+                    if (inRange && (!target || distSq < vehicle->GetExactDistSq(target)))
                         target = candidate;
+                    if (!nearest || distSq < vehicle->GetExactDistSq(nearest))
+                        nearest = candidate;
                 }
             }
             serves = true;
             if (!target)
-                continue;
-
-            bool const inReach = drive ? IsInSpellReach(vehicle, target, spellInfo, castReach)
-                                       : vehicle->GetDistance(target) <= castReach;
-            if (!inReach)
             {
-                if (!driveTarget || vehicle->GetDistance(target) < vehicle->GetDistance(driveTarget))
-                    driveTarget = target;
+                if (nearest && (!driveTarget || vehicle->GetDistance(nearest) < vehicle->GetDistance(driveTarget)))
+                    driveTarget = nearest;
                 continue;
             }
             if (vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
@@ -13842,9 +13986,13 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
             if (result == SPELL_FAILED_NOT_READY)
                 continue;
-            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd) for quest {}: {}",
+            // Hit or refused (out of range, out of sight), the target is not aimed at again for a while.
+            if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
+                state.VehicleTargetSkip[target->GetGUID()] = nowMs;
+            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd, exact {:.1f} yd) from ({:.1f}, {:.1f}, {:.1f}) for quest {}: {}",
                 bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
-                vehicle->GetDistance(target), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
+                vehicle->GetDistance(target), vehicle->GetExactDist(target), vehicle->GetPositionX(), vehicle->GetPositionY(),
+                vehicle->GetPositionZ(), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
             if (result == SPELL_CAST_OK)
             {
                 if (launch)

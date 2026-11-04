@@ -63,6 +63,7 @@ namespace BotPerf
         BotMgrUpdate,           // BotMgr::Update, whole body (world thread)
         RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
         SyncRouteHistory,       // CharacterDatabase.Query for finished route history
+        SyncSaiKillCredit,      // WorldDatabase.Query for the smart_scripts kill-credit entries (once)
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         BotActivity,            // BotQuestMgr::UpdateActivity: the per-update classifier + segment bookkeeping (map threads)
         COUNT
