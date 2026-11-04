@@ -4261,6 +4261,9 @@ bool BotQuestMgr::UpdateMoveTo(Player* bot)
         if (_moveTo.empty() || !_moveTo.contains(bot->GetGUID()))
             return false;
     }
+    // A fight is the bot's own AI's (it fights back and the mount waits); the run resumes when combat ends.
+    if (bot->IsAlive() && bot->IsInCombat())
+        return false;
     return RunMoveTo(bot, StateFor(bot->GetGUID()));
 }
 
