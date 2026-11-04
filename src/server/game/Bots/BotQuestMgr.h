@@ -716,6 +716,9 @@ private:
         // once per TRAVEL_CHECK_INTERVAL_MS (a check costs a plan).
         uint32 TravelCheckStep = UINT32_MAX;
         uint32 TravelCheckMs = 0;
+        /// The step a bot riding a transport started waiting on for its target to show aboard, and since when.
+        uint32 TransportWaitStep = UINT32_MAX;
+        uint32 TransportWaitMs = 0;
         // The step a routed trip was already started for (patch 0051): one trip per step.
         uint32 TravelStartedStep = UINT32_MAX;
 

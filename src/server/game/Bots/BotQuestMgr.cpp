@@ -294,6 +294,17 @@ namespace
     // Consider a movement step complete this close to its destination.
     constexpr float BOT_ARRIVE_RANGE = 3.0f;
 
+    // Is a guide step located on \a mapId one the bot is already on? A bot riding a
+    // transport is also on the transport's own map, the map its passengers spawn on:
+    // the Horde NPE ship's steps are located in that transport-local frame.
+    bool OnStepMap(Player const* bot, uint32 mapId)
+    {
+        if (mapId == bot->GetMapId())
+            return true;
+        TransportBase const* const transport = bot->GetTransport();
+        return transport && transport->GetMapIdForSpawning() >= 0 && mapId == uint32(transport->GetMapIdForSpawning());
+    }
+
     // Item 484: a bound `talk` row talks again only once this long has passed without an objective
     // credit (the last talk's scene, escort or follow may still be delivering it).
     constexpr uint32 BOUND_TALK_CREDIT_QUIET_MS = 10000;
@@ -332,6 +343,7 @@ namespace
     // How often a `goto` step asks the router whether it needs a trip: a plan is not
     // recomputed on every 250 ms retry of the step.
     constexpr uint32 TRAVEL_CHECK_INTERVAL_MS = 5000;
+    constexpr uint32 TRANSPORT_TARGET_WAIT_MS = 60000;
 
     /// How long a routed trip may keep a step's watchdog fresh while the bot is
     /// idle (a flight, a portal or a cast in progress does not count): a trip that
@@ -4096,7 +4108,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     // This decision is taken even inside an instance - the hold returns before
     // the trip can start, so the flag is simply already set (and the mode is
     // there) when the bot comes back out and lands on another map.
-    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && resumeMap != bot->GetMapId())
+    if (uint32 const resumeMap = StepTargetMap(route, step); resumeMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, resumeMap))
     {
         TC_LOG_DEBUG("bots", "Bot '{}' guide '{}' step {} is on map {} (bot on map {}); the router reaches it: {}",
             bot->GetName(), route->Key, step, resumeMap, bot->GetMapId(),
@@ -4664,7 +4676,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         BotGuideStep const& step = state.Route->Steps[state.Step];
         uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         if (step.QuestId && step.Action == BotGuideAction::Objective && stepMap != BotGuideRoute::MAP_UNKNOWN
-            && stepMap != bot->GetMapId() && IsStepSatisfied(bot, step, step.QuestId))
+            && !OnStepMap(bot, stepMap) && IsStepSatisfied(bot, step, step.QuestId))
         {
             TC_LOG_INFO("bots", "Bot '{}' step {} (objective) of quest {} is done and the bot left map {} with it (now on map {}); advancing",
                 bot->GetName(), state.Step, step.QuestId, stepMap, bot->GetMapId());
@@ -4696,7 +4708,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
         !state.RouteTravelActive && state.Route && stepMap != BotGuideRoute::MAP_UNKNOWN
-        && stepMap != bot->GetMapId() && !bot->IsBeingTeleported())
+        && !OnStepMap(bot, stepMap) && !bot->IsBeingTeleported())
     {
         state.RouteTravelActive = true;
         state.RouteTravelLogMs = 0;
@@ -4857,7 +4869,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // point flown to on map 870, off the continent into fatigue); the trip to
     // the step's map starts on the next tick instead.
     if (uint32 const stepMap = StepTargetMap(state.Route, state.Step);
-        stepMap != BotGuideRoute::MAP_UNKNOWN && stepMap != bot->GetMapId())
+        stepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, stepMap))
     {
         if (!state.RouteTravelActive && !bot->IsBeingTeleported())
         {
@@ -6390,7 +6402,7 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.SceneSeated = false;
     {
         uint32 const map = StepTargetMap(route, at);
-        state.RouteTravelActive = map != BotGuideRoute::MAP_UNKNOWN && map != bot->GetMapId();
+        state.RouteTravelActive = map != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, map);
     }
     RefreshStepBudget(state, getMSTime());
     SaveRouteCursor(bot, state);
@@ -6516,7 +6528,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // cursor walking around Tirisfal), and a bot on a map no guide covers keeps
     // the route it has.
     uint32 const storedStepMap = StepTargetMap(stored, cursorStep);
-    if (storedStepMap != BotGuideRoute::MAP_UNKNOWN && storedStepMap != bot->GetMapId())
+    if (storedStepMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, storedStepMap))
     {
         if (RouterReachesRouteMap(bot, stored, cursorStep, storedStepMap))
         {
@@ -6773,7 +6785,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     ClearTravelPlan(state);
     {
         uint32 const firstMap = StepTargetMap(route, 0);
-        state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && firstMap != bot->GetMapId();
+        state.RouteTravelActive = firstMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, firstMap);
     }
     state.RouteTravelLogMs = 0;
     state.Finished = false;
@@ -8353,7 +8365,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
 {
     // The trip's target is the CURRENT step's map and point (per-step gate), not the route's majority map.
     uint32 const tgtMap = StepTargetMap(state.Route, state.Step);
-    if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN)
+    if (!state.Route || tgtMap == BotGuideRoute::MAP_UNKNOWN || OnStepMap(bot, tgtMap))
     {
         state.RouteTravelActive = false;
         return false;
@@ -8406,7 +8418,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             // continent into fatigue - so hold this tick: the off-map check in
             // UpdateBot starts the new route's own trip on the next one.
             uint32 const newMap = StepTargetMap(state.Route, state.Step);
-            if (newMap != BotGuideRoute::MAP_UNKNOWN && newMap != bot->GetMapId())
+            if (newMap != BotGuideRoute::MAP_UNKNOWN && !OnStepMap(bot, newMap))
                 return true;
         }
 
@@ -9059,31 +9071,35 @@ namespace
 {
     /// The step's target when it rides the bot's own transport, in search range and visible
     /// to the bot (nullptr when the bot is on no transport): a creature or gameobject of the
-    /// step's entry, or for an accept / turnin step a starter / ender of its quest.
+    /// step's entry, or for an accept / turnin step a starter / ender of its quest. The grid
+    /// search covers a transport's static passengers (its spawned crew), which are not in
+    /// Transport::GetPassengers().
     WorldObject const* StepTargetOnTransport(Player const* bot, BotGuideStep const& step)
     {
-        Transport const* const transport = dynamic_cast<Transport const*>(bot->GetTransport());
+        TransportBase const* const transport = bot->GetTransport();
         if (!transport)
             return nullptr;
 
-        for (WorldObject* const passenger : transport->GetPassengers())
+        bool const accept = step.QuestId && step.Action == BotGuideAction::Accept;
+        bool const turnIn = step.QuestId && step.Action == BotGuideAction::TurnIn;
+
+        if (step.NpcId || accept || turnIn)
         {
-            if (!passenger || passenger == bot || !bot->IsWithinDist(passenger, BOT_NPC_SEARCH_RANGE) || !bot->CanSeeOrDetect(passenger))
-                continue;
-            if (Creature const* const c = passenger->ToCreature())
-            {
-                if ((step.NpcId && c->GetEntry() == step.NpcId)
-                    || (step.QuestId && step.Action == BotGuideAction::Accept && c->hasQuest(step.QuestId))
-                    || (step.QuestId && step.Action == BotGuideAction::TurnIn && c->hasInvolvedQuest(step.QuestId)))
+            std::list<Creature*> creatures;
+            bot->GetCreatureListWithEntryInGrid(creatures, step.NpcId, BOT_NPC_SEARCH_RANGE);
+            for (Creature const* const c : creatures)
+                if (c->GetTransport() == transport && bot->CanSeeOrDetect(c)
+                    && (step.NpcId ? c->GetEntry() == step.NpcId : (accept ? c->hasQuest(step.QuestId) : c->hasInvolvedQuest(step.QuestId))))
                     return c;
-            }
-            else if (GameObject const* const go = passenger->ToGameObject())
-            {
-                if ((step.GameObjectId && go->GetEntry() == step.GameObjectId)
-                    || (step.QuestId && step.Action == BotGuideAction::Accept && go->hasQuest(step.QuestId))
-                    || (step.QuestId && step.Action == BotGuideAction::TurnIn && go->hasInvolvedQuest(step.QuestId)))
+        }
+        if (step.GameObjectId || accept || turnIn)
+        {
+            std::list<GameObject*> objects;
+            bot->GetGameObjectListWithEntryInGrid(objects, step.GameObjectId, BOT_NPC_SEARCH_RANGE);
+            for (GameObject const* const go : objects)
+                if (go->GetTransport() == transport && bot->CanSeeOrDetect(go)
+                    && (step.GameObjectId ? go->GetEntry() == step.GameObjectId : (accept ? go->hasQuest(step.QuestId) : go->hasInvolvedQuest(step.QuestId))))
                     return go;
-            }
         }
         return nullptr;
     }
@@ -9104,6 +9120,28 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         DiagStep(bot, state, "target rides the bot's transport: no trip, the step's own action runs",
             Trinity::StringFormat("{} entry {}", passenger->GetName(), passenger->GetEntry()));
         return;
+    }
+    // The transport's crew (its static passengers) is spawned by the transport's own update
+    // once the bot's grid is active, which can be after the bot's first step tick: a bot on a
+    // transport waits up to TRANSPORT_TARGET_WAIT_MS for the target to show aboard before the
+    // router is asked (a plan from a moving deck finds nothing).
+    if (bot->GetTransport() && !state.TravelPlan)
+    {
+        uint32 const nowMs = getMSTime();
+        if (state.TransportWaitStep != state.Step)
+        {
+            state.TransportWaitStep = state.Step;
+            state.TransportWaitMs = nowMs;
+        }
+        if (getMSTimeDiff(state.TransportWaitMs, nowMs) < TRANSPORT_TARGET_WAIT_MS)
+        {
+            std::list<Creature*> creatures;
+            if (step.NpcId)
+                bot->GetCreatureListWithEntryInGrid(creatures, step.NpcId, BOT_NPC_SEARCH_RANGE);
+            DiagStep(bot, state, "on a transport, waiting for the step's target to show aboard",
+                Trinity::StringFormat("entry {}: {} in range", step.NpcId, creatures.size()));
+            return;
+        }
     }
 
     // The controller retries the step every ACTION_INTERVAL_MS, so a step is
