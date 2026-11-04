@@ -143,6 +143,25 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         && !bot->movespline->Finalized();
     bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
 
+    // A root that breaks when the character turns (the NPE ship's "Attention!", cast by the
+    // tutorial start) is broken the way a player breaks it: by turning toward where it goes.
+    // A bot has no client sending facing changes, and no walk launches while it is rooted.
+    if (bot->HasUnitState(UNIT_STATE_ROOT) && bot->HasInterruptFlag(SpellAuraInterruptFlags::Turning))
+    {
+        if (motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == FACE_MOTION_TYPE && !bot->movespline->Finalized())
+            return false;
+        float facing = bot->GetAbsoluteAngle(x, y);
+        float const turn = Position::NormalizeOrientation(facing - bot->GetOrientation());   // [0, 2pi)
+        if (turn < 0.1f || turn > 2.0f * float(M_PI) - 0.1f)
+            facing = Position::NormalizeOrientation(facing + 0.5f);   // already facing it: any turn breaks the root
+        motion->MoveFace(facing);
+        if (events)
+            BotEvent("Travel", "steer", "turn").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("from_o", bot->GetOrientation()).Real("to_o", facing)
+                .Str("why", "root_breaks_on_turning").Emit();
+        return false;
+    }
+
     // A bot riding a transport walks the deck in a straight line: the navmesh under a moving
     // ship is the sea (no path starts there), and the spline is launched in the transport's
     // frame, so the target is compared as a transport-local offset (its world position moves
@@ -168,7 +187,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 .Real("leg_x", x).Real("leg_y", y).Real("leg_z", z)
                 .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", false).Real("d2", bot->GetExactDist2d(x, y))
                 .UInt("path_type", uint32(PATHFIND_NOT_USING_PATH)).UInt("points", 2).Real("path_len", bot->GetExactDist(x, y, z))
-                .Str("leg_cause", "transport_deck").Str("dst_shortcut", "transport_deck").Emit();
+                .Str("leg_cause", "transport_deck").Str("dst_shortcut", "transport_deck")
+                .Real("local_x", local.GetPositionX()).Real("local_y", local.GetPositionY()).Real("local_z", local.GetPositionZ())
+                .Bool("same_target", sameDeckTarget).Bool("point_was_running", pointRunning)
+                .Bool("spline_launched", !bot->movespline->Finalized()).Bool("rooted", bot->HasUnitState(UNIT_STATE_ROOT))
+                .Bool("not_move", bot->HasUnitState(UNIT_STATE_NOT_MOVE)).Emit();
         if (issue)
         {
             issue->Issued = true;
