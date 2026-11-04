@@ -1892,6 +1892,7 @@ private:
         bool Walk = false;
         uint32 StartMs = 0, TimeoutMs = 0, NextSampleMs = 0;
         bool Mounted = false;
+        uint32 LastMountMs = 0;
         bool HasPrev = false;
         float PX = 0.0f, PY = 0.0f, PZ = 0.0f;
         uint32 Samples = 0, BelowGround = 0, Overhang = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;

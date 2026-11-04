@@ -4346,15 +4346,16 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
     else
     {
         // The routed hop: mount first (TryStartMount), then MoveToArriving; walk = the branch with allowFly false.
-        if (!job.Mounted && !bot->IsMounted() && !bot->HasUnitState(UNIT_STATE_CASTING))
+        // The router's rule: one attempt per 10 s while unmounted and not casting; the move is issued every tick.
+        if (!bot->IsMounted() && !bot->HasUnitState(UNIT_STATE_CASTING) && (!job.Mounted || now - job.LastMountMs > 10000))
         {
+            job.LastMountMs = now;
             std::string summary;
             float const d2 = std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y);
             bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
             job.Mounted = true;
             BotEvent("Travel", "moveto", "mount").Bot(bot).Bool("mounted", mounted).Str("summary", summary).Emit();
         }
-        if (!bot->HasUnitState(UNIT_STATE_CASTING))
         {
             bool const allowFly = !job.Walk && BotTravelMgr::CanFlyByTravel(bot);
             BotMoveOutcome const o = MoveToArriving(bot, state, job.X, job.Y, job.Z, 5.0f, allowFly, "moveto", nullptr,
