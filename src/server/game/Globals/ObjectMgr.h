@@ -1101,6 +1101,7 @@ class TC_GAME_API ObjectMgr
             return itr != _questObjectives.end() ? itr->second : nullptr;
         }
 
+        auto const& GetAllQuestAreaTriggers() const { return _questAreaTriggerStore; }   // trigger id -> quest ids
         std::unordered_set<uint32> const* GetQuestsForAreaTrigger(uint32 Trigger_ID) const
         {
             auto itr = _questAreaTriggerStore.find(Trigger_ID);

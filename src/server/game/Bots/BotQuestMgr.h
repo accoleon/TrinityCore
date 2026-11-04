@@ -1891,6 +1891,33 @@ private:
     State& StateFor(ObjectGuid guid);
 };
 
+/// Item 887: per-entry world facts the questing code used to read with a WorldDatabase query per entry, built
+/// once at bot-manager startup from ObjectMgr's in-memory stores (the spawns it accepted at load, the quest area
+/// triggers) and immutable afterwards, so map threads read it without a lock.
+namespace BotWorldIndex
+{
+    struct SpawnSummary
+    {
+        uint32 Spawns = 0;              // spawn rows of the entry
+        uint32 Unphased = 0;            // of those, the ones with PhaseId 0
+        std::vector<uint32> Phases;     // the distinct PhaseIds, ascending
+    };
+
+    struct SpawnPos
+    {
+        uint32 Map = 0;
+        float X = 0.0f;
+        float Y = 0.0f;
+        float Z = 0.0f;
+    };
+
+    void Build();
+    SpawnSummary const& Creature(uint32 entry);
+    SpawnSummary const& GameObject(uint32 entry);
+    std::vector<SpawnPos> const& GameObjectSpawns(uint32 entry);
+    std::vector<uint32> const& QuestAreaTriggers(uint32 questId);
+}
+
 #define sBotQuestMgr BotQuestMgr::instance()
 
 #endif // TRINITYCORE_BOT_QUEST_MGR_H

@@ -62,12 +62,7 @@ namespace BotPerf
         QuestUpdateBot,         // BotQuestMgr::UpdateBot, whole body (map threads); acted = passed the action throttle
         BotMgrUpdate,           // BotMgr::Update, whole body (world thread)
         RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
-        SyncPhasedSpawnCount,   // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (spawn count)
-        SyncPhasedSpawnPhases,  // WorldDatabase.Query in BotQuestMgr GetPhasedSpawnInfo (phase ids)
-        SyncAreaTrigger,        // WorldDatabase.Query for areatrigger_involvedrelation
         SyncRouteHistory,       // CharacterDatabase.Query for finished route history
-        SyncGameobjectSpawns,   // WorldDatabase.Query for gameobject spawns of an entry
-        CacheMutexWait,         // lock acquisition of the GetPhasedSpawnInfo cache mutex
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         BotActivity,            // BotQuestMgr::UpdateActivity: the per-update classifier + segment bookkeeping (map threads)
         COUNT

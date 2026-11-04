@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_GUIDE_MGR_H
 
 #include "Define.h"
+#include "BotGuideStepDefect.h"
 #include <deque>
 #include <map>
 #include <set>
@@ -665,6 +666,10 @@ public:
     /// The hunt points of the step with this `bot_guide_step.id`, ordered by idx; nullptr when it has none.
     std::vector<BotGuideHuntPoint> const* GetHuntPoints(uint32 stepId) const;
 
+    /// The compiler's dead-target rows (`bot_guide_step_defect`, owner `guide`) of the step with this
+    /// `bot_guide_step.id` that passed the stale-row guard at `Load`; nullptr when the step has none.
+    std::vector<BotGuideStepDefect> const* GetStepDefects(uint32 stepId) const;
+
     bool IsLoaded() const { return _loaded; }
     /// The loaded step with this `bot_guide_step.id`; when no loaded route has it, the route is
     /// loaded for the bot's faction first (the `.bots guide cond` GM command, item 508).
@@ -720,6 +725,7 @@ private:
     /// \a faction can walk ('Both' rows always; \a faction 0 loads every row).
     void LoadRouteSteps(BotGuideRoute& route, uint8 faction);
     void LoadRouteJumps(BotGuideRoute& route);     // item 861
+    void LoadStepDefects();                         // item 887: bot_guide_step_defect (owner guide) + the stale-row guard
 
     /// Load (or return the already-loaded) route for \a key and \a faction: the
     /// cache is per (key, faction), because the same key can hold both factions'
@@ -798,6 +804,8 @@ private:
     std::map<uint32, std::vector<BotInstanceRoutePoint>> _instanceRoutes;
     /// bot_guide_step.id -> its hunt points (`bot_guide_step_point`), loaded once by `Load`.
     std::unordered_map<uint32, std::vector<BotGuideHuntPoint>> _huntPoints;
+    /// bot_guide_step.id -> its accepted dead-target rows (`bot_guide_step_defect`), loaded once by `Load`.
+    std::unordered_map<uint32, std::vector<BotGuideStepDefect>> _stepDefects;
     /// quest id -> every starter creature entry, ascending (reverse of creature_queststarter).
     std::map<uint32, std::vector<uint32>> _questStarters;
     /// quest id -> every starter gameobject entry, ascending (reverse of gameobject_queststarter).

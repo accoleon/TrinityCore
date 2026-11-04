@@ -591,6 +591,55 @@ void BotGuideMgr::Load()
         } while (huntResult->NextRow());
     }
     TC_LOG_INFO("bots", "Loaded {} bot guide hunt points (zygor {}, spawns {})", huntZygor + huntSpawns, huntZygor, huntSpawns);
+
+    LoadStepDefects();
+}
+
+void BotGuideMgr::LoadStepDefects()
+{
+    // The compiler's dead guide targets (tools/tc-probe, imported by import-routes.sh from the same build as
+    // bot_guide_step). The step each row names is joined in, so the stale-row guard sees the step's own quest,
+    // guide and order: a row whose ref_id now names another step (or none) came from another build and is dropped.
+    uint32 accepted = 0;
+    uint32 stale = 0;
+    if (QueryResult result = CharacterDatabase.Query(
+        "SELECT d.ref_id, d.kind, d.quest_id AS row_quest, d.entry, d.src_line, d.detail, s.id AS step_id, s.guide, "
+        "s.step_order, s.quest_id AS step_quest "
+        "FROM bot_guide_step_defect d LEFT JOIN bot_guide_step s ON s.id = d.ref_id "
+        "WHERE d.owner = 'guide' AND d.kind IN ('quest_missing', 'no_starter', 'no_ender', 'starter_unspawned', 'ender_unspawned') "
+        "ORDER BY d.ref_id, d.kind"))
+    {
+        do
+        {
+            Field* f = result->Fetch();
+            BotGuideStepDefect defect;
+            defect.Kind = f[1].GetString();
+            defect.QuestId = f[2].IsNull() ? 0u : f[2].GetUInt32();
+            defect.Entry = f[3].IsNull() ? 0u : f[3].GetUInt32();
+            defect.SrcLine = f[4].GetString();
+            defect.Detail = f[5].GetString();
+
+            bool const stepFound = !f[6].IsNull();
+            if (!BotGuideDefectRowMatchesStep(defect.SrcLine, defect.QuestId, stepFound,
+                    stepFound ? f[7].GetStringView() : std::string_view(), stepFound ? f[8].GetUInt32() : 0u,
+                    !stepFound || f[9].IsNull() ? 0u : f[9].GetUInt32()))
+            {
+                ++stale;
+                continue;
+            }
+
+            _stepDefects[f[0].GetUInt32()].push_back(std::move(defect));
+            ++accepted;
+        } while (result->NextRow());
+    }
+
+    TC_LOG_INFO("server.loading", "BotGuideMgr: loaded {} dead guide steps ({} rejected as stale)", accepted, stale);
+}
+
+std::vector<BotGuideStepDefect> const* BotGuideMgr::GetStepDefects(uint32 stepId) const
+{
+    auto const itr = _stepDefects.find(stepId);
+    return itr == _stepDefects.end() ? nullptr : &itr->second;
 }
 
 std::vector<BotGuideHuntPoint> const* BotGuideMgr::GetHuntPoints(uint32 stepId) const

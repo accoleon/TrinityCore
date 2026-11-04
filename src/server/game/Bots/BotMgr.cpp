@@ -167,6 +167,7 @@ void BotMgr::Initialize()
     BuildAreaTriggerIndex();
     BuildSceneTriggerIndex();
     sBotGuideMgr->Load();
+    BotWorldIndex::Build();   // item 887: per-entry spawn/phase/area-trigger facts, read-only afterwards
 
     // The event-summoned bosses a dungeon run's full clear excludes (roadmap
     // items 205/210): `world.instance_event_summoned`, a fact about instance maps,
