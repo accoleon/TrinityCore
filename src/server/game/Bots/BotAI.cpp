@@ -44,6 +44,7 @@
 #include "ObjectAccessor.h"
 #include "Pet.h"
 #include "Player.h"
+#include "PathGenerator.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -2460,6 +2461,21 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
         return false;
     }
     float const z = height;
+
+    // The point must be one the bot walks to from the corpse: a floor found below a terrace's edge (the street
+    // under the Gilneas cathedral square, 18 yd under a z 29 corpse) is a pocket the bot never walks out of.
+    {
+        PathGenerator path(me);
+        path.CalculatePath(x, y, z, false);
+        Movement::PointsArray const& points = path.GetPath();
+        float const length = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+        if (!length || (points.back() - G3D::Vector3(x, y, z)).length() > 3.0f || length > offset * 2.5f)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: the {:.0f} yd offset point ({:.1f}, {:.1f}, {:.1f}) away from '{}' (entry {}) is no walk from the corpse at z {:.1f} (path type {}, length {:.0f} yd)",
+                me->GetName(), offset, x, y, z, nearest->GetName(), nearest->GetEntry(), me->GetPositionZ(), uint32(path.GetPathType()), length);
+            return false;
+        }
+    }
 
     TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd to ({:.1f}, {:.1f}, {:.1f}) map {} (Bot.Dungeon.WipeReviveOffsetYards)",
         me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, offset, x, y, z, me->GetMapId());
