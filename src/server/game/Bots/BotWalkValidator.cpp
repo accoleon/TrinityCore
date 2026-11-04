@@ -298,7 +298,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 fail(Reason::BelowGround, uint32(i), b.x, b.y, walkerZ, b.z, gap);
                 return finish();
             }
-            if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
+            if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop && !inWater(b.x, b.y, walkerZ))
             {
                 fail(Reason::AboveGround, uint32(i), b.x, b.y, walkerZ, b.z, -gap);
                 return finish();
@@ -374,6 +374,9 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             }
             if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
             {
+                // The navmesh lays liquid polys on the surface: a line over water deeper than SWIM_DEPTH_YD is a swim.
+                if (inWater(x, y, g))
+                    return finish();
                 fail(Reason::AboveGround, uint32(i), x, y, g, lineZ, -gap);
                 return finish();
             }
