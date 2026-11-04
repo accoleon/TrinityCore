@@ -12,3 +12,8 @@
 | Bots-run5.log | `stacks/evidence-archive-2026-11-03/docs/evidence/705-worgen-starter/run5/Bots-run5.log` | 51df749cf91e61d21fc2aa6f0a3af938 | run 5's last `Bots.log` (Wcatapult deck walk, Wexodus 24438), copied before run 6 booted |
 | slice-i705-run6-logs.tgz | `stacks/evidence-archive-2026-11-03/docs/evidence/705-worgen-starter/run6/slice-i705-run6-logs.tgz` | ad975c2f5c0caf915fd5c57a3229c129 | every non-empty `Bots.log*` / `Server.log*` of the slice at the end of run 6 |
 | bots-events-run6.sqlite | `stacks/evidence-archive-2026-11-03/docs/evidence/705-worgen-starter/run6/bots-events-run6.sqlite` | 380f79cda7a7dbddf18412b291880f44 | the slice event store (runs 5 and 6); `run6-events.txt` and `run5-baseline-events.txt` are extracts |
+
+## Run 7 (14212 Sacrifices)
+- stacks/evidence-archive-2026-11-04/docs/evidence/705-worgen-starter/run7/slice-i705-run7-logs.tgz md5 2eec676c3a7546bd25930e140836d9d8 (Bots/Server/DBErrors logs, all boots)
+- .../run7/bots-events-run7.sqlite md5 c54b5ab2f644cccc4f2bb9902e179ea4
+- .../run7/i705-wridebis-pos.txt md5 e534a29b323e66b3501c45d05cda7ef2, i705-wridetri-pos.txt md5 76dce5713f967161fc2e34f3e60663e5, i705-wridequat-pos.txt md5 884721a9d8c9e2dca0d990cb9f4ced9a (`.bots position` every 1-2 s)
