@@ -772,6 +772,7 @@ namespace
             case BotGuideAction::Talk:      return "talk";
             case BotGuideAction::Use:       return "use";
             case BotGuideAction::Home:      return "home";
+            case BotGuideAction::Buy:       return "buy";
             case BotGuideAction::Click:     return "click";
             case BotGuideAction::Cast:      return "cast";
             case BotGuideAction::Zone:      return "zone";
@@ -5232,6 +5233,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // a step of its own now that the compiler carries the object it names.
         case BotGuideAction::Click:                                DoClick(bot, state, step); break;
         case BotGuideAction::Home:                                 DoHome(bot, state, step); break;
+        case BotGuideAction::Buy:                                  DoBuy(bot, state, step); break;
         case BotGuideAction::Target:
         case BotGuideAction::Talk:
             // The guide names a creature the world never spawns, and the thing a player interacts with there is a
@@ -5998,6 +6000,7 @@ bool BotQuestMgr::IsStepSatisfied(Player* bot, BotGuideStep const& step, uint32 
         case BotGuideAction::Use:
         case BotGuideAction::Click:
         case BotGuideAction::Cast:
+        case BotGuideAction::Buy:
             return finished;
         // A repeated `home <inn>`: the bind is already within 50 yd of the step point.
         case BotGuideAction::Home:
@@ -7665,6 +7668,7 @@ bool BotQuestMgr::StepSplitsTravelBudget(BotGuideStep const& step) const
         case BotGuideAction::Talk:
         case BotGuideAction::Target:
         case BotGuideAction::Home:
+        case BotGuideAction::Buy:
             return true;
         // Collect keeps its existing single budget: drop-source hunts chase
         // moving creatures and may repeatedly retarget between spawns. A kill
@@ -13078,6 +13082,135 @@ void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
             bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(), bot->m_homebind.GetPositionZ());
     else
         DiagStep(bot, state, "bind at '" + inn->GetName() + "' did not move the homebind (instance map or refused)");
+    Advance(bot, state);
+}
+
+void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
+{
+    uint32 const itemId = step.ItemId;
+    uint32 const vendorEntry = step.NpcId;
+    uint32 const questId = step.QuestId;
+
+    // One outcome: a line and a structured event, then the route moves on (never FailStep).
+    auto skip = [&](char const* reason)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' buy step skipped: {} item {} vendor {} (quest {}, step {})",
+            bot->GetName(), reason, itemId, vendorEntry, questId, step.Order);
+        BotEvent("Guide", "buy", reason).Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
+            .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Emit();
+        Advance(bot, state);
+    };
+
+    if (!vendorEntry || !itemId)
+        return skip("no_vendor");
+
+    // Want: the objective's amount (the row's 1-based ObjectiveIndex, as everywhere else) less what the bot holds.
+    int64 required = 1;
+    if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+        if (step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
+        {
+            QuestObjective const& objective = quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
+            if (objective.Type == QUEST_OBJECTIVE_ITEM && uint32(objective.ObjectID) == itemId)
+                required = objective.Amount;
+        }
+    int64 const want = required - int64(bot->GetItemCount(itemId));
+    if (want <= 0)
+    {
+        DiagStep(bot, state, "buy step: the bot already holds the item");
+        Advance(bot, state);
+        return;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    bool const havePoint = sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z);
+    float const px = havePoint ? x : bot->GetPositionX();
+    float const py = havePoint ? y : bot->GetPositionY();
+    float const pz = havePoint ? z : bot->GetPositionZ();
+
+    constexpr float VENDOR_RANGE = 30.0f;
+    Creature* vendor = nullptr;
+    {
+        std::list<Creature*> nearby;
+        FindCreatureOptions opts;
+        opts.CreatureId = vendorEntry;
+        opts.IsAlive = FindCreatureAliveState::Alive;
+        bot->GetCreatureListWithOptionsInGrid(nearby, 250.0f, opts);
+        for (Creature* c : nearby)
+            if (c->GetExactDist(px, py, pz) <= VENDOR_RANGE && (!vendor || c->GetExactDist(px, py, pz) < vendor->GetExactDist(px, py, pz)))
+                vendor = c;
+    }
+
+    if (!vendor)
+    {
+        if (havePoint && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE * 3.0f)
+        {
+            DiagStep(bot, state, "walking to the vendor point for a buy step", std::to_string(uint32(bot->GetDistance(x, y, z))) + " yd away");
+            WalkToTarget(bot, state, x, y, z);
+            return;
+        }
+        return skip("no_vendor");
+    }
+
+    if (bot->GetDistance(vendor) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to vendor '" + vendor->GetName() + "' (entry " + std::to_string(vendorEntry) + ") to buy",
+            std::to_string(uint32(bot->GetDistance(vendor))) + " yd away");
+        WalkToTarget(bot, state, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ());
+        return;
+    }
+
+    ItemTemplate const* proto = sObjectMgr->GetItemTemplate(itemId);
+    VendorItemData const* vItems = vendor->GetVendorItems();
+    uint32 index = 0;
+    VendorItem const* vItem = nullptr;
+    if (vItems)
+        for (uint32 i = 0; i < vItems->GetItemCount(); ++i)
+            if (VendorItem const* candidate = vItems->GetItem(i); candidate && candidate->item == itemId && candidate->Type == ITEM_VENDOR_TYPE_ITEM)
+            {
+                vItem = candidate;
+                index = i;
+                break;
+            }
+    if (!proto || !vItem)
+        return skip("not_sold");
+    if (vItem->ExtendedCost)
+        return skip("extended_cost");
+
+    // The price TC charges (Player::BuyItemFromVendorSlot): base per item x count, reputation discount, aura modifier.
+    uint32 const stack = std::max<uint32>(1, proto->GetBuyCount());
+    auto priceOf = [&](uint32 count) -> uint64
+    {
+        uint64 basePrice = proto->GetBuyPrice();
+        if (!basePrice)
+            return 0;
+        uint64 price = uint64(double(basePrice) / stack * count);
+        price = uint64(floor(price * bot->GetReputationPriceDiscount(vendor)));
+        price = std::max(uint64(1), price);
+        if (float priceMod = bot->GetTotalAuraModifier(SPELL_AURA_MOD_VENDOR_ITEMS_PRICES))
+            price -= CalculatePct(price, priceMod);
+        return price;
+    };
+    uint32 const chunks = uint32((want + stack - 1) / stack);
+    uint64 const need = priceOf(stack) * chunks;
+    if (bot->GetMoney() < need)
+        return skip("could_not_afford");
+
+    uint64 const moneyBefore = bot->GetMoney();
+    uint32 bought = 0;
+    for (uint32 i = 0; i < chunks; ++i)
+    {
+        if (!bot->BuyItemFromVendorSlot(vendor->GetGUID(), index, itemId, stack, NULL_BAG, NULL_SLOT))
+            break;
+        bought += stack;
+    }
+    uint64 const spent = moneyBefore - bot->GetMoney();
+    if (!bought)
+        return skip("buy_refused");
+
+    TC_LOG_INFO("bots", "Bot '{}' buy step: bought {}x item {} from vendor {} for {}c (quest {}, step {})",
+        bot->GetName(), bought, itemId, vendorEntry, spent, questId, step.Order);
+    BotEvent("Guide", "buy", "bought").Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
+        .UInt("quest_id", questId).UInt("count", bought).UInt("copper", spent).Emit();
     Advance(bot, state);
 }
 

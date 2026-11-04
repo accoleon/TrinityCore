@@ -405,6 +405,7 @@ namespace
             case BotGuideAction::Click:     return "click";
             case BotGuideAction::Use:       return "use";
             case BotGuideAction::Home:      return "home";
+            case BotGuideAction::Buy:       return "buy";
             case BotGuideAction::Goto:      return "goto";
             case BotGuideAction::Objective: return "objective";
             default:                        return "step";

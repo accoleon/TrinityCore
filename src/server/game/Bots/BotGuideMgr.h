@@ -47,6 +47,8 @@ enum class BotGuideAction : uint8
     Talk,
     /// Zygor `home <inn>`: bind the hearthstone at the innkeeper (item 757).
     Home,
+    /// Zygor `buy <item>##<id> |q q/n`: buy the quest item from the step's vendor (`npc_id`).
+    Buy,
     Use,
     /// Zygor's `click <gameobject>##<id>` (`click Kurzen Cage##4154`): walk to the
     /// object and use it. A distinct action and a distinct column from `Use`,
