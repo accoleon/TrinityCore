@@ -66,6 +66,7 @@ namespace BotPerf
         SyncSaiKillCredit,      // WorldDatabase.Query for the smart_scripts kill-credit entries (once)
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         BotActivity,            // BotQuestMgr::UpdateActivity: the per-update classifier + segment bookkeeping (map threads)
+        WalkValidate,           // BotWalkValidator::Validate, one leg (map threads); acted = the leg was rejected
         COUNT
     };
 

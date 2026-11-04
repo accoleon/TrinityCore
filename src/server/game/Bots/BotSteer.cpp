@@ -17,6 +17,7 @@
 
 #include "BotSteer.h"
 #include "BotEventLog.h"
+#include "BotWalkValidator.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
 #include "GridDefines.h"
@@ -126,6 +127,73 @@ namespace
         G3D::Vector3 const& a = pts[pts.size() - 2];
         G3D::Vector3 const& b = pts.back();
         return std::fabs(b.z - a.z) <= std::hypot(b.x - a.x, b.y - a.y) * WALKABLE_GRADE + FALL_PROBE_LIFT_YD;
+    }
+
+    // Item 914: the walk validator's verdicts on the candidate legs of one MoveTo call.
+    struct WalkTally
+    {
+        uint32 Judged = 0;
+        uint32 Rejected = 0;            // refusals (would-be refusals in log mode)
+        uint64 Ns = 0;                  // summed validator time
+        BotWalkValidator::Result Last;  // the verdict on the last judged candidate
+        bool LastRan = false;
+    };
+
+    // Per-bot walk_reject event throttle (under StateLock).
+    std::unordered_map<ObjectGuid, uint32> WalkRejectEmitMs;
+    constexpr uint32 WALK_REJECT_EMIT_MS = 1000;
+
+    // A candidate leg the bot may walk by the client's ground rules (BotWalkValidator), on top of Walkable(). A
+    // refused leg is a blocked bearing: the caller tries the next candidate. In log mode the verdict is
+    // reported and the leg is kept. Flying, swimming, transport and vehicle legs are not judged.
+    bool WalkOk(Player* bot, PathGenerator const& path, char const* caller, char const* candidate, WalkTally& tally, std::string* tries)
+    {
+        BotWalkValidator::Mode const mode = BotWalkValidator::CurrentMode();
+        if (mode == BotWalkValidator::Mode::Off || !BotWalkValidator::AppliesTo(bot))
+            return true;
+        BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, path.GetPath());
+        tally.LastRan = r.Validated;
+        if (!r.Validated)
+            return true;
+        ++tally.Judged;
+        tally.Ns += r.Ns;
+        tally.Last = r;
+        if (r.Ok())
+            return true;
+        ++tally.Rejected;
+        bool const enforce = mode == BotWalkValidator::Mode::Enforce;
+        if (tries)
+            *tries += Trinity::StringFormat(" walk:{}:{}@{}", candidate, BotWalkValidator::ReasonName(r.Why), r.Segment);
+
+        if (sBotEventLog->Enabled())
+        {
+            uint32 const now = getMSTime();
+            bool emit = false;
+            {
+                std::lock_guard<std::mutex> lock(StateLock);
+                uint32& last = WalkRejectEmitMs[bot->GetGUID()];
+                if (!last || getMSTimeDiff(last, now) >= WALK_REJECT_EMIT_MS)
+                {
+                    last = now ? now : 1;
+                    emit = true;
+                }
+            }
+            if (emit)
+            {
+                Movement::PointsArray const& pts = path.GetPath();
+                G3D::Vector3 const& end = pts.back();
+                BotEvent("Travel", "steer", "walk_reject").Bot(bot).Str("caller", caller).Str("candidate", candidate)
+                    .Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("enforced", enforce)
+                    .UInt("segment", r.Segment).UInt("points", uint32(pts.size()))
+                    .UInt("path_type", uint32(path.GetPathType())).Real("path_len", PathLength(pts))
+                    .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
+                    .Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ).Real("detail", r.Detail)
+                    .Real("hit_x", r.HitX).Real("hit_y", r.HitY).Real("hit_z", r.HitZ).Bool("hit_go", r.HitGo)
+                    .UInt("steps", r.Steps).UInt("probes", r.Probes).UInt("rays", r.Rays)
+                    .Real("walk_us", double(r.Ns) / 1000.0).Emit();
+            }
+        }
+        return !enforce;
     }
 }
 
@@ -303,6 +371,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float pathLen = 0.0f;
     bool accepted = false;
     std::string tries;
+    WalkTally walk;             // item 914: the walk validator's verdicts on this call's candidates
+    std::string walkTries;      // its refusals, appended to tries
+    static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
 
     if (d2 <= STEER_HORIZON_YD)
     {
@@ -314,7 +385,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(path))
+        if (Walkable(path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
             pathType = path.GetPathType();
@@ -342,7 +413,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 tried[nTried++] = gz;
                 PathGenerator ground(bot);
                 ground.CalculatePath(x, y, gz, false);
-                if (Walkable(ground))
+                if (Walkable(ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
                 {
                     accepted = true;
                     pz = gz;
@@ -389,7 +460,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(path))
+            if (!Walkable(path) || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
@@ -423,7 +494,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (events)
                 BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
-                    .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries)
+                    .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Str("tries", tries + walkTries)
+                    .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
                     .Bool("flying", bot->IsFlying()).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
 
             // The travel trigger: UNDERWORLD_BLOCKED_RUNS of these at one spot run the under-the-world probe.
@@ -477,7 +549,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Int("turn_deg", turn).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
             .UInt("path_type", uint32(pathType)).UInt("points", points).Real("path_len", pathLen)
             .Str("leg_cause", legCause ? legCause : "none")
-            .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+            .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
+            .Str("walk", !walk.LastRan ? "skip" : BotWalkValidator::ReasonName(walk.Last.Why))
+            .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
+            .UInt("walk_steps", walk.Last.Steps).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
+            .Str("walk_tries", walkTries).Emit();
 
     if (issue)
     {

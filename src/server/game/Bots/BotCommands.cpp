@@ -41,6 +41,10 @@ EndScriptData */
 #include "BotRotationMgr.h"
 #include "BotSpecMgr.h"
 #include "BotTravelMgr.h"
+#include "BotWalkValidator.h"
+#include "BotEventLog.h"
+#include "VMapManager.h"
+#include "VMapFactory.h"
 #include "DatabaseEnv.h"
 #include "BotWedgeMgr.h"
 #include "BotWth.h"
@@ -588,6 +592,9 @@ public:
             { "rest", HandleBotsRestCommand, rbac::RBAC_PERM_COMMAND_BOTS_REST, Console::Yes },
             { "aura", HandleBotsAuraCommand, rbac::RBAC_PERM_COMMAND_BOTS_AURA, Console::Yes },
             { "perf", HandleBotsPerfCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "walkcheck", HandleBotsWalkCheckCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "walkstats", HandleBotsWalkStatsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+            { "walkprobe", HandleBotsWalkProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
             // The hazard probe's own namespace: it answers "what would the
             // ground half do with this" without a fight. It reuses `.bots
             // scaling`'s permission on purpose - that is the other read-only
@@ -2493,6 +2500,83 @@ public:
 
     /// `.bots place <bot> <map> <x> <y> <z>` (item 827) - staging: teleport an online bot to exactly that
     /// point, no ground snapping and no under-the-world probe (so a bot can be staged under the world).
+    /// `.bots walkcheck <bot> <x1> <y1> <z1> <x2> <y2> <z2> [drop|jump]` (item 914) - replay one straight leg
+    /// through BotWalkValidator on the bot's map and phase (the bot only lends its map, phase and collision height).
+    static bool HandleBotsWalkCheckCommand(ChatHandler* handler, std::string_view botName, float x1, float y1, float z1,
+        float x2, float y2, float z2, Optional<std::string_view> kind)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        BotWalkValidator::Options options;
+        options.FromPath = true;
+        options.DeliberateDrop = kind && *kind == "drop";
+        options.Jump = kind && *kind == "jump";
+        Movement::PointsArray const path = { G3D::Vector3(x1, y1, z1), G3D::Vector3(x2, y2, z2) };
+        bool const loaded = bot->GetMap()->IsGridLoaded(x1, y1) && bot->GetMap()->IsGridLoaded(x2, y2);
+        BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, path, options);
+        std::string const line = Trinity::StringFormat("walkcheck map {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}) {}: verdict={} validated={} "
+            "segment={} at=({:.1f},{:.1f}) ground_z={:.1f} line_z={:.1f} detail={:.2f} steps={} probes={} rays={} max_below={:.2f} max_above={:.2f} hit=({:.1f},{:.1f},{:.1f}){} us={:.1f} grids_loaded={}",
+            bot->GetMapId(), x1, y1, z1, x2, y2, z2, kind ? std::string(*kind) : std::string("walk"), BotWalkValidator::ReasonName(r.Why),
+            r.Validated ? 1 : 0, r.Segment, r.X, r.Y, r.GroundZ, r.LineZ, r.Detail, r.Steps, r.Probes, r.Rays, r.MaxBelow, r.MaxAbove,
+            r.HitX, r.HitY, r.HitZ, r.HitGo ? "go" : "", double(r.Ns) / 1000.0, loaded ? 1 : 0);
+        TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
+        if (sBotEventLog->Enabled())
+            BotEvent("Travel", "steer", "walk_check").Bot(bot).Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("validated", r.Validated)
+                .Real("from_x", x1).Real("from_y", y1).Real("from_z", z1).Real("to_x", x2).Real("to_y", y2).Real("to_z", z2)
+                .UInt("segment", r.Segment).Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ)
+                .Real("detail", r.Detail).UInt("steps", r.Steps).Real("walk_us", double(r.Ns) / 1000.0).Emit();
+        handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots walkprobe <bot> <x> <y> <z>` (item 914) - the height sources the walk validator reads at one point.
+    static bool HandleBotsWalkProbeCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->PSendSysMessage("Bot '%s' is not online.", std::string(botName).c_str());
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Map* const map = bot->GetMap();
+        PhaseShift const& phase = bot->GetPhaseShift();
+        uint32 const terrainMapId = PhasingHandler::GetTerrainMapId(phase, map->GetId(), map->GetTerrain(), x, y);
+        float const vmapH = VMAP::VMapFactory::createOrGetVMapManager()->getHeight(terrainMapId, x, y, z, 60.0f);
+        std::string const line = Trinity::StringFormat("walkprobe map {} ({:.2f},{:.2f},{:.2f}): grid={:.2f} vmap={:.2f} go_floor={:.2f} height={:.2f} height_novmap={:.2f}",
+            map->GetId(), x, y, z, map->GetGridHeight(phase, x, y), vmapH, map->GetGameObjectFloor(phase, x, y, z, 60.0f),
+            map->GetHeight(phase, x, y, z, true, 60.0f), map->GetHeight(phase, x, y, z, false, 60.0f));
+        TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
+        handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots walkstats [reset]` (item 914) - the walk validator's exact per-leg cost since the last reset.
+    static bool HandleBotsWalkStatsCommand(ChatHandler* handler, Optional<std::string_view> reset)
+    {
+        bool const doReset = reset && *reset == "reset";
+        BotWalkValidator::Stats const st = BotWalkValidator::ReadStats(doReset);
+        double const secs = std::max(double(st.WindowMs) / 1000.0, 0.001);
+        std::string reasons;
+        for (uint32 i = 0; i < 9; ++i)
+            if (st.ByReason[i])
+                reasons += Trinity::StringFormat("{}{}={}", reasons.empty() ? "" : ",", BotWalkValidator::ReasonName(BotWalkValidator::Reason(i)), st.ByReason[i]);
+        std::string const line = Trinity::StringFormat("WALKSTATS bots={} window_s={:.1f} legs={} legs_per_s={:.2f} rejected={} p50_us={:.1f} p90_us={:.1f} "
+            "p99_us={:.1f} max_us={:.1f} mean_us={:.1f} total_us={:.0f} core_pct={:.4f} steps_per_leg={:.1f} probes_per_leg={:.1f} rays_per_leg={:.1f} reasons={}{}",
+            sBotMgr->GetBotCount(), secs, st.Legs, double(st.Legs) / secs, st.Rejected, st.P50Us, st.P90Us, st.P99Us, st.MaxUs, st.MeanUs,
+            st.TotalUs, st.TotalUs / (secs * 1e6) * 100.0,
+            st.Legs ? double(st.Steps) / double(st.Legs) : 0.0, st.Legs ? double(st.Probes) / double(st.Legs) : 0.0,
+            st.Legs ? double(st.Rays) / double(st.Legs) : 0.0, reasons.empty() ? "-" : reasons, doReset ? " (reset)" : "");
+        TC_LOG_INFO("bots", "{}", line);
+        handler->SendSysMessage(line);
+        return true;
+    }
+
     static bool HandleBotsPlaceCommand(ChatHandler* handler, std::string_view botName, uint32 mapId, float x, float y, float z)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
