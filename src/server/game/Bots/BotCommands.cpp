@@ -2579,7 +2579,7 @@ public:
         return true;
     }
 
-    /// `.bots moveto <bot> <x> <y> <z> [timeoutSec] [walk]`
+    /// `.bots moveto <bot> <x> <y> <z> [timeoutSec] [walk|steer|fly]`
     static bool HandleBotsMoveToCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z,
         Optional<uint32> timeoutSec, Optional<std::string_view> mode)
     {
@@ -2590,15 +2590,15 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        bool const walk = mode && *mode == "walk";
+        std::string_view const m = mode ? *mode : std::string_view();
         std::string error;
-        if (!sBotQuestMgr->StartMoveTo(bot, x, y, z, timeoutSec.value_or(300), walk, error))
+        if (!sBotQuestMgr->StartMoveTo(bot, x, y, z, timeoutSec.value_or(300), m, error))
         {
             handler->SendSysMessage(error);
             handler->SetSentErrorMessage(true);
             return false;
         }
-        handler->PSendSysMessage("Bot '%s' moveto (%.2f, %.2f, %.2f) started%s.", std::string(botName).c_str(), x, y, z, walk ? " (walk)" : "");
+        handler->PSendSysMessage("Bot '%s' moveto (%.2f, %.2f, %.2f) started (%s).", std::string(botName).c_str(), x, y, z, m.empty() ? "fly" : std::string(m).c_str());
         return true;
     }
 

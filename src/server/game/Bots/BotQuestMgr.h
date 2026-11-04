@@ -160,7 +160,10 @@ public:
     /// update until arrived / blocked / timeout, with a navmesh-independent collision sample (Travel.moveto.hit,
     /// Travel.moveto.result). `walk` passes allowFly = false. Changes no goal, guide or route.
     bool UpdateMoveTo(Player* bot);
-    bool StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, bool walk, std::string& error);
+    /// `steer` skips the mount and TryFlyTo and calls BotSteer::MoveTo every tick (the control: a bot already flying).
+    /// The bot is immune to NPCs for the run (UNIT_FLAG_IMMUNE_TO_NPC set on the first tick, the previous value
+    /// restored on the result); a run that replaces a running one keeps the first run's saved value.
+    bool StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, std::string_view mode, std::string& error);
 
     /// Item 666: the rotation's `use_item food|drink` used a consumable (\a spellId is its on-use spell);
     /// the rest window records it, and the `eating` / `drinking` gates read the aura of that spell.
@@ -1890,6 +1893,8 @@ private:
     {
         float X = 0.0f, Y = 0.0f, Z = 0.0f;
         bool Walk = false;
+        bool Steer = false;
+        bool ImmuneSet = false, PrevImmune = false; // UNIT_FLAG_IMMUNE_TO_NPC set by this run / its value before
         uint32 StartMs = 0, TimeoutMs = 0, NextSampleMs = 0;
         bool Mounted = false;
         BotSteer::LegStats Base;                // the steer counters when the run started (they persist per target)
@@ -1897,7 +1902,7 @@ private:
         bool HasPrev = false;
         float PX = 0.0f, PY = 0.0f, PZ = 0.0f;
         uint32 Samples = 0, BelowGround = 0, Overhang = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;
-        uint32 Flying = 0, Walking = 0, Holding = 0;
+        uint32 Flying = 0, Walking = 0, Holding = 0, CastTicks = 0, Water = 0, BelowGround81 = 0;
     };
     std::map<ObjectGuid, MoveToJob> _moveTo;          // guarded by _moveToMutex
     std::mutex _moveToMutex;
