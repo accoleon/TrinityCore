@@ -1894,7 +1894,7 @@ private:
         bool Mounted = false;
         bool HasPrev = false;
         float PX = 0.0f, PY = 0.0f, PZ = 0.0f;
-        uint32 Samples = 0, BelowGround = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;
+        uint32 Samples = 0, BelowGround = 0, Overhang = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;
         uint32 Flying = 0, Walking = 0, Holding = 0;
     };
     std::map<ObjectGuid, MoveToJob> _moveTo;          // guarded by _moveToMutex

@@ -4301,9 +4301,17 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         float const ground = map->GetHeight(bot->GetPhaseShift(), cx, cy, cz + 50.0f, true, 100.0f);
         if (ground > INVALID_HEIGHT && cz < ground - 1.0f)
         {
-            ++job.BelowGround;
-            BotEvent("Travel", "moveto", "hit").Bot(bot).Str("kind", "below_ground")
-                .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground)
+            // The probe from above also finds an overhang, a bridge or a ridge top over a bot that stands on a floor
+            // of its own: the floor under the bot (probe from 2 yd above it) tells the two apart. A bot with a
+            // floor within 1.5 yd of its z is under a ceiling (`overhang`, counted apart), one without is in the ground.
+            float const floor = map->GetHeight(bot->GetPhaseShift(), cx, cy, cz + 2.0f, true, 100.0f);
+            bool const onFloor = floor > INVALID_HEIGHT && std::fabs(floor - cz) <= 1.5f;
+            if (onFloor)
+                ++job.Overhang;
+            else
+                ++job.BelowGround;
+            BotEvent("Travel", "moveto", "hit").Bot(bot).Str("kind", onFloor ? "overhang" : "below_ground")
+                .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground).Real("floor_z", floor > INVALID_HEIGHT ? floor : -1000.0f)
                 .Real("prev_x", job.HasPrev ? job.PX : cx).Real("prev_y", job.HasPrev ? job.PY : cy).Real("prev_z", job.HasPrev ? job.PZ : cz)
                 .UInt("leg", job.LastLegs).UInt("path_type", job.LastLegPathType)
                 .Bool("flying", bot->IsFlying()).Emit();
@@ -4377,7 +4385,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
         .UInt("legs", haveLegs ? legs.Legs : 0).UInt("legs_81", haveLegs ? legs.Legs81 : 0)
         .UInt("legs_81_ground", haveLegs ? legs.Legs81Ground : 0)
-        .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("solid_hit", job.SolidHit)
+        .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("overhang", job.Overhang).UInt("solid_hit", job.SolidHit)
         .UInt("fly_calls", job.Flying).UInt("walk_calls", job.Walking).UInt("hold_calls", job.Holding)
         .UInt("ms", now - job.StartMs).Bool("mounted", bot->IsMounted()).Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
     TC_LOG_INFO("bots", "Bot '{}' moveto {}: d2 left {:.1f}, legs {} (path 81: {}, grounded {}), below_ground {}, solid_hit {}, {} ms",
