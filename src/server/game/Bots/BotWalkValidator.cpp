@@ -287,6 +287,12 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
     std::vector<Sample> history;
     history.reserve(64);
     history.push_back({ 0.0f, walkerZ });
+
+    // A bot that already stands where its body does not fit (geometry between its knee and its head straight above
+    // it: under a floor the navmesh walks under, inside a model) cannot leave by any ray-clear leg. Until the walk
+    // reaches a point with that clearance the rays do not refuse the leg; the ground and line checks still apply.
+    bool enclosed = !los(sx, sy, walkerZ + KNEE_YD, sx, sy, walkerZ + head);
+    r.Enclosed = enclosed;
     size_t windowStart = 0;
 
     float px = sx, py = sy;
@@ -355,7 +361,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 // ADT surface the walker stood on rising above it), else a drop.
                 kneeChecked = true;
                 float const over = walkerZ + std::max(reach, JUMP_CLEAR_YD * scale);
-                if (!los(px, py, walkerZ + KNEE_YD, x, y, walkerZ + KNEE_YD) && !los(px, py, over, x, y, over))
+                if (!enclosed && !los(px, py, walkerZ + KNEE_YD, x, y, walkerZ + KNEE_YD) && !los(px, py, over, x, y, over))
                 {
                     hitAt(px, py, over, x, y, over);
                     fail(Reason::StepUp, uint32(i), x, y, walkerZ, lineZ, over - walkerZ);
@@ -426,6 +432,13 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             // Geometry the knee ray meets but a ray at the jump apex clears is a step the client climbs (TraceSurface ->
             // AttemptStepUp ~3703; the ground probe already stands the walker on top of it) or an obstacle it jumps.
             bool rayClear = true;
+            bool const waived = enclosed;   // no ray refuses a step taken from inside geometry
+            if (enclosed)
+            {
+                enclosed = !los(x, y, g + KNEE_YD, x, y, g + head);
+                kneeChecked = true;
+                rayClear = false;
+            }
             if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, x, y, g + KNEE_YD))
             {
                 float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
@@ -439,7 +452,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 }
                 rayClear = false;
             }
-            if (!los(px, py, walkerZ + head, x, y, g + head))
+            if (!waived && !los(px, py, walkerZ + head, x, y, g + head))
             {
                 hitAt(px, py, walkerZ + head, x, y, g + head);
                 if (goalObjectHit())

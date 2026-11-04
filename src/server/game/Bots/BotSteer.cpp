@@ -137,7 +137,32 @@ namespace
         uint64 Ns = 0;                  // summed validator time
         BotWalkValidator::Result Last;  // the verdict on the last judged candidate
         bool LastRan = false;
+        uint32 RayRejected = 0;         // refusals by a ray (knee_hit, head_hit, step_up)
+        bool AllowEscape = false;       // this call may launch a ray-refused candidate (WALK_ESCAPE_CALLS)
+        bool Escaped = false;           // the issued leg is such a candidate
+        bool FirstRayRefused = false;   // the call's first judged candidate (the preferred bearing) was ray-refused
     };
+
+    // A bot whose way out the rays refuse (a pocket the navmesh entered under a 1.5 yd overhang or over a fence
+    // higher than a jump) would stand or circle there forever. After WALK_ESCAPE_CALLS calls within
+    // WALK_ESCAPE_SPOT_YD of one spot whose preferred candidate (the direct leg or the target's bearing) the rays
+    // refused, that candidate launches once (Travel.steer.walk_escape). A leg the ground or line checks refuse
+    // (below/above ground, fall, no ground, too steep) never launches.
+    struct WalkEscapeRun
+    {
+        uint32 MapId = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 Calls = 0;
+    };
+    std::unordered_map<ObjectGuid, WalkEscapeRun> WalkEscapeRuns;   // under StateLock
+    constexpr uint32 WALK_ESCAPE_CALLS = 5;
+    constexpr float WALK_ESCAPE_SPOT_YD = 10.0f;
+
+    bool IsRayReason(BotWalkValidator::Reason why)
+    {
+        return why == BotWalkValidator::Reason::KneeHit || why == BotWalkValidator::Reason::HeadHit
+            || why == BotWalkValidator::Reason::StepUp;
+    }
 
     // Per-bot walk_reject event throttle (under StateLock).
     std::unordered_map<ObjectGuid, uint32> WalkRejectEmitMs;
@@ -161,7 +186,15 @@ namespace
         if (r.Ok())
             return true;
         ++tally.Rejected;
-        bool const enforce = mode == BotWalkValidator::Mode::Enforce;
+        bool const ray = IsRayReason(r.Why);
+        if (ray)
+        {
+            ++tally.RayRejected;
+            if (tally.Judged == 1)
+                tally.FirstRayRefused = true;
+        }
+        bool const escape = ray && tally.Judged == 1 && tally.AllowEscape && !tally.Escaped;
+        bool const enforce = mode == BotWalkValidator::Mode::Enforce && !escape;
         if (tries)
             *tries += Trinity::StringFormat(" walk:{}:{}@{}", candidate, BotWalkValidator::ReasonName(r.Why), r.Segment);
 
@@ -192,6 +225,14 @@ namespace
                     .UInt("steps", r.Steps).UInt("probes", r.Probes).UInt("rays", r.Rays)
                     .Real("walk_us", double(r.Ns) / 1000.0).Emit();
             }
+        }
+        if (escape && mode == BotWalkValidator::Mode::Enforce)
+        {
+            tally.Escaped = true;
+            if (sBotEventLog->Enabled())
+                BotEvent("Travel", "steer", "walk_escape").Bot(bot).Str("caller", caller).Str("candidate", candidate)
+                    .Str("reason", BotWalkValidator::ReasonName(r.Why)).UInt("segment", r.Segment)
+                    .Real("at_x", r.X).Real("at_y", r.Y).Real("hit_z", r.HitZ).Real("ground_z", r.GroundZ).Emit();
         }
         return !enforce;
     }
@@ -372,6 +413,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     bool accepted = false;
     std::string tries;
     WalkTally walk;             // item 914: the walk validator's verdicts on this call's candidates
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        auto const it = WalkEscapeRuns.find(guid);
+        walk.AllowEscape = it != WalkEscapeRuns.end() && it->second.Calls >= WALK_ESCAPE_CALLS
+            && it->second.MapId == bot->GetMapId() && bot->GetExactDist(it->second.X, it->second.Y, it->second.Z) <= WALK_ESCAPE_SPOT_YD;
+    }
     std::string walkTries;      // its refusals, appended to tries
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
 
@@ -488,6 +535,27 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (issue)
         issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
 
+    if (walk.Escaped)
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        WalkEscapeRuns.erase(guid);
+    }
+    else if (walk.FirstRayRefused)
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        WalkEscapeRun& run = WalkEscapeRuns[guid];
+        if (run.Calls && (run.MapId != bot->GetMapId() || bot->GetExactDist(run.X, run.Y, run.Z) > WALK_ESCAPE_SPOT_YD))
+            run.Calls = 0;
+        if (!run.Calls)
+        {
+            run.MapId = bot->GetMapId();
+            run.X = bx;
+            run.Y = by;
+            run.Z = bz;
+        }
+        ++run.Calls;
+    }
+
     if (!accepted)
     {
         st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
@@ -556,7 +624,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
             .Str("walk", !walk.LastRan ? "skip" : BotWalkValidator::ReasonName(walk.Last.Why))
             .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
-            .UInt("walk_steps", walk.Last.Steps).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
+            .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
             .Str("walk_tries", walkTries).Emit();
 
     if (issue)
