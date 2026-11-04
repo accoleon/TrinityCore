@@ -1,0 +1,6 @@
+db world "SELECT state FROM updates WHERE name='2026_11_03_09_world_westfall_stew_feeding_26271.sql'" == RELEASED
+db world "SELECT COUNT(*) FROM smart_scripts WHERE (entryorguid=42617 AND id BETWEEN 0 AND 4) OR (entryorguid IN (42383,42384,42386,42391) AND id IN (5,6))" == 13
+db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=22 AND SourceGroup=6 AND SourceEntry IN (42383,42384,42386,42391) AND ConditionValue1=79451 AND NegativeCondition=1" == 4
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=26271 AND c.name IN ('Halsey','Fanley')" == 2
+log Bots.log "Bot '(Halsey|Fanley)' used quest item 57991 \(spell 79450\) next to .* its summon 42617 acts on that entry within 8 yd" >= 2
+log Server.log "spells.cast FAIL caster=(Halsey|Fanley) spell=79450" == 0
