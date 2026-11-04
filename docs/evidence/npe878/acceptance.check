@@ -1,0 +1,11 @@
+# item 878 acceptance - run with: tools/observe/observe slice-i878 check --since-boot docs/evidence/npe878/acceptance.check
+# fresh NPE bots Npehumanf (Human warrior, guide "Exile's Reach") and Npeorcf (Orc warrior, guide "Exile's Reach (1-10)")
+log Bots.log "Npehumanf' step 0 \(talk\) quest 0: on a transport, waiting for the step's target to show aboard" >= 1
+log Bots.log "Npehumanf' step 1 \(accept\) quest 56775: target rides the bot's transport" >= 1
+log Bots.log "Npeorcf' step 0 \(talk\) quest 0: target rides the bot's transport" >= 1
+log Bots.log "Npe(humanf|orcf)' route stop: no_route" == 0
+log Bots.log "Npehumanf' step 5/396 \(talk\)" >= 1
+log Bots.log "Npeorcf' step 5/396 \(talk\)" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Npehumanf' AND r.quest = 56775" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Npeorcf' AND r.quest = 59926" == 1
+log Server.log "ASSERT|Crash" == 0
