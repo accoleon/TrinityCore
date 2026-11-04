@@ -1,0 +1,15 @@
+log Bots.log "Bot 'Wcatb' cast vehicle spell 68659 from 'Forsaken Catapult' \(entry 36283\) at 'Captain Morris' \(entry 36399" >= 1
+log Bots.log "Bot 'Wcatb' step 165 \(kill\) quest 14382: objective progress 1 for quest 14382 \(killing entry 36399\)" >= 1
+log Bots.log "Bot 'Wcatb' step 170/426 \(turnin\) quest 14382" >= 1
+log Bots.log "Bot 'Wcatb' step 174/426 \(accept\) quest 14386" >= 1
+log Bots.log "Bot 'Wmanorc' step 241/426 \(turnin\) quest 14465" >= 1
+log Bots.log "Bot 'Wmanorc' step 242/426 \(accept\) quest 14466" >= 1
+log Bots.log "Bot 'Wmanorc' route stop: hop_failed" == 0
+log Bots.log "Bot 'Wexodb' step 248/426 \(talk\) quest 0 npc 44928" >= 1
+log Bots.log "Bot 'Wexodb' step 252/426 \(turnin\) quest 24438" >= 1
+log Bots.log "Bot 'Wexodb' step 253/426 \(accept\) quest 24468" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Wcatb' AND q.quest=14382" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Wmanorc' AND q.quest=14465" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Wexodb' AND q.quest=24438" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name IN ('2026_11_03_09_world_worgen_14382_two_by_sea_catapult.sql','2026_11_03_10_world_worgen_24438_exodus_stagecoach.sql')" == 2
+db world "SELECT COUNT(*) FROM creature WHERE map=654 AND id IN (44928,38755) AND PhaseId=186" == 2
