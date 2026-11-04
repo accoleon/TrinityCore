@@ -94,6 +94,7 @@ namespace BotWalkValidator
         uint32 Rays = 0;                // line-of-sight calls
         float MaxBelow = 0.0f;          // the largest line-under-ground gap seen on the walked part
         float MaxAbove = 0.0f;          // the largest line-over-ground gap seen on the walked part
+        bool Enclosed = false;          // the walk started where the body does not fit (rays waived until clear)
         uint64 Ns = 0;                  // wall time of the validation
         bool Ok() const { return Why == Reason::Ok; }
     };
