@@ -85,7 +85,6 @@ namespace
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
     // stands this often: a few yards on, the same target can plan as the short partial path it is.
     constexpr uint32 SHORT_LEG_REPLAN_MS = 2000;
-    constexpr float SHORT_PATH_MIN_GAIN_YD = 5.0f;  // a cut-short path must bring the bot this much closer to be walked
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -103,20 +102,6 @@ namespace
     // A path the bot may walk: a navmesh path, or TrinityCore's deliberate straight line (a unit that can
     // swim or fly far from a poly: NOT_USING_PATH with cause "none"). A straight line caused by missing
     // navmesh data (no_navmesh, ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
-    // A path PathGenerator cut short (PATHFIND_SHORT: the A* ran out of polys or nodes and returned the corridor to the poly it
-    // judged nearest) whose points never come closer to the point than the bot already is: walking it loops the bot back to
-    // where it stood (Greymane Manor: a 292 yd walk that ends 4 yd from its start, 87 yd short of Stagecoach Carriage 44928).
-    bool NoGain(PathGenerator const& path, float bx, float by, float x, float y)
-    {
-        if (!(path.GetPathType() & PATHFIND_SHORT))
-            return false;
-        float const from = std::hypot(x - bx, y - by);
-        float best = from;
-        for (G3D::Vector3 const& p : path.GetPath())
-            best = std::min(best, std::hypot(x - p.x, y - p.y));
-        return best > from - SHORT_PATH_MIN_GAIN_YD;
-    }
-
     bool Walkable(PathGenerator const& path)
     {
         PathType const type = path.GetPathType();
@@ -329,7 +314,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(path) && !NoGain(path, bx, by, x, y))
+        if (Walkable(path))
         {
             accepted = true;
             pathType = path.GetPathType();
@@ -404,7 +389,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(path) || NoGain(path, bx, by, lx, ly))
+            if (!Walkable(path))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
