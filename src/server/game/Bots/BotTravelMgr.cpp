@@ -666,6 +666,10 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     TC_LOG_INFO("bots", "Bot '{}' travelling by air: {:.0f} yd, cruise z {:.0f} (start z {:.0f}, target z {:.0f}), capability {}",
         bot->GetName(), len, cruise, sz, z, cap->ID);
     float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
+    // A player in the air carries MOVEMENTFLAG_FLYING (his client sets it on take-off); MoveSplineInit::SetFly sets
+    // only the spline's flag, so without this the bot is IsFlying() false for the whole flight. The landing
+    // (TryFlyTo / NoteArrival), Dismount and SetCanFly(false) clear it.
+    bot->AddUnitMovementFlag(MOVEMENTFLAG_FLYING);
     bot->GetMotionMaster()->LaunchMoveSpline([path, flySpeed](Movement::MoveSplineInit& init)
     {
         init.MovebyPath(path);
