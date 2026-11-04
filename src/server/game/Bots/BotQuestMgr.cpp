@@ -12159,6 +12159,23 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
             Advance(bot, state);
             return;
         }
+
+        // The row's own objective (Zygor's 1-based `|q q/n`) is full while the quest's others are not: the row is done
+        // (14382: "kill Captain Anson |q 14382/1" on one ship, then a second catapult to Captain Morris |q 14382/2 on the
+        // other). Held, the bot waits at the dead creature's spawn for its respawn (7200 s) instead.
+        if (step.QuestId == questId && step.ObjectiveIndex >= 1)
+            if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+                if (QuestObjective const* objective = GetGuideQuestObjective(quest, step.ObjectiveIndex))
+                    if (objective->StorageIndex < 0 ? bot->IsQuestObjectiveComplete(questId, objective->ID)
+                                                    : bot->GetQuestObjectiveData(*objective) >= objective->Amount)
+                    {
+                        StopCombat(bot, state);
+                        DiagStep(bot, state, "objective " + std::to_string(step.ObjectiveIndex) + " of quest "
+                            + std::to_string(questId) + " is full; the row is done");
+                        ForgetObjectiveRow(state);
+                        Advance(bot, state);
+                        return;
+                    }
     }
 
     // Zygor's *counted-kill* form names no creature at all ("#16# Skullsplitter Trolls
