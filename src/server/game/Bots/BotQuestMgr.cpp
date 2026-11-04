@@ -13501,7 +13501,13 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (!best)
         return false;
 
-    if (!best->IsWithinDistInMap(bot, INTERACTION_DISTANCE))
+    // The click casts its spell between the two (Unit::HandleSpellClick), so the spell's own range applies:
+    // a self-range force-cast (Crowley's Horse 44427's 67766) lands only within the two combat reaches.
+    bool inClickReach = best->IsWithinDistInMap(bot, INTERACTION_DISTANCE);
+    if (SpellInfo const* clickInfo = sSpellMgr->GetSpellInfo(bestSpell, best->GetMap()->GetDifficultyID());
+        clickInfo && clickInfo->GetMaxRange(true) < INTERACTION_DISTANCE)
+        inClickReach = best->IsWithinCombatRange(bot, clickInfo->GetMaxRange(true));
+    if (!inClickReach)
     {
         DiagStep(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
             + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId));
