@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotWalkValidator.h"
 #include "BotAI.h"
 #include "BotSteer.h"
 #include "BotCombatMetrics.h"
@@ -1103,7 +1104,28 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
                 return false;
 
             if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != POINT_MOTION_TYPE)
+            {
+                // Item 914: the leg MovePoint would run (the same PathGenerator query) is walked by the client's
+                // ground rules first; a refused leg is not launched - the take waits out CONJURE_TAKE_WALK_MS.
+                PathGenerator walkPath(bot);
+                walkPath.CalculatePath(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), false);
+                BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
+                if (walkMode != BotWalkValidator::Mode::Off && BotWalkValidator::AppliesTo(bot)
+                    && !(walkPath.GetPathType() & PATHFIND_NOPATH))
+                {
+                    BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, walkPath.GetPath());
+                    if (!verdict.Ok())
+                    {
+                        TC_LOG_INFO("bots", "Bot '{}' walk validator {} the conjure-take leg to {} ({:.1f},{:.1f},{:.1f}): {} at point {} ({:.1f},{:.1f}) ground {:.1f} line {:.1f}",
+                            bot->GetName(), walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would refuse", go->GetEntry(),
+                            go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), BotWalkValidator::ReasonName(verdict.Why),
+                            verdict.Segment, verdict.X, verdict.Y, verdict.GroundZ, verdict.LineZ);
+                        if (walkMode == BotWalkValidator::Mode::Enforce)
+                            return true;
+                    }
+                }
                 bot->GetMotionMaster()->MovePoint(0, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+            }
             return true;
         }
 
@@ -2043,6 +2065,30 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
 
     if (!commit)
         return false;
+
+    // Item 914: the hop is a deliberate jump/drop along a straight spline: its line must clear geometry at knee
+    // and head height (BotWalkValidator, Jump). A refused link is not launched; its cooldown still applies.
+    {
+        BotWalkValidator::Mode const walkMode = BotWalkValidator::CurrentMode();
+        if (walkMode != BotWalkValidator::Mode::Off && !bot->GetTransport() && !bot->GetVehicle())
+        {
+            Movement::PointsArray const hopPath = { G3D::Vector3(bx, by, bz), G3D::Vector3(farX, farY, farZ) };
+            BotWalkValidator::Options walkOptions;
+            walkOptions.Jump = true;
+            BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
+            if (!verdict.Ok())
+            {
+                TC_LOG_INFO("bots", "[nav_link] Bot '{}' walk validator {} link {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}): {}",
+                    bot->GetName(), walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would refuse", chosen->Id,
+                    bx, by, bz, farX, farY, farZ, BotWalkValidator::ReasonName(verdict.Why));
+                if (walkMode == BotWalkValidator::Mode::Enforce)
+                {
+                    cooldowns[chosen->Id] = now + cooldownMs;
+                    return false;
+                }
+            }
+        }
+    }
 
     cooldowns[chosen->Id] = now + cooldownMs;
 
