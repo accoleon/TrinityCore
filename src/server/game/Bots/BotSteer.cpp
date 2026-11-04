@@ -35,6 +35,7 @@
 #include "Player.h"
 #include "StringFormat.h"
 #include "Timer.h"
+#include "VehicleDefines.h"
 #include <cmath>
 #include <mutex>
 #include <string>
@@ -48,6 +49,7 @@ namespace
     {
         bool Has = false;
         float DstX = 0.0f, DstY = 0.0f, DstZ = 0.0f;
+        bool OnDeck = false;            // Dst* is a transport-local offset (a walk on a transport's deck)
         bool LegIsFar = false;          // the current point is a horizon leg, not the target
         float LegX = 0.0f, LegY = 0.0f, LegZ = 0.0f;
         int32 TurnDeg = 0;
@@ -140,6 +142,48 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     bool const pointRunning = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
         && !bot->movespline->Finalized();
     bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
+
+    // A bot riding a transport walks the deck in a straight line: the navmesh under a moving
+    // ship is the sea (no path starts there), and the spline is launched in the transport's
+    // frame, so the target is compared as a transport-local offset (its world position moves
+    // with the ship every tick).
+    if (TransportBase const* const transport = bot->GetTransport())
+    {
+        Position const local = transport->GetPositionOffsetTo(Position(x, y, z));
+        bool const sameDeckTarget = st.Has && st.OnDeck && std::hypot(st.DstX - local.GetPositionX(), st.DstY - local.GetPositionY()) <= 1.0f;
+        if (sameDeckTarget && pointRunning)
+            return false;
+        st = SteerState();
+        st.Has = true;
+        st.OnDeck = true;
+        st.DstX = local.GetPositionX();
+        st.DstY = local.GetPositionY();
+        st.DstZ = local.GetPositionZ();
+        st.DstShortcut = "transport_deck";
+        ++st.Legs;
+        motion->MovePoint(0, x, y, z, false);
+        if (events)
+            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                .Real("leg_x", x).Real("leg_y", y).Real("leg_z", z)
+                .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", false).Real("d2", bot->GetExactDist2d(x, y))
+                .UInt("path_type", uint32(PATHFIND_NOT_USING_PATH)).UInt("points", 2).Real("path_len", bot->GetExactDist(x, y, z))
+                .Str("leg_cause", "transport_deck").Str("dst_shortcut", "transport_deck").Emit();
+        if (issue)
+        {
+            issue->Issued = true;
+            issue->X = x;
+            issue->Y = y;
+            issue->Z = z;
+            issue->DstShortcut = "transport_deck";
+        }
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            BlockedRuns.erase(guid);
+            States[guid] = st;
+        }
+        return true;
+    }
 
     // The fall launched below runs until the bot lands; nothing steers from mid-air.
     if (st.Falling)
