@@ -4252,6 +4252,18 @@ bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 tim
     return true;
 }
 
+bool BotQuestMgr::UpdateMoveTo(Player* bot)
+{
+    if (!bot || !bot->IsInWorld())
+        return false;
+    {
+        std::lock_guard<std::mutex> lock(_moveToMutex);
+        if (_moveTo.empty() || !_moveTo.contains(bot->GetGUID()))
+            return false;
+    }
+    return RunMoveTo(bot, StateFor(bot->GetGUID()));
+}
+
 bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
 {
     MoveToJob job;
@@ -4710,9 +4722,6 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
-    // A `.bots moveto` staging run owns the bot until it ends.
-    if (RunMoveTo(bot, state))
-        return;
     // A teleport only concerns an open routed trip (UpdateRoutedPlan reads it): off a trip it is dropped, so a teleport
     // before a trip opens never ends the next one.
     if (state.TravelPlan != uint8(BotTravelMode::Routed))

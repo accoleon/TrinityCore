@@ -159,6 +159,7 @@ public:
     /// `.bots moveto <bot> x y z [timeoutSec] [walk]`: the routed hop's mount and MoveToArriving, run on the bot's own
     /// update until arrived / blocked / timeout, with a navmesh-independent collision sample (Travel.moveto.hit,
     /// Travel.moveto.result). `walk` passes allowFly = false. Changes no goal, guide or route.
+    bool UpdateMoveTo(Player* bot);
     bool StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, bool walk, std::string& error);
 
     /// Item 666: the rotation's `use_item food|drink` used a consumable (\a spellId is its on-use spell);

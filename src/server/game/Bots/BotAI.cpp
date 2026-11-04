@@ -362,6 +362,9 @@ void BotAI::UpdateAI(uint32 diff)
     }
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
+    // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
+    if (sBotQuestMgr->UpdateMoveTo(me))
+        return;
 
     // Give a bot that never chose one a real damage specialization (the class's
     // `Initial` placeholder ships no rotation and no talent build). Before the
