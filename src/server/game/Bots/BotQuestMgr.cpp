@@ -14087,12 +14087,26 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
                 && std::find(entries.begin(), entries.end(), condition.ConditionValue2) == entries.end())
                 entries.push_back(condition.ConditionValue2);
     }
-    if (entries.empty())
+    // Item 893: no condition names a creature, but the spell summons the open objective's own creature
+    // and that summon's SmartAI acts on creatures in range (57991 Westfall Stew -> 79450 summons 42617,
+    // whose "just summoned" rows set data on the homeless within 8 yd; each one that eats credits 42617).
+    // Those entries are where the item is used, inside that range, skipping one already wearing the
+    // aura its own script puts on itself when it answers (79451 Full Belly).
+    SummonReach reach;
+    if (entries.empty() && interactionObjective)
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(questId))
+            reach = GetSummonReach(bot, quest, spellInfo);
+    if (entries.empty() && reach.Entries.empty())
         return false;
 
-    Creature* target = FindNearestOfEntries(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false);
+    Creature* target = reach.Entries.empty()
+        ? FindNearestOfEntries(bot, entries, BOT_QUEST_ITEM_SEARCH_RANGE, /*attackableOnly*/ false)
+        : FindNearestUnmarkedOfEntries(bot, reach.Entries, reach.Markers, BOT_QUEST_ITEM_SEARCH_RANGE);
     if (!target)
         return false;
+
+    if (!reach.Entries.empty())
+        return UseSummonItemNear(bot, state, questId, guideItemId, item, spellId, reach, target);
 
     // The spell is in flight: its cast, or the aura it put on the creature (the item is made when
     // the aura's periodic trigger fires).
@@ -14136,6 +14150,132 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     else
         TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: the spell makes objective item {}",
             bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId, objectiveItemId);
+    RefreshStepBudget(state, now);
+    return true;
+}
+
+BotQuestMgr::SummonReach BotQuestMgr::GetSummonReach(Player* bot, Quest const* quest, SpellInfo const* spellInfo)
+{
+    SummonReach reach;
+    if (!bot || !quest || !spellInfo)
+        return reach;
+
+    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+    {
+        if (effect.Effect != SPELL_EFFECT_SUMMON || effect.MiscValue <= 0)
+            continue;
+        uint32 const summoned = uint32(effect.MiscValue);
+        // Only the open objective's own creature: the summon is the credit (one per creature it serves).
+        bool objective = false;
+        for (QuestObjective const& o : quest->GetObjectives())
+            if (o.Type == QUEST_OBJECTIVE_MONSTER && uint32(o.ObjectID) == summoned
+                && bot->GetQuestObjectiveData(o) < o.Amount)
+                objective = true;
+        if (!objective)
+            continue;
+
+        for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(summoned), SMART_SCRIPT_TYPE_CREATURE))
+        {
+            uint32 entry = 0;
+            uint32 range = 0;
+            if (holder.GetTargetType() == SMART_TARGET_CREATURE_DISTANCE)
+            {
+                entry = holder.target.unitDistance.creature;
+                range = holder.target.unitDistance.dist;
+            }
+            else if (holder.GetTargetType() == SMART_TARGET_CREATURE_RANGE)
+            {
+                entry = holder.target.unitRange.creature;
+                range = holder.target.unitRange.maxDist;
+            }
+            if (!entry || entry == summoned || !range)
+                continue;
+            if (std::find(reach.Entries.begin(), reach.Entries.end(), entry) == reach.Entries.end())
+                reach.Entries.push_back(entry);
+            if (!reach.Range || float(range) < reach.Range)
+                reach.Range = float(range);
+        }
+        if (reach.Entries.empty())
+            continue;
+        reach.Summoned = summoned;
+
+        // What a served one wears: the spell its own data-set (or the row linked from it) casts on itself.
+        for (uint32 entry : reach.Entries)
+            for (SmartScriptHolder const& holder : sSmartScriptMgr->GetScript(int32(entry), SMART_SCRIPT_TYPE_CREATURE))
+                if (holder.GetActionType() == SMART_ACTION_CAST && holder.GetTargetType() == SMART_TARGET_SELF
+                    && (holder.GetEventType() == SMART_EVENT_DATA_SET || holder.GetEventType() == SMART_EVENT_LINK)
+                    && holder.action.cast.spell
+                    && std::find(reach.Markers.begin(), reach.Markers.end(), holder.action.cast.spell) == reach.Markers.end())
+                    reach.Markers.push_back(holder.action.cast.spell);
+        break;
+    }
+    return reach;
+}
+
+Creature* BotQuestMgr::FindNearestUnmarkedOfEntries(Player* bot, std::vector<uint32> const& entries,
+    std::vector<uint32> const& markers, float range)
+{
+    Creature* best = nullptr;
+    float bestDistance = 0.0f;
+    for (uint32 entry : entries)
+    {
+        std::list<Creature*> creatures;
+        bot->GetCreatureListWithEntryInGrid(creatures, entry, range);
+        for (Creature* creature : creatures)
+        {
+            if (!creature->IsAlive() || !creature->IsInWorld())
+                continue;
+            if (std::any_of(markers.begin(), markers.end(), [creature](uint32 spell) { return creature->HasAura(spell); }))
+                continue;
+            float const distance = bot->GetDistance(creature);
+            if (!best || distance < bestDistance)
+            {
+                best = creature;
+                bestDistance = distance;
+            }
+        }
+    }
+    return best;
+}
+
+bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, uint32 guideItemId, Item* item,
+    uint32 spellId, SummonReach const& reach, Creature* target)
+{
+    // The cast is in flight (79450 has a cast time): wait it out.
+    if (bot->HasUnitState(UNIT_STATE_CASTING))
+    {
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
+    // The summon lands in front of the caster, so stand well inside the script's range of the target.
+    float const reachYd = std::max(2.0f, reach.Range * 0.5f);
+    float const distance = bot->GetDistance(target);
+    if (distance > reachYd || !bot->IsWithinLOSInMap(target))
+    {
+        DiagStep(bot, state, "walking to " + target->GetName() + " (entry " + std::to_string(target->GetEntry())
+            + ") to use item " + std::to_string(guideItemId) + ": its summon " + std::to_string(reach.Summoned)
+            + " acts on it within " + std::to_string(uint32(reach.Range)) + " yd",
+            std::to_string(uint32(distance)) + " yd away");
+        WalkToTarget(bot, state, target->GetPositionX(), target->GetPositionY(), target->GetPositionZ());
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
+        return true;
+    state.LastItemUseMs = now;
+
+    if (bot->isMoving())
+        bot->StopMoving();
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    bot->SetInFront(target);
+    bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
+    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) next to '{}' (entry {}, {:.1f} yd) for quest {}: its summon {} acts on that entry within {:.0f} yd",
+        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), distance, questId, reach.Summoned, reach.Range);
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "summon_near")
+        .UInt("item", guideItemId).UInt("spell", spellId).UInt("summon", reach.Summoned).Emit();
     RefreshStepBudget(state, now);
     return true;
 }
