@@ -1,0 +1,11 @@
+# item 878 acceptance on the clean binary 5f3d23472efe - run with:
+#   tools/observe/observe slice-i878 check --since-boot docs/evidence/npe878/acceptance-clean.check
+# fresh NPE bots Npehumang (Human warrior) and Npeorcg (Orc warrior); acceptance.check is the same run on Npehumanf/Npeorcf (binary be441ab99f+ = 0c15caaaad source)
+log Bots.log "Npehumang' step 0 \(talk\) quest 0: (target rides the bot's transport|on a transport, waiting for the step's target to show aboard)" >= 1
+log Bots.log "Npeorcg' step 0 \(talk\) quest 0: (target rides the bot's transport|on a transport, waiting for the step's target to show aboard)" >= 1
+log Bots.log "Npe(humang|orcg)' route stop: no_route" == 0
+log Bots.log "Npehumang' step 5/396 \(talk\)" >= 1
+log Bots.log "Npeorcg' step 5/396 \(talk\)" >= 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Npehumang' AND r.quest = 56775" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Npeorcg' AND r.quest = 59926" == 1
+log Server.log "ASSERT|Crash" == 0
