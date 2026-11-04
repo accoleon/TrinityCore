@@ -36,6 +36,7 @@
 #include "Player.h"
 #include "StringConvert.h"
 #include "Util.h"
+#include "VehicleDefines.h"
 #include "World.h"
 #include "Config.h"
 #include <limits>
@@ -1194,6 +1195,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
     uint8 const botClass = bot->GetClass();
     uint16 const level = bot->GetLevel();
     uint32 const mapId = bot->GetMapId();
+    int32 const transportMap = bot->GetTransport() ? bot->GetTransport()->GetMapIdForSpawning() : -1;
     uint8 const faction = FactionOf(bot);
 
     std::set<uint32> refusedMaps;
@@ -1292,11 +1294,15 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 routerReach.emplace(candidateMap, found);
                 return found;
             };
+            // A bot riding a transport also stands on the transport's own map, the map its
+            // passengers spawn on: a guide that starts aboard (the Horde NPE ship's steps are
+            // located in its transport-local frame on that map) is a guide the bot is on.
+            bool const onBotMap = candidateMap == mapId || (transportMap >= 0 && candidateMap == uint32(transportMap));
             if (pass == 0 && !refusedMaps.count(candidateMap)
-                && (candidateMap == BotGuideRoute::MAP_UNKNOWN || candidateMap == mapId
+                && (candidateMap == BotGuideRoute::MAP_UNKNOWN || onBotMap
                     || routerReaches()))
                 fallbacks.push_back(&candidate);
-            bool const wanted = (pass == 0) ? candidateMap == mapId
+            bool const wanted = (pass == 0) ? onBotMap
                                             : candidateMap == BotGuideRoute::MAP_UNKNOWN;
             if (!wanted)
                 continue;
