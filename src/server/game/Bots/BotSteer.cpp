@@ -59,6 +59,7 @@ namespace
         uint32 BlockedEmitMs = 0;       // last Travel.steer.blocked for this target
         bool Falling = false;           // a fall to the ground was launched and has not landed
         uint32 LegPathType = 0;         // item 829: the PathGenerator result of the issued leg
+        uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
     };
 
     std::mutex StateLock;
@@ -80,6 +81,10 @@ namespace
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
+    // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
+    // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
+    // stands this often: a few yards on, the same target can plan as the short partial path it is.
+    constexpr uint32 SHORT_LEG_REPLAN_MS = 2000;
 
     float PathLength(Movement::PointsArray const& pts)
     {
@@ -222,7 +227,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
         // A direct walk is never re-issued while it runs (the MoveToArriving rule); a horizon leg
         // hands over to the next one when it ended or the bot is within LEG_REPLAN_YD of its point.
-        if (pointRunning && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
+        bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
+        if (pointRunning && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
         if (st.BlockedUntilMs && now < st.BlockedUntilMs)
             return false;
@@ -459,6 +465,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.LegZ = pz;
     st.TurnDeg = turn;
     st.LegPathType = uint32(pathType);
+    st.LegIssuedMs = now;
     ++st.Legs;
 
     motion->MovePoint(0, px, py, pz);
