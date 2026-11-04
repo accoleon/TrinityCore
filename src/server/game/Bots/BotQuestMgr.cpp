@@ -3252,6 +3252,48 @@ namespace
         return table == "gameobject" ? BotWorldIndex::GameObject(entry) : BotWorldIndex::Creature(entry);
     }
 
+    /// Item 887: the dead row a step row is skipped for. Its own accepted `bot_guide_step_defect` row; or, for a
+    /// `talk` row, a dead row of the same Zygor step (same Order) whose quest's givers include the row's npc: a
+    /// `starter_unspawned` / `ender_unspawned` row means every one of those givers has no spawn and no runtime spawn
+    /// path, so the talk to it is as dead as the accept / turn-in (Night Elf Starter 104 talks to Genn Greymane
+    /// 48736, then accepts 26385 from him). \a viaGiver tells the two apart.
+    BotGuideStepDefect const* DeadStepDefect(BotGuideRoute const& route, uint32 index, bool& viaGiver)
+    {
+        viaGiver = false;
+        BotGuideStep const& step = route.Steps[index];
+        if (step.Bound)
+            return nullptr;
+        if (std::vector<BotGuideStepDefect> const* own = sBotGuideMgr->GetStepDefects(step.StepId); own && !own->empty())
+            return &own->front();
+        if (step.Action != BotGuideAction::Talk || !step.NpcId)
+            return nullptr;
+
+        auto const givesTo = [&](BotGuideStepDefect const& defect)
+        {
+            if (defect.Kind == "starter_unspawned")
+                return std::ranges::find(sBotGuideMgr->GetQuestStarters(defect.QuestId), step.NpcId)
+                    != sBotGuideMgr->GetQuestStarters(defect.QuestId).end();
+            if (defect.Kind == "ender_unspawned")
+                for (auto const& [quest, entry] : sObjectMgr->GetCreatureQuestInvolvedRelationReverseBounds(defect.QuestId))
+                    if (entry == step.NpcId)
+                        return true;
+            return false;
+        };
+        for (uint32 i = 0; i < route.Steps.size(); ++i)
+        {
+            if (i == index || route.Steps[i].Order != step.Order)
+                continue;
+            if (std::vector<BotGuideStepDefect> const* other = sBotGuideMgr->GetStepDefects(route.Steps[i].StepId))
+                for (BotGuideStepDefect const& defect : *other)
+                    if (givesTo(defect))
+                    {
+                        viaGiver = true;
+                        return &defect;
+                    }
+        }
+        return nullptr;
+    }
+
     /// The ledger wording for a target no grid search can reach: "" when the entry
     /// has at least one default-phase spawn (the search simply has not reached it
     /// yet) or no spawn at all (a different defect: no_starter / no_drop_source).
@@ -4633,14 +4675,22 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         for (uint32 guard = 0; guard < 64 && state.Route && state.Step < state.Route->Steps.size(); ++guard)
         {
             BotGuideStep const& step = state.Route->Steps[state.Step];
-            std::vector<BotGuideStepDefect> const* defects = step.Bound ? nullptr : sBotGuideMgr->GetStepDefects(step.StepId);
-            if (!defects || defects->empty())
+            bool viaGiver = false;
+            BotGuideStepDefect const* defect = DeadStepDefect(*state.Route, state.Step, viaGiver);
+            if (!defect)
                 break;
-            BotGuideStepDefect const& defect = defects->front();
-            TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} quest {} is dead ({}: {}); skipped before any travel or search",
-                bot->GetName(), state.Route->Key, step.Order, step.QuestId, defect.Kind, defect.Detail);
-            BotEvent("Guide", "step", "skipped").Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step)
-                .UInt("zygor_step", step.Order).UInt("quest", step.QuestId).Str("kind", defect.Kind).Emit();
+            if (viaGiver)
+                TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} talk to npc {} goes with the dead row of quest {} in the same step; skipped before any travel or search",
+                    bot->GetName(), state.Route->Key, step.Order, step.NpcId, defect->QuestId);
+            else
+                TC_LOG_INFO("bots", "Bot '{}' guide '{}' step {} quest {} is dead ({}: {}); skipped before any travel or search",
+                    bot->GetName(), state.Route->Key, step.Order, step.QuestId, defect->Kind, defect->Detail);
+            BotEvent ev("Guide", "step", "skipped");
+            ev.Bot(bot).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", step.Order)
+                .Str("action", ActionName(step.Action)).UInt("quest", viaGiver ? defect->QuestId : step.QuestId).Str("kind", defect->Kind);
+            if (viaGiver)
+                ev.UInt("giver", step.NpcId);
+            ev.Emit();
             Advance(bot, state);
         }
     }
@@ -16640,34 +16690,6 @@ namespace BotWorldIndex
         }
         for (auto& [quest, triggers] : s_questAreaTriggers)
             std::ranges::sort(triggers);
-
-        // I887-TEMP semantics-check dump (removed before the hand-back)
-        if (FILE* dump = std::fopen("/logs/i887-index-dump.tsv", "w"))
-        {
-            auto const put = [dump](char const* kind, std::unordered_map<uint32, SpawnSummary> const& index)
-            {
-                for (auto const& [entry, info] : index)
-                {
-                    std::string phases;
-                    for (uint32 phase : info.Phases)
-                        phases += (phases.empty() ? "" : ",") + std::to_string(phase);
-                    std::fprintf(dump, "%s\t%u\t%u\t%u\t%s\n", kind, entry, info.Spawns, info.Unphased, phases.c_str());
-                }
-            };
-            put("creature", s_creatures);
-            put("gameobject", s_gameObjects);
-            for (auto const& [quest, triggers] : s_questAreaTriggers)
-            {
-                std::string list;
-                for (uint32 trigger : triggers)
-                    list += (list.empty() ? "" : ",") + std::to_string(trigger);
-                std::fprintf(dump, "trigger\t%u\t%u\t0\t%s\n", quest, uint32(triggers.size()), list.c_str());
-            }
-            for (auto const& [entry, spawns] : s_gameObjectSpawns)
-                std::fprintf(dump, "gopos\t%u\t%u\t0\t\n", entry, uint32(spawns.size()));
-            std::fclose(dump);
-        }
-        // I887-TEMP end
 
         TC_LOG_INFO("server.loading", "BotWorldIndex: {} creature entries, {} gameobject entries ({} gameobject spawns), "
             "{} quests with area triggers, built in {} ms", uint32(s_creatures.size()), uint32(s_gameObjects.size()),
