@@ -1,0 +1,10 @@
+db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_11_03_0%_world_gilneas_%' AND state='RELEASED'" == 7
+db world "SELECT ScriptName FROM creature_template WHERE entry=35317" == npc_gilneas_rebel_cannon
+db world "SELECT ScriptName FROM creature_template WHERE entry=35566" == npc_lord_darius_crowley_last_stand
+db world "SELECT COUNT(*) FROM creature WHERE id=36332 AND map=654" == 1
+db world "SELECT COUNT(*) FROM spell_area WHERE spell IN (68482,69077)" == 4
+db world "SELECT COUNT(*) FROM quest_template_addon WHERE ID IN (14347,14348,14400,14406,14401,14404,14416) AND ExclusiveGroup<>0" == 0
+db world "SELECT COUNT(*) FROM creature_loot_template WHERE Entry=36461 AND Item=49281" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wolfcbt' AND r.quest IN (14212,14218,14221,14222,14375,14320,14366,14465)" == 8
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Wolfcan' AND r.quest IN (14212,14218,14221,14222,14375,14320,14366,14401,14404,14465)" == 10
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Wolfroof','Wolffresh') AND r.quest=28850" == 2

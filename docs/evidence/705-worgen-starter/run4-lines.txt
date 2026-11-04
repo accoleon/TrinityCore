@@ -1,0 +1,94 @@
+# run 4 (slice-i705, branch slice/slice-i705): verbatim lines
+
+## Guide.quest.turned_in for the item's quests (bots-events.sqlite; name|event id|payload)
+Wolfroof|715|{"step":67,"quest":28850,"quest_level":6,"to":"npc","entry":35077,"xp":110,"reward_item":0}
+Wolfcan|764|{"step":104,"quest":14212,"quest_level":7,"to":"npc","entry":35618,"xp":750,"reward_item":0}
+Wolfcan|1068|{"step":110,"quest":14218,"quest_level":7,"to":"npc","entry":35618,"xp":1000,"reward_item":55010}
+Wolfcan|1087|{"step":113,"quest":14221,"quest_level":7,"to":"npc","entry":35566,"xp":500,"reward_item":0}
+Wolfcbt|4181|{"step":104,"quest":14212,"quest_level":7,"to":"npc","entry":35618,"xp":750,"reward_item":0}
+Wolfcbt|4254|{"step":110,"quest":14218,"quest_level":7,"to":"npc","entry":35618,"xp":1000,"reward_item":55010}
+Wolfcbt|4278|{"step":113,"quest":14221,"quest_level":7,"to":"npc","entry":35566,"xp":500,"reward_item":0}
+Wolfcbt|7232|{"step":117,"quest":14222,"quest_level":8,"to":"npc","entry":35566,"xp":1500,"reward_item":0}
+Wolfcan|7731|{"step":117,"quest":14222,"quest_level":8,"to":"npc","entry":35566,"xp":1500,"reward_item":0}
+Wolfcan|12670|{"step":119,"quest":14375,"quest_level":8,"to":"npc","entry":36332,"xp":1150,"reward_item":0}
+Wolfcbt|12687|{"step":119,"quest":14375,"quest_level":8,"to":"npc","entry":36332,"xp":1150,"reward_item":0}
+Wolfcan|12779|{"step":123,"quest":14313,"quest_level":8,"to":"npc","entry":36132,"xp":575,"reward_item":0}
+Wolfcbt|12801|{"step":123,"quest":14313,"quest_level":8,"to":"npc","entry":36132,"xp":575,"reward_item":0}
+Wolfcbt|12926|{"step":126,"quest":14320,"quest_level":8,"to":"gameobject","entry":196394,"xp":1150,"reward_item":0}
+Wolfcan|13039|{"step":126,"quest":14320,"quest_level":8,"to":"gameobject","entry":196394,"xp":1150,"reward_item":0}
+Wolfcbt|13080|{"step":130,"quest":14321,"quest_level":8,"to":"npc","entry":34571,"xp":1150,"reward_item":0}
+Wolfcbt|13159|{"step":133,"quest":14336,"quest_level":8,"to":"npc","entry":36140,"xp":575,"reward_item":0}
+Wolfcan|13211|{"step":130,"quest":14321,"quest_level":8,"to":"npc","entry":34571,"xp":1150,"reward_item":0}
+Wolfcan|13307|{"step":133,"quest":14336,"quest_level":8,"to":"npc","entry":36140,"xp":575,"reward_item":0}
+Wolfcbt|20828|{"step":141,"quest":14347,"quest_level":9,"to":"npc","entry":36140,"xp":1150,"reward_item":54984}
+Wolfcan|20858|{"step":141,"quest":14347,"quest_level":9,"to":"npc","entry":36140,"xp":1150,"reward_item":54984}
+Wolfcbt|20921|{"step":145,"quest":14366,"quest_level":9,"to":"npc","entry":34571,"xp":950,"reward_item":0}
+Wolfcan|21027|{"step":145,"quest":14366,"quest_level":9,"to":"npc","entry":34571,"xp":950,"reward_item":0}
+Wolfcbt|21157|{"step":148,"quest":14367,"quest_level":9,"to":"npc","entry":36290,"xp":650,"reward_item":0}
+Wolfcan|21271|{"step":148,"quest":14367,"quest_level":9,"to":"npc","entry":36290,"xp":650,"reward_item":0}
+Wolffresh|23398|{"step":67,"quest":28850,"quest_level":5,"to":"npc","entry":35077,"xp":95,"reward_item":0}
+Wolfride|23428|{"step":104,"quest":14212,"quest_level":7,"to":"npc","entry":35618,"xp":750,"reward_item":0}
+Wolfride|23550|{"step":110,"quest":14218,"quest_level":7,"to":"npc","entry":35618,"xp":1000,"reward_item":55010}
+Wolfride|23593|{"step":113,"quest":14221,"quest_level":7,"to":"npc","entry":35566,"xp":500,"reward_item":0}
+Wolfcbt|24334|{"step":241,"quest":14465,"quest_level":10,"to":"npc","entry":36606,"xp":360,"reward_item":0}
+Wolfcan|24452|{"step":241,"quest":14465,"quest_level":10,"to":"npc","entry":36606,"xp":360,"reward_item":0}
+Wolfcan|24661|{"step":220,"quest":14401,"quest_level":10,"to":"npc","entry":36458,"xp":1050,"reward_item":55016}
+
+## 14375 / 14401 / 14404 / 14348 before the fixes (problem/failed rows)
+Wolfcan|4783|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+Wolfcan|7360|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+Wolfcbt|9238|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":121,"zygor_step":47,"action":"accept","quest_id":14313,"reason":"step_timeout","detail":"interaction budget of 180000 ms spent at step 121 (accept); guide point (-1839, 2291) is 19 yd away","framework_attempts":1,"
+Wolfcan|9959|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":121,"zygor_step":47,"action":"accept","quest_id":14313,"reason":"step_timeout","detail":"interaction budget of 180000 ms spent at step 121 (accept); guide point (-1839, 2291) is 19 yd away","framework_attempts":1,"
+Wolfcbt|11422|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":121,"zygor_step":47,"action":"accept","quest_id":14313,"reason":"step_timeout","detail":"interaction budget of 180000 ms spent at step 121 (accept); guide point (-1839, 2291) is 19 yd away","framework_attempts":2,
+Wolfcan|11898|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":121,"zygor_step":47,"action":"accept","quest_id":14313,"reason":"step_timeout","detail":"interaction budget of 180000 ms spent at step 121 (accept); guide point (-1839, 2291) is 19 yd away","framework_attempts":2,
+Wolfcbt|13170|problem|{"step":135,"quest":14348,"reason":"quest_declined","problem_type":"quest","detail":"exclusive group 14347: another member of it is already on the log or rewarded","recorded":true}
+Wolfcan|13321|problem|{"step":135,"quest":14348,"reason":"quest_declined","problem_type":"quest","detail":"exclusive group 14347: another member of it is already on the log or rewarded","recorded":true}
+Wolfride|23667|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+Wolfride|23702|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":2,"then":"stop"}
+Wolfcan|24013|problem|{"step":215,"quest":14401,"reason":"quest_declined","problem_type":"quest","detail":"exclusive group 14401: another member of it is already on the log or rewarded","recorded":true}
+Wolfcan|24225|problem|{"step":223,"quest":14404,"reason":"quest_declined","problem_type":"quest","detail":"exclusive group 14401: another member of it is already on the log or rewarded","recorded":true}
+Wolfcan|24501|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":1,"then":
+Wolfcan|24514|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":2,"then":
+Wolfcan|24555|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":1,"then":
+Wolfcan|24567|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":2,"then":
+Wolfcan|24580|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":1,"then":
+Wolfcan|24594|failed|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":217,"zygor_step":89,"action":"kill","quest_id":14401,"reason":"interaction_no_credit","detail":"'Lucius the Cruel' (entry 36461) is not an objective, starter or ender of quest 14401","framework_attempts":2,"then":
+Wolfcan|24906|problem|{"step":252,"quest":24438,"reason":"objective_no_credit","problem_type":"quest","detail":"objective total 0 at the give-up after 3 rewind(s); objective 389199 (creature 44928) has no spawn anywhere and no creature_template names 44928 in KillCredit1/KillCredit2, so nothing can 
+
+## Fresh unstaged bots: furthest guide step done (step index) and stops
+Wolffresh|99
+Wolfroof|100
+Wolfroof|4065|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (use), no progress","framework_attempts":1,"then":"relog"}
+Wolfroof|4101|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_att
+Wolfride|4807|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":96,"zygor_step":34,"action":"turnin","quest_id":14294,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (turnin), no progress","framework_attempts":1,"then":"relog"}
+Wolfride|4909|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":96,"zygor_step":34,"action":"turnin","quest_id":14294,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (turnin), no progress","framework_attempts":2,"then":"stop"}
+Wolfroof|5115|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_att
+Wolfroof|5147|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_att
+Wolfroof|6886|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_att
+Wolfroof|6929|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_att
+Wolfroof|12318|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_at
+Wolfroof|12393|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_at
+Wolfroof|22871|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_at
+Wolfroof|22914|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":101,"zygor_step":37,"action":"use","quest_id":14212,"reason":"quest_item_missing","detail":"no usable ITEM_CLASS_QUEST on-use item in the bot's bags for the quest's incomplete monster/gameobject objective","framework_at
+Wolfride|23324|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":103,"zygor_step":39,"action":"talk","quest_id":14212,"reason":"step_timeout","detail":"interaction budget of 30000 ms spent at step 103 (talk); guide point (-1540, 1572) is 163 yd away","framework_attempts":1,"then":"re
+Wolfride|23519|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":109,"zygor_step":42,"action":"talk","quest_id":14218,"reason":"step_timeout","detail":"interaction budget of 30000 ms spent at step 109 (talk); guide point (-1540, 1572) is 14 yd away","framework_attempts":1,"then":"rel
+Wolfride|23667|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+Wolfride|23702|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":115,"zygor_step":44,"action":"kill","quest_id":14222,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":2,"then":"stop"}
+Wolffresh|24597|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":100,"zygor_step":36,"action":"objective","quest_id":14212,"reason":"objective_no_credit","detail":"objective total 11 after 180000 ms in place","framework_attempts":1,"then":"relog"}
+Wolffresh|24775|{"guide":"Leveling Guides\\Starter Guides\\Worgen Starter","step":100,"zygor_step":36,"action":"objective","quest_id":14212,"reason":"objective_no_credit","detail":"objective total 11 after 180000 ms in place","framework_attempts":2,"then":"stop"}
+
+## Key Bots.log / Server.log lines (archived logs, see RAW-WINDOWS.md)
+### revive offset into the pocket under the cathedral terrace (before 2c678c85b5), then on the terrace (after)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 8.2 yd from the corpse, so the revive point moves 30 yd to (-1602.1, 1510.8, 29.3) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 1.6 yd from the corpse, so the revive point moves 30 yd to (-1582.6, 1542.0, 29.2) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 11.7 yd from the corpse, so the revive point moves 30 yd to (-1512.0, 1588.9, 21.8) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 19.3 yd from the corpse, so the revive point moves 30 yd to (-1509.3, 1599.2, 20.5) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+### Crowley's Horse click 67766 from 5-7 yd (before 1c693ec93f) and after
+   8651 DEBUGHandleSpellClick 44427 spell 67766: handled false
+      2 DEBUGHandleSpellClick 44427 spell 67766: handled true
+### Wolfride 14465 walk to Queen Mia after phase 184 (open)
+INFO Bot 'Wolfride' route stop: hop_failed (from map 654 (-1600, 2561, 130) to map 654 (-1583, 2555): walk hop 1/1 'walk' to (-1583, 2555, 130) made no progress for 45 s (18 yd left))
+### revive points at z 10.7 (pocket) before 2c678c85b5
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 16.8 yd from the corpse, so the revive point moves 30 yd to (-1557.6, 1496.7, 10.7) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 0.0 yd from the corpse, so the revive point moves 30 yd to (-1561.0, 1519.4, 10.7) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
+INFO Bot 'Wolfcan' revives away from the camp: 'Frenzied Stalker' (entry 35627) stands 12.6 yd from the corpse, so the revive point moves 30 yd to (-1618.4, 1526.1, 10.7) map 654 (Bot.Dungeon.WipeReviveOffsetYards)
