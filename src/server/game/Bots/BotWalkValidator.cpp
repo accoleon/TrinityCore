@@ -332,6 +332,18 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             float g = map->GetHeight(phase, x, y, walkerZ + reach, true, GROUND_SEARCH_YD);
             ++r.Probes;
 
+            // A coarse step's reach (stepUp + 2 yd x tan 50) can start the probe above a platform over the walker's
+            // head (a raised floor the navmesh walks under) and stand the walker on it: a rise beyond one step-up
+            // on a coarse step is sampled again in fine steps.
+            if (step > FINE_STEP_YD && g > INVALID_HEIGHT && g - walkerZ > stepUp)
+            {
+                t -= step;
+                s -= step;
+                --r.Steps;
+                plain = false;
+                continue;
+            }
+
             bool kneeChecked = false;
             if (!(g > INVALID_HEIGHT) || walkerZ - g > dropLimit)
             {
