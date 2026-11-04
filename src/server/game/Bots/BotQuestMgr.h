@@ -344,6 +344,10 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         uint32 VehicleLaunchMs = 0;     // getMSTime() of the last trajectory (launch) spell cast from a quest vehicle
+        /// Item 705: the targets a quest vehicle's spell is not aimed at again, with the getMSTime() they were set
+        /// (expire after BOT_VEHICLE_TARGET_SKIP_MS): one it already hit (Throw Torch: the stalker despawns 3 s later)
+        /// and one the server refused as out of range.
+        std::map<ObjectGuid, uint32> VehicleTargetSkip;
         ObjectGuid AttackTarget;
         // Item 810: the target layer's memory, the hints the step gives it, and the corpses its
         // kills left to loot (with the time each died).

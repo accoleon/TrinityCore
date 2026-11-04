@@ -59,6 +59,7 @@ char const* Name(Id id)
         case Id::BotMgrUpdate:          return "bot_mgr_update";
         case Id::RouteLoad:             return "route_load";
         case Id::SyncRouteHistory:      return "sync_db_route_history";
+        case Id::SyncSaiKillCredit:     return "sync_db_sai_kill_credit";
         case Id::AreaTriggerScan:       return "area_trigger_scan";
         case Id::BotActivity:           return "bot_activity";
         case Id::COUNT:                 break;
