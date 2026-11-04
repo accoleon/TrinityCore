@@ -16,6 +16,8 @@
  */
 
 #include "BotAI.h"
+#include "DB2Structure.h"
+#include "Vehicle.h"
 #include <mutex>
 #include <unordered_map>
 #include "BotSteer.h"
@@ -2018,6 +2020,13 @@ bool BotAI::StealthHoldsMelee(Player* bot, Unit* target)
 
 void BotAI::EngageTarget(Player* bot, Unit* target)
 {
+    // Item 705: a passenger whose seat cannot attack (VEHICLE_SEAT_FLAG_CAN_ATTACK unset: Crowley's Horse seat 5106)
+    // has only the vehicle's spells, as a player there has; `Unit::Attack` does not check the seat, and the melee
+    // swing from the horse drew every Bloodfang Stalker on the 14212 ride onto the rider.
+    if (Vehicle* const vehicle = bot->GetVehicle())
+        if (VehicleSeatEntry const* const seat = vehicle->GetSeatForPassenger(bot); !seat || !seat->HasFlag(VEHICLE_SEAT_FLAG_CAN_ATTACK))
+            return;
+
     // A mounted player cannot start an attack at all (`Unit::Attack` returns false
     // while `IsMounted()`); the client dismounts when the player attacks.
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
