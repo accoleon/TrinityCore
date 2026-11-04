@@ -13709,6 +13709,39 @@ namespace
             return caster->IsWithinMeleeRange(target);
         return caster->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, caster) - 1.5f);
     }
+
+    /// \a spellInfo has an effect aimed with a trajectory (TARGET_DEST_TRAJ): the client sends its pitch and speed.
+    bool HasTrajDestEffect(SpellInfo const* spellInfo)
+    {
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.TargetA.GetTarget() == TARGET_DEST_TRAJ || effect.TargetB.GetTarget() == TARGET_DEST_TRAJ)
+                return true;
+        return false;
+    }
+
+    /// The aim a player gives a trajectory spell cast from \a caster at \a target: the destination is the highest
+    /// surface over the target within 30 yd (a ship's deck over a captain below it, else the target's own floor),
+    /// reached by a 45-degree arc (the pitch and speed of a projectile that lands there under Movement::gravity).
+    SpellCastTargets AimTrajectory(Unit* caster, Unit const* target)
+    {
+        Position dest = target->GetPosition();
+        float const top = caster->GetMap()->GetHeight(caster->GetPhaseShift(), dest.GetPositionX(), dest.GetPositionY(),
+            dest.GetPositionZ() + 30.0f, true, 35.0f);
+        if (top > dest.GetPositionZ() && top > INVALID_HEIGHT)
+            dest.m_positionZ = top;
+
+        SpellCastTargets targets;
+        targets.SetSrc(*caster);
+        targets.SetDst(dest);
+        float const pitch = float(M_PI) / 4.0f;
+        float const d = caster->GetExactDist2d(dest);
+        float const dz = dest.GetPositionZ() - caster->GetPositionZ();
+        float const cosPitch = std::cos(pitch);
+        float const denom = 2.0f * cosPitch * cosPitch * (d * std::tan(pitch) - dz);
+        targets.SetPitch(pitch);
+        targets.SetSpeed(denom > 0.0f ? std::sqrt(Movement::gravity * d * d / denom) : 0.0f);
+        return targets;
+    }
 }
 
 BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive)
@@ -13778,7 +13811,11 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             if (vehicle->GetSpellHistory()->HasCooldown(spellInfo) || vehicle->HasUnitState(UNIT_STATE_CASTING))
                 continue;
 
-            SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+            // A launch spell (Forsaken Catapult 36283's Launch 68659: TARGET_DEST_TRAJ) is aimed at a point with an arc,
+            // as the client's aim gives it: the top surface above the objective (the deck over a captain below it).
+            SpellCastResult const result = HasTrajDestEffect(spellInfo)
+                ? vehicle->CastSpell(AimTrajectory(vehicle, target), spellId, CastSpellExtraArgs())
+                : vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
             if (result == SPELL_FAILED_NOT_READY)
                 continue;
             TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {:.1f} yd) for quest {}: {}",
