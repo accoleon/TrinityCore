@@ -74,6 +74,9 @@ namespace
     constexpr float GROUND_SEARCH_YD = 60.0f;
     // A step whose ground matches the ADT height this closely and whose rays are clear is plain terrain.
     constexpr float PLAIN_TERRAIN_EPS_YD = 0.05f;
+    // A GameObject the rays meet this close to the leg's end is the leg's own goal (a quest object, a door the bot
+    // opens): the client would stop against it in reach of it, so the walk ends there instead of refusing the leg.
+    constexpr float GO_AT_END_YD = 5.0f;
     // A failing step whose walker is this deep in liquid is swimming: the rest of the leg is not judged.
     constexpr float SWIM_DEPTH_YD = 1.0f;
 
@@ -227,6 +230,12 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
         r.HitX = rx;
         r.HitY = ry;
         r.HitZ = rz;
+    };
+    // The last ray hit (hitAt) is a GameObject within GO_AT_END_YD of the leg's end.
+    auto goalObjectHit = [&]()
+    {
+        G3D::Vector3 const& end = path.back();
+        return r.HitGo && std::hypot(r.HitX - end.x, r.HitY - end.y) <= GO_AT_END_YD;
     };
     auto inWater = [&](float x, float y, float z)
     {
@@ -406,6 +415,8 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 if (!los(px, py, top, x, y, top))
                 {
                     hitAt(px, py, top, x, y, top);
+                    if (goalObjectHit())
+                        return finish();
                     fail(Reason::KneeHit, uint32(i), x, y, g, lineZ, top - std::max(walkerZ, g));
                     return finish();
                 }
@@ -414,6 +425,8 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             if (!los(px, py, walkerZ + head, x, y, g + head))
             {
                 hitAt(px, py, walkerZ + head, x, y, g + head);
+                if (goalObjectHit())
+                    return finish();
                 fail(Reason::HeadHit, uint32(i), x, y, g, lineZ, head);
                 return finish();
             }
