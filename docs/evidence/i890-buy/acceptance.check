@@ -1,0 +1,5 @@
+log Bots.log "buy step: bought 1x item 2894 from vendor 1247 for 47c \(quest 384, step 2\)" == 1
+log Bots.log "Kevyn.*objective_no_credit" == 0
+log Bots.log "Kevyn.*no handler for step action" == 0
+db "SELECT step_order FROM character_bot_route WHERE guid=11" > 2
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=11 AND ii.itemEntry=2894" == 1
