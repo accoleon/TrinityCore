@@ -156,6 +156,10 @@ public:
     /// fresh for \a seconds; the bot stands still and the rest closes through the normal `rest ended:` path.
     /// False when the bot has no quest state.
     bool ForceRest(Player* bot, uint32 seconds);
+    /// `.bots moveto <bot> x y z [timeoutSec] [walk]`: the routed hop's mount and MoveToArriving, run on the bot's own
+    /// update until arrived / blocked / timeout, with a navmesh-independent collision sample (Travel.moveto.hit,
+    /// Travel.moveto.result). `walk` passes allowFly = false. Changes no goal, guide or route.
+    bool StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, bool walk, std::string& error);
 
     /// Item 666: the rotation's `use_item food|drink` used a consumable (\a spellId is its on-use spell);
     /// the rest window records it, and the `eating` / `drinking` gates read the aura of that spell.
@@ -1880,6 +1884,21 @@ public:
 private:
 
     std::map<ObjectGuid, State> _states;
+    /// A `.bots moveto` run (staging). Written by the console, read and advanced by the bot's update.
+    struct MoveToJob
+    {
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        bool Walk = false;
+        uint32 StartMs = 0, TimeoutMs = 0, NextSampleMs = 0;
+        bool Mounted = false;
+        bool HasPrev = false;
+        float PX = 0.0f, PY = 0.0f, PZ = 0.0f;
+        uint32 Samples = 0, BelowGround = 0, SolidHit = 0, BlockedTicks = 0, LastLegs = 0, LastLegPathType = 0;
+        uint32 Flying = 0, Walking = 0, Holding = 0;
+    };
+    std::map<ObjectGuid, MoveToJob> _moveTo;          // guarded by _moveToMutex
+    std::mutex _moveToMutex;
+    bool RunMoveTo(Player* bot, State& state);
     std::set<ObjectGuid> _pendingGoalChange;          // guarded by _statesMutex
     std::atomic<uint32> _pendingGoalChangeCount{ 0 };
     /// Item 436: guards the shape of _states (find/insert/erase) against concurrent

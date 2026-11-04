@@ -4233,6 +4233,150 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, bool walk, std::string& error)
+{
+    if (!bot || !bot->IsInWorld() || !bot->IsAlive())
+    {
+        error = "the bot is not online and alive";
+        return false;
+    }
+    MoveToJob job;
+    job.X = x;
+    job.Y = y;
+    job.Z = z;
+    job.Walk = walk;
+    job.StartMs = getMSTime();
+    job.TimeoutMs = std::max<uint32>(timeoutSec, 1) * IN_MILLISECONDS;
+    std::lock_guard<std::mutex> lock(_moveToMutex);
+    _moveTo[bot->GetGUID()] = job;
+    return true;
+}
+
+bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
+{
+    MoveToJob job;
+    {
+        std::lock_guard<std::mutex> lock(_moveToMutex);
+        auto itr = _moveTo.find(bot->GetGUID());
+        if (itr == _moveTo.end())
+            return false;
+        job = itr->second;
+    }
+    uint32 const now = getMSTime();
+    auto store = [&]()
+    {
+        std::lock_guard<std::mutex> lock(_moveToMutex);
+        auto itr = _moveTo.find(bot->GetGUID());
+        if (itr != _moveTo.end())
+            itr->second = job;
+    };
+
+    BotSteer::LegStats legs;
+    bool const haveLegs = BotSteer::GetLegStats(bot->GetGUID(), legs);
+    if (haveLegs)
+    {
+        job.LastLegs = legs.Legs;
+        job.LastLegPathType = legs.LegPathType;
+    }
+
+    // The collision check, independent of the navmesh, about every 250 ms.
+    if (int32(now - job.NextSampleMs) >= 0)
+    {
+        job.NextSampleMs = now + 250;
+        Map* const map = bot->GetMap();
+        float const cx = bot->GetPositionX(), cy = bot->GetPositionY(), cz = bot->GetPositionZ();
+        ++job.Samples;
+        float const ground = map->GetHeight(bot->GetPhaseShift(), cx, cy, cz + 50.0f, true, 100.0f);
+        if (ground > INVALID_HEIGHT && cz < ground - 1.0f)
+        {
+            ++job.BelowGround;
+            BotEvent("Travel", "moveto", "hit").Bot(bot).Str("kind", "below_ground")
+                .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground)
+                .Real("prev_x", job.HasPrev ? job.PX : cx).Real("prev_y", job.HasPrev ? job.PY : cy).Real("prev_z", job.HasPrev ? job.PZ : cz)
+                .UInt("leg", job.LastLegs).UInt("path_type", job.LastLegPathType)
+                .Bool("flying", bot->IsFlying()).Emit();
+        }
+        if (job.HasPrev && (job.PX != cx || job.PY != cy || job.PZ != cz)
+            && !map->isInLineOfSight(bot->GetPhaseShift(), job.PX, job.PY, job.PZ + 1.0f, cx, cy, cz + 1.0f,
+                LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        {
+            ++job.SolidHit;
+            BotEvent("Travel", "moveto", "hit").Bot(bot).Str("kind", "solid_hit")
+                .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground)
+                .Real("prev_x", job.PX).Real("prev_y", job.PY).Real("prev_z", job.PZ)
+                .UInt("leg", job.LastLegs).UInt("path_type", job.LastLegPathType)
+                .Bool("flying", bot->IsFlying()).Emit();
+        }
+        job.HasPrev = true;
+        job.PX = cx;
+        job.PY = cy;
+        job.PZ = cz;
+    }
+
+    char const* outcome = nullptr;
+    if (!bot->IsAlive())
+        outcome = "dead";
+    else if (int32(now - job.StartMs) >= int32(job.TimeoutMs))
+        outcome = "timeout";
+    else if (job.BlockedTicks >= 20)
+        outcome = "blocked";
+    else
+    {
+        // The routed hop: mount first (TryStartMount), then MoveToArriving; walk = the branch with allowFly false.
+        if (!job.Mounted && !bot->IsMounted() && !bot->HasUnitState(UNIT_STATE_CASTING))
+        {
+            std::string summary;
+            float const d2 = std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y);
+            bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
+            job.Mounted = true;
+            BotEvent("Travel", "moveto", "mount").Bot(bot).Bool("mounted", mounted).Str("summary", summary).Emit();
+        }
+        if (!bot->HasUnitState(UNIT_STATE_CASTING))
+        {
+            bool const allowFly = !job.Walk && BotTravelMgr::CanFlyByTravel(bot);
+            BotMoveOutcome const o = MoveToArriving(bot, state, job.X, job.Y, job.Z, 5.0f, allowFly, "moveto", nullptr,
+                BotArriveMetric::Horizontal);
+            switch (o)
+            {
+                case BotMoveOutcome::Arrived: outcome = "arrived"; break;
+                case BotMoveOutcome::Flying: ++job.Flying; job.BlockedTicks = 0; break;
+                case BotMoveOutcome::Walking: ++job.Walking; job.BlockedTicks = 0; break;
+                case BotMoveOutcome::Holding:
+                    ++job.Holding;
+                    // Holding with the spline finished and nothing running is the blocked state.
+                    if (bot->movespline->Finalized())
+                        ++job.BlockedTicks;
+                    else
+                        job.BlockedTicks = 0;
+                    break;
+            }
+        }
+    }
+
+    if (!outcome)
+    {
+        store();
+        return true;
+    }
+
+    BotEvent("Travel", "moveto", "result").Bot(bot).Str("outcome", outcome).Bool("walk", job.Walk)
+        .Real("dst_x", job.X).Real("dst_y", job.Y).Real("dst_z", job.Z)
+        .Real("d2_left", std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y))
+        .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+        .UInt("legs", haveLegs ? legs.Legs : 0).UInt("legs_81", haveLegs ? legs.Legs81 : 0)
+        .UInt("legs_81_ground", haveLegs ? legs.Legs81Ground : 0)
+        .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("solid_hit", job.SolidHit)
+        .UInt("fly_calls", job.Flying).UInt("walk_calls", job.Walking).UInt("hold_calls", job.Holding)
+        .UInt("ms", now - job.StartMs).Bool("mounted", bot->IsMounted()).Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' moveto {}: d2 left {:.1f}, legs {} (path 81: {}, grounded {}), below_ground {}, solid_hit {}, {} ms",
+        bot->GetName(), outcome, std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y),
+        haveLegs ? legs.Legs : 0, haveLegs ? legs.Legs81 : 0, haveLegs ? legs.Legs81Ground : 0,
+        job.BelowGround, job.SolidHit, now - job.StartMs);
+    std::lock_guard<std::mutex> lock(_moveToMutex);
+    _moveTo.erase(bot->GetGUID());
+    return true;
+}
+
 bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
 {
     if (!bot || !bot->IsInWorld())
@@ -4566,6 +4710,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
+    // A `.bots moveto` staging run owns the bot until it ends.
+    if (RunMoveTo(bot, state))
+        return;
     // A teleport only concerns an open routed trip (UpdateRoutedPlan reads it): off a trip it is dropped, so a teleport
     // before a trip opens never ends the next one.
     if (state.TravelPlan != uint8(BotTravelMode::Routed))
