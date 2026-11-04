@@ -1,7 +1,9 @@
 # npe878 - Exile's Reach NPE ship start (Alliance and Horde)
 
-Acceptance: `tools/observe/observe slice-i878 check --since-boot docs/evidence/npe878/acceptance.check`
-(9 passed, 0 failed on the final build). Bots: Npehumanf (race 1 class 1) and Npeorcf (race 2 class 1),
+Acceptance on the clean binary `5f3d23472efe`: `tools/observe/observe slice-i878 check --since-boot
+docs/evidence/npe878/acceptance-clean.check` (8 passed, 0 failed; bots Npehumang / Npeorcg).
+`acceptance.check` is the same run on Npehumanf / Npeorcf (binary `be441ab99f+`, the 0c15caaaad source;
+9 passed, 0 failed). Bots: Npehuman* (race 1 class 1) and Npeorc* (race 2 class 1),
 created with `Bot.Test.UseNPE = 1` and staged online with `./stack.sh party`; no GM command acted on them.
 
 Arms, in order (each on fresh bots; raw lines in `earlier-arms-Bots.log`):
