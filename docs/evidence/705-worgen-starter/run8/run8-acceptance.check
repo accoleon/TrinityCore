@@ -1,0 +1,7 @@
+db world "SELECT COUNT(*) FROM creature WHERE id=41015 AND map=654 AND PhaseId=179" == 12
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_04_02_world_worgen_14222_northgate_rebels.sql' AND state='RELEASED'" == 1
+log Bots.log "Bot 'Wmfix[abc]' step 115 \(kill\) quest 14222: objective progress [1-8] for quest 14222" >= 21
+log Bots.log "Bot 'Wmfix[abc]' step 117/426 \(turnin\) quest 14222" == 3
+log Bots.log "Bot 'Wmfix[abc]' DIED: killer 'Frenzied Stalker'" == 0
+log Bots.log "Bot 'Wmfix[abc]' resurrected at guide step 115" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Wmfixa','Wmfixb','Wmfixc') AND r.quest=14222" == 3
