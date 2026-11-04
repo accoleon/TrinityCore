@@ -401,7 +401,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             // on an overhang above the bot's floor), then the top-down ground. Each candidate within
             // 0.5 yd of a z already tried is skipped.
             Map* const map = bot->GetMap();
-            float tried[3] = { z, 0.0f, 0.0f };
+            float tried[4] = { z, 0.0f, 0.0f, 0.0f };
             uint32 nTried = 1;
             auto probe = [&](char const* label, float gz)
             {
@@ -427,6 +427,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                         (ground.GetPathType() & PATHFIND_NOT_USING_PATH) ? ground.GetShortcutCause() : "-");
             };
             probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
+            // Item 914: floors stacked closer than 5 yd (a house's ground floor under its upper floor): the floor at
+            // the bot's own level, within a step-up and a half of it.
+            if (BotWalkValidator::CurrentMode() != BotWalkValidator::Mode::Off)
+                probe("near", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 1.5f, true, 100.0f));
             float gz = map->GetHeight(bot->GetPhaseShift(), x, y, std::max(z, bz) + 50.0f, true, MAX_FALL_DISTANCE);
             if (!(gz > INVALID_HEIGHT))
                 gz = map->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
