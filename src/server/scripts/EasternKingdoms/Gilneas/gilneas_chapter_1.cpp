@@ -469,6 +469,31 @@ struct npc_gilneas_rebel_cannon : public ScriptedAI
 private:
     EventMap _events;
 };
+
+// Quest 14222 "Last Stand" closes the city chapter: its turn-in sends the player to Duskhaven.
+namespace LastStand
+{
+    static constexpr uint32 QuestLastStand = 14222;
+
+    // Teleport to Duskhaven (72788, spell_target_position), bind there, learn the Worgen racials.
+    static constexpr uint32 SpellLastStandComplete = 72799;
+}
+
+// 35566 - Lord Darius Crowley (cathedral, 14221/14222 ender)
+struct npc_lord_darius_crowley_last_stand : public ScriptedAI
+{
+    npc_lord_darius_crowley_last_stand(Creature* creature) : ScriptedAI(creature) { }
+
+    void OnQuestReward(Player* player, Quest const* quest, LootItemType /*type*/, uint32 /*opt*/) override
+    {
+        using namespace LastStand;
+        if (quest->GetQuestId() != QuestLastStand)
+            return;
+
+        // RoleplayCore npc_lord_darius_crowley_35566: the movie (the quest's RewardSpell 93477), then 72799.
+        player->CastSpell(player, SpellLastStandComplete, true);
+    }
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -481,6 +506,7 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_king_greymanes_horse);
     RegisterCreatureAI(npc_krennan_aranas_rescued);
     RegisterCreatureAI(npc_gilneas_rebel_cannon);
+    RegisterCreatureAI(npc_lord_darius_crowley_last_stand);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
