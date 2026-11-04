@@ -4233,22 +4233,36 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
-bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, bool walk, std::string& error)
+bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, std::string_view mode, std::string& error)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
     {
         error = "the bot is not online and alive";
         return false;
     }
+    if (!mode.empty() && mode != "walk" && mode != "steer" && mode != "fly")
+    {
+        error = "mode must be walk, steer or fly";
+        return false;
+    }
     MoveToJob job;
     job.X = x;
     job.Y = y;
     job.Z = z;
-    job.Walk = walk;
+    job.Walk = mode == "walk";
+    job.Steer = mode == "steer";
     job.StartMs = getMSTime();
     BotSteer::GetLegStats(bot->GetGUID(), job.Base);
     job.TimeoutMs = std::max<uint32>(timeoutSec, 1) * IN_MILLISECONDS;
     std::lock_guard<std::mutex> lock(_moveToMutex);
+    // A run that replaces a running one (the control: `fly`, then `steer` while airborne) keeps the immunity it
+    // saved, so the result restores the value from before the first run.
+    auto itr = _moveTo.find(bot->GetGUID());
+    if (itr != _moveTo.end())
+    {
+        job.ImmuneSet = itr->second.ImmuneSet;
+        job.PrevImmune = itr->second.PrevImmune;
+    }
     _moveTo[bot->GetGUID()] = job;
     return true;
 }
@@ -4287,6 +4301,19 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
             itr->second = job;
     };
 
+    // Staging: the run is not interrupted by mobs on the route (the combat yield in UpdateMoveTo never fires).
+    if (!job.ImmuneSet)
+    {
+        job.ImmuneSet = true;
+        job.PrevImmune = bot->IsImmuneToNPC();
+        bot->SetImmuneToNPC(true);
+        BotEvent("Travel", "moveto", "start").Bot(bot).Str("mode", job.Steer ? "steer" : job.Walk ? "walk" : "fly")
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .Real("dst_x", job.X).Real("dst_y", job.Y).Real("dst_z", job.Z)
+            .Real("dst_ground_z", bot->GetMap()->GetHeight(bot->GetPhaseShift(), job.X, job.Y, job.Z + 50.0f, true, 1000.0f))
+            .Bool("prev_immune", job.PrevImmune).Bool("flying", bot->IsFlying()).Bool("in_water", bot->IsInWater()).Emit();
+    }
+
     BotSteer::LegStats legs;
     bool const haveLegs = BotSteer::GetLegStats(bot->GetGUID(), legs);
     if (haveLegs)
@@ -4294,6 +4321,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         legs.Legs -= std::min(legs.Legs, job.Base.Legs);
         legs.Legs81 -= std::min(legs.Legs81, job.Base.Legs81);
         legs.Legs81Ground -= std::min(legs.Legs81Ground, job.Base.Legs81Ground);
+        legs.Legs81Dry -= std::min(legs.Legs81Dry, job.Base.Legs81Dry);
         job.LastLegs = legs.Legs;
         job.LastLegPathType = legs.LegPathType;
     }
@@ -4306,7 +4334,15 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         float const cx = bot->GetPositionX(), cy = bot->GetPositionY(), cz = bot->GetPositionZ();
         ++job.Samples;
         float const ground = map->GetHeight(bot->GetPhaseShift(), cx, cy, cz + 50.0f, true, 100.0f);
-        if (ground > INVALID_HEIGHT && cz < ground - 1.0f)
+        bool const inWater = bot->IsInWater();
+        bool const swimming = bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING);
+        if (ground > INVALID_HEIGHT && cz < ground - 1.0f && inWater)
+        {
+            // A bot in water is under the probe's first hit (the water surface's deck, a bridge over the lake) by
+            // design: counted as `water`, no hit row.
+            ++job.Water;
+        }
+        else if (ground > INVALID_HEIGHT && cz < ground - 1.0f)
         {
             // The probe from above also finds an overhang, a bridge or a ridge top over a bot that stands on a floor
             // of its own: the floor under the bot (probe from 2 yd above it) tells the two apart. A bot with a
@@ -4316,12 +4352,16 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
             if (onFloor)
                 ++job.Overhang;
             else
+            {
                 ++job.BelowGround;
+                if (job.LastLegPathType == 81)
+                    ++job.BelowGround81;
+            }
             BotEvent("Travel", "moveto", "hit").Bot(bot).Str("kind", onFloor ? "overhang" : "below_ground")
                 .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground).Real("floor_z", floor > INVALID_HEIGHT ? floor : -1000.0f)
                 .Real("prev_x", job.HasPrev ? job.PX : cx).Real("prev_y", job.HasPrev ? job.PY : cy).Real("prev_z", job.HasPrev ? job.PZ : cz)
                 .UInt("leg", job.LastLegs).UInt("path_type", job.LastLegPathType)
-                .Bool("flying", bot->IsFlying()).Emit();
+                .Bool("flying", bot->IsFlying()).Bool("in_water", inWater).Bool("swimming", swimming).Emit();
         }
         if (job.HasPrev && (job.PX != cx || job.PY != cy || job.PZ != cz)
             && !map->isInLineOfSight(bot->GetPhaseShift(), job.PX, job.PY, job.PZ + 1.0f, cx, cy, cz + 1.0f,
@@ -4332,7 +4372,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
                 .Real("x", cx).Real("y", cy).Real("z", cz).Real("ground_z", ground)
                 .Real("prev_x", job.PX).Real("prev_y", job.PY).Real("prev_z", job.PZ)
                 .UInt("leg", job.LastLegs).UInt("path_type", job.LastLegPathType)
-                .Bool("flying", bot->IsFlying()).Emit();
+                .Bool("flying", bot->IsFlying()).Bool("in_water", inWater).Bool("swimming", swimming).Emit();
         }
         job.HasPrev = true;
         job.PX = cx;
@@ -4349,17 +4389,42 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         outcome = "blocked";
     else
     {
+        float const d2 = std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y);
+        if (job.Steer)
+        {
+            // The control: BotSteer::MoveTo directly, no mount and no TryFlyTo (the bot is already in the air).
+            if (d2 <= 5.0f)
+                outcome = "arrived";
+            else if (BotSteer::MoveTo(bot, job.X, job.Y, job.Z, "moveto"))
+            {
+                ++job.Walking;
+                job.BlockedTicks = 0;
+            }
+            else
+            {
+                ++job.Holding;
+                if (bot->movespline->Finalized())
+                    ++job.BlockedTicks;
+                else
+                    job.BlockedTicks = 0;
+            }
+        }
+        else
+        {
         // The routed hop: mount first (TryStartMount), then MoveToArriving; walk = the branch with allowFly false.
-        // The router's rule: one attempt per 10 s while unmounted and not casting; the move is issued every tick.
+        // The router's rule: one attempt per 10 s while unmounted and not casting. No move is issued while the
+        // bot casts (the mount cast), so `legs` counts real legs, not re-issues the cast cancels.
         if (!bot->IsMounted() && !bot->HasUnitState(UNIT_STATE_CASTING) && (!job.Mounted || now - job.LastMountMs > 10000))
         {
             job.LastMountMs = now;
             std::string summary;
-            float const d2 = std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y);
             bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
             job.Mounted = true;
             BotEvent("Travel", "moveto", "mount").Bot(bot).Bool("mounted", mounted).Str("summary", summary).Emit();
         }
+        if (bot->HasUnitState(UNIT_STATE_CASTING))
+            ++job.CastTicks;
+        else
         {
             bool const allowFly = !job.Walk && BotTravelMgr::CanFlyByTravel(bot);
             BotMoveOutcome const o = MoveToArriving(bot, state, job.X, job.Y, job.Z, 5.0f, allowFly, "moveto", nullptr,
@@ -4379,6 +4444,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
                     break;
             }
         }
+        }
     }
 
     if (!outcome)
@@ -4387,19 +4453,22 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
         return true;
     }
 
-    BotEvent("Travel", "moveto", "result").Bot(bot).Str("outcome", outcome).Bool("walk", job.Walk)
+    if (job.ImmuneSet && !job.PrevImmune)
+        bot->SetImmuneToNPC(false);
+    BotEvent("Travel", "moveto", "result").Bot(bot).Str("outcome", outcome).Bool("walk", job.Walk).Bool("steer", job.Steer)
         .Real("dst_x", job.X).Real("dst_y", job.Y).Real("dst_z", job.Z)
         .Real("d2_left", std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y))
         .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
         .UInt("legs", haveLegs ? legs.Legs : 0).UInt("legs_81", haveLegs ? legs.Legs81 : 0)
-        .UInt("legs_81_ground", haveLegs ? legs.Legs81Ground : 0)
-        .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("overhang", job.Overhang).UInt("solid_hit", job.SolidHit)
+        .UInt("legs_81_ground", haveLegs ? legs.Legs81Ground : 0).UInt("legs_81_dry", haveLegs ? legs.Legs81Dry : 0)
+        .UInt("samples", job.Samples).UInt("below_ground", job.BelowGround).UInt("below_ground_81", job.BelowGround81)
+        .UInt("water", job.Water).UInt("cast_ticks", job.CastTicks).UInt("overhang", job.Overhang).UInt("solid_hit", job.SolidHit)
         .UInt("fly_calls", job.Flying).UInt("walk_calls", job.Walking).UInt("hold_calls", job.Holding)
         .UInt("ms", now - job.StartMs).Bool("mounted", bot->IsMounted()).Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
-    TC_LOG_INFO("bots", "Bot '{}' moveto {}: d2 left {:.1f}, legs {} (path 81: {}, grounded {}), below_ground {}, solid_hit {}, {} ms",
+    TC_LOG_INFO("bots", "Bot '{}' moveto {}: d2 left {:.1f}, legs {} (path 81: {}, grounded {}, dry {}), below_ground {} (on 81: {}), water {}, solid_hit {}, {} ms",
         bot->GetName(), outcome, std::hypot(bot->GetPositionX() - job.X, bot->GetPositionY() - job.Y),
-        haveLegs ? legs.Legs : 0, haveLegs ? legs.Legs81 : 0, haveLegs ? legs.Legs81Ground : 0,
-        job.BelowGround, job.SolidHit, now - job.StartMs);
+        haveLegs ? legs.Legs : 0, haveLegs ? legs.Legs81 : 0, haveLegs ? legs.Legs81Ground : 0, haveLegs ? legs.Legs81Dry : 0,
+        job.BelowGround, job.BelowGround81, job.Water, job.SolidHit, now - job.StartMs);
     std::lock_guard<std::mutex> lock(_moveToMutex);
     _moveTo.erase(bot->GetGUID());
     return true;

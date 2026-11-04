@@ -63,6 +63,7 @@ namespace
         uint32 LegIssuedMs = 0;         // getMSTime() the current leg was issued
         uint32 Legs81 = 0;              // legs issued with path_type 81 (the flying-case line), any flying state
         uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
+        uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
     };
 
     std::mutex StateLock;
@@ -395,7 +396,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
                     .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("drop", bz - ground)
-                    .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+                    .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
+                    .Real("x", bx).Real("y", by).Real("z", bz).Bool("flying", bot->IsFlying())
+                    .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
             {
                 std::lock_guard<std::mutex> lock(StateLock);
                 States[guid] = st;
@@ -625,6 +628,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         ++st.Legs81;
         if (!bot->IsFlying())
             ++st.Legs81Ground;
+        if (!bot->IsFlying() && !bot->IsInWater())
+            ++st.Legs81Dry;
     }
 
     motion->MovePoint(0, px, py, pz);
@@ -641,7 +646,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
             .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
             .Str("walk_tries", walkTries)
-            .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying()).Emit();
+            .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying())
+            .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
 
     if (issue)
     {
@@ -667,6 +673,7 @@ bool BotSteer::GetLegStats(ObjectGuid guid, LegStats& out)
     out.LegPathType = itr->second.LegPathType;
     out.Legs81 = itr->second.Legs81;
     out.Legs81Ground = itr->second.Legs81Ground;
+    out.Legs81Dry = itr->second.Legs81Dry;
     return true;
 }
 
