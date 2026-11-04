@@ -13739,8 +13739,12 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (!inClickReach)
     {
         DiagStep(bot, state, "walking to spellclick quest vehicle '" + best->GetName() + "' (entry "
-            + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId));
-        MoveTo(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ());
+            + std::to_string(best->GetEntry()) + ") for quest " + std::to_string(questId),
+            std::to_string(best->GetExactDist(bot)) + " yd (3D) away");
+        // Item 705: the click's reach is tighter than MoveTo's 3 yd arrival (a self-range click spell lands within
+        // the two combat reaches, measured in 3D): a bot parked 3.9 yd from Crowley's Horse 44427, 2 yd above it,
+        // never clicked. Walk onto the vehicle's own spot.
+        MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
         return true;
     }
 
