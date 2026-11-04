@@ -1,0 +1,111 @@
+ok    tools/bot-config/tests/selftest.sh             438ms  selftest OK
+ok    tools/client-testing/tests/selftest.sh         845ms  client-testing selftest: OK
+ok    tools/guide-compiler/tests/selftest.sh        6775ms  4 passed in 0.01s
+ok    tools/leveling/tests/selftest.sh               436ms  5 passed in 0.34s
+ok    tools/tc-probe/tests/selftest.sh               507ms  34 passed in 0.40s
+ok    tools/telemetry/tests/selftest.sh              807ms  5 passed in 0.71s
+ok    tools/travel-compiler/tests/selftest.sh       1191ms  62 passed in 1.09s
+ok    tools/stack/tests/rm-guard.sh                 1095ms  7 assertions passed
+ok    tools/stack/tests/list-align.sh                 48ms  list-align: 3 passed
+ok    tools/stack/tests/relocate-selftest.sh         633ms  OK
+ok    tools/stack/tests/slice-rev-guard.sh            61ms  slice-rev-guard: 6 assertions passed
+ok    tools/stack/tests/parse-selftest.sh            654ms  parse-selftest: 34 passed, 0 failed
+ok    tools/status/tests/selftest.sh                 163ms  selftest OK
+ok    tools/tdb-port/tests/selftest.sh               530ms  selftest: OK
+ok    tools/traps/tests/selftest.sh                  564ms  selftest OK
+ok    tools/usage/tests/selftest.sh                 6387ms  usage OK
+ok    tools/usage/tests/transcript-audit.sh          326ms  selftest OK
+ok    tools/usage/tests/estimates.sh                 331ms  usage-estimates OK
+ok    tools/hooks/tests/statusline.sh                114ms  statusline OK
+ok    tools/hooks/tests/sweep-attn.sh                 21ms  sweep-attn OK
+ok    tools/agents/tests/selftest.sh                  87ms  sync-agents selftest: ALL OK
+ok    tools/tests/observe-console-eof.sh             417ms  observe-console-eof OK
+ok    tools/tests/bot-race-guard.sh                 1709ms  bot-race-guard: all assertions passed
+ok    python3 tools/bot-race-guard/bot-race-guard --if-present  1220ms  bot-race-guard: ok (106 container members, 30 allowlisted)
+ok    tools/tests/arg-guard.sh                        24ms  arg-guard: ALL OK
+ok    tools/selfupdate/tests/idempotence.sh          223ms  ok    --skip-layout-gate stamps
+ok    tools/selfupdate/tests/rebase.sh               164ms  ok    existing snapshot with sidecar -> incremental
+ok    tools/selfupdate/tests/order.sh                118ms  ok    D: six skips
+ok    tools/tests/tool-load-smoke.sh                 423ms  11 module(s) load
+ok    tools/tests/bounded-out.sh                      49ms  bounded-out OK
+ok    tools/tests/build-bounded.sh                    66ms  build-bounded OK
+ok    tools/tests/bounded-out-py.sh                   23ms  bounded-out-py OK
+ok    tools/tests/status-bounded.sh                 1114ms  status-bounded OK
+ok    tools/tests/cli-contract.sh                   3304ms  cli-contract OK
+ok    tools/tests/shellcheck.sh                     2597ms  ok shellcheck: 107 files clean at severity>=style (0.11.0)
+ok    tools/tests/precommit-scope.sh                  67ms  precommit-scope OK
+ok    framework/tests/guards-fixture.sh             2410ms  === 94 passed, 0 failed (fixture /tmp/guards-fixture/case.1gTh4S) ===
+ok    framework/tests/live-health.sh                 204ms  live-health: 65 passed, 0 failed
+ok    framework/tests/patch-id-cache.sh             1762ms  ok   warm run equal and cache not grown
+ok    framework/tests/guards-drift.sh                822ms  === 15 passed, 0 failed (fixture /tmp/guards-fixture/drift.9M9P89) ===
+ok    python3 tools/rotation-dsl/dslcheck.py --check-engine    55ms  check-engine: /home/accoleon/wowmidnight/trinitycore/src/server/game/Bots/BotRotationMgr.c
+FAIL  python3 tools/rotation-dsl/compile_dsl.py --check   270ms  check: build/rotation/bot_rotation_strategies.sql is STALE (758758 bytes on disk, 766290 c
+ok    python3 tools/voidspark-compiler/contradictions.py   110ms  101 file(s), 1945 rule(s): 0 dead, 0 with a dead branch
+ok    python3 tools/tests/dungeon-scout.py            38ms  OK
+ok    python3 tools/tests/quest-prereqs.py            48ms  OK
+ok    python3 tools/tests/video-recon.py              70ms  OK
+ok    python3 tools/tests/mmapbench.py                49ms  OK
+ok    tools/framework/tests/wow_prune_slices.ts       16ms  PASS  a guards failure is isError, never a silent pass
+ok    tools/framework/tests/wow_update_third_party_cores.ts    21ms  PASS  --since without one --core is refused
+ok    tools/hooks/tests/noise-rules.ts                 7ms  noise-rules selftest: ALL OK
+ok    tools/hooks/tests/claude-pretooluse.ts          12ms  claude-pretooluse selftest: ALL OK
+ok   db: characters INSERT refused (want deny, got deny: slice-guard (wow_slice): a write to the characters database changes a character the worldserver holds in memory. Route: stage through the client (talents/spec swap via client-actions) or a GM command the brief's ## Staging lists; a characters-DB row written under a running worldserver is overwritten from memory.)
+ok   db: default-db character_aura UPDATE refused (want deny, got deny: slice-guard (wow_slice): a write to the characters database changes a character the worldserver holds in memory. Route: stage through the client (talents/spec swap via client-actions) or a GM command the brief's ## Staging lists; a characters-DB row written under a running worldserver is overwritten from memory.)
+ok   db: --database characters refused (want deny, got deny: slice-guard (wow_slice): a write to the characters database changes a character the worldserver holds in memory. Route: stage through the client (talents/spec swap via client-actions) or a GM command the brief's ## Staging lists; a characters-DB row written under a running worldserver is overwritten from memory.)
+ok   db: stack.sh db refused (want deny, got deny: slice-guard (wow_slice): a write to the characters database changes a character the worldserver holds in memory. Route: stage through the client (talents/spec swap via client-actions) or a GM command the brief's ## Staging lists; a characters-DB row written under a running worldserver is overwritten from memory.)
+ok   db: world UPDATE allowed (want allow, got allow)
+ok   db: world-prefixed UPDATE allowed (want allow, got allow)
+ok   db: characters SELECT allowed (want allow, got allow)
+ok   db: heredoc body ignored (want allow, got allow)
+ok   gm: .learn refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.learn 204019` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: stack.sh .unaura refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.unaura 1` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: client type .cast refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.cast 5` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: .modify power refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.modify power rage 9` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: .revive allowed (want allow, got allow)
+ok   gm: Staging-listed .aura allowed (want allow, got allow)
+ok   gm: Staging-listed .modify power allowed (want allow, got allow)
+ok   gm: .learn only in Acceptance refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.learn 9` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: other .aura id refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test (`.aura 999` is not in the brief's ## Staging block). Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+FAIL gm: no item refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test, and the brief of item 887 could not be read. Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   gm: no brief refused (want deny, got deny: slice-guard (wow_slice): `.learn`/`.unlearn`/`.aura`/`.unaura`/`.cast`/`.modify power` stand in for the mechanic under test, and the brief of item 2 could not be read. Route: select the talent / switch spec in the client (client-actions); GM staging only as the brief's ## Staging block names it.)
+ok   bots: login of client character refused (want deny, got deny: slice-guard (wow_slice): `.bots login` names Dkbot, the character the client of up is playing. Route: a client-driven character is played through ./client.sh, never bot control.)
+ok   bots: strategy of client character refused (want deny, got deny: slice-guard (wow_slice): `.bots strategy` names Pally, the character the client of up is playing. Route: a client-driven character is played through ./client.sh, never bot control.)
+ok   bots: other character allowed (want allow, got allow)
+ok   bots: client not running allowed (want allow, got allow)
+ok   bots: unreadable client state refused (want deny, got deny: slice-guard (wow_slice): a client is running on broken but its character could not be read (no docker), so the bot command is refused. Route: a client-driven character is played through ./client.sh, never bot control.)
+ok   sleep: 90 refused (want deny, got deny: slice-guard (wow_slice): `sleep 90` is over 60 s. Route: wait on the log line with `tools/observe/observe <slice> wait --grep RE --timeout S` (exit 0 matched, 1 timeout, 3 server died).)
+ok   sleep: in loop refused (want deny, got deny: slice-guard (wow_slice): `sleep 120` is over 60 s. Route: wait on the log line with `tools/observe/observe <slice> wait --grep RE --timeout S` (exit 0 matched, 1 timeout, 3 server died).)
+ok   sleep: 2m refused (want deny, got deny: slice-guard (wow_slice): `sleep 2m` is over 60 s. Route: wait on the log line with `tools/observe/observe <slice> wait --grep RE --timeout S` (exit 0 matched, 1 timeout, 3 server died).)
+ok   sleep: 30 allowed (want allow, got allow)
+ok   sleep: 60 allowed (want allow, got allow)
+ok   null: loop >/dev/null refused (want deny, got deny: slice-guard (wow_slice): client output is discarded to /dev/null inside a loop. Route: keep each action's output and assert it; the cast sampler (`tools/client-testing/cast-sampler.py`) is the route for repeated casts.)
+ok   null: &>/dev/null refused (want deny, got deny: slice-guard (wow_slice): client output is discarded to /dev/null inside a loop. Route: keep each action's output and assert it; the cast sampler (`tools/client-testing/cast-sampler.py`) is the route for repeated casts.)
+ok   null: 2>&1 >/dev/null refused (want deny, got deny: slice-guard (wow_slice): client output is discarded to /dev/null inside a loop. Route: keep each action's output and assert it; the cast sampler (`tools/client-testing/cast-sampler.py`) is the route for repeated casts.)
+ok   null: kept output allowed (want allow, got allow)
+ok   null: outside a loop allowed (want allow, got allow)
+ok   null: stderr-only allowed (want allow, got allow)
+ok   template: refused (want deny, got deny: slice-guard (wow_slice): `stack.sh template` stops the live worldserver. Route: report the need for a new template to the main session; only it runs `./stack.sh template`.)
+ok   template: refused after cd (want deny, got deny: slice-guard (wow_slice): `stack.sh template` stops the live worldserver. Route: report the need for a new template to the main session; only it runs `./stack.sh template`.)
+ok   template: list allowed (want allow, got allow)
+ok   pi: wow_stack db characters write (want deny, got deny)
+ok   pi: wow_stack template (want deny, got deny)
+ok   pi: wow_stack db read (want allow, got allow)
+ok   pi: wow_stack console .aura (want deny, got deny)
+ok   pi: wow_stack console staged (want allow, got allow)
+ok   pi: wow_client type .learn (want deny, got deny)
+ok   pi: wow_client shot (want allow, got allow)
+ok   pi: other tool (want allow, got allow)
+ok   staging lines (want ["observe s1 console \".aura 12345\"",".modify power rage 500"], got ["observe s1 console \".aura 12345\"",".modify power rage 500"])
+ok   adapter: wow_slice denied with slice-guard text (want deny, got deny)
+ok   adapter: main session never refused (want allow, got allow)
+ok   adapter: other subagent not slice-guarded (want allow, got allow)
+FAIL  tools/hooks/tests/slice-rules.ts                10ms  slice-rules selftest: 1 FAILED
+ok    tools/delegate/tests/delegate.ts                 9ms  delegate selftest: ALL OK
+ok    .pi/extensions/tests/roadmap.ts                  6ms  roadmap extension selftest OK
+ok    .pi/extensions/tests/tools.ts                   39ms  all checks passed
+ok    .pi/extensions/tests/task.ts                  4612ms  all checks passed
+ok    tools/traps/tests/registry.mjs                   8ms  registry: 77 records OK (11 guard, 42 advisory, 24 enforced)
+ok    tools/tests/bounded-out.test.ts                  7ms  Ran 7 tests across 1 file. [5.00ms]
+ok    tools/tests/guidance-prose.ts                   30ms  ok    65 guidance files: no dates, item/slice/patch/run numbers or user quotes
+FAILURES: 57 passed, 2 failed
+failed: python3 tools/rotation-dsl/compile_dsl.py --check tools/hooks/tests/slice-rules.ts
