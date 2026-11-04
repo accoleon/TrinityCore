@@ -343,6 +343,7 @@ private:
 
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
+        uint32 VehicleLaunchMs = 0;     // getMSTime() of the last trajectory (launch) spell cast from a quest vehicle
         ObjectGuid AttackTarget;
         // Item 810: the target layer's memory, the hints the step gives it, and the corpses its
         // kills left to loot (with the time each died).

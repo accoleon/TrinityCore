@@ -325,6 +325,9 @@ namespace
     // every attempt pays the option's own price, so the retry is throttled instead
     // of running on all four action ticks a second.
     constexpr uint32 BOT_PAID_GOSSIP_RETRY_MS = 1000;
+    // A launch from a quest vehicle (Forsaken Catapult 36283's Launch 68659): the seat change, the eject at 1.5 s and the
+    // jump at 2.5 s (spell_ioc_launch), then the flight - the bot holds that long before its next vehicle decision.
+    constexpr uint32 BOT_VEHICLE_LAUNCH_HOLD_MS = 10000;
 
     // Give the step up after this many paid attempts that credited nothing: a
     // priced option that is not the quest's interaction at all (a false match)
@@ -12257,6 +12260,20 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     {
         uint32 const walkEntry = candidates.front();
 
+        // A row with no `|q` of its own naming a creature that is no objective of the quest (14382's "kill Forsaken
+        // Machinist##36292" before "clicknpc Forsaken Catapult##36283" and the `|invehicle` goal) is the way into its
+        // Zygor step's goal, not that goal: with none of them left in reach, the step's next row acts. Held, it is
+        // "done" only once the quest is, which the later rows of its own step are what complete.
+        if (!step.QuestId && questId && !IsQuestObjectiveCreature(questId, walkEntry) && state.Route
+            && state.Step + 1 < state.Route->Steps.size() && state.Route->Steps[state.Step + 1].Order == step.Order)
+        {
+            DiagStep(bot, state, "no creature " + std::to_string(walkEntry) + " within "
+                + std::to_string(uint32(BOT_CREATURE_SEARCH_RANGE)) + " yd, and it is no objective of quest "
+                + std::to_string(questId) + "; the step's next row acts");
+            Advance(bot, state);
+            return;
+        }
+
         // Item 484: a bound kill row with no living target lets its group's other rows act, and
         // logs its wait once; the search walk below (the guide point, then the nearest spawn of
         // the entry - where it respawns) is its hold.
@@ -13596,6 +13613,15 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         return false;
     }
 
+    // A launch in flight (a trajectory spell cast from the vehicle: the seat change, the eject, then the jump to the
+    // aimed point a few seconds later): the bot neither re-boards the launcher nor stops the jump.
+    if (state.VehicleLaunchMs && getMSTimeDiff(state.VehicleLaunchMs, getMSTime()) < BOT_VEHICLE_LAUNCH_HOLD_MS)
+    {
+        DiagStep(bot, state, "launched from a quest vehicle for quest " + std::to_string(questId) + "; holding for the landing");
+        RefreshStepBudget(state, getMSTime());
+        return true;
+    }
+
     // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
     if (bot->GetVehicleBase() || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
     {
@@ -13710,6 +13736,9 @@ namespace
         return caster->GetDistance(target) <= std::max(2.0f, spellInfo->GetMaxRange(false, caster) - 1.5f);
     }
 
+    /// How far a bot throws itself with a vehicle's trajectory spell: the Two By Sea ships lie 115-140 yd off the catapults.
+    constexpr float BOT_VEHICLE_LAUNCH_REACH = 200.0f;
+
     /// \a spellInfo has an effect aimed with a trajectory (TARGET_DEST_TRAJ): the client sends its pitch and speed.
     bool HasTrajDestEffect(SpellInfo const* spellInfo)
     {
@@ -13777,10 +13806,13 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                             && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2)
                             entries.push_back(condition.ConditionValue2);
 
-            float const castReach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+            // A launcher (a TARGET_DEST_TRAJ spell: Forsaken Catapult 36283's Launch 68659) is not driven to its target:
+            // it throws the rider at one in another area (a ship off the shore), within a throw's reach.
+            bool const launch = HasTrajDestEffect(spellInfo);
+            float const castReach = launch ? BOT_VEHICLE_LAUNCH_REACH : std::max(spellInfo->GetMaxRange(false), 50.0f);
             // Driving: the nearest target in the vehicle's area within the creature search range
             // (the vehicle's script may despawn it outside the area it was given in).
-            float const searchReach = drive ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
+            float const searchReach = drive && !launch ? std::max(castReach, BOT_CREATURE_SEARCH_RANGE) : castReach;
             Creature* target = nullptr;
             for (uint32 entry : entries)
             {
@@ -13790,7 +13822,7 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 {
                     // Never the vehicle itself: its own entry can be the quest's credit (42601 is
                     // both the Overloaded Harvest Golem the bot rides and objective 1's entry).
-                    if (candidate == vehicle || !candidate->IsAlive() || (drive && candidate->GetAreaId() != vehicle->GetAreaId()))
+                    if (candidate == vehicle || !candidate->IsAlive() || (drive && !launch && candidate->GetAreaId() != vehicle->GetAreaId()))
                         continue;
                     if (!target || vehicle->GetDistance(candidate) < vehicle->GetDistance(target))
                         target = candidate;
@@ -13823,6 +13855,8 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 vehicle->GetDistance(target), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
             if (result == SPELL_CAST_OK)
             {
+                if (launch)
+                    state.VehicleLaunchMs = getMSTime();
                 RefreshStepBudget(state, getMSTime());
                 return VehicleEngage::Cast;
             }
