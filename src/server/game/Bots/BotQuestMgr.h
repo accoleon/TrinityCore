@@ -506,6 +506,11 @@ private:
         int32 GoUseBefore = -1;
         uint32 GoUseEntry = 0;
         uint32 GoUseMs = 0;
+        /// Item 884: a `cast` step's cast in flight - the quest's objective total before it (-1 = none),
+        /// the spell actually cast (the step's spell, or the recipe a trade-skill spell stands for), when.
+        int32 CastBefore = -1;
+        uint32 CastSpell = 0;
+        uint32 CastMs = 0;
 
         /// The step whose quest-log sweep (roadmap item 125) already logged its notes. The sweep
         /// runs on every action tick while the log has no free slot, so the refusals it reports -
@@ -1503,6 +1508,7 @@ private:
     /// Death Gate): use the scripted gameobject at the step point for a quest with
     /// a spawn-less MONSTER objective, and wait for its cast/teleport to credit it.
     bool UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
+    bool CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
 
     /// Item 798: a `use` step whose quest has no objective to aim the item at - it completes on a
     /// scripted event (quest 26228 "Livin' the Life": Two-Shoed Lou's Old House 57761 seats the bot in

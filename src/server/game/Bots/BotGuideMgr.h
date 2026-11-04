@@ -163,6 +163,7 @@ struct BotGuideStep
     uint32 NpcId = 0;                                   // creature entry (Zygor)
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
+    uint32 SpellId = 0;                                 // spell a `cast` step names (0 = none)
     uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
     /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
