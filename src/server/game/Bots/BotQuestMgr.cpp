@@ -14262,10 +14262,21 @@ bool BotQuestMgr::UseSummonItemNear(Player* bot, State& state, uint32 questId, u
     }
 
     uint32 const now = getMSTime();
+    // In place next to the target: the item's own cooldown (57991: 6 s category cooldown) is a wait at
+    // it, not a cast refused with SPELL_FAILED_NOT_READY every throttle window.
+    if (bot->GetSpellHistory()->HasCooldown(spellId, item->GetEntry()))
+    {
+        if (bot->isMoving())
+            bot->StopMoving();
+        RefreshStepBudget(state, now);
+        return true;
+    }
     if (state.LastItemUseMs && getMSTimeDiff(state.LastItemUseMs, now) < 1500)
         return true;
     state.LastItemUseMs = now;
 
+    if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+        bot->GetMotionMaster()->MoveIdle();
     if (bot->isMoving())
         bot->StopMoving();
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
