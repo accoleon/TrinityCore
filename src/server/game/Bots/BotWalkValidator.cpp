@@ -215,6 +215,15 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
     ++r.Probes;
     if (!(walkerZ > INVALID_HEIGHT))
         return finish();    // no terrain data under the bot: not judged
+    // A bot standing more than Z_TOL_ABOVE_YD over the collision ground under it stands on a surface only the navmesh
+    // has (or hovers: the server applies no gravity below BotSteer's fall threshold). The walk has no ground to start
+    // from that matches the bot: not judged, the leg is left to the navmesh as before.
+    if (!options.FromPath && !options.Jump && sz - walkerZ > Z_TOL_ABOVE_YD)
+    {
+        r.StartHover = true;
+        r.GroundZ = walkerZ;
+        return finish();
+    }
     r.Validated = true;
 
     auto los = [&](float x1, float y1, float z1, float x2, float y2, float z2)

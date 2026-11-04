@@ -141,6 +141,7 @@ namespace
         bool AllowEscape = false;       // this call may launch a ray-refused candidate (WALK_ESCAPE_CALLS)
         bool Escaped = false;           // the issued leg is such a candidate
         bool FirstRayRefused = false;   // the call's first judged candidate (the preferred bearing) was ray-refused
+        bool Hover = false;             // a candidate was not judged: the bot stands over the collision ground
     };
 
     // A bot whose way out the rays refuse (a pocket the navmesh entered under a 1.5 yd overhang or over a fence
@@ -178,6 +179,7 @@ namespace
             return true;
         BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, path.GetPath());
         tally.LastRan = r.Validated;
+        tally.Hover = tally.Hover || r.StartHover;
         if (!r.Validated)
             return true;
         ++tally.Judged;
@@ -622,7 +624,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .UInt("path_type", uint32(pathType)).UInt("points", points).Real("path_len", pathLen)
             .Str("leg_cause", legCause ? legCause : "none")
             .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
-            .Str("walk", !walk.LastRan ? "skip" : BotWalkValidator::ReasonName(walk.Last.Why))
+            .Str("walk", !walk.LastRan ? (walk.Hover ? "hover" : "skip") : BotWalkValidator::ReasonName(walk.Last.Why))
             .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
             .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
             .Str("walk_tries", walkTries).Emit();
