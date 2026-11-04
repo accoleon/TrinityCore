@@ -1583,6 +1583,7 @@ private:
     /// Zygor `home <inn>` (roadmap item 757): walk to the step's innkeeper and bind
     /// the hearthstone through the player path (`WorldSession::SendBindPoint`).
     void DoHome(Player* bot, State& state, BotGuideStep const& step);
+    void DoBuy(Player* bot, State& state, BotGuideStep const& step);
 
     /// Quest the current step belongs to. Zygor emits `kill <creature>` with no
     /// quest id immediately before the `collect ... |q <quest>/<objective>` step
