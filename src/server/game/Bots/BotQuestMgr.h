@@ -82,8 +82,7 @@ public:
     std::string DescribeTargetLayer(Player* bot) const;
 
     /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`
-    /// or breadcrumb target - or 0 (a prerequisite the bot can never be offered
-    /// does not block, as in `Player::SatisfyQuestPreviousQuest`). Shared with
+    /// or breadcrumb target - or 0 when neither is unsatisfied. Shared with
     /// `BotGuideMgr::OpeningPrerequisiteBlock` (item 790).
     static uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest);
 

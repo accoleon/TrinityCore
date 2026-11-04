@@ -16016,22 +16016,6 @@ bool Player::SatisfyQuestPreviousQuest(Quest const* qInfo, bool msg) const
         return true;
 
     uint32 prevId = std::abs(qInfo->GetPrevQuestId());
-
-    // A prerequisite this character can never obtain is not a prerequisite. Retail's 583 "Welcome to
-    // the Jungle" is gated on 26340 "The Hunt", which is Horde-only, and both factions still take it:
-    // the other faction simply has no breadcrumb leading in, and the *quest's own* AllowableRaces is
-    // what the client shows, so a prerequisite may not narrow it. Race and class only - a level band
-    // can be outgrown, a race cannot. Measured on this world DB: 137 quests are Alliance-blocked by a
-    // Horde-only prerequisite and 134 the other way, every one of them declaring itself open to both
-    // factions, so this gate was the only thing refusing what the client offers.
-    if (Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId))
-    {
-        if (uint32 const reqClass = prevQuest->GetAllowableClasses(); reqClass && !(reqClass & GetClassMask()))
-            return true;
-
-        if (!prevQuest->GetAllowableRaces().HasRace(GetRace()))
-            return true;
-    }
     // If positive previous quest rewarded, return true
     if (qInfo->GetPrevQuestId() > 0 && m_RewardedQuests.count(prevId) > 0)
         return true;
@@ -16057,24 +16041,6 @@ bool Player::SatisfyQuestDependentPreviousQuests(Quest const* qInfo, bool msg) c
     // No previous quest (might be first quest in a series)
     if (qInfo->DependentPreviousQuests.empty())
         return true;
-
-    // The rule of SatisfyQuestPreviousQuest applies to this list too: when every quest in it is one this
-    // character can never be offered, the list cannot gate anything. Retail's 583 "Welcome to the Jungle"
-    // carries the Horde-only 26340 in *both* fields while declaring itself open to both factions, so
-    // without this the (correct) fix in SatisfyQuestPreviousQuest is undone one gate later - the live
-    // bot diagnostic named both in one line: "prerequisite quest 26340 not rewarded (it is none);
-    // dependent previous quests 26340 (none): the core wants at least one of them rewarded".
-    {
-        bool anyObtainable = false;
-        for (uint32 prevId : qInfo->DependentPreviousQuests)
-            if (Quest const* prevQuest = sObjectMgr->GetQuestTemplate(prevId))
-                if (!((prevQuest->GetAllowableClasses() && !(prevQuest->GetAllowableClasses() & GetClassMask()))
-                    || !prevQuest->GetAllowableRaces().HasRace(GetRace())))
-                    anyObtainable = true;
-
-        if (!anyObtainable)
-            return true;
-    }
 
     for (uint32 prevId : qInfo->DependentPreviousQuests)
     {
