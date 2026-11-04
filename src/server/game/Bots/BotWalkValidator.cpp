@@ -57,6 +57,10 @@ namespace
     // The sampling step: a fine step anywhere vmap geometry is involved, a coarse one on plain ADT terrain.
     constexpr float FINE_STEP_YD = 0.5f;
     constexpr float COARSE_STEP_YD = 2.0f;
+    // MovementShared.cpp ~1764: a jump starts falling at -7.9555473 yd/s under gravity 19.291105 (~35): its apex
+    // is v^2 / 2g = 1.64 yd. An obstacle the knee ray meets whose top a ray at this height clears (a fence, a
+    // beam, a low wall) is one a player jumps; a bot's spline crosses it the same way. Higher is a wall.
+    constexpr float JUMP_CLEAR_YD = 7.9555473f * 7.9555473f / (2.0f * 19.291105f);
     // Knee-height ray: below it a riser is a step-up (STEP_UP_YD reach), above it geometry is a wall.
     constexpr float KNEE_YD = 0.5f;
     // The head ray runs this far under the collision height (Unit::GetCollisionHeight, client SetCollisionBox).
@@ -350,10 +354,11 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
                 // No ground within reach: geometry rising past the step-up reach (a wall at knee height, or the
                 // ADT surface the walker stood on rising above it), else a drop.
                 kneeChecked = true;
-                if (!los(px, py, walkerZ + KNEE_YD, x, y, walkerZ + KNEE_YD) && !los(px, py, walkerZ + reach, x, y, walkerZ + reach))
+                float const over = walkerZ + std::max(reach, JUMP_CLEAR_YD * scale);
+                if (!los(px, py, walkerZ + KNEE_YD, x, y, walkerZ + KNEE_YD) && !los(px, py, over, x, y, over))
                 {
-                    hitAt(px, py, walkerZ + reach, x, y, walkerZ + reach);
-                    fail(Reason::StepUp, uint32(i), x, y, walkerZ, lineZ, reach);
+                    hitAt(px, py, over, x, y, over);
+                    fail(Reason::StepUp, uint32(i), x, y, walkerZ, lineZ, over - walkerZ);
                     return finish();
                 }
                 float const gridHere = map->GetGridHeight(phase, x, y);
@@ -418,12 +423,12 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             history.push_back({ s, g });
 
             // Walls at knee height and overhangs at head height between the two steps.
-            // Geometry the knee ray meets but the ray at the step-up reach clears is a step the client climbs
-            // (TraceSurface -> AttemptStepUp ~3703); the ground probe already stands the walker on top of it.
+            // Geometry the knee ray meets but a ray at the jump apex clears is a step the client climbs (TraceSurface ->
+            // AttemptStepUp ~3703; the ground probe already stands the walker on top of it) or an obstacle it jumps.
             bool rayClear = true;
             if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, x, y, g + KNEE_YD))
             {
-                float const top = std::max(walkerZ, g) + stepUp + 0.05f;
+                float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
                 if (!los(px, py, top, x, y, top))
                 {
                     hitAt(px, py, top, x, y, top);
