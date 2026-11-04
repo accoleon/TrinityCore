@@ -375,7 +375,15 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     if (!bot->GetTransport() && !bot->IsFlying() && !bot->IsInWater())
     {
         float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), bx, by, bz + FALL_PROBE_LIFT_YD, true, MAX_FALL_DISTANCE);
-        if (ground > INVALID_HEIGHT && bz - ground > FALL_MIN_YD)
+        // Over water the fall ends on the surface, as a player's does (he floats and swims): a bot standing on
+        // the surface (liquid status WATER_WALK, which IsInWater() does not count) is not dropped to the bed,
+        // from where a straight leg climbs the bank through the terrain.
+        LiquidData liquid;
+        ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bx, by, bz, {}, &liquid,
+            bot->GetCollisionHeight());
+        bool const overWater = liquidStatus != LIQUID_MAP_NO_WATER && ground > INVALID_HEIGHT && liquid.level > ground;
+        float const land = overWater ? liquid.level : ground;
+        if (ground > INVALID_HEIGHT && bz - land > FALL_MIN_YD)
         {
             if (events && !st.DstShortcut)
             {
@@ -388,14 +396,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 std::lock_guard<std::mutex> lock(StateLock);
                 BlockedRuns.erase(guid);
             }
-            motion->LaunchMoveSpline([bx, by, ground](Movement::MoveSplineInit& init)
+            motion->LaunchMoveSpline([bx, by, land](Movement::MoveSplineInit& init)
             {
-                init.MoveTo(bx, by, ground, false);
+                init.MoveTo(bx, by, land, false);
                 init.SetFall();
             }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
             if (events)
                 BotEvent("Travel", "steer", "fall").Bot(bot).Str("caller", caller)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("drop", bz - ground)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("ground_z", ground).Real("land_z", land).Bool("over_water", overWater).Real("drop", bz - land)
                     .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none")
                     .Real("x", bx).Real("y", by).Real("z", bz).Bool("flying", bot->IsFlying())
                     .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
@@ -408,7 +416,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 issue->Issued = true;
                 issue->X = bx;
                 issue->Y = by;
-                issue->Z = ground;
+                issue->Z = land;
                 issue->Leg = true;
             }
             return true;
