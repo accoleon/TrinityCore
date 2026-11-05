@@ -18,6 +18,7 @@
 #include "BotWalkValidator.h"
 #include "BotPerf.h"
 #include "Config.h"
+#include "StringFormat.h"
 #include "GridDefines.h"
 #include "Map.h"
 #include "ModelIgnoreFlags.h"
@@ -85,6 +86,11 @@ namespace
     constexpr float DESCEND_PROBE_YD = 0.5f;
     // A failing step whose walker is this deep in liquid is swimming: the rest of the leg is not judged.
     constexpr float SWIM_DEPTH_YD = 1.0f;
+    // A refused sample is judged again SLIDE_STEP_YD, then SLIDE_MAX_YD to either side of the line: the client slides
+    // along an edge the body meets at a glancing angle. An edge the line clips by more than SLIDE_MAX_YD is an obstacle
+    // the line runs through, not past.
+    constexpr float SLIDE_STEP_YD = 0.5f;
+    constexpr float SLIDE_MAX_YD = 1.0f;
 
     // The exact cost samples behind ReadStats (capped; a reset starts a new window).
     constexpr size_t STATS_CAP = 500000;
@@ -256,11 +262,32 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
     {
         return map->IsInWater(phase, x, y, z + SWIM_DEPTH_YD);
     };
+    // Trace only: the first geometry straight above (x, y, z) within 8 yd (+8 when none).
+    auto ceilingOver = [&](float x, float y, float z)
+    {
+        float rx = x, ry = y, rz = z + 8.0f;
+        uint32 const terrainMapId = PhasingHandler::GetTerrainMapId(phase, map->GetId(), map->GetTerrain(), x, y);
+        if (!VMAP::VMapFactory::createOrGetVMapManager()->getObjectHitPos(terrainMapId, x, y, z, x, y, z + 8.0f, rx, ry, rz, 0.0f))
+            map->getObjectHitPos(phase, x, y, z, x, y, z + 8.0f, rx, ry, rz, 0.0f);
+        return rz - z;
+    };
 
     auto fail = [&](Reason why, uint32 segment, float x, float y, float ground, float lineZ, float detail)
     {
         r.Why = why;
         r.Segment = segment;
+        if (segment >= 1 && segment < path.size())
+        {
+            r.SegAX = segment == 1 ? sx : path[segment - 1].x;
+            r.SegAY = segment == 1 ? sy : path[segment - 1].y;
+            r.SegAZ = segment == 1 ? sz : path[segment - 1].z;
+            r.SegBX = path[segment].x;
+            r.SegBY = path[segment].y;
+            r.SegBZ = path[segment].z;
+        }
+        if (options.Trace)
+            *options.Trace += Trinity::StringFormat("FAIL {} seg={} at=({:.2f},{:.2f}) ground={:.2f} line={:.2f} detail={:.2f}\n",
+                ReasonName(why), segment, x, y, ground, lineZ, detail);
         r.X = x;
         r.Y = y;
         r.GroundZ = ground;
@@ -343,8 +370,8 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             t += step;
             s += step;
             float const f = t / segLen;
-            float const x = ax + (b.x - ax) * f;
-            float const y = ay + (b.y - ay) * f;
+            float x = ax + (b.x - ax) * f;
+            float y = ay + (b.y - ay) * f;
             float const lineZ = az + (b.z - az) * f;
             ++r.Steps;
 
@@ -353,127 +380,211 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             // Where the line descends the walker does not climb: a probe from the full reach would stand it on a
             // banister, a table or the flight of stairs above while the line goes down the stairs below.
             float const probeTop = lineZ < walkerZ - 0.05f ? walkerZ + DESCEND_PROBE_YD : walkerZ + reach;
-            float g = map->GetHeight(phase, x, y, probeTop, true, GROUND_SEARCH_YD);
-            ++r.Probes;
+            // One sample judged at (sx2, sy2): the ground under it and the rays from the walker to it. Nothing is committed;
+            // a refusal is left in `pend` (Stop: the rest of the leg is not judged - a swim, the leg's own goal object).
+            enum class Verdict { Pass, Fail, Stop };
+            struct Judged
+            {
+                float G = 0.0f, Fall = 0.0f;
+                bool Enclosed = false, RayClear = true;
+                Reason Why = Reason::Ok;
+                float Ground = 0.0f, Detail = 0.0f;
+                bool Hit = false;
+            };
+            auto judge = [&](float jx, float jy, Judged& out) -> Verdict
+            {
+                out = Judged();
+                out.Enclosed = enclosed;
+                out.Fall = fallDepth;
+                auto refuse = [&](Reason why, float ground, float detail) { out.Why = why; out.Ground = ground; out.Detail = detail; return Verdict::Fail; };
+                float g = map->GetHeight(phase, jx, jy, probeTop, true, GROUND_SEARCH_YD);
+                ++r.Probes;
+                // The navmesh line can dip under a tread or a ramp that rises a little (its detail error): the descend
+                // probe then starts under that tread and reads the floor below it as a drop. Where it reads a drop, the
+                // surface within one step-up over the walker is taken instead when it lies closer to the line - a riser
+                // the client steps up. A banister or a flight above lies further from the descending line, or out of a
+                // step-up's reach, and stays unread.
+                if (probeTop < walkerZ + reach && (!(g > INVALID_HEIGHT) || walkerZ - g > dropLimit))
+                {
+                    float const up = map->GetHeight(phase, jx, jy, walkerZ + stepUp, true, GROUND_SEARCH_YD);
+                    ++r.Probes;
+                    if (up > INVALID_HEIGHT && up - walkerZ <= stepUp && (!(g > INVALID_HEIGHT) || std::fabs(up - lineZ) < std::fabs(g - lineZ)))
+                        g = up;
+                }
+                out.G = g;
+                if (options.Trace)
+                    *options.Trace += Trinity::StringFormat("step s={:.2f} seg={} ({:.2f},{:.2f}) walker={:.2f} probe_top={:.2f} g={:.2f} line={:.2f} clear_walker={:.2f} clear_g={:.2f}\n",
+                        s, i, jx, jy, walkerZ, probeTop, g, lineZ, ceilingOver(px, py, walkerZ + 0.05f), g > INVALID_HEIGHT ? ceilingOver(jx, jy, g + 0.05f) : 0.0f);
+
+                bool kneeChecked = false;
+                if (!(g > INVALID_HEIGHT) || walkerZ - g > dropLimit)
+                {
+                    // No ground within reach: geometry rising past the step-up reach (a wall at knee height, or the
+                    // ADT surface the walker stood on rising above it), else a drop.
+                    kneeChecked = true;
+                    float const over = walkerZ + std::max(reach, JUMP_CLEAR_YD * scale);
+                    if (!enclosed && !los(px, py, walkerZ + KNEE_YD, jx, jy, walkerZ + KNEE_YD) && !los(px, py, over, jx, jy, over))
+                    {
+                        hitAt(px, py, over, jx, jy, over);
+                        out.Hit = true;
+                        return refuse(Reason::StepUp, walkerZ, over - walkerZ);
+                    }
+                    float const gridHere = map->GetGridHeight(phase, jx, jy);
+                    float const gridPrev = map->GetGridHeight(phase, px, py);
+                    if (gridHere > walkerZ + reach && std::fabs(gridPrev - walkerZ) <= KNEE_YD)
+                        return refuse(Reason::StepUp, walkerZ, gridHere - walkerZ);
+                    if (!(g > INVALID_HEIGHT))
+                    {
+                        if (inWater(px, py, walkerZ))
+                            return Verdict::Stop;   // the rest is a swim
+                        return refuse(Reason::NoGround, walkerZ, GROUND_SEARCH_YD);
+                    }
+                    out.Fall += walkerZ - g;
+                    if (out.Fall > FALL_TOLERATED_YD && !options.DeliberateDrop)
+                    {
+                        if (inWater(jx, jy, g))
+                            return Verdict::Stop;
+                        return refuse(Reason::Fall, g, out.Fall);
+                    }
+                }
+                else
+                    out.Fall = 0.0f;
+
+                // The spline line against the walked ground.
+                float const gap = g - lineZ;
+                if (gap > Z_TOL_BELOW_YD)
+                {
+                    if (inWater(jx, jy, g))
+                        return Verdict::Stop;
+                    return refuse(Reason::BelowGround, g, gap);
+                }
+                if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
+                {
+                    // The navmesh lays liquid polys on the surface: a line over water deeper than SWIM_DEPTH_YD is a swim.
+                    if (inWater(jx, jy, g))
+                        return Verdict::Stop;
+                    return refuse(Reason::AboveGround, g, -gap);
+                }
+
+                // A sustained run steeper than 50 degrees: the rise over the last SLOPE_WINDOW_YD, one step-up of slack.
+                {
+                    Sample const& from = history[windowStart];
+                    float const run = s - from.S;
+                    float const rise = g - from.Z;
+                    if (rise > run * TAN_MAX_SLOPE + stepUp)
+                        return refuse(Reason::TooSteep, g, rise);
+                }
+
+                // Walls at knee height and overhangs at head height between the two steps.
+                // Geometry the knee ray meets but a ray at the jump apex clears is a step the client climbs (TraceSurface ->
+                // AttemptStepUp ~3703; the ground probe already stands the walker on top of it) or an obstacle it jumps.
+                bool const waived = enclosed;   // no ray refuses a step taken from inside geometry
+                if (enclosed)
+                {
+                    out.Enclosed = !los(jx, jy, g + KNEE_YD, jx, jy, g + head);
+                    kneeChecked = true;
+                    out.RayClear = false;
+                }
+                if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, jx, jy, g + KNEE_YD))
+                {
+                    float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
+                    if (!los(px, py, top, jx, jy, top))
+                    {
+                        hitAt(px, py, top, jx, jy, top);
+                        if (goalObjectHit())
+                            return Verdict::Stop;
+                        out.Hit = true;
+                        return refuse(Reason::KneeHit, g, top - std::max(walkerZ, g));
+                    }
+                    out.RayClear = false;
+                }
+                if (!waived && !los(px, py, walkerZ + head, jx, jy, g + head))
+                {
+                    hitAt(px, py, walkerZ + head, jx, jy, g + head);
+                    if (goalObjectHit())
+                        return Verdict::Stop;
+                    out.Hit = true;
+                    return refuse(Reason::HeadHit, g, head);
+                }
+                return Verdict::Pass;
+            };
 
             // A coarse step's reach (stepUp + 2 yd x tan 50) can start the probe above a platform over the walker's
             // head (a raised floor the navmesh walks under) and stand the walker on it: a rise beyond one step-up
             // on a coarse step is sampled again in fine steps.
-            if (step > FINE_STEP_YD && g > INVALID_HEIGHT && g - walkerZ > stepUp)
+            if (step > FINE_STEP_YD)
             {
-                t -= step;
-                s -= step;
-                --r.Steps;
-                plain = false;
-                continue;
+                float const gc = map->GetHeight(phase, x, y, probeTop, true, GROUND_SEARCH_YD);
+                ++r.Probes;
+                if (gc > INVALID_HEIGHT && gc - walkerZ > stepUp)
+                {
+                    t -= step;
+                    s -= step;
+                    --r.Steps;
+                    plain = false;
+                    continue;
+                }
             }
 
-            bool kneeChecked = false;
-            if (!(g > INVALID_HEIGHT) || walkerZ - g > dropLimit)
-            {
-                // No ground within reach: geometry rising past the step-up reach (a wall at knee height, or the
-                // ADT surface the walker stood on rising above it), else a drop.
-                kneeChecked = true;
-                float const over = walkerZ + std::max(reach, JUMP_CLEAR_YD * scale);
-                if (!enclosed && !los(px, py, walkerZ + KNEE_YD, x, y, walkerZ + KNEE_YD) && !los(px, py, over, x, y, over))
-                {
-                    hitAt(px, py, over, x, y, over);
-                    fail(Reason::StepUp, uint32(i), x, y, walkerZ, lineZ, over - walkerZ);
-                    return finish();
-                }
-                float const gridHere = map->GetGridHeight(phase, x, y);
-                float const gridPrev = map->GetGridHeight(phase, px, py);
-                if (gridHere > walkerZ + reach && std::fabs(gridPrev - walkerZ) <= KNEE_YD)
-                {
-                    fail(Reason::StepUp, uint32(i), x, y, walkerZ, lineZ, gridHere - walkerZ);
-                    return finish();
-                }
-                if (!(g > INVALID_HEIGHT))
-                {
-                    if (inWater(px, py, walkerZ))
-                        return finish();    // the rest is a swim
-                    fail(Reason::NoGround, uint32(i), x, y, walkerZ, lineZ, GROUND_SEARCH_YD);
-                    return finish();
-                }
-                fallDepth += walkerZ - g;
-                if (fallDepth > FALL_TOLERATED_YD && !options.DeliberateDrop)
-                {
-                    if (inWater(x, y, g))
-                        return finish();
-                    fail(Reason::Fall, uint32(i), x, y, g, lineZ, fallDepth);
-                    return finish();
-                }
-            }
-            else
-                fallDepth = 0.0f;
-
-            // The spline line against the walked ground.
-            float const gap = g - lineZ;
-            r.MaxBelow = std::max(r.MaxBelow, gap);
-            r.MaxAbove = std::max(r.MaxAbove, -gap);
-            if (gap > Z_TOL_BELOW_YD)
-            {
-                if (inWater(x, y, g))
-                    return finish();
-                fail(Reason::BelowGround, uint32(i), x, y, g, lineZ, gap);
-                return finish();
-            }
-            if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
-            {
-                // The navmesh lays liquid polys on the surface: a line over water deeper than SWIM_DEPTH_YD is a swim.
-                if (inWater(x, y, g))
-                    return finish();
-                fail(Reason::AboveGround, uint32(i), x, y, g, lineZ, -gap);
-                return finish();
-            }
-
-            // A sustained run steeper than 50 degrees: the rise over the last SLOPE_WINDOW_YD, one step-up of slack.
             while (windowStart + 1 < history.size() && s - history[windowStart + 1].S >= SLOPE_WINDOW_YD)
                 ++windowStart;
-            {
-                Sample const& from = history[windowStart];
-                float const run = s - from.S;
-                float const rise = g - from.Z;
-                if (rise > run * TAN_MAX_SLOPE + stepUp)
-                {
-                    fail(Reason::TooSteep, uint32(i), x, y, g, lineZ, rise);
-                    return finish();
-                }
-            }
-            history.push_back({ s, g });
 
-            // Walls at knee height and overhangs at head height between the two steps.
-            // Geometry the knee ray meets but a ray at the jump apex clears is a step the client climbs (TraceSurface ->
-            // AttemptStepUp ~3703; the ground probe already stands the walker on top of it) or an obstacle it jumps.
-            bool rayClear = true;
-            bool const waived = enclosed;   // no ray refuses a step taken from inside geometry
-            if (enclosed)
+            Judged j;
+            Verdict v = judge(x, y, j);
+            if (v == Verdict::Fail && step <= FINE_STEP_YD)
             {
-                enclosed = !los(x, y, g + KNEE_YD, x, y, g + head);
-                kneeChecked = true;
-                rayClear = false;
-            }
-            if (!kneeChecked && !los(px, py, walkerZ + KNEE_YD, x, y, g + KNEE_YD))
-            {
-                float const top = std::max(walkerZ, g) + JUMP_CLEAR_YD * scale;
-                if (!los(px, py, top, x, y, top))
+                // The client slides along an edge it meets at a glancing angle: a line that clips the inner edge of a
+                // turn (a spiral stair's inner rail, a door jamb, a corner) is walked by a body pressed against that
+                // edge, up to SLIDE_MAX_YD to its side. The sample is judged again there, nearest first; a point that
+                // passes every check is walked instead, and the walk returns to the line from it.
+                float const nx = -(b.y - ay) / segLen, ny = (b.x - ax) / segLen;
+                Judged const first = j;
+                float const hx = r.HitX, hy = r.HitY, hz = r.HitZ;
+                bool const hgo = r.HitGo;
+                for (float off : { SLIDE_STEP_YD, -SLIDE_STEP_YD, SLIDE_MAX_YD, -SLIDE_MAX_YD })
                 {
-                    hitAt(px, py, top, x, y, top);
-                    if (goalObjectHit())
-                        return finish();
-                    fail(Reason::KneeHit, uint32(i), x, y, g, lineZ, top - std::max(walkerZ, g));
-                    return finish();
+                    float const sx2 = x + nx * off, sy2 = y + ny * off;
+                    Judged alt;
+                    if (judge(sx2, sy2, alt) == Verdict::Pass)
+                    {
+                        if (options.Trace)
+                            *options.Trace += Trinity::StringFormat("slide {} -> ({:.2f},{:.2f}) g={:.2f}\n", ReasonName(first.Why), sx2, sy2, alt.G);
+                        ++r.Slides;
+                        r.HitX = r.HitY = r.HitZ = 0.0f;
+                        r.HitGo = false;
+                        x = sx2;
+                        y = sy2;
+                        j = alt;
+                        v = Verdict::Pass;
+                        break;
+                    }
                 }
-                rayClear = false;
+                if (v != Verdict::Pass)
+                {
+                    j = first;
+                    r.HitX = hx; r.HitY = hy; r.HitZ = hz; r.HitGo = hgo;
+                }
             }
-            if (!waived && !los(px, py, walkerZ + head, x, y, g + head))
+            if (v == Verdict::Stop)
+                return finish();
+            if (v == Verdict::Fail)
             {
-                hitAt(px, py, walkerZ + head, x, y, g + head);
-                if (goalObjectHit())
-                    return finish();
-                fail(Reason::HeadHit, uint32(i), x, y, g, lineZ, head);
+                if (!j.Hit)
+                {
+                    r.HitX = r.HitY = r.HitZ = 0.0f;
+                    r.HitGo = false;
+                }
+                fail(j.Why, uint32(i), x, y, j.Ground, lineZ, j.Detail);
                 return finish();
             }
+
+            float const g = j.G;
+            fallDepth = j.Fall;
+            enclosed = j.Enclosed;
+            r.MaxBelow = std::max(r.MaxBelow, g - lineZ);
+            r.MaxAbove = std::max(r.MaxAbove, lineZ - g);
+            history.push_back({ s, g });
+            bool const rayClear = j.RayClear;
 
             plain = rayClear && std::fabs(g - map->GetGridHeight(phase, x, y)) <= PLAIN_TERRAIN_EPS_YD;
             walkerZ = g;

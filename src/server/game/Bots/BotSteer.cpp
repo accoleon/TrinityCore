@@ -232,6 +232,8 @@ namespace
                     .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
                     .Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ).Real("detail", r.Detail)
                     .Real("hit_x", r.HitX).Real("hit_y", r.HitY).Real("hit_z", r.HitZ).Bool("hit_go", r.HitGo)
+                    .Real("seg_ax", r.SegAX).Real("seg_ay", r.SegAY).Real("seg_az", r.SegAZ)
+                    .Real("seg_bx", r.SegBX).Real("seg_by", r.SegBY).Real("seg_bz", r.SegBZ)
                     .UInt("steps", r.Steps).UInt("probes", r.Probes).UInt("rays", r.Rays)
                     .Real("walk_us", double(r.Ns) / 1000.0).Emit();
             }

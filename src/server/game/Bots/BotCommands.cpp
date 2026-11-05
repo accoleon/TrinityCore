@@ -2518,15 +2518,24 @@ public:
         options.FromPath = true;
         options.DeliberateDrop = kind && *kind == "drop";
         options.Jump = kind && *kind == "jump";
+        std::string trace;
+        if (kind && *kind == "trace")
+            options.Trace = &trace;
         Movement::PointsArray const path = { G3D::Vector3(x1, y1, z1), G3D::Vector3(x2, y2, z2) };
         bool const loaded = bot->GetMap()->IsGridLoaded(x1, y1) && bot->GetMap()->IsGridLoaded(x2, y2);
         BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, path, options);
         std::string const line = Trinity::StringFormat("walkcheck map {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}) {}: verdict={} validated={} "
-            "segment={} at=({:.1f},{:.1f}) ground_z={:.1f} line_z={:.1f} detail={:.2f} steps={} probes={} rays={} max_below={:.2f} max_above={:.2f} hit=({:.1f},{:.1f},{:.1f}){} us={:.1f} grids_loaded={}",
+            "segment={} at=({:.1f},{:.1f}) ground_z={:.1f} line_z={:.1f} detail={:.2f} steps={} probes={} rays={} max_below={:.2f} max_above={:.2f} hit=({:.1f},{:.1f},{:.1f}){} slides={} us={:.1f} grids_loaded={}",
             bot->GetMapId(), x1, y1, z1, x2, y2, z2, kind ? std::string(*kind) : std::string("walk"), BotWalkValidator::ReasonName(r.Why),
             r.Validated ? 1 : 0, r.Segment, r.X, r.Y, r.GroundZ, r.LineZ, r.Detail, r.Steps, r.Probes, r.Rays, r.MaxBelow, r.MaxAbove,
-            r.HitX, r.HitY, r.HitZ, r.HitGo ? "go" : "", double(r.Ns) / 1000.0, loaded ? 1 : 0);
+            r.HitX, r.HitY, r.HitZ, r.HitGo ? "go" : "", r.Slides, double(r.Ns) / 1000.0, loaded ? 1 : 0);
         TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
+        for (std::string_view rest = trace; !rest.empty();)
+        {
+            size_t const nl = rest.find('\n');
+            TC_LOG_INFO("bots", "Bot '{}' walktrace {}", bot->GetName(), rest.substr(0, nl));
+            rest = nl == std::string_view::npos ? std::string_view() : rest.substr(nl + 1);
+        }
         if (sBotEventLog->Enabled())
             BotEvent("Travel", "steer", "walk_check").Bot(bot).Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("validated", r.Validated)
                 .Real("from_x", x1).Real("from_y", y1).Real("from_z", z1).Real("to_x", x2).Real("to_y", y2).Real("to_z", z2)

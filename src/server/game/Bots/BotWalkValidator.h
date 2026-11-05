@@ -20,6 +20,7 @@
 
 #include "Define.h"
 #include "MoveSplineInitArgs.h"
+#include <string>
 
 class Unit;
 
@@ -76,6 +77,7 @@ namespace BotWalkValidator
         bool FromPath = false;          // start at path[0] instead of the unit's position (a replayed leg)
         bool Jump = false;              // a deliberate jump (a nav link's straight spline): only the line itself is
                                         // judged, by knee/head rays along it, never by the ground walk
+        std::string* Trace = nullptr;   // when set, one line per walked step (`.bots walkcheck ... trace`)
     };
 
     struct Result
@@ -83,6 +85,8 @@ namespace BotWalkValidator
         Reason Why = Reason::Ok;
         bool Validated = false;         // false: the leg was not judged (fewer than 2 points, no terrain data)
         uint32 Segment = 0;             // index of the path point that ends the first bad segment (1-based point index)
+        float SegAX = 0.0f, SegAY = 0.0f, SegAZ = 0.0f;   // the refused segment's start (the walk's start on segment 1)
+        float SegBX = 0.0f, SegBY = 0.0f, SegBZ = 0.0f;   // and its end, for a `.bots walkcheck` replay
         float X = 0.0f, Y = 0.0f;       // where the first bad step is
         float GroundZ = 0.0f;           // the walked ground there (the previous step's on StepUp/NoGround)
         float LineZ = 0.0f;             // the spline line's z there
@@ -96,6 +100,7 @@ namespace BotWalkValidator
         float MaxAbove = 0.0f;          // the largest line-over-ground gap seen on the walked part
         bool StartHover = false;        // not judged: the bot stands over Z_TOL_ABOVE_YD above the collision ground
         bool Enclosed = false;          // the walk started where the body does not fit (rays waived until clear)
+        uint32 Slides = 0;              // samples walked up to SLIDE_MAX_YD to the side of the line (an edge the line clips)
         uint64 Ns = 0;                  // wall time of the validation
         bool Ok() const { return Why == Reason::Ok; }
     };
