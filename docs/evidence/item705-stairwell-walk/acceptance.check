@@ -1,0 +1,15 @@
+# item 705 acceptance (observe slice-i705 check --since-boot <file>; this boot = the fixed build)
+# The four refused stairwell segments (live/slice walk_reject seg_a -> seg_b) replay as accepted.
+log Bots.log "walkcheck map 654 \(-1753\.7,1423\.2,53\.0\) -> \(-1756\.7,1420\.6,52\.3\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1752\.5,1426\.2,42\.9\) -> \(-1756\.1,1424\.6,40\.6\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1753\.6,1419\.7,50\.9\) -> \(-1749\.6,1420\.2,48\.5\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1752\.7,1424\.0,53\.0\) -> \(-1755\.8,1421\.4,52\.5\) walk: verdict=ok" >= 1
+# The ramp leg the descend probe read as a 2.08 yd fall is accepted.
+log Bots.log "walkcheck map 654 \(-1793\.0,1435\.6,20\.1\) -> \(-1789\.1,1436\.2,21\.2\) walk: verdict=ok" >= 1
+# No route stop on the step-73 trip this boot.
+log Bots.log "route stop: hop_failed .*to map 654 \(-1767, 1353\)" == 0
+# item 914 regression: the Galthis leg and the Sarsam cave drop stay refused; cost lines print.
+log Bots.log "walkcheck map 1 \(10999\.0,951\.0,1335\.0\) -> \(11039\.1,948\.6,1231\.5\) walk: verdict=below_ground validated=1" >= 1
+log Bots.log "walkcheck map 1 \(10901\.0,917\.0,1445\.0\) -> \(10945\.0,924\.0,1341\.0\) walk: verdict=no_ground" >= 1
+log Bots.log "WALKSTATS bots=" >= 1
+log Bots.log "BOTPERF walk_validate" >= 1

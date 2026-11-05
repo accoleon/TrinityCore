@@ -1,0 +1,88 @@
+# fixed boot 2026-11-05T05:08:56Z (t > 1793855336647); "unfixed" = earlier boots: 28e988037735, the trace-only build, two intermediate fix builds
+## walk_reject/walk_escape by bot, reason, in-stairwell (x -1760..-1748, y 1415..1430), all — fixed boot
+Wfmage|walk_reject|below_ground|0|414
+Wfwarr|walk_reject|below_ground|0|656
+## same, unfixed boots
+Wfmage|walk_escape|head_hit|1|1
+Wfmage|walk_escape|step_up|1|1
+Wfmage|walk_reject|below_ground|1|1
+Wfmage|walk_reject|head_hit|19|19
+Wfmage|walk_reject|step_up|6|6
+Wfwarr|walk_escape|head_hit|1|1
+Wfwarr|walk_escape|step_up|1|1
+Wfwarr|walk_reject|below_ground|1|543
+Wfwarr|walk_reject|fall|0|852
+Wfwarr|walk_reject|head_hit|9|9
+Wfwarr|walk_reject|step_up|8|8
+## Wfmage step-73 trips and turn-ins
+2026-11-05 04:35:57|trip_close|-1406.2|1444.0|35.6|{"trip_no":1,"outcome":"arrived","detail":"","ms":9073,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:35:58|turned_in|-1405.9|1445.7|35.6|{"step":3,"quest":14078,"quest_level":1,"to":"npc","entry":34863,"xp":200,"reward_item":0}
+2026-11-05 04:36:06|trip_close|-1435.4|1405.1|35.6|{"trip_no":2,"outcome":"arrived","detail":"","ms":7791,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:36:06|turned_in|-1436.4|1403.6|35.6|{"step":6,"quest":14091,"quest_level":2,"to":"npc","entry":34913,"xp":200,"reward_item":0}
+2026-11-05 04:36:47|trip_close||||{"trip_no":3,"outcome":"cleared","detail":"","ms":36234,"hops_done":0,"hops":1,"replans":0}
+2026-11-05 04:37:30|trip_close|-1464.3|1399.4|35.6|{"trip_no":4,"outcome":"arrived","detail":"","ms":11059,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:37:30|turned_in|-1464.7|1401.1|35.6|{"step":16,"quest":14094,"quest_level":3,"to":"npc","entry":34936,"xp":420,"reward_item":0}
+2026-11-05 04:37:34|turned_in|-1444.2|1403.3|35.6|{"step":18,"quest":14093,"quest_level":3,"to":"npc","entry":34913,"xp":600,"reward_item":0}
+2026-11-05 04:37:35|turned_in|-1442.5|1402.7|35.6|{"step":19,"quest":14098,"quest_level":3,"to":"npc","entry":34913,"xp":600,"reward_item":0}
+2026-11-05 04:38:08|trip_close|-1629.4|1303.5|19.9|{"trip_no":5,"outcome":"arrived","detail":"","ms":32968,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:38:08|turned_in|-1631.2|1303.7|19.7|{"step":22,"quest":14099,"quest_level":4,"to":"npc","entry":35840,"xp":600,"reward_item":0}
+2026-11-05 04:38:20|trip_close|-1687.8|1328.7|16.0|{"trip_no":6,"outcome":"arrived","detail":"","ms":9840,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:38:25|trip_close|-1695.5|1302.3|20.1|{"trip_no":7,"outcome":"arrived","detail":"","ms":4533,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:38:33|trip_close|-1689.1|1325.0|17.6|{"trip_no":8,"outcome":"arrived","detail":"","ms":4539,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:38:34|turned_in|-1689.7|1326.5|17.0|{"step":43,"quest":14277,"quest_level":4,"to":"npc","entry":35872,"xp":600,"reward_item":0}
+2026-11-05 04:38:49|trip_close|-1764.1|1346.2|20.0|{"trip_no":9,"outcome":"arrived","detail":"","ms":11324,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:38:49|turned_in|-1765.7|1347.0|19.9|{"step":52,"quest":14286,"quest_level":4,"to":"npc","entry":35112,"xp":150,"reward_item":0}
+2026-11-05 04:38:49|turned_in|-1767.2|1347.9|19.9|{"step":53,"quest":14285,"quest_level":4,"to":"npc","entry":35112,"xp":150,"reward_item":0}
+2026-11-05 04:38:50|turned_in|-1767.5|1348.1|19.9|{"step":54,"quest":14287,"quest_level":4,"to":"npc","entry":35112,"xp":150,"reward_item":0}
+2026-11-05 04:38:50|turned_in|-1767.5|1348.1|19.9|{"step":55,"quest":14290,"quest_level":4,"to":"npc","entry":35112,"xp":150,"reward_item":0}
+2026-11-05 04:38:50|turned_in|-1767.5|1348.1|19.9|{"step":56,"quest":14288,"quest_level":5,"to":"npc","entry":35112,"xp":150,"reward_item":0}
+2026-11-05 04:38:50|turned_in|-1767.5|1348.1|19.9|{"step":57,"quest":14289,"quest_level":5,"to":"npc","entry":35112,"xp":190,"reward_item":0}
+2026-11-05 04:38:51|turned_in|-1767.5|1348.1|19.9|{"step":58,"quest":14291,"quest_level":5,"to":"npc","entry":35112,"xp":190,"reward_item":0}
+2026-11-05 04:39:38|trip_close|-1751.8|1418.9|23.2|{"trip_no":10,"outcome":"arrived","detail":"","ms":9308,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:39:38|turned_in|-1753.5|1418.4|23.6|{"step":64,"quest":14157,"quest_level":5,"to":"npc","entry":50371,"xp":95,"reward_item":0}
+2026-11-05 04:39:53|walk_escape|-1689.9|1434.7|23.6|{"caller":"router","candidate":"direct","reason":"step_up","segment":18,"at_x":-1754.4183349609375,"at_y":1420.91943359375,"hit_z":26.010284423828125,"ground_z":24.369871139526367}
+2026-11-05 04:40:48|trip_close|-1683.9|1444.3|52.3|{"trip_no":11,"outcome":"arrived","detail":"","ms":69736,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 04:40:48|turned_in|-1682.4|1443.5|52.3|{"step":67,"quest":28850,"quest_level":5,"to":"npc","entry":35077,"xp":95,"reward_item":0}
+2026-11-05 04:42:48|turned_in|-1678.3|1442.0|52.3|{"step":71,"quest":14154,"quest_level":5,"to":"npc","entry":35077,"xp":750,"reward_item":55005}
+2026-11-05 04:42:53|walk_escape|-1678.3|1442.0|52.3|{"caller":"router","candidate":"turn0","reason":"head_hit","segment":23,"at_x":-1754.656494140625,"at_y":1422.3297119140625,"hit_z":54.19319152832031,"ground_z":51.35373306274414}
+2026-11-05 04:44:51|trip_close|-1667.2|1418.3|52.3|{"trip_no":12,"outcome":"hop_failed","detail":"from map 654 (-1667, 1418, 52) to map 654 (-1767, 1353): walk hop 1/1 'walk' to (-1767, 1353, 20) made no progress for 45 s (120 yd left)","ms":122749,"hops_done":0,"hops":1,"replans":0}
+2026-11-05 04:53:04|trip_close|-1692.5|1449.4|52.3|{"trip_no":1,"outcome":"hop_failed","detail":"from map 654 (-1693, 1449, 52) to map 654 (-1767, 1353): walk hop 1/1 'walk' to (-1767, 1353, 20) made no progress for 45 s (122 yd left)","ms":128496,"hops_done":0,"hops":1,"replans":0}
+2026-11-05 05:12:14|trip_close|-1764.6|1356.6|19.9|{"trip_no":1,"outcome":"arrived","detail":"","ms":66373,"hops_done":1,"hops":1,"replans":0}
+2026-11-05 05:12:15|turned_in|-1765.5|1355.1|19.9|{"step":74,"quest":24930,"quest_level":5,"to":"npc","entry":35115,"xp":550,"reward_item":0}
+2026-11-05 05:12:15|turned_in|-1767.1|1352.5|19.9|{"step":76,"quest":26129,"quest_level":5,"to":"npc","entry":35112,"xp":95,"reward_item":0}
+2026-11-05 05:13:27|trip_close|-1787.7|1437.7|20.2|{"trip_no":2,"outcome":"arrived","detail":"","ms":71092,"hops_done":1,"hops":1,"replans":0}
+## Wfmage positions in the stairwell, fixed-boot trip
+2026-11-05 05:11:08|requested|||
+2026-11-05 05:11:08|attached|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|history|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|resumed|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|objectives_done|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|objectives_done|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|open|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|decision|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|planned|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|trip_open|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|hop_open|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|leg|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|move|-1692.5|1449.4|52.3
+2026-11-05 05:11:08|watchdog|-1692.5|1449.4|52.3
+2026-11-05 05:11:12|decision|-1718.9|1452.8|52.7
+2026-11-05 05:11:18|decision|-1719.3|1452.4|52.7
+2026-11-05 05:11:18|leg|-1719.3|1452.4|52.7
+2026-11-05 05:11:18|move|-1719.3|1452.4|52.7
+2026-11-05 05:11:18|watchdog|-1719.3|1452.4|52.7
+2026-11-05 05:11:21|watchdog|-1737.9|1436.5|52.3
+2026-11-05 05:11:22|decision|-1740.6|1434.3|52.3
+2026-11-05 05:11:38|decision|-1740.2|1434.7|52.3
+2026-11-05 05:11:48|decision|-1740.2|1434.7|52.3
+2026-11-05 05:11:48|leg|-1740.2|1434.7|52.3
+2026-11-05 05:11:48|move|-1740.2|1434.7|52.3
+2026-11-05 05:11:48|watchdog|-1740.2|1434.7|52.3
+2026-11-05 05:11:48|watchdog|-1740.2|1434.7|52.3
+2026-11-05 05:11:56|watchdog|-1757.2|1418.7|38.2
+2026-11-05 05:12:01|watchdog|-1753.5|1416.5|23.2
+2026-11-05 05:12:13|leg|-1759.2|1365.6|19.8
+2026-11-05 05:12:13|move|-1759.2|1365.6|19.8
+2026-11-05 05:12:14|hop_done|-1764.6|1356.6|19.9
+2026-11-05 05:12:14|trip_close|-1764.6|1356.6|19.9
+2026-11-05 05:12:14|done|-1764.6|1356.6|19.9
