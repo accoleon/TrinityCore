@@ -689,6 +689,16 @@ namespace
     /// the straight-away candidate, which is what a re-aim whose walk did not move
     /// the bot needs: the line it is on is blocked. Returns how many new hostiles
     /// the chosen point still has (0 when the preference is off).
+    /// Item 922: whether (x, y, z) is in magma or slime, the liquids that deal environmental damage.
+    bool IsHarmfulLiquidAt(Player* bot, float x, float y, float z)
+    {
+        LiquidData data;
+        ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), x, y, z, {}, &data,
+            bot->GetCollisionHeight());
+        return status != LIQUID_MAP_NO_WATER
+            && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime);
+    }
+
     uint32 PickRetreatPoint(Player* bot, float idealDirX, float idealDirY, float distance, bool avoidIdeal,
         float& outX, float& outY, float& outZ, float& outDirX, float& outDirY)
     {
@@ -698,6 +708,7 @@ namespace
 
         bool haveBest = false;
         bool bestOnFloor = false;
+        bool bestHarmful = false;
         uint32 bestScore = 0;
 
         for (float const offset : offsets)
@@ -727,9 +738,14 @@ namespace
 
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
-            if (!haveBest || (onFloor && !bestOnFloor) || (onFloor == bestOnFloor && score < bestScore))
+            // Item 922: a point in lava or slime loses to any point out of it.
+            bool const harmful = IsHarmfulLiquidAt(bot, x, y, z);
+
+            if (!haveBest || (bestHarmful && !harmful) || (harmful == bestHarmful
+                && ((onFloor && !bestOnFloor) || (onFloor == bestOnFloor && score < bestScore))))
             {
                 haveBest = true;
+                bestHarmful = harmful;
                 bestOnFloor = onFloor;
                 bestScore = score;
                 outX = x;
@@ -739,7 +755,7 @@ namespace
                 outDirY = dirY;
             }
 
-            if (score == 0 && onFloor)
+            if (score == 0 && onFloor && !harmful)
                 break;              // nothing new on this line, on the bot's floor: it is the point
         }
 
@@ -17029,7 +17045,8 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                     z = bot->GetPositionZ();
                     bot->UpdateAllowedPositionZ(x, y, z);
                 }
-                else
+
+                if (!moved || IsHarmfulLiquidAt(bot, x, y, z)) // item 922: a working line that now ends in lava is re-picked
                 {
                     newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY);
                 }
@@ -17151,10 +17168,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // the ownership of the movement generator stays in one place.
     MoveTo(bot, state, x, y, z);
 
-    TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (floor {:.0f}%), time to die {:.1f} s vs time to kill {:.1f} s{}, {} attacker(s) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
+    TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (floor {:.0f}%), time to die {:.1f} s vs time to kill {:.1f} s{}, {} attacker(s) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) [harmful liquid at point: {}] (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
         bot->GetName(), state.Step, action, healthPct, healthLine, timeToDie, timeToKill,
         losing ? " (losing)" : "", attackers,
-        attackersText, distance, x, y, z, newHostiles,
+        attackersText, distance, x, y, z, IsHarmfulLiquidAt(bot, x, y, z) ? "YES" : "no", newHostiles,
         std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS)),
         state.RetreatCount);
 
