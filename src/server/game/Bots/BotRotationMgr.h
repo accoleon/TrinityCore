@@ -74,9 +74,6 @@ struct BotStrategyPolicy
     /// its victim. Off is today's rule for a tank - its whole rotation is skipped
     /// out of reach, so the ranged/gap-closing steps of a ladder never run.
     bool OutOfMeleeLadder = false;
-    /// The `posture` column: true = fights at range, false = fights in melee, unset = the
-    /// engine's class/spec posture (`BotAI::ResolveCombatPosture`).
-    Optional<bool> RangedPosture;
 };
 
 /// One **strategy** (roadmap item 221): a named ladder per specialization plus
@@ -101,6 +98,10 @@ struct BotStrategy
     /// either appears in both or in neither (the two policy-only rows - `(name, 0)` and the empty
     /// baseline - carry a policy and no ladder, and appear in neither).
     std::map<uint32, BotRotationDsl::Program> DslBySpec;
+    /// spec id -> the row's `posture` column (true = fights at range, false = in melee); a spec
+    /// without the directive has no entry (the engine's class/spec posture,
+    /// `BotAI::ResolveCombatPosture`).
+    std::map<uint32, bool> RangedPostureBySpec;
 
     bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
 
