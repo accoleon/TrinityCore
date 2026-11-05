@@ -167,6 +167,8 @@ struct BotGuideStep
     std::string NpcName;
     uint32 ItemId = 0;                                  // item a `use` step names (0 = none)
     uint32 SpellId = 0;                                 // spell a `cast` step names (0 = none)
+    /// Item 934: Zygor's `|petaction N` - the 1-based pet-bar slot of the unit the bot possesses (0 = none).
+    uint32 PetAction = 0;
     uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
     /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is

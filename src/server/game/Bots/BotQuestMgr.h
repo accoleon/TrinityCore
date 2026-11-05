@@ -352,6 +352,21 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         uint32 VehicleLaunchMs = 0;     // getMSTime() of the last trajectory (launch) spell cast from a quest vehicle
+        // Item 934: a unit the bot possesses (CHARM_TYPE_POSSESS: the Eye of Acherus 28511 for 12641) driven by a step's
+        // Zygor `|petaction N`. The quest the pet actions serve, its objective counters when the last credit was logged
+        // (one `credited` line per objective that grows), the last firing, and the flight issued to the unit.
+        uint32 PetActionQuestId = 0;
+        std::vector<int32> PetActionObjectiveData;
+        uint32 PetActionSlot = 0;
+        uint32 PetActionSpell = 0;
+        uint32 PetActionFiredMs = 0;
+        uint32 PetActionFireCount = 0;
+        uint32 PetActionFiredStep = 0;  // 1 + the step whose no-objective pet action (a recall) was fired
+        ObjectGuid PossessedGuid;
+        bool PossessMoving = false;
+        float PossessMoveX = 0.0f, PossessMoveY = 0.0f, PossessMoveZ = 0.0f;
+        uint32 PossessWaitLogMs = 0;
+        uint32 PossessRegainCount = 0;
         /// Item 705: the targets a quest vehicle's spell is not aimed at again, with the getMSTime() they were set
         /// (expire after BOT_VEHICLE_TARGET_SKIP_MS): one it already hit (Throw Torch: the stalker despawns 3 s later)
         /// and one the server refused as out of range.
@@ -1587,6 +1602,14 @@ private:
     /// The bot is seated in a vehicle its seat lets it control: drive it to the step's point
     /// and leave it on arrival. False when the bot controls no vehicle.
     bool DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 934: a step with a Zygor `|petaction N` while the bot possesses a unit (Unit::isPossessed, charmer = bot):
+    /// the bot's body stays put, the unit is flown to the step's point once it is controllable, and slot N of its pet
+    /// bar is fired through WorldSession::HandlePetAction (the client's CMSG_PET_ACTION). Without the unit the bot
+    /// regains it through the quest's click step; a possession left over after its quest is done is dismissed the
+    /// same way a player does (the pet bar's dismiss command). True = the tick is spent.
+    bool DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step);
+    /// Item 934: one `quest Q objective N ... credited` line per objective of the quest the pet actions serve.
+    void TrackPetActionCredits(Player* bot, State& state);
 
     /// UseSceneItem's start half, shared with the item-799 executor: walk to the step point (resolved once
     /// per step) and use the item on the bot itself. -1 = the item / point is missing, 0 = walking, 1 = used.
