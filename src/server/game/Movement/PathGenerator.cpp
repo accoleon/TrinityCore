@@ -24,6 +24,8 @@
 #include "Log.h"
 #include "MMapManager.h"
 #include "Map.h"
+#include "Player.h"
+#include "WorldSession.h"
 #include "Metric.h"
 #include "PhasingHandler.h"
 
@@ -763,6 +765,12 @@ void PathGenerator::CreateFilter()
     {
         // perfect support not possible, just stay 'safe'
         includeFlags |= (NAV_GROUND | NAV_WATER | NAV_MAGMA_SLIME);
+
+        // Item 922: a bot has no player to steer it round a lava pool, so its paths never cross magma or slime
+        // (UpdateFilter re-adds the start tile's terrain when the bot is already standing in it, so it can path out).
+        if (Player const* player = _source->ToPlayer())
+            if (player->GetSession() && player->GetSession()->IsBotSession())
+                includeFlags &= ~uint16(NAV_MAGMA_SLIME);
     }
 
     _filter.setIncludeFlags(includeFlags);
