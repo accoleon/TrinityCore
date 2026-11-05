@@ -1,0 +1,26 @@
+# key Bots.log lines (archived windows: see RAW-WINDOWS.md)
+## walkcheck replays of the Galthis leg shapes
+INFO Bot 'Elrond' walkcheck map 1 (10999.0,951.0,1335.0) -> (11039.1,948.6,1231.5) walk: verdict=below_ground validated=1 segment=1 at=(11000.0,950.9) ground_z=1335.3 line_z=1332.4 detail=2.90 steps=2 probes=3 rays=2 max_below=2.90 max_above=0.00 hit=(0.0,0.0,0.0) us=11.4 grids_loaded=1
+INFO Bot 'Sarsam' walkcheck map 1 (10988.0,930.0,1337.0) -> (11028.3,932.0,1233.0) walk: verdict=below_ground validated=1 segment=1 at=(10989.0,930.0) ground_z=1337.1 line_z=1334.4 detail=2.67 steps=2 probes=3 rays=3 max_below=2.67 max_above=0.00 hit=(0.0,0.0,0.0) us=11.1 grids_loaded=1
+INFO Bot 'Sarsam' walkcheck map 1 (10999.0,945.0,1335.0) -> (11039.2,946.2,1233.8) walk: verdict=below_ground validated=1 segment=1 at=(11000.0,945.0) ground_z=1336.0 line_z=1332.5 detail=3.50 steps=2 probes=3 rays=4 max_below=3.50 max_above=0.00 hit=(0.0,0.0,0.0) us=18.6 grids_loaded=1
+INFO Bot 'Sarsam' walkcheck map 1 (10999.0,951.0,1335.0) -> (11039.1,948.6,1231.5) walk: verdict=below_ground validated=1 segment=1 at=(11000.0,950.9) ground_z=1335.3 line_z=1332.4 detail=2.90 steps=2 probes=3 rays=2 max_below=2.90 max_above=0.00 hit=(0.0,0.0,0.0) us=15.1 grids_loaded=1
+## WALKSTATS windows (final build: enforce T 1793836950300-1793837310375, log 1793837326109-1793837686181)
+INFO WALKSTATS bots=3 window_s=421.3 legs=916 legs_per_s=2.17 rejected=871 p50_us=9.2 p90_us=12.9 p99_us=94.9 max_us=265.8 mean_us=12.0 total_us=11031 core_pct=0.0026 steps_per_leg=7.4 probes_per_leg=8.7 rays_per_leg=14.0 reasons=ok=45,below_ground=845,knee_hit=3,head_hit=23 (reset)
+INFO WALKSTATS bots=3 window_s=14.6 legs=17 legs_per_s=1.17 rejected=17 p50_us=12.7 p90_us=16.5 p99_us=17.7 max_us=17.7 mean_us=11.3 total_us=193 core_pct=0.0013 steps_per_leg=3.0 probes_per_leg=4.0 rays_per_leg=7.0 reasons=fall=17 (reset)
+INFO WALKSTATS bots=4 window_s=361.3 legs=91 legs_per_s=0.25 rejected=21 p50_us=19.5 p90_us=92.7 p99_us=165.8 max_us=165.8 mean_us=35.7 total_us=3252 core_pct=0.0009 steps_per_leg=37.5 probes_per_leg=39.3 rays_per_leg=75.8 reasons=ok=70,step_up=1,below_ground=14,knee_hit=2,head_hit=4 (reset)
+INFO WALKSTATS bots=4 window_s=200.6 legs=107 legs_per_s=0.53 rejected=40 p50_us=18.7 p90_us=46.9 p99_us=214.3 max_us=596.4 mean_us=32.0 total_us=3419 core_pct=0.0017 steps_per_leg=36.6 probes_per_leg=39.7 rays_per_leg=74.0 reasons=ok=67,below_ground=11,above_ground=5,knee_hit=12,head_hit=12 (reset)
+INFO WALKSTATS bots=2 window_s=369.9 legs=303 legs_per_s=0.82 rejected=241 p50_us=4.7 p90_us=62.6 p99_us=478.8 max_us=548.2 mean_us=30.0 total_us=9090 core_pct=0.0025 steps_per_leg=28.7 probes_per_leg=29.8 rays_per_leg=57.0 reasons=ok=62,fall=45,below_ground=55,above_ground=138,head_hit=3 (reset)
+## BOTPERF walk_validate (log2 buckets)
+INFO BOTPERF walk_validate bots=3 window_s=60 calls=138 acted=124 total_us=2087 mean_us=15.126 p50_us=16 p95_us=64 p99_us=216 max_us=216 core_pct=0.0035
+INFO BOTPERF walk_validate bots=3 window_s=60 calls=120 acted=120 total_us=1056 mean_us=8.803 p50_us=14 p95_us=14 p99_us=14 max_us=14 core_pct=0.0018
+INFO BOTPERF walk_validate bots=3 window_s=60 calls=118 acted=118 total_us=1029 mean_us=8.721 p50_us=13 p95_us=13 p99_us=13 max_us=13 core_pct=0.0017
+INFO BOTPERF walk_validate bots=3 window_s=60 calls=120 acted=120 total_us=1079 mean_us=8.993 p50_us=16 p95_us=16 p99_us=16 max_us=34 core_pct=0.0018
+## route stops in the run
+INFO Bot 'Fanley' route stop: hop_failed (from map 0 (-11125, 567, 33) to map 0 (-11042, 625): walk hop 1/1 'walk' to (-11042, 625, 37) made no progress for 45 s (101 yd left))
+INFO Bot 'Sarsam' route stop: hop_failed (from map 1 (10900, 917, 1445) to map 1 (10945, 924): walk hop 1/1 'forcedirect' to (10945, 924, 1341) made no progress for 45 s (46 yd left))
+INFO Bot 'Elrond' route stop: no_route (from map 1 (10773, 925) to map 1481 (1003, 2956) for guide 'Leveling Guides\Starter Guides\Demon Hunter Starter' step 4: the router finds no route)
+INFO Bot 'Halsey' route stop: hop_failed (from map 0 (-11123, 551, 32) to map 0 (-11042, 625): walk hop 1/1 'walk' to (-11042, 625, 37) made no progress for 45 s (110 yd left))
+INFO Bot 'Fanley' route stop: hop_failed (from map 0 (-11123, 551, 32) to map 0 (-11042, 625): walk hop 1/1 'walk' to (-11042, 625, 37) made no progress for 45 s (110 yd left))
+INFO Bot 'Elrond' route stop: hop_failed (from map 1 (-4074, -784, 85) to map 1 (-4465, -540): walk hop 1/1 'walk' to (-4465, -540, 6) made no progress for 45 s (461 yd left))
+INFO Bot 'Halsey' route stop: hop_failed (from map 0 (-11125, 567, 33) to map 0 (-11042, 625): walk hop 1/1 'walk' to (-11042, 625, 37) made no progress for 45 s (101 yd left))
+INFO Bot 'Fanley' route stop: hop_failed (from map 0 (-11125, 567, 33) to map 0 (-11042, 625): walk hop 1/1 'walk' to (-11042, 625, 37) made no progress for 45 s (101 yd left))

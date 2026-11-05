@@ -1,0 +1,25 @@
+# Travel.steer events, slice-i914w bots-events.sqlite (archived snapshot)
+## Sarsam at the Galthis spot (map 1), enforce: the 2-point 111.8 yd leg to z 1230 refused (id|run|utc|map|x|y|z|payload)
+6319|13|2026-11-04 23:55:28|1|10999.2|951.2|1334.7|{"caller":"quest","candidate":"ground","reason":"below_ground","enforced":true,"segment":1,"points":2,"path_type":4,"path_len":111.8172836303711,"end_x":11039.1748046875,"end_y":949.7862548828125,"end_z":1230.2734375,"at_x":11000.19921875,"at_y":951.1644897460938,"ground_z":1335.44384765625,"line_z":1332.0810546875,"detail":3.36279296875,"hit_x":0,"hit_y":0,"hit_z":0,"hit_go":false,"steps":2,"probes":3,"rays":3,"walk_us":7.975}
+6331|13|2026-11-04 23:55:34|1|10999.2|951.2|1334.7|{"caller":"quest","candidate":"ground","reason":"below_ground","enforced":true,"segment":1,"points":2,"path_type":4,"path_len":111.8172836303711,"end_x":11039.1748046875,"end_y":949.7862548828125,"end_z":1230.2734375,"at_x":11000.19921875,"at_y":951.1644897460938,"ground_z":1335.44384765625,"line_z":1332.0810546875,"detail":3.36279296875,"hit_x":0,"hit_y":0,"hit_z":0,"hit_go":false,"steps":2,"probes":3,"rays":3,"walk_us":8.646}
+6972|14|2026-11-05 00:02:34|1|10999.2|951.2|1334.7|{"caller":"quest","candidate":"ground","reason":"below_ground","enforced":true,"segment":1,"points":2,"path_type":4,"path_len":111.79490661621094,"end_x":11039.1748046875,"end_y":949.7626342773438,"end_z":1230.2977294921875,"at_x":11000.19921875,"at_y":951.1638793945312,"ground_z":1335.44384765625,"line_z":1332.0816650390625,"detail":3.3621826171875,"hit_x":0,"hit_y":0,"hit_z":0,"hit_go":false,"steps":2,"probes":3,"rays":3,"walk_us":9.588}
+6995|14|2026-11-05 00:02:40|1|10999.2|951.2|1334.7|{"caller":"quest","candidate":"ground","reason":"below_ground","enforced":true,"segment":1,"points":2,"path_type":4,"path_len":111.79490661621094,"end_x":11039.1748046875,"end_y":949.7626342773438,"end_z":1230.2977294921875,"at_x":11000.19921875,"at_y":951.1638793945312,"ground_z":1335.44384765625,"line_z":1332.0816650390625,"detail":3.3621826171875,"hit_x":0,"hit_y":0,"hit_z":0,"hit_go":false,"steps":2,"probes":3,"rays":3,"walk_us":14.708}
+## Sarsam counterfactual, log-only (Bot.Steer.WalkValidator = 1): the step_up leg launched at (10971,911,1341) and the spline carried it to z 1370-1379 into rock
+2026-11-05 00:09:57|leg|10963.5|928.2|1340.2|ok|||
+2026-11-05 00:10:00|walk_reject|10971.2|910.9|1341.1||step_up|0|1343.3
+2026-11-05 00:10:00|leg|10971.2|910.9|1341.1|step_up|||
+2026-11-05 00:10:03|blocked|10982.0|899.4|1355.7||||
+2026-11-05 00:10:06|leg|10992.8|887.8|1370.3|skip|||
+2026-11-05 00:10:09|blocked|11004.6|873.8|1379.2||||
+2026-11-05 00:10:12|blocked|11016.0|858.5|1375.9||||
+2026-11-05 00:10:15|blocked|11016.0|858.5|1375.9||||
+2026-11-05 00:10:17|blocked|11016.0|858.5|1375.9||||
+2026-11-05 00:10:17|blocked|11016.0|858.5|1375.9||||
+2026-11-05 00:10:17|blocked|11016.0|858.5|1375.9||||
+2026-11-05 00:10:17|blocked|11016.0|858.5|1375.9||||
+## Sarsam z band by mode (runs 13-14): window|events|min z|max z|events above 1345|events below 1320
+enforce|141|1334.7|1340.8|0|0
+log|69|1336.5|1379.2|50|0
+## Halsey at the Westfall tower (-11145..-11115, 540..580): window|events|min z|max z|events under the 35.96 floor (z<34)
+enforce|406|36.7|42.5|0
+log|80|31.6|36.7|66
