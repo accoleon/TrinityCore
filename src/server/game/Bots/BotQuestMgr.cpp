@@ -460,6 +460,9 @@ namespace
     constexpr float BOT_RETREAT_FLOOR_PCT = 20.0f;
     constexpr float BOT_RETREAT_FINISH_PCT = 25.0f;
     constexpr float BOT_RETREAT_DISTANCE = 40.0f;
+    // Item 705: the most a retreat point's floor may differ from the bot's own height and still count as the
+    // bot's floor (a 40 yd line up or down a normal slope stays inside it; a terrace edge does not).
+    constexpr float BOT_RETREAT_FLOOR_STEP_YD = 8.0f;
     constexpr float BOT_RETREAT_RECOVER_PCT = 80.0f;
     constexpr uint32 BOT_RETREAT_MAX_MS = 20000;
     // How often the regroup walk is re-aimed while the bot is still being
@@ -694,6 +697,7 @@ namespace
         float const offsets[] = { 0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f };
 
         bool haveBest = false;
+        bool bestOnFloor = false;
         uint32 bestScore = 0;
 
         for (float const offset : offsets)
@@ -712,11 +716,21 @@ namespace
             float z = bot->GetPositionZ();
             bot->UpdateAllowedPositionZ(x, y, z);
 
+            // Item 705: a line off a terrace's edge lands on the street below (the Gilneas cathedral square,
+            // 12.6 yd under the z 29.2 stalker terrace); the bot drops there, re-approaches the step from under
+            // the ledge and engages creatures it has no line of sight to and no chase path up to. A point on
+            // the bot's own floor (the floor found searching down from just above the bot) wins over any
+            // point off it; the hostile count ranks the points within each group.
+            float const floorZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 30.0f);
+            bool const onFloor = std::isfinite(floorZ) && floorZ > INVALID_HEIGHT
+                && std::fabs(floorZ - bot->GetPositionZ()) <= BOT_RETREAT_FLOOR_STEP_YD;
+
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
-            if (!haveBest || score < bestScore)
+            if (!haveBest || (onFloor && !bestOnFloor) || (onFloor == bestOnFloor && score < bestScore))
             {
                 haveBest = true;
+                bestOnFloor = onFloor;
                 bestScore = score;
                 outX = x;
                 outY = y;
@@ -725,8 +739,8 @@ namespace
                 outDirY = dirY;
             }
 
-            if (score == 0)
-                break;              // nothing new on this line: it is the point
+            if (score == 0 && onFloor)
+                break;              // nothing new on this line, on the bot's floor: it is the point
         }
 
         return bestScore;
