@@ -5393,6 +5393,13 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
+    // Item 934: a Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
+    // the body stays, the unit flies to the step's point and fires its pet-bar slot. Ahead of the cast gate below:
+    // the possession is the body's channel (51852 stays CURRENT_CHANNELED_SPELL while the Eye is possessed), which
+    // that gate would wait out forever.
+    if (DrivePossessedUnit(bot, state, step))
+        return;
+
     // Otherwise a cast or channel in flight must not be disturbed by this
     // controller: a spell with the Movement interrupt flag - the hearthstone the
     // travel executor starts (patch 0051), and the guide's quest-item use (patch
@@ -5446,11 +5453,6 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the bot to every later step: the bot drives it to the step's point - a player steers it -
     // and leaves it there, as a player clicks "leave vehicle" on arrival.
     if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
-        return;
-
-    // Item 934: a Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
-    // the body stays, the unit flies to the step's point and fires its pet-bar slot.
-    if (DrivePossessedUnit(bot, state, step))
         return;
 
     if (step.InVehicle)
@@ -14194,6 +14196,7 @@ namespace
     constexpr float BOT_POSSESS_HOVER = 30.0f;
     constexpr uint32 BOT_PET_ACTION_REFIRE_MS = 8000;      // Siphon of Acherus 51859: a 6 s aura, one tick at its end
     constexpr uint32 BOT_POSSESS_MAX_REGAINS = 4;
+    constexpr uint32 BOT_POSSESS_SETTLE_MS = 3000;
     char const* const STOP_PET_ACTION_SLOT_EMPTY = "pet_action_slot_empty";
 }
 
@@ -14350,6 +14353,8 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
     {
         state.PossessedGuid = charm->GetGUID();
         state.PossessMoving = false;
+        state.PossessControlled = false;
+        state.PossessFreeMs = 0;
         state.PetActionFiredMs = 0;
         TC_LOG_INFO("bots", "Bot '{}' possesses '{}' (entry {}) for step {} (pet-bar slot {}) of quest {}",
             bot->GetName(), charm->GetName(), charm->GetEntry(), state.Step, step.PetAction, questId);
@@ -14388,18 +14393,28 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         || charm->HasAuraType(SPELL_AURA_MOD_ROOT_2);
     bool const scripted = !charm->movespline->Finalized() && !state.PossessMoving;
     if (rooted || scripted)
+        state.PossessFreeMs = 0;
+    else if (!state.PossessFreeMs)
+        state.PossessFreeMs = now;
+    // Free for BOT_POSSESS_SETTLE_MS before the first flight: the Eye is unrooted 1.2 s before its script launches the
+    // scripted path, and a flight issued in that gap would be replaced by (or cut short) the script's own.
+    bool const settling = !state.PossessMoving && state.PossessFreeMs && getMSTimeDiff(state.PossessFreeMs, now) < BOT_POSSESS_SETTLE_MS
+        && !state.PossessControlled;
+    if (rooted || scripted || settling)
     {
         if (!state.PossessWaitLogMs || getMSTimeDiff(state.PossessWaitLogMs, now) >= 5000)
         {
             state.PossessWaitLogMs = now;
             DiagStep(bot, state, "waiting for control of possessed '" + charm->GetName() + "' (entry "
-                + std::to_string(charm->GetEntry()) + "): " + (rooted ? "rooted" : "moving on its own path"),
+                + std::to_string(charm->GetEntry()) + "): " + (rooted ? "rooted" : scripted ? "moving on its own path" : "settling"),
                 "at (" + std::to_string(int32(charm->GetPositionX())) + ", " + std::to_string(int32(charm->GetPositionY()))
                 + ", " + std::to_string(int32(charm->GetPositionZ())) + ")");
         }
         RefreshStepBudget(state, now);
         return true;
     }
+
+    state.PossessControlled = true;
 
     // Where to fly: above the row's objective creature when the unit sees it, else above the step's point.
     Creature* target = nullptr;
@@ -14445,6 +14460,9 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         return true;
     }
 
+    // Fired from a standstill: a siphon started while the flight's last yards still run does not credit.
+    if (!charm->movespline->Finalized())
+        return true;
     if (state.PetActionFiredMs && getMSTimeDiff(state.PetActionFiredMs, now) < BOT_PET_ACTION_REFIRE_MS)
         return true;    // the last firing's effect is still running (Siphon of Acherus credits at its 6 s tick)
 

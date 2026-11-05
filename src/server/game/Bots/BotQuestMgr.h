@@ -366,6 +366,8 @@ private:
         bool PossessMoving = false;
         float PossessMoveX = 0.0f, PossessMoveY = 0.0f, PossessMoveZ = 0.0f;
         uint32 PossessWaitLogMs = 0;
+        uint32 PossessFreeMs = 0;       // since when the unit is neither rooted nor on a path of its own (0 = it is)
+        bool PossessControlled = false; // the unit has been flown by the bot once (no settle wait after that)
         uint32 PossessRegainCount = 0;
         /// Item 705: the targets a quest vehicle's spell is not aimed at again, with the getMSTime() they were set
         /// (expire after BOT_VEHICLE_TARGET_SKIP_MS): one it already hit (Throw Torch: the stalker despawns 3 s later)
