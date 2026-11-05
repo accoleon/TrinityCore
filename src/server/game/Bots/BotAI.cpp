@@ -2533,6 +2533,18 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
                 ++noFloor;
                 continue;
             }
+            // Item 922: a revive point in magma or slime is a death by environmental damage on the first tick.
+            {
+                LiquidData liquid;
+                ZLiquidStatus const liquidStatus = me->GetMap()->GetLiquidStatus(me->GetPhaseShift(), cx, cy, height, {}, &liquid,
+                    me->GetCollisionHeight());
+                if (liquidStatus != LIQUID_MAP_NO_WATER
+                    && liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime))
+                {
+                    ++notClear;
+                    continue;
+                }
+            }
             // The point must be one the bot walks to from the corpse: a floor found below a terrace's edge is a
             // pocket the bot never walks out of.
             PathGenerator path(me);
