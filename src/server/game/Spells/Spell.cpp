@@ -3642,6 +3642,12 @@ void Spell::cancel(SpellCastResult result /*= SPELL_FAILED_INTERRUPTED*/, Option
         return;
 
     SpellState oldState = m_spellState;
+
+    // Item 933: a bot's post-cast check needs to know the core cancelled this cast (and on which
+    // path) rather than read the never-run cast as a silent no-op.
+    if (oldState == SPELL_STATE_PREPARING || oldState == SPELL_STATE_LAUNCHED)
+        sBotRotationMgr->NoteSpellCancel(this, result);
+
     m_spellState = SPELL_STATE_FINISHED;
 
     m_autoRepeat = false;
@@ -4285,7 +4291,10 @@ void Spell::update(uint32 difftime)
 
     // check if the unit caster has moved before the spell finished
     if (m_timer != 0 && m_caster->IsUnit() && m_caster->ToUnit()->isMoving() && CheckMovement() != SPELL_CAST_OK)
+    {
+        BotCastCancelScope const cancelSite(BotCastCancelSite::Moving); // item 933
         cancel();
+    }
 
     switch (m_spellState)
     {

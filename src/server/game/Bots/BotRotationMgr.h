@@ -35,6 +35,32 @@
 class Player;
 class Spell;
 
+/// Item 933: the core path cancelling a cast, tagged by a `BotCastCancelScope` at the two
+/// paths that are not an explicit interrupt (the caster moved, a new generic cast replaced it),
+/// so `BotRotationMgr::NoteSpellCancel` can name the cause. Thread-local: the tag lives only
+/// for the duration of the call that cancels.
+enum class BotCastCancelSite : uint8
+{
+    Interrupt = 0,   // Unit::InterruptSpell / InterruptNonMeleeSpells or any untagged path
+    Moving    = 1,   // Spell::update: the caster moved during a cast that movement breaks
+    Replaced  = 2,   // Unit::SetCurrentCastSpell: a new generic cast replaced the running one
+};
+
+struct TC_GAME_API BotCastCancelScope
+{
+    BotCastCancelScope(BotCastCancelSite site, uint32 bySpell = 0);
+    ~BotCastCancelScope();
+    BotCastCancelScope(BotCastCancelScope const&) = delete;
+    BotCastCancelScope& operator=(BotCastCancelScope const&) = delete;
+
+    static BotCastCancelSite CurrentSite();
+    static uint32 CurrentBySpell();
+
+private:
+    BotCastCancelSite _prevSite;
+    uint32 _prevBySpell;
+};
+
 /// One spell of a spec's ladder. The ladder itself is DSL text
 /// (`bot_rotation_strategies.ladder`, parsed into a `BotRotationDsl::Program`);
 /// this is the *spell list* derived from it at load - the coverage every consumer asks
@@ -157,6 +183,25 @@ struct BotRotationState
         uint32 DelayMs = 0;           // getMSTimeDiff, so the 49-day wrap cannot strand a check
         char const* Site = nullptr;   // the file:line the cast was issued from
         float CastDistance = 0.0f;    // item 795: the bot's distance to the target when it cast
+        ObjectGuid CastId;            // item 933: the core's cast id of a cast-time spell (empty for an instant)
+        uint32 CastMs = 0;            // item 933: the cast time the check was first scheduled with
+        uint32 Deferrals = 0;         // item 933: re-reads deferred while the cast was still running
+    };
+
+    /// Item 933 - the core cancelled one of the bot's casts before it finished
+    /// (`Spell::cancel` -> `BotRotationMgr::NoteSpellCancel`): a cast that never completed
+    /// applied nothing because it never ran, which is not the silent no-op the check is for.
+    struct ObservedCancel
+    {
+        ObjectGuid CastId;
+        uint32 SpellId = 0;
+        SpellCastResult Result = SPELL_CAST_OK;
+        int32 LeftMs = 0;             // cast time left when the core cancelled it
+        int32 CastMs = 0;             // the cast's full (possibly hasted) cast time
+        uint8 Site = 0;               // BotCastCancelSite: the core path that cancelled it
+        uint32 BySpell = 0;           // Replaced: the spell whose cast replaced it
+        bool Moving = false;          // the caster's isMoving() at the cancel
+        uint32 Ms = 0;
     };
 
     /// Roadmap item 323 (follow-up) - the core's own outcome for a cast it decided to miss on
@@ -204,6 +249,8 @@ struct BotRotationState
 
     /// Was `_observedMisses`; guarded by `ObservedMissLock` (see the struct comment).
     std::deque<ObservedMiss> ObservedMisses;
+    /// Item 933: the core's cancels of the bot's casts; guarded by `ObservedMissLock` too.
+    std::deque<ObservedCancel> ObservedCancels;
     std::mutex ObservedMissLock;
 
     /// Forget everything (what `BotRotationMgr::StopBot` did to the per-bot maps).
@@ -222,6 +269,7 @@ struct BotRotationState
         NoPowerLogBucket.clear();
         std::lock_guard<std::mutex> lock(ObservedMissLock);
         ObservedMisses.clear();
+        ObservedCancels.clear();
     }
 };
 
@@ -281,6 +329,8 @@ public:
     /// `SPELL_MISS_MISS`/`SPELL_MISS_RESIST`/`SPELL_MISS_IMMUNE` instead of guessing. Nothing is
     /// stored on a hit, so the normal path pays only two cheap tests.
     void NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss);
+    /// Item 933: called from `Spell::cancel` for a cast cancelled while preparing or launched.
+    void NoteSpellCancel(Spell const* spell, SpellCastResult result);
 
     /// Load (or derive) the persisted rotation override for a bot. Called from
     /// BotMgr::LoginBot before the bot enters the world.
