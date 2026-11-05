@@ -55,6 +55,7 @@
 #include "Timer.h"
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <list>
 
 namespace
@@ -2448,8 +2449,12 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
     if (!nearest)
         return false;
 
-    float dx = me->GetPositionX() - nearest->GetPositionX();
-    float dy = me->GetPositionY() - nearest->GetPositionY();
+    float const corpseX = me->GetPositionX();
+    float const corpseY = me->GetPositionY();
+    float const corpseZ = me->GetPositionZ();
+
+    float dx = corpseX - nearest->GetPositionX();
+    float dy = corpseY - nearest->GetPositionY();
     float const length = std::sqrt(dx * dx + dy * dy);
     if (length < 0.01f)
     {
@@ -2463,38 +2468,103 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
         dx /= length;
         dy /= length;
     }
+    float const awayAngle = std::atan2(dy, dx);
 
-    float const x = me->GetPositionX() + dx * offset;
-    float const y = me->GetPositionY() + dy * offset;
-    // The floor under the new point at the corpse's own level: searched down from just above the corpse, with the
-    // vmaps, so a cave revive stays on the cave floor (from MAX_HEIGHT the search found the terrain above the cave -
-    // a Foul Creche revive at z 446 over a z 80 floor). No floor within reach keeps the corpse's own spot.
-    float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), x, y, me->GetPositionZ() + 5.0f, true, 30.0f);
-    if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - me->GetPositionZ()) > 25.0f)
+    // The live hostiles a candidate point must stand clear of: the camp around the corpse and any other camp
+    // within the offset's reach (a point straight away from one camp can land in the next one - a Gilneas
+    // hunter revived among the Bloodfang Stalkers 30 yd behind the Frenzied Stalkers that killed it, and
+    // fought them 60 yd from its own step until the step's budget ran out).
+    std::vector<Unit*> around;
+    Trinity::UnitListSearcher aroundSearcher(me->GetPhaseShift(), around, check);
+    Cell::VisitAllObjects(me->GetPositionX(), me->GetPositionY(), me->GetMap(), aroundSearcher,
+        offset + BOT_WIPE_REVIVE_THREAT_YARDS);
+
+    // The nearest live hostile's distance from a point (2D): a candidate point must stand clear of every camp,
+    // not just of the one creature the bearing was taken from.
+    auto const nearestHostileDistance = [&around](float px, float py)
     {
-        TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: no floor at ({:.1f}, {:.1f}) within reach of the corpse's height {:.1f} for the {:.0f} yd offset away from '{}' (entry {})",
-            me->GetName(), x, y, me->GetPositionZ(), offset, nearest->GetName(), nearest->GetEntry());
+        float best = std::numeric_limits<float>::max();
+        for (Unit* unit : around)
+            best = std::min(best, std::hypot(unit->GetPositionX() - px, unit->GetPositionY() - py));
+        return best;
+    };
+    float const corpseClearance = nearestHostileDistance(corpseX, corpseY);
+
+    // Item 705: one bearing straight away from the threat is not enough on a terrace or a ledge - the point
+    // there falls off the edge to the floor below (the Gilneas cathedral square, 18 yd under a z 29 corpse),
+    // which is no walk from the corpse, and the bot revived beside the creature that killed it. So the search
+    // fans out: the full offset first on bearings turning away from straight-back (0, +-30, +-60, +-90,
+    // +-120 deg), then the same bearings at shorter radii. A candidate holds when its floor is on the corpse's
+    // level (searched down from just above the corpse, with the vmaps, so a cave revive stays on the cave
+    // floor - from MAX_HEIGHT the search found the terrain above the cave), the bot walks to it from the corpse
+    // (a pathed, complete walk no longer than 2.5x the radius) and it stands further from every live hostile
+    // (within the offset's reach) than the corpse by at least half the radius. No candidate keeps the corpse's own spot.
+    static constexpr float BEARINGS_DEG[] = { 0.0f, 30.0f, -30.0f, 60.0f, -60.0f, 90.0f, -90.0f, 120.0f, -120.0f };
+    static constexpr float RADIUS_SHARES[] = { 1.0f, 0.66f, 0.4f };
+    uint32 tried = 0;
+    uint32 noFloor = 0;
+    uint32 noWalk = 0;
+    uint32 notClear = 0;
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    float radius = 0.0f;
+    float bearing = 0.0f;
+    bool found = false;
+    for (float share : RADIUS_SHARES)
+    {
+        float const r = offset * share;
+        if (r < 6.0f && share < 1.0f)
+            break;
+        for (float bearingDeg : BEARINGS_DEG)
+        {
+            ++tried;
+            float const angle = awayAngle + bearingDeg * float(M_PI) / 180.0f;
+            float const cx = corpseX + std::cos(angle) * r;
+            float const cy = corpseY + std::sin(angle) * r;
+            if (nearestHostileDistance(cx, cy) < corpseClearance + r * 0.5f)
+            {
+                ++notClear;
+                continue;
+            }
+            float const height = me->GetMap()->GetHeight(me->GetPhaseShift(), cx, cy, corpseZ + 5.0f, true, 30.0f);
+            if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - corpseZ) > std::max(6.0f, r * 0.5f))
+            {
+                ++noFloor;
+                continue;
+            }
+            // The point must be one the bot walks to from the corpse: a floor found below a terrace's edge is a
+            // pocket the bot never walks out of.
+            PathGenerator path(me);
+            path.CalculatePath(cx, cy, height, false);
+            Movement::PointsArray const& points = path.GetPath();
+            float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+            if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > r * 2.5f)
+            {
+                ++noWalk;
+                continue;
+            }
+            x = cx;
+            y = cy;
+            z = height;
+            radius = r;
+            bearing = bearingDeg;
+            found = true;
+            break;
+        }
+        if (found)
+            break;
+    }
+
+    if (!found)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: none of {} offset points (up to {:.0f} yd) away from '{}' (entry {}) is a walk on the corpse's floor at z {:.1f} clear of the camp ({} not clear of a hostile, {} no floor at the corpse's level, {} no walk from the corpse)",
+            me->GetName(), tried, offset, nearest->GetName(), nearest->GetEntry(), corpseZ, notClear, noFloor, noWalk);
         return false;
     }
-    float const z = height;
 
-    // The point must be one the bot walks to from the corpse: a floor found below a terrace's edge (the street
-    // under the Gilneas cathedral square, 18 yd under a z 29 corpse) is a pocket the bot never walks out of.
-    {
-        PathGenerator path(me);
-        path.CalculatePath(x, y, z, false);
-        Movement::PointsArray const& points = path.GetPath();
-        float const length = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
-        if (!length || (points.back() - G3D::Vector3(x, y, z)).length() > 3.0f || length > offset * 2.5f)
-        {
-            TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: the {:.0f} yd offset point ({:.1f}, {:.1f}, {:.1f}) away from '{}' (entry {}) is no walk from the corpse at z {:.1f} (path type {}, length {:.0f} yd)",
-                me->GetName(), offset, x, y, z, nearest->GetName(), nearest->GetEntry(), me->GetPositionZ(), uint32(path.GetPathType()), length);
-            return false;
-        }
-    }
-
-    TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd to ({:.1f}, {:.1f}, {:.1f}) map {} (Bot.Dungeon.WipeReviveOffsetYards)",
-        me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, offset, x, y, z, me->GetMapId());
+    TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd at {:+.0f} deg off straight-back (candidate {}) to ({:.1f}, {:.1f}, {:.1f}) map {}, corpse z {:.1f} (Bot.Dungeon.WipeReviveOffsetYards)",
+        me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, radius, bearing, tried, x, y, z, me->GetMapId(), corpseZ);
 
     me->NearTeleportTo(x, y, z, me->GetOrientation());
 
