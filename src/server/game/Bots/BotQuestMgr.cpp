@@ -36,6 +36,7 @@
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
 #include "BotVendorMgr.h"
+#include "BotWalkValidator.h"
 #include "CellImpl.h"
 #include "ChatPackets.h"
 #include "ConditionMgr.h"
@@ -710,6 +711,51 @@ namespace
             && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime);
     }
 
+    /// Item 928: the retreat line walked from the bot along (dirX, dirY) for \a distance with the walk validator
+    /// following the ground (BotWalkValidator::Options::FollowGround). The end point is on the floor the bot walks:
+    /// `UpdateAllowedPositionZ` at a point inside rock has no vmap floor and falls back to the ADT heightmap
+    /// hundreds of yards under a cave. Reach is the distance walked before a wall, a ledge or a missing floor
+    /// stops the line. A bot the validator does not judge (swimming, flying, a transport, a hover start) keeps
+    /// the old point and the full reach.
+    struct RetreatLine
+    {
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        float Reach = 0.0f;
+        float OldZ = 0.0f;      // the UpdateAllowedPositionZ height at the line's end, for the diag
+        uint64 Us = 0;
+        bool Traced = false;
+    };
+
+    RetreatLine TraceRetreatLine(Player* bot, float dirX, float dirY, float distance)
+    {
+        RetreatLine line;
+        line.X = bot->GetPositionX() + dirX * distance;
+        line.Y = bot->GetPositionY() + dirY * distance;
+        line.Z = bot->GetPositionZ();
+        bot->UpdateAllowedPositionZ(line.X, line.Y, line.Z);
+        line.OldZ = line.Z;
+        line.Reach = distance;
+        if (!BotWalkValidator::AppliesTo(bot))
+            return line;
+
+        Movement::PointsArray path;
+        path.push_back(G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()));
+        path.push_back(G3D::Vector3(line.X, line.Y, line.Z));
+        BotWalkValidator::Options options;
+        options.FollowGround = true;
+        BotWalkValidator::Result const walk = BotWalkValidator::Validate(bot, path, options);
+        line.Us = walk.Ns / 1000;
+        if (!walk.Validated)
+            return line;
+
+        line.Traced = true;
+        line.X = walk.EndX;
+        line.Y = walk.EndY;
+        line.Z = walk.EndZ;
+        line.Reach = walk.WalkedYd;
+        return line;
+    }
+
     uint32 PickRetreatPoint(Player* bot, float idealDirX, float idealDirY, float distance, bool avoidIdeal,
         float& outX, float& outY, float& outZ, float& outDirX, float& outDirY)
     {
@@ -718,7 +764,7 @@ namespace
         float const offsets[] = { 0.0f, 45.0f, -45.0f, 90.0f, -90.0f, 135.0f, -135.0f };
 
         bool haveBest = false;
-        bool bestOnFloor = false;
+        bool bestOpen = false;
         bool bestHarmful = false;
         uint32 bestScore = 0;
 
@@ -733,19 +779,20 @@ namespace
             float const dirX = idealDirX * cosA - idealDirY * sinA;
             float const dirY = idealDirX * sinA + idealDirY * cosA;
 
-            float x = bot->GetPositionX() + dirX * distance;
-            float y = bot->GetPositionY() + dirY * distance;
-            float z = bot->GetPositionZ();
-            bot->UpdateAllowedPositionZ(x, y, z);
-
             // Item 705: a line off a terrace's edge lands on the street below (the Gilneas cathedral square,
             // 12.6 yd under the z 29.2 stalker terrace); the bot drops there, re-approaches the step from under
-            // the ledge and engages creatures it has no line of sight to and no chase path up to. A point on
-            // the bot's own floor (the floor found searching down from just above the bot) wins over any
-            // point off it; the hostile count ranks the points within each group.
-            float const floorZ = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 30.0f);
-            bool const onFloor = std::isfinite(floorZ) && floorZ > INVALID_HEIGHT
-                && std::fabs(floorZ - bot->GetPositionZ()) <= BOT_RETREAT_FLOOR_STEP_YD;
+            // the ledge and engages creatures it has no line of sight to and no chase path up to. Item 928: the
+            // line is walked on the bot's own floor (TraceRetreatLine), so its end is a point the bot reaches,
+            // never the heightmap under a cave. A line that stops at a wall or a ledge within half the distance
+            // loses to one that opens the gap; the hostile count ranks the points within each group.
+            RetreatLine const line = TraceRetreatLine(bot, dirX, dirY, distance);
+            float const x = line.X;
+            float const y = line.Y;
+            float const z = line.Z;
+            bool const open = line.Reach >= distance * 0.5f;
+            TC_LOG_INFO("bots", "Bot '{}' retreat line ({:.2f}, {:.2f}) from ({:.1f}, {:.1f}, {:.1f}): old z {:.1f}, {} z {:.1f} at ({:.1f}, {:.1f}), reach {:.1f} yd, {} us",
+                bot->GetName(), dirX, dirY, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), line.OldZ,
+                line.Traced ? "traced" : "untraced", z, x, y, line.Reach, line.Us);
 
             uint32 const score = CountNewHostiles(bot, x, y, safeRadius);
 
@@ -753,11 +800,11 @@ namespace
             bool const harmful = IsHarmfulLiquidAt(bot, x, y, z);
 
             if (!haveBest || (bestHarmful && !harmful) || (harmful == bestHarmful
-                && ((onFloor && !bestOnFloor) || (onFloor == bestOnFloor && score < bestScore))))
+                && ((open && !bestOpen) || (open == bestOpen && score < bestScore))))
             {
                 haveBest = true;
                 bestHarmful = harmful;
-                bestOnFloor = onFloor;
+                bestOpen = open;
                 bestScore = score;
                 outX = x;
                 outY = y;
@@ -766,8 +813,8 @@ namespace
                 outDirY = dirY;
             }
 
-            if (score == 0 && onFloor && !harmful)
-                break;              // nothing new on this line, on the bot's floor: it is the point
+            if (score == 0 && open && !harmful)
+                break;              // nothing new on this line, opening the gap: it is the point
         }
 
         return bestScore;
@@ -7808,7 +7855,14 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
         z = spot.Z;
         if (!spot.HasZ)
         {
-            float const ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
+            float ground = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, MAX_HEIGHT);
+            // Item 928: the top-down ground is the hill above a cave. A floor probed from just above the bot
+            // within 25 yd of it wins when the top-down ground is farther than that or invalid (the rule
+            // BotGuideMgr::ResolveCoordinate applies to a guide step).
+            float const nearGround = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 2.0f);
+            if (std::isfinite(nearGround) && nearGround > -10000.0f && std::fabs(nearGround - bot->GetPositionZ()) <= 25.0f
+                && (!std::isfinite(ground) || ground < -10000.0f || std::fabs(ground - bot->GetPositionZ()) > 25.0f))
+                ground = nearGround;
             z = (std::isfinite(ground) && ground > -10000.0f) ? ground : bot->GetPositionZ();
         }
     };
@@ -17053,16 +17107,19 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
                 float dirX = state.RetreatDirX;
                 float dirY = state.RetreatDirY;
                 uint32 newHostiles = 0;
+                bool reachShort = false;
 
                 if (moved)
                 {
-                    x = bot->GetPositionX() + dirX * distance;
-                    y = bot->GetPositionY() + dirY * distance;
-                    z = bot->GetPositionZ();
-                    bot->UpdateAllowedPositionZ(x, y, z);
+                    // Item 928: the line is walked on the bot's floor; one that stops short is re-picked.
+                    RetreatLine const line = TraceRetreatLine(bot, dirX, dirY, distance);
+                    x = line.X;
+                    y = line.Y;
+                    z = line.Z;
+                    reachShort = line.Reach < distance * 0.5f;
                 }
 
-                if (!moved || IsHarmfulLiquidAt(bot, x, y, z)) // item 922: a working line that now ends in lava is re-picked
+                if (!moved || reachShort || IsHarmfulLiquidAt(bot, x, y, z)) // item 922: a working line that now ends in lava is re-picked
                 {
                     newHostiles = PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ true, x, y, z, dirX, dirY);
                 }

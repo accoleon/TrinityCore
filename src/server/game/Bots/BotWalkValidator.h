@@ -77,6 +77,8 @@ namespace BotWalkValidator
         bool FromPath = false;          // start at path[0] instead of the unit's position (a replayed leg)
         bool Jump = false;              // a deliberate jump (a nav link's straight spline): only the line itself is
                                         // judged, by knee/head rays along it, never by the ground walk
+        bool FollowGround = false;      // the walk follows the probed ground; the path's own z is not judged against it
+                                        // (no BelowGround/AboveGround), every other rule applies; not counted into Stats
         std::string* Trace = nullptr;   // when set, one line per walked step (`.bots walkcheck ... trace`)
     };
 
@@ -101,6 +103,8 @@ namespace BotWalkValidator
         bool StartHover = false;        // not judged: the bot stands over Z_TOL_ABOVE_YD above the collision ground
         bool Enclosed = false;          // the walk started where the body does not fit (rays waived until clear)
         uint32 Slides = 0;              // samples walked up to SLIDE_MAX_YD to the side of the line (an edge the line clips)
+        float EndX = 0.0f, EndY = 0.0f, EndZ = 0.0f;  // the farthest committed walker point (the start when no step committed)
+        float WalkedYd = 0.0f;          // the distance walked to it
         uint64 Ns = 0;                  // wall time of the validation
         bool Ok() const { return Why == Reason::Ok; }
     };
