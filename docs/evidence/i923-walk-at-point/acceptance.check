@@ -1,0 +1,6 @@
+db "SELECT npc_id FROM bot_guide_step WHERE quest_id=27670 AND action='kill'" == 46363
+db world "SELECT COUNT(*) FROM creature WHERE id=46363" > 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE quest_id=27670 AND reason='objective_unreachable'" == 0
+log Bots.log "Brack' step 2 \(kill\) quest 27670: objective progress 5" >= 1
+log Bots.log "objective_unreachable.*27670" == 0
+log Bots.log "travel budget of .* spent at step 2" == 0
