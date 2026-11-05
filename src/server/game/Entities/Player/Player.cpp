@@ -632,6 +632,14 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
         TC_LOG_INFO("bots", "Bot '{}' ENVIRONMENTAL damage type {} for {} (health {:.1f}%) in water {} under water {} at ({:.1f}, {:.1f}, {:.1f}) map {}",
             GetName(), uint32(type), damage, GetHealthPct(), IsInWater() ? 1 : 0, IsUnderWater() ? 1 : 0,
             GetPositionX(), GetPositionY(), GetPositionZ(), GetMapId());
+    if (GetSession() && GetSession()->IsBotSession() && type == DAMAGE_LAVA)
+    {
+        // Item 922: where the lava is, for the pathing diagnosis.
+        LiquidData liquid;
+        ZLiquidStatus const status = GetMap()->GetLiquidStatus(GetPhaseShift(), GetPositionX(), GetPositionY(), GetPositionZ(), {}, &liquid, GetCollisionHeight());
+        TC_LOG_INFO("bots", "Bot '{}' lava diag: liquid status {} level {:.1f} type {} flags {} motion {}", GetName(), uint32(status),
+            liquid.level, liquid.entry, uint32(liquid.type_flags.AsUnderlyingType()), uint32(GetMotionMaster()->GetCurrentMovementGeneratorType()));
+    }
 
     damage *= GetTotalAuraMultiplier(SPELL_AURA_MOD_ENVIRONMENTAL_DAMAGE_TAKEN);
 
