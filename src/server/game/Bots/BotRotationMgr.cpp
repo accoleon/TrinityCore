@@ -5698,8 +5698,11 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     if (queue.size() >= 16)
         queue.pop_front();
 
+    // A spell cast on an enemy is read as damage even when the core rates it positive (a scripted
+    // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
+    bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
     queue.push_back(PendingCast{ target->GetGUID(), spellId, target->GetHealth(),
-        spellInfo->IsPositive(), getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0 });
+        positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0 });
 }
 
 namespace
