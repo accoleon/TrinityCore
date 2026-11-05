@@ -50,8 +50,8 @@ off by default). A locked, conditioned or unselectable closed door stays a wall.
   1.11 yd of the walked ground, no z jump. Wfmage/Wfwarr (older bots, already past the leg in phase 170 at the
   restart) also turned 14159 in on the fixed boot.
 - walk_reject at x [-1815,-1785], y [1425,1440]: fixed boot (run 8) **0**; counterfactual 6b93a2ca19 this run
-  (run 7, Wfmage) **222** (203 below_ground); prior hand-back fixed boot (run 5) Wfwarr 656, Wfmage 489.
-- Furthest step after 80 (still advancing at hand-back, no route stop): Wfwarb 104, Wfmagb 96.
+  (run 7, Wfmage) **222** (all below_ground); prior hand-back fixed boot (run 5) Wfwarr 656, Wfmage 489.
+- Furthest step after 80 (still advancing at hand-back, no route stop): turned_in Wfwarb 104, Wfmagb 96; guide cursor 107 / 103 at teardown. No next head seen.
 - Regressions (`acceptance.check`, 15/15 PASS; item 914 acceptance 3/3 PASS): the four stairwell segments and the
   ramp leg stay `verdict=ok`; Galthis `below_ground`; Sarsam cave `no_ground`; Westfall tower, tower floor 35.96 ->
   the ADT point (-11131.5,552,31.6): `(-11131.5,547,36.0)` and `(-11134,549,36.0)` both `below_ground ... slides=0`,
