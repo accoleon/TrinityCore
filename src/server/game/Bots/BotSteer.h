@@ -67,9 +67,6 @@ namespace BotSteer
         char const* DstShortcut = "none"; // PathGenerator's shortcut cause for the direct path to the target
     };
 
-    /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
-    /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
-    /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
     /// The leg counters of the bot's current steering target (the `.bots moveto` result and collision hits).
     struct LegStats
     {
@@ -80,6 +77,9 @@ namespace BotSteer
         uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
     };
     TC_GAME_API bool GetLegStats(ObjectGuid guid, LegStats& out);
+    /// Steers `bot` toward (x, y, z). Returns true when a new point movement was issued. The same target
+    /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
+    /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
     TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
