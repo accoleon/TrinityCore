@@ -1,0 +1,18 @@
+# Item 934 acceptance (run with: tools/observe/observe <slice> check --since-boot <this file>)
+# 1. the core's quest state: 12641 rewarded (or complete) for both DK bots
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=12641 AND c.name='Dkhorde'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE r.quest=12641 AND c.name='Dkally'" == 1
+# 2. one credit line per objective (the vplan greps 12641.*credited)
+log Bots.log "Dkhorde' quest 12641 objective [1-4] .*credited" == 4
+log Bots.log "Dkally' quest 12641 objective [1-4] .*credited" == 4
+log Bots.log "12641.*credited" >= 8
+# 3. the route moved past step_order 14 (the persisted cursor; the turn-in of 12641 is Zygor step 16)
+db "SELECT r.step_order FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Dkhorde' AND r.guide_key LIKE '%Death Knight Starter'" > 14
+db "SELECT r.step_order FROM character_bot_route r JOIN characters c ON c.guid=r.guid WHERE c.name='Dkally' AND r.guide_key LIKE '%Death Knight Starter'" > 14
+# 4. no objective_no_credit stop for 12641
+log Bots.log "objective_no_credit.*12641" == 0
+log Bots.log "Dk(horde|ally).*12641.*objective_no_credit" == 0
+# the migration ran through the updater; the compiled rows carry the havebuff aura and the pet action
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_05_05_characters_bot_guide_step_pet_action.sql'" == 1
+db "SELECT COUNT(*) FROM bot_guide_step s JOIN bot_condition c ON c.cond_id=s.complete_cond WHERE s.guide LIKE '%Death Knight Starter' AND s.step_order=10 AND s.action='objective' AND c.kind='aura' AND c.arg1=51852" == 2
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Death Knight Starter' AND step_order BETWEEN 11 AND 14 AND action='use' AND pet_action=1" == 8
