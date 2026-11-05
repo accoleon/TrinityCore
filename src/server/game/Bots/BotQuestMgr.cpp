@@ -787,7 +787,7 @@ namespace
             float const y = line.Y;
             float const z = line.Z;
             bool const open = line.Reach >= distance * 0.5f;
-            TC_LOG_INFO("bots", "Bot '{}' retreat line ({:.2f}, {:.2f}) from ({:.1f}, {:.1f}, {:.1f}): old z {:.1f}, {} z {:.1f} at ({:.1f}, {:.1f}), reach {:.1f} yd, {} us",
+            TC_LOG_DEBUG("bots", "Bot '{}' retreat line ({:.2f}, {:.2f}) from ({:.1f}, {:.1f}, {:.1f}): old z {:.1f}, {} z {:.1f} at ({:.1f}, {:.1f}), reach {:.1f} yd, {} us",
                 bot->GetName(), dirX, dirY, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), line.OldZ,
                 line.Traced ? "traced" : "untraced", z, x, y, line.Reach, line.Us);
 
