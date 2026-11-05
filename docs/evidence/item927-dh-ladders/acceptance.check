@@ -1,0 +1,24 @@
+# item 927 acceptance (slice-i927). Bots: Vashtar (guid 42, levels 8/10/15/20/35), Vashtwo (guid 44, level 8 quest run, level 12).
+# Every staged 1v1 fight of the final ladder: won, the spider killed.
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=8 AND spec=1456 AND outcome='won' AND started_at='2026-11-05 23:02:36'" == 1
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=10 AND spec=577 AND outcome='won' AND started_at='2026-11-05 23:09:02'" == 1
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=44 AND level=12 AND spec=577 AND outcome='won' AND started_at>='2026-11-05 23:53:00'" >= 1
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=15 AND spec=577 AND outcome='won' AND started_at='2026-11-05 23:19:56'" == 1
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=20 AND spec=577 AND outcome='won' AND started_at>='2026-11-05 23:22:00'" >= 1
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=35 AND spec=577 AND outcome='won' AND started_at='2026-11-05 23:26:49'" == 1
+# Vashtar only ever fought staged 1v1 spiders: every one won and killed (two early level-8 spiders fled at low
+# health before dying, 'fled' then 'killed'). Vashtwo's one 'retreated' fight (23:48:03) is the quest run's
+# turn-in walk after Githyiss, 3 spiders, not a staged fight - see README.md.
+db "SELECT COUNT(*) FROM bot_fight_event e JOIN bot_fight f ON f.id=e.fight_id WHERE f.guid=42 AND e.kind='leave' AND e.c_entry=1986 AND e.c_left NOT IN ('killed','fled')" == 0
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND outcome<>'won'" == 0
+db "SELECT COUNT(*) FROM bot_fight WHERE guid=44 AND outcome<>'won'" == 1
+# Vile Touch: the Githyiss (1994) objective credited and the quest complete (status 1) for Vashtwo (after saveall).
+db "SELECT COUNT(*) FROM bot_fight_event e JOIN bot_fight f ON f.id=e.fight_id WHERE f.guid=44 AND e.kind='leave' AND e.c_entry=1994 AND e.c_left='killed'" == 1
+db "SELECT data FROM character_queststatus_objectives WHERE guid=44 AND quest=28727 AND objective=0" == 1
+db "SELECT status FROM character_queststatus WHERE guid=44 AND quest=28727" == 1
+# This boot (levels 15, 20, 35, the quest run, level 12): offensive casts verified, no refusal the brief bans, no death.
+log Bots.log "Bot 'Vashtar' rotation cast verified: spell (198013|188499|162794|232893|344859) landed on 'Webwood Spider'" >= 3
+log Bots.log "Bot 'Vashtwo' rotation cast verified: spell (344859|344862) landed on 'Githyiss the Vile'" >= 1
+log Bots.log "Bot 'Vasht(ar|wo)'.*REFUSED by the core: SPELL_FAILED_(NO_POWER|BAD_TARGETS)" == 0
+log Bots.log "Bot 'Vasht(ar|wo)' DIED" == 0
+log Bots.log "Bot rotation manager loaded .* and 0 refused" == 1

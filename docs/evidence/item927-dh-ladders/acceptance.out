@@ -1,0 +1,18 @@
+PASS  3  db  1 == 1  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=8 AND
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=10 AN
+PASS  5  db  2 >= 1  SELECT COUNT(*) FROM bot_fight WHERE guid=44 AND level=12 AN
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=15 AN
+PASS  7  db  2 >= 1  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=20 AN
+PASS  8  db  1 == 1  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND level=35 AN
+PASS  12  db  0 == 0  SELECT COUNT(*) FROM bot_fight_event e JOIN bot_fight f ON f
+PASS  13  db  0 == 0  SELECT COUNT(*) FROM bot_fight WHERE guid=42 AND outcome<>'w
+PASS  14  db  1 == 1  SELECT COUNT(*) FROM bot_fight WHERE guid=44 AND outcome<>'w
+PASS  16  db  1 == 1  SELECT COUNT(*) FROM bot_fight_event e JOIN bot_fight f ON f
+PASS  17  db  1 == 1  SELECT data FROM character_queststatus_objectives WHERE guid
+PASS  18  db  1 == 1  SELECT status FROM character_queststatus WHERE guid=44 AND q
+PASS  20  log  47 >= 3  Bot 'Vashtar' rotation cast verified: spell (198013|188499|1
+PASS  21  log  6 >= 1  Bot 'Vashtwo' rotation cast verified: spell (344859|344862) 
+PASS  22  log  0 == 0  Bot 'Vasht(ar|wo)'.*REFUSED by the core: SPELL_FAILED_(NO_PO
+PASS  23  log  0 == 0  Bot 'Vasht(ar|wo)' DIED
+PASS  24  log  1 == 1  Bot rotation manager loaded .* and 0 refused
+check: 17 passed, 0 failed
