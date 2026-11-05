@@ -3,3 +3,5 @@ log Bots.log "Bot '(Wgdruid|Drtwoone)' engages .* from range stand-off 37.5 yd \
 log Bots.log "Bot '(Wgdruid|Drtwoone)' \[native\] rotation cast spell 8921 on" >= 4
 log Bots.log "Bot 'Drtwoone' \[native\] rotation cast spell 8936 on 'Drtwoone'" >= 1
 log Bots.log "Bot 'Wgwarr' engages .* melee stand-off 5.0 yd" >= 1
+log Bots.log "Bot '(Wgdruid|Drtwoone)' rotation cast verified: spell 8936 landed on '(Wgdruid|Drtwoone)' .*aura applied" >= 1
+log Bots.log "rotation cast verification FAILED: spell 8936" == 0
