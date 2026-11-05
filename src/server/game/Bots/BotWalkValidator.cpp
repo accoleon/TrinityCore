@@ -195,7 +195,7 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
         r.Ns = uint64(std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now() - t0).count());
         if (!r.Ok())
             BotPerf::CountActed(BotPerf::Id::WalkValidate);
-        if (r.Validated)
+        if (r.Validated && !options.FollowGround)
         {
             std::lock_guard<std::mutex> lock(StatsLock);
             ++StatsLegs;
@@ -237,6 +237,9 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
         return finish();
     }
     r.Validated = true;
+    r.EndX = sx;
+    r.EndY = sy;
+    r.EndZ = walkerZ;
 
     auto los = [&](float x1, float y1, float z1, float x2, float y2, float z2)
     {
@@ -376,7 +379,8 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             float const f = t / segLen;
             float x = ax + (b.x - ax) * f;
             float y = ay + (b.y - ay) * f;
-            float const lineZ = az + (b.z - az) * f;
+            // FollowGround: the path's own z is not judged, the walker's z is the line (a normal climb probe).
+            float const lineZ = options.FollowGround ? walkerZ : az + (b.z - az) * f;
             ++r.Steps;
 
             float const reach = stepUp + step * TAN_MAX_SLOPE;
@@ -456,13 +460,13 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
 
                 // The spline line against the walked ground.
                 float const gap = g - lineZ;
-                if (gap > Z_TOL_BELOW_YD)
+                if (!options.FollowGround && gap > Z_TOL_BELOW_YD)
                 {
                     if (inWater(jx, jy, g))
                         return Verdict::Stop;
                     return refuse(Reason::BelowGround, g, gap);
                 }
-                if (-gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
+                if (!options.FollowGround && -gap > Z_TOL_ABOVE_YD && !options.DeliberateDrop)
                 {
                     // The navmesh lays liquid polys on the surface: a line over water deeper than SWIM_DEPTH_YD is a swim.
                     if (inWater(jx, jy, g))
@@ -594,6 +598,10 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
             walkerZ = g;
             px = x;
             py = y;
+            r.EndX = x;
+            r.EndY = y;
+            r.EndZ = g;
+            r.WalkedYd = s;
         }
     }
     return finish();
