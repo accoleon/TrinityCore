@@ -472,9 +472,6 @@ namespace
     constexpr float BOT_RETREAT_FLOOR_PCT = 20.0f;
     constexpr float BOT_RETREAT_FINISH_PCT = 25.0f;
     constexpr float BOT_RETREAT_DISTANCE = 40.0f;
-    // Item 705: the most a retreat point's floor may differ from the bot's own height and still count as the
-    // bot's floor (a 40 yd line up or down a normal slope stays inside it; a terrace edge does not).
-    constexpr float BOT_RETREAT_FLOOR_STEP_YD = 8.0f;
     constexpr float BOT_RETREAT_RECOVER_PCT = 80.0f;
     constexpr uint32 BOT_RETREAT_MAX_MS = 20000;
     // How often the regroup walk is re-aimed while the bot is still being
