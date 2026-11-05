@@ -494,6 +494,56 @@ struct npc_lord_darius_crowley_last_stand : public ScriptedAI
         player->CastSpell(player, SpellLastStandComplete, true);
     }
 };
+// Quest 14336 "Kill or Be Killed" ends and 14347 "Hold the Line" starts and ends at Liam's Duskhaven post.
+namespace HoldTheLine
+{
+    static constexpr uint32 NpcForsakenInvader = 34511;
+
+    // Invaders this close to his post are his to engage (LoA npc_prince_liam_greymane_phase2: 16 yd).
+    static constexpr float InvaderSeekRange = 16.0f;
+}
+
+// 36140 - Prince Liam Greymane (Duskhaven, 14336 ender, 14347 starter and ender)
+// Without an AI the Forsaken Invaders around his post wore him down and he stayed dead for his 2 h respawn,
+// so neither quest could be turned in. Retail: he stands at full health holding the invaders' aggro.
+// Creature damage to him is dropped (players and their pets still hit him); the template also carries
+// CREATURE_STATIC_FLAG_UNKILLABLE.
+struct npc_prince_liam_greymane_duskhaven : public ScriptedAI
+{
+    npc_prince_liam_greymane_duskhaven(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _scheduler.CancelAll();
+        _scheduler.Schedule(2s, 5s, [this](TaskContext context)
+        {
+            if (!me->IsInCombat())
+                if (Creature* invader = me->FindNearestCreature(HoldTheLine::NpcForsakenInvader, HoldTheLine::InvaderSeekRange * 2.0f, true))
+                    if (invader->GetDistance(me->GetHomePosition()) <= HoldTheLine::InvaderSeekRange)
+                        AttackStart(invader);
+            context.Repeat(2s, 5s);
+        });
+    }
+
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!attacker || !attacker->IsControlledByPlayer())
+            damage = 0;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+
+        if (!UpdateVictim())
+            return;
+
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    TaskScheduler _scheduler;
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -507,6 +557,7 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_krennan_aranas_rescued);
     RegisterCreatureAI(npc_gilneas_rebel_cannon);
     RegisterCreatureAI(npc_lord_darius_crowley_last_stand);
+    RegisterCreatureAI(npc_prince_liam_greymane_duskhaven);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
