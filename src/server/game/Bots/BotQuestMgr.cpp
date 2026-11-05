@@ -1625,6 +1625,9 @@ namespace
     char const* const PROBLEM_REWARD_REJECTED = "reward_rejected";
     char const* const PROBLEM_QUEST_DECLINED = "quest_declined";
     char const* const PROBLEM_QUEST_ITEM_MISSING = "quest_item_missing";
+    /// A `cast` step whose spell cannot be cast or credited nothing: the `detail` is `CastStepSpell`'s
+    /// reason (spell not known, no item-enchant ability for the main hand, the SpellCastResult, no credit).
+    char const* const PROBLEM_CAST_STEP_FAILED = "cast_step_failed";
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
     // A kill / loot / talk target whose spawns are all in a non-default phase
     // (`creature.PhaseId`): the bot's phase-filtered searches cannot see it
@@ -14334,8 +14337,20 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
         return;
 
     // Item 884: a `cast` step carrying its spell casts it (a trade-skill opener: one of its recipes).
-    if (step.Action == BotGuideAction::Cast && step.SpellId && CastStepSpell(bot, state, step, questId))
-        return;
+    // A cast that cannot happen fails the step with the cast's own reason: the quest-item paths below
+    // have no item to use for it and would misreport it as `quest_item_missing`.
+    if (step.Action == BotGuideAction::Cast && step.SpellId)
+    {
+        std::string castFailure;
+        if (CastStepSpell(bot, state, step, questId, castFailure))
+            return;
+        if (!castFailure.empty())
+        {
+            RecordProblem(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
+            FailStep(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
+            return;
+        }
+    }
 
     // Item 804: the row names the creature the item works on (compiled from its spell's conditions).
     if (questId && guideItemId && step.NpcId && UseItemOnStepCreature(bot, state, step, questId, guideItemId))
@@ -15484,7 +15499,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
 /// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
 /// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point.
 /// The step advances once the quest's objective total rises (or at once when no quest is open).
-bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId)
+bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure)
 {
     bool const questOpen = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
     if (state.CastSpell)
@@ -15503,8 +15518,9 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
             || getMSTimeDiff(state.CastMs, getMSTime()) < 10 * IN_MILLISECONDS)
             return true;
-        DiagStep(bot, state, "spell " + std::to_string(state.CastSpell) + " credited nothing for quest "
-            + std::to_string(questId));
+        failure = "spell " + std::to_string(state.CastSpell) + " credited nothing for quest "
+            + std::to_string(questId);
+        DiagStep(bot, state, failure);
         state.CastBefore = -1;
         state.CastSpell = 0;
         return false;
@@ -15518,7 +15534,8 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     SpellInfo const* stepSpell = sSpellMgr->GetSpellInfo(step.SpellId, DIFFICULTY_NONE);
     if (!stepSpell || !bot->HasSpell(step.SpellId))
     {
-        DiagStep(bot, state, "cast step spell " + std::to_string(step.SpellId) + " is not known");
+        failure = "cast step spell " + std::to_string(step.SpellId) + " is not known";
+        DiagStep(bot, state, failure);
         return false;
     }
 
@@ -15544,8 +15561,9 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
                 }
         if (!castId)
         {
-            DiagStep(bot, state, "trade skill spell " + std::to_string(step.SpellId)
-                + " has no known item-enchant ability for the equipped main-hand");
+            failure = "trade skill spell " + std::to_string(step.SpellId)
+                + " has no known item-enchant ability for the equipped main-hand";
+            DiagStep(bot, state, failure);
             return false;
         }
     }
@@ -15582,14 +15600,25 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         }
     }
 
+    // The step opens on the travel's arrival, while the last leg's spline is still running: a cast now
+    // fails SPELL_FAILED_MOVING. Stop, as a player stops before casting, and cast on the next tick.
+    if (bot->isMoving() || !bot->movespline->Finalized())
+    {
+        bot->StopMoving();
+        DiagStep(bot, state, "cast step spell " + std::to_string(castId) + " (step spell "
+            + std::to_string(step.SpellId) + ") waits for the bot to stop moving");
+        return true;
+    }
+
     int32 const before = questOpen ? int32(GetQuestObjectiveTotal(bot, questId)) : -1;
     SpellCastResult const result = targetItem
         ? bot->CastSpell(CastSpellTargetArg(targetItem), castId)
         : bot->CastSpell(bot, castId);
     if (result != SPELL_CAST_OK)
     {
-        DiagStep(bot, state, "cast step spell " + std::to_string(castId) + " (step spell "
-            + std::to_string(step.SpellId) + ") failed: " + std::to_string(uint32(result)));
+        failure = "cast step spell " + std::to_string(castId) + " (step spell "
+            + std::to_string(step.SpellId) + ") failed: " + std::to_string(uint32(result));
+        DiagStep(bot, state, failure);
         return false;
     }
     state.CastBefore = before;
