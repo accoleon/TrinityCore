@@ -1,0 +1,54 @@
+## counterfactual build 6b93a2ca19 (run 7), Bots.log.2026-11-05_07-29-45
+INFO Bot 'Wfmage' walkcheck map 654 (-1789.1,1436.2,21.2) -> (-1789.7,1432.3,16.9) trace: verdict=below_ground validated=1 segment=1 at=(-1789.4,1434.2) ground_z=22.0 line_z=19.1 detail=2.95 steps=4 probes=9 rays=4 max_below=2.21 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=77.6 grids_loaded=1
+INFO Bot 'Wfmage' walktrace step s=0.50 seg=1 (-1789.15,1435.72) walker=21.19 probe_top=21.69 g=21.39 line=20.66 clear_walker=6.52 clear_g=6.34
+INFO Bot 'Wfmage' walktrace step s=1.00 seg=1 (-1789.22,1435.22) walker=21.39 probe_top=21.89 g=21.60 line=20.13 clear_walker=6.34 clear_g=6.16
+INFO Bot 'Wfmage' walktrace step s=1.50 seg=1 (-1789.30,1434.73) walker=21.60 probe_top=22.10 g=21.81 line=19.59 clear_walker=6.16 clear_g=5.99
+INFO Bot 'Wfmage' walktrace step s=2.00 seg=1 (-1789.38,1434.23) walker=21.81 probe_top=22.31 g=22.02 line=19.06 clear_walker=5.99 clear_g=5.81
+INFO Bot 'Wfmage' walktrace step s=2.00 seg=1 (-1788.88,1434.16) walker=21.81 probe_top=22.31 g=22.07 line=19.06 clear_walker=5.99 clear_g=5.77
+INFO Bot 'Wfmage' walktrace step s=2.00 seg=1 (-1789.87,1434.31) walker=21.81 probe_top=22.31 g=21.97 line=19.06 clear_walker=5.99 clear_g=5.85
+INFO Bot 'Wfmage' walktrace step s=2.00 seg=1 (-1788.39,1434.08) walker=21.81 probe_top=22.31 g=22.12 line=19.06 clear_walker=5.99 clear_g=5.50
+INFO Bot 'Wfmage' walktrace step s=2.00 seg=1 (-1790.36,1434.39) walker=21.81 probe_top=22.31 g=21.92 line=19.06 clear_walker=5.99 clear_g=5.89
+INFO Bot 'Wfmage' walktrace FAIL below_ground seg=1 at=(-1789.38,1434.23) ground=22.02 line=19.06 detail=2.95
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.07,1436.21,21.70): grid=-100000.00 vmap=20.68 go_floor=21.19 height=21.19 height_novmap=21.19
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.22,1435.22,22.00): grid=-100000.00 vmap=20.19 go_floor=21.60 height=21.60 height_novmap=21.60
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.38,1434.23,22.50): grid=-100000.00 vmap=19.12 go_floor=22.02 height=22.02 height_novmap=22.02
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.50,1433.50,22.50): grid=-100000.00 vmap=22.50 go_floor=22.32 height=22.50 height_novmap=22.32
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.68,1432.26,22.50): grid=-100000.00 vmap=21.35 go_floor=-inf height=21.35 height_novmap=-100000.00
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.68,1432.26,17.50): grid=-100000.00 vmap=16.94 go_floor=-inf height=16.94 height_novmap=-100000.00
+## fixed build 78b9985aeb (run 8), Bots.log
+INFO Bot 'Wfmage' walkprobe map 654 (-1789.38,1434.23,22.50): grid=-100000.00 vmap=19.12 go_floor=-inf height=19.12 height_novmap=-100000.00 go_floor_doors_open=-inf height_doors_open=19.12
+INFO Bot 'Yves' walkcheck map 0 (-11131.5,547.0,36.0) -> (-11131.5,552.0,31.6) walk: verdict=below_ground validated=1 segment=1 at=(-11131.5,550.0) ground_z=36.0 line_z=33.3 detail=2.62 steps=6 probes=11 rays=11 max_below=2.18 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=36.1 grids_loaded=1
+INFO Bot 'Yves' walkcheck map 0 (-11134.0,549.0,36.0) -> (-11131.5,552.0,31.6) walk: verdict=below_ground validated=1 segment=1 at=(-11132.4,550.9) ground_z=36.0 line_z=33.2 detail=2.79 steps=5 probes=10 rays=9 max_below=2.23 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=25.5 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1753.7,1423.2,53.0) -> (-1756.7,1420.6,52.3) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=14 rays=22 max_below=1.32 max_above=0.07 hit=(0.0,0.0,0.0) slides=1 us=68.2 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1752.5,1426.2,42.9) -> (-1756.1,1424.6,40.6) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=20 rays=31 max_below=1.18 max_above=0.19 hit=(0.0,0.0,0.0) slides=2 us=85.8 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1753.6,1419.7,50.9) -> (-1749.6,1420.2,48.5) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=25 rays=39 max_below=1.17 max_above=0.16 hit=(0.0,0.0,0.0) slides=4 us=98.8 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1752.7,1424.0,53.0) -> (-1755.8,1421.4,52.5) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=19 rays=29 max_below=1.10 max_above=0.00 hit=(0.0,0.0,0.0) slides=2 us=74.6 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1793.0,1435.6,20.1) -> (-1789.1,1436.2,21.2) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=9 probes=11 rays=19 max_below=0.97 max_above=0.51 hit=(0.0,0.0,0.0) slides=0 us=62.2 grids_loaded=1
+INFO Bot 'Sarsam' walkcheck map 1 (10999.0,951.0,1335.0) -> (11039.1,948.6,1231.5) walk: verdict=below_ground validated=1 segment=1 at=(11000.0,950.9) ground_z=1335.3 line_z=1332.4 detail=2.90 steps=2 probes=7 rays=3 max_below=1.24 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=22.5 grids_loaded=1
+INFO Bot 'Sarsam' walkcheck map 1 (10901.0,917.0,1445.0) -> (10945.0,924.0,1341.0) walk: verdict=no_ground validated=1 segment=1 at=(10903.5,917.4) ground_z=1446.0 line_z=1439.2 detail=60.00 steps=2 probes=5 rays=4 max_below=2.13 max_above=0.00 hit=(0.0,0.0,0.0) slides=0 us=17.6 grids_loaded=1
+INFO WALKSTATS bots=4 window_s=348.3 legs=78 legs_per_s=0.22 rejected=24 p50_us=71.4 p90_us=182.9 p99_us=261.0 max_us=261.0 mean_us=87.0 total_us=6783 core_pct=0.0019 steps_per_leg=38.3 probes_per_leg=51.1 rays_per_leg=81.0 reasons=ok=54,step_up=1,no_ground=1,below_ground=4,above_ground=2,knee_hit=16
+INFO Bot 'Wfwarb' walkprobe map 654 (-1789.38,1434.23,22.50): grid=-100000.00 vmap=19.12 go_floor=22.02 height=22.02 height_novmap=22.02 go_floor_doors_open=-inf height_doors_open=19.12
+INFO Bot 'Wfwarb' walkprobe map 654 (-1789.22,1435.22,22.00): grid=-100000.00 vmap=20.19 go_floor=21.60 height=21.60 height_novmap=21.60 go_floor_doors_open=-inf height_doors_open=20.19
+INFO Bot 'Wfwarb' walkcheck map 654 (-1789.1,1436.2,21.2) -> (-1789.7,1432.3,16.9) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=9 rays=17 max_below=0.07 max_above=0.01 hit=(0.0,0.0,0.0) slides=0 us=59.5 grids_loaded=1
+INFO Bot 'Wfwarb' walkcheck map 654 (-1789.1,1436.2,21.2) -> (-1789.7,1432.3,16.9) trace: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=9 rays=17 max_below=0.07 max_above=0.01 hit=(0.0,0.0,0.0) slides=0 us=80.1 grids_loaded=1
+INFO Bot 'Wfwarb' walktrace step s=0.50 seg=1 (-1789.15,1435.72) walker=20.68 probe_top=22.28 g=20.65 line=20.66 clear_walker=7.02 clear_g=7.09
+INFO Bot 'Wfwarb' walktrace step s=1.00 seg=1 (-1789.22,1435.22) walker=20.65 probe_top=21.15 g=20.20 line=20.13 clear_walker=7.09 clear_g=7.57
+INFO Bot 'Wfwarb' walktrace step s=1.50 seg=1 (-1789.30,1434.73) walker=20.20 probe_top=20.70 g=19.66 line=19.59 clear_walker=7.57 clear_g=8.00
+INFO Bot 'Wfwarb' walktrace step s=2.00 seg=1 (-1789.38,1434.23) walker=19.66 probe_top=20.16 g=19.13 line=19.06 clear_walker=8.00 clear_g=8.00
+INFO Bot 'Wfwarb' walktrace step s=2.50 seg=1 (-1789.45,1433.74) walker=19.13 probe_top=19.63 g=18.58 line=18.53 clear_walker=8.00 clear_g=3.74
+INFO Bot 'Wfwarb' walktrace step s=3.00 seg=1 (-1789.53,1433.25) walker=18.58 probe_top=19.08 g=18.04 line=18.00 clear_walker=3.74 clear_g=3.94
+INFO Bot 'Wfwarb' walktrace step s=3.50 seg=1 (-1789.60,1432.75) walker=18.04 probe_top=18.54 g=17.49 line=17.47 clear_walker=3.94 clear_g=4.15
+INFO Bot 'Wfwarb' walktrace step s=4.00 seg=1 (-1789.68,1432.26) walker=17.49 probe_top=17.99 g=16.94 line=16.94 clear_walker=4.15 clear_g=4.35
+INFO Bot 'Wfmagb' walkprobe map 654 (-1789.38,1434.23,22.50): grid=-100000.00 vmap=19.12 go_floor=22.02 height=22.02 height_novmap=22.02 go_floor_doors_open=-inf height_doors_open=19.12
+INFO Bot 'Wfmagb' walkprobe map 654 (-1789.22,1435.22,22.00): grid=-100000.00 vmap=20.19 go_floor=21.60 height=21.60 height_novmap=21.60 go_floor_doors_open=-inf height_doors_open=20.19
+INFO Bot 'Wfmagb' walkcheck map 654 (-1789.1,1436.2,21.2) -> (-1789.7,1432.3,16.9) walk: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=9 rays=17 max_below=0.07 max_above=0.01 hit=(0.0,0.0,0.0) slides=0 us=52.7 grids_loaded=1
+INFO Bot 'Wfmagb' walkcheck map 654 (-1789.1,1436.2,21.2) -> (-1789.7,1432.3,16.9) trace: verdict=ok validated=1 segment=0 at=(0.0,0.0) ground_z=0.0 line_z=0.0 detail=0.00 steps=8 probes=9 rays=17 max_below=0.07 max_above=0.01 hit=(0.0,0.0,0.0) slides=0 us=80.1 grids_loaded=1
+INFO Bot 'Wfmagb' walktrace step s=0.50 seg=1 (-1789.15,1435.72) walker=20.68 probe_top=22.28 g=20.65 line=20.66 clear_walker=7.02 clear_g=7.09
+INFO Bot 'Wfmagb' walktrace step s=1.00 seg=1 (-1789.22,1435.22) walker=20.65 probe_top=21.15 g=20.20 line=20.13 clear_walker=7.09 clear_g=7.57
+INFO Bot 'Wfmagb' walktrace step s=1.50 seg=1 (-1789.30,1434.73) walker=20.20 probe_top=20.70 g=19.66 line=19.59 clear_walker=7.57 clear_g=8.00
+INFO Bot 'Wfmagb' walktrace step s=2.00 seg=1 (-1789.38,1434.23) walker=19.66 probe_top=20.16 g=19.13 line=19.06 clear_walker=8.00 clear_g=8.00
+INFO Bot 'Wfmagb' walktrace step s=2.50 seg=1 (-1789.45,1433.74) walker=19.13 probe_top=19.63 g=18.58 line=18.53 clear_walker=8.00 clear_g=3.74
+INFO Bot 'Wfmagb' walktrace step s=3.00 seg=1 (-1789.53,1433.25) walker=18.58 probe_top=19.08 g=18.04 line=18.00 clear_walker=3.74 clear_g=3.94
+INFO Bot 'Wfmagb' walktrace step s=3.50 seg=1 (-1789.60,1432.75) walker=18.04 probe_top=18.54 g=17.49 line=17.47 clear_walker=3.94 clear_g=4.15
+INFO Bot 'Wfmagb' walktrace step s=4.00 seg=1 (-1789.68,1432.26) walker=17.49 probe_top=17.99 g=16.94 line=16.94 clear_walker=4.15 clear_g=4.35
+INFO WALKSTATS bots=4 window_s=1002.9 legs=178 legs_per_s=0.18 rejected=24 p50_us=88.9 p90_us=246.0 p99_us=846.1 max_us=883.8 mean_us=140.9 total_us=25085 core_pct=0.0025 steps_per_leg=63.2 probes_per_leg=79.9 rays_per_leg=131.9 reasons=ok=154,step_up=1,no_ground=1,below_ground=4,above_ground=2,knee_hit=16

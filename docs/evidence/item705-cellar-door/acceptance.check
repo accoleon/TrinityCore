@@ -1,0 +1,22 @@
+# item 705 cellar door acceptance (observe slice-i705 check --since-boot <file>; this boot = the fixed build 78b9985aeb)
+# A phase-170 Worgen bot (14099 rewarded, 14159 not) reads the closed Cellar Door slab only without the scope.
+log Bots.log "Wf(warb|magb)' walkprobe map 654 \(-1789\.38,1434\.23,22\.50\): .*go_floor=22\.02 .*go_floor_doors_open=-inf height_doors_open=19\.12" >= 1
+# The refused cellar leg replays as accepted for that bot.
+log Bots.log "Wf(warb|magb)' walkcheck map 654 \(-1789\.1,1436\.2,21\.2\) -> \(-1789\.7,1432\.3,16\.9\) walk: verdict=ok validated=1" >= 1
+# The fresh bots go past the 14159 turn-in (14204 kill objective in the cellar's next step).
+log Bots.log "Wf(warb|magb)' engages 'Bloodfang Lurker'" >= 1
+# Regression: run-9 stairwell segments and ramp still accepted.
+log Bots.log "walkcheck map 654 \(-1753\.7,1423\.2,53\.0\) -> \(-1756\.7,1420\.6,52\.3\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1752\.5,1426\.2,42\.9\) -> \(-1756\.1,1424\.6,40\.6\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1753\.6,1419\.7,50\.9\) -> \(-1749\.6,1420\.2,48\.5\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1752\.7,1424\.0,53\.0\) -> \(-1755\.8,1421\.4,52\.5\) walk: verdict=ok" >= 1
+log Bots.log "walkcheck map 654 \(-1793\.0,1435\.6,20\.1\) -> \(-1789\.1,1436\.2,21\.2\) walk: verdict=ok" >= 1
+# Regression: item 914 legs stay refused - Galthis, Sarsam cave, Westfall tower (floor 35.96 -> ADT point 31.6).
+log Bots.log "walkcheck map 1 \(10999\.0,951\.0,1335\.0\) -> \(11039\.1,948\.6,1231\.5\) walk: verdict=below_ground validated=1" >= 1
+log Bots.log "walkcheck map 1 \(10901\.0,917\.0,1445\.0\) -> \(10945\.0,924\.0,1341\.0\) walk: verdict=no_ground" >= 1
+log Bots.log "walkcheck map 0 \(-11131\.5,547\.0,36\.0\) -> \(-11131\.5,552\.0,31\.6\) walk: verdict=below_ground validated=1 .*slides=0" >= 1
+log Bots.log "walkcheck map 0 \(-11134\.0,549\.0,36\.0\) -> \(-11131\.5,552\.0,31\.6\) walk: verdict=below_ground validated=1 .*slides=0" >= 1
+log Bots.log "WALKSTATS bots=" >= 1
+log Bots.log "BOTPERF walk_validate" >= 1
+# No step-73 route stop this boot.
+log Bots.log "route stop: hop_failed .*to map 654 \(-1767, 1353\)" == 0
