@@ -25,6 +25,7 @@
 #include "BattlegroundScore.h"
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
+#include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
 #include "CharmInfo.h"
@@ -3145,7 +3146,10 @@ void Unit::SetCurrentCastSpell(Spell* pSpell)
     {
         case CURRENT_GENERIC_SPELL:
         {
-            InterruptSpell(CURRENT_GENERIC_SPELL, false);
+            {
+                BotCastCancelScope const cancelSite(BotCastCancelSite::Replaced, pSpell->GetSpellInfo()->Id); // item 933
+                InterruptSpell(CURRENT_GENERIC_SPELL, false);
+            }
 
             // generic spells always break channeled not delayed spells
             if (m_currentSpells[CURRENT_CHANNELED_SPELL]

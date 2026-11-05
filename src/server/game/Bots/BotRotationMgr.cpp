@@ -39,6 +39,7 @@
 #include "ObjectGuid.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "Spell.h"
 #include "SpellAuras.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
@@ -5672,12 +5673,101 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     uint32 const castMs = castTime > 0 ? uint32(castTime) : 0;
     uint32 const delay = castMs + MissileTravelMs(bot, target, spellInfo) + 300;
 
+    // Item 933: a cast-time spell is tracked by the core's cast id, so the check can wait for the
+    // cast's real end (a damage pushback moves it past `castMs`) and can tell a cast the core
+    // cancelled (`NoteSpellCancel`) from one that completed and applied nothing.
+    ObjectGuid castGuid;
+    if (castMs)
+        if (Spell const* running = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+            if (running->m_spellInfo && running->getState() == SPELL_STATE_PREPARING)
+                castGuid = running->m_castId;
+
     std::deque<PendingCast>& queue = StateFor(bot).PendingCasts;
     if (queue.size() >= 16)
         queue.pop_front();
 
     queue.push_back(PendingCast{ target->GetGUID(), spellId, target->GetHealth(),
-        spellInfo->IsPositive(), getMSTime(), delay, site, bot->GetDistance(target) });
+        spellInfo->IsPositive(), getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0 });
+}
+
+namespace
+{
+    thread_local BotCastCancelSite tlCancelSite = BotCastCancelSite::Interrupt;
+    thread_local uint32 tlCancelBySpell = 0;
+
+    char const* BotCastCancelSiteName(uint8 site)
+    {
+        switch (BotCastCancelSite(site))
+        {
+            case BotCastCancelSite::Moving:   return "moving (Spell::update: the caster moved during a cast movement breaks)";
+            case BotCastCancelSite::Replaced: return "replaced (Unit::SetCurrentCastSpell: a new generic cast)";
+            default:                          return "interrupt (Unit::InterruptSpell/InterruptNonMeleeSpells)";
+        }
+    }
+
+    // Item 933: the cancel record for one cast id, consumed; nothing when the core never cancelled it.
+    Optional<BotRotationState::ObservedCancel> TakeObservedCancel(BotRotationState& state, ObjectGuid castId)
+    {
+        if (castId.IsEmpty())
+            return {};
+        std::lock_guard<std::mutex> lock(state.ObservedMissLock);
+        for (auto entry = state.ObservedCancels.begin(); entry != state.ObservedCancels.end(); ++entry)
+        {
+            if (entry->CastId != castId)
+                continue;
+            BotRotationState::ObservedCancel const found = *entry;
+            state.ObservedCancels.erase(entry);
+            return found;
+        }
+        return {};
+    }
+}
+
+BotCastCancelScope::BotCastCancelScope(BotCastCancelSite site, uint32 bySpell)
+    : _prevSite(tlCancelSite), _prevBySpell(tlCancelBySpell)
+{
+    tlCancelSite = site;
+    tlCancelBySpell = bySpell;
+}
+
+BotCastCancelScope::~BotCastCancelScope()
+{
+    tlCancelSite = _prevSite;
+    tlCancelBySpell = _prevBySpell;
+}
+
+BotCastCancelSite BotCastCancelScope::CurrentSite() { return tlCancelSite; }
+uint32 BotCastCancelScope::CurrentBySpell() { return tlCancelBySpell; }
+
+void BotRotationMgr::NoteSpellCancel(Spell const* spell, SpellCastResult result)
+{
+    // Called from `Spell::cancel` for every cancel of a preparing/launched cast; a non-bot pays
+    // the two tests below.
+    WorldObject* const caster = spell ? spell->GetCaster() : nullptr;
+    if (!caster || caster->GetTypeId() != TYPEID_PLAYER)
+        return;
+    Player* const bot = caster->ToPlayer();
+    if (!bot->GetSession() || !bot->GetSession()->IsBotSession())
+        return;
+    BotRotationState* const state = FindState(bot);
+    if (!state)
+        return;
+
+    BotRotationState::ObservedCancel record{ spell->m_castId, spell->m_spellInfo->Id, result,
+        spell->GetTimer(), spell->GetCastTime(), uint8(BotCastCancelScope::CurrentSite()),
+        BotCastCancelScope::CurrentBySpell(), bot->isMoving(), getMSTime() };
+
+    if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && record.CastMs > 0)
+        TC_LOG_INFO("bots", "Bot '{}' cast of spell {} cancelled by the core: {} result {} with {} of {} ms left; moving {}{}",
+            bot->GetName(), record.SpellId, BotCastCancelSiteName(record.Site),
+            SpellCastResultName(result) ? SpellCastResultName(result) : std::to_string(uint32(result)).c_str(),
+            record.LeftMs, record.CastMs, record.Moving ? 1 : 0,
+            record.BySpell ? Trinity::StringFormat(", by spell {}", record.BySpell) : std::string());
+
+    std::lock_guard<std::mutex> lock(state->ObservedMissLock);
+    if (state->ObservedCancels.size() >= BOT_CAST_MISS_QUEUE_MAX)
+        state->ObservedCancels.pop_front();
+    state->ObservedCancels.push_back(record);
 }
 
 void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss)
@@ -5747,8 +5837,36 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
     while (!queue.empty() && getMSTimeDiff(queue.front().EnqueueMs, now) >= queue.front().DelayMs)
     {
-        PendingCast const pending = queue.front();
+        PendingCast pending = queue.front();
+
+        // Item 933: a cast-time spell that is still being cast is read at its real end, not at
+        // the scheduled one - each damage pushback (`Spell::Delayed`) moves the end later. Wait
+        // for the remaining cast time (+ the same 300 ms slack), bounded so a stuck cast is
+        // still reported.
+        if (!pending.CastId.IsEmpty() && pending.Deferrals < 8)
+            if (Spell const* running = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
+                if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_PREPARING)
+                {
+                    PendingCast& front = queue.front();
+                    front.DelayMs = getMSTimeDiff(front.EnqueueMs, now) + uint32(std::max<int32>(running->GetTimer(), 0)) + 300;
+                    ++front.Deferrals;
+                    break;
+                }
+
         queue.pop_front();
+
+        // Item 933: the core cancelled the cast before it finished - it never ran, so it applied
+        // nothing; that is the cast's real outcome, not the silent no-op the check is for.
+        if (Optional<BotRotationState::ObservedCancel> const cancel = TakeObservedCancel(state, pending.CastId))
+        {
+            char const* const rn = SpellCastResultName(cancel->Result);
+            TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} was CANCELLED by the core before it finished - {} result {} with {} of {} ms left, moving {}{}; site {}",
+                bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
+                rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->LeftMs, cancel->CastMs,
+                cancel->Moving ? 1 : 0,
+                cancel->BySpell ? Trinity::StringFormat(", by spell {}", cancel->BySpell) : std::string(), pending.Site);
+            continue;
+        }
 
         Unit* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
         if (!target)
@@ -5769,9 +5887,10 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             // so leaving it queued lets the next check for the same (target, spellId) read it back
             // as this later cast's reason. The record is per cast, so both branches resolve it.
             TakeObservedMiss(state, pending.Target, pending.SpellId);
-            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}; cast at {:.1f} yd",
+            TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}; cast at {:.1f} yd{}",
                 bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
-                auraLanded ? ", aura applied" : "", pending.Site, pending.CastDistance);
+                auraLanded ? ", aura applied" : "", pending.Site, pending.CastDistance,
+                pending.Deferrals ? Trinity::StringFormat("; read at the cast's end after {} deferral(s), {} ms after the cast", pending.Deferrals, getMSTimeDiff(pending.EnqueueMs, now)) : std::string());
             continue;
         }
 
@@ -5794,9 +5913,9 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         else
             why = "the core applied nothing measurable (no health change and no aura)";
 
-        TC_LOG_INFO("bots", "Bot '{}' rotation cast verification FAILED: spell {} did NOT land on '{}' - {} (hp {} -> {}, no aura); site {}",
+        TC_LOG_INFO("bots", "Bot '{}' rotation cast verification FAILED: spell {} did NOT land on '{}' - {} (hp {} -> {}, no aura); site {}; read {} ms after the cast, {} deferral(s)",
             bot->GetName(), pending.SpellId, target->GetName(), why,
-            pending.HealthBefore, healthAfter, pending.Site);
+            pending.HealthBefore, healthAfter, pending.Site, getMSTimeDiff(pending.EnqueueMs, now), pending.Deferrals);
     }
 
 }
