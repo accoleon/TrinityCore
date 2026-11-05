@@ -81,6 +81,8 @@ namespace
     // A GameObject the rays meet this close to the leg's end is the leg's own goal (a quest object, a door the bot
     // opens): the client would stop against it in reach of it, so the walk ends there instead of refusing the leg.
     constexpr float GO_AT_END_YD = 5.0f;
+    // The probe's start over the walker where the line descends (the current floor, never a surface above it).
+    constexpr float DESCEND_PROBE_YD = 0.5f;
     // A failing step whose walker is this deep in liquid is swimming: the rest of the leg is not judged.
     constexpr float SWIM_DEPTH_YD = 1.0f;
 
@@ -348,7 +350,10 @@ BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::
 
             float const reach = stepUp + step * TAN_MAX_SLOPE;
             float const dropLimit = step * STEP_DOWN_FACTOR;
-            float g = map->GetHeight(phase, x, y, walkerZ + reach, true, GROUND_SEARCH_YD);
+            // Where the line descends the walker does not climb: a probe from the full reach would stand it on a
+            // banister, a table or the flight of stairs above while the line goes down the stairs below.
+            float const probeTop = lineZ < walkerZ - 0.05f ? walkerZ + DESCEND_PROBE_YD : walkerZ + reach;
+            float g = map->GetHeight(phase, x, y, probeTop, true, GROUND_SEARCH_YD);
             ++r.Probes;
 
             // A coarse step's reach (stepUp + 2 yd x tan 50) can start the probe above a platform over the walker's
