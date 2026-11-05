@@ -128,6 +128,17 @@ namespace
     // often; the search/DB work is throttled to this interval.
     constexpr uint32 ACTION_INTERVAL_MS = 250;
 
+    /// Item 705: an arrival step - an `objective` row with no objective index on its `|q` and no creature,
+    /// gameobject or item to act on - whose `|goto` names Zygor's `< N` (`arrive_radius`) is reached within N yd
+    /// in 2D, the way Zygor measures it ("Launch Yourself Onto the Deck of the Forsaken Ship |goto ... < 30" lands
+    /// the bot on the deck, 29 yd and a deck above the guide's point).
+    bool WithinStepArriveRadius(Player const* bot, BotGuideStep const& step, float x, float y)
+    {
+        return step.Action == BotGuideAction::Objective && step.ArriveRadius > 0.0f && !step.InstanceMap
+            && step.ObjectiveIndex < 0 && !step.NpcId && !step.GameObjectId && !step.ItemId
+            && bot->GetExactDist2d(x, y) <= step.ArriveRadius;
+    }
+
 
 
     /// Item 835: a Guide event of the bot's current attempt/trip with the guide step index (-1 = none).
@@ -9514,6 +9525,8 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
 
     if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
         return;                                             // already there: no travel
+    if (WithinStepArriveRadius(bot, step, x, y))
+        return;                                             // item 705: inside the guide's arrive radius
 
     // Item 751: the router owns every leg - one plan per step, started as a routed trip (an all-walk plan too).
     if (state.TravelStartedStep == state.Step || state.TravelPlan)
@@ -13302,15 +13315,9 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
-        // Item 705: a step whose only completion is reaching its point (no objective index on its `|q`, no
-        // creature, gameobject or item to act on) and whose `|goto` names Zygor's `< N` is reached within N yd in
-        // 2D - "Launch Yourself Onto the Deck of the Forsaken Ship |goto ... < 30" lands the bot on the deck, 29 yd
-        // (2D) and a deck above the guide's point.
-        bool const arrivalStep = step.ArriveRadius > 0.0f && !step.InstanceMap && step.ObjectiveIndex < 0
-            && !step.NpcId && !step.GameObjectId && !step.ItemId;
         if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
             DiagStep(bot, state, "objective coordinate could not be resolved");
-        else if (arrivalStep && bot->GetExactDist2d(x, y) <= step.ArriveRadius)
+        else if (WithinStepArriveRadius(bot, step, x, y))
             DiagStep(bot, state, "objective hint reached within the guide's arrive radius",
                 Trinity::StringFormat("{:.1f} yd (2D) of {:.0f}", bot->GetExactDist2d(x, y), step.ArriveRadius));
         else if (bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
