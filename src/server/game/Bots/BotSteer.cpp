@@ -292,7 +292,10 @@ namespace
         std::string Kind;
     };
 
-    bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused)
+    // `stalled`: the caller's walked candidates were all refused. Without it the mesh's own path to the target is
+    // asked first, and a link is considered only when that path is not NORMAL and its navmesh end lies no closer to
+    // the target than the bot (the bot stands at its island's edge).
+    bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
         std::vector<BotDungeonMgr::NavLink> const links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
         if (links.empty())
@@ -318,9 +321,15 @@ namespace
         if (mouths.empty())
             return false;
 
-        // Called only when every walked candidate was refused (MoveTo's blocked branch). A link helps when its far
-        // side's path ends closer to the target than the bot stands now.
+        // A link helps when its far side's path ends closer to the target than the bot stands now.
         float const botGap = bot->GetExactDist(x, y, z);
+        if (!stalled)
+        {
+            PathGenerator direct(bot);
+            direct.CalculatePath(x, y, z, false);
+            if (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD)
+                return false;
+        }
 
         uint32 cooldownLink = 0;
         {
@@ -581,6 +590,70 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         }
     }
 
+    // Item 705: a target past a navmesh seam an authored link crosses (PlanNavLink): asked before the walked candidates
+    // (the mesh's own path makes no progress) and again when every candidate was refused.
+    auto crossNavLink = [&](bool stalled, std::string const& triesSoFar) -> bool
+    {
+        if (bot->GetTransport() || bot->GetVehicle() || bot->IsFlying() || bot->IsInWater())
+            return false;
+        NavLinkPlan plan;
+        std::string refused;
+        if (!PlanNavLink(bot, x, y, z, now, plan, refused, stalled))
+            return false;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            BlockedRuns.erase(guid);
+            if (plan.Hop)
+                NavLinkCooldowns[guid] = { plan.LinkId, now + NAV_LINK_COOLDOWN_MS };
+        }
+        st.BlockedUntilMs = 0;
+        st.LegIsFar = false;        // neither leg is re-issued while it runs
+        st.LegX = plan.X;
+        st.LegY = plan.Y;
+        st.LegZ = plan.Z;
+        st.TurnDeg = 0;
+        st.LegPathType = plan.Hop ? uint32(PATHFIND_NOT_USING_PATH) : uint32(PATHFIND_NORMAL);
+        st.LegIssuedMs = now;
+        ++st.Legs;
+        // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk.
+        motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
+        if (plan.Hop)
+            TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} (steer:{}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}), target ({:.1f},{:.1f},{:.1f}) {:.1f} yd away, far side ends {:.1f} yd from it; refused: {}",
+                bot->GetName(), plan.LinkId, caller, bx, by, bz, plan.X, plan.Y, plan.Z, x, y, z, plan.BotGap, plan.FarGap, triesSoFar);
+        if (events)
+        {
+            BotEvent("Travel", "steer", "nav_link").Bot(bot).Str("caller", caller).UInt("link", plan.LinkId)
+                .Str("phase", plan.Hop ? "hop" : "approach").Str("kind", plan.Kind)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
+                .Real("far_x", plan.FarX).Real("far_y", plan.FarY).Real("far_z", plan.FarZ)
+                .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap)
+                .Str("tries", triesSoFar).Str("refused", refused).Emit();
+            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
+                .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", false).Real("d2", d2)
+                .UInt("path_type", st.LegPathType).UInt("points", plan.Points).Real("path_len", plan.PathLen)
+                .Str("leg_cause", plan.Hop ? "nav_link_hop" : "nav_link_mouth")
+                .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
+        }
+        if (issue)
+        {
+            issue->Issued = true;
+            issue->X = plan.X;
+            issue->Y = plan.Y;
+            issue->Z = plan.Z;
+            issue->Leg = true;
+            issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
+        }
+        std::lock_guard<std::mutex> lock(StateLock);
+        States[guid] = st;
+        return true;
+    };
+
+    if (crossNavLink(false, std::string()))
+        return true;
+
     float px = x, py = y, pz = z;
     int32 turn = 0;
     bool far = false;
@@ -734,65 +807,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         ++run.Calls;
     }
 
-    // Item 705: every walked candidate was refused - a target past a navmesh seam an authored link crosses
-    // (PlanNavLink).
-    if (!accepted && !bot->GetTransport() && !bot->GetVehicle() && !bot->IsFlying() && !bot->IsInWater())
-    {
-        NavLinkPlan plan;
-        std::string refused;
-        if (PlanNavLink(bot, x, y, z, now, plan, refused))
-        {
-            {
-                std::lock_guard<std::mutex> lock(StateLock);
-                BlockedRuns.erase(guid);
-                if (plan.Hop)
-                    NavLinkCooldowns[guid] = { plan.LinkId, now + NAV_LINK_COOLDOWN_MS };
-            }
-            st.BlockedUntilMs = 0;
-            st.LegIsFar = false;        // neither leg is re-issued while it runs
-            st.LegX = plan.X;
-            st.LegY = plan.Y;
-            st.LegZ = plan.Z;
-            st.TurnDeg = 0;
-            st.LegPathType = plan.Hop ? uint32(PATHFIND_NOT_USING_PATH) : uint32(PATHFIND_NORMAL);
-            st.LegIssuedMs = now;
-            ++st.Legs;
-            // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk.
-            motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
-            if (plan.Hop)
-                TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} (steer:{}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}), target ({:.1f},{:.1f},{:.1f}) {:.1f} yd away, far side ends {:.1f} yd from it; refused: {}",
-                    bot->GetName(), plan.LinkId, caller, bx, by, bz, plan.X, plan.Y, plan.Z, x, y, z, plan.BotGap, plan.FarGap, tries + walkTries);
-            if (events)
-            {
-                BotEvent("Travel", "steer", "nav_link").Bot(bot).Str("caller", caller).UInt("link", plan.LinkId)
-                    .Str("phase", plan.Hop ? "hop" : "approach").Str("kind", plan.Kind)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
-                    .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
-                    .Real("far_x", plan.FarX).Real("far_y", plan.FarY).Real("far_z", plan.FarZ)
-                    .Real("bot_gap", plan.BotGap).Real("far_gap", plan.FarGap)
-                    .Str("tries", tries + walkTries).Str("refused", refused).Emit();
-                BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
-                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
-                    .Real("leg_x", plan.X).Real("leg_y", plan.Y).Real("leg_z", plan.Z)
-                    .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", false).Real("d2", d2)
-                    .UInt("path_type", st.LegPathType).UInt("points", plan.Points).Real("path_len", plan.PathLen)
-                    .Str("leg_cause", plan.Hop ? "nav_link_hop" : "nav_link_mouth")
-                    .Str("dst_shortcut", st.DstShortcut ? st.DstShortcut : "none").Emit();
-            }
-            if (issue)
-            {
-                issue->Issued = true;
-                issue->X = plan.X;
-                issue->Y = plan.Y;
-                issue->Z = plan.Z;
-                issue->Leg = true;
-                issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
-            }
-            std::lock_guard<std::mutex> lock(StateLock);
-            States[guid] = st;
-            return true;
-        }
-    }
+    if (!accepted && crossNavLink(true, tries + walkTries))
+        return true;
 
     if (!accepted)
     {
