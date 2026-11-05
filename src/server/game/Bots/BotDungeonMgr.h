@@ -249,6 +249,10 @@ public:
     /// probes these and `.bots navlinks list` prints them.
     std::vector<NavLink> const& GetNavLinks(uint32 mapId) const;
 
+    /// A copy of the verified links of \a mapId taken under the nav lock (empty when the map has none): the
+    /// open-world crossing (`BotSteer::MoveTo`, item 705) reads it from map update threads.
+    std::vector<NavLink> CopyNavLinks(uint32 mapId) const;
+
     /// Every map id that carries at least one verified link, in ascending order,
     /// for `.bots navlinks list`.
     std::vector<uint32> GetNavLinkMaps() const;
