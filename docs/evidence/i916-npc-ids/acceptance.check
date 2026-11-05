@@ -1,0 +1,9 @@
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=12848 AND event_trigger='click' AND event_end='targets_attackable'" >= 2
+db "SELECT COUNT(*) FROM bot_guide_step WHERE quest_id=12848 AND action='kill' AND npc_ids LIKE '%29567%'" >= 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE npc_ids LIKE '%,%'" > 0
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_05_01_characters_bot_guide_step_npc_ids.sql'" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name IN ('Dkhorde','Dkally') AND r.quest=12848" == 2
+log Bots.log "scripted event click:191577 for quest 12848 started" >= 2
+log Bots.log "scripted event ended \(targets_attackable\)" >= 2
+log Bots.log "attacking 'Unworthy Initiate' \(entry 29567" >= 2
+log Bots.log "interaction_no_credit.*12848" == 0
