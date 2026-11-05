@@ -47,5 +47,10 @@ when knows(162794) and ready(162794) and victim and in_combat and target_distanc
 when knows(344862) and not knows(162794) and ready(344862) and victim and in_combat and target_distance <= 5 and self_power >= 40 -> cast 344862 victim
 # 9. Felblade (232893) to generate fury.
 when knows(232893) and ready(232893) and victim and in_combat and target_distance <= 15 -> cast 232893 victim
+# Demon's Bite (162243 Havoc / 344859 base): the fury builder below Felblade - fury does not
+#    regenerate in combat, and Felblade alone cannot keep the spenders fed (with Demon Blades the
+#    auto-attacks build it and the rung is not known).
+when knows(162243) and ready(162243) and victim and in_combat and target_distance <= 5 -> cast 162243 victim
+when knows(344859) and not knows(162243) and ready(344859) and victim and in_combat and target_distance <= 5 -> cast 344859 victim
 # 10. Throw Glaive (185123, 25 fury) only to pull from range: the victim out of melee reach.
 when knows(185123) and ready(185123) and victim and in_combat and target_distance > 5 and target_distance <= 30 and self_power >= 25 -> cast 185123 victim

@@ -242,7 +242,19 @@ namespace
                 case SPELL_EFFECT_HEAL_MAX_HEALTH:
                 case SPELL_EFFECT_HEALTH_LEECH:
                 case SPELL_EFFECT_INSTAKILL:
+                case SPELL_EFFECT_WEAPON_DAMAGE_NOSCHOOL:
+                case SPELL_EFFECT_WEAPON_PERCENT_DAMAGE:
+                case SPELL_EFFECT_WEAPON_DAMAGE:
+                case SPELL_EFFECT_NORMALIZED_WEAPON_DMG:
                     return true;
+                // A scripted strike (Chaos Strike's dummy) or a trigger (Demon's Bite -> its damage
+                // spell) aimed at the enemy target deals its damage through the spell it starts:
+                // the target's health is still the observable outcome of the cast.
+                case SPELL_EFFECT_DUMMY:
+                case SPELL_EFFECT_TRIGGER_SPELL:
+                    if (effect.TargetA.GetTarget() == TARGET_UNIT_TARGET_ENEMY)
+                        return true;
+                    break;
                 default:
                     break;
             }
