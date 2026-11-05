@@ -1,0 +1,17 @@
+# Item 705 second head: the server's phase shift for the player at the arrival point (`.debug phase`
+# typed in the client; the reply read back from the client's own chat frame).
+wth-char Mabel
+key Escape
+key Escape
+key Escape
+key Return
+type .debug phase
+key Return
+sleep 3
+expect 'eval local t={} local n=ChatFrame1:GetNumMessages() for i=math.max(1,n-12),n do t[#t+1]=(ChatFrame1:GetMessageInfo(i)) end return {chat=table.concat(t," || "), n=n}' 'results[0].n' > 6
+key Return
+type /target King Genn Greymane
+key Return
+sleep 1
+expect 'eval return {t=UnitName("target") or "none", d=UnitExists("target") and 1 or 0}' 'results[0].d' >= 0
+shot phase

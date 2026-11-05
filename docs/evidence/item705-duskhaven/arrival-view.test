@@ -1,0 +1,11 @@
+# Item 705 second head: what a Worgen player standing at the 72799 arrival point (area 4786) sees.
+# Staging: .go xyz only (GM setup outside the mechanic). The answer is the client's own (.wth eval).
+wth-char Mabel
+sleep 6
+expect 'eval return {z=GetSubZoneText(), zone=GetZoneText()}' 'results[0].zone' ~= 'Gilneas'
+expect 'eval local a=C_UnitAuras.GetPlayerAuraBySpellID(68630) return {c=a and 1 or 0}' 'results[0].c' >= 0
+expect 'eval local a=C_UnitAuras.GetPlayerAuraBySpellID(68631) return {s=a and 1 or 0}' 'results[0].s' >= 0
+type /target King Genn Greymane
+key Return
+expect 'eval return {t=UnitName("target") or "none", d=UnitExists("target") and 1 or 0}' 'results[0].d' >= 0
+shot arrival

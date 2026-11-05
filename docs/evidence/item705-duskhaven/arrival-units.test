@@ -1,0 +1,6 @@
+# Item 705 second head: which units the client at the arrival point draws (friendly-NPC nameplates).
+wth-char Mabel
+expect 'eval SetCVar("nameplateShowAll",1) SetCVar("nameplateShowFriendlyNPCs",1) SetCVar("nameplateShowFriends",1) return {ok=1}' 'results[0].ok' == 1
+sleep 3
+expect 'eval local n={} for _,p in ipairs(C_NamePlate.GetNamePlates()) do local u=p.namePlateUnitToken if u then n[#n+1]=(UnitName(u) or "?") end end return {names=table.concat(n,","), count=#n}' 'results[0].count' >= 0
+expect 'eval local y,x,z,m=UnitPosition("player") return {x=x,y=y,m=m,sub=GetSubZoneText()}' 'results[0].m' == 654
