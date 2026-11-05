@@ -344,6 +344,25 @@ std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Pl
     InventoryType const inventoryType = proto->GetInventoryType();
     bool const dualWield = CanDualWield(bot, specId);
 
+    // Item 705: a hunter that is not Survival fights with the ranged weapon in its main hand (Auto Shot
+    // and every shot need it: SPELL_FAILED_EQUIPPED_ITEM_CLASS without one), so a melee weapon has no
+    // slot for it. The pre-spec ruleset (`100000 + class`) is the union of the three specs and lists the
+    // Survival two-handers too: a level-6 Worgen hunter equipped a quest-reward staff over its gun and
+    // fought on with its pet alone. Same rule as CanDualWield's.
+    if (bot->GetClass() == CLASS_HUNTER && specId != 255)
+    {
+        switch (inventoryType)
+        {
+            case INVTYPE_WEAPON:
+            case INVTYPE_2HWEAPON:
+            case INVTYPE_WEAPONMAINHAND:
+            case INVTYPE_WEAPONOFFHAND:
+                return slots;
+            default:
+                break;
+        }
+    }
+
     // The rogue-subtlety and enhancement-shaman exceptions: a one-hander the spec
     // does not want in the main hand is still an off-hand weapon (the addon's
     // `rogue_offhand_only` / dagger cases). A rogue below level 10 and an
@@ -778,7 +797,15 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     }
 
     Item* equipped = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, verdict.BestSlot);
-    verdict.EquippedScore = equipped ? ScoreItem(equipped, bot, verdict.ScoreSpec) : 0.0f;
+    // An equipped item the spec does not wield in this slot (a staff in a ranged hunter's main hand,
+    // equipped before the slot rule above existed) is worth nothing there: any usable candidate replaces it.
+    bool equippedFits = false;
+    if (equipped)
+    {
+        std::array<uint8, 2> const equippedSlots = GetCandidateSlots(equipped->GetTemplate(), bot, verdict.ScoreSpec);
+        equippedFits = equippedSlots[0] == verdict.BestSlot || equippedSlots[1] == verdict.BestSlot;
+    }
+    verdict.EquippedScore = equipped && equippedFits ? ScoreItem(equipped, bot, verdict.ScoreSpec) : 0.0f;
 
     // Nothing there is always an upgrade; otherwise the candidate must be
     // strictly better (a low-quality item with score 0 loses to any positive).
