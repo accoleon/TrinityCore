@@ -1,0 +1,5 @@
+log Bots.log "REFUSED by the core.*spell 5221" == 0
+log Bots.log "Bot '(Wgdruid|Drtwoone)' engages .* from range stand-off 37.5 yd \(spell 5176" >= 4
+log Bots.log "Bot '(Wgdruid|Drtwoone)' \[native\] rotation cast spell 8921 on" >= 4
+log Bots.log "Bot 'Drtwoone' \[native\] rotation cast spell 8936 on 'Drtwoone'" >= 1
+log Bots.log "Bot 'Wgwarr' engages .* melee stand-off 5.0 yd" >= 1
