@@ -2946,6 +2946,16 @@ void BotRotationMgr::Load()
                 if (!f[6].IsNull())
                     strategy.Policy.WaitForAttackMs = int32(f[6].GetInt32());
                 strategy.Policy.OutOfMeleeLadder = f[7].GetUInt8() != 0;
+                if (!f[8].IsNull())
+                {
+                    std::string const posture = f[8].GetString();
+                    if (posture == "melee")
+                        strategy.Policy.RangedPosture = false;
+                    else if (posture == "ranged")
+                        strategy.Policy.RangedPosture = true;
+                    else
+                        TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' posture '{}' is not 'melee' or 'ranged' (treated as unset)", name, posture);
+                }
                 policySeen.insert(name);
             }
 
@@ -2953,7 +2963,7 @@ void BotRotationMgr::Load()
             // (the compiler keeps a file's `#` lines), so whether a row *carries a ladder* is
             // `program.Empty()`, not "the text is empty".
             BotRotationDsl::Program program;
-            std::string const ladder = f[8].GetString();
+            std::string const ladder = f[9].GetString();
             if (!ladder.empty())
             {
                 std::string error;
@@ -3546,8 +3556,9 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
         ? Trinity::StringFormat("wait {} ms", *policy.WaitForAttackMs)
         : std::string("wait config");
 
-    return Trinity::StringFormat("{}, {}; tank held {}, out-of-melee ladder {}",
-        ceiling, wait, flag(policy.HoldTankSwing), flag(policy.OutOfMeleeLadder));
+    return Trinity::StringFormat("{}, {}; tank held {}, out-of-melee ladder {}, posture {}",
+        ceiling, wait, flag(policy.HoldTankSwing), flag(policy.OutOfMeleeLadder),
+        policy.RangedPosture ? (*policy.RangedPosture ? "ranged" : "melee") : "class/spec");
 }
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
@@ -3677,6 +3688,12 @@ bool BotRotationMgr::RunsOutOfMeleeLadder(Player* bot) const
 {
     BotStrategy const* strategy = ResolveStrategy(bot);
     return strategy && strategy->Policy.OutOfMeleeLadder;
+}
+
+Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
+{
+    BotStrategy const* strategy = ResolveStrategy(bot);
+    return strategy ? strategy->Policy.RangedPosture : Optional<bool>();
 }
 
 void BotRotationMgr::TrackOutOfMelee(Player* bot, Unit* victim, uint32 now)
