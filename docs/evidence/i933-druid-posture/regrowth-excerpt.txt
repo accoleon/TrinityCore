@@ -1,0 +1,25 @@
+# item 933 follow-up, boot of a4aad70ed7: Regrowth 8936 in the rotation (Bots.log, since boot)
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 176 -> 252, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2311 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 162 -> 243, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2302 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 183 -> 279, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2295 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 165 -> 243, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2307 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 192 -> 289, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2702 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 168 -> 244, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2311 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 145 -> 240, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2805 ms after the cast
+INFO Bot 'Drtwoone' [native] rotation cast spell 8936 on 'Drtwoone' (ladder line 49)
+DEBUGBot 'Drtwoone' rotation cast verified: spell 8936 landed on 'Drtwoone' (hp 166 -> 267, aura applied); site BotRotationMgr.cpp:6333; cast at 0.0 yd; read at the cast's end after 1 deferral(s), 2307 ms after the cast
+
+# out of the rotation: console 'bots cast Wgdruid 8936 self 40', then 2 s later 'bots cast Wgdruid 8936 self' (the second's 'before' and 'auras' read the first cast's outcome; result 0 = SPELL_CAST_OK)
+cast 8936 on Wgdruid: result 0 | before: Wgdruid hp 163/409 mana 750/750 holypower 0 | after: Wgdruid hp 163/409 mana 750/750 holypower 0
+auras: 59073 114585 137009 404468 417382
+cast 8936 on Wgdruid: result 0 | before: Wgdruid hp 360/409 mana 688/750 holypower 0 | after: Wgdruid hp 360/409 mana 688/750 holypower 0
+auras: 8936 59073 114585 137009 404468 417382 1231411
+
+# the same on Drtwoone while it rode a quest vehicle (aura 43671 Ride Vehicle): result 215 = SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW (refused by CheckCast), no heal, no aura
