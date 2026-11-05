@@ -1941,7 +1941,10 @@ void BotDungeonMgr::LoadNavLinks()
     for (std::pair<uint32 const, std::vector<NavLink>> const& map : fresh)
         count += uint32(map.second.size());
 
-    _navLinks.swap(fresh);
+    {
+        std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+        _navLinks.swap(fresh);
+    }
 
     TC_LOG_INFO("bots", "[NavLinks] loaded {} verified traversal link(s) over {} map(s)", count, uint32(_navLinks.size()));
 }
@@ -1951,6 +1954,13 @@ std::vector<BotDungeonMgr::NavLink> const& BotDungeonMgr::GetNavLinks(uint32 map
     static std::vector<NavLink> const empty;
     std::map<uint32, std::vector<NavLink>>::const_iterator const it = _navLinks.find(mapId);
     return it == _navLinks.end() ? empty : it->second;
+}
+
+std::vector<BotDungeonMgr::NavLink> BotDungeonMgr::CopyNavLinks(uint32 mapId) const
+{
+    std::lock_guard<std::recursive_mutex> navLock(_navMutex);
+    std::map<uint32, std::vector<NavLink>>::const_iterator const it = _navLinks.find(mapId);
+    return it == _navLinks.end() ? std::vector<NavLink>() : it->second;
 }
 
 std::vector<uint32> BotDungeonMgr::GetNavLinkMaps() const
