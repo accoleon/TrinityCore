@@ -67,6 +67,9 @@
 #include "ObjectMgr.h"
 #include "Opcodes.h"
 #include "PathGenerator.h"
+#include "PetPackets.h"
+#include "CharmInfo.h"
+#include "MoveSplineInit.h"
 #include "PhasingHandler.h"
 #include "Player.h"
 #include "QuestDef.h"
@@ -5119,6 +5122,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // restart re-selects the route from its first step, so without this the bot
     // walks hundreds of yards to each finished step - or to a quest it is not
     // even on - just to find out on arrival that there is nothing to do there.
+    // Item 934: the credits the pet actions of a possessed unit earned, one line per objective (also the last one,
+    // which completes the quest and lets the skip pass below move the cursor on).
+    TrackPetActionCredits(bot, state);
+
     if (uint32 skipped = SkipSatisfiedSteps(bot, state, MAX_STEP_SKIP))
         BotEvent("Guide", "cursor", "skipped").Bot(bot).Str("guide", state.Route->Key)
             .UInt("n", skipped).UInt("now_at", state.Step).UInt("steps", state.Route->Steps.size()).Emit();
@@ -5439,6 +5446,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // the bot to every later step: the bot drives it to the step's point - a player steers it -
     // and leaves it there, as a player clicks "leave vehicle" on arrival.
     if (!step.InVehicle && DriveControlledVehicle(bot, state, step))
+        return;
+
+    // Item 934: a Zygor `|petaction N` step is played with the unit the bot possesses (the Eye of Acherus for 12641):
+    // the body stays, the unit flies to the step's point and fires its pet-bar slot.
+    if (DrivePossessedUnit(bot, state, step))
         return;
 
     if (step.InVehicle)
@@ -14150,6 +14162,301 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, "spell_click_ride").Str("kind", "ride").UInt("spell", bestSpell).Emit();
     best->HandleSpellClick(bot);
     RefreshStepBudget(state, getMSTime());
+    return true;
+}
+
+namespace
+{
+    /// Item 934: the unit \a bot possesses (CHARM_TYPE_POSSESS: Unit::isPossessed, its charmer the bot); none while
+    /// the bot is seated on a vehicle (that charm is DriveControlledVehicle's).
+    Unit* GetPossessedUnit(Player* bot)
+    {
+        Unit* const charm = bot->GetCharmed();
+        if (!charm || !charm->isPossessed() || charm->GetCharmerGUID() != bot->GetGUID() || bot->GetVehicleBase())
+            return nullptr;
+        return charm;
+    }
+
+    /// Item 934: the client's CMSG_PET_ACTION for \a pet (WorldSession::HandlePetAction, then HandlePetActionHelper:
+    /// the ownership, alive, known-spell and CheckPetCast checks a player's click goes through).
+    void SendPetAction(Player* bot, Unit* pet, uint32 packedAction, ObjectGuid target)
+    {
+        WorldPackets::Pet::PetAction packet((WorldPacket(CMSG_PET_ACTION)));
+        packet.PetGUID = pet->GetGUID();
+        packet.Action = packedAction;
+        packet.TargetGUID = target;
+        packet.ActionPosition = Position(pet->GetPositionX(), pet->GetPositionY(), pet->GetPositionZ());
+        bot->GetSession()->HandlePetAction(packet);
+    }
+
+    /// Item 934: the height a possessed flyer keeps over its target ("stay floating high enough, the soldiers will
+    /// not attack you"), well inside a 100 yd siphon.
+    constexpr float BOT_POSSESS_HOVER = 30.0f;
+    constexpr uint32 BOT_PET_ACTION_REFIRE_MS = 8000;      // Siphon of Acherus 51859: a 6 s aura, one tick at its end
+    constexpr uint32 BOT_POSSESS_MAX_REGAINS = 4;
+    char const* const STOP_PET_ACTION_SLOT_EMPTY = "pet_action_slot_empty";
+}
+
+void BotQuestMgr::TrackPetActionCredits(Player* bot, State& state)
+{
+    if (!state.PetActionQuestId)
+        return;
+
+    uint32 const questId = state.PetActionQuestId;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
+    QuestStatus const status = bot->GetQuestStatus(questId);
+    if (!quest || (status != QUEST_STATUS_INCOMPLETE && status != QUEST_STATUS_COMPLETE))
+    {
+        state.PetActionQuestId = 0;
+        state.PetActionObjectiveData.clear();
+        return;
+    }
+
+    std::vector<QuestObjective> const& objectives = quest->GetObjectives();
+    if (state.PetActionObjectiveData.size() != objectives.size())
+        state.PetActionObjectiveData.resize(objectives.size(), 0);
+    for (size_t i = 0; i < objectives.size(); ++i)
+    {
+        QuestObjective const& objective = objectives[i];
+        if (objective.StorageIndex < 0)
+            continue;
+        int32 const data = bot->GetQuestObjectiveData(objective);
+        if (data <= state.PetActionObjectiveData[i])
+            continue;
+
+        state.PetActionObjectiveData[i] = data;
+        std::string name;
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER)
+            if (CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(uint32(objective.ObjectID)))
+                name = tmpl->Name;
+        Unit* const charm = GetPossessedUnit(bot);
+        TC_LOG_INFO("bots", "Bot '{}' quest {} objective {} ('{}', entry {}) credited {}/{} after pet-bar slot {} (spell {}) of {} (quest {})",
+            bot->GetName(), questId, i + 1, name, objective.ObjectID, data, objective.Amount, state.PetActionSlot,
+            state.PetActionSpell, charm ? ("possessed '" + charm->GetName() + "' (entry " + std::to_string(charm->GetEntry()) + ")") : std::string("the possessed unit"),
+            status == QUEST_STATUS_COMPLETE ? "complete" : "incomplete");
+        BotEvent("Guide", "pet_action", "credited").Bot(bot).UInt("quest_id", questId).UInt("objective", uint32(i + 1))
+            .Int("object_id", objective.ObjectID).Int("count", data).UInt("spell", state.PetActionSpell).Emit();
+    }
+}
+
+bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!state.Route)
+        return false;
+
+    Unit* const charm = GetPossessedUnit(bot);
+    uint32 const now = getMSTime();
+
+    if (!step.PetAction)
+    {
+        // A possession the pet actions took for a quest that is done (or a step of another quest is up) is left the
+        // way a player leaves it: the pet bar's dismiss command (COMMAND_ABANDON -> Player::StopCastingCharm).
+        if (charm && state.PetActionQuestId && charm->GetGUID() == state.PossessedGuid
+            && (bot->GetQuestStatus(state.PetActionQuestId) != QUEST_STATUS_INCOMPLETE
+                || (step.QuestId && step.QuestId != state.PetActionQuestId)))
+        {
+            TC_LOG_INFO("bots", "Bot '{}' dismisses possessed '{}' (entry {}): quest {} is {} and step {} ({} quest {}) has no pet action",
+                bot->GetName(), charm->GetName(), charm->GetEntry(), state.PetActionQuestId,
+                bot->GetQuestStatus(state.PetActionQuestId) == QUEST_STATUS_INCOMPLETE ? "incomplete" : "done",
+                state.Step, ActionName(step.Action), step.QuestId);
+            if (charm->isMoving())
+                charm->StopMoving();
+            SendPetAction(bot, charm, MAKE_UNIT_ACTION_BUTTON(COMMAND_ABANDON, ACT_COMMAND), ObjectGuid::Empty);
+            state.PossessedGuid.Clear();
+            state.PossessMoving = false;
+            return true;
+        }
+        return false;
+    }
+
+    uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
+    Quest const* quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
+    {
+        // A pet action with no open objective to serve (`Use the "Recall Eye of Acherus" ability |petaction 5` once
+        // 12641's objectives are in): fired once while the unit is still possessed; the step's own rules do the rest.
+        if (!charm || state.PetActionFiredStep == state.Step + 1)
+            return false;
+        CharmInfo* const info = charm->GetCharmInfo();
+        UnitActionBarEntry const* const entry = (info && step.PetAction <= MAX_UNIT_ACTION_BAR_INDEX)
+            ? info->GetActionBarEntry(uint8(step.PetAction - 1)) : nullptr;
+        if (!entry || !entry->IsActionBarForSpell() || !entry->GetAction())
+            return false;
+        state.PetActionFiredStep = state.Step + 1;
+        if (charm->isMoving())
+            charm->StopMoving();
+        TC_LOG_INFO("bots", "Bot '{}' fires pet-bar slot {} (spell {}) of possessed '{}' (entry {}) at step {}: quest {} has no open objective",
+            bot->GetName(), step.PetAction, entry->GetAction(), charm->GetName(), charm->GetEntry(), state.Step, questId);
+        SendPetAction(bot, charm, entry->packedData, ObjectGuid::Empty);
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    // The row's own objective (Zygor's 1-based `|q` index): full means the bound/done rules advance the row.
+    QuestObjective const* objective = nullptr;
+    if (step.ObjectiveIndex >= 1 && size_t(step.ObjectiveIndex) <= quest->GetObjectives().size())
+    {
+        objective = &quest->GetObjectives()[size_t(step.ObjectiveIndex - 1)];
+        if (objective->StorageIndex >= 0 && bot->GetQuestObjectiveData(*objective) >= objective->Amount)
+            return false;
+    }
+
+    if (!charm)
+    {
+        // The possession ended before the quest did (the aura ran out, the unit was dismissed or died): the bot takes
+        // it again through the quest's click step (GO 191609 for the Eye), the way a player re-clicks the mechanism.
+        uint32 clickIndex = uint32(state.Route->Steps.size());
+        for (uint32 i = state.Step; i > 0; --i)
+        {
+            BotGuideStep const& candidate = state.Route->Steps[i - 1];
+            // Zygor's click line carries no `|q` of its own (`click Eye of Acherus Control Mechanism##191609`).
+            if ((candidate.QuestId == questId || !candidate.QuestId) && candidate.Action == BotGuideAction::Click)
+            {
+                clickIndex = i - 1;
+                break;
+            }
+            if (candidate.QuestId == questId && candidate.Action == BotGuideAction::Accept)
+                break;
+        }
+        if (clickIndex == state.Route->Steps.size() || state.PossessRegainCount >= BOT_POSSESS_MAX_REGAINS)
+        {
+            DiagStep(bot, state, "step " + std::to_string(state.Step) + " fires pet-bar slot " + std::to_string(step.PetAction)
+                + " of a possessed unit and the bot possesses none" + (clickIndex == state.Route->Steps.size()
+                    ? std::string("; the quest has no click step before it") : std::string("; regains spent")));
+            return false;
+        }
+        ++state.PossessRegainCount;
+        BotGuideStep const& click = state.Route->Steps[clickIndex];
+        TC_LOG_INFO("bots", "Bot '{}' possesses no unit for step {} (pet-bar slot {}) of quest {}: regaining it through click step {} (gameobject {}), attempt {}",
+            bot->GetName(), state.Step, step.PetAction, questId, clickIndex, click.GameObjectId, state.PossessRegainCount);
+        state.Step = clickIndex;
+        state.EvWhy = "rewind";
+        RefreshStepBudget(state, now);
+        state.AttackTarget.Clear();
+        state.HasMoveTarget = false;
+        state.PossessedGuid.Clear();
+        state.PossessMoving = false;
+        ClearTravelPlan(state);
+        state.CursorDirty = true;
+        return true;
+    }
+
+    // The body stays where it is: its movement is the possessed unit's now.
+    if (bot->isMoving())
+        bot->StopMoving();
+    state.HasMoveTarget = false;
+
+    if (state.PossessedGuid != charm->GetGUID())
+    {
+        state.PossessedGuid = charm->GetGUID();
+        state.PossessMoving = false;
+        state.PetActionFiredMs = 0;
+        TC_LOG_INFO("bots", "Bot '{}' possesses '{}' (entry {}) for step {} (pet-bar slot {}) of quest {}",
+            bot->GetName(), charm->GetName(), charm->GetEntry(), state.Step, step.PetAction, questId);
+    }
+
+    CharmInfo* const charmInfo = charm->GetCharmInfo();
+    UnitActionBarEntry const* const slot = (charmInfo && step.PetAction <= MAX_UNIT_ACTION_BAR_INDEX)
+        ? charmInfo->GetActionBarEntry(uint8(step.PetAction - 1)) : nullptr;
+    SpellInfo const* const slotSpell = (slot && slot->IsActionBarForSpell() && slot->GetAction())
+        ? sSpellMgr->GetSpellInfo(slot->GetAction(), charm->GetMap()->GetDifficultyID()) : nullptr;
+    if (!slotSpell)
+    {
+        std::string const detail = "pet-bar slot " + std::to_string(step.PetAction) + " of possessed '" + charm->GetName()
+            + "' (entry " + std::to_string(charm->GetEntry()) + ") holds no spell";
+        RecordProblem(bot, state, questId, STOP_PET_ACTION_SLOT_EMPTY, detail);
+        FailStep(bot, state, questId, STOP_PET_ACTION_SLOT_EMPTY, detail);
+        return true;
+    }
+
+    if (state.PetActionQuestId != questId)
+    {
+        state.PetActionQuestId = questId;
+        state.PetActionObjectiveData.assign(quest->GetObjectives().size(), 0);
+        for (size_t i = 0; i < quest->GetObjectives().size(); ++i)
+            if (quest->GetObjectives()[i].StorageIndex >= 0)
+                state.PetActionObjectiveData[i] = bot->GetQuestObjectiveData(quest->GetObjectives()[i]);
+    }
+    state.PetActionSlot = step.PetAction;
+    state.PetActionSpell = slotSpell->Id;
+
+    // Not controllable yet: the unit's own script holds it (rooted, or flying its scripted path - the Eye roots 7 s,
+    // flies to New Avalon, roots again and grants control 2.5 s after it arrives).
+    if (state.PossessMoving && charm->movespline->Finalized())
+        state.PossessMoving = false;
+    bool const rooted = charm->HasUnitState(UNIT_STATE_ROOT) || charm->HasAuraType(SPELL_AURA_MOD_ROOT)
+        || charm->HasAuraType(SPELL_AURA_MOD_ROOT_2);
+    bool const scripted = !charm->movespline->Finalized() && !state.PossessMoving;
+    if (rooted || scripted)
+    {
+        if (!state.PossessWaitLogMs || getMSTimeDiff(state.PossessWaitLogMs, now) >= 5000)
+        {
+            state.PossessWaitLogMs = now;
+            DiagStep(bot, state, "waiting for control of possessed '" + charm->GetName() + "' (entry "
+                + std::to_string(charm->GetEntry()) + "): " + (rooted ? "rooted" : "moving on its own path"),
+                "at (" + std::to_string(int32(charm->GetPositionX())) + ", " + std::to_string(int32(charm->GetPositionY()))
+                + ", " + std::to_string(int32(charm->GetPositionZ())) + ")");
+        }
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    // Where to fly: above the row's objective creature when the unit sees it, else above the step's point.
+    Creature* target = nullptr;
+    if (objective && objective->Type == QUEST_OBJECTIVE_MONSTER && objective->ObjectID > 0)
+        target = charm->FindNearestCreature(uint32(objective->ObjectID), 400.0f, true);
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (target)
+    {
+        x = target->GetPositionX();
+        y = target->GetPositionY();
+        z = target->GetPositionZ();
+    }
+    else if (!step.HasCoordinate() || !sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
+    {
+        x = charm->GetPositionX();
+        y = charm->GetPositionY();
+        z = charm->GetPositionZ() - BOT_POSSESS_HOVER;
+    }
+    float const hoverZ = std::max(z + BOT_POSSESS_HOVER, charm->GetMap()->GetHeight(charm->GetPhaseShift(), x, y, z + 50.0f, true, 200.0f) + BOT_POSSESS_HOVER);
+
+    if (charm->GetExactDist2d(x, y) > 6.0f || std::fabs(charm->GetPositionZ() - hoverZ) > 10.0f)
+    {
+        if (!state.PossessMoving || std::fabs(state.PossessMoveX - x) > 2.0f || std::fabs(state.PossessMoveY - y) > 2.0f)
+        {
+            state.PossessMoving = true;
+            state.PossessMoveX = x;
+            state.PossessMoveY = y;
+            state.PossessMoveZ = hoverZ;
+            float const speed = std::max(charm->GetSpeed(MOVE_FLIGHT), charm->GetSpeed(MOVE_RUN));
+            std::function<void(Movement::MoveSplineInit&)> initializer = [x, y, hoverZ, speed](Movement::MoveSplineInit& init)
+            {
+                init.MoveTo(x, y, hoverZ, false);
+                init.SetFly();
+                init.SetVelocity(speed);
+            };
+            charm->GetMotionMaster()->LaunchMoveSpline(std::move(initializer), 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
+            TC_LOG_INFO("bots", "Bot '{}' flies possessed '{}' (entry {}) to ({:.1f}, {:.1f}, {:.1f}) above {} for quest {} objective {}: {:.0f} yd at {:.1f} yd/s",
+                bot->GetName(), charm->GetName(), charm->GetEntry(), x, y, hoverZ,
+                target ? ("'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ")") : std::string("the step's point"),
+                questId, step.ObjectiveIndex, charm->GetExactDist(x, y, hoverZ), speed);
+        }
+        RefreshStepBudget(state, now);
+        return true;
+    }
+
+    if (state.PetActionFiredMs && getMSTimeDiff(state.PetActionFiredMs, now) < BOT_PET_ACTION_REFIRE_MS)
+        return true;    // the last firing's effect is still running (Siphon of Acherus credits at its 6 s tick)
+
+    state.PetActionFiredMs = now;
+    ++state.PetActionFireCount;
+    TC_LOG_INFO("bots", "Bot '{}' fires pet-bar slot {} (spell {} '{}') of possessed '{}' (entry {}) for quest {} objective {}{} (firing {})",
+        bot->GetName(), step.PetAction, slotSpell->Id, slotSpell->SpellName->Str[LOCALE_enUS], charm->GetName(), charm->GetEntry(),
+        questId, step.ObjectiveIndex,
+        target ? (" at '" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ") "
+            + std::to_string(int32(charm->GetExactDist(target))) + " yd away") : std::string(" at the step's point"),
+        state.PetActionFireCount);
+    SendPetAction(bot, charm, slot->packedData, ObjectGuid::Empty);
     return true;
 }
 

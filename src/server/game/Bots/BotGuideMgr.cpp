@@ -772,6 +772,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
             step.Bound           = !f[36].IsNull() && f[36].GetUInt8() != 0;
             step.AcceptOr        = !f[44].IsNull() && f[44].GetUInt8() != 0;   // item 861
             step.SpellId         = f[45].IsNull() ? 0u : f[45].GetUInt32();      // item 884
+            step.PetAction       = f[47].IsNull() ? 0u : uint32(f[47].GetUInt8()); // item 934
             // Item 916: every id of a multi-id target line (`29565,29567`); NULL = the single NpcId/GameObjectId.
             if (!f[46].IsNull())
                 for (std::string_view token : Trinity::Tokenize(f[46].GetStringView(), ',', false))
