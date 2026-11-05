@@ -5516,6 +5516,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (step.HasScriptedEvent() && DoScriptedEvent(bot, state, step))
         return;
 
+    // Item 916: a talk/target line naming several `##ids` acts on the nearest living one of them.
+    BotGuideStep narrowedStep;
+    BotGuideStep const* actStep = &step;
+    if ((step.Action == BotGuideAction::Talk || step.Action == BotGuideAction::Target) && step.TargetIds.size() > 1)
+    {
+        Creature* nearest = nullptr;
+        for (uint32 entry : step.TargetIds)
+            if (Creature* c = bot->FindNearestCreature(entry, BOT_CREATURE_SEARCH_RANGE, true))
+                if (!nearest || bot->GetDistance(c) < bot->GetDistance(nearest))
+                    nearest = c;
+        narrowedStep = step;
+        narrowedStep.TargetIds.clear();
+        if (nearest)
+            narrowedStep.NpcId = nearest->GetEntry();
+        actStep = &narrowedStep;
+    }
+
+    {
+    BotGuideStep const& step = *actStep;
     switch (step.Action)
     {
         case BotGuideAction::Goto:                                 DoGoto(bot, state, step); break;
@@ -5631,6 +5650,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             FailStep(bot, state, 0, STOP_NO_HANDLER, std::string("the controller has no handler for step action `")
                 + ActionName(step.Action) + "`");
             break;
+    }
     }
     state.BoundGuard = false;
 
@@ -12397,7 +12417,9 @@ void BotQuestMgr::CollectStickyEntries(Player* bot, State const& state, BotGuide
             continue;
         if (!objectiveOpen(row.QuestId, row.ObjectiveIndex))
             continue;
-        std::vector<uint32> const rowEntries = row.NpcId ? std::vector<uint32>{ row.NpcId } : GetQuestKillTargets(bot, row.QuestId);
+        std::vector<uint32> rowEntries = row.NpcEntries();
+        if (rowEntries.empty())
+            rowEntries = GetQuestKillTargets(bot, row.QuestId);
         for (uint32 entry : rowEntries)
             if (std::find(out.begin(), out.end(), entry) == out.end())
                 out.push_back(entry);
@@ -12457,10 +12479,10 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
     // a no-op - it logged "kill step without a creature id" and advanced where the bot
     // stood - so the quest could only ever stall until the route gave up on it (the
     // ledger's `objective_no_credit` rows for 26779, 26778, 25235, 192).
-    std::vector<uint32> candidates;
-    if (step.NpcId)
-        candidates.push_back(step.NpcId);
-    else if (questId)
+    // Item 916: a target line naming several `##ids` (`kill Unworthy Initiate##29565, Unworthy
+    // Initiate##29567`) hunts every one of them, not only the first.
+    std::vector<uint32> candidates = step.NpcEntries();
+    if (candidates.empty() && questId)
         candidates = GetQuestKillTargets(bot, questId);
 
     // A quest completed by its own event (QUEST_FLAGS_COMPLETION_EVENT) whose accept
@@ -13532,6 +13554,22 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     if (!step.GameObjectId)
     {
         DoHint(bot, state, step);
+        return;
+    }
+
+    // Item 916: a click line naming several `##ids` clicks the nearest spawned one of them.
+    if (step.TargetIds.size() > 1)
+    {
+        GameObject* nearest = nullptr;
+        for (uint32 entry : step.TargetIds)
+            if (GameObject* go = bot->FindNearestGameObject(entry, BOT_GAMEOBJECT_SEARCH_RANGE, true))
+                if (!nearest || bot->GetDistance(go) < bot->GetDistance(nearest))
+                    nearest = go;
+        BotGuideStep single = step;
+        single.TargetIds.clear();
+        if (nearest)
+            single.GameObjectId = nearest->GetEntry();
+        DoClick(bot, state, single);
         return;
     }
 
@@ -14954,6 +14992,31 @@ namespace
     /// Longest a bot waits inside a trigger for the script's reset (an actor alive again) before it gives up.
     constexpr uint32 SCRIPTED_EVENT_RESET_WAIT_MS = 120 * IN_MILLISECONDS;
     uint32 ScriptedEventMarginMs(uint32 holdMs) { return std::max<uint32>(10 * IN_MILLISECONDS, holdMs / 5); }
+
+    /// Item 916: the creature entries a scripted event's kill row stands for - every id its target line names
+    /// (BotGuideStep::NpcEntries) plus every creature whose entry or KillCredit1/2 is the row's MONSTER objective
+    /// (GetKillCreditCreatures). A prison click starts the event on whichever prisoner the script binds (12848's
+    /// prison 191577 holds 29567 while the Horde line names only 29565), and that prisoner credits the objective.
+    void AddScriptedEventActorEntries(BotGuideStep const& row, std::vector<uint32>& out)
+    {
+        auto add = [&out](uint32 entry)
+        {
+            if (entry && std::find(out.begin(), out.end(), entry) == out.end())
+                out.push_back(entry);
+        };
+        for (uint32 entry : row.NpcEntries())
+            add(entry);
+        if (!row.QuestId || row.ObjectiveIndex < 0)
+            return;
+        Quest const* quest = sObjectMgr->GetQuestTemplate(row.QuestId);
+        if (!quest)
+            return;
+        QuestObjective const* objective = GetGuideQuestObjective(quest, row.ObjectiveIndex);
+        if (!objective || objective->Type != QUEST_OBJECTIVE_MONSTER || objective->ObjectID <= 0)
+            return;
+        for (uint32 entry : GetKillCreditCreatures(uint32(objective->ObjectID)))
+            add(entry);
+    }
 }
 
 void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideStep const& step, bool& attackable, Player*& otherOwner, uint32* alive) const
@@ -14963,14 +15026,14 @@ void BotQuestMgr::ScriptedEventActors(Player* bot, State const& state, BotGuideS
     if (alive)
         *alive = 0;
     // The step's kill targets: this row's, or its step's kill rows' (a talk row's npc is the speaker).
-    std::set<uint32> entries;
+    // Item 916: each kill row's every id and the creatures crediting its MONSTER objective.
+    std::vector<uint32> entries;
     if (state.Route)
         for (BotGuideStep const& row : state.Route->Steps)
-            if (row.Order == step.Order && row.NpcId
-                && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
-                entries.insert(row.NpcId);
-    if (entries.empty() && step.NpcId && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
-        entries.insert(step.NpcId);
+            if (row.Order == step.Order && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+                AddScriptedEventActorEntries(row, entries);
+    if (entries.empty() && (step.Action == BotGuideAction::Kill || step.Action == BotGuideAction::Mob))
+        AddScriptedEventActorEntries(step, entries);
     std::list<Creature*> actors;
     for (uint32 entry : entries)
         bot->GetCreatureListWithEntryInGrid(actors, entry, SCRIPTED_EVENT_ACTOR_RANGE);
@@ -15017,12 +15080,10 @@ std::vector<uint32> BotQuestMgr::ScriptedEventActorEntries(Player* bot, State co
         || state.EventQuest != step->QuestId || state.EventPhase != 2 || !state.Route)
         return entries;
     for (BotGuideStep const& row : state.Route->Steps)
-        if (row.Order == step->Order && row.NpcId
-            && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob)
-            && std::find(entries.begin(), entries.end(), row.NpcId) == entries.end())
-            entries.push_back(row.NpcId);
-    if (entries.empty() && step->NpcId && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob))
-        entries.push_back(step->NpcId);
+        if (row.Order == step->Order && (row.Action == BotGuideAction::Kill || row.Action == BotGuideAction::Mob))
+            AddScriptedEventActorEntries(row, entries);
+    if (entries.empty() && (step->Action == BotGuideAction::Kill || step->Action == BotGuideAction::Mob))
+        AddScriptedEventActorEntries(*step, entries);
     return entries;
 }
 

@@ -182,6 +182,24 @@ struct BotGuideStep
     /// longer has), and the controller checks the entry again before walking
     /// anywhere, so a stale row is skipped with a reason instead of stalling.
     uint32 GameObjectId = 0;                            // gameobject a `click` step uses (0 = none)
+    /// Item 916: every `##id` of a Zygor target line that names several (`bot_guide_step.npc_ids`):
+    /// creature ids on a kill/talk row, gameobject ids on a click row. Empty = the line names one id, which is
+    /// NpcId / GameObjectId alone; when filled, its first id is that same NpcId / GameObjectId.
+    std::vector<uint32> TargetIds;
+    /// The creature entries this step names: TargetIds, else NpcId (empty when it names none).
+    std::vector<uint32> NpcEntries() const
+    {
+        if (!TargetIds.empty() && Action != BotGuideAction::Click)
+            return TargetIds;
+        return NpcId ? std::vector<uint32>{ NpcId } : std::vector<uint32>{};
+    }
+    /// The gameobject entries a click step names: TargetIds on a click row, else GameObjectId.
+    std::vector<uint32> GameObjectEntries() const
+    {
+        if (!TargetIds.empty() && Action == BotGuideAction::Click)
+            return TargetIds;
+        return GameObjectId ? std::vector<uint32>{ GameObjectId } : std::vector<uint32>{};
+    }
     /// Zygor's `|noway`: the step must not be walked - the guide expects a flight
     /// path, a portal or a boat to cover it. The hop's destination is the
     /// coordinate of the following step (`ResolveTravelTarget`), because the
