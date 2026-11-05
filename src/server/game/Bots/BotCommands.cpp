@@ -1181,6 +1181,8 @@ public:
         if (!bot->IsActiveQuest(questId) && bot->CanAddQuest(quest, true))
             bot->AddQuestAndCheckCompletion(quest, nullptr);
         ReportQuestStatus(handler, bot, questId, "add");
+        if (std::string note; sBotQuestMgr->RestageAfterQuestEdit(bot, questId, note))
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}.", bot->GetName(), note));
         return true;
     }
 
@@ -1224,6 +1226,8 @@ public:
         }
         CompleteStagedObjectives(bot, quest);
         ReportQuestStatus(handler, bot, questId, "complete");
+        if (std::string note; sBotQuestMgr->RestageAfterQuestEdit(bot, questId, note))
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}.", bot->GetName(), note));
         return true;
     }
 
@@ -1246,6 +1250,8 @@ public:
                 bot->RewardQuest(quest, LootItemType::Item, 0, bot, false);
         }
         ReportQuestStatus(handler, bot, questId, "reward");
+        if (std::string note; sBotQuestMgr->RestageAfterQuestEdit(bot, questId, note))
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}.", bot->GetName(), note));
         return true;
     }
 
@@ -1275,6 +1281,8 @@ public:
             sScriptMgr->OnQuestStatusChange(bot, quest, oldStatus, QUEST_STATUS_NONE);
         }
         ReportQuestStatus(handler, bot, questId, "remove");
+        if (std::string note; sBotQuestMgr->RestageAfterQuestEdit(bot, questId, note))
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' {}.", bot->GetName(), note));
         return true;
     }
 

@@ -250,6 +250,11 @@ public:
     /// \a error set when the bot has no quest state, no such route or no such step. \a index is
     /// the resulting step index.
     bool StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey);
+    /// Item 934: a `.bots quest <bot> add|complete|reward|remove` within BOT_RESTAGE_WINDOW_MS of a `.bots guide stage`
+    /// applies that stage again, so the staging lines' order never lets the skip pass carry the cursor past the
+    /// staged step. False when there is no recent stage. \a note says where the cursor went.
+    bool RestageAfterQuestEdit(Player* bot, uint32 questId, std::string& note);
+    static constexpr uint32 BOT_RESTAGE_WINDOW_MS = 60000;
 
     /// `.bots router parity`: the router destination of every online bot with a routed trip, else a located current guide step.
     void CollectRouterParityTargets(std::vector<BotRouter::ParityTarget>& out) const;
@@ -366,6 +371,9 @@ private:
         bool PossessMoving = false;
         float PossessMoveX = 0.0f, PossessMoveY = 0.0f, PossessMoveZ = 0.0f;
         uint32 PossessWaitLogMs = 0;
+        std::string StagedRouteKey;     // item 934: the last `.bots guide stage` (key, step_order, getMSTime())
+        uint32 StagedOrder = 0;
+        uint32 StagedMs = 0;
         uint32 PossessFreeMs = 0;       // since when the unit is neither rooted nor on a path of its own (0 = it is)
         bool PossessControlled = false; // the unit has been flown by the bot once (no settle wait after that)
         uint32 PossessRegainCount = 0;

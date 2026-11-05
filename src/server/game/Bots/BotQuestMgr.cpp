@@ -6839,7 +6839,33 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
 
     index = at;
     usedKey = route->Key;
+    // Item 934: the stage a `.bots quest` edit right after it puts the cursor back on (RestageAfterQuestEdit).
+    state.StagedRouteKey = route->Key;
+    state.StagedOrder = stepOrder;
+    state.StagedMs = getMSTime();
     TC_LOG_INFO("bots", "Bot '{}' staged at guide '{}' step_order {} (index {})", bot->GetName(), route->Key, stepOrder, at);
+    return true;
+}
+
+bool BotQuestMgr::RestageAfterQuestEdit(Player* bot, uint32 questId, std::string& note)
+{
+    State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
+    if (!stp || stp->StagedRouteKey.empty() || getMSTimeDiff(stp->StagedMs, getMSTime()) > BOT_RESTAGE_WINDOW_MS)
+        return false;
+
+    // The quest edit changed what the steps between the stage and now were judged on: a quest removed before its
+    // `add` makes every one of its steps "done" for the skip pass, which can run between the two console lines and
+    // carry the cursor past the staged step. The stage is applied again, after the edit.
+    std::string const key = stp->StagedRouteKey;
+    uint32 const order = stp->StagedOrder;
+    uint32 const from = stp->Step;
+    std::string error, usedKey;
+    uint32 index = 0;
+    if (!StageAtStep(bot, key, order, error, index, usedKey))
+        return false;
+    note = Trinity::StringFormat("cursor back at the staged step_order {} (index {}; it was at index {})", order, index, from);
+    TC_LOG_INFO("bots", "Bot '{}' quest {} edited within {} s of its stage: {}", bot->GetName(), questId,
+        BOT_RESTAGE_WINDOW_MS / 1000, note);
     return true;
 }
 
