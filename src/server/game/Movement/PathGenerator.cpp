@@ -798,6 +798,12 @@ void PathGenerator::UpdateFilter()
             _filter.setIncludeFlags(includedFlags);
         }
 
+        // Item 922: a bot standing in magma/slime (a corpse run, a knock-back) can path out of it: the start tile's
+        // terrain is allowed even when the unit is not counted as in water (a lava surface is no swim).
+        if (Player const* player = _source->ToPlayer())
+            if (player->GetSession() && player->GetSession()->IsBotSession())
+                _filter.setIncludeFlags(_filter.getIncludeFlags() | GetNavTerrain(_startPosition.x, _startPosition.y, _startPosition.z));
+
         if (Creature const* _sourceCreature = _source->ToCreature())
             if (_sourceCreature->IsInCombat() || _sourceCreature->IsInEvadeMode())
                 _filter.setIncludeFlags(_filter.getIncludeFlags() | NAV_GROUND_STEEP);
