@@ -8064,6 +8064,16 @@ uint32 BotQuestMgr::StepActionTimeout(Player* bot, BotGuideStep const& step) con
 
 void BotQuestMgr::WalkToTarget(Player* bot, State& state, float x, float y, float z)
 {
+    // Already at the point (MoveToArriving's metric and radius): nothing to walk, so the
+    // travel clock is not charged - a kill step with no target in reach would otherwise
+    // re-walk the point it stands on every tick until the travel budget fails the step.
+    // NoteArrival is what MoveToArriving does on arrival, so a flight landing is still recorded.
+    if (bot->GetDistance(x, y, z) <= BOT_ARRIVE_RANGE)
+    {
+        sBotTravelMgr->NoteArrival(bot);
+        return;
+    }
+
     // Only a step that interacts with what it walks to has two budgets
     // (StepSplitsTravelBudget); every other walk keeps the single one it had.
     if (state.Route && state.Step < state.Route->Steps.size()
