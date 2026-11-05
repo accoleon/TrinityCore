@@ -57,6 +57,9 @@ public:
     virtual int64 GetPackedRotation() const = 0;
     virtual float GetScale() const = 0;
     virtual void DebugVisualizeCorner(G3D::Vector3 const& /*corner*/) const = 0;
+    // A closed door any player opens by using it (no lock, no interact condition, selectable): its collision stands only
+    // until the walker clicks it.
+    virtual bool IsDoorPlayerOpens() const { return false; }
 };
 
 class TC_COMMON_API GameObjectModel /*, public Intersectable*/
@@ -87,6 +90,19 @@ public:
     bool IntersectRay(G3D::Ray const& ray, float& maxDist, bool stopAtFirstHit, PhaseShift const& phaseShift, VMAP::ModelIgnoreFlags ignoreFlags) const;
     bool GetLocationInfo(G3D::Vector3 const& point, VMAP::LocationInfo& info, PhaseShift const& phaseShift) const;
     bool GetLiquidLevel(G3D::Vector3 const& point, VMAP::GroupModel const* model, float& liqHeight) const;
+
+    // While one lives on this thread, IntersectRay (LOS, hit position, height) passes through a door IsDoorPlayerOpens
+    // reports: the walk validator judges a leg a player walks after clicking that door open.
+    class TC_COMMON_API PlayerOpenedDoorsScope
+    {
+    public:
+        PlayerOpenedDoorsScope();
+        ~PlayerOpenedDoorsScope();
+        PlayerOpenedDoorsScope(PlayerOpenedDoorsScope const&) = delete;
+        PlayerOpenedDoorsScope& operator=(PlayerOpenedDoorsScope const&) = delete;
+    private:
+        bool _previous;
+    };
 
     static std::unique_ptr<GameObjectModel> Create(std::unique_ptr<GameObjectModelOwnerBase> modelOwner, std::string const& dataPath);
 

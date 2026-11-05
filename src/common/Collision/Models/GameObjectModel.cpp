@@ -149,6 +149,21 @@ std::unique_ptr<GameObjectModel> GameObjectModel::Create(std::unique_ptr<GameObj
     return mdl;
 }
 
+namespace
+{
+    thread_local bool PassPlayerOpenedDoors = false;
+}
+
+GameObjectModel::PlayerOpenedDoorsScope::PlayerOpenedDoorsScope() : _previous(PassPlayerOpenedDoors)
+{
+    PassPlayerOpenedDoors = true;
+}
+
+GameObjectModel::PlayerOpenedDoorsScope::~PlayerOpenedDoorsScope()
+{
+    PassPlayerOpenedDoors = _previous;
+}
+
 bool GameObjectModel::IsMapObject() const
 {
     return !iModel->IsM2();
@@ -160,6 +175,9 @@ bool GameObjectModel::IntersectRay(G3D::Ray const& ray, float& maxDist, bool sto
         return false;
 
     if (!owner->IsInPhase(phaseShift))
+        return false;
+
+    if (PassPlayerOpenedDoors && owner->IsDoorPlayerOpens())
         return false;
 
     float time = ray.intersectionTime(iBound);

@@ -42,6 +42,7 @@ EndScriptData */
 #include "BotSpecMgr.h"
 #include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
+#include "GameObjectModel.h"
 #include "BotEventLog.h"
 #include "VMapManager.h"
 #include "VMapFactory.h"
@@ -2559,9 +2560,17 @@ public:
         PhaseShift const& phase = bot->GetPhaseShift();
         uint32 const terrainMapId = PhasingHandler::GetTerrainMapId(phase, map->GetId(), map->GetTerrain(), x, y);
         float const vmapH = VMAP::VMapFactory::createOrGetVMapManager()->getHeight(terrainMapId, x, y, z, 60.0f);
-        std::string const line = Trinity::StringFormat("walkprobe map {} ({:.2f},{:.2f},{:.2f}): grid={:.2f} vmap={:.2f} go_floor={:.2f} height={:.2f} height_novmap={:.2f}",
-            map->GetId(), x, y, z, map->GetGridHeight(phase, x, y), vmapH, map->GetGameObjectFloor(phase, x, y, z, 60.0f),
-            map->GetHeight(phase, x, y, z, true, 60.0f), map->GetHeight(phase, x, y, z, false, 60.0f));
+        float const goFloor = map->GetGameObjectFloor(phase, x, y, z, 60.0f);
+        float goFloorDoorsOpen, heightDoorsOpen;
+        {
+            // What the walk validator reads: a closed door a player opens by use is passed through.
+            GameObjectModel::PlayerOpenedDoorsScope const passOpenableDoors;
+            goFloorDoorsOpen = map->GetGameObjectFloor(phase, x, y, z, 60.0f);
+            heightDoorsOpen = map->GetHeight(phase, x, y, z, true, 60.0f);
+        }
+        std::string const line = Trinity::StringFormat("walkprobe map {} ({:.2f},{:.2f},{:.2f}): grid={:.2f} vmap={:.2f} go_floor={:.2f} height={:.2f} height_novmap={:.2f} go_floor_doors_open={:.2f} height_doors_open={:.2f}",
+            map->GetId(), x, y, z, map->GetGridHeight(phase, x, y), vmapH, goFloor,
+            map->GetHeight(phase, x, y, z, true, 60.0f), map->GetHeight(phase, x, y, z, false, 60.0f), goFloorDoorsOpen, heightDoorsOpen);
         TC_LOG_INFO("bots", "Bot '{}' {}", bot->GetName(), line);
         handler->SendSysMessage(line);
         return true;

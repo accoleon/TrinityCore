@@ -19,6 +19,7 @@
 #include "BotPerf.h"
 #include "Config.h"
 #include "StringFormat.h"
+#include "GameObjectModel.h"
 #include "GridDefines.h"
 #include "Map.h"
 #include "ModelIgnoreFlags.h"
@@ -43,6 +44,8 @@
  *  - the server's vmaps carry only the M2 doodads the extractor kept collision for, and a GO only through the
  *    dynamic tree (and only when CONFIG_CHECK_GOBJECT_LOS is on): what the client collides with and the server
  *    has no model of is not seen;
+ *  - a closed door a player opens by using it (GameObjectModelOwnerBase::IsDoorPlayerOpens) is read as open: the client
+ *    walks it after one click, and the server moves a bot through it (no GO collision on player movement);
  *  - the client simulates per frame (dt <= 250 ms, a step of speed*dt); here the step is FINE_STEP_YD, or
  *    COARSE_STEP_YD on plain ADT terrain with clear rays.
  */
@@ -184,6 +187,7 @@ bool BotWalkValidator::AppliesTo(Unit const* unit)
 BotWalkValidator::Result BotWalkValidator::Validate(Unit const* unit, Movement::PointsArray const& path, Options const& options)
 {
     BotPerf::Scope const perfScope(BotPerf::Id::WalkValidate);
+    GameObjectModel::PlayerOpenedDoorsScope const passOpenableDoors;
     auto const t0 = std::chrono::steady_clock::now();
     Result r;
     auto finish = [&]() -> Result

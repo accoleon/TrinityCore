@@ -4614,6 +4614,12 @@ public:
     int64 GetPackedRotation() const override { return _owner->GetPackedLocalRotation(); }
     float GetScale() const override { return _owner->GetObjectScale(); }
     void DebugVisualizeCorner(G3D::Vector3 const& corner) const override { _owner->SummonCreature(1, corner.x, corner.y, corner.z, 0, TEMPSUMMON_MANUAL_DESPAWN); }
+    bool IsDoorPlayerOpens() const override
+    {
+        GameObjectTemplate const* info = _owner->GetGOInfo();
+        return info && info->type == GAMEOBJECT_TYPE_DOOR && _owner->GetGoState() == GO_STATE_READY && !info->door.open
+            && !info->door.conditionID1 && !_owner->HasFlag(GO_FLAG_LOCKED | GO_FLAG_INTERACT_COND | GO_FLAG_NOT_SELECTABLE);
+    }
 
 private:
     GameObject* _owner;
