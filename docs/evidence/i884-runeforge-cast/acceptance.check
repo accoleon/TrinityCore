@@ -1,0 +1,5 @@
+log Bots.log "Dkfix.' bound step complete: .*Death Knight Starter step 12 \(cast, quest 12842/1\)" == 2
+log Bots.log "Dkfix.' step 12 \(cast\) quest 12842: cast step spell 53344 \(step spell 53428\) waits for the bot to stop moving" >= 2
+log Bots.log "Dkfix.*(failed: 75|quest_item_missing|cast_step_failed|step_relog)" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id=12842 AND reason IN ('quest_item_missing','cast_step_failed') AND last_seen > '2026-11-05 18:33:30'" == 0
+db "SELECT COUNT(*) FROM characters c JOIN character_queststatus_rewarded r ON r.guid=c.guid AND r.quest=12842 WHERE c.name IN ('Dkfixa','Dkfixh')" == 2
