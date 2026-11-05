@@ -74,6 +74,9 @@ struct BotStrategyPolicy
     /// its victim. Off is today's rule for a tank - its whole rotation is skipped
     /// out of reach, so the ranged/gap-closing steps of a ladder never run.
     bool OutOfMeleeLadder = false;
+    /// The `posture` column: true = fights at range, false = fights in melee, unset = the
+    /// engine's class/spec posture (`BotAI::ResolveCombatPosture`).
+    Optional<bool> RangedPosture;
 };
 
 /// One **strategy** (roadmap item 221): a named ladder per specialization plus
@@ -498,6 +501,9 @@ public:
     /// strategy that does not ask for the out-of-melee rows - that skip *is* the
     /// native out-of-melee behaviour, now a policy instead of a call-site test.
     bool RunsOutOfMeleeLadder(Player* bot) const;
+
+    /// The bot's strategy row posture (`posture` column): true = ranged, false = melee, unset = none.
+    Optional<bool> StrategyRangedPosture(Player* bot) const;
 
     /// The out-of-melee book one bot's fight is kept in (roadmap item 221): the
     /// counter the two strategies are A/B'd on. `UpdateBot` calls it on every

@@ -1861,6 +1861,10 @@ BotAI::CombatPosture BotAI::ResolveCombatPosture(Player* bot)
     if (sBotRotationMgr->IsPartyHealer(bot))
         return CombatPosture::Healer;
 
+    // The strategy row's own posture directive (`posture melee|ranged`) outranks the class/spec tables.
+    if (Optional<bool> const rowPosture = sBotRotationMgr->StrategyRangedPosture(bot))
+        return *rowPosture ? CombatPosture::Ranged : CombatPosture::Melee;
+
     ChrSpecializationEntry const* const spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
 
     // A bot with no real specialization - the `Initial` pseudo-spec at
