@@ -20,6 +20,8 @@
 #include "GameObject.h"
 #include "Log.h"
 #include "MotionMaster.h"
+#include "MovementGenerator.h"
+#include "MoveSpline.h"
 #include "PassiveAI.h"
 #include "Vehicle.h"
 #include "WaypointDefines.h"
@@ -675,6 +677,35 @@ namespace Exodus
     static constexpr uint32 NpcStagecoachHarness = 43336;
 }
 
+// Item 942 gate: the rider is sampled once per second for 45 s after the set-down - who moves it (the exit spline, a
+// leftover transport, the bot's own walk). It runs on the rider's own event queue, so it outlives the harness.
+class StagecoachRiderWatch : public BasicEvent
+{
+public:
+    StagecoachRiderWatch(Player* rider, uint32 sample) : _rider(rider), _sample(sample) { }
+
+    bool Execute(uint64 /*time*/, uint32 /*diff*/) override
+    {
+        Player* const r = _rider;
+        MovementGenerator const* top = r->GetMotionMaster()->GetCurrentMovementGenerator();
+        G3D::Vector3 const dest = r->movespline->Finalized() ? G3D::Vector3::zero() : r->movespline->FinalDestination();
+        TC_LOG_INFO("bots", "Stagecoach rider '{}' watch t+{}s at ({:.1f}, {:.1f}, {:.1f}) mm_type {} mm_slot {} mm_prio {} spline_final {} spline_id {} spline_dest ({:.1f}, {:.1f}, {:.1f}) vehicle {} vehicle_base {} trans {} trans_pos ({:.1f}, {:.1f}, {:.1f}) state_move {} movinfo_transport {}",
+            r->GetName(), _sample, r->GetPositionX(), r->GetPositionY(), r->GetPositionZ(),
+            uint32(r->GetMotionMaster()->GetCurrentMovementGeneratorType()), uint32(r->GetMotionMaster()->GetCurrentSlot()),
+            top ? uint32(top->Priority) : 0u, r->movespline->Finalized() ? 1 : 0, r->movespline->GetId(), dest.x, dest.y, dest.z,
+            r->GetVehicle() ? 1 : 0, r->GetVehicleBase() ? r->GetVehicleBase()->GetEntry() : 0u, r->GetTransGUID().ToString(),
+            r->m_movementInfo.transport.pos.GetPositionX(), r->m_movementInfo.transport.pos.GetPositionY(), r->m_movementInfo.transport.pos.GetPositionZ(),
+            r->HasUnitState(UNIT_STATE_MOVE) ? 1 : 0, r->m_movementInfo.transport.guid.IsEmpty() ? 0 : 1);
+        if (_sample < 45)
+            r->m_Events.AddEventAtOffset(new StagecoachRiderWatch(r, _sample + 1), 1s);
+        return true;
+    }
+
+private:
+    Player* _rider;
+    uint32 _sample;
+};
+
 struct npc_stagecoach_harness : public ScriptedAI
 {
     npc_stagecoach_harness(Creature* creature) : ScriptedAI(creature) { }
@@ -778,6 +809,7 @@ struct npc_stagecoach_harness : public ScriptedAI
                     rider->ExitVehicle();
                     TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' set down at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
                         rider->GetName(), rider->GetPositionX(), rider->GetPositionY(), rider->GetPositionZ());
+                    StagecoachRiderWatch(rider, 0).Execute(0, 0);
                 }
                 // The road past Liam is ~190 yd (about 20 s): a harness that has not ended its path by then is removed.
                 _scheduler.Schedule(45s, [this](TaskContext /*fallback*/)
@@ -806,6 +838,28 @@ struct npc_stagecoach_harness : public ScriptedAI
         damage = 0;
     }
 
+    // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
+    void JustDied(Unit* killer) override
+    {
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) died at ({:.1f}, {:.1f}, {:.1f}) killer {}", me->GetGUID().ToString(), me->GetEntry(),
+            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), killer ? killer->GetName() : std::string("-"));
+    }
+
+    void OnDespawn() override
+    {
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) despawns at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(), me->GetEntry(),
+            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+    }
+
+    void PassengerBoarded(Unit* passenger, int8 seatId, bool apply) override
+    {
+        if (apply || !passenger)
+            return;
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}): passenger '{}' (entry {}) left seat {} at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
+            me->GetEntry(), passenger->GetName(), passenger->GetEntry(), int32(seatId), passenger->GetPositionX(), passenger->GetPositionY(),
+            passenger->GetPositionZ());
+    }
+
     void UpdateAI(uint32 diff) override
     {
         _scheduler.Update(diff);
@@ -831,6 +885,29 @@ struct npc_stagecoach_carriage_exodus : public NullCreatureAI
             me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
             me->SetImmuneToAll(true);
         }
+    }
+
+
+    // Item 942 player-rider lines: what ends a ride before node 30 (a death, a despawn, a passenger leaving a seat).
+    void JustDied(Unit* killer) override
+    {
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) died at ({:.1f}, {:.1f}, {:.1f}) killer {}", me->GetGUID().ToString(), me->GetEntry(),
+            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), killer ? killer->GetName() : std::string("-"));
+    }
+
+    void OnDespawn() override
+    {
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}) despawns at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(), me->GetEntry(),
+            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+    }
+
+    void PassengerBoarded(Unit* passenger, int8 seatId, bool apply) override
+    {
+        if (apply || !passenger)
+            return;
+        TC_LOG_INFO("bots", "Stagecoach {} (entry {}): passenger '{}' (entry {}) left seat {} at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
+            me->GetEntry(), passenger->GetName(), passenger->GetEntry(), int32(seatId), passenger->GetPositionX(), passenger->GetPositionY(),
+            passenger->GetPositionZ());
     }
 };
 

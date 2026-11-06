@@ -4903,6 +4903,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // before a trip opens never ends the next one.
     if (state.TravelPlan != uint8(BotTravelMode::Routed))
         TakeTeleport(bot->GetGUID());
+    // Item 942 gate: once a second for 45 s after a carried ride's set-down, the gates this update runs through.
+    if (state.SetDownWatchUntilMs && int32(state.SetDownWatchUntilMs - now) > 0 && now - state.SetDownWatchLastMs >= 1000)
+    {
+        state.SetDownWatchLastMs = now;
+        TC_LOG_INFO("bots", "Bot '{}' set-down watch: at ({:.1f}, {:.1f}, {:.1f}) halted {} stopped {} forced_rest {} alive {} movie {} assist_hold {} finished {} travel_plan {} step {} hist_open {} since_last_run {} ms in_vehicle {} carried_seat {} casting {} combat {} spline_final {} mm_type {}",
+            bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), state.Halted ? 1 : 0,
+            IsStepStopped(bot->GetGUID()) ? 1 : 0, state.ForcedRestUntilMs ? 1 : 0, bot->IsAlive() ? 1 : 0, bot->GetMovie() ? 1 : 0,
+            state.AssistHoldMs ? 1 : 0, state.Finished ? 1 : 0, uint32(state.TravelPlan), state.Step, state.Hist.Open ? 1 : 0,
+            state.LastRunMs ? now - state.LastRunMs : 0u, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0u,
+            state.CarriedRideSeat.IsEmpty() ? 0 : 1, bot->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0, bot->IsInCombat() ? 1 : 0,
+            bot->movespline->Finalized() ? 1 : 0, uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()));
+    }
     CheckRestEnd(bot, state, now);
 
     // Item 668: a GM-forced rest (`.bots rest`) holds the bot in place until its deadline; combat or
@@ -14097,6 +14109,8 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         state.CarriedRideSeat.Clear();
         state.CarriedRideEntry = 0;
         state.CarriedRideRootEntry = 0;
+        state.SetDownWatchUntilMs = getMSTime() + 45000;
+        state.SetDownWatchLastMs = 0;
     }
 
     // Item 942: the bot sits in a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which rides
