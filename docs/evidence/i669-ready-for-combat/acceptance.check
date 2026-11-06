@@ -1,0 +1,8 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_06_02_characters_bot_rotation_ready.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE ready IS NULL OR ready=''" == 0
+db "SELECT COUNT(*) FROM bot_rotation_strategies" == 94
+log Bots.log "Bot rotation manager loaded .* 92 DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" >= 1
+log Bots.log "ready condition .* refused" == 0
+log Bots.log "rest ended:.*end ready" >= 1
+log Bots.log "channel cancelled: spell 1231418" >= 1
+log Server.log "ASSERT|Crash" == 0
