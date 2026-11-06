@@ -1111,6 +1111,13 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
     return true;
 }
 
+void BotSteer::Forget(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> lock(StateLock);
+    States.erase(guid);
+    BlockedRuns.erase(guid);
+}
+
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)
 {
     UnderworldProbe const probe = ProbeUnderworld(bot);
