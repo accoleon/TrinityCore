@@ -1,0 +1,8 @@
+# item 961 acceptance in slice-i961 (the vplan rev 2 checks, organic bot Vpwolf)
+db world "SELECT COUNT(*) FROM creature WHERE id=41015 AND map=654" == 5
+db world "SELECT COUNT(*) FROM smart_scripts WHERE entryorguid IN (35627,41015) AND source_type=0" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Vpwolf' AND q.quest=14221" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded q JOIN characters c ON c.guid=q.guid WHERE c.name='Vpwolf' AND q.quest=14222" == 1
+log Bots.log "Bot 'Vpwolf' kill step [0-9]+ \(step_order 44, quest 14222\).*phases \[.*179" == 1
+log Bots.log "Bot 'Vpwolf' phased into phase\(s\) of creature entry 35627" == 0
+log Bots.log "Bot 'Vpwolf' DIED" == 0
