@@ -1,0 +1,8 @@
+PASS  2  log  0 == 0  \[nav_link\] Bot .* hops link (1|2) kind
+PASS  3  log  0 == 0  \[nav_link\] Bot .* hops link [0-9]+ kind (climb|jump|drop)
+PASS  4  log  0 == 0  \[nav_link\] Bot .* \(steer:dungeon_
+PASS  5  log  1 >= 1  \[nav_link\] Bot 'Halsey' hops link 3 kind walk \(steer:move
+PASS  6  log  1 >= 1  \[nav_link\] Bot 'Halsey' hops link 4 kind walk \(steer:move
+PASS  7  db  2 == 2  SELECT COUNT(*) FROM bot_nav_link WHERE verified=1 AND id IN
+PASS  8  db  2 == 2  SELECT COUNT(*) FROM bot_nav_link WHERE verified=1 AND id IN
+check: 7 passed, 0 failed

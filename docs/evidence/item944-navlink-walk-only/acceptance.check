@@ -1,0 +1,8 @@
+# item 944 acceptance (slice-i944, since boot). Links: 1,2 = map 33 climb; 3 = ship 1 walk; 4 = ship 2 walk.
+log Bots.log "\[nav_link\] Bot .* hops link (1|2) kind" == 0
+log Bots.log "\[nav_link\] Bot .* hops link [0-9]+ kind (climb|jump|drop)" == 0
+log Bots.log "\[nav_link\] Bot .* \(steer:dungeon_" == 0
+log Bots.log "\[nav_link\] Bot 'Halsey' hops link 3 kind walk \(steer:moveto\)" >= 1
+log Bots.log "\[nav_link\] Bot 'Halsey' hops link 4 kind walk \(steer:moveto\)" >= 1
+db "SELECT COUNT(*) FROM bot_nav_link WHERE verified=1 AND id IN (1,2) AND map_id=33 AND kind='climb'" == 2
+db "SELECT COUNT(*) FROM bot_nav_link WHERE verified=1 AND id IN (3,4) AND map_id=654 AND kind='walk'" == 2

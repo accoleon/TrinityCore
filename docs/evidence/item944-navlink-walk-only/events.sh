@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# item 944: the events-DB reads behind tests A and B (slice-i944 bots-events.sqlite).
+f=${1:-$HOME/wowmidnight/stacks/active/slice-i944/logs/worldserver/bots-events.sqlite}
+q() { echo "== $1"; sqlite3 -readonly -header "$f" "$1"; }
+q "SELECT count(*) AS nav_link_events_map33 FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=33 AND e.subsystem='Travel' AND e.feature='steer' AND e.type='nav_link'"
+q "SELECT e.id, strftime('%H:%M:%f',e.t/1000.0,'unixepoch') AS t, e.type, json_extract(e.payload,'$.caller') AS caller, round(e.x,1) x, round(e.y,1) y, round(e.z,1) z, json_extract(e.payload,'$.candidate') AS cand, json_extract(e.payload,'$.reason') AS reason, json_extract(e.payload,'$.path_type') AS path_type FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=33 AND e.subsystem='Travel' AND e.feature='steer' ORDER BY e.id"
+q "SELECT e.id, strftime('%H:%M:%f',e.t/1000.0,'unixepoch') AS t, e.feature, e.type, json_extract(e.payload,'$.outcome') AS outcome, round(e.x,1) x, round(e.y,1) y, round(e.z,1) z FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=33 AND e.feature='moveto' AND e.type IN ('start','result') ORDER BY e.id"
+q "SELECT e.id, strftime('%H:%M:%f',e.t/1000.0,'unixepoch') AS t, json_extract(e.payload,'$.link') AS link, json_extract(e.payload,'$.kind') AS kind, json_extract(e.payload,'$.phase') AS phase, json_extract(e.payload,'$.caller') AS caller, round(e.z,1) z, json_extract(e.payload,'$.leg_z') AS leg_z FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=654 AND e.type='nav_link' ORDER BY e.id"
+q "SELECT e.id, strftime('%H:%M:%f',e.t/1000.0,'unixepoch') AS t, json_extract(e.payload,'$.outcome') AS outcome, round(e.x,1) x, round(e.y,1) y, round(e.z,1) z FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=654 AND e.feature='moveto' AND e.type='result' ORDER BY e.id"
+q "SELECT min(round(e.z,1)) AS min_z_after_hop, max(round(e.z,1)) AS max_z_after_hop FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=654 AND e.feature='moveto' AND e.type='hit' AND e.id>207"
+q "SELECT count(*) AS fall_events_map654 FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Halsey' AND e.map=654 AND e.type='fall'"
