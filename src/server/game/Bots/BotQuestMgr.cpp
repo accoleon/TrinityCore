@@ -14099,19 +14099,15 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         state.CarriedRideRootEntry = 0;
     }
 
-    if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
-        return false;
-
-    // Item 942: the bot's seat charms a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which
-    // rides in seat 2 of the Stagecoach Harness 43336). The vehicle at the root of the chain runs its own path and
-    // carries the bot; driving the caravan to the step's point is meaningless (it cannot move) and opened a 912 yd
-    // walk trip with a steer leg every tick for the whole ride. The bot holds, seated, until the script sets it down.
-    if (Unit* const carrier = vehicle->GetVehicleBase())
+    // Item 942: the bot sits in a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which rides
+    // in seat 2 of the Stagecoach Harness 43336). Such a vehicle cannot move on its own, whether or not the seat charms
+    // it: the vehicle at the root of the chain carries the bot. The next step (talk to Liam at the road's end) opened
+    // a 912 yd walk trip with a steer leg every tick for the whole ride. The bot holds, seated, until it is set down.
+    if (Unit* const carrier = vehicle ? vehicle->GetVehicleBase() : nullptr)
     {
         Unit* root = carrier;
         while (root->GetVehicleBase())
             root = root->GetVehicleBase();
-        if (Creature* const rootCreature = root->ToCreature(); rootCreature && VehicleRunsOwnPath(rootCreature))
         {
             if (state.CarriedRideSeat != vehicle->GetGUID())
             {
@@ -14120,15 +14116,22 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                 state.CarriedRideRootEntry = root->GetEntry();
                 InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), rideQuest, "seated")
                     .UInt("root_entry", root->GetEntry()).Emit();
+                // A trip the step opened before the bot was seated is not walked: the ride ends it, and the step plans
+                // afresh from where the bot is set down.
+                CloseTripEvent(bot, state, "carried", "seated in entry " + std::to_string(vehicle->GetEntry()));
+                ClearTravelPlan(state);
             }
             DiagStep(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
-                + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "), which runs its own path; holding seated",
+                + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "); holding seated",
                 "at (" + std::to_string(int32(root->GetPositionX())) + ", " + std::to_string(int32(root->GetPositionY())) + ")");
             if (!root->movespline->Finalized() || root->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
                 RefreshStepBudget(state, getMSTime());
             return true;
         }
     }
+
+    if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
+        return false;
 
     // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
     // (the Overloaded Harvest Golem 42601's Reaping Blows at Energized Harvest Reapers 42342 for
