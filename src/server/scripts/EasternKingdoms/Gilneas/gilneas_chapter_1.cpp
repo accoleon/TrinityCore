@@ -773,6 +773,13 @@ struct npc_stagecoach_harness : public ScriptedAI
                     TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' set down at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
                         rider->GetName(), rider->GetPositionX(), rider->GetPositionY(), rider->GetPositionZ());
                 }
+                // The road past Liam is ~190 yd (about 20 s): a harness that has not ended its path by then is removed.
+                _scheduler.Schedule(45s, [this](TaskContext /*fallback*/)
+                {
+                    TC_LOG_INFO("bots", "Stagecoach harness {} did not end path {} 45 s after the set-down; despawning at ({:.1f}, {:.1f}, {:.1f})",
+                        me->GetGUID().ToString(), Exodus::PathStagecoach, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+                    me->DespawnOrUnsummon();
+                });
                 break;
             default:
                 break;
@@ -781,8 +788,11 @@ struct npc_stagecoach_harness : public ScriptedAI
 
     void WaypointPathEnded(uint32 /*nodeId*/, uint32 pathId) override
     {
-        if (pathId == Exodus::PathStagecoach)
-            me->DespawnOrUnsummon(1s);
+        if (pathId != Exodus::PathStagecoach)
+            return;
+        TC_LOG_INFO("bots", "Stagecoach harness {} ended path {}; despawning", me->GetGUID().ToString(), pathId);
+        _scheduler.CancelAll();
+        me->DespawnOrUnsummon(1s);
     }
 
     void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
