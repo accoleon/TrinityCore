@@ -1,0 +1,20 @@
+# item 961: after client-reward.test (14221 rewarded), the client sees the Frenzied Stalkers 35627 around Crowley:
+# it still holds 76642, can target a stalker by name (/target only finds units the client has), and the
+# nameplate scan counts the stalkers once the camera turns to face them.
+wth-char Mabel
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil}' 'results[0].a' == true
+key Return
+type --raw /cleartarget
+key Return
+key Return
+type --raw /target Frenzied Stalker
+key Return
+sleep 1
+expect 'eval return {n=UnitName("target"),id=UnitGUID("target"),dead=UnitIsDead("target")}' 'results[0].n' == 'Frenzied Stalker'
+expect 'eval return {d=select(2,UnitGUID("target"):match("Creature%-0%-%d+%-%d+%-%d+%-(%d+)"))}' '$ok' == 1
+key Return
+type --raw /run for i=1,20 do TurnLeftStart() end C_Timer.After(1.2,TurnLeftStop)
+key Return
+sleep 2
+expect 'eval local n=0 for i=1,60 do local u="nameplate"..i if UnitExists(u) and UnitName(u)=="Frenzied Stalker" and not UnitIsDead(u) then n=n+1 end end return {n=n}' 'results[0].n' >= 1
+shot after-reward-see

@@ -1,0 +1,5 @@
+# item 961 bot acceptance (bot Vpwolf guid 44, the second run; the first run's guid 42 was deleted)
+log Bots.log "Bot 'Vpwolf' kill step 115 \(step_order 44, quest 14222\) opens: .* phases \[.*179" >= 1
+log Bots.log "Bot 'Vpwolf' phased into phase\(s\) of creature entry 35627" == 0
+log Bots.log "Quest defect \(quest 1422[12]" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=44 AND quest IN (14221,14222)" == 2
