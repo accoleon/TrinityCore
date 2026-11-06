@@ -498,6 +498,124 @@ struct npc_lord_darius_crowley_last_stand : public ScriptedAI
         player->CastSpell(player, SpellLastStandComplete, true);
     }
 };
+// 14222 "Last Stand" at Light's Dawn Cathedral (phase 179): the Northgate Rebels 41015 stand against the walls, each
+// holding the 2-3 Frenzied Stalkers 35627 beside its spawn; the player picks the stalkers off near Crowley.
+// Creature damage to either is dropped (players and their pets still hit both), so the pairs hold with no
+// player near, and a held stalker turns to the player on its first hit (the only threat it takes).
+namespace LastStandCathedral
+{
+    static constexpr uint32 NpcFrenziedStalker = 35627;
+
+    // A rebel engages only a stalker this close to its own spawn: the TDB rebels each have their stalkers
+    // 1.8-8.9 yd away (world creature 377429/377437/377441/377442/377443 against the 35627 spawns).
+    static constexpr float RebelHoldReach = 10.0f;
+
+    // Ported from SAI 35627 id 0/1: below 30% health, once per engagement - Enrage 8599 and the emote.
+    static constexpr uint32 SpellEnrage = 8599;
+    static constexpr uint32 SayEnrage = 0;
+    static constexpr uint32 EnragePct = 30;
+}
+
+// 35627 - Frenzied Stalker (cathedral, 14222's kill objective)
+struct npc_frenzied_stalker_last_stand : public ScriptedAI
+{
+    npc_frenzied_stalker_last_stand(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _enraged = false;
+    }
+
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!attacker || !attacker->IsControlledByPlayer())
+        {
+            damage = 0;
+            return;
+        }
+
+        using namespace LastStandCathedral;
+        if (!_enraged && damage < me->GetHealth() && me->HealthBelowPctDamaged(EnragePct, damage))
+        {
+            _enraged = true;
+            DoCastSelf(SpellEnrage);
+            Talk(SayEnrage);
+        }
+    }
+
+    void UpdateAI(uint32 /*diff*/) override
+    {
+        if (!UpdateVictim())
+            return;
+
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    bool _enraged = false;
+};
+
+// 41015 - Northgate Rebel (cathedral)
+struct npc_northgate_rebel_last_stand : public ScriptedAI
+{
+    npc_northgate_rebel_last_stand(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _scheduler.CancelAll();
+        _scheduler.Schedule(2s, [this](TaskContext context)
+        {
+            // EngageWithTarget, not AttackStart: an un-engaged creature's UpdateVictim returns false.
+            if (!me->IsEngaged())
+                if (Creature* stalker = FindHeldStalker())
+                    me->EngageWithTarget(stalker);
+            context.Repeat(2s);
+        });
+    }
+
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        if (!attacker || !attacker->IsControlledByPlayer())
+            damage = 0;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+
+        if (!UpdateVictim())
+            return;
+
+        DoMeleeAttackIfReady();
+    }
+
+private:
+    // The alive stalker nearest the rebel's spawn, within RebelHoldReach of it.
+    Creature* FindHeldStalker() const
+    {
+        using namespace LastStandCathedral;
+        Position const& home = me->GetHomePosition();
+        std::list<Creature*> stalkers;
+        me->GetCreatureListWithEntryInGrid(stalkers, NpcFrenziedStalker, RebelHoldReach + me->GetExactDist2d(home));
+        Creature* best = nullptr;
+        float bestDist = RebelHoldReach;
+        for (Creature* stalker : stalkers)
+        {
+            if (!stalker->IsAlive() || !me->IsValidAttackTarget(stalker))
+                continue;
+            float dist = stalker->GetExactDist2d(home);
+            if (dist <= bestDist)
+            {
+                best = stalker;
+                bestDist = dist;
+            }
+        }
+        return best;
+    }
+
+    TaskScheduler _scheduler;
+};
+
 // Quest 14336 "Kill or Be Killed" ends and 14347 "Hold the Line" starts and ends at Liam's Duskhaven post.
 namespace HoldTheLine
 {
@@ -942,6 +1060,8 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_krennan_aranas_rescued);
     RegisterCreatureAI(npc_gilneas_rebel_cannon);
     RegisterCreatureAI(npc_lord_darius_crowley_last_stand);
+    RegisterCreatureAI(npc_frenzied_stalker_last_stand);
+    RegisterCreatureAI(npc_northgate_rebel_last_stand);
     RegisterCreatureAI(npc_prince_liam_greymane_duskhaven);
     RegisterCreatureAI(npc_drowning_watchman);
     RegisterCreatureAI(npc_stagecoach_harness);
