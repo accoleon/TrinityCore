@@ -638,6 +638,26 @@ float HealthPct(Unit const* unit)
 }
 }
 
+void BotAI::DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/)
+{
+    if (!attacker || attacker == me || damage < me->GetHealth())
+        return;
+    // The killing blow: its dealer is the killer, whatever the last update sampled.
+    _evLethalGuid = attacker->GetGUID();
+    _evKillerEntry = attacker->GetEntry();
+    _evKillerLevel = attacker->GetLevelForTarget(me);
+    _evKillerGuid = attacker->GetGUID().ToString();
+    uint32 attackers = 0;
+    bool counted = false;
+    for (Unit* const a : me->getAttackers())
+        if (a && a->IsAlive())
+        {
+            ++attackers;
+            counted = counted || a == attacker;
+        }
+    _evAttackersLast = std::max(_evAttackersLast, attackers + (counted ? 0u : 1u));
+}
+
 void BotAI::NoteRevive(char const* how, float offsetYd)
 {
     _evHow = how;
@@ -686,6 +706,20 @@ void BotAI::TrackCombat(uint32 now)
             _evDeadSinceMs = now;
             _evHow.clear();
             _evOffsetYd = 0.0f;
+            // A fight that opened and killed the bot between two updates is still a fight.
+            if (!_evInCombat && !_evLethalGuid.IsEmpty())
+            {
+                _evInCombat = true;
+                _evFightStartMs = now;
+                _evHpFrom = _evHpLast;
+                _evVictims.clear();
+                _evRetreatSeen = false;
+                _evFirst = _evLethalGuid;
+                _evEngageOpen = true;
+                _evEngageBy = (_evBotEngageMs && _evBotEngageGuid == _evLethalGuid && getMSTimeDiff(_evBotEngageMs, now) <= 10000)
+                    ? "bot" : "attacked";
+                _evLastEntry = _evKillerEntry;
+            }
             if (_evInCombat)
                 endFight("died");
             // A retreat still open at death closes before the death row.
@@ -708,9 +742,11 @@ void BotAI::TrackCombat(uint32 now)
         _evKillerEntry = 0;
         _evKillerLevel = 0;
         _evKillerGuid.clear();
+        _evLethalGuid.Clear();
     }
 
     // Last values sampled alive: the death row reads them.
+    _evLethalGuid.Clear();     // a "lethal" hit the bot survived (absorbed, healed) names no killer
     _evHpLast = HealthPct(me);
     _evManaLast = me->GetMaxPower(POWER_MANA) ? 100.0f * float(me->GetPower(POWER_MANA)) / float(me->GetMaxPower(POWER_MANA)) : 0.0f;
     uint32 attackers = 0;
@@ -730,6 +766,13 @@ void BotAI::TrackCombat(uint32 now)
         // The level the bot fights (ContentTuning scaled to the bot), as `retreat.start`'s attackers_text shows it.
         _evKillerLevel = firstAttacker->GetLevelForTarget(me);
         _evKillerGuid = firstAttacker->GetGUID().ToString();
+    }
+    else if (!me->IsInCombat())
+    {
+        // Out of combat with nothing on the bot: the last fight's killer is stale.
+        _evKillerEntry = 0;
+        _evKillerLevel = 0;
+        _evKillerGuid.clear();
     }
 
     bool const inCombat = me->IsInCombat();
