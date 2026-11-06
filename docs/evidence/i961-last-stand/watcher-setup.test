@@ -1,0 +1,21 @@
+# Watcher for the near-stalker scan: GM on + invisible (no aggro, not attackable), phase 179 via 14221 rewarded,
+# parked between Crowley (-1619.57,1498.06) and the near stalker group so every near stalker is in nameplate range.
+type .gm on
+key Return
+sleep 1
+type .gm visible off
+key Return
+sleep 1
+type .quest add 14221
+key Return
+sleep 1
+type .quest complete 14221
+key Return
+sleep 1
+type .quest reward 14221
+key Return
+sleep 1
+type .go xyz -1612 1506 29.4 654
+key Return
+sleep 4
+expect 'eval SetCVar("nameplateShowEnemies",1) SetCVar("nameplateShowFriends",1) SetCVar("nameplateMaxDistance",60) return {a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil,z=GetSubZoneText()}' 'results[0].a' == true

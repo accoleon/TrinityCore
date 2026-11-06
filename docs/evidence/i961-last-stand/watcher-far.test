@@ -1,0 +1,12 @@
+# Re-enter after a restart and park the GM-invisible watcher ~100 yd from the near stalker group (keeps the
+# map cells updating; nobody near the cathedral engages anything).
+type .gm on
+key Return
+sleep 1
+type .gm visible off
+key Return
+sleep 1
+type .go xyz -1633 1433
+key Return
+sleep 4
+expect 'eval local x,y=UnitPosition("player") return {x=x,y=y,a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil}' 'results[0].a' == true
