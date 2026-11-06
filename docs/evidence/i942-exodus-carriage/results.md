@@ -1,6 +1,7 @@
 # Item 942 results: 24438 Exodus stagecoach port
 
 Builds: run 19 = 8514b96bd6 (bot batch), run 21 = 26900886b8 (final: run 19 + node diagnostics).
+This run: b24ddb8c1d (gate: rider/bot watch lines), 3350b9aea5 (final: the carried-ride fix).
 Rows from `bots-events.sqlite` (archived; see RAW-WINDOWS.md), Bots.log lines from the archived window files.
 
 ## Bot rides (Exkc* = `carriage` mode, Exkf* = `floor` mode; all click 44928 and ride)
@@ -25,6 +26,59 @@ around (-1977, 1879)) within 38 s of the set-down, with no bot-issued movement e
 then walk back and turn in ~100 s later. Exkfd's window: `set down from entry 44928 ... at (-2203.9, 1810.5, 12.8)`, then
 nothing but `flight blocked` after the turn-in. Candidate: the exit spline `Unit::_ExitVehicle` launches
 (Unit.cpp:13251) when the vehicle left is itself a passenger (caravan on harness); not proven.
+
+## Gate: the mover after the set-down (b24ddb8c1d, bots Exkga/Exkgb/Exkgc, `carriage`)
+The rider is sampled once a second for 45 s after `ExitVehicle()` (StagecoachRiderWatch, on the rider's event queue).
+Displaced Exkgc against undisplaced Exkga, same build, same set-down point:
+
+```
+Exkga watch t+0s at (-2204.0, 1810.5, 11.8) mm_type 16 mm_slot 1 mm_prio 128 spline_final 1 ... movinfo_transport 0
+Exkga watch t+1s at (-2207.8, 1810.3, 12.1) mm_type 8 mm_slot 1 mm_prio 64 spline_final 0 spline_id 24870 spline_dest (-2222.1, 1809.6, 11.8) vehicle 0 vehicle_base 0 trans 0000000000000000 ... state_move 1 movinfo_transport 0
+Exkgc watch t+0s at (-2204.0, 1810.4, 11.8) mm_type 16 mm_slot 1 mm_prio 128 spline_final 1 ... movinfo_transport 0
+Exkgc watch t+1s at (-2200.5, 1808.3, 12.4) mm_type 8 mm_slot 1 mm_prio 64 spline_final 0 spline_id 45012 spline_dest (-1954.6, 1896.0, 14.6) vehicle 0 vehicle_base 0 trans 0000000000000000 ... state_move 1 movinfo_transport 0
+Exkgc watch t+42s at (-1956.4, 1892.7, 14.5) mm_type 8 ... spline_id 45012 spline_dest (-1954.6, 1896.0, 14.6)
+Exkgc watch t+43s at (-1955.8, 1894.4, 14.5) mm_type 8 ... spline_id 50222 spline_dest (-2030.8, 1871.4, 3.1)
+```
+The field that differs is the active POINT generator's spline destination. No vehicle, transport or exit-spline
+state remains on either bot (vehicle 0, trans empty, movinfo_transport 0). The bot-side watch shows no early return
+(halted/stopped/forced_rest/assist_hold/finished 0, travel_plan 0, step 252).
+Telemetry: every bot issues router leg 1 to (-1711.06, 2467.81) 250 ms before `ride seated` (dst = step point
+(-2221.95, 1809.73)). At the set-down Exkga logs `Travel.steer.leg` leg 1 to Liam in the same tick as the plan.
+Exkgc logs `Travel.plan.planned` and then no leg until `leg 2` at +42.5 s.
+**Cause (bot-side):** the pre-ride POINT generator stays in the active slot under the ride. After the exit spline
+it resumes and re-paths toward its stale point (-1711, 2467), and the path ends partway at (-1954.6, 1896.0).
+`BotSteer::MoveTo` (BotSteer.cpp:439-524) sees the same target (Liam is 0.14 yd from the stored step point), a point
+move running, and a far leg whose point is more than LEG_REPLAN_YD away, so it returns without issuing a leg or an
+event. Exkga/Exkgb escaped only because their exit spline still held the slot when the step ticked (a race).
+Not the core: `Unit::_ExitVehicle` is unchanged.
+**Fix (3350b9aea5):** when a bot is seated on a carried ride, `DriveControlledVehicle` removes a POINT generator from
+the active slot and calls `BotSteer::Forget` (new: erases the steer state and blocked runs). The set-down calls
+`Forget` again.
+
+## Final bot rides (3350b9aea5; Exkha/b/c `carriage`, Exkhd/e/f `floor`) - ride-metrics.py on bots-events.sqlite
+```
+bot | click | seated entry/root | set_down (x, y) yd_to_Liam | move/leg seated..set_down | max leg yd click..turn-in (path_len / d2 / trip plan) | max yd from Liam set_down..turn-in | s set_down..turned_in
+Exkha | credited | 44928/43336 | (-2203.8, 1810.5) 18.3 | 0 | 82.4 / 913.1 / 913.1 | 18.8 | 2.0
+Exkhb | credited | 44928/43336 | (-2203.8, 1810.5) 18.3 | 0 | 82.4 / 913.1 / 913.1 | 18.9 | 2.3
+Exkhc | credited | 44928/43336 | (-2204.0, 1810.5) 18.1 | 0 | 82.4 / 913.1 / 913.1 | 18.3 | 2.0
+Exkhd | credited | 44928/43336 | (-2203.9, 1810.5) 18.2 | 0 | 83.2 / 908.1 / 908.1 | 18.8 | 2.0
+Exkhe | credited | 44928/43336 | (-2204.0, 1810.5) 18.1 | 0 | 83.2 / 908.0 / 908.0 | 18.3 | 2.3
+Exkhf | credited | 44928/43336 | (-2203.9, 1810.5) 18.2 | 0 | 83.2 / 908.0 / 908.0 | 18.5 | 2.0
+```
+The longest walk leg between the click and the turn-in is 83.2 yd (path_len). The 908-913 yd figures are the d2 and
+plan of the single trip that step 251 opens at the click. The seat closes it as `carried` 251 ms later, after the
+first leg only. Gate build for comparison: Exkgc reached 281.0 yd from Liam and turned in 108.2 s after the set-down.
+All 6 final riders log t+1s `mm_type 8 ... spline_dest (-2222.1, 1809.6, 11.8)` (acceptance.check row 16).
+Manor floor: Exkhd/e/f walk from (-1603, 2536, 127.7) and click 44928 at (-1668.1, 2527.9), (-1668.1, 2527.8),
+(-1668.0, 2527.6). This boot has 0 `hop_failed` events on Exkh* and 0 `hop_failed.*from .*-16[01][0-9]`.
+
+## Player client run 3 (3350b9aea5, Mabel) - client-ride.test exit 1
+Seated `WTH reply req=7 player=Mabel ok=1 json={"results":[{"v":1}]}`. The harness logs nodes 1-13 with Mabel
+seated, the last one `node 13 at (-1814.7, 2246.2, 89.3) rider 'Mabel' seated rider_at (-1814.5, 2247.7)`. After that
+it logs no node 14, no `died`, no `despawns`, and its caravan logs no `left seat`. At +60 s the client reads
+`WTH reply req=8 player=Mabel ok=1 json={"results":[{"v":0,"x":-1844,"y":2211}]}`, and again at +~3 min `{"v":0,"x":-1843.9,"y":2211.5}`.
+The rider leaves the ride between nodes 13 and 14 on the client, and the server logs no exit hook and no
+further waypoint. Not iterated (brief).
 
 ## Manor floor
 Floor bots Exkfa, Exkfb, Exkfc, Exkfd walked from (-1603, 2536, 127.7) to 44928 and clicked it (click positions

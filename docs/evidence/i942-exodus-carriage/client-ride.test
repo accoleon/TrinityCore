@@ -24,10 +24,10 @@ expect 'eval return {b=SetBinding("F","INTERACTTARGET") and 1 or 0}' 'results[0]
 key f
 expect 'eval return {v=UnitInVehicle("player") and 1 or 0}' 'results[0].v' == 1 30
 shot seated
-# The road to node 30 takes about 115 s; expect asks once, so the host waits first.
+# The road to node 30 takes about 117 s from the seat: still seated mid-ride (+60 s), then the distance check polls
+# until the set-down (9999 while seated).
 sleep 50
-sleep 50
-sleep 30
+sleep 10
 expect 'eval local a,b=UnitPosition("player") return {v=UnitInVehicle("player") and 1 or 0, x=math.floor(a), y=math.floor(b)}' 'results[0].v' == 1 10
 expect 'eval local a,b=UnitPosition("player") return {d=UnitInVehicle("player") and 9999 or math.floor(((a+2222.06)^2+(b-1809.64)^2)^0.5)}' 'results[0].d' <= 30 240
 shot set-down

@@ -1,6 +1,6 @@
-# Item 942 acceptance on the final build (26900886b8), this boot: `observe slice-i942 check --since-boot acceptance.check`.
+# Item 942 acceptance on the final build (3350b9aea5), this boot: `observe slice-i942 check --since-boot acceptance.check`.
 # Port rows (the live verification plan's reads), the single migration applied, and the boot's staged rides
-# (Exkcd = carriage, Exkfd = floor; the run-19 batch on 8514b96bd6 is in results.md from bots-events.sqlite).
+# (Exkha/b/c = carriage, Exkhd/e/f = floor; per-bot numbers from bots-events.sqlite: ride-metrics.py, results.md).
 db world "SELECT CONCAT(entry,'=',VehicleId) FROM creature_template WHERE entry=43336" == 43336=958
 db world "SELECT CONCAT(entry,'=',VehicleId) FROM creature_template WHERE entry=43337" == 43337=959
 db world "SELECT COUNT(*) FROM vehicle_template_accessory WHERE entry IN (43336,44928)" == 9
@@ -10,6 +10,7 @@ db world "SELECT COUNT(*) FROM conditions WHERE SourceTypeOrReferenceId=18 AND S
 db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_05_06_world_worgen_24438_exodus_stagecoach.sql' AND state='RELEASED'" == 1
 db world "SELECT COUNT(*) FROM updates WHERE name LIKE '2026_11_05_0_\_world_worgen_24438%' AND name <> '2026_11_05_06_world_worgen_24438_exodus_stagecoach.sql'" == 0
 log Bots.log "hop_failed.*from .*-16[01][0-9]" == 0
-log Bots.log "node 30 at .* rider 'Exk[cf]d' seated" >= 2
-log Bots.log "Bot 'Exk[cf]d' set down from entry 44928 \(carried by entry 43336\) at \(-220[0-9]\.[0-9], 18" >= 2
-log Bots.log "'Exk[cf]d' seated in the caravan .* \(entry 44928\) seat 1" >= 2
+log Bots.log "node 30 at .* rider 'Exkh[a-f]' seated" == 6
+log Bots.log "Bot 'Exkh[a-f]' set down from entry 44928 \(carried by entry 43336\) at \(-220[0-9]\.[0-9], 18" == 6
+log Bots.log "'Exkh[a-f]' seated in the caravan .* \(entry 44928\) seat 1" == 6
+log Bots.log "rider 'Exkh[a-f]' watch t\+1s .* mm_type 8 .* spline_dest \(-2222\.1, 1809\.6" == 6
