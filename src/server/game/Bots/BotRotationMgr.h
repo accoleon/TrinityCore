@@ -202,6 +202,7 @@ struct BotRotationState
         uint32 BySpell = 0;           // Replaced: the spell whose cast replaced it
         bool Moving = false;          // the caster's isMoving() at the cancel
         uint32 Ms = 0;
+        bool CasterDead = false;      // the caster was already dead at the cancel (setDeathState precedes InterruptNonMeleeSpells)
     };
 
     /// Roadmap item 323 (follow-up) - the core's own outcome for a cast it decided to miss on
