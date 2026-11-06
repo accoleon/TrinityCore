@@ -14085,8 +14085,50 @@ namespace
 bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep const& step)
 {
     Unit* const vehicle = bot->GetVehicleBase();
+    uint32 const rideQuest = step.QuestId ? step.QuestId : state.CurrentQuest;
+
+    // Item 942: a carried ride has ended (the script set the bot down): one event with where it landed.
+    if (!state.CarriedRideSeat.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.CarriedRideSeat))
+    {
+        InteractEv("ride", bot, state, state.CarriedRideEntry, state.CarriedRideSeat, rideQuest, "set_down")
+            .UInt("root_entry", state.CarriedRideRootEntry).Emit();
+        TC_LOG_INFO("bots", "Bot '{}' set down from entry {} (carried by entry {}) at ({:.1f}, {:.1f}, {:.1f})", bot->GetName(),
+            state.CarriedRideEntry, state.CarriedRideRootEntry, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        state.CarriedRideSeat.Clear();
+        state.CarriedRideEntry = 0;
+        state.CarriedRideRootEntry = 0;
+    }
+
     if (!vehicle || vehicle->GetCharmerGUID() != bot->GetGUID())
         return false;
+
+    // Item 942: the bot's seat charms a vehicle that is itself a passenger (24438: seat 1 of the caravan 44928, which
+    // rides in seat 2 of the Stagecoach Harness 43336). The vehicle at the root of the chain runs its own path and
+    // carries the bot; driving the caravan to the step's point is meaningless (it cannot move) and opened a 912 yd
+    // walk trip with a steer leg every tick for the whole ride. The bot holds, seated, until the script sets it down.
+    if (Unit* const carrier = vehicle->GetVehicleBase())
+    {
+        Unit* root = carrier;
+        while (root->GetVehicleBase())
+            root = root->GetVehicleBase();
+        if (Creature* const rootCreature = root->ToCreature(); rootCreature && VehicleRunsOwnPath(rootCreature))
+        {
+            if (state.CarriedRideSeat != vehicle->GetGUID())
+            {
+                state.CarriedRideSeat = vehicle->GetGUID();
+                state.CarriedRideEntry = vehicle->GetEntry();
+                state.CarriedRideRootEntry = root->GetEntry();
+                InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), rideQuest, "seated")
+                    .UInt("root_entry", root->GetEntry()).Emit();
+            }
+            DiagStep(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
+                + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "), which runs its own path; holding seated",
+                "at (" + std::to_string(int32(root->GetPositionX())) + ", " + std::to_string(int32(root->GetPositionY())) + ")");
+            if (!root->movespline->Finalized() || root->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
+                RefreshStepBudget(state, getMSTime());
+            return true;
+        }
+    }
 
     // Item 804: a quest vehicle whose own spells serve the step's quest's open MONSTER objective
     // (the Overloaded Harvest Golem 42601's Reaping Blows at Energized Harvest Reapers 42342 for

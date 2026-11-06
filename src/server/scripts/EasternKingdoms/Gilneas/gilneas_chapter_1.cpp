@@ -17,6 +17,8 @@
 
 #include "ScriptMgr.h"
 #include "CreatureAIImpl.h"
+#include "GameObject.h"
+#include "Log.h"
 #include "MotionMaster.h"
 #include "PassiveAI.h"
 #include "Vehicle.h"
@@ -649,6 +651,196 @@ private:
     uint32 _carriedMs = 0;
     bool _saved = false;
 };
+
+// 24438 Exodus: the Stagecoach from Greymane Manor to Prince Liam (port of LoA's npc_stagecoach_harness /
+// npc_stagecoach_carriage_exodus, MoP 5.4.8). The click on the parked carriage 44928 casts 72767: 73081 summons
+// the Stagecoach Harness 43336 (vehicle 958: two horses and a caravan seat) and 763295 credits 44928. The harness
+// carries a second 44928 (vehicle 959, the passengers) in seat 2; the summoner rides in that carriage's seat 1.
+// The harness's own path 4333600 runs it to Liam, opening the manor's First Gate at the start and King's Gate at
+// node 16; Lorna Crowley calls out at node 24 and the rider is set down at node 30, 4.3 yd from Liam.
+namespace Exodus
+{
+    static constexpr uint32 NpcLornaCrowley = 51409;
+    static constexpr uint32 GoFirstGate = 196401;
+    static constexpr uint32 GoKingsGate = 196412;
+    static constexpr uint32 PathStagecoach = 4333600;
+    static constexpr int8 SeatCaravan = 2;
+    static constexpr int8 SeatRider = 1;
+    static constexpr int8 SeatLorna = 6;
+    static constexpr uint32 NodeKingsGate = 16;
+    static constexpr uint32 NodeLornaCallsOut = 24;
+    static constexpr uint32 NodeSetDown = 30;
+    static constexpr uint8 SayLornaUnderAttack = 0;
+    static constexpr float HarnessRunSpeedRate = 1.34f;
+    static constexpr uint32 NpcStagecoachHarness = 43336;
+}
+
+struct npc_stagecoach_harness : public ScriptedAI
+{
+    npc_stagecoach_harness(Creature* creature) : ScriptedAI(creature) { }
+
+    void IsSummonedBy(WorldObject* summoner) override
+    {
+        using namespace Exodus;
+        me->SetReactState(REACT_PASSIVE);
+        me->SetImmuneToAll(true);
+        if (Player* player = summoner->ToPlayer())
+            _riderGUID = player->GetGUID();
+
+        if (GameObject* gate = me->FindNearestGameObject(GoFirstGate, 80.0f))
+            gate->UseDoorOrButton(0, false, me);
+
+        TC_LOG_INFO("bots", "Stagecoach harness {} summoned by '{}' at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
+            summoner->GetName(), me->GetPositionX(), me->GetPositionY(), me->GetPositionZ());
+
+        // The accessories (horses, the caravan and its passengers) board on the next updates; the rider is seated in the
+        // caravan once it is on the harness, then the road starts.
+        _scheduler.Schedule(500ms, [this](TaskContext context)
+        {
+            if (!SeatRider() && context.GetRepeatCounter() < 20)
+            {
+                context.Repeat(500ms);
+                return;
+            }
+            context.Schedule(1s, [this](TaskContext /*start*/)
+            {
+                me->SetWalk(false);
+                me->SetSpeedRate(MOVE_RUN, Exodus::HarnessRunSpeedRate);
+                me->GetMotionMaster()->MovePath(Exodus::PathStagecoach, false);
+            });
+        });
+    }
+
+    Unit* Caravan() const
+    {
+        Vehicle* kit = me->GetVehicleKit();
+        return kit ? kit->GetPassenger(Exodus::SeatCaravan) : nullptr;
+    }
+
+    Player* RiderInCaravan() const
+    {
+        Player* rider = ObjectAccessor::GetPlayer(*me, _riderGUID);
+        Unit* caravan = Caravan();
+        return rider && caravan && rider->GetVehicleBase() == caravan ? rider : nullptr;
+    }
+
+    // True once the rider is in the caravan (or cannot be: gone or dead).
+    bool SeatRider()
+    {
+        Player* rider = ObjectAccessor::GetPlayer(*me, _riderGUID);
+        if (!rider || !rider->IsAlive() || !rider->IsInWorld() || rider->GetMap() != me->GetMap())
+            return true;
+        Unit* caravan = Caravan();
+        if (!caravan || !caravan->GetVehicleKit())
+            return false;
+        if (rider->GetVehicleBase() == caravan)
+        {
+            TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' seated in the caravan {} (entry {}) seat {}", me->GetGUID().ToString(),
+                rider->GetName(), caravan->GetGUID().ToString(), caravan->GetEntry(), int32(Exodus::SeatRider));
+            return true;
+        }
+        rider->EnterVehicle(caravan, Exodus::SeatRider);
+        return false;
+    }
+
+    void WaypointReached(uint32 nodeId, uint32 pathId) override
+    {
+        using namespace Exodus;
+        if (pathId != PathStagecoach)
+            return;
+
+        Player* rider = RiderInCaravan();
+        TC_LOG_INFO("bots", "Stagecoach harness {} node {} at ({:.1f}, {:.1f}, {:.1f}) rider '{}' {}", me->GetGUID().ToString(), nodeId,
+            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), rider ? rider->GetName() : std::string("-"), rider ? "seated" : "not seated");
+
+        switch (nodeId)
+        {
+            case NodeKingsGate:
+                if (GameObject* gate = me->FindNearestGameObject(GoKingsGate, 80.0f))
+                    gate->UseDoorOrButton(0, false, me);
+                break;
+            case NodeLornaCallsOut:
+                if (Unit* caravan = Caravan())
+                    if (Vehicle* kit = caravan->GetVehicleKit())
+                        if (Unit* lorna = kit->GetPassenger(SeatLorna))
+                            if (Creature* lornaCreature = lorna->ToCreature(); lornaCreature && lornaCreature->GetEntry() == NpcLornaCrowley)
+                                lornaCreature->AI()->Talk(SayLornaUnderAttack, rider);
+                break;
+            case NodeSetDown:
+                if (rider)
+                {
+                    rider->ExitVehicle();
+                    TC_LOG_INFO("bots", "Stagecoach harness {}: '{}' set down at ({:.1f}, {:.1f}, {:.1f})", me->GetGUID().ToString(),
+                        rider->GetName(), rider->GetPositionX(), rider->GetPositionY(), rider->GetPositionZ());
+                }
+                break;
+            default:
+                break;
+        }
+    }
+
+    void WaypointPathEnded(uint32 /*nodeId*/, uint32 pathId) override
+    {
+        if (pathId == Exodus::PathStagecoach)
+            me->DespawnOrUnsummon(1s);
+    }
+
+    void DamageTaken(Unit* /*attacker*/, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/) override
+    {
+        damage = 0;
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+    ObjectGuid _riderGUID;
+};
+
+// The parked carriage (spawn 99275106) is the click target. The one riding on a harness is the passengers' car: it
+// is no second click target, and its rider does not steer it (seat 9568 carries CAN_CONTROL).
+struct npc_stagecoach_carriage_exodus : public NullCreatureAI
+{
+    npc_stagecoach_carriage_exodus(Creature* creature) : NullCreatureAI(creature) { }
+
+    void JustAppeared() override
+    {
+        if (me->IsSummon())
+        {
+            me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+            me->SetImmuneToAll(true);
+        }
+    }
+
+    void PassengerBoarded(Unit* who, int8 /*seatId*/, bool apply) override
+    {
+        if (apply)
+            if (Player* player = who->ToPlayer())
+                player->SetClientControl(me, false);
+    }
+};
+
+// 72764, cast by the clicker at the Stagecoach Harness 73081 summoned (summon_properties_addon 3105 = RideSpell): its
+// CONTROL_VEHICLE (seat -1) would seat the clicker on the harness in a horse's seat. The harness is the clicker's
+// vehicle minion, which Unit::_ExitVehicle despawns as soon as its owner leaves it - so the rider's later move to the
+// caravan would despawn the whole stagecoach under them. The rider is seated in the caravan by npc_stagecoach_harness.
+class spell_gilneas_stagecoach_ride : public SpellScript
+{
+    SpellCastResult CheckCast()
+    {
+        if (Unit* target = GetExplTargetUnit(); target && target->GetEntry() == Exodus::NpcStagecoachHarness)
+            return SPELL_FAILED_DONT_REPORT;
+        return SPELL_CAST_OK;
+    }
+
+    void Register() override
+    {
+        OnCheckCast += SpellCheckCastFn(spell_gilneas_stagecoach_ride::CheckCast);
+    }
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -664,8 +856,11 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_lord_darius_crowley_last_stand);
     RegisterCreatureAI(npc_prince_liam_greymane_duskhaven);
     RegisterCreatureAI(npc_drowning_watchman);
+    RegisterCreatureAI(npc_stagecoach_harness);
+    RegisterCreatureAI(npc_stagecoach_carriage_exodus);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
     RegisterSpellScript(spell_gilneas_rescue_krennan);
+    RegisterSpellScript(spell_gilneas_stagecoach_ride);
 }
