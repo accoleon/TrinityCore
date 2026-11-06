@@ -688,6 +688,8 @@ void BotAI::TrackCombat(uint32 now)
             _evOffsetYd = 0.0f;
             if (_evInCombat)
                 endFight("died");
+            // A retreat still open at death closes before the death row.
+            sBotQuestMgr->CloseRetreat(me, "died");
             BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
                 .UInt("killer_entry", _evKillerEntry).Str("killer_guid", _evKillerGuid).UInt("killer_level", _evKillerLevel)
                 .UInt("attackers", _evAttackersLast).Real("hp_before", _evHpLast).Real("mana_before", _evManaLast)
@@ -725,7 +727,8 @@ void BotAI::TrackCombat(uint32 now)
     if (firstAttacker)
     {
         _evKillerEntry = firstAttacker->GetEntry();
-        _evKillerLevel = firstAttacker->GetLevel();
+        // The level the bot fights (ContentTuning scaled to the bot), as `retreat.start`'s attackers_text shows it.
+        _evKillerLevel = firstAttacker->GetLevelForTarget(me);
         _evKillerGuid = firstAttacker->GetGUID().ToString();
     }
 
@@ -743,7 +746,7 @@ void BotAI::TrackCombat(uint32 now)
             _evVictims.clear();
             _evRetreatSeen = false;
             _evEngageOpen = true;
-            _evEngageBy = victim ? "bot" : "attacked";
+            _evEngageBy = "attacked";
         }
         auto const note = [&](Unit* u)
         {
@@ -770,6 +773,16 @@ void BotAI::TrackCombat(uint32 now)
         // The engage row names the first unit the combat shows; it waits (up to 1.5 s) for one.
         if (_evEngageOpen && (!_evFirst.IsEmpty() || now - _evFightStartMs > 1500))
         {
+            // The bot's own pull: `EngageTarget` / `ChaseForEngage` stamped a unit of this fight
+            // within the 10 s before the fight opened.
+            if (_evBotEngageMs && !_evBotEngageGuid.IsEmpty() && getMSTimeDiff(_evBotEngageMs, _evFightStartMs) <= 10000)
+            {
+                bool own = _evBotEngageGuid == _evFirst;
+                for (EvVictim const& v : _evVictims)
+                    own = own || v.Guid == _evBotEngageGuid;
+                if (own)
+                    _evEngageBy = "bot";
+            }
             flushEngage();
         }
         if (victim)
@@ -2154,8 +2167,21 @@ float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRan
     return ai->_engageStandOff;
 }
 
+void BotAI::NoteBotEngage(Player* bot, Unit* target)
+{
+    if (!bot || !target)
+        return;
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+    {
+        ai->_evBotEngageMs = getMSTime();
+        ai->_evBotEngageGuid = target->GetGUID();
+    }
+}
+
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
 {
+    // Item 832: a chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).
+    NoteBotEngage(bot, target);
     // Melee keeps the bare chase exactly: its default range is the game's own
     // melee range. A ranged posture approaches until it is inside its stand-off
     // and no further: the minimum of 0 means a mob that walks onto the caster
@@ -2258,6 +2284,9 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     // while `IsMounted()`); the client dismounts when the player attacks.
     if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
         BotTravelMgr::Dismount(bot);
+
+    // Item 832: the bot's own attack (`Combat.rotation.engage` started_by=bot).
+    NoteBotEngage(bot, target);
 
     // Item 809: a rogue that rode up to its target is out of combat and unstealthed here; the
     // `Attack` below puts it in combat and kills the Stealth rule for the whole fight. Walk in

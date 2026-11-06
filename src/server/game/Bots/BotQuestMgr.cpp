@@ -4683,6 +4683,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         : (state.RestLastMana ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct()) >= state.RestLine
             ? (state.RestLastMana ? "mana reached the line" : "health reached the line") : "gate released";
     bool const released = !strcmp(reason, "gate released");
+    // `combat_by`: who opened the fight that ended the window (combat only).
     std::string opened = "-";
     if (combat)
     {
@@ -4708,7 +4709,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         .Real("mana_from", state.RestStartMana).Real("mana_to", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
         .Real("line_pct", state.RestLine).Bool("recuperate", state.RestRecuperate)
         .Str("exit", released ? (state.RestExit ? state.RestExit : "-") : "-").Str("reason", reason).Str("aura_end", auraEnd)
-        .Str("opened_by", opened).Str("held_for", state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health")
+        .Str("opened_by", state.RestOpenedBy).Str("combat_by", opened).Str("held_for", state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health")
         .Bool("food", usedFood).Bool("drink", usedDrink).Emit();
     state.RestActive = false;
     state.RestReleaseMs = released ? now : 0;
@@ -5910,6 +5911,13 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
             ActSegEnd(st, at, endedBy);
             st.Act.Ending = true;
         }
+        // Item 832: a retreat still open at logout closes with it.
+        if (itr->second.RetreatActive)
+        {
+            BotEvent("Combat", "retreat", "end").Guid(guid).Span(itr->second.EvAttemptId, itr->second.EvTripId)
+                .Str("ended_by", "logout").UInt("ms", getMSTime() - itr->second.RetreatStartMs).Emit();
+            itr->second.RetreatActive = false;
+        }
         CloseTripEvent(nullptr, itr->second, "logout", "");
         CloseAttemptEvent(itr->second, "interrupted", "logout");
         WriteRouteExit(guid, itr->second, "logout", "");
@@ -6684,6 +6692,25 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     state.HazardAvoidCount = 0;
     // A death ends any retreat: the bot comes back at full health somewhere
     // else, and the fight it was running from is not the fight it will resume.
+    state.RetreatActive = false;
+}
+
+void BotQuestMgr::CloseRetreat(Player* bot, char const* endedBy)
+{
+    if (!bot)
+        return;
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp || !(*stp).RetreatActive)
+        return;
+    State& state = *stp;
+    uint32 attackers = 0;
+    for (Unit* const a : bot->getAttackers())
+        if (a && a->IsAlive())
+            ++attackers;
+    BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+        .Str("ended_by", endedBy).UInt("ms", getMSTime() - state.RetreatStartMs).Real("hp", bot->IsAlive() ? bot->GetHealthPct() : 0.0f)
+        .Real("recover_pct", sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT))
+        .UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
     state.RetreatActive = false;
 }
 
@@ -12452,6 +12479,7 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         ev.UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Int("step", state.Route ? int64(state.Step) : -1)
             .Real("hp", bot->GetHealthPct()).Real("mana", state.RestStartMana).Real("line_pct", line)
             .Str("opened_by", gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line").Emit();
+        state.RestOpenedBy = gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line";
     }
     state.RestHeldMs = now;
     state.RestLine = line;

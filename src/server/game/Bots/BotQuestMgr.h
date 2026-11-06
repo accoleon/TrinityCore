@@ -253,6 +253,8 @@ public:
         bool Retreating = false;
     };
     CombatContext GetCombatContext(Player const* bot) const;
+    /// Item 832: closes a retreat still open (death) with `Combat.retreat.end ended_by=<endedBy>`.
+    void CloseRetreat(Player* bot, char const* endedBy);
 
     /// Human-readable frontier of the bot's route, e.g. "Human Starter@29/155"
     /// (the last segment of the guide key, the step being executed and the step
@@ -288,6 +290,8 @@ private:
     {
         // --- The rest window (item 471) -------------------------------------
         bool RestActive = false;
+        /// Item 832: rest.start's opener, repeated on its rest.end.
+        char const* RestOpenedBy = "-";
         uint32 RestStartMs = 0;
         uint32 RestHeldMs = 0;      // last tick the gate held
         // Item 668: `.bots rest <bot> [seconds]` holds a rest open until this tick (0 = none).
