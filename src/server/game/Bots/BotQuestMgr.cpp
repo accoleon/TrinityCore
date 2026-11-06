@@ -4899,6 +4899,28 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     uint32 const now = getMSTime();
     State& state = StateFor(bot->GetGUID());
+    // Item 961: the 14222 phase watch on map 654 - one line each time the bot's phase list, its Last Stand phase
+    // aura 76642, its vehicle, its alive state or its 14221 reward changes, so an organic run shows where phase 179
+    // comes and goes (vehicle exits, the 14221 turn-in, deaths and resurrects included).
+    if (bot->GetMapId() == 654)
+    {
+        std::string phases = PhasingHandler::FormatPhases(bot->GetPhaseShift());
+        bool const aura = bot->HasAura(76642);
+        bool const rewarded = bot->GetQuestRewardStatus(14221);
+        uint32 const flags = (aura ? 1u : 0u) | (bot->IsAlive() ? 2u : 0u) | (rewarded ? 4u : 0u);
+        uint32 const vehicle = bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0u;
+        if (phases != state.PhaseWatchPhases || flags != state.PhaseWatchFlags || vehicle != state.PhaseWatchVehicle)
+        {
+            BotGuideStep const* cur = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
+            TC_LOG_INFO("bots", "Bot '{}' phase watch: phases [{}] aura76642 {} alive {} vehicle {} q14221_rewarded {} (was phases [{}] flags {} vehicle {}) area {} zone {} at ({:.1f}, {:.1f}, {:.1f}) step {} step_order {} quest {}",
+                bot->GetName(), phases, aura ? 1 : 0, bot->IsAlive() ? 1 : 0, vehicle, rewarded ? 1 : 0, state.PhaseWatchPhases,
+                state.PhaseWatchFlags == UINT32_MAX ? -1 : int32(state.PhaseWatchFlags), state.PhaseWatchVehicle, bot->GetAreaId(), bot->GetZoneId(),
+                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), state.Step, cur ? cur->Order : 0u, cur ? cur->QuestId : 0u);
+            state.PhaseWatchPhases = std::move(phases);
+            state.PhaseWatchFlags = flags;
+            state.PhaseWatchVehicle = vehicle;
+        }
+    }
     // A teleport only concerns an open routed trip (UpdateRoutedPlan reads it): off a trip it is dropped, so a teleport
     // before a trip opens never ends the next one.
     if (state.TravelPlan != uint8(BotTravelMode::Routed))
@@ -5168,6 +5190,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (cur.HasWorldCoordinate)
             ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
         ev.Emit();
+        // Item 961: the bot's phase list and 76642 at every Gilneas guide step open from step_order 35 on.
+        if (bot->GetMapId() == 654 && cur.Order >= 35)
+            TC_LOG_INFO("bots", "Bot '{}' step {} (step_order {}, quest {}, {}) opens: phases [{}] aura76642 {} area {} at ({:.1f}, {:.1f})",
+                bot->GetName(), state.Step, cur.Order, cur.QuestId, ActionName(cur.Action), PhasingHandler::FormatPhases(bot->GetPhaseShift()),
+                bot->HasAura(76642) ? 1 : 0, bot->GetAreaId(), bot->GetPositionX(), bot->GetPositionY());
         // Item 961: what a kill step can see the moment it opens - the bot's phase list and the alive objectives
         // its own (phase-scoped) grid search finds within 45 yd - so a step that walks off to its guide point
         // tells "not in the bot's phases" (an empty or short list) from "none alive in reach" (count 0).

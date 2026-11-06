@@ -899,9 +899,9 @@ public:
             if (victim)
                 victimText = victim->IsPlayer() ? Trinity::StringFormat("player:{}", victim->GetName())
                     : Trinity::StringFormat("{}:{}", victim->GetEntry(), victim->IsCreature() ? victim->ToCreature()->GetSpawnId() : 0);
-            handler->PSendSysMessage("creaturehp spawn=%s entry=%u alive=%u hp=%u/%u victim=%s d=%.1f pos=%.1f,%.1f",
+            handler->PSendSysMessage("creaturehp spawn=%s entry=%u alive=%u hp=%u/%u victim=%s d=%.1f pos=%.1f,%.1f combat=%u engaged=%u",
                 std::to_string(spawnId).c_str(), creature->GetEntry(), creature->IsAlive() ? 1u : 0u, creature->GetHealth(), creature->GetMaxHealth(),
-                victimText.c_str(), d, creature->GetPositionX(), creature->GetPositionY());
+                victimText.c_str(), d, creature->GetPositionX(), creature->GetPositionY(), creature->IsInCombat() ? 1u : 0u, creature->IsEngaged() ? 1u : 0u);
             ++shown;
         }
         handler->PSendSysMessage("creaturehp: %u creature(s)", shown);

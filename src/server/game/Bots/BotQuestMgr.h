@@ -817,6 +817,11 @@ private:
         BotGuideRoute const* EvRoute = nullptr;
         uint32 EvStep = UINT32_MAX;
         uint32 EvStepOpenMs = 0;
+        // Item 961: the last phase-watch tuple logged on map 654 (phase list, 76642 held, vehicle entry, alive,
+        // 14221 rewarded); a change writes one line.
+        std::string PhaseWatchPhases;
+        uint32 PhaseWatchFlags = UINT32_MAX;
+        uint32 PhaseWatchVehicle = 0;
         uint64 EvGuid = 0;
         bool EvTripOpen = false;
         uint32 EvHopOpen = UINT32_MAX;
