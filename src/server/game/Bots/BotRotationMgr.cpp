@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotAI.h"
+#include "BotEventLog.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
@@ -4219,8 +4220,8 @@ uint32 BotRotationMgr::ApplyRoleSpec(Player* bot, uint8 lfgRole)
     switch (TakeSpecialization(bot, specId))
     {
         case BotSpecTake::Took:
-            TC_LOG_INFO("bots", "Bot '{}' (level {}, class {}) took specialization '{}' for its LFG role; primary specialization {} -> {}.",
-                bot->GetName(), bot->GetLevel(), uint32(bot->GetClass()), GetSpecName(specId), GetSpecName(current), GetSpecName(specId));
+            BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
+                .Str("to_name", GetSpecName(specId)).Str("why", "lfg_role").Emit();
             return specId;
 
         case BotSpecTake::Already:
@@ -6064,9 +6065,10 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         else
             why = "the core applied nothing measurable (no health change and no aura)";
 
-        TC_LOG_INFO("bots", "Bot '{}' rotation cast verification FAILED: spell {} did NOT land on '{}' - {} (hp {} -> {}, no aura); site {}; read {} ms after the cast, {} deferral(s)",
-            bot->GetName(), pending.SpellId, target->GetName(), why,
-            pending.HealthBefore, healthAfter, pending.Site, getMSTimeDiff(pending.EnqueueMs, now), pending.Deferrals);
+        BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
+            .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("site", pending.Site).Str("why", why)
+            .UInt("hp_from", pending.HealthBefore).UInt("hp_to", healthAfter)
+            .UInt("read_ms", getMSTimeDiff(pending.EnqueueMs, now)).UInt("deferrals", pending.Deferrals).Emit();
     }
 
 }

@@ -23,6 +23,8 @@
 #include <memory>
 #include "PlayerAI.h"
 #include <memory>
+#include <string>
+#include <vector>
 
 class Player;
 class Unit;
@@ -466,6 +468,40 @@ private:
     float _hazardMoveY = 0.0f;
     /// Start of the current death/ghost recovery, 0 when alive.
     uint32 _corpseRecoveryStartMs = 0;
+
+    /// Item 832: the Combat events' book. `TrackCombat` runs once per update and writes
+    /// `Combat.rotation.engage` / `fight_end` and `Combat.death.died` / `revived`.
+    struct EvVictim
+    {
+        ObjectGuid Guid;
+        uint32 Entry = 0;
+        bool Dead = false;
+    };
+    void TrackCombat(uint32 now);
+    void NoteRevive(char const* how, float offsetYd);
+    void EndStepAsideStint(uint32 now);
+    bool _evInCombat = false;
+    uint32 _evFightStartMs = 0;
+    float _evHpFrom = 0.0f;
+    uint32 _evKills = 0;
+    uint32 _evLastEntry = 0;
+    bool _evRetreatSeen = false;
+    std::vector<EvVictim> _evVictims;
+    bool _evWasDead = false;
+    uint32 _evDeadSinceMs = 0;
+    float _evHpLast = 100.0f;
+    float _evManaLast = 0.0f;
+    uint32 _evAttackersLast = 0;
+    uint32 _evKillerEntry = 0;
+    uint32 _evKillerLevel = 0;
+    std::string _evKillerGuid;
+    std::string _evHow;
+    float _evOffsetYd = 0.0f;
+    ObjectGuid _stintOther;
+    uint32 _stintOtherEntry = 0;
+    uint32 _stintSinceMs = 0;
+    uint32 _stintCount = 0;
+    float _stintApart = 0.0f;
     /// The dungeon death rule's own clock (roadmap item 218): when this death was
     /// first seen and how long the policy decided to hold the corpse for.
     uint32 _dungeonDeathSinceMs = 0;

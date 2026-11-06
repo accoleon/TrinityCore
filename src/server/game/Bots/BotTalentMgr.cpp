@@ -8,6 +8,7 @@
  */
 
 #include "BotTalentMgr.h"
+#include "BotEventLog.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
 #include "Log.h"
@@ -188,7 +189,7 @@ void BotTalentMgr::UpdateBot(Player* bot)
             if (!existing || !IsBotOwned(*existing))
                 return;
 
-            TC_LOG_INFO("bots", "Applied compiled talent selection to bot '{}' (spec {}, level {}).", bot->GetName(), specId, bot->GetLevel());
+            BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", 0).UInt("level", bot->GetLevel()).Str("mode", "selection").Emit();
         }
         checked.Pending = false;
     }
@@ -295,5 +296,5 @@ void BotTalentMgr::UpdateBot(Player* bot)
         checked.Config = selection.ID;
     }
 
-    TC_LOG_INFO("bots", "Applied {} compiled talent ranks to bot '{}' (spec {}, level {}).", applied, bot->GetName(), specId, bot->GetLevel());
+    BotEvent("Combat", "spec", "talent").Bot(bot).UInt("spec", specId).UInt("ranks", applied).UInt("level", bot->GetLevel()).Str("mode", "ranks").Emit();
 }
