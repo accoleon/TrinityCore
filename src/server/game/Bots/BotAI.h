@@ -58,6 +58,8 @@ public:
     ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
+    /// Item 832: a lethal hit names its killer for `Combat.death.died` (the hit can land between two updates).
+    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType damageType, SpellInfo const* spellInfo) override;
 
     /// Roadmap item 438: this bot's rotation state (`BotRotationMgr`'s former per-bot maps).
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see
@@ -481,6 +483,7 @@ private:
     /// Stamps the bot's own engage (EngageTarget / ChaseForEngage): the engage row reads it as started_by=bot.
     static void NoteBotEngage(Player* bot, Unit* target);
     uint32 _evBotEngageMs = 0;
+    ObjectGuid _evLethalGuid;
     ObjectGuid _evBotEngageGuid;
     void NoteRevive(char const* how, float offsetYd);
     void EndStepAsideStint(uint32 now);
