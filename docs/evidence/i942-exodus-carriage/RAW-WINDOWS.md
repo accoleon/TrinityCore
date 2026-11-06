@@ -16,4 +16,10 @@ f1c24d07a8cd4c2ee699bf90a99605af  client-ride-run2.out.txt
 a5273eb5b461b0ac2e5811db763d6be7  run19-stagecoach-lines.log
 07096a5efc0f82ce77823ccd708072d7  run21-stagecoach-lines.log
 c3eda3d463fca3429460551be67236d0  unit-assert-caravan.log
+093afb71b8fa449e7dc2e63e302b02df  client-ride-20261106T051027Z.wth.log
+73565c017e464c4b77249df6d5e220fa  client-ride-run3.out.txt
+6a90747bbca1b49a5f74e2c20886eaff  bots-events-run2026-11-06T05.sqlite
+b1719efeb637d9454251a47a078be083  final-boot-stagecoach-lines.log
+93580371104ee9fc00671a9881824fec  gate-boot-watch-lines.log
+60e8389e8529c9bd86db168f5f23e854  ride-metrics-final.txt
 ```
