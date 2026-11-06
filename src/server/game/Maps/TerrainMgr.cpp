@@ -358,6 +358,11 @@ void TerrainInfo::GetFullTerrainStatusForPosition(PhaseShift const& phaseShift, 
         gridMapHeight = gmap->getHeight(x, y);
     }
 
+    // a terrain swap (child map) grid can store area 0 where this map's own grid has the area: read it from there
+    if (!gridAreaId && terrainMapId != GetId())
+        if (GridMap* parentGrid = GetGrid(GetId(), x, y))
+            gridAreaId = parentGrid->getArea(x, y);
+
     bool useGridLiquid = true;
 
     // floor is the height we are closer to (but only if above)
@@ -618,11 +623,17 @@ uint32 TerrainInfo::GetAreaId(PhaseShift const& phaseShift, uint32 mapId, float 
 
     uint32 gridAreaId = 0;
     float gridMapHeight = INVALID_HEIGHT;
-    if (GridMap* gmap = GetGrid(PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y), x, y))
+    uint32 terrainMapId = PhasingHandler::GetTerrainMapId(phaseShift, mapId, this, x, y);
+    if (GridMap* gmap = GetGrid(terrainMapId, x, y))
     {
         gridAreaId = gmap->getArea(x, y);
         gridMapHeight = gmap->getHeight(x, y);
     }
+
+    // a terrain swap (child map) grid can store area 0 where this map's own grid has the area: read it from there
+    if (!gridAreaId && terrainMapId != GetId())
+        if (GridMap* parentGrid = GetGrid(GetId(), x, y))
+            gridAreaId = parentGrid->getArea(x, y);
 
     uint32 areaId = 0;
 

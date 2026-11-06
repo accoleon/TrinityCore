@@ -653,11 +653,6 @@ private:
         // spell plays scene 1061, whose start credits quest 39050) before the by-entry fallback applies.
         uint32 ClickUseWaitStep = UINT32_MAX;
 
-        // Phases this step put the bot into to reach a target whose every spawn is
-        // in a non-default phase (patch 0056). Removed by Advance, so a step's
-        // phasing does not leak into the next one.
-        std::vector<uint32> AddedPhases;
-
         // Turn-in retry (patch 0015): a turn-in whose objectives are still
         // pending is rewound to the quest's objective step instead of being
         // skipped forever.
@@ -1384,23 +1379,6 @@ private:
     /// (`KillCreditGO(goEntryHint)`), so an objective naming a different object is
     /// not credited by clicking this one.
     bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0);
-
-    /// Phase a bot into a step's target when *every* spawn of \a entry is in a
-    /// non-default phase: the target searches filter on phase, so such an entry is
-    /// invisible and the step stalls (1 130 of the 6 583 guide-referenced creature
-    /// entries are like this; the ledger's `target_phased` key names them). Instead
-    /// of only reporting it, the bot steps into the phase - what a client does
-    /// implicitly through the quest/area/scenario that grants it - and the caller
-    /// retries the search. The phases are removed by Advance, so the change is
-    /// bounded to the step that needed it.
-    ///
-    /// @return true when the entry's phases are all in the bot's phase set - either
-    /// just added or already there (a caller whose target may now be in reach retries
-    /// in place) -, false when the entry is reachable in the default phase, has too
-    /// many phases to be guide content, or was already handled. \a addedPhases (when
-    /// given) tells which of the two the true value was: a caller with nothing else
-    /// to try walks on the "already there" answer and retries on the other.
-    bool PhaseBotInto(Player* bot, State& state, char const* table, uint32 entry, bool* addedPhases = nullptr);
 
     /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
     /// run the core's own `GameObject::Use` (what a client's right-click runs, and
