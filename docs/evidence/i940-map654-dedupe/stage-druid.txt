@@ -1,0 +1,18 @@
+> .bots create Ixdruid 22 11
+Created bot 'Ixdruid' (guid Player-1-0000002B) on game account 2#26.
+> .bots mode Ixdruid staged
+Bot 'Ixdruid' mode: staged.
+> .bots login Ixdruid
+Bot 'Ixdruid' is logging in (roster: enabled).
+> .character level Ixdruid 6
+You changed level of Ixdruid to 6.
+> .bots goal Ixdruid questing
+Bot 'Ixdruid' goal set to 'questing'.
+> .bots quest Ixdruid add 14222
+Bot 'Ixdruid' quest 14222 add: status 3 (incomplete)
+> .bots guide stage Ixdruid 44 Leveling Guides\Starter Guides\Worgen Starter
+Bot 'Ixdruid' staged at guide 'Leveling Guides\Starter Guides\Worgen Starter' step_order 44 (index 115)
+> .bots position Ixdruid
+  navmesh (map 638): nearest poly box 3 yd: poly at (-1424.7, 1425.9, 36.0), 0.3 yd away
+  underworld: no (floor below 35.76, top-down ground 59.10, poly within 5 yd 0.3 yd)
+staged at 2026-11-06T04:32:45Z
