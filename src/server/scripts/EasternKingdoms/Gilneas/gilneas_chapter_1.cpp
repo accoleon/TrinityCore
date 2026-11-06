@@ -800,8 +800,10 @@ private:
     ObjectGuid _riderGUID;
 };
 
-// The parked carriage (spawn 99275106) is the click target. The one riding on a harness is the passengers' car: it
-// is no second click target, and its rider does not steer it (seat 9568 carries CAN_CONTROL).
+// The parked carriage (spawn 99275106) is the click target. The one riding on a harness is the passengers' car and
+// no second click target. Its rider's seat does not charm it, so the rider is given no control of it: a
+// SetClientControl(me) here made the rider the caravan's mover with no charm removal to undo it, and the caravan's
+// ~Unit asserted (!m_playerMovingMe) when the harness despawned at the end of its path.
 struct npc_stagecoach_carriage_exodus : public NullCreatureAI
 {
     npc_stagecoach_carriage_exodus(Creature* creature) : NullCreatureAI(creature) { }
@@ -813,13 +815,6 @@ struct npc_stagecoach_carriage_exodus : public NullCreatureAI
             me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
             me->SetImmuneToAll(true);
         }
-    }
-
-    void PassengerBoarded(Unit* who, int8 /*seatId*/, bool apply) override
-    {
-        if (apply)
-            if (Player* player = who->ToPlayer())
-                player->SetClientControl(me, false);
     }
 };
 
