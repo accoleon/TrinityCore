@@ -546,6 +546,109 @@ struct npc_prince_liam_greymane_duskhaven : public ScriptedAI
 private:
     TaskScheduler _scheduler;
 };
+
+// 14395 "Gasping for Breath": the watchman rides the clicker (spell 68735 gives it vehicle id 520) and is credited
+// (36450) once the carrier stands out of the water.
+enum DrowningWatchman
+{
+    NPC_DROWNING_WATCHMAN_CREDIT   = 36450,
+    SPELL_RESCUE_DROWNING_WATCHMAN = 68735,
+    SPELL_DROWNING                 = 68730,
+    SPELL_RIDE_VEHICLE_HARDCODED   = 46598,
+    SAY_SAVED_FIRST                = 0,
+    SAY_SAVED_LAST                 = 2
+};
+
+struct npc_drowning_watchman : public ScriptedAI
+{
+    npc_drowning_watchman(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        _scheduler.CancelAll();
+        _carrierGuid.Clear();
+        _carriedMs = 0;
+        _saved = false;
+        me->SetReactState(REACT_PASSIVE);
+        me->SetNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+    }
+
+    void SpellHit(WorldObject* caster, SpellInfo const* spellInfo) override
+    {
+        Player* player = caster ? caster->ToPlayer() : nullptr;
+        if (spellInfo->Id != SPELL_RESCUE_DROWNING_WATCHMAN || !player || !_carrierGuid.IsEmpty())
+            return;
+
+        _carrierGuid = player->GetGUID();
+        _carriedMs = 0;
+        me->RemoveNpcFlag(UNIT_NPC_FLAG_SPELLCLICK);
+        me->RemoveAurasDueToSpell(SPELL_DROWNING);
+
+        // The clicker's vehicle kit (aura 296 of the same cast) is applied in the same cast: board a moment later.
+        _scheduler.Schedule(300ms, [this](TaskContext /*context*/)
+        {
+            Player* carrier = ObjectAccessor::GetPlayer(*me, _carrierGuid);
+            if (!carrier)
+            {
+                me->DespawnOrUnsummon(1s);
+                return;
+            }
+            if (carrier->GetVehicleKit())
+                me->EnterVehicle(carrier);
+            else
+                me->CastSpell(carrier, SPELL_RIDE_VEHICLE_HARDCODED, true);
+        });
+
+        _scheduler.Schedule(1s, [this](TaskContext context)
+        {
+            CheckShore();
+            if (!_saved && !_carrierGuid.IsEmpty())
+                context.Repeat(1s);
+        });
+    }
+
+    void CheckShore()
+    {
+        _carriedMs += 1000;
+        Player* carrier = ObjectAccessor::GetPlayer(*me, _carrierGuid);
+
+        // Dropped (carrier gone or dead, dismounted, rescue aura expired): the watchman despawns and respawns.
+        if (!carrier || !carrier->IsAlive() || me->GetVehicleBase() != carrier || !carrier->HasAura(SPELL_RESCUE_DROWNING_WATCHMAN))
+        {
+            if (_carriedMs < 2000 && carrier && carrier->HasAura(SPELL_RESCUE_DROWNING_WATCHMAN))
+                return; // still boarding
+            if (carrier)
+                carrier->RemoveAurasDueToSpell(SPELL_RESCUE_DROWNING_WATCHMAN);
+            if (me->GetVehicleBase())
+                me->ExitVehicle();
+            _carrierGuid.Clear();
+            me->DespawnOrUnsummon(1s);
+            return;
+        }
+
+        if (_carriedMs >= 2000 && !carrier->IsInWater())
+        {
+            _saved = true;
+            carrier->KilledMonsterCredit(NPC_DROWNING_WATCHMAN_CREDIT);
+            Talk(uint8(urand(SAY_SAVED_FIRST, SAY_SAVED_LAST)), carrier);
+            me->ExitVehicle();
+            carrier->RemoveAurasDueToSpell(SPELL_RESCUE_DROWNING_WATCHMAN);
+            _carrierGuid.Clear();
+            me->DespawnOrUnsummon(4s);
+        }
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        _scheduler.Update(diff);
+    }
+
+private:
+    TaskScheduler _scheduler;
+    ObjectGuid _carrierGuid;
+    uint32 _carriedMs = 0;
+    bool _saved = false;
+};
 }
 
 void AddSC_gilneas_chapter_1()
@@ -560,6 +663,7 @@ void AddSC_gilneas_chapter_1()
     RegisterCreatureAI(npc_gilneas_rebel_cannon);
     RegisterCreatureAI(npc_lord_darius_crowley_last_stand);
     RegisterCreatureAI(npc_prince_liam_greymane_duskhaven);
+    RegisterCreatureAI(npc_drowning_watchman);
 
     // Spells
     RegisterSpellScript(spell_gilneas_knocking);
