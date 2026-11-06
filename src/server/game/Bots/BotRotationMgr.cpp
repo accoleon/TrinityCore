@@ -5776,7 +5776,7 @@ void BotRotationMgr::NoteSpellCancel(Spell const* spell, SpellCastResult result)
 
     BotRotationState::ObservedCancel record{ spell->m_castId, spell->m_spellInfo->Id, result,
         spell->GetTimer(), spell->GetCastTime(), uint8(BotCastCancelScope::CurrentSite()),
-        BotCastCancelScope::CurrentBySpell(), bot->isMoving(), getMSTime() };
+        BotCastCancelScope::CurrentBySpell(), bot->isMoving(), getMSTime(), !bot->IsAlive() };
 
     if (sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) && record.CastMs > 0)
         TC_LOG_INFO("bots", "Bot '{}' cast of spell {} cancelled by the core: {} result {} with {} of {} ms left; moving {}{}",
@@ -5881,11 +5881,12 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         if (Optional<BotRotationState::ObservedCancel> const cancel = TakeObservedCancel(state, pending.CastId))
         {
             char const* const rn = SpellCastResultName(cancel->Result);
-            TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} was CANCELLED by the core before it finished - {} result {} with {} of {} ms left, moving {}{}; site {}",
+            TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} was CANCELLED by the core before it finished - {} result {} with {} of {} ms left, moving {}{}{}; site {}",
                 bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
                 rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->LeftMs, cancel->CastMs,
                 cancel->Moving ? 1 : 0,
-                cancel->BySpell ? Trinity::StringFormat(", by spell {}", cancel->BySpell) : std::string(), pending.Site);
+                cancel->BySpell ? Trinity::StringFormat(", by spell {}", cancel->BySpell) : std::string(),
+                cancel->CasterDead ? ", the caster died" : "", pending.Site);
             continue;
         }
 
