@@ -1,0 +1,7 @@
+# item 965 acceptance (observe slice-i965 check --since-boot <this file>); bot Laststand, staged at step_order 43
+log Bots.log "phased into phase\(s\) of" == 0
+log Bots.log "Laststand' phase watch: phases \[179,\] aura76642 1 .*q14221_rewarded 1" >= 1
+log Bots.log "Laststand' phase watch: .*aura76642 0 .*q14221_rewarded 1 .*step_order 4[3-5] " == 0
+log Bots.log "Laststand' kill step [0-9]+ \(step_order 44, quest 14222\) opens: [0-9]+ alive creature entry 35627 within 45 yd, phases \[179,\]" == 1
+log Bots.log "Laststand' DIED" == 0
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Laststand' AND r.quest=14222" == 1
