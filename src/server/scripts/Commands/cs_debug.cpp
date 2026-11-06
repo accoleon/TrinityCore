@@ -97,6 +97,7 @@ public:
         static ChatCommandTable debugCommandTable =
         {
             { "threat",             HandleDebugThreatListCommand,          rbac::RBAC_PERM_COMMAND_DEBUG,   Console::No },
+            { "creaturehp",         HandleDebugCreatureHpCommand,          rbac::RBAC_PERM_COMMAND_DEBUG,   Console::Yes },
             { "threatinfo",         HandleDebugThreatInfoCommand,          rbac::RBAC_PERM_COMMAND_DEBUG,   Console::No },
             { "combat",             HandleDebugCombatListCommand,          rbac::RBAC_PERM_COMMAND_DEBUG,   Console::No },
             { "anim",               HandleDebugAnimCommand,                rbac::RBAC_PERM_COMMAND_DEBUG,   Console::No },
@@ -871,6 +872,39 @@ public:
             return true;
 
         BattlegroundMgr::QueuePlayerForArena(handler->GetSession()->GetPlayer(), 0, lfg::PLAYER_ROLE_DAMAGE);
+        return true;
+    }
+
+    // Item 961: the loaded creatures of up to two entries within <radius> yd of (x, y) on a continent map - one
+    // line each with spawn id, alive, health and the victim (entry:spawn) - a console-side read of NPC-vs-NPC fights
+    // the client cannot give (its UnitHealth of a non-party unit is a secret value).
+    static bool HandleDebugCreatureHpCommand(ChatHandler* handler, uint32 mapId, float x, float y, float radius, uint32 entry1, Optional<uint32> entry2)
+    {
+        Map* map = sMapMgr->FindMap(mapId, 0);
+        if (!map)
+        {
+            handler->PSendSysMessage("creaturehp: map %u not loaded", mapId);
+            return true;
+        }
+        uint32 shown = 0;
+        for (auto const& [spawnId, creature] : map->GetCreatureBySpawnIdStore())
+        {
+            if (creature->GetEntry() != entry1 && (!entry2 || creature->GetEntry() != *entry2))
+                continue;
+            float d = std::hypot(creature->GetPositionX() - x, creature->GetPositionY() - y);
+            if (d > radius)
+                continue;
+            Unit* victim = creature->GetVictim();
+            std::string victimText = "-";
+            if (victim)
+                victimText = victim->IsPlayer() ? Trinity::StringFormat("player:{}", victim->GetName())
+                    : Trinity::StringFormat("{}:{}", victim->GetEntry(), victim->IsCreature() ? victim->ToCreature()->GetSpawnId() : 0);
+            handler->PSendSysMessage("creaturehp spawn=%s entry=%u alive=%u hp=%u/%u victim=%s d=%.1f pos=%.1f,%.1f",
+                std::to_string(spawnId).c_str(), creature->GetEntry(), creature->IsAlive() ? 1u : 0u, creature->GetHealth(), creature->GetMaxHealth(),
+                victimText.c_str(), d, creature->GetPositionX(), creature->GetPositionY());
+            ++shown;
+        }
+        handler->PSendSysMessage("creaturehp: %u creature(s)", shown);
         return true;
     }
 
