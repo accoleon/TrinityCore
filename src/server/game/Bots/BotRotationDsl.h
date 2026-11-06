@@ -101,7 +101,9 @@ namespace BotRotationDsl
     // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a rotation refuses them and a
     // target block refuses every other verb but `noop` (`ParseMode`).
     // `UseItem` (roadmap item 666) is a rotation verb: `use_item <category>` uses a bag consumable on the bot.
-    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem };
+    // `CancelChannel` (roadmap item 669) is a rotation verb: `cancel_channel` ends the bot's current channel
+    // and stands it up from a food / drink aura.
+    enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem, CancelChannel };
 
     /// Item 810: a rotation plays casts; a target block only engages, rests or holds (`noop`).
     enum class ParseMode : uint8 { Rotation, Targeting };
@@ -167,6 +169,8 @@ namespace BotRotationDsl
         uint8 RestPct = 0;
         /// Item 666: `rest mana <pct>` - the rest holds on the bot's mana instead of its health.
         bool RestMana = false;
+        /// Item 669: `rest ready` - the rest holds until the bot's `ready_for_combat` condition is true.
+        bool RestReady = false;
         /// Item 666: `use_item <category>` - the BotConsumables::Category byte.
         uint8 ItemCategory = 0;
     };

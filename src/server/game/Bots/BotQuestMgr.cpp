@@ -32,6 +32,7 @@
 #include "BotLootMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
+#include "BotRotationMgr.h"
 #include "BotRouter.h"
 #include "BotSteer.h"
 #include "BotTravelMgr.h"
@@ -4332,6 +4333,22 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+bool BotQuestMgr::IsReadyRestOpen(Player const* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && stp->RestActive && stp->RestReady && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
+}
+
+bool BotQuestMgr::RestAuraUp(Player const* bot) const
+{
+    if (!bot || !bot->IsAlive())
+        return false;
+    return bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL) || bot->HasAura(BotConsumables::RecuperateHealSpell())
+        || IsEating(bot) || IsDrinking(bot);
+}
+
 bool BotQuestMgr::StartMoveTo(Player* bot, float x, float y, float z, uint32 timeoutSec, std::string_view mode, std::string& error)
 {
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
@@ -4654,11 +4671,17 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         state.RestRecuperate = true;
     bool const alive = bot->IsAlive();
     bool const stale = now - state.RestHeldMs >= 3 * ACTION_INTERVAL_MS;
-    if (alive && !stale && state.Step == state.RestStep)
+    // Item 669: a `rest ready` window closes the tick the bot is ready and has nothing left to sit out
+    // (the channel / food / drink is gone - cancelled or ended), not three ticks later.
+    bool const ready = alive && state.RestReady && !bot->IsInCombat() && sBotRotationMgr->IsReadyForCombat(bot);
+    bool const readyNow = ready && !RestAuraUp(bot);
+    if (alive && !stale && !readyNow && state.Step == state.RestStep)
         return;
     bool const combat = alive && bot->IsInCombat();
     char const* reason = !alive ? "died" : combat ? "combat"
         : state.Step != state.RestStep ? "step changed"
+        : ready ? "ready"
+        : state.RestReady ? "gate released"
         : (state.RestLastMana ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct()) >= state.RestLine
             ? (state.RestLastMana ? "mana reached the line" : "health reached the line") : "gate released";
     bool const released = !strcmp(reason, "gate released");
@@ -5478,8 +5501,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         // Item 666: a `rest mana` window compares mana (100 without a pool), any other health.
         float const restResource = state.RestLastMana
             ? (bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f) : bot->GetHealthPct();
-        if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat()
-            && restResource < state.RestLine)
+        // Item 669: a `rest ready` window stays held while the bot is not ready, or still channels / sits
+        // (the rotation's cancel_channel rule needs `resting` true to stand it up).
+        bool const restHeld = state.RestReady
+            ? (!sBotRotationMgr->IsReadyForCombat(bot) || RestAuraUp(bot))
+            : restResource < state.RestLine;
+        if (state.RestActive && state.Step == state.RestStep && !bot->IsInCombat() && restHeld)
         {
             state.RestHeldMs = now;
             return;
@@ -12373,7 +12400,7 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
     return true;
 }
 
-void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana)
+void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready)
 {
     // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
     // out-of-combat regeneration (Recuperate, food - the rotation's recovery rules) is what restores
@@ -12407,7 +12434,17 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
     state.RestHeldMs = now;
     state.RestLine = line;
     state.RestLastMana = mana;
-    (mana ? state.RestHeldMana : state.RestHeldHealth) = true;
+    state.RestReady = ready;
+    // Item 669: a `rest ready` window is held by whichever resource is still short.
+    if (ready)
+    {
+        if (bot->GetHealthPct() < 80.0f)
+            state.RestHeldHealth = true;
+        if (bot->GetMaxPower(POWER_MANA) > 0 && bot->GetPowerPct(POWER_MANA) < 95.0f)
+            state.RestHeldMana = true;
+    }
+    else
+        (mana ? state.RestHeldMana : state.RestHeldHealth) = true;
     if (bot->HasAura(1231418))
         state.RestRecuperate = true;
     state.RestExit = nullptr;
@@ -12418,7 +12455,9 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
     state.HasMoveTarget = false;
     state.ApproachTarget.Clear();
     DiagStep(bot, state, "resting before the next fight",
-        mana ? Trinity::StringFormat("mana {:.1f}% (line {:.0f}%), out of combat", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f, line)
+        ready ? Trinity::StringFormat("health {:.1f}%, mana {:.1f}%, until ready_for_combat, out of combat", bot->GetHealthPct(),
+                    bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
+        : mana ? Trinity::StringFormat("mana {:.1f}% (line {:.0f}%), out of combat", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f, line)
              : Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
 }
 
@@ -17365,7 +17404,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             return true;
         }
         case BotTargetDecision::Kind::Rest:
-            RestInPlace(bot, state, decision.RestPct, decision.RestMana);
+            RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady);
             return true;
         case BotTargetDecision::Kind::Hold:
             if (bot->isMoving())

@@ -4,6 +4,7 @@
 #include "BotTargetMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
+#include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "Config.h"
@@ -715,9 +716,13 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
     bool const currentLive = current && Fightable(bot, current, &hints.EventActors) && !state.Excluded.count(current->GetGUID());
 
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), facts);
+    // Item 669: an open `rest ready` window keeps its rule whatever the entry condition reads by now
+    // (`self_mana_pct < 60` opened it; `ready_for_combat` ends it).
+    bool const readyRestOpen = sBotQuestMgr->IsReadyRestOpen(bot);
     for (BotRotationDsl::Rule const& rule : block.Program->Rules())
     {
-        if (!BotRotationDsl::Program::Match(rule, ctx))
+        bool const heldOpen = readyRestOpen && rule.Action.Kind == BotRotationDsl::ActionKind::Rest && rule.Action.RestReady;
+        if (!heldOpen && !BotRotationDsl::Program::Match(rule, ctx))
             continue;
 
         switch (rule.Action.Kind)
@@ -731,6 +736,17 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
                 // rule); a plain `rest <pct>` compares health.
                 if (bot->IsInCombat())
                     continue;
+                // Item 669: `rest ready` holds until the bot is ready_for_combat and has nothing left
+                // to sit out (a channel, a food / drink aura) - the rotation's cancel_channel ends those.
+                if (rule.Action.RestReady)
+                {
+                    if (sBotRotationMgr->IsReadyForCombat(bot, facts) && !sBotQuestMgr->RestAuraUp(bot))
+                        continue;
+                    decision.Verb = BotTargetDecision::Kind::Rest;
+                    decision.RestReady = true;
+                    decision.RuleLine = rule.Line;
+                    break;
+                }
                 if (rule.Action.RestMana
                     ? (bot->GetMaxPower(POWER_MANA) <= 0 || bot->GetPowerPct(POWER_MANA) >= float(rule.Action.RestPct))
                     : bot->GetHealthPct() >= float(rule.Action.RestPct))

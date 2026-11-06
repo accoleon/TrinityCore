@@ -128,6 +128,9 @@ struct BotStrategy
     /// without the directive has no entry (the engine's class/spec posture,
     /// `BotAI::ResolveCombatPosture`).
     std::map<uint32, bool> RangedPostureBySpec;
+    /// Roadmap item 669: spec id -> the row's `ready` column parsed as one rule (`when <ready> -> noop`),
+    /// the `ready_for_combat` gate's condition. Every row carries one (spec 0 included).
+    std::map<uint32, BotRotationDsl::Program> ReadyBySpec;
 
     bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
 
@@ -393,6 +396,18 @@ public:
     /// strategy's. Null when no strategy compiles it. `ResolveRotation` and the
     /// load-time heal guard (roadmap item 228) share it.
     BotStrategy const* FindRotationStrategy(uint32 specId) const;
+
+    /// Roadmap item 669: the `ready_for_combat` gate - the bot's own row's `ready` condition holds
+    /// (the strategy that owns its rotation, that spec's row, else the strategy's spec 0 row, else the
+    /// compiled default `self_hp_pct >= 80 and self_mana_pct >= 95`). \a source answers the gates the
+    /// condition reads; the overload without one uses this manager (the rotation's own source).
+    bool IsReadyForCombat(Player* bot, BotRotationDsl::TargetSource const& source) const;
+    bool IsReadyForCombat(Player* bot) const;
+
+    /// Roadmap item 669: `cancel_channel` - interrupts the bot's current channel (Recuperate's heal
+    /// channel) and, for a food / drink aura, removes it and stands the bot up. False when there was
+    /// nothing to cancel. One INFO line per cancel.
+    bool CancelChannel(Player* bot);
 
     /// The persisted per-bot strategy override (`""` when the bot has none, i.e.
     /// it follows the config default).
@@ -974,6 +989,8 @@ private:
     // log throttle (`_skipLogLevel`/`_skipLogged`) and the refusal throttle (`_refusalLogged`) are
     // `BotRotationState` fields on the bot's own `BotAI`.
     bool _loaded = false;
+    /// Roadmap item 669: the compiled default `ready` condition, the fallback of `IsReadyForCombat`.
+    BotRotationDsl::Program _defaultReady;
 };
 
 #define sBotRotationMgr BotRotationMgr::instance()

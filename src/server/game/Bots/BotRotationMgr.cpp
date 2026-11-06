@@ -32,6 +32,7 @@
 #include "GridNotifiers.h"
 #include "GridNotifiersImpl.h"
 #include "Item.h"
+#include "SpellAuraEffects.h"
 #include "LFG.h"
 #include "Log.h"
 #include "MotionMaster.h"
@@ -773,7 +774,7 @@ namespace BotRotationDsl
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
         G_GroupTankMaxHp, G_InterruptibleCasterGuid, G_IsInInstance,
         G_LowestHpOnMapRole, G_LowestManaCasterHp, G_MeleeAttackersWithin, G_Movement,
-        G_MovementIsMounted, G_Resting, G_FirstGather, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
+        G_MovementIsMounted, G_Resting, G_ReadyForCombat, G_FirstGather, G_MovementIsFlying, G_PetCanBloodlust, G_PetGuid, G_PetHpPct,
         G_PetHasSpell, G_PetIsSummonOf, G_PetAuraRemaining, G_Charges,
         G_VictimInfoX, G_VictimInfoY, G_VictimInfoZ, G_KickTargetGuid, G_HamstringTargetHp,
         G_LowestManaCasterGuid, G_LowestManaCasterMana, G_LowestManaCasterMaxMana,
@@ -908,6 +909,8 @@ namespace BotRotationDsl
         { "movement",                G_Movement,             false },
         { "movement_is_mounted",     G_MovementIsMounted,    false },
         { "resting",                 G_Resting,              false },
+        // Item 669: the bot's own row's `ready` condition holds (`BotRotationMgr::IsReadyForCombat`).
+        { "ready_for_combat",        G_ReadyForCombat,       false },
         { "first_gather",            G_FirstGather,          false },
         { "carries",                 G_Carries,              false, 1 },
         { "movement_is_flying",      G_MovementIsFlying,     false },
@@ -1540,6 +1543,13 @@ namespace BotRotationDsl
                         return action;
                     }
                     action.Kind = ActionKind::Rest;
+                    // Item 669: `rest ready` holds until the bot's `ready_for_combat` condition is true.
+                    if (!AtEnd() && Current().Type == Token::Kind::Name && Current().Text == "ready")
+                    {
+                        action.RestReady = true;
+                        ++_index;
+                        return action;
+                    }
                     // Item 666: `rest mana <pct>` holds on the bot's mana (the name token before the number).
                     if (!AtEnd() && Current().Type == Token::Kind::Name && Current().Text == "mana")
                     {
@@ -1547,7 +1557,7 @@ namespace BotRotationDsl
                         ++_index;
                     }
                     if (AtEnd() || Current().Type != Token::Kind::Num || Current().Number < 1 || Current().Number > 100)
-                        throw ParseError{ Trinity::StringFormat("'rest' needs a health percentage 1..100, got '{}'",
+                        throw ParseError{ Trinity::StringFormat("'rest' needs 'ready' or a health percentage 1..100, got '{}'",
                             AtEnd() ? "<end of rule>" : Current().Text) };
                     action.RestPct = uint8(Current().Number);
                     ++_index;
@@ -1556,6 +1566,8 @@ namespace BotRotationDsl
                 if (_mode == ParseMode::Targeting)
                     throw ParseError{ Trinity::StringFormat("a target block only engages, rests or holds (noop), got '{}'", verb) };
                 if (verb == "cancel_cast")  { action.Kind = ActionKind::CancelCast; return action; }
+                // Item 669: `cancel_channel` - id-less and target-less, like `cancel_cast`.
+                if (verb == "cancel_channel") { action.Kind = ActionKind::CancelChannel; return action; }
 
                 // Item 666: `use_item <category>` - the strongest usable bag item of the category, on the bot.
                 if (verb == "use_item")
@@ -1587,7 +1599,7 @@ namespace BotRotationDsl
                 else if (verb == "pet_cast") action.Kind = ActionKind::PetCast;
                 else if (verb == "cast_at")  action.Kind = ActionKind::CastAt;
                 else
-                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, use_item, noop or cancel_cast)", verb) };
+                    throw ParseError{ Trinity::StringFormat("unknown action '{}' (expected cast, pet_cast, cast_at, start_attack, use_item, noop, cancel_cast or cancel_channel)", verb) };
 
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
@@ -2649,6 +2661,7 @@ namespace BotRotationDsl
                 }
                 case G_MovementIsMounted:   return Value::Num(bot->IsMounted() ? 1 : 0);
                 case G_Resting:             return Value::Num(sBotQuestMgr->IsResting(bot) ? 1 : 0);
+                case G_ReadyForCombat:      return Value::Num(sBotRotationMgr->IsReadyForCombat(bot, ctx.Source) ? 1 : 0);
                 case G_FirstGather:         return Value::Num(sBotDungeonMgr->IsFirstGather(bot) ? 1 : 0);
                 case G_Carries:
                 {
@@ -2902,6 +2915,13 @@ namespace BotRotationDsl
     }
 }
 
+namespace
+{
+    // Roadmap item 669: the one line of `bot_rotations_dsl/_shared/ready.dsl`, the compiler's default
+    // `ready` column - the engine's fallback for a row whose own condition is empty or refused.
+    constexpr char const READY_DEFAULT[] = "self_hp_pct >= 80 and self_mana_pct >= 95";
+}
+
 BotRotationMgr* BotRotationMgr::instance()
 {
     static BotRotationMgr instance;
@@ -2913,6 +2933,14 @@ void BotRotationMgr::Load()
     if (_loaded)
         return;
     _loaded = true;
+
+    // Roadmap item 669: the compiled default `ready` condition (`bot_rotations_dsl/_shared/ready.dsl`),
+    // the fallback of a row whose own `ready` is empty or does not parse.
+    {
+        std::string error;
+        if (!BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", READY_DEFAULT), _defaultReady, error))
+            TC_LOG_ERROR("bots", "Bot rotation: the default ready condition '{}' does not parse - {}", READY_DEFAULT, error);
+    }
 
     CharacterDatabasePreparedStatement* specStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROTATION_SPEC);
     if (PreparedQueryResult specResult = CharacterDatabase.Query(specStmt))
@@ -2979,11 +3007,32 @@ void BotRotationMgr::Load()
                     TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} posture '{}' is not 'melee' or 'ranged' (treated as unset)", name, specId, posture);
             }
 
+            // Roadmap item 669: the row's `ready` condition, parsed once as one rule (`when <ready> ->
+            // noop`). Every row keeps one - the policy row (spec 0) is the spec's fallback - and a row
+            // whose text is empty or does not parse is named and plays the compiled default instead.
+            {
+                std::string const readyText = f[9].IsNull() ? std::string() : f[9].GetString();
+                BotRotationDsl::Program ready;
+                std::string error = readyText.empty() ? std::string("the column is empty") : std::string();
+                if (error.empty() && BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", readyText), ready, error)
+                    && ready.Rules().size() == 1)
+                    strategy.ReadyBySpec[specId] = std::move(ready);
+                else
+                {
+                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} ready condition '{}' refused - {} (the default '{}' is used)",
+                        name, specId, readyText, error.empty() ? std::string("not one condition") : error, READY_DEFAULT);
+                    BotRotationDsl::Program fallback;
+                    std::string ignored;
+                    if (BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", READY_DEFAULT), fallback, ignored))
+                        strategy.ReadyBySpec[specId] = std::move(fallback);
+                }
+            }
+
             // The rotation text is parsed first: a policy row's rotation is its own comment block
             // (the compiler keeps a file's `#` lines), so whether a row *carries a rotation* is
             // `program.Empty()`, not "the text is empty".
             BotRotationDsl::Program program;
-            std::string const rotation = f[9].GetString();
+            std::string const rotation = f[10].GetString();
             if (!rotation.empty())
             {
                 std::string error;
@@ -3881,6 +3930,86 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveRotationProgram(Player* bo
     if (owner)
         *owner = fallback;
     return fallback ? fallback->DslFor(specId) : nullptr;
+}
+
+bool BotRotationMgr::IsReadyForCombat(Player* bot) const
+{
+    return IsReadyForCombat(bot, *this);
+}
+
+bool BotRotationMgr::IsReadyForCombat(Player* bot, BotRotationDsl::TargetSource const& source) const
+{
+    if (!bot)
+        return false;
+    // The condition never names `ready_for_combat` (the compiler refuses it); a row that did anyway
+    // must not recurse - the nested read answers false.
+    thread_local bool evaluating = false;
+    if (evaluating)
+        return false;
+
+    BotRotationDsl::Program const* ready = nullptr;
+    uint32 const spec = GetRotationSpec(bot);
+    BotStrategy const* owner = nullptr;
+    if (!spec || !ResolveRotationProgram(bot, spec, &owner) || !owner)
+        owner = ResolveStrategy(bot);
+    if (owner)
+    {
+        auto itr = owner->ReadyBySpec.find(spec);
+        if (itr == owner->ReadyBySpec.end())
+            itr = owner->ReadyBySpec.find(0);
+        if (itr != owner->ReadyBySpec.end())
+            ready = &itr->second;
+    }
+    if (!ready || ready->Empty())
+        ready = &_defaultReady;
+    if (ready->Empty())
+        return bot->GetHealthPct() >= 80.0f;
+
+    evaluating = true;
+    BotRotationDsl::Context ctx(bot, bot->GetVictim(), source);
+    bool const result = BotRotationDsl::Program::Match(ready->Rules().front(), ctx);
+    evaluating = false;
+    return result;
+}
+
+bool BotRotationMgr::CancelChannel(Player* bot)
+{
+    if (!bot || !bot->IsAlive())
+        return false;
+    uint32 const heal = BotConsumables::RecuperateHealSpell();
+    Spell const* const channel = bot->GetCurrentSpell(CURRENT_CHANNELED_SPELL);
+    uint32 const channelId = channel && channel->m_spellInfo ? channel->m_spellInfo->Id : 0;
+    bool const healUp = heal && bot->HasAura(heal);
+
+    // The food / drink auras (any health regen but Recuperate's heal, any mana regen).
+    std::vector<uint32> sitAuras;
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_HEALTH))
+        if (eff->GetId() != heal)
+            sitAuras.push_back(eff->GetId());
+    for (AuraEffect const* eff : bot->GetAuraEffectsByType(SPELL_AURA_OBS_MOD_POWER))
+        if (eff->GetMiscValue() == POWER_MANA)
+            sitAuras.push_back(eff->GetId());
+
+    if (!channelId && !healUp && sitAuras.empty())
+        return false;
+
+    // The spell the line names: Recuperate's heal aura while it is up (the channel the rest is
+    // waiting out), else the channel, else the food / drink aura.
+    uint32 const named = healUp ? heal : channelId ? channelId : sitAuras.front();
+    float const mana = bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f;
+    float const hp = bot->GetHealthPct();
+
+    if (channelId)
+        bot->InterruptNonMeleeSpells(false);
+    if (heal && bot->HasAura(heal))
+        bot->RemoveAurasDueToSpell(heal);
+    for (uint32 aura : sitAuras)
+        bot->RemoveAurasDueToSpell(aura);
+    if (!sitAuras.empty() && !bot->IsStandState())
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+
+    TC_LOG_INFO("bots", "Bot '{}' channel cancelled: spell {} at hp {:.0f}% mana {:.0f}%", bot->GetName(), named, hp, mana);
+    return true;
 }
 
 float BotRotationMgr::LongestRotationSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId)
@@ -6039,6 +6168,14 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             bot->InterruptNonMeleeSpells(false);
             return true;
         }
+        // Item 669: `cancel_channel` ends the channel / stands the bot up; nothing to cancel falls
+        // through to the next rule.
+        if (action.Kind == BotRotationDsl::ActionKind::CancelChannel)
+        {
+            if (!CancelChannel(bot))
+                continue;
+            return true;
+        }
 
         // Item 666: `use_item <category>` uses the strongest usable bag item of the category on the bot
         // itself. No item, a cooldown or the item's aura already up falls through to the next rule
@@ -6510,6 +6647,19 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         }
         else
         {
+            // Roadmap item 669: out of combat, the rotation's `cancel_channel` rules are still asked
+            // while the bot channels (Recuperate): a ready bot stands up instead of sitting the
+            // channel out. Every other rule waits for the cast, as before.
+            if (!bot->IsInCombat())
+                if (uint32 const castSpec = GetRotationSpec(bot))
+                    if (BotRotationDsl::Program const* const castProgram = ResolveRotationProgram(bot, castSpec))
+                    {
+                        BotRotationDsl::Context castCtx(bot, bot->GetVictim(), *this);
+                        for (BotRotationDsl::Rule const& rule : castProgram->Rules())
+                            if (rule.Action.Kind == BotRotationDsl::ActionKind::CancelChannel
+                                && BotRotationDsl::Program::Match(rule, castCtx) && CancelChannel(bot))
+                                return;
+                    }
             diag(1, "casting/channeling");
             return;
         }
