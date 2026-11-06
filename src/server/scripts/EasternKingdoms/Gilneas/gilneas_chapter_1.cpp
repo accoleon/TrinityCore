@@ -750,8 +750,14 @@ struct npc_stagecoach_harness : public ScriptedAI
             return;
 
         Player* rider = RiderInCaravan();
-        TC_LOG_INFO("bots", "Stagecoach harness {} node {} at ({:.1f}, {:.1f}, {:.1f}) rider '{}' {}", me->GetGUID().ToString(), nodeId,
-            me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(), rider ? rider->GetName() : std::string("-"), rider ? "seated" : "not seated");
+        Unit* const caravan = Caravan();
+        TC_LOG_INFO("bots", "Stagecoach harness {} node {} at ({:.1f}, {:.1f}, {:.1f}) rider '{}' {} rider_at ({:.1f}, {:.1f}) caravan_at ({:.1f}, {:.1f}) caravan_charmer {} caravan_mover {}",
+            me->GetGUID().ToString(), nodeId, me->GetPositionX(), me->GetPositionY(), me->GetPositionZ(),
+            rider ? rider->GetName() : std::string("-"), rider ? "seated" : "not seated",
+            rider ? rider->GetPositionX() : 0.0f, rider ? rider->GetPositionY() : 0.0f,
+            caravan ? caravan->GetPositionX() : 0.0f, caravan ? caravan->GetPositionY() : 0.0f,
+            caravan ? caravan->GetCharmerGUID().ToString() : std::string("-"),
+            caravan && caravan->GetPlayerMovingMe() ? caravan->GetPlayerMovingMe()->GetName() : std::string("-"));
 
         switch (nodeId)
         {

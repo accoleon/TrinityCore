@@ -1,0 +1,33 @@
+# Item 942: the 24438 stagecoach ride from the player's own client (Mabel, a level-4 Worgen druid on account 1).
+# Staging (GM setup outside the mechanic): .gm off, .cheat god, .quest add 24438, .go xyz to the carriage, then
+# .modify phase 186 (the phase spell_area 69484 gives a Worgen once 14466 is rewarded; the parked carriage spawn
+# 99275106 lives in it). The phase goes on after the teleport - the area change recomputes the phase shift and drops a
+# GM-added phase - and after a first .go away from the manor, because .modify phase toggles. The mechanic is the player's own click: target the carriage (secure `.wth do target`), bind F to
+# INTERACTTARGET and press it - the client sends CMSG_SPELL_CLICK (72767).
+# Pass: the client reports UnitInVehicle while the harness runs, then out of the vehicle within 30 yd of Liam.
+# The harness's per-node lines in Bots.log carry the rider's and the caravan's server positions for the same ride.
+wth-char Mabel
+console .wth do Mabel cleartarget
+sleep 2
+type .gm off
+type .cheat god
+type .quest add 24438
+type .go xyz -1688.6 1307.2 19.8 654
+sleep 6
+type .go xyz -1662.0 2531.0 97.9 654
+sleep 6
+type .modify phase 186
+sleep 2
+console .wth do Mabel target Stagecoach Carriage
+expect 'eval return {t=UnitName("target") or "none"}' 'results[0].t' == 'Stagecoach Carriage' 20
+expect 'eval return {b=SetBinding("F","INTERACTTARGET") and 1 or 0}' 'results[0].b' == 1 10
+key f
+expect 'eval return {v=UnitInVehicle("player") and 1 or 0}' 'results[0].v' == 1 30
+shot seated
+# The road to node 30 takes about 115 s; expect asks once, so the host waits first.
+sleep 50
+sleep 50
+sleep 30
+expect 'eval local a,b=UnitPosition("player") return {v=UnitInVehicle("player") and 1 or 0, x=math.floor(a), y=math.floor(b)}' 'results[0].v' == 1 10
+expect 'eval local a,b=UnitPosition("player") return {d=UnitInVehicle("player") and 9999 or math.floor(((a+2222.06)^2+(b-1809.64)^2)^0.5)}' 'results[0].d' <= 30 240
+shot set-down
