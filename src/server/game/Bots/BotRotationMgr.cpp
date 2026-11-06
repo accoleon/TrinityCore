@@ -60,7 +60,7 @@
 // Roadmap item 323, part 3 - **core file:line citations**. Every rotation refusal and every
 // post-cast verification line carries the `file:line` it was emitted from, so "the bot cast
 // nothing and the log says nothing" is diagnosable from `Bots.log` alone, without a rebuild and
-// without stepping through the ladder. `__FILE_NAME__` is the compiler's trimmed source name
+// without stepping through the rotation. `__FILE_NAME__` is the compiler's trimmed source name
 // (GCC/Clang); the fallback keeps other compilers building.
 #ifndef __FILE_NAME__
 #define __FILE_NAME__ __FILE__
@@ -498,11 +498,11 @@ namespace
 
     // Whether a spell puts health back: the direct-heal effect set
     // `BotRotationMgr::IsHealInFlightOn` tests, plus the heal-over-time aura a
-    // HoT rung casts. Roadmap item 228's load-time guard reads it. Item 492 widens
+    // HoT rule casts. Roadmap item 228's load-time guard reads it. Item 492 widens
     // it by one level: a TRIGGER_SPELL / TRIGGER_MISSILE effect whose triggered
     // spell heals, and the script-driven table above.
     // Load-time guard ONLY: runtime gates (heal swap, heal_not_needed, party-heal loop) must use IsDirectHealingSpell, because dual-purpose spells like Living Flame (361469) would otherwise read as heals.
-    bool IsHealRungSpell(SpellInfo const* spellInfo)
+    bool IsHealSpell(SpellInfo const* spellInfo)
     {
         if (IsDirectHealingSpell(spellInfo))
             return true;
@@ -531,7 +531,7 @@ namespace
     }
 
     // Defined after the gate enum (item 492: it reads `lowest_friend`).
-    bool LadderHasHealRung(BotRotationDsl::Program const& program);
+    bool RotationHasHeal(BotRotationDsl::Program const& program);
 
     // Roadmap item 232: the bot's own in-flight *cast-time* heal - the spell it
     // is preparing that puts health back on a party member. Exactly this is what
@@ -563,7 +563,7 @@ namespace
     }
 
     // The weapon-imbue and rogue-poison facts the DSL gates `weapon_imbued` /
-    // `poison_class_up` ask for (the emitter writes them out for every ladder step
+    // `poison_class_up` ask for (the emitter writes them out for every rotation step
     // whose positive spell needed a gate): an enchant lives on the weapon and a
     // poison's aura carries only its own spell id, so both need the scans here.
     char const* WeaponSlotName(WeaponAttackType attackType)
@@ -629,7 +629,7 @@ namespace
     // The temporary weapon-enchant ids a positive spell would apply: **its own**
     // SPELL_EFFECT_ENCHANT_ITEM_TEMPORARY effects, and nothing else. This is the
     // observable that makes an imbue visible to a server-side rotation, and it is
-    // why a ladder names the spell that *carries* the enchant effect.
+    // why a rotation names the spell that *carries* the enchant effect.
     //
     // Roadmap item 269 measured the two scripted shaman imbues and deleted the
     // bridge that used to stand here: **33757 Windfury Weapon and 318038
@@ -643,7 +643,7 @@ namespace
     // that single DUMMY, and the enchant entry links back only to the aura it
     // grants (319773/319778), which carries no id of the cast spell. Nothing was
     // therefore discoverable, and the 2-row id map that stood here was the last
-    // hard-coded bridge in the engine: a ladder asks `weapon_imbued(334302)` /
+    // hard-coded bridge in the engine: a rotation asks `weapon_imbued(334302)` /
     // `weapon_imbued(334294)` - the enchant spell - and this reader answers.
     WeaponEnchants GetSpellWeaponEnchants(SpellInfo const* spellInfo)
     {
@@ -728,15 +728,15 @@ namespace
 // ---------------------------------------------------------------------------------------------
 // Roadmap item 267: the rotation DSL - the parser, the gate table and the evaluator.
 //
-// The ladder of a `bot_rotation_strategies` row is text (grammar:
+// The rotation of a `bot_rotation_strategies` row is text (grammar:
 // `tools/voidspark-compiler/dslcheck.py`, the reference parser; gate vocabulary:
-// `tools/voidspark-compiler/aplmap.py`'s `GATES`). Everything below is read once per ladder at
+// `tools/voidspark-compiler/aplmap.py`'s `GATES`). Everything below is read once per rotation at
 // load and evaluated per rotation tick: no per-strategy C++ class, no re-parsing, and the engine
-// facts the gates read are the ones the row-based ladders read (`TargetSource` is implemented by
+// facts the gates read are the ones the row-based rotations read (`TargetSource` is implemented by
 // `BotRotationMgr` with the same helpers the per-tick loop uses).
 //
-// A ladder is all-or-nothing: every rule line must parse and every gate/symbol name must have an
-// engine predicate here, or the loader refuses the ladder and names the line (see `Load`). A gate
+// A rotation is all-or-nothing: every rule line must parse and every gate/symbol name must have an
+// engine predicate here, or the loader refuses the rotation and names the line (see `Load`). A gate
 // *absent* from this table is therefore engine surface to add - never a silently false rule.
 // ---------------------------------------------------------------------------------------------
 namespace BotRotationDsl
@@ -763,7 +763,7 @@ namespace BotRotationDsl
         G_LowestHpOnMapHp, G_LowestHpOnMapMaxHp, G_LowestHpOnMapHpPct, G_LowestHpOnMapGuid,
         G_DeadMember, G_DeadMemberPriority, G_DispelCandidate, G_LowestManaCaster,
         G_InBattleground, G_InArena, G_UnderPlayerAttack,
-        // The gates `native`'s ladders carry (roadmap item 266's emitter): the engine's old
+        // The gates `native`'s rotations carry (roadmap item 266's emitter): the engine's old
         // *derived* defaults written out explicitly, the level gate, and the target-side readings.
         G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_WeaponImbued, G_PoisonClassUp,
         G_HealNotNeeded,
@@ -785,7 +785,7 @@ namespace BotRotationDsl
         G_Caught, G_Reach,
         // item 666: the consumables gates
         G_SelfManaPct, G_Eating, G_Drinking,
-        // item 668: carried count of a use_item category (the conjure rungs' stock gate)
+        // item 668: carried count of a use_item category (the conjure rules' stock gate)
         G_Carries,
         // element fields: only meaningful inside `any(<set>, ...)` / `count(<set>, ...)`
         G_ElemHp, G_ElemMaxHp, G_ElemHpPct, G_ElemGuid, G_ElemAlive, G_ElemSpellId, G_ElemStacks,
@@ -808,7 +808,7 @@ namespace BotRotationDsl
     // It is what stops a short call from being a rule that reads silently false: every body below
     // answers `node.Args.empty() ? 0`, so `has_aura()` - the same shape as the typo'd gate the
     // parser already refuses - would load as a condition that can never be true. The parser
-    // refuses a call with fewer arguments than this column declares, and the ladder is refused
+    // refuses a call with fewer arguments than this column declares, and the rotation is refused
     // all-or-nothing exactly like an unknown gate.
     struct GateInfo { char const* Name; GateId Id; bool ElementField; uint8 Arity = 0; };
 
@@ -989,7 +989,7 @@ namespace BotRotationDsl
     };
 
     // The **derived-spell** vocabulary: a name in spell-id / expression position whose value is not
-    // a constant but a fact about the bot that parses the ladder (`BotRotationMgr::
+    // a constant but a fact about the bot that parses the rotation (`BotRotationMgr::
     // ResolveDerivedSpellId`). The reference grammar (`tools/voidspark-compiler/dslcheck.py`) reads
     // this table through `--check-engine` and declares the same names, so a derived token cannot
     // exist on one side only. `taunt` is deliberately NOT in `SYMBOLS[]` above: that table is
@@ -1434,8 +1434,8 @@ namespace BotRotationDsl
                     if (called)
                         throw ParseError{ Trinity::StringFormat("unknown gate '{}' (engine surface to add)", name) };
 
-                    // A **derived** spell before a constant symbol: `ready(taunt)` is how a ladder
-                    // asks whether the bot's own class taunt is up, and a ladder that names one is
+                    // A **derived** spell before a constant symbol: `ready(taunt)` is how a rotation
+                    // asks whether the bot's own class taunt is up, and a rotation that names one is
                     // recorded as referencing it (the id is resolved per bot at runtime).
                     if (DerivedSpellInfo const* const derived = DerivedNamed(name))
                     {
@@ -1455,7 +1455,7 @@ namespace BotRotationDsl
 
                 // item 668: `carries(<category>)` takes a use_item category **name**
                 // (drink|food|heal_potion|mana_potion|healthstone), resolved here to its number;
-                // an unknown name refuses the ladder like an unknown set.
+                // an unknown name refuses the rotation like an unknown set.
                 if (called && gateInfo->Id == G_Carries)
                 {
                     ++_index;   // '('
@@ -1503,9 +1503,9 @@ namespace BotRotationDsl
                     // that test), so a call with fewer arguments than the body reads is a rule
                     // that is silently always false - the typo'd-gate failure class again. The
                     // table's fourth column is the body's own minimum: the body sets it, never the
-                    // call sites (a declared arity that is too high would refuse a ladder the
+                    // call sites (a declared arity that is too high would refuse a rotation the
                     // engine plays today). `Load` stamps the line onto this and refuses the
-                    // ladder all-or-nothing, exactly like the unknown gate above.
+                    // rotation all-or-nothing, exactly like the unknown gate above.
                     if (expr.Args.size() < gateInfo->Arity)
                         throw ParseError{ Trinity::StringFormat("gate '{}' needs {} argument(s), got {}",
                             name, uint32(gateInfo->Arity), uint32(expr.Args.size())) };
@@ -1528,11 +1528,11 @@ namespace BotRotationDsl
                 if (verb == "noop")         { action.Kind = ActionKind::Noop; return action; }
 
                 // Item 810: a target block engages, rests or holds (`noop`) and does nothing else; a
-                // ladder never engages or rests (the target layer owns the victim).
+                // rotation never engages or rests (the target layer owns the victim).
                 if (verb == "engage" || verb == "rest")
                 {
                     if (_mode != ParseMode::Targeting)
-                        throw ParseError{ Trinity::StringFormat("'{}' is a target-block verb, not a ladder action", verb) };
+                        throw ParseError{ Trinity::StringFormat("'{}' is a target-block verb, not a rotation action", verb) };
                     if (verb == "engage")
                     {
                         action.Kind = ActionKind::Engage;
@@ -1591,7 +1591,7 @@ namespace BotRotationDsl
 
                 // The id is a number or a **derived** spell's name (`cast taunt untaunted`): the
                 // latter is stored as the kind, because its id depends on the bot and cannot be a
-                // literal in a ladder row that every class plays. The ladder records the reference
+                // literal in a rotation row that every class plays. The rotation records the reference
                 // so a consumer can ask whether it names one.
                 if (!AtEnd() && Current().Type == Token::Kind::Name)
                     if (DerivedSpellInfo const* const derived = DerivedNamed(Current().Text))
@@ -1773,7 +1773,7 @@ namespace BotRotationDsl
             if (trimmed[0] == '#')
                 continue;
 
-            // Every rule's line number is stamped into the tree, so a refused ladder, a run-time
+            // Every rule's line number is stamped into the tree, so a refused rotation, a run-time
             // skip and the SQL row all name the same line.
             try
             {
@@ -1786,7 +1786,7 @@ namespace BotRotationDsl
             }
         }
 
-        // A ladder is all-or-nothing: every *rule* line must parse (a comment-only document is a
+        // A rotation is all-or-nothing: every *rule* line must parse (a comment-only document is a
         // policy-only row, not an error - see the loader).
         out = std::move(program);
         return true;
@@ -2086,7 +2086,7 @@ namespace BotRotationDsl
         }
 
         /// One gate. The mapping of each name onto an engine fact is the table above; the pointer
-        /// gates ask the manager (`TargetSource`), so both ladder kinds read the same scan.
+        /// gates ask the manager (`TargetSource`), so both rotation kinds read the same scan.
         Value GateValue(GateId gate, Expr const& node, Context& ctx, Element const* element)
         {
             Player* const bot = ctx.Bot;
@@ -2267,9 +2267,9 @@ namespace BotRotationDsl
                         return Value::Num(0);
 
                     uint32 const aura = uint32(EvalNumber(*node.Args[0], ctx, element));
-                    // Roadmap item 344: read the search radius the rung carries. It used to be the
+                    // Roadmap item 344: read the search radius the rule carries. It used to be the
                     // fixed `AOE_COUNT_RANGE` set through `Set::AliveNearbyEnemies`, so an
-                    // off-target DoT rung could never pick a hostile past 10 yards; the family's own
+                    // off-target DoT rule could never pick a hostile past 10 yards; the family's own
                     // `enemy_without_my_aura(id, range)` searches at its radius.
                     float const range = node.Args.size() > 1
                         ? float(EvalNumber(*node.Args[1], ctx, element)) : AOE_COUNT_RANGE;
@@ -2297,7 +2297,7 @@ namespace BotRotationDsl
                 }
                 case G_UntauntedEnemy:
                 {
-                    // Voidspark's `untaunted_enemy(range)`: the peel pick inside the rung's radius
+                    // Voidspark's `untaunted_enemy(range)`: the peel pick inside the rule's radius
                     // (roadmap item 344, answer 2 - the family's own default is 30 yards).
                     float const range = node.Args.empty()
                         ? BOT_DSL_ENEMY_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
@@ -2358,7 +2358,7 @@ namespace BotRotationDsl
                 case G_DispelCandidate:
                 {
                     // Voidspark's `dispel_candidate(type)` (roadmap item 344, answer 4): the
-                    // argument is the core `DispelType` the rung wants; the bare call keeps the
+                    // argument is the core `DispelType` the rule wants; the bare call keeps the
                     // any-dispellable-debuff scan Detox's 3-type picker target needs.
                     if (node.Args.empty())
                         return Value::Unit_(ctx.UnitFor(TargetKind::DispelCandidate));
@@ -2375,12 +2375,12 @@ namespace BotRotationDsl
                             return Value::Num(1);
                     return Value::Num(0);
                 }
-                // --- the gates `native`'s ladders carry ---------------------------------------
+                // --- the gates `native`'s rotations carry ---------------------------------------
                 //
                 // The five derived defaults are the *existing* engine helpers, not a rewrite: the
                 // emitter writes out, per step, exactly what the retired row path decided for a
                 // step with no condition row (`own_aura_up`, `weapon_imbued`, `poison_class_up`,
-                // `heal_not_needed`, `dot_still_running`), so the ladder answers them with the same
+                // `heal_not_needed`, `dot_still_running`), so the rotation answers them with the same
                 // code the rows did.
                 case G_SelfLevel:     return Value::Num(bot->GetLevel());
                 case G_SelfPower:     return Value::Num(bot->GetPower(bot->GetPowerType()));
@@ -2924,18 +2924,18 @@ void BotRotationMgr::Load()
         } while (specResult->NextRow());
     }
 
-    // The strategies and their ladders (roadmap item 267): `bot_rotation_strategies` carries one
-    // **policy** row per strategy (`spec_id = 0`) and one **ladder** row per (strategy, spec),
-    // the ladder being the DSL text `BotRotationDsl` parses here - once, at load.
-    uint32 dslLadders = 0;
+    // The strategies and their rotations (roadmap item 267): `bot_rotation_strategies` carries one
+    // **policy** row per strategy (`spec_id = 0`) and one **rotation** row per (strategy, spec),
+    // the rotation being the DSL text `BotRotationDsl` parses here - once, at load.
+    uint32 dslRotations = 0;
     uint32 dslRules = 0;
-    uint32 refusedLadders = 0;
+    uint32 refusedRotations = 0;
     std::set<std::string> policySeen;
 
     CharacterDatabasePreparedStatement* strategyStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROTATION_STRATEGIES);
     if (PreparedQueryResult strategyResult = CharacterDatabase.Query(strategyStmt))
     {
-        // `ORDER BY name, spec_id` puts each strategy's policy row first, so a ladder row never
+        // `ORDER BY name, spec_id` puts each strategy's policy row first, so a rotation row never
         // creates a strategy the policy is then missing from.
         do
         {
@@ -2964,7 +2964,7 @@ void BotRotationMgr::Load()
                 strategy.Policy.HoldTankSwing = f[5].GetUInt8() != 0;
                 if (!f[6].IsNull())
                     strategy.Policy.WaitForAttackMs = int32(f[6].GetInt32());
-                strategy.Policy.OutOfMeleeLadder = f[7].GetUInt8() != 0;
+                strategy.Policy.OutOfMeleeRotation = f[7].GetUInt8() != 0;
                 policySeen.insert(name);
             }
 
@@ -2979,21 +2979,21 @@ void BotRotationMgr::Load()
                     TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} posture '{}' is not 'melee' or 'ranged' (treated as unset)", name, specId, posture);
             }
 
-            // The ladder text is parsed first: a policy row's ladder is its own comment block
-            // (the compiler keeps a file's `#` lines), so whether a row *carries a ladder* is
+            // The rotation text is parsed first: a policy row's rotation is its own comment block
+            // (the compiler keeps a file's `#` lines), so whether a row *carries a rotation* is
             // `program.Empty()`, not "the text is empty".
             BotRotationDsl::Program program;
-            std::string const ladder = f[9].GetString();
-            if (!ladder.empty())
+            std::string const rotation = f[9].GetString();
+            if (!rotation.empty())
             {
                 std::string error;
-                if (!BotRotationDsl::Parse(ladder, program, error))
+                if (!BotRotationDsl::Parse(rotation, program, error))
                 {
-                    // All-or-nothing per ladder: the line is named, the strategy and the spec are
-                    // named, and the ladder is not played at all. A rule the evaluator cannot read
+                    // All-or-nothing per rotation: the line is named, the strategy and the spec are
+                    // named, and the rotation is not played at all. A rule the evaluator cannot read
                     // is never a rule that silently reads false.
-                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} ladder refused at load - {} (the ladder is not played; its rules are not half-read)", name, specId, error);
-                    ++refusedLadders;
+                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} rotation refused at load - {} (the rotation is not played; its rules are not half-read)", name, specId, error);
+                    ++refusedRotations;
                     continue;
                 }
             }
@@ -3003,25 +3003,25 @@ void BotRotationMgr::Load()
                 if (program.Empty())
                     continue;   // the policy row: comments and no rule
 
-                TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a ladder on its policy row (spec 0) - refused, a ladder belongs to a spec", name);
-                ++refusedLadders;
+                TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a rotation on its policy row (spec 0) - refused, a rotation belongs to a spec", name);
+                ++refusedRotations;
                 continue;
             }
 
-            // A ladder with no rules is a **policy-only row**, not a refusal: `native`'s baseline
+            // A rotation with no rules is a **policy-only row**, not a refusal: `native`'s baseline
             // 100012 carries a header and zero rules (`bot_rotations_dsl/native/100012_*.dsl`),
-            // and that empty ladder is the truth about that spec. The row contributes nothing
+            // and that empty rotation is the truth about that spec. The row contributes nothing
             // here, so the spec keeps walking the resolution chain (its own strategy's spec 0
-            // policy, then the fallback) instead of being served an empty ladder - the difference
+            // policy, then the fallback) instead of being served an empty rotation - the difference
             // between "no rotation of its own" and "no rotation at all".
             if (program.Empty())
             {
-                TC_LOG_DEBUG("bots", "Bot rotation: strategy '{}' spec {} carries no rule - its policy applies, its ladder is empty (the spec keeps the fallback)", name, specId);
+                TC_LOG_DEBUG("bots", "Bot rotation: strategy '{}' spec {} carries no rule - its policy applies, its rotation is empty (the spec keeps the fallback)", name, specId);
                 continue;
             }
 
-            // The ladder's own spell list, in the shape every other consumer already reads
-            // (`HasSpec`, the healer guard): the DSL is the executable ladder,
+            // The rotation's own spell list, in the shape every other consumer already reads
+            // (`HasSpec`, the healer guard): the DSL is the executable rotation,
             // the list is the spells it can cast.
             std::vector<uint32> spellIds;
             program.CollectSpellIds(spellIds);
@@ -3036,7 +3036,7 @@ void BotRotationMgr::Load()
             }
 
             dslRules += uint32(program.Rules().size());
-            ++dslLadders;
+            ++dslRotations;
             strategy.DslBySpec[specId] = std::move(program);
         } while (strategyResult->NextRow());
     }
@@ -3047,7 +3047,7 @@ void BotRotationMgr::Load()
 
     // The config default, resolved against what is loaded: a name `bot_rotation_strategies`
     // does not carry (the table is empty, a typo, an older data set) falls back to
-    // the first strategy rather than leaving every bot without a ladder.
+    // the first strategy rather than leaving every bot without a rotation.
     std::string configured = sConfigMgr->GetStringDefault("Bot.Rotation.Strategy", "native");
     TrimLowerInPlace(configured);
     if (!configured.empty() && _strategies.find(configured) != _strategies.end())
@@ -3057,7 +3057,7 @@ void BotRotationMgr::Load()
 
     // One line per strategy: what the strategy is, and how much of it there is.
     // The policy is printed verbatim because it is what the two strategies are
-    // A/B'd on, and the ladder sizes are what says a strategy is not a stub.
+    // A/B'd on, and the rotation sizes are what says a strategy is not a stub.
     for (std::string const& name : _strategyOrder)
     {
         BotStrategy const& strategy = _strategies[name];
@@ -3075,18 +3075,18 @@ void BotRotationMgr::Load()
             DescribeStrategyPolicy(strategy.Policy));
     }
 
-    uint32 ladderCount = 0;
+    uint32 rotationCount = 0;
     uint32 stepCount = 0;
     for (auto const& strategyEntry : _strategies)
         for (auto const& specEntry : strategyEntry.second.StepsBySpec)
         {
-            ++ladderCount;
+            ++rotationCount;
             stepCount += uint32(specEntry.second.size());
         }
 
-    TC_LOG_INFO("bots", "Bot rotation manager loaded {} strategy(ies), {} spec ladder(s), {} step(s), {} class default(s); {} DSL ladder(s) of {} rule(s) and {} refused; default strategy '{}'",
-        uint32(_strategies.size()), ladderCount, stepCount, uint32(_classDefaultSpec.size()),
-        dslLadders, dslRules, refusedLadders, _defaultStrategy);
+    TC_LOG_INFO("bots", "Bot rotation manager loaded {} strategy(ies), {} spec rotation(s), {} step(s), {} class default(s); {} DSL rotation(s) of {} rule(s) and {} refused; default strategy '{}'",
+        uint32(_strategies.size()), rotationCount, stepCount, uint32(_classDefaultSpec.size()),
+        dslRotations, dslRules, refusedRotations, _defaultStrategy);
 
     // The role -> spec map is derived from `ChrSpecialization.db2` + the class
     // defaults + the compiled rotations (roadmap item 94), so print it once: a
@@ -3119,12 +3119,12 @@ void BotRotationMgr::Load()
     TC_LOG_INFO("bots", "Bot role -> spec map (class: role->spec): {}", roleMap);
 
     // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
-    // whose ladder carries no heal rung is a healer that does nothing. The live
-    // case was a holy paladin whose ladder was a stale clone (the compiler emits
+    // whose rotation carries no heal rule is a healer that does nothing. The live
+    // case was a holy paladin whose rotation was a stale clone (the compiler emits
     // it, so a stack that imported an older `rotations.sql` had the SBA damage
     // buttons and none of the heals): it is seated, follows the party and casts
     // no heal all run, which nothing else in the log names - the healer's own
-    // "heals nothing: ..." line is only reached from a rung that exists. One line
+    // "heals nothing: ..." line is only reached from a rule that exists. One line
     // per offending spec, at load, so the hole is loud before a run depends on
     // it. A class that cannot fill the healer role at all has no spec here to warn
     // about (`GetRoleSpec` returns 0 for it by construction).
@@ -3134,18 +3134,18 @@ void BotRotationMgr::Load()
         if (!specId)
             continue;
 
-        BotStrategy const* const owner = FindLadderStrategy(specId);
+        BotStrategy const* const owner = FindRotationStrategy(specId);
         if (!owner)
             continue;
 
-        auto const ladder = owner->StepsBySpec.find(specId);
+        auto const rotation = owner->StepsBySpec.find(specId);
         BotRotationDsl::Program const* const program = owner->DslFor(specId);
-        if (program && LadderHasHealRung(*program))
+        if (program && RotationHasHeal(*program))
             continue;
 
-        TC_LOG_WARN("bots", "Bot rotation: healer spec '{}' (class {}, spec {}) is seatable as the party's healer but its '{}' ladder ({} step(s)) has no heal rung - a run it heals takes damage unhealed",
+        TC_LOG_WARN("bots", "Bot rotation: healer spec '{}' (class {}, spec {}) is seatable as the party's healer but its '{}' rotation ({} step(s)) has no heal rule - a run it heals takes damage unhealed",
             GetSpecName(specId), charClass, specId, owner->Name,
-            ladder == owner->StepsBySpec.end() ? 0 : uint32(ladder->second.size()));
+            rotation == owner->StepsBySpec.end() ? 0 : uint32(rotation->second.size()));
     }
 }
 
@@ -3203,12 +3203,12 @@ namespace
             || target == BotRotationDsl::TargetKind::LowestAlly;
     }
 
-    // Whether a ladder carries a rung that can heal a party member: a rule whose
+    // Whether a rotation carries a rule that can heal a party member: a rule whose
     // action casts a heal at a friendly selector. Roadmap item 228 - a spec
     // `GetRoleSpec` can seat as the party's healer without one casts nothing but
     // damage when it is seated, which is the holy-paladin failure the load-time
     // guard names.
-    bool LadderHasHealRung(BotRotationDsl::Program const& program)
+    bool RotationHasHeal(BotRotationDsl::Program const& program)
     {
         for (BotRotationDsl::Rule const& rule : program.Rules())
         {
@@ -3217,7 +3217,7 @@ namespace
                 continue;
 
             SpellInfo const* const spellInfo = sSpellMgr->GetSpellInfo(action.SpellId, DIFFICULTY_NONE);
-            if (!spellInfo || !IsHealRungSpell(spellInfo))
+            if (!spellInfo || !IsHealSpell(spellInfo))
                 continue;
 
             if (IsFriendlyHealTargetKind(action.Target))
@@ -3235,7 +3235,7 @@ namespace
 }
 
 // Roadmap item 355: whether a DSL expression mentions \a gate anywhere in its tree. The
-// interrupt rank list is built from the ladder's *action targets*, and `kick_target`/
+// interrupt rank list is built from the rotation's *action targets*, and `kick_target`/
 // `interruptible_caster` are pointer gates carried on the action's `TargetExpr`.
 static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
 {
@@ -3249,13 +3249,13 @@ static bool ExprReferencesGate(BotRotationDsl::Expr const& expr, uint32 gate)
     return false;
 }
 
-bool BotRotationMgr::HasInterruptRung(Player* bot) const
+bool BotRotationMgr::RotationHasInterrupt(Player* bot) const
 {
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
         return false;
 
-    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec);
+    BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
     if (!program)
         return false;
 
@@ -3287,9 +3287,9 @@ bool BotRotationMgr::HasInterruptRung(Player* bot) const
     return false;
 }
 
-// Roadmap item 355: whether \a rule is an interrupt rung - an action whose target is
+// Roadmap item 355: whether \a rule is an interrupt rule - an action whose target is
 // `interruptible`/`kick`, or whose action target or condition carries the
-// `interruptible_caster` pointer gate (the native strategy's shape). Only such a rung takes a
+// `interruptible_caster` pointer gate (the native strategy's shape). Only such a rule takes a
 // claim, and only when its cast is really issued.
 static bool RuleIsInterruptAction(BotRotationDsl::Rule const& rule)
 {
@@ -3316,7 +3316,7 @@ bool BotRotationMgr::InterruptKickReady(Player* bot) const
     uint32 const spec = GetRotationSpec(bot);
     if (!spec)
         return false;
-    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec);
+    BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec);
     if (!program)
         return false;
     for (BotRotationDsl::Rule const& rule : program->Rules())
@@ -3522,12 +3522,12 @@ void BotRotationMgr::RefreshInterruptRanks(Player* bot)
             continue;
 
         members.push_back(member);
-        if (inRun && HasInterruptRung(member))
+        if (inRun && RotationHasInterrupt(member))
             capable.push_back(member->GetGUID());
     }
 
     // Item 438: the ranks are cross-bot (this bot's tick writes its party members' entries), so
-    // the writes below take `_interruptMutex` - only after the ladder lookups above, which do not.
+    // the writes below take `_interruptMutex` - only after the rotation lookups above, which do not.
     std::lock_guard<std::mutex> interruptLock(_interruptMutex);
     if (!inRun)
     {
@@ -3576,8 +3576,8 @@ std::string BotRotationMgr::DescribeStrategyPolicy(BotStrategyPolicy const& poli
         ? Trinity::StringFormat("wait {} ms", *policy.WaitForAttackMs)
         : std::string("wait config");
 
-    return Trinity::StringFormat("{}, {}; tank held {}, out-of-melee ladder {}",
-        ceiling, wait, flag(policy.HoldTankSwing), flag(policy.OutOfMeleeLadder));
+    return Trinity::StringFormat("{}, {}; tank held {}, out-of-melee rotation {}",
+        ceiling, wait, flag(policy.HoldTankSwing), flag(policy.OutOfMeleeRotation));
 }
 
 BotStrategy const* BotRotationMgr::ResolveStrategy(Player* bot) const
@@ -3660,7 +3660,7 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
         return false;
     }
 
-    // A strategy with no ladder for the spec the bot plays would trade a working
+    // A strategy with no rotation for the spec the bot plays would trade a working
     // rotation for a bot that only auto-attacks: refuse it up front, the same bar
     // `HasRotationForSpec` sets for the role map. A bot below the specialization
     // unlock level plays the class baseline, which only the compiled data has.
@@ -3686,7 +3686,7 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
         if (!spec || !strategyItr->second.HasSpec(spec))
         {
             error = Trinity::StringFormat(
-                "Strategy '{}' compiles no ladder for '{}'s rotation '{}' (class {}, level {}): it would leave the bot auto-attacking only.",
+                "Strategy '{}' compiles no rotation for '{}'s rotation '{}' (class {}, level {}): it would leave the bot auto-attacking only.",
                 strategy, entry->Name, GetSpecName(spec), uint32(charClass), uint32(level));
             return false;
         }
@@ -3703,16 +3703,16 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
     return true;
 }
 
-bool BotRotationMgr::RunsOutOfMeleeLadder(Player* bot) const
+bool BotRotationMgr::RunsOutOfMeleeRotation(Player* bot) const
 {
     BotStrategy const* strategy = ResolveStrategy(bot);
-    return strategy && strategy->Policy.OutOfMeleeLadder;
+    return strategy && strategy->Policy.OutOfMeleeRotation;
 }
 
 Optional<bool> BotRotationMgr::StrategyRangedPosture(Player* bot) const
 {
     BotStrategy const* owner = nullptr;
-    if (!ResolveLadderProgram(bot, GetRotationSpec(bot), &owner) || !owner)
+    if (!ResolveRotationProgram(bot, GetRotationSpec(bot), &owner) || !owner)
         return {};
     auto const itr = owner->RangedPostureBySpec.find(GetRotationSpec(bot));
     return itr == owner->RangedPostureBySpec.end() ? Optional<bool>() : Optional<bool>(itr->second);
@@ -3818,9 +3818,9 @@ bool BotRotationMgr::AnyStrategyHasSpec(uint32 specId) const
 
 bool BotRotationMgr::HasRotationForSpec(uint32 specId) const
 {
-    // The strategy the bot would play comes first: a spec it compiles no ladder
+    // The strategy the bot would play comes first: a spec it compiles no rotation
     // for is not covered even when another strategy compiles one (that bot would
-    // fall back to the default strategy's ladder, see `ResolveLadder`).
+    // fall back to the default strategy's rotation, see `ResolveRotation`).
     auto def = _strategies.find(_defaultStrategy);
     if (def != _strategies.end() && def->second.HasSpec(specId))
         return true;
@@ -3828,12 +3828,12 @@ bool BotRotationMgr::HasRotationForSpec(uint32 specId) const
     return AnyStrategyHasSpec(specId);
 }
 
-BotStrategy const* BotRotationMgr::FindLadderStrategy(uint32 specId) const
+BotStrategy const* BotRotationMgr::FindRotationStrategy(uint32 specId) const
 {
-    // Which ladder a bot that follows the config default plays: the default
+    // Which rotation a bot that follows the config default plays: the default
     // strategy's when it compiles the spec, else any strategy that does. Shared
-    // by `ResolveLadder` and the load-time heal guard (roadmap item 228), so the
-    // guard can never disagree with the engine about *which* ladder a spec the
+    // by `ResolveRotation` and the load-time heal guard (roadmap item 228), so the
+    // guard can never disagree with the engine about *which* rotation a spec the
     // finder can seat as a healer would actually play.
     auto def = _strategies.find(_defaultStrategy);
     if (def != _strategies.end() && def->second.HasSpec(specId))
@@ -3846,27 +3846,27 @@ BotStrategy const* BotRotationMgr::FindLadderStrategy(uint32 specId) const
     return nullptr;
 }
 
-std::vector<BotRotationStep> const* BotRotationMgr::ResolveLadder(Player* bot, uint32 specId) const
+std::vector<BotRotationStep> const* BotRotationMgr::ResolveRotation(Player* bot, uint32 specId) const
 {
-    // The bot's strategy's own ladder first: that is what "play this strategy"
-    // means. `VoidSparkStrategy` only compiles the tank specs (the ladder is the
+    // The bot's strategy's own rotation first: that is what "play this strategy"
+    // means. `VoidSparkStrategy` only compiles the tank specs (the rotation is the
     // tank port), so a bot that is not the tank - or a spec the port does not
-    // cover - keeps the config-default strategy's ladder instead of standing
+    // cover - keeps the config-default strategy's rotation instead of standing
     // still. A strategy that could silently empty a bot's rotation would be worse
     // than one that plays the default for a spec it does not own.
     if (BotStrategy const* strategy = ResolveStrategy(bot))
         if (strategy->HasSpec(specId))
             return &strategy->StepsBySpec.find(specId)->second;
 
-    if (BotStrategy const* fallback = FindLadderStrategy(specId))
+    if (BotStrategy const* fallback = FindRotationStrategy(specId))
         return &fallback->StepsBySpec.find(specId)->second;
 
     return nullptr;
 }
 
-BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot, uint32 specId, BotStrategy const** owner) const
+BotRotationDsl::Program const* BotRotationMgr::ResolveRotationProgram(Player* bot, uint32 specId, BotStrategy const** owner) const
 {
-    // The same choice `ResolveLadder` makes, on the ladder itself: the bot's own strategy's, else
+    // The same choice `ResolveRotation` makes, on the rotation itself: the bot's own strategy's, else
     // the config-default strategy's, else any strategy's. The spell list and the rules are two
     // halves of one row, so the two cannot disagree about *which* strategy a spec plays.
     if (BotStrategy const* strategy = ResolveStrategy(bot))
@@ -3877,16 +3877,16 @@ BotRotationDsl::Program const* BotRotationMgr::ResolveLadderProgram(Player* bot,
             return program;
         }
 
-    BotStrategy const* const fallback = FindLadderStrategy(specId);
+    BotStrategy const* const fallback = FindRotationStrategy(specId);
     if (owner)
         *owner = fallback;
     return fallback ? fallback->DslFor(specId) : nullptr;
 }
 
-float BotRotationMgr::LongestLadderSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId)
+float BotRotationMgr::LongestRotationSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId)
 {
     spellId = 0;
-    BotRotationDsl::Program const* const program = bot ? ResolveLadderProgram(bot, GetRotationSpec(bot)) : nullptr;
+    BotRotationDsl::Program const* const program = bot ? ResolveRotationProgram(bot, GetRotationSpec(bot)) : nullptr;
     if (!program)
         return 0.0f;
 
@@ -4417,38 +4417,38 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
     return pick;
 }
 
-SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
-    uint32 gcdBeforeMs, LadderHealRefusal* refusal) const
+SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
+    uint32 gcdBeforeMs, RotationHealRefusal* refusal) const
 {
-    // Roadmap item 232's instant-only half and its clock half, over the DSL ladder: the first rule
+    // Roadmap item 232's instant-only half and its clock half, over the DSL rotation: the first rule
     // whose action is a heal that can land on *another* party member and whose own guard is true
     // **with \a target as its target** - the rule's `target_hp_pct` band, its aura gates and its
-    // power gate read the member the swap is re-aiming at, which is what "the rung the ladder would
+    // power gate read the member the swap is re-aiming at, which is what "the rule the rotation would
     // use on the new member" means. Inside `Bot.Heal.Range` with line of sight, and ready: off the
     // spell's own cooldown, and off the *global* cooldown or - for a swap, \a gcdBeforeMs > 0 -
-    // within \a gcdBeforeMs of it. Null when no rung of the ladder can.
+    // within \a gcdBeforeMs of it. Null when no rule of the rotation can.
     //
     // The clock half exists because the two clocks are not the same thing. The per-tick path leaves
-    // \a gcdBeforeMs at 0 and keeps the loop's own rule (a rung whose global cooldown has not come
-    // up is not "next"), but the rung a swap weighs is one whose cooldown is the *in-flight cast's*:
+    // \a gcdBeforeMs at 0 and keeps the loop's own rule (a rule whose global cooldown has not come
+    // up is not "next"), but the rule a swap weighs is one whose cooldown is the *in-flight cast's*:
     // every instant heal shares the cast's cooldown category (133, started when the cast started),
-    // so "off the global cooldown" alone refuses every instant rung of every shipped ladder until
+    // so "off the global cooldown" alone refuses every instant rule of every shipped rotation until
     // the cast has all but landed - the unreachability the first A/B measured
     // (`docs/evidence/232-heal-swap-verify-b`). An instant whose cooldown ends before the cast would
     // have landed is a heal that arrives earlier, not a stutter: the two 2000 ms heals a shipped
-    // ladder carries (Holy Light 82326, Enveloping Mist 124682) leave 500 ms of room.
+    // rotation carries (Holy Light 82326, Enveloping Mist 124682) leave 500 ms of room.
     //
-    // A rung held back by its own cooldown, a band, an aura or a power gate is *not* recorded in
-    // \a refusal - none of those is a clock the swap can beat. \a refusal names the first rung the
+    // A rule held back by its own cooldown, a band, an aura or a power gate is *not* recorded in
+    // \a refusal - none of those is a clock the swap can beat. \a refusal names the first rule the
     // global cooldown alone held back, and how much of that cooldown was still running, which is
     // what lets the swap's decline line say which clock refused it instead of the bare `spell 0`
-    // ("no rung of the ladder at all") the first A/B measured.
+    // ("no rule of the rotation at all") the first A/B measured.
     //
     // The caller requires the answer to be an instant cast, so a swap never trades a
-    // nearly-finished cast-time heal for another cast-time heal. The heal ladders are authored
+    // nearly-finished cast-time heal for another cast-time heal. The heal rotations are authored
     // instant-first (the `HEALER_STEPS` comment in `tools/rotation-compiler/compile_rotations.py`
     // and the rows it emitted into `bot_rotations_dsl/native/*` spell the order out: the cheap
-    // instant heals first, the slow fillers behind them), which is what makes the rung this
+    // instant heals first, the slow fillers behind them), which is what makes the rule this
     // returns the one the loop's next tick picks.
     float const range = sConfigMgr->GetFloatDefault("Bot.Heal.Range", BOT_HEAL_RANGE);
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
@@ -4459,7 +4459,7 @@ SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Pro
         if (action.Kind == BotRotationDsl::ActionKind::StartAttack)
             continue;
 
-        // The rung has to be one the loop could aim at *this* member: the two party selectors are
+        // The rule has to be one the loop could aim at *this* member: the two party selectors are
         // the heal-target kinds, `self`/`none` and the enemy kinds cannot land on another member.
         if (action.Target != BotRotationDsl::TargetKind::PartyMember
             && action.Target != BotRotationDsl::TargetKind::LowestAlly)
@@ -4481,7 +4481,7 @@ SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Pro
         // A shipped heal rule carries `ready(<spell>)` *inside* its guard, so the readiness test is
         // the guard and the clock clause has to reach it through the context rather than through a
         // test beside it. First the loop's own rule (empty clause). Then - for a swap - the same
-        // guard with this rule's rung's cooldown out of the way, which is what tells "the clock held
+        // guard with this rule's cooldown out of the way, which is what tells "the clock held
         // it back" apart from "a band, an aura, the power gate or its own cooldown held it back".
         ctx.Clock = {};
         bool const guardHolds = BotRotationDsl::Program::Match(rule, ctx);
@@ -4510,12 +4510,12 @@ SpellInfo const* BotRotationMgr::NextLadderHeal(Player* bot, BotRotationDsl::Pro
             uint32 const gcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(spellInfo).count());
             if (!gcdBeforeMs || gcdLeftMs >= gcdBeforeMs)
             {
-                // The rung is held back by the clock, not by its own cooldown (asked above), and not
+                // The rule is held back by the clock, not by its own cooldown (asked above), and not
                 // by a band, an aura, the power gate or another cooldown either - the guard held as
                 // it stands, or held once this cooldown was out of the way - so the swap's decline
                 // line can name it.
                 if (refusal && !refusal->SpellId)
-                    *refusal = LadderHealRefusal{ action.SpellId, gcdLeftMs };
+                    *refusal = RotationHealRefusal{ action.SpellId, gcdLeftMs };
                 continue;
             }
         }
@@ -4532,7 +4532,7 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
     // that this bot neither holds by threat nor is the victim of. The interval
     // order is its own - a mob on the healer is the one to take first, then the
     // other members', then whatever is on the bot - and every candidate must be
-    // inside the rung's radius (roadmap item 344, answer 2).
+    // inside the rule's radius (roadmap item 344, answer 2).
     Group* const group = bot->GetGroup();
     if (!group)
         return nullptr;
@@ -4635,7 +4635,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     // that one that finishing the cast is the wrong thing to do. The block sits
     // at the top of `UpdateBot`, ahead of the `UNIT_STATE_CASTING` early-return:
     // that return is exactly what otherwise freezes the healer on its original
-    // target for the whole cast. Cancelling here lets the ordinary ladder run in
+    // target for the whole cast. Cancelling here lets the ordinary rotation run in
     // the same tick, and it re-aims at the member that now needs it.
     //
     // Off by default (`Bot.Heal.SwapEnabled = 0`): the policy ships behind the
@@ -4645,7 +4645,7 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
 
     // The in-instance healer's two halves (items 96/231): the bot is the party's
     // healer, the switch that can turn the healer off is on, and the party stands
-    // inside an instance - the same gate every `PartyMember` rung has.
+    // inside an instance - the same gate every `PartyMember` rule has.
     if (!sConfigMgr->GetBoolDefault("Bot.Heal.Enabled", true))
         return false;
     if (!bot->GetMap() || !bot->GetMap()->Instanceable() || !IsPartyHealer(bot))
@@ -4752,41 +4752,41 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
         return false;
     }
 
-    // Instant-only, with the clock clause that makes it reachable. The rung the ladder would use on
+    // Instant-only, with the clock clause that makes it reachable. The rule the rotation would use on
     // the new member must be an instant cast - the cancel must never trade a nearly-finished
     // cast-time heal for another cast-time heal - and, when that instant's own *global* cooldown is
     // still running, the cooldown must end before the cast this would abandon had landed. The
-    // second half is the margin `NextLadderHeal` is given: that rung's category (133, every instant
+    // second half is the margin `NextRotationHeal` is given: that rule's category (133, every instant
     // heal's) is the in-flight cast's own, started when that cast started, so "off the GCD" alone
-    // refuses every instant rung of every shipped ladder until the cast has all but landed - the
+    // refuses every instant rule of every shipped rotation until the cast has all but landed - the
     // unreachability the first A/B measured (`docs/evidence/232-heal-swap-verify-b`). An instant
     // whose cooldown ends before the cast does is a heal that arrives earlier, not a stutter: for
-    // the 2000 ms casts a shipped ladder carries (Holy Light 82326, Enveloping Mist 124682), the
+    // the 2000 ms casts a shipped rotation carries (Holy Light 82326, Enveloping Mist 124682), the
     // cooldown is over 500 ms before they land.
-    BotRotationDsl::Program const* const ladder = ResolveLadderProgram(bot, GetRotationSpec(bot));
-    if (!ladder)
+    BotRotationDsl::Program const* const rotation = ResolveRotationProgram(bot, GetRotationSpec(bot));
+    if (!rotation)
         return false;
 
     int32 const remainingMs = cast->GetRemainingCastTime();
-    LadderHealRefusal refusal;
-    SpellInfo const* const replacement = NextLadderHeal(bot, *ladder, to, uint32(remainingMs), &refusal);
+    RotationHealRefusal refusal;
+    SpellInfo const* const replacement = NextRotationHeal(bot, *rotation, to, uint32(remainingMs), &refusal);
     if (!replacement || replacement->IsChanneled() || replacement->CalcCastTime() > 0)
     {
         if (debug && SkipLogOnce(bot, 0xF0000051u))
         {
-            // Which half of the gate held, in the policy's own terms: a rung that is not an
-            // instant, a rung on a global cooldown that outlasts the cast's own landing time, or
-            // nothing the ladder can put on the member at all. The middle one is the case the
+            // Which half of the gate held, in the policy's own terms: a rule that is not an
+            // instant, a rule on a global cooldown that outlasts the cast's own landing time, or
+            // nothing the rotation can put on the member at all. The middle one is the case the
             // clock clause turns into a swap whenever the cooldown ends *first*, and it is why the
-            // line no longer prints a bare `spell 0`, which reads as "no rung of the ladder at all".
+            // line no longer prints a bare `spell 0`, which reads as "no rule of the rotation at all".
             std::string why;
             if (replacement)
-                why = fmt::format("the ladder's next heal for it (spell {}) is not an instant cast", replacement->Id);
+                why = fmt::format("the rotation's next heal for it (spell {}) is not an instant cast", replacement->Id);
             else if (refusal.SpellId)
-                why = fmt::format("the ladder's next heal for it (spell {}) is on its global cooldown for another {} ms - past the {} ms the in-flight cast has left",
+                why = fmt::format("the rotation's next heal for it (spell {}) is on its global cooldown for another {} ms - past the {} ms the in-flight cast has left",
                     refusal.SpellId, refusal.GcdLeftMs, uint32(remainingMs));
             else
-                why = "no rung of its ladder can reach it";
+                why = "no rule of its rotation can reach it";
 
             TC_LOG_DEBUG("bots", "Bot '{}' heal swap: '{}' ({:.0f}%) is far enough below '{}' ({:.0f}%), but {} - the in-flight {} is kept",
                 bot->GetName(), to->GetName(), to->GetHealthPct(), from->GetName(), fromPct, why, cast->m_spellInfo->Id);
@@ -4800,12 +4800,12 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
     uint32 const cancelledId = cast->m_spellInfo->Id;
     ObjectGuid const castId = cast->m_castId;
 
-    // The admitted rung's own global cooldown, read here for the same reason as the rest of this
+    // The admitted rule's own global cooldown, read here for the same reason as the rest of this
     // block - and because interrupting a PREPARING cast clears the global cooldown it started
     // (`Spell::cancel` -> `CancelGlobalCooldown`), which is also why the re-aimed instant goes out
-    // at once rather than at the end of the cooldown this reads. Non-zero means the rung was
+    // at once rather than at the end of the cooldown this reads. Non-zero means the rule was
     // admissible *because* that cooldown ends before the cast would have landed, i.e. the clock
-    // clause is what fired; a rung that was simply ready reads 0.
+    // clause is what fired; a rule that was simply ready reads 0.
     uint32 const replacementGcdLeftMs = uint32(bot->GetSpellHistory()->GetRemainingGlobalCooldown(replacement).count());
 
     // The cast this swap is spent on, and the throttle that stops the next one.
@@ -4819,9 +4819,9 @@ bool BotRotationMgr::TryHealSwap(Player* bot, uint32 now)
 
     bot->InterruptNonMeleeSpells(false, cancelledId, false);
 
-    // The tail of the line names the clock clause when it is what fired: the rung was on the global
+    // The tail of the line names the clock clause when it is what fired: the rule was on the global
     // cooldown the in-flight cast owns, and it was taken anyway because that cooldown ends before
-    // the cast would have landed. A rung that was simply ready reads exactly as it did before.
+    // the cast would have landed. A rule that was simply ready reads exactly as it did before.
     TC_LOG_INFO("bots", "Bot '{}' swaps its heal mid-cast (cast {}): '{}' at {:.0f}% is at least {}% below '{}' at {:.0f}%, so it cancels spell {} with {:.1f} s left and re-aims with instant spell {}{} ({} ms since its last cancel)",
         bot->GetName(), castId.ToString(), to->GetName(), to->GetHealthPct(), uint32(delta), from->GetName(), fromPct,
         cancelledId, float(remainingMs) / 1000.0f, replacement->Id,
@@ -4857,8 +4857,8 @@ namespace
     /// (`SPELL_EFFECT_ATTACK_ME`) lives on **116189**, which the core's monk script casts and which
     /// has **no `SkillLineAbility` row at all**. There is no data relation from the monk's ability to
     /// its taunt, so the walk finds nothing for a monk: the constant below is that gap, said once,
-    /// instead of 115546 pasted into the monk's ladders where it would read as a fact about the
-    /// ladder rather than about the client data.
+    /// instead of 115546 pasted into the monk's rotations where it would read as a fact about the
+    /// rotation rather than about the client data.
     constexpr uint32 MONK_PROVOKE = 115546;
 
     uint32 DiscoverClassTaunt(Player* bot)
@@ -5146,7 +5146,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
         if (!bot->GetSpellHistory()->IsReady(info) || bot->GetSpellHistory()->HasGlobalCooldown(info))
             continue;
 
-        // The same two cast preconditions the ladder applies: a mounted caster can
+        // The same two cast preconditions the rotation applies: a mounted caster can
         // cast nothing that is not mount-allowed, and the target must be in front.
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
@@ -5162,7 +5162,7 @@ bool BotRotationMgr::TryResurrectPartyMember(Player* bot, bool inCombat)
             return true;
         }
 
-        // Throttled like the ladder's own refusals: this is attempted on every tick
+        // Throttled like the rotation's own refusals: this is attempted on every tick
         // the party has a corpse, and the structural refusals are the interesting
         // ones to see once (out of the spell's own reach, or an encounter whose
         // battle-res charge is spent - SPELL_FAILED_TARGET_CANNOT_BE_RESURRECTED).
@@ -5190,7 +5190,7 @@ namespace
                 return false;
             // Roadmap item 869: an ambient critter (the Beetles at Ruby Life Pools' landing
             // point) is attackable but is no enemy - counting it kept every
-            // `enemies_within(15) == 0` rung (the first-gather table / Soulwell) false at
+            // `enemies_within(15) == 0` rule (the first-gather table / Soulwell) false at
             // the run's landing for the whole hold. One that is fighting still counts.
             if (Creature const* const creature = unit->ToCreature())
                 if (creature->GetCreatureType() == CREATURE_TYPE_CRITTER && !creature->IsInCombat())
@@ -5214,7 +5214,7 @@ namespace
         return count;
     }
 
-    // Roadmap item 344, answer 3: a real hostile search at the rung's own radius, the first
+    // Roadmap item 344, answer 3: a real hostile search at the rule's own radius, the first
     // attackable unit (grid order, as the old fixed-radius set walk) that is not already carrying
     // \a aura. The id filter is the family's `enemy_without_my_aura(id, range)`.
     Unit* FindEnemyWithoutAura(Player* bot, uint32 aura, float range)
@@ -5231,11 +5231,11 @@ namespace
     }
 
     // Roadmap item 469 (probe, Bot.Rotation.Debug only, no decision changes): the casting early
-    // return in UpdateBot runs before the ladder's interrupt rung, so a casting bot cannot kick.
+    // return in UpdateBot runs before the rotation's interrupt rule, so a casting bot cannot kick.
     // This logs, once per (victim cast instance, bot), an enemy cast the bot could have kicked.
     void ProbeInterruptMissedWhileCasting(Player* bot)
     {
-        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) || !sBotRotationMgr->HasInterruptRung(bot))
+        if (!sConfigMgr->GetBoolDefault("Bot.Rotation.Debug", false) || !sBotRotationMgr->RotationHasInterrupt(bot))
             return;
 
         uint8 rank = BOT_INTERRUPT_NO_RANK;
@@ -5273,7 +5273,7 @@ namespace
     }
 
     // Roadmap item 469 (the exception): a casting bot may drop its own cast for a kick. True
-    // when the bot has an interrupt rung whose kick spell is known and ready, an enemy cast is
+    // when the bot has an interrupt rule whose kick spell is known and ready, an enemy cast is
     // inside this bot's window (claim honoured, via IsCastingInterruptible), and the bot's own
     // cast is not an item cast (the questing controller's channeled quest items, e.g. Milly's
     // Fire Extinguisher, must never be broken).
@@ -5287,7 +5287,7 @@ namespace
                 if (own->m_CastItem)
                     return false;
 
-        // The ladder's kick rungs resolve against the bot's current victim, so only a cast
+        // The rotation's kick rules resolve against the bot's current victim, so only a cast
         // on that victim can be kicked this tick; cancel at most once per cast instance.
         Unit* const victim = bot->GetVictim();
         if (!victim || !bot->IsValidAttackTarget(victim))
@@ -5298,7 +5298,7 @@ namespace
         Spell* const cast = FindInterruptibleCast(victim, bot, InterruptWindowMs(bot, rank, scheduled), remaining);
         if (!cast || !IsCastingInterruptible(victim, bot))
             return false;
-        // The ladder walk last: it is the costly test, and most casting ticks have no kickable victim cast.
+        // The rotation walk last: it is the costly test, and most casting ticks have no kickable victim cast.
         if (!sBotRotationMgr->InterruptKickReady(bot))
             return false;
         static std::mutex cancelMutex;
@@ -5560,7 +5560,7 @@ Unit* BotRotationMgr::LowestHpOnMapFiltered(Player* bot, uint8 role, float range
     // the bot's own map with the lowest health, inside \a range and in line of sight, optionally
     // restricted to \a role (0 = any) and to \a mapId (0 = any - the emitted argument is the bot's
     // own map id, so this is behaviour-preserving), never the bot itself and never a member at full
-    // health ("not actually hurt" - the ladder's own `lowest_hp_on_map_guid != self_guid` clause and
+    // health ("not actually hurt" - the rotation's own `lowest_hp_on_map_guid != self_guid` clause and
     // the family's guard say the same). `role` follows the family's order: 1 tank, 2 healer, 3 damage.
     Group* const group = bot->GetGroup();
     if (!group)
@@ -5944,7 +5944,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
 
 namespace
 {
-    // Item 668: the conjure log. A ladder cast of Conjure Refreshment (190336) or Create Healthstone
+    // Item 668: the conjure log. A rotation cast of Conjure Refreshment (190336) or Create Healthstone
     // (6201) that the core accepts remembers the carried count of the item it makes; a later tick
     // that sees the count rise says so once (`conjured:`). Read from the bags only - no core hook.
     struct ConjureWatch
@@ -6016,7 +6016,7 @@ namespace
     }
 }
 
-bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug)
+bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug)
 {
     BotRotationDsl::Context ctx(bot, bot->GetVictim(), *this);
     BotStrategy const* const strategy = ResolveStrategy(bot);
@@ -6029,7 +6029,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
         BotRotationDsl::Action const& action = rule.Action;
 
-        // Item 266: `noop` (the mapper's `DoNothing`) is an idle rung that consumes the tick, and
+        // Item 266: `noop` (the mapper's `DoNothing`) is an idle rule that consumes the tick, and
         // `cancel_cast` (the heal swap's `DoCancelHealForSwap`) drops the in-flight cast; both are
         // id-less and target-less, and both block later rules exactly like a cast.
         if (action.Kind == BotRotationDsl::ActionKind::Noop)
@@ -6071,12 +6071,12 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // Roadmap item 795: the posture's engage (dismount, attack, chase).
             BotAI::EngageTarget(bot, target);
             if (debug)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation start_attack on '{}' (ladder line {})",
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation start_attack on '{}' (rotation line {})",
                     bot->GetName(), strategyName, target->GetName(), rule.Line);
             return true;
         }
 
-        // The action's spell: a literal id, or the derived one resolved for *this* bot (a ladder's
+        // The action's spell: a literal id, or the derived one resolved for *this* bot (a rotation's
         // `cast taunt` is the warrior's 355, the monk's 115546, ... - one rule, every class). A
         // derived spell the bot does not resolve (below the ability's level, a class with no taunt)
         // is not a match, exactly like an unknown literal id.
@@ -6136,7 +6136,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                     log.SpellId = spellId;
                     log.Target.Clear();
                     log.Reason = pick.Reason;
-                    TC_LOG_INFO("bots", "Bot '{}' heals nothing: {} (ladder spell {}, band {}%)",
+                    TC_LOG_INFO("bots", "Bot '{}' heals nothing: {} (rotation spell {}, band {}%)",
                         bot->GetName(), pick.Reason, spellId, uint32(ctx.HealBandPct));
                 }
             }
@@ -6203,7 +6203,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
         if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
             BotTravelMgr::Dismount(bot);
 
-        // Roadmap item 355 (the kick claim): capture the enemy cast instance this rung is aimed
+        // Roadmap item 355 (the kick claim): capture the enemy cast instance this rule is aimed
         // at *before* the kick lands - an instant interrupt clears the victim's cast inside the
         // CastSpell call, and with it the instance the claim and the kick line are keyed on.
         bool const interruptAction = RuleIsInterruptAction(rule);
@@ -6270,7 +6270,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             TC_LOG_INFO("bots", "Bot '{}' Victory Rush heal: caster hp {} -> {} of {} (+{}, 10% of max = {})",
                 bot->GetName(), casterHealthBefore, bot->GetHealth(), bot->GetMaxHealth(),
                 int64(bot->GetHealth()) - int64(casterHealthBefore), bot->CountPctFromMaxHealth(10));
-        if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rung (P1)
+        if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rule (P1)
         {
             char const* const rn = SpellCastResultName(result);
             TC_LOG_INFO("bots", "Bot '{}' recuperate cast: result {}, mounted {}, resting {}, hp {:.0f}%",
@@ -6307,7 +6307,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             }
 
             // The party heal gets its own line, once per decision change (roadmap item 96): who
-            // healed whom is what a human in the dungeon looks for in the log, and the ladder's
+            // healed whom is what a human in the dungeon looks for in the log, and the rotation's
             // generic cast line is behind `Bot.Rotation.Debug`.
             if (action.Target == BotRotationDsl::TargetKind::PartyMember)
             {
@@ -6317,7 +6317,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                     log.SpellId = spellId;
                     log.Target = castTarget->GetGUID();
                     log.Reason = std::string_view();
-                    TC_LOG_INFO("bots", "Bot '{}' heals '{}' with ladder spell {} (band {}%; '{}' at {:.0f}%)",
+                    TC_LOG_INFO("bots", "Bot '{}' heals '{}' with rotation spell {} (band {}%; '{}' at {:.0f}%)",
                         bot->GetName(), castTarget->GetName(), spellId, uint32(ctx.HealBandPct),
                         castTarget->GetName(), castTarget->GetHealthPct());
                 }
@@ -6328,17 +6328,17 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             // what the strategy A/B counts.
             if ((action.Target == BotRotationDsl::TargetKind::Untaunted
                  || action.Target == BotRotationDsl::TargetKind::LowestAlly) && castTarget)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] peels with ladder spell {}: '{}' (entry {}) at {:.0f}% hp{}",
+                TC_LOG_INFO("bots", "Bot '{}' [{}] peels with rotation spell {}: '{}' (entry {}) at {:.0f}% hp{}",
                     bot->GetName(), strategyName, spellId, castTarget->GetName(), castTarget->GetEntry(),
                     castTarget->GetHealthPct(),
                     action.Target == BotRotationDsl::TargetKind::Untaunted && castTarget->GetVictim()
                         ? Trinity::StringFormat(", it is on '{}'", castTarget->GetVictim()->GetName()) : std::string());
 
             if (debug)
-                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (ladder line {})",
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation cast spell {} on '{}' (rotation line {})",
                     bot->GetName(), strategyName, spellId, castTarget->GetName(), rule.Line);
 
-            // A summon-pet cast logs the pet state the ladder's `has_pet`/`pet_is_summon_of`
+            // A summon-pet cast logs the pet state the rotation's `has_pet`/`pet_is_summon_of`
             // gates read on this tick (`summon-of` is the gate's answer for this spell): a
             // re-summon while the pet is out names which gate passed.
             if (debug && spellInfo->HasEffect(SPELL_EFFECT_SUMMON_PET))
@@ -6352,7 +6352,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                     if (effect.IsEffect(SPELL_EFFECT_SUMMON_PET))
                         summonEntry = uint32(effect.MiscValue);
                 marks += Trinity::StringFormat(" summon-of={}", pet && summonEntry && pet->GetEntry() == summonEntry ? 1 : 0);
-                TC_LOG_INFO("bots", "Bot '{}' [{}] pet probe at summon {} (ladder line {}): pet guid {} resolved {} entry {} alive {} in world {} loading {} spells {}{}",
+                TC_LOG_INFO("bots", "Bot '{}' [{}] pet probe at summon {} (rotation line {}): pet guid {} resolved {} entry {} alive {} in world {} loading {} spells {}{}",
                     bot->GetName(), strategyName, spellId, rule.Line, bot->GetPetGUID().ToString(),
                     pet ? 1 : 0, pet ? pet->GetEntry() : 0, pet && pet->IsAlive() ? 1 : 0,
                     pet && pet->IsInWorld() ? 1 : 0, pet && pet->IsLoading() ? 1 : 0,
@@ -6372,7 +6372,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
 
         // Roadmap item 323, part 3: the core's own refusal, named. The result is the core's
         // `Spell::CheckCast` (`Spell.cpp:5745`, reached through `WorldObject::CastSpell`,
-        // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a ladder that
+        // `Object.cpp:2222`); the site is this call. One line per (bot, spell), so a rotation that
         // keeps asking for an impossible cast does not flood.
         // Item 515: a NO_POWER refusal repeats as the pool drains and refills, so it is logged once per
         // 5 s bucket instead of once per level (every other result keeps one line per spell).
@@ -6411,7 +6411,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                     powerInfo += Trinity::StringFormat(" {}:{}", int(c.Power), c.Amount);
                 powerInfo += " }";
             }
-            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (ladder line {}){}",
+            TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (rotation line {}){}",
                 bot->GetName(), strategyName, spellId, resultName ? resultName : "unmapped result", uint32(result),
                 BOT_ROTATION_SITE, rule.Line, powerInfo);
         }
@@ -6437,9 +6437,9 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (!_loaded || !bot || !bot->IsInWorld() || !bot->IsAlive())
         return;
 
-    // Roadmap item 355: before the ladder asks who is interruptible, make sure
+    // Roadmap item 355: before the rotation asks who is interruptible, make sure
     // the party's interrupt ranks reflect the run this bot is (or is no longer)
-    // in. Cheap - a group walk and a per-member ladder lookup - and it keeps the
+    // in. Cheap - a group walk and a per-member rotation lookup - and it keeps the
     // schedule deterministic from the first tick to the last.
     RefreshInterruptRanks(bot);
     // Roadmap item 355: a claim whose enemy cast outlived its own remaining time is dropped here,
@@ -6448,7 +6448,7 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Roadmap item 323, part 1: resolve the post-cast ground-truth checks this bot is owed before
     // anything below can return, so a cast that landed nowhere is reported even on a tick the
-    // ladder is skipped (out of combat, no spec, a channel in progress).
+    // rotation is skipped (out of combat, no spec, a channel in progress).
     VerifyPendingCasts(bot);
     // Item 668: a conjure cast whose item has landed in the bags since says so.
     CheckConjure(bot);
@@ -6457,18 +6457,18 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Roadmap item 221's out-of-melee book: it runs for the party's tank on every
     // tick, before anything below can return, because the number it keeps *is*
-    // the comparison between the two strategies (a strategy whose ladder closes
-    // the gap spends less of the fight out of reach). A tank's ladder is where
+    // the comparison between the two strategies (a strategy whose rotation closes
+    // the gap spends less of the fight out of reach). A tank's rotation is where
     // the strategy acts on it, below.
     if (bot->IsAlive())
         TrackOutOfMelee(bot, bot->GetVictim(), now);
 
-    // Roadmap item 247: the party's dead come before the ladder. Every ladder
+    // Roadmap item 247: the party's dead come before the rotation. Every rotation
     // target kind skips a corpse (the healer and peel kinds are alive-only), so a
     // dead member is invisible to the rotation however its rows are authored; the
-    // assistant beside the rotation raises them. It is not a ladder step and has
+    // assistant beside the rotation raises them. It is not a rotation step and has
     // its own switch (`Bot.Resurrect.Enabled`), so it runs before the rotation's
-    // own one - a bot with its ladder turned off still brings its party back.
+    // own one - a bot with its rotation turned off still brings its party back.
     if (TryResurrectPartyMember(bot, bot->IsInCombat()))
         return;
 
@@ -6479,14 +6479,14 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // below, because it is the one decision that has to be made *while the bot is
     // casting*: the `UNIT_STATE_CASTING` early-return is otherwise what freezes
     // the healer on its original target for the whole cast. When it swaps it
-    // cancels that cast, so the ordinary ladder below re-aims in the same tick; a
+    // cancels that cast, so the ordinary rotation below re-aims in the same tick; a
     // swap that does not fire leaves everything exactly as it was.
     TryHealSwap(bot, now);
 
     // Never interrupt an in-flight cast/channel: the questing controller uses
     // channeled quest items (e.g. Milly's Fire Extinguisher, 5 s) that would
     // otherwise be broken by the next rotation cast.
-    // Item 855: the pack retreat interrupts a running channel or cast-time spell and the ladder
+    // Item 855: the pack retreat interrupts a running channel or cast-time spell and the rotation
     // below then starts instants only.
     bool const retreating = sBotQuestMgr->IsRetreating(bot);
     if (retreating && bot->HasUnitState(UNIT_STATE_CASTING))
@@ -6522,22 +6522,22 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // The bot's strategy (roadmap item 221): its ladder, else the config
-    // default's ladder for this spec (logged once per bot, because a bot playing
-    // another strategy's ladder is otherwise invisible).
+    // The bot's strategy (roadmap item 221): its rotation, else the config
+    // default's rotation for this spec (logged once per bot, because a bot playing
+    // another strategy's rotation is otherwise invisible).
     BotStrategy const* const strategy = ResolveStrategy(bot);
-    BotStrategy const* ladderOwner = nullptr;
-    BotRotationDsl::Program const* const program = ResolveLadderProgram(bot, spec, &ladderOwner);
+    BotStrategy const* rotationOwner = nullptr;
+    BotRotationDsl::Program const* const program = ResolveRotationProgram(bot, spec, &rotationOwner);
     if (!program)
     {
-        diag(3, "spec has no ladder");
+        diag(3, "spec has no rotation");
         return;
     }
 
-    if (strategy && ladderOwner != strategy
+    if (strategy && rotationOwner != strategy
         && SkipLogOnce(bot, 0xF0000020u))
-        TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no ladder for it: the '{}' ladder of the config default is used instead",
-            bot->GetName(), GetSpecName(spec), strategy->Name, ladderOwner ? ladderOwner->Name : _defaultStrategy);
+        TC_LOG_INFO("bots", "Bot '{}' plays spec '{}' under strategy '{}', which compiles no rotation for it: the '{}' rotation of the config default is used instead",
+            bot->GetName(), GetSpecName(spec), strategy->Name, rotationOwner ? rotationOwner->Name : _defaultStrategy);
 
     uint32& nextAction = StateFor(bot).NextActionMs;
     if (now < nextAction)
@@ -6596,23 +6596,23 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Roadmap item 221's out-of-melee behaviour, as a policy instead of a
     // call-site test: a tank inside an instance whose strategy does not ask for
-    // the out-of-melee rows runs no ladder step while it is out of reach of its
+    // the out-of-melee rows runs no rotation step while it is out of reach of its
     // victim (today's rule - the finding the item is built on). A strategy that
-    // *does* ask for them - Voidspark's, whose ladder carries the ranged engage
+    // *does* ask for them - Voidspark's, whose rotation carries the ranged engage
     // and the gap closers - keeps running, which is the whole point of the row.
-    if (!RunsOutOfMeleeLadder(bot) && victim && bot->GetMap() && bot->GetMap()->Instanceable()
+    if (!RunsOutOfMeleeRotation(bot) && victim && bot->GetMap() && bot->GetMap()->Instanceable()
         && sBotLfgMgr->IsPartyTank(bot) && !bot->IsWithinMeleeRange(victim))
     {
-        diag(5, "the tank is out of melee reach (its strategy runs no out-of-melee ladder)");
+        diag(5, "the tank is out of melee reach (its strategy runs no out-of-melee rotation)");
         return;
     }
 
-    // Roadmap item 267: the ladder plays from the parsed DSL rules. One loader, one evaluator -
+    // Roadmap item 267: the rotation plays from the parsed DSL rules. One loader, one evaluator -
     // the row-based walker this replaces (`bot_rotation` + `bot_rotation_condition`) is gone with
-    // its tables, so a ladder that is not DSL text has no representation left.
+    // its tables, so a rotation that is not DSL text has no representation left.
     if (!inCombat)
-        diag(6, "out of combat (the ladder's own in_combat gates decide)");
-    RunDslLadder(bot, *program, debug);
+        diag(6, "out of combat (the rotation's own in_combat gates decide)");
+    RunDslRotation(bot, *program, debug);
 }
 
 

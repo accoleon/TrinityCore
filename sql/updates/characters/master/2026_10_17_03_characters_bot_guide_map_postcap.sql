@@ -1,12 +1,12 @@
--- Player bots (item 486): the post-cap goal ladder. `bot_guide_map.kind` grows the
+-- Player bots (item 486): the post-cap kinds. `bot_guide_map.kind` grows the
 -- post-cap kinds (zone > daily/reputation/side/profession/petsmount/achievement/title);
 -- `BotGuideMgr::SelectRoute` tries `zone` first and, for a max-level bot with no zone
--- guide left, one kind per rung in that order. Only `daily` and `side` have rows today.
+-- guide left, one kind at a time in that order. Only `daily` and `side` have rows today.
 --
 -- IDEMPOTENT ON PURPOSE: `import-routes.sh` re-inserts the map rows, so this file is
 -- re-run after it. The `daily` rows are deleted and re-derived from `bot_guide_step`
 -- (one per `Daily Guides\...` guide; faction from the steps exactly as the bands file
--- does; band 1..120 because a rung is only consulted at the cap; priority =
+-- does; band 1..120 because a post-cap kind is only consulted at the cap; priority =
 -- min_level*1000 + steps, Midnight +1000000 so it outranks older expansions).
 
 SET @bot_guide_map_kind_alter := IF(

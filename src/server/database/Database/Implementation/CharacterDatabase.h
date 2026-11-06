@@ -815,7 +815,7 @@ enum CharacterDatabaseStatements : uint32
     CHAR_SEL_BOT_NAV_LINKS,
 
     // Bots (local): ability rotations (M4). One loader: the strategy rows carry
-    // the policy *and* the ladder (`bot_rotation_strategies`); the retired
+    // the policy *and* the rotation (`bot_rotation_strategies`); the retired
     // `bot_rotation`/`bot_rotation_condition` statement pairs are gone with the
     // tables (roadmap item 267).
     CHAR_SEL_BOT_ROTATION_STRATEGIES,

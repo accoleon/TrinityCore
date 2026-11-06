@@ -143,9 +143,9 @@ void BotFightMgr::Snapshot(Player* bot, Fight& /*f*/, Event& e, uint32 now) cons
         break;
     }
 
-    // The ladder's spells the bot knows: ready vs on cooldown (short id lists).
+    // The rotation's spells the bot knows: ready vs on cooldown (short id lists).
     uint32 const spec = uint32(bot->GetPrimarySpecialization());
-    if (std::vector<BotRotationStep> const* steps = sBotRotationMgr->ResolveLadder(bot, spec))
+    if (std::vector<BotRotationStep> const* steps = sBotRotationMgr->ResolveRotation(bot, spec))
     {
         SpellHistory* history = bot->GetSpellHistory();
         for (BotRotationStep const& step : *steps)

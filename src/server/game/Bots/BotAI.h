@@ -84,7 +84,7 @@ public:
     /// Roadmap item 795: how far from its enemy \a bot opens a fight. Zero for the
     /// melee posture (the bare `MoveChase`, the game's melee range). For any other
     /// posture: the longest `GetMaxRange` among the hostile, enemy-targeted spells
-    /// of the bot's rotation ladder that it knows, ignoring melee-range (<= 5 yd)
+    /// of the bot's rotation that it knows, ignoring melee-range (<= 5 yd)
     /// and utility (> 45 yd) ranges, less a small margin - else
     /// `Bot.Combat.RangedDistance`. Cached per bot on (level, specialization).
     /// @param spellId/spellRange receive the spell the range comes from (0 for
@@ -99,14 +99,14 @@ public:
     static void EngageTarget(Player* bot, Unit* target);
 
     /// Item 809: a stealthed rogue sets its victim without starting the melee swing, so the first
-    /// white hit cannot break Stealth before the opener rung (Ambush, Garrote, Shadowstrike) fires.
+    /// white hit cannot break Stealth before the opener rule (Ambush, Garrote, Shadowstrike) fires.
     /// True while the hold applies: rogue, MOD_STEALTH aura up, and (once inside melee range of
     /// \a target) for no more than 2.5 s - a failed opener must not leave the bot without melee.
     static bool StealthHoldsMelee(Player* bot, Unit* target);
 
     /// Item 809: true while a rogue out of combat, unstealthed, with Stealth known and castable within
     /// the window holds its engage on \a target (no `Attack`, which would put it in combat) so the
-    /// rotation's Stealth rung fires first - the case of a rogue that rode up mounted. At most 2.5 s
+    /// rotation's Stealth rule fires first - the case of a rogue that rode up mounted. At most 2.5 s
     /// per target.
     static bool HoldsEngageForStealth(Player* bot, Unit* target);
 

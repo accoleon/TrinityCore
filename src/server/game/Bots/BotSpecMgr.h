@@ -92,7 +92,7 @@ public:
     /// The \a role specializations of \a charClass a bot can be given, in
     /// `OrderIndex` order (`ChrSpecialization.Role == role`,
     /// `OrderIndex < INITIAL_SPECIALIZATION_INDEX`). Every spec needs a compiled
-    /// rotation ladder; a tank or heal spec also needs a `bot_talent_build`. A
+    /// rotation; a tank or heal spec also needs a `bot_talent_build`. A
     /// tank/heal spec that fails a check is warned about once per load.
     std::vector<uint32> GetRoleSpecs(uint8 charClass, ChrSpecializationRole role) const;
 
@@ -198,7 +198,7 @@ private:
     /// The specialization a bot picked in a PlayerChoice, until it holds it (guarded by _lock).
     std::map<ObjectGuid, uint32> _choicePicks;
 
-    /// Tank/heal specs already warned about (no ladder / no talent build) since
+    /// Tank/heal specs already warned about (no rotation / no talent build) since
     /// the last `Load`.
     mutable std::mutex _warnLock;
     mutable std::set<uint32> _warnedSpecs;

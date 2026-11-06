@@ -1401,7 +1401,7 @@ class spell_mage_ice_lance_damage : public SpellScript
         }
     }
 
-    // Freezing is the 12.1 Frost ladder (roadmap item 2, stage D): the Shatter
+    // Freezing is the 12.1 Frost rotation (roadmap item 2, stage D): the Shatter
     // passive (1246769), Flurry's missiles and Glacial Spike stack it on the
     // victim, and the Ice Lance shatters what is there - one 1246949 hit per
     // stack.
@@ -1474,7 +1474,7 @@ class spell_mage_ice_lance_damage : public SpellScript
 // (EFFECT_0 is a PERIODIC_DUMMY, every 6 s) is what stacks 205473 - the client
 // data carries no chain from either spell to the other. At five stacks the
 // client swaps the Frostbolt button for Glacial Spike, which is what 1222865 is
-// (aura 332, the action-bar override, pointing at 199786) and what the ladder's
+// (aura 332, the action-bar override, pointing at 199786) and what the rotation's
 // Glacial Spike row is gated on, so the stack aura is *consumed* as the
 // transform takes over - the shape of the 12.1 port this is modelled on.
 class spell_mage_icicles : public AuraScript
@@ -1492,7 +1492,7 @@ class spell_mage_icicles : public AuraScript
 
         // While the five are held the transform *is* the state: nothing stacks
         // until Glacial Spike spends them (its own script takes the transform
-        // down again), or the transform expires and the ladder starts over.
+        // down again), or the transform expires and the rotation starts over.
         if (player->HasAura(SPELL_MAGE_ICICLES_TRANSFORM))
             return;
 
@@ -2197,7 +2197,7 @@ class spell_mage_scorch : public SpellScript
 // `ProcTypeMask` 0x10000 = `PROC_FLAG_DEAL_HARMFUL_SPELL`: a Frostbolt that
 // lands leaves one Freezing stack, which is what Ice Lance shatters. The
 // default proc action is suppressed - the aura deals no damage of its own - and
-// the whitelist is also what keeps the Shatter damage this same ladder casts
+// the whitelist is also what keeps the Shatter damage this same rotation casts
 // from proc'ing Freezing back onto the victim.
 class spell_mage_shatter : public AuraScript
 {

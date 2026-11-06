@@ -37,14 +37,14 @@ class Unit;
 /// threat lines give a *ratio* (`its threat 2687.7 is 51% of 'Trailbot's 5253.0`)
 /// plus the holder's name, never an absolute total. The proxies it had to use -
 /// the ceiling holds, who holds aggro, the deaths - cannot separate a tank
-/// mitigation ladder from a flat rotation. This is the logger that can, and it
+/// layered mitigation from a flat rotation. This is the logger that can, and it
 /// is deliberately one gated manager instead of a line per subsystem:
 ///
 ///   * **damage dealt and taken per bot**, attributed through the core's own
 ///     damage funnel (`Unit::DealDamage`, the one place every hit passes), so a
 ///     hit is the number the server applied and not a cast count - split per
 ///     counterpart unit, because the party's damage split over the fight's
-///     victims is what tells a mitigation ladder from a flat one;
+///     victims is what tells layered mitigation from a flat rotation;
 ///   * **threat totals per enemy at a fixed interval** (15 s) during a run:
 ///     every enemy the party has engaged, holding each member's total and the
 ///     enemy's own current victim - the absolute numbers the ratio lines never

@@ -1,5 +1,5 @@
 -- RBAC permission for `.bots rest <botname> [seconds]` (roadmap item 668): opens and holds a rest window on
--- an online bot (staged-acceptance helper for the conjure rungs). Local permission in the reserved 1000+
+-- an online bot (staged-acceptance helper for the conjure rules). Local permission in the reserved 1000+
 -- range, linked to the administrator role (192).
 
 DELETE FROM `rbac_permissions` WHERE `id` = 1028;

@@ -31,7 +31,7 @@ class WorldObject;
 
 /// Roadmap item 267: the rotation DSL of roadmap item 264, parsed and evaluated.
 ///
-/// The ladder of a `characters.bot_rotation_strategies` row is **text**: one rule
+/// The rotation of a `characters.bot_rotation_strategies` row is **text**: one rule
 /// per line, `when <expr> -> <action>`, first match wins, `#` starts a comment.
 /// The grammar is `tools/voidspark-compiler/dslcheck.py` (the reference parser,
 /// which also checks every rule the compiler publishes) and the gate vocabulary
@@ -45,7 +45,7 @@ class WorldObject;
 ///     does not carry, a gate or symbol no engine predicate answers) is refused at
 ///     load with the line number and the strategy/spec it came from - the
 ///     all-or-nothing discipline the voidspark compiler's `refusals.md` follows,
-///     and the reason a typo can never silently drop a rule from a ladder, nor a
+///     and the reason a typo can never silently drop a rule from a rotation, nor a
 /// gate quietly read as "false";
 ///   * a *gate* that is false, or an action whose target cannot be resolved on
 ///     this tick (no untaunted enemy to taunt, no ally to intervene on), skips the
@@ -70,7 +70,7 @@ namespace BotRotationDsl
         Untaunted,       // an enemy on a party member this bot holds no threat on
         Interruptible,   // the victim, while it casts something interruptible
         Kick,            // the kick target (the victim, when it is interruptible)
-        LowestAlly,      // the party's lowest-health member below the ladder's band
+        LowestAlly,      // the party's lowest-health member below the rotation's band
         LowestManaAlly,  // the party's lowest-mana caster
         GroupTank,       // the party's tank
         Attacker,        // a hostile unit already attacking the bot (nearest first)
@@ -80,7 +80,7 @@ namespace BotRotationDsl
         /// `party_member`: the member a heal lands on - the party's tank while it is inside the
         /// rule's band, else the member with the lowest health, skipping anyone not actually hurt,
         /// who carries the rule's aura-missing aura, or who is already the target of a heal in
-        /// flight (`BotRotationMgr::ResolvePartyHealTarget`, which native's healer ladders reach
+        /// flight (`BotRotationMgr::ResolvePartyHealTarget`, which native's healer rotations reach
         /// through this same kind).
         PartyMember,
         // A gate-only kind (not a grammar target): the selector the engine resolves for the
@@ -96,15 +96,15 @@ namespace BotRotationDsl
 
     /// The action verbs of the grammar (`dslcheck.py`'s `ACTIONS`): `cast`, `cast_at`, `pet_cast`,
     /// `start_attack` (the family's original surface) plus item 266's `noop` (the mapper's
-    /// `DoNothing`, an idle rung that consumes the tick and blocks later rules) and `cancel_cast`
+    /// `DoNothing`, an idle rule that consumes the tick and blocks later rules) and `cancel_cast`
     /// (the heal-swap's `DoCancelHealForSwap`, dropping an in-flight cast).
-    // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a ladder refuses them and a
+    // `Engage` and `Rest` are the target blocks' verbs (roadmap item 810): a rotation refuses them and a
     // target block refuses every other verb but `noop` (`ParseMode`).
-    // `UseItem` (roadmap item 666) is a ladder verb: `use_item <category>` uses a bag consumable on the bot.
+    // `UseItem` (roadmap item 666) is a rotation verb: `use_item <category>` uses a bag consumable on the bot.
     enum class ActionKind : uint8 { Cast, CastAt, PetCast, StartAttack, Noop, CancelCast, Engage, Rest, UseItem };
 
-    /// Item 810: a ladder plays casts; a target block only engages, rests or holds (`noop`).
-    enum class ParseMode : uint8 { Ladder, Targeting };
+    /// Item 810: a rotation plays casts; a target block only engages, rests or holds (`noop`).
+    enum class ParseMode : uint8 { Rotation, Targeting };
 
     struct Expr;   // defined below; `Action` carries a gate expression for `at <pointer-gate>`
 
@@ -117,12 +117,12 @@ namespace BotRotationDsl
     /// A derived name is *not* a `Symbol`: `SYMBOLS[]` is compile-time constants (the same value for
     /// every bot), a derived value is a function of the bot. Nothing in the tree may assume the
     /// two are interchangeable - `CollectSpellIds` cannot see a derived id at load (it does not
-    /// exist yet), which is why a ladder that uses one records the reference (`Program::
+    /// exist yet), which is why a rotation that uses one records the reference (`Program::
     /// ReferencesDerived`) and the id is resolved and taught at runtime instead.
     enum class DerivedSpell : uint8
     {
         None = 0,
-        Taunt,      // the bot's class taunt (the id the ladder's `cast taunt` action casts)
+        Taunt,      // the bot's class taunt (the id the rotation's `cast taunt` action casts)
         // Roadmap item 266: the value-helper picks (mapper spec §1.3). Each name resolves per bot
         // to the first variant of an ordered pair the bot actually knows (`ResolveDerivedSpellId`),
         // the way `taunt` resolves the class ability.
@@ -223,7 +223,7 @@ namespace BotRotationDsl
         /// (the family's `ctx.group.members()` counts self, which is what the solo branches read).
         PartyMembers,
         /// Item 810: the target blocks' candidate sets - only a target block's source collects
-        /// them; a ladder's collects nothing.
+        /// them; a rotation's collects nothing.
         InTheWay,            // at-level hostiles in reach of the bot or on its approach line
         Objectives,          // living, attackable creatures of the step's objective entries
         PartyFights,         // enemies fighting a party member
@@ -233,7 +233,7 @@ namespace BotRotationDsl
     };
 
     /// Item 810: the per-element facts a target block ranks and filters on (`distance`, `pack`,
-    /// ...), answered by the target source; a ladder's source answers 0.
+    /// ...), answered by the target source; a rotation's source answers 0.
     enum class ElementFact : uint8 { Distance, Pack, IsObjective, AttackingMe, LevelDiff };
 
     /// Item 810: the bot-level facts only a target block reads (`caught`, `reach`).
@@ -249,7 +249,7 @@ namespace BotRotationDsl
     /// The engine facts the gates read. One implementation exists
     /// (`BotRotationMgr`): a gate whose answer needs the group, the grid or the
     /// threat manager asks here rather than re-implementing the scan, so one
-    /// ladder's gate and another's cannot read different facts.
+    /// rotation's gate and another's cannot read different facts.
     class TargetSource
     {
     public:
@@ -291,19 +291,19 @@ namespace BotRotationDsl
     /// cooldown of \a SpellId is not an obstacle (`IgnoreGcd`).
     ///
     /// Every instant heal shares its *global* cooldown category with the cast-time heals of the
-    /// same ladder (133, started when the cast started), so a healer mid-cast has every instant rung
-    /// of its ladder on that cooldown - and the heal swap weighs cancelling the cast for exactly
-    /// such a rung. The swap's walk needs the cooldown out of the way to answer its two questions:
-    /// "is the clock the *only* thing holding this rung back?" (so that a band, an aura, a power
+    /// same rotation (133, started when the cast started), so a healer mid-cast has every instant rule
+    /// of its rotation on that cooldown - and the heal swap weighs cancelling the cast for exactly
+    /// such a rule. The swap's walk needs the cooldown out of the way to answer its two questions:
+    /// "is the clock the *only* thing holding this rule back?" (so that a band, an aura, a power
     /// gate or the spell's own cooldown is still seen to fail - none of those is a clock the swap
     /// can beat, and the decline line must not blame one of them on the clock), and "does that
     /// cooldown end before the in-flight cast would have landed?" (read off the spell's own history,
-    /// where that margin lives - the walk admits the rung on a strict `<`).
+    /// where that margin lives - the walk admits the rule on a strict `<`).
     ///
-    /// The clause names exactly one spell (the rung the walk is asking about) because the walk asks
-    /// one rung at a time, and it never forgives a spell's *own* cooldown. The per-tick loop leaves
+    /// The clause names exactly one spell (the rule the walk is asking about) because the walk asks
+    /// one rule at a time, and it never forgives a spell's *own* cooldown. The per-tick loop leaves
     /// it empty, so `ready()` there is exactly the rule it always was - a running global cooldown is
-    /// "not next" - which is what makes a ladder's next rung the one that loop would pick.
+    /// "not next" - which is what makes a rotation's next rule the one that loop would pick.
     struct GcdClause
     {
         uint32 SpellId = 0;
@@ -311,7 +311,7 @@ namespace BotRotationDsl
     };
 
     /// Everything one tick's evaluation needs, plus the per-tick cache that keeps
-    /// a ladder's repeated pointer gates (the published Protection ladder asks
+    /// a rotation's repeated pointer gates (the published Protection rotation asks
     /// `lowest_hp_on_map.*` five times per pass) from re-scanning the group.
     /// Built once per tick, by value; nothing here allocates.
     class Context
@@ -330,12 +330,12 @@ namespace BotRotationDsl
         /// whose target-side gates then read the victim.
         Unit* StepTarget = nullptr;
         /// The `party_member` selection's band, taken from the rule's own
-        /// `target_hp_pct <= N` gate when it has one (native's healer ladders carry
+        /// `target_hp_pct <= N` gate when it has one (native's healer rotations carry
         /// their band there) and handed to `ResolvePartyHealTarget` as the health
         /// percent the member must be below to be picked.
         uint8 HealBandPct = 100;
 
-        /// The clock clause `ready()` reads, which only the heal swap's ladder walk
+        /// The clock clause `ready()` reads, which only the heal swap's rotation walk
         /// sets (empty = the loop's own rule, `GcdClause` above).
         GcdClause Clock;
 
@@ -361,7 +361,7 @@ namespace BotRotationDsl
         uint32 Line = 0;
     };
 
-    /// A parsed ladder. Move-only; the AST lives in `_pool`.
+    /// A parsed rotation. Move-only; the AST lives in `_pool`.
     class Program
     {
     public:
@@ -374,14 +374,14 @@ namespace BotRotationDsl
         bool Empty() const { return _rules.empty(); }
         std::vector<Rule> const& Rules() const { return _rules; }
 
-        /// Every spell id the ladder casts (`cast`/`cast_at`/`pet_cast`): the
-        /// spells the bot must know for the ladder to be playable at all, and the
+        /// Every spell id the rotation casts (`cast`/`cast_at`/`pet_cast`): the
+        /// spells the bot must know for the rotation to be playable at all, and the
         /// list `BotRotationMgr` teaches. A **derived** spell contributes nothing
-        /// here - its id is not known at load - so a ladder that uses one is asked
+        /// here - its id is not known at load - so a rotation that uses one is asked
         /// `ReferencesDerived` instead and the id is taught at runtime.
         void CollectSpellIds(std::vector<uint32>& out) const;
 
-        /// Whether the ladder names the derived spell \a spell anywhere - as an action's id
+        /// Whether the rotation names the derived spell \a spell anywhere - as an action's id
         /// (`cast taunt`) or as an expression atom (`ready(taunt)`, `knows(taunt)`). The loader
         /// records the reference while parsing, because `CollectSpellIds` cannot: the resolved id
         /// does not exist until a bot asks for it.
@@ -394,11 +394,11 @@ namespace BotRotationDsl
         static bool Match(Rule const& rule, Context& ctx);
 
         /// The parser's write path: `BotRotationDsl::Parse` is its only caller (the `Parser` class
-        /// lives beside the manager, not inside this header). A ladder is immutable once `Parse`
+        /// lives beside the manager, not inside this header). A rotation is immutable once `Parse`
         /// has returned - nothing else ever writes these.
         void AddRule(Rule&& rule) { _rules.push_back(std::move(rule)); }
         Expr* Alloc(Expr&& expr) { return New(std::move(expr)); }
-        /// Record that the ladder being parsed names \a spell (see `ReferencesDerived`); `Parse`
+        /// Record that the rotation being parsed names \a spell (see `ReferencesDerived`); `Parse`
         /// is its only caller, at every place the derived token is read.
         void NoteDerived(DerivedSpell spell) { _derivedRefs |= (1u << uint8(spell)); }
 
@@ -411,10 +411,10 @@ namespace BotRotationDsl
         Expr* New(Expr expr) { _pool.push_back(std::make_unique<Expr>(std::move(expr))); return _pool.back().get(); }
     };
 
-    /// Parse one ladder's text. On failure \a error is "line N: <what>", the
+    /// Parse one rotation's text. On failure \a error is "line N: <what>", the
     /// shape the loader logs (the strategy and the spec are added by the caller).
-    /// Every non-comment, non-blank line must parse: a ladder is all-or-nothing.
-    bool Parse(std::string_view text, Program& out, std::string& error, ParseMode mode = ParseMode::Ladder);
+    /// Every non-comment, non-blank line must parse: a rotation is all-or-nothing.
+    bool Parse(std::string_view text, Program& out, std::string& error, ParseMode mode = ParseMode::Rotation);
 
     /// The unit a generic `at <pointer-gate>` / `at first(...)` target expression names this tick
     /// (`nullptr` when none): the expression's `Value::Unit_`, resolved through the same evaluator
