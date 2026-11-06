@@ -1,0 +1,60 @@
+# Item 939: Prince Liam Greymane 36140's health from an independent view - the in-world client's own answer.
+# Staging (GM setup outside the mechanic): .gm on (the observer is not a combatant), .go xyz to his post,
+# .modify phase 182 (the phase a Worgen gets from 68482 once 14321 is rewarded) so the observer sees him.
+# UnitHealth is secret to addon code in 12.x, so each sample is the secure carrier's fixed verb `targethealth`
+# (stacks/active/slice-i939/addon-wip/WthSecure.lua, server allow-list in BotCommands.cpp): hp/maxHp of the
+# target, full = (hp == maxHp), targetOfTarget = Liam's own target, targetOfTargetOnIt = that unit targets Liam.
+# Pass: every sample of Liam has full 1, and >= 3 samples have him fighting a Forsaken Invader that targets him.
+# Counts are over this boot's Server.log: run it once per worldserver boot.
+wth-char Mabel
+type .gm on
+type .go xyz -1921.5 2306.0 37.9 654
+sleep 4
+type .modify phase 182
+sleep 3
+type /target Prince Liam Greymane
+key Return
+expect 'eval return {t=UnitName("target") or "none"}' 'results[0].t' == 'Prince Liam Greymane' 20
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 1
+shot sample1
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 2
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 3
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 4
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 5
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 6
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 7
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 8
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 9
+sleep 4
+console .wth do Mabel targethealth
+sleep 3
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane"' >= 10
+shot sample10
+assert-log '"action":"targethealth","exists":true,"full":0' == 0
+assert-log '"action":"targethealth","exists":true,"full":1,"hp":[0-9]+,"maxHp":[0-9]+,"name":"Prince Liam Greymane","secure":true,"targetOfTarget":"Forsaken Invader","targetOfTargetOnIt":1' >= 3

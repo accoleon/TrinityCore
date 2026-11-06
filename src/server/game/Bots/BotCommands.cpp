@@ -665,13 +665,14 @@ public:
     }
 
     // .wth do <player> <action> [args]  (secure carrier, fixed actions: target <unitOrName>, cleartarget,
-    // powerarm, powertrace (item 639: mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>)
+    // powerarm, powertrace (item 639: mana trace, UnitPower is secret to addon code), spec <index>, placeaction <spell> <slot>,
+    // targethealth (item 939: the target's health and max health, UnitHealth is secret to addon code)
     static bool HandleWthDoCommand(ChatHandler* handler, std::string_view name, std::string_view action, Tail args)
     {
         if (action != "target" && action != "cleartarget" && action != "powerarm" && action != "powertrace"
-            && action != "spec" && action != "placeaction")
+            && action != "spec" && action != "placeaction" && action != "targethealth")
         {
-            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget | powerarm | powertrace | spec <index> | placeaction <spell> <slot>)");
+            handler->SendSysMessage("wth: unknown action (target <unitOrName> | cleartarget | powerarm | powertrace | spec <index> | placeaction <spell> <slot> | targethealth)");
             handler->SetSentErrorMessage(true);
             return false;
         }
