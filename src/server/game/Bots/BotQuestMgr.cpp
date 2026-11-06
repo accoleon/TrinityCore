@@ -12103,21 +12103,18 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return true;    // out of the water: hold until the passenger's credit lands
 
     Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
-    if (npc && (!npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK)
-        || bot->GetMap()->GetLiquidStatus(npc->GetPhaseShift(), npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ()) == LIQUID_MAP_NO_WATER))
+    if (npc && !npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK))
     {
-        // The nearest one is already carried (its spell-click flag is gone) or sits dry/under a ledge: take the nearest
-        // spell-click one whose own position is wet.
+        // The nearest one is already carried (its spell-click flag is gone): take the nearest one still clickable.
         std::list<Creature*> all;
         bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
-        Creature* wet = nullptr;
+        Creature* clickable = nullptr;
         for (Creature* c : all)
             if (c->IsAlive() && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && bot->InSamePhase(c)
-                && bot->GetMap()->GetLiquidStatus(c->GetPhaseShift(), c->GetPositionX(), c->GetPositionY(), c->GetPositionZ()) != LIQUID_MAP_NO_WATER
-                && (!wet || bot->GetExactDist2d(c) < bot->GetExactDist2d(wet)))
-                wet = c;
-        if (wet)
-            npc = wet;
+                && (!clickable || bot->GetExactDist2d(c) < bot->GetExactDist2d(clickable)))
+                clickable = c;
+        if (clickable)
+            npc = clickable;
     }
     if (!npc || bot->IsValidAttackTarget(npc))
     {
@@ -12147,9 +12144,9 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     // A spell-click NPC submerged below a swimming bot (the drowning watchmen lie metres under the surface) is
     // reached from the surface: the click has no height limit, the bot only has to be above it.
-    // The bot's own liquid status (at the surface it is WATER_WALK, which IsInWater() does not count) and an NPC well below it.
-    bool const npcSubmerged = spellClick && npc->GetPositionZ() < bot->GetPositionZ() - 2.0f
-        && bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) != LIQUID_MAP_NO_WATER;
+    // An NPC well below the bot (the drowning watchmen lie metres under the surface the bot stands or swims on): the
+    // click has no height limit, so the bot only has to be above it.
+    bool const npcSubmerged = spellClick && npc->GetPositionZ() < bot->GetPositionZ() - 2.0f;
     bool const overSubmerged = npcSubmerged && bot->GetPositionZ() > npc->GetPositionZ()
         && bot->GetExactDist2d(npc) <= BOT_INTERACT_RANGE;
     if (!overSubmerged && bot->GetDistance(npc) > BOT_INTERACT_RANGE)
