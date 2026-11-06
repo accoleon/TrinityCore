@@ -1,0 +1,31 @@
+164|10|Combat.rotation.engage|{"entry":42656,"guid":"Creature-0-1-0-0-42656-000000000D","name":"Mercenary","started_by":"attacked","distance":3.5398197174072266,"bot_hp":95.16049194335938,"target_hp":100}
+166|10|Combat.spacing.back_off|{"other_entry":42656,"other_guid":"Creature-0-1-0-0-42656-000000001B","distance":1.625532627105713,"min_yd":20,"max_yd":25,"bearing":0.2543070912361145,"mob_orientation":4.171567440032959,"absolute":4.425874710083008,"relative":0}
+168|10|Combat.retreat.start|{"step":114,"hp":68.44444274902344,"floor_pct":20,"ttd_s":7.744691371917725,"ttk_s":179.86988830566406,"losing":true,"attackers":3,"distance":40,"new_hostiles":0,"retreat_no":1,"attackers_text":"Mercenary (entry 42656, level 14, 100% hp), Mercenary (entry 42656, level 14, 95% hp), Mercenary (entry 42656, level 14, 100% hp)"}
+172|10|Combat.rotation.fight_end|{"ms":10231,"kills":0,"result":"died","hp_from":95.16049194335938,"hp_to":0,"entry":42656}
+173|10|Combat.death.died|{"killer_entry":42656,"killer_guid":"Creature-0-1-0-0-42656-000000000D","killer_level":30,"attackers":4,"hp_before":2.9629628658294678,"mana_before":100,"guide":"Leveling Guides\\Classic (1-70)\\Eastern Kingdoms\\Westfall (5-70)","step":114,"quest_id":26290,"dungeon_map":0}
+175|10|Combat.death.revived|{"how":"offset","dead_ms":4016,"offset_yd":12.000393867492676,"step":114,"deaths_at_step":1}
+187|10|Combat.rotation.engage|{"entry":42656,"guid":"Creature-0-1-0-0-42656-000000000D","name":"Mercenary","started_by":"attacked","distance":13.122980117797852,"bot_hp":100,"target_hp":100}
+190|10|Combat.spacing.back_off|{"other_entry":42656,"other_guid":"Creature-0-1-0-0-42656-000000001D","distance":0.06389999389648438,"min_yd":20,"max_yd":25,"bearing":0.2543070912361145,"mob_orientation":1.557357907295227,"absolute":1.8116650581359863,"relative":0}
+192|10|Combat.retreat.start|{"step":114,"hp":67.55555725097656,"floor_pct":20,"ttd_s":6.298630237579346,"ttk_s":243.3732147216797,"losing":true,"attackers":4,"distance":40,"new_hostiles":0,"retreat_no":2,"attackers_text":"Mercenary (entry 42656, level 14, 100% hp), Mercenary (entry 42656, level 14, 100% hp), Mercenary (entry 42656, level 14, 95% hp), Mercenary (entry 42656, level 14, 100% hp)"}
+201|38|Combat.rotation.engage|{"entry":35463,"guid":"Creature-0-1-654-0-35463-0000000149","name":"Bloodfang Lurker","started_by":"attacked","distance":5.59810209274292,"bot_hp":100,"target_hp":100}
+202|38|Combat.rotation.fight_end|{"ms":19583,"kills":4,"result":"won","hp_from":100,"hp_to":52.32273864746094,"entry":35463}
+203|38|Combat.rotation.engage|{"entry":525,"guid":"Creature-0-1-0-0-525-000000077C","name":"Mangy Wolf","started_by":"attacked","distance":13.526957511901855,"bot_hp":100,"target_hp":100}
+204|38|Combat.rotation.cast_unverified|{"spell":100,"target_entry":525,"site":"BotRotationMgr.cpp:6502","why":"the core applied nothing measurable (no health change and no aura): the target is at full health","hp_from":4379,"hp_to":4379,"read_ms":301,"deferrals":0}
+205|38|Combat.rotation.fight_end|{"ms":3823,"kills":1,"result":"won","hp_from":100,"hp_to":94.97716522216797,"entry":525}
+206|38|Combat.rotation.engage|{"entry":0,"guid":"","name":"","started_by":"attacked","distance":0,"bot_hp":100,"target_hp":0}
+207|38|Combat.rotation.cast_unverified|{"spell":100,"target_entry":30,"site":"BotRotationMgr.cpp:6502","why":"the core applied nothing measurable (no health change and no aura): the target is at full health","hp_from":4379,"hp_to":4379,"read_ms":301,"deferrals":0}
+208|38|Combat.rotation.fight_end|{"ms":3722,"kills":1,"result":"won","hp_from":100,"hp_to":96.34703063964844,"entry":30}
+212|38|Combat.rotation.engage|{"entry":30,"guid":"Creature-0-1-0-0-30-0000000853","name":"Forest Spider","started_by":"attacked","distance":11.180785179138184,"bot_hp":100,"target_hp":100}
+213|38|Combat.rotation.cast_unverified|{"spell":100,"target_entry":30,"site":"BotRotationMgr.cpp:6502","why":"the core applied nothing measurable (no health change and no aura): the target is at full health","hp_from":4379,"hp_to":4379,"read_ms":302,"deferrals":0}
+214|38|Combat.rotation.fight_end|{"ms":3760,"kills":1,"result":"won","hp_from":100,"hp_to":96.80364990234375,"entry":30}
+215|38|Combat.rotation.engage|{"entry":525,"guid":"Creature-0-1-0-0-525-0000000854","name":"Mangy Wolf","started_by":"attacked","distance":11.737738609313965,"bot_hp":100,"target_hp":100}
+216|38|Combat.rotation.cast_unverified|{"spell":100,"target_entry":525,"site":"BotRotationMgr.cpp:6502","why":"the core applied nothing measurable (no health change and no aura): the target is at full health","hp_from":4379,"hp_to":4379,"read_ms":302,"deferrals":0}
+217|38|Combat.rotation.fight_end|{"ms":3770,"kills":1,"result":"won","hp_from":100,"hp_to":12.785387992858887,"entry":525}
+236|38|Combat.rotation.engage|{"entry":525,"guid":"Creature-0-1-0-0-525-00000000A0","name":"Mangy Wolf","started_by":"attacked","distance":11.369022369384766,"bot_hp":100,"target_hp":100}
+239|38|Combat.retreat.start|{"step":2,"hp":14.840182304382324,"floor_pct":20,"ttd_s":null,"ttk_s":null,"losing":false,"attackers":1,"distance":40,"new_hostiles":0,"retreat_no":1,"attackers_text":"Mangy Wolf (entry 525, level 5, 100% hp)"}
+240|38|Combat.rotation.fight_end|{"ms":3790,"kills":1,"result":"won","hp_from":100,"hp_to":11.872145652770996,"entry":525}
+241|38|Combat.retreat.end|{"ended_by":"budget","ms":20112,"hp":41.78082275390625,"recover_pct":80,"attackers":0,"in_combat":false}
+261|38|Combat.rest.start|{"rest_id":1,"seg":1,"step":4,"hp":100,"mana":100,"line_pct":100,"opened_by":"gm"}
+262|38|Combat.rest.end|{"rest_id":1,"seg":1,"ms":8742,"hp_from":100,"hp_to":100,"mana_from":100,"mana_to":100,"line_pct":100,"recuperate":false,"exit":"-","reason":"health reached the line","aura_end":"none","opened_by":"-","held_for":"health","food":false,"drink":false}
+263|38|Combat.rest.start|{"rest_id":2,"seg":1,"step":4,"hp":29.908676147460938,"mana":100,"line_pct":29,"opened_by":"gm"}
+264|38|Combat.rest.end|{"rest_id":2,"seg":1,"ms":20752,"hp_from":29.908676147460938,"hp_to":100,"mana_from":100,"mana_to":100,"line_pct":29,"recuperate":true,"exit":"-","reason":"health reached the line","aura_end":"expired","opened_by":"-","held_for":"health","food":false,"drink":false}

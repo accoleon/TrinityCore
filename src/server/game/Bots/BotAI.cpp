@@ -650,8 +650,20 @@ void BotAI::TrackCombat(uint32 now)
         return;
 
     auto const ctx = sBotQuestMgr->GetCombatContext(me);
+    auto const flushEngage = [&]()
+    {
+        Unit* const first = !_evFirst.IsEmpty() ? ObjectAccessor::GetUnit(*me, _evFirst) : nullptr;
+        _evEngageOpen = false;
+        BotEvent("Combat", "rotation", "engage").Bot(me).Span(ctx.Attempt, ctx.Trip)
+            .UInt("entry", first ? first->GetEntry() : 0).Str("guid", first ? first->GetGUID().ToString() : std::string())
+            .Str("name", first ? first->GetName() : std::string()).Str("started_by", _evEngageBy)
+            .Real("distance", first ? me->GetDistance(first) : 0.0f).Real("bot_hp", _evHpFrom)
+            .Real("target_hp", HealthPct(first)).Emit();
+    };
     auto const endFight = [&](char const* result)
     {
+        if (_evEngageOpen)
+            flushEngage();
         uint32 kills = 0;
         for (EvVictim const& v : _evVictims)
             if (v.Dead)
@@ -723,18 +735,15 @@ void BotAI::TrackCombat(uint32 now)
         Unit* const victim = me->GetVictim();
         if (!_evInCombat)
         {
-            Unit* const first = victim ? victim : firstAttacker;
+            _evFirst.Clear();
             _evInCombat = true;
             _evFightStartMs = now;
             _evHpFrom = HealthPct(me);
             _evKills = 0;
             _evVictims.clear();
             _evRetreatSeen = false;
-            BotEvent("Combat", "rotation", "engage").Bot(me).Span(ctx.Attempt, ctx.Trip)
-                .UInt("entry", first ? first->GetEntry() : 0).Str("guid", first ? first->GetGUID().ToString() : std::string())
-                .Str("name", first ? first->GetName() : std::string()).Str("started_by", victim ? "bot" : "attacked")
-                .Real("distance", first ? me->GetDistance(first) : 0.0f).Real("bot_hp", HealthPct(me))
-                .Real("target_hp", HealthPct(first)).Emit();
+            _evEngageOpen = true;
+            _evEngageBy = victim ? "bot" : "attacked";
         }
         auto const note = [&](Unit* u)
         {
@@ -749,6 +758,20 @@ void BotAI::TrackCombat(uint32 now)
         note(victim);
         for (Unit* const a : me->getAttackers())
             note(a);
+        if (_evEngageOpen && _evFirst.IsEmpty())
+        {
+            if (victim)
+                _evFirst = victim->GetGUID();
+            else if (firstAttacker)
+                _evFirst = firstAttacker->GetGUID();
+            else if (!_evVictims.empty())
+                _evFirst = _evVictims.front().Guid;
+        }
+        // The engage row names the first unit the combat shows; it waits (up to 1.5 s) for one.
+        if (_evEngageOpen && (!_evFirst.IsEmpty() || now - _evFightStartMs > 1500))
+        {
+            flushEngage();
+        }
         if (victim)
             _evLastEntry = victim->GetEntry();
         else if (firstAttacker)

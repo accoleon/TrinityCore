@@ -481,6 +481,9 @@ private:
     void NoteRevive(char const* how, float offsetYd);
     void EndStepAsideStint(uint32 now);
     bool _evInCombat = false;
+    bool _evEngageOpen = false;
+    char const* _evEngageBy = "attacked";
+    ObjectGuid _evFirst;
     uint32 _evFightStartMs = 0;
     float _evHpFrom = 0.0f;
     uint32 _evKills = 0;
