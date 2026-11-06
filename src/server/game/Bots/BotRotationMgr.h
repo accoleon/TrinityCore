@@ -734,7 +734,7 @@ private:
 
     /// Queue the ground-truth check for one accepted rotation cast (roadmap item 323). \a site is
     /// the emitting `__FILE_NAME__ ":" __LINE__` literal captured at the cast call.
-    void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site);
+    void QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore);
 
     /// Resolve the checks that came due for \a bot and log each one: the effect landed (a health
     /// delta, or the aura), or it did not - naming the spell, the target and the `file:line` that

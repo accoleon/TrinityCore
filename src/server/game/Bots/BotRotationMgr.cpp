@@ -193,6 +193,12 @@ namespace
             case SPELL_FAILED_TARGET_IN_COMBAT:                return "SPELL_FAILED_TARGET_IN_COMBAT";
             case SPELL_FAILED_NOT_IN_CONTROL:                  return "SPELL_FAILED_NOT_IN_CONTROL";
             case SPELL_FAILED_CASTER_AURASTATE:                return "SPELL_FAILED_CASTER_AURASTATE";
+            case SPELL_FAILED_EQUIPPED_ITEM_CLASS:             return "SPELL_FAILED_EQUIPPED_ITEM_CLASS";
+            case SPELL_FAILED_EQUIPPED_ITEM_CLASS_MAINHAND:    return "SPELL_FAILED_EQUIPPED_ITEM_CLASS_MAINHAND";
+            case SPELL_FAILED_NOT_BEHIND:                      return "SPELL_FAILED_NOT_BEHIND";
+            case SPELL_FAILED_UNIT_NOT_INFRONT:                return "SPELL_FAILED_UNIT_NOT_INFRONT";
+            case SPELL_FAILED_NOT_INFRONT:                     return "SPELL_FAILED_NOT_INFRONT";
+            case SPELL_FAILED_SPELL_UNAVAILABLE:               return "SPELL_FAILED_SPELL_UNAVAILABLE";
             case SPELL_FAILED_DONT_REPORT:                     return "SPELL_FAILED_DONT_REPORT";
             default:                                           return nullptr;
         }
@@ -5672,7 +5678,7 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
     }
 }
 
-void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site)
+void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore)
 {
     if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
         return;
@@ -5701,7 +5707,7 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
     // A spell cast on an enemy is read as damage even when the core rates it positive (a scripted
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
     bool const positive = spellInfo->IsPositive() && !bot->IsValidAttackTarget(target);
-    queue.push_back(PendingCast{ target->GetGUID(), spellId, target->GetHealth(),
+    queue.push_back(PendingCast{ target->GetGUID(), spellId, healthBefore,
         positive, getMSTime(), delay, site, bot->GetDistance(target), castGuid, castMs, 0 });
 }
 
@@ -6252,9 +6258,17 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
                 TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
             }
         }
+        // An instant spell applies its damage inside `CastSpell`, so the verifier's baseline is read
+        // here, before the cast, not after it.
+        uint64 const healthBeforeCast = castTarget->GetHealth();
+        uint64 const casterHealthBefore = bot->GetHealth();
         SpellCastResult const result = castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
+        if (spellId == 34428 && result == SPELL_CAST_OK) // Victory Rush: its AfterCast heals the caster 10% (118779)
+            TC_LOG_INFO("bots", "Bot '{}' Victory Rush heal: caster hp {} -> {} of {} (+{}, 10% of max = {})",
+                bot->GetName(), casterHealthBefore, bot->GetHealth(), bot->GetMaxHealth(),
+                int64(bot->GetHealth()) - int64(casterHealthBefore), bot->CountPctFromMaxHealth(10));
         if (spellId == 1231411) // item 471: per-cast classification of the Recuperate rung (P1)
         {
             char const* const rn = SpellCastResultName(result);
@@ -6345,7 +6359,7 @@ bool BotRotationMgr::RunDslLadder(Player* bot, BotRotationDsl::Program const& pr
             }
 
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
-            QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE);
+            QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE, healthBeforeCast);
             return true;
         }
 
