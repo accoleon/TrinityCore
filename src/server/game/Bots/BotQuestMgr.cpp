@@ -1720,9 +1720,9 @@ namespace
     char const* const PROBLEM_AREATRIGGER_STALE = "areatrigger_stale";
     // A kill / loot / talk target whose spawns are all in a non-default phase
     // (`creature.PhaseId`): the bot's phase-filtered searches cannot see it
-    // unless the step steps into that phase, which `PhaseBotInto` does - so
-    // this key is recorded only when even that did not help (more phases than
-    // a guide step can mean, or the failure was something else).
+    // unless the core puts the bot into that phase (a quest, spell_area,
+    // phase_area or an aura) - so this key is recorded only while the bot holds
+    // none of the spawns' phases. Bot code never adds a phase itself.
     char const* const PROBLEM_TARGET_PHASED = "target_phased";
     /// A hop the guide marks `|noway` (a flight, a portal or a boat covers it)
     /// for which the framework has no actionable mode: the work list for the
@@ -3333,9 +3333,8 @@ namespace
     /// entries are the same). \a table is one of the two literals below.
     ///
     /// The helpers below are the spawn/phase summary (cached for the process
-    /// lifetime), the ledger wording, and the phase ids the step can *use* -
-    /// `BotQuestMgr::PhaseBotInto` puts the bot into them so the target becomes
-    /// reachable instead of only reported.
+    /// lifetime), the ledger wording, and the phase ids of the spawns - the ledger
+    /// row is written only while the bot holds none of them (DescribePhasedAway).
     using PhasedSpawnInfo = BotWorldIndex::SpawnSummary;
 
     /// Item 887: the startup index (BotWorldIndex), no query; \a table is "creature" or "gameobject".
@@ -3408,8 +3407,7 @@ namespace
 
     /// The phases of \a entry's spawns when *every* spawn is phased (the case
     /// DescribePhasedSpawns explains), empty when the entry is reachable in the
-    /// default phase. Used to phase the bot into a step's target rather than only
-    /// reporting that it cannot see it.
+    /// default phase.
     std::vector<uint32> GetPhasedSpawnPhases(std::string const& table, uint32 entry)
     {
         if (!entry)
@@ -3422,17 +3420,26 @@ namespace
         return info.Phases;
     }
 
-    std::string DescribePhasedTarget(uint32 entry) { return DescribePhasedSpawns("creature", entry); }
-    std::string DescribePhasedGameObject(uint32 entry) { return DescribePhasedSpawns("gameobject", entry); }
-
-    /// DescribePhasedTarget for the first creature that can drop \a itemId: the
-    /// hunt's own explanation for an item objective it cannot find a dropper for.
-    std::string DescribePhasedItemSource(uint32 itemId)
+    /// DescribePhasedSpawns, but "" while \a bot holds one of the spawns' phases: the core
+    /// (quest, spell_area, phase_area, an aura) gives the phase, the bot never adds one, and
+    /// a bot already in the phase that cannot find the target is out of range, not phased out.
+    std::string DescribePhasedAway(Player const* bot, std::string const& table, uint32 entry)
     {
-        for (uint32 entry : GetItemSourceCreatures(itemId))
-            if (std::string const detail = DescribePhasedTarget(entry); !detail.empty())
-                return detail;
+        std::vector<uint32> const phases = GetPhasedSpawnPhases(table, entry);
+        if (phases.empty())
+            return "";
+        for (uint32 phaseId : phases)
+            if (bot->GetPhaseShift().HasPhase(phaseId))
+                return "";
+        return DescribePhasedSpawns(table, entry);
+    }
 
+    /// DescribePhasedAway for the creatures that can drop \a itemId.
+    std::string DescribePhasedAwayItemSource(Player const* bot, uint32 itemId, bool withoutQuest = false)
+    {
+        for (uint32 entry : GetItemSourceCreatures(itemId, withoutQuest))
+            if (std::string const detail = DescribePhasedAway(bot, "creature", entry); !detail.empty())
+                return detail;
         return "";
     }
 
@@ -7458,13 +7465,6 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     ClearTravelPlan(state);
     state.CursorDirty = true;      // persisted by MaybeSaveRouteCursor (throttled)
 
-    // Leave any phase this step stepped into (PhaseBotInto): the next step's
-    // targets must be searched in the bot's own phase set again.
-    for (uint32 phaseId : state.AddedPhases)
-        PhasingHandler::RemovePhase(bot, phaseId, true);
-
-    state.AddedPhases.clear();
-
     if (bot->GetVictim())
         bot->AttackStop();
 
@@ -10341,26 +10341,11 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
         if (!npc)
         {
-            // A giver whose every spawn is in another phase is invisible to the
-            // search (Elwynn's Falkhaan Isenstrider, the giver of quest 37112, is
-            // phase 169): step into that phase and retry rather than walking to a
-            // point where nothing can be found.
-            //
-            // Only the tick that *newly* entered a phase may retry in place. Once
-            // every one of them is in the bot's phase set, the search failing again
-            // is a distance problem, not a phase one (the rule `PhaseBotInto`'s own
-            // contract states) - and this branch used to treat it as a phase problem
-            // anyway, so a giver 7 680 yd away was never walked to: quest 28597's
-            // accept step logged "phased into the giver's phase, retrying" every
-            // tick for its whole 180 s budget, timed out, and left no ledger row at
-            // all (Twilight Highlands, roadmap item 122). The gameobject source path
-            // below always walks; this is the creature path's half of the same rule.
-            bool addedPhases = false;
-            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
-            {
-                DiagStep(bot, state, "phased into the giver's phase, retrying");
-                return;
-            }
+            // A giver whose every spawn is in another phase is invisible to the search
+            // until the core phases the bot (quest, spell_area, phase_area, aura); the
+            // bot never adds a phase itself, so the ledger names it and the step walks on.
+            if (std::string const phased = DescribePhasedAway(bot, "creature", npcId); !phased.empty())
+                RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
 
             // The giver the relation names can itself be unspawned - a *credit*
             // placeholder. Quest 27693's `creature_queststarter` is 46339 "Warden's
@@ -10499,12 +10484,8 @@ void BotQuestMgr::DoTurnInTypeAccept(Player* bot, State& state, BotGuideStep con
         Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
         if (!npc)
         {
-            bool addedPhases = false;
-            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
-            {
-                DiagStep(bot, state, "phased into the ender's phase, retrying");
-                return;
-            }
+            if (std::string const phased = DescribePhasedAway(bot, "creature", npcId); !phased.empty())
+                RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
 
             DiagStep(bot, state, "turn-in-type quest: ender " + std::to_string(npcId) + " not in range",
                 DescribeTravelTarget(bot, step));
@@ -10631,15 +10612,8 @@ void BotQuestMgr::DoTurnIn(Player* bot, State& state, BotGuideStep const& step)
         Creature* npc = bot->FindNearestCreature(npcId, BOT_NPC_SEARCH_RANGE);
         if (!npc)
         {
-            // Only the tick that *newly* entered a phase retries in place - once the bot is in every
-            // one of the ender's phases, a failed search is a distance problem and the step must walk
-            // to it (the accept path's half of the same rule, roadmap item 122).
-            bool addedPhases = false;
-            if (PhaseBotInto(bot, state, "creature", npcId, &addedPhases) && addedPhases)
-            {
-                DiagStep(bot, state, "phased into the ender's phase, retrying");
-                return;
-            }
+            if (std::string const phased = DescribePhasedAway(bot, "creature", npcId); !phased.empty())
+                RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
 
             DiagStep(bot, state, "ender " + std::to_string(npcId) + " not in range",
                 DescribeTravelTarget(bot, step));
@@ -11015,54 +10989,6 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     return false;
 }
 
-bool BotQuestMgr::PhaseBotInto(Player* bot, State& state, char const* table, uint32 entry, bool* addedPhases)
-{
-    if (addedPhases)
-        *addedPhases = false;
-
-    if (!bot || !entry)
-        return false;
-
-    std::vector<uint32> const phases = GetPhasedSpawnPhases(table, entry);
-
-    // A target whose spawns are spread over many phases is content a guide cannot
-    // mean (a scenario with per-player picks); do not guess.
-    constexpr size_t MAX_STEP_PHASES = 4;
-    if (phases.empty() || phases.size() > MAX_STEP_PHASES)
-        return false;
-
-    bool added = false;
-    bool alreadyPhased = true;
-
-    for (uint32 phaseId : phases)
-    {
-        if (std::ranges::find(state.AddedPhases, phaseId) != state.AddedPhases.end())
-            continue;
-
-        alreadyPhased = false;
-        PhasingHandler::AddPhase(bot, phaseId, true);
-        state.AddedPhases.push_back(phaseId);
-        added = true;
-    }
-
-    if (added)
-        TC_LOG_INFO("bots", "Bot '{}' phased into phase(s) of {} entry {} for its current step",
-            bot->GetName(), table, entry);
-
-    if (addedPhases)
-        *addedPhases = added;
-
-    // True also when the step is already phased into every one of them: the search
-    // failing again is then a distance problem, not a phase one, and the caller
-    // must not record a phase defect for it. A caller with nothing else to try (the
-    // accept and turn-in paths) reads \a addedPhases to tell the two apart: a phase
-    // it just entered may put the target in reach, so it retries where it stands,
-    // while phases it was already in mean the target is simply out of range and the
-    // step has to walk (roadmap item 122 - without this, quest 28597's accept never
-    // walked and timed out for 180 s with no ledger row).
-    return added || alreadyPhased;
-}
-
 bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideStep const& step,
     uint32 goEntry, bool turnIn)
 {
@@ -11109,12 +11035,10 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
         if (usedEntry)
             *usedEntry = goEntry;
 
-        // Every spawn of it is in another phase: step into that phase so the search
-        // can see it at all (once per step - a phase already entered is not a
-        // defect, and the walk below still helps close the distance).
-        if (!PhaseBotInto(bot, state, "gameobject", goEntry))
-            if (std::string const phased = DescribePhasedGameObject(goEntry); !phased.empty())
-                RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
+        // Every spawn of it is in a phase the bot does not hold: the ledger names it
+        // (a phase the bot holds is not a defect), and the walk below closes the distance.
+        if (std::string const phased = DescribePhasedAway(bot, "gameobject", goEntry); !phased.empty())
+            RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phased);
 
         std::string entryList;
         for (uint32 entry : goEntries)
@@ -11309,16 +11233,9 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
             }
         }
 
-        // A dropper whose every spawn is in another phase cannot be seen by the
-        // search: step into that phase, the `collect` hunt's own handling.
-        bool phased = false;
-        for (uint32 entry : GetItemSourceCreatures(itemId, /*withoutQuest*/ true))
-            phased = PhaseBotInto(bot, state, "creature", entry) || phased;
-
-        if (phased)
-            return true;
-
-        if (std::string const phasedDetail = DescribePhasedItemSource(itemId); !phasedDetail.empty())
+        // A dropper whose every spawn is in a phase the bot does not hold cannot be
+        // seen by the search: the ledger names it.
+        if (std::string const phasedDetail = DescribePhasedAwayItemSource(bot, itemId, /*withoutQuest*/ true); !phasedDetail.empty())
             RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
 
         DiagStep(bot, state, "no creature dropping item " + std::to_string(itemId) + " within "
@@ -11370,15 +11287,8 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
             }
         }
 
-        bool phased = false;
         for (uint32 entry : GetItemSourceGameObjects(itemId, /*withoutQuest*/ true))
-            phased = PhaseBotInto(bot, state, "gameobject", entry) || phased;
-
-        if (phased)
-            return true;
-
-        for (uint32 entry : GetItemSourceGameObjects(itemId, /*withoutQuest*/ true))
-            if (std::string const phasedDetail = DescribePhasedGameObject(entry); !phasedDetail.empty())
+            if (std::string const phasedDetail = DescribePhasedAway(bot, "gameobject", entry); !phasedDetail.empty())
             {
                 RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
                 break;
@@ -11437,16 +11347,11 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
 
     if (!go)
     {
-        // Every spawn of the objective's gameobject is in another phase: step into
-        // it so the search can see it at all, and only call the target unreachable
-        // when even that did not help.
-        if (!PhaseBotInto(bot, state, "gameobject", goEntry))
-        {
-            // Nothing to walk to from here: the guide's own point is where Zygor
-            // says the objective is, so the step's hint handling takes over.
-            if (std::string const phased = DescribePhasedGameObject(goEntry); !phased.empty())
-                RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
-        }
+        // Every spawn of the objective's gameobject is in a phase the bot does not
+        // hold: the ledger names it. Nothing to walk to from here: the guide's own
+        // point is where Zygor says the objective is, so the step's hint handling takes over.
+        if (std::string const phased = DescribePhasedAway(bot, "gameobject", goEntry); !phased.empty())
+            RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
 
         DiagStep(bot, state, "no gameobject " + std::to_string(goEntry) + " within "
             + std::to_string(uint32(BOT_GAMEOBJECT_SEARCH_RANGE)) + " yd for quest "
@@ -11547,12 +11452,10 @@ bool BotQuestMgr::CreditTalkToObjective(Player* bot, State& state, uint32 questI
     Creature* npc = bot->FindNearestCreature(npcEntry, BOT_NPC_SEARCH_RANGE, true);
     if (!npc)
     {
-        // A creature whose spawns are all in another phase can never be reached by
-        // the search: step into that phase, and only record the defect when even
-        // that left it invisible.
-        if (!PhaseBotInto(bot, state, "creature", npcEntry))
-            if (std::string const phased = DescribePhasedTarget(npcEntry); !phased.empty())
-                RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
+        // A creature whose spawns are all in a phase the bot does not hold cannot be
+        // reached by the search: the ledger names it.
+        if (std::string const phased = DescribePhasedAway(bot, "creature", npcEntry); !phased.empty())
+            RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
 
         // The guide's own point is where Zygor says to go for the objective, so
         // the step's hint handling (or the route's next step) takes over.
@@ -12851,13 +12754,11 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (step.Bound && HoldBoundRow(bot, state, step, questId, walkEntry, /*walkToPoint*/ false))
             return;
 
-        // Every spawn of the entry in another phase: step into that phase so the
-        // search can see it at all. The walk below still helps close the distance,
-        // and a phase the step has already entered is not a defect.
-        if (!PhaseBotInto(bot, state, "creature", walkEntry))
-            if (questId)
-                if (std::string const phased = DescribePhasedTarget(walkEntry); !phased.empty())
-                    RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
+        // Every spawn of the entry in a phase the bot does not hold: the ledger names
+        // it (a phase the bot holds is not a defect); the walk below closes the distance.
+        if (questId)
+            if (std::string const phased = DescribePhasedAway(bot, "creature", walkEntry); !phased.empty())
+                RecordProblem(bot, state, questId, PROBLEM_TARGET_PHASED, phased);
 
         // The guide's point is where Zygor says the camp is, and `MoveToResolved`
         // walks there - but the search above measures from the *bot*, so a bot that
@@ -13267,16 +13168,10 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     return;
                 }
 
-                // A dropper whose spawns are all in another phase: step into that
-                // phase so the search can reach it, and only explain the stall when
-                // even that did not help.
-                bool phased = false;
-                for (uint32 entry : GetItemSourceCreatures(itemId))
-                    phased = PhaseBotInto(bot, state, "creature", entry) || phased;
-
-                if (!phased)
-                    if (std::string const phasedDetail = DescribePhasedItemSource(itemId); !phasedDetail.empty())
-                        RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
+                // A dropper whose spawns are all in a phase the bot does not hold:
+                // the ledger explains the stall.
+                if (std::string const phasedDetail = DescribePhasedAwayItemSource(bot, itemId); !phasedDetail.empty())
+                    RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
 
                 // A dropper the bot cannot *see* yet is still a dropper. The search
                 // above is a visibility-filtered one (`IsValidAttackTarget` ->
@@ -13406,20 +13301,14 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
                     }
                 }
 
-                // A container whose spawns are all in another phase cannot be
-                // reached by the search: step into that phase, and only say so for
-                // the ledger when even that did not help.
-                bool phased = false;
+                // A container whose spawns are all in a phase the bot does not hold
+                // cannot be reached by the search: the ledger says so.
                 for (uint32 entry : GetItemSourceGameObjects(itemId))
-                    phased = PhaseBotInto(bot, state, "gameobject", entry) || phased;
-
-                if (!phased)
-                    for (uint32 entry : GetItemSourceGameObjects(itemId))
-                        if (std::string const phasedDetail = DescribePhasedGameObject(entry); !phasedDetail.empty())
-                        {
-                            RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
-                            break;
-                        }
+                    if (std::string const phasedDetail = DescribePhasedAway(bot, "gameobject", entry); !phasedDetail.empty())
+                    {
+                        RecordProblem(bot, state, step.QuestId, PROBLEM_TARGET_PHASED, phasedDetail);
+                        break;
+                    }
 
                 DiagStep(bot, state, "no gameobject yielding item " + std::to_string(itemId) + " within "
                     + std::to_string(uint32(BOT_QUEST_ITEM_SEARCH_RANGE)) + " yd for quest "
