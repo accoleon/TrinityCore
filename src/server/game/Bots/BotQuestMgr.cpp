@@ -72,6 +72,7 @@
 #include "MoveSplineInit.h"
 #include "PhasingHandler.h"
 #include "Player.h"
+#include "Vehicle.h"
 #include "QuestDef.h"
 #include "QuestPackets.h"
 #include "ReputationMgr.h"
@@ -12061,9 +12062,18 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (slot >= MAX_QUEST_LOG_SIZE)
             return false;
         for (QuestObjective const& objective : quest->Objectives)
+        {
+            if (bot->IsQuestObjectiveComplete(slot, quest, objective))
+                continue;
             if ((objective.Type == QUEST_OBJECTIVE_MONSTER || objective.Type == QUEST_OBJECTIVE_TALKTO)
-                && uint32(objective.ObjectID) == step.NpcId && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+                && uint32(objective.ObjectID) == step.NpcId)
                 return true;
+            // A credit-only creature (no spawn anywhere: "Drowning Watchman Credit" 36450) is credited by the spellclick
+            // creature the guide names (36440): the NPC's spell click is the interaction the objective counts.
+            if (objective.Type == QUEST_OBJECTIVE_MONSTER && GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
+                && !sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).empty())
+                return true;
+        }
         return false;
     };
     uint32 questId = creditsNpc(step.QuestId) ? step.QuestId : 0;
@@ -12072,6 +12082,22 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             questId = logged;
     if (!questId)
         return false;
+
+    // The click gave the bot a vehicle kit with a passenger it must deliver (the credit lands once the carrier is
+    // out of the water): swim to the next dry anchor of the quest's route, then click the next one.
+    if (Vehicle* kit = bot->GetVehicleKit(); kit && kit->IsVehicleInUse() && bot->IsInWater()
+        && state.Route && state.Step + 1 < state.Route->Steps.size())
+    {
+        float x = 0.0f, y = 0.0f, z = 0.0f;
+        if (sBotGuideMgr->ResolveCoordinate(bot, state.Route->Steps[state.Step + 1], x, y, z))
+        {
+            DiagStep(bot, state, "carrying a passenger in the water: swimming to the next anchor");
+            WalkToTarget(bot, state, x, y, z);
+            return true;
+        }
+    }
+    else if (Vehicle* carrying = bot->GetVehicleKit(); carrying && carrying->IsVehicleInUse())
+        return true;    // out of the water: hold until the passenger's credit lands
 
     Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
     if (!npc || bot->IsValidAttackTarget(npc))
@@ -12109,6 +12135,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
     {
         if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle())
             return true;
+
         state.LastPaidGossipMs = now;
         ++state.PaidGossipAttempts;
         int32 const before = GetQuestObjectiveTotal(bot, questId);
