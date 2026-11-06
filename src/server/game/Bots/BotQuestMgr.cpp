@@ -12142,8 +12142,6 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return false;
     }
 
-    // A spell-click NPC submerged below a swimming bot (the drowning watchmen lie metres under the surface) is
-    // reached from the surface: the click has no height limit, the bot only has to be above it.
     // An NPC well below the bot (the drowning watchmen lie metres under the surface the bot stands or swims on): the
     // click has no height limit, so the bot only has to be above it.
     bool const npcSubmerged = spellClick && npc->GetPositionZ() < bot->GetPositionZ() - 2.0f;
