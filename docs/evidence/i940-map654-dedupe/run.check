@@ -1,0 +1,11 @@
+log Bots.log "Known quest defect hit again \(quest 14382, reason step_kills_bot" == 0
+log Bots.log "Known quest defect hit again \(quest 14222, reason step_kills_bot" == 0
+log Bots.log "Bot 'Ixwarr' DIED" == 0
+log Bots.log "Bot 'Ixdruid' DIED" == 0
+log Bots.log "Bot 'Ixwarr'.*retreats from the fight" == 0
+log Bots.log "Bot 'Ixdruid'.*retreats from the fight" == 0
+db "SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.guid=s.guid WHERE c.name IN ('Ixwarr','Ixdruid')" == 0
+db "SELECT COUNT(*) FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Ixwarr' AND o.quest=14382 AND o.data=1" == 2
+db "SELECT o.data FROM character_queststatus_objectives o JOIN characters c ON c.guid=o.guid WHERE c.name='Ixdruid' AND o.quest=14222" == 8
+db "SELECT q.status FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Ixwarr' AND q.quest=14382" == 1
+db "SELECT q.status FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Ixdruid' AND q.quest=14222" == 1

@@ -1,0 +1,12 @@
+PASS  1  log  0 == 0  Known quest defect hit again \(quest 14382, reason step_kill
+PASS  2  log  0 == 0  Known quest defect hit again \(quest 14222, reason step_kill
+PASS  3  log  0 == 0  Bot 'Ixwarr' DIED
+PASS  4  log  0 == 0  Bot 'Ixdruid' DIED
+PASS  5  log  0 == 0  Bot 'Ixwarr'.*retreats from the fight
+PASS  6  log  0 == 0  Bot 'Ixdruid'.*retreats from the fight
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM bot_stopped s JOIN characters c ON c.gu
+PASS  8  db  2 == 2  SELECT COUNT(*) FROM character_queststatus_objectives o JOIN
+PASS  9  db  8 == 8  SELECT o.data FROM character_queststatus_objectives o JOIN c
+PASS  10  db  1 == 1  SELECT q.status FROM character_queststatus q JOIN characters
+PASS  11  db  1 == 1  SELECT q.status FROM character_queststatus q JOIN characters
+check: 11 passed, 0 failed

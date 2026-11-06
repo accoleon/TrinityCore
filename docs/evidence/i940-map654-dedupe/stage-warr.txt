@@ -1,0 +1,22 @@
+> .bots create Ixwarr 22 1
+Created bot 'Ixwarr' (guid Player-1-0000002A) on game account 2#25.
+> .bots mode Ixwarr staged
+Bot 'Ixwarr' mode: staged.
+> .bots login Ixwarr
+Bot 'Ixwarr' is already logged in.
+> .character level Ixwarr 8
+You changed level of Ixwarr to 8.
+> .bots goal Ixwarr questing
+Bot 'Ixwarr' goal set to 'questing'.
+> .bots quest Ixwarr reward 14375
+Bot 'Ixwarr' quest 14375 reward: status 6 (rewarded)
+> .bots quest Ixwarr add 14382
+Bot 'Ixwarr' quest 14382 add: status 3 (incomplete)
+> .bots place Ixwarr 654 -2016.56 2614.11 -2
+Bot 'Ixwarr' placed at (-2016.56, 2614.11, -2.00) map 654 (exact point).
+> .bots guide stage Ixwarr 62 Leveling Guides\Starter Guides\Worgen Starter
+Bot 'Ixwarr' staged at guide 'Leveling Guides\Starter Guides\Worgen Starter' step_order 62 (index 156)
+> .bots position Ixwarr
+  navmesh (map 638): nearest poly box 3 yd: poly at (-2003.7, 2606.0, -1.4), 0.3 yd away
+  underworld: no (floor below -1.67, top-down ground -1.67, poly within 5 yd 0.3 yd)
+staged at 2026-11-06T04:32:35Z
