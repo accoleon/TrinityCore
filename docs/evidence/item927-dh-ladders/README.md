@@ -1,7 +1,7 @@
 # item 927 - Demon Hunter native ladders (baseline 100012, Havoc 577)
 
 Slice `slice-i927`. Sources: `100012_demon_hunter_baseline.dsl`, `577_havoc.dsl` here are the copies of
-`bot_rotations_dsl/native/` the migration `2026_11_05_04_characters_bot_rotation_demon_hunter_ladders.sql`
+`bot_rotations_dsl/native/` the migration `2026_11_05_06_characters_bot_rotation_demon_hunter_ladders.sql`
 was compiled from (`compile_dsl.py --dir <copy of bot_rotations_dsl> --write`, header path rewritten to
 `bot_rotations_dsl/`; the rest of the tree is byte-identical to the root tree, so a root recompile after
 copying the two files gives the same SQL).
