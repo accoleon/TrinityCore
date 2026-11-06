@@ -29,3 +29,14 @@ SET @bot_rotation_rename := IF(
 PREPARE bot_rotation_rename_stmt FROM @bot_rotation_rename;
 EXECUTE bot_rotation_rename_stmt;
 DEALLOCATE PREPARE bot_rotation_rename_stmt;
+
+-- A table created before the `posture` column existed (its own ALTER migration is folded into the CREATE above)
+-- gets it here, after `out_of_melee_rotation`.
+SET @bot_rotation_posture := IF(
+  (SELECT COUNT(*) FROM information_schema.columns
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bot_rotation_strategies' AND COLUMN_NAME = 'posture') = 0,
+  'ALTER TABLE `bot_rotation_strategies` ADD COLUMN `posture` varchar(8) DEFAULT NULL AFTER `out_of_melee_rotation`',
+  'DO 0');
+PREPARE bot_rotation_posture_stmt FROM @bot_rotation_posture;
+EXECUTE bot_rotation_posture_stmt;
+DEALLOCATE PREPARE bot_rotation_posture_stmt;
