@@ -1,51 +1,32 @@
-# item 832 staged run - bot Wolfpup (human warrior, created level 1 with .bots create, level 4 by the death stages), run_id 5
-# run.build: d3da35e935d7 (clean tip, no +)
-# sqlite3 -readonly stacks/active/slice-i832/logs/worldserver/bots-events.sqlite "SELECT e.id, e.run_id, e.subsystem||'.'||e.feature||'.'||e.type, e.payload FROM event e WHERE e.guid=(SELECT guid FROM bot WHERE name='Wolfpup') AND e.run_id=5 AND e.subsystem='Combat' AND e.feature IN ('rotation','retreat','rest','death') AND e.type IN ('engage','fight_end','start','end','died','revived') AND e.id BETWEEN 804 AND 996 ORDER BY t,id"
-# stages: 1 fight (804-806 won), 2 retreat (811 engage, 813 retreat.start -> 820 retreat.end) + .bots rest (846/850 opened_by=gm), 3 death (875 engage -> 876 fight_end died -> 877 death.died -> 878 revived), 4 retreat open at death (981 retreat.start -> 990 retreat.end ended_by=died -> 991 death.died -> 996 revived)
-# killer level: creature_template_difficulty Entry=42937 DifficultyID=0 -> ContentTuningID 73; wowdb2 get ContentTuning --id 73 -> MinLevel 1 MaxLevel 30 (scales to the bot: killer_level 4 = bot level 4)
-804|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000012F","name":"Blackrock Invader","started_by":"bot","distance":10.16387939453125,"bot_hp":94.21052551269531,"target_hp":100}
-806|5|Combat.rotation.fight_end|{"ms":2120,"kills":1,"result":"won","hp_from":94.21052551269531,"hp_to":91.57894897460938,"entry":42937}
-811|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000092C","name":"Blackrock Invader","started_by":"bot","distance":4.050344944000244,"bot_hp":20,"target_hp":100}
-813|5|Combat.retreat.start|{"step":162,"hp":17.105262756347656,"floor_pct":20,"ttd_s":null,"ttk_s":null,"losing":false,"attackers":1,"distance":40,"new_hostiles":0,"retreat_no":1,"attackers_text":"Blackrock Invader (entry 42937, level 3, 88% hp)"}
-818|5|Combat.rotation.fight_end|{"ms":6651,"kills":1,"result":"won","hp_from":20,"hp_to":17.105262756347656,"entry":42937}
-820|5|Combat.retreat.end|{"ended_by":"budget","ms":20120,"hp":52.105262756347656,"recover_pct":80,"attackers":0,"in_combat":false}
-831|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000012B","name":"Blackrock Invader","started_by":"bot","distance":23.929704666137695,"bot_hp":100,"target_hp":100}
-835|5|Combat.rotation.fight_end|{"ms":3523,"kills":1,"result":"won","hp_from":100,"hp_to":94.7368392944336,"entry":42937}
-839|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000127","name":"Blackrock Invader","started_by":"bot","distance":12.396193504333496,"bot_hp":94.7368392944336,"target_hp":100}
-842|5|Combat.rotation.fight_end|{"ms":682,"kills":1,"result":"won","hp_from":94.7368392944336,"hp_to":94.7368392944336,"entry":42937}
-846|5|Combat.rest.start|{"rest_id":1,"seg":1,"step":162,"hp":94.7368392944336,"mana":100,"line_pct":94,"opened_by":"gm"}
-848|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000129","name":"Blackrock Invader","started_by":"bot","distance":24.473934173583984,"bot_hp":100,"target_hp":100}
-850|5|Combat.rest.end|{"rest_id":1,"seg":1,"ms":6970,"hp_from":94.7368392944336,"hp_to":100,"mana_from":100,"mana_to":100,"line_pct":94,"recuperate":false,"exit":"-","reason":"combat","aura_end":"none","opened_by":"gm","combat_by":"bot","held_for":"health","food":false,"drink":false}
-851|5|Combat.rotation.fight_end|{"ms":2546,"kills":1,"result":"won","hp_from":100,"hp_to":96.57894897460938,"entry":42937}
-855|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000012A","name":"Blackrock Invader","started_by":"bot","distance":9.775209426879883,"bot_hp":96.57894897460938,"target_hp":100}
-858|5|Combat.rotation.fight_end|{"ms":2177,"kills":1,"result":"won","hp_from":96.57894897460938,"hp_to":96.57894897460938,"entry":42937}
-863|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000129","name":"Blackrock Invader","started_by":"bot","distance":9.88332462310791,"bot_hp":96.57894897460938,"target_hp":100}
-865|5|Combat.rotation.fight_end|{"ms":4008,"kills":1,"result":"won","hp_from":96.57894897460938,"hp_to":96.0526351928711,"entry":42937}
-875|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000927","name":"Blackrock Invader","started_by":"bot","distance":4.034017086029053,"bot_hp":5.789473533630371,"target_hp":100}
-876|5|Combat.rotation.fight_end|{"ms":31,"kills":0,"result":"died","hp_from":5.789473533630371,"hp_to":0,"entry":42937}
-877|5|Combat.death.died|{"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-0000000927","killer_level":4,"attackers":1,"hp_before":5.789473533630371,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":162,"quest_id":26391,"dungeon_map":0}
-878|5|Combat.death.revived|{"how":"offset","dead_ms":4014,"offset_yd":29.9996337890625,"step":162,"deaths_at_step":1}
-879|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000927","name":"Blackrock Invader","started_by":"bot","distance":31.020099639892578,"bot_hp":100,"target_hp":100}
-884|5|Combat.rotation.fight_end|{"ms":9868,"kills":2,"result":"won","hp_from":100,"hp_to":87.36842346191406,"entry":42937}
-895|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000926","name":"Blackrock Invader","started_by":"bot","distance":22.614059448242188,"bot_hp":92.36842346191406,"target_hp":100}
-900|5|Combat.retreat.start|{"step":162,"hp":15,"floor_pct":20,"ttd_s":null,"ttk_s":null,"losing":false,"attackers":1,"distance":40,"new_hostiles":1,"retreat_no":2,"attackers_text":"Blackrock Invader (entry 42937, level 4, 100% hp)"}
-909|5|Combat.retreat.end|{"ended_by":"budget","ms":20113,"hp":0.7894737124443054,"recover_pct":80,"attackers":3,"in_combat":true}
-915|5|Combat.rotation.fight_end|{"ms":21621,"kills":1,"result":"died","hp_from":92.36842346191406,"hp_to":0,"entry":42937}
-916|5|Combat.death.died|{"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-0000000126","killer_level":4,"attackers":2,"hp_before":0.7894737124443054,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":162,"quest_id":26391,"dungeon_map":0}
-918|5|Combat.death.revived|{"how":"offset","dead_ms":4017,"offset_yd":29.9999942779541,"step":162,"deaths_at_step":1}
-926|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000928","name":"Blackrock Invader","started_by":"attacked","distance":10.310564994812012,"bot_hp":100,"target_hp":100}
-931|5|Combat.rotation.fight_end|{"ms":7681,"kills":1,"result":"won","hp_from":100,"hp_to":84.47368621826172,"entry":42937}
-936|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000920","name":"Blackrock Invader","started_by":"bot","distance":23.490995407104492,"bot_hp":95,"target_hp":100}
-943|5|Combat.rotation.fight_end|{"ms":10457,"kills":2,"result":"won","hp_from":95,"hp_to":78.42105102539062,"entry":42937}
-947|5|Combat.rest.start|{"rest_id":2,"seg":1,"step":162,"hp":5.789473533630371,"mana":100,"line_pct":0,"opened_by":"ready_gate"}
-950|5|Combat.rest.end|{"rest_id":2,"seg":1,"ms":23091,"hp_from":5.789473533630371,"hp_to":80.78947448730469,"mana_from":100,"mana_to":100,"line_pct":0,"recuperate":true,"exit":"-","reason":"ready","aura_end":"expired","opened_by":"ready_gate","combat_by":"-","held_for":"health","food":false,"drink":false}
-957|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000126","name":"Blackrock Invader","started_by":"bot","distance":22.85364532470703,"bot_hp":90.78947448730469,"target_hp":100}
-961|5|Combat.rotation.fight_end|{"ms":3829,"kills":1,"result":"won","hp_from":90.78947448730469,"hp_to":90.78947448730469,"entry":42937}
-966|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-0000000126","name":"Blackrock Invader","started_by":"bot","distance":9.308335304260254,"bot_hp":95.78947448730469,"target_hp":100}
-970|5|Combat.rotation.fight_end|{"ms":6111,"kills":2,"result":"won","hp_from":95.78947448730469,"hp_to":78.9473648071289,"entry":42937}
-975|5|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-00000011E3","name":"Blackrock Invader","started_by":"bot","distance":24.415618896484375,"bot_hp":100,"target_hp":100}
-981|5|Combat.retreat.start|{"step":162,"hp":15,"floor_pct":20,"ttd_s":0.8740000128746033,"ttk_s":1.7313883304595947,"losing":true,"attackers":1,"distance":40,"new_hostiles":1,"retreat_no":3,"attackers_text":"Blackrock Invader (entry 42937, level 4, 42% hp)"}
-989|5|Combat.rotation.fight_end|{"ms":20594,"kills":1,"result":"died","hp_from":100,"hp_to":0,"entry":42937}
-990|5|Combat.retreat.end|{"ended_by":"died","ms":13584,"hp":0,"recover_pct":80,"attackers":0,"in_combat":false}
-991|5|Combat.death.died|{"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-00000011E2","killer_level":4,"attackers":3,"hp_before":2.1052632331848145,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":162,"quest_id":26391,"dungeon_map":0}
-996|5|Combat.death.revived|{"how":"offset","dead_ms":4014,"offset_yd":30.000423431396484,"step":162,"deaths_at_step":1}
+# item 832 staged run - bot Wolfpup (human warrior, created level 1 with .bots create, staged mode; level 1 at every death), run_id 3
+# run.build: b15603571c35 (clean tip b15603571c, no +)
+# sqlite3 -readonly stacks/active/slice-i832/logs/worldserver/bots-events.sqlite "SELECT e.id, e.run_id, e.subsystem||'.'||e.feature||'.'||e.type, e.payload FROM event e WHERE e.guid=(SELECT guid FROM bot WHERE name='Wolfpup') AND e.run_id=3 AND e.subsystem='Combat' AND e.feature IN ('rotation','retreat','rest','death') AND e.type IN ('engage','fight_end','start','end','died','revived','environmental') AND e.id BETWEEN 333 AND 427 ORDER BY t,id"
+# stage 1 creature death: 333 engage 42937 -> .bots set hp 1 -> 336 fight_end died -> 337 death.died cause=creature killer_entry=42937 killer_level=1 (bot level 1) -> 338 revived
+# stage 2 environmental death: .bots place Wolfpup 0 -9076.7 -334.9 73.5 + hp 1; the creature death at 374-377 came first (invaders aggro on the spot); after the in-place revive (380) the fire tick 382 death.environmental env_type=5 damage 801 at 100% hp -> 383 fight_end died -> 384 death.died cause=environmental env_type=5 killer_entry=0
+# stage 3 retreat open at death: hp 15 -> 420 retreat.start -> hp 1 -> 425 fight_end died -> 426 retreat.end ended_by=died -> 427 death.died cause=creature killer_entry=42937
+# killer level: creature 42937 ContentTuningID 73 (MinLevel 1 MaxLevel 30): killer_level 1 = bot level 1, killer_raw_level 30
+333|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000092D","name":"Blackrock Invader","started_by":"attacked","distance":6.801398277282715,"bot_hp":100,"target_hp":100}
+336|3|Combat.rotation.fight_end|{"ms":7009,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":42937}
+337|3|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-00000007C8","killer_name":"Blackrock Invader","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-9041.9462890625,"y":-304.4127197265625,"z":74.16326904296875,"instance":false,"attackers":5,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+338|3|Combat.death.revived|{"how":"offset","dead_ms":4010,"offset_yd":30.00025749206543,"step":16,"deaths_at_step":1}
+339|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-00000007CB","name":"Blackrock Invader","started_by":"bot","distance":42.58089828491211,"bot_hp":100,"target_hp":88.46768951416016}
+344|3|Combat.rotation.fight_end|{"ms":8655,"kills":1,"result":"won","hp_from":100,"hp_to":94.52054595947266,"entry":42937}
+358|3|Combat.rotation.engage|{"entry":49871,"guid":"Creature-0-1-0-0-49871-00000007CD","name":"Blackrock Worg","started_by":"bot","distance":1.8783550262451172,"bot_hp":100,"target_hp":88.46768951416016}
+360|3|Combat.rotation.fight_end|{"ms":641,"kills":0,"result":"evade","hp_from":100,"hp_to":100,"entry":49871}
+371|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-000000092D","name":"Blackrock Invader","started_by":"attacked","distance":12.192691802978516,"bot_hp":100,"target_hp":100}
+374|3|Combat.retreat.start|{"step":16,"hp":0.6849315166473389,"floor_pct":20,"ttd_s":null,"ttk_s":null,"losing":false,"attackers":2,"distance":40,"new_hostiles":3,"retreat_no":3,"attackers_text":"Blackrock Invader (entry 42937, level 1, 100% hp), Blackrock Invader (entry 42937, level 1, 100% hp)"}
+375|3|Combat.rotation.fight_end|{"ms":1821,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":42937}
+376|3|Combat.retreat.end|{"ended_by":"died","ms":1438,"hp":0,"recover_pct":80,"attackers":0,"in_combat":false}
+377|3|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-000000092D","killer_name":"Blackrock Invader","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-9071.4541015625,"y":-328.73095703125,"z":73.45177459716797,"instance":false,"attackers":2,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+380|3|Combat.death.revived|{"how":"in_place","dead_ms":4016,"offset_yd":0,"step":16,"deaths_at_step":2}
+381|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-00000007C7","name":"Blackrock Invader","started_by":"attacked","distance":12.71316909790039,"bot_hp":100,"target_hp":100}
+382|3|Combat.death.environmental|{"env_type":5,"damage":801,"hp":100,"in_water":false,"under_water":false,"map":0,"x":-9070.2060546875,"y":-327.930908203125,"z":73.4518051147461,"motion":8}
+383|3|Combat.rotation.fight_end|{"ms":222,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":42937}
+384|3|Combat.death.died|{"cause":"environmental","env_type":5,"killer_entry":0,"killer_guid":"","killer_name":"","killer_level":0,"killer_raw_level":0,"killer_max_hp":0,"bot_max_hp":292,"map":0,"x":-9070.2060546875,"y":-327.930908203125,"z":73.4518051147461,"instance":false,"attackers":2,"hp_before":100,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+403|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-00000007C7","name":"Blackrock Invader","started_by":"attacked","distance":6.132108688354492,"bot_hp":100,"target_hp":100}
+407|3|Combat.rotation.fight_end|{"ms":13810,"kills":1,"result":"won","hp_from":100,"hp_to":79.10958862304688,"entry":42937}
+408|3|Combat.rotation.engage|{"entry":42937,"guid":"Creature-0-1-0-0-42937-00000007CF","name":"Blackrock Invader","started_by":"attacked","distance":13.131149291992188,"bot_hp":100,"target_hp":100}
+420|3|Combat.retreat.start|{"step":16,"hp":14.726027488708496,"floor_pct":20,"ttd_s":0.5201445817947388,"ttk_s":null,"losing":false,"attackers":2,"distance":40,"new_hostiles":0,"retreat_no":1,"attackers_text":"Blackrock Invader (entry 42937, level 1, 100% hp), Blackrock Invader (entry 42937, level 1, 100% hp)"}
+425|3|Combat.rotation.fight_end|{"ms":15569,"kills":0,"result":"died","hp_from":100,"hp_to":0,"entry":42937}
+426|3|Combat.retreat.end|{"ended_by":"died","ms":12366,"hp":0,"recover_pct":80,"attackers":0,"in_combat":false}
+427|3|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":42937,"killer_guid":"Creature-0-1-0-0-42937-00000007CA","killer_name":"Blackrock Invader","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-8990.61328125,"y":-271.300048828125,"z":70.6315689086914,"instance":false,"attackers":2,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
