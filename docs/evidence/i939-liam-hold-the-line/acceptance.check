@@ -1,0 +1,6 @@
+# Item 939 acceptance (the vplan's three reads, in the slice) + the bot-death measure.
+db world "SELECT CONCAT(ct.ScriptName, ':', BIT_OR(ctd.StaticFlags1 & 8)) FROM creature_template ct JOIN creature_template_difficulty ctd ON ctd.Entry = ct.entry WHERE ct.entry = 36140 GROUP BY ct.ScriptName" == npc_prince_liam_greymane_duskhaven:8
+db "SELECT COUNT(*) FROM respawn WHERE type = 0 AND spawnId = 255635" == 0
+log Bots.log "quest (14336|14347), reason turnin_ender_dead" == 0
+log Bots.log "Bot 'Wgdruid' DIED: killer 'Forsaken Invader'" >= 0
+log Bots.log "Bot 'Wghunt' DIED: killer 'Forsaken Invader'" >= 0

@@ -1,0 +1,13 @@
+# tools/telemetry/telemetry slice-i939 timeline <bot> --limit 0 | grep -E 'turned_in|accepted'  (times PST)
+## Wghunt
+11-05 15:50:10.152   244  Guide.quest.turned_in        bot         14        {"step":133,"quest":14336,"quest_level":9,"to":"npc","entry":36140,"xp":650,"reward_item":0}
+11-05 15:50:10.402   248  Guide.quest.accepted         bot         15        {"step":134,"quest":14347,"quest_level":9,"from":"npc","entry":36140,"giver_guid":"Creature-0-1-654-0-36140-0000000D31"}
+11-05 15:50:10.652   252  Guide.quest.accepted         bot         16        {"step":135,"quest":14348,"quest_level":9,"from":"npc","entry":36140,"giver_guid":"Creature-0-1-654-0-36140-0000000D31"}
+11-05 15:50:43.879   337  Guide.quest.turned_in        bot         20        {"step":141,"quest":14347,"quest_level":9,"to":"npc","entry":36140,"xp":1300,"reward_item":0}
+11-05 15:50:44.129   342  Guide.quest.turned_in        bot         21        {"step":142,"quest":14348,"quest_level":9,"to":"npc","entry":36140,"xp":1300,"reward_item":30816}
+## Wgdruid
+11-05 16:05:21.077  1077  Guide.quest.turned_in        bot   55        {"step":133,"quest":14336,"quest_level":9,"to":"npc","entry":36140,"xp":650,"reward_item":0}
+11-05 16:05:21.332  1081  Guide.quest.accepted         bot   56        {"step":134,"quest":14347,"quest_level":9,"from":"npc","entry":36140,"giver_guid":"Creature-0-1-654-0-36140-0000000443"}
+11-05 16:05:21.583  1085  Guide.quest.accepted         bot   57        {"step":135,"quest":14348,"quest_level":9,"from":"npc","entry":36140,"giver_guid":"Creature-0-1-654-0-36140-0000000443"}
+11-05 16:17:49.569  1487  Guide.quest.turned_in        bot   99        {"step":141,"quest":14347,"quest_level":9,"to":"npc","entry":36140,"xp":1300,"reward_item":0}
+11-05 16:17:49.820  1491  Guide.quest.turned_in        bot  100        {"step":142,"quest":14348,"quest_level":9,"to":"npc","entry":36140,"xp":1300,"reward_item":30816}
