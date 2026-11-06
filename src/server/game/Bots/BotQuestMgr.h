@@ -240,6 +240,20 @@ public:
     /// resurrected, so the interrupted guide step gets a fresh watchdog budget.
     void OnBotResurrected(Player* bot);
 
+    /// Item 832: the span ids, guide and step a Combat event of this bot carries (all zero / empty / -1
+    /// when the bot has no quest state or route). \a deathsAtStep is the death count at the current step.
+    struct CombatContext
+    {
+        uint64 Attempt = 0;
+        uint64 Trip = 0;
+        int64 Step = -1;
+        std::string Guide;
+        uint32 QuestId = 0;
+        uint32 DeathsAtStep = 0;
+        bool Retreating = false;
+    };
+    CombatContext GetCombatContext(Player const* bot) const;
+
     /// Human-readable frontier of the bot's route, e.g. "Human Starter@29/155"
     /// (the last segment of the guide key, the step being executed and the step
     /// count). Empty for a bot that follows no route. Used by `.bots list` and

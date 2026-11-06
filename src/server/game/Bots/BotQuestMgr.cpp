@@ -4601,8 +4601,6 @@ bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
     if (!state.ForcedRestUntilMs)
         state.ForcedRestUntilMs = 1;
     RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false);
-    TC_LOG_INFO("bots", "Bot '{}' rest forced: {} s, health {:.0f}%, rest id {}/{}", bot->GetName(), seconds,
-        bot->GetHealthPct(), state.RestId, state.RestSeg);
     return true;
 }
 
@@ -4704,13 +4702,14 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
     char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
     // Item 666: the mana of the window, which resource held it, and the consumables used inside it.
     bool const usedFood = state.RestUsedFood, usedDrink = state.RestUsedDrink;
-    TC_LOG_INFO("bots", "Bot '{}' rest ended: {} ms, health {:.0f}% -> {:.0f}% (line {:.0f}%), recuperate {}, end {}, exit {}, aura end {}, rest id {}/{}, opened by {}, mana {:.0f}% -> {:.0f}%, held for {}, consumed {}",
-        bot->GetName(), now - state.RestStartMs, state.RestStartPct, bot->GetHealthPct(), state.RestLine,
-        state.RestRecuperate ? "yes" : "no", reason,
-        released ? (state.RestExit ? state.RestExit : "-") : "-", auraEnd, state.RestId, state.RestSeg, opened,
-        state.RestStartMana, bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f,
-        state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health",
-        usedFood && usedDrink ? "both" : usedFood ? "food" : usedDrink ? "drink" : "-");
+    BotEvent("Combat", "rest", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+        .UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).UInt("ms", now - state.RestStartMs)
+        .Real("hp_from", state.RestStartPct).Real("hp_to", bot->GetHealthPct())
+        .Real("mana_from", state.RestStartMana).Real("mana_to", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
+        .Real("line_pct", state.RestLine).Bool("recuperate", state.RestRecuperate)
+        .Str("exit", released ? (state.RestExit ? state.RestExit : "-") : "-").Str("reason", reason).Str("aura_end", auraEnd)
+        .Str("opened_by", opened).Str("held_for", state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health")
+        .Bool("food", usedFood).Bool("drink", usedDrink).Emit();
     state.RestActive = false;
     state.RestReleaseMs = released ? now : 0;
     state.RestReleaseStep = state.RestStep;
@@ -6686,15 +6685,29 @@ void BotQuestMgr::OnBotResurrected(Player* bot)
     // A death ends any retreat: the bot comes back at full health somewhere
     // else, and the fight it was running from is not the fight it will resume.
     state.RetreatActive = false;
+}
 
-    // The count is what the step's give-up acts on, and the work list is built
-    // from the log, so it is named where it is incremented.
-    if (state.Route && state.Step < state.Route->Steps.size())
-        TC_LOG_INFO("bots", "Bot '{}' resurrected at guide step {} ({}) - death {} of {} there{}",
-            bot->GetName(), state.Step, ActionName(state.Route->Steps[state.Step].Action),
-            state.DeathCount, DEATH_GIVEUP_COUNT,
-            state.DeathCount > DEATH_WATCHDOG_REFRESH_MAX
-                ? "; its watchdog is no longer refreshed, the step's own timeout now runs" : "");
+BotQuestMgr::CombatContext BotQuestMgr::GetCombatContext(Player const* bot) const
+{
+    CombatContext c;
+    if (!bot)
+        return c;
+    State* const stp = FindState(bot->GetGUID());
+    if (!stp)
+        return c;
+    State const& state = *stp;
+    c.Attempt = state.EvAttemptId;
+    c.Trip = state.EvTripId;
+    c.DeathsAtStep = state.DeathCount;
+    c.Retreating = state.RetreatActive;
+    if (state.Route)
+    {
+        c.Step = int64(state.Step);
+        c.Guide = state.Route->Key;
+        if (state.Step < state.Route->Steps.size())
+            c.QuestId = state.Route->Steps[state.Step].QuestId;
+    }
+    return c;
 }
 
 std::string BotQuestMgr::GetFrontier(Player* bot) const
@@ -12430,6 +12443,15 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         state.RestHeldMana = false;
         state.RestUsedFood = false;
         state.RestUsedDrink = false;
+        // Item 832: the window opens.
+        bool const gm = state.ForcedRestUntilMs && int32(state.ForcedRestUntilMs - now) > 0;
+        BotEvent ev("Combat", "rest", "start");
+        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        if (gm)
+            ev.By("gm");
+        ev.UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Int("step", state.Route ? int64(state.Step) : -1)
+            .Real("hp", bot->GetHealthPct()).Real("mana", state.RestStartMana).Real("line_pct", line)
+            .Str("opened_by", gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line").Emit();
     }
     state.RestHeldMs = now;
     state.RestLine = line;
@@ -17476,15 +17498,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         // one exit the feature is for (measured: 15 of 179 live break-offs).
         if (clear && recovered)
         {
-            TC_LOG_INFO("bots", "Bot '{}' resumes guide step {} ({}) after the retreat (it is out of the fight and recovered): health {:.1f}% (recover line {:.0f}%), {} attacker(s), {:.1f} s spent; the step's own target is re-resolved",
-                bot->GetName(), state.Step, action, healthPct, recoverPct, attackers,
-                float(now - state.RetreatStartMs) / 1000.0f);
-            // DIAG (item 150): where the break-off left the bot, and whether it is
-            // still in the fight there - the one number the resume line has no room
-            // for, and what the item-150 census reads.
-            TC_LOG_INFO("bots", "Bot '{}' retreat END at ({:.1f}, {:.1f}, {:.1f}), in combat {}, hp {:.1f}%",
-                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                bot->IsInCombat() ? 1 : 0, healthPct);
+            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+                .Str("ended_by", "recovered").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
+                .Real("recover_pct", recoverPct).UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
+            (void)action;
 
             state.RetreatActive = false;
             // Drop the enemy the bot was holding and the chase the step had
@@ -17506,15 +17523,10 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             // for `Bot.Retreat.CooldownMs` (the floor and the projection are held off meanwhile).
             if (attackers)
                 state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
-            TC_LOG_INFO("bots", "Bot '{}' resumes guide step {} ({}) after the retreat (its budget is spent): health {:.1f}% (recover line {:.0f}%), {} attacker(s), {:.1f} s spent; the step's own target is re-resolved",
-                bot->GetName(), state.Step, action, healthPct, recoverPct, attackers,
-                float(now - state.RetreatStartMs) / 1000.0f);
-            // DIAG (item 150): where the break-off left the bot, and whether it is
-            // still in the fight there - the one number the resume line has no room
-            // for, and what the item-150 census reads.
-            TC_LOG_INFO("bots", "Bot '{}' retreat END at ({:.1f}, {:.1f}, {:.1f}), in combat {}, hp {:.1f}%",
-                bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-                bot->IsInCombat() ? 1 : 0, healthPct);
+            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+                .Str("ended_by", "budget").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
+                .Real("recover_pct", recoverPct).UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
+            (void)action;
 
             state.RetreatActive = false;
             StopCombat(bot, state);
@@ -17686,12 +17698,11 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // the ownership of the movement generator stays in one place.
     MoveTo(bot, state, x, y, z);
 
-    TC_LOG_INFO("bots", "Bot '{}' retreats from the fight at guide step {} ({}): health {:.1f}% (floor {:.0f}%), time to die {:.1f} s vs time to kill {:.1f} s{}, {} attacker(s) - {}; regrouping {:.0f} yd away at ({:.1f}, {:.1f}, {:.1f}) [harmful liquid at point: {}] (that line adds {} creature(s) that are not already on the bot within {:.0f} yd), retreat {} of this step",
-        bot->GetName(), state.Step, action, healthPct, healthLine, timeToDie, timeToKill,
-        losing ? " (losing)" : "", attackers,
-        attackersText, distance, x, y, z, IsHarmfulLiquidAt(bot, x, y, z) ? "YES" : "no", newHostiles,
-        std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Retreat.SafeRadius", BOT_RETREAT_SAFE_RADIUS)),
-        state.RetreatCount);
+    BotEvent("Combat", "retreat", "start").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+        .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
+        .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).Bool("losing", losing).UInt("attackers", attackers)
+        .Real("distance", distance).UInt("new_hostiles", newHostiles).UInt("retreat_no", state.RetreatCount)
+        .Str("attackers_text", attackersText).Emit();
 
     return true;
 }

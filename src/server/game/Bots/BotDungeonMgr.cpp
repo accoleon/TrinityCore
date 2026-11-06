@@ -1406,9 +1406,8 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             // The death's own position is on the line (roadmap item 218): the whole
             // item is about a party dying at the *same* two coordinates over and
             // over, and a distance to the ticking member cannot show that.
-            TC_LOG_INFO("bots", "Bot '{}' died in the dungeon run (death {} of the run, {} yd from '{}') at ({:.1f}, {:.1f}, {:.1f}) map {}; corpse recovery brings it back at full health",
-                member->GetName(), run.Deaths, member->GetDistance(bot), bot->GetName(),
-                member->GetPositionX(), member->GetPositionY(), member->GetPositionZ(), run.MapId);
+            // Item 832: the member's own `Combat.death.died` row (dungeon_map) is the record.
+            (void)bot;
         }
         else if (!wasAlive && alive)
         {

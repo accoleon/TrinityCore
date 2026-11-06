@@ -22,6 +22,7 @@
 #include <unordered_map>
 #include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
+#include "BotEventLog.h"
 #include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
@@ -361,6 +362,8 @@ void BotAI::UpdateAI(uint32 diff)
         StopFollow();
         return;
     }
+    // Item 832: the Combat events' combat edges and the death edge, before any layer acts.
+    TrackCombat(getMSTime());
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
     // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
@@ -627,6 +630,162 @@ Player* BotAI::FollowPartyAnchor()
     return anchor;
 }
 
+namespace
+{
+float HealthPct(Unit const* unit)
+{
+    return unit && unit->GetMaxHealth() ? 100.0f * float(unit->GetHealth()) / float(unit->GetMaxHealth()) : 0.0f;
+}
+}
+
+void BotAI::NoteRevive(char const* how, float offsetYd)
+{
+    _evHow = how;
+    _evOffsetYd = offsetYd;
+}
+
+void BotAI::TrackCombat(uint32 now)
+{
+    if (!sBotEventLog->Enabled())
+        return;
+
+    auto const ctx = sBotQuestMgr->GetCombatContext(me);
+    auto const endFight = [&](char const* result)
+    {
+        uint32 kills = 0;
+        for (EvVictim const& v : _evVictims)
+            if (v.Dead)
+                ++kills;
+        BotEvent("Combat", "rotation", "fight_end").Bot(me).Span(ctx.Attempt, ctx.Trip)
+            .UInt("ms", now - _evFightStartMs).UInt("kills", kills).Str("result", result)
+            .Real("hp_from", _evHpFrom).Real("hp_to", me->IsAlive() ? HealthPct(me) : 0.0f)
+            .UInt("entry", _evLastEntry).Emit();
+        _evInCombat = false;
+        _evVictims.clear();
+        _evRetreatSeen = false;
+    };
+
+    // The death edge.
+    if (!me->IsAlive())
+    {
+        if (!_evWasDead)
+        {
+            _evWasDead = true;
+            _evDeadSinceMs = now;
+            _evHow.clear();
+            _evOffsetYd = 0.0f;
+            if (_evInCombat)
+                endFight("died");
+            BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .UInt("killer_entry", _evKillerEntry).Str("killer_guid", _evKillerGuid).UInt("killer_level", _evKillerLevel)
+                .UInt("attackers", _evAttackersLast).Real("hp_before", _evHpLast).Real("mana_before", _evManaLast)
+                .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
+                .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0).Emit();
+        }
+        return;
+    }
+    if (_evWasDead)
+    {
+        _evWasDead = false;
+        BotEvent("Combat", "death", "revived").Bot(me).Span(ctx.Attempt, ctx.Trip)
+            .Str("how", _evHow.empty() ? "resurrected_by_player" : _evHow.c_str()).UInt("dead_ms", now - _evDeadSinceMs)
+            .Real("offset_yd", _evOffsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep).Emit();
+        _evHow.clear();
+        _evKillerEntry = 0;
+        _evKillerLevel = 0;
+        _evKillerGuid.clear();
+    }
+
+    // Last values sampled alive: the death row reads them.
+    _evHpLast = HealthPct(me);
+    _evManaLast = me->GetMaxPower(POWER_MANA) ? 100.0f * float(me->GetPower(POWER_MANA)) / float(me->GetMaxPower(POWER_MANA)) : 0.0f;
+    uint32 attackers = 0;
+    Unit* firstAttacker = nullptr;
+    for (Unit* const a : me->getAttackers())
+        if (a && a->IsAlive())
+        {
+            ++attackers;
+            if (!firstAttacker || a->GetVictim() == me)
+                if (!firstAttacker || firstAttacker->GetVictim() != me)
+                    firstAttacker = a;
+        }
+    _evAttackersLast = attackers;
+    if (firstAttacker)
+    {
+        _evKillerEntry = firstAttacker->GetEntry();
+        _evKillerLevel = firstAttacker->GetLevel();
+        _evKillerGuid = firstAttacker->GetGUID().ToString();
+    }
+
+    bool const inCombat = me->IsInCombat();
+    if (inCombat)
+    {
+        Unit* const victim = me->GetVictim();
+        if (!_evInCombat)
+        {
+            Unit* const first = victim ? victim : firstAttacker;
+            _evInCombat = true;
+            _evFightStartMs = now;
+            _evHpFrom = HealthPct(me);
+            _evKills = 0;
+            _evVictims.clear();
+            _evRetreatSeen = false;
+            BotEvent("Combat", "rotation", "engage").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .UInt("entry", first ? first->GetEntry() : 0).Str("guid", first ? first->GetGUID().ToString() : std::string())
+                .Str("name", first ? first->GetName() : std::string()).Str("started_by", victim ? "bot" : "attacked")
+                .Real("distance", first ? me->GetDistance(first) : 0.0f).Real("bot_hp", HealthPct(me))
+                .Real("target_hp", HealthPct(first)).Emit();
+        }
+        auto const note = [&](Unit* u)
+        {
+            if (!u || u == me)
+                return;
+            for (EvVictim const& v : _evVictims)
+                if (v.Guid == u->GetGUID())
+                    return;
+            if (_evVictims.size() < 32)
+                _evVictims.push_back({ u->GetGUID(), u->GetEntry(), false });
+        };
+        note(victim);
+        for (Unit* const a : me->getAttackers())
+            note(a);
+        if (victim)
+            _evLastEntry = victim->GetEntry();
+        else if (firstAttacker)
+            _evLastEntry = firstAttacker->GetEntry();
+        if (ctx.Retreating)
+            _evRetreatSeen = true;
+    }
+
+    if (_evInCombat)
+    {
+        bool anyAlive = false;
+        for (EvVictim& v : _evVictims)
+        {
+            if (v.Dead)
+                continue;
+            Unit* const u = ObjectAccessor::GetUnit(*me, v.Guid);
+            if (u && !u->IsAlive())
+                v.Dead = true;
+            else if (u)
+                anyAlive = true;
+        }
+        if (!inCombat)
+        {
+            uint32 kills = 0;
+            for (EvVictim const& v : _evVictims)
+                if (v.Dead)
+                    ++kills;
+            char const* result = "evade";
+            if (_evRetreatSeen && anyAlive)
+                result = "retreat";
+            else if (kills > 0)
+                result = "won";
+            endFight(result);
+        }
+    }
+}
+
 void BotAI::UpdateSpacing(uint32 now)
 {
     if (now < _nextSpacingSweepMs)
@@ -692,9 +851,12 @@ void BotAI::UpdateSpacing(uint32 now)
                 // the demanded number and the absolute bearing it becomes differ by exactly the mob's
                 // orientation - which is the term an absolute-bearing demand adds a second time. The
                 // bot's own relative angle is the same geometry with that facing removed.
-                TC_LOG_INFO("bots", "Bot '{}' [spacing] retreats from '{}' (entry {}): it is {:.1f} yd away and on the bot, which fights from range ({:.0f}-{:.0f} yd); demanded bearing {:.3f} rad relative to the mob, mob orientation {:.3f} rad -> absolute {:.3f} rad, bot relative angle {:.3f} rad",
-                    me->GetName(), victim->GetName(), victim->GetEntry(), me->GetDistance(victim), minRange, maxRange,
-                    Position::NormalizeOrientation(bearing), victim->GetOrientation(), Position::NormalizeOrientation(bearing + victim->GetOrientation()), victim->GetRelativeAngle(me));
+                BotEvent("Combat", "spacing", "back_off").Bot(me).Span(sBotQuestMgr->GetCombatContext(me).Attempt, sBotQuestMgr->GetCombatContext(me).Trip)
+                    .UInt("other_entry", victim->GetEntry()).Str("other_guid", victim->GetGUID().ToString())
+                    .Real("distance", me->GetDistance(victim)).Real("min_yd", minRange).Real("max_yd", maxRange)
+                    .Real("bearing", Position::NormalizeOrientation(bearing)).Real("mob_orientation", victim->GetOrientation())
+                    .Real("absolute", Position::NormalizeOrientation(bearing + victim->GetOrientation()))
+                    .Real("relative", victim->GetRelativeAngle(me)).Emit();
             }
         }
         else if (_kiteVictim != victim->GetGUID())
@@ -716,14 +878,23 @@ void BotAI::UpdateSpacing(uint32 now)
 
     MovementGeneratorType const myMotion = me->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
 
+    if (_stintCount && now - _stintSinceMs > 60000)
+        EndStepAsideStint(now);
     if (me->GetVictim() || me->HasUnitState(UNIT_STATE_CASTING))
+    {
+        EndStepAsideStint(now);
         return;
+    }
     // `MAX_MOTION_TYPE` is what `MotionMaster` answers for an *empty* active slot - a bot that is
     // not moving at all is exactly the parked case this pass is for (measured: a teleported, idle
     // bot reports it).
     if (myMotion != IDLE_MOTION_TYPE && myMotion != FOLLOW_MOTION_TYPE && myMotion != MAX_MOTION_TYPE)
+    {
+        EndStepAsideStint(now);
         return;
+    }
 
+    bool steppedAside = false;
     for (Player* const other : nearby)
     {
         if (!other || other == me || !other->IsInWorld())
@@ -749,11 +920,38 @@ void BotAI::UpdateSpacing(uint32 now)
         me->UpdateGroundPositionZ(x, y, z);
         BotSteer::MoveTo(me, x, y, z, "spacing");
 
-        TC_LOG_INFO("bots", "Bot '{}' [spacing] steps aside from '{}' (both parked {:.2f} yd apart; bot {}-{})",
-            me->GetName(), other->GetName(), me->GetDistance(other),
-            me->GetGUID().GetCounter(), other->GetGUID().GetCounter());
+        // Item 832: one start row per pair per stint, then one end row with the step-aside count.
+        if (_stintCount && _stintOther != other->GetGUID())
+            EndStepAsideStint(now);
+        if (!_stintCount)
+        {
+            _stintOther = other->GetGUID();
+            _stintOtherEntry = other->GetEntry();
+            _stintSinceMs = now;
+            _stintApart = me->GetDistance(other);
+            auto const ctx = sBotQuestMgr->GetCombatContext(me);
+            BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
+                .Str("phase", "start").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
+                .Real("apart_yd", _stintApart).Emit();
+        }
+        ++_stintCount;
+        steppedAside = true;
         break;
     }
+    if (!steppedAside)
+        EndStepAsideStint(now);
+}
+
+void BotAI::EndStepAsideStint(uint32 /*now*/)
+{
+    if (!_stintCount)
+        return;
+    auto const ctx = sBotQuestMgr->GetCombatContext(me);
+    BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
+        .Str("phase", "end").UInt("other_entry", _stintOtherEntry).Str("other_guid", _stintOther.ToString())
+        .Real("apart_yd", _stintApart).UInt("n", _stintCount).Emit();
+    _stintCount = 0;
+    _stintOther.Clear();
 }
 
 Player* BotAI::ResolveFollowTarget()
@@ -1965,12 +2163,10 @@ bool BotAI::HoldsEngageForStealth(Player* bot, Unit* target)
     {
         holds.erase(bot->GetGUID());
         ObjectGuid& last = declined[bot->GetGUID()];
-        if (last != target->GetGUID())
-        {
-            last = target->GetGUID();
-            TC_LOG_INFO("bots", "Bot '{}' engages '{}' (entry {}) at {:.1f} yd without the Stealth hold: {} (stealth cooldown {} ms)",
-                bot->GetName(), target->GetName(), target->GetEntry(), bot->GetDistance(target), why, cooldownMs);
-        }
+        // Item 832: the decline is no longer a text line; the fight's `Combat.rotation.engage` row is the record.
+        (void)why;
+        (void)cooldownMs;
+        last = target->GetGUID();
         return false;
     };
 
@@ -2053,10 +2249,8 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
     float spellRange = 0.0f;
     float const standOff = ResolveEngageStandOff(bot, &spellId, &spellRange);
 
-    if (bot->GetVictim() != target)
-        TC_LOG_INFO("bots", "Bot '{}' engages '{}' (entry {}) {} stand-off {:.1f} yd (spell {} max {:.1f} yd) at {:.1f} yd",
-            bot->GetName(), target->GetName(), target->GetEntry(), standOff > 0.0f ? "from range" : "melee",
-            standOff > 0.0f ? standOff : bot->GetMeleeRange(target), spellId, spellRange, bot->GetDistance(target));
+    (void)spellId;
+    (void)spellRange;
 
     bot->Attack(target, !StealthHoldsMelee(bot, target));
     ChaseForEngage(bot, target, standOff);
@@ -2570,13 +2764,18 @@ static bool ReviveAwayFromCamp(Player* me, float offset, float& outX, float& out
 
     if (!found)
     {
-        TC_LOG_INFO("bots", "Bot '{}' revives at the corpse: none of {} offset points (up to {:.0f} yd) away from '{}' (entry {}) is a walk on the corpse's floor at z {:.1f} clear of the camp ({} not clear of a hostile, {} no floor at the corpse's level, {} no walk from the corpse)",
-            me->GetName(), tried, offset, nearest->GetName(), nearest->GetEntry(), corpseZ, notClear, noFloor, noWalk);
+        (void)tried;
+        (void)corpseZ;
+        (void)notClear;
+        (void)noFloor;
+        (void)noWalk;
         return false;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' revives away from the camp: '{}' (entry {}) stands {:.1f} yd from the corpse, so the revive point moves {:.0f} yd at {:+.0f} deg off straight-back (candidate {}) to ({:.1f}, {:.1f}, {:.1f}) map {}, corpse z {:.1f} (Bot.Dungeon.WipeReviveOffsetYards)",
-        me->GetName(), nearest->GetName(), nearest->GetEntry(), nearestDistance, radius, bearing, tried, x, y, z, me->GetMapId(), corpseZ);
+    (void)radius;
+    (void)nearestDistance;
+    (void)bearing;
+    (void)corpseZ;
 
     me->NearTeleportTo(x, y, z, me->GetOrientation());
 
@@ -2653,8 +2852,8 @@ bool BotAI::HandleDungeonDeath(uint32 now)
                 break;
         }
 
-        TC_LOG_INFO("bots", "Bot '{}' died on dungeon map {}: the dungeon death rule holds its corpse for {:.1f} s {} before it revives at the dungeon entrance (Death.DungeonReviveAtEntrance = 1, group_can_rez = {})",
-            me->GetName(), me->GetMapId(), _dungeonDeathHoldMs / 1000.0f, why, rez.Waits() ? 1 : 0);
+        // Item 832: the dungeon death is the `Combat.death.died` row (dungeon_map) and its `revived` row.
+        (void)why;
     }
 
     // Roadmap item 251's third release condition, and the only one re-read every
@@ -2704,8 +2903,6 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
     WorldSafeLocsEntry const* const entrance = me->GetDungeonEntrance();
     if (!entrance)
     {
-        TC_LOG_INFO("bots", "Bot '{}' died on dungeon map {} but no dungeon entrance resolves for it - the dungeon death rule does not apply and the bot keeps its own recovery",
-            me->GetName(), me->GetMapId());
         ResetDungeonDeath();
         return false;
     }
@@ -2727,9 +2924,8 @@ bool BotAI::ReviveAtDungeonEntrance(uint32 now)
     me->SetStandState(UNIT_STAND_STATE_STAND);
     me->GetMotionMaster()->Clear();
 
-    TC_LOG_INFO("bots", "Bot '{}' came back by the dungeon death rule: it was dead for {:.1f} s on map {} and stands at the dungeon entrance ({:.1f}, {:.1f}, {:.1f}) world_safe_loc {} (Death.DungeonReviveAtEntrance)",
-        me->GetName(), getMSTimeDiff(_dungeonDeathSinceMs, now) / 1000.0f, me->GetMapId(),
-        x, y, z, entrance->ID);
+    NoteRevive("dungeon_entrance", 0.0f);
+    (void)now;
 
     ResetDungeonDeath();
     sBotLootMgr->RepairEquipment(me);
@@ -2899,8 +3095,6 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     if (!_corpseRecoveryStartMs)
     {
         _corpseRecoveryStartMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' is dead or a ghost; recovering in {} ms",
-            me->GetName(), BOT_CORPSE_RECOVERY_DELAY_MS);
     }
 
     if (now - _corpseRecoveryStartMs < BOT_CORPSE_RECOVERY_DELAY_MS)
@@ -2915,6 +3109,8 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // first. 0 keeps the old in-place revive.
     me->CombatStop(true);
 
+    float const corpseX = me->GetPositionX();
+    float const corpseY = me->GetPositionY();
     float reviveX = me->GetPositionX();
     float reviveY = me->GetPositionY();
     float reviveZ = me->GetPositionZ();
@@ -2932,9 +3128,8 @@ bool BotAI::HandleCorpseRecovery(uint32 /*diff*/)
     // The position is the point the revive puts the bot at: without the R4 move
     // that is where it fell, and with it, the point the near teleport lands on
     // (`BotMgr::AcknowledgeTeleport`, the same tick).
-    TC_LOG_INFO("bots", "Bot '{}' resurrected at full health (map {} at {:.1f}, {:.1f}, {:.1f}{})",
-        me->GetName(), me->GetMapId(), reviveX, reviveY, reviveZ,
-        moved ? ", away from the camp that killed it" : "");
+    NoteRevive(moved ? "offset" : "in_place", moved ? std::hypot(reviveX - corpseX, reviveY - corpseY) : 0.0f);
+    (void)reviveZ;
 
     _corpseRecoveryStartMs = 0;
     sBotLootMgr->RepairEquipment(me);

@@ -17,6 +17,7 @@
 
 #include "BotSpecMgr.h"
 #include "BotMgr.h"
+#include "BotEventLog.h"
 #include "BotRotationMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterDatabase.h"
@@ -124,10 +125,11 @@ namespace
     void LogTake(Player const* bot, ChrSpecializationRole role, uint32 specId, uint32 previous,
         BotSpecMgr::RoleCounts const& roles, std::string const& classCounts, char const* suffix)
     {
-        TC_LOG_INFO("bots", "Bot '{}' took {} specialization '{}' (roster roles: {}; class {}: {}); primary specialization {} -> {}.{}",
-            bot->GetName(), RoleName(role), BotRotationMgr::GetSpecName(specId), DescribeRoles(roles),
-            uint32(bot->GetClass()), classCounts, BotRotationMgr::GetSpecName(previous),
-            BotRotationMgr::GetSpecName(specId), suffix);
+        // Item 832: the assignment is a `Combat.spec.spec_set` row.
+        BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", previous).UInt("to", specId)
+            .Str("from_name", BotRotationMgr::GetSpecName(previous)).Str("to_name", BotRotationMgr::GetSpecName(specId))
+            .Str("why", "roster").Str("role", RoleName(role)).Str("roster_roles", DescribeRoles(roles))
+            .Str("class_counts", classCounts).Str("detail", suffix).Emit();
     }
 }
 
@@ -706,12 +708,13 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         bool done = uint32(bot->GetPrimarySpecialization()) == picked;
         if (!done && bot->GetLevel() >= BotRotationMgr::BASELINE_MAX_LEVEL && !sBotRotationMgr->GetStoredBotRotation(bot->GetGUID()))
         {
+            uint32 const previousSpec = uint32(bot->GetPrimarySpecialization());
             switch (sBotRotationMgr->TakeSpecialization(bot, picked))
             {
                 case BotRotationMgr::BotSpecTake::Took:
                     NoteSpec(bot->GetGUID(), bot->GetClass(), picked);
-                    TC_LOG_INFO("bots", "Bot '{}' takes specialization {} ({}), its PlayerChoice pick",
-                        bot->GetName(), picked, BotRotationMgr::GetSpecName(picked));
+                    BotEvent("Combat", "spec", "spec_set").Bot(bot).By("player").UInt("from", previousSpec).UInt("to", picked)
+                        .Str("to_name", BotRotationMgr::GetSpecName(picked)).Str("why", "player_choice").Emit();
                     done = true;
                     break;
                 case BotRotationMgr::BotSpecTake::Already:
@@ -803,12 +806,14 @@ Optional<uint32> BotSpecMgr::SetSpec(Player* bot, uint32 specId, std::string& er
         return {};
     }
 
+    uint32 const previousSpec = uint32(bot->GetPrimarySpecialization());
     switch (sBotRotationMgr->TakeSpecialization(bot, specId))
     {
         case BotRotationMgr::BotSpecTake::Took:
             NoteSpec(bot->GetGUID(), charClass, specId);
-            TC_LOG_INFO("bots", "Bot '{}' (.bots spec) took specialization '{}' (class {}); {}",
-                bot->GetName(), BotRotationMgr::GetSpecName(specId), charClass, DescribeCounts(*this, charClass, spec->GetRole()));
+            BotEvent("Combat", "spec", "spec_set").Bot(bot).By("gm").UInt("from", previousSpec).UInt("to", specId)
+                .Str("to_name", BotRotationMgr::GetSpecName(specId)).Str("why", "gm")
+                .Str("class_counts", DescribeCounts(*this, charClass, spec->GetRole())).Emit();
             return specId;
 
         case BotRotationMgr::BotSpecTake::Already:
