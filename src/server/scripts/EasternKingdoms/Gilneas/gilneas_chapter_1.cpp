@@ -517,10 +517,12 @@ struct npc_prince_liam_greymane_duskhaven : public ScriptedAI
         _scheduler.CancelAll();
         _scheduler.Schedule(2s, 5s, [this](TaskContext context)
         {
-            if (!me->IsInCombat())
+            // EngageWithTarget, not AttackStart: an un-engaged creature's UpdateVictim returns false, so AttackStart
+            // alone chases the invader without ever swinging.
+            if (!me->IsEngaged())
                 if (Creature* invader = me->FindNearestCreature(HoldTheLine::NpcForsakenInvader, HoldTheLine::InvaderSeekRange * 2.0f, true))
                     if (invader->GetDistance(me->GetHomePosition()) <= HoldTheLine::InvaderSeekRange)
-                        AttackStart(invader);
+                        me->EngageWithTarget(invader);
             context.Repeat(2s, 5s);
         });
     }
