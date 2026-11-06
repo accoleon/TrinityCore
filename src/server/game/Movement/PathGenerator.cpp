@@ -28,6 +28,7 @@
 #include "WorldSession.h"
 #include "Metric.h"
 #include "PhasingHandler.h"
+#include "StringFormat.h"
 
 ////////////////// PathGenerator //////////////////
 PathGenerator::PathGenerator(WorldObject const* owner) :
@@ -41,6 +42,7 @@ PathGenerator::PathGenerator(WorldObject const* owner) :
     TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::PathGenerator for {}", _source->GetGUID().ToString());
 
     uint32 mapId = PhasingHandler::GetTerrainMapId(_source->GetPhaseShift(), _source->GetMapId(), _source->GetMap()->GetTerrain(), _startPosition.x, _startPosition.y);
+    _navMapId = mapId;
     if (DisableMgr::IsPathfindingEnabled(_source->GetMapId()))
     {
         MMAP::MMapManager* mmap = MMAP::MMapManager::instance();
@@ -184,6 +186,12 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
 
     dtPolyRef startPoly = GetPolyByLocation(startPoint, &distToStartPoly);
     dtPolyRef endPoly = GetPolyByLocation(endPoint, &distToEndPoly);
+    _diag = PolyDiag();
+    _diag.StartPoly = startPoly;
+    _diag.EndPoly = endPoly;
+    _diag.StartDist = distToStartPoly;
+    _diag.EndDist = distToEndPoly;
+    _diag.Stage = (startPoly == INVALID_POLYREF || endPoly == INVALID_POLYREF) ? "no_poly" : "corridor";
 
     _type = PathType(PATHFIND_NORMAL);
 
@@ -526,11 +534,15 @@ void PathGenerator::BuildPolyPath(G3D::Vector3 const& startPos, G3D::Vector3 con
         {
             // only happens if we passed bad data to findPath(), or navmesh is messed up
             TC_LOG_ERROR("maps.mmaps", "{} Path Build failed: 0 length path", _source->GetGUID().ToString());
+            _diag.Stage = "find_path";
             BuildShortcut();
             _type = PATHFIND_NOPATH;
             return;
         }
     }
+
+    _diag.PolyLength = _polyLength;
+    _diag.LastPoly = _pathPolyRefs[_polyLength - 1];
 
     // by now we know what type of path we can get
     if (_pathPolyRefs[_polyLength - 1] == endPoly && !(_type & PATHFIND_INCOMPLETE))
@@ -645,6 +657,17 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
                 _pointPathLimit);    // maximum number of points
     }
 
+    _diag.Points = pointCount;
+    if (pointCount)
+    {
+        auto at = [&](uint32 i) { return G3D::Vector3(pathPoints[i * VERTEX_SIZE + 2], pathPoints[i * VERTEX_SIZE], pathPoints[i * VERTEX_SIZE + 1]); };
+        _diag.LastToEnd = dtVdist(&pathPoints[(pointCount - 1) * VERTEX_SIZE], endPoint);
+        _diag.P1 = at(std::min<uint32>(1, pointCount - 1));
+        _diag.PMid = at(pointCount / 2);
+        _diag.PLast = at(pointCount - 1);
+    }
+    _diag.Stage = pointCount < 2 ? "point_short" : pointCount >= _pointPathLimit ? "point_cap" : dtStatusFailed(dtResult) ? "point_fail" : "point_ok";
+
     // Special case with start and end positions very close to each other
     if (_polyLength == 1 && pointCount == 1)
     {
@@ -670,6 +693,19 @@ void PathGenerator::BuildPointPath(const float *startPoint, const float *endPoin
     {
         TC_LOG_DEBUG("maps.mmaps", "++ PathGenerator::BuildPointPath FAILED! path sized {} returned, lower than limit set to {}", pointCount, _pointPathLimit);
         _type = PathType(_type | PATHFIND_SHORT);
+    }
+    // The smoother stalled on a corridor that does reach the end (item 942, Greymane Manor's ground floor, map 654
+    // terrain 638): moveAlongSurface steps onto a polygon that overlaps the corridor's floor in 2D (a stair rising
+    // over the room), FixupCorridor prepends it, and every later step lands on the same spot 3 yd above the floor
+    // until the point budget is spent - 74 points, the last one as far from the end as the start. The corridor
+    // itself is sound, so walk its own corners: findStraightPath string-pulls the same polygons through their
+    // portals and never leaves them. A corridor that does not reach the end keeps PATHFIND_INCOMPLETE.
+    else if (!_useStraightPath && _polyLength > 1 && (pointCount < 2 || dtStatusFailed(dtResult) || pointCount >= _pointPathLimit)
+        && StraightPathAlongCorridor(startPoint, endPoint, pathPoints, pointCount))
+    {
+        _diag.Stage = "corridor_corners";
+        _diag.Points = pointCount;
+        _diag.LastToEnd = dtVdist(&pathPoints[(pointCount - 1) * VERTEX_SIZE], endPoint);
     }
     else if ( pointCount < 2 || dtStatusFailed(dtResult) || pointCount >= _pointPathLimit)
     {
@@ -1055,9 +1091,41 @@ dtStatus PathGenerator::FindSmoothPath(float const* startPos, float const* endPo
     }
 
     *smoothPathSize = nsmoothPath;
+    _diag.SmoothPolysLeft = npolys;
 
     // this is most likely a loop
     return nsmoothPath < MAX_POINT_PATH_LENGTH ? DT_SUCCESS : DT_FAILURE;
+}
+
+bool PathGenerator::StraightPathAlongCorridor(float const* startPoint, float const* endPoint, float* pathPoints, uint32& pointCount) const
+{
+    uint32 n = 0;
+    dtStatus const status = _navMeshQuery->findStraightPath(startPoint, endPoint, _pathPolyRefs, _polyLength,
+        pathPoints, nullptr, nullptr, (int*)&n, _pointPathLimit);
+    if (dtStatusFailed(status) || n < 2 || n >= _pointPathLimit)
+        return false;
+    pointCount = n;
+    return true;
+}
+
+std::string PathGenerator::PolyRefLabel(dtPolyRef ref) const
+{
+    if (ref == INVALID_POLYREF || !_navMesh)
+        return "0";
+    dtMeshTile const* tile = nullptr;
+    dtPoly const* poly = nullptr;
+    if (dtStatusFailed(_navMesh->getTileAndPolyByRef(ref, &tile, &poly)) || !tile || !tile->header)
+        return Trinity::StringFormat("{:x}?", uint64(ref));
+    return Trinity::StringFormat("{},{}#{}{}", tile->header->x, tile->header->y, uint32(poly - tile->polys),
+        poly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION ? "o" : "");
+}
+
+std::string PathGenerator::DescribePolyDiag() const
+{
+    return Trinity::StringFormat("nav={} sp={}/{:.1f} ep={}/{:.1f} np={} last={} pts={}/{} st={} left={:.1f} cleft={} p1=({:.1f},{:.1f},{:.1f}) pm=({:.1f},{:.1f},{:.1f}) pl=({:.1f},{:.1f},{:.1f})",
+        _navMapId, PolyRefLabel(_diag.StartPoly), _diag.StartDist, PolyRefLabel(_diag.EndPoly), _diag.EndDist,
+        _diag.PolyLength, PolyRefLabel(_diag.LastPoly), _diag.Points, _pointPathLimit, _diag.Stage, _diag.LastToEnd,
+        _diag.SmoothPolysLeft, _diag.P1.x, _diag.P1.y, _diag.P1.z, _diag.PMid.x, _diag.PMid.y, _diag.PMid.z, _diag.PLast.x, _diag.PLast.y, _diag.PLast.z);
 }
 
 bool PathGenerator::InRangeYZX(float const* v1, float const* v2, float r, float h) const
