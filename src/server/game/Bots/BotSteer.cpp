@@ -38,6 +38,7 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "VehicleDefines.h"
+#include <algorithm>
 #include <cmath>
 #include <mutex>
 #include <string>
@@ -297,7 +298,13 @@ namespace
     // the target than the bot (the bot stands at its island's edge).
     bool PlanNavLink(Player* bot, float x, float y, float z, uint32 now, NavLinkPlan& plan, std::string& refused, bool stalled)
     {
-        std::vector<BotDungeonMgr::NavLink> const links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
+        // Item 944: the open world only, and only `walk` links. An instance's links (climb/jump/drop) are crossed by
+        // BotDungeonMgr::TryNavLinkCross alone, whose validator knows the jump; this straight hop does not.
+        if (bot->GetMap()->Instanceable())
+            return false;
+        std::vector<BotDungeonMgr::NavLink> links = sBotDungeonMgr->CopyNavLinks(bot->GetMapId());
+        links.erase(std::remove_if(links.begin(), links.end(),
+            [](BotDungeonMgr::NavLink const& link) { return link.Kind != "walk"; }), links.end());
         if (links.empty())
             return false;
 
@@ -618,8 +625,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk.
         motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
         if (plan.Hop)
-            TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} (steer:{}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}), target ({:.1f},{:.1f},{:.1f}) {:.1f} yd away, far side ends {:.1f} yd from it; refused: {}",
-                bot->GetName(), plan.LinkId, caller, bx, by, bz, plan.X, plan.Y, plan.Z, x, y, z, plan.BotGap, plan.FarGap, triesSoFar);
+            TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} kind {} (steer:{}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}), target ({:.1f},{:.1f},{:.1f}) {:.1f} yd away, far side ends {:.1f} yd from it; refused: {}",
+                bot->GetName(), plan.LinkId, plan.Kind, caller, bx, by, bz, plan.X, plan.Y, plan.Z, x, y, z, plan.BotGap, plan.FarGap, triesSoFar);
         if (events)
         {
             BotEvent("Travel", "steer", "nav_link").Bot(bot).Str("caller", caller).UInt("link", plan.LinkId)
