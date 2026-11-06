@@ -1,0 +1,12 @@
+PASS  1  db  0 == 0  SELECT COUNT(*) FROM creature WHERE map=654 AND id=36810
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=36397
+PASS  3  db  255724 == 255724  SELECT guid FROM creature WHERE id=36397
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM creature WHERE id=36399
+PASS  5  db  255728 == 255728  SELECT guid FROM creature WHERE id=36399
+PASS  6  db  0 == 0  SELECT COUNT(*) FROM (SELECT c.* FROM creature c LEFT JOIN (
+PASS  7  db  3386 == 3386  SELECT COUNT(*) FROM creature WHERE map=654
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM creature WHERE guid IN (255428,255471,2
+PASS  9  db  0 == 0  SELECT COUNT(*) FROM creature_addon WHERE guid IN (255428,25
+PASS  10  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name='2026_11_05_03_world
+PASS  11  log  0 == 0  ([Gg][Uu][Ii][Dd]|[Ss]pawn[Ii]d)[^0-9]{0,16}(255428|255471|2
+check: 11 passed, 0 failed
