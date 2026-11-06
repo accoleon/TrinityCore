@@ -1,0 +1,12 @@
+# item 526 acceptance on slice-i526 (observe slice-i526 check --since-boot <this file>)
+db world "SELECT npcflag & 16777216 FROM creature_template WHERE entry = 144181" == 16777216
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry = 144181 AND spell_id = 281586 AND cast_flags = 1 AND user_type = 0" == 1
+db world "SELECT COUNT(*) FROM npc_spellclick_spells WHERE npc_entry = 144181" == 1
+db world "SELECT COUNT(*) FROM spell_target_position WHERE ID = 281586 AND MapID = 2081 AND ROUND(PositionX) IN (1703,1704) AND ROUND(PositionY) = 453" == 1
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_06_03_world_mole_machine_shadowforge.sql'" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line = 'data_transit.lua:2781' AND kind = 2 AND src_map = 0 AND dst_map = 2081 AND db_ref_type = 1 AND db_ref_id = 144181 AND spell_id = 281586" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE id = 96 AND src_line = 'data_transit.lua:2779' AND db_ref_id = 143567 AND spell_id = 288150" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge" == 3642
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Moleback' AND r.quest = 51486" == 1
+log Bots.log "Bot 'Moleback' MAP CHANGE 0 \(-8116,860,76\) -> 2081 \(1704,453,202\) options 0x10 spell 281586" == 1
+log DBErrors.log "144181|281586" == 0
