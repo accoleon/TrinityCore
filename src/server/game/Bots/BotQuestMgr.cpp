@@ -14109,6 +14109,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         state.CarriedRideSeat.Clear();
         state.CarriedRideEntry = 0;
         state.CarriedRideRootEntry = 0;
+        BotSteer::Forget(bot->GetGUID());
         state.SetDownWatchUntilMs = getMSTime() + 45000;
         state.SetDownWatchLastMs = 0;
     }
@@ -14134,6 +14135,13 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
                 // afresh from where the bot is set down.
                 CloseTripEvent(bot, state, "carried", "seated in entry " + std::to_string(vehicle->GetEntry()));
                 ClearTravelPlan(state);
+                // The trip's last walk leg (issued the tick before the seat: 24438's router leg toward the manor gate)
+                // stays in the active slot under the ride and resumes after the exit spline, re-pathing to that stale
+                // point - and the steer, seeing a point move running to the same target, issues no new leg: the bot
+                // ran ~250 yd back up the road for ~40 s. The ride ends the walk and its steering state.
+                if (bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE)
+                    bot->GetMotionMaster()->Remove(POINT_MOTION_TYPE, MOTION_SLOT_ACTIVE);
+                BotSteer::Forget(bot->GetGUID());
             }
             DiagStep(bot, state, "carried by '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry()) + ") on '"
                 + root->GetName() + "' (entry " + std::to_string(root->GetEntry()) + "); holding seated",

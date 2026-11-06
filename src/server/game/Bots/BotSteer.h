@@ -81,6 +81,9 @@ namespace BotSteer
     /// (within `sameTargetYd`) is not re-issued while its point movement runs, except to take the next leg
     /// when the bot is within LEG_REPLAN_YD of the current leg point. `caller` is a static string tag.
     TC_GAME_API bool MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue = nullptr, float sameTargetYd = 0.5f);
+    /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
+    /// else ended (item 942: a carried ride) must not be taken for the one still running toward the same target.
+    TC_GAME_API void Forget(ObjectGuid guid);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.
