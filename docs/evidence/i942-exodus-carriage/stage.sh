@@ -20,10 +20,12 @@ for q in 14078 14091 14094 14093 14098 14099 14265 14269 14273 14275 14277 14278
     c ".bots quest $N reward $q" >/dev/null
 done
 c ".bots quest $N add 24438"
+# The cursor is staged before the teleport: a bot set next to the carriage clicks it on its next tick, and a later
+# `guide stage` would rewind its cursor to the click step mid-ride.
+c ".bots guide stage $N 102"
 case $MODE in
     floor)    c ".bots teleport $N -1603.0 2536.0 127.7 654" ;;
     carriage) c ".bots teleport $N -1662.0 2531.0 97.9 654" ;;
     *) echo "mode must be floor|carriage" >&2; exit 2 ;;
 esac
-c ".bots guide stage $N 102"
 c ".bots position $N"
