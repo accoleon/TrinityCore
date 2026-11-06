@@ -271,6 +271,12 @@ namespace
     };
     std::unordered_map<ObjectGuid, NavLinkCrossed> NavLinkCooldowns;   // under StateLock
 
+    // A NOPATH try's polygons and point path (item 942): appended to its Travel.steer.blocked entry.
+    std::string NoPathNote(PathGenerator const& path)
+    {
+        return (path.GetPathType() & PATHFIND_NOPATH) ? "[" + path.DescribePolyDiag() + "]" : std::string();
+    }
+
     // How far from the target a path's navmesh end lies. GetActualEndPosition, not the last point: when the target's
     // nearest polygon is the start's own (a target past a seam, within the search box of the bot's island),
     // PathGenerator answers a 2-point INCOMPLETE line whose last point is the target itself.
@@ -702,6 +708,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         {
             tries = Trinity::StringFormat("direct:{}:{:.1f}:{}", uint32(path.GetPathType()), z,
                 (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
+            tries += NoPathNote(path);
             // The target's (x, y) on another floor: first the floor near the bot's own height (a guide z
             // on an overhang above the bot's floor), then the top-down ground. Each candidate within
             // 0.5 yd of a z already tried is skipped.
@@ -728,8 +735,11 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     pathLen = PathLength(ground.GetPath());
                 }
                 else
+                {
                     tries += Trinity::StringFormat(" {}:{}:{:.1f}:{}", label, uint32(ground.GetPathType()), gz,
                         (ground.GetPathType() & PATHFIND_NOT_USING_PATH) ? ground.GetShortcutCause() : "-");
+                    tries += NoPathNote(ground);
+                }
             };
             probe("floor", map->GetHeight(bot->GetPhaseShift(), x, y, bz + 5.0f, true, 100.0f));
             // Item 914: floors stacked closer than 5 yd (a house's ground floor under its upper floor): the floor at
@@ -773,7 +783,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
-                        (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
+                        (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-") + NoPathNote(path);
                 continue;
             }
 

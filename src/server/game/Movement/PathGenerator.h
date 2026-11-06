@@ -23,6 +23,7 @@
 #include "MMapDefines.h"
 #include "MoveSplineInitArgs.h"
 #include <G3D/Vector3.h>
+#include <string>
 
 class WorldObject;
 
@@ -92,6 +93,11 @@ class TC_GAME_API PathGenerator
         // "none", "no_navmesh", "ignore_pathfinding", "start_tile" or "dest_tile".
         char const* GetShortcutCause() const { return _shortcutCause; }
 
+        // The last BuildPolyPath's start/end polygons (tile x,y and poly index, distance from the point to the
+        // nearest poly), the corridor (polygon count, last polygon) and the point path (point count, where it
+        // failed, its last point's distance to the end). A bot's Travel.steer.blocked carries it for a NOPATH try.
+        std::string DescribePolyDiag() const;
+
         // shortens the path until the destination is the specified distance from the target point
         void ShortenPathUntilDist(G3D::Vector3 const& target, float dist);
 
@@ -103,6 +109,19 @@ class TC_GAME_API PathGenerator
         Movement::PointsArray _pathPoints;  // our actual (x,y,z) path to the target
         PathType _type;                     // tells what kind of path this is
         char const* _shortcutCause = "none"; // first check that failed in CalculatePath
+
+        struct PolyDiag
+        {
+            dtPolyRef StartPoly = 0, EndPoly = 0, LastPoly = 0;
+            float StartDist = -1.0f, EndDist = -1.0f, LastToEnd = -1.0f;
+            uint32 PolyLength = 0, Points = 0, SmoothPolysLeft = 0;
+            G3D::Vector3 P1, PMid, PLast;
+            char const* Stage = "none";
+        } _diag;
+        uint32 _navMapId = 0;   // the terrain map whose navmesh this generator queries (a terrain swap's, when phased)
+        std::string PolyRefLabel(dtPolyRef ref) const;
+        // findStraightPath over the current corridor, when FindSmoothPath stalled on it; false when it does not fit.
+        bool StraightPathAlongCorridor(float const* startPoint, float const* endPoint, float* pathPoints, uint32& pointCount) const;
 
         bool _useStraightPath;  // type of path will be generated
         bool _forceDestination; // when set, we will always arrive at given point
