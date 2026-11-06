@@ -142,6 +142,7 @@ struct BotTargetDecision
     Creature* Target = nullptr;
     uint8 RestPct = 0;
     bool RestMana = false;   // item 666: `rest mana <pct>` - RestPct is a mana percentage
+    bool RestReady = false;  // item 669: `rest ready` - the rest holds until ready_for_combat
     uint32 RuleLine = 0;
     bool IsObjective = false;
 };

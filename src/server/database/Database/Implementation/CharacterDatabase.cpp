@@ -1024,7 +1024,7 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // (strategy, spec); `spec_id = 0` is the strategy's policy row (and its "any" rotation).
     // It is the only rotation representation there is: `bot_rotation` and
     // `bot_rotation_condition` were retired with the row reader (their migrations drop them).
-    PrepareStatement(CHAR_SEL_BOT_ROTATION_STRATEGIES, "SELECT name, spec_id, comment, threat_ceiling, threat_ceiling_aoe, hold_tank_swing, wait_for_attack_ms, out_of_melee_rotation, posture, rotation FROM bot_rotation_strategies ORDER BY name, spec_id", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ROTATION_STRATEGIES, "SELECT name, spec_id, comment, threat_ceiling, threat_ceiling_aoe, hold_tank_swing, wait_for_attack_ms, out_of_melee_rotation, posture, ready, rotation FROM bot_rotation_strategies ORDER BY name, spec_id", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_BOT_ROTATION_SPEC, "SELECT `class`, spec_id FROM bot_rotation_spec", CONNECTION_SYNCH);
     PrepareStatement(CHAR_SEL_CHARACTER_BOT_ROTATION, "SELECT spec_id, strategy FROM character_bot_rotation WHERE guid = ?", CONNECTION_SYNCH);
     PrepareStatement(CHAR_REP_CHARACTER_BOT_ROTATION, "REPLACE INTO character_bot_rotation (guid, spec_id, strategy) VALUES (?, ?, ?)", CONNECTION_ASYNC);

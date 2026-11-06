@@ -152,6 +152,13 @@ public:
     /// True while the "resting before opening the fight" gate holds this bot (item 471): the gate
     /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
     bool IsResting(Player const* bot) const;
+    /// Item 669: a `rest ready` window is open (and fresh) - its rule holds the bot until it is
+    /// `ready_for_combat`, whatever the rule's entry condition reads by then.
+    bool IsReadyRestOpen(Player const* bot) const;
+    /// Item 669: what a ready bot still sits out - a current channel (Recuperate), Recuperate's heal
+    /// aura, a food or a drink aura. A `rest ready` window closes only once none is left, so the
+    /// rotation's `cancel_channel` rule (gated on `resting`) is asked first.
+    bool RestAuraUp(Player const* bot) const;
     /// Item 668: `.bots rest <bot> [seconds]` - open a rest window (health line = current health) and keep it
     /// fresh for \a seconds; the bot stands still and the rest closes through the normal `rest ended:` path.
     /// False when the bot has no quest state.
@@ -293,6 +300,7 @@ private:
         bool RestHeldHealth = false;
         bool RestHeldMana = false;
         bool RestLastMana = false;      // the latest tick's rule held on mana (RestLine is a mana pct)
+        bool RestReady = false;         // item 669: the latest tick's rule was `rest ready`
         bool RestUsedFood = false;
         bool RestUsedDrink = false;
 
@@ -1804,7 +1812,7 @@ private:
     bool GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const;
 
     /// Item 810: a target block's `rest <pct>` - stand still in item 471's rest window.
-    void RestInPlace(Player* bot, State& state, uint8 restPct, bool mana);
+    void RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready = false);
 
     /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
     /// breaking off a fight it is losing (the caller must skip the current guide
