@@ -5168,6 +5168,25 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (cur.HasWorldCoordinate)
             ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
         ev.Emit();
+        // Item 961: what a kill step can see the moment it opens - the bot's phase list and the alive objectives
+        // its own (phase-scoped) grid search finds within 45 yd - so a step that walks off to its guide point
+        // tells "not in the bot's phases" (an empty or short list) from "none alive in reach" (count 0).
+        if (cur.Action == BotGuideAction::Kill || cur.Action == BotGuideAction::Mob)
+        {
+            constexpr float KILL_OPEN_REACH = 45.0f;
+            for (uint32 entry : cur.NpcEntries())
+            {
+                std::list<Creature*> near;
+                bot->GetCreatureListWithEntryInGrid(near, entry, KILL_OPEN_REACH);
+                uint32 alive = 0;
+                for (Creature* creature : near)
+                    if (creature->IsAlive())
+                        ++alive;
+                TC_LOG_INFO("bots", "Bot '{}' kill step {} (step_order {}, quest {}) opens: {} alive creature entry {} within {} yd, phases [{}]",
+                    bot->GetName(), state.Step, cur.Order, cur.QuestId, alive, entry, uint32(KILL_OPEN_REACH),
+                    PhasingHandler::FormatPhases(bot->GetPhaseShift()));
+            }
+        }
         state.EvRoute = state.Route;
         state.EvStep = state.Step;
         state.EvStepOpenMs = now;
