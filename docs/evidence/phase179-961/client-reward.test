@@ -1,0 +1,34 @@
+# item 961: the client character turns 14221 in through .quest reward (Player::RewardQuest -> SendQuestUpdate)
+# and must then hold 76642 (phase 179) and see the Frenzied Stalkers 35627 around Crowley.
+wth-char Mabel
+key Return
+type --raw .cheat god
+key Return
+key Return
+type --raw .go xyz -1617.0 1499.0 32.9 654
+key Return
+sleep 4
+key Return
+type --raw /run SetCVar("nameplateShowEnemies",1) SetCVar("nameplateMaxDistance",60)
+key Return
+key Return
+type --raw .quest add 14221
+key Return
+key Return
+type --raw .quest complete 14221
+key Return
+sleep 2
+expect 'eval return {q=C_QuestLog.IsComplete(14221),a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil}' 'results[0].a' == false
+expect 'eval local n=0 for i=1,60 do local u="nameplate"..i if UnitExists(u) and UnitName(u)=="Frenzied Stalker" and not UnitIsDead(u) then n=n+1 end end return {n=n}' 'results[0].n' == 0
+shot before-reward
+key Return
+type --raw /target Mabel
+key Return
+key Return
+type --raw .quest reward 14221
+key Return
+sleep 3
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil,r=C_QuestLog.IsQuestFlaggedCompleted(14221)}' 'results[0].r' == true
+expect 'eval return {a=C_UnitAuras.GetPlayerAuraBySpellID(76642)~=nil}' 'results[0].a' == true
+expect 'eval local n=0 for i=1,60 do local u="nameplate"..i if UnitExists(u) and UnitName(u)=="Frenzied Stalker" and not UnitIsDead(u) then n=n+1 end end return {n=n}' 'results[0].n' >= 1
+shot after-reward
