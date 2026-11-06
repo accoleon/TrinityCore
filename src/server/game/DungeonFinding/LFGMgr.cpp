@@ -1521,7 +1521,7 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
         // The way out of an instance resolves through the map's *own* exit trigger - the parent
         // map's `areatrigger_teleport` row, `ObjectMgr::GetGoBackTrigger(map)`, the same trigger the
         // loader and the login path relocate a player with. The stored entry point (where the member
-        // entered the run from) is the fallback for a map that carries no such row, and both rungs
+        // entered the run from) is the fallback for a map that carries no such row, and both
         // are off-instance: the entry half below never leaves one that is not.
         //
         // Asking the map is what fixes the dead exit roadmap item 209 reports: a party whose entry

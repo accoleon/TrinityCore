@@ -225,9 +225,9 @@ std::vector<uint32> BotSpecMgr::GetRoleSpecs(uint8 charClass, ChrSpecializationR
         // A spec the compiler produced no rotation for would trade the class
         // baseline for a bot that only auto-attacks. Damage specs keep this as
         // their only gate (a damage spec with no talent build is still taken).
-        bool const hasLadder = sBotRotationMgr->HasRotationForSpec(spec->ID);
+        bool const hasRotation = sBotRotationMgr->HasRotationForSpec(spec->ID);
         bool const hasBuild = role == ChrSpecializationRole::Dps || sBotTalentMgr->HasBuild(spec->ID);
-        if (!hasLadder || !hasBuild)
+        if (!hasRotation || !hasBuild)
         {
             if (role != ChrSpecializationRole::Dps)
             {
@@ -235,7 +235,7 @@ std::vector<uint32> BotSpecMgr::GetRoleSpecs(uint8 charClass, ChrSpecializationR
                 if (_warnedSpecs.insert(spec->ID).second)
                     TC_LOG_WARN("bots", "Bot spec manager: {} specialization '{}' ({}) of class {} is not assigned: {}.",
                         RoleName(role), BotRotationMgr::GetSpecName(spec->ID), spec->ID, uint32(charClass),
-                        !hasLadder ? "no compiled rotation ladder" : "no bot_talent_build");
+                        !hasRotation ? "no compiled rotation" : "no bot_talent_build");
             }
             continue;
         }

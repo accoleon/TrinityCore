@@ -165,7 +165,7 @@ public:
     /// run this manager drives on the run's map, the run has opened no pull yet,
     /// and the run has not recorded a party object (Refreshment Table / Soulwell)
     /// placed by this bot. False everywhere else (questing, no group, a later
-    /// gather, a wipe regroup), so the placing rung fires once per run.
+    /// gather, a wipe regroup), so the placing rule fires once per run.
     bool IsFirstGather(Player* bot) const;
 
     /// Roadmap item 869: the run's first gather owns `bot`'s movement - it is

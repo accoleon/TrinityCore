@@ -1171,7 +1171,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
 
     // Zone guides first, at every level: a max-level bot still finishes unfinished
     // levelling content. Only a bot at the cap with no zone candidate left climbs
-    // the post-cap ladder (item 486).
+    // the post-cap kinds (item 486).
     bool const atCap = bot->GetLevel() >= sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL);
     if (BotGuideRoute const* route = SelectRouteOfKind(bot, BotGuideKind::Zone, exclude, /*quiet=*/atCap))
         return route;
@@ -1179,7 +1179,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     if (!atCap)
         return nullptr;
 
-    static constexpr std::array<std::pair<BotGuideKind, char const*>, 8> ladder = {{
+    static constexpr std::array<std::pair<BotGuideKind, char const*>, 8> postCapKinds = {{
         { BotGuideKind::Daily,       "daily" },
         { BotGuideKind::Reputation,  "reputation" },
         { BotGuideKind::Side,        "side" },
@@ -1187,21 +1187,21 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
         { BotGuideKind::PetsMount,   "petsmount" },
         { BotGuideKind::Achievement, "achievement" },
         { BotGuideKind::Title,       "title" },
-        { BotGuideKind::Zone,        "raiding" }       // not a guide rung (#603)
+        { BotGuideKind::Zone,        "raiding" }       // not a guide kind (#603)
     }};
-    for (auto const& [kind, name] : ladder)
+    for (auto const& [kind, name] : postCapKinds)
     {
         if (std::string_view(name) == "raiding")
         {
-            TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung raiding: not implemented (#603)", bot->GetName());
+            TC_LOG_INFO("bots", "Bot '{}' post-cap kind raiding: not implemented (#603)", bot->GetName());
             break;
         }
         if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true))
         {
-            TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung {} -> '{}'", bot->GetName(), name, route->Key);
+            TC_LOG_INFO("bots", "Bot '{}' post-cap kind {} -> '{}'", bot->GetName(), name, route->Key);
             return route;
         }
-        TC_LOG_INFO("bots", "Bot '{}' post-cap ladder: rung {} empty", bot->GetName(), name);
+        TC_LOG_INFO("bots", "Bot '{}' post-cap kind {} empty", bot->GetName(), name);
     }
     return nullptr;
 }
@@ -1302,7 +1302,7 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 continue;
             }
 
-            // Item 486: one kind per call (zone first, then each post-cap rung).
+            // Item 486: one kind per call (zone first, then each post-cap kind).
             if (candidate.Kind != kind)
                 continue;
 

@@ -556,12 +556,12 @@ void BotAI::UpdateAI(uint32 diff)
             sBotDungeonMgr->UpdateBot(me, diff, _hazardAvoidActive);
 
             // Roadmap item 221: the *strategy* owns the out-of-melee rule now.
-            // A tank whose strategy compiles no out-of-melee ladder skips its
+            // A tank whose strategy compiles no out-of-melee rotation skips its
             // whole rotation while it is out of reach (today's behaviour, and the
             // finding the item is built on); a strategy that carries the ranged
             // engage and the gap closers - Voidspark's - keeps running and closes
             // the distance itself. The manager applies it, so the rule is one
-            // place with the ladder that answers it.
+            // place with the rotation that answers it.
             sBotRotationMgr->UpdateBot(me, diff);
         }
         else
@@ -1894,14 +1894,14 @@ float BotAI::ResolveEngageStandOff(Player* bot, uint32* spellId, float* spellRan
     }
 
     // Cached on what the answer depends on: the level (spells learned) and the
-    // specialization (the ladder). The posture is in the key too, so a role
+    // specialization (the rotation). The posture is in the key too, so a role
     // change (a finder run's healer) is a fresh answer.
     BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
     uint64 const key = (uint64(bot->GetLevel()) << 40) | (uint64(uint32(bot->GetPrimarySpecialization())) << 8) | uint64(uint8(posture)) | (uint64(1) << 63);
     if (!ai || ai->_engageStandOffKey != key)
     {
         uint32 bestSpell = 0;
-        float const bestRange = sBotRotationMgr->LongestLadderSpellRange(bot, BOT_ENGAGE_MIN_SPELL_RANGE, BOT_ENGAGE_MAX_SPELL_RANGE, bestSpell);
+        float const bestRange = sBotRotationMgr->LongestRotationSpellRange(bot, BOT_ENGAGE_MIN_SPELL_RANGE, BOT_ENGAGE_MAX_SPELL_RANGE, bestSpell);
 
         float standOff = bestSpell
             ? std::max(bestRange - BOT_ENGAGE_RANGE_MARGIN, BOT_ENGAGE_MIN_SPELL_RANGE)
@@ -2041,7 +2041,7 @@ void BotAI::EngageTarget(Player* bot, Unit* target)
         BotTravelMgr::Dismount(bot);
 
     // Item 809: a rogue that rode up to its target is out of combat and unstealthed here; the
-    // `Attack` below puts it in combat and kills the Stealth rung for the whole fight. Walk in
+    // `Attack` below puts it in combat and kills the Stealth rule for the whole fight. Walk in
     // without attacking until the next rotation tick has cast Stealth (bounded, once per target).
     if (HoldsEngageForStealth(bot, target))
     {

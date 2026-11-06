@@ -487,9 +487,9 @@ public:
     /// than a guide it would finish and stand still after. A max-level bot is
     /// unchanged. `ResumeRouteCursor` drops a persisted cursor on such a guide.
     ///
-    /// Item 486: a max-level bot tries `zone` first, then the post-cap ladder
+    /// Item 486: a max-level bot tries `zone` first, then the post-cap kinds
     /// (daily, reputation, side, profession, petsmount, achievement, title, raiding),
-    /// one kind per rung; an empty rung is skipped with a log line.
+    /// one kind at a time; an empty kind is skipped with a log line.
     BotGuideRoute const* SelectRoute(Player* bot, std::vector<std::string> const* exclude = nullptr);
 
     /// Item 614: a trip to `mapId` failed for this bot (the planner/estimate said a mode
@@ -735,7 +735,7 @@ private:
     static bool PrerequisiteRefused(Player* bot, BotGuideRoute const& route, RouteRefusals& refusals);
 
     /// The selection for one candidate kind; \a quiet drops the
-    /// "no guide" logs (a ladder rung that is empty is logged by the ladder).
+    /// "no guide" logs (an empty post-cap kind is logged by `SelectRoute`).
     BotGuideRoute const* SelectRouteOfKind(Player* bot, BotGuideKind kind, std::vector<std::string> const* exclude, bool quiet);
 
     /// The selection itself, for one candidate kind.

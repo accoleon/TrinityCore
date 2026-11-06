@@ -127,7 +127,7 @@ uint32 Classify(ItemTemplate const* proto)
                 break;
         }
     }
-    // A stone is only ever the healthstone category (a potion rung must not eat it).
+    // A stone is only ever the healthstone category (a potion rule must not eat it).
     if (stone)
         mask &= BIT(Category::Healthstone);
     return mask;

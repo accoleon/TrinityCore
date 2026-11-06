@@ -1,7 +1,7 @@
 --
 -- Player bots (local/out-of-tree), roadmap item 512: fight recording for the daring learner (item 513).
 -- One bot_fight row per combat enter -> leave of a bot; bot_fight_event holds only the moments
--- (start/join/leave/retreat/death/end), each with the bot's hp/power/pressure, its ladder spells
+-- (start/join/leave/retreat/death/end), each with the bot's hp/power/pressure, its rotation spells
 -- ready vs on cooldown, and the combatant the event is about. Written asynchronously by BotFightMgr
 -- (gated by Bot.Daring.Record, default 1). No per-tick sampling.
 --

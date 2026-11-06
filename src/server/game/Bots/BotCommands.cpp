@@ -2267,7 +2267,7 @@ public:
 
     /// `.bots rest <botname> [seconds=30]` - staged-acceptance helper (roadmap item 668): open a rest window on an
     /// online bot (health line = its current health) and hold it for the given seconds, standing still, so the
-    /// ladder's `resting` rungs run; combat or death drops it and it closes through the normal `rest ended:` line.
+    /// rotation's `resting` rules run; combat or death drops it and it closes through the normal `rest ended:` line.
     static bool HandleBotsRestCommand(ChatHandler* handler, std::string_view botName, Optional<uint32> seconds)
     {
         std::string normalized(botName);

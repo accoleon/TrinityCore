@@ -61,25 +61,25 @@ private:
     uint32 _prevBySpell;
 };
 
-/// One spell of a spec's ladder. The ladder itself is DSL text
-/// (`bot_rotation_strategies.ladder`, parsed into a `BotRotationDsl::Program`);
+/// One spell of a spec's rotation. The rotation itself is DSL text
+/// (`bot_rotation_strategies.rotation`, parsed into a `BotRotationDsl::Program`);
 /// this is the *spell list* derived from it at load - the coverage every consumer asks
 /// (`BotStrategy::HasSpec`) - so a per-tick path never has to walk the rules.
 struct BotRotationStep
 {
     uint32 SpellId = 0;
     /// Character level at which the spell becomes available (the DSL carries no
-    /// per-rule level, so every ladder spell reads level 1).
+    /// per-rule level, so every rotation spell reads level 1).
     uint32 MinLevel = 1;
 };
 
 /// The **combat-policy** half of a strategy (roadmap item 221): the rules a bot
-/// plays by that are not a spell in the ladder. `bot_rotation_strategies` stores
+/// plays by that are not a spell in the rotation. `bot_rotation_strategies` stores
 /// one row per (strategy, spec); every column but the three flags is NULL-able, and
 /// NULL means "this strategy does not overrule it, take the `Bot.Assist.*` config key".
 ///
 /// The policy is what makes the two strategies A/B-able without a second code
-/// path: the ladder decides *what* to cast, this decides how the bot treats the
+/// path: the rotation decides *what* to cast, this decides how the bot treats the
 /// party's threat and how it behaves while it cannot reach its victim.
 struct BotStrategyPolicy
 {
@@ -96,19 +96,19 @@ struct BotStrategyPolicy
     /// Today's answer is no - the tank is the last member that may stand still -
     /// and a strategy that wanted a symmetric discipline says so here.
     bool HoldTankSwing = false;
-    /// Whether the ladder is evaluated while the bot is **out of melee range** of
+    /// Whether the rotation is evaluated while the bot is **out of melee range** of
     /// its victim. Off is today's rule for a tank - its whole rotation is skipped
-    /// out of reach, so the ranged/gap-closing steps of a ladder never run.
-    bool OutOfMeleeLadder = false;
+    /// out of reach, so the ranged/gap-closing steps of a rotation never run.
+    bool OutOfMeleeRotation = false;
 };
 
-/// One **strategy** (roadmap item 221): a named ladder per specialization plus
+/// One **strategy** (roadmap item 221): a named rotation per specialization plus
 /// the combat-policy rules it plays by. Both halves come from SQL and are cached
 /// here at startup (`BotRotationMgr::Load`); a bot is resolved to one strategy by
 /// the `Bot.Rotation.Strategy` config default, overridden per bot by
 /// `.bots strategy` (`character_bot_rotation.strategy`).
 ///
-/// This is the one interface over the rotation ladder *and* the combat policy:
+/// This is the one interface over the rotation *and* the combat policy:
 /// every consumer (the per-tick rotation, the party assist's threat discipline,
 /// the tank's peel) asks the manager for the bot's strategy instead of reading a
 /// constant or a table of its own.
@@ -116,13 +116,13 @@ struct BotStrategy
 {
     std::string Name;
     BotStrategyPolicy Policy;
-    /// spec id -> the spells of its ladder under this strategy (see `BotRotationStep`), in the
+    /// spec id -> the spells of its rotation under this strategy (see `BotRotationStep`), in the
     /// order the rules first cast them.
     std::map<uint32, std::vector<BotRotationStep>> StepsBySpec;
-    /// Roadmap item 267: the spec's ladder as **text** (`bot_rotation_strategies.ladder`), parsed
-    /// once at load. It is the ladder: `StepsBySpec` is the same ladder's spell list, so a spec
+    /// Roadmap item 267: the spec's rotation as **text** (`bot_rotation_strategies.rotation`), parsed
+    /// once at load. It is the rotation: `StepsBySpec` is the same rotation's spell list, so a spec
     /// either appears in both or in neither (the two policy-only rows - `(name, 0)` and the empty
-    /// baseline - carry a policy and no ladder, and appear in neither).
+    /// baseline - carry a policy and no rotation, and appear in neither).
     std::map<uint32, BotRotationDsl::Program> DslBySpec;
     /// spec id -> the row's `posture` column (true = fights at range, false = in melee); a spec
     /// without the directive has no entry (the engine's class/spec posture,
@@ -131,7 +131,7 @@ struct BotStrategy
 
     bool HasSpec(uint32 specId) const { return StepsBySpec.find(specId) != StepsBySpec.end(); }
 
-    /// The parsed DSL ladder for \a specId, or null when this strategy compiles none for it (a
+    /// The parsed DSL rotation for \a specId, or null when this strategy compiles none for it (a
     /// strategy's policy row, or a spec the strategy does not cover).
     BotRotationDsl::Program const* DslFor(uint32 specId) const
     {
@@ -281,11 +281,11 @@ struct BotRotationState
 /// per specialization) and casts whatever the client-side rule engine selects.
 /// Bots have no client, so the same priority lists are compiled offline into a
 /// `characters.bot_rotation_strategies` row - the strategy's policy plus a
-/// **ladder** of DSL text, one rule per line (see `bot_rotations_dsl/`, whose
+/// **rotation** of DSL text, one rule per line (see `bot_rotations_dsl/`, whose
 /// `tools/rotation-dsl/compile_dsl.py` turns it into those rows) - and replayed
 /// here with TrinityCore's own spell APIs by `BotRotationDsl`::`Program`. Because
 /// the rotation runs server-side there is no SBA throttling and no client
-/// round-trip, and because the ladder is data there is one evaluator, not one
+/// round-trip, and because the rotation is data there is one evaluator, not one
 /// per strategy: `bot_rotation`/`bot_rotation_condition` have no reader left.
 ///
 /// The engine is ticked from `BotAI::UpdateAI` (the normal
@@ -312,7 +312,7 @@ public:
     BotRotationMgr& operator=(BotRotationMgr&&) = delete;
 
     /// Load `bot_rotation_strategies` (the strategies, their policies and their
-    /// DSL ladders) and `bot_rotation_spec` (the class -> default spec map).
+    /// DSL rotations) and `bot_rotation_spec` (the class -> default spec map).
     /// Called once from BotMgr::Initialize (idempotent).
     void Load();
 
@@ -353,9 +353,9 @@ public:
 
     // --- strategies (roadmap item 221) ------------------------------------
     //
-    // One interface over the rotation ladder *and* the combat-policy rules. Both
+    // One interface over the rotation *and* the combat-policy rules. Both
     // come from `bot_rotation_strategies`: a strategy is one `spec_id = 0` policy
-    // row plus one ladder per spec (`ladder`, DSL text). Both are cached here at
+    // row plus one rotation per spec (`rotation`, DSL text). Both are cached here at
     // startup, and every consumer asks this manager for the bot's strategy instead
     // of owning a rule of its own.
 
@@ -375,24 +375,24 @@ public:
     /// Every strategy name loaded from `bot_strategy` (in load order).
     std::vector<std::string> GetStrategyNames() const;
 
-    /// The spell list of the ladder a bot plays for one spec: its own strategy's
-    /// ladder, else the config-default strategy's, else any strategy's (a
+    /// The spell list of the rotation a bot plays for one spec: its own strategy's
+    /// rotation, else the config-default strategy's, else any strategy's (a
     /// strategy that covers only some specs - the tank port covered by
     /// `VoidSparkStrategy` - never empties a bot's rotation). Null when nothing
-    /// compiles the spec at all. The ladder itself is `ResolveLadderProgram`.
-    std::vector<BotRotationStep> const* ResolveLadder(Player* bot, uint32 specId) const;
+    /// compiles the spec at all. The rotation itself is `ResolveRotationProgram`.
+    std::vector<BotRotationStep> const* ResolveRotation(Player* bot, uint32 specId) const;
 
-    /// The **parsed ladder** a bot plays for \a specId, resolved exactly the way
-    /// `ResolveLadder` resolves the spell list. When \a owner is given it receives
-    /// the strategy the ladder came from (so a caller can name it in a log line).
-    /// Null when no strategy compiles a ladder for the spec.
-    BotRotationDsl::Program const* ResolveLadderProgram(Player* bot, uint32 specId, BotStrategy const** owner = nullptr) const;
+    /// The **parsed rotation** a bot plays for \a specId, resolved exactly the way
+    /// `ResolveRotation` resolves the spell list. When \a owner is given it receives
+    /// the strategy the rotation came from (so a caller can name it in a log line).
+    /// Null when no strategy compiles a rotation for the spec.
+    BotRotationDsl::Program const* ResolveRotationProgram(Player* bot, uint32 specId, BotStrategy const** owner = nullptr) const;
 
-    /// The strategy whose ladder a bot with no per-bot override plays for \a
+    /// The strategy whose rotation a bot with no per-bot override plays for \a
     /// specId: the config default's when it compiles the spec, else any loaded
-    /// strategy's. Null when no strategy compiles it. `ResolveLadder` and the
+    /// strategy's. Null when no strategy compiles it. `ResolveRotation` and the
     /// load-time heal guard (roadmap item 228) share it.
-    BotStrategy const* FindLadderStrategy(uint32 specId) const;
+    BotStrategy const* FindRotationStrategy(uint32 specId) const;
 
     /// The persisted per-bot strategy override (`""` when the bot has none, i.e.
     /// it follows the config default).
@@ -404,7 +404,7 @@ public:
 
     /// Change/reset a bot's persisted strategy by character name. \a strategy is
     /// `""` for the config default. The next tick plays it; a strategy with no
-    /// ladder for the bot's spec is refused (it would trade a working rotation
+    /// rotation for the bot's spec is refused (it would trade a working rotation
     /// for a bot that auto-attacks).
     bool SetBotStrategyByName(std::string const& name, std::string const& strategy, std::string& error);
 
@@ -414,7 +414,7 @@ public:
 
     /// One line describing a strategy's policy, for the load line and
     /// `.bots strategy`: "ceiling 80%/50%, wait 3000 ms, tank held no, peel taunt
-    /// yes, out-of-melee ladder no".
+    /// yes, out-of-melee rotation no".
     static std::string DescribeStrategyPolicy(BotStrategyPolicy const& policy);
 
     /// The specialization that performs one Dungeon Finder role for a class
@@ -436,8 +436,8 @@ public:
     /// candidates - the existing "which dps spec does this class use" decision,
     /// which is also what keeps the class default's rotation in place for a
     /// damage bot - and to the first candidate in `OrderIndex` order otherwise.
-    /// A candidate with no compiled ladder is skipped (`HasRotationForSpec`):
-    /// taking a spec whose ladder is missing would trade a working rotation for a
+    /// A candidate with no compiled rotation is skipped (`HasRotationForSpec`):
+    /// taking a spec whose rotation is missing would trade a working rotation for a
     /// bot that only auto-attacks.
     ///
     /// @param lfgRole one `lfg::PLAYER_ROLE_*` bit (tank/healer/damage).
@@ -454,7 +454,7 @@ public:
     /// primary specialization *and* learns the spec kit
     /// (`LearnSpecializationSpells()` -> the spec's abilities, passives, stances
     /// and mastery), which is what makes the role load-bearing rather than
-    /// cosmetic. A ladder rung for a spell the bot does not know is skipped.
+    /// cosmetic. A rotation rule for a spell the bot does not know is skipped.
     ///
     /// Idempotent, and deliberately conservative:
     ///   * a bot below `BASELINE_MAX_LEVEL` keeps the pre-spec class baseline;
@@ -537,29 +537,29 @@ public:
     /// rather than a spec change that did not happen.
     BotSpecTake TakeSpecialization(Player* bot, uint32 specId);
 
-    /// Whether a ladder covers \a specId **under the strategy the bot would play**
+    /// Whether a rotation covers \a specId **under the strategy the bot would play**
     /// (the config default / the first loaded strategy), or - when that strategy
-    /// compiles nothing for the spec - under any strategy. A spec without a ladder
+    /// compiles nothing for the spec - under any strategy. A spec without a rotation
     /// would trade a working rotation for a bot that only auto-attacks, which is
     /// why the role map and the spec policy ask here.
     bool HasRotationForSpec(uint32 specId) const;
 
-    /// Whether any loaded strategy compiles a ladder for \a specId.
+    /// Whether any loaded strategy compiles a rotation for \a specId.
     bool AnyStrategyHasSpec(uint32 specId) const;
 
-    /// Whether the bot's strategy evaluates its ladder while the bot is out of
-    /// melee range of its victim (the `OutOfMeleeLadder` policy column).
-    /// `UpdateBot` reads it: a tank's whole ladder is skipped out of reach under a
+    /// Whether the bot's strategy evaluates its rotation while the bot is out of
+    /// melee range of its victim (the `OutOfMeleeRotation` policy column).
+    /// `UpdateBot` reads it: a tank's whole rotation is skipped out of reach under a
     /// strategy that does not ask for the out-of-melee rows - that skip *is* the
     /// native out-of-melee behaviour, now a policy instead of a call-site test.
-    bool RunsOutOfMeleeLadder(Player* bot) const;
+    bool RunsOutOfMeleeRotation(Player* bot) const;
 
     /// The bot's strategy row posture (`posture` column): true = ranged, false = melee, unset = none.
     Optional<bool> StrategyRangedPosture(Player* bot) const;
 
     /// The out-of-melee book one bot's fight is kept in (roadmap item 221): the
     /// counter the two strategies are A/B'd on. `UpdateBot` calls it on every
-    /// tick, whatever stops the ladder below.
+    /// tick, whatever stops the rotation below.
     void TrackOutOfMelee(Player* bot, Unit* victim, uint32 now);
 
     /// The class's default rotation spec from `bot_rotation_spec` (0 when the
@@ -596,28 +596,28 @@ public:
     uint32 ResolveDerivedSpellId(Player* bot, BotRotationDsl::DerivedSpell spell);
 
     /// Roadmap item 795: the longest `SpellInfo::GetMaxRange(false, bot)` among the hostile spells
-    /// \a bot's rotation ladder (`GetRotationSpec` -> `ResolveLadderProgram`) casts at an enemy
+    /// \a bot's rotation (`GetRotationSpec` -> `ResolveRotationProgram`) casts at an enemy
     /// (`cast`/`cast_at` on the victim, an attacker, a nearby enemy, the kick or focus target) and
     /// the bot knows (`HasSpell`, a derived spell through `ResolveDerivedSpellId`), counting only
     /// ranges in (\a minRange, \a maxRange]. 0 with \a spellId 0 when none qualifies.
-    float LongestLadderSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId);
+    float LongestRotationSpellRange(Player* bot, float minRange, float maxRange, uint32& spellId);
 
     /// Roadmap item 355: (re)assign the interrupt ranks of \a bot's party when it
     /// is inside a `BotDungeonMgr`-driven run, and clear them when it is not.
     /// Called at the top of `UpdateBot`, so every member's rank is known before
-    /// any member's ladder asks `IsCastingInterruptible`. The rank list is the
-    /// party's interrupt-capable members (a rung whose action target is
+    /// any member's rotation asks `IsCastingInterruptible`. The rank list is the
+    /// party's interrupt-capable members (a rule whose action target is
     /// `interruptible`/`kick`/`kick_target`) sorted by guid, ranks 0..N-1; every
     /// other member gets 0xFF (the family's off-rotation rank). Deterministic, so
     /// the schedule is stable from the first tick to the last.
     void RefreshInterruptRanks(Player* bot);
 
-    /// Whether \a bot's resolved ladder carries an interrupt rung - an action
+    /// Whether \a bot's resolved rotation carries an interrupt rule - an action
     /// whose target is `interruptible`/`kick`, or the pointer gate
     /// `interruptible_caster`/`kick_target`.
-    bool HasInterruptRung(Player* bot) const;
+    bool RotationHasInterrupt(Player* bot) const;
 
-    /// Roadmap item 469: an interrupt rung of \a bot's ladder has a known, ready kick spell.
+    /// Roadmap item 469: an interrupt rule of \a bot's rotation has a known, ready kick spell.
     bool InterruptKickReady(Player* bot) const;
 
     bool IsLoaded() const { return _loaded; }
@@ -694,7 +694,7 @@ private:
 
     // --- the DSL's engine facts (roadmap item 267, `BotRotationDsl::TargetSource`) -----------
     //
-    // One resolver for both ladder kinds: a pointer-shaped DSL gate asks here, and so does the
+    // One resolver for both rotation kinds: a pointer-shaped DSL gate asks here, and so does the
     // row-based walker's `switch (targetType)`, so a `lowest_ally` rule and a `lowest_ally` row
     // cannot pick different members.
     Unit* UnitFor(Player* bot, Unit* victim, BotRotationDsl::TargetKind kind, uint8 healBandPct = 100) const override;
@@ -708,9 +708,9 @@ public:
     BotRotationDsl::TargetSource const& DslSource() const { return *this; }
 
 private:
-    /// Play one DSL ladder: the first rule whose guard is true and whose action resolves acts, and
+    /// Play one DSL rotation: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
-    bool RunDslLadder(Player* bot, BotRotationDsl::Program const& program, bool debug);
+    bool RunDslRotation(Player* bot, BotRotationDsl::Program const& program, bool debug);
 
     /// Roadmap item 323, part 1 - **post-cast verification**. `Unit::CastSpell` returning
     /// `SPELL_CAST_OK` means the *cast* was accepted, not that the effect landed: an immune
@@ -787,15 +787,15 @@ private:
     /// counts, so a bot healer does not double-heal what the human is healing.
     bool IsHealInFlightOn(Player* bot, Unit* target) const;
 
-    /// What the swap's ladder walk refused the member it asked about (roadmap item
-    /// 232's clock half): the first rung the *global* cooldown alone held back, and
-    /// how much of that cooldown was still running. A rung held back by its own
+    /// What the swap's rotation walk refused the member it asked about (roadmap item
+    /// 232's clock half): the first rule the *global* cooldown alone held back, and
+    /// how much of that cooldown was still running. A rule held back by its own
     /// cooldown, a band, an aura or a power gate is not recorded - none of those is
     /// a clock a swap can beat - so a non-zero `SpellId` here means exactly "the
-    /// ladder did have a rung for it, and the clock is what refused it", which is
+    /// rotation did have a rule for it, and the clock is what refused it", which is
     /// what the decline line prints instead of the bare `spell 0` that read as "no
-    /// rung of the ladder at all" (`docs/evidence/232-heal-swap-verify-b`).
-    struct LadderHealRefusal
+    /// rule of the rotation at all" (`docs/evidence/232-heal-swap-verify-b`).
+    struct RotationHealRefusal
     {
         uint32 SpellId = 0;
         uint32 GcdLeftMs = 0;
@@ -804,7 +804,7 @@ private:
     /// Roadmap item 232's heal swap policy: the healer's in-flight cast-time heal
     /// is cancelled when a party member has fallen at least
     /// `Bot.Heal.SwapDeltaPct` percentage points below the member that cast is
-    /// aimed at and the ladder's next heal for it is an instant one - the healer
+    /// aimed at and the rotation's next heal for it is an instant one - the healer
     /// re-aims in the same tick instead of finishing a heal the party no longer
     /// needs. An instant whose *own* global cooldown is still running counts as
     /// available while that cooldown ends before the in-flight cast would have
@@ -816,7 +816,7 @@ private:
     /// (how much of the cast must be left), `Bot.Heal.SwapDeltaPct` and
     /// `Bot.Heal.SwapIntervalMs` (the minimum gap between two cancels).
     ///
-    /// `NextLadderHeal` is its instant-only half and its clock half: the rung
+    /// `NextRotationHeal` is its instant-only half and its clock half: the rule
     /// \a program would put on \a target next - the first rule whose action is a
     /// heal that can land on another party member and whose own guard (band, aura,
     /// power, combat) is true with that member as its target, in range and in line
@@ -824,19 +824,19 @@ private:
     /// cooldown or - for a swap (\a gcdBeforeMs > 0, the in-flight cast's remaining
     /// time) - within it, i.e. an instant whose cooldown ends before that cast would
     /// have landed still puts its heal in earlier. 0 keeps the per-tick loop's own
-    /// rule (a running global cooldown is "not next"). Null when no rung of the
-    /// ladder can; \a refusal then names the rung the clock alone held back, if that
+    /// rule (a running global cooldown is "not next"). Null when no rule of the
+    /// rotation can; \a refusal then names the rule the clock alone held back, if that
     /// is what it came to.
-    SpellInfo const* NextLadderHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
-        uint32 gcdBeforeMs = 0, LadderHealRefusal* refusal = nullptr) const;
+    SpellInfo const* NextRotationHeal(Player* bot, BotRotationDsl::Program const& program, Unit* target,
+        uint32 gcdBeforeMs = 0, RotationHealRefusal* refusal = nullptr) const;
 
     bool TryHealSwap(Player* bot, uint32 now);
 
     /// Roadmap item 247: the party member a resurrection is cast on.
     ///
-    /// A new target *kind* was the wrong shape for this one: every ladder target
+    /// A new target *kind* was the wrong shape for this one: every rotation target
     /// kind is a unit the rotation then casts at (`Enemy`, `PartyMember`,
-    /// `LowAlly`, ...) and the ladder's vocabulary is the compiled Single Button
+    /// `LowAlly`, ...) and the rotation's vocabulary is the compiled Single Button
     /// Assistant data, which carries no resurrection - and which class can raise
     /// whom is not per-spec data to author per class either. What *is* per-bot data
     /// is the bot's own spellbook, so the two halves the feature needs are read off
@@ -873,7 +873,7 @@ private:
 
     /// Roadmap item 247: raise a dead party member with a resurrection the bot
     /// itself knows, at most one cast per tick - "the rotation cannot reach a
-    /// corpse" was the whole defect (every friendly target kind of the ladder skips
+    /// corpse" was the whole defect (every friendly target kind of the rotation skips
     /// the dead), and a battle res mid-fight is the same gap on the other side of
     /// combat.
     ///
@@ -919,13 +919,13 @@ private:
 
     /// Roadmap item 221's out-of-melee accounting: what one bot's current fight
     /// spent out of melee reach of its victim. The number the A/B compares (the
-    /// native tank's ladder is skipped out of reach; a strategy whose rows close
+    /// native tank's rotation is skipped out of reach; a strategy whose rows close
     /// the gap spends less of the fight there), so it is kept per bot and logged
     /// on the transitions - into reach, and out of the fight - plus a periodic
     /// re-statement while the bot stays out.
     using MeleePosture = BotRotationState::MeleePosture;   // item 438: per bot, on `BotAI`
 
-    /// The ladders, one per strategy (roadmap item 221): the SQL rows are cached
+    /// The rotations, one per strategy (roadmap item 221): the SQL rows are cached
     /// here at startup, keyed by `bot_strategy.name`.
     std::map<std::string, BotStrategy> _strategies;
     /// Load order, so the loader line and the first-strategy fallback are stable.

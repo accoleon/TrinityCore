@@ -4599,7 +4599,7 @@ void BotQuestMgr::NoteConsumable(Player* bot, BotConsumables::Category category,
     }
 }
 
-// Item 668: any food aura (OBS_MOD_HEALTH) counts, whatever item, rung or table put it up - except
+// Item 668: any food aura (OBS_MOD_HEALTH) counts, whatever item, rule or table put it up - except
 // Recuperate's heal, which food stacks with.
 bool BotQuestMgr::IsEating(Player const* bot) const
 {
@@ -6965,7 +6965,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // A levelling bot is never on a side guide (daily, blueprint, glyph,
     // tutorial): it would finish it and park. A cursor persisted on one - from
     // before the kind gate existed - is dropped and SelectRoute() picks a zone
-    // guide. A max-level bot keeps it (item 486 owns that ladder).
+    // guide. A max-level bot keeps it (item 486 owns the post-cap kinds).
     if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
     {
         TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' is a side guide, dropping the cursor and selecting a zone guide",
@@ -12473,7 +12473,7 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
 void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana)
 {
     // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
-    // out-of-combat regeneration (Recuperate, food - the ladder's recovery rungs) is what restores
+    // out-of-combat regeneration (Recuperate, food - the rotation's recovery rules) is what restores
     // it: the bot stands where it is until the block stops asking, and the step's own watchdog
     // still bounds the wait. The bookkeeping is item 471's rest window.
     float const line = float(restPct);
