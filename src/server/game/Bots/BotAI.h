@@ -58,8 +58,12 @@ public:
     ~BotAI() override;
 
     void UpdateAI(uint32 diff) override;
-    /// Item 832: a lethal hit names its killer for `Combat.death.died` (the hit can land between two updates).
-    void DamageTaken(Unit* attacker, uint32& damage, DamageEffectType damageType, SpellInfo const* spellInfo) override;
+    /// Item 832: `Unit::Kill` hands the bot's death to `Combat.death.died` - the killer where the core decides
+    /// it (a creature/player, or none: environmental/self). Called before the death state is set.
+    static void NoteKill(Player* bot, Unit* attacker);
+    /// Item 832: `Player::EnvironmentalDamage` stamps the tick's type and time (a death within 2 s of it with
+    /// no killer is `cause=environmental`) and writes the `Combat.death.environmental` row.
+    static void NoteEnvironmental(Player* bot, uint32 type, uint32 damage);
 
     /// Roadmap item 438: this bot's rotation state (`BotRotationMgr`'s former per-bot maps).
     /// Only the map-update thread that ticks this bot touches it, so it needs no lock; see
@@ -502,9 +506,26 @@ private:
     float _evHpLast = 100.0f;
     float _evManaLast = 0.0f;
     uint32 _evAttackersLast = 0;
-    uint32 _evKillerEntry = 0;
-    uint32 _evKillerLevel = 0;
-    std::string _evKillerGuid;
+    /// What `NoteKill` read at the death; `Valid` until the bot is next seen alive.
+    struct EvKill
+    {
+        bool Valid = false;
+        char const* Cause = "unknown";   // creature | player | environmental | self | unknown (no Unit::Kill seen)
+        uint32 EnvType = 0;
+        uint32 KillerEntry = 0;
+        std::string KillerGuid;
+        std::string KillerName;
+        uint32 KillerLevel = 0;          // GetLevelForTarget(bot): the level the bot fights
+        uint32 KillerRawLevel = 0;       // GetLevel()
+        uint32 KillerMaxHp = 0;
+        uint32 BotMaxHp = 0;
+        uint32 Map = 0;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        bool Instance = false;
+    };
+    EvKill _evKill;
+    uint32 _evEnvType = 0;
+    uint32 _evEnvMs = 0;                 // getMSTime() of the last environmental damage tick, 0 = none
     std::string _evHow;
     float _evOffsetYd = 0.0f;
     ObjectGuid _stintOther;

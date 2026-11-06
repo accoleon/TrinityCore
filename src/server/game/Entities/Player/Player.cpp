@@ -16,6 +16,7 @@
  */
 
 #include "Player.h"
+#include "BotAI.h"
 #include "AreaTrigger.h"
 #include "Account.h"
 #include "AccountMgr.h"
@@ -625,21 +626,10 @@ uint32 Player::EnvironmentalDamage(EnviromentalDamage type, uint32 damage)
     if (IsImmuneToEnvironmentalDamage())
         return 0;
 
-    // DIAG (item 150, slice only): EnviromentalDamage is the only source of the
-    // drowning/fatigue/lava/fall damage a bot takes with no attacker at all - the
-    // deaths the ledger's `step_kills_bot` rows record but never explain.
+    // Item 832: EnviromentalDamage is the only source of the drowning/fatigue/lava/fire/fall damage a bot takes
+    // with no attacker: a `Combat.death.environmental` row per tick, and the stamp a death's cause reads.
     if (GetSession() && GetSession()->IsBotSession())
-        TC_LOG_INFO("bots", "Bot '{}' ENVIRONMENTAL damage type {} for {} (health {:.1f}%) in water {} under water {} at ({:.1f}, {:.1f}, {:.1f}) map {}",
-            GetName(), uint32(type), damage, GetHealthPct(), IsInWater() ? 1 : 0, IsUnderWater() ? 1 : 0,
-            GetPositionX(), GetPositionY(), GetPositionZ(), GetMapId());
-    if (GetSession() && GetSession()->IsBotSession() && type == DAMAGE_LAVA)
-    {
-        // Item 922: where the lava is, for the pathing diagnosis.
-        LiquidData liquid;
-        ZLiquidStatus const status = GetMap()->GetLiquidStatus(GetPhaseShift(), GetPositionX(), GetPositionY(), GetPositionZ(), {}, &liquid, GetCollisionHeight());
-        TC_LOG_INFO("bots", "Bot '{}' lava diag: liquid status {} level {:.1f} type {} flags {} motion {}", GetName(), uint32(status),
-            liquid.level, liquid.entry, uint32(liquid.type_flags.AsUnderlyingType()), uint32(GetMotionMaster()->GetCurrentMovementGeneratorType()));
-    }
+        BotAI::NoteEnvironmental(this, uint32(type), damage);
 
     damage *= GetTotalAuraMultiplier(SPELL_AURA_MOD_ENVIRONMENTAL_DAMAGE_TAKEN);
 

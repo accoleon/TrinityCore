@@ -638,24 +638,78 @@ float HealthPct(Unit const* unit)
 }
 }
 
-void BotAI::DamageTaken(Unit* attacker, uint32& damage, DamageEffectType /*damageType*/, SpellInfo const* /*spellInfo*/)
+void BotAI::NoteKill(Player* bot, Unit* attacker)
 {
-    if (!attacker || attacker == me || damage < me->GetHealth())
+    BotAI* const ai = bot ? dynamic_cast<BotAI*>(bot->GetAI()) : nullptr;
+    if (!ai)
         return;
-    // The killing blow: its dealer is the killer, whatever the last update sampled.
-    _evLethalGuid = attacker->GetGUID();
-    _evKillerEntry = attacker->GetEntry();
-    _evKillerLevel = attacker->GetLevelForTarget(me);
-    _evKillerGuid = attacker->GetGUID().ToString();
-    uint32 attackers = 0;
-    bool counted = false;
-    for (Unit* const a : me->getAttackers())
-        if (a && a->IsAlive())
-        {
-            ++attackers;
-            counted = counted || a == attacker;
-        }
-    _evAttackersLast = std::max(_evAttackersLast, attackers + (counted ? 0u : 1u));
+    EvKill& k = ai->_evKill;
+    k = EvKill();
+    k.Valid = true;
+    bool const killer = attacker && attacker != bot;
+    if (killer)
+    {
+        k.Cause = attacker->GetTypeId() == TYPEID_PLAYER ? "player" : "creature";
+        k.KillerEntry = attacker->GetEntry();
+        k.KillerGuid = attacker->GetGUID().ToString();
+        k.KillerName = attacker->GetName();
+        k.KillerLevel = attacker->GetLevelForTarget(bot);
+        k.KillerRawLevel = attacker->GetLevel();
+        k.KillerMaxHp = attacker->GetMaxHealth();
+        // The fight that opened and killed the bot between two updates: its opener is the killer.
+        ai->_evLethalGuid = attacker->GetGUID();
+        uint32 attackers = 0;
+        bool counted = false;
+        for (Unit* const a : bot->getAttackers())
+            if (a && a->IsAlive())
+            {
+                ++attackers;
+                counted = counted || a == attacker;
+            }
+        ai->_evAttackersLast = std::max(ai->_evAttackersLast, attackers + (counted ? 0u : 1u));
+    }
+    else if (ai->_evEnvMs && getMSTimeDiff(ai->_evEnvMs, getMSTime()) <= 2000)
+    {
+        k.Cause = "environmental";
+        k.EnvType = ai->_evEnvType;
+    }
+    else
+        k.Cause = "self";
+    k.BotMaxHp = bot->GetMaxHealth();
+    k.Map = bot->GetMapId();
+    k.X = bot->GetPositionX();
+    k.Y = bot->GetPositionY();
+    k.Z = bot->GetPositionZ();
+    k.Instance = bot->GetMap() && bot->GetMap()->IsDungeon();
+}
+
+void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
+{
+    if (!bot)
+        return;
+    if (BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI()))
+    {
+        ai->_evEnvType = type;
+        ai->_evEnvMs = getMSTime();
+    }
+    if (!sBotEventLog->Enabled())
+        return;
+    // One row per tick (drowning, fatigue, lava, fire, slime, fall); the store has one on-level (Bot.EventLog.Level >= 1).
+    BotEvent ev("Combat", "death", "environmental");
+    ev.Bot(bot).UInt("env_type", type).UInt("damage", damage).Real("hp", bot->GetHealthPct())
+        .Bool("in_water", bot->IsInWater()).Bool("under_water", bot->IsUnderWater())
+        .UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+        .UInt("motion", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()));
+    if (type == DAMAGE_LAVA)
+    {
+        // Item 922: where the lava is, for the pathing diagnosis.
+        LiquidData liquid;
+        ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
+        ev.UInt("liquid_status", uint32(status)).Real("liquid_level", liquid.level).UInt("liquid_type", liquid.entry)
+            .UInt("liquid_flags", uint32(liquid.type_flags.AsUnderlyingType()));
+    }
+    ev.Emit();
 }
 
 void BotAI::NoteRevive(char const* how, float offsetYd)
@@ -718,14 +772,22 @@ void BotAI::TrackCombat(uint32 now)
                 _evEngageOpen = true;
                 _evEngageBy = (_evBotEngageMs && _evBotEngageGuid == _evLethalGuid && getMSTimeDiff(_evBotEngageMs, now) <= 10000)
                     ? "bot" : "attacked";
-                _evLastEntry = _evKillerEntry;
+                _evLastEntry = _evKill.KillerEntry;
             }
             if (_evInCombat)
                 endFight("died");
             // A retreat still open at death closes before the death row.
             sBotQuestMgr->CloseRetreat(me, "died");
+            // The killer is what Unit::Kill saw (NoteKill), never a per-update sample.
+            EvKill const& k = _evKill;
             BotEvent("Combat", "death", "died").Bot(me).Span(ctx.Attempt, ctx.Trip)
-                .UInt("killer_entry", _evKillerEntry).Str("killer_guid", _evKillerGuid).UInt("killer_level", _evKillerLevel)
+                .Str("cause", k.Cause).UInt("env_type", k.EnvType)
+                .UInt("killer_entry", k.KillerEntry).Str("killer_guid", k.KillerGuid).Str("killer_name", k.KillerName)
+                .UInt("killer_level", k.KillerLevel).UInt("killer_raw_level", k.KillerRawLevel).UInt("killer_max_hp", k.KillerMaxHp)
+                .UInt("bot_max_hp", k.Valid ? k.BotMaxHp : me->GetMaxHealth())
+                .UInt("map", k.Valid ? k.Map : me->GetMapId()).Real("x", k.Valid ? k.X : me->GetPositionX())
+                .Real("y", k.Valid ? k.Y : me->GetPositionY()).Real("z", k.Valid ? k.Z : me->GetPositionZ())
+                .Bool("instance", k.Valid ? k.Instance : (me->GetMap() && me->GetMap()->IsDungeon()))
                 .UInt("attackers", _evAttackersLast).Real("hp_before", _evHpLast).Real("mana_before", _evManaLast)
                 .Str("guide", ctx.Guide).Int("step", ctx.Step).UInt("quest_id", ctx.QuestId)
                 .UInt("dungeon_map", me->GetMap() && me->GetMap()->IsDungeon() ? me->GetMapId() : 0).Emit();
@@ -739,14 +801,14 @@ void BotAI::TrackCombat(uint32 now)
             .Str("how", _evHow.empty() ? "resurrected_by_player" : _evHow.c_str()).UInt("dead_ms", now - _evDeadSinceMs)
             .Real("offset_yd", _evOffsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep).Emit();
         _evHow.clear();
-        _evKillerEntry = 0;
-        _evKillerLevel = 0;
-        _evKillerGuid.clear();
+        _evKill = EvKill();
         _evLethalGuid.Clear();
     }
 
     // Last values sampled alive: the death row reads them.
-    _evLethalGuid.Clear();     // a "lethal" hit the bot survived (absorbed, healed) names no killer
+    _evLethalGuid.Clear();     // seen alive: no death is pending
+    if (_evKill.Valid)
+        _evKill = EvKill();
     _evHpLast = HealthPct(me);
     _evManaLast = me->GetMaxPower(POWER_MANA) ? 100.0f * float(me->GetPower(POWER_MANA)) / float(me->GetMaxPower(POWER_MANA)) : 0.0f;
     uint32 attackers = 0;
@@ -760,20 +822,6 @@ void BotAI::TrackCombat(uint32 now)
                     firstAttacker = a;
         }
     _evAttackersLast = attackers;
-    if (firstAttacker)
-    {
-        _evKillerEntry = firstAttacker->GetEntry();
-        // The level the bot fights (ContentTuning scaled to the bot), as `retreat.start`'s attackers_text shows it.
-        _evKillerLevel = firstAttacker->GetLevelForTarget(me);
-        _evKillerGuid = firstAttacker->GetGUID().ToString();
-    }
-    else if (!me->IsInCombat())
-    {
-        // Out of combat with nothing on the bot: the last fight's killer is stale.
-        _evKillerEntry = 0;
-        _evKillerLevel = 0;
-        _evKillerGuid.clear();
-    }
 
     bool const inCombat = me->IsInCombat();
     if (inCombat)

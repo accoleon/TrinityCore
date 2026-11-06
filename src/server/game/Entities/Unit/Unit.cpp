@@ -16,6 +16,7 @@
  */
 
 #include "Unit.h"
+#include "BotAI.h"
 #include "BotFightMgr.h"
 #include "AbstractFollower.h"
 #include "Battlefield.h"
@@ -11553,16 +11554,7 @@ void Unit::SetMeleeAnimKitId(uint16 animKitId)
         if (botVictim->GetSession() && botVictim->GetSession()->IsBotSession())
         {
             sBotFightMgr->OnDeath(botVictim); // item 512
-            TC_LOG_INFO("bots", "Bot '{}' DIED: killer {} (entry {}, level {}, level for victim {}, max hp {}), bot max hp {}, map {} at ({:.1f}, {:.1f}, {:.1f}){}",
-                botVictim->GetName(),
-                attacker && attacker != victim ? std::string("'") + attacker->GetName() + "'" : std::string("<environmental/self>"),
-                attacker && attacker != victim ? attacker->GetEntry() : 0,
-                attacker && attacker != victim ? attacker->GetLevel() : 0,
-                attacker && attacker != victim ? attacker->GetLevelForTarget(victim) : 0,
-                attacker && attacker != victim ? attacker->GetMaxHealth() : 0,
-                botVictim->GetMaxHealth(),
-                botVictim->GetMapId(), botVictim->GetPositionX(), botVictim->GetPositionY(), botVictim->GetPositionZ(),
-                botVictim->GetMap() && botVictim->GetMap()->IsDungeon() ? " (instance)" : "");
+            BotAI::NoteKill(botVictim, attacker); // item 832: the Combat.death.died row's killer
         }
 
     // find player: owner of controlled `this` or `this` itself maybe
