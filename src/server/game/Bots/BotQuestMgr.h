@@ -357,6 +357,11 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         uint32 VehicleLaunchMs = 0;     // getMSTime() of the last trajectory (launch) spell cast from a quest vehicle
+        // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
+        // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
+        ObjectGuid CarriedRideSeat;
+        uint32 CarriedRideEntry = 0;
+        uint32 CarriedRideRootEntry = 0;
         // Item 934: a unit the bot possesses (CHARM_TYPE_POSSESS: the Eye of Acherus 28511 for 12641) driven by a step's
         // Zygor `|petaction N`. The quest the pet actions serve, its objective counters when the last credit was logged
         // (one `credited` line per objective that grows), the last firing, and the flight issued to the unit.
