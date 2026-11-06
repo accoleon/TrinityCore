@@ -2680,6 +2680,13 @@ public:
             Map* map = bot->GetMap();
             float const x = bot->GetPositionX(), y = bot->GetPositionY(), z = bot->GetPositionZ();
             GridCoord const grid = Trinity::ComputeGridCoord(x, y);
+            // The area the terrain reads here now (GetZoneAndAreaId) and the bot's cached one (its last area update),
+            // with the terrain map the phase shift picks (a terrain swap's child map, or the map itself).
+            uint32 terrainZone = 0, terrainArea = 0;
+            map->GetZoneAndAreaId(bot->GetPhaseShift(), terrainZone, terrainArea, x, y, z);
+            handler->PSendSysMessage("  area: terrain area %u zone %u (terrain map %u); bot area %u zone %u",
+                terrainArea, terrainZone, PhasingHandler::GetTerrainMapId(bot->GetPhaseShift(), map->GetId(), map->GetTerrain(), x, y),
+                bot->GetAreaId(), bot->GetZoneId());
             handler->PSendSysMessage("  ground: vmap %.2f, no-vmap %.2f, from top %.2f; grid [%u, %u]; flying %u can_fly %u swimming %u",
                 map->GetHeight(bot->GetPhaseShift(), x, y, z, true, MAX_FALL_DISTANCE),
                 map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE),
