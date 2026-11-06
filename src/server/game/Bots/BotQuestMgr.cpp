@@ -12071,7 +12071,7 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
             // A credit-only creature (no spawn anywhere: "Drowning Watchman Credit" 36450) is credited by the spellclick
             // creature the guide names (36440): the NPC's spell click is the interaction the objective counts.
             if (objective.Type == QUEST_OBJECTIVE_MONSTER && GetCreatureSpawnPoints(uint32(objective.ObjectID)).empty()
-                && !sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).empty())
+                && sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).begin() != sObjectMgr->GetSpellClickInfoMapBounds(step.NpcId).end())
                 return true;
         }
         return false;
@@ -12081,7 +12081,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         if (uint32 const logged = bot->GetQuestSlotQuestId(slot); logged && creditsNpc(logged))
             questId = logged;
     if (!questId)
+    {
+        DiagStep(bot, state, "spellclick credit: no incomplete objective of a logged quest credits NPC " + std::to_string(step.NpcId));
         return false;
+    }
 
     // The click gave the bot a vehicle kit with a passenger it must deliver (the credit lands once the carrier is
     // out of the water): swim to the next dry anchor of the quest's route, then click the next one.
@@ -12100,8 +12103,27 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         return true;    // out of the water: hold until the passenger's credit lands
 
     Creature* npc = bot->FindNearestCreature(step.NpcId, BOT_NPC_SEARCH_RANGE, true);
+    if (npc && (!npc->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK)
+        || bot->GetMap()->GetLiquidStatus(npc->GetPhaseShift(), npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ()) == LIQUID_MAP_NO_WATER))
+    {
+        // The nearest one is already carried (its spell-click flag is gone) or sits dry/under a ledge: take the nearest
+        // spell-click one whose own position is wet.
+        std::list<Creature*> all;
+        bot->GetCreatureListWithEntryInGrid(all, step.NpcId, BOT_NPC_SEARCH_RANGE);
+        Creature* wet = nullptr;
+        for (Creature* c : all)
+            if (c->IsAlive() && c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) && bot->InSamePhase(c)
+                && bot->GetMap()->GetLiquidStatus(c->GetPhaseShift(), c->GetPositionX(), c->GetPositionY(), c->GetPositionZ()) != LIQUID_MAP_NO_WATER
+                && (!wet || bot->GetExactDist2d(c) < bot->GetExactDist2d(wet)))
+                wet = c;
+        if (wet)
+            npc = wet;
+    }
     if (!npc || bot->IsValidAttackTarget(npc))
+    {
+        DiagStep(bot, state, npc ? "spellclick credit: NPC is an attack target" : "spellclick credit: no live NPC in range");
         return false;
+    }
 
     // The client's right-click on a spellclick NPC (CMSG_SPELL_CLICK -> Unit::HandleSpellClick).
     bool spellClick = false;
@@ -12117,13 +12139,25 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         && npc->GetScriptId() && npc->GetAIName() != "SmartAI";
 
     if (!spellClick && !scriptedGossip && (!npc->IsGossip() || GetSmartGossipSelects(npc).empty()))
+    {
+        DiagStep(bot, state, "spellclick credit: '" + npc->GetName() + "' offers no spell click or gossip to this bot (npcflags "
+            + std::to_string(uint64(npc->GetNpcFlags())) + ")");
         return false;
+    }
 
-    if (bot->GetDistance(npc) > BOT_INTERACT_RANGE)
+    // A spell-click NPC submerged below a swimming bot (the drowning watchmen lie metres under the surface) is
+    // reached from the surface: the click has no height limit, the bot only has to be above it.
+    // The bot's own liquid status (at the surface it is WATER_WALK, which IsInWater() does not count) and an NPC well below it.
+    bool const npcSubmerged = spellClick && npc->GetPositionZ() < bot->GetPositionZ() - 2.0f
+        && bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) != LIQUID_MAP_NO_WATER;
+    bool const overSubmerged = npcSubmerged && bot->GetPositionZ() > npc->GetPositionZ()
+        && bot->GetExactDist2d(npc) <= BOT_INTERACT_RANGE;
+    if (!overSubmerged && bot->GetDistance(npc) > BOT_INTERACT_RANGE)
     {
         DiagStep(bot, state, "walking to '" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") to pick its scripted gossip for quest " + std::to_string(questId));
-        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), npc->GetPositionZ());
+        float const z = npcSubmerged ? std::max(npc->GetPositionZ(), bot->GetPositionZ()) : npc->GetPositionZ();
+        WalkToTarget(bot, state, npc->GetPositionX(), npc->GetPositionY(), z);
         return true;
     }
 
