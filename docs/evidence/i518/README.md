@@ -19,8 +19,7 @@ Raw windows: `RAW-WINDOWS.md`.
 - BotLootMgr.cpp includes: both kept. The Part C keep block is moved above the item-95 comment it had split.
 
 ## Threads (Step 3)
-Readers on map workers: `BotSpecMgr::UpdateBot` -> `IsStuckInRoleSpec` -> `BotLfgMgr::HasAssignment`
-(BotAI::UpdateAI BotAI.cpp:378); `BotLootMgr::CollectSurplus` -> `GetPendingRestoreSpec` (BotAI.cpp:464 SellSurplus,
+Readers on map workers (run 3: the net and `HasAssignment` are gone): `BotLootMgr::CollectSurplus` -> `GetPendingRestoreSpec` (BotAI.cpp:464 SellSurplus,
 BotGearMgr.cpp UpdateBot, BotQuestMgr.cpp:2420, BotVendorMgr.cpp:235/367).
 Writers of `_assignment` / `_deferredSpecRestore`: `BotLfgMgr::WorldTick` (BotMgr::Update BotMgr.cpp:386 ->
 World::Update World.cpp:2288) and everything it calls (UpdateBot, ApplyQueuedRoleSpec, the LeaveDungeonRun drain,
@@ -55,3 +54,36 @@ after that DB Halsey 71, Fanley 70; `.bots spec Halsey` -> `specialization 'arms
 Not observed: a BotDungeonMgr-ended run (`ending phase` / `WorldTick drained a queued LeaveDungeonRun`) and a
 talent line after a restore (the only `Combat.spec.talent` rows are at the net, ranks 0).
 Checks: `observe slice-i518 check docs/evidence/i518/i518.check` -> 5 passed, 0 failed.
+
+## Run 3 (16453b617b): net removed, Part E staged
+Step 1: `BotSpecMgr.{cpp,h}` are bots' plus the Part D Augmentation skip and `MainStatOf` only
+(`IsStuckInRoleSpec`, the non-Initial `AssignSpec` branch, `ChooseAmong`, the `role_spec_net` event and the
+BotLfgMgr/Group includes are gone; `ChooseSpec` is bots' body); `BotLfgMgr::HasAssignment` deleted; the
+BotGearMgr role-spec fallback and `ApplyQueuedRoleSpec` comments say a bot keeps a tank/healer spec item 615 gave
+it. Binary `TrinityCore rev. 16453b617be6`, RestartCount 0; boot ERROR/WARN kinds: `WorldServerPort 0`,
+`SendPerksProgramActivityUpdate`, `Could not load MMAP ... Stormwind Stockade` (same kinds as run 2).
+
+Part E: `.bots give Fanley 6953 1`, `saveall`, `.bots logout Fanley`; slice DB swap guid 10 bag 0: before
+slot 15 = item 941684 (12249 Merciless Axe, TH_AXE Strength - not 57248 as the brief expected), slot 50 = 941725
+(6953); after slot 15 = 941725 (6953), slot 50 = 941684. `.bots login Fanley`:
+`Bot 'Fanley' main hand 6953 (Verigan's Fist) carries intellect only; specialization 'retribution' wants strength: the slot counts as missing.`
+`Bot 'Fanley' equipped TH_AXE (item 12249) in slot 15: score 44.15 > 18.68`
+After `saveall` DB slot 15 = 12249. Controls: 0 lines for 58905 / 157654 (Halsey wears 57248 in slot 15, 58905
+is in her bag slot 37; no bot holds 157654 this run, so the 157654 control is a 0 with no carrier).
+
+Net gone: 0 `took damage specialization .*main stat` lines and 0 `spec_set` events in event run 5. `.bots spec
+rebalance` dry run listed `T 0/H 0/D 5` online (every online bot damage); roster tank/healer specs offline:
+Jayson 268, Scchgoywrfp 250, Scdhbqwkrub 73, Wgdruid 105. `.bots login Jayson` (Brewmaster, outside the
+finder) -> rebalance `T 1/H 0/D 4`, 125 s later after `saveall` DB guid 18 = 268.
+
+Step 2.6 not observed: Halsey, Fanley, Kevyn, Phillip, Wghunt are still in run 2's LFG group (groups guid 1,
+groupType 12, `lfg_data` dungeon 12 state 5) and stand inside map 34 (`still holds guide route ... inside instance
+map 34 (LFG state 'dungeon')`), so `QueueParty` skips them (`is not a dungeon-queue candidate: it is in a group`)
+and only Jayson queued (`Only 1/5 bots could be seated for the dungeon 12 queue`). No `lfg_role` this boot, so
+no restore line. The console has no group disband; the stale-group check does not apply (the bots are on the
+run's own map).
+
+Tooling: `reload config` reopened the logs (`Bots.log.2026-11-07_19-09-36` holds the first 805 lines of this
+boot) and `observe logs --since-boot` / `check --since-boot` then read only the new `Bots.log`; the check
+file names the rotated file explicitly.
+Checks: `observe slice-i518 check docs/evidence/i518/i518-run3.check` -> 8 passed, 1 failed (the restore line).

@@ -1,0 +1,9 @@
+log Bots.log.2026-11-07_19-09-36 "main hand 6953 .Verigan's Fist. carries intellect only; specialization 'retribution' wants strength" == 1
+log Bots.log.2026-11-07_19-09-36 "Fanley' equipped TH_AXE .item 12249. in slot 15" == 1
+log Bots.log.2026-11-07_19-09-36 "(58905|157654).*carries .* only" == 0
+log Bots.log.2026-11-07_19-09-36 "took damage specialization .*main stat" == 0
+log Bots.log "took damage specialization .*main stat" == 0
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=10 AND ci.bag=0 AND ci.slot=15 AND ii.itemEntry=6953" == 0
+db "SELECT primarySpecialization FROM characters WHERE guid=18" == 268
+db "SELECT COUNT(*) FROM characters c JOIN character_bot_roster r ON r.guid=c.guid LEFT JOIN character_bot_rotation p ON p.guid=c.guid WHERE c.primarySpecialization=1473 AND p.guid IS NULL" == 0
+log Bots.log "left the finder .*: back in specialization" >= 1
