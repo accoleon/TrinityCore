@@ -61,7 +61,8 @@ enum LFGMgrEnum
     LFG_SPELL_DUNGEON_COOLDOWN                   = 71328,
     LFG_SPELL_DUNGEON_DESERTER                   = 71041,
     LFG_SPELL_LUCK_OF_THE_DRAW                   = 72221,
-    LFG_GROUP_KICK_VOTES_NEEDED                  = 3
+    LFG_GROUP_KICK_VOTES_NEEDED                  = 3,
+    LFG_RAID_KICK_VOTES_NEEDED                   = 15
 };
 
 enum LfgFlags
@@ -311,9 +312,19 @@ struct LFGDungeonData
     float x, y, z, o;
     uint16 requiredItemLevel;
     uint32 finalDungeonEncounterId;
+    /// The run's own composition, from `LFGDungeons.db2` `CountTank/CountHealer/CountDamage`
+    /// (a 5-player dungeon is 1/1/3, a raid finder wing 2/5/18); a row that carries none keeps 1/1/3.
+    uint8 tanksNeeded;
+    uint8 healersNeeded;
+    uint8 dpsNeeded;
+    /// The run is a raid (`Subtype` 2 or a raid map): its group is a raid group at `difficulty`.
+    bool raid;
 
     // Helpers
     uint32 Entry() const { return id + (type << 24); }
+    uint32 GroupSize() const { return uint32(tanksNeeded) + healersNeeded + dpsNeeded; }
+    /// A raid finder wing: a dungeon-type entry on a raid map, matched by its own role counts.
+    bool IsRaidFinder() const { return raid && type != LFG_TYPE_RANDOM && GroupSize() > uint32(LFG_TANKS_NEEDED + LFG_HEALERS_NEEDED + LFG_DPS_NEEDED); }
 };
 
 class TC_GAME_API LFGMgr
@@ -488,6 +499,20 @@ class TC_GAME_API LFGMgr
         time_t GetQueueJoinTime(ObjectGuid guid);
         /// Checks if given roles match, modifies given roles map with new roles
         static bool CheckGroupRoles(LfgRolesMap &groles);
+        /// Checks that every member of \a groles can hold one of its declared roles within the given
+        /// counts (a partial raid passes while it can still be completed); with \a assign set the map
+        /// is narrowed to one role per member. Scales to a 25-player raid finder wing.
+        static bool CheckRaidRoles(LfgRolesMap& groles, uint8 neededTanks, uint8 neededHealers, uint8 neededDamage, bool assign = true);
+        /// The finder's record of a dungeon id, or nullptr.
+        LFGDungeonData const* GetLFGDungeon(uint32 id);
+        /// The raid finder wing among \a dungeons (0 when none is one).
+        uint32 GetRaidFinderDungeon(LfgDungeonSet const& dungeons);
+        /// The role counts of \a dungeonId (1/1/3 for an unknown id).
+        void GetDungeonRoleCounts(uint32 dungeonId, uint8& tanks, uint8& healers, uint8& damage);
+        /// Votes a kick needs in the LFG group \a gguid (15 in a raid finder wing, 3 otherwise).
+        uint8 GetKickVotesNeeded(ObjectGuid gguid);
+        /// The queue type of the entry \a guid is queued or running for (`LFG_QUEUE_LFR` for a wing).
+        LfgQueueType GetQueueType(ObjectGuid guid);
         /// Checks if given players are ignoring each other
         static bool HasIgnore(ObjectGuid guid1, ObjectGuid guid2);
         /// Sends queue status to player
@@ -507,7 +532,6 @@ class TC_GAME_API LFGMgr
         void RemovePlayerData(ObjectGuid guid);
         void GetCompatibleDungeons(LfgDungeonSet* dungeons, GuidSet const& players, LfgLockPartyMap* lockMap, std::vector<std::string_view>* playersMissingRequirement, bool isContinue);
         void _SaveToDB(ObjectGuid guid, uint32 db_guid);
-        LFGDungeonData const* GetLFGDungeon(uint32 id);
 
         // Proposals
         void RemoveProposal(LfgProposalContainer::iterator itProposal, LfgUpdateType type);

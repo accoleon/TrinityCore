@@ -31,7 +31,7 @@ void WorldSession::HandleLfgJoinOpcode(WorldPackets::LFG::DFJoin& dfJoin)
 {
     if (!sLFGMgr->isOptionEnabled(lfg::LFG_OPTION_ENABLE_DUNGEON_FINDER | lfg::LFG_OPTION_ENABLE_RAID_BROWSER) ||
         (GetPlayer()->GetGroup() && GetPlayer()->GetGroup()->GetLeaderGUID() != GetPlayer()->GetGUID() &&
-        (GetPlayer()->GetGroup()->GetMembersCount() == MAX_GROUP_SIZE || !GetPlayer()->GetGroup()->isLFGGroup())))
+        (GetPlayer()->GetGroup()->GetMembersCount() >= MAX_GROUP_SIZE || !GetPlayer()->GetGroup()->isLFGGroup())))
         return;
 
     if (dfJoin.Slots.empty())
@@ -300,7 +300,7 @@ void WorldSession::SendLfgUpdateStatus(lfg::LfgUpdateData const& updateData, boo
     if (WorldPackets::LFG::RideTicket const* ticket = sLFGMgr->GetTicket(_player->GetGUID()))
         lfgUpdateStatus.Ticket = *ticket;
 
-    lfgUpdateStatus.SubType = lfg::LFG_QUEUE_DUNGEON; // other types not implemented
+    lfgUpdateStatus.SubType = uint8(sLFGMgr->GetQueueType(_player->GetGUID())); // LFG_QUEUE_LFR for a raid finder wing
     lfgUpdateStatus.Reason = updateData.updateType;
     std::transform(updateData.dungeons.begin(), updateData.dungeons.end(), std::back_inserter(lfgUpdateStatus.Slots), [](uint32 dungeonId)
     {
@@ -459,6 +459,7 @@ void WorldSession::SendLfgBootProposalUpdate(lfg::LfgPlayerBoot const& boot)
     uint8 votesNum = 0;
     uint8 agreeNum = 0;
     int32 secsleft = int32((boot.cancelTime - GameTime::GetGameTime()) / 1000);
+    uint8 const votesNeeded = sLFGMgr->GetKickVotesNeeded(sLFGMgr->GetGroup(GetPlayer()->GetGUID()));
     for (const auto& vote : boot.votes)
     {
         if (vote.second != lfg::LFG_ANSWER_PENDING)
@@ -473,18 +474,18 @@ void WorldSession::SendLfgBootProposalUpdate(lfg::LfgPlayerBoot const& boot)
         "needed: {} - reason {}",
         GetPlayerInfo(), uint8(boot.inProgress), uint8(playerVote != lfg::LFG_ANSWER_PENDING),
         uint8(playerVote == lfg::LFG_ANSWER_AGREE), boot.victim.ToString(), votesNum, agreeNum,
-        secsleft, lfg::LFG_GROUP_KICK_VOTES_NEEDED, boot.reason);
+        secsleft, votesNeeded, boot.reason);
 
     WorldPackets::LFG::LfgBootPlayer lfgBootPlayer;
     lfgBootPlayer.Info.VoteInProgress = boot.inProgress;
-    lfgBootPlayer.Info.VotePassed = agreeNum >= lfg::LFG_GROUP_KICK_VOTES_NEEDED;
+    lfgBootPlayer.Info.VotePassed = agreeNum >= votesNeeded;
     lfgBootPlayer.Info.MyVoteCompleted = playerVote != lfg::LFG_ANSWER_PENDING;
     lfgBootPlayer.Info.MyVote = playerVote == lfg::LFG_ANSWER_AGREE;
     lfgBootPlayer.Info.Target = boot.victim;
     lfgBootPlayer.Info.TotalVotes = votesNum;
     lfgBootPlayer.Info.BootVotes = agreeNum;
     lfgBootPlayer.Info.TimeLeft = secsleft;
-    lfgBootPlayer.Info.VotesNeeded = lfg::LFG_GROUP_KICK_VOTES_NEEDED;
+    lfgBootPlayer.Info.VotesNeeded = votesNeeded;
     lfgBootPlayer.Info.Reason = boot.reason;
     SendPacket(lfgBootPlayer.Write());
 }

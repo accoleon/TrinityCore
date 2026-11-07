@@ -45,7 +45,8 @@ namespace lfg
 {
 
 LFGDungeonData::LFGDungeonData() : id(0), name(), map(0), type(0), expansion(0), group(0), contentTuningId(0),
-    difficulty(DIFFICULTY_NONE), seasonal(false), x(0.0f), y(0.0f), z(0.0f), o(0.0f), requiredItemLevel(0), finalDungeonEncounterId(0)
+    difficulty(DIFFICULTY_NONE), seasonal(false), x(0.0f), y(0.0f), z(0.0f), o(0.0f), requiredItemLevel(0), finalDungeonEncounterId(0),
+    tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
 {
 }
 
@@ -53,8 +54,21 @@ LFGDungeonData::LFGDungeonData(LFGDungeonsEntry const* dbc) : id(dbc->ID), name(
     type(uint8(dbc->TypeID)), expansion(uint8(dbc->ExpansionLevel)), group(uint8(dbc->GroupID)),
     contentTuningId(uint32(dbc->ContentTuningID)), difficulty(Difficulty(dbc->DifficultyID)),
     seasonal((dbc->Flags[0] & LFG_FLAG_SEASONAL) != 0), x(0.0f), y(0.0f), z(0.0f), o(0.0f),
-    requiredItemLevel(0), finalDungeonEncounterId(0)
+    requiredItemLevel(0), finalDungeonEncounterId(0),
+    tanksNeeded(LFG_TANKS_NEEDED), healersNeeded(LFG_HEALERS_NEEDED), dpsNeeded(LFG_DPS_NEEDED), raid(false)
 {
+    // The composition is the row's own: a raid finder wing asks for 2/5/18 (Arcing Aqueducts), a
+    // 5-player dungeon for 1/1/3. A row with no counts (some random and legacy entries) keeps 1/1/3.
+    if (dbc->CountTank + dbc->CountHealer + dbc->CountDamage > 0)
+    {
+        tanksNeeded = dbc->CountTank;
+        healersNeeded = dbc->CountHealer;
+        dpsNeeded = dbc->CountDamage;
+    }
+
+    MapEntry const* mapEntry = dbc->MapID >= 0 ? sMapStore.LookupEntry(uint32(dbc->MapID)) : nullptr;
+    raid = dbc->Subtype == 2 || (mapEntry && mapEntry->IsRaid());
+
     if (JournalEncounterEntry const* journalEncounter = sJournalEncounterStore.LookupEntry(dbc->FinalEncounterID))
         finalDungeonEncounterId = journalEncounter->DungeonEncounterID;
 }
@@ -504,7 +518,12 @@ void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
         joinData.result = LFG_JOIN_NO_SLOTS;
     else if (grp)
     {
-        if (grp->GetMembersCount() > MAX_GROUP_SIZE)
+        // A raid finder wing takes a party up to its own size; every other entry stays at MAX_GROUP_SIZE.
+        uint32 maxMembers = MAX_GROUP_SIZE;
+        if (uint32 raidDungeonId = GetRaidFinderDungeon(dungeons))
+            maxMembers = GetLFGDungeon(raidDungeonId)->GroupSize();
+
+        if (grp->GetMembersCount() > maxMembers)
             joinData.result = LFG_JOIN_TOO_MANY_MEMBERS;
         else
         {
@@ -571,6 +590,13 @@ void LFGMgr::JoinLfg(Player* player, uint8 roles, LfgDungeonSet& dungeons)
                     break;
             }
         }
+
+        // A raid finder wing is matched by its own role counts in its own pass of the queue, so it
+        // is not queued together with a 5-player dungeon.
+        if (joinData.result == LFG_JOIN_OK && dungeons.size() > 1 && GetRaidFinderDungeon(dungeons))
+            for (uint32 dungeonId : dungeons)
+                if (LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId); !dungeon || !dungeon->IsRaidFinder())
+                    joinData.result = LFG_JOIN_MISMATCHED_SLOTS;
 
         // it could be changed
         if (joinData.result == LFG_JOIN_OK)
@@ -826,7 +852,16 @@ void LFGMgr::UpdateRoleCheck(ObjectGuid gguid, ObjectGuid guid /* = ObjectGuid::
         {
             // use temporal var to check roles, CheckGroupRoles modifies the roles
             check_roles = roleCheck.roles;
-            roleCheck.state = CheckGroupRoles(check_roles) ? LFG_ROLECHECK_FINISHED : LFG_ROLECHECK_WRONG_ROLES;
+            bool rolesFit = false;
+            if (uint32 raidDungeonId = GetRaidFinderDungeon(roleCheck.dungeons))
+            {
+                // A raid finder party is a part of the wing: it fits while the wing can still be completed.
+                LFGDungeonData const* raidDungeon = GetLFGDungeon(raidDungeonId);
+                rolesFit = CheckRaidRoles(check_roles, raidDungeon->tanksNeeded, raidDungeon->healersNeeded, raidDungeon->dpsNeeded);
+            }
+            else
+                rolesFit = CheckGroupRoles(check_roles);
+            roleCheck.state = rolesFit ? LFG_ROLECHECK_FINISHED : LFG_ROLECHECK_WRONG_ROLES;
         }
     }
 
@@ -1007,6 +1042,145 @@ bool LFGMgr::CheckGroupRoles(LfgRolesMap& groles)
     return (tank + healer + damage) == uint8(groles.size());
 }
 
+namespace
+{
+    /// Hall's condition for seating members on role slots: for every set S of roles, the members whose
+    /// declared roles all lie in S must fit in S's slots. With three roles that is 7 sums, and it holds
+    /// exactly when an assignment of one declared role per member within the counts exists.
+    bool RaidRolesFit(std::array<uint32, 8> const& byMask, std::array<uint32, 3> const& slots)
+    {
+        if (byMask[0])
+            return false; // a member with no role can never be seated
+
+        for (uint8 set = 1; set < 8; ++set)
+        {
+            uint32 members = 0;
+            for (uint8 mask = 1; mask < 8; ++mask)
+                if ((mask & ~set) == 0)
+                    members += byMask[mask];
+
+            uint32 capacity = 0;
+            for (uint8 role = 0; role < 3; ++role)
+                if (set & (1 << role))
+                    capacity += slots[role];
+
+            if (members > capacity)
+                return false;
+        }
+        return true;
+    }
+
+    /// PLAYER_ROLE_TANK/HEALER/DAMAGE (0x02/0x04/0x08) as a 3-bit mask, tank = bit 0.
+    uint8 RaidRoleMask(uint8 roles)
+    {
+        return uint8((roles & (PLAYER_ROLE_TANK | PLAYER_ROLE_HEALER | PLAYER_ROLE_DAMAGE)) >> 1);
+    }
+}
+
+/**
+   The role check of a raid finder wing. The recursive `CheckGroupRoles` enumerates every narrowing of
+   every hybrid and is fixed at 1/1/3; this one decides the seating with Hall's condition (exact, 7 sums)
+   and narrows each hybrid to the first of tank / healer / damage that keeps the rest seatable.
+
+   @param[in,out] groles       members and their declared roles; narrowed to one role each when \a assign
+   @param[in]     neededTanks  the wing's tank slots (and healers, damage below)
+   @return True if every member fits a slot (a partial raid passes while it can still be completed)
+*/
+bool LFGMgr::CheckRaidRoles(LfgRolesMap& groles, uint8 neededTanks, uint8 neededHealers, uint8 neededDamage, bool assign)
+{
+    if (groles.empty())
+        return false;
+
+    std::array<uint32, 3> const slots = { neededTanks, neededHealers, neededDamage };
+    std::array<uint32, 8> byMask = { };
+    for (LfgRolesMap::const_iterator it = groles.begin(); it != groles.end(); ++it)
+        ++byMask[RaidRoleMask(it->second)];
+
+    if (!RaidRolesFit(byMask, slots))
+        return false;
+
+    if (!assign)
+        return true;
+
+    // Narrow each hybrid in turn; a role that keeps the condition is always found, because the
+    // condition held before the member was narrowed.
+    for (LfgRolesMap::iterator it = groles.begin(); it != groles.end(); ++it)
+    {
+        uint8 const mask = RaidRoleMask(it->second);
+        if (mask == 1 || mask == 2 || mask == 4)
+            continue;
+
+        --byMask[mask];
+        bool seated = false;
+        for (uint8 role = 0; role < 3 && !seated; ++role)
+        {
+            if (!(mask & (1 << role)))
+                continue;
+
+            ++byMask[1 << role];
+            if (RaidRolesFit(byMask, slots))
+            {
+                it->second = uint8((it->second & PLAYER_ROLE_LEADER) | (1 << (role + 1)));
+                seated = true;
+            }
+            else
+                --byMask[1 << role];
+        }
+
+        if (!seated)
+            return false; // unreachable while the condition held
+    }
+    return true;
+}
+
+uint32 LFGMgr::GetRaidFinderDungeon(LfgDungeonSet const& dungeons)
+{
+    for (uint32 dungeonId : dungeons)
+        if (LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId))
+            if (dungeon->IsRaidFinder())
+                return dungeonId;
+    return 0;
+}
+
+void LFGMgr::GetDungeonRoleCounts(uint32 dungeonId, uint8& tanks, uint8& healers, uint8& damage)
+{
+    tanks = LFG_TANKS_NEEDED;
+    healers = LFG_HEALERS_NEEDED;
+    damage = LFG_DPS_NEEDED;
+    if (LFGDungeonData const* dungeon = GetLFGDungeon(dungeonId))
+    {
+        tanks = dungeon->tanksNeeded;
+        healers = dungeon->healersNeeded;
+        damage = dungeon->dpsNeeded;
+    }
+}
+
+uint8 LFGMgr::GetKickVotesNeeded(ObjectGuid gguid)
+{
+    // find(), never operator[]: a guid without group data must not gain an entry here.
+    LfgGroupDataContainer::const_iterator itGroup = GroupsStore.find(gguid);
+    LFGDungeonData const* dungeon = itGroup != GroupsStore.end() ? GetLFGDungeon(itGroup->second.GetDungeon()) : nullptr;
+    return dungeon && dungeon->IsRaidFinder() ? uint8(LFG_RAID_KICK_VOTES_NEEDED) : uint8(LFG_GROUP_KICK_VOTES_NEEDED);
+}
+
+LfgQueueType LFGMgr::GetQueueType(ObjectGuid guid)
+{
+    LfgPlayerDataContainer::const_iterator itPlayer = PlayersStore.find(guid);
+    if (itPlayer == PlayersStore.end())
+        return LFG_QUEUE_DUNGEON;
+
+    if (GetRaidFinderDungeon(itPlayer->second.GetSelectedDungeons()))
+        return LFG_QUEUE_LFR;
+
+    LfgGroupDataContainer::const_iterator itGroup = GroupsStore.find(itPlayer->second.GetGroup());
+    if (itGroup != GroupsStore.end())
+        if (LFGDungeonData const* dungeon = GetLFGDungeon(itGroup->second.GetDungeon()))
+            if (dungeon->IsRaidFinder())
+                return LFG_QUEUE_LFR;
+
+    return LFG_QUEUE_DUNGEON;
+}
+
 /**
    Makes a new group given a proposal
    @param[in]     proposal Proposal to get info from
@@ -1096,6 +1270,11 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
             SetState(gguid, LFG_STATE_PROPOSAL);
             sGroupMgr->AddGroup(grp);
         }
+
+        // A raid finder wing seats more than MAX_GROUP_SIZE: the group is a raid before the sixth
+        // member is added (`Group::AddMember` refuses a full party).
+        if (dungeon->IsRaidFinder() && !grp->isRaidGroup())
+            grp->ConvertToRaid();
         else if (group != grp)
             grp->AddMember(player);
 
@@ -1113,11 +1292,25 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
     }
 
     ASSERT(grp);
-    grp->SetDungeonDifficultyID(Difficulty(dungeon->difficulty));
+    // `Group::GetDifficultyID` answers a raid map with the group's raid difficulty, so a wing's
+    // difficulty (17, raid finder) is set there; a dungeon keeps it on the dungeon difficulty.
+    if (dungeon->raid)
+    {
+        grp->SetDungeonDifficultyID(DIFFICULTY_NORMAL);
+        grp->SetRaidDifficultyID(Difficulty(dungeon->difficulty));
+    }
+    else
+        grp->SetDungeonDifficultyID(Difficulty(dungeon->difficulty));
     ObjectGuid gguid = grp->GetGUID();
     SetDungeon(gguid, dungeon->Entry());
     SetState(gguid, LFG_STATE_DUNGEON);
+    if (proposal.isNew)
+        GroupsStore[gguid].SetKicksLeft(dungeon->IsRaidFinder() ? uint8(LFG_RAID_MAX_KICKS) : uint8(LFG_GROUP_MAX_KICKS));
     _SaveToDB(gguid, grp->GetDbStoreId());
+
+    TC_LOG_INFO("lfg.group.made", "LFG group {} made for dungeon {} ({}): {} members, raid {}, raid difficulty {}, dungeon difficulty {}, "
+        "{} to teleport.", gguid.ToString(), dungeon->id, dungeon->name, grp->GetMembersCount(), grp->isRaidGroup() ? "yes" : "no",
+        uint32(grp->GetRaidDifficultyID()), uint32(grp->GetDungeonDifficultyID()), uint32(playersToTeleport.size()));
 
     // Teleport Player
     for (GuidList::const_iterator it = playersToTeleport.begin(); it != playersToTeleport.end(); ++it)
@@ -1487,7 +1680,8 @@ void LFGMgr::UpdateBoot(ObjectGuid guid, bool accept)
     }
 
     // if we don't have enough votes (agree or deny) do nothing
-    if (agreeNum < LFG_GROUP_KICK_VOTES_NEEDED && (boot.votes.size() - denyNum) >= LFG_GROUP_KICK_VOTES_NEEDED)
+    uint8 const votesNeeded = GetKickVotesNeeded(gguid);
+    if (agreeNum < votesNeeded && (boot.votes.size() - denyNum) >= votesNeeded)
         return;
 
     // Send update info to all players
@@ -1500,7 +1694,7 @@ void LFGMgr::UpdateBoot(ObjectGuid guid, bool accept)
     }
 
     SetVoteKick(gguid, false);
-    if (agreeNum == LFG_GROUP_KICK_VOTES_NEEDED)           // Vote passed - Kick player
+    if (agreeNum >= votesNeeded)                           // Vote passed - Kick player
     {
         if (Group* group = sGroupMgr->GetGroupByGUID(gguid))
             Player::RemoveFromGroup(group, boot.victim, GROUP_REMOVEMETHOD_KICK_LFG);
@@ -1825,7 +2019,9 @@ void LFGMgr::FinishDungeon(ObjectGuid gguid, const uint32 dungeonId, Map const* 
         // Give rewards only if its a random dungeon
         LFGDungeonData const* dungeon = GetLFGDungeon(rDungeonId);
 
-        if (!dungeon || (dungeon->type != LFG_TYPE_RANDOM && !dungeon->seasonal))
+        // A raid finder wing is queued by its own id (there is no random entry for it), and it is
+        // rewarded from that id's `lfg_dungeon_rewards` row when it has one.
+        if (!dungeon || (dungeon->type != LFG_TYPE_RANDOM && !dungeon->seasonal && !dungeon->IsRaidFinder()))
         {
             TC_LOG_DEBUG("lfg.dungeon.finish", "Group: {}, Player: {} dungeon {} is not random or seasonal", gguid.ToString(), guid.ToString(), rDungeonId);
             continue;
@@ -2147,7 +2343,8 @@ LfgLockMap LFGMgr::GetLockedDungeons(ObjectGuid guid)
                     return LFG_LOCKSTATUS_NOT_IN_SEASON;
                 if (DisableMgr::IsDisabledFor(DISABLE_TYPE_LFG_MAP, dungeon->map, player))
                     return LFG_LOCKSTATUS_RAID_LOCKED;
-                if (sInstanceLockMgr.FindActiveInstanceLock(guid, { dungeon->map, Difficulty(dungeon->difficulty) }))
+                // A raid finder lock is a loot lockout per encounter, not an entry lock: the wing stays joinable.
+                if (!dungeon->IsRaidFinder() && sInstanceLockMgr.FindActiveInstanceLock(guid, { dungeon->map, Difficulty(dungeon->difficulty) }))
                     return LFG_LOCKSTATUS_RAID_LOCKED;
 
                 // Every gate the *teleport* applies belongs here too. `MakeNewGroup` sets the group's

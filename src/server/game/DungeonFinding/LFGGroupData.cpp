@@ -84,6 +84,11 @@ void LfgGroupData::SetDungeon(uint32 dungeon)
     m_Dungeon = dungeon;
 }
 
+void LfgGroupData::SetKicksLeft(uint8 kicks)
+{
+    m_KicksLeft = kicks;
+}
+
 void LfgGroupData::DecreaseKicksLeft()
 {
     if (m_KicksLeft)
