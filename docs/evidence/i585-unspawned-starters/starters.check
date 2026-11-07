@@ -1,0 +1,5 @@
+db world "SELECT COUNT(*) FROM creature WHERE guid BETWEEN 99275108 AND 99275114 AND id IN (36487,23569,41252,41476,47959,38504,52753)" == 7
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_06_04_world_unspawned_starters_i585.sql' AND state='RELEASED'" == 1
+db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE kind='starter_unspawned' AND quest_id IN (14410,27238,27685,25862,27629,24694,29133)" == 0
+db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE kind='starter_unspawned'" == 1435
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE quest IN (27238,27685,27629,24694,14410) AND guid IN (SELECT guid FROM characters WHERE name IN ('Halsey','Fanley','Jayson'))" >= 5
