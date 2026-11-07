@@ -1146,8 +1146,24 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
 
     // Teleport Player
     for (GuidList::const_iterator it = playersToTeleport.begin(); it != playersToTeleport.end(); ++it)
+    {
         if (Player* player = ObjectAccessor::FindPlayer(*it))
             TeleportPlayer(player, false);
+        // A member whose cross-map teleport is in flight is out of the world (`Player::TeleportTo`
+        // removed it from its old map), so `FindPlayer` does not see it and it gets no teleport into
+        // the run at all - the same strand as a refused one. A bot's manager sends it in once its
+        // own teleport lands, as for a refusal (`BotLfgMgr::RetryRefusedLfgTeleport`).
+        else if (Player* connected = ObjectAccessor::FindConnectedPlayer(*it))
+        {
+            if (connected->IsBeingTeleportedFar() && connected->GetSession()->IsBotSession())
+            {
+                TC_LOG_DEBUG("lfg.teleport", "Player {} is out of the world on a teleport (state {}) as the group of dungeon {} "
+                    "is made; it is sent in once that teleport lands.", connected->GetName(),
+                    uint32(connected->GetTeleportState()), dungeon->id);
+                sBotLfgMgr->OnLfgTeleportRefusedWhilePending(connected->GetGUID(), gguid);
+            }
+        }
+    }
 
     // Update group info. The teleport above drops a member whose teleport was refused
     // (TeleportPlayer rolls it out of the group), and removing the member that leaves

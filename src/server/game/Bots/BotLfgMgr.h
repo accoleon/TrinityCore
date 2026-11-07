@@ -294,7 +294,8 @@ public:
 
     /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid because
     /// the bot's own teleport was still pending (`Player::TeleportTo` refuses a second one), and kept
-    /// it in the group. Called on the world thread (`MakeNewGroup`); only records the bot - the
+    /// it in the group - or `LFGMgr::MakeNewGroup` skipped the bot because a cross-map teleport had
+    /// taken it out of the world. Called on the world thread (`MakeNewGroup`); only records the bot - the
     /// re-send happens on the bot's own tick (`RetryRefusedLfgTeleport`). A repeat refusal keeps the
     /// attempts already spent.
     void OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid groupGuid);
