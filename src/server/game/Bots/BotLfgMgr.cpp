@@ -4075,7 +4075,20 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     // (and never be moved again). `BotMgr::LogoutBot` calls this before
     // `WorldSession::LogoutPlayer`, so the player is still there to read.
     if (Player* bot = ObjectAccessor::FindConnectedPlayer(guid))
+    {
+        // Item 518: the spec restore is not parked at a logout - the tables below
+        // drop a parked one with the bot. `WorldSession::LogoutPlayer` ends the
+        // bot's fights anyway; ending them first lets `TakeSpecialization` run.
+        if (GetPendingRestoreSpec(guid) && bot->IsInCombat())
+            bot->CombatStop();
+
         RestoreAfterLfg(bot, guid, "it is logging out");
+
+        // A restore parked by an earlier exit (the bot left the finder mid-fight).
+        if (std::map<ObjectGuid, uint32>::const_iterator deferred = _deferredSpecRestore.find(guid);
+            deferred != _deferredSpecRestore.end())
+            TryRestoreSpec(bot, deferred->second, "it is logging out with a deferred restore");
+    }
 
     _assignment.erase(guid);
     _deferredSpecRestore.erase(guid);
