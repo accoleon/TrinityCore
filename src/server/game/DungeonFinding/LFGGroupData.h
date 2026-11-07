@@ -26,6 +26,7 @@ namespace lfg
 enum LfgGroupEnum
 {
     LFG_GROUP_MAX_KICKS                           = 3,
+    LFG_RAID_MAX_KICKS                            = 15,
 };
 
 /**
@@ -56,6 +57,7 @@ class TC_GAME_API LfgGroupData
 
         // VoteKick
         void DecreaseKicksLeft();
+        void SetKicksLeft(uint8 kicks);
 
         // General
         LfgState GetState() const;

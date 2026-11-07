@@ -143,6 +143,20 @@ class TC_GAME_API LFGQueue
         LfgCompatibility FindNewGroups(GuidList& check, GuidList& all);
         LfgCompatibility CheckCompatibility(GuidList check);
 
+        /// The proposal of a matched set of queue entries (the tail both passes share): leader, players,
+        /// the re-queue's pending member, and the entries taken out of the queue.
+        void CreateProposal(LfgProposal& proposal, GuidList const& check, LfgRolesMap const& proposalRoles,
+            LfgGroupsMap const& proposalGroups, LfgDungeonSet const& proposalDungeons, uint8 numLfgGroups, std::string const& strGuids);
+
+        /// A raid finder entry: matched by `FindRaidGroups`, never by the 5-player search.
+        bool IsRaidEntry(ObjectGuid guid) const;
+        /// The raid finder pass: per wing, a first-fit bucket over the queued entries in queue order
+        /// (each entry is taken while the wing's role counts can still be met), and a full bucket
+        /// becomes a proposal. Linear in the queue, so it scales to a 25-player wing.
+        uint8 FindRaidGroups();
+        /// The needed counts of the entry's own dungeon (1/1/3 for a 5-player dungeon).
+        void ResetNeededRoles(LfgQueueData& queueData) const;
+
         // Queue
         LfgQueueDataContainer QueueDataStore;              ///< Queued groups
         LfgCompatibleContainer CompatibleMapStore;         ///< Compatible dungeons

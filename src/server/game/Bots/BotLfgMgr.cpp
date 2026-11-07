@@ -92,6 +92,25 @@ namespace
     constexpr uint32 BOT_LFG_HEALERS = lfg::LFG_HEALERS_NEEDED;
     constexpr uint32 BOT_LFG_DAMAGE = lfg::LFG_DPS_NEEDED;
 
+    /// The composition one group of a dungeon needs, from the finder's own record of it
+    /// (`LFGDungeonData::tanksNeeded/healersNeeded/dpsNeeded`, the `LFGDungeons.db2` counts): 1/1/3 for
+    /// a 5-player dungeon, 2/5/18 for a raid finder wing such as Arcing Aqueducts.
+    struct PartyComposition
+    {
+        uint32 Tanks = BOT_LFG_TANKS;
+        uint32 Healers = BOT_LFG_HEALERS;
+        uint32 Damage = BOT_LFG_DAMAGE;
+
+        uint32 Size() const { return Tanks + Healers + Damage; }
+    };
+
+    PartyComposition CompositionOf(uint32 dungeonId)
+    {
+        uint8 tanks = 0, healers = 0, damage = 0;
+        sLFGMgr->GetDungeonRoleCounts(dungeonId, tanks, healers, damage);
+        return { tanks, healers, damage };
+    }
+
     /// The roles a class's specializations can declare, from the same
     /// `ChrSpecialization.db2` rows the finder's own `FilterClassRoles` builds its
     /// table from: a spec's `Role` is the finder's role bit `1 << (Role + 1)`.
@@ -246,22 +265,23 @@ namespace
     /// helper because the role check a party's *own* join starts (`FitRoleCheckRole`)
     /// must seat the party by the same rule: the all-bot queue and a human's party
     /// cannot be allowed to disagree about who covers what.
-    uint8 TakePartySlot(uint32& tanks, uint32& healers, uint32& damage, uint32 partySize, uint8 allowedRoles, uint32 parties = 1)
+    uint8 TakePartySlot(uint32& tanks, uint32& healers, uint32& damage, uint32 partySize, uint8 allowedRoles, uint32 parties = 1,
+        PartyComposition const& composition = {})
     {
-        if (tanks < BOT_LFG_TANKS * parties && (allowedRoles & lfg::PLAYER_ROLE_TANK))
+        if (tanks < composition.Tanks * parties && (allowedRoles & lfg::PLAYER_ROLE_TANK))
         {
             ++tanks;
             return lfg::PLAYER_ROLE_TANK;
         }
 
-        if (healers < BOT_LFG_HEALERS * parties && (allowedRoles & lfg::PLAYER_ROLE_HEALER))
+        if (healers < composition.Healers * parties && (allowedRoles & lfg::PLAYER_ROLE_HEALER))
         {
             ++healers;
             return lfg::PLAYER_ROLE_HEALER;
         }
 
-        uint32 const wantedDamage = partySize > (BOT_LFG_TANKS + BOT_LFG_HEALERS) * parties
-            ? partySize - (BOT_LFG_TANKS + BOT_LFG_HEALERS) * parties : 0;
+        uint32 const wantedDamage = partySize > (composition.Tanks + composition.Healers) * parties
+            ? partySize - (composition.Tanks + composition.Healers) * parties : 0;
         if (damage < wantedDamage && (allowedRoles & lfg::PLAYER_ROLE_DAMAGE))
         {
             ++damage;
@@ -1925,12 +1945,18 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
     // party size and the role slots, the finder forms the groups.
     uint32 const parties = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
 
-    uint32 const groupSize = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", MAX_GROUP_SIZE),
-        1, int32(MAX_GROUP_SIZE)));
+    // One group's composition is the dungeon's own (1/1/3, or 2/5/18 for a raid finder wing), and
+    // `Bot.Dungeon.PartySize` 0 keeps the party at that size; any other value is an override the finder
+    // can only form a group from when it equals the dungeon's size.
+    PartyComposition const composition = CompositionOf(dungeonId);
+    int32 const configuredSize = sConfigMgr->GetIntDefault("Bot.Dungeon.PartySize", 0);
+    uint32 const groupSize = configuredSize > 0
+        ? uint32(std::clamp(configuredSize, 1, int32(composition.Size()))) : composition.Size();
     uint32 const partySize = groupSize * parties;
-    if (groupSize != MAX_GROUP_SIZE)
-        TC_LOG_WARN("bots", "Bot.Dungeon.PartySize = {}: the dungeon finder only forms {}-member dungeon groups "
-            "(1 tank, 1 healer, {} damage), so this party cannot resolve.", partySize, MAX_GROUP_SIZE, uint32(lfg::LFG_DPS_NEEDED));
+    if (groupSize != composition.Size())
+        TC_LOG_WARN("bots", "Bot.Dungeon.PartySize = {}: the dungeon finder forms {}-member groups for dungeon {} "
+            "({} tank, {} healer, {} damage), so this party cannot resolve.", configuredSize, composition.Size(), dungeonId,
+            composition.Tanks, composition.Healers, composition.Damage);
 
     // The pinned dungeon's own entry, which is what the finder's lock map is keyed
     // by, and its expansion, which is what the era test in that map is about.
@@ -2123,7 +2149,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
             continue;
         }
 
-        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties);
+        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties, composition);
 
         if (role)
         {
@@ -3070,9 +3096,10 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
             plan.Queued.push_back({ entry.first, entry.first.ToString(), entry.second.Role });
     }
 
-    plan.NeededTanks = tanks < BOT_LFG_TANKS ? BOT_LFG_TANKS - tanks : 0;
-    plan.NeededHealers = healers < BOT_LFG_HEALERS ? BOT_LFG_HEALERS - healers : 0;
-    plan.NeededDamage = damage < BOT_LFG_DAMAGE ? BOT_LFG_DAMAGE - damage : 0;
+    PartyComposition const composition = CompositionOf(target);
+    plan.NeededTanks = tanks < composition.Tanks ? composition.Tanks - tanks : 0;
+    plan.NeededHealers = healers < composition.Healers ? composition.Healers - healers : 0;
+    plan.NeededDamage = damage < composition.Damage ? composition.Damage - damage : 0;
 
     // Fill the deficits from the eligible pool, most-constrained-first: a class
     // that can only carry one of the missing roles takes that slot before a hybrid

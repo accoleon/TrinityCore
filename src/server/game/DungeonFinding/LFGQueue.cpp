@@ -23,6 +23,7 @@
 #include "Log.h"
 #include "ObjectAccessor.h"
 #include "Player.h"
+#include <algorithm>
 #include <sstream>
 
 namespace lfg
@@ -194,7 +195,8 @@ void LFGQueue::RemoveFromCurrentQueue(ObjectGuid guid)
 
 void LFGQueue::AddQueueData(ObjectGuid guid, time_t joinTime, LfgDungeonSet const& dungeons, LfgRolesMap const& rolesMap)
 {
-    QueueDataStore[guid] = LfgQueueData(joinTime, dungeons, rolesMap);
+    LfgQueueData& queueData = QueueDataStore[guid] = LfgQueueData(joinTime, dungeons, rolesMap);
+    ResetNeededRoles(queueData);
     AddToQueue(guid);
 }
 
@@ -292,6 +294,24 @@ LfgCompatibilityData* LFGQueue::GetCompatibilityData(std::string const& key)
     return nullptr;
 }
 
+void LFGQueue::ResetNeededRoles(LfgQueueData& queueData) const
+{
+    queueData.tanks = LFG_TANKS_NEEDED;
+    queueData.healers = LFG_HEALERS_NEEDED;
+    queueData.dps = LFG_DPS_NEEDED;
+    if (!queueData.dungeons.empty())
+    {
+        uint32 dungeonId = sLFGMgr->GetRaidFinderDungeon(queueData.dungeons);
+        sLFGMgr->GetDungeonRoleCounts(dungeonId ? dungeonId : *queueData.dungeons.begin(), queueData.tanks, queueData.healers, queueData.dps);
+    }
+}
+
+bool LFGQueue::IsRaidEntry(ObjectGuid guid) const
+{
+    LfgQueueDataContainer::const_iterator itQueue = QueueDataStore.find(guid);
+    return itQueue != QueueDataStore.end() && sLFGMgr->GetRaidFinderDungeon(itQueue->second.dungeons) != 0;
+}
+
 uint8 LFGQueue::FindGroups()
 {
     uint8 proposals = 0;
@@ -306,13 +326,132 @@ uint8 LFGQueue::FindGroups()
         firstNew.push_back(frontguid);
         RemoveFromNewQueue(frontguid);
 
-        GuidList temporalList = currentQueueStore;
+        // A raid finder entry waits in the current queue for the raid pass below; the 5-player search
+        // (capped at MAX_GROUP_SIZE) neither matches it nor counts it as a candidate.
+        if (IsRaidEntry(frontguid))
+        {
+            AddToCurrentQueue(frontguid);
+            continue;
+        }
+
+        GuidList temporalList;
+        for (ObjectGuid const& queued : currentQueueStore)
+            if (!IsRaidEntry(queued))
+                temporalList.push_back(queued);
+
         LfgCompatibility compatibles = FindNewGroups(firstNew, temporalList);
 
         if (compatibles == LFG_COMPATIBLES_MATCH)
             ++proposals;
         else
             AddToCurrentQueue(frontguid);                  // Lfg group not found, add this group to the queue.
+    }
+
+    proposals += FindRaidGroups();
+    return proposals;
+}
+
+uint8 LFGQueue::FindRaidGroups()
+{
+    uint8 proposals = 0;
+    bool matched = true;
+    while (matched)
+    {
+        matched = false;
+
+        GuidList raidEntries;
+        for (ObjectGuid const& queued : currentQueueStore)
+            if (IsRaidEntry(queued))
+                raidEntries.push_back(queued);
+
+        if (raidEntries.empty())
+            break;
+
+        // Every wing a queued entry asks for, in queue order: the oldest entry's wing is tried first.
+        std::vector<uint32> wings;
+        for (ObjectGuid const& entry : raidEntries)
+            for (uint32 dungeonId : QueueDataStore[entry].dungeons)
+                if (std::find(wings.begin(), wings.end(), dungeonId) == wings.end())
+                    if (LFGDungeonData const* dungeon = sLFGMgr->GetLFGDungeon(dungeonId); dungeon && dungeon->IsRaidFinder())
+                        wings.push_back(dungeonId);
+
+        for (uint32 wingId : wings)
+        {
+            LFGDungeonData const* wing = sLFGMgr->GetLFGDungeon(wingId);
+            uint32 const raidSize = wing->GroupSize();
+
+            GuidList bucket;
+            LfgRolesMap bucketRoles;
+            LfgGroupsMap bucketGroups;
+            uint32 players = 0;
+            uint8 numLfgGroups = 0;
+            ObjectGuid lfgGroup;
+
+            for (ObjectGuid const& entry : raidEntries)
+            {
+                LfgQueueData const& queueData = QueueDataStore[entry];
+                if (!queueData.dungeons.count(wingId) || players + queueData.roles.size() > raidSize)
+                    continue;
+
+                bool const isLfgGroup = sLFGMgr->IsLfgGroup(entry);
+                if (isLfgGroup && numLfgGroups)
+                    continue;                              // one existing LFG group per proposal
+
+                bool fits = true;
+                for (auto const& [member, role] : queueData.roles)
+                    for (auto const& [seated, seatedRole] : bucketRoles)
+                        if (member == seated || sLFGMgr->HasIgnore(member, seated))
+                            fits = false;
+                if (!fits)
+                    continue;
+
+                LfgRolesMap trial = bucketRoles;
+                trial.insert(queueData.roles.begin(), queueData.roles.end());
+                if (!LFGMgr::CheckRaidRoles(trial, wing->tanksNeeded, wing->healersNeeded, wing->dpsNeeded, false))
+                    continue;
+
+                bucket.push_back(entry);
+                bucketRoles.insert(queueData.roles.begin(), queueData.roles.end());
+                for (auto const& [member, role] : queueData.roles)
+                    bucketGroups[member] = entry.IsParty() ? entry : ObjectGuid::Empty;
+                players += queueData.roles.size();
+                if (isLfgGroup)
+                {
+                    lfgGroup = entry;
+                    ++numLfgGroups;
+                }
+
+                if (players == raidSize)
+                    break;
+            }
+
+            if (players != raidSize)
+            {
+                TC_LOG_DEBUG("lfg.queue.match.raid", "Raid finder wing {}: {}/{} players seatable from {} queued entries.",
+                    wingId, players, raidSize, uint32(raidEntries.size()));
+                continue;
+            }
+
+            if (!sLFGMgr->AllQueued(bucket))
+            {
+                TC_LOG_DEBUG("lfg.queue.match.raid", "Raid finder wing {}: a full bucket but not every entry is queued.", wingId);
+                continue;
+            }
+
+            LfgRolesMap assigned = bucketRoles;
+            LFGMgr::CheckRaidRoles(assigned, wing->tanksNeeded, wing->healersNeeded, wing->dpsNeeded, true);
+
+            LfgProposal proposal;
+            proposal.group = lfgGroup;
+            LfgDungeonSet proposalDungeons;
+            proposalDungeons.insert(wingId);
+            CreateProposal(proposal, bucket, assigned, bucketGroups, proposalDungeons, numLfgGroups, ConcatenateGuids(bucket));
+            TC_LOG_DEBUG("lfg.queue.match.raid", "Raid finder wing {}: {} players from {} entries matched ({} tanks, {} healers, {} damage).",
+                wingId, players, uint32(bucket.size()), uint32(wing->tanksNeeded), uint32(wing->healersNeeded), uint32(wing->dpsNeeded));
+            ++proposals;
+            matched = true;
+            break;                                         // the queue changed: rebuild the entry list
+        }
     }
     return proposals;
 }
@@ -534,16 +673,26 @@ LfgCompatibility LFGQueue::CheckCompatibility(GuidList check)
         return LFG_COMPATIBLES_WITH_LESS_PLAYERS;
     }
 
-    ObjectGuid gguid = *check.begin();
-    proposal.queues = check;
-    proposal.isNew = numLfgGroups != 1 || sLFGMgr->GetOldState(gguid) != LFG_STATE_DUNGEON;
-
     if (!sLFGMgr->AllQueued(check))
     {
         TC_LOG_DEBUG("lfg.queue.match.compatibility.check", "Guids: ({}) Group MATCH but can't create proposal!", GetDetailedMatchRoles(check));
         SetCompatibles(strGuids, LFG_COMPATIBLES_BAD_STATES);
         return LFG_COMPATIBLES_BAD_STATES;
     }
+
+    CreateProposal(proposal, check, proposalRoles, proposalGroups, proposalDungeons, numLfgGroups, strGuids);
+
+    TC_LOG_DEBUG("lfg.queue.match.compatibility.check", "Guids: ({}) MATCH! Group formed", GetDetailedMatchRoles(check));
+    SetCompatibles(strGuids, LFG_COMPATIBLES_MATCH);
+    return LFG_COMPATIBLES_MATCH;
+}
+
+void LFGQueue::CreateProposal(LfgProposal& proposal, GuidList const& check, LfgRolesMap const& proposalRoles,
+    LfgGroupsMap const& proposalGroups, LfgDungeonSet const& proposalDungeons, uint8 numLfgGroups, std::string const& strGuids)
+{
+    ObjectGuid gguid = *check.begin();
+    proposal.queues = check;
+    proposal.isNew = numLfgGroups != 1 || sLFGMgr->GetOldState(gguid) != LFG_STATE_DUNGEON;
 
     // Create a new proposal
     proposal.cancelTime = GameTime::GetGameTime() + LFG_TIME_PROPOSAL;
@@ -632,10 +781,6 @@ LfgCompatibility LFGQueue::CheckCompatibility(GuidList check)
     }
 
     sLFGMgr->AddProposal(proposal);
-
-    TC_LOG_DEBUG("lfg.queue.match.compatibility.check", "Guids: ({}) MATCH! Group formed", GetDetailedMatchRoles(check));
-    SetCompatibles(strGuids, LFG_COMPATIBLES_MATCH);
-    return LFG_COMPATIBLES_MATCH;
 }
 
 void LFGQueue::UpdateQueueTimers(uint8 queueId, time_t currTime)
@@ -792,9 +937,7 @@ void LFGQueue::UpdateBestCompatibleInQueue(LfgQueueDataContainer::iterator itrQu
         queueData.bestCompatible, key, itrQueue->first.ToString());
 
     queueData.bestCompatible = key;
-    queueData.tanks = LFG_TANKS_NEEDED;
-    queueData.healers = LFG_HEALERS_NEEDED;
-    queueData.dps = LFG_DPS_NEEDED;
+    ResetNeededRoles(queueData);
     for (LfgRolesMap::const_iterator it = roles.begin(); it != roles.end(); ++it)
     {
         uint8 role = it->second;
