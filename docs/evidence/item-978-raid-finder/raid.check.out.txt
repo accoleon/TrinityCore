@@ -1,0 +1,8 @@
+PASS  1  log  1 == 1  Loaded 389 lfg dungeon templates
+PASS  2  log  0 == 0  Failed to load dungeon Arcing Aqueducts \(Id: 2847\)
+PASS  3  log  1 == 1  LFG group .* made for dungeon 2847 \(Arcing Aqueducts\): 25 
+PASS  4  log  25 == 25  Player .* is being teleported in to map 1530 .* Result: 0
+PASS  5  db  25 == 25  SELECT COUNT(*) FROM characters WHERE online = 1 AND map = 1
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM `groups` WHERE raidDifficulty = 17 AND 
+PASS  7  db  25 == 25  SELECT COUNT(*) FROM group_member gm JOIN `groups` g ON g.gu
+check: 7 passed, 0 failed
