@@ -1739,8 +1739,8 @@ void BotLfgMgr::OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid gro
     if (refused.Group != groupGuid)
         refused = RefusedLfgTeleport{ .Group = groupGuid, .Tries = 0, .NextTryMs = getMSTime() };
 
-    TC_LOG_INFO("bots", "Bot {} was refused the finder's teleport into the run of group {} while its own teleport "
-        "was pending; it is sent again once that teleport settles ({} of {} re-sends used).",
+    TC_LOG_INFO("bots", "Bot {} missed the finder's teleport into the run of group {} (refused, or skipped out of the "
+        "world) while its own teleport was pending; it is sent again once that teleport settles ({} of {} re-sends used).",
         guid.ToString(), groupGuid.ToString(), refused.Tries, LFG_TELEPORT_RETRIES);
 }
 
