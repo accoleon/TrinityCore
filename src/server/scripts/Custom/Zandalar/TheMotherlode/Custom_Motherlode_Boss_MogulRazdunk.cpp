@@ -34,6 +34,7 @@
  */
 
 #include "AreaTrigger.h"
+#include "G3DPosition.hpp"
 #include "GameTime.h"
 #include "MotionMaster.h"
 #include "ObjectAccessor.h"
@@ -42,6 +43,7 @@
 #include "ThreatManager.h"
 
 #include "Custom_Motherlode_Defines.h"
+#include <array>
 
 namespace Scripts::Zandalar::TheMotherlode
 {
@@ -361,8 +363,10 @@ namespace Scripts::Zandalar::TheMotherlode
                     next.m_positionY = missile.Pos.GetPositionY() + std::sin(angle) * step;
                     next.m_positionZ = missile.Pos.GetPositionZ();
                     if (at)
-                        at->InitSplines({ { missile.Pos.GetPositionX(), missile.Pos.GetPositionY(), missile.Pos.GetPositionZ() },
-                                          { next.GetPositionX(), next.GetPositionY(), next.GetPositionZ() } }, MissileSpeed, false);
+                    {
+                        std::array<G3D::Vector3, 2> const points = { PositionToVector3(missile.Pos), PositionToVector3(next) };
+                        at->InitSplines(points, MissileSpeed, false);
+                    }
                     missile.Pos = next;
                     return false;
                 }), _missiles.end());
