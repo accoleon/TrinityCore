@@ -17,6 +17,7 @@
 
 #include "LFGMgr.h"
 #include "BotLfgMgr.h"
+#include "Config.h"
 #include "Conditions/ConditionMgr.h"
 #include "DatabaseEnv.h"
 #include "DB2Stores.h"
@@ -1118,6 +1119,30 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
     SetDungeon(gguid, dungeon->Entry());
     SetState(gguid, LFG_STATE_DUNGEON);
     _SaveToDB(gguid, grp->GetDbStoreId());
+
+    // TEST-ONLY (item 579 slice reproduction; reverted before review): start a teleport for one
+    // named member just before the finder's own, so TeleportPlayer meets a pending teleport.
+    // Mode 1 = same-map (a few yards away), 2 = cross-map (map 0 <-> map 1).
+    {
+        std::string const collideBot = sConfigMgr->GetStringDefault("Bot.Test.LfgTeleportCollide.Bot", "");
+        int32 const collideMode = sConfigMgr->GetIntDefault("Bot.Test.LfgTeleportCollide.Mode", 0);
+        if (!collideBot.empty() && collideMode)
+            for (ObjectGuid const& guid : playersToTeleport)
+                if (Player* player = ObjectAccessor::FindPlayer(guid))
+                    if (player->GetName() == collideBot)
+                    {
+                        bool started = false;
+                        if (collideMode == 1)
+                            started = player->TeleportTo(player->GetMapId(), player->GetPositionX() + 3.0f,
+                                player->GetPositionY(), player->GetPositionZ(), player->GetOrientation());
+                        else if (player->GetMapId() == 1)
+                            started = player->TeleportTo(0, -9449.0f, 64.0f, 56.0f, 0.0f);
+                        else
+                            started = player->TeleportTo(1, 1630.0f, -4400.0f, 17.0f, 0.0f);
+                        TC_LOG_INFO("lfg.teleport", "TEST collide: {} mode {} started {} -> teleport state {}, in world {}",
+                            player->GetName(), collideMode, started, uint32(player->GetTeleportState()), player->IsInWorld());
+                    }
+    }
 
     // Teleport Player
     for (GuidList::const_iterator it = playersToTeleport.begin(); it != playersToTeleport.end(); ++it)
