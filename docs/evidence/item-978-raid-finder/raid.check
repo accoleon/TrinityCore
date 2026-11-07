@@ -1,0 +1,7 @@
+log Server.log "Loaded 389 lfg dungeon templates" == 1
+log DBErrors.log "Failed to load dungeon Arcing Aqueducts \(Id: 2847\)" == 0
+log Server.log "LFG group .* made for dungeon 2847 \(Arcing Aqueducts\): 25 members, raid yes, raid difficulty 17" == 1
+log Server.log "Player .* is being teleported in to map 1530 .* Result: 0" == 25
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND map = 1530" == 25
+db "SELECT COUNT(*) FROM `groups` WHERE raidDifficulty = 17 AND (groupType & 2) = 2" == 1
+db "SELECT COUNT(*) FROM group_member gm JOIN `groups` g ON g.guid = gm.guid WHERE g.raidDifficulty = 17" == 25

@@ -1,0 +1,34 @@
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 1, DungeonId = 2847, PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Bots: 25 logged in, 25 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 25).
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Andra          | Player-1-00000004        | dungeon          | Tank, Leader           | 2847    | -        | Tank    | 2847 (self-queue) | 0 |
+| Halsey         | Player-1-00000009        | dungeon          | Tank, Leader           | 2847    | -        | Tank    | 2847 (self-queue) | 0 |
+| Fanley         | Player-1-0000000A        | dungeon          | Healer, Leader         | 2847    | -        | Healer  | 2847 (self-queue) | 0 |
+| Phillip        | Player-1-0000000C        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Agdem          | Player-1-0000000F        | dungeon          | Healer, Leader         | 2847    | -        | Healer  | 2847 (self-queue) | 0 |
+| Yves           | Player-1-00000011        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Jayson         | Player-1-00000012        | dungeon          | Healer, Leader         | 2847    | -        | Healer  | 2847 (self-queue) | 0 |
+| Sarsam         | Player-1-00000013        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Tealth         | Player-1-00000015        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Wgwarr         | Player-1-00000026        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Wghunt         | Player-1-00000027        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Wgmage         | Player-1-00000028        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Wgdruid        | Player-1-0000002A        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Vpdkrune       | Player-1-0000002B        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Vpdkrunf       | Player-1-0000002C        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Errol          | Player-1-0000002D        | dungeon          | Healer, Leader         | 2847    | -        | Healer  | 2847 (self-queue) | 0 |
+| Warren         | Player-1-0000002E        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Carl           | Player-1-0000002F        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Balfour        | Player-1-00000030        | dungeon          | Healer, Leader         | 2847    | -        | Healer  | 2847 (self-queue) | 0 |
+| Bailby         | Player-1-00000031        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Fordred        | Player-1-00000032        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Porthios       | Player-1-00000033        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Nazer          | Player-1-00000034        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Mairi          | Player-1-00000035        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+| Iridian        | Player-1-00000036        | dungeon          | Dps, Leader            | 2847    | -        | Dps     | 2847 (self-queue) | 0 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 1 (compiled dungeon guides keyed by instance map: 216).
+| Party-0-000000000001     | dungeon 2847  map 1530   | puller Halsey         | 25 member(s) | pack -                              | 0 pull(s), 11 kill(s), 0 death(s) |
+    guide: Dungeon Guides\Legion Raids\Nighthold - Royal Athenaeum (LFR)
+    step : step 1: objective '-' at (441.9, 3295.8), floor 3
+Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).
