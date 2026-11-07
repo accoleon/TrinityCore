@@ -1042,7 +1042,10 @@ void BotAI::UpdateSpacing(uint32 now)
             continue;                       // the higher guid yields; a lower guid pushes this bot
         if (other->GetVictim() || other->HasUnitState(UNIT_STATE_CASTING))
             continue;
-        if (me->GetDistance(other) > BOT_SPACING_OVERLAP_YARDS)
+        // Item 618: the centre distance, not `GetDistance` - that one subtracts both players'
+        // combat reach (1.5 each) and clamps at 0, so the test fired up to 4.2 yd apart and
+        // the 1.6 yd step never cleared it: the pair stepped again on every sweep.
+        if (me->GetExactDist2d(other) > BOT_SPACING_OVERLAP_YARDS)
             continue;
 
         MovementGeneratorType const otherMotion = other->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE);
@@ -1065,7 +1068,7 @@ void BotAI::UpdateSpacing(uint32 now)
             _stintOther = other->GetGUID();
             _stintOtherEntry = other->GetEntry();
             _stintSinceMs = now;
-            _stintApart = me->GetDistance(other);
+            _stintApart = me->GetExactDist2d(other);
             auto const ctx = sBotQuestMgr->GetCombatContext(me);
             BotEvent("Combat", "spacing", "step_aside").Bot(me).Span(ctx.Attempt, ctx.Trip)
                 .Str("phase", "start").UInt("other_entry", other->GetEntry()).Str("other_guid", other->GetGUID().ToString())
