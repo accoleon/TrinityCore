@@ -247,7 +247,7 @@ public:
         uint64 Attempt = 0;
         uint64 Trip = 0;
         int64 Step = -1;
-        std::string Guide;
+        std::string_view Guide;   // the route's key: the route outlives the update that asked
         uint32 QuestId = 0;
         uint32 DeathsAtStep = 0;
         bool Retreating = false;
