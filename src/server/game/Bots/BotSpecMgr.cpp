@@ -18,7 +18,6 @@
 #include "BotSpecMgr.h"
 #include "BotMgr.h"
 #include "BotEventLog.h"
-#include "BotLfgMgr.h"
 #include "BotRotationMgr.h"
 #include "BotTalentMgr.h"
 #include "CharacterDatabase.h"
@@ -27,7 +26,6 @@
 #include "LFGMgr.h"
 #include "Log.h"
 #include "Map.h"
-#include "Group.h"
 #include "Player.h"
 #include "SharedDefines.h"
 #include "StringFormat.h"
@@ -40,8 +38,8 @@
 namespace
 {
     // How often a bot on the `Initial` placeholder is reconsidered. A login or a
-    // level-up is picked up within this window; the states it acts on (the Initial
-    // placeholder, a role spec stuck outside the finder) are gone once handled.
+    // level-up is picked up within this window; the decision itself is one-shot
+    // per character (the state it acts on is gone afterwards).
     constexpr uint32 SPEC_CHECK_INTERVAL_MS = 5000;
 
     // The party shape the roster is balanced toward: 1 tank, 1 healer, 3 damage
@@ -305,11 +303,6 @@ uint32 BotSpecMgr::GetSpecCount(uint8 charClass, uint32 specId) const
     return spec == perClass->second.end() ? 0 : spec->second;
 }
 
-uint32 BotSpecMgr::ChooseSpec(uint8 charClass, ChrSpecializationRole role) const
-{
-    return ChooseAmong(charClass, GetRoleSpecs(charClass, role));
-}
-
 uint32 BotSpecMgr::MainStatOf(uint32 specId)
 {
     ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(specId);
@@ -327,8 +320,9 @@ uint32 BotSpecMgr::MainStatOf(uint32 specId)
     }
 }
 
-uint32 BotSpecMgr::ChooseAmong(uint8 charClass, std::vector<uint32> const& candidates) const
+uint32 BotSpecMgr::ChooseSpec(uint8 charClass, ChrSpecializationRole role) const
 {
+    std::vector<uint32> const candidates = GetRoleSpecs(charClass, role);
     if (candidates.empty())
         return 0;
 
@@ -499,43 +493,11 @@ uint32 BotSpecMgr::AssignSpec(Player* bot)
     // role and spec were the pick, and after `ActivateTalentGroup` the bot has
     // already moved the counts it was chosen with.
     RoleCounts const roles = GetRoleCounts();
-    uint32 const currentSpec = uint32(bot->GetPrimarySpecialization());
+    Optional<ChrSpecializationRole> const role = ChooseRole(charClass, roles);
+    if (!role)
+        return 0;
 
-    // Item 518 Part B: a bot left in a role spec outside the finder goes back to a
-    // damage spec, preferring the one(s) whose main stat equals the role spec's
-    // (the gear it carries keeps working); with several the diversity rule picks,
-    // with none it picks among them all. A bot on `Initial` takes the role rule.
-    Optional<ChrSpecializationRole> role;
-    std::string match;
-    uint32 specId = 0;
-    if (IsInitialSpec(bot))
-    {
-        role = ChooseRole(charClass, roles);
-        if (!role)
-            return 0;
-        specId = ChooseSpec(charClass, *role);
-    }
-    else
-    {
-        role = ChrSpecializationRole::Dps;
-        std::vector<uint32> candidates = GetRoleSpecs(charClass, ChrSpecializationRole::Dps);
-        uint32 const stat = MainStatOf(currentSpec);
-        std::vector<uint32> same;
-        for (uint32 id : candidates)
-            if (MainStatOf(id) == stat)
-                same.push_back(id);
-
-        static char const* const statNames[] = { "strength", "agility", "intellect" };
-        if (!same.empty())
-        {
-            match = Trinity::StringFormat("main stat match: {} ({})", stat < 3 ? statNames[stat] : "?", same.size());
-            candidates = same;
-        }
-        else
-            match = Trinity::StringFormat("no damage spec of the role spec's main stat ({}): all damage specs", stat < 3 ? statNames[stat] : "?");
-
-        specId = ChooseAmong(charClass, candidates);
-    }
+    uint32 const specId = ChooseSpec(charClass, *role);
     if (!specId)
         return 0;
 
@@ -547,18 +509,7 @@ uint32 BotSpecMgr::AssignSpec(Player* bot)
         return 0;
 
     NoteSpec(guid, charClass, specId);
-    if (match.empty())
-        LogTake(bot, *role, specId, current, roles, counts, "");
-    else
-    {
-        // Item 518 Part B: the net's take is its own `why`, with the main-stat match.
-        BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
-            .Str("from_name", BotRotationMgr::GetSpecName(current)).Str("to_name", BotRotationMgr::GetSpecName(specId))
-            .Str("why", "role_spec_net").Str("role", RoleName(*role)).Str("class_counts", counts).Str("detail", match).Emit();
-        TC_LOG_INFO("bots", "Bot '{}' took damage specialization '{}' (class {}: {}; {}); primary specialization {} -> {}.",
-            bot->GetName(), BotRotationMgr::GetSpecName(specId), uint32(charClass), counts, match,
-            BotRotationMgr::GetSpecName(current), BotRotationMgr::GetSpecName(specId));
-    }
+    LogTake(bot, *role, specId, current, roles, counts, "");
     return specId;
 }
 
@@ -808,11 +759,10 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
     }
 
-    // The states this policy owns: a bot that never chose a specialization is
-    // still on the class's `Initial` pseudo-spec, and (item 518) a bot may be left
-    // in a tank/healer spec outside the finder. A bot with a real damage spec is
-    // never re-specced, whatever happens to the class counts.
-    if (!IsInitialSpec(bot) && !IsStuckInRoleSpec(bot))
+    // The one state this policy owns: a bot that never chose a specialization is
+    // still on the class's `Initial` pseudo-spec. A bot with a real one is never
+    // re-specced, whatever happens to the class counts.
+    if (!IsInitialSpec(bot))
         return;
 
     // Specializations unlock at level 10 (`BotRotationMgr::BASELINE_MAX_LEVEL`);
@@ -828,25 +778,6 @@ void BotSpecMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         return;
 
     AssignSpec(bot);
-}
-
-bool BotSpecMgr::IsStuckInRoleSpec(Player const* bot) const
-{
-    ChrSpecializationEntry const* spec = sChrSpecializationStore.LookupEntry(uint32(bot->GetPrimarySpecialization()));
-    if (!spec || spec->ClassID != bot->GetClass() || spec->OrderIndex >= INITIAL_SPECIALIZATION_INDEX
-        || spec->GetRole() == ChrSpecializationRole::Dps)
-        return false;
-
-    // Out of the finder: a bot the LFG manager seated is put back by its exact
-    // restore, and one still queued / in a dungeon group keeps its seat.
-    ObjectGuid const guid = bot->GetGUID();
-    if (sLFGMgr->GetState(guid) != lfg::LFG_STATE_NONE || !sLFGMgr->GetQueuedRoles(guid).empty())
-        return false;
-
-    if (Group const* group = bot->GetGroup(); group && group->isLFGGroup())
-        return false;
-
-    return !sBotLfgMgr->HasAssignment(guid);
 }
 
 void BotSpecMgr::StopBot(ObjectGuid guid)

@@ -308,11 +308,6 @@ public:
     /// not vendor the weapons of the spec it returns to.
     uint32 GetPendingRestoreSpec(ObjectGuid guid) const;
 
-    /// Item 518: whether this manager holds a seat (an assignment or a parked spec
-    /// restore) for \a guid. `BotSpecMgr`'s net leaves such a bot to the exact
-    /// restore.
-    bool HasAssignment(ObjectGuid guid) const;
-
     /// The live fill computation for every *real* player waiting in the finder
     /// (`lfg::LFG_STATE_QUEUED`), recomputed read-only for `.bots dungeon status`
     /// so the command always shows what the next sweep would do.

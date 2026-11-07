@@ -638,11 +638,6 @@ uint32 BotLfgMgr::GetPendingRestoreSpec(ObjectGuid guid) const
     return deferred == _deferredSpecRestore.end() ? 0 : deferred->second;
 }
 
-bool BotLfgMgr::HasAssignment(ObjectGuid guid) const
-{
-    return _assignment.find(guid) != _assignment.end() || _deferredSpecRestore.find(guid) != _deferredSpecRestore.end();
-}
-
 bool BotLfgMgr::TryRestoreSpec(Player* bot, uint32 specId, std::string const& why)
 {
     uint32 const current = uint32(bot->GetPrimarySpecialization());
@@ -1725,8 +1720,8 @@ void BotLfgMgr::ApplyQueuedRoleSpec(Player* bot)
     sBotRotationMgr->ApplyRoleSpec(bot, role, &previous);
 
     // Item 518: remember the spec the respec moved the bot off, once per stay, so
-    // the finder's exit points put it back. A premade human party's bot has no
-    // assignment: the BotSpecMgr net reverts it. A generated bot has none either.
+    // the finder's exit points put it back. A premade human party's bot and a
+    // generated bot have no assignment: they keep the role spec.
     if (previous)
     {
         // A restore parked by an earlier stay (combat) still names the true original.

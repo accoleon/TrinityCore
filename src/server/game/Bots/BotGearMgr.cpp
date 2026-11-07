@@ -1091,9 +1091,10 @@ void BotGearMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // The seat is not the only answer (roadmap item 135). Item 94's respec used to
     // be one-way; since item 518 the finder's exit points (`BotLfgMgr::
-    // RestoreAfterLfg`) and `BotSpecMgr`'s net put a damage spec back, so a bot that
-    // is still in a role spec after a run is one of the rare leftovers (a combat
-    // deferral, a pinned rotation). The spec stays the durable record then: a bot
+    // RestoreAfterLfg`) put back the spec a seat moved the bot off. A bot still in
+    // a tank/healer spec after a run is the normal case for one item 615 assigned
+    // that role (and for a premade party's bot, a generated bot, a combat deferral
+    // or a pinned rotation). The spec stays the durable record: a bot
     // that kept the spec but lost the seat
     // (`_assignment` is in-memory and the finder's own roles read 0 once the run
     // is over) used to be left out of the conjuring pass entirely: it wore the
