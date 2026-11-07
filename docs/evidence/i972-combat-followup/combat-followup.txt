@@ -1,0 +1,28 @@
+# item 972 staged run - bot Wolfpup (human warrior, .bots create, staged mode), Human Starter step 16, build 729610360b
+# sqlite3 -readonly <slice>/logs/worldserver/bots-events.sqlite: Wolfpup's Combat.death.*, Guide.step.failed, Pool.logout/login rows, id order
+475|2|Pool.login.requested|{"reason":"pool","account":29}
+476|2|Pool.login.attached|{}
+679|2|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":49871,"killer_guid":"Creature-0-1-0-0-49871-000000094C","killer_name":"Blackrock Worg","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-8859.9169921875,"y":-85.3360595703125,"z":82.94419860839844,"instance":false,"attackers":1,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+696|2|Combat.death.revived|{"how":"in_place","dead_ms":4004,"offset_yd":0,"step":16,"deaths_at_step":1,"offset_tried":27,"offset_not_clear":27,"offset_no_floor":0,"offset_no_walk":0}
+842|2|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":49871,"killer_guid":"Creature-0-1-0-0-49871-0000000985","killer_name":"Blackrock Worg","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-8976.1337890625,"y":-80.53699493408203,"z":86.97309875488281,"instance":false,"attackers":1,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+860|2|Combat.death.revived|{"how":"offset","dead_ms":4008,"offset_yd":29.99983024597168,"step":16,"deaths_at_step":2,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+961|2|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":49871,"killer_guid":"Creature-0-1-0-0-49871-0000000992","killer_name":"Blackrock Worg","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-8911.42578125,"y":-115.67821502685547,"z":81.99234771728516,"instance":false,"attackers":1,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+978|2|Combat.death.revived|{"how":"offset","dead_ms":4002,"offset_yd":19.799999237060547,"step":16,"deaths_at_step":3,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+980|2|Guide.step.failed|{"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"zygor_step":1,"action":"kill","quest_id":28766,"reason":"step_kills_bot","detail":"died 3 time(s) at this step (kill), no progress","framework_attempts":1,"then":"relog"}
+981|2|Pool.logout.logout|{"reason":"step_relog"}
+994|2|Pool.login.requested|{"reason":"pool","account":29}
+995|2|Pool.login.attached|{}
+1223|2|Combat.death.died|{"cause":"creature","env_type":0,"killer_entry":49871,"killer_guid":"Creature-0-1-0-0-49871-0000000993","killer_name":"Blackrock Worg","killer_level":1,"killer_raw_level":30,"killer_max_hp":4379,"bot_max_hp":292,"map":0,"x":-9023.40625,"y":-71.80675506591797,"z":88.9091796875,"instance":false,"attackers":1,"hp_before":0.6849315166473389,"mana_before":0,"guide":"Leveling Guides\\Starter Guides\\Human Starter","step":16,"quest_id":28766,"dungeon_map":0}
+1239|2|Combat.death.revived|{"how":"offset","dead_ms":4007,"offset_yd":30.000213623046875,"step":16,"deaths_at_step":1,"offset_tried":0,"offset_not_clear":0,"offset_no_floor":0,"offset_no_walk":0}
+1876|2|Pool.logout.logout|{"reason":"parked"}
+1883|2|Pool.login.requested|{"reason":"gm_login","account":29}
+1884|2|Pool.login.attached|{}
+2444|2|Pool.logout.logout|{"reason":"parked"}
+2450|2|Pool.login.requested|{"reason":"gm_login","account":29}
+2451|2|Pool.login.attached|{}
+# notes: died 679/842/961 each followed by its revived (696/860/978, deaths_at_step 1,2,3); revived 978 precedes Guide.step.failed 980 (then=relog) and Pool.logout step_relog 981.
+# After the relog login (995) the next died row is 1223, a real death by Blackrock Worg 993 (its revived is 1239, deaths_at_step 1).
+# revived 696 how=in_place carries the failed ReviveAwayFromCamp counters (offset_tried 27, offset_not_clear 27); the offset rows carry 0.
+# Counterfactual: item 832 rows 338/380 fields how, dead_ms, offset_yd, step, deaths_at_step are unchanged (here 696/860); four offset_* fields are new.
+# Part 2 (dead login) was not staged: the bot did not die in 130 hp-1 attempts after the relog (no hostile in reach), so no logout-before-revive was reached.
+# Part 3 no_entrance: BotAI::ReviveAtDungeonEntrance (GetDungeonEntrance null); held: BotAI::HandleDungeonDeath (decision + wipe latch). Both need a dungeon; not staged.
