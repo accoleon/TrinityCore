@@ -1,0 +1,5 @@
+db "SELECT primarySpecialization IN (71,72) FROM characters WHERE guid=9" == 1
+db "SELECT primarySpecialization FROM characters WHERE guid=10" == 70
+db "SELECT primarySpecialization FROM characters WHERE guid=39" == 254
+db "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item WHERE ci.guid=10 AND ci.bag=0 AND ci.slot=15 AND ii.itemEntry=157629" == 0
+log Bots.log "carries .* only; specialization" == 0
