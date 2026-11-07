@@ -58,6 +58,12 @@ namespace
     /// queue before a human notices the wait.
     constexpr uint32 BOT_LFG_HUMAN_SWEEP_INTERVAL_MS = 2000;
 
+    /// The re-sends of a finder teleport refused while the bot's own teleport was pending
+    /// (`BotLfgMgr::RetryRefusedLfgTeleport`): each waits for that teleport to settle, the
+    /// attempts are this far apart, and all of them fit well inside `Bot.Dungeon.StuckSeconds`.
+    constexpr uint32 LFG_TELEPORT_RETRIES = 5;
+    constexpr uint32 LFG_TELEPORT_RETRY_MS = 2 * IN_MILLISECONDS;
+
     /// How long one waiting human is left alone between two fill attempts. The
     /// sweep runs on its own clock; this keeps a wait that cannot be filled (an
     /// era-locked pool, an empty roster) from re-planning - and re-logging - every
@@ -682,6 +688,9 @@ void BotLfgMgr::UpdateBotHandshakes(Player* bot)
     // Before any handshake: a bot whose LFG state claims a dungeon run it is not in
     // must not answer that run's proposals or role checks, and the stale claim is
     // what keeps it out of every fill's candidate pool. See CheckStuckDungeonState.
+    // A bot the finder's teleport missed because its own teleport was pending is sent
+    // again first, so the claim is backed by the map before the stuck check reads it.
+    RetryRefusedLfgTeleport(bot);
     CheckStuckDungeonState(bot);
 
     // The handshakes come first and are not gated on the queueing flags: a bot
@@ -1717,6 +1726,82 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
         seen.Id = proposalId;
         seen.SeenMs = getMSTime();
     }
+}
+
+void BotLfgMgr::OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid groupGuid)
+{
+    if (!sBotMgr->IsBotLoggedIn(guid))
+        return;
+
+    // A refusal of one of this manager's own re-sends lands here too: the attempts already
+    // spent are kept, so a bot whose teleports keep colliding still stops at the limit.
+    RefusedLfgTeleport& refused = _refusedLfgTeleports[guid];
+    if (refused.Group != groupGuid)
+        refused = RefusedLfgTeleport{ .Group = groupGuid, .Tries = 0, .NextTryMs = getMSTime() };
+
+    TC_LOG_INFO("bots", "Bot {} was refused the finder's teleport into the run of group {} while its own teleport "
+        "was pending; it is sent again once that teleport settles ({} of {} re-sends used).",
+        guid.ToString(), groupGuid.ToString(), refused.Tries, LFG_TELEPORT_RETRIES);
+}
+
+void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    std::map<ObjectGuid, RefusedLfgTeleport>::iterator refused = _refusedLfgTeleports.find(guid);
+    if (refused == _refusedLfgTeleports.end())
+        return;
+
+    // The run this re-send is for must still be the bot's: still in that LFG group, still
+    // claimed by the finder. Anything else (rolled out, the group disbanded, the run left)
+    // is some other path's to handle.
+    Group* group = bot->GetGroup();
+    if (!group || group->GetGUID() != refused->second.Group || !group->isLFGGroup()
+        || sLFGMgr->GetState(guid) != lfg::LFG_STATE_DUNGEON)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' is no longer waiting to enter the run of group {} (in group {}, LFG state {}); "
+            "the teleport re-send is dropped.", bot->GetName(), refused->second.Group.ToString(),
+            group ? group->GetGUID().ToString() : std::string("none"), LfgStateName(uint8(sLFGMgr->GetState(guid))));
+        _refusedLfgTeleports.erase(refused);
+        return;
+    }
+
+    Map const* map = bot->GetMap();
+    if (map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
+    {
+        TC_LOG_INFO("bots", "Bot '{}' reached the run of group {} (map {}, instance {}) after {} teleport re-send(s).",
+            bot->GetName(), refused->second.Group.ToString(), map->GetId(), map->GetInstanceId(), refused->second.Tries);
+        _refusedLfgTeleports.erase(refused);
+        return;
+    }
+
+    // The bot's own teleport is finished by `BotMgr::AcknowledgeTeleport` on its session tick;
+    // until then `Player::TeleportTo` would refuse this one the same way.
+    if (bot->GetTeleportState() != TeleportState::NotTeleporting)
+        return;
+
+    uint32 const now = getMSTime();
+    if (int32(now - refused->second.NextTryMs) < 0)
+        return;
+
+    if (refused->second.Tries >= LFG_TELEPORT_RETRIES)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' is still outside the run of group {} on map {} after {} teleport re-sends; "
+            "left to the stuck check (Bot.Dungeon.StuckSeconds).", bot->GetName(), refused->second.Group.ToString(),
+            bot->GetMapId(), refused->second.Tries);
+        _refusedLfgTeleports.erase(refused);
+        return;
+    }
+
+    ++refused->second.Tries;
+    refused->second.NextTryMs = now + LFG_TELEPORT_RETRY_MS;
+    TC_LOG_INFO("bots", "Bot '{}' re-sends the finder's teleport into the run of group {} from map {} at "
+        "({:.1f}, {:.1f}, {:.1f}): its own teleport has settled (re-send {} of {}).", bot->GetName(),
+        refused->second.Group.ToString(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
+        bot->GetPositionZ(), refused->second.Tries, LFG_TELEPORT_RETRIES);
+
+    // `TeleportPlayer` may remove the bot from the group (a refusal for another reason) or call
+    // back into `OnLfgTeleportRefusedWhilePending`; `refused` is not used after this.
+    sLFGMgr->TeleportPlayer(bot, false);
 }
 
 namespace
@@ -3920,6 +4005,7 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
     _staleDungeonSinceMs.erase(guid);
+    _refusedLfgTeleports.erase(guid);
     _noFillReasonLogged.erase(guid);
     _generationGaveUp.erase(guid);
     _reuseTried.erase(guid);

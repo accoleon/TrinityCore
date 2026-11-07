@@ -292,6 +292,13 @@ public:
     /// recorded; a real player's own client answers for them.
     void OnProposalReceived(ObjectGuid guid, uint32 proposalId);
 
+    /// `LFGMgr::TeleportPlayer` refused the teleport into \a groupGuid's run to bot \a guid because
+    /// the bot's own teleport was still pending (`Player::TeleportTo` refuses a second one), and kept
+    /// it in the group. Called on the world thread (`MakeNewGroup`); only records the bot - the
+    /// re-send happens on the bot's own tick (`RetryRefusedLfgTeleport`). A repeat refusal keeps the
+    /// attempts already spent.
+    void OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid groupGuid);
+
     /// The LFG state of every logged-in bot, for `.bots dungeon status`.
     std::vector<BotLfgStatus> GetStatus() const;
 
@@ -651,6 +658,11 @@ private:
     void UpdateBot(Player* bot);
     void UpdateBotHandshakes(Player* bot);
     void CheckStuckDungeonState(Player* bot);
+    /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused while
+    /// the bot's own teleport was pending (`OnLfgTeleportRefusedWhilePending`), once that teleport
+    /// has settled. Runs before `CheckStuckDungeonState`, at most `LFG_TELEPORT_RETRIES` times,
+    /// `LFG_TELEPORT_RETRY_MS` apart - well inside `Bot.Dungeon.StuckSeconds`.
+    void RetryRefusedLfgTeleport(Player* bot);
 
     /// The Chromie Time record a fill has to put \a bot into so that the finder's
     /// era gate lets it queue the dungeon \a dungeonId, or 0 when no move is needed
@@ -788,6 +800,15 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
+    /// Bots whose teleport into a run was refused while their own teleport was pending, and
+    /// where the re-send stands (`RetryRefusedLfgTeleport`).
+    struct RefusedLfgTeleport
+    {
+        ObjectGuid Group;
+        uint32 Tries = 0;
+        uint32 NextTryMs = 0;
+    };
+    std::map<ObjectGuid, RefusedLfgTeleport> _refusedLfgTeleports;
 
     struct PendingLeave
     {

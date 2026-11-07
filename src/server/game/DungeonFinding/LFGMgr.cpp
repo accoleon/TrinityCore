@@ -1728,6 +1728,13 @@ void LFGMgr::TeleportPlayer(Player* player, bool out, bool fromOpcode /*= false*
             TC_LOG_DEBUG("lfg.teleport", "Keeping {} in the group of dungeon {}: it already stands on the run's map {} "
                 "({}) and/or its teleport was still in flight ({}), so the refused teleport stranded nothing.",
                 player->GetName(), dungeon->id, player->GetMapId(), alreadyInRun, teleportWasPending);
+
+        // Kept in the group is not *in the run*: nothing sends this teleport again once the member's own
+        // one lands (a bot has no eye to press), and 60 s later `BotLfgMgr::CheckStuckDungeonState` calls
+        // the claim stale and disbands the group. The bot's manager re-sends it from the bot's own tick
+        // once the pending teleport has settled (`BotLfgMgr::RetryRefusedLfgTeleport`).
+        if (teleportWasPending && !alreadyInRun && player->GetSession()->IsBotSession())
+            sBotLfgMgr->OnLfgTeleportRefusedWhilePending(player->GetGUID(), group->GetGUID());
     }
 
     TC_LOG_DEBUG("lfg.teleport", "Player {} is being teleported in to map {} "
