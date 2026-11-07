@@ -16,6 +16,7 @@
  */
 
 #include "BotLfgMgr.h"
+#include "BotEventLog.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
 #include "BotMgr.h"
@@ -648,6 +649,9 @@ bool BotLfgMgr::TryRestoreSpec(Player* bot, uint32 specId, std::string const& wh
     switch (sBotRotationMgr->TakeSpecialization(bot, specId))
     {
         case BotRotationMgr::BotSpecTake::Took:
+            BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
+                .Str("from_name", BotRotationMgr::GetSpecName(current)).Str("to_name", BotRotationMgr::GetSpecName(specId))
+                .Str("why", "lfg_restore").Str("detail", why).Emit();
             TC_LOG_INFO("bots", "Bot '{}' left the finder ({}): back in specialization '{}' (was '{}'), the one this manager "
                 "moved it off for its LFG role; primary specialization {} -> {}.", bot->GetName(), why,
                 BotRotationMgr::GetSpecName(specId), BotRotationMgr::GetSpecName(current),
