@@ -3949,6 +3949,21 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     if (!ff.MapId || bot->GetMapId() != ff.MapId)
     {
         state.FastForwardWaitMs = 0;
+        // Item 631: a bot that has left the start map (this fast-forward's teleport, or one done before
+        // the rebind existed) still has its homebind there; move it to the team destination.
+        if (ff.MapId && bot->m_homebind.GetMapId() == ff.MapId && bot->IsInWorld() && !bot->IsBeingTeleported())
+        {
+            uint32 const team = bot->GetTeamId() == TEAM_ALLIANCE ? 0 : 1;
+            if (ff.HasDest[team])
+            {
+                WorldLocation const& dest = ff.Dest[team];
+                uint32 const areaId = sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), dest);
+                TC_LOG_INFO("bots", "Bot '{}' start fast-forward: homebind moved from map {} to {} (area {})",
+                    bot->GetName(), ff.MapId, dest.ToString(), areaId);
+                bot->SetHomebind(dest, areaId);
+                bot->SendBindPointUpdate();
+            }
+        }
         return false;
     }
 
