@@ -1,0 +1,29 @@
+# item 643 acceptance on slice-643 (one boot of rev 7254bb0b3f): tools/observe/observe slice-643 check docs/evidence/paladin643/paladin643.check
+# migration and rows (vplan 643 expects 1 and 1)
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_09_01_world_pal_sanctification.sql'" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=432977" == 1
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=432977 AND SpellFamilyName=10 AND SpellFamilyMask0=0x00080000 AND SpellFamilyMask1=0 AND SpellFamilyMask2=0 AND SpellFamilyMask3=0 AND SpellPhaseMask=1" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=432977 AND ScriptName='spell_pal_sanctification'" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=433671 AND ScriptName='spell_pal_sanctification_buff'" == 1
+# 1. window of three Judgments ~4 s apart (window.sh): stacks 1, 2, 3, then expire 2, 1, 0 at ~10 s each
+log "Sanctification 433671 stack add: caster Andra spell 275779 stacks 3$" >= 1
+log "Sanctification 433671 stack expire: caster Andra stacks 2 age" >= 1
+log "Sanctification 433671 stack expire: caster Andra stacks 0 age" >= 1
+# every stack of the boot expired on its own timer: 10000 +/- 500 ms
+log "Sanctification 433671 stack expire: caster Andra stacks [0-9]+ age" == 36
+log "Sanctification 433671 stack expire: caster Andra stacks [0-9]+ age (9[5-9][0-9][0-9]|10[0-4][0-9][0-9]|10500)$" == 36
+# 2. only Judgment adds a stack: every stack add names 275779 and equals the Judgment GO lines
+log "Sanctification 433671 stack add: caster Andra spell [0-9]+ " == 36
+log "Sanctification 433671 stack add: caster Andra spell 275779 " == 36
+log "spells.cast GO caster=Andra spell=275779 " == 36
+log "spells.cast GO caster=Andra spell=53600 " == 1
+log "spells.cast GO caster=Andra spell=31935 " == 1
+log "spells.cast GO caster=Andra spell=427453 " == 1
+log "spells.cast GO caster=Andra spell=375576 " == 1
+log "spells.cast GO caster=Andra spell=204019 " == 2
+# 3. no empty-trigger proc for 432977 (the logger is on: other spells still log it)
+log "Spell 432977 \[EffectIndex: 0\] does not have triggered spell" == 0
+log "does not have triggered spell" > 0
+# 4. the count never exceeds 20 (the client reached 9, so the cap itself is not proven)
+log "Sanctification 433671 stack add: .* stacks (2[1-9]|[3-9][0-9])$" == 0
+log "Sanctification 433671 stack add: caster Andra spell 275779 stacks 9$" >= 1
