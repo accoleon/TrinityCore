@@ -2008,7 +2008,9 @@ class spell_pal_hammer_of_light : public SpellScript
 
     void LogHit()
     {
-        if (Unit* target = GetHitUnit())
+        // eff1 (TRIGGER_SPELL 1217116) also hits the paladin: only the enemy hit by the hammer counts
+        Unit* target = GetHitUnit();
+        if (target && target != GetCaster())
         {
             TC_LOG_DEBUG("spells.paladin", "Hammer of Light 427453 hit: caster {} target {} (entry {}) damage {}",
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
@@ -2720,9 +2722,15 @@ class spell_pal_wake_of_ashes : public SpellScript
             });
     }
 
+    void LogCast() const
+    {
+        TC_LOG_DEBUG("spells.paladin", "Wake of Ashes 255937 cast: caster {}", GetCaster()->GetName());
+    }
+
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pal_wake_of_ashes::HandleHitTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        AfterCast += SpellCastFn(spell_pal_wake_of_ashes::LogCast);
     }
 };
 
@@ -2864,6 +2872,7 @@ class spell_pal_divine_toll : public SpellScript
     void HandleAfterCast()
     {
         Player* caster = GetCaster()->ToPlayer();
+        TC_LOG_DEBUG("spells.paladin", "Divine Toll {} cast: caster {}", GetSpellInfo()->Id, caster->GetName());
         if (GetSpellInfo()->Id == SPELL_PALADIN_DIVINE_RESONANCE_PULSE)
             DispatchPulse(caster);
         else
