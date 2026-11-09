@@ -3974,6 +3974,15 @@ namespace
     }
 }
 
+void BotQuestMgr::DropRouteCursor(ObjectGuid guid)
+{
+    // Item 672: both halves - the in-memory cursor (BotMgr::_botRoutes) is what EnsureStarted ->
+    // ResumeRouteCursor reads after the teleport, so a DELETE alone leaves it to be resumed
+    // (trap bot-route-cursor-cache). An empty key erases the in-memory cursor.
+    sBotMgr->SaveBotRoute(guid, "", 0, 0, UINT32_MAX);
+    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", guid.GetCounter()).c_str());
+}
+
 bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
 {
     StartFastForwardConfig const& ff = GetStartFastForwardConfig();
@@ -4066,7 +4075,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     // selection after the teleport does not pick it again, and its cursor is dropped.
     if (state.Started && state.Route)
         WriteRouteExit(bot->GetGUID(), state, "reselect", "");
-    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
+    DropRouteCursor(bot->GetGUID());
     state.Started = false;
     state.Finished = false;
     state.Route = nullptr;
@@ -4162,9 +4171,7 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
     TC_LOG_INFO("bots", "Bot '{}' start park exit: route '{}' parked on start map {}; teleporting to {}",
         bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(), dest.ToString());
 
-    // The in-memory cursor is what EnsureStarted resumes; an empty key erases it.
-    sBotMgr->SaveBotRoute(bot->GetGUID(), "", 0, 0, UINT32_MAX);
-    CharacterDatabase.Execute(Trinity::StringFormat("DELETE FROM character_bot_route WHERE guid = {}", bot->GetGUID().GetCounter()).c_str());
+    DropRouteCursor(bot->GetGUID());
     state.Started = false;
     state.Finished = false;
     state.Route = nullptr;
