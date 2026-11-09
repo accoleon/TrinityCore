@@ -6247,6 +6247,27 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (!bot->HasSpell(spellId))
             continue;
 
+        // Item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
+        // path. Item 641: resolved before the default target and the gates, because both must read the
+        // spell that is actually cast - Divine Toll's 60 s cooldown is always running while its override
+        // Hammer of Light is offered, and Divine Toll's DUMMY effects rate it positive (default target:
+        // the bot), while Hammer of Light needs an enemy. With no override `castInfo` is `spellInfo`.
+        uint32 castId = spellId;
+        TriggerCastFlags castFlags = TRIGGERED_NONE;
+        SpellInfo const* castInfo = spellInfo;
+        {
+            Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
+            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
+            {
+                castId = resolved.SpellInfo->Id;
+                castFlags = resolved.TriggerFlag;
+                castInfo = resolved.SpellInfo;
+            }
+        }
+        // The refusal lines name the resolved spell when it differs from the rotation's.
+        std::string const gateSpell = castId == spellId
+            ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
+
         // The action's own target: resolved *before* the guard, because the rule's target-side
         // gates (`target_hp_pct`, `target_aura`, `target_enemies_within`, `dot_still_running`)
         // read it - the row walker's `gateTarget`. A kind that resolves to nothing this tick is
@@ -6269,7 +6290,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // `cast <id>` with no target: the engine's derived default - the bot when the spell is
             // positive, else the current victim (the row walker's own derivation for a step with no
             // condition row). A hostile spell with nothing to cast it on is not a match.
-            castTarget = spellInfo->IsPositive()
+            castTarget = castInfo->IsPositive()
                 ? static_cast<Unit*>(bot)
                 : ctx.UnitFor(BotRotationDsl::TargetKind::Victim);
             if (!castTarget)
@@ -6321,27 +6342,6 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // (bot, spell, reason). The two checks below are the engine's own gates - the spell's own
         // cooldown and the global cooldown - and the cast-result line below carries the core's
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
-        // Item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
-        // path. Item 641: resolved before the gates, because the gates must read the spell that is
-        // actually cast - the base spell's cooldown (Divine Toll's 60 s) is always running while its
-        // override (Hammer of Light) is offered. With no override `castInfo` is `spellInfo`.
-        uint32 castId = spellId;
-        TriggerCastFlags castFlags = TRIGGERED_NONE;
-        SpellInfo const* castInfo = spellInfo;
-        {
-            Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
-            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
-            {
-                castId = resolved.SpellInfo->Id;
-                castFlags = resolved.TriggerFlag;
-                castInfo = resolved.SpellInfo;
-                TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
-            }
-        }
-        // The refusal lines name the resolved spell when it differs from the rotation's.
-        std::string const gateSpell = castId == spellId
-            ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
-
         // Item 855: during the route's pack retreat only instants start - a cast-time or channelled
         // spell roots the bot while the retreat's re-aim needs it to move.
         if ((castInfo->IsChanneled() || castInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
@@ -6427,6 +6427,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
         uint64 const casterHealthBefore = bot->GetHealth();
+        if (castId != spellId)
+            TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
         SpellCastResult const result = castId == spellId
             ? bot->CastSpell(static_cast<WorldObject*>(castTarget), spellId)
             : bot->CastSpell(static_cast<WorldObject*>(castTarget), castId, CastSpellExtraArgs(castFlags));
