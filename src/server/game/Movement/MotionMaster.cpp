@@ -1036,8 +1036,10 @@ void MotionMaster::MoveFall(uint32 id /*= 0*/,
         return;
     }
 
-    // Abort too if the ground is very near
-    if (std::fabs(_owner->GetPositionZ() - tz) < 0.1f)
+    // Abort too if the fall's end (the ground plus the hover offset) is very near or not below the unit: GetMapHeight
+    // searches from Z_OFFSET_FIND_HEIGHT above it, so tz can be above a unit standing just under the floor, and a fall
+    // spline whose end is not below its start has zero length (MoveSpline::init_spline: zero length spline)
+    if (_owner->GetPositionZ() - (tz + _owner->GetHoverOffset()) < 0.1f)
         return;
 
     // rooted units don't move (also setting falling+root flag causes client freezes)
@@ -1236,9 +1238,16 @@ void MotionMaster::MoveExitVehicle(Position const& pos, Unit const* vehicle)
     {
         float height = pos.GetPositionZ() + vehicleCollisionHeight;
 
-        // Creatures without inhabit type air should begin falling after exiting the vehicle
-        if (owner->GetTypeId() == TYPEID_UNIT && !owner->CanFly() && height > owner->GetMap()->GetWaterOrGroundLevel(owner->GetPhaseShift(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + vehicleCollisionHeight, &height))
-            init.SetFall();
+        // Creatures without inhabit type air should begin falling after exiting the vehicle. They exit onto the ground;
+        // the spline falls only when that ground is below the passenger's own z: a fall spline whose end is not below
+        // its start has zero length (MoveSpline::init_spline: zero length spline)
+        if (owner->GetTypeId() == TYPEID_UNIT && !owner->CanFly())
+        {
+            float const exitZ = height;
+            float const surface = owner->GetMap()->GetWaterOrGroundLevel(owner->GetPhaseShift(), pos.GetPositionX(), pos.GetPositionY(), exitZ, &height);
+            if (exitZ > surface && owner->GetPositionZ() - height >= 0.1f)
+                init.SetFall();
+        }
 
         init.MoveTo(pos.GetPositionX(), pos.GetPositionY(), height, false);
         init.SetFacing(pos.GetOrientation());
