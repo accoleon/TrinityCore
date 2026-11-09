@@ -1,0 +1,6 @@
+log Server.log "LFG group .* made for dungeon 2361 \(Ruby Life Pools\): 5 members, raid no, raid difficulty [0-9]+, dungeon difficulty 1, 5 to teleport\." == 1
+log Server.log "made for dungeon 2361 .*: 6 members" == 0
+log Server.log "Player .* is being teleported in to map 2521 .* Result: 0" == 5
+db "SELECT COUNT(*) FROM `groups` g WHERE (g.groupType & 2) = 0 AND g.guid IN (SELECT guid FROM group_member WHERE memberGuid = 9)" == 1
+db "SELECT COUNT(*) FROM group_member WHERE guid = (SELECT guid FROM group_member WHERE memberGuid = 9)" == 5
+db "SELECT COUNT(*) FROM characters WHERE online = 1 AND map = 2521" == 5

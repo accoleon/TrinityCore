@@ -1,0 +1,6 @@
+log Server.log.2026-11-09_17-45-35 "TrinityCore rev. dc08d97abc93 .* ready" == 1
+log Server.log.2026-11-09_17-45-35 "Loaded 389 lfg dungeon templates" == 1
+log DBErrors.log.2026-11-09_17-45-35 "Failed to load dungeon Arcing Aqueducts \(Id: 2847\)" == 0
+log DBErrors.log.2026-11-09_17-45-35 "Failed to load dungeon Ruby Life Pools \(Id: 2361\)" == 0
+log DBErrors.log.2026-11-09_17-45-35 "Failed to load dungeon" > 0
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_09_02_world_raid_finder_wing_entrances.sql'" == 1
