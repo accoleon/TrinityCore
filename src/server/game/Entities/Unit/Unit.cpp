@@ -13256,9 +13256,16 @@ void Unit::_ExitVehicle(Position const* exitPosition)
     {
         float height = pos.GetPositionZ() + vehicleCollisionHeight;
 
-        // Creatures without inhabit type air should begin falling after exiting the vehicle
-        if (GetTypeId() == TYPEID_UNIT && !CanFly() && height > GetMap()->GetWaterOrGroundLevel(GetPhaseShift(), pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ() + vehicleCollisionHeight, &height))
-            init.SetFall();
+        // Creatures without inhabit type air should begin falling after exiting the vehicle. They exit onto the ground;
+        // the spline falls only when that ground is below the passenger's own z: a fall spline whose end is not below
+        // its start has zero length (MoveSpline::init_spline: zero length spline)
+        if (GetTypeId() == TYPEID_UNIT && !CanFly())
+        {
+            float const exitZ = height;
+            float const surface = GetMap()->GetWaterOrGroundLevel(GetPhaseShift(), pos.GetPositionX(), pos.GetPositionY(), exitZ, &height);
+            if (exitZ > surface && GetPositionZ() - height >= 0.1f)
+                init.SetFall();
+        }
 
         init.MoveTo(pos.GetPositionX(), pos.GetPositionY(), height, false);
         init.SetFacing(pos.GetOrientation());

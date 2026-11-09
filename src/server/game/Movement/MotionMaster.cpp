@@ -1035,8 +1035,10 @@ void MotionMaster::MoveFall(uint32 id /*= 0*/,
         return;
     }
 
-    // Abort too if the ground is very near
-    if (std::fabs(_owner->GetPositionZ() - tz) < 0.1f)
+    // Abort too if the fall's end (the ground plus the hover offset) is very near or not below the unit: GetMapHeight
+    // searches from Z_OFFSET_FIND_HEIGHT above it, so tz can be above a unit standing just under the floor, and a fall
+    // spline whose end is not below its start has zero length (MoveSpline::init_spline: zero length spline)
+    if (_owner->GetPositionZ() - (tz + _owner->GetHoverOffset()) < 0.1f)
         return;
 
     // rooted units don't move (also setting falling+root flag causes client freezes)
