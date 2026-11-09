@@ -1,0 +1,19 @@
+# 1. Demon Hunter fast-forward: summary lines, rewarded rows = takeable count (49 listed - 7 other-team), map and homebind
+log Bots.log "Bot 'Ffalli' start fast-forward: map 1481 \(start 'DemonHunter'\) is not questable for bots; rewarded 42/49 quest\(s\), skipped 7" == 1
+log Bots.log "Bot 'Ffhorde' start fast-forward: map 1481 \(start 'DemonHunter'\) is not questable for bots; rewarded 42/49 quest\(s\), skipped 7" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=45 AND quest IN (40077,40378,38759,39049,40379,39050,38765,38766,38813,39262,39495,38727,38819,38725,40222,40051,39516,39515,39663,38728,38729,38672,38690,38689,40253,38723,39682,39685,39684,40254,39683,39686,40373,39688,39694,40255,40256,39690,39689,39691,44471,44463,44473,40976,40982,40983,41002,44663,44184)" == 42
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=46 AND quest IN (40077,40378,38759,39049,40379,39050,38765,38766,38813,39262,39495,38727,38819,38725,40222,40051,39516,39515,39663,38728,38729,38672,38690,38689,40253,38723,39682,39685,39684,40254,39683,39686,40373,39688,39694,40255,40256,39690,39689,39691,44471,44463,44473,40976,40982,40983,41002,44663,44184)" == 42
+db "SELECT CONCAT(map,'/',(SELECT mapId FROM character_homebind WHERE guid=45)) FROM characters WHERE guid=45" == 0/0
+db "SELECT CONCAT(map,'/',(SELECT mapId FROM character_homebind WHERE guid=46)) FROM characters WHERE guid=46" == 1/1
+# 2. guide selection on the team map, no park line, a quest of the guide on the log
+log Bots.log "Bot 'Ffalli' \(level 13\) selects guide 'Leveling Guides.Battle for Azeroth \(10-70\).Kul Tiras.Tiragarde Sound \(10-70\)'" >= 1
+log Bots.log "Bot 'Ffhorde' \(level 13\) selects guide 'Leveling Guides.Battle for Azeroth \(10-70\).Zandalar.Zuldazar \(10-70\)'" >= 1
+log Bots.log "Bot '(Ffalli|Ffhorde)' start park exit" == 0
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=45 AND quest=46727" == 1
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=46 AND quest=51443" == 1
+# 3. Evoker regression: same 30/30 as the dracthyr519 summary line
+log Bots.log "Bot 'Ffevoker' start fast-forward: map 2570 \(start 'Evoker'\) is not questable for bots; rewarded 30/30 quest\(s\), skipped 0" == 1
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=47 AND quest IN (64864,64865,64863,64866,64871,64872,65615,64873,65036,65060,65063,65073,65074,65071,65307,66324,65075,65045,72263,65049,65050,65046,65052,65057,65701,65084,65087,65097,65098,65100)" == 30
+# 4./5. no error naming a listed quest, no failed reward
+log Bots.log "ERROR.*\b(40077|40378|38759|39049|40379|39050|38765|38766|38813|39262|39495|38727|38819|38725|40222|40051|39516|39515|39663|38728|38729|38672|38690|38689|40253|38723|39682|39685|39684|40254|39683|39686|40373|39688|39694|40255|40256|39690|39689|39691|44471|44463|44473|40976|40982|40983|41002|44663|44184)\b" == 0
+log Bots.log "cannot be rewarded" == 0
