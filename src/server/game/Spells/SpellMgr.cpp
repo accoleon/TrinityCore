@@ -5207,6 +5207,14 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
     });
 
+    // Hammer of Light area hammer (Templar): spell_pal_hammer_of_light casts it 600 ms after the 427453 hit at the primary
+    // target, which the hammer may have killed; the cleave still lands around it (spell_pal_hammer_of_light_cleave drops the
+    // primary and dead units from the area)
+    ApplySpellFix({ 429826 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx2 |= SPELL_ATTR2_ALLOW_DEAD_TARGET;
+    });
+
     // Earthquake
     ApplySpellFix({ 61882 }, [](SpellInfo* spellInfo)
     {
