@@ -1,0 +1,19 @@
+Bot dungeon queue: Bot.Dungeon.Enabled = 1, QueueWithoutPlayer = 1, DungeonId = 2361, PartySize = 0 (0 = the dungeon's own size: 5, or 25 for a raid finder wing).
+Bots: 5 logged in, 5 queued by this manager (queued 0, role check 0, proposal 0, in dungeon 5).
+The last column is the bot's live Chromie Time record; "back to N" is the timeline a wait fill moved it off, which it returns to when it leaves the finder.
+| Halsey         | Player-1-00000009        | dungeon          | Tank, Leader           | 2361    | -        | Tank    | 2361 (self-queue) | 16 |
+| Kevyn          | Player-1-0000000B        | dungeon          | Dps, Leader            | 2361    | -        | Dps     | 2361 (self-queue) | 16 |
+| Phillip        | Player-1-0000000C        | dungeon          | Dps, Leader            | 2361    | -        | Dps     | 2361 (self-queue) | 16 |
+| Korban         | Player-1-0000000D        | dungeon          | Healer, Leader         | 2361    | -        | Healer  | 2361 (self-queue) | 16 |
+| Waylen         | Player-1-00000010        | dungeon          | Dps, Leader            | 2361    | -        | Dps     | 2361 (self-queue) | 16 |
+No join proposal is waiting to be answered.
+Instance runs driven by Bot.Dungeon.Goal.Enabled = 1: 1 (compiled dungeon guides keyed by instance map: 216).
+| Party-0-000000000001     | dungeon 2361  map 2521   | puller Halsey         | 5 member(s) | pack -                              | 0 pull(s), 0 kill(s), 0 death(s) |
+    guide: Dungeon Guides\Dragonflight Dungeons\Ruby Life Pools
+    step : step 0: kill 'Melidrussa Chillworn' (entry 188252) at (1664.3, -300.5), floor 0
+    tip  : Halsey tank: Pick up "Infused Whelps" quickly to prevent them from swarming the party.
+    tip  : Kevyn damage: Kill "Infused Whelps" as they spawn.
+    tip  : Phillip damage: Kill "Infused Whelps" as they spawn.
+    tip  : Korban healer: Players hit by "Hailbombs" will require heavy healing.
+    tip  : Waylen damage: Kill "Infused Whelps" as they spawn.
+Waiting real players: none (no non-bot session is in LFG_STATE_QUEUED).

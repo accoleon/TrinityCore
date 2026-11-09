@@ -1,0 +1,7 @@
+PASS  1  log  1 == 1  TrinityCore rev. dc08d97abc93 .* ready
+PASS  2  log  1 == 1  Loaded 389 lfg dungeon templates
+PASS  3  log  0 == 0  Failed to load dungeon Arcing Aqueducts \(Id: 2847\)
+PASS  4  log  0 == 0  Failed to load dungeon Ruby Life Pools \(Id: 2361\)
+PASS  5  log  680 > 0  Failed to load dungeon
+PASS  6  db  1 == 1  SELECT COUNT(*) FROM updates WHERE name = '2026_11_09_02_wor
+check: 6 passed, 0 failed

@@ -1,0 +1,7 @@
+PASS  1  log  1 == 1  LFG group .* made for dungeon 2361 \(Ruby Life Pools\): 5 me
+PASS  2  log  0 == 0  made for dungeon 2361 .*: 6 members
+PASS  3  log  5 == 5  Player .* is being teleported in to map 2521 .* Result: 0
+PASS  4  db  1 == 1  SELECT COUNT(*) FROM `groups` g WHERE (g.groupType & 2) = 0 
+PASS  5  db  5 == 5  SELECT COUNT(*) FROM group_member WHERE guid = (SELECT guid 
+PASS  6  db  5 == 5  SELECT COUNT(*) FROM characters WHERE online = 1 AND map = 2
+check: 6 passed, 0 failed
