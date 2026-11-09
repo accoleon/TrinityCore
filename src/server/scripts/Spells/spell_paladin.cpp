@@ -1920,8 +1920,11 @@ class spell_pal_shake_the_heavens_periodic : public AuraScript
 
         TC_LOG_DEBUG("spells.paladin", "Shake the Heavens 431536 tick: caster {} target {} (entry {}) pick {}", caster->GetName(),
             target ? target->GetName() : "none", target ? target->GetEntry() : 0, pick);
-        if (target)
-            caster->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        if (!target)
+            return;
+        SpellCastResult const result = caster->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER,
+            CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+        TC_LOG_DEBUG("spells.paladin", "Shake the Heavens 431398 cast: caster {} target {} result {}", caster->GetName(), target->GetName(), uint32(result));
     }
 
     void Register() override

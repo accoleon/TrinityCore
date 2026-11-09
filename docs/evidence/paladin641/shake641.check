@@ -1,0 +1,11 @@
+# item 641 Shake the Heavens 431533 - run: tools/observe/observe <slice> check --since-boot docs/evidence/paladin641/shake641.check
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId=431533 AND SpellFamilyName=10 AND SpellFamilyMask0=0x20000000" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (431533,431536)" == 2
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_08_03_world_pal_shake_the_heavens.sql'" == 1
+log Server.log "Spell 431533 \[EffectIndex: 0\] does not have triggered spell" == 0
+log Server.log "Spell 431536 \[EffectIndex: 0\] does not have triggered spell" == 0
+log Server.log "Shake the Heavens 431533 proc: caster Shaketest spell (?!427453)" == 0
+log Server.log "Hammer of Light 427453 cast: caster Shaketest" >= 1
+log Server.log "Shake the Heavens 431533 proc: caster Shaketest spell 427453" >= 1
+log Server.log "Shake the Heavens 431536 tick: caster Shaketest target" >= 3
+log Server.log "Shake the Heavens 431398 cast: caster Shaketest" >= 3
