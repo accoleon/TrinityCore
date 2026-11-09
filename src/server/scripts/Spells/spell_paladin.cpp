@@ -1940,14 +1940,15 @@ static void ScheduleHammerOfLightCleave(Unit* caster, Unit* primary)
         uint32 hits = 0;
         SpellCastResult result = SPELL_FAILED_BAD_TARGETS;
         Unit* primary = ObjectAccessor::GetUnit(*caster, primaryGuid);
-        if (primary && primary->IsInWorld())
+        bool const cast = primary && primary->IsInWorld();
+        if (cast)
         {
             std::shared_ptr<uint32> counter = std::make_shared<uint32>(0);
             result = caster->CastSpell(primary, SPELL_PALADIN_HAMMER_OF_LIGHT_CLEAVE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(counter));
             hits = *counter;
         }
-        TC_LOG_DEBUG("spells.paladin", "Hammer of Light 429826 cleave: caster {} primary {} hits {} result {}", caster->GetName(),
-            primaryGuid.ToString(), hits, uint32(result));
+        TC_LOG_DEBUG("spells.paladin", "Hammer of Light 429826 cleave: caster {} primary {} hits {} result {}{}", caster->GetName(),
+            primaryGuid.ToString(), hits, uint32(result), cast ? "" : " (primary gone, not cast)");
 
         CastSacrosanctCrusadeHeal(caster, hits);
     }, HammerOfLightCleaveDelay);
@@ -1983,6 +1984,9 @@ class spell_pal_hammer_of_light_cleave : public SpellScript
 
     void CountHit(SpellEffIndex /*effIndex*/)
     {
+        Unit* target = GetHitUnit();
+        TC_LOG_DEBUG("spells.paladin", "Hammer of Light 429826 hit: caster {} target {} {} alive {} damage {}", GetCaster()->GetName(),
+            target ? target->GetName() : "none", target ? target->GetGUID().ToString() : "", target && target->IsAlive(), GetHitDamage());
         if (std::shared_ptr<uint32> const* counter = std::any_cast<std::shared_ptr<uint32>>(&GetSpell()->m_customArg))
             ++**counter;
     }
