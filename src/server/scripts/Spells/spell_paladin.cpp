@@ -1752,6 +1752,248 @@ static bool TryGrantFreeHammerOfLight(Unit* caster, char const* path)
     return true;
 }
 
+// Sacrosanct Crusade (Templar, 431730): "Divine Toll (Protection) / Wake of Ashes (Retribution) surrounds you with a Holy
+// barrier for eff0/eff3 % of your maximum health. Hammer of Light heals you for eff1/eff4 % of your maximum health, increased
+// by eff2/eff5 % for each additional target hit. Any overhealing done with this effect gets converted into a Holy barrier."
+// The six 431730 effects are DUMMY auras with no trigger spell; the percentages are read from them. Each Hammer of Light hit
+// casts the area hammer 429826 at the primary target 600 ms later (primary excluded, at most 427453 eff1 = 7 other enemies),
+// and the heal 461885 follows once that cleave resolved. 461926 (learned with 431730) turns the heal's overheal into barrier.
+enum PaladinSacrosanctCrusade
+{
+    SPELL_PALADIN_SACROSANCT_CRUSADE             = 431730,
+    SPELL_PALADIN_SACROSANCT_CRUSADE_OVERHEAL    = 461926,
+    SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER     = 461867,
+    SPELL_PALADIN_SACROSANCT_CRUSADE_HEAL        = 461885,
+    SPELL_PALADIN_HAMMER_OF_LIGHT                = 427453,
+    SPELL_PALADIN_HAMMER_OF_LIGHT_CLEAVE         = 429826
+};
+
+static constexpr Milliseconds HammerOfLightCleaveDelay = 600ms;
+static constexpr uint32 SacrosanctCrusadeMaxExtraTargets = 5;
+
+static bool IsRetributionPaladin(Unit const* unit)
+{
+    Player const* player = unit->ToPlayer();
+    return player && player->GetPrimarySpecialization() == ChrSpecialization::PaladinRetribution;
+}
+
+// Adds `add` to what is left of the paladin's 461867 barrier and resets its duration (one cast of 461867 with the summed amount).
+// The amount is set exactly: absorb bonuses would otherwise scale the remaining part a second time. Returns the amount read
+// back from the aura effect.
+static int32 AddSacrosanctCrusadeBarrier(Unit* paladin, int32 add)
+{
+    AuraEffect const* current = paladin->GetAuraEffect(SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, EFFECT_0, paladin->GetGUID());
+    int32 const total = (current ? current->GetAmountAsInt() : 0) + add;
+    paladin->CastSpell(paladin, SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, CastSpellExtraArgs(TRIGGERED_FULL_MASK).AddSpellBP0(total));
+    AuraEffect* barrier = paladin->GetAuraEffect(SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, EFFECT_0, paladin->GetGUID());
+    if (!barrier)
+        return 0;
+    if (barrier->GetAmountAsInt() != total)
+        barrier->ChangeAmount(total);
+    return barrier->GetAmountAsInt();
+}
+
+static int32 ReadSacrosanctCrusadeBarrier(Unit const* paladin)
+{
+    AuraEffect const* barrier = paladin->GetAuraEffect(SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, EFFECT_0, paladin->GetGUID());
+    return barrier ? barrier->GetAmountAsInt() : 0;
+}
+
+// 431730 - Sacrosanct Crusade (Templar talent)
+// DB2 procs it on every successful cast; the spell_proc row narrows it to SpellFamilyMask0 0x08000000 (Divine Toll, Wake of
+// Ashes, Hammer of Light and its cleave) with no proc cooldown, and this script keeps the spec's barrier trigger only.
+class spell_pal_sacrosanct_crusade : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PALADIN_SACROSANCT_CRUSADE, EFFECT_5 } })
+            && ValidateSpellInfo({ SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, SPELL_PALADIN_DIVINE_TOLL, SPELL_PALADIN_WAKE_OF_ASHES });
+    }
+
+    static uint32 BarrierTrigger(Unit const* paladin)
+    {
+        if (IsProtectionPaladin(paladin))
+            return SPELL_PALADIN_DIVINE_TOLL;
+        if (IsRetributionPaladin(paladin))
+            return SPELL_PALADIN_WAKE_OF_ASHES;
+        return 0;
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        uint32 const trigger = BarrierTrigger(GetTarget());
+        return spellInfo && trigger && spellInfo->Id == trigger;
+    }
+
+    void HandleProc(ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* paladin = GetTarget();
+        AuraEffect const* pctEffect = GetEffect(IsProtectionPaladin(paladin) ? EFFECT_0 : EFFECT_3);
+        if (!pctEffect)
+            return;
+
+        int32 const pct = pctEffect->GetAmountAsInt();
+        int32 const add = int32(paladin->CountPctFromMaxHealth(float(pct)));
+        int32 const total = AddSacrosanctCrusadeBarrier(paladin, add);
+        TC_LOG_DEBUG("spells.paladin", "Sacrosanct Crusade barrier: caster {} spell {} maxhp {} pct {} add {} total {}", paladin->GetName(),
+            eventInfo.GetSpellInfo()->Id, paladin->GetMaxHealth(), pct, add, total);
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_sacrosanct_crusade::CheckProc);
+        OnProc += AuraProcFn(spell_pal_sacrosanct_crusade::HandleProc);
+    }
+};
+
+// 461926 - Sacrosanct Crusade (hidden passive learned with 431730)
+// DB2 procs it on every helpful spell; the spell_proc row keeps heals at hit (triggered included, no proc cooldown) and this
+// script keeps the Sacrosanct Crusade heal 461885 only: it records the heal and its overheal for the caller's log line and
+// adds the overheal to the 461867 barrier.
+class spell_pal_sacrosanct_crusade_overheal : public AuraScript
+{
+public:
+    void BeginHeal()
+    {
+        _heal = 0;
+        _overheal = 0;
+    }
+
+    uint32 GetLastHeal() const { return _heal; }
+    uint32 GetLastOverheal() const { return _overheal; }
+
+private:
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, SPELL_PALADIN_SACROSANCT_CRUSADE_HEAL });
+    }
+
+    bool CheckProc(ProcEventInfo& eventInfo)
+    {
+        SpellInfo const* spellInfo = eventInfo.GetSpellInfo();
+        return spellInfo && spellInfo->Id == SPELL_PALADIN_SACROSANCT_CRUSADE_HEAL && eventInfo.GetHealInfo();
+    }
+
+    void HandleProc(AuraEffect* /*aurEff*/, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        HealInfo const* healInfo = eventInfo.GetHealInfo();
+        _heal = healInfo->GetHeal();
+        _overheal = healInfo->GetHeal() - healInfo->GetEffectiveHeal();
+        if (_overheal > 0)
+            AddSacrosanctCrusadeBarrier(GetTarget(), int32(_overheal));
+    }
+
+    void Register() override
+    {
+        DoCheckProc += AuraCheckProcFn(spell_pal_sacrosanct_crusade_overheal::CheckProc);
+        OnEffectProc += AuraEffectProcFn(spell_pal_sacrosanct_crusade_overheal::HandleProc, EFFECT_0, SPELL_AURA_DUMMY);
+    }
+
+    uint32 _heal = 0;
+    uint32 _overheal = 0;
+};
+
+// The Hammer of Light heal: base + per-target x min(extra, 5) percent of maximum health, extra = enemies the cleave hit.
+static void CastSacrosanctCrusadeHeal(Unit* paladin, uint32 extra)
+{
+    Aura const* talent = paladin->GetAura(SPELL_PALADIN_SACROSANCT_CRUSADE, paladin->GetGUID());
+    bool const prot = IsProtectionPaladin(paladin);
+    if (!talent || (!prot && !IsRetributionPaladin(paladin)))
+        return;
+
+    AuraEffect const* baseEffect = talent->GetEffect(prot ? EFFECT_1 : EFFECT_4);
+    AuraEffect const* perEffect = talent->GetEffect(prot ? EFFECT_2 : EFFECT_5);
+    if (!baseEffect || !perEffect)
+        return;
+
+    int32 const pct = baseEffect->GetAmountAsInt() + perEffect->GetAmountAsInt() * int32(std::min(extra, SacrosanctCrusadeMaxExtraTargets));
+    uint64 const base = paladin->CountPctFromMaxHealth(float(pct));
+
+    spell_pal_sacrosanct_crusade_overheal* tracker = nullptr;
+    if (Aura* passive = paladin->GetAura(SPELL_PALADIN_SACROSANCT_CRUSADE_OVERHEAL, paladin->GetGUID()))
+        tracker = passive->GetScript<spell_pal_sacrosanct_crusade_overheal>();
+    if (tracker)
+        tracker->BeginHeal();
+
+    // triggered, but its heal procs 461926 (the overheal step)
+    paladin->CastSpell(paladin, SPELL_PALADIN_SACROSANCT_CRUSADE_HEAL,
+        CastSpellExtraArgs(TriggerCastFlags(TRIGGERED_FULL_MASK & ~TRIGGERED_DISALLOW_PROC_EVENTS)).AddSpellBP0(pct));
+
+    TC_LOG_DEBUG("spells.paladin", "Sacrosanct Crusade heal: caster {} extra {} pct {} base {} heal {} overheal {} barrier {}", paladin->GetName(),
+        extra, pct, base, tracker ? tracker->GetLastHeal() : 0, tracker ? tracker->GetLastOverheal() : 0, ReadSacrosanctCrusadeBarrier(paladin));
+}
+
+// Each Hammer of Light hit: the area hammer 429826 at the primary target 600 ms later, then the Sacrosanct Crusade heal with the
+// number of enemies it hit. The event lives on the caster's event processor (dropped with the caster); a primary that is gone
+// by then gets no cleave and the heal counts no extra target.
+static void ScheduleHammerOfLightCleave(Unit* caster, Unit* primary)
+{
+    ObjectGuid const primaryGuid = primary->GetGUID();
+    caster->m_Events.AddEventAtOffset([caster, primaryGuid]()
+    {
+        if (!caster->IsInWorld())
+            return;
+
+        uint32 hits = 0;
+        SpellCastResult result = SPELL_FAILED_BAD_TARGETS;
+        Unit* primary = ObjectAccessor::GetUnit(*caster, primaryGuid);
+        if (primary && primary->IsInWorld())
+        {
+            std::shared_ptr<uint32> counter = std::make_shared<uint32>(0);
+            result = caster->CastSpell(primary, SPELL_PALADIN_HAMMER_OF_LIGHT_CLEAVE, CastSpellExtraArgs(TRIGGERED_FULL_MASK).SetCustomArg(counter));
+            hits = *counter;
+        }
+        TC_LOG_DEBUG("spells.paladin", "Hammer of Light 429826 cleave: caster {} primary {} hits {} result {}", caster->GetName(),
+            primaryGuid.ToString(), hits, uint32(result));
+
+        CastSacrosanctCrusadeHeal(caster, hits);
+    }, HammerOfLightCleaveDelay);
+}
+
+// 429826 - Hammer of Light (area hammer at the primary target)
+// DB2 has no target cap: the primary target is dropped and at most 427453 eff1 base points (7) other enemies, nearest to the
+// primary first, are hit. The caller passes a shared counter as the cast's custom argument; each hit increments it.
+class spell_pal_hammer_of_light_cleave : public SpellScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellEffect({ { SPELL_PALADIN_HAMMER_OF_LIGHT, EFFECT_1 } });
+    }
+
+    void FilterTargets(std::list<WorldObject*>& targets)
+    {
+        WorldObject* primary = GetExplTargetUnit();
+        std::erase_if(targets, [primary](WorldObject const* target)
+        {
+            Unit const* unit = target->ToUnit();
+            return target == primary || !unit || !unit->IsAlive();
+        });
+
+        int32 const cap = int32(sSpellMgr->AssertSpellInfo(SPELL_PALADIN_HAMMER_OF_LIGHT, DIFFICULTY_NONE)->GetEffect(EFFECT_1).CalcValue(GetCaster()));
+        if (cap <= 0 || targets.size() <= size_t(cap))
+            return;
+
+        WorldObject const* center = primary ? primary : GetCaster();
+        targets.sort([center](WorldObject const* a, WorldObject const* b) { return center->GetExactDistSq(a) < center->GetExactDistSq(b); });
+        targets.resize(cap);
+    }
+
+    void CountHit(SpellEffIndex /*effIndex*/)
+    {
+        if (std::shared_ptr<uint32> const* counter = std::any_cast<std::shared_ptr<uint32>>(&GetSpell()->m_customArg))
+            ++**counter;
+    }
+
+    void Register() override
+    {
+        OnObjectAreaTargetSelect += SpellObjectAreaTargetSelectFn(spell_pal_hammer_of_light_cleave::FilterTargets, EFFECT_0, TARGET_UNIT_DEST_AREA_ENEMY);
+        OnEffectHitTarget += SpellEffectFn(spell_pal_hammer_of_light_cleave::CountHit, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+    }
+};
+
 // 427453 - Hammer of Light
 // The hit is logged at DEBUG on `spells.paladin` (off unless Logger.spells.paladin is configured) to prove the damage
 // server-side (the client hides target health and the combat log from addon code in combat). AfterCast: Light's
@@ -1767,8 +2009,11 @@ class spell_pal_hammer_of_light : public SpellScript
     void LogHit()
     {
         if (Unit* target = GetHitUnit())
+        {
             TC_LOG_DEBUG("spells.paladin", "Hammer of Light 427453 hit: caster {} target {} (entry {}) damage {}",
                 GetCaster()->GetName(), target->GetName(), target->GetEntry(), GetHitDamage());
+            ScheduleHammerOfLightCleave(GetCaster(), target);
+        }
     }
 
     void ReadBefore()
@@ -2692,6 +2937,9 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_lay_on_hands);
     RegisterSpellScript(spell_pal_light_s_beacon);
     RegisterSpellScript(spell_pal_hammer_of_light);
+    RegisterSpellScript(spell_pal_hammer_of_light_cleave);
+    RegisterSpellScript(spell_pal_sacrosanct_crusade);
+    RegisterSpellScript(spell_pal_sacrosanct_crusade_overheal);
     RegisterSpellScript(spell_pal_shake_the_heavens);
     RegisterSpellScript(spell_pal_shake_the_heavens_periodic);
     RegisterSpellScript(spell_pal_lights_guidance);
