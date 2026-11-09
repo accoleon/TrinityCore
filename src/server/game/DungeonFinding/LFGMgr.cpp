@@ -1261,7 +1261,9 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
         if (group && group != grp)
             group->RemoveMember(player->GetGUID());
 
-        if (!grp)
+        // `Group::Create` seats the new group's first member itself; every later member is added here.
+        bool const created = !grp;
+        if (created)
         {
             grp = new Group();
             grp->ConvertToLFG();
@@ -1275,7 +1277,8 @@ void LFGMgr::MakeNewGroup(LfgProposal const& proposal)
         // member is added (`Group::AddMember` refuses a full party).
         if (dungeon->IsRaidFinder() && !grp->isRaidGroup())
             grp->ConvertToRaid();
-        else if (group != grp)
+
+        if (!created && group != grp)
             grp->AddMember(player);
 
         grp->SetLfgRoles(pguid, proposal.players.find(pguid)->second.role);
