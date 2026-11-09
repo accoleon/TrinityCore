@@ -979,6 +979,9 @@ private:
     bool TryStartFastForward(Player* bot, State& state, uint32 now);
     /// Item 522: a route parked on a Bot.StartParkExit.Maps start map leaves for the team hub (Bot.StartFastForward.Alliance/Horde).
     bool TryStartParkExit(Player* bot, State& state);
+    /// Item 672: drop the bot's route cursor - the in-memory one (BotMgr::_botRoutes) and its
+    /// `character_bot_route` row - so the next EnsureStarted selects afresh.
+    static void DropRouteCursor(ObjectGuid guid);
 
     void Advance(Player* bot, State& state);
     /// Item 484: a bound row is done when its complete condition holds (unknown = false) or its
