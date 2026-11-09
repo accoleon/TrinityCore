@@ -1,0 +1,25 @@
+# item 926 acceptance (slice i926, run with --since-boot)
+# 1. data rows and DBErrors
+db world "SELECT CONCAT_WS(',',ID,PrevQuestID,BreadcrumbForQuestId) FROM quest_template_addon WHERE ID=583" == 583,0,0
+db world "SELECT CONCAT_WS(',',ID,PrevQuestID,BreadcrumbForQuestId) FROM quest_template_addon WHERE ID=26340" == 26340,0,583
+db world "SELECT state FROM updates WHERE name='2026_11_09_02_world_583_prev_26340_breadcrumb.sql'" == RELEASED
+log DBErrors.log "\b(583|26340)\b" == 0
+# 2. Halsey: the successor of a skipped variant is a variant (chain head 27182)
+log Bots.log "Halsey' quest 27183 skipped as a variant: its prerequisite 27182" == 1
+log Bots.log "Halsey' quest 27184 skipped as a variant: its prerequisite 27182" >= 1
+log Bots.log "not rewinding to prerequisite 27183" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id IN (27183,27184) AND reason='prereq_missing'" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id IN (27183,27184)" == 3
+# 3. Wgdruid: six class quests are variants, its own 14291 is not
+log Bots.log "Wgdruid' quest 14285 skipped as a variant: its prerequisite 14269" >= 1
+log Bots.log "Wgdruid' quest 14286 skipped as a variant: its prerequisite 14265" >= 1
+log Bots.log "Wgdruid' quest 14287 skipped as a variant: its prerequisite 14273" >= 1
+log Bots.log "Wgdruid' quest 14288 skipped as a variant: its prerequisite 14277" >= 1
+log Bots.log "Wgdruid' quest 14289 skipped as a variant: its prerequisite 14278" >= 1
+log Bots.log "Wgdruid' quest 14290 skipped as a variant: its prerequisite 14275" >= 1
+log Bots.log "Wgdruid' quest 14291 skipped" == 0
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id BETWEEN 14285 AND 14291 AND reason='prereq_missing' AND occurrences=2" == 7
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE guid=42 AND quest=14291)+(SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=42 AND quest=14291)" >= 1
+db "SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id BETWEEN 14285 AND 14291 AND reason<>'prereq_missing'" == 0
+# 4. no bot uses the removed exemption
+log Bots.log "cannot be offered to this bot" == 0
