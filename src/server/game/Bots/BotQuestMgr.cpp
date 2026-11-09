@@ -1314,6 +1314,36 @@ namespace
         return !prevQuest->GetAllowableRaces().HasRace(bot->GetRace());
     }
 
+    /// The quest on \a quest's `PrevQuestID` chain that \a bot can never be offered and that every
+    /// unsatisfied link between them waits on, or 0. Walks the chain while each link is unsatisfied:
+    /// a satisfied link ends it (0), so does a link the bot can be offered whose own chain is clear.
+    /// Quest 27184 waits on 27183, which waits on the Horde-only 27182: for an Alliance bot 27184 is
+    /// as much another side's variant as 27183 is.
+    uint32 NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest)
+    {
+        std::set<uint32> seen;
+        for (Quest const* link = quest; link; )
+        {
+            int32 const prev = link->GetPrevQuestId();
+            if (!prev)
+                return 0;
+
+            uint32 const prevId = uint32(prev < 0 ? -prev : prev);
+            bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
+                                            : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
+            if (satisfied)
+                return 0;
+            if (PrerequisiteNeverOfferedToBot(bot, prevId))
+                return prevId;
+            if (!seen.insert(prevId).second)
+                return 0;
+
+            link = sObjectMgr->GetQuestTemplate(prevId);
+        }
+
+        return 0;
+    }
+
     /// Which gates of `Player::CanTakeQuest(quest, false)` reject \a quest for
     /// \a bot, listed by name. The accept step has four exits that used to be
     /// silent; this is what makes the fourth one say *why* (level, race,
@@ -1778,8 +1808,9 @@ namespace
     /// Mirrors the gates DescribeTakeQuestGates lists, in the same precedence - a
     /// variant skip wins, because it says nothing about the quest's data.
     ///
-    /// An unsatisfied prerequisite outside the bot's race or class (its mask excludes
-    /// the bot) is a variant skip; any other unsatisfied prerequisite is `Prerequisite`.
+    /// An unsatisfied prerequisite chain that reaches a quest outside the bot's race or
+    /// class (its mask excludes the bot, `NeverOfferedPrerequisiteHead`) is a variant
+    /// skip; any other unsatisfied prerequisite is `Prerequisite`.
     enum class TakeQuestFailure
     {
         Variant,        // correct skip: not this bot's class, race or level band
@@ -1835,8 +1866,8 @@ namespace
             bool const satisfied = prev > 0 ? bot->IsQuestRewarded(prevId)
                                             : bot->GetQuestStatus(prevId) == QUEST_STATUS_INCOMPLETE;
             if (!satisfied)
-                return PrerequisiteNeverOfferedToBot(bot, prevId) ? TakeQuestFailure::Variant
-                                                                  : TakeQuestFailure::Prerequisite;
+                return NeverOfferedPrerequisiteHead(bot, quest) ? TakeQuestFailure::Variant
+                                                                : TakeQuestFailure::Prerequisite;
         }
 
         if (int32 const breadcrumb = quest->GetBreadcrumbForQuestId())
@@ -7289,6 +7320,11 @@ uint32 BotQuestMgr::GetBlockingPrerequisite(Player* bot, Quest const* quest)
     return ::GetBlockingPrerequisite(bot, quest);
 }
 
+uint32 BotQuestMgr::NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest)
+{
+    return ::NeverOfferedPrerequisiteHead(bot, quest);
+}
+
 void BotQuestMgr::OnGoalChange(ObjectGuid guid)
 {
     // Command thread: only record the request. The bot's own tick (ConsumeGoalChange) closes the row.
@@ -10201,8 +10237,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         switch (ClassifyTakeQuestFailure(bot, quest))
         {
             case TakeQuestFailure::Variant:
-                if (uint32 const never = GetBlockingPrerequisite(bot, quest);
-                    never && PrerequisiteNeverOfferedToBot(bot, never))
+                if (uint32 const never = NeverOfferedPrerequisiteHead(bot, quest))
                     TC_LOG_INFO("bots", "Bot '{}' quest {} skipped as a variant: its prerequisite {} is outside this bot's race or class",
                         bot->GetName(), step.QuestId, never);
                 break;
