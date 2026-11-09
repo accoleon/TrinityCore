@@ -1,0 +1,10 @@
+# item 672: a bot that logs in with a persisted Dracthyr Starter cursor and is start-fast-forwarded off map 2570
+# carries no cursor from the start map (bot Scdrak, guid 45; the staged cursor row is quoted in README.md).
+log Bots.log "Bot 'Scdrak' start fast-forward: map 2570 .*teleporting to" == 1
+log Bots.log "Bot 'Scdrak' .*(persisted|resumed) guide 'Leveling Guides.*Dracthyr Starter" == 0
+log Bots.log "Bot 'Scdrak' \(level 13\) selects guide 'Leveling Guides.Battle for Azeroth" >= 1
+log Bots.log "Bot 'Scdrak' MAP CHANGE [0-9]+ .* -> 2570 " == 0
+log "ASSERT" == 0
+db "SELECT COUNT(*) FROM character_bot_route WHERE guid=45 AND guide_key<>'' AND guide_key NOT LIKE '%Dracthyr Starter%'" == 1
+db "SELECT map FROM characters WHERE guid=45" != 2570
+db "SELECT map FROM characters WHERE guid=45" == 0
