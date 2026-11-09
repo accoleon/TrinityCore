@@ -101,6 +101,8 @@ enum PaladinSpells
     SPELL_PALADIN_LIGHTS_DELIVERANCE_FREE        = 433732,
     SPELL_PALADIN_HAMMER_OF_LIGHT_READY_RET      = 427441,
     SPELL_PALADIN_WAKE_OF_ASHES                  = 255937,
+    SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC     = 431536,
+    SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER       = 431398,
     SPELL_PALADIN_HAND_OF_SACRIFICE              = 6940,
     SPELL_PALADIN_HOLY_MENDING                   = 64891,
     SPELL_PALADIN_HOLY_POWER_ARMOR               = 28790,
@@ -1832,6 +1834,102 @@ class spell_pal_lights_deliverance : public AuraScript
     }
 };
 
+// 431533 - Shake the Heavens (Templar)
+// "After casting Hammer of Light, you call down an Empyrean Hammer on a nearby target every 2 sec, for 8 sec."
+// eff0 is a PROC_TRIGGER_SPELL with no trigger spell in DB2; the spell_proc row limits it to Hammer of Light 427453
+// and this script applies the 431536 periodic on the paladin.
+class spell_pal_shake_the_heavens : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        TC_LOG_DEBUG("spells.paladin", "Shake the Heavens 431533 proc: caster {} spell {}", caster->GetName(), procSpell ? procSpell->Id : 0);
+        caster->CastSpell(caster, SPELL_PALADIN_SHAKE_THE_HEAVENS_PERIODIC, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pal_shake_the_heavens::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
+// 431536 - Shake the Heavens (periodic, 2 s for 8 s)
+// eff0 is a PERIODIC_TRIGGER_SPELL with no trigger spell in DB2. Each tick calls down Empyrean Hammer 431398 on the
+// paladin's current target when it is a live valid enemy, otherwise on the closest live enemy in combat with the paladin
+// within 30 yd and in line of sight; with neither the tick does nothing.
+class spell_pal_shake_the_heavens_periodic : public AuraScript
+{
+    static constexpr float FallbackRange = 30.0f;
+
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER });
+    }
+
+    static bool IsUsable(Unit* caster, Unit* candidate)
+    {
+        return candidate && candidate->IsAlive() && candidate->IsInWorld() && candidate->GetMap() == caster->GetMap()
+            && caster->IsValidAttackTarget(candidate);
+    }
+
+    static Unit* PickClosestInCombat(Unit* caster)
+    {
+        Unit* best = nullptr;
+        float bestDist = FallbackRange;
+        auto consider = [&](Unit* other)
+        {
+            if (!IsUsable(caster, other) || !caster->IsWithinDist(other, bestDist) || !caster->IsWithinLOSInMap(other))
+                return;
+            bestDist = caster->GetDistance(other);
+            best = other;
+        };
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvECombatRefs())
+            consider(ref->GetOther(caster));
+        for (auto const& [guid, ref] : caster->GetCombatManager().GetPvPCombatRefs())
+            consider(ref->GetOther(caster));
+        return best;
+    }
+
+    void HandlePeriodic(AuraEffect const* aurEff)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+
+        Unit* current = nullptr;
+        if (Player* player = caster->ToPlayer())
+            current = player->GetSelectedUnit();
+        else
+            current = caster->GetVictim();
+
+        char const* pick = "none";
+        Unit* target = nullptr;
+        if (IsUsable(caster, current))
+        {
+            target = current;
+            pick = "target";
+        }
+        else if ((target = PickClosestInCombat(caster)))
+            pick = "closest";
+
+        TC_LOG_DEBUG("spells.paladin", "Shake the Heavens 431536 tick: caster {} target {} (entry {}) pick {}", caster->GetName(),
+            target ? target->GetName() : "none", target ? target->GetEntry() : 0, pick);
+        if (target)
+            caster->CastSpell(target, SPELL_PALADIN_SHAKE_THE_HEAVENS_HAMMER, CastSpellExtraArgs(aurEff).SetTriggerFlags(TRIGGERED_FULL_MASK));
+    }
+
+    void Register() override
+    {
+        OnEffectPeriodic += AuraEffectPeriodicFn(spell_pal_shake_the_heavens_periodic::HandlePeriodic, EFFECT_0, SPELL_AURA_PERIODIC_TRIGGER_SPELL);
+    }
+};
+
 // 427445 - Light's Guidance
 // DB2 procs it on any successful cast (ProcTypeMask2=4, no class mask) and its dummy effect triggers 427441, the
 // Retribution "Hammer of Light" override (class mask -> Wake of Ashes). Protection gets 1246643 instead (override of
@@ -2482,6 +2580,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_lay_on_hands);
     RegisterSpellScript(spell_pal_light_s_beacon);
     RegisterSpellScript(spell_pal_hammer_of_light);
+    RegisterSpellScript(spell_pal_shake_the_heavens);
+    RegisterSpellScript(spell_pal_shake_the_heavens_periodic);
     RegisterSpellScript(spell_pal_lights_guidance);
     RegisterSpellScript(spell_pal_lights_deliverance);
     RegisterSpellScript(spell_pal_light_hammer_init_summon);
