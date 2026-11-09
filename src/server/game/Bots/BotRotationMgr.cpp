@@ -6321,27 +6321,48 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // (bot, spell, reason). The two checks below are the engine's own gates - the spell's own
         // cooldown and the global cooldown - and the cast-result line below carries the core's
         // own result. Without the citation a rotation that casts nothing is a silent no-op.
+        // Item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player
+        // path. Item 641: resolved before the gates, because the gates must read the spell that is
+        // actually cast - the base spell's cooldown (Divine Toll's 60 s) is always running while its
+        // override (Hammer of Light) is offered. With no override `castInfo` is `spellInfo`.
+        uint32 castId = spellId;
+        TriggerCastFlags castFlags = TRIGGERED_NONE;
+        SpellInfo const* castInfo = spellInfo;
+        {
+            Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
+            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
+            {
+                castId = resolved.SpellInfo->Id;
+                castFlags = resolved.TriggerFlag;
+                castInfo = resolved.SpellInfo;
+                TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
+            }
+        }
+        // The refusal lines name the resolved spell when it differs from the rotation's.
+        std::string const gateSpell = castId == spellId
+            ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
+
         // Item 855: during the route's pack retreat only instants start - a cast-time or channelled
         // spell roots the bot while the retreat's re-aim needs it to move.
-        if ((spellInfo->IsChanneled() || spellInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
+        if ((castInfo->IsChanneled() || castInfo->CalcCastTime() > 0) && sBotQuestMgr->IsRetreating(bot))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 5u).second)
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 5u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the pack retreat is active and the spell is channelled or has a cast time; site {}",
-                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
+                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
             continue;
         }
-        if (!bot->GetSpellHistory()->IsReady(spellInfo))
+        if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 1u).second)
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 1u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'ready' refused it (the core's SpellHistory::IsReady said the spell's own cooldown is running); site {}",
-                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
+                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
             continue;
         }
-        if (bot->GetSpellHistory()->HasGlobalCooldown(spellInfo))
+        if (bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
         {
-            if (StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 2u).second)
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 2u).second)
                 TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: gate 'gcd' refused it (SpellHistory::HasGlobalCooldown); site {}",
-                    bot->GetName(), strategyName, spellId, BOT_ROTATION_SITE);
+                    bot->GetName(), strategyName, gateSpell, BOT_ROTATION_SITE);
             continue;
         }
 
@@ -6402,18 +6423,6 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             continue;
         }
 
-        // item 662: resolve the engine override (Divine Toll -> Hammer of Light, ...) like the player path
-        uint32 castId = spellId;
-        TriggerCastFlags castFlags = TRIGGERED_NONE;
-        {
-            Unit::GetCastSpellInfoResult const resolved = static_cast<Unit const*>(bot)->GetCastSpellInfo(spellInfo);
-            if (resolved.SpellInfo && resolved.SpellInfo->Id != spellId)
-            {
-                castId = resolved.SpellInfo->Id;
-                castFlags = resolved.TriggerFlag;
-                TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
-            }
-        }
         // An instant spell applies its damage inside `CastSpell`, so the verifier's baseline is read
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
@@ -6437,10 +6446,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (result == SPELL_CAST_OK)
         {
             // Item 516: hand the rule's `empower N` rank to the channel; `Spell::update` releases at N.
-            if (action.EmpowerRank && spellInfo->IsEmpowerSpell())
+            if (action.EmpowerRank && castInfo->IsEmpowerSpell())
                 for (CurrentSpellTypes type : { CURRENT_CHANNELED_SPELL, CURRENT_GENERIC_SPELL })
                     if (Spell* current = bot->GetCurrentSpell(type))
-                        if (current->GetSpellInfo()->Id == spellId)
+                        if (current->GetSpellInfo()->Id == castId)
                         {
                             current->SetEmpowerWantedRank(action.EmpowerRank);
                             break;
@@ -6515,7 +6524,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             }
 
             // Roadmap item 323, part 1: queue the ground-truth check for this accepted cast.
-            QueueCastVerification(bot, castTarget, spellId, spellInfo, BOT_ROTATION_SITE, healthBeforeCast);
+            QueueCastVerification(bot, castTarget, castId, castInfo, BOT_ROTATION_SITE, healthBeforeCast);
             return true;
         }
 
@@ -6535,12 +6544,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         if (result == SPELL_FAILED_NO_POWER)
         {
             uint32 const bucket = getMSTime() / 5000u + 1;
-            uint32& stored = StateFor(bot).NoPowerLogBucket[spellId];
+            uint32& stored = StateFor(bot).NoPowerLogBucket[castId];
             logRefusal = stored != bucket;
             stored = bucket;
         }
         else
-            logRefusal = StateFor(bot).RefusalLogged.insert((uint64(spellId) << 8) | 3u).second;
+            logRefusal = StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 3u).second;
         if (logRefusal)
         {
             char const* const resultName = SpellCastResultName(result);
@@ -6562,12 +6571,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 else
                     powerInfo += " power2 -1 0/0";
                 powerInfo += " cost {";
-                for (SpellPowerCost const& c : spellInfo->CalcPowerCost(bot, spellInfo->GetSchoolMask()))
+                for (SpellPowerCost const& c : castInfo->CalcPowerCost(bot, castInfo->GetSchoolMask()))
                     powerInfo += Trinity::StringFormat(" {}:{}", int(c.Power), c.Amount);
                 powerInfo += " }";
             }
             TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (rotation line {}){}",
-                bot->GetName(), strategyName, spellId, resultName ? resultName : "unmapped result", uint32(result),
+                bot->GetName(), strategyName, gateSpell, resultName ? resultName : "unmapped result", uint32(result),
                 BOT_ROTATION_SITE, rule.Line, powerInfo);
         }
     }
