@@ -5200,6 +5200,13 @@ void SpellMgr::LoadSpellInfoCorrections()
     // ENDOF DARKFLAME CLEFT SPELLS
     //
 
+    // Sanctification (Templar buff): "Multiple applications may overlap" - each Judgment's stack falls off 10 s after
+    // that Judgment instead of every new stack refreshing the whole aura (DB2 SpellMisc has no Attributes15 bit for it)
+    ApplySpellFix({ 433671 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
+    });
+
     // Earthquake
     ApplySpellFix({ 61882 }, [](SpellInfo* spellInfo)
     {
