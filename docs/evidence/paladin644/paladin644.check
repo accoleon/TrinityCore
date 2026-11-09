@@ -1,0 +1,12 @@
+# item 644 Sacrosanct Crusade 431730 + Hammer of Light cleave 429826 (run with --since-boot on the fix boot)
+db world "SELECT COUNT(*) FROM spell_proc WHERE SpellId IN (431730,461926)" == 2
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id IN (431730,461926,429826)" == 3
+db world "SELECT COUNT(*) FROM updates WHERE name='2026_11_09_04_world_pal_sacrosanct_crusade.sql'" == 1
+log "Spell (431730|461926) \[EffectIndex: [0-5]\] does not have triggered spell" == 0
+log "Sacrosanct Crusade barrier: caster \S+ spell 375576 maxhp [0-9]+ pct 15 add" >= 1
+log "Sacrosanct Crusade barrier: caster \S+ spell [0-9]+ " >= 1
+log "Sacrosanct Crusade heal: caster \S+ extra [0-9]+ pct (1[5-9]|2[0-5]) base" >= 1
+log "Sacrosanct Crusade heal: caster \S+ extra [0-9]+ .*overheal [1-9][0-9]* barrier [1-9]" >= 1
+log "Hammer of Light 429826 cleave: caster \S+ primary \S+ hits [2-7] result 0$" >= 1
+log "Hammer of Light 429826 cleave: caster \S+ primary \S+ hits ([8-9]|[1-9][0-9]+) " == 0
+log "Hammer of Light 429826 cleave: .*result [1-9]" == 0
