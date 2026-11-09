@@ -1,0 +1,12 @@
+quest_id	reason	race	class	detail	step_index	occurrences	first_seen	last_seen
+14285	prereq_missing	22	4	prerequisite quest 14269 not rewarded (it is none); dependent previous quests 14269 (none): the core wants at least one of them rewarded	36	2	2026-10-14 00:25:46	2026-10-14 07:52:59
+14286	prereq_missing	22	1	prerequisite quest 14265 not rewarded (it is none); dependent previous quests 14265 (none): the core wants at least one of them rewarded	33	2	2026-10-14 00:22:45	2026-10-14 07:48:45
+14287	prereq_missing	22	9	prerequisite quest 14273 not rewarded (it is none); dependent previous quests 14273 (none): the core wants at least one of them rewarded	39	2	2026-10-14 00:26:10	2026-10-14 07:48:45
+14288	prereq_missing	22	8	prerequisite quest 14277 not rewarded (it is none); dependent previous quests 14277 (none): the core wants at least one of them rewarded	45	2	2026-10-14 00:26:15	2026-10-14 07:53:00
+14289	prereq_missing	22	5	prerequisite quest 14278 not rewarded (it is none); dependent previous quests 14278 (none): the core wants at least one of them rewarded	48	2	2026-10-14 00:26:25	2026-10-14 07:53:00
+14290	prereq_missing	22	3	prerequisite quest 14275 not rewarded (it is none); dependent previous quests 14275 (none): the core wants at least one of them rewarded	42	2	2026-10-14 00:25:50	2026-10-14 07:52:59
+14291	prereq_missing	22	11	prerequisite quest 14280 not rewarded (it is none); dependent previous quests 14280 (none): the core wants at least one of them rewarded	51	2	2026-10-14 00:26:06	2026-10-14 07:48:46
+14291	target_phased	22	11	entry 35873 only spawns in phase(s) 170 (creature.PhaseId); the bot is not phased there and cannot see it	50	2	2026-11-09 18:03:21	2026-11-09 18:06:21
+27183	objective_no_credit	7	9	objective total 1 after 240000 ms	108	1	2026-10-21 11:16:12	2026-10-21 11:16:12
+27184	objective_no_credit	4	4	objective total 13 after 240000 ms	148	1	2026-10-20 21:24:58	2026-10-20 21:24:58
+27184	objective_no_credit	7	1	objective total 10 after 240000 ms	148	1	2026-10-20 21:31:14	2026-10-20 21:31:14

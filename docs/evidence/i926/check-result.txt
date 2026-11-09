@@ -1,0 +1,21 @@
+PASS  3  db  583,0,0 == 583,0,0  SELECT CONCAT_WS(',',ID,PrevQuestID,BreadcrumbForQuestId) FR
+PASS  4  db  26340,0,583 == 26340,0,583  SELECT CONCAT_WS(',',ID,PrevQuestID,BreadcrumbForQuestId) FR
+PASS  5  db  RELEASED == RELEASED  SELECT state FROM updates WHERE name='2026_11_09_02_world_58
+PASS  6  log  0 == 0  \b(583|26340)\b
+PASS  8  log  1 == 1  Halsey' quest 27183 skipped as a variant: its prerequisite 2
+PASS  9  log  1 >= 1  Halsey' quest 27184 skipped as a variant: its prerequisite 2
+PASS  10  log  0 == 0  not rewinding to prerequisite 27183
+PASS  11  db  0 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id I
+PASS  12  db  3 == 3  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id I
+PASS  14  log  1 >= 1  Wgdruid' quest 14285 skipped as a variant: its prerequisite 
+PASS  15  log  2 >= 1  Wgdruid' quest 14286 skipped as a variant: its prerequisite 
+PASS  16  log  1 >= 1  Wgdruid' quest 14287 skipped as a variant: its prerequisite 
+PASS  17  log  1 >= 1  Wgdruid' quest 14288 skipped as a variant: its prerequisite 
+PASS  18  log  1 >= 1  Wgdruid' quest 14289 skipped as a variant: its prerequisite 
+PASS  19  log  1 >= 1  Wgdruid' quest 14290 skipped as a variant: its prerequisite 
+PASS  20  log  0 == 0  Wgdruid' quest 14291 skipped
+PASS  21  db  7 == 7  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id B
+FAIL  22  db  0 >= 1  SELECT (SELECT COUNT(*) FROM character_queststatus WHERE gui
+FAIL  23  db  1 == 0  SELECT COUNT(*) FROM bot_problematic_quests WHERE quest_id B
+PASS  25  log  0 == 0  cannot be offered to this bot
+check: 18 passed, 2 failed
