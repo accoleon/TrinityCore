@@ -27,6 +27,7 @@
 #include "CommonPredicates.h"
 #include "Containers.h"
 #include "DB2Stores.h"
+#include "GameTime.h"
 #include "Log.h"
 #include "Group.h"
 #include "ListUtils.h"
@@ -2088,6 +2089,114 @@ class spell_pal_righteous_verdict : public AuraScript
     }
 };
 
+// Sanctification (Templar): "Casting Judgment increases the damage of Empyrean Hammer by 5% for 10 sec. Multiple
+// applications may overlap."
+static constexpr uint32 SPELL_PALADIN_SANCTIFICATION_BUFF = 433671;
+
+// 433671 - Sanctification (buff, 10 s, up to 20 stacks)
+// Each stack keeps its own 10 s timer: SpellMgr::LoadSpellInfoCorrections sets SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS
+// on 433671, so Aura::ModStackAmount records one drop time per added stack (at the 20-stack cap the oldest stack's time is
+// dropped for the new one), the aura duration follows the newest stack, and Aura::Update removes each stack when its own
+// time passes. This script keeps each stack's add time only to log the stack changes (DEBUG, logger spells.paladin).
+class spell_pal_sanctification_buff : public AuraScript
+{
+public:
+    // called by spell_pal_sanctification after its cast added (or, at the cap, replaced) a stack
+    void NoteStackAdded(uint32 procSpellId)
+    {
+        TimePoint const now = GameTime::Now();
+        _addTimes.push_back(now);
+        while (_addTimes.size() > GetStackAmount())
+        {
+            int64 const age = AgeMs(_addTimes.front(), now);
+            _addTimes.erase(_addTimes.begin());
+            TC_LOG_DEBUG("spells.paladin", "Sanctification 433671 stack replaced at cap: caster {} stacks {} age {}", OwnerName(), GetStackAmount(), age);
+        }
+        TC_LOG_DEBUG("spells.paladin", "Sanctification 433671 stack add: caster {} spell {} stacks {}", OwnerName(), procSpellId, GetStackAmount());
+    }
+
+private:
+    bool Validate(SpellInfo const* spellInfo) override
+    {
+        return spellInfo->HasAttribute(SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS);
+    }
+
+    static int64 AgeMs(TimePoint added, TimePoint now)
+    {
+        return std::chrono::duration_cast<Milliseconds>(now - added).count();
+    }
+
+    std::string OwnerName() const
+    {
+        return GetUnitOwner()->GetName();
+    }
+
+    void LogExpired(uint8 remaining)
+    {
+        TimePoint const now = GameTime::Now();
+        while (_addTimes.size() > remaining)
+        {
+            int64 const age = AgeMs(_addTimes.front(), now);
+            _addTimes.erase(_addTimes.begin());
+            TC_LOG_DEBUG("spells.paladin", "Sanctification 433671 stack expire: caster {} stacks {} age {}", OwnerName(), _addTimes.size(), age);
+        }
+    }
+
+    // a stack change: when the core dropped the oldest stack the stack count is below the recorded add times; an add
+    // (count above the records) is recorded by NoteStackAdded right after
+    void HandleStackChange(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        LogExpired(GetStackAmount());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/)
+    {
+        if (GetTargetApplication()->GetRemoveMode() == AURA_REMOVE_BY_EXPIRE)
+            LogExpired(0);
+        else
+            TC_LOG_DEBUG("spells.paladin", "Sanctification 433671 removed: caster {} stacks {} mode {}", OwnerName(), GetStackAmount(),
+                uint32(GetTargetApplication()->GetRemoveMode()));
+        _addTimes.clear();
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_sanctification_buff::HandleStackChange, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL, AURA_EFFECT_HANDLE_REAPPLY);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_sanctification_buff::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER_BY_SPELL_LABEL, AURA_EFFECT_HANDLE_REAL);
+    }
+
+    std::vector<TimePoint> _addTimes;
+};
+
+// 432977 - Sanctification (Templar talent)
+// eff0 is a PROC_TRIGGER_SPELL with no trigger spell in DB2. The spell_proc row (family 10, SpellFamilyMask0 0x00080000,
+// set only by the Judgment spells 20271/275773/275779/406957) limits the proc to Judgment; this script applies one
+// stack of 433671 per Judgment.
+class spell_pal_sanctification : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo({ SPELL_PALADIN_SANCTIFICATION_BUFF });
+    }
+
+    void HandleProc(AuraEffect* aurEff, ProcEventInfo& eventInfo)
+    {
+        PreventDefaultAction();
+        Unit* caster = GetTarget();
+        caster->CastSpell(caster, SPELL_PALADIN_SANCTIFICATION_BUFF, CastSpellExtraArgs(aurEff).SetTriggeringSpell(eventInfo.GetProcSpell()));
+
+        SpellInfo const* procSpell = eventInfo.GetSpellInfo();
+        if (Aura* buff = caster->GetAura(SPELL_PALADIN_SANCTIFICATION_BUFF, caster->GetGUID()))
+            if (spell_pal_sanctification_buff* stacks = buff->GetScript<spell_pal_sanctification_buff>())
+                stacks->NoteStackAdded(procSpell ? procSpell->Id : 0);
+    }
+
+    void Register() override
+    {
+        OnEffectProc += AuraEffectProcFn(spell_pal_sanctification::HandleProc, EFFECT_0, SPELL_AURA_PROC_TRIGGER_SPELL);
+    }
+};
+
 // 85804 - Selfless Healer
 class spell_pal_selfless_healer : public AuraScript
 {
@@ -2591,6 +2700,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_light_hammer_periodic);
     RegisterSpellScript(spell_pal_righteous_protector);
     RegisterSpellScript(spell_pal_righteous_verdict);
+    RegisterSpellScript(spell_pal_sanctification);
+    RegisterSpellScript(spell_pal_sanctification_buff);
     RegisterSpellScript(spell_pal_selfless_healer);
     RegisterSpellScript(spell_pal_shield_of_the_righteous);
     RegisterSpellScript(spell_pal_shield_of_vengeance);
