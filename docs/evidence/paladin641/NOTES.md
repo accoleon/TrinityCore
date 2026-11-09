@@ -54,6 +54,9 @@ FAIL: no Hammer of Light cast, so no 427453 proc, no 431536 tick, no 431398 cast
 - Over the three Shaketest fights: 3 Hammer of Light casts, 3 procs (proc == cast), 0 procs off 275779/53600/31935/
   375576, 0 `Spell 431533|431536 [EffectIndex: 0] does not have triggered spell`. Ticks: 4 per proc (12); 431398 casts:
   1 + 4 + 4 (the 3 missing are the map-0 ticks with no live enemy).
+- All boots of the new build (raw window `server-shake-window.log`, the map-0 cast above included): 4 Hammer of Light
+  casts (3 in the boot ending 15:49:47 UTC, 1 in the final boot), 4 procs, 16 ticks, 10 431398 casts (`result 0`),
+  6 `pick none` ticks; Bots.log has 4 `rotation cast verified: spell 427453`.
 - Target fallback: a bot's `current` is `GetSelectedUnit()`, which the rotation never sets to a hostile, so every bot
   tick takes `pick closest`. One case had the Hammer of Light target die before the first tick (golem ...0475,
   `427453 landed on 'Harvest Golem' (hp 16504 -> 4686)`, then `summon despawned ... reason killed`); its 4 ticks picked the
@@ -62,13 +65,18 @@ FAIL: no Hammer of Light cast, so no 427453 proc, no 431536 tick, no 431398 cast
 ## Regression (Arms Warrior, spec 71, 4-8 golems, ~2 min each)
 Arms has two overrides: Slam 1464 -> 1269383 and Whirlwind 1680 -> Cleave 845.
 - New build, Regtest / Regtwo: casts 6673 845 772 260708 228920 167105 107574 7384 436358 (+163201 in Regtwo);
-  `cast 1464 -> 1269383` 57 / 39, `cast 1680 -> 845` 59 / 39; refusals 845/772/12294/1464(-> 1269383) NO_POWER,
+  `cast 1464 -> 1269383` 57 / 49, `cast 1680 -> 845` 59 / 49; refusals 845/772/12294/1464(-> 1269383) NO_POWER,
   163201 TARGET_AURASTATE, 57755/12294/772 OUT_OF_RANGE.
-- Old build (93fe8d061b rotation file), Regbase / Regold: casts 6673 845 772 260708 228920 167105 107574 (+1231411);
-  refusals 845/772 NO_POWER only; no rule below 107574 reached (0 `cast 1464|1680 ->` lines, 0 gate lines).
-- The non-override spells both builds reached are the same set. The old runs never reached rules 70-82 (Rend 772 was
-  rage-starved 4 and 1 buckets vs 10-11 on the new runs; Regbase's second wave fought level-90 golems in map 0), so the
-  A/B does not show whether the deeper rules (7384, 436358, 12294, 163201, 57755) differ. In code, a rule with no override
-  has `castInfo == spellInfo` and `castId == spellId`, so its target, gates, keys and lines are unchanged.
+- Old build (93fe8d061b rotation file), Regbase / Regold: verified casts 6673 845 772 260708 228920 167105 107574
+  1231411 (+57755 in Regbase); refusals 845/772 NO_POWER. Regold reached no rule below 107574 (0 `cast 1464|1680 ->`
+  lines). Regbase reached rules 69-81 once, out of range of its target: 1 `cast 1680 -> 845` (NO_POWER), 1
+  `cast 1464 -> 1269383`, and 436358/1464/12294/163201/7384 refused OUT_OF_RANGE in one tick; none of them was cast.
+- Both builds log 0 gate lines for Arms. The non-override spells both builds cast are the same set. Only the new runs
+  cast rules 70-82 in range (Rend 772 was rage-starved 4 and 1 buckets vs 10-11 on the new runs; Regbase's second wave
+  fought level-90 golems in map 0), so the A/B does not show whether the deeper rules (7384, 436358, 12294, 163201)
+  differ. Arms is not a class with no override. In code, a rule with no override has `castInfo == spellInfo` and
+  `castId == spellId`, so its target, gates, keys and lines are unchanged.
+- The worldserver banner names the HEAD rev (`6386a59827c0`) on the old-build boots too (the rotation file was swapped
+  in a dirty tree); the builds are told apart by the site lines: old `BotRotationMgr.cpp:6518/6571`, new `:6529/6582`.
 
 ## Check (`shake641.check`, --since-boot, final boot): 10 PASS, 0 FAIL
