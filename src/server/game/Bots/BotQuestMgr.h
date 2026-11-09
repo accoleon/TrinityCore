@@ -491,7 +491,7 @@ private:
         bool Started = false;
         bool Finished = false;
         uint32 FastForwardWaitMs = 0;
-        bool FastForwardLogged = false;   // item 519: first tick the bot was seen on Bot.StartFastForward.Map
+        bool FastForwardLogged = false;   // item 519: the zone intro gave the start's first quest (logged once)
 
         // Ground-effect avoidance (patch 0012): set while the bot is walking
         // out of a harmful ground effect (dynamic-object area aura, or a
