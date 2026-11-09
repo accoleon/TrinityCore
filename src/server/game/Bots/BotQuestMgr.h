@@ -86,6 +86,11 @@ public:
     /// `BotGuideMgr::OpeningPrerequisiteBlock` (item 790).
     static uint32 GetBlockingPrerequisite(Player* bot, Quest const* quest);
 
+    /// The quest on \a quest's unsatisfied `PrevQuestID` chain that \a bot can never be
+    /// offered (its race/class mask excludes the bot), or 0. A quest behind one is another
+    /// race's or class's variant: the controller skips it, and a guide does not open with it.
+    static uint32 NeverOfferedPrerequisiteHead(Player* bot, Quest const* quest);
+
     BotQuestMgr(BotQuestMgr const&) = delete;
     BotQuestMgr(BotQuestMgr&&) = delete;
     BotQuestMgr& operator=(BotQuestMgr const&) = delete;

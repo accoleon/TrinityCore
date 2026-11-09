@@ -1583,10 +1583,13 @@ uint32 BotGuideMgr::OpeningPrerequisiteBlock(Player* bot, BotGuideRoute const& r
         if (!quest)
             continue;
 
-        // A quest of another class or race is a variant the controller skips, not
-        // the opening this bot walks into.
+        // A quest of another class or race - or one waiting on a prerequisite chain
+        // that reaches one - is a variant the controller skips, not the opening this
+        // bot walks into.
         uint32 const reqClass = quest->GetAllowableClasses();
         if ((reqClass && !(reqClass & bot->GetClassMask())) || !quest->GetAllowableRaces().HasRace(bot->GetRace()))
+            continue;
+        if (BotQuestMgr::NeverOfferedPrerequisiteHead(bot, quest))
             continue;
 
         if (openingQuest)
