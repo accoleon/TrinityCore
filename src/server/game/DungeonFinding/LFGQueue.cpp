@@ -181,16 +181,19 @@ void LFGQueue::RemoveFromNewQueue(ObjectGuid guid)
 void LFGQueue::AddToCurrentQueue(ObjectGuid guid)
 {
     currentQueueStore.push_back(guid);
+    raidPassPending = true;
 }
 
 void LFGQueue::AddToFrontCurrentQueue(ObjectGuid guid)
 {
     currentQueueStore.push_front(guid);
+    raidPassPending = true;
 }
 
 void LFGQueue::RemoveFromCurrentQueue(ObjectGuid guid)
 {
     currentQueueStore.remove(guid);
+    raidPassPending = true;
 }
 
 void LFGQueue::AddQueueData(ObjectGuid guid, time_t joinTime, LfgDungeonSet const& dungeons, LfgRolesMap const& rolesMap)
@@ -347,7 +350,12 @@ uint8 LFGQueue::FindGroups()
             AddToCurrentQueue(frontguid);                  // Lfg group not found, add this group to the queue.
     }
 
-    proposals += FindRaidGroups();
+    // Only when the current queue changed: this function runs on every world update.
+    if (raidPassPending)
+    {
+        raidPassPending = false;
+        proposals += FindRaidGroups();
+    }
     return proposals;
 }
 
@@ -786,6 +794,9 @@ void LFGQueue::CreateProposal(LfgProposal& proposal, GuidList const& check, LfgR
 void LFGQueue::UpdateQueueTimers(uint8 queueId, time_t currTime)
 {
     TC_LOG_TRACE("lfg.queue.timers.update", "Updating queue timers...");
+    // A waiting bucket is tried again at the status interval: an entry's LFG state (`AllQueued`) and
+    // its ignore list can change without the queue changing.
+    raidPassPending = true;
     for (LfgQueueDataContainer::iterator itQueue = QueueDataStore.begin(); itQueue != QueueDataStore.end(); ++itQueue)
     {
         LfgQueueData& queueinfo = itQueue->second;

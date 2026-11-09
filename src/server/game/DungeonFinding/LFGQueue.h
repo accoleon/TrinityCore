@@ -167,6 +167,10 @@ class TC_GAME_API LFGQueue
         LfgWaitTimesContainer waitTimesDpsStore;           ///< Average wait time to find a group queuing as dps
         GuidList currentQueueStore;                        ///< Ordered list. Used to find groups
         GuidList newToQueueStore;                          ///< New groups to add to queue
+        /// The current queue changed (or the status interval passed) since the last raid finder pass.
+        /// `FindGroups` runs on every world update, and a bucket over an unchanged queue gives the
+        /// same answer, so the pass runs only while this is set.
+        bool raidPassPending = false;
 };
 
 } // namespace lfg
