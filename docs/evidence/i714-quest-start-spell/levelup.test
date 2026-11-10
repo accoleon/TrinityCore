@@ -1,9 +1,9 @@
 # setup: level the client character (Mabel) to 50 with .levelup typed from its own chat.
-# Earlier runs of this file levelled the bots Scchgoywrfp, Halsey and Myrm (one .levelup per run: a
-# second chat line typed in the same run was dropped). Character levels are read after saveall.
+# Earlier runs levelled the bots Scchgoywrfp, Halsey and Myrm the same way (`type .levelup <name> <n>`).
+# `type` opens and sends the chat box itself; an extra `key Return` after it leaves a stray open box that
+# swallows the next line. Character levels are read after saveall.
 wth-char Mabel
 type .levelup Mabel 43
-key Return
 expect "eval return UnitLevel('player')" results[0] == 50 30
 console saveall
 assert-db "SELECT COUNT(*) FROM characters WHERE name IN ('Scchgoywrfp','Myrm','Halsey','Mabel') AND level=50" == 4

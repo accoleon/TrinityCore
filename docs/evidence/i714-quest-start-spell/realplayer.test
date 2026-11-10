@@ -1,0 +1,23 @@
+# Check 3 (patched 4dc701b55e): the client character Rayna (Human warrior, Alliance) is levelled to 50 and
+# takes 57010 through the GM .quest lines on itself. Its RewardSpell 310656 offers 58496 (Alliance) by
+# QUEST_START: a real player gets the quest details popup and does not have the quest.
+# A listener records QUEST_DETAIL / QUEST_FINISHED / interaction show-hide events (WTH714) for diagnosis.
+wth-char Rayna
+expect "eval WTH714={} W=W or CreateFrame('Frame') W:SetScript('OnEvent',function(_,e,a) tinsert(WTH714,e..':'..tostring(a)..':'..GetQuestID()) end) return #WTH714" results[0] == 0 15
+expect "eval for _,e in ipairs({'QUEST_DETAIL','QUEST_FINISHED','PLAYER_INTERACTION_MANAGER_FRAME_SHOW','PLAYER_INTERACTION_MANAGER_FRAME_HIDE'}) do W:RegisterEvent(e) end return #WTH714" results[0] == 0 15
+type .levelup Rayna 39
+expect "eval return UnitLevel('player')" results[0] == 50 30
+expect "eval return C_QuestLog.IsOnQuest(58496) or C_QuestLog.IsOnQuest(58582) or C_QuestLog.IsQuestFlaggedCompleted(57010)" results[0] == false 15
+type /target Rayna
+expect "eval return UnitName('target')" results[0] == Rayna 10
+type .quest add 57010
+expect "eval return C_QuestLog.IsOnQuest(57010)" results[0] == true 15
+type .quest complete 57010
+type .quest reward 57010
+expect "eval return C_QuestLog.IsQuestFlaggedCompleted(57010)" results[0] == true 15
+expect "eval return table.concat(WTH714,' | ')" results[0] ~= QUEST_DETAIL 15
+expect "eval return QuestFrame:IsShown()" results[0] == true 15
+expect "eval return GetQuestID()" results[0] == 58496 5
+expect "eval return C_QuestLog.IsOnQuest(58496)" results[0] == false 5
+expect "eval return C_QuestLog.IsOnQuest(58582)" results[0] == false 5
+shot realplayer-popup
