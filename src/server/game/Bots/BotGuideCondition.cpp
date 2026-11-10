@@ -62,6 +62,7 @@ namespace
         { "game_event", BotGuideCondKind::GameEvent }, { "ui_map", BotGuideCondKind::UiMap },
         { "player_condition", BotGuideCondKind::PlayerCondition },
         { "world_state_expression", BotGuideCondKind::WorldStateExpression },
+        { "always", BotGuideCondKind::Always }, { "money", BotGuideCondKind::Money }, { "wmo_area", BotGuideCondKind::WmoArea },
     };
 
     constexpr size_t KindCount = size_t(BotGuideCondKind::Count_);
@@ -220,6 +221,20 @@ namespace
                 if (!wse) return BotCondValue::Unknown;
                 return B(ConditionMgr::IsMeetingWorldStateExpression(bot->GetMap(), wse));
             }
+            case K::Always: return BotCondValue::True;
+            case K::Money: return Compare(int64(bot->GetMoney()), c.Op, c.HasArg2, c.Arg2);
+            case K::WmoArea:
+            {
+                // arg1 is the lowest WMOAreaTable id of a room name; several rows share a name, so compare names.
+                if (!c.HasArg1) return BotCondValue::Unknown;
+                WMOAreaTableEntry const* want = sWMOAreaTableStore.LookupEntry(a1);
+                if (!want) return BotCondValue::Unknown;
+                WmoLocation const* w = bot->GetCurrentWmo();
+                if (!w) return BotCondValue::False;
+                WMOAreaTableEntry const* have = DB2Manager::GetWMOAreaTable(w->RootId, w->NameSetId, w->GroupId, true);
+                if (!have) return BotCondValue::False;
+                return B(strcmp(have->AreaName[DEFAULT_LOCALE], want->AreaName[DEFAULT_LOCALE]) == 0);
+            }
             case K::Unparsed:
             case K::Unknown:
             default: return BotCondValue::Unknown;
@@ -228,13 +243,25 @@ namespace
 
     char const* ValueName(BotCondValue v) { return v == BotCondValue::True ? "true" : v == BotCondValue::False ? "false" : "unknown"; }
 
-    std::string Describe(BotGuideStepCondition const& c)
+    // `bot` (traces only) adds, for wmo_area, the target room name and the bot's current WMO area.
+    std::string Describe(BotGuideStepCondition const& c, Player* bot = nullptr)
     {
         std::string s = std::string(c.Negate ? "not " : "") + c.Kind;
         if (c.HasArg1) s += Trinity::StringFormat(" {}", c.Arg1);
         if (c.HasArg2) s += Trinity::StringFormat(",{}", c.Arg2);
         if (c.HasArg3) s += Trinity::StringFormat(",{}", c.Arg3);
         if (!c.Op.empty()) s += " " + c.Op;
+        if (bot && c.KindId == BotGuideCondKind::WmoArea)
+        {
+            WMOAreaTableEntry const* want = c.HasArg1 ? sWMOAreaTableStore.LookupEntry(uint32(c.Arg1)) : nullptr;
+            s += Trinity::StringFormat(" [target '{}'", want ? want->AreaName[DEFAULT_LOCALE] : "?");
+            WmoLocation const* w = bot->GetCurrentWmo();
+            WMOAreaTableEntry const* have = w ? DB2Manager::GetWMOAreaTable(w->RootId, w->NameSetId, w->GroupId, true) : nullptr;
+            if (have)
+                s += Trinity::StringFormat("; bot in wmo area {} '{}']", have->ID, have->AreaName[DEFAULT_LOCALE]);
+            else
+                s += "; bot in wmo area none]";
+        }
         return s;
     }
 }
@@ -459,7 +486,7 @@ bool EvaluateBotGuideRole(Player* bot, BotGuideStep const& step, BotGuideStepCon
             ins.first->second = false;
         }
         if (trace)
-            *trace += Trinity::StringFormat("  alt {}: {} = {}\n", c.Alt, Describe(c), ValueName(v));
+            *trace += Trinity::StringFormat("  alt {}: {} = {}\n", c.Alt, Describe(c, bot), ValueName(v));
     }
     if (!any)
         return true;

@@ -103,6 +103,7 @@ enum class BotGuideCondKind : uint8
     Faction, Race, Class, Spec, Gender, Level, Skill, ReputationRank, ReputationValue,
     AreaZone, AreaSub, Aura, InVehicle, InScenario, Walking, Indoors, ChromieTime, Achievement,
     Phase, SpellKnown, GameEvent, UiMap, PlayerCondition, WorldStateExpression,   // item 745
+    Always, Money, WmoArea,   // item 674: the compiler's `always`, `money` (copper) and `wmo_area` (WMOAreaTable id, compared by name)
     Count_
 };
 
