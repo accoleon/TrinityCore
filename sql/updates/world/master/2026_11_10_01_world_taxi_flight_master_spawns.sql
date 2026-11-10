@@ -1,8 +1,9 @@
 -- Item 699: spawn the 23 flight masters LibTaxi names whose creature row is missing.
 -- Positions: wowhead g_mapperData (each within 12 yd of its DB2 TaxiNodes position), z = `.bots position`
--- "ground: vmap" measured on the slice at (x, y). Exceptions: 43225 Brogdul uses the TaxiNodes PosZ 9.78
--- (vmap -448 and nearby creatures at -410 are another layer); 142478 and 138022 have no vmap tile under
--- the point, z = the top-down ground. Guid block 99300000..99300022 is unused.
+-- "ground: vmap" measured on the slice at (x, y). Exceptions: 43225 Brogdul stands on the Stygian Bounty's
+-- deck (gameobject 203398), z = the TaxiNodes 610 PosZ 9.78, as the deckhands (42424, z 8.2-10.8); the
+-- vmap ground below is the sea floor. 142478 and 138022: the measuring bot was below the terrain, z = the
+-- ground from the top. Guid block 99300000..99300022 is unused.
 
 SET @CGUID := 99300000;
 
