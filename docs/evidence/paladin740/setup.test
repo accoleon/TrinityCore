@@ -1,0 +1,8 @@
+# item 740 setup: spawn the training dummy (87318) next to Andra and target it (typed in client chat; .npc add is a GM setup step)
+key Return
+type --raw ".npc add 87318"
+key Return
+key Return
+type --raw "/target Dungeoneer's Training Dummy"
+key Return
+expect target name == "Dungeoneer's Training Dummy"
