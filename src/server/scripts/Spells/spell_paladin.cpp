@@ -2707,12 +2707,45 @@ class spell_pal_t30_2p_protection_bonus_heal : public AuraScript
     }
 };
 
+// Radiant Glory (458359, Retribution talent): "Avenging Wrath is replaced with Radiant Glory. Wake of Ashes activates Avenging
+// Wrath (Crusade) for 8 sec." The talent's two DB2 effects are OVERRIDE_ACTIONBAR_SPELLS (Avenging Wrath 31884 -> the passive
+// 462048, Crusade 231895 -> 454353), which are not proc auras, so the talent's own any-cast proc never fires; the Avenging
+// Wrath part is applied here, from each Wake of Ashes 255937 cast (not its Hammer of Light 427453 override), before the
+// damage: 454351, or 454373 for a caster with Crusade, on the caster, triggered (no GCD, cost or cooldown).
+enum PaladinRadiantGlory
+{
+    SPELL_PALADIN_RADIANT_GLORY                  = 458359,
+    SPELL_PALADIN_CRUSADE                        = 231895,
+    SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH   = 454351,
+    SPELL_PALADIN_RADIANT_GLORY_CRUSADE          = 454373
+};
+
+static void ApplyRadiantGloryAvengingWrath(Unit* caster, Spell* wakeOfAshes)
+{
+    if (!caster->HasAura(SPELL_PALADIN_RADIANT_GLORY))
+        return;
+
+    uint32 const spellId = caster->HasSpell(SPELL_PALADIN_CRUSADE) ? SPELL_PALADIN_RADIANT_GLORY_CRUSADE : SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH;
+    caster->CastSpell(caster, spellId, CastSpellExtraArgsInit{
+        .TriggerFlags = TRIGGERED_FULL_MASK,
+        .TriggeringSpell = wakeOfAshes
+    });
+    Aura const* const applied = caster->GetAura(spellId, caster->GetGUID());
+    TC_LOG_DEBUG("spells.paladin", "Radiant Glory 458359: caster {} Wake of Ashes -> Avenging Wrath {} duration {}", caster->GetName(), spellId,
+        applied ? applied->GetDuration() : 0);
+}
+
 // 255937 - Wake of Ashes
 class spell_pal_wake_of_ashes : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellEntry*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_WAKE_OF_ASHES_STUN });
+        return ValidateSpellInfo({ SPELL_PALADIN_WAKE_OF_ASHES_STUN, SPELL_PALADIN_RADIANT_GLORY_AVENGING_WRATH, SPELL_PALADIN_RADIANT_GLORY_CRUSADE });
+    }
+
+    void HandleRadiantGlory() const
+    {
+        ApplyRadiantGloryAvengingWrath(GetCaster(), GetSpell());
     }
 
     void HandleHitTarget(SpellEffIndex /*effIndex*/) const
@@ -2734,6 +2767,7 @@ class spell_pal_wake_of_ashes : public SpellScript
     void Register() override
     {
         OnEffectHitTarget += SpellEffectFn(spell_pal_wake_of_ashes::HandleHitTarget, EFFECT_0, SPELL_EFFECT_SCHOOL_DAMAGE);
+        OnCast += SpellCastFn(spell_pal_wake_of_ashes::HandleRadiantGlory);
         AfterCast += SpellCastFn(spell_pal_wake_of_ashes::LogCast);
     }
 };
