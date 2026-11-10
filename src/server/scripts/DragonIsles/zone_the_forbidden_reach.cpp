@@ -130,41 +130,6 @@ public:
     }
 };
 
-// 366636 - Stasis
-// Its QUEST_START effect only offers 64864 (the quest is not auto-accept): a player accepts it in the
-// quest popup. A bot has no client to click Accept, so the bot accepts it here as the player would.
-class spell_dracthyr_stasis_quest_start : public SpellScript
-{
-    bool Validate(SpellInfo const* spellInfo) override
-    {
-        return ValidateSpellEffect({ { spellInfo->Id, EFFECT_1 } }) && spellInfo->GetEffect(EFFECT_1).IsEffect(SPELL_EFFECT_QUEST_START);
-    }
-
-    void HandleBotAccept()
-    {
-        Player* player = GetHitPlayer();
-        if (!player || !player->GetSession()->IsBotSession())
-            return;
-
-        Quest const* quest = sObjectMgr->GetQuestTemplate(GetSpellInfo()->GetEffect(EFFECT_1).MiscValue);
-        if (!quest || player->GetQuestStatus(quest->GetQuestId()) != QUEST_STATUS_NONE)
-            return;
-
-        if (!player->CanTakeQuest(quest, false) || !player->CanAddQuest(quest, false))
-        {
-            TC_LOG_INFO("bots", "Bot '{}' dracthyr stasis: cannot take quest {}", player->GetName(), quest->GetQuestId());
-            return;
-        }
-
-        player->AddQuestAndCheckCompletion(quest, player);
-    }
-
-    void Register() override
-    {
-        AfterHit += SpellHitFn(spell_dracthyr_stasis_quest_start::HandleBotAccept);
-    }
-};
-
 // 369730 - Summon Dervishian
 // 370111 - Summon Kodethi
 class spell_dracthyr_summon_dervishian : public SpellScript
@@ -259,7 +224,6 @@ void AddSC_zone_the_forbidden_reach()
     RegisterSpellScript(spell_dracthyr_login);
     new scene_dracthyr_evoker_intro();
     RegisterSpellScript(spell_dracthyr_summon_dervishian);
-    RegisterSpellScript(spell_dracthyr_stasis_quest_start);
     new quest_awaken_dracthyr();
     RegisterAreaTriggerAI(at_dracthyr_stasis_feedback);
     new player_dracthyr_non_evoker_start();

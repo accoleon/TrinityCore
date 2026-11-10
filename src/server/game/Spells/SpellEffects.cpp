@@ -4988,6 +4988,18 @@ void Spell::EffectQuestStart()
             player->AddQuestAndCheckCompletion(quest, player);
             player->PlayerTalkClass->SendQuestGiverQuestDetails(quest, player->GetGUID(), true, true);
         }
+        else if (player->GetSession()->IsBotSession())
+        {
+            // A player accepts this quest in the details popup; a bot has no client to click Accept,
+            // so it accepts the offer here.
+            if (player->CanAddQuest(quest, false))
+            {
+                player->AddQuestAndCheckCompletion(quest, player);
+                TC_LOG_INFO("bots", "Bot '{}' accepted quest {} offered by spell {}", player->GetName(), quest->GetQuestId(), m_spellInfo->Id);
+            }
+            else
+                TC_LOG_INFO("bots", "Bot '{}' cannot take quest {} offered by spell {}", player->GetName(), quest->GetQuestId(), m_spellInfo->Id);
+        }
         else
             player->PlayerTalkClass->SendQuestGiverQuestDetails(quest, player->GetGUID(), true, false);
     }
