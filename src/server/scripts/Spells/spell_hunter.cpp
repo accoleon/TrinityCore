@@ -268,6 +268,9 @@ struct at_hun_binding_shot : AreaTriggerAI
             for (ObjectGuid const& guid : at->GetInsideUnits())
             {
                 Unit* unit = ObjectAccessor::GetUnit(*at, guid);
+                if (!unit)
+                    continue;
+
                 if (!unit->HasAura(SPELL_HUNTER_BINDING_SHOT_MARKER))
                     continue;
 
