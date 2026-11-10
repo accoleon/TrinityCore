@@ -1584,6 +1584,11 @@ public:
         handler->PSendSysMessage("Bot '%s' gear (spec %u): %u item(s) in the bags, %u usable, %u upgrade(s)",
             bot->GetName().c_str(), sBotGearMgr->GetGearSpec(bot), uint32(lines.size()), usable, upgrades);
 
+        handler->PSendSysMessage("hands: dual wield %s (advisor %s), titan grip %s",
+            bot->CanDualWield() ? "yes" : "no",
+            sBotGearMgr->CanDualWield(bot, sBotGearMgr->GetGearSpec(bot)) ? "yes" : "no",
+            bot->CanTitanGrip() ? "yes" : "no");
+
         GearIlvl const g = SummarizeEquipped(bot);
         handler->PSendSysMessage("equipped: %u slot(s), avg ilvl %.1f, lowest %s %u (%s), bot level %u",
             g.Slots, g.Avg, g.LowestSlot, g.LowestIlvl, g.LowestItem.c_str(), uint32(bot->GetLevel()));
