@@ -1,0 +1,11 @@
+PASS  3  log  0 == 0  Retglory cast 31884 -> 462048
+PASS  5  log  0 == 0  Retglory cast 31884
+PASS  7  log  7 >= 1  Wake of Ashes 255937 cast: caster Retglory
+PASS  9  log  4 >= 1  Hammer of Light 427453 cast: caster Retglory
+PASS  10  log  29 >= 1  Retglory cast 255937 -> 427453
+PASS  12  log  7 == 7  Radiant Glory 458359: caster Retglory Wake of Ashes -> Aveng
+PASS  13  log  7 == 7  Wake of Ashes 255937 cast: caster Retglory
+FAIL  15  log  0 == 7  Radiant Glory 458359: caster Retglory Wake of Ashes -> Aveng
+PASS  16  log  7 == 7  Radiant Glory 458359: caster Retglory Wake of Ashes -> Aveng
+PASS  18  log  0 == 0  Spell 458359 \[EffectIndex: [01]\] does not have triggered s
+check: 9 passed, 1 failed
