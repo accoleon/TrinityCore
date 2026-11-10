@@ -1,0 +1,6 @@
+# Item 719 staged acceptance on the final build (run with --since-boot): the guard's own lines.
+# The oracle - the core's Combat.death.environmental rows per window - is rest-windows.sql against bots-events.sqlite.
+log Bots.log "Bot 'Halsey' rest moved: lava from \(639\.6, 2489\.6, -78\.4\)" == 1
+log Bots.log "Bot 'Halsey' rest moved: breath from \(-8672\.9, 1110\.4, -8\.0\) to \(-8672\.9, 1110\.4, 0\.0\)" == 2
+log Bots.log "rest refused:" == 0
+log Bots.log "Bot 'Halsey' rest spot: harm none at \(-8836\.6, 617\.0, 94\.3\)" == 1
