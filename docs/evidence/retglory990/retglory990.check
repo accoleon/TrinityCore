@@ -11,8 +11,7 @@ log Bots.log "Retglory cast 255937 -> 427453" >= 1
 # 4. one Radiant Glory line per Wake of Ashes cast (7 casts this run); duration as the core applies it
 log "Radiant Glory 458359: caster Retglory Wake of Ashes -> Avenging Wrath 454351 duration" == 7
 log "Wake of Ashes 255937 cast: caster Retglory" == 7
-# 4. the brief's oracle (8000 ms): the bot has Divine Wrath 406872 (+4000 ms on Avenging Wrath/Crusade), so the aura reads 12000
-log "Radiant Glory 458359: caster Retglory Wake of Ashes -> Avenging Wrath 454351 duration 8000" == 7
+# 4. 8000 ms (SpellDuration 31) + Divine Wrath 406872 (+4000 ms, SpellClassMask2 256 shared with 31884) = 12000
 log "Radiant Glory 458359: caster Retglory Wake of Ashes -> Avenging Wrath 454351 duration 12000" == 7
 # 5. the talent's other casts log no nospell WARN
 log "Spell 458359 \[EffectIndex: [01]\] does not have triggered spell" == 0
