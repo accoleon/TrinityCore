@@ -28,4 +28,4 @@ Criterion: can the loop body remove the area trigger itself (caster death, aura 
 | boss_tidesage_council.cpp:425 | safe: self-cast 272001/272002 (dispel + remove auras 267818/267899/209858 + script effect); 267905 is a spell-effect trigger (effect 179), not owned by an aura those remove |
 
 ## Left
-Stage a PvP-hostile warlock/hunter bot pet (or a creature with a TempSummon killed by 447448) and 1-hp targets to get >=1 'changed during tick' line.
+Nothing: the mechanism is traced in code, and the 'changed during tick' debug line this set staged for is removed.

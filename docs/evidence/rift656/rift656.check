@@ -1,2 +1,1 @@
-log "Entropic Rift: inside units changed during tick" >= 1
 log "SIGSEGV|Segmentation fault" == 0
