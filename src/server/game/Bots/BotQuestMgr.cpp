@@ -716,7 +716,8 @@ namespace
     /// Item 719: the environmental damage the core deals a player standing at (x, y, z) - the mirror of
     /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
     /// Slime is not harm: the core's slime tick is commented out. Lava in a liquid whose LiquidType has a SpellID is
-    /// not harm either (the core skips the tick and applies the spell instead).
+    /// not harm either (the core skips the tick and applies the spell instead), nor is anything to a player the core
+    /// treats as immune (Player::IsImmuneToEnvironmentalDamage).
     enum class RestHarm : uint8 { None, Breath, Lava, Fatigue };
 
     char const* RestHarmName(RestHarm harm)
@@ -732,6 +733,9 @@ namespace
 
     RestHarm RestSpotHarmAt(Player* bot, float x, float y, float z)
     {
+        // Player::EnvironmentalDamage deals nothing to a player it cannot attack (dead, a GM, on a taxi flight).
+        if (bot->IsImmuneToEnvironmentalDamage())
+            return RestHarm::None;
         bool const breathes = bot->GetSession()->GetSecurity() < AccountTypes(sWorld->getIntConfig(CONFIG_DISABLE_BREATHING))
             && !bot->HasAuraType(SPELL_AURA_WATER_BREATHING);
         PositionFullTerrainStatus data;
@@ -12757,6 +12761,16 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             .Real("hp", bot->GetHealthPct()).Real("mana", state.RestStartMana).Real("line_pct", line)
             .Str("opened_by", gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line").Emit();
         state.RestOpenedBy = gm ? "gm" : ready ? "ready_gate" : mana ? "mana_line" : "health_line";
+        // Item 719: the spot the window opens on, as the core sees it.
+        LiquidData liquid;
+        ZLiquidStatus const liquidStatus = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(),
+            bot->GetPositionZ(), {}, &liquid, bot->GetCollisionHeight());
+        TC_LOG_DEBUG("bots", "Bot '{}' rest spot: harm {} at ({:.1f}, {:.1f}, {:.1f}) map {}, liquid status {} level {:.2f} entry {} flags {}, in_water {} under_water {} immune {} breath_timer {} collision {:.2f}",
+            bot->GetName(), RestHarmName(harm), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetMapId(), uint32(liquidStatus),
+            liquidStatus != LIQUID_MAP_NO_WATER ? liquid.level : 0.0f, liquidStatus != LIQUID_MAP_NO_WATER ? liquid.entry : 0u,
+            liquidStatus != LIQUID_MAP_NO_WATER ? uint32(liquid.type_flags.AsUnderlyingType()) : 0u, bot->IsInWater() ? 1 : 0,
+            bot->IsUnderWater() ? 1 : 0, bot->IsImmuneToEnvironmentalDamage() ? 1 : 0, bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH) ? 1 : 0,
+            bot->GetCollisionHeight());
     }
     state.RestHeldMs = now;
     state.RestLine = line;
