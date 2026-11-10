@@ -2189,6 +2189,10 @@ namespace BotRotationDsl
                     SpellInfo const* const info = static_cast<Unit const*>(bot)->GetCastSpellInfo(baseInfo).SpellInfo;
                     if (!info)
                         return Value::Num(0);
+                    // A passive override is never ready: Radiant Glory puts the passive 462048 on the
+                    // Avenging Wrath 31884 button, and its absent cooldown must not read as "ready".
+                    if (info->IsPassive())
+                        return Value::Num(0);
 
                     SpellHistory* const history = bot->GetSpellHistory();
                     if (!history || !history->IsReady(info))
@@ -6264,6 +6268,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                 castInfo = resolved.SpellInfo;
             }
         }
+        // A passive override is not castable (Radiant Glory: Avenging Wrath 31884 -> the passive
+        // Radiant Glory 462048, which only marks the button) - not a match, before the target and gates.
+        if (castInfo->IsPassive())
+            continue;
         // The refusal lines name the resolved spell when it differs from the rotation's.
         std::string const gateSpell = castId == spellId
             ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
