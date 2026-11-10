@@ -1,0 +1,46 @@
+INFO WTH reply req=1 player=Andra ok=1 json={"results":[1]}
+INFO WTH reply req=2 player=Andra ok=1 json={"results":[1]}
+INFO WTH reply req=3 player=Andra ok=1 json={"results":[{"ap":721,"heal":732,"sp":732,"spec":2}]}
+INFO WTH reply req=4 player=Andra ok=1 json={"results":[[1789947025,"Protection",1789947027,"CIEAzbn3egSOtoSwvPw1U1vTLsZeAzyYGzYmZWWGjZZWmlZMAADAAAAAAaamhZMzwY2aDADMgZw2AAAzMtNzsMDQgNLLYAAzwYAAWmBMzMgxC"]]}
+INFO WTH reply req=5 player=Andra ok=1 json={"results":[true]}
+INFO WTH reply req=6 player=Andra ok=1 json={"results":[[true]]}
+INFO WTH reply req=7 player=Andra ok=1 json={"results":[[1789947025,"Protection",1794349535,"CIEAzbn3egSOtoSwvPw1U1vTLsZsMLjZMzMzMLbjxsMmlZMAADAAAAAAaamhZMzwY2aDADMgZw2AAAIAzMLbLtMzYxyCGAMmhxAgZGAMzAGL"]]}
+INFO WTH reply req=8 player=Andra ok=1 json={"results":[1]}
+INFO WTH reply req=9 player=Andra ok=1 json={"results":[1]}
+INFO WTH reply req=10 player=Andra ok=1 json={"results":[1]}
+INFO WTH reply req=11 player=Andra ok=1 json={"results":[{"ap":721,"heal":732,"sp":732,"spec":2}]}
+INFO WTH reply req=12 player=Andra ok=1 json={"results":[[[19750,true,[6]],[275779,true,[63]]]]}
+INFO WTH reply req=13 player=Andra ok=1 json={"results":[[1,1,1,1,1,1,1,1,0,0,0,0]]}
+INFO WTH reply req=14 player=Andra ok=1 json={"results":[[[9,63],1]]}
+INFO spells.cast GO caster=Andra spell=432459 target=Andra
+INFO WTH reply req=15 player=Andra ok=1 json={"exists":false}
+INFO WTH reply req=16 player=Andra ok=1 json={"results":[[false,false,false]]}
+INFO spells.cast GO caster=Andra spell=432459 target=Andra
+INFO WTH reply req=17 player=Andra ok=1 json={"exists":false}
+INFO WTH reply req=18 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO WTH reply req=19 player=Andra ok=1 json={"results":[{"id":19750,"name":"Flash of Light","page":1,"slots":[6]}]}
+INFO WTH reply req=20 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO WTH reply req=21 player=Andra ok=1 json={"results":[{"id":275779,"name":"Judgment","page":1,"slots":[9,63]}]}
+INFO WTH reply req=22 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=275779 target=Dungeoneer's Training Dummy
+INFO WTH reply req=23 player=Andra ok=1 json={"results":[[1]]}
+INFO WTH reply req=24 player=Andra ok=1 json={"results":[[275536,"|cnIQ2:|Hitem:275536::::::::90:66:::1:1651::::::|h[Preyhunter's Scepter]|h|r"]]}
+INFO WTH reply req=25 player=Andra ok=1 json={"results":[{"ap":"<secret>","heal":"<secret>","mh":275536,"sp":"<secret>","spec":2}]}
+INFO WTH reply req=26 player=Andra ok=1 json={"results":[{"id":19750,"name":"Flash of Light","page":1,"slots":[6]}]}
+INFO WTH reply req=27 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO WTH reply req=28 player=Andra ok=1 json={"results":[{"id":275779,"name":"Judgment","page":1,"slots":[9,63]}]}
+INFO WTH reply req=29 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=275779 target=Dungeoneer's Training Dummy
+INFO WTH reply req=30 player=Andra ok=1 json={"results":[[true]]}
+INFO WTH reply req=31 player=Andra ok=1 json={"results":[[false]]}
+INFO WTH reply req=32 player=Andra ok=1 json={"results":[{"ap":726,"heal":951,"mh":275536,"sp":951,"spec":2}]}
+INFO WTH reply req=33 player=Andra ok=1 json={"results":[{"ap":721,"heal":732,"sp":732,"spec":2}]}
+INFO WTH reply req=34 player=Andra ok=1 json={"results":[{"id":19750,"name":"Flash of Light","page":1,"slots":[6]}]}
+INFO WTH reply req=35 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=19750 target=Andra
+INFO WTH reply req=36 player=Andra ok=1 json={"results":[{"id":275779,"name":"Judgment","page":1,"slots":[9,63]}]}
+INFO WTH reply req=37 player=Andra ok=1 json={"classification":"normal","exists":true,"guid":"Creature-0-1-0-0-87318-00000008AA","health":"<secret>","healthMax":"<secret>","isPlayer":false,"level":42,"name":"Dungeoneer's Training Dummy","reaction":4}
+INFO spells.cast GO caster=Andra spell=275779 target=Dungeoneer's Training Dummy
+INFO WTH reply req=38 player=Andra ok=1 json={"results":[{"ap":726,"heal":951,"mh":275536,"sp":951,"spec":2}]}

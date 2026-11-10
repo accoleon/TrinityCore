@@ -1,0 +1,11 @@
+# item 740 acceptance: Prot paladin spell power from attack power (override aura 366, 101%) matches retail
+# client: .wth eval M2() (probe.sh) - state 1 naked and state 3 mace removed read 732, state 2 Preyhunter's Scepter (bonus 1651) reads 951
+log "WTH reply .*player=Andra ok=1 json=.*\"heal\":732,\"sp\":732" >= 2
+log "WTH reply .*player=Andra ok=1 json=.*\"heal\":951,\"mh\":275536,\"sp\":951" >= 1
+log "WTH reply .*player=Andra ok=1 json=.*\"sp\":(728|952)" == 0
+# server: Bot.Debug.SpellHits sp = SpellBaseHealingBonusDone (heal) / SpellBaseDamageBonusDone (dmg)
+log Bots.log "spellhit: Andra guid 4 spell 19750 -> Andra .* sp 732 type heal" >= 1
+log Bots.log "spellhit: Andra guid 4 spell 19750 -> Andra .* sp 951 type heal" >= 1
+log Bots.log "spellhit: Andra guid 4 spell 275779 -> Dungeoneer's Training Dummy .* sp 732 type dmg" >= 1
+log Bots.log "spellhit: Andra guid 4 spell 275779 -> Dungeoneer's Training Dummy .* sp 951 type dmg" >= 1
+log Bots.log "spellhit: Andra .* sp (728|952) type" == 0
