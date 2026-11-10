@@ -1,0 +1,4 @@
+# Check 1 (unpatched tip c39e7522ea): Horde bot Scchgoywrfp staged with .bots quest add/complete/reward 57010, then saveall
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid=r.guid WHERE c.name='Scchgoywrfp' AND r.quest=57010" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Scchgoywrfp' AND q.quest=58582" == 0
+log Bots.log "offered by spell" == 0

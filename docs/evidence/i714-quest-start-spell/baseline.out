@@ -1,0 +1,4 @@
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN c
+PASS  3  db  0 == 0  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  4  log  0 == 0  offered by spell
+check: 3 passed, 0 failed
