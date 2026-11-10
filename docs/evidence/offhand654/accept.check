@@ -1,0 +1,8 @@
+# item 654 acceptance (slot rows, control, equip counts, hands lines are in NOTES.md from .bots gear)
+db characters "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item JOIN characters c ON c.guid=ci.guid WHERE c.name='Brewa' AND ci.bag=0 AND ci.slot=16 AND ii.itemEntry=155064" == 1
+db characters "SELECT COUNT(*) FROM character_inventory ci JOIN item_instance ii ON ii.guid=ci.item JOIN characters c ON c.guid=ci.guid WHERE c.name='Furya' AND ci.bag=0 AND ci.slot=16 AND ii.itemEntry=6360" == 1
+db characters "SELECT COUNT(*) FROM character_inventory ci JOIN characters c ON c.guid=ci.guid WHERE c.name='Armsa' AND ci.bag=0 AND ci.slot=16" == 0
+log Bots.log "Bot 'Brewa' equipped MACE \(item 155064\) in slot 16" >= 1
+log Bots.log "Bot 'Furya' equipped MACE \(item 6360\) in slot 16" >= 1
+log Bots.log "Bot 'Armsa' equipped .* in slot 16" == 0
+log Bots.log "Bot 'Armsa' cannot equip item (81546|81553|2018|6360)" == 0
