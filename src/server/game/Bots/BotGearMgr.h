@@ -210,6 +210,9 @@ public:
     /// baseline, else 0.
     uint32 GetGearSpec(Player* bot) const;
 
+    /// Whether \a bot may put a second one-hander in the off hand.
+    bool CanDualWield(Player* bot, uint32 specId) const;
+
     /// The reward choice of \a quest to send, and the rule that took it - Zygor's
     /// `QuestItem:GetQuestRewardIndex` applied by the bot instead of a human:
     /// the **upgrade** with the biggest score change first (also a
@@ -252,9 +255,6 @@ private:
     /// a weapon slot, roadmap item 135). \a lfgRole is the seat for the log line,
     /// 0 when the bot's own spec is the reason.
     uint32 ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, std::vector<uint8> const& slots);
-
-    /// Whether \a bot may put a second one-hander in the off hand.
-    bool CanDualWield(Player* bot, uint32 specId) const;
 
     /// Whether \a proto's Zygor type key is one the \a specId ruleset can wear
     /// at the bot's level (the same two gates `Evaluate` applies first).
