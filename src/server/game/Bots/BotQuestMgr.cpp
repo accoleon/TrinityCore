@@ -12725,9 +12725,8 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             return false;
         }
     }
-    else if (state.RestMoveActive && !(bot->isMoving() && bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ) > 1.0f
-        && progressed()))
-        state.RestMoveActive = false;   // on safe ground and the walk to the point is over: the hold starts here
+    else if (state.RestMoveActive && !(bot->isMoving() && progressed()))
+        state.RestMoveActive = false;   // on safe ground and the move to the point is over: the hold starts here
 
     if (!state.RestActive)
     {
