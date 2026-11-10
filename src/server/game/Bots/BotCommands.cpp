@@ -2298,9 +2298,14 @@ public:
             handler->SetSentErrorMessage(true);
             return false;
         }
-        if (!sBotQuestMgr->ForceRest(bot, wanted))
+        std::string refused;
+        if (!sBotQuestMgr->ForceRest(bot, wanted, &refused))
         {
-            handler->PSendSysMessage("Bot '%s' has no quest state; no rest.", normalized.c_str());
+            // Item 719: a spot where the core deals environmental damage, with no safe point in reach.
+            if (!refused.empty())
+                handler->PSendSysMessage("Bot '%s' refused the rest: %s, no safe point in reach.", normalized.c_str(), refused.c_str());
+            else
+                handler->PSendSysMessage("Bot '%s' has no quest state; no rest.", normalized.c_str());
             handler->SetSentErrorMessage(true);
             return false;
         }

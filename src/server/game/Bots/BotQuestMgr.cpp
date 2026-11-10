@@ -713,6 +713,140 @@ namespace
             && data.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma | map_liquidHeaderTypeFlags::Slime);
     }
 
+    /// Item 719: the environmental damage the core deals a player standing at (x, y, z) - the mirror of
+    /// Player::UpdateLiquidMirrorTimerFlagsOnPositionChange and the tick conditions of Player::UpdateMirrorTimers.
+    /// Slime is not harm: the core's slime tick is commented out. Lava in a liquid whose LiquidType has a SpellID is
+    /// not harm either (the core skips the tick and applies the spell instead).
+    enum class RestHarm : uint8 { None, Breath, Lava, Fatigue };
+
+    char const* RestHarmName(RestHarm harm)
+    {
+        switch (harm)
+        {
+            case RestHarm::Breath:  return "breath";
+            case RestHarm::Lava:    return "lava";
+            case RestHarm::Fatigue: return "fatigue";
+            default:                return "none";
+        }
+    }
+
+    RestHarm RestSpotHarmAt(Player* bot, float x, float y, float z)
+    {
+        bool const breathes = bot->GetSession()->GetSecurity() < AccountTypes(sWorld->getIntConfig(CONFIG_DISABLE_BREATHING))
+            && !bot->HasAuraType(SPELL_AURA_WATER_BREATHING);
+        PositionFullTerrainStatus data;
+        bot->GetMap()->GetFullTerrainStatusForPosition(bot->GetPhaseShift(), x, y, z, data, {}, bot->GetCollisionHeight());
+        if (data.liquidStatus == LIQUID_MAP_NO_WATER || !data.liquidInfo)
+            return breathes && bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR) ? RestHarm::Breath : RestHarm::None;
+
+        LiquidData const& liquid = *data.liquidInfo;
+        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::Magma) && (data.liquidStatus & MAP_LIQUID_STATUS_IN_CONTACT))
+        {
+            LiquidTypeEntry const* type = sLiquidTypeStore.LookupEntry(liquid.entry);
+            if (!type || !type->SpellID)
+                return RestHarm::Lava;
+        }
+        if (breathes && ((liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::AllLiquids) && (data.liquidStatus & LIQUID_MAP_UNDER_WATER))
+            || bot->HasAuraType(SPELL_AURA_FORCE_BREATH_BAR)))
+            return RestHarm::Breath;
+        if (liquid.type_flags.HasFlag(map_liquidHeaderTypeFlags::DarkWater) && !bot->IsInFlight() && !bot->GetTransport())
+        {
+            if (data.wmoLocation)
+                if (WMOAreaTableEntry const* wmoEntry = DB2Manager::GetWMOAreaTable(data.wmoLocation->RootId, data.wmoLocation->NameSetId,
+                        data.wmoLocation->GroupId, true))
+                    if (wmoEntry->HasFlag(WMOAreaTableFlags::IgnoreFatigue))
+                        return RestHarm::None;
+            if (Vehicle const* vehicle = bot->GetVehicle())
+                if (VehicleSeatEntry const* seat = vehicle->GetSeatForPassenger(bot))
+                    if (seat->HasFlag(VehicleSeatFlagsC::NoFatigue))
+                        return RestHarm::None;
+            return RestHarm::Fatigue;
+        }
+        return RestHarm::None;
+    }
+
+    RestHarm RestSpotHarm(Player* bot)
+    {
+        return RestSpotHarmAt(bot, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+    }
+
+    /// Item 719: the point a rest moves to off a harmful spot. Breath: the surface straight above when the line up
+    /// is clear. Otherwise (and for lava and fatigue) a ring search nearest first out to 30 yd: a point with a floor
+    /// on the bot's level, no harm there, and a complete PATHFIND_NORMAL walk to it. `Straight` is a swim straight
+    /// up (no path).
+    struct RestSafePoint
+    {
+        bool Found = false;
+        bool Straight = false;
+        float X = 0.0f, Y = 0.0f, Z = 0.0f;
+        uint32 Tried = 0, NoFloor = 0, Harmful = 0, NoWalk = 0;
+    };
+
+    RestSafePoint FindRestSafePoint(Player* bot, RestHarm harm)
+    {
+        RestSafePoint point;
+        float const bx = bot->GetPositionX();
+        float const by = bot->GetPositionY();
+        float const bz = bot->GetPositionZ();
+        if (harm == RestHarm::Breath)
+        {
+            LiquidData liquid;
+            ZLiquidStatus const status = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), bx, by, bz, {}, &liquid,
+                bot->GetCollisionHeight());
+            if (status != LIQUID_MAP_NO_WATER && liquid.level > bz
+                && bot->GetMap()->isInLineOfSight(bot->GetPhaseShift(), bx, by, bz + 0.5f, bx, by, liquid.level, LINEOFSIGHT_ALL_CHECKS,
+                    VMAP::ModelIgnoreFlags::Nothing)
+                && RestSpotHarmAt(bot, bx, by, liquid.level) == RestHarm::None)
+            {
+                point.Found = true;
+                point.Straight = true;
+                point.X = bx;
+                point.Y = by;
+                point.Z = liquid.level;
+                return point;
+            }
+        }
+
+        static constexpr float RADII[] = { 5.0f, 10.0f, 15.0f, 20.0f, 25.0f, 30.0f };
+        for (float r : RADII)
+        {
+            uint32 const bearings = r <= 10.0f ? 8 : 12;
+            for (uint32 i = 0; i < bearings; ++i)
+            {
+                ++point.Tried;
+                float const angle = bot->GetOrientation() + float(i) * 2.0f * float(M_PI) / float(bearings);
+                float const cx = bx + std::cos(angle) * r;
+                float const cy = by + std::sin(angle) * r;
+                float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), cx, cy, bz + 5.0f, true, 30.0f);
+                if (!std::isfinite(height) || height <= INVALID_HEIGHT || std::fabs(height - bz) > std::max(6.0f, r * 0.5f))
+                {
+                    ++point.NoFloor;
+                    continue;
+                }
+                if (RestSpotHarmAt(bot, cx, cy, height) != RestHarm::None)
+                {
+                    ++point.Harmful;
+                    continue;
+                }
+                PathGenerator path(bot);
+                path.CalculatePath(cx, cy, height, false);
+                Movement::PointsArray const& points = path.GetPath();
+                float const walk = path.GetPathType() == PATHFIND_NORMAL && !points.empty() ? path.GetPathLength() : 0.0f;
+                if (!walk || (points.back() - G3D::Vector3(cx, cy, height)).length() > 3.0f || walk > std::max(10.0f, r * 2.5f))
+                {
+                    ++point.NoWalk;
+                    continue;
+                }
+                point.Found = true;
+                point.X = cx;
+                point.Y = cy;
+                point.Z = height;
+                return point;
+            }
+        }
+        return point;
+    }
+
     /// Item 928: the retreat line walked from the bot along (dirX, dirY) for \a distance with the walk validator
     /// following the ground (BotWalkValidator::Options::FollowGround). The end point is on the floor the bot walks:
     /// `UpdateAllowedPositionZ` at a point inside rock has no vmap floor and falls back to the ADT heightmap
@@ -4657,7 +4791,7 @@ bool BotQuestMgr::RunMoveTo(Player* bot, State& state)
     return true;
 }
 
-bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
+bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds, std::string* refused)
 {
     if (!bot || !bot->IsInWorld())
         return false;
@@ -4667,7 +4801,13 @@ bool BotQuestMgr::ForceRest(Player* bot, uint32 seconds)
     state.ForcedRestUntilMs = now + std::max<uint32>(seconds, 1) * IN_MILLISECONDS;
     if (!state.ForcedRestUntilMs)
         state.ForcedRestUntilMs = 1;
-    RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false);
+    if (!RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false))
+    {
+        state.ForcedRestUntilMs = 0;
+        if (refused)
+            *refused = state.RestRefuseHarm;
+        return false;
+    }
     return true;
 }
 
@@ -4779,6 +4919,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
         .Str("opened_by", state.RestOpenedBy).Str("combat_by", opened).Str("held_for", state.RestHeldHealth && state.RestHeldMana ? "both" : state.RestHeldMana ? "mana" : "health")
         .Bool("food", usedFood).Bool("drink", usedDrink).Emit();
     state.RestActive = false;
+    state.RestMoveActive = false;   // item 719: a move to a safe point belongs to the window it served
     state.RestReleaseMs = released ? now : 0;
     state.RestReleaseStep = state.RestStep;
 }
@@ -5042,11 +5183,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     {
         if (state.Halted || !bot->IsAlive() || bot->IsInCombat() || int32(state.ForcedRestUntilMs - now) <= 0)
             state.ForcedRestUntilMs = 0;
-        else
-        {
-            RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false);
+        else if (RestInPlace(bot, state, uint8(std::clamp(state.ForcedRestLine, 1.0f, 100.0f)), false))
             return;
-        }
+        else
+            state.ForcedRestUntilMs = 0;    // item 719: refused (a harmful spot, no safe point) - the bot carries on
     }
 
     // Item 775: a failed step queued this bot's logout (relog retry or stop) - nothing runs
@@ -12515,7 +12655,7 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
     return true;
 }
 
-void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready)
+bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready)
 {
     // Item 810: a target block's `rest <pct>`. The framework has no healer behind a solo bot, so
     // out-of-combat regeneration (Recuperate, food - the rotation's recovery rules) is what restores
@@ -12523,6 +12663,68 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
     // still bounds the wait. The bookkeeping is item 471's rest window.
     float const line = float(restPct);
     uint32 const now = getMSTime();
+
+    // Item 719: where the core deals the bot environmental damage (drowning breath, lava, dark-water fatigue) the
+    // rest is not held on the spot: the bot first moves to a safe point and holds there, or - with no safe point in
+    // reach - the rest is refused and the caller carries on. Arrival is the core's own state (no harm here), never a
+    // 2D range.
+    RestHarm const harm = RestSpotHarm(bot);
+    auto const refuse = [&](char const* harmName, char const* reason, RestSafePoint const* search)
+    {
+        TC_LOG_INFO("bots", "Bot '{}' rest refused: {}, no safe point at ({:.1f}, {:.1f}, {:.1f})",
+            bot->GetName(), harmName, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        BotEvent ev("Combat", "rest", "refused");
+        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        ev.Str("harm", harmName).Str("reason", reason).UInt("rest_id", state.RestActive ? state.RestId : 0)
+            .UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .UInt("tried", search ? search->Tried : 0).UInt("no_floor", search ? search->NoFloor : 0)
+            .UInt("harmful", search ? search->Harmful : 0).UInt("no_walk", search ? search->NoWalk : 0)
+            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH)).Emit();
+        state.RestRefuseMap = bot->GetMapId();
+        state.RestRefuseX = bot->GetPositionX();
+        state.RestRefuseY = bot->GetPositionY();
+        state.RestRefuseUntilMs = (now + 30 * IN_MILLISECONDS) ? now + 30 * IN_MILLISECONDS : 1;
+        state.RestRefuseHarm = harmName;
+        if (state.RestMoveActive && bot->isMoving())
+            bot->StopMoving();
+        state.RestMoveActive = false;
+    };
+    auto const progressed = [&]()
+    {
+        float const dist = bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ);
+        if (dist < state.RestMoveBestDist - 0.5f)
+        {
+            state.RestMoveBestDist = dist;
+            state.RestMoveProgressMs = now;
+        }
+        return now - state.RestMoveProgressMs < 5 * IN_MILLISECONDS;
+    };
+    Optional<RestSafePoint> moveTo;     // a new move to issue once the window is open
+    if (harm != RestHarm::None)
+    {
+        if (!state.RestMoveActive)
+        {
+            if (state.RestRefuseUntilMs && int32(state.RestRefuseUntilMs - now) > 0 && bot->GetMapId() == state.RestRefuseMap
+                && bot->GetExactDist2d(state.RestRefuseX, state.RestRefuseY) < 10.0f)
+                return false;
+            RestSafePoint const point = FindRestSafePoint(bot, harm);
+            if (!point.Found)
+            {
+                refuse(RestHarmName(harm), "no_point", &point);
+                return false;
+            }
+            moveTo = point;
+        }
+        else if (!progressed())
+        {
+            refuse(state.RestMoveHarm, "no_progress", nullptr);
+            return false;
+        }
+    }
+    else if (state.RestMoveActive && !(bot->isMoving() && bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ) > 1.0f
+        && progressed()))
+        state.RestMoveActive = false;   // on safe ground and the walk to the point is over: the hold starts here
+
     if (!state.RestActive)
     {
         if (state.RestReleaseMs && now - state.RestReleaseMs < 3000 && state.RestReleaseStep == state.Step)
@@ -12574,6 +12776,40 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         state.RestRecuperate = true;
     state.RestExit = nullptr;
 
+    if (moveTo)
+    {
+        float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
+        float const distance = bot->GetExactDist(moveTo->X, moveTo->Y, moveTo->Z);
+        bot->GetMotionMaster()->Clear(MOTION_SLOT_ACTIVE);
+        bot->GetMotionMaster()->MovePoint(0, moveTo->X, moveTo->Y, moveTo->Z, !moveTo->Straight);
+        BotSteer::Forget(bot->GetGUID());
+        state.RestMoveActive = true;
+        state.RestMoveHarm = RestHarmName(harm);
+        state.RestMoveX = moveTo->X;
+        state.RestMoveY = moveTo->Y;
+        state.RestMoveZ = moveTo->Z;
+        state.RestMoveBestDist = distance;
+        state.RestMoveProgressMs = now;
+        TC_LOG_INFO("bots", "Bot '{}' rest moved: {} from ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd",
+            bot->GetName(), state.RestMoveHarm, fromX, fromY, fromZ, moveTo->X, moveTo->Y, moveTo->Z, distance);
+        BotEvent ev("Combat", "rest", "moved");
+        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        ev.Str("harm", state.RestMoveHarm).UInt("rest_id", state.RestId).UInt("map", bot->GetMapId())
+            .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
+            .Real("to_x", moveTo->X).Real("to_y", moveTo->Y).Real("to_z", moveTo->Z).Real("distance", distance)
+            .Str("how", moveTo->Straight ? "surface" : "ring").UInt("tried", moveTo->Tried)
+            .Bool("immune", bot->IsImmuneToEnvironmentalDamage()).Bool("breath_timer", bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH)).Emit();
+    }
+    if (state.RestMoveActive)
+    {
+        state.HasMoveTarget = false;
+        state.ApproachTarget.Clear();
+        DiagStep(bot, state, "resting before the next fight",
+            Trinity::StringFormat("moving off {} to ({:.1f}, {:.1f}, {:.1f}), {:.1f} yd left", state.RestMoveHarm, state.RestMoveX,
+                state.RestMoveY, state.RestMoveZ, bot->GetExactDist(state.RestMoveX, state.RestMoveY, state.RestMoveZ)));
+        return true;
+    }
+
     // Item 471 run 5: stand still; a walk would cancel the Recuperate aura.
     if (bot->isMoving())
         bot->StopMoving();
@@ -12584,6 +12820,7 @@ void BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
                     bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
         : mana ? Trinity::StringFormat("mana {:.1f}% (line {:.0f}%), out of combat", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f, line)
              : Trinity::StringFormat("health {:.1f}% (line {:.0f}%), out of combat", bot->GetHealthPct(), line));
+    return true;
 }
 
 void BotQuestMgr::EngageObjectiveCreature(Player* bot, State& state, Creature* target, uint32 questId,
@@ -17529,8 +17766,10 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
             return true;
         }
         case BotTargetDecision::Kind::Rest:
-            RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady);
-            return true;
+            // Item 719: a refused rest (a harmful spot, no safe point) falls through as a Yield.
+            if (RestInPlace(bot, state, decision.RestPct, decision.RestMana, decision.RestReady))
+                return true;
+            break;
         case BotTargetDecision::Kind::Hold:
             if (bot->isMoving())
                 bot->StopMoving();

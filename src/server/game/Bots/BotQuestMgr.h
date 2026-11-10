@@ -165,8 +165,9 @@ public:
     bool RestAuraUp(Player const* bot) const;
     /// Item 668: `.bots rest <bot> [seconds]` - open a rest window (health line = current health) and keep it
     /// fresh for \a seconds; the bot stands still and the rest closes through the normal `rest ended:` path.
-    /// False when the bot has no quest state.
-    bool ForceRest(Player* bot, uint32 seconds);
+    /// False when the bot has no quest state, or (item 719) when the bot stands where the core deals it environmental
+    /// damage and no safe point is in reach: \a refused then names the harm.
+    bool ForceRest(Player* bot, uint32 seconds, std::string* refused = nullptr);
     /// `.bots moveto <bot> x y z [timeoutSec] [walk]`: the routed hop's mount and MoveToArriving, run on the bot's own
     /// update until arrived / blocked / timeout, with a navmesh-independent collision sample (Travel.moveto.hit,
     /// Travel.moveto.result). `walk` passes allowFly = false. Changes no goal, guide or route.
@@ -325,6 +326,18 @@ private:
         bool RestReady = false;         // item 669: the latest tick's rule was `rest ready`
         bool RestUsedFood = false;
         bool RestUsedDrink = false;
+        // Item 719: a rest on a spot where the core deals environmental damage first moves to a safe point.
+        bool RestMoveActive = false;
+        char const* RestMoveHarm = "none";
+        float RestMoveX = 0.0f, RestMoveY = 0.0f, RestMoveZ = 0.0f;
+        float RestMoveBestDist = 0.0f;
+        uint32 RestMoveProgressMs = 0;      // the last tick the bot came closer to the safe point
+        // Item 719: the spot a rest was refused at (no safe point); the next rest within 10 yd before the timer ends is
+        // refused again without a search or a log line.
+        uint32 RestRefuseMap = 0;
+        float RestRefuseX = 0.0f, RestRefuseY = 0.0f;
+        uint32 RestRefuseUntilMs = 0;
+        char const* RestRefuseHarm = "none";
 
         BotGuideRoute const* Route = nullptr;
         uint32 Step = 0;
@@ -1837,7 +1850,8 @@ private:
     bool GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const;
 
     /// Item 810: a target block's `rest <pct>` - stand still in item 471's rest window.
-    void RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready = false);
+    /// Item 719: false when the rest is refused (the spot is harmful and no safe point is in reach): nothing is held.
+    bool RestInPlace(Player* bot, State& state, uint8 restPct, bool mana, bool ready = false);
 
     /// Roadmap item 106: the pack retreat. Returns true while the bot is busy
     /// breaking off a fight it is losing (the caller must skip the current guide
