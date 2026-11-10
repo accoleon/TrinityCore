@@ -1,0 +1,22 @@
+# item 714 acceptance on the patched build 4dc701b55e (run with --since-boot after checks 2-4)
+# check 2: bots accept the non-auto-accept QUEST_START offer of 310656 (status 3 read after saveall)
+log Bots.log "Bot 'Myrm' accepted quest 58582 offered by spell 310656" == 1
+log Bots.log "Bot 'Halsey' accepted quest 58496 offered by spell 310656" == 1
+# status 3 for Myrm/58582 and Halsey/58496 was read after saveall right after staging: patched.check / patched.out.
+# Later the bots' own quest-log sweep took the quest off (their routes, Westfall and Felwood, name no step for it):
+log Bots.log "Bot 'Myrm' swept 1 quest\(s\) no step of its current route names" == 1
+log Bots.log "Bot 'Halsey' swept 1 quest\(s\) no step of its current route names" == 1
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Myrm' AND q.quest=58496" == 0
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Halsey' AND q.quest=58582" == 0
+# check 3: the client characters got no bot accept (the popup itself is realplayer.test's expect lines)
+log Bots.log "'(Rayna|Mabel)' (accepted|cannot take) quest" == 0
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name IN ('Rayna','Mabel') AND q.quest IN (58496,58582)" == 0
+# check 4: Dracthyr 64864 through the generic accept, the 366636 binding gone
+log Bots.log "accepted quest 64864 offered by spell 366636" >= 1
+log Bots.log "zone intro gave quest 64864" >= 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=366636 OR ScriptName='spell_dracthyr_stasis_quest_start'" == 0
+db world "SELECT hash FROM updates WHERE name='2026_10_18_04_world_dracthyr_stasis_quest_start.sql'" == 14F398B40C49645DAD103D3B7C15817FFA4D4EF1
+# check 5
+log "ASSERT" == 0
+log "spell_dracthyr_stasis_quest_start" == 0
+log DBErrors.log "spell_dracthyr_stasis_quest_start" == 0

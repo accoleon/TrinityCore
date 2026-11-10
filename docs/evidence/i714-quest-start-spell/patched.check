@@ -1,0 +1,11 @@
+# Check 2 (patched 4dc701b55e): Horde bot Myrm and Alliance bot Halsey staged with .bots quest add/complete/reward 57010, then saveall
+log Bots.log "Bot 'Myrm' accepted quest 58582 offered by spell 310656" == 1
+log Bots.log "Bot 'Halsey' accepted quest 58496 offered by spell 310656" == 1
+db "SELECT q.status FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Myrm' AND q.quest=58582" == 3
+db "SELECT q.status FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Halsey' AND q.quest=58496" == 3
+# CanTakeQuest's race gate: no cross-faction quest
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Myrm' AND q.quest=58496" == 0
+db "SELECT COUNT(*) FROM character_queststatus q JOIN characters c ON c.guid=q.guid WHERE c.name='Halsey' AND q.quest=58582" == 0
+# the 613 binding is gone; the edited migration re-applied
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=366636 OR ScriptName='spell_dracthyr_stasis_quest_start'" == 0
+db world "SELECT hash FROM updates WHERE name='2026_10_18_04_world_dracthyr_stasis_quest_start.sql'" == 14F398B40C49645DAD103D3B7C15817FFA4D4EF1

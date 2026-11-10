@@ -1,0 +1,9 @@
+PASS  2  log  1 == 1  Bot 'Myrm' accepted quest 58582 offered by spell 310656
+PASS  3  log  1 == 1  Bot 'Halsey' accepted quest 58496 offered by spell 310656
+PASS  4  db  3 == 3  SELECT q.status FROM character_queststatus q JOIN characters
+PASS  5  db  3 == 3  SELECT q.status FROM character_queststatus q JOIN characters
+PASS  7  db  0 == 0  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  8  db  0 == 0  SELECT COUNT(*) FROM character_queststatus q JOIN characters
+PASS  10  db  0 == 0  SELECT COUNT(*) FROM spell_script_names WHERE spell_id=36663
+PASS  11  db  14F398B40C49645DAD103D3B7C15817FFA4D4EF1 == 14F398B40C49645DAD103D3B7C15817FFA4D4EF1  SELECT hash FROM updates WHERE name='2026_10_18_04_world_dra
+check: 8 passed, 0 failed
