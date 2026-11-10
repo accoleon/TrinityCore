@@ -2451,6 +2451,10 @@ void Player::InitStatsForLevel(bool reapplyMods)
     for (uint8 i = BASE_ATTACK; i < MAX_ATTACK; ++i)
         SetBaseAttackTime(WeaponAttackType(i), BASE_ATTACK_TIME);
 
+    SetMainHandWeaponAttackPower(UNARMED_WEAPON_ATTACK_POWER);
+    SetOffHandWeaponAttackPower(UNARMED_WEAPON_ATTACK_POWER);
+    SetRangedWeaponAttackPower(0);
+
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::MinDamage), 0.0f);
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::MaxDamage), 0.0f);
     SetUpdateFieldValue(m_values.ModifyValue(&Unit::m_unitData).ModifyValue(&UF::UnitData::MinOffHandDamage), 0.0f);
@@ -8437,14 +8441,15 @@ void Player::_ApplyWeaponDamage(uint8 slot, Item* item, bool apply)
     if (proto->GetDelay() && !(shapeshift && shapeshift->CombatRoundTime))
         SetBaseAttackTime(attType, apply ? proto->GetDelay() : BASE_ATTACK_TIME);
 
+    // Unequip/disarm: the main and off hand fall back to the unarmed weapon attack power, ranged to 0
     int32 weaponBasedAttackPower = apply ? int32(proto->GetDPS(itemLevel) * 6.0f) : 0;
     switch (attType)
     {
         case BASE_ATTACK:
-            SetMainHandWeaponAttackPower(weaponBasedAttackPower);
+            SetMainHandWeaponAttackPower(apply ? weaponBasedAttackPower : UNARMED_WEAPON_ATTACK_POWER);
             break;
         case OFF_ATTACK:
-            SetOffHandWeaponAttackPower(weaponBasedAttackPower);
+            SetOffHandWeaponAttackPower(apply ? weaponBasedAttackPower : UNARMED_WEAPON_ATTACK_POWER);
             break;
         case RANGED_ATTACK:
             SetRangedWeaponAttackPower(weaponBasedAttackPower);
@@ -8452,6 +8457,10 @@ void Player::_ApplyWeaponDamage(uint8 slot, Item* item, bool apply)
         default:
             break;
     }
+
+    // weapon attack power feeds spell power through SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT
+    if (CanModifyStats() && HasAuraType(SPELL_AURA_OVERRIDE_SPELL_POWER_BY_AP_PCT))
+        UpdateSpellDamageAndHealingBonus();
 
     if (CanModifyStats() && (damage || proto->GetDelay()))
         UpdateDamagePhysical(attType);

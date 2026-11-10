@@ -32,6 +32,8 @@ struct DeclinedNames;
 #define MELEE_RANGE                 (NOMINAL_MELEE_RANGE - MIN_MELEE_REACH * 2) //center to center for players
 #define BASE_MINDAMAGE 1.0f
 #define BASE_MAXDAMAGE 2.0f
+// An empty main or off hand counts as a 0.5 DPS weapon: weapon attack power = int(DPS * 6), as for an equipped weapon
+constexpr int32 UNARMED_WEAPON_ATTACK_POWER = int32(0.5f * 6.0f);
 #define BASE_ATTACK_TIME 2000
 
 #define MAX_EQUIPMENT_ITEMS 3
