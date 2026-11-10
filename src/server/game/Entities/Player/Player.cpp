@@ -16957,6 +16957,15 @@ bool Player::GetQuestSlotObjectiveFlag(uint16 slot, int8 objectiveIndex) const
 
 int32 Player::GetQuestSlotObjectiveData(uint16 slot, QuestObjective const& objective) const
 {
+    // A PROGRESS_BAR objective has no slot of its own: its progress is the bar percent the
+    // PART_OF_PROGRESS_BAR objectives add up to (ModifierTree 158/159 and conditions read it here).
+    if (objective.Type == QUEST_OBJECTIVE_PROGRESS_BAR && objective.StorageIndex < 0)
+    {
+        if (Quest const* quest = sObjectMgr->GetQuestTemplate(objective.QuestID))
+            return int32(std::floor(std::min(GetQuestSlotProgressBarPercent(slot, quest), 100.0f)));
+        return 0;
+    }
+
     if (objective.StorageIndex < 0)
     {
         TC_LOG_ERROR("entities.player.quest", "Player::GetQuestObjectiveData: Called for quest {} with invalid StorageIndex {} (objective data is not tracked)",
@@ -17821,19 +17830,23 @@ bool Player::IsQuestObjectiveComplete(uint32 questId, uint32 objectiveId) const
     return IsQuestObjectiveComplete(slot, quest, *obj);
 }
 
-bool Player::IsQuestObjectiveProgressBarComplete(uint16 slot, Quest const* quest) const
+float Player::GetQuestSlotProgressBarPercent(uint16 slot, Quest const* quest) const
 {
     float progress = 0.0f;
     for (QuestObjective const& obj : quest->GetObjectives())
     {
-        if (obj.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR)
-        {
-            progress += GetQuestSlotObjectiveData(slot, obj) * obj.ProgressBarWeight;
-            if (progress >= 100.0f)
-                return true;
-        }
+        if (!(obj.Flags & QUEST_OBJECTIVE_FLAG_PART_OF_PROGRESS_BAR))
+            continue;
+        if (obj.Type == QUEST_OBJECTIVE_PROGRESS_BAR || obj.StorageIndex < 0)
+            continue;
+        progress += GetQuestSlotObjectiveData(slot, obj) * obj.ProgressBarWeight;
     }
-    return false;
+    return progress;
+}
+
+bool Player::IsQuestObjectiveProgressBarComplete(uint16 slot, Quest const* quest) const
+{
+    return GetQuestSlotProgressBarPercent(slot, quest) >= 100.0f;
 }
 
 void Player::SendQuestComplete(uint32 questId) const
