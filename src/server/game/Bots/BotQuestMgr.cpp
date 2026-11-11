@@ -1870,6 +1870,10 @@ namespace
     /// above its band, an elite it cannot out-damage, a spawn point an AoE covers),
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
+    /// Item 813: a grab_and_go step the bot broke off `Bot.Target.Grab.MaxBreakOffs` times (an attacker
+    /// above `Bot.Target.MaxLevelAbove`, or an elite while solo, came at it before the grab). The `detail`
+    /// carries the break-off count and the strongest attacker's level difference.
+    char const* const PROBLEM_STEP_BREAK_OFFS = "step_break_offs";
     /// A step whose *target creatures* the core resolves to a level above the bot
     /// (roadmap item 101's step guard): the step is refused before the bot engages
     /// it, so the death counter never has to give it up. It is the per-step half
@@ -4605,6 +4609,14 @@ bool BotQuestMgr::IsResting(Player const* bot) const
     return stp && stp->RestActive && getMSTime() - stp->RestHeldMs < 3 * ACTION_INTERVAL_MS;
 }
 
+bool BotQuestMgr::IsLeaving(Player const* bot) const
+{
+    if (!bot)
+        return false;
+    State* const stp = FindState(bot->GetGUID());
+    return stp && BotTargetMgr::IsLeaving(stp->Layer);
+}
+
 bool BotQuestMgr::IsReadyRestOpen(Player const* bot) const
 {
     if (!bot)
@@ -5801,7 +5813,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // avoidance - and before every step action, which is what keeps the step
     // from walking the bot back into the mobs it is running from.
     sBotTargetMgr->Sample(bot, state.Layer);
-    if (RetreatFromFight(bot, state))
+    // Item 813: grab_and_go's leaving phase is its own walk away (and its own `fight_back`).
+    if (!state.Layer.Leaving && RetreatFromFight(bot, state))
         return;
 
     // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
@@ -17570,6 +17583,40 @@ namespace
     constexpr uint32 LOOT_LEG_MAX_MS = 20 * IN_MILLISECONDS;     // a loot leg not done by then loots where it is
 }
 
+bool BotQuestMgr::IsGrabAndGoStep(State& state, BotGuideStep const& step)
+{
+    if (step.Action == BotGuideAction::Click && step.GameObjectId)
+        return true;
+
+    // "Needs one": the step's quest objective asks for an amount of 1 - by the guide's objective index,
+    // else the objective its item or creature names.
+    uint32 const questId = step.QuestId ? step.QuestId : ResolveStepQuest(state, step);
+    Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest)
+        return false;
+    QuestObjective const* objective = step.ObjectiveIndex >= 1 ? GetGuideQuestObjective(quest, step.ObjectiveIndex) : nullptr;
+    if (!objective)
+        for (QuestObjective const& candidate : quest->GetObjectives())
+            if ((step.ItemId && candidate.Type == QUEST_OBJECTIVE_ITEM && uint32(candidate.ObjectID) == step.ItemId)
+                || (step.NpcId && candidate.Type == QUEST_OBJECTIVE_MONSTER && uint32(candidate.ObjectID) == step.NpcId))
+            {
+                objective = &candidate;
+                break;
+            }
+    if (!objective || objective->Amount != 1)
+        return false;
+
+    switch (step.Action)
+    {
+        // A Collect needing one: a gameobject's loot, or a single drop from a creature.
+        case BotGuideAction::Collect:
+            return (step.ItemId && HasGameObjectLootSource(step.ItemId)) || objective->Type == QUEST_OBJECTIVE_ITEM;
+        // A Use or Cast needing one, and any other objective (a kill) that needs one.
+        default:
+            return true;
+    }
+}
+
 bool BotQuestMgr::TargetLayerOwns(Player* bot) const
 {
     State const* const state = bot ? FindState(bot->GetGUID()) : nullptr;
@@ -17624,8 +17671,17 @@ void BotQuestMgr::BuildTargetHints(Player* bot, State& state, BotGuideStep const
 
     uint32 const now = getMSTime();
     hints.ObjectiveLeg = step && IsObjectiveLegAction(step->Action);
+    hints.Order = step ? step->Order : 0;
     if (step && !hints.QuestId)
         hints.QuestId = ResolveStepQuest(state, *step);
+
+    // Item 813: a step that takes one thing and leaves plays grab_and_go - a click on a gameobject, or an
+    // objective that needs exactly one (a gameobject's loot, a single drop or kill, one use or cast).
+    if (!hints.GrabChecked)
+    {
+        hints.GrabChecked = true;
+        hints.GrabAndGo = step && hints.ObjectiveLeg && IsGrabAndGoStep(state, *step);
+    }
 
     // A kill step's named creature is the layer's objective from the step's first tick, not only once `DoKill` runs:
     // the routed trip to the guide point owns every tick until it arrives (`UpdateTravelPlan` returns first), and a
@@ -18056,6 +18112,28 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     state.LayerHints.EvAttemptId = state.EvAttemptId;
     state.LayerHints.EvTripId = state.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
+
+    // Item 813: `Bot.Target.Grab.MaxBreakOffs` break-offs on this grab_and_go step, and the bot is out of the
+    // fight: the step goes down the step-failure path (a relog and one retry, then the stop).
+    if (state.Layer.BreakOffsSpent)
+    {
+        state.Layer.BreakOffsSpent = false;
+        if (step && state.Layer.BreakOffStep == state.LayerHints.Step)
+        {
+            uint32 const questId = ResolveStepQuest(state, *step);
+            std::string const detail = Trinity::StringFormat("broke off {} time(s) at this grab_and_go step ({}): an attacker "
+                "above Bot.Target.MaxLevelAbove or an elite while solo, max level diff {}",
+                state.Layer.BreakOffs, ActionName(step->Action), state.Layer.LeaveMaxLevelDiff);
+            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) fails: {}", bot->GetName(), state.Step, ActionName(step->Action), detail);
+            state.Layer.BreakOffs = 0;
+            state.Layer.BreakOffStep = UINT32_MAX;
+            if (questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE)
+                RecordProblem(bot, state, questId, PROBLEM_STEP_BREAK_OFFS, detail);
+            FailStep(bot, state, questId, PROBLEM_STEP_BREAK_OFFS, detail);
+            return true;
+        }
+    }
+
     // A grind's "no mob" clock runs only on ticks the layer had nothing to do (a rest or a loot walk
     // is not an empty grind area).
     if (decision.Verb != BotTargetDecision::Kind::Yield && state.GrindStep == state.Step)
@@ -18090,6 +18168,48 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     // travelling bot outruns instead of answering.
     if (bot->GetVictim())
         StopCombat(bot, state);
+
+    // Item 813: a break-off walks away from what is on the bot (the step would walk it into the grab); a
+    // leaving after the grab yields to the next step, which walks on.
+    if (state.Layer.Leaving && state.Layer.LeaveReason == "break_off")
+    {
+        if (now >= state.Layer.LeaveMoveMs)
+        {
+            state.Layer.LeaveMoveMs = now + BOT_RETREAT_REAIM_MS;
+            float centreX = 0.0f;
+            float centreY = 0.0f;
+            uint32 count = 0;
+            for (Unit* attacker : bot->getAttackers())
+                if (attacker && attacker->IsAlive())
+                {
+                    centreX += attacker->GetPositionX();
+                    centreY += attacker->GetPositionY();
+                    ++count;
+                }
+            float dirX = count ? bot->GetPositionX() - centreX / float(count) : 0.0f;
+            float dirY = count ? bot->GetPositionY() - centreY / float(count) : 0.0f;
+            float const length = std::sqrt(dirX * dirX + dirY * dirY);
+            if (length < 0.5f)
+            {
+                // On top of it: away from the grab point's step, else straight on.
+                dirX = std::cos(bot->GetOrientation());
+                dirY = std::sin(bot->GetOrientation());
+            }
+            else
+            {
+                dirX /= length;
+                dirY /= length;
+            }
+            float x = 0.0f;
+            float y = 0.0f;
+            float z = 0.0f;
+            float const distance = sConfigMgr->GetFloatDefault("Bot.Target.Leave.ClearYd", 40.0f) + 10.0f;
+            PickRetreatPoint(bot, dirX, dirY, distance, /*avoidIdeal*/ false, x, y, z, dirX, dirY);
+            state.HasMoveTarget = false;
+            MoveTo(bot, state, x, y, z);
+        }
+        return true;
+    }
     return false;
 }
 
