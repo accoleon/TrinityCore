@@ -940,14 +940,21 @@ public:
                 handler->SetSentErrorMessage(true);
                 return false;
             }
-            if (!bot->Attack(victim, false))
+            // Unit::Attack refuses a mounted player: a travelling bot is set down first, as a pull would.
+            bool const wasMounted = bot->IsMounted();
+            if (wasMounted)
+                bot->RemoveAurasByType(SPELL_AURA_MOUNTED);
+            if (bot->GetVictim() != victim && !bot->Attack(victim, false))
             {
-                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' could not take '{}' as its victim.", bot->GetName(), victim->GetName()));
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' could not take '{}' as its victim (mounted {}, victim now {}, target evading {}).",
+                    bot->GetName(), victim->GetName(), bot->IsMounted() ? 1 : 0, bot->GetVictim() ? bot->GetVictim()->GetName() : std::string("none"),
+                    victim->IsEvadingAttacks() ? 1 : 0));
                 handler->SetSentErrorMessage(true);
                 return false;
             }
-            std::string const said = Trinity::StringFormat("Bot '{}' victim '{}' (entry {}, guid {}, {:.1f} yd), in combat {}",
-                bot->GetName(), victim->GetName(), victim->GetEntry(), victim->GetGUID().ToString(), bot->GetDistance(victim), bot->IsInCombat() ? 1 : 0);
+            std::string const said = Trinity::StringFormat("Bot '{}' victim '{}' (entry {}, guid {}, {:.1f} yd), in combat {}, dismounted {}",
+                bot->GetName(), victim->GetName(), victim->GetEntry(), victim->GetGUID().ToString(), bot->GetDistance(victim), bot->IsInCombat() ? 1 : 0,
+                wasMounted ? 1 : 0);
             handler->SendSysMessage(said);
             TC_LOG_INFO("bots", "{} (console staging)", said);
             if (withRest)
