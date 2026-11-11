@@ -800,6 +800,36 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
     return true;
 }
 
+bool BotTargetMgr::ForceLeave(Player* bot, BotTargetState& state, BotTargetHints const& hints, std::string& error) const
+{
+    if (!LiveAttackers(bot))
+    {
+        error = "no live attacker is on the bot";
+        return false;
+    }
+    if (state.Leaving)
+    {
+        error = "the bot is leaving already";
+        return false;
+    }
+    uint32 const now = getMSTime();
+    if (state.Situation != BotSituation::GrabAndGo)
+    {
+        BotEvent("Combat", "target", "situation").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+            .Str("from", BotSituationName(state.Situation)).Str("to", BotSituationName(BotSituation::GrabAndGo))
+            .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).UInt("zygor_step", hints.Order).Real("score", state.Score)
+            .Str("block", ResolveBlock(bot, BotSituation::GrabAndGo).Name).Str("by", "console").Emit();
+        if (state.AreaSinceMs)
+            CloseArea(bot, state, hints, "situation", now);
+        state.Situation = BotSituation::GrabAndGo;
+        state.SituationSinceMs = now;
+    }
+    state.SituationStep = hints.Step;
+    state.GrabHeld = true;
+    StartLeaving(bot, state, hints, "after_grab", now);
+    return true;
+}
+
 void BotTargetMgr::StartLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* reason, uint32 now) const
 {
     int32 maxDiff = 0;

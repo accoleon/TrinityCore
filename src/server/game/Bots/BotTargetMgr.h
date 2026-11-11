@@ -206,6 +206,11 @@ public:
     /// Item 813: the `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
     static bool IsLeaving(BotTargetState const& state) { return state.Leaving; }
 
+    /// Item 813: the console hook `.bots target <name> leave` - start an `after_grab` leaving now, on the bot's
+    /// current step, as a step advance off a grab_and_go step with an attacker on would. False (and \a error)
+    /// when nothing is on the bot.
+    bool ForceLeave(Player* bot, BotTargetState& state, BotTargetHints const& hints, std::string& error) const;
+
     /// A creature a bot may take on: alive, a fighting creature, attackable, and not in another
     /// player's fight.
     static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr);
