@@ -2755,6 +2755,24 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     else if (posture == CombatPosture::Melee)
         TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}, {:.0f} deg off its facing",
             me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat, offFacingDeg);
+
+    // Item 767: the raw positions behind the degrees and the count, so a reader can recompute them
+    // from coordinates instead of trusting the line (no console command reads a creature's position).
+    if (posture == CombatPosture::Melee)
+    {
+        std::string attackers;
+        if (tankBehind >= 0)
+            for (Unit const* attacker : me->getAttackers())
+                attackers += Trinity::StringFormat(" '{}' {} ({:.2f}, {:.2f}) {}{};", attacker->GetName(),
+                    attacker->GetGUID().GetCounter(), attacker->GetPositionX(), attacker->GetPositionY(),
+                    attacker->IsWithinMeleeRange(me) ? "in reach" : "out of reach",
+                    me->HasInArc(float(M_PI), attacker) ? ", in front" : ", behind");
+        TC_LOG_DEBUG("bots", "Bot '{}' posture geometry: bot ({:.2f}, {:.2f}) facing {:.2f}; '{}' {} ({:.2f}, {:.2f}) facing {:.2f}, its victim '{}'{}{}",
+            me->GetName(), me->GetPositionX(), me->GetPositionY(), me->GetOrientation(),
+            target->GetName(), target->GetGUID().GetCounter(), target->GetPositionX(), target->GetPositionY(), target->GetOrientation(),
+            target->GetVictim() ? target->GetVictim()->GetName() : std::string("none"),
+            attackers.empty() ? "" : "; attackers:", attackers);
+    }
     else
         TC_LOG_INFO("bots", "Bot '{}' fights '{}' (entry {}) from range ({:.1f}-{:.1f} yd): {:.1f} yd, threat {:.1f}",
             me->GetName(), target->GetName(), target->GetEntry(), minRange, maxRange, range, threat);
