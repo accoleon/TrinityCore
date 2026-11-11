@@ -2794,6 +2794,11 @@ bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attac
     if (attackers < 2 || behind == 0 || !inReach || me->IsNonMeleeSpellCast(false))
         return false;
 
+    // A tank that cannot walk (rooted, stunned, confused) or sits on a vehicle would get a point
+    // move it cannot carry out, and that point move holds the melee chase off while it lasts.
+    if (me->HasUnitState(UNIT_STATE_ROOT | UNIT_STATE_STUNNED | UNIT_STATE_CONFUSED) || me->GetVehicle())
+        return false;
+
     uint32 const now = getMSTime();
     if (now < _nextTankStepMs)
         return false;
