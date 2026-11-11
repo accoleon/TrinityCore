@@ -722,13 +722,15 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
     else if (!state.Leaving && !state.FoughtBack && attackers && hints.Step == state.SituationStep)
     {
         // Before the grab: an attacker the bot must not fight - above `Bot.Target.MaxLevelAbove`, or an elite
-        // while solo - is walked away from instead (a break-off), and the step is tried again out of combat.
+        // other than the step's own objective while solo - is walked away from instead (a break-off), and the
+        // step is tried again out of combat. A kill step's one elite (a quest's named boss) is the grab itself.
         int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
         bool const solo = !bot->GetGroup();
         bool strong = maxDiff > above;
         if (!strong && solo)
             for (Unit* attacker : bot->getAttackers())
-                if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite())
+                if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite()
+                    && std::find(hints.Entries.begin(), hints.Entries.end(), attacker->GetEntry()) == hints.Entries.end())
                     strong = true;
         if (strong)
         {
