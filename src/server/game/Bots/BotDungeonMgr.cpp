@@ -16,6 +16,7 @@
  */
 
 #include "BotDungeonMgr.h"
+#include "BotEventLog.h"
 #include "BotWalkValidator.h"
 #include "BotAI.h"
 #include "BotSteer.h"
@@ -1699,8 +1700,9 @@ void BotDungeonMgr::LootKillBook(Player* bot, Run& run, uint32 now)
             continue;
         }
 
-        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {}) in the dungeon run",
-            looter->GetName(), creature->GetName(), creature->GetEntry());
+        BotEvent("Items", "loot", "looted").Bot(looter).Str("from", "dungeon").UInt("entry", creature->GetEntry())
+            .UInt("guid", creature->GetGUID().GetCounter()).Str("name", creature->GetName()).UInt("quest", 0)
+            .UInt("item", 0).Emit();
         it = run.Lootable.erase(it);
     }
 }

@@ -16,6 +16,7 @@
  */
 
 #include "BotGearMgr.h"
+#include "BotEventLog.h"
 #include "BotLfgMgr.h"
 #include "BotLootMgr.h"
 #include "BotRotationMgr.h"
@@ -560,10 +561,9 @@ bool BotGearMgr::WeaponMainStatMismatch(Player* bot, Item* item, uint8 slot, uin
         first = _statMismatchLogged.emplace(bot->GetGUID(), proto->GetId(), specId).second;
     }
     if (first)
-        TC_LOG_INFO("bots", "Bot '{}' {} {} ({}) carries {} only; specialization '{}' wants {}: the slot counts as missing.",
-            bot->GetName(), slot == EQUIPMENT_SLOT_MAINHAND ? "main hand" : "off hand", proto->GetId(),
-            proto->GetName(sWorld->GetDefaultDbcLocale()), MainStatName(itemStat), BotRotationMgr::GetSpecName(specId),
-            MainStatName(specStat));
+        BotEvent("Items", "gear", "stat_mismatch").Bot(bot).UInt("item", proto->GetId())
+            .Str("slot", slot == EQUIPMENT_SLOT_MAINHAND ? "main_hand" : "off_hand").Str("item_stat", MainStatName(itemStat))
+            .UInt("spec", specId).Str("spec_stat", MainStatName(specStat)).Emit();
     return true;
 }
 
@@ -979,8 +979,8 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         InventoryResult const result = bot->CanEquipItem(candidate.Slot, dest, item, true);
         if (result != EQUIP_ERR_OK)
         {
-            TC_LOG_INFO("bots", "Bot '{}' cannot equip item {} in slot {} ({}): result {}",
-                bot->GetName(), item->GetEntry(), uint32(candidate.Slot), verdict.TypeKey, uint32(result));
+            BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
+                .Str("type_key", verdict.TypeKey).Str("why", "cannot_equip").UInt("result", uint32(result)).Emit();
             continue;
         }
 
@@ -990,6 +990,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
             continue; // already there
 
         Item* replaced = bot->GetItemByPos(dest);
+        uint32 const replacedEntry = replaced ? replaced->GetEntry() : 0;
 
         // The move sequence mirrors the core's equip handler
         // (HandleAutoEquipItemOpcode): the candidate has to be taken out of its bag
@@ -1000,10 +1001,10 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         ItemPosCountVec replacedDest;
         if (replaced)
         {
-            if (bot->CanUnequipItem(dest, true) != EQUIP_ERR_OK)
+            if (InventoryResult const unequip = bot->CanUnequipItem(dest, true); unequip != EQUIP_ERR_OK)
             {
-                TC_LOG_DEBUG("bots", "Bot '{}' cannot unequip slot {} for item {}: slot locked",
-                    bot->GetName(), uint32(candidate.Slot), item->GetEntry());
+                BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
+                    .Str("type_key", verdict.TypeKey).Str("why", "slot_locked").UInt("result", uint32(unequip)).Emit();
                 continue;
             }
 
@@ -1016,8 +1017,9 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 
             if (storeResult != EQUIP_ERR_OK)
             {
-                TC_LOG_DEBUG("bots", "Bot '{}' keeps item {}: no room for the replaced item {}",
-                    bot->GetName(), item->GetEntry(), replaced->GetEntry());
+                BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
+                    .Str("type_key", verdict.TypeKey).Str("why", "no_room_for_replaced").UInt("result", uint32(storeResult))
+                    .UInt("replaced_item", replaced->GetEntry()).Emit();
                 continue;
             }
 
@@ -1037,9 +1039,9 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         filled.push_back(candidate.Slot);
         ++equipped;
 
-        TC_LOG_INFO("bots", "Bot '{}' equipped {} (item {}) in slot {}: score {:.2f} > {:.2f}",
-            bot->GetName(), verdict.TypeKey, item->GetEntry(), uint32(candidate.Slot),
-            verdict.Score, replacedScore);
+        BotEvent("Items", "gear", "equipped").Bot(bot).UInt("item", item->GetEntry()).Str("type_key", verdict.TypeKey)
+            .UInt("slot", candidate.Slot).Real("score", verdict.Score).Real("replaced_score", replacedScore)
+            .UInt("replaced_item", replacedEntry).UInt("spec", scoreSpec).Emit();
 
         // The replaced item is in the bags now; the surplus sweep decides whether
         // it is worth keeping, once the swaps are done.
@@ -1048,7 +1050,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     }
 
     if (sweep)
-        sBotLootMgr->SellSurplus(bot);
+        sBotLootMgr->SellSurplus(bot, "replaced");
 
     return equipped;
 }
@@ -1318,8 +1320,10 @@ uint32 BotGearMgr::ProvisionRoleSet(Player* bot, uint8 lfgRole)
         // Specializations do not exist below level 10: there is no role spec to
         // resolve and nothing to wear, which is not worth a line.
         if (bot->GetLevel() >= BotRotationMgr::BASELINE_MAX_LEVEL)
-            TC_LOG_INFO("bots", "Bot '{}' holds LFG role {} and class {} has no spec for it: no role set to provision.",
-                bot->GetName(), lfg::GetRolesString(lfgRole), uint32(bot->GetClass()));
+            BotEvent("Items", "gear", "role_set").Bot(bot).Str("role", lfg::GetRolesString(lfgRole)).UInt("spec", 0)
+                .Bool("shield_tank", false).Str("result", "no_spec").UInt("picks", 0).UInt("scanned", 0).UInt("scored", 0)
+                .UInt("carried", 0).UInt("scaled_up", 0).UInt("level_scaling", 0).UInt("worn_better", 0).UInt("conjured", 0)
+                .UInt("equipped", 0).UInt("dropped", 0).Emit();
         return 0;
     }
 
@@ -1342,13 +1346,31 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
     // The seat the pass is for, as a word for the log lines; a bot provisioned
     // for its own spec (roadmap item 135) has no seat to name.
-    std::string const reason = lfgRole ? lfg::GetRolesString(lfgRole) : std::string("its own spec");
+    std::string const reason = lfgRole ? lfg::GetRolesString(lfgRole) : std::string("own_spec");
+
+    // Item 834: the pass's one `Items.gear.role_set` row, and one `Items.gear.role_piece` row per generated piece that
+    // did not end up worn (or a worn piece kept over a generated one).
+    auto emitSet = [&](char const* result, bool shieldTank, uint32 picked, uint32 scanned, uint32 scored, uint32 carried,
+        uint32 scaledUp, uint32 levelScaling, uint32 wornBetter, uint32 conjured, uint32 equipped, uint32 dropped)
+    {
+        BotEvent("Items", "gear", "role_set").Bot(bot).Str("role", reason).UInt("spec", specId).Bool("shield_tank", shieldTank)
+            .Str("result", result).UInt("picks", picked).UInt("scanned", scanned).UInt("scored", scored)
+            .UInt("carried", carried).UInt("scaled_up", scaledUp).UInt("level_scaling", levelScaling)
+            .UInt("worn_better", wornBetter).UInt("conjured", conjured).UInt("equipped", equipped).UInt("dropped", dropped)
+            .Emit();
+    };
+    auto emitPiece = [&](uint32 item, uint8 slot, char const* outcome, BotGearVerdict const* verdict, std::string_view why)
+    {
+        BotEvent("Items", "gear", "role_piece").Bot(bot).Str("role", reason).UInt("item", item).UInt("slot", slot)
+            .Str("outcome", outcome).Bool("usable", verdict && verdict->Usable).Bool("upgrade", verdict && verdict->Upgrade)
+            .UInt("best_slot", verdict ? verdict->BestSlot : 0xFF).Real("score", verdict ? verdict->Score : 0.0f)
+            .Real("worn_score", verdict ? verdict->EquippedScore : 0.0f).Str("reason", why).Emit();
+    };
 
     auto rulesetItr = _rulesets.find(specId);
     if (rulesetItr == _rulesets.end())
     {
-        TC_LOG_INFO("bots", "Bot '{}' role {} resolves to spec {} and no gear ruleset is loaded for it: no role set to provision.",
-            bot->GetName(), reason, BotRotationMgr::GetSpecName(specId));
+        emitSet("no_ruleset", false, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         return 0;
     }
 
@@ -1529,9 +1551,9 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         ItemTemplate const* wornProto = worn->GetTemplate();
         if (wornProto && wornProto->GetQuality() > pickItr->second.Quality)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' keeps its worn item {} ({}) for the {} set: quality {} beats the generated {}'s {}.",
-                bot->GetName(), worn->GetEntry(), wornProto->GetName(sWorld->GetDefaultDbcLocale()),
-                reason, wornProto->GetQuality(), pickItr->second.Entry, pickItr->second.Quality);
+            emitPiece(worn->GetEntry(), pickItr->first, "worn_kept", nullptr,
+                Trinity::StringFormat("worn quality {} beats the generated item {}'s {}", wornProto->GetQuality(),
+                    pickItr->second.Entry, pickItr->second.Quality));
             pickItr = picks.erase(pickItr);
             continue;
         }
@@ -1554,8 +1576,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
                 uint32 const entry = mainhand->GetEntry();
                 bot->RemoveItem(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND, false);
                 bot->StoreItem(dest, mainhand, true);
-                TC_LOG_INFO("bots", "Bot '{}' puts item {} in the bags: the {} set needs a one-hander in the main hand "
-                    "(a two-hander locks the shield out).", bot->GetName(), entry, reason);
+                emitPiece(entry, EQUIPMENT_SLOT_MAINHAND, "to_bags", nullptr, "two_hander_locks_shield");
             }
         }
     }
@@ -1580,8 +1601,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         if (verdict.Usable && verdict.Upgrade)
             return true;
 
-        TC_LOG_DEBUG("bots", "Bot '{}' role {}: skips the generated item {} (slot {}): {} (score {:.2f} vs {:.2f} worn).",
-            bot->GetName(), reason, pick.Entry, uint32(slot), verdict.Reason, verdict.Score, verdict.EquippedScore);
+        emitPiece(pick.Entry, slot, "skipped", &verdict, verdict.Reason);
         ++wornBetter;
         return false;
     };
@@ -1596,11 +1616,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
 
     if (picks.empty())
     {
-        TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}): nothing to provision ({} candidate(s) in the level band, "
-            "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level, "
-            "{} not better than the worn piece).",
-            bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), scanned, scored, carried, scaledUp,
-            levelScaling, wornBetter);
+        emitSet("nothing", needsShield, 0, scanned, scored, carried, scaledUp, levelScaling, wornBetter, 0, 0, 0);
         return 0;
     }
 
@@ -1623,8 +1639,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         ItemPosCountVec dest;
         if (bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, pick.second.Entry, 1) != EQUIP_ERR_OK)
         {
-            TC_LOG_INFO("bots", "Bot '{}' role {}: no bag room for the generated item {} (slot {}).",
-                bot->GetName(), reason, pick.second.Entry, uint32(pick.first));
+            emitPiece(pick.second.Entry, pick.first, "no_bag_room", nullptr, "");
             continue;
         }
 
@@ -1642,8 +1657,7 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
         Item* item = bot->GetItemByGuid(itemGuid);
         if (!item)
         {
-            TC_LOG_INFO("bots", "Bot '{}' role {}: the generated item {} (slot {}) was taken by the surplus sweep.",
-                bot->GetName(), reason, pick.second.Entry, uint32(pick.first));
+            emitPiece(pick.second.Entry, pick.first, "swept", nullptr, "");
             ++dropped;
             continue;
         }
@@ -1654,19 +1668,13 @@ uint32 BotGearMgr::ProvisionSpecSet(Player* bot, uint32 specId, uint8 lfgRole, s
             continue; // worn
 
         BotGearVerdict const verdict = Evaluate(item, bot, specId);
-        TC_LOG_INFO("bots", "Bot '{}' role {}: the generated item {} (slot {}) did not go on: usable {}, upgrade {}, "
-            "best slot {}, score {:.2f} vs {:.2f} worn ({}).", bot->GetName(), reason, pick.second.Entry,
-            uint32(pick.first), verdict.Usable, verdict.Upgrade, uint32(verdict.BestSlot), verdict.Score,
-            verdict.EquippedScore, verdict.Reason);
+        emitPiece(pick.second.Entry, pick.first, "not_worn", &verdict, verdict.Reason);
         bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
         ++dropped;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' role {} (spec {}, shield tank {}) set: {} slot(s) provisioned ({} in the level band, "
-        "{} scored, {} already carried, {} scaled above their item level, {} scaling with the level, {} not better than the worn piece), "
-        "{} item(s) conjured, {} equipped, {} dropped as surplus.",
-        bot->GetName(), reason, BotRotationMgr::GetSpecName(specId), needsShield ? "yes" : "no",
-        uint32(picks.size()), scanned, scored, carried, scaledUp, levelScaling, wornBetter, stored, equipped, dropped);
+    emitSet("provisioned", needsShield, uint32(picks.size()), scanned, scored, carried, scaledUp, levelScaling, wornBetter,
+        stored, equipped, dropped);
 
     return equipped;
 }

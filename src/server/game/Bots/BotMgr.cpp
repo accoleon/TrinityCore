@@ -29,6 +29,7 @@
 #include "BotGearMgr.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
+#include "BotLootMgr.h"
 #include "BotPoolMgr.h"
 #include "BotQuestMgr.h"
 #include "BotRotationMgr.h"
@@ -1557,9 +1558,9 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     }
 
     if (added)
-        TC_LOG_INFO("bots", "Bot '{}': gave {} bag(s) item {} ({} slots each); inventory free slots {} -> {}",
-            bot->GetName(), added, bagItemId, bagSize, freeBefore,
-            bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory));
+        BotEvent("Items", "bags", "given").Bot(bot).By("framework").UInt("item", bagItemId).UInt("n", added)
+            .UInt("slots_each", bagSize).UInt("free_from", freeBefore)
+            .UInt("free_to", bot->GetFreeInventorySlotCount(ItemSearchLocation::Inventory)).Emit();
 
     return added;
 }
@@ -1653,6 +1654,7 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     sBotSpecMgr->StopBot(guid);
     sBotTalentMgr->StopBot(guid);
     sBotGearMgr->StopBot(guid);
+    BotLootMgr::StopBot(guid);
     sBotTravelMgr->StopBot(guid);
     sBotArchaeologyMgr->StopBot(guid);
     sBotLfgMgr->StopBot(guid);

@@ -478,7 +478,7 @@ void BotAI::UpdateAI(uint32 diff)
     if (sweepSeconds && now >= _nextSurplusSweepMs)
     {
         _nextSurplusSweepMs = now + sweepSeconds * 1000;
-        sBotLootMgr->SellSurplus(me);
+        sBotLootMgr->SellSurplus(me, "sweep");
     }
 
     // And so is riding: a level-10 character's client teaches Apprentice Riding

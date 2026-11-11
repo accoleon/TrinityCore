@@ -21,6 +21,7 @@
 #include "BotLfgMgr.h"
 #include "BotGearMgr.h"
 #include "BotRotationMgr.h"
+#include "BotEventLog.h"
 #include "Config.h"
 #include "Creature.h"
 #include "GameObject.h"
@@ -31,10 +32,15 @@
 #include "Loot.h"
 #include "LootPackets.h"
 #include "Player.h"
+#include "StringFormat.h"
 #include "World.h"
 #include "WorldPacket.h"
 #include "WorldSession.h"
 #include <algorithm>
+#include <map>
+#include <mutex>
+#include <tuple>
+#include <unordered_map>
 #include <vector>
 
 namespace
@@ -212,7 +218,7 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
             InventoryResult msg = bot->CanStoreNewItem(NULL_BAG, NULL_SLOT, dest, lootItem->itemid, lootItem->count);
             if (msg != EQUIP_ERR_OK && sConfigMgr->GetBoolDefault("Bot.AutoSell.Enabled", true))
             {
-                uint32 const sold = SellSurplus(bot);
+                uint32 const sold = SellSurplus(bot, "bag_pressure");
                 if (sold)
                 {
                     dest.clear();
@@ -226,17 +232,17 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
                 // for every result, so a count limit - or an item the server does
                 // not know - looked exactly like full bags (live: quest 26347
                 // stalled with `has no room for loot item 58204`).
-                char const* reason = "the core refused the item";
+                char const* reason = "refused";
                 if (msg == EQUIP_ERR_INV_FULL)
-                    reason = "no free inventory slot";
+                    reason = "inv_full";
                 else if (msg == EQUIP_ERR_ITEM_NOT_FOUND)
-                    reason = "the item is not in the item store";
+                    reason = "not_in_store";
                 else if (msg == EQUIP_ERR_ITEM_MAX_COUNT
                     || msg == EQUIP_ERR_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS)
-                    reason = "the bot already carries as many as it may";
+                    reason = "max_count";
 
-                TC_LOG_DEBUG("bots", "Bot '{}' left loot item {} ({}x) in the container: {} (inventory result {})",
-                    bot->GetName(), lootItem->itemid, lootItem->count, reason, uint32(msg));
+                BotEvent("Items", "loot", "left").Bot(bot).UInt("item", lootItem->itemid).UInt("count", lootItem->count)
+                    .Str("reason", reason).UInt("result", uint32(msg)).Emit();
                 continue;
             }
         }
@@ -246,6 +252,49 @@ bool BotLootMgr::StoreLootView(Player* bot, Loot& loot)
     }
 
     return lootedAnything;
+}
+
+namespace
+{
+    /// Item 834: `Items.bags.kept` is written once per (bot, item guid) per login, and again only when the
+    /// reason, role, spec or score changes. CollectSurplus runs on map threads (the sweep, the vendor check).
+    struct KeptKey
+    {
+        std::string Why;
+        uint32 Spec = 0;
+        uint8 Role = 0;
+        float Score = 0.0f;
+        bool operator==(KeptKey const& o) const { return Why == o.Why && Spec == o.Spec && Role == o.Role && Score == o.Score; }
+    };
+    std::mutex KeptLock;
+    std::unordered_map<ObjectGuid, std::map<ObjectGuid, KeptKey>> KeptWritten;
+
+    void EmitKept(Player* bot, Item* item, ItemTemplate const* proto, char const* why, uint32 specId, uint8 role,
+        float score, bool future)
+    {
+        KeptKey key{ why, specId, role, score };
+        {
+            std::lock_guard<std::mutex> guard(KeptLock);
+            auto& perBot = KeptWritten[bot->GetGUID()];
+            auto [itr, inserted] = perBot.try_emplace(item->GetGUID(), key);
+            if (!inserted)
+            {
+                if (itr->second == key)
+                    return;
+                itr->second = key;
+            }
+        }
+        BotEvent("Items", "bags", "kept").Bot(bot).UInt("item", proto->GetId())
+            .Str("name", proto->GetName(sWorld->GetDefaultDbcLocale())).Str("why", why)
+            .UInt("spec", specId).Str("role", role ? lfg::GetRolesString(role) : std::string())
+            .Real("score", score).Bool("future", future).Emit();
+    }
+}
+
+void BotLootMgr::StopBot(ObjectGuid guid)
+{
+    std::lock_guard<std::mutex> guard(KeptLock);
+    KeptWritten.erase(guid);
 }
 
 void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
@@ -308,9 +357,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
                     || inv == INVTYPE_RANGED || inv == INVTYPE_RANGEDRIGHT;
                 if (weaponLike && sBotGearMgr->KeepsForSpec(item, bot, restoreSpec))
                 {
-                    TC_LOG_DEBUG("bots", "Bot '{}' keeps item {} ({}): a weapon of the specialization '{}' it goes back to after its LFG seat.",
-                        bot->GetName(), proto->GetId(), proto->GetName(sWorld->GetDefaultDbcLocale()),
-                        BotRotationMgr::GetSpecName(restoreSpec));
+                    EmitKept(bot, item, proto, "spec_restore", restoreSpec, 0, 0.0f, false);
                     return ItemSearchCallbackResult::Continue;
                 }
             }
@@ -325,10 +372,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
             BotRoleGearKeep const roleKeep = sBotGearMgr->KeepForRole(item, bot);
             if (roleKeep.Role)
             {
-                TC_LOG_INFO("bots", "Bot '{}' keeps item {} ({}): {} gear for its {} set (score {:.2f}{}).",
-                    bot->GetName(), proto->GetId(), proto->GetName(sWorld->GetDefaultDbcLocale()),
-                    BotRotationMgr::GetSpecName(roleKeep.SpecId), lfg::GetRolesString(roleKeep.Role),
-                    roleKeep.Score, roleKeep.Future ? ", wearable at a higher level" : "");
+                EmitKept(bot, item, proto, "role_set", roleKeep.SpecId, roleKeep.Role, roleKeep.Score, roleKeep.Future);
                 return ItemSearchCallbackResult::Continue;
             }
         }
@@ -340,7 +384,7 @@ void BotLootMgr::CollectSurplus(Player* bot, std::vector<Item*>& candidates)
     });
 }
 
-uint32 BotLootMgr::SellSurplus(Player* bot)
+uint32 BotLootMgr::SellSurplus(Player* bot, char const* why)
 {
     if (!bot || !bot->IsInWorld())
         return 0;
@@ -362,6 +406,7 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
 
     uint32 sold = 0;
     uint64 money = 0;
+    std::string items = "[";
     for (Item* item : candidates)
     {
         // Re-validate: an earlier sale in this loop cannot remove another item,
@@ -382,8 +427,9 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
         money += earned;
         ++sold;
 
-        TC_LOG_DEBUG("bots", "Bot '{}' sold surplus item {} ({}x) for {} copper",
-            bot->GetName(), proto->GetId(), count, earned);
+        if (items.size() > 1)
+            items += ',';
+        items += Trinity::StringFormat("[{},{},{}]", proto->GetId(), count, earned);
 
         bot->DestroyItem(item->GetBagSlot(), item->GetSlot(), true);
     }
@@ -395,8 +441,9 @@ uint32 BotLootMgr::SellSurplus(Player* bot)
         if (sold)
             bot->UpdateCriteria(CriteriaType::SellItemsToVendors, sold);
 
-        TC_LOG_INFO("bots", "Bot '{}' sold {} surplus item(s) for {} copper",
-            bot->GetName(), sold, money);
+        items += ']';
+        BotEvent("Items", "sell", "sold").Bot(bot).Str("how", "remote").Str("why", why).UInt("n", sold)
+            .UInt("copper", money).Json("items", items).Emit();
     }
 
     return sold;
@@ -432,8 +479,6 @@ void BotLootMgr::RepairEquipment(Player* bot)
     // Simulated free repair: the bot has no vendor to visit (see SellSurplus).
     bot->DurabilityRepairAll(false, 1.0f, false);
 
-    if (wasBroken)
-        TC_LOG_INFO("bots", "Bot '{}' repaired broken equipment", bot->GetName());
-    else
-        TC_LOG_DEBUG("bots", "Bot '{}' repaired damaged equipment", bot->GetName());
+    BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", "simulated").UInt("copper", 0).Bool("broken", wasBroken)
+        .UInt("left_copper", 0).UInt("vendor", 0).Emit();
 }

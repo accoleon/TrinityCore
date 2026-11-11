@@ -19,6 +19,7 @@
 #define TRINITYCORE_BOT_LOOT_MGR_H
 
 #include "Define.h"
+#include "ObjectGuid.h"
 
 #include <vector>
 
@@ -116,7 +117,11 @@ public:
     /// might be able to wear.
     ///
     /// @return the number of items sold.
-    uint32 SellSurplus(Player* bot);
+    /// \a why names the caller in the `Items.sell.sold` event (sweep / bag_pressure / replaced / quest_reward).
+    uint32 SellSurplus(Player* bot, char const* why);
+
+    /// Item 834: forget the bot's `Items.bags.kept` record at logout.
+    static void StopBot(ObjectGuid guid);
 
     /// The shared sell predicate (SellSurplus and the BotVendorMgr visit): every
     /// inventory item the gear advisor would not keep. Ignores Bot.AutoSell.Enabled.
