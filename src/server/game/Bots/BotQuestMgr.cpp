@@ -18081,6 +18081,16 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     uint32 const now = getMSTime();
     BuildTargetHints(bot, state, step);
 
+    // Item 813: Feign Death (the leaving kit's escape) holds the bot down (`UNIT_STATE_DIED`) until it is cancelled -
+    // a player cancels it by moving. Once its threat drop has emptied the attacker list, the bot stands and walks on.
+    if (bot->HasAuraType(SPELL_AURA_FEIGN_DEATH) && bot->getAttackers().empty())
+    {
+        bot->RemoveAurasByType(SPELL_AURA_FEIGN_DEATH);
+        bot->SetStandState(UNIT_STAND_STATE_STAND);
+        state.HasMoveTarget = false;
+        TC_LOG_INFO("bots", "Bot '{}' stands up from Feign Death: no attacker is left on it", bot->GetName());
+    }
+
     // The creature the layer engaged has died: its corpse joins the loot queue, the kill is the
     // step's progress (the watchdog is refreshed), and a grind counts it.
     if (!state.Layer.Target.IsEmpty())
