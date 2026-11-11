@@ -1,0 +1,154 @@
+== 1a. Timeline A: first row of each type per bot (t, id order)
+utc | id | ev | bot | grp | inst | what | n
+19:23:40.132 | 68162 | Group.finder.candidate | Kevyn |  | 0 | candidate | 1
+19:23:40.132 | 68163 | Group.finder.candidate | Korban |  | 0 | candidate | 1
+19:23:40.132 | 68164 | Group.finder.candidate | Jayson |  | 0 | candidate | 1
+19:23:40.132 | 68165 | Group.finder.candidate | Tealth |  | 0 | candidate | 1
+19:23:40.132 | 68166 | Group.finder.candidate | Scdabzohqnj |  | 0 | candidate | 1
+19:23:40.133 | 68167 | Group.finder.queue | Kevyn |  | 0 | queued | 1
+19:23:40.134 | 68168 | Group.finder.queue | Korban |  | 0 | queued | 1
+19:23:40.135 | 68169 | Group.finder.queue | Jayson |  | 0 | queued | 1
+19:23:40.137 | 68170 | Group.finder.queue | Tealth |  | 0 | queued | 1
+19:23:40.138 | 68171 | Group.finder.queue | Scdabzohqnj |  | 0 | queued | 1
+19:23:40.139 | 68172 | Group.finder.proposal | Kevyn |  | 0 | sent | 1
+19:23:40.139 | 68173 | Group.finder.proposal | Korban |  | 0 | sent | 1
+19:23:40.139 | 68174 | Group.finder.proposal | Jayson |  | 0 | sent | 1
+19:23:40.139 | 68175 | Group.finder.proposal | Tealth |  | 0 | sent | 1
+19:23:40.139 | 68176 | Group.finder.proposal | Scdabzohqnj |  | 0 | sent | 1
+19:23:40.150 | 68179 | Group.finder.proposal | Kevyn |  | 0 | accepted | 1
+19:23:40.152 | 68180 | Group.finder.proposal | Korban |  | 0 | accepted | 1
+19:23:40.157 | 68181 | Group.finder.proposal | Jayson |  | 0 | accepted | 1
+19:23:40.159 | 68182 | Group.finder.proposal | Tealth |  | 0 | accepted | 1
+19:23:40.167 | 68183 | Group.finder.proposal | Scdabzohqnj | Party-0-000000000003 | 0 | accepted | 1
+19:23:40.173 | 68203 | Group.follow.follow | Scdabzohqnj | Party-0-000000000003 | 2 | following | 5
+19:23:40.173 | 68204 | Group.run.enter | Tealth | Party-0-000000000003 | 2 | entrance | 1
+19:23:40.173 | 68205 | Group.run.enter | Tealth | Party-0-000000000003 | 2 | member | 1
+19:23:40.173 | 68206 | Group.run.enter | Kevyn | Party-0-000000000003 | 2 | member | 1
+19:23:40.173 | 68207 | Group.run.enter | Korban | Party-0-000000000003 | 2 | member | 1
+19:23:40.173 | 68208 | Group.run.enter | Jayson | Party-0-000000000003 | 2 | member | 1
+19:23:40.173 | 68209 | Group.run.enter | Scdabzohqnj | Party-0-000000000003 | 2 | member | 1
+19:23:40.173 | 68210 | Group.run.enter | Scdabzohqnj | Party-0-000000000003 | 2 | start | 1
+19:23:40.173 | 68211 | Group.run.enter | Scdabzohqnj | Party-0-000000000003 | 2 | landing | 1
+19:23:40.173 | 68212 | Group.run.sync | Scdabzohqnj | Party-0-000000000003 | 2 | open | 1
+19:23:40.174 | 68213 | Group.run.enter | Scdabzohqnj | Party-0-000000000003 | 2 | guide | 1
+19:23:40.179 | 68228 | Group.follow.follow | Tealth | Party-0-000000000003 | 2 | following | 5
+19:23:40.179 | 68229 | Group.follow.follow | Jayson | Party-0-000000000003 | 2 | puller | 1
+19:23:40.179 | 68230 | Guide.step.failed | Jayson | Party-0-000000000003 | 2 |  | 11
+19:23:40.179 | 68232 | Group.run.sync | Jayson | Party-0-000000000003 | 2 | over | 1
+19:23:40.179 | 68233 | Guide.step.open | Jayson | Party-0-000000000003 | 2 |  | 7
+19:23:40.179 | 68235 | Group.lead.regroup | Jayson | Party-0-000000000003 | 2 | gathered | 12
+19:23:40.180 | 68244 | Group.follow.follow | Korban | Party-0-000000000003 | 2 | following | 6
+19:23:40.181 | 68253 | Group.follow.follow | Kevyn | Party-0-000000000003 | 2 | following | 5
+19:23:43.267 | 68333 | Group.pull.kill | Kevyn | Party-0-000000000003 | 2 |  | 16
+19:23:44.997 | 68360 | Group.lead.regroup | Jayson | Party-0-000000000003 | 2 | strung_out | 12
+19:23:45.128 | 68362 | Group.finder.candidate | Kevyn | Party-0-000000000003 | 2 | not_candidate | 5
+19:23:45.128 | 68363 | Group.finder.candidate | Korban | Party-0-000000000003 | 2 | not_candidate | 5
+19:23:45.128 | 68364 | Group.finder.candidate | Jayson | Party-0-000000000003 | 2 | not_candidate | 9
+19:23:45.128 | 68365 | Group.finder.candidate | Tealth | Party-0-000000000003 | 2 | not_candidate | 4
+19:23:45.128 | 68366 | Group.finder.candidate | Scdabzohqnj | Party-0-000000000003 | 2 | not_candidate | 10
+19:23:45.128 | 68367 | Group.finder.queue | Kevyn | Party-0-000000000003 | 2 | kept | 1
+19:23:45.128 | 68368 | Group.finder.queue | Korban | Party-0-000000000003 | 2 | kept | 1
+19:23:45.128 | 68369 | Group.finder.queue | Jayson | Party-0-000000000003 | 2 | kept | 1
+19:23:45.128 | 68370 | Group.finder.queue | Tealth | Party-0-000000000003 | 2 | kept | 1
+19:23:45.128 | 68371 | Group.finder.queue | Scdabzohqnj | Party-0-000000000003 | 2 | kept | 1
+19:23:45.191 | 68372 | Group.pull.kill | Tealth | Party-0-000000000003 | 2 |  | 20
+19:23:46.558 | 68480 | Group.pull.kill | Scdabzohqnj | Party-0-000000000003 | 2 |  | 12
+19:23:49.778 | 68802 | Group.lead.regroup | Jayson | Party-0-000000000003 | 2 | holding | 8
+19:23:54.258 | 69035 | Group.follow.follow | Scdabzohqnj | Party-0-000000000003 | 2 | stopped | 5
+19:24:02.256 | 69438 | Group.pull.pull | Jayson | Party-0-000000000003 | 2 | pulling | 7
+19:24:03.503 | 69440 | Group.pull.kill | Jayson | Party-0-000000000003 | 2 |  | 6
+19:24:16.587 | 69447 | Group.follow.follow | Tealth | Party-0-000000000003 | 2 | stopped | 4
+19:24:20.992 | 69450 | Group.wipe.wipe | Tealth | Party-0-000000000003 | 2 | detected | 3
+19:24:20.992 | 69456 | Group.follow.follow | Korban | Party-0-000000000003 | 2 | stopped | 5
+19:24:20.992 | 69457 | Group.follow.follow | Kevyn | Party-0-000000000003 | 2 | stopped | 3
+19:24:20.992 | 69458 | Group.wipe.wipe | Kevyn | Party-0-000000000003 | 2 | regroup | 1
+19:24:38.287 | 69487 | Group.wipe.recover | Scdabzohqnj | Party-0-000000000003 | 2 | regrouped | 1
+19:24:38.288 | 69489 | Group.pull.pull | Jayson | Party-0-000000000003 | 2 | gave_up | 6
+19:25:20.162 | 70713 | Guide.step.done | Jayson | Party-0-000000000003 | 2 |  | 5
+19:25:33.838 | 70723 | Group.lead.regroup | Jayson | Party-0-000000000003 | 2 | gave_up | 2
+19:26:44.145 | 70753 | Group.pull.kill | Korban | Party-0-000000000003 | 2 |  | 5
+19:27:51.722 | 70894 | Group.pull.pull | Kevyn | Party-0-000000000003 | 2 | cleared | 1
+19:27:55.724 | 70904 | Guide.step.tip | Jayson | Party-0-000000000003 | 2 |  | 46
+19:27:55.724 | 70906 | Guide.step.tip | Tealth | Party-0-000000000003 | 2 |  | 20
+19:27:55.724 | 70907 | Guide.step.tip | Kevyn | Party-0-000000000003 | 2 |  | 20
+19:27:55.724 | 70908 | Guide.step.tip | Korban | Party-0-000000000003 | 2 |  | 18
+19:27:55.724 | 70910 | Guide.step.tip | Scdabzohqnj | Party-0-000000000003 | 2 |  | 20
+19:33:57.581 | 75816 | Group.follow.follow | Tealth | Party-0-000000000003 | 2 | nobody | 3
+19:33:57.581 | 75821 | Group.follow.follow | Korban | Party-0-000000000003 | 2 | nobody | 3
+19:33:57.581 | 75822 | Group.follow.follow | Kevyn | Party-0-000000000003 | 2 | nobody | 3
+19:34:19.953 | 75836 | Group.wedge.wedge | Kevyn | Party-0-000000000003 | 2 | recorded | 4
+19:35:29.707 | 75841 | Group.follow.follow | Scdabzohqnj | Party-0-000000000003 | 2 | nobody | 3
+19:36:29.718 | 76925 | Group.wipe.wipe | Tealth | Party-0-000000000003 | 2 | disengage | 1
+19:36:34.443 | 76937 | Group.wipe.recover | Jayson | Party-0-000000000003 | 2 | regrouped | 1
+19:39:04.956 | 77531 | Group.wedge.wedge | Tealth | Party-0-000000000003 | 2 | recorded | 1
+19:40:00.692 | 78086 | Group.wipe.recover | Tealth | Party-0-000000000003 | 2 | stood_down | 1
+19:40:00.692 | 78087 | Group.run.end | Tealth | Party-0-000000000003 | 2 | wipe_policy | 1
+19:40:00.692 | 78089 | Group.wipe.recover | Jayson | Party-0-000000000003 | 2 | stood_down | 1
+19:40:00.692 | 78091 | Group.wipe.recover | Korban | Party-0-000000000003 | 2 | stood_down | 1
+19:40:00.692 | 78094 | Group.wipe.recover | Kevyn | Party-0-000000000003 | 2 | stood_down | 1
+19:40:00.692 | 78098 | Group.run.leave | (group) | Party-0-000000000003 | 2 | drained | 1
+19:40:00.692 | 78099 | Group.finder.queue | Tealth | Party-0-000000000003 | 2 | left | 1
+19:40:00.692 | 78100 | Group.run.leave | Tealth | Party-0-000000000003 | 2 | left_group | 1
+19:40:00.692 | 78101 | Group.finder.queue | Kevyn | Party-0-000000000003 | 2 | left | 1
+19:40:00.692 | 78102 | Group.run.leave | Kevyn | Party-0-000000000003 | 2 | left_group | 1
+19:40:00.692 | 78103 | Group.finder.queue | Korban | Party-0-000000000003 | 2 | left | 1
+19:40:00.692 | 78104 | Group.run.leave | Korban | Party-0-000000000003 | 2 | left_group | 1
+19:40:00.692 | 78105 | Group.finder.queue | Jayson | Party-0-000000000003 | 2 | left | 1
+19:40:00.693 | 78106 | Group.run.leave | Jayson | Party-0-000000000003 | 2 | left_group | 1
+19:40:00.693 | 78107 | Group.finder.queue | Scdabzohqnj | Party-0-000000000003 | 2 | left | 1
+19:40:00.693 | 78108 | Group.run.leave | Scdabzohqnj | Party-0-000000000003 | 2 | left_group | 1
+19:40:00.791 | 78110 | Group.run.leave | Scdabzohqnj | Party-0-000000000003 | 2 | left_run | 1
+== 1b. one group and one instance_id from the first run.enter to the last run.leave
+groups | instances | min_inst | rows
+1 | 1 | 2 | 383
+== 1c. the order of the end: run.end and every member's run.leave
+id | utc | ev | bot | what | killed
+78087 | 19:40:00.692 | run.end | Tealth | wipe_policy | 59
+78098 | 19:40:00.692 | run.leave | (group) | drained | 
+78100 | 19:40:00.692 | run.leave | Tealth | left_group | 
+78102 | 19:40:00.692 | run.leave | Kevyn | left_group | 
+78104 | 19:40:00.692 | run.leave | Korban | left_group | 
+78106 | 19:40:00.693 | run.leave | Jayson | left_group | 
+78108 | 19:40:00.693 | run.leave | Scdabzohqnj | left_group | 
+78110 | 19:40:00.791 | run.leave | Scdabzohqnj | left_run | 
+== 2. instance oracle: finder.* and run.enter/end/leave rows off LFGDungeons 12 (map 34, difficulty 1, 5, dungeon)
+rows | mismatches
+80 | 0
+run_enter_instance_id
+2
+== 3. kill oracle: pull.kill entries (checked against world.creature map 34) and the last kill_n vs run.end killed
+kill_entries | kills
+46382,46375,46379,46260,46250,46262,46381,46248,46249,46251,46383,46252,46261,46263,46264 | 59
+last_kill_n | run_end_killed
+59 | 59
+== 4a. volume: finder.candidate rows per bot vs distinct (dungeon, verdict, reason) tuples and changes
+name | rows | distinct_tuples | repeats_of_previous
+Jayson | 16 | 3 | 0
+Kevyn | 12 | 3 | 0
+Korban | 10 | 3 | 0
+Scdabzohqnj | 17 | 3 | 0
+Tealth | 9 | 3 | 0
+== 4b. volume: follow.follow consecutive rows with the same (target, state) per bot (expect 0)
+name | rows | same_as_previous
+Jayson | 2 | 0
+Kevyn | 17 | 0
+Korban | 20 | 0
+Scdabzohqnj | 21 | 0
+Tealth | 19 | 0
+== 5a. Stage B: invite.invite rows
+id | utc | name | payload
+68131 | 19:18:30.513 | Phillip | {"group":"Party-0-000000000002","instance_id":0,"inviter":"Yves","inviter_guid":"Player-1-00000011","result":"accepted"}
+== 5b. Stage C: the parked bot rows (finder.stale / run.leave not of the Stage A group, wedge.wedge)
+id | utc | name | ev | payload
+68145 | 19:18:33.342 | Jayson | run.leave | {"lfg_dungeon":12,"map":34,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"","instance_id":1,"result":"watching","why":"parked","to":"homebind","on_map":34,"stuck_seconds":60}
+68146 | 19:18:33.342 | Jayson | wedge.wedge | {"group":"","instance_id":1,"result":"recorded","classification":"stranded_member","detail":"parked","measurement":"inside instance map 34 with no group and no LFG state (the 0296 state)","known":true,"members":0,"lfg_dungeon":12,"map":34}
+68147 | 19:19:33.345 | Jayson | run.leave | {"lfg_dungeon":12,"map":34,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"","instance_id":1,"result":"sending","why":"parked","to":"homebind","on_map":34,"stuck_seconds":60}
+68148 | 19:19:33.345 | Jayson | run.leave | {"lfg_dungeon":12,"map":34,"difficulty":1,"instance_type":"dungeon","group_size":5,"group":"","instance_id":0,"result":"teleported","why":"while parked inside it","to":"homebind","on_map":34}
+75836 | 19:34:19.953 | Kevyn | wedge.wedge | {"group":"Party-0-000000000003","instance_id":2,"result":"recorded","classification":"split","detail":"haspath","measurement":"3 member(s), spread 50 yd, tank 0 yd from the body, farthest 50 yd, wedged 21 s (tank in combat 0, has victim 0, fightable -1, fightable_near -1); the farthest member is 50 yd from the party but has a walkable path back","known":true,"members":5,"lfg_dungeon":12,"map":34}
+75837 | 19:34:40.953 | Kevyn | wedge.wedge | {"group":"Party-0-000000000003","instance_id":2,"result":"recorded","classification":"split","detail":"haspath","measurement":"3 member(s), spread 50 yd, tank 0 yd from the body, farthest 50 yd, wedged 21 s (tank in combat 0, has victim 0, fightable -1, fightable_near -1); the farthest member is 50 yd from the party but has a walkable path back","known":true,"members":5,"lfg_dungeon":12,"map":34}
+75838 | 19:35:01.953 | Kevyn | wedge.wedge | {"group":"Party-0-000000000003","instance_id":2,"result":"recorded","classification":"split","detail":"haspath","measurement":"3 member(s), spread 50 yd, tank 0 yd from the body, farthest 50 yd, wedged 21 s (tank in combat 0, has victim 0, fightable -1, fightable_near -1); the farthest member is 50 yd from the party but has a walkable path back","known":true,"members":5,"lfg_dungeon":12,"map":34}
+75839 | 19:35:22.954 | Kevyn | wedge.wedge | {"group":"Party-0-000000000003","instance_id":2,"result":"recorded","classification":"split","detail":"haspath","measurement":"3 member(s), spread 50 yd, tank 0 yd from the body, farthest 50 yd, wedged 21 s (tank in combat 0, has victim 0, fightable -1, fightable_near -1); the farthest member is 50 yd from the party but has a walkable path back","known":true,"members":5,"lfg_dungeon":12,"map":34}
+77531 | 19:39:04.956 | Tealth | wedge.wedge | {"group":"Party-0-000000000003","instance_id":2,"result":"recorded","classification":"cohered_idle","detail":"idle","measurement":"3 member(s), spread 20 yd, tank 0 yd from the body, farthest 20 yd, wedged 21 s (tank in combat 0, has victim 0, fightable -1, fightable_near -1); the party stands together and nothing advances","known":true,"members":5,"lfg_dungeon":12,"map":34}
+== 7. Debug.eventlog.dropped this run
+dropped_rows
+0

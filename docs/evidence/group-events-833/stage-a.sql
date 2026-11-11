@@ -3,18 +3,24 @@
 .headers on
 .mode list
 .separator ' | '
-CREATE TEMP VIEW r AS SELECT 7 AS id; -- the acceptance run_id (binary ae51402bc07a); MAX(run_id) for the current run
+-- Pick the run: the run_id (one boot) and which run.enter what=start row of it (0 = the boot's first run).
+CREATE TEMP VIEW r AS SELECT 7 AS id, 0 AS nth;
 CREATE TEMP VIEW g AS SELECT json_extract(payload,'$.group') AS grp, json_extract(payload,'$.instance_id') AS inst, t AS t0
   FROM event WHERE run_id = (SELECT id FROM r) AND feature = 'run' AND type = 'enter' AND json_extract(payload,'$.what') = 'start'
-  ORDER BY t LIMIT 1;
+  ORDER BY t LIMIT 1 OFFSET (SELECT nth FROM r);
 CREATE TEMP VIEW five AS SELECT DISTINCT guid FROM event WHERE run_id = (SELECT id FROM r) AND feature = 'run' AND type = 'enter'
   AND json_extract(payload,'$.what') = 'member' AND json_extract(payload,'$.group') = (SELECT grp FROM g);
 -- the run's rows: every Group row and dungeon Guide.step row of the five, plus the group-level rows of its group, from the
--- self-queue's first finder.candidate row of the run_id on (Stage B and C ran earlier in the same run_id)
+-- five's last finder.candidate verdict=candidate row before the run's start on (Stage B and C ran earlier in run 7)
 CREATE TEMP VIEW a AS SELECT e.* FROM event e WHERE e.run_id = (SELECT id FROM r)
-  AND e.t >= (SELECT MIN(t) FROM event WHERE run_id = (SELECT id FROM r) AND feature = 'finder' AND type = 'candidate')
+  AND e.t >= (SELECT MIN(tc) FROM (SELECT guid, MAX(t) AS tc FROM event WHERE run_id = (SELECT id FROM r) AND feature = 'finder'
+    AND type = 'candidate' AND json_extract(payload,'$.verdict') = 'candidate' AND t <= (SELECT t0 FROM g)
+    AND guid IN (SELECT guid FROM five) GROUP BY guid))
   AND (e.subsystem = 'Group' OR (e.subsystem = 'Guide' AND e.feature = 'step' AND json_extract(e.payload,'$.group') IS NOT NULL))
-  AND (e.guid IN (SELECT guid FROM five) OR (e.guid IS NULL AND json_extract(e.payload,'$.group') = (SELECT grp FROM g)));
+  AND (e.guid IN (SELECT guid FROM five) OR e.guid IS NULL)
+  -- the run's own group, or no group yet before the run started (the finder rows that formed it)
+  AND (json_extract(e.payload,'$.group') = (SELECT grp FROM g)
+       OR (COALESCE(json_extract(e.payload,'$.group'),'') = '' AND e.guid IS NOT NULL AND e.t <= (SELECT t0 FROM g)));
 CREATE TEMP VIEW tend AS SELECT MAX(t) AS t1 FROM a WHERE feature = 'run' AND type = 'leave' AND json_extract(payload,'$.group') = (SELECT grp FROM g);
 
 .print == 1a. Timeline A: first row of each type per bot (t, id order)

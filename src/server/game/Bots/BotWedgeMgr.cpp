@@ -130,7 +130,8 @@ void BotWedgeMgr::Load()
         } while (result->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot group wedge ledger loaded {} known row(s) ({} closed by a fix)",
+    // Item 833: worded so the moved `group wedge` sighting lines' pattern does not match this startup line (it stays text).
+    TC_LOG_INFO("bots", "Bot wedge ledger (bot_group_wedge) loaded {} known row(s) ({} closed by a fix)",
         uint32(_known.size()), uint32(_closed.size()));
 }
 
