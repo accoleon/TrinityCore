@@ -1,4 +1,5 @@
-item 934: 595 row(s) completed by a `|havebuff` aura, 23 row(s) with a `|petaction N` slot
+# rerun at 95a9b6f3c5: tooling/i761 @ 33fdead (merged over item 791)
+# DB_CONTAINER=wow-slice-i761-db GUIDE_OUT=stacks/active/slice-i761/guide-routes .claude/worktrees/i761/tools/guide-compiler/import-routes.sh --compile
 item 761: 9596 row(s) with a gossip_option_id (Zygor's `|gossip N`), 6584 `|gossip` tag(s), 368 step(s) naming more than one
 gossip_option_id rows: 9596
-done. bot_guide_step rows: 207397, bot_guide_map rows: 960, bot_instance_route rows: 4198
+done. bot_guide_step rows: 206169, bot_guide_map rows: 960, bot_instance_route rows: 3931
