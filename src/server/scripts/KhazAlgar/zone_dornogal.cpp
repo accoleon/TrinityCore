@@ -106,14 +106,19 @@ namespace VaultOfMemory
         return item && item->GossipOptionID == optionId;
     }
 
+    /// The objective crediting \a creditEntry is done: true once the quest is rewarded (it has left the quest log and
+    /// its slot), false while it is not in the log.
     static bool HasObjectiveCredit(Player* player, uint32 questId, uint32 creditEntry)
     {
+        if (player->GetQuestRewardStatus(questId))
+            return true;
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
-        if (!quest || player->GetQuestStatus(questId) == QUEST_STATUS_NONE)
+        uint16 const slot = player->FindQuestSlot(questId);
+        if (!quest || slot >= MAX_QUEST_LOG_SIZE)
             return false;
         for (QuestObjective const& objective : quest->GetObjectives())
             if (objective.Type == QUEST_OBJECTIVE_MONSTER && uint32(objective.ObjectID) == creditEntry)
-                return player->IsQuestObjectiveComplete(player->FindQuestSlot(questId), quest, objective);
+                return player->IsQuestObjectiveComplete(slot, quest, objective);
         return false;
     }
 }

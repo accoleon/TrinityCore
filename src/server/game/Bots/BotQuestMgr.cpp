@@ -9430,11 +9430,23 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
     {
         WorldLocation where;
         uint32 spellId = 0;
-        if (!go->isSpawned() || !bot->InSamePhase(go) || !TeleportObjectLanding(go, where, spellId))
+        // The grid search measures 2D: an object far above or below the bot (the vault's exit under a bot on the
+        // Dornogal surface) is out of range here.
+        if (!go->isSpawned() || !bot->InSamePhase(go) || bot->GetExactDist(go) > EXIT_SEARCH_RANGE
+            || !TeleportObjectLanding(go, where, spellId))
             continue;
         // An enclosed place's way out lands on the same map, somewhere the bot cannot walk to from here.
         if (where.GetMapId() != bot->GetMapId() || bot->GetExactDist(where) < EXIT_MIN_JUMP)
             continue;
+        // ... and stands where the bot walks to: an object the navmesh does not reach from here is not this place's exit.
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ(), false);
+            Movement::PointsArray const& pts = path.GetPath();
+            if (path.GetPathType() != PATHFIND_NORMAL || pts.empty()
+                || (pts.back() - G3D::Vector3(go->GetPositionX(), go->GetPositionY(), go->GetPositionZ())).length() > INTERACTION_DISTANCE - 1.0f)
+                continue;
+        }
         {
             PathGenerator path(bot);
             path.CalculatePath(where.GetPositionX(), where.GetPositionY(), where.GetPositionZ(), false);
@@ -9469,6 +9481,7 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
 
     constexpr float EXIT_MOVED_YD = 50.0f;
     constexpr uint32 EXIT_USE_WAIT_MS = 10 * IN_MILLISECONDS;
+    constexpr uint32 EXIT_WALK_MAX_MS = 90 * IN_MILLISECONDS;   // the search admits an object within 150 yd by navmesh
     GameObject* go = ObjectAccessor::GetGameObject(*bot, state.ExitObject);
     if (state.ExitObjectUsedMs)
     {
@@ -9497,6 +9510,17 @@ bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
     }
     if (!go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
     {
+        // The walk to the object is bounded: one that does not arrive gives the step back to its own travel.
+        if (getMSTimeDiff(state.ExitObjectChosenMs, getMSTime()) > EXIT_WALK_MAX_MS)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' did not reach teleport object '{}' (entry {}) in {} s: {:.0f} yd left",
+                bot->GetName(), go->GetName(), go->GetEntry(), EXIT_WALK_MAX_MS / IN_MILLISECONDS, bot->GetExactDist(go));
+            state.ExitObject.Clear();
+            state.HasMoveTarget = false;
+            state.TravelStartedStep = UINT32_MAX;
+            state.TravelCheckStep = UINT32_MAX;
+            return false;
+        }
         WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
@@ -9917,6 +9941,7 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
                 state.ExitObjectStep = state.Step;
                 state.ExitObject = exit->GetGUID();
                 state.ExitObjectUsedMs = 0;
+                state.ExitObjectChosenMs = getMSTime();
                 state.TravelStartedStep = UINT32_MAX;
                 return true;
             }
@@ -10177,6 +10202,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             state.ExitObjectStep = state.Step;
             state.ExitObject = exit->GetGUID();
             state.ExitObjectUsedMs = 0;
+            state.ExitObjectChosenMs = getMSTime();
             state.TravelStartedStep = UINT32_MAX;
             TC_LOG_INFO("bots", "Bot '{}' has no route from map {} ({:.0f}, {:.0f}, {:.0f}) to ({:.0f}, {:.0f}, {:.0f}) for step {}: takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
                 bot->GetName(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Step,
@@ -10203,6 +10229,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             state.ExitObjectStep = state.Step;
             state.ExitObject = exit->GetGUID();
             state.ExitObjectUsedMs = 0;
+            state.ExitObjectChosenMs = getMSTime();
             state.TravelStartedStep = UINT32_MAX;
             TC_LOG_INFO("bots", "Bot '{}' cannot walk out of map {} ({:.0f}, {:.0f}, {:.0f}) toward ({:.0f}, {:.0f}, {:.0f}) for step {}: takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
                 bot->GetName(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Step,
