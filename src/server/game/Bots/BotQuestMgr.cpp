@@ -1871,7 +1871,7 @@ namespace
     /// which a level/gear or spawn-side fix can address; the bot itself moves on.
     char const* const PROBLEM_STEP_KILLS_BOT = "step_kills_bot";
     /// Item 813: a grab_and_go step the bot broke off `Bot.Target.Grab.MaxBreakOffs` times (an attacker
-    /// above `Bot.Target.MaxLevelAbove`, or an elite while solo, came at it before the grab). The `detail`
+    /// above `Bot.Target.MaxLevelAbove`, or an elite other than the step's objective while solo, came at it before the grab). The `detail`
     /// carries the break-off count and the strongest attacker's level difference.
     char const* const PROBLEM_STEP_BREAK_OFFS = "step_break_offs";
     /// A step whose *target creatures* the core resolves to a level above the bot
@@ -18156,7 +18156,7 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         {
             uint32 const questId = ResolveStepQuest(state, *step);
             std::string const detail = Trinity::StringFormat("broke off {} time(s) at this grab_and_go step ({}): an attacker "
-                "above Bot.Target.MaxLevelAbove or an elite while solo, max level diff {}",
+                "above Bot.Target.MaxLevelAbove or a non-objective elite while solo, max level diff {}",
                 state.Layer.BreakOffs, ActionName(step->Action), state.Layer.LeaveMaxLevelDiff);
             TC_LOG_INFO("bots", "Bot '{}' step {} ({}) fails: {}", bot->GetName(), state.Step, ActionName(step->Action), detail);
             state.Layer.BreakOffs = 0;
