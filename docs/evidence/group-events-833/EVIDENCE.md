@@ -31,7 +31,7 @@ self-queue's own `finder.candidate` rows accept (verdict candidate, era_match).
   teleport landed every member (a re-send writes finder.teleport).
 - 1b: from the first run.enter to the last run.leave, 383 rows, 1 group (Party-0-000000000003), 1 instance_id (2).
 - 1c: run.end (id 78087, killed 59) precedes every member's run.leave.
-- 2: 130 finder.* / run.enter|end|leave rows, 0 off LFGDungeons 12 (map 34, difficulty 1, group_size 5, dungeon).
+- 2: 80 finder.* / run.enter|end|leave rows, 0 off LFGDungeons 12 (map 34, difficulty 1, group_size 5, dungeon).
   The core's instance id: `saveall`, then `characters.instance_id` = 2 for all five on map 34 (the core logs
   instance creation only at `maps` DEBUG, MapManager.cpp:102, which the slice does not enable).
 - 3: 59 pull.kill rows, 15 entries, 0 not spawned on map 34 (`world.creature`); last kill_n 59 = run.end killed 59.

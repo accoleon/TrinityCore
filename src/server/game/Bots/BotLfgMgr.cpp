@@ -1611,13 +1611,17 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
     // (live: Wailing Caverns, `Player Quiver is being teleported out. Current Map 43 -
     // Expected Map 43`). A same-map join position therefore falls through to the
     // homebind, which is on the mainland by construction.
-    char const* where = "the entry point it entered the run through";
+    // Item 833: the run.leave row's instance block, read while the bot still stands in the instance (a far teleport
+    // takes it off the map).
+    uint32 const leaveDungeonId = GroupLfgDungeonOfMap(mapId, uint32(bot->GetMap()->GetDifficultyID()));
+    uint32 const leaveInstanceId = GroupInstanceIdOf(bot, mapId);
+    ObjectGuid const leaveGroup = bot->GetGroup() ? bot->GetGroup()->GetGUID() : ObjectGuid::Empty;
+
     bool moved = bot->GetBattlegroundEntryPoint().GetMapId() != MAPID_INVALID
         && bot->GetBattlegroundEntryPoint().GetMapId() != mapId
         && bot->TeleportToBGEntryPoint();
     if (!moved)
     {
-        where = "its homebind";
         if (!bot->TeleportTo(bot->m_homebind))
         {
             GroupRow("run", "leave", bot, 0).Str("result", "stuck").Str("why", when).Str("to", "homebind")
@@ -1626,9 +1630,10 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
         }
     }
 
-    GroupRow("run", "leave", bot, GroupLfgDungeonOfMap(mapId, uint32(bot->GetMap()->GetDifficultyID()))).Str("result", "teleported")
-        .Str("why", when).Str("to", moved ? "entry" : "homebind").UInt("on_map", mapId).Emit();
-    (void)where;
+    BotEvent ev("Group", "run", "leave");
+    ev.Bot(bot).By("framework");
+    GroupInstanceBlock(ev, leaveDungeonId, leaveGroup, leaveInstanceId).Str("result", "teleported").Str("why", when)
+        .Str("to", moved ? "entry" : "homebind").UInt("on_map", mapId).Emit();
     return true;
 }
 
@@ -2104,8 +2109,8 @@ void BotLfgMgr::QueueParty()
 
 void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail)
 {
-    std::string const key = Trinity::StringFormat("{}|{}|{}|{}", dungeonId, verdict, reason, detail);
-    std::string& last = _candidateLogged[bot->GetGUID()];
+    std::string const key = Trinity::StringFormat("{}|{}|{}", verdict, reason, detail);
+    std::string& last = _candidateLogged[{ bot->GetGUID(), dungeonId }];
     if (last == key)
         return;
     last = key;
@@ -3974,7 +3979,6 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
     // waits for the ordinary fill pass to seat it. The member is recorded as tried
     // *now*, so a sweep that re-plans this wait while the wake is in flight does not
     // draft it again.
-    uint32 woken = 0;
     for (BotLfgFillPlan::Woken const& wokenMember : plan.ToWake)
     {
         if (uint32& covering = inFlight[wokenMember.Role]; covering)
@@ -3999,13 +4003,8 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
         FillRow(*request, "reusing").Emit();
 
         _generations.push_back(std::move(request));
-        ++woken;
     }
 
-    // Item 833: the count of wakes is the `finder.fill result=reusing` rows above.
-    (void)woken;
-
-    uint32 queued = 0;
     for (BotLfgFillPlan::Generated const& generated : plan.ToGenerate)
     {
         if (uint32& covering = inFlight[generated.Role]; covering)
@@ -4036,11 +4035,7 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
         FillRow(*request, "creating").UInt("race", generated.Race).UInt("census", generated.Census).Emit();
 
         _generations.push_back(std::move(request));
-        ++queued;
     }
-
-    // Item 833: the count of creations is the `finder.fill result=creating` rows above.
-    (void)queued;
 }
 
 void BotLfgMgr::ProcessGenerations()

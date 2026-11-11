@@ -3462,14 +3462,9 @@ bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& 
 
 void BotDungeonMgr::LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGuideStep const& step, float yards) const
 {
-    std::string const name = step.NpcName.empty()
-        ? (step.Action == BotGuideAction::Click ? std::string("click target") : std::string("objective"))
-        : Trinity::StringFormat("'{}'", step.NpcName);
-
     DungeonGuideRow("failed", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
         .Str("reason", "outside_instance").Real("yards", yards).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
         .Int("floor", int64(step.Floor)).Str("then", "skipped").Emit();
-    (void)name;
 }
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
