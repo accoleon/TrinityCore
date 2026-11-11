@@ -50,7 +50,7 @@ that has a `killed` line since the bot picked it ends the chain; `--names-only` 
     oscillations (>2 switches between the same two targets within 10 s): 5
     switches per bot: Fanley 44, Halsey 69, Kevyn 55, Phillip 55, Yves 46
 
-Non-tanks: none (their 12 name-level runs are all a Skull/anchor victim dying and the next same-named
+Non-tanks: none (their 7 name-level runs each break at a `killed` line of the target they left: a Skull or anchor victim dies and the next same-named
 unit taking the Skull). Halsey: 5, all on the tank's coverage sweep and peel order (`ResolvePartyAssistTarget`
 uncovered step, `UpdatePartyAssist` betterCoverage / peelPriority); one of the five switches is the tank's
 mark step (04:28:42 `it carries the party's Skull mark`). 04:30:38-39 is a same-second flip
