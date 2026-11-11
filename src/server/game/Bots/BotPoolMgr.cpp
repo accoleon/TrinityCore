@@ -228,6 +228,7 @@ void BotPoolMgr::LoadRoster()
             entry.GameAccountId = fields[1].GetUInt32();
             entry.Enabled = fields[2].GetUInt8() != 0;
             entry.Staged = fields[3].GetUInt8() != 0;
+            entry.PrimarySpecialization = fields[4].GetUInt32();
 
             _roster[entry.Guid] = entry;
         } while (result->NextRow());
@@ -800,10 +801,13 @@ void BotPoolMgr::MarkBotLogin(ObjectGuid guid)
     CharacterDatabase.Execute(stmt);
 }
 
-void BotPoolMgr::MarkBotLogout(ObjectGuid guid)
+void BotPoolMgr::MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization)
 {
-    if (_roster.find(guid) == _roster.end())
+    auto itr = _roster.find(guid);
+    if (itr == _roster.end())
         return;
+
+    itr->second.PrimarySpecialization = primarySpecialization;
 
     CharacterDatabasePreparedStatement* stmt = CharacterDatabase.GetPreparedStatement(CHAR_UPD_BOT_ROSTER_LOGOUT);
     stmt->setUInt64(0, guid.GetCounter());
@@ -898,7 +902,7 @@ std::vector<BotPoolIdleMember> BotPoolMgr::IdleMembers() const
         if (!cached || cached->IsDeleted)
             continue;
 
-        members.push_back(BotPoolIdleMember{ guid, cached->Name, cached->Class, cached->Race, cached->Level });
+        members.push_back(BotPoolIdleMember{ guid, cached->Name, cached->Class, cached->Race, cached->Level, entry.PrimarySpecialization });
     }
 
     return members;

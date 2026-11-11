@@ -140,6 +140,121 @@ namespace
         return ClassLfgRoles(bot->GetClass());
     }
 
+    /// The finder role bit a character's *current* primary specialization fills
+    /// (roadmap item 856): its `ChrSpecialization.db2` `Role`, as the same
+    /// `1 << (Role + 1)` bit `ClassLfgRoles` builds the class's capability from.
+    /// `PLAYER_ROLE_NONE` below `MIN_SPECIALIZATION_LEVEL`, on the class's `Initial`
+    /// pseudo-spec (`OrderIndex` `INITIAL_SPECIALIZATION_INDEX`) or on no spec: such a
+    /// bot fills no role by its spec, so the pickers neither prefer nor penalise it.
+    /// Addressed by class/level/spec id because the offline pool reuse reads the
+    /// saved spec of a character that has no `Player`.
+    uint8 SpecLfgRole(uint8 charClass, uint8 level, uint32 specId)
+    {
+        if (level < MIN_SPECIALIZATION_LEVEL || !specId)
+            return lfg::PLAYER_ROLE_NONE;
+
+        ChrSpecializationEntry const* specialization = sChrSpecializationStore.LookupEntry(specId);
+        if (!specialization || specialization->ClassID != charClass || specialization->OrderIndex < 0
+            || specialization->OrderIndex >= INITIAL_SPECIALIZATION_INDEX)
+            return lfg::PLAYER_ROLE_NONE;
+
+        return uint8(1 << (uint8(specialization->Role) + 1));
+    }
+
+    uint8 SpecLfgRole(Player const* bot)
+    {
+        return SpecLfgRole(bot->GetClass(), bot->GetLevel(), uint32(bot->GetPrimarySpecialization()));
+    }
+
+    /// One candidate of a seating the spec-match rule reorders: what its class can
+    /// declare, the role its current spec fills, and the role it is seated in
+    /// (`PLAYER_ROLE_NONE` = not seated).
+    struct SpecSeat
+    {
+        uint8 Allowed = 0;
+        uint8 SpecRole = 0;
+        uint8 Seat = 0;
+    };
+
+    /// The rule every bot picker of this manager shares (roadmap item 856): a bot
+    /// whose current spec already fills a slot wins that slot, so
+    /// `ApplyQueuedRoleSpec` respecs as few bots as possible - and never at the price
+    /// of a seat.
+    ///
+    /// `seats` arrives seated by the picker's own rule (tank > healer > damage in
+    /// `TakePartySlot`'s order, most-constrained-first in `PlanFill`), listed in that
+    /// picker's preference order. This only applies moves that keep the number of
+    /// tanks, healers and damage seated *exactly* as that rule seated them and that
+    /// strictly raise the number of spec-matched seats:
+    ///   * a swap of the roles of two seated bots each class can declare the other's role;
+    ///   * a replacement of a seated bot by an unseated one whose spec fills the seat.
+    /// The best move of the first mismatched seat (in list order) is taken - a swap
+    /// before a replacement on equal gain, the earlier candidate on a tie - until no
+    /// move gains. Each move raises the matched count, so this ends within
+    /// `seats.size()` moves; the picker's rule stays the fallback (no move, no change)
+    /// and the tie-breaker (list order) among equally matched bots.
+    /// Returns the number of moves made.
+    uint32 PreferSpecSeats(std::vector<SpecSeat>& seats)
+    {
+        auto match = [](SpecSeat const& seat, uint8 role) -> int32 { return role && seat.SpecRole == role ? 1 : 0; };
+
+        uint32 moves = 0;
+        for (bool improved = true; improved;)
+        {
+            improved = false;
+            for (std::size_t i = 0; i < seats.size() && !improved; ++i)
+            {
+                SpecSeat& held = seats[i];
+                if (!held.Seat || match(held, held.Seat))
+                    continue;
+
+                std::size_t best = seats.size();
+                int32 bestGain = 0;
+                bool bestSwap = false;
+                for (std::size_t j = 0; j < seats.size(); ++j)
+                {
+                    if (j == i)
+                        continue;
+
+                    SpecSeat const& other = seats[j];
+                    int32 gain = 0;
+                    bool swap = false;
+                    if (other.Seat)
+                    {
+                        if (other.Seat == held.Seat || !(held.Allowed & other.Seat) || !(other.Allowed & held.Seat))
+                            continue;
+
+                        gain = match(held, other.Seat) + match(other, held.Seat) - match(other, other.Seat);
+                        swap = true;
+                    }
+                    else
+                    {
+                        if (!(other.Allowed & held.Seat))
+                            continue;
+
+                        gain = match(other, held.Seat);
+                    }
+
+                    if (gain > bestGain || (gain == bestGain && gain > 0 && swap && !bestSwap))
+                    {
+                        best = j;
+                        bestGain = gain;
+                        bestSwap = swap;
+                    }
+                }
+
+                if (best == seats.size())
+                    continue;
+
+                std::swap(held.Seat, seats[best].Seat);
+                improved = true;
+                ++moves;
+            }
+        }
+
+        return moves;
+    }
+
     char const* LfgStateNameText(uint8 state)
     {
         switch (lfg::LfgState(state))
@@ -335,11 +450,26 @@ namespace
         }
 
         uint32 const partySize = group->GetMembersCount();
-        std::map<ObjectGuid, uint8> prospective;
-        uint8 fitted = lfg::PLAYER_ROLE_NONE;
+
+        // Seat the undeclared members by the shared rule, then let a member whose
+        // current spec fills a slot take it (roadmap item 856, `PreferSpecSeats`).
+        std::vector<SpecSeat> seats;
+        seats.reserve(members.size());
         for (std::pair<ObjectGuid const, uint8> const& member : members)
         {
-            uint8 const role = TakePartySlot(tanks, healers, damage, partySize, member.second);
+            Player const* memberPlayer = ObjectAccessor::FindConnectedPlayer(member.first);
+            seats.push_back({ member.second, memberPlayer ? SpecLfgRole(memberPlayer) : uint8(lfg::PLAYER_ROLE_NONE),
+                TakePartySlot(tanks, healers, damage, partySize, member.second) });
+        }
+
+        PreferSpecSeats(seats);
+
+        std::map<ObjectGuid, uint8> prospective;
+        uint8 fitted = lfg::PLAYER_ROLE_NONE;
+        std::size_t index = 0;
+        for (std::pair<ObjectGuid const, uint8> const& member : members)
+        {
+            uint8 const role = seats[index++].Seat;
             prospective[member.first] = role ? role : member.second;
             if (member.first == bot->GetGUID())
                 fitted = role;
@@ -2131,32 +2261,54 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
     for (std::pair<ObjectGuid const, uint8> const& member : party)
         CountDeclaredRole(member.second, tanks, healers, damage);
 
+    // The new seats, by the shared rule: first `TakePartySlot` in candidate (guid)
+    // order, then the spec match (roadmap item 856) - a candidate whose current spec
+    // fills a slot takes it from one the respec would have moved, never leaving a
+    // slot the first pass filled empty (`PreferSpecSeats`).
+    std::vector<Candidate const*> fresh;
+    std::vector<SpecSeat> seats;
+    uint32 seatedNow = uint32(party.size());
     for (Candidate const& candidate : candidates)
     {
         if (party.find(candidate.Bot->GetGUID()) != party.end())
             continue;
 
-        // A bot passed over only because the party already holds every slot is
-        // *surplus*, not ineligible - and the two used to be the same silence, so
-        // a surplus bot read exactly like one the finder refused (item 64's second
-        // finding). The eligibility reasons are logged as the candidate list is
-        // built ("is not a dungeon-queue candidate: ..."), so this is the line
-        // that separates the two.
-        if (party.size() >= partySize)
-        {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not queued for dungeon {}: the party already holds {}/{} slot(s), so it is "
-                "surplus to this queue, not ineligible.", candidate.Bot->GetName(), dungeonId, party.size(), partySize);
-            continue;
-        }
+        uint8 role = lfg::PLAYER_ROLE_NONE;
+        if (seatedNow < partySize)
+            role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties, composition);
 
-        uint8 const role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties, composition);
+        if (role)
+            ++seatedNow;
 
+        fresh.push_back(&candidate);
+        seats.push_back({ uint8(candidate.AllowedRoles & ~lfg::PLAYER_ROLE_LEADER), SpecLfgRole(candidate.Bot), role });
+    }
+
+    PreferSpecSeats(seats);
+
+    for (std::size_t i = 0; i < fresh.size(); ++i)
+    {
+        Candidate const& candidate = *fresh[i];
+        uint8 const role = seats[i].Seat;
         if (role)
         {
             party[candidate.Bot->GetGUID()] = role;
             if (candidate.EraRecordId)
                 eraToEnter[candidate.Bot->GetGUID()] = candidate.EraRecordId;
         }
+    }
+
+    for (std::size_t i = 0; i < fresh.size(); ++i)
+    {
+        // A bot passed over only because the party already holds every slot is
+        // *surplus*, not ineligible - and the two used to be the same silence, so
+        // a surplus bot read exactly like one the finder refused (item 64's second
+        // finding). The eligibility reasons are logged as the candidate list is
+        // built ("is not a dungeon-queue candidate: ..."), so this is the line
+        // that separates the two.
+        if (!seats[i].Seat && party.size() >= partySize)
+            TC_LOG_DEBUG("bots", "Bot '{}' is not queued for dungeon {}: the party already holds {}/{} slot(s), so it is "
+                "surplus to this queue, not ineligible.", fresh[i]->Bot->GetName(), dungeonId, party.size(), partySize);
     }
 
     if (party.size() < partySize)
@@ -3210,6 +3362,65 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     assign(lfg::PLAYER_ROLE_HEALER, wantHealers);
     assign(lfg::PLAYER_ROLE_DAMAGE, wantDamage);
 
+    // The spec match (roadmap item 856), the rule every picker shares: the seats the
+    // most-constrained-first pass filled stay filled, and a bot whose current spec
+    // fills one of them takes it from a bot the respec would have moved
+    // (`PreferSpecSeats`). The list is in this picker's preference order - the
+    // chosen bots as chosen, then the rest of the eligible pool by the same
+    // constrainedness key `assign` ranks with (guid order on a tie) - so a
+    // replacement among equally matched bots goes the way `assign` would have gone.
+    {
+        auto roleBits = [](uint8 allowed)
+        {
+            uint8 bits = 0;
+            for (uint8 bit : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
+                if (allowed & bit)
+                    ++bits;
+            return bits;
+        };
+
+        std::vector<Player*> order;
+        std::vector<SpecSeat> seats;
+        for (BotLfgFillPlan::Member const& chosen : plan.Chosen)
+            for (Player* bot : eligible)
+                if (bot->GetGUID() == chosen.Guid)
+                {
+                    order.push_back(bot);
+                    seats.push_back({ uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER), SpecLfgRole(bot), chosen.Role });
+                }
+
+        std::vector<Player*> rest;
+        for (Player* bot : eligible)
+            if (std::find(taken.begin(), taken.end(), bot->GetGUID()) == taken.end())
+                rest.push_back(bot);
+        std::stable_sort(rest.begin(), rest.end(), [&roleBits](Player const* a, Player const* b)
+        {
+            return roleBits(AllowedLfgRoles(a)) < roleBits(AllowedLfgRoles(b));
+        });
+        for (Player* bot : rest)
+        {
+            order.push_back(bot);
+            seats.push_back({ uint8(AllowedLfgRoles(bot) & ~lfg::PLAYER_ROLE_LEADER), SpecLfgRole(bot), lfg::PLAYER_ROLE_NONE });
+        }
+
+        if (PreferSpecSeats(seats))
+        {
+            std::vector<BotLfgFillPlan::Member> rechosen;
+            taken.clear();
+            for (uint8 role : { uint8(lfg::PLAYER_ROLE_TANK), uint8(lfg::PLAYER_ROLE_HEALER), uint8(lfg::PLAYER_ROLE_DAMAGE) })
+                for (std::size_t i = 0; i < seats.size(); ++i)
+                    if (seats[i].Seat == role)
+                    {
+                        Player* bot = order[i];
+                        std::map<ObjectGuid, uint32>::const_iterator move = eraMoves.find(bot->GetGUID());
+                        rechosen.push_back({ bot->GetGUID(), bot->GetName(), role, move == eraMoves.end() ? 0 : move->second });
+                        taken.push_back(bot->GetGUID());
+                    }
+
+            plan.Chosen = std::move(rechosen);
+        }
+    }
+
     if (wantTanks || wantHealers || wantDamage)
     {
         for (Player* bot : eligible)
@@ -3299,6 +3510,7 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
 
     bool matchedClassLevel = false;
     uint32 bestCount = 0;
+    bool bestSpecMatch = false;
     for (BotPoolIdleMember const& member : idle)
     {
         // A member this wait already drafted - and the fill did not seat - is not
@@ -3329,9 +3541,16 @@ bool BotLfgMgr::ReuseCandidateFor(uint8 role, std::vector<BotPoolIdleMember> con
 
         matchedClassLevel = true;
 
+        // The spec match first (roadmap item 856, the rule every picker shares): a
+        // member whose saved spec already fills the role is drafted before one the
+        // respec would move. One member covers one slot either way, so the match
+        // never costs a seat; the census and class order stay the tie-breaker.
+        bool const specMatch = SpecLfgRole(member.Class, member.Level, member.PrimarySpecialization) == role;
         uint32 const count = CensusCount(census, member.Class);
-        if (out.Guid.IsEmpty() || count < bestCount || (count == bestCount && member.Class < out.Class))
+        if (out.Guid.IsEmpty() || (specMatch && !bestSpecMatch)
+            || (specMatch == bestSpecMatch && (count < bestCount || (count == bestCount && member.Class < out.Class))))
         {
+            bestSpecMatch = specMatch;
             out.Guid = member.Guid;
             out.Name = member.Name;
             out.Class = member.Class;

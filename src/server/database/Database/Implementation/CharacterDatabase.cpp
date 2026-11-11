@@ -957,7 +957,8 @@ void CharacterDatabaseConnection::DoPrepareStatements()
     // Bots (local): the persisted roster. `enabled` is the pool's desired state
     // for the bot (1 = keep it online, 0 = parked), which keeps an explicit
     // `.bots logout` from being undone by the auto-login reconcile.
-    PrepareStatement(CHAR_SEL_BOT_ROSTER, "SELECT guid, account_id, enabled, mode = 'staged' FROM character_bot_roster", CONNECTION_SYNCH);
+    PrepareStatement(CHAR_SEL_BOT_ROSTER, "SELECT r.guid, r.account_id, r.enabled, r.mode = 'staged', COALESCE(c.primarySpecialization, 0) "
+        "FROM character_bot_roster r LEFT JOIN characters c ON c.guid = r.guid", CONNECTION_SYNCH);
     PrepareStatement(CHAR_UPS_BOT_ROSTER, "INSERT INTO character_bot_roster (guid, account_id, enabled, mode) VALUES (?, ?, ?, IF(? = 1, 'staged', 'auto')) ON DUPLICATE KEY UPDATE account_id = VALUES(account_id), enabled = VALUES(enabled), mode = VALUES(mode)", CONNECTION_ASYNC);
     PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGIN, "UPDATE character_bot_roster SET last_login = NOW() WHERE guid = ?", CONNECTION_ASYNC);
     PrepareStatement(CHAR_UPD_BOT_ROSTER_LOGOUT, "UPDATE character_bot_roster SET last_logout = NOW() WHERE guid = ?", CONNECTION_ASYNC);
