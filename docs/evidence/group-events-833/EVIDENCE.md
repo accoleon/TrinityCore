@@ -54,3 +54,18 @@ wedge.wedge stranded_member/parked known=true (Jayson's own run-4 sighting is th
 run.leave sending + teleported to homebind at 19:19:33 (Bot.Dungeon.StuckSeconds 60). Level 4/8 bots cannot enter
 map 34 (MapDifficulty conditions), and the pool logged extra bots out over Bot.AutoLogin.Max until the slice's
 Max was raised to 8.
+
+## Final binary (run 8 = 23649de288, run 9 = 33c63e9b84)
+
+33c63e9b84 differs from 23649de288 only in the wording of the wedge ledger's startup text line.
+
+- Run 8, the self-queue's fresh run Party-0-000000000004 (19:58:31-20:09:51; , queries 
+  with  = run 8, nth 1): 1 group, 1 instance_id (2), 233 rows;  (one
+  ) before the drained + 5 left_group + left_run  rows; 78 instance-block rows,
+  0 mismatches; 36 pull.kill rows, 11 entries, 0 not spawned on map 34, last kill_n 36 = killed 36; 0 repeated
+  candidate / follow rows; 0 dropped. The run's instance ids follow the core's sequence after the restart
+  (restored run 1, then 2, 3, 4);  read  = 4 while the store's latest run.enter
+  said 4.
+- Run 9 (5 min):  PASS (0), ASSERT|Crash 0, finder.queue / run.enter|end|leave rows with a NULL
+   0, Debug.eventlog.dropped 0; finder.candidate rows equal to the bot's previous row 0;
+  BOTPERF bot_mgr_update mean 2.452 us (run 8, 31 windows, 1 763 848 calls).
