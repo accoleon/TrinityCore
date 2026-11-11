@@ -37,6 +37,10 @@ struct BotRosterEntry
     /// Item 599: a staged bot is a test's or an agent's bot. The pool never caps or sweeps
     /// it, does not count it, and logs it in only while its row is enabled.
     bool Staged = false;
+    /// Item 856: the saved `characters.primarySpecialization`, read with the roster
+    /// and refreshed at the bot's logout, so the offline pool reuse can prefer a
+    /// member whose spec already fills a role without a query per fill sweep.
+    uint32 PrimarySpecialization = 0;
 };
 
 /// Alliance race/class coverage of the roster (`Bot.AutoLogin.CoverCombinations`).
@@ -70,6 +74,8 @@ struct BotPoolIdleMember
     uint8 Class = 0;
     uint8 Race = 0;
     uint8 Level = 0;
+    /// The saved primary specialization (`BotRosterEntry::PrimarySpecialization`).
+    uint32 PrimarySpecialization = 0;
 };
 
 /// Persisted bot roster + auto-login pool (roadmap items 5/6).
@@ -183,7 +189,9 @@ public:
     /// Record the login/logout timestamp of a bot in the roster (no-op for a
     /// character the roster does not know).
     void MarkBotLogin(ObjectGuid guid);
-    void MarkBotLogout(ObjectGuid guid);
+    /// `primarySpecialization` is the bot's spec at the logout, kept for the offline
+    /// pool reuse (item 856).
+    void MarkBotLogout(ObjectGuid guid, uint32 primarySpecialization);
 
     bool IsActive() const { return _active && !_stopped; }
     BotPoolStatus GetStatus() const;
