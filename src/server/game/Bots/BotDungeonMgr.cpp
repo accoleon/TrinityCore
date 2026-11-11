@@ -21,6 +21,8 @@
 #include "BotAI.h"
 #include "BotSteer.h"
 #include "BotCombatMetrics.h"
+#include "BotEventLog.h"
+#include "BotGroupEvent.h"
 #include "AbstractFollower.h"
 #include "BotGuideMgr.h"
 #include "BotLfgMgr.h"
@@ -611,6 +613,62 @@ namespace
 
         return false;
     }
+
+    /// Item 833: a Group row about `bot` with the run's join key (`group`, `instance_id`).
+    BotEvent RunRow(char const* feature, char const* type, Player const* bot, ObjectGuid const& group, uint32 instanceId,
+        char const* by = "bot")
+    {
+        BotEvent ev("Group", feature, type);
+        ev.Bot(bot).By(by);
+        GroupJoinKey(ev, group, instanceId);
+        return ev;
+    }
+
+    /// Item 833: a `Group.run.<type>` row with the instance block (`run.enter` / `run.end` / `run.leave`).
+    BotEvent RunBlockRow(char const* type, Player const* bot, uint32 dungeonId, ObjectGuid const& group, uint32 instanceId,
+        char const* by = "framework")
+    {
+        BotEvent ev("Group", "run", type);
+        if (bot)
+            ev.Bot(bot);
+        ev.By(by);
+        GroupInstanceBlock(ev, dungeonId, group, instanceId);
+        return ev;
+    }
+
+    /// Item 833: a `Guide.step.<type>` row about a compiled dungeon guide's step, with the run's join key. `step` is the
+    /// guide's step order (a dungeon guide's cursor is its order, not a row index).
+    BotEvent DungeonGuideRow(char const* type, Player const* bot, std::string const& guide, BotGuideStep const& step,
+        ObjectGuid const& group, uint32 instanceId)
+    {
+        BotEvent ev("Guide", "step", type);
+        ev.Bot(bot);
+        ev.Str("guide", guide).UInt("step", step.Order).Str("action", GuideActionName(step.Action))
+            .UInt("quest_id", step.QuestId).UInt("npc_id", step.NpcId).Str("npc_name", step.NpcName);
+        GroupJoinKey(ev, group, instanceId);
+        return ev;
+    }
+
+    /// Item 833: the per-reason key a pull refusal is counted under (the density gate's three caps, by its own words).
+    char const* PullRefusalKey(std::string const& why)
+    {
+        if (why.find("% health") != std::string::npos)
+            return "puller_health";
+        if (why.find("already fighting") != std::string::npos)
+            return "max_engaged";
+        if (why.find("un-engaged") != std::string::npos)
+            return "max_nearby";
+        return "other";
+    }
+
+    /// The counts as a JSON object, `{"max_engaged":12,...}`.
+    std::string PullRefusalJson(std::map<std::string, uint32> const& counts)
+    {
+        std::string json = "{";
+        for (std::pair<std::string const, uint32> const& count : counts)
+            json += Trinity::StringFormat("{}{}:{}", json.size() > 1 ? "," : "", BotEvent::Quote(count.first), count.second);
+        return json + "}";
+    }
 }
 
 uint32 BotDungeonMgr::CountFightableAttackers(Player* bot, float maxDistanceYards) const
@@ -655,6 +713,13 @@ bool BotDungeonMgr::IsDrivingGroup(ObjectGuid group) const
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     return !group.IsEmpty() && _runs.find(group) != _runs.end();
+}
+
+uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(group);
+    return run == _runs.end() ? 0 : run->second.InstanceId;
 }
 
 bool BotDungeonMgr::IsDrivingRun(Player* bot) const
@@ -1031,8 +1096,8 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
             placed.Item = object.Item;
             placed.PlacerName = placer->GetName();
 
-            TC_LOG_INFO("bots", "Bot '{}' placed: {} (go {}) for the run at first gather (map {})",
-                placer->GetName(), object.Name, object.GoEntry, run.MapId);
+            RunRow("run", "conjure", placer, run.Group, run.InstanceId).Str("result", "placed").Str("object", object.Name)
+                .UInt("go", object.GoEntry).UInt("item", object.Item).Emit();
         }
     }
 
@@ -1147,8 +1212,8 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     uint32 const count = bot->GetItemCount(take.Item);
     if (count > take.Baseline)
     {
-        TC_LOG_INFO("bots", "Bot '{}' took: item {} x{} from {} (owner '{}')",
-            bot->GetName(), take.Item, count - take.Baseline, take.Entry, take.PlacerName);
+        RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "took").UInt("item", take.Item)
+            .UInt("count", count - take.Baseline).UInt("go", take.Entry).Str("owner", take.PlacerName).Emit();
         run.ConjureTaken.insert(key);
         run.ConjureRetryMs.erase(key);
         run.ConjureWalks.erase(walk);
@@ -1159,9 +1224,9 @@ bool BotDungeonMgr::UpdateConjure(Player* bot, Run& run, uint32 now, bool moveme
     {
         // The use gave nothing (yet): stand down and try again later, so the
         // bounded hold - not this member - decides when the run moves on.
-        TC_LOG_DEBUG("bots", "Bot '{}' used {} (owner '{}', use spell {}) {:.1f} s ago and carries no item {} - it tries again in {} s",
-            bot->GetName(), take.Entry, take.PlacerName, go->GetGOInfo()->spellCaster.spell,
-            getMSTimeDiff(take.UsedMs, now) / 1000.0f, take.Item, CONJURE_TAKE_RETRY_MS / 1000);
+        RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "no_item").UInt("item", take.Item)
+            .UInt("go", take.Entry).Str("owner", take.PlacerName).UInt("spell", go->GetGOInfo()->spellCaster.spell)
+            .UInt("retry_s", CONJURE_TAKE_RETRY_MS / 1000).Emit();
         run.ConjureRetryMs[key] = now;
         run.ConjureWalks.erase(walk);
         return false;
@@ -1243,8 +1308,8 @@ bool BotDungeonMgr::ConjureHolds(Player* bot, Run& run, uint32 now, bool movemen
     std::string who;
     for (std::string const& line : pending)
         who += (who.empty() ? "" : "; ") + line;
-    TC_LOG_INFO("bots", "Bot '{}' waited {} s at the run's first gather for the party's conjured objects: {} - the first pull opens (Bot.Dungeon.ConjureHoldSeconds = {})",
-        bot->GetName(), boundMs / 1000, who, boundMs / 1000);
+    RunRow("run", "conjure", bot, run.Group, run.InstanceId).Str("result", "waited").UInt("seconds", boundMs / 1000)
+        .Str("pending", who).Emit();
     return false;
 }
 
@@ -1253,17 +1318,18 @@ bool BotDungeonMgr::IsRunFinished(Player* bot) const
     return uint8(sLFGMgr->GetState(bot->GetGUID())) == lfg::LFG_STATE_FINISHED_DUNGEON;
 }
 
-void BotDungeonMgr::EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason)
+void BotDungeonMgr::EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason, char const* endedBy)
 {
     run.Ending = true;
     run.EndingMs = now ? now : 1;
     run.EndingReason = reason;
 
-    TC_LOG_INFO("bots", "Bot '{}': the run of group {} on LFG dungeon {} map {} is *finished* - {}, so the run keeps its "
-        "book instead of standing down: the last pack is credited, logged and looted, then every member leaves the finder "
-        "group and is returned out of the instance. Bot.Dungeon.EndingSeconds = {}.",
-        bot->GetName(), run.Group.ToString(), run.DungeonId, run.MapId, reason,
-        uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EndingSeconds", BOT_DUNGEON_ENDING_SECONDS))));
+    // Item 833: the run's one `run.end` row is written when it closes (`EndRun`: the last kill is credited during the
+    // ending phase); the decision is latched here and this row marks the ending phase's start.
+    run.EndedBy = endedBy;
+    RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "ending").Str("ended_by", run.EndedBy)
+        .Str("why", reason).UInt("ending_s", uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EndingSeconds", BOT_DUNGEON_ENDING_SECONDS))))
+        .Emit();
 }
 
 void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
@@ -1302,9 +1368,8 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 
     run.Departed = true;
 
-    TC_LOG_INFO("bots", "Bot '{}': the ending phase of the run of group {} is over - the last pack is credited, logged "
-        "and looted, so its {} member(s) leave the finder group and are sent out of instance map {}.",
-        bot->GetName(), groupGuid.ToString(), uint32(members.size()), mapId);
+    RunBlockRow("leave", bot, run.DungeonId, groupGuid, run.InstanceId).Str("result", "ending_over")
+        .Str("why", EndedReason(run)).UInt("members", members.size()).Str("to", "entry").Emit();
 
     // The departure, reused rather than reinvented: the core's own roll-out
     // (`Group::RemoveMember` -> `LFGMgr::LeaveLfg` + the teleport out, with no
@@ -1341,6 +1406,9 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
     run.MapId = bot->GetMapId();
     run.DungeonId = sLFGMgr->GetDungeon(run.Group, true);
+    // Item 833: the run's instance, the join key of its structured-log rows.
+    if (uint32 const instanceId = GroupInstanceIdOf(bot, run.MapId))
+        run.InstanceId = instanceId;
 
     // A run whose map changed is a different run: the entrance captured on the old
     // map says nothing about this one (roadmap item 218, R5).
@@ -1378,13 +1446,18 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
             run.EntranceY = member->GetPositionY();
             run.EntranceZ = member->GetPositionZ();
 
-            TC_LOG_INFO("bots", "Bot '{}': the run of group {} is on map {} - its entrance (the point a wipe re-forms the party at) is ({:.1f}, {:.1f}, {:.1f})",
-                member->GetName(), run.Group.ToString(), run.MapId, run.EntranceX, run.EntranceY, run.EntranceZ);
+            RunBlockRow("enter", member, run.DungeonId, run.Group, run.InstanceId).Str("what", "entrance")
+                .Real("x", run.EntranceX).Real("y", run.EntranceY).Real("z", run.EntranceZ).Emit();
         }
 
         bool const alive = member->IsAlive();
         if (!alive)
             ++deadOnMap;
+
+        // Item 833: one `run.enter what=member` row per member, the first tick it is seen on the run's map.
+        if (run.Alive.find(member->GetGUID()) == run.Alive.end())
+            RunBlockRow("enter", member, run.DungeonId, run.Group, run.InstanceId, "bot").Str("what", "member")
+                .Bool("alive", alive).Emit();
 
         bool& wasAlive = run.Alive[member->GetGUID()];
         if (wasAlive && !alive)
@@ -1439,12 +1512,8 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
         run.StartedMs = now ? now : 1;
 
         Player* const tank = ObjectAccessor::FindConnectedPlayer(run.Tank);
-        if (tank)
-            TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run: group {}, LFG dungeon {}, map {}, {} member(s), puller '{}' (Bot.Dungeon.Goal.Enabled = 1)",
-                bot->GetName(), run.Group.ToString(), run.DungeonId, run.MapId, members, tank->GetName());
-        else
-            TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run: group {}, LFG dungeon {}, map {}, {} member(s), but no member is a tank (the finder's role or its specialization) - the party has nobody to pull with",
-                bot->GetName(), run.Group.ToString(), run.DungeonId, run.MapId, members);
+        RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "start")
+            .Str("puller", tank ? tank->GetName() : std::string()).UInt("members", members).Bool("has_tank", tank != nullptr).Emit();
 
         // Roadmap item 263: the run has just landed, so the entry settle opens
         // with it - the tank walks and pulls nothing until every live member of
@@ -1459,8 +1528,9 @@ void BotDungeonMgr::SyncRun(Player* bot, Run& run, uint32 now)
 
         LogEntryPocket(bot, run);
 
-        TC_LOG_INFO("bots", "Bot '{}': the run's *entry settle* is open - the party holds at its landing point until every live member has landed and woken up (a bot when its session stands on the map, the party's player when she has moved from where she landed); a member that is attacked still fights back. It is bounded by Bot.Dungeon.EntrySettleTimeoutSeconds = {} as a safety net, not as the normal path",
-            bot->GetName(), uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))));
+        RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "open")
+            .UInt("timeout_s", uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.EntrySettleTimeoutSeconds", BOT_DUNGEON_ENTRY_SETTLE_TIMEOUT_SECONDS))))
+            .Emit();
     }
 }
 
@@ -1500,8 +1570,8 @@ void BotDungeonMgr::UpdatePack(Player* bot, Run& run, uint32 now)
     {
         run.PackClearedLogged = true;
         run.PackClearedMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' cleared the pack, moving to the next: {} creature(s) killed in the run so far ({} pull(s), {} death(s))",
-            bot->GetName(), run.Kills, run.Pulls, run.Deaths);
+        RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "cleared").UInt("pull_n", run.Pulls)
+            .UInt("kills", run.Kills).UInt("deaths", run.Deaths).Emit();
         return;
     }
 
@@ -1580,10 +1650,8 @@ void BotDungeonMgr::ScanKillBook(Player* bot, Run& run, uint32 now)
         // First sighting wins: the book keeps the entry and the name the creature
         // had when the party met it, and a creature that changed entry under the
         // party (Stratholme's Dathrohan -> Balnazzar) stays one book row.
-        if (run.Book.emplace(creature->GetGUID(), Run::BookEntry{ creature->GetEntry(), creature->GetName() }).second)
-            TC_LOG_DEBUG("bots", "Bot '{}': the run of group {} records '{}' (entry {}) in its kill book - kills are "
-                "credited from the book, not from the committed pack, so what the assist picked up counts too",
-                bot->GetName(), run.Group.ToString(), creature->GetName(), creature->GetEntry());
+        // Item 833: the book entry is on the creature's `pull.kill` row (`booked`), not a row of its own.
+        run.Book.emplace(creature->GetGUID(), Run::BookEntry{ creature->GetEntry(), creature->GetName() });
     }
 }
 
@@ -1625,8 +1693,10 @@ void BotDungeonMgr::CreditKillBook(Player* bot, Run& run)
 
         run.Lootable.insert(guid);
 
-        TC_LOG_INFO("bots", "Bot '{}' killed '{}' (entry {}) in the dungeon run - kill {} of the run",
-            bot->GetName(), creature->GetName(), creature->GetEntry(), run.Kills);
+        RunRow("pull", "kill", bot, run.Group, run.InstanceId).UInt("entry", creature->GetEntry())
+            .Str("name", creature->GetName()).Str("guid", guid.ToString()).UInt("spawn_id", creature->GetSpawnId())
+            .UInt("kill_n", run.Kills).Bool("booked", true)
+            .Bool("in_pack", std::find(run.Pack.begin(), run.Pack.end(), guid) != run.Pack.end()).Emit();
     }
 
     for (ObjectGuid const& guid : gone)
@@ -1766,6 +1836,8 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     uint32 total = 0;
     uint32 excluded = 0;
     bool const reached = FullClear(bot, done, total, excluded);
+    run.BossDone = done;
+    run.BossTotal = total;
 
     // A run with a real player in it is *hers* to end, through the finder's own UI:
     // the completion is still read (it is the run's own book, and the numbers are
@@ -1819,7 +1891,8 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
         {
             EnterEnding(bot, run, now,
                 "the finder declared the dungeon complete on its last encounter's killing blow and this map's instance "
-                "script carries no boss list, so the finder's own completion is all the run can decide a completion with");
+                "script carries no boss list, so the finder's own completion is all the run can decide a completion with",
+                "finder_complete");
             return;
         }
     }
@@ -1827,10 +1900,10 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
     if (!run.FinderFinishedLogged && total)
     {
         run.FinderFinishedLogged = true;
-        TC_LOG_INFO("bots", "Bot '{}': the finder declared the run of group {} complete on its last encounter's killing blow, "
-            "but the run's own full clear is not reached - {} of {} boss encounter(s) done on map {} ({} excluded as "
-            "event-summoned: {}) - the run keeps advancing. The instance script's own count is what it completes on.",
-            bot->GetName(), run.Group.ToString(), done, total, run.MapId, excluded, EventSummonedText(run.MapId));
+        // Item 833: the finder's completion while the run's own full clear is not reached does not end the run; it
+        // is a drive fact (the run keeps advancing), and its counts go on the run's `run.end` too.
+        RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "finder_complete").UInt("done", done)
+            .UInt("total", total).UInt("excluded", excluded).Emit();
     }
 
     uint32 const graceMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.CompletionGraceSeconds", BOT_DUNGEON_COMPLETION_GRACE_SECONDS))) * 1000u;
@@ -1841,7 +1914,7 @@ void BotDungeonMgr::UpdateCompletion(Player* bot, Run& run, uint32 now)
         "the finder declared the dungeon complete on its last encounter's killing blow and the run kept clearing for {} s "
         "without reaching its own full clear - {} of {} boss encounter(s) done on map {} ({} excluded as event-summoned: {}) "
         "- so the party leaves rather than holding the instance (Bot.Dungeon.CompletionGraceSeconds)",
-        graceMs / 1000, done, total, run.MapId, excluded, EventSummonedText(run.MapId)));
+        graceMs / 1000, done, total, run.MapId, excluded, EventSummonedText(run.MapId)), "finder_complete");
 }
 
 std::vector<BotDungeonMgr::EventSummonedBoss> const& BotDungeonMgr::EventSummoned(uint32 mapId) const
@@ -2314,9 +2387,10 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
             if (!closed)
             {
-                TC_LOG_INFO("bots", "Bot '{}' gives up the pull after {:.0f} s: it never closed on the pack ('{}' is still {:.0f} yd away) - leaving it and picking the next one",
-                    bot->GetName(), (now - run.PackStartedMs) / 1000.0f,
-                    nearest ? nearest->GetName() : "<gone>", nearest ? bot->GetDistance(nearest) : 0.0f);
+                RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("pull_n", run.Pulls)
+                    .Real("seconds", (now - run.PackStartedMs) / 1000.0)
+                    .UInt("entry", nearest ? nearest->GetEntry() : 0).Str("name", nearest ? nearest->GetName() : std::string())
+                    .Real("distance", nearest ? bot->GetDistance(nearest) : 0.0f).Emit();
 
                 run.Pack.clear();
                 run.PackAlive.clear();
@@ -2384,7 +2458,7 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             {
                 for (BotGuideStep const& row : run.Guide->Steps)
                     if (row.Order == step->Order && IsUncompletableGuideStep(row))
-                        LogSkippedGuideRow(bot, row);
+                        LogSkippedGuideRow(bot, run, row);
 
                 run.GuideClockOrder = step->Order;
                 run.GuideStepMs = now;
@@ -2423,8 +2497,8 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
             if (GuideStepDone(run, *step, now))
             {
-                TC_LOG_INFO("bots", "Bot '{}' finished guide step {} ('{}') - the run moves to the next step the guide names",
-                    bot->GetName(), step->Order, step->NpcName.empty() ? "objective" : step->NpcName);
+                DungeonGuideRow("done", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                    .UInt("ms", run.GuideStepMs ? getMSTimeDiff(run.GuideStepMs, now) : 0).Emit();
 
                 AdvanceGuide(bot, run);
                 step = CurrentGuideStep(run);
@@ -2443,11 +2517,9 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
 
                 if (idleSince && now - idleSince >= walkTimeoutMs)
                 {
-                    TC_LOG_INFO("bots", "Bot '{}' gives up guide step {} ('{}') after {:.0f} s: {} - the run moves on rather than holding on a step it cannot finish",
-                        bot->GetName(), step->Order, step->NpcName.empty() ? "objective" : step->NpcName,
-                        (now - idleSince) / 1000.0f,
-                        noPoint ? "it has no point to walk to and its named target never turns up"
-                                : "the party cannot get any closer to its point");
+                    DungeonGuideRow("failed", bot, run.Guide->Key, *step, run.Group, run.InstanceId)
+                        .Str("reason", noPoint ? "no_point_target_absent" : "no_progress")
+                        .Real("idle_s", (now - idleSince) / 1000.0).Str("then", "gave_up").Emit();
 
                     AdvanceGuide(bot, run);
                     step = CurrentGuideStep(run);
@@ -2507,12 +2579,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
             // gate* refused them all, the line says so - otherwise a run that is
             // simply too hurt, or already fighting three things, would read as an
             // empty room.
-            if (density.Refused)
-                TC_LOG_INFO("bots", "Bot '{}' holds the run: every candidate within {} yd was passed over by the density gate ({} creature(s) already fighting the party, the puller at {:.0f}% health, Bot.Dungeon.PullMaxEngaged = {}, PullMaxNearby = {}, PullMinHealthPct = {:.0f})",
-                    bot->GetName(), pullRange, density.Engaged, density.HealthPct, density.MaxEngaged, density.MaxNearby, density.MinHealthPct);
-            else
-                TC_LOG_INFO("bots", "Bot '{}' holds the run: no fightable creature within {} yd of the party on map {} (the search is a radius around the party, not a route through the instance)",
-                    bot->GetName(), pullRange, run.MapId);
+            // Item 833: the `passes over` refusals counted since the last pull row go on this one.
+            RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "held")
+                .Str("why", density.Refused ? "density" : "no_candidate").Real("range", pullRange)
+                .UInt("engaged", density.Engaged).Real("puller_hp_pct", density.HealthPct)
+                .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
+            run.PullRefused.clear();
         }
 
         return false;
@@ -2547,9 +2619,11 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
     run.PackClearedMs = 0;
     run.PackStartedMs = now;
 
-    TC_LOG_INFO("bots", "Bot '{}' pulling '{}' (entry {}) with {} in the pack, at ({:.1f}, {:.1f}) map {} - pull {} of the run",
-        bot->GetName(), target->GetName(), target->GetEntry(), uint32(run.Pack.size()),
-        target->GetPositionX(), target->GetPositionY(), run.MapId, run.Pulls);
+    RunRow("pull", "pull", bot, run.Group, run.InstanceId).Str("result", "pulling").UInt("entry", target->GetEntry())
+        .Str("name", target->GetName()).UInt("pack", run.Pack.size()).UInt("pull_n", run.Pulls)
+        .Real("target_x", target->GetPositionX()).Real("target_y", target->GetPositionY())
+        .Json("refused", PullRefusalJson(run.PullRefused)).Emit();
+    run.PullRefused.clear();
 
     OpenOn(bot, target, movementOverridden);
     return false;
@@ -2650,10 +2724,9 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.WipeStrand.clear();
         ++run.WipeRecoveries;
 
-        TC_LOG_INFO("bots", "Bot '{}' wipe detection: {} of {} member(s) are dead on map {}, and {} died within Bot.Dungeon.WipeWindowSeconds = {} s, encounter={} (Bot.Dungeon.WipeDeaths = {}) - the run holds the pull and the party {} (wipe {} of the run)",
-            bot->GetName(), run.DeadOnMap, members, run.MapId, windowDeaths, wipeWindowSeconds, encounter ? 1 : 0, wipeDeaths,
-            encounter ? "stops feeding the fight" : "re-forms at the run's entrance",
-            run.WipeRecoveries);
+        RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "detected").UInt("dead", run.DeadOnMap)
+            .UInt("members", members).UInt("window_deaths", windowDeaths).Int("window_s", wipeWindowSeconds)
+            .Bool("encounter", encounter).UInt("wipe_n", run.WipeRecoveries).Emit();
     }
 
     // The guide's give-up clocks are wall-clock and know nothing about a retreat:
@@ -2679,9 +2752,9 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     {
         float const radius = std::max(0.0f, sConfigMgr->GetFloatDefault("Bot.Dungeon.WipeRegroupRadius", BOT_DUNGEON_WIPE_REGROUP_RADIUS));
 
-        TC_LOG_INFO("bots", "Bot '{}': the wipe of the run of group {} is over after {:.0f} s - nobody is dead on map {} any more and the party is back at its entrance (within {:.0f} yd); {} wipe(s) of the run so far",
-            bot->GetName(), run.Group.ToString(), run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0f : 0.0f,
-            run.MapId, radius, run.WipeRecoveries);
+        RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "regrouped")
+            .Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0).Real("radius", radius)
+            .UInt("wipe_n", run.WipeRecoveries).Emit();
 
         run.Wipe = false;
         run.WipeShape = -1;
@@ -2741,8 +2814,9 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
             "the run stood down on its wipe policy: {} of {} member(s) are dead on map {} and {} - the run ends instead of regrouping again",
             run.DeadOnMap, run.MembersOnMap, run.MapId, how);
 
-        TC_LOG_INFO("bots", "Bot '{}': {} - its {} member(s) leave the finder group and are sent out of instance map {}",
-            bot->GetName(), why, uint32(present.size()), mapId);
+        run.EndedBy = "wipe_policy";
+        RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
+            .UInt("members", present.size()).UInt("wipe_n", run.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
 
         // `run` must not be touched after this: a member's next tick may close it.
         sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
@@ -2768,12 +2842,13 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
     {
         if (run.WipeShape != 0 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
         {
+            // Item 833: a row on the shape's change only (the relog clock still paces the shape itself).
+            if (run.WipeShape != 0)
+                RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "disengage").UInt("dead", run.DeadOnMap)
+                    .UInt("members", members).Real("seconds", run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0 : 0.0)
+                    .UInt("wipe_n", run.WipeRecoveries).Emit();
             run.WipeShape = 0;
             run.WipeLogMs = now;
-
-            TC_LOG_INFO("bots", "Bot '{}' wipe disengage: {} of {} member(s) are dead on map {} while an encounter is in progress - the party stops attacking instead of feeding it ({:.0f} s in the wipe, {} of the run)",
-                bot->GetName(), run.DeadOnMap, members, run.MapId,
-                run.WipeSinceMs ? getMSTimeDiff(run.WipeSinceMs, now) / 1000.0f : 0.0f, run.WipeRecoveries);
         }
 
         return false;
@@ -2834,12 +2909,13 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
     // the party is re-forming at and how far there is to go.
     if (run.WipeShape != 1 || !run.WipeLogMs || getMSTimeDiff(run.WipeLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
     {
+        // Item 833: a row on the shape's change only.
+        if (run.WipeShape != 1)
+            RunRow("wipe", "wipe", bot, run.Group, run.InstanceId).Str("result", "regroup").UInt("dead", run.DeadOnMap)
+                .UInt("members", run.MembersOnMap).Real("distance", distance).Real("radius", radius)
+                .UInt("wipe_n", run.WipeRecoveries).Emit();
         run.WipeShape = 1;
         run.WipeLogMs = now;
-
-        TC_LOG_INFO("bots", "Bot '{}' regroups at the instance entrance ({:.1f}, {:.1f}, {:.1f}) map {}: {} of {} member(s) are dead on the map and no encounter is in progress - {:.0f} yd to go, arriving within {:.0f} yd (wipe {} of the run)",
-            bot->GetName(), run.EntranceX, run.EntranceY, run.EntranceZ, run.MapId,
-            run.DeadOnMap, run.MembersOnMap, distance, radius, run.WipeRecoveries);
     }
 
     // Roadmap item 218, R7: a member that cannot get to the entrance is relocated
@@ -2882,10 +2958,8 @@ bool BotDungeonMgr::WipeRegroup(Player* bot, Run& run, uint32 now, bool movement
             float const height = bot->GetMap()->GetHeight(bot->GetPhaseShift(), run.EntranceX, run.EntranceY, MAX_HEIGHT);
             float const z = std::isfinite(height) && height > -10000.0f ? height : run.EntranceZ;
 
-            TC_LOG_INFO("bots", "Bot '{}' is relocated to the run's entrance ({:.1f}, {:.1f}, {:.1f}) map {} after {:.0f} s of a wipe it cannot walk out of: {} - it re-forms with the party there instead of being left in the camp",
-                bot->GetName(), run.EntranceX, run.EntranceY, z, run.MapId, stuckMs / 1000.0f,
-                reachable ? "it has a path to the entrance but makes no progress along it"
-                          : "the pathfinder finds no walk from where it stands to the entrance");
+            RunRow("wipe", "recover", bot, run.Group, run.InstanceId, "framework").Str("result", "relocated")
+                .Real("stuck_s", stuckMs / 1000.0).Bool("reachable", reachable).Emit();
 
             bot->NearTeleportTo(run.EntranceX, run.EntranceY, z, bot->GetOrientation());
             run.WipeStrand.erase(bot->GetGUID());
@@ -3029,11 +3103,15 @@ void BotDungeonMgr::LogPullRefusal(Player* bot, Creature const* creature, std::s
     if (!creature)
         return;
 
-    // The line `passes over` has always been: one counter, whatever the reason.
-    // The candidate, its entry and the gate's own words (which name the count,
-    // the cap and the key that set it) are what a run's log is read with.
-    TC_LOG_DEBUG("bots", "Bot '{}' passes over '{}' (entry {}): {}",
-        bot->GetName(), creature->GetName(), creature->GetEntry(), why);
+    // Item 833: a refusal writes no row of its own (it fires per candidate per tick); it is counted per reason on the
+    // bot's run and the counts go on the next `Group.pull.pull` row (`refused`).
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, ObjectGuid>::const_iterator botRun = _botRun.find(bot->GetGUID());
+    if (botRun == _botRun.end())
+        return;
+    std::map<ObjectGuid, Run>::const_iterator run = _runs.find(botRun->second);
+    if (run != _runs.end())
+        ++run->second.PullRefused[PullRefusalKey(why)];
 }
 
 Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& density,
@@ -3188,9 +3266,7 @@ Creature* BotDungeonMgr::PickNextPack(Player* bot, Run& run, PullDensity const& 
             if (TryNavLinkCross(bot, creature->GetPositionX(), creature->GetPositionY(), creature->GetPositionZ(), "nopath"))
                 return nullptr;
 
-            TC_LOG_DEBUG("bots", "Bot '{}' passes over '{}' (entry {}): the pathfinder finds no walk from ({:.1f}, {:.1f}, {:.1f}) to it",
-                bot->GetName(), creature->GetName(), creature->GetEntry(),
-                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+            ++run.PullRefused["no_path"];
             continue;
         }
 
@@ -3215,13 +3291,13 @@ void BotDungeonMgr::ResolveGuide(Player* bot, Run& run)
         // The control case, stated so a run's log says *which* case it is: this
         // instance map has no compiled dungeon guide, so the party advances by
         // the proximity pack finder exactly as it did before the guide existed.
-        TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run on map {} with no compiled dungeon guide: the puller advances by the proximity pack finder (Bot.Dungeon.Goal.*)",
-            bot->GetName(), run.MapId);
+        RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "guide").Str("guide", std::string())
+            .UInt("steps", 0).Emit();
         return;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' is in a dungeon run driven by the compiled dungeon guide '{}' on map {} ({} step(s)): the guide's boss order and coordinates take the party, the role-tagged tactics go to the members holding that role",
-        bot->GetName(), run.Guide->Key, run.MapId, uint32(run.Guide->Steps.size()));
+    RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "guide").Str("guide", run.Guide->Key)
+        .UInt("steps", run.Guide->Steps.size()).Emit();
 }
 
 BotGuideStep const* BotDungeonMgr::CurrentGuideStep(Run const& run) const
@@ -3293,8 +3369,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     if (next == UINT32_MAX)
     {
         run.GuideOrder = UINT32_MAX;
-        TC_LOG_INFO("bots", "The run of group {} has reached the end of the compiled dungeon guide '{}' (map {}): no further step the guide names",
-            run.Group.ToString(), run.Guide->Key, run.MapId);
+        RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "guide_end").Str("guide", run.Guide->Key).Emit();
         return;
     }
 
@@ -3305,7 +3380,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     // names an NPC (roadmap item 201).
     for (BotGuideStep const& step : run.Guide->Steps)
         if (step.Order > from && step.Order < next && IsUncompletableGuideStep(step))
-            LogSkippedGuideRow(bot, step);
+            LogSkippedGuideRow(bot, run, step);
 
     run.GuideOrder = next;
     run.GuideInPlaceMs = 0;
@@ -3314,7 +3389,7 @@ void BotDungeonMgr::AdvanceGuide(Player* bot, Run& run)
     run.GuideClockOrder = UINT32_MAX;
 }
 
-void BotDungeonMgr::LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const
+void BotDungeonMgr::LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep const& step) const
 {
     // Two classes of row the run can never satisfy, each named for what it is: a
     // quest interaction the run does not take, and a `click` row whose object the
@@ -3324,9 +3399,9 @@ void BotDungeonMgr::LogSkippedGuideRow(Player* bot, BotGuideStep const& step) co
         ? "it names no object this world has, so the run cannot click it"
         : "the run does not take the guide's quests";
 
-    TC_LOG_INFO("bots", "Bot '{}' skips guide step {} ('{}'{}): {} - the step is done as far as the run is concerned",
-        bot->GetName(), step.Order, GuideActionName(step.Action),
-        step.NpcName.empty() ? std::string() : Trinity::StringFormat(" '{}'", step.NpcName), reason);
+    DungeonGuideRow("failed", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+        .Str("reason", step.Action == BotGuideAction::Click ? "unresolved_object" : "quest_row").Str("detail", reason)
+        .Str("then", "skipped").Emit();
 }
 
 bool BotDungeonMgr::GuideStepInsideInstance(Run const& run, BotGuideStep const& step, float& outYards) const
@@ -3373,9 +3448,10 @@ void BotDungeonMgr::LogOutOfInstanceGuideRow(Player* bot, Run const& run, BotGui
         ? (step.Action == BotGuideAction::Click ? std::string("click target") : std::string("objective"))
         : Trinity::StringFormat("'{}'", step.NpcName);
 
-    TC_LOG_INFO("bots", "Bot '{}' skips guide step {} ('{}', {}) at ({:.1f}, {:.1f}) floor {}: its point is {:.0f} yd from the run's entrance ({:.1f}, {:.1f}) on map {} - the step is not inside this instance, so the party is not walked to it and the run moves on to the next step the guide names",
-        bot->GetName(), step.Order, GuideActionName(step.Action), name,
-        step.WorldX, step.WorldY, step.Floor, yards, run.EntranceX, run.EntranceY, run.MapId);
+    DungeonGuideRow("failed", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+        .Str("reason", "outside_instance").Real("yards", yards).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
+        .Int("floor", int64(step.Floor)).Str("then", "skipped").Emit();
+    (void)name;
 }
 
 bool BotDungeonMgr::CollectPackAround(Player* bot, Creature* anchor, std::vector<ObjectGuid>& outPack) const
@@ -3547,6 +3623,7 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
     if (run.GuideMoveLogOrder != step.Order || !run.GuideMoveLogMs
         || getMSTimeDiff(run.GuideMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
     {
+        bool const stepChanged = run.GuideMoveLogOrder != step.Order;
         run.GuideMoveLogOrder = step.Order;
         run.GuideMoveLogMs = now;
 
@@ -3554,10 +3631,11 @@ bool BotDungeonMgr::WalkToGuideStep(Player* bot, Run& run, BotGuideStep const& s
             ? (step.Action == BotGuideAction::Click ? std::string("click target")
                                                     : std::string("objective"))
             : step.NpcName;
-        TC_LOG_INFO("bots", "Bot '{}' walks the party to guide step {} ('{}', {} floor {}) at ({:.1f}, {:.1f}) - {:.0f} yd to go ({} step(s) of the guide's order followed so far)",
-            bot->GetName(), step.Order, name,
-            step.Action == BotGuideAction::Kill ? "kill" : (step.Action == BotGuideAction::Click ? "click" : "objective"),
-            step.Floor, step.WorldX, step.WorldY, distance, uint32(run.GuideKilled.size()));
+        // Item 833: `Guide.step.open` once per step (the relog clock keeps pacing the walk's own bookkeeping).
+        if (stepChanged)
+            DungeonGuideRow("open", bot, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+                .Str("objective", name).UInt("step_map", run.MapId).Real("step_x", step.WorldX).Real("step_y", step.WorldY)
+                .Int("floor", int64(step.Floor)).Real("distance", distance).UInt("followed", run.GuideKilled.size()).Emit();
     }
 
     if (movementOverridden)
@@ -3744,8 +3822,9 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     uint32 const walkTimeoutMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.GuideWalkTimeoutSeconds", BOT_DUNGEON_GUIDE_WALK_TIMEOUT_SECONDS))) * 1000u;
     if (walkTimeoutMs && run.RouteProgressMs && now - run.RouteProgressMs >= walkTimeoutMs)
     {
-        TC_LOG_INFO("bots", "Bot '{}' gives up the instance route anchor '{}' ({}) at ({:.1f}, {:.1f}) after {:.0f} s: the party cannot get any closer - looking for the next one",
-            bot->GetName(), label, source, anchorX, anchorY, (now - run.RouteProgressMs) / 1000.0f);
+        RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "anchor_gave_up").Str("anchor", label)
+            .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY)
+            .Real("seconds", (now - run.RouteProgressMs) / 1000.0).Emit();
 
         if (keyIsRow)
             run.RouteOrder = uint32(key) + 1;
@@ -3771,8 +3850,14 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     if (!run.RouteMoveLogMs || getMSTimeDiff(run.RouteMoveLogMs, now) >= BOT_DUNGEON_GUIDE_WALK_RELOG_MS)
     {
         run.RouteMoveLogMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' advances along the instance route to '{}' ({}) at ({:.1f}, {:.1f}) - {:.0f} yd to go",
-            bot->GetName(), label, source, anchorX, anchorY, distance);
+        // Item 833: a row when the anchor changes, not on every relog.
+        std::string const anchorKey = Trinity::StringFormat("{}|{}", label, source);
+        if (run.DriveAnchorLogged != anchorKey)
+        {
+            run.DriveAnchorLogged = anchorKey;
+            RunRow("lead", "drive", bot, run.Group, run.InstanceId).Str("result", "advancing").Str("anchor", label)
+                .Str("source", source).Real("anchor_x", anchorX).Real("anchor_y", anchorY).Real("distance", distance).Emit();
+        }
     }
 
     if (movementOverridden)
@@ -3807,7 +3892,7 @@ bool BotDungeonMgr::AdvanceRoute(Player* bot, Run& run, uint32 now, bool movemen
     return true;
 }
 
-void BotDungeonMgr::GuideChat(Group* group, Player* speaker, uint32 order, std::string const& role,
+void BotDungeonMgr::GuideChat(Run const& run, Group* group, Player* speaker, BotGuideStep const& step, std::string const& role,
     std::string const& text)
 {
     if (!group || !speaker || !speaker->GetSession() || text.empty())
@@ -3821,9 +3906,9 @@ void BotDungeonMgr::GuideChat(Group* group, Player* speaker, uint32 order, std::
     packet.Initialize(group->isRaidGroup() ? CHAT_MSG_RAID : CHAT_MSG_PARTY, LANG_UNIVERSAL, speaker, nullptr, text);
     group->BroadcastPacket(packet.Write(), false);
 
-    TC_LOG_INFO("bots", "Bot '{}' ({}) says in the dungeon run's party chat (guide step {}{}): {}",
-        speaker->GetName(), GuideRoleName(GuideRoleIndex(speaker)), order,
-        role.empty() ? std::string() : Trinity::StringFormat(", {} tactic", role), text);
+    DungeonGuideRow("tip", speaker, run.Guide ? run.Guide->Key : std::string(), step, run.Group, run.InstanceId)
+        .Str("kind", "party_chat").Str("speaker_role", GuideRoleName(GuideRoleIndex(speaker))).Str("tactic", role)
+        .Str("text", text).Emit();
 }
 
 void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player* voice)
@@ -3859,7 +3944,7 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
     // would go by ("Press _I_ and queue for The Stockade", "kill Randolph
     // Moloch").
     if (chat && !step.GuideText.empty())
-        GuideChat(group, voice, order, std::string(), step.GuideText);
+        GuideChat(run, group, voice, step, std::string(), step.GuideText);
 
     // Which tactic line belongs to which role, for this step only: the tips of a
     // dungeon block sit at the same step order as the boss they are about.
@@ -3871,7 +3956,7 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
         // The party's chat: once per line, through the role's own speaker.
         if (chat)
             if (Player* const speaker = PickGuideSpeaker(speakers, tip.Role))
-                GuideChat(group, speaker, order, tip.Role, tip.Tip);
+                GuideChat(run, group, speaker, step, tip.Role, tip.Tip);
 
         for (GroupReference const& reference : group->GetMembers())
         {
@@ -3891,8 +3976,8 @@ void BotDungeonMgr::AnnounceGuideStep(Run& run, BotGuideStep const& step, Player
             std::string const role = GuideRoleName(GuideRoleIndex(member));
             run.MemberTips[member->GetGUID()] = Trinity::StringFormat("{}: {}", role, tip.Tip);
 
-            TC_LOG_INFO("bots", "Bot '{}' ({}) guide tip (step {}, '{}'): {} [{}]",
-                member->GetName(), role, order, run.Guide->Key, tip.Tip, GuideTipMechanism(tip.Tip));
+            DungeonGuideRow("tip", member, run.Guide->Key, step, run.Group, run.InstanceId).Str("kind", "member_tip")
+                .Str("role", role).Str("text", tip.Tip).Str("mechanism", GuideTipMechanism(tip.Tip)).Emit();
         }
     }
 }
@@ -4061,11 +4146,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
             run.EntrySeen.clear();
             run.EntryLogMs = 0;
 
-            TC_LOG_INFO("bots", "Bot '{}': the run's entry settle is over - {} of {} live member(s) are on map {} and awake{}; the party may advance now",
-                bot->GetName(), settle.Landed, settle.Members, run.MapId,
-                settle.Human && settle.HumanMovedYards > 0.0f
-                    ? Trinity::StringFormat(", the party's player '{}' having moved {:.1f} yd from her landing point", settle.Human->GetName(), settle.HumanMovedYards)
-                    : std::string());
+            RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "over").UInt("landed", settle.Landed)
+                .UInt("members", settle.Members).Str("human", settle.Human ? settle.Human->GetName() : std::string())
+                .Real("human_moved_yd", settle.HumanMovedYards).Emit();
         }
         else if (settle.HumanSleeping && settle.Human)
         {
@@ -4091,9 +4174,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
                 run.EntrySeen.clear();
                 run.EntryLogMs = 0;
 
-                TC_LOG_INFO("bots", "Bot '{}': the run's entry settle *safety net* is spent after {:.0f} s - it was still waiting for {} ({} of {} live member(s) on map {}) - the run proceeds without it (Bot.Dungeon.EntrySettleTimeoutSeconds = {})",
-                    bot->GetName(), getMSTimeDiff(run.EntrySinceMs, now) / 1000.0f, settle.Waiting,
-                    settle.Landed, settle.Members, run.MapId, settleMs / 1000);
+                RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "safety_net")
+                    .Real("seconds", getMSTimeDiff(run.EntrySinceMs, now) / 1000.0).Str("waiting", settle.Waiting)
+                    .UInt("landed", settle.Landed).UInt("members", settle.Members).UInt("timeout_s", settleMs / 1000).Emit();
             }
             else
             {
@@ -4102,9 +4185,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
                 if (!run.EntryLogMs || getMSTimeDiff(run.EntryLogMs, now) >= BOT_DUNGEON_HOLD_RELOG_MS)
                 {
                     run.EntryLogMs = now;
-                    TC_LOG_INFO("bots", "Bot '{}' holds the run at its landing point ({:.1f}, {:.1f}) on map {}: waiting for {} ({} of {} live member(s) here) - it walks and pulls nothing until the party has landed and woken up (Bot.Dungeon.EntrySettleTimeoutSeconds = {})",
-                        bot->GetName(), run.EntranceX, run.EntranceY, run.MapId, settle.Waiting,
-                        settle.Landed, settle.Members, settleMs / 1000);
+                    RunRow("run", "sync", bot, run.Group, run.InstanceId, "framework").Str("result", "holding")
+                        .Str("waiting", settle.Waiting).UInt("landed", settle.Landed).UInt("members", settle.Members)
+                        .UInt("timeout_s", settleMs / 1000).Emit();
                 }
 
                 return PartyHoldDecision::Hold;
@@ -4129,8 +4212,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
         // as "following '<name>'". \a human is named when she is still around to
         // be walked behind - a leash that ends because she left the group or the
         // map has nobody to name.
-        TC_LOG_INFO("bots", "Bot '{}': the run's human leash has released - the follow layer's anchor on '{}' is *back* and the party walks behind her again (Bot.Follow.Enabled = {})",
-            bot->GetName(), human ? human->GetName() : "the party's player", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true));
+        RunRow("lead", "anchor", bot, run.Group, run.InstanceId).Str("result", "released")
+            .Str("human", human ? human->GetName() : std::string())
+            .Bool("follow_enabled", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true)).Emit();
 
     ResetHumanLeash(run);
 
@@ -4178,8 +4262,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
             std::string const why = recovering
                 ? Trinity::StringFormat("'{}' is recovering from corpse recovery, {:.0f} yd back", worstName, worstDistance)
                 : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
-            TC_LOG_INFO("bots", "Bot '{}' holds the pull for the party: {} of {} member(s) within {:.0f} yd ({}) - the hold gives up after {} s",
-                bot->GetName(), near, members, gatherRadius, why, gatherTimeoutMs / 1000);
+            RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "holding").UInt("near", near)
+                .UInt("members", members).Real("radius", gatherRadius).Str("why", why)
+                .UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
         }
 
         return PartyHoldDecision::Hold;
@@ -4190,9 +4275,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::PartyHoldHolds(Player* bot, Run&
     if (!run.GatherTimedOut)
     {
         run.GatherTimedOut = true;
-        TC_LOG_INFO("bots", "Bot '{}' waited {} s for the party: {} of {} member(s) within {:.0f} yd ({} is {:.0f} yd back) - the pull opens without it and the assist re-acquires whoever catches up (Bot.Dungeon.GatherTimeoutSeconds = {})",
-            bot->GetName(), gatherTimeoutMs / 1000, near, members, gatherRadius,
-            worstName, worstDistance, gatherTimeoutMs / 1000);
+        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gave_up").UInt("near", near)
+            .UInt("members", members).Real("radius", gatherRadius).Str("straggler", worstName)
+            .Real("straggler_yd", worstDistance).UInt("timeout_s", gatherTimeoutMs / 1000).Emit();
     }
 
     return PartyHoldDecision::Advance;
@@ -4244,8 +4329,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
         // player as the anchor for exactly as long as `LeashHoldSinceMs` is set.
         // The layer is named with the value the process is actually running, so a
         // log read later says whether there was anything to suspend.
-        TC_LOG_INFO("bots", "Bot '{}': the run's human leash has the follow layer's anchor on '{}' *suspended* - for as long as the hold lasts the party holds where it stands instead of walking back onto her, so the leash's wait can accumulate (Bot.Follow.Enabled = {})",
-            bot->GetName(), human->GetName(), sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true));
+        RunRow("lead", "anchor", bot, run.Group, run.InstanceId).Str("result", "suspended").Str("human", human->GetName())
+            .Bool("follow_enabled", sConfigMgr->GetBoolDefault("Bot.Follow.Enabled", true)).Emit();
     }
 
     // The guide's own clocks are a bound on a walk that gets *nowhere*, and a hold
@@ -4319,8 +4404,8 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::HoldHumanLeash(Player* bot, Run&
         float const dy = human->GetPositionY() - run.LeashGraceY;
         if (dx * dx + dy * dy > BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS * BOT_DUNGEON_HUMAN_LEASH_MOVE_YARDS)
         {
-            TC_LOG_INFO("bots", "Bot '{}': the run's human leash give-up is *void* - '{}' moved {:.1f} yd from where she stood when the announcement was made, so she is not away and the run keeps holding and calling for her (Bot.Dungeon.HumanLeashWaitSeconds = {} starts again)",
-                bot->GetName(), human->GetName(), std::sqrt(dx * dx + dy * dy), waitMs / 1000);
+            RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "void").Str("human", human->GetName())
+                .Real("moved_yd", std::sqrt(dx * dx + dy * dy)).UInt("wait_s", waitMs / 1000).Emit();
 
             run.LeashHoldSinceMs = now;
             run.LeashCallMs = now;            // the calls resume with the hold
@@ -4370,8 +4455,9 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
         "the run stood down on its human leash: '{}' stayed more than Bot.Dungeon.HumanLeashYards = {:.0f} yd behind the puller (she was {:.0f} yd back when the grace ended) for {:.0f} s and did not move at all during the {:.0f} s grace that followed the announcement (Bot.Dungeon.HumanLeashWaitSeconds = {}, HumanLeashGraceSeconds = {})",
         human->GetName(), leashYards, distance, getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, float(graceSeconds), waitSeconds, graceSeconds);
 
-    TC_LOG_INFO("bots", "Bot '{}': {} - its {} member(s) leave the finder group and are sent out of instance map {}",
-        bot->GetName(), why, uint32(present.size()), mapId);
+    run.EndedBy = "human_leash";
+    RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
+        .Str("why", why).UInt("members", present.size()).Emit();
 
     // The run's *existing* exit, taken exactly as the wipe bound (R8) and the
     // ending phase take it: the core's own roll-out out of the finder group. The
@@ -4398,8 +4484,8 @@ void BotDungeonMgr::LeashChat(Group* group, Player* speaker, std::string const& 
     packet.Initialize(group->isRaidGroup() ? CHAT_MSG_RAID : CHAT_MSG_PARTY, LANG_UNIVERSAL, speaker, nullptr, text);
     group->BroadcastPacket(packet.Write(), false);
 
-    TC_LOG_INFO("bots", "Bot '{}' ({}) says in the dungeon run's party chat (the human leash: {}): {}",
-        speaker->GetName(), GuideRoleName(GuideRoleIndex(speaker)), what, text);
+    RunRow("lead", "leash", speaker, group->GetGUID(), GroupInstanceIdOf(speaker)).Str("result", "chat").Str("what", what)
+        .Str("speaker_role", GuideRoleName(GuideRoleIndex(speaker))).Str("text", text).Emit();
 }
 
 void BotDungeonMgr::MeasureEntrySettle(Player* bot, Run& run, EntrySettle& out) const
@@ -4511,8 +4597,8 @@ void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
 
     if (found.empty())
     {
-        TC_LOG_INFO("bots", "Bot '{}': the run's landing point is ({:.1f}, {:.1f}, {:.1f}) on map {} - no fightable creature has it inside its own aggro radius, so holding the party there keeps it out of a fight it did not choose (roadmap item 263)",
-            bot->GetName(), run.EntranceX, run.EntranceY, run.EntranceZ, run.MapId);
+        RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "landing").Real("x", run.EntranceX)
+            .Real("y", run.EntranceY).Real("z", run.EntranceZ).UInt("aggro_count", 0).Str("aggro_names", std::string()).Emit();
         return;
     }
 
@@ -4520,8 +4606,8 @@ void BotDungeonMgr::LogEntryPocket(Player* bot, Run const& run) const
     for (Unit* unit : found)
         names += Trinity::StringFormat("{}{} (entry {})", names.empty() ? "" : ", ", unit->GetName(), unit->GetEntry());
 
-    TC_LOG_INFO("bots", "Bot '{}': the run's landing point is ({:.1f}, {:.1f}, {:.1f}) on map {} - {} fightable creature(s) DO have it inside their aggro radius ({}), so 'nobody aggroes on entry' cannot be achieved by behaviour alone at this coordinate (roadmap item 263)",
-        bot->GetName(), run.EntranceX, run.EntranceY, run.EntranceZ, run.MapId, uint32(found.size()), names);
+    RunBlockRow("enter", bot, run.DungeonId, run.Group, run.InstanceId).Str("what", "landing").Real("x", run.EntranceX)
+        .Real("y", run.EntranceY).Real("z", run.EntranceZ).UInt("aggro_count", found.size()).Str("aggro_names", names).Emit();
 }
 
 void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
@@ -4546,17 +4632,16 @@ void BotDungeonMgr::LogPartyCohesion(Player* bot, Run& run, uint32 now)
     run.Gathered = state;
     run.CohesionLogMs = now + BOT_DUNGEON_COHESION_RELOG_MS;
 
+    // Item 833: a row on the shape's change only (gathered <-> strung out); the relog clock is the text's.
+    if (!transition)
+        return;
     if (gathered)
-        TC_LOG_INFO("bots", "Bot '{}': the run's party is gathered - {} of {} member(s) within {:.0f} yd (map {}, pack {})",
-            bot->GetName(), near, members, radius, run.MapId, run.Pack.empty() ? "none" : "engaged");
+        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "gathered").UInt("near", near)
+            .UInt("members", members).Real("radius", radius).Bool("pack_engaged", !run.Pack.empty()).Emit();
     else
-    {
-        std::string const why = recovering
-            ? Trinity::StringFormat("'{}' is recovering from corpse recovery", worstName)
-            : Trinity::StringFormat("'{}' is {:.0f} yd back", worstName, worstDistance);
-        TC_LOG_INFO("bots", "Bot '{}': the run's party is strung out - {}, {} of {} member(s) within {:.0f} yd (map {})",
-            bot->GetName(), why, near, members, radius, run.MapId);
-    }
+        RunRow("lead", "regroup", bot, run.Group, run.InstanceId).Str("result", "strung_out").UInt("near", near)
+            .UInt("members", members).Real("radius", radius).Str("straggler", worstName).Real("straggler_yd", worstDistance)
+            .Bool("recovering", recovering).Emit();
 }
 
 void BotDungeonMgr::OpenOn(Player* bot, Unit* target, bool movementOverridden)
@@ -4642,7 +4727,8 @@ void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
     run.Alive.erase(guid);
 
     if (bot)
-        TC_LOG_DEBUG("bots", "Bot '{}' left the dungeon run of group {}", bot->GetName(), groupGuid.ToString());
+        RunBlockRow("leave", bot, run.DungeonId, groupGuid, run.InstanceId).Str("result", "left_run").Str("to", "map")
+            .UInt("to_map", bot->GetMapId()).Emit();
 
     // The run is over when no member of its group is still driving it - the LFG
     // manager's own teardown takes the members out of the dungeon state one by
@@ -4656,9 +4742,9 @@ void BotDungeonMgr::LeaveRun(ObjectGuid guid, Player* bot)
                 return;
 
     if (run.Ending)
-        EndRun(run, EndedReason(run));
+        EndRun(run, EndedReason(run), bot);
     else
-        EndRun(run, group ? "no member of the party is in its dungeon state any more" : "the group is gone");
+        EndRun(run, group ? "no member of the party is in its dungeon state any more" : "the group is gone", bot);
 }
 
 std::string const& BotDungeonMgr::EndedReason(Run const& run)
@@ -4667,13 +4753,19 @@ std::string const& BotDungeonMgr::EndedReason(Run const& run)
     return run.EndingReason.empty() ? generic : run.EndingReason;
 }
 
-void BotDungeonMgr::EndRun(Run& run, std::string const& why)
+void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
     uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
 
-    TC_LOG_INFO("bots", "instance run: {} pull(s), {} death(s) - group {} on LFG dungeon {} map {}, {} s, {} creature(s) killed ({}); the party is out of the run",
-        run.Pulls, run.Deaths, run.Group.ToString(), run.DungeonId, run.MapId, ranSeconds, run.Kills, why);
+    // Item 833: the run's one `run.end` row (one per run, written by the member whose departure closed it, or with no
+    // bot when the sweep closes it). `ended_by` is the decision latched where the end was decided; a run that closed
+    // with none latched lost its party (`party_gone`).
+    RunBlockRow("end", by, run.DungeonId, run.Group, run.InstanceId)
+        .Str("ended_by", run.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.EndedBy)
+        .Str("why", why).UInt("pulls", run.Pulls).UInt("deaths", run.Deaths).UInt("seconds", ranSeconds)
+        .UInt("killed", run.Kills).UInt("done", run.BossDone).UInt("total", run.BossTotal)
+        .UInt("wipes", run.WipeRecoveries).Emit();
 
     // The run's own end is the metrics report's boundary too (roadmap item 221,
     // Bot.Debug.CombatMetrics): one summary per run, written exactly where the

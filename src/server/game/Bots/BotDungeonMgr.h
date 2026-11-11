@@ -118,6 +118,10 @@ public:
     /// being abandoned at all.
     bool IsDrivingGroup(ObjectGuid group) const;
 
+    /// Item 833: the instance id of `group`'s run (0 = no run, or no member seen on its map yet): the join key of
+    /// the structured log's Group rows written outside this manager.
+    uint32 GetRunInstanceId(ObjectGuid group) const;
+
     /// The bot the party's march follows in `bot`'s run: the run's puller (the
     /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
     /// puller (it follows nobody - it is the one that walks), or when the party
@@ -296,6 +300,19 @@ private:
         ObjectGuid Group;
         uint32 MapId = 0;
         uint32 DungeonId = 0;
+        /// Item 833: the instance the run is in (0 until a member is seen on the run's map), the join key of its
+        /// structured-log rows.
+        uint32 InstanceId = 0;
+        /// Item 833: the pull candidates passed over since the last `Group.pull.pull` row, per reason (the per-tick
+        /// `passes over` refusals write no row of their own; their counts go on the next pull row).
+        mutable std::map<std::string, uint32> PullRefused;
+        /// Item 833: how the run ended, latched where the end is decided (finished / finder_complete / wipe_policy /
+        /// human_leash) and written on the run's one `Group.run.end` row when it closes; the last boss count the run
+        /// read (`FullClear`); the route anchor the last `lead.drive result=advancing` row named.
+        std::string EndedBy;
+        uint32 BossDone = 0;
+        uint32 BossTotal = 0;
+        std::string DriveAnchorLogged;
         /// The party's puller (its tank, by the finder's role or the
         /// specialization's - `BotLfgMgr::IsPartyTank`).
         ObjectGuid Tank;
@@ -666,7 +683,7 @@ private:
     /// the kill that completed the dungeon is still credited, logged and looted
     /// before the party leaves. \a reason is the completion's own words - it is
     /// what the summary and the finder departure carry.
-    void EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason);
+    void EnterEnding(Player* bot, Run& run, uint32 now, std::string const& reason, char const* endedBy = "finished");
 
     /// The ending phase's own tick: hold while the last pack's loot window is
     /// open, then have every member leave the finder group and be returned out of
@@ -892,7 +909,7 @@ private:
     /// Say one guide line to \a group's chat as \a speaker (party, or raid in a
     /// raid group), and log it - the headless stacks have no chat frame to read
     /// it from. \a role is the tactic's own role tag, empty for a step's line.
-    void GuideChat(Group* group, Player* speaker, uint32 order, std::string const& role, std::string const& text);
+    void GuideChat(Run const& run, Group* group, Player* speaker, BotGuideStep const& step, std::string const& role, std::string const& text);
 
     /// The pack of the step's own target: the nearest living creature of the
     /// entry the step names, plus the cluster around it. Returns nullptr when the
@@ -919,7 +936,7 @@ private:
 
     /// One line naming a guide row the run can never satisfy (`talk`, `accept`,
     /// `turnin`) and is therefore skipping as done, rather than waiting on it.
-    void LogSkippedGuideRow(Player* bot, BotGuideStep const& step) const;
+    void LogSkippedGuideRow(Player* bot, Run const& run, BotGuideStep const& step) const;
 
     /// Roadmap item 249: whether a guide row's own point lies inside the instance
     /// the run stands in. A row that does not is *not* walked to and does not
@@ -1122,7 +1139,7 @@ private:
     /// Drop `bot` from its run; the run ends - and writes its summary line -
     /// when no member of the group is still driving it.
     void LeaveRun(ObjectGuid guid, Player* bot);
-    void EndRun(Run& run, std::string const& why);
+    void EndRun(Run& run, std::string const& why, Player* by = nullptr);
 
     /// What a run's summary line and its finder departure carry as the reason it
     /// ended: the ending phase's own words when it has them (a full clear, or the

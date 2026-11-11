@@ -23,6 +23,7 @@
 #include "BotSteer.h"
 #include "BotArchaeologyMgr.h"
 #include "BotEventLog.h"
+#include "BotGroupEvent.h"
 #include "BotDungeonMgr.h"
 #include "BotHazardMgr.h"
 #include "BotLfgMgr.h"
@@ -1289,23 +1290,19 @@ void BotAI::UpdateInstanceParty()
         {
             Group* group = me->GetGroup();
             char const* relation = (group && group->GetLeaderGUID() == anchor->GetGUID())
-                ? "the group leader" : "the party's real player";
-            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {}; following '{}' ({}; guide route held)",
-                me->GetName(), me->GetMapId(), anchor->GetName(), relation);
+                ? "group_leader" : "real_player";
+            EmitFollow("following", anchor, 0, 0, relation);
         }
         else if (puller)
         {
-            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} and is the run's puller (the party's tank): it follows nobody and advances the party into the instance (guide route held)",
-                me->GetName(), me->GetMapId());
+            EmitFollow("puller", nullptr, 0, 0, "run_puller");
         }
         else
         {
             Group* group = me->GetGroup();
-            char const* why = !group ? "it is not grouped"
-                : (group->IsLeader(me->GetGUID()) ? "it leads the group itself and the party holds no real player"
-                                                  : "its group has no real player on this map");
-            TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} with nobody to follow ({}); holding position, its guide route stays frozen",
-                me->GetName(), me->GetMapId(), why);
+            char const* why = !group ? "not_grouped"
+                : (group->IsLeader(me->GetGUID()) ? "leads_without_real_player" : "no_real_player_on_map");
+            EmitFollow("nobody", nullptr, 0, 0, why);
         }
     }
 }
@@ -3063,9 +3060,6 @@ void BotAI::StartFollow(Unit* target)
 
     float const distance = sConfigMgr->GetFloatDefault("Bot.Follow.Distance", 2.0f);
 
-    TC_LOG_DEBUG("bots", "BotAI: '{}' starts following '{}' (distance {})",
-        me->GetName(), target->GetName(), distance);
-
     // A party spreads over the arc behind its anchor instead of every follower
     // walking into the one point directly behind it (roadmap item 86); the
     // group's member order gives each follower its own slot. A lone follower
@@ -3074,11 +3068,26 @@ void BotAI::StartFollow(Unit* target)
     FollowSlot const slot = ResolveFollowSlot(me, target);
     _followSlotAngle = slot.Angle;
 
-    TC_LOG_DEBUG("bots", "BotAI: '{}' follows in slot {}/{} (chase angle {:.2f} rad, tolerance {:.3f})",
-        me->GetName(), slot.Index, slot.Followers, slot.Angle, slot.Tolerance);
+    EmitFollow("following", target, slot.Index, slot.Followers, "start");
 
     if (!BotSteer::SteerBeyondHorizon(me, target, "follow"))
         me->GetMotionMaster()->MoveFollow(target, distance, ChaseAngle(slot.Angle, slot.Tolerance));
+}
+
+void BotAI::EmitFollow(char const* state, Unit const* target, uint32 slot, uint32 of, char const* why)
+{
+    std::string key = std::string(state) + '|' + (target ? target->GetGUID().ToString() : std::string());
+    if (key == _followEventKey)
+        return;
+    _followEventKey = std::move(key);
+
+    Group const* group = me->GetGroup();
+    BotEvent ev("Group", "follow", "follow");
+    ev.Bot(me);
+    GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(me));
+    ev.Str("state", state).Str("target", target ? target->GetName() : std::string())
+        .Str("target_guid", target ? target->GetGUID().ToString() : std::string())
+        .UInt("slot", slot).UInt("of", of).Str("why", why).Emit();
 }
 
 void BotAI::StopFollow()
@@ -3089,9 +3098,10 @@ void BotAI::StopFollow()
     _following = false;
     _followTarget.Clear();
 
+    EmitFollow("stopped", nullptr, 0, 0, "stop");
+
     if (me->HasUnitState(UNIT_STATE_FOLLOW))
     {
-        TC_LOG_DEBUG("bots", "BotAI: '{}' stops following", me->GetName());
         me->GetMotionMaster()->Remove(FOLLOW_MOTION_TYPE);
         me->StopMoving();
     }

@@ -19,6 +19,7 @@
 #include "BotEventLog.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
+#include "BotGroupEvent.h"
 #include "BotMgr.h"
 #include "BotPoolMgr.h"
 #include "BotRotationMgr.h"
@@ -348,6 +349,47 @@ namespace
             return Player::GetChromieTimeEraName(uint32(entry->ExpansionMask));
 
         return "unknown";
+    }
+
+    /// Item 833: a `Group.finder.<type>` (or any instance-block Group) row about `bot` for finder dungeon
+    /// `dungeonId`, with the instance block filled from the bot's own group and the instance it stands in (0 when
+    /// it is not on the dungeon's map). The caller adds its fields and emits.
+    BotEvent GroupRow(char const* feature, char const* type, Player const* bot, uint32 dungeonId, char const* by = "framework")
+    {
+        BotEvent ev("Group", feature, type);
+        ev.Bot(bot).By(by);
+        // A bot on an instance map with no finder record left (parked, sent out after its run): the dungeon of the map.
+        if (!dungeonId && bot && bot->IsInWorld() && bot->GetMap()->IsDungeon())
+            dungeonId = GroupLfgDungeonOfMap(bot->GetMapId(), uint32(bot->GetMap()->GetDifficultyID()));
+        Group const* group = bot ? bot->GetGroup() : nullptr;
+        GroupInstanceBlock(ev, dungeonId, group ? group->GetGUID() : ObjectGuid::Empty,
+            GroupInstanceIdOf(bot, GroupDungeonMapOf(dungeonId)));
+        return ev;
+    }
+
+    /// The same for a row with no player in hand (a guid, or a group): `guid` empty = not about one bot.
+    BotEvent GroupRowOf(char const* feature, char const* type, ObjectGuid const& guid, uint32 dungeonId, ObjectGuid const& group,
+        uint32 instanceId, char const* by = "framework")
+    {
+        BotEvent ev("Group", feature, type);
+        if (!guid.IsEmpty())
+            ev.Guid(guid);
+        ev.By(by);
+        GroupInstanceBlock(ev, dungeonId, group, instanceId);
+        return ev;
+    }
+
+    /// The run's instance id for a group's run row: the dungeon manager's record of the run, else the instance any of
+    /// `members` stands in on the dungeon's map.
+    uint32 RunInstanceOf(ObjectGuid const& group, uint32 dungeonId, std::vector<ObjectGuid> const& members)
+    {
+        if (uint32 const id = sBotDungeonMgr->GetRunInstanceId(group))
+            return id;
+        uint32 const mapId = GroupDungeonMapOf(dungeonId);
+        for (ObjectGuid const& member : members)
+            if (uint32 const id = GroupInstanceIdOf(ObjectAccessor::FindConnectedPlayer(member), mapId))
+                return id;
+        return 0;
     }
 
     /// One declared role covers one slot, the way `LFGMgr::CheckGroupRoles`
@@ -797,10 +839,6 @@ bool BotLfgMgr::TryRestoreSpec(Player* bot, uint32 specId, std::string const& wh
             BotEvent("Combat", "spec", "spec_set").Bot(bot).By("framework").UInt("from", current).UInt("to", specId)
                 .Str("from_name", BotRotationMgr::GetSpecName(current)).Str("to_name", BotRotationMgr::GetSpecName(specId))
                 .Str("why", "lfg_restore").Str("detail", why).Emit();
-            TC_LOG_INFO("bots", "Bot '{}' left the finder ({}): back in specialization '{}' (was '{}'), the one this manager "
-                "moved it off for its LFG role; primary specialization {} -> {}.", bot->GetName(), why,
-                BotRotationMgr::GetSpecName(specId), BotRotationMgr::GetSpecName(current),
-                BotRotationMgr::GetSpecName(current), BotRotationMgr::GetSpecName(specId));
             return true;
         case BotRotationMgr::BotSpecTake::InCombat:
             return false;
@@ -835,9 +873,9 @@ void BotLfgMgr::RestoreAfterLfg(Player* bot, ObjectGuid guid, std::string const&
         return;     // already back (an operator's own `.bots chromietime`, a relog)
 
     bot->SetChromieTime(int32(movedFrom));
-    TC_LOG_INFO("bots", "Bot '{}' left the finder ({}): back in Chromie Time {} ({}), the timeline this manager moved it "
-        "off to fill the dungeon {} wait.", bot->GetName(), why, movedFrom, EraNameOfRecord(movedFrom),
-        assigned->second.DungeonId);
+    // Item 833: the timeline restore is a `finder.queue` row (result left, with the era it went back to).
+    GroupRow("finder", "queue", bot, assigned->second.DungeonId).Str("result", "left").Str("why", why)
+        .UInt("era_from", current).UInt("era_to", movedFrom).Str("era_to_name", EraNameOfRecord(movedFrom)).Emit();
 }
 
 void BotLfgMgr::UpdateBot(Player* bot)
@@ -931,8 +969,11 @@ void BotLfgMgr::WorldTick(std::vector<Player*> const& bots)
 
     for (PendingLeave const& leave : leaves)
     {
-        TC_LOG_INFO("bots", "WorldTick drained a queued LeaveDungeonRun: group {}, {} bot(s) ({})",
-            leave.Group.ToString(), uint32(leave.Bots.size()), leave.Why);
+        {
+            uint32 const dungeonId = sLFGMgr->GetDungeon(leave.Group, true);
+            GroupRowOf("run", "leave", ObjectGuid::Empty, dungeonId, leave.Group, RunInstanceOf(leave.Group, dungeonId, leave.Bots))
+                .Str("result", "drained").Str("why", leave.Why).UInt("bots", leave.Bots.size()).Emit();
+        }
         LeaveDungeonRun(leave.Group, leave.Bots, leave.Why);
     }
 
@@ -1001,11 +1042,9 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     if (since == _staleDungeonSinceMs.end())
     {
         _staleDungeonSinceMs[guid] = now;
-        TC_LOG_DEBUG("bots", "Bot '{}' is in LFG state {} for dungeon {} but stands on map {}{}, which that dungeon is "
-            "not; watching it for {} s before the claim is called stale.", bot->GetName(), LfgStateName(state),
-            sLFGMgr->GetDungeon(sLFGMgr->GetGroup(guid), true), map ? map->GetId() : 0,
-            group ? Trinity::StringFormat(" (group {}, {} member(s))", group->GetGUID().ToString(), uint32(group->GetMembersCount()))
-                  : std::string(" (no group)"), stuckSeconds);
+        GroupRow("finder", "stale", bot, sLFGMgr->GetDungeon(sLFGMgr->GetGroup(guid), true)).Str("result", "watching")
+            .Str("lfg_state", LfgStateNameText(state)).UInt("on_map", map ? map->GetId() : 0)
+            .UInt("members", group ? uint32(group->GetMembersCount()) : 0).UInt("stuck_seconds", stuckSeconds).Emit();
         return;
     }
 
@@ -1035,12 +1074,8 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
         uint32 const memberCount = uint32(members.size());
         uint32 const dbStoreId = group->GetDbStoreId();
 
-        TC_LOG_INFO("bots", "Bot '{}' is in LFG state {} for dungeon {} but is on map {} at ({:.1f}, {:.1f}, {:.1f}), and so "
-            "is every other member of its group: the run that state claims does not exist (a group reloaded after a restart "
-            "keeps the state its `lfg_data` row was written with). Disbanding the stale LFG group (store id {}, {} bot "
-            "member(s)); they return to the fill pool. Bot.Dungeon.StuckSeconds = {}.", bot->GetName(), LfgStateName(state),
-            dungeonId, mapId, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), dbStoreId, memberCount,
-            stuckSeconds);
+        GroupRow("finder", "stale", bot, dungeonId).Str("result", "disbanded").Str("lfg_state", LfgStateNameText(state))
+            .UInt("on_map", mapId).UInt("members", memberCount).UInt("store_id", dbStoreId).UInt("stuck_seconds", stuckSeconds).Emit();
 
         // The core's own teardown: `OnDisband` -> `LFGMgr::RemoveGroupData` clears every
         // member's LFG state and the `groups` / `group_member` / `lfg_data` rows with it.
@@ -1071,10 +1106,8 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     sLFGMgr->LeaveLfg(guid);
     RestoreAfterLfg(bot, guid, "its stale dungeon claim was cleared");
     _assignment.erase(guid);
-    TC_LOG_INFO("bots", "Bot '{}' left the finder: its LFG state said {} for dungeon {} while it stands on map {} at "
-        "({:.1f}, {:.1f}, {:.1f}), and its group is not one this manager may disband. Bot.Dungeon.StuckSeconds = {}.",
-        bot->GetName(), LfgStateName(state), dungeonId, mapId, bot->GetPositionX(), bot->GetPositionY(),
-        bot->GetPositionZ(), stuckSeconds);
+    GroupRow("finder", "stale", bot, dungeonId).Str("result", "left").Str("lfg_state", LfgStateNameText(state))
+        .UInt("on_map", mapId).UInt("members", group ? uint32(group->GetMembersCount()) : 0).UInt("stuck_seconds", stuckSeconds).Emit();
 }
 
 bool BotLfgMgr::CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const
@@ -1117,10 +1150,9 @@ void BotLfgMgr::CheckStuckHumanState(Player* human)
     {
         _staleHumanDungeonSinceMs[guid] = now;
         lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
-        TC_LOG_INFO("bots", "Player '{}' is in LFG state {} (dungeon {}) but is on map {} and in no LFG group: watching "
-            "the claim for {} s before it is cleared - it is the finder's record of a run whose teardown never ran (only "
-            "`Group::Disband` deletes a `lfg_data` row).", human->GetName(), LfgStateName(state),
-            selected.empty() ? 0 : *selected.begin(), human->GetMapId(), stuckSeconds);
+        GroupRow("finder", "stale", human, selected.empty() ? 0 : *selected.begin()).Str("result", "watching")
+            .Str("lfg_state", LfgStateNameText(state)).UInt("on_map", human->GetMapId()).Bool("player", true)
+            .UInt("stuck_seconds", stuckSeconds).Emit();
         return;
     }
 
@@ -1142,11 +1174,9 @@ void BotLfgMgr::CheckStuckHumanState(Player* human)
     human->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_DESERTER);
     human->RemoveAurasDueToSpell(lfg::LFG_SPELL_DUNGEON_COOLDOWN);
 
-    TC_LOG_INFO("bots", "Player '{}' left the finder: their LFG state said {} (dungeon {}) while they stand on map {} and "
-        "are in no LFG group, so the run that state claims does not exist. Deserter aura: {} -> removed, random-dungeon "
-        "cooldown: {} -> removed; the player is queueable again and the fill can see them. Bot.Dungeon.StuckSeconds = {}.",
-        human->GetName(), LfgStateName(state), selected.empty() ? 0 : *selected.begin(), human->GetMapId(),
-        hadDeserter ? "yes" : "no", hadCooldown ? "yes" : "no", stuckSeconds);
+    GroupRow("finder", "stale", human, selected.empty() ? 0 : *selected.begin()).Str("result", "deserter_removed")
+        .Str("lfg_state", LfgStateNameText(state)).UInt("on_map", human->GetMapId()).Bool("player", true)
+        .Bool("had_deserter", hadDeserter).Bool("had_cooldown", hadCooldown).UInt("stuck_seconds", stuckSeconds).Emit();
 }
 
 void BotLfgMgr::PruneStaleAssignments()
@@ -1166,9 +1196,8 @@ void BotLfgMgr::PruneStaleAssignments()
         if (bot && sLFGMgr->GetState(guid) == lfg::LFG_STATE_NONE && !bot->GetGroup()
             && sLFGMgr->GetQueuedRoles(guid).empty())
         {
-            TC_LOG_INFO("bots", "Bot '{}' is no longer in the finder (no LFG state, no group, no queue entry): its {} "
-                "assignment for dungeon {} is dropped, so the slot it held counts as open again.", bot->GetName(),
-                it->second.SelfQueue ? "self-queue" : "wait fill", it->second.DungeonId);
+            GroupRow("finder", "queue", bot, it->second.DungeonId).Str("result", "left").Str("why", "not_in_finder")
+                .Str("assignment", it->second.SelfQueue ? "self_queue" : "wait_fill").Emit();
             // The bot may have been moved into the dungeon's era for a wait whose
             // assignment is being dropped here: the timeline goes back first, or the
             // record that says where to put it is gone with the assignment.
@@ -1409,14 +1438,9 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
         if (!watch.SinceMs)
         {
             watch.SinceMs = now;
-            TC_LOG_DEBUG("bots", "The dungeon {} run of group {} has no session in it (the member '{}' never logged back in, "
-                "or the group holds no real player at all) and no driver owns it: its {} bot member(s) are "
-                "{} - watching it for {} s before the run is called abandoned and torn down. "
-                "Bot.Dungeon.StuckSeconds = {}.",
-                dungeonId, gguid.ToString(), humanName, uint32(bots.size()),
-                anyOnDungeonMap ? Trinity::StringFormat("standing on the run's own map {} and have not moved", dungeonMapId)
-                                : std::string("not on the run's own map at all"),
-                stuckSeconds, stuckSeconds);
+            GroupRowOf("finder", "stale", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
+                .Str("result", "watching").Str("lfg_state", LfgStateNameText(uint8(state))).Str("human", humanName)
+                .UInt("bots", bots.size()).Bool("on_map", anyOnDungeonMap).UInt("stuck_seconds", stuckSeconds).Emit();
         }
         watch.Positions = positions;
 
@@ -1425,15 +1449,9 @@ void BotLfgMgr::CheckResurrectedLfgRuns()
 
         _resurrectedRuns.erase(gguid);
 
-        TC_LOG_INFO("bots", "The dungeon {} run of group {} carries the finder's `lfg_data` claim (state {}) but no real player "
-            "session is in it (the member '{}' never came back), no driver owns it, and its {} bot member(s) are {}. "
-            "Tearing the run down through the core (the rows, and every member's LFG state, go with it) so the finder cannot "
-            "match a waiting player into a run no session is in and the bots return to the fill pool. "
-            "Bot.Dungeon.StuckSeconds = {}.",
-            dungeonId, gguid.ToString(), LfgStateName(state), humanName, uint32(bots.size()),
-            anyOnDungeonMap ? Trinity::StringFormat("parked on its map {} ({}), out of every fill's candidate pool", dungeonMapId, bot->GetName())
-                            : std::string("not on its map at all"),
-            stuckSeconds);
+        GroupRowOf("run", "end", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
+            .Str("ended_by", "stale").Str("lfg_state", LfgStateNameText(uint8(state))).Str("human", humanName)
+            .UInt("bots", bots.size()).Bool("on_map", anyOnDungeonMap).UInt("stuck_seconds", stuckSeconds).Emit();
 
         LeaveDungeonRun(gguid, bots, "no real player session is in its run");
     }
@@ -1489,9 +1507,8 @@ void BotLfgMgr::CheckBotsLeftInInstances()
         {
             watch.SinceMs = now;
             watch.Position = position;
-            TC_LOG_DEBUG("bots", "Bot '{}' is parked on instance map {} in no group and in no LFG state (nothing drives "
-                "it, its guide route is frozen 'with nobody to follow'): watching it for {} s before it is sent to its "
-                "homebind. Bot.Dungeon.StuckSeconds = {}.", bot->GetName(), bot->GetMapId(), stuckSeconds, stuckSeconds);
+            GroupRow("run", "leave", bot, 0).Str("result", "watching").Str("why", "parked").Str("to", "homebind")
+                .UInt("on_map", bot->GetMapId()).UInt("stuck_seconds", stuckSeconds).Emit();
 
             // Decision 2 (roadmap item 223): the 0296 group-less parked state is a
             // wedge source of its own, and this is the one sighting that knows it.
@@ -1499,7 +1516,7 @@ void BotLfgMgr::CheckBotsLeftInInstances()
             // later parking; the sweep's own logic, grace and teleport are
             // untouched.
             sBotWedgeMgr->RecordStrandedMember(bot->GetMapId(), Trinity::StringFormat(
-                "inside instance map {} with no group and no LFG state (the 0296 state)", bot->GetMapId()));
+                "inside instance map {} with no group and no LFG state (the 0296 state)", bot->GetMapId()), bot);
             continue;
         }
 
@@ -1510,10 +1527,8 @@ void BotLfgMgr::CheckBotsLeftInInstances()
 
         _parkedBots.erase(info.Guid);
 
-        TC_LOG_INFO("bots", "Bot '{}' has been parked on instance map {} in no group and in no LFG state for {} s at "
-            "({:.1f}, {:.1f}, {:.1f}); nothing drives it there (a run whose roll-out never moved it, or a group removed "
-            "without it). Sending it to its homebind so it rejoins the mainland, the fill pool and its route.",
-            bot->GetName(), bot->GetMapId(), stuckSeconds, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        GroupRow("run", "leave", bot, 0).Str("result", "sending").Str("why", "parked").Str("to", "homebind")
+            .UInt("on_map", bot->GetMapId()).UInt("stuck_seconds", stuckSeconds).Emit();
 
         SendBotOutOfInstance(bot, "while parked inside it");
     }
@@ -1558,14 +1573,13 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
         WorldLocation const& dest = bot->GetTeleportDest().Location;
         if (!MapManager::IsValidMapCoord(dest.GetMapId(), dest))
         {
-            TC_LOG_ERROR("bots", "Bot '{}' is out of the world {} with no transfer in flight and no usable destination "
-                "recorded (map {}); it stays between maps until it logs in again.", bot->GetName(), when, dest.GetMapId());
+            GroupRow("run", "leave", bot, 0).Str("result", "stranded").Str("why", when).Str("to", "map")
+                .UInt("to_map", dest.GetMapId()).Bool("in_world", false).Emit();
             return true;
         }
 
-        TC_LOG_INFO("bots", "Bot '{}' is out of the world {} with no teleport state left (the transfer in flight had its "
-            "state cleared); completing it to map {} so the bot lands instead of staying between maps.", bot->GetName(), when,
-            dest.GetMapId());
+        GroupRow("run", "leave", bot, 0).Str("result", "completed_transfer").Str("why", when).Str("to", "map")
+            .UInt("to_map", dest.GetMapId()).Bool("in_world", false).Emit();
         bot->GetSession()->HandleMoveWorldportAck();
         return false;
     }
@@ -1606,14 +1620,15 @@ bool BotLfgMgr::SendBotOutOfInstanceIfStuck(Player* bot, std::string const& when
         where = "its homebind";
         if (!bot->TeleportTo(bot->m_homebind))
         {
-            TC_LOG_ERROR("bots", "Bot '{}' is still inside instance map {} {}, and neither the entry point it entered "
-                "through nor its homebind could be teleported to: it stays where it is.", bot->GetName(), mapId, when);
+            GroupRow("run", "leave", bot, 0).Str("result", "stuck").Str("why", when).Str("to", "homebind")
+                .UInt("on_map", mapId).Emit();
             return true;
         }
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' was still inside instance map {} {} (nothing started the core's own teleport out of it); "
-        "teleported to {} so it rejoins the mainland and its guide route resumes.", bot->GetName(), mapId, when, where);
+    GroupRow("run", "leave", bot, GroupLfgDungeonOfMap(mapId, uint32(bot->GetMap()->GetDifficultyID()))).Str("result", "teleported")
+        .Str("why", when).Str("to", moved ? "entry" : "homebind").UInt("on_map", mapId).Emit();
+    (void)where;
     return true;
 }
 
@@ -1648,12 +1663,9 @@ void BotLfgMgr::ResolveHeadlessDungeonRun(Group* group, std::string const& human
 
     bool const requeue = sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false);
 
-    TC_LOG_INFO("bots", "The dungeon {} run of group {} has no human player any more ({}); {} bot member(s) are still in "
-        "it{}. Bot.Dungeon.QueueWithoutPlayer = {}: they {}.", dungeonId, gguid.ToString(), why, uint32(bots.size()),
-        humanName.empty() ? std::string()
-                          : Trinity::StringFormat(" (the human it was tracked for: '{}')", humanName),
-        requeue ? 1 : 0, requeue ? "re-queue in the finder to find the roles the party is missing"
-                                 : "leave the run too, without the deserter a departure would earn");
+    GroupRowOf("run", "end", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
+        .Str("ended_by", "no_human").Str("why", why).Str("human", humanName).UInt("bots", bots.size())
+        .Bool("requeue", requeue).Emit();
 
     if (requeue && RequeueDungeonRun(group, dungeonId, bots))
         return;
@@ -1689,8 +1701,8 @@ bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<Ob
     // what the role check and the queue entry are built from.
     if (!dungeonId)
     {
-        TC_LOG_ERROR("bots", "The dungeon run of group {} carries no LFG dungeon id, so there is nothing to "
-            "re-queue for. Its bots are taken out of the run instead.", group->GetGUID().ToString());
+        GroupRowOf("finder", "queue", ObjectGuid::Empty, 0, group->GetGUID(), RunInstanceOf(group->GetGUID(), 0, bots))
+            .Str("result", "none").Str("why", "no_lfg_dungeon_id").Emit();
         return false;
     }
 
@@ -1704,15 +1716,15 @@ bool BotLfgMgr::RequeueDungeonRun(Group* group, uint32 dungeonId, std::vector<Ob
     uint8 const after = uint8(sLFGMgr->GetState(leader->GetGUID()));
     if (after != lfg::LFG_STATE_ROLECHECK && after != lfg::LFG_STATE_QUEUED && after != lfg::LFG_STATE_PROPOSAL)
     {
-        TC_LOG_ERROR("bots", "The dungeon {} run of group {} could not re-queue: the finder refused the group join "
-            "(roles 0x{:02X}, state dungeon -> {}). Its bots are taken out of the run instead.", dungeonId,
-            group->GetGUID().ToString(), declared, LfgStateName(after));
+        GroupRowOf("finder", "queue", leader->GetGUID(), dungeonId, group->GetGUID(), RunInstanceOf(group->GetGUID(), dungeonId, bots))
+            .Str("result", "rejected").Str("why", "requeue_refused").UInt("roles", declared)
+            .Str("lfg_state", LfgStateNameText(after)).Emit();
         return false;
     }
 
-    TC_LOG_INFO("bots", "The dungeon {} run of group {} re-queued in the finder as {} (state {}) for its own dungeon(s) "
-        "{} to find the roles the party is missing; its bots keep their seats.", dungeonId, group->GetGUID().ToString(),
-        lfg::GetRolesString(roles), LfgStateName(after), lfg::ConcatenateDungeons(dungeons));
+    GroupRowOf("finder", "queue", leader->GetGUID(), dungeonId, group->GetGUID(), RunInstanceOf(group->GetGUID(), dungeonId, bots))
+        .Str("result", "requeued").UInt("roles", roles).Str("role", lfg::GetRolesString(roles))
+        .Str("lfg_state", LfgStateNameText(after)).Emit();
     return true;
 }
 
@@ -1746,6 +1758,12 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         Player* bot = ObjectAccessor::FindConnectedPlayer(guid);
         if (!bot)
             continue;
+
+        // Item 833: the run's dungeon and instance, read while the bot is still a member and on the map.
+        uint32 const leaveDungeonId = sLFGMgr->GetDungeon(gguid, true);
+        uint32 leaveInstanceId = GroupInstanceIdOf(bot, GroupDungeonMapOf(leaveDungeonId));
+        if (!leaveInstanceId)
+            leaveInstanceId = RunInstanceOf(gguid, leaveDungeonId, bots);
 
         // The core's own roll-out, and `GROUP_REMOVEMETHOD_DEFAULT` and never
         // `LEAVE`: `LFGGroupScript::OnRemoveMember` casts `LFG_SPELL_DUNGEON_DESERTER`
@@ -1781,11 +1799,13 @@ void BotLfgMgr::LeaveDungeonRun(ObjectGuid gguid, std::vector<ObjectGuid> const&
         // run's map (see `SendBotOutOfInstance`).
         SendBotOutOfInstance(bot, "after the run ended");
 
-        TC_LOG_INFO("bots", "Bot '{}' left the dungeon run {} ({}), without the deserter: deserter aura {} -> removed, "
-            "random-dungeon cooldown {} -> removed{}. It is free to be picked by another fill.", bot->GetName(),
-            gguid.ToString(), why, hadDeserter ? "yes" : "no", hadCooldown ? "yes" : "no",
-            wasTeleporting ? ", and the teleport the roll-out started is in flight - left for `BotMgr::AcknowledgeTeleport` to finish (`SendBotOutOfInstance` re-checks once it lands)"
-                           : std::string());
+        {
+            BotEvent ev("Group", "run", "leave");
+            ev.Bot(bot).By("framework");
+            GroupInstanceBlock(ev, leaveDungeonId, gguid, leaveInstanceId).Str("result", "left_group").Str("why", why)
+                .Str("to", "entry").Bool("had_deserter", hadDeserter).Bool("had_cooldown", hadCooldown)
+                .Bool("teleport_in_flight", wasTeleporting).Emit();
+        }
     }
 }
 
@@ -1828,8 +1848,8 @@ void BotLfgMgr::AnswerRoleCheck(Player* bot)
     }
 
     sLFGMgr->UpdateRoleCheck(gguid, bot->GetGUID(), roles);
-    TC_LOG_INFO("bots", "Bot '{}' answered the LFG role check of group {} with roles 0x{:02X} ({}).",
-        bot->GetName(), gguid.ToString(), roles, lfg::GetRolesString(roles));
+    GroupRow("finder", "queue", bot, sLFGMgr->GetDungeon(gguid, true)).Str("result", "role_check").UInt("roles", roles)
+        .Str("role", lfg::GetRolesString(roles)).Emit();
 }
 
 void BotLfgMgr::ApplyQueuedRoleSpec(Player* bot)
@@ -1923,8 +1943,14 @@ void BotLfgMgr::AnswerProposal(Player* bot)
 
     sLFGMgr->UpdateProposal(proposalId, guid, true);
     _seenProposals.erase(guid);
-    TC_LOG_INFO("bots", "Bot '{}' accepted LFG proposal {} ({}).", bot->GetName(), proposalId,
-        lfg::GetStateString(sLFGMgr->GetState(guid)));
+    {
+        std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+        lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
+        uint32 const dungeonId = assigned != _assignment.end() ? assigned->second.DungeonId
+            : (selected.empty() ? 0 : *selected.begin());
+        GroupRow("finder", "proposal", bot, dungeonId, "bot").Str("result", "accepted").UInt("proposal", proposalId)
+            .Str("state", LfgStateName(uint8(sLFGMgr->GetState(guid)))).Emit();
+    }
 }
 
 void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
@@ -1934,8 +1960,14 @@ void BotLfgMgr::OnProposalReceived(ObjectGuid guid, uint32 proposalId)
     if (!proposalId || !sBotMgr->IsBotLoggedIn(guid))
         return;
 
-    TC_LOG_DEBUG("bots", "The finder sent LFG proposal {} to bot '{}'; the answer is deferred to the bot's own tick.",
-        proposalId, guid.ToString());
+    {
+        std::map<ObjectGuid, Assignment>::const_iterator assigned = _assignment.find(guid);
+        lfg::LfgDungeonSet const& selected = sLFGMgr->GetSelectedDungeons(guid);
+        uint32 const dungeonId = assigned != _assignment.end() ? assigned->second.DungeonId
+            : (selected.empty() ? 0 : *selected.begin());
+        GroupRowOf("finder", "proposal", guid, dungeonId, ObjectGuid::Empty, 0).Str("result", "sent").UInt("proposal", proposalId)
+            .Str("state", LfgStateName(uint8(sLFGMgr->GetState(guid)))).Emit();
+    }
 
     // Never answered here: this runs inside `LFGMgr::Update`'s proposal iteration,
     // where the proposals table must not be touched. Recording the sighting is what
@@ -1961,9 +1993,8 @@ void BotLfgMgr::OnLfgTeleportRefusedWhilePending(ObjectGuid guid, ObjectGuid gro
     if (refused.Group != groupGuid)
         refused = RefusedLfgTeleport{ .Group = groupGuid, .Tries = 0, .NextTryMs = getMSTime() };
 
-    TC_LOG_INFO("bots", "Bot {} missed the finder's teleport into the run of group {} (refused, or skipped out of the "
-        "world) while its own teleport was pending; it is sent again once that teleport settles ({} of {} re-sends used).",
-        guid.ToString(), groupGuid.ToString(), refused.Tries, LFG_TELEPORT_RETRIES);
+    GroupRowOf("finder", "teleport", guid, sLFGMgr->GetDungeon(groupGuid, true), groupGuid, 0).Str("result", "missed")
+        .UInt("tries", refused.Tries).UInt("of", LFG_TELEPORT_RETRIES).Emit();
 }
 
 void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
@@ -1980,9 +2011,10 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     if (!group || group->GetGUID() != refused->second.Group || !group->isLFGGroup()
         || sLFGMgr->GetState(guid) != lfg::LFG_STATE_DUNGEON)
     {
-        TC_LOG_INFO("bots", "Bot '{}' is no longer waiting to enter the run of group {} (in group {}, LFG state {}); "
-            "the teleport re-send is dropped.", bot->GetName(), refused->second.Group.ToString(),
-            group ? group->GetGUID().ToString() : std::string("none"), LfgStateName(uint8(sLFGMgr->GetState(guid))));
+        GroupRowOf("finder", "teleport", guid, sLFGMgr->GetDungeon(refused->second.Group, true), refused->second.Group, 0)
+            .Str("result", "dropped").UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId())
+            .Str("now_group", group ? group->GetGUID().ToString() : std::string())
+            .Str("lfg_state", LfgStateName(uint8(sLFGMgr->GetState(guid)))).Emit();
         _refusedLfgTeleports.erase(refused);
         return;
     }
@@ -1990,8 +2022,8 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
     Map const* map = bot->GetMap();
     if (map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
     {
-        TC_LOG_INFO("bots", "Bot '{}' reached the run of group {} (map {}, instance {}) after {} teleport re-send(s).",
-            bot->GetName(), refused->second.Group.ToString(), map->GetId(), map->GetInstanceId(), refused->second.Tries);
+        GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true), "bot").Str("result", "reached")
+            .UInt("tries", refused->second.Tries).Emit();
         _refusedLfgTeleports.erase(refused);
         return;
     }
@@ -2007,19 +2039,16 @@ void BotLfgMgr::RetryRefusedLfgTeleport(Player* bot)
 
     if (refused->second.Tries >= LFG_TELEPORT_RETRIES)
     {
-        TC_LOG_INFO("bots", "Bot '{}' is still outside the run of group {} on map {} after {} teleport re-sends; "
-            "left to the stuck check (Bot.Dungeon.StuckSeconds).", bot->GetName(), refused->second.Group.ToString(),
-            bot->GetMapId(), refused->second.Tries);
+        GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true)).Str("result", "gave_up")
+            .UInt("tries", refused->second.Tries).UInt("from_map", bot->GetMapId()).Emit();
         _refusedLfgTeleports.erase(refused);
         return;
     }
 
     ++refused->second.Tries;
     refused->second.NextTryMs = now + LFG_TELEPORT_RETRY_MS;
-    TC_LOG_INFO("bots", "Bot '{}' re-sends the finder's teleport into the run of group {} from map {} at "
-        "({:.1f}, {:.1f}, {:.1f}): its own teleport has settled (re-send {} of {}).", bot->GetName(),
-        refused->second.Group.ToString(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(),
-        bot->GetPositionZ(), refused->second.Tries, LFG_TELEPORT_RETRIES);
+    GroupRow("finder", "teleport", bot, sLFGMgr->GetDungeon(refused->second.Group, true)).Str("result", "resent")
+        .UInt("tries", refused->second.Tries).UInt("of", LFG_TELEPORT_RETRIES).UInt("from_map", bot->GetMapId()).Emit();
 
     // `TeleportPlayer` may remove the bot from the group (a refusal for another reason) or call
     // back into `OnLfgTeleportRefusedWhilePending`; `refused` is not used after this.
@@ -2067,6 +2096,20 @@ void BotLfgMgr::QueueParty()
 
     for (uint32 dungeonId : dungeonIds)
         QueuePartyFor(dungeonId, now);
+}
+
+void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail)
+{
+    std::string const key = Trinity::StringFormat("{}|{}|{}|{}", dungeonId, verdict, reason, detail);
+    std::string& last = _candidateLogged[bot->GetGUID()];
+    if (last == key)
+        return;
+    last = key;
+    BotEvent ev = GroupRow("finder", "candidate", bot, dungeonId);
+    ev.UInt("dungeon", dungeonId).Str("verdict", verdict).Str("reason", reason);
+    if (!detail.empty())
+        ev.Str("detail", detail);
+    ev.Emit();
 }
 
 void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
@@ -2131,27 +2174,25 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
 
         if (!bot->IsAlive())
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: dead.", bot->GetName());
+            EmitCandidate(bot, dungeonId, "not_candidate", "dead");
             continue;
         }
 
         if (bot->InBattleground() || bot->InArena() || bot->InBattlegroundQueue())
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: in a battleground or its queue.", bot->GetName());
+            EmitCandidate(bot, dungeonId, "not_candidate", "battleground");
             continue;
         }
 
         if (bot->HasAura(lfg::LFG_SPELL_DUNGEON_DESERTER) || bot->HasAura(lfg::LFG_SPELL_DUNGEON_COOLDOWN))
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: deserter aura or the random-dungeon cooldown.",
-                bot->GetName());
+            EmitCandidate(bot, dungeonId, "not_candidate", "deserter");
             continue;
         }
 
         if (bot->GetGroup())
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: it is in a group (a join would queue the whole group).",
-                bot->GetName());
+            EmitCandidate(bot, dungeonId, "not_candidate", "in_group");
             continue;
         }
 
@@ -2165,8 +2206,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
 
         if (seated != _assignment.end() && !seated->second.SelfQueue)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate: the waiting-player fill has it seated for "
-                "dungeon {}.", bot->GetName(), seated->second.DungeonId);
+            EmitCandidate(bot, dungeonId, "not_candidate", "seated_by_fill", Trinity::StringFormat("dungeon {}", seated->second.DungeonId));
             continue;
         }
 
@@ -2175,8 +2215,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         {
             if (now < refused->second)
             {
-                TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate yet: the finder refused its last join "
-                    "({} ms left of the retry backoff).", bot->GetName(), refused->second - now);
+                EmitCandidate(bot, dungeonId, "not_candidate", "join_backoff");
                 continue;
             }
 
@@ -2201,8 +2240,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
                     std::string eraWhy;
                     if (uint32 const record = EraRecordToQueue(bot, dungeonId, eraWhy))
                     {
-                        TC_LOG_DEBUG("bots", "Bot '{}' is a dungeon-queue candidate for dungeon {} through an era match: {}.",
-                            bot->GetName(), dungeonId, eraWhy);
+                        EmitCandidate(bot, dungeonId, "candidate", "era_match", eraWhy);
                         candidates.push_back({ bot, AllowedLfgRoles(bot), record });
                         continue;
                     }
@@ -2224,12 +2262,13 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
                         ++lockedOther;
                 }
 
-                TC_LOG_DEBUG("bots", "Bot '{}' is not a dungeon-queue candidate for dungeon {}: {}.", bot->GetName(),
-                    dungeonId, LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, status));
+                EmitCandidate(bot, dungeonId, "not_candidate", "locked",
+                    LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, status));
                 continue;
             }
         }
 
+        EmitCandidate(bot, dungeonId, "candidate", "open");
         candidates.push_back({ bot, AllowedLfgRoles(bot) });
     }
 
@@ -2250,7 +2289,8 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
             ++it;
         else
         {
-            TC_LOG_INFO("bots", "Bot {} (LFG role 0x{:02X}) left; replacing its party slot.", it->first.ToString(), it->second);
+            GroupRowOf("finder", "queue", it->first, dungeonId, ObjectGuid::Empty, 0).Str("result", "replaced")
+                .UInt("roles", it->second).Str("why", "logged_out").Emit();
             _assignment.erase(it->first);
             it = party.erase(it);
         }
@@ -2307,8 +2347,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         // built ("is not a dungeon-queue candidate: ..."), so this is the line
         // that separates the two.
         if (!seats[i].Seat && party.size() >= partySize)
-            TC_LOG_DEBUG("bots", "Bot '{}' is not queued for dungeon {}: the party already holds {}/{} slot(s), so it is "
-                "surplus to this queue, not ineligible.", fresh[i]->Bot->GetName(), dungeonId, party.size(), partySize);
+            EmitCandidate(fresh[i]->Bot, dungeonId, "surplus", "party_full");
     }
 
     if (party.size() < partySize)
@@ -2331,12 +2370,19 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         uint32 const passedOver = onlineBots > candidates.size() + lockedOut
             ? onlineBots - uint32(candidates.size()) - lockedOut : 0;
 
-        TC_LOG_WARN("bots", "Only {}/{} bots could be seated for the dungeon {} queue: the {} bot(s) the finder accepts can "
-            "declare {} tank, {} healer, {} damage, and {} of the {} online bot(s) were passed over ({} outside its level band, "
-            "{} outside its era, {} locked for another reason, {} by the queue's own gates); waiting for more bots.",
-            party.size(), partySize, dungeonId, uint32(candidates.size()), canTanks, canHealers, canDamage,
-            onlineBots - uint32(candidates.size()), onlineBots, lockedBand, lockedEra, lockedOther, passedOver);
+        std::string const shortKey = Trinity::StringFormat("{}/{}", party.size(), partySize);
+        if (_shortLogged[dungeonId] != shortKey)
+        {
+            _shortLogged[dungeonId] = shortKey;
+            GroupRowOf("finder", "queue", ObjectGuid::Empty, dungeonId, ObjectGuid::Empty, 0).Str("result", "short")
+                .UInt("seated", party.size()).UInt("of", partySize).UInt("candidates", candidates.size())
+                .UInt("can_tank", canTanks).UInt("can_heal", canHealers).UInt("can_damage", canDamage)
+                .UInt("online", onlineBots).UInt("locked_band", lockedBand).UInt("locked_era", lockedEra)
+                .UInt("locked_other", lockedOther).UInt("passed_over", passedOver).Emit();
+        }
     }
+    else
+        _shortLogged.erase(dungeonId);
 
     // Join the members that are not in the finder at all. A member in any LFG
     // state (queued, role check, proposal, in the dungeon) is left alone: that is
@@ -2353,8 +2399,13 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         lfg::LfgState const stateBefore = sLFGMgr->GetState(it->first);
         if (stateBefore != lfg::LFG_STATE_NONE)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' is already in LFG state {} ({}); not joining again.", bot->GetName(),
-                LfgStateName(stateBefore), uint32(stateBefore));
+            if (std::map<ObjectGuid, uint8>::const_iterator kept = _queueKeptLogged.find(it->first);
+                kept == _queueKeptLogged.end() || kept->second != uint8(stateBefore))
+            {
+                _queueKeptLogged[it->first] = uint8(stateBefore);
+                GroupRow("finder", "queue", bot, dungeonId).Str("result", "kept").Str("lfg_state", LfgStateName(uint8(stateBefore)))
+                    .UInt("roles", it->second).Emit();
+            }
             // Keep the timeline restore an earlier attempt booked.
             uint32 const kept = _assignment.count(it->first) ? _assignment[it->first].RestoreEraRecordId : 0;
             uint32 const keptSpec = _assignment.count(it->first) ? _assignment[it->first].RestoreSpecId : 0;
@@ -2372,18 +2423,16 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         {
             bot->SetChromieTime(int32(era->second));
             eraMoved = era->second;
-            TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) to queue dungeon {} (was record {}, {}); it goes back "
-                "when it leaves the finder.", bot->GetName(), era->second, EraNameOfRecord(era->second), dungeonId, eraBefore,
-                EraNameOfRecord(eraBefore));
+            // Item 833: the era move is carried on the row the join writes (queued / rejected / locked: `era_from`, `era_to`).
 
             lfg::LfgLockMap const locksAfter = sLFGMgr->GetLockedDungeons(it->first);
             if (targetEntry && locksAfter.find(targetEntry) != locksAfter.end())
             {
                 bot->SetChromieTime(int32(eraBefore));
-                TC_LOG_ERROR("bots", "Bot '{}' is still locked out of dungeon {} after the era match (record {} -> {}): {}. "
-                    "Its timeline is put back and it is not retried for {} s.", bot->GetName(), dungeonId, eraBefore,
-                    era->second, LfgStateName(uint8(locksAfter.find(targetEntry)->second.lockStatus)),
-                    BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+                GroupRow("finder", "queue", bot, dungeonId).Str("result", "locked")
+                    .Str("lock", LfgLockStatusName(uint32(locksAfter.find(targetEntry)->second.lockStatus)))
+                    .UInt("era_from", eraBefore).UInt("era_to", era->second).Str("era_to_name", EraNameOfRecord(era->second))
+                    .UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Emit();
                 _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
                 _assignment.erase(it->first);
                 it = party.erase(it);
@@ -2408,8 +2457,15 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
             // A re-join keeps the spec restore an earlier stay booked (item 518).
             uint32 const keptSpec = _assignment.count(it->first) ? _assignment[it->first].RestoreSpecId : 0;
             _assignment[it->first] = Assignment{ role, dungeonId, true, eraMoved ? eraBefore : 0, keptSpec };
-            TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}).", bot->GetName(), dungeonId,
-                lfg::GetRolesString(role), roles, LfgStateName(stateAfter));
+            _queueKeptLogged[it->first] = uint8(stateAfter);
+            {
+                BotEvent ev = GroupRow("finder", "queue", bot, dungeonId);
+                ev.Str("result", "queued").Str("role", lfg::GetRolesString(role)).UInt("roles", roles)
+                    .Str("lfg_state", LfgStateName(uint8(stateAfter))).Str("by_queue", "self_queue");
+                if (eraMoved)
+                    ev.UInt("era_from", eraBefore).UInt("era_to", eraMoved).Str("era_to_name", EraNameOfRecord(eraMoved));
+                ev.Emit();
+            }
             ++it;
             continue;
         }
@@ -2431,10 +2487,14 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
                     LfgLockDetailReason(bot, targetExpansion ? uint32(*targetExpansion) : 0, locked->second.lockStatus));
         }
 
-        TC_LOG_ERROR("bots", "Bot '{}' was rejected by the dungeon finder for dungeon {} (roles 0x{:02X}, state {} -> {}): {}. "
-            "Its party slot is freed and it is not retried for {} s.",
-            bot->GetName(), dungeonId, roles, LfgStateName(stateBefore), LfgStateName(stateAfter), gate,
-            BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+        {
+            BotEvent ev = GroupRow("finder", "queue", bot, dungeonId);
+            ev.Str("result", "rejected").UInt("roles", roles).Str("lfg_state", LfgStateName(uint8(stateAfter))).Str("gate", gate)
+                .UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Str("by_queue", "self_queue");
+            if (eraMoved)
+                ev.UInt("era_from", eraBefore).UInt("era_to", eraMoved);
+            ev.Emit();
+        }
         if (eraMoved)
             bot->SetChromieTime(int32(eraBefore));
         _refusedUntilMs[it->first] = now + BOT_LFG_REFUSED_BACKOFF_MS;
@@ -2671,8 +2731,8 @@ void BotLfgMgr::ReleaseResolvedFills()
             // is already `LFG_STATE_DUNGEON` must not touch the formed group.
             if (inGroup || state == lfg::LFG_STATE_DUNGEON || state == lfg::LFG_STATE_FINISHED_DUNGEON)
             {
-                TC_LOG_DEBUG("bots", "Bot '{}' is in the group the wait of '{}' resolved into (state {}); the fill leaves it alone.",
-                    botPlayer->GetName(), who, LfgStateName(uint8(state)));
+                GroupRow("finder", "queue", botPlayer, fill.TargetDungeonId).Str("result", "kept").Str("why", "wait_resolved")
+                    .Str("wait_of", who).Str("lfg_state", LfgStateName(uint8(state))).Emit();
                 bot = fill.Bots.erase(bot);
                 continue;
             }
@@ -2694,9 +2754,8 @@ void BotLfgMgr::ReleaseResolvedFills()
                     if (!bot->second.KeptLogged)
                     {
                         bot->second.KeptLogged = true;
-                        TC_LOG_DEBUG("bots", "Bot '{}' stays in the dungeon {} queue: it is a bot this fill placed, and the wait of "
-                            "'{}' is still in the finder's hands (state {}, queue entry {}), so it is not the leftover this sweep releases.",
-                            botPlayer->GetName(), fill.TargetDungeonId, who, LfgStateName(uint8(stateNow)), heldByFinder ? "held" : "gone");
+                        GroupRow("finder", "queue", botPlayer, fill.TargetDungeonId).Str("result", "kept").Str("why", "wait_held_by_finder")
+                            .Str("wait_of", who).Str("lfg_state", LfgStateName(uint8(stateNow))).Bool("entry_held", heldByFinder).Emit();
                     }
                     ++bot;
                     continue;
@@ -2713,8 +2772,8 @@ void BotLfgMgr::ReleaseResolvedFills()
                 sLFGMgr->LeaveLfg(bot->first);
                 RestoreAfterLfg(botPlayer, bot->first, Trinity::StringFormat("the wait of '{}' it filled is over", who));
                 _assignment.erase(bot->first);
-                TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' it filled is over.",
-                    botPlayer->GetName(), fill.TargetDungeonId, who);
+                GroupRow("finder", "queue", botPlayer, fill.TargetDungeonId).Str("result", "left").Str("why", "wait_over")
+                    .Str("wait_of", who).Emit();
             }
 
             bot = fill.Bots.erase(bot);
@@ -2737,15 +2796,16 @@ void BotLfgMgr::ReleaseResolvedFills()
             uint8 const stateWas = fill.WaitEndStateWas;
             it = _fills.erase(it);
 
-            TC_LOG_INFO("bots", "The dungeon {} wait of '{}' is over (now {}, was {}); its fill is released.",
-                targetDungeonId, who, LfgStateName(stateNow), LfgStateName(stateWas));
+            GroupRowOf("finder", "queue", ObjectGuid::Empty, targetDungeonId, ObjectGuid::Empty, 0).Str("result", "left")
+                .Str("why", "wait_over_released").Str("wait_of", who).Str("lfg_state", LfgStateName(stateNow))
+                .Str("lfg_state_was", LfgStateName(stateWas)).Emit();
         }
         else
         {
             if (waitJustEnded)
-                TC_LOG_DEBUG("bots", "The dungeon {} wait of '{}' is over (now {}, was {}), but {} bot(s) of its fill are "
-                    "still in the finder's hands; the fill is kept until they resolve.", fill.TargetDungeonId, who,
-                    LfgStateName(fill.WaitEndStateNow), LfgStateName(fill.WaitEndStateWas), uint32(fill.Bots.size()));
+                GroupRowOf("finder", "queue", ObjectGuid::Empty, fill.TargetDungeonId, ObjectGuid::Empty, 0).Str("result", "kept")
+                    .Str("why", "wait_over_bots_held").Str("wait_of", who).Str("lfg_state", LfgStateName(fill.WaitEndStateNow))
+                    .Str("lfg_state_was", LfgStateName(fill.WaitEndStateWas)).UInt("bots", fill.Bots.size()).Emit();
             ++it;
         }
     }
@@ -2853,8 +2913,7 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
             if (logged == _waitKeptLogged.end() || logged->second != assignment.DungeonId)
             {
                 _waitKeptLogged[guid] = assignment.DungeonId;
-                TC_LOG_DEBUG("bots", "Bot '{}' stays in the dungeon {} queue: its queue entry intersects a live wait, so it "
-                    "is not the entry this sweep releases.", bot->GetName(), assignment.DungeonId);
+                GroupRow("finder", "queue", bot, assignment.DungeonId).Str("result", "kept").Str("why", "entry_in_live_wait").Emit();
             }
             ++it;
             continue;
@@ -2877,8 +2936,8 @@ void BotLfgMgr::ReleaseUnheldQueueEntries()
 
         RestoreAfterLfg(bot, guid, "its queue entry intersects no live wait");
         sLFGMgr->LeaveLfg(guid);
-        TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: its queue entry for dungeon {} intersects no live wait.",
-            bot->GetName(), assignment.DungeonId, entries);
+        GroupRow("finder", "queue", bot, assignment.DungeonId).Str("result", "left").Str("why", "entry_in_no_live_wait")
+            .Str("entries", entries).Emit();
         _waitKeptLogged.erase(guid);
         _assignment.erase(it++);
     }
@@ -2943,6 +3002,24 @@ struct BotLfgGeneration
 
 namespace
 {
+    /// Item 833: a `Group.finder.fill` row about one wait-fill request (a reused pool bot or a created one), with the
+    /// instance block of the wait's dungeon. The caller adds `result` (and `error`) and emits.
+    BotEvent FillRow(BotLfgGeneration const& r, char const* result)
+    {
+        ObjectGuid const guid = !r.ExistingGuid.IsEmpty() ? r.ExistingGuid : r.Creation.Guid;
+        BotEvent ev("Group", "finder", "fill");
+        if (Player* bot = guid.IsEmpty() ? nullptr : ObjectAccessor::FindConnectedPlayer(guid))
+            ev.Bot(bot);
+        else if (!guid.IsEmpty())
+            ev.Guid(guid);
+        ev.By("framework");
+        GroupInstanceBlock(ev, r.DungeonId, ObjectGuid::Empty, 0);
+        ev.Str("wait_of", r.HumanGuid.ToString()).Str("wait_of_name", r.HumanName).Str("role", lfg::GetRolesString(r.Role))
+            .UInt("class", r.Class).UInt("level", r.Level).Str("name", r.Name).Bool("reused", !r.ExistingGuid.IsEmpty())
+            .Str("result", result);
+        return ev;
+    }
+
     /// The character a request is about: the one it is creating, or the offline pool
     /// member it reuses (roadmap item 220).
     ObjectGuid GenerationBotGuid(BotLfgGeneration const& request)
@@ -3752,8 +3829,8 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             RestoreAfterLfg(botPlayer, bot.first, Trinity::StringFormat("the wait of '{}' moved to dungeon {}",
                 plan.HumanName, plan.TargetDungeonId));
             _assignment.erase(bot.first);
-            TC_LOG_INFO("bots", "Bot '{}' left the dungeon {} queue: the wait of '{}' moved to dungeon {}.",
-                botPlayer->GetName(), fill.TargetDungeonId, plan.HumanName, plan.TargetDungeonId);
+            GroupRow("finder", "queue", botPlayer, fill.TargetDungeonId).Str("result", "left").Str("why", "wait_moved")
+                .Str("wait_of", plan.HumanName).UInt("moved_to", plan.TargetDungeonId).Emit();
         }
 
         fill.Bots.clear();
@@ -3779,9 +3856,7 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
         if (member.EraRecordId)
         {
             bot->SetChromieTime(int32(member.EraRecordId));
-            TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) to queue dungeon {} for the wait of '{}' "
-                "(was record {}, {}); it goes back when it leaves the finder.", bot->GetName(), member.EraRecordId,
-                EraNameOfRecord(member.EraRecordId), plan.TargetDungeonId, plan.HumanName, eraBefore, EraNameOfRecord(eraBefore));
+            // Item 833: the era move is carried on the row the join writes (queued / rejected / locked: `era_from`, `era_to`).
 
             // The lock map is the finder's own answer and is re-read with the new
             // timeline, because `HAS_RESTRICTION` has three causes and only one of
@@ -3794,10 +3869,10 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             if (stillLocked != locksAfter.end())
             {
                 bot->SetChromieTime(int32(eraBefore));
-                TC_LOG_ERROR("bots", "Bot '{}' is still locked out of dungeon {} after the era match (record {} -> {}): "
-                    "{}. The lock was not the era one, so its timeline is put back and it is not retried for {} s.",
-                    bot->GetName(), plan.TargetDungeonId, eraBefore, member.EraRecordId,
-                    LfgLockStatusName(stillLocked->second.lockStatus), BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+                GroupRow("finder", "queue", bot, plan.TargetDungeonId).Str("result", "locked")
+                    .Str("lock", LfgLockStatusName(stillLocked->second.lockStatus)).Str("wait_of", plan.HumanName)
+                    .UInt("era_from", eraBefore).UInt("era_to", member.EraRecordId)
+                    .Str("era_to_name", EraNameOfRecord(member.EraRecordId)).UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Emit();
                 _refusedUntilMs[member.Guid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
                 continue;
             }
@@ -3831,9 +3906,14 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
             if (member.EraRecordId)
                 bot->SetChromieTime(int32(eraBefore));
 
-            TC_LOG_ERROR("bots", "Bot '{}' was rejected by the dungeon finder for dungeon {} (roles 0x{:02X}, state {}): "
-                "it is not retried for {} s.", bot->GetName(), plan.TargetDungeonId, roles, LfgStateName(uint8(stateAfter)),
-                BOT_LFG_REFUSED_BACKOFF_MS / 1000);
+            {
+                BotEvent ev = GroupRow("finder", "queue", bot, plan.TargetDungeonId);
+                ev.Str("result", "rejected").UInt("roles", roles).Str("lfg_state", LfgStateName(uint8(stateAfter)))
+                    .Str("wait_of", plan.HumanName).UInt("backoff_s", BOT_LFG_REFUSED_BACKOFF_MS / 1000).Str("by_queue", "wait_fill");
+                if (member.EraRecordId)
+                    ev.UInt("era_from", eraBefore).UInt("era_to", member.EraRecordId);
+                ev.Emit();
+            }
             _refusedUntilMs[member.Guid] = now + BOT_LFG_REFUSED_BACKOFF_MS;
             continue;
         }
@@ -3845,9 +3925,14 @@ bool BotLfgMgr::ApplyFill(BotLfgFillPlan& plan)
         // earlier wait's handshake does not carry over.
         fill.Bots[member.Guid] = HumanFill::FillBot{ .Role = member.Role };
         joined = true;
-        TC_LOG_INFO("bots", "Bot '{}' queued for dungeon {} as {} (roles 0x{:02X}, state {}) to fill the wait of '{}'.",
-            bot->GetName(), plan.TargetDungeonId, lfg::GetRolesString(member.Role), roles, LfgStateName(uint8(stateAfter)),
-            plan.HumanName);
+        {
+            BotEvent ev = GroupRow("finder", "queue", bot, plan.TargetDungeonId);
+            ev.Str("result", "queued").Str("role", lfg::GetRolesString(member.Role)).UInt("roles", roles)
+                .Str("lfg_state", LfgStateName(uint8(stateAfter))).Str("by_queue", "wait_fill").Str("wait_of", plan.HumanName);
+            if (member.EraRecordId)
+                ev.UInt("era_from", eraBefore).UInt("era_to", member.EraRecordId).Str("era_to_name", EraNameOfRecord(member.EraRecordId));
+            ev.Emit();
+        }
     }
 
     plan.Applied = joined;
@@ -3897,18 +3982,14 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
 
         _reuseTried[plan.HumanGuid].insert(wokenMember.Guid);
 
-        TC_LOG_INFO("bots", "The wait of '{}' is short a {} the online pool cannot cover (dungeon {}): reusing the offline "
-            "pool bot '{}' (class {}, level {}) instead of creating a character for it.", plan.HumanName,
-            lfg::GetRolesString(wokenMember.Role), plan.TargetDungeonId, wokenMember.Name,
-            uint32(wokenMember.Class), uint32(wokenMember.Level));
+        FillRow(*request, "reusing").Emit();
 
         _generations.push_back(std::move(request));
         ++woken;
     }
 
-    if (woken)
-        TC_LOG_INFO("bots", "{} offline pool bot(s) are being woken for the wait of '{}' (dungeon {}); the fill seats each "
-            "one when the login lands.", woken, plan.HumanName, plan.TargetDungeonId);
+    // Item 833: the count of wakes is the `finder.fill result=reusing` rows above.
+    (void)woken;
 
     uint32 queued = 0;
     for (BotLfgFillPlan::Generated const& generated : plan.ToGenerate)
@@ -3933,23 +4014,19 @@ void BotLfgMgr::QueueGeneration(BotLfgFillPlan const& plan)
 
         if (!request->Race)
         {
-            TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': this client creates no character of class {} ({}) "
-                "on its faction", plan.HumanName, uint32(generated.Class), generated.ClassName);
+            FillRow(*request, "error").Str("error", Trinity::StringFormat("this client creates no character of class {} ({}) "
+                "on its faction", uint32(generated.Class), generated.ClassName)).Emit();
             continue;
         }
 
-        TC_LOG_INFO("bots", "The wait of '{}' is short a {} the pool cannot cover (dungeon {}): creating a {} (class {}, race {}, "
-            "level {}) - the pool holds {} of that class.",
-            plan.HumanName, lfg::GetRolesString(generated.Role), plan.TargetDungeonId, generated.ClassName,
-            uint32(generated.Class), uint32(generated.Race), uint32(generated.Level), generated.Census);
+        FillRow(*request, "creating").UInt("race", generated.Race).UInt("census", generated.Census).Emit();
 
         _generations.push_back(std::move(request));
         ++queued;
     }
 
-    if (queued)
-        TC_LOG_INFO("bots", "{} bot(s) are being created for the wait of '{}' (dungeon {}); a step per human sweep, "
-            "and the fill seats each one when it is ready.", queued, plan.HumanName, plan.TargetDungeonId);
+    // Item 833: the count of creations is the `finder.fill result=creating` rows above.
+    (void)queued;
 }
 
 void BotLfgMgr::ProcessGenerations()
@@ -4025,8 +4102,7 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             Player* human = ObjectAccessor::FindConnectedPlayer(request.HumanGuid);
             if (!human || !human->IsInWorld())
             {
-                TC_LOG_INFO("bots", "The wait of '{}' is gone before its {} bot was created; nothing is created for it.",
-                    request.HumanName, lfg::GetRolesString(request.Role));
+                FillRow(request, "gone").Str("why", "wait_gone_before_create").Emit();
                 return true;
             }
 
@@ -4041,14 +4117,11 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
                 std::string why;
                 if (!sBotPoolMgr->WakeMember(request.ExistingGuid, why))
                 {
-                    TC_LOG_ERROR("bots", "Cannot reuse the offline pool bot '{}' for the wait of '{}': {}", request.Name,
-                        request.HumanName, why);
+                    FillRow(request, "error").Str("error", why).Emit();
                     return true;
                 }
 
-                TC_LOG_INFO("bots", "Waking the offline pool bot '{}' for the wait of '{}': {} the pool could not cover from "
-                    "the {} online bot(s).", request.Name, request.HumanName, lfg::GetRolesString(request.Role),
-                    lfg::GetRolesString(request.Role));
+                FillRow(request, "waking").Emit();
 
                 request.Step = BotLfgGeneration::Phase::Online;
                 return false;
@@ -4060,8 +4133,8 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             std::string const name = sBotMgr->GenerateBotName(request.Race, gender);
             if (name.empty())
             {
-                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': no free random name for race {} gender {}",
-                    request.HumanName, uint32(request.Race), uint32(gender));
+                FillRow(request, "error").Str("error", Trinity::StringFormat("no free random name for race {} gender {}",
+                    uint32(request.Race), uint32(gender))).Emit();
                 return true;
             }
 
@@ -4069,7 +4142,7 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
                 sConfigMgr->GetBoolDefault("Bot.Test.UseNPE", false));
             if (!request.Creation.Error.empty())
             {
-                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': {}", request.HumanName, request.Creation.Error);
+                FillRow(request, "error").Str("error", request.Creation.Error).Emit();
                 return true;
             }
 
@@ -4090,8 +4163,8 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             sBotMgr->FinishCharacterCreation(request.Creation);
             if (!request.Creation.Ready)
             {
-                TC_LOG_ERROR("bots", "Cannot create a bot for the wait of '{}': {}",
-                    request.HumanName, request.Creation.Error.empty() ? "the character was not committed" : request.Creation.Error);
+                FillRow(request, "error").Str("error", request.Creation.Error.empty() ? "the character was not committed"
+                    : request.Creation.Error).Emit();
                 return true;
             }
 
@@ -4113,18 +4186,13 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             std::string const email = sConfigMgr->GetStringDefault("Bot.Test.Email", "bot@bot");
             if (!sBotMgr->LoginBot(request.Creation.GameAccountId, request.Creation.BnetAccountId, email, request.Creation.Guid, "lfg_fill", "framework"))
             {
-                TC_LOG_ERROR("bots", "Generated bot '{}' ({}) could not be logged in for the wait of '{}'; it stays in the roster.",
-                    request.Name, request.Creation.Guid.ToString(), request.HumanName);
+                FillRow(request, "error").Str("error", "login_failed").Emit();
                 return true;
             }
 
             BotPoolStatus const pool = sBotPoolMgr->GetStatus();
-            TC_LOG_INFO("bots", "Created bot '{}' ({}) for the wait of '{}': class {} ({}), level {}, as {}, dungeon {}{}.",
-                request.Name, request.Creation.Guid.ToString(), request.HumanName, uint32(request.Class),
-                request.Creation.GameAccountName, uint32(request.Level), lfg::GetRolesString(request.Role), request.DungeonId,
-                pool.Max && pool.Enabled > pool.Max
-                    ? Trinity::StringFormat(", held online beyond Bot.AutoLogin.Max = {} until this wait releases it", pool.Max)
-                    : std::string());
+            FillRow(request, "created").Str("account", request.Creation.GameAccountName)
+                .Bool("held_beyond_max", pool.Max && pool.Enabled > pool.Max).UInt("pool_max", pool.Max).Emit();
 
             request.Step = BotLfgGeneration::Phase::Online;
             return false;
@@ -4146,9 +4214,7 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             {
                 sBotMgr->EnsureChromieTime(bot);
 
-                TC_LOG_INFO("bots", "Reused bot '{}' is online for the wait of '{}': level {} {}, so the fill's next pass can "
-                    "seat it in dungeon {}.", bot->GetName(), request.HumanName, uint32(bot->GetLevel()),
-                    lfg::GetRolesString(request.Role), request.DungeonId);
+                FillRow(request, "ready").Emit();
 
                 request.Grown = true;
                 request.SeatSinceMs = getMSTime();
@@ -4184,9 +4250,8 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
             uint32 const specId = sBotRotationMgr->ApplyRoleSpec(bot, request.Role);
             uint32 const pieces = sBotGearMgr->ProvisionRoleSet(bot, request.Role);
 
-            TC_LOG_INFO("bots", "Generated bot '{}' is ready for the wait of '{}': level {} {}, spec {}, {} role gear piece(s); "
-                "the fill's next pass seats it in dungeon {}.", bot->GetName(), request.HumanName, uint32(bot->GetLevel()),
-                lfg::GetRolesString(request.Role), BotRotationMgr::GetSpecName(specId), pieces, request.DungeonId);
+            FillRow(request, "ready").UInt("spec", specId).Str("spec_name", BotRotationMgr::GetSpecName(specId))
+                .UInt("gear_pieces", pieces).Emit();
 
             request.Grown = true;
             request.SeatSinceMs = getMSTime();
@@ -4206,9 +4271,8 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
         // answered it.
         _generationGaveUp.erase(request.HumanGuid);
         _reuseTried.erase(request.HumanGuid);
-        TC_LOG_INFO("bots", "{} bot '{}' is seated in the wait of '{}': dungeon {} as {}.",
-            request.ExistingGuid.IsEmpty() ? "Generated" : "Reused", request.Name, request.HumanName,
-            assigned->second.DungeonId, lfg::GetRolesString(assigned->second.Role));
+        FillRow(request, "seated").Str("seated_role", lfg::GetRolesString(assigned->second.Role))
+            .UInt("seated_dungeon", assigned->second.DungeonId).Emit();
         return true;
     }
 
@@ -4217,8 +4281,7 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
     Player* human = ObjectAccessor::FindConnectedPlayer(request.HumanGuid);
     if (!human || !human->IsInWorld())
     {
-        TC_LOG_INFO("bots", "The wait of '{}' is over before it seated the generated bot '{}'; the bot stays in the pool.",
-            request.HumanName, request.Name);
+        FillRow(request, "gone").Str("why", "wait_over_before_seat").Emit();
         return true;
     }
 
@@ -4241,17 +4304,12 @@ bool BotLfgMgr::AdvanceGeneration(BotLfgGeneration& request)
         if (!request.ExistingGuid.IsEmpty())
         {
             _refusedUntilMs[guid] = getMSTime() + BOT_LFG_REFUSED_BACKOFF_MS;
-            TC_LOG_ERROR("bots", "Reused pool bot '{}' was not seated in the wait of '{}' (dungeon {}) within {} s; it stays a "
-                "pool member (held no longer) and is not drafted for this wait again.", request.Name, request.HumanName,
-                request.DungeonId, BOT_LFG_REUSE_SEAT_TIMEOUT_MS / 1000);
+            FillRow(request, "not_seated").UInt("timeout_s", BOT_LFG_REUSE_SEAT_TIMEOUT_MS / 1000).Emit();
             return true;
         }
 
         _generationGaveUp[request.HumanGuid] |= request.Role;
-        TC_LOG_ERROR("bots", "Generated bot '{}' was not seated in the wait of '{}' (dungeon {}) within {} s; it stays a pool "
-            "member, this wait does not create another one for the {} slot, and its plan now reports that slot as blocked.",
-            request.Name, request.HumanName, request.DungeonId, BOT_LFG_GENERATION_SEAT_TIMEOUT_MS / 1000,
-            lfg::GetRolesString(request.Role));
+        FillRow(request, "not_seated").UInt("timeout_s", BOT_LFG_GENERATION_SEAT_TIMEOUT_MS / 1000).Emit();
         return true;
     }
 
@@ -4275,8 +4333,9 @@ BotLfgFillPlan BotLfgMgr::FillPlayer(Player* human)
             if (logged != plan.Reason)
             {
                 logged = plan.Reason;
-                TC_LOG_INFO("bots", "No bot is queued for the wait of '{}' (dungeon {}, state {}): {}.", plan.HumanName,
-                    plan.SelectedDungeonId, LfgStateName(plan.HumanState), plan.Reason);
+                GroupRowOf("finder", "queue", ObjectGuid::Empty, plan.SelectedDungeonId, ObjectGuid::Empty, 0).Str("result", "none")
+                    .Str("wait_of", plan.HumanGuid.ToString()).Str("wait_of_name", plan.HumanName)
+                    .Str("lfg_state", LfgStateName(plan.HumanState)).Str("why", plan.Reason).Emit();
             }
         }
     }

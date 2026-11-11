@@ -583,6 +583,9 @@ private:
     void QueueParty();
     /// One configured dungeon's share of `QueueParty` (item 573).
     void QueuePartyFor(uint32 dungeonId, uint32 now);
+    /// Item 833: a `Group.finder.candidate` row for `bot`, written only when its (dungeon, verdict, reason) differs
+    /// from the last one written for it (the queue attempt runs every 5 s).
+    void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
     /// The slow sweep of the human side (`BOT_LFG_HUMAN_SWEEP_INTERVAL_MS`).
     void UpdateHumanQueues();
     /// Drop the fills whose wait is over and `LeaveLfg` the bots they left in the
@@ -883,6 +886,12 @@ private:
     /// of every attempt. Keyed by the waiting player; cleared as soon as a fill for
     /// them applies (or on logout).
     std::map<ObjectGuid, std::string> _noFillReasonLogged;
+    /// Item 833, the structured log's on-change state (world thread only, like every table here): the last
+    /// `finder.candidate` (dungeon|verdict|reason|detail) per bot, the last `finder.queue result=short` seated/size per
+    /// dungeon, and the last LFG state a `finder.queue result=kept` row was written for per bot.
+    std::map<ObjectGuid, std::string> _candidateLogged;
+    std::map<uint32, std::string> _shortLogged;
+    std::map<ObjectGuid, uint8> _queueKeptLogged;
     /// The bots this manager is creating for waits, oldest first (roadmap item 173).
     /// One entry per in-flight request, so a sweep that re-plans a wait while its bot
     /// is being created does not start a second one for the same slot.

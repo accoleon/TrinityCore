@@ -53,6 +53,8 @@ struct BotWedgeRow;
 /// row and logs an error, a known one only counts up and is logged at debug
 /// level, and the known set is loaded once (`Load`) so the decision never
 /// round-trips to the database.
+class Player;
+
 class TC_GAME_API BotWedgeMgr
 {
 public:
@@ -81,12 +83,23 @@ public:
     /// A (classification, detail) pair outside the vocabulary is refused, so the
     /// scan and the ledger cannot disagree about what a row means.
     /// @return true when the ledger holds the row after this call.
+    /// Item 833: what the structured log's `Group.wedge.wedge` row carries beside the ledger key - the bot it is
+    /// about, the group (empty = none), its member count, the run's LFG dungeon and the measurement.
+    struct Sighting
+    {
+        Player const* Bot = nullptr;
+        ObjectGuid Group;
+        uint32 Members = 0;
+        uint32 LfgDungeon = 0;
+        std::string Measurement;
+    };
+
     bool RecordWedge(uint32 mapId, std::string const& classification,
-        std::string const& detail, std::string const& context);
+        std::string const& detail, std::string const& context, Sighting const* sighting = nullptr);
 
     /// Decision 2: the parked sweep's source (0296). Classification
     /// `stranded_member`, detail `parked`.
-    bool RecordStrandedMember(uint32 mapId, std::string const& context);
+    bool RecordStrandedMember(uint32 mapId, std::string const& context, Player const* bot = nullptr);
 
     /// Ledger rows, hottest first (`.bots wedge`). \a limit caps the rows read.
     std::vector<BotWedgeRow> GetWedges(bool fixed, uint32 limit);
