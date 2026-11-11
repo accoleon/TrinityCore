@@ -10126,6 +10126,20 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     BotRouterResult const r = PlanRoute(bot, state, dest);
     if (!r.Found || r.Hops.empty())
     {
+        // Item 761: a point on this map the travel data has no node for (the Vault of Memory, UiMap 2367) that the
+        // navmesh walks to from here: the step's own walk, no trip.
+        if (dest.GetMapId() == bot->GetMapId())
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(x, y, z, false);
+            Movement::PointsArray const& pts = path.GetPath();
+            if (path.GetPathType() == PATHFIND_NORMAL && !pts.empty() && (pts.back() - G3D::Vector3(x, y, z)).length() <= 3.0f)
+            {
+                DiagStep(bot, state, "the router has no route to the step point and the navmesh walks it: the step's own walk",
+                    Trinity::StringFormat("({:.0f}, {:.0f}, {:.0f})", x, y, z));
+                return;
+            }
+        }
         // Item 761: no route out of an enclosed place the travel data does not cover (the Vault of Memory under
         // Dornogal): the teleport object a player takes out of it, once per step, when the router goes on from its landing.
         GameObject* exit = nullptr;
