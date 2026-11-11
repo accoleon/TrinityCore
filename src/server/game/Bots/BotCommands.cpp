@@ -76,6 +76,7 @@ EndScriptData */
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
+#include "StringConvert.h"
 #include "StringFormat.h"
 #include "TerrainMgr.h"
 #include "Util.h"
@@ -624,6 +625,8 @@ public:
             // Item 913: staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
             { "moveto", HandleBotsMoveToCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
             { "place", HandleBotsPlaceCommand, rbac::RBAC_PERM_COMMAND_BOTS_PLACE, Console::Yes },
+            // Item 768: stage a raid target icon on a creature of the bot's party map.
+            { "mark", HandleBotsMarkCommand, rbac::RBAC_PERM_COMMAND_BOTS_MARK, Console::Yes },
             { "save", HandleBotsSaveCommand, rbac::RBAC_PERM_COMMAND_BOTS_SAVE, Console::Yes },
             // Item 775: clear a guide-step stop (`bot_stopped`) - the bot is auto-loginable again.
             // Item 599: per-bot pool mode, auto or staged.
@@ -2775,6 +2778,55 @@ public:
             return false;
         }
         handler->PSendSysMessage("Bot '%s' moveto (%.2f, %.2f, %.2f) started (%s).", std::string(botName).c_str(), x, y, z, m.empty() ? "fly" : std::string(m).c_str());
+        return true;
+    }
+
+    /// `.bots mark <botname> <icon> <creature spawn guid|clear>` (item 768): set or clear a raid target icon
+    /// on the named bot's group, as the command issuer (Empty from the console). Icon = 0-7 or its name.
+    static bool HandleBotsMarkCommand(ChatHandler* handler, std::string_view botName, std::string_view iconArg, std::string_view targetArg)
+    {
+        static char const* const iconNames[TARGET_ICONS_COUNT] = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" };
+
+        auto refuse = [&](std::string const& text)
+        {
+            handler->SendSysMessage(text);
+            handler->SetSentErrorMessage(true);
+            return false;
+        };
+
+        int icon = -1;
+        for (int i = 0; i < TARGET_ICONS_COUNT; ++i)
+            if (StringEqualI(iconArg, iconNames[i]) || iconArg == std::to_string(i))
+                icon = i;
+        if (icon < 0)
+            return refuse("Unknown icon '" + std::string(iconArg) + "' (0-7: Star Circle Diamond Triangle Moon Square Cross Skull).");
+
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+            return refuse("Bot '" + std::string(botName) + "' is not online.");
+
+        Group* group = bot->GetGroup();
+        if (!group)
+            return refuse("Bot '" + std::string(botName) + "' is in no group.");
+
+        ObjectGuid const issuer = handler->GetSession() && handler->GetSession()->GetPlayer()
+            ? handler->GetSession()->GetPlayer()->GetGUID() : ObjectGuid::Empty;
+
+        if (StringEqualI(targetArg, "clear"))
+        {
+            group->SetTargetIcon(uint8(icon), ObjectGuid::Empty, issuer);
+            handler->PSendSysMessage("Group of '%s': %s mark cleared.", std::string(botName).c_str(), iconNames[icon]);
+            return true;
+        }
+
+        Optional<uint64> const spawnId = Trinity::StringTo<uint64>(targetArg);
+        Creature* creature = spawnId ? bot->GetMap()->GetCreatureBySpawnId(*spawnId) : nullptr;
+        if (!creature)
+            return refuse("Creature spawn '" + std::string(targetArg) + "' not found on map " + std::to_string(bot->GetMapId()) + ".");
+
+        group->SetTargetIcon(uint8(icon), creature->GetGUID(), issuer);
+        handler->PSendSysMessage("Group of '%s': %s mark set on '%s' (entry %u, spawn %s).", std::string(botName).c_str(),
+            iconNames[icon], creature->GetName().c_str(), creature->GetEntry(), std::string(targetArg).c_str());
         return true;
     }
 
