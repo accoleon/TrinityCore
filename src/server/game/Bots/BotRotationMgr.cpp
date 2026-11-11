@@ -4530,10 +4530,14 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
     uint32 swings = 0;
     for (Unit* enemy : enemies)
     {
+        // A scaled creature's damage is scaled to the member's level (`Unit::DealDamageMods`, which
+        // every spell and melee hit passes): part of the caster's side of the hit.
+        float const levelScale = enemy->GetDamageMultiplierForTarget(member);
+
         // (a) A cast in progress that lands on the member within the look-ahead: its unit target is
         // the member, or its destination puts the member inside the spell's radius. Its damage is the
-        // school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster, before the
-        // target's own reductions.
+        // school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster, scaled
+        // like `DealDamageMods`, before the target's own reductions.
         for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
         {
             Spell* const spell = enemy->GetCurrentSpell(type);
@@ -4564,7 +4568,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
                 if (!hits)
                     continue;
                 int32 const base = int32(spell->CalculateDamage(effect, member));
-                damage += float(enemy->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell));
+                damage += float(enemy->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell)) * levelScale;
             }
             if (damage <= 0.0f)
                 continue;
@@ -4586,7 +4590,7 @@ float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealPr
         if (timer > lookAheadMs)
             continue;
         uint32 const count = 1 + (lookAheadMs - timer) / speed;
-        float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f;
+        float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f * levelScale;
         uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
             ? Unit::CalcArmorReducedDamage(enemy, member, uint32(std::max(0.0f, average)), nullptr, BASE_ATTACK)
             : uint32(std::max(0.0f, average));
