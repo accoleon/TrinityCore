@@ -14,7 +14,8 @@ Root docs: `root-docs.patch` (`git apply` from the repo root: `docs/bot-events.m
 | 4 | 72590f2e72 | restored run ended `wipe_policy` with `run.end` before the leaves; Tealth, logged out by the pool mid-run, came back parked on map 34: `run.leave` watching -> sending -> teleported `to=homebind` |
 | 5 | 2cfa971bf0 | QueueWithoutPlayer off: the finder sweep ended the restored run `no_human` and the driver's close wrote a second `run.end party_gone` - fixed in 70c4fde8cf |
 | 7 | ae51402bc0 | **acceptance**: Stage B (19:18:30), Stage C (19:18:33-19:19:33), Stage A (19:23:40-19:40:00) |
-| 8 | 23649de288 | final binary: the stand-down written once (run 7 wrote `wipe.recover stood_down` once per member tick before the leave drained) |
+| 8 | 23649de288 | the stand-down written once (run 7 wrote `wipe.recover stood_down` once per member tick before the leave drained); a fresh finder run on this binary, `stage-a-run8.txt` |
+| 9 | 33c63e9b84 | **final binary**: the wedge ledger's startup line reworded (it matched the `group wedge` pattern of check 6 on every boot); boot checks |
 
 ## Stage A (run 7): Scdabzohqnj, Korban, Tealth, Jayson, Kevyn
 
@@ -59,13 +60,12 @@ Max was raised to 8.
 
 33c63e9b84 differs from 23649de288 only in the wording of the wedge ledger's startup text line.
 
-- Run 8, the self-queue's fresh run Party-0-000000000004 (19:58:31-20:09:51; , queries 
-  with  = run 8, nth 1): 1 group, 1 instance_id (2), 233 rows;  (one
-  ) before the drained + 5 left_group + left_run  rows; 78 instance-block rows,
+- Run 8, the self-queue's fresh run Party-0-000000000004 (19:58:31-20:09:51; `stage-a-run8.txt`, queries `stage-a.sql`
+  with `r` = run 8, nth 1): 1 group, 1 instance_id (2), 233 rows; `run.end wipe_policy killed 36` (one
+  `wipe.recover stood_down`) before the drained + 5 left_group + left_run `run.leave` rows; 78 instance-block rows,
   0 mismatches; 36 pull.kill rows, 11 entries, 0 not spawned on map 34, last kill_n 36 = killed 36; 0 repeated
-  candidate / follow rows; 0 dropped. The run's instance ids follow the core's sequence after the restart
-  (restored run 1, then 2, 3, 4);  read  = 4 while the store's latest run.enter
-  said 4.
-- Run 9 (5 min):  PASS (0), ASSERT|Crash 0, finder.queue / run.enter|end|leave rows with a NULL
-   0, Debug.eventlog.dropped 0; finder.candidate rows equal to the bot's previous row 0;
+  candidate / follow rows; 0 dropped. The instance ids follow the core's sequence after the restart (restored
+  run 1, then 2, 3, 4); `saveall` read `characters.instance_id` = 4 while the store's latest run.enter said 4.
+- Run 9 (5 min): `text-gone.check` PASS (0), ASSERT|Crash 0, finder.queue / run.enter|end|leave rows with a NULL
+  `lfg_dungeon` 0, Debug.eventlog.dropped 0; finder.candidate rows equal to the bot's previous row 0;
   BOTPERF bot_mgr_update mean 2.452 us (run 8, 31 windows, 1 763 848 calls).
