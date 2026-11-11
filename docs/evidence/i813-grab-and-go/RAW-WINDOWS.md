@@ -15,3 +15,16 @@ Each restart rolled `Bots.log` / `Server.log`; a file named `<log>.<UTC stamp>` 
 | Bots.log.2026-11-11_06-15-19.gz | 2a65ba86aeade8ab93941fad6e90d465 | acceptance 5: counterfactual (grab_and_go mapped to lowest_health_in_reach) |
 | Bots.log.gz | 1dd5c197efeebf03eb96342abb100e13 | final boot (mapping restored), `boot.check` |
 | Server.log.gz | fe986d14a8419620603fbdd230141865 | final boot: `Loaded 4 bot target block mapping(s) (0 refused)` |
+
+## Rerun on 039cd0d27e
+
+Archived under `stacks/evidence-archive-2026-11-11/docs/evidence/i813-grab-and-go/rerun/`.
+
+| file | md5 | window |
+|---|---|---|
+| bots-events.sqlite | 245eb93d1f8ebe9c7b6fff6ece15f1a8 | every event; runs 12 (check 2), 13 (check 3), 14 (check 4) |
+| Bots.log.2026-11-11_07-42-26.gz | 86cec009df81556c23a97762ca71697f | checks 1-2: boot, Grabpal vs Archduke Calcinder |
+| Bots.log.2026-11-11_07-49-47.gz | f6a54a5e282565224db68704ad93afae | check 3: 42677 elite, two break-offs, `step_break_offs` |
+| Bots.log.gz | b7336d1492e4cfae782bac2613b6bc84 | check 4: Grabrog after_grab with 2 attackers, no Vanish; vplan 3 |
+| Server.log.2026-11-11_07-42-26.gz | 600ed40006e7a6a817ae419a84124eb3 | check 1 boot: `(0 refused)` |
+| Server.log.gz | 334060a2482ecc3ba455e7ee5974faa3 | final boot (42677 restored): vplan 1 |
