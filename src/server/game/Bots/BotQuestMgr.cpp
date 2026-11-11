@@ -2537,13 +2537,9 @@ namespace
             if (failure.ItemId && (failure.Result == EQUIP_ERR_INV_FULL
                 || failure.Result == EQUIP_ERR_ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED_IS))
             {
-                if (uint32 const sold = sBotLootMgr->SellSurplus(bot))
-                {
-                    TC_LOG_INFO("bots", "Bot '{}' sold {} surplus item(s) to make room for quest {}'s reward and asks again",
-                        bot->GetName(), sold, questId);
-
+                // The sale is the `Items.sell.sold` event (why=quest_reward).
+                if (sBotLootMgr->SellSurplus(bot, "quest_reward"))
                     bot->GetSession()->HandleQuestgiverChooseRewardOpcode(packet);
-                }
             }
         }
 
@@ -11506,7 +11502,9 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
     // This is what completes item-collection objectives; the loot manager also
     // vendors junk when the bags are full (Bot.AutoSell.*).
     if (killed && sBotLootMgr->LootCreature(bot, killed))
-        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {})", bot->GetName(), killed->GetName(), killed->GetEntry());
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "creature")
+            .UInt("entry", killed->GetEntry()).UInt("guid", killed->GetGUID().GetCounter()).Str("name", killed->GetName())
+            .UInt("quest", 0).UInt("item", 0).Emit();
 
     // Roadmap item 117: a dropper this step's item hunt killed and looted came
     // from a spawn that is now empty - remember it, so the hunt's own spawn walk
@@ -11549,8 +11547,9 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // is credited exactly as it would be for a client that opened the chest.
     if (sBotLootMgr->LootGameObject(bot, go))
     {
-        TC_LOG_INFO("bots", "Bot '{}' looted gameobject '{}' (entry {}) for item {} of quest {}",
-            bot->GetName(), go->GetName(), go->GetEntry(), itemId, questId);
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "gameobject")
+            .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("name", go->GetName())
+            .UInt("quest", questId).UInt("item", itemId).Emit();
         return true;
     }
 
@@ -11558,8 +11557,8 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // this bot, or its loot table does not hand the item out. Drop it so the next
     // tick searches for another spawn, and let the caller carry on with the step
     // (the objective stays as it was).
-    TC_LOG_DEBUG("bots", "Bot '{}' gameobject '{}' (entry {}) yielded no loot for item {}",
-        bot->GetName(), go->GetName(), go->GetEntry(), itemId);
+    BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("entry", go->GetEntry())
+        .UInt("item", itemId).Emit();
     state.GameObjectTarget.Clear();
     return false;
 }
@@ -14295,11 +14294,9 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     uint32 const vendorEntry = step.NpcId;
     uint32 const questId = step.QuestId;
 
-    // One outcome: a line and a structured event, then the route moves on (never FailStep).
+    // One outcome: a structured event, then the route moves on (never FailStep).
     auto skip = [&](char const* reason)
     {
-        TC_LOG_INFO("bots", "Bot '{}' buy step skipped: {} item {} vendor {} (quest {}, step {})",
-            bot->GetName(), reason, itemId, vendorEntry, questId, step.Order);
         BotEvent("Guide", "buy", reason).Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
             .UInt("quest_id", questId).UInt("count", 0).UInt("copper", 0).Emit();
         Advance(bot, state);
@@ -14415,8 +14412,6 @@ void BotQuestMgr::DoBuy(Player* bot, State& state, BotGuideStep const& step)
     if (!bought)
         return skip("buy_refused");
 
-    TC_LOG_INFO("bots", "Bot '{}' buy step: bought {}x item {} from vendor {} for {}c (quest {}, step {})",
-        bot->GetName(), bought, itemId, vendorEntry, spent, questId, step.Order);
     BotEvent("Guide", "buy", "bought").Bot(bot).UInt("item_id", itemId).UInt("vendor", vendorEntry)
         .UInt("quest_id", questId).UInt("count", bought).UInt("copper", spent).Emit();
     Advance(bot, state);
@@ -18050,7 +18045,9 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
 
     for (Creature* corpse : opened)
     {
-        TC_LOG_INFO("bots", "Bot '{}' looted '{}' (entry {})", bot->GetName(), corpse->GetName(), corpse->GetEntry());
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "creature")
+            .UInt("entry", corpse->GetEntry()).UInt("guid", corpse->GetGUID().GetCounter()).Str("name", corpse->GetName())
+            .UInt("quest", 0).UInt("item", 0).Emit();
         NoteLootedCorpse(bot, state, corpse);
         if (state.AttackTarget == corpse->GetGUID())
             state.AttackTarget.Clear();
@@ -18061,8 +18058,6 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
             return std::any_of(opened.begin(), opened.end(), [&](Creature* corpse) { return corpse->GetGUID() == entry.first; });
         }), state.PendingLoot.end());
 
-    TC_LOG_INFO("bots", "Bot '{}' loot pass: {} corpse(s), {} leg(s), {:.0f} yd walked", bot->GetName(),
-        uint32(opened.size()), legs, yards);
     BotEvent("Items", "loot", "pass").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
         .UInt("corpses", opened.size()).UInt("legs", legs).Real("yards", yards).Str("why", why).Emit();
     return uint32(opened.size());

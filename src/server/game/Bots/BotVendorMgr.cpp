@@ -19,6 +19,7 @@
 #include "BotVendorMgr.h"
 #include "BotSteer.h"
 #include "BotLootMgr.h"
+#include "BotEventLog.h"
 #include "Config.h"
 #include "Creature.h"
 #include "CreatureData.h"
@@ -32,6 +33,7 @@
 #include "ObjectAccessor.h"
 #include "Player.h"
 #include "SharedDefines.h"
+#include "StringFormat.h"
 #include <algorithm>
 #include <cmath>
 
@@ -184,8 +186,9 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         Creature* vendor = ObjectAccessor::GetCreature(*bot, st.Vendor);
         if (!vendor || !vendor->IsAlive() || busy || bot->IsInCombat() || now - st.StartMs > WALK_TIMEOUT_MS)
         {
-            TC_LOG_INFO("bots", "Bot '{}' vendor visit to spawn {} abandoned ({})", bot->GetName(), st.VendorSpawn,
-                !vendor ? "vendor not found" : busy ? "travel" : bot->IsInCombat() ? "combat" : "timeout");
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "abandoned").UInt("vendor", vendor ? vendor->GetEntry() : 0)
+                .UInt("spawn", st.VendorSpawn).Str("name", vendor ? vendor->GetName() : std::string())
+                .Str("why", !vendor ? "vendor_not_found" : busy ? "travel" : bot->IsInCombat() ? "combat" : "timeout").Emit();
             {
                 std::lock_guard<std::mutex> lock(_stateMutex);
                 _visits[bot->GetGUID()][st.VendorSpawn].AtMs = now;
@@ -278,9 +281,10 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         if (way && near && nd <= range && st.PassedSpawn != near->Guid)
         {
             st.PassedSpawn = near->Guid;
-            TC_LOG_INFO("bots", "Bot '{}' passes vendor {} ({:.0f} yd): {:.0f} yd off its way to ({:.0f}, {:.0f}), over the {:.0f} yd allowance; repair work {}, {} sellable item(s)",
-                bot->GetName(), near->Entry, nd, nd + way->GetExactDist2d(near->X, near->Y) - bot->GetExactDist2d(way),
-                way->GetPositionX(), way->GetPositionY(), budget, repairWork, surplus.size());
+            BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "passed").UInt("vendor", near->Entry).UInt("spawn", near->Guid)
+                .Real("distance", nd).Real("off_way_yd", nd + way->GetExactDist2d(near->X, near->Y) - bot->GetExactDist2d(way))
+                .Real("way_x", way->GetPositionX()).Real("way_y", way->GetPositionY()).Real("allowance_yd", budget)
+                .Bool("repair_work", repairWork).UInt("sellable", surplus.size()).Emit();
         }
         return false;
     }
@@ -312,12 +316,10 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
     st.VendorSpawn = hit->Guid;
     st.StartMs = now;
     st.PassedSpawn = 0;
-    if (way)
-        TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd, {:.0f} yd off its way to ({:.0f}, {:.0f})): repair work {}, {} sellable item(s)",
-            bot->GetName(), hit->Entry, vendor->GetName(), hitDist, hitDetour, way->GetPositionX(), way->GetPositionY(), repairWork, surplus.size());
-    else
-        TC_LOG_INFO("bots", "Bot '{}' detours to vendor {} '{}' ({:.0f} yd): repair work {}, {} sellable item(s)",
-            bot->GetName(), hit->Entry, vendor->GetName(), hitDist, repairWork, surplus.size());
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "detour").UInt("vendor", hit->Entry).UInt("spawn", hit->Guid)
+        .Str("name", vendor->GetName()).Real("distance", hitDist).Real("off_way_yd", way ? hitDetour : 0.0f)
+        .Real("way_x", way ? way->GetPositionX() : 0.0f).Real("way_y", way ? way->GetPositionY() : 0.0f)
+        .Bool("repair_work", repairWork).UInt("sellable", surplus.size()).Emit();
     BotSteer::MoveTo(bot, vendor->GetPositionX(), vendor->GetPositionY(), vendor->GetPositionZ(), "vendor");
     return true;
 }
@@ -332,6 +334,10 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
         MinDurabilityPct(bot, cost);
         if (cost)
         {
+            bool wasBroken = false;
+            for (uint8 slot = EQUIPMENT_SLOT_START; slot < EQUIPMENT_SLOT_END; ++slot)
+                if (Item* item = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot))
+                    wasBroken = wasBroken || item->IsBroken();
             uint64 const before = bot->GetMoney();
             bot->DurabilityRepairAll(true, bot->GetReputationPriceDiscount(vendor), false);
             // DurabilityRepairAll is all-or-nothing when the purse cannot cover the whole
@@ -352,15 +358,15 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
             }
             repaired = before - bot->GetMoney();
             MinDurabilityPct(bot, leftCost);
-            if (leftCost)
-                TC_LOG_INFO("bots", "Bot '{}' vendor {} '{}': could not afford repair ({}c left to repair, {}c in purse)",
-                    bot->GetName(), vendor->GetEntry(), vendor->GetName(), leftCost, bot->GetMoney());
+            BotEvent("Items", "repair", "repaired").Bot(bot).Str("how", "vendor").UInt("copper", repaired)
+                .Bool("broken", wasBroken).UInt("left_copper", leftCost).UInt("vendor", vendor->GetEntry()).Emit();
         }
     }
 
     uint32 sold = 0;
     uint64 earned = 0;
     uint32 left = 0;
+    std::string items = "[";
     if (vendor->HasNpcFlag(UNIT_NPC_FLAG_VENDOR) && !(vendor->GetCreatureTemplate()->flags_extra & CREATURE_FLAG_EXTRA_NO_SELL_VENDOR))
     {
         std::vector<Item*> surplus;
@@ -370,6 +376,7 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
             if (!item || item->GetOwnerGUID() != bot->GetGUID() || item->IsRefundable())
                 continue;
             uint32 const count = item->GetCount();
+            uint32 const entry = item->GetEntry();
             uint64 const before = bot->GetMoney();
             if (bot->CanSellItemToVendor(item, count))
             {
@@ -381,13 +388,21 @@ void BotVendorMgr::DoVisit(Player* bot, Creature* vendor, BotState& st)
                 ++left;
                 continue;
             }
-            earned += bot->GetMoney() - before;
+            uint64 const got = bot->GetMoney() - before;
+            earned += got;
             ++sold;
+            if (items.size() > 1)
+                items += ',';
+            items += Trinity::StringFormat("[{},{},{}]", entry, count, got);
         }
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' vendor {} '{}': repaired {}c, sold {} item(s) for {}c",
-        bot->GetName(), vendor->GetEntry(), vendor->GetName(), repaired, sold, earned);
+    if (sold)
+        BotEvent("Items", "sell", "sold").Bot(bot).Str("how", "vendor").Str("why", "vendor").UInt("n", sold)
+            .UInt("copper", earned).Json("items", items + "]").Emit();
+    BotEvent("Items", "vendor", "visit").Bot(bot).Str("phase", "done").UInt("vendor", vendor->GetEntry())
+        .UInt("spawn", st.VendorSpawn).Str("name", vendor->GetName()).UInt("repaired_copper", repaired).UInt("sold", sold)
+        .UInt("sold_copper", earned).UInt("left", left).Emit();
 
     std::lock_guard<std::mutex> lock(_stateMutex);
     Visit& v = _visits[bot->GetGUID()][st.VendorSpawn];
