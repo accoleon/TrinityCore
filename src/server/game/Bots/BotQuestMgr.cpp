@@ -3281,6 +3281,71 @@ namespace
         return selects;
     }
 
+    /// Item 761: a gossip creature whose options a C++ script acts on (its AI's OnGossipSelect): no SmartAI row
+    /// lists them, so only the guide's `|gossip <GossipOptionID>` names the option to pick.
+    bool IsCppGossipCreature(Creature const* creature)
+    {
+        return creature && creature->IsGossip() && creature->GetScriptId() && creature->GetAIName() != "SmartAI";
+    }
+
+    /// Item 761: the option of the bot's open gossip menu whose GossipOptionID is the step's `|gossip N`
+    /// (Zygor's `Select _"I'm ready."_ |gossip 122851`); nullptr when the step names none or the menu does not offer it.
+    GossipMenuItem const* FindStepGossipOption(Player* bot, BotGuideStep const& step)
+    {
+        if (!bot || !step.GossipOptionId)
+            return nullptr;
+        return bot->PlayerTalkClass->GetGossipMenu().GetItem(step.GossipOptionId);
+    }
+
+    /// Item 761: where a teleport gameobject's spell (a goober's or a spellcaster's) puts the player who uses it: the
+    /// spell_target_position of its teleport effect. False for any other object.
+    bool TeleportObjectLanding(GameObject const* go, WorldLocation& landing, uint32& spellId)
+    {
+        GameObjectTemplate const* info = go ? go->GetGOInfo() : nullptr;
+        if (!info)
+            return false;
+        spellId = info->type == GAMEOBJECT_TYPE_GOOBER ? info->goober.spell
+            : info->type == GAMEOBJECT_TYPE_SPELLCASTER ? info->spellCaster.spell : 0;
+        SpellInfo const* spell = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+        if (!spell)
+            return false;
+        for (SpellEffectInfo const& effect : spell->GetEffects())
+            if (effect.IsEffect(SPELL_EFFECT_TELEPORT_UNITS))
+                if (SpellTargetPosition const* pos = sSpellMgr->GetSpellTargetPosition(spellId, effect.EffectIndex))
+                {
+                    landing.WorldRelocate(*pos);
+                    return true;
+                }
+        return false;
+    }
+
+    /// Item 761: after a gameobject's use opened its gossip (a goober's gossipID, or its script's menu), pick the
+    /// option the step names by GossipOptionID through the handler a client's pick drives. False when the step
+    /// names none or the open menu does not offer it (the use's own effect is then all the click does).
+    bool SelectGameObjectGossipOption(Player* bot, GameObject* go, int32 gossipOptionId, uint32 questId)
+    {
+        if (!bot || !go || !gossipOptionId)
+            return false;
+        GossipMenu const& menu = bot->PlayerTalkClass->GetGossipMenu();
+        uint32 const menuId = menu.GetMenuId();
+        GossipMenuItem const* item = menu.GetItem(gossipOptionId);
+        if (!item)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' gameobject '{}' (entry {}) offers no gossip option {} (menu {}, {} option(s)) for quest {}",
+                bot->GetName(), go->GetName(), go->GetEntry(), gossipOptionId, menuId, menu.GetMenuItemCount(), questId);
+            return false;
+        }
+        std::string const text = item->OptionText;
+        WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
+        select.GossipUnit = go->GetGUID();
+        select.GossipOptionID = gossipOptionId;
+        select.GossipID = int32(menuId);
+        bot->GetSession()->HandleGossipSelectOptionOpcode(select);
+        TC_LOG_INFO("bots", "Bot '{}' picked gossip option {} '{}' (menu {}) of gameobject '{}' (entry {}) for quest {}: the step's gossip id",
+            bot->GetName(), gossipOptionId, text, menuId, go->GetName(), go->GetEntry(), questId);
+        return true;
+    }
+
     /// The first ITEM objective of \a questId that the bot has not collected
     /// yet, as its item id. Item objectives are only credited by *having* the
     /// item, so an uncollected one means the bot still has to loot the drop.
@@ -5815,6 +5880,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // step-entry diagnostic above reports the guide point from. A cast in
     // progress (a hop's spell, a mount) must not be cancelled by the step's own
     // action (a walk, an attack) in the same tick.
+    if (DriveTeleportObjectExit(bot, state))
+        return;
     StartStepTravel(bot, state, step);
 
     if (bot->HasUnitState(UNIT_STATE_CASTING))
@@ -9345,6 +9412,96 @@ BotRouterResult BotQuestMgr::PlanRoute(Player* bot, State const& state, WorldLoc
         gstep ? gstep->LocUiMap : 0u, gstep ? &gstep->TravelCfg : nullptr, gstep && gstep->NoTravel);
 }
 
+bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const
+{
+    constexpr float EXIT_SEARCH_RANGE = 150.0f;     // an enclosed place's exit: the Vault of Memory's is 56 yd from its centre
+    constexpr float EXIT_MIN_JUMP = 50.0f;          // a landing next to the bot is no way out
+    exit = nullptr;
+    if (!bot)
+        return false;
+
+    std::list<GameObject*> objects;
+    bot->GetGameObjectListWithEntryInGrid(objects, 0, EXIT_SEARCH_RANGE);
+    BotRouterConfig cfg;
+    cfg.CanFly = BotTravelMgr::CanFlyByTravel(bot);
+    BotRouterPos const to{ dest.GetMapId(), dest.GetPositionX(), dest.GetPositionY(), dest.GetPositionZ(), 0 };
+    float nearest = 0.0f;
+    for (GameObject* go : objects)
+    {
+        WorldLocation where;
+        uint32 spellId = 0;
+        if (!go->isSpawned() || !bot->InSamePhase(go) || !TeleportObjectLanding(go, where, spellId))
+            continue;
+        if (where.GetMapId() == bot->GetMapId() && bot->GetExactDist(where) < EXIT_MIN_JUMP)
+            continue;
+        BotRouterPos const from{ where.GetMapId(), where.GetPositionX(), where.GetPositionY(), where.GetPositionZ(), 0 };
+        if (!sBotRouter->Plan(bot, from, to, cfg).Found)
+            continue;
+        float const distance = bot->GetExactDist(go);
+        if (!exit || distance < nearest)
+        {
+            exit = go;
+            nearest = distance;
+            landing = where;
+        }
+    }
+    return exit != nullptr;
+}
+
+bool BotQuestMgr::DriveTeleportObjectExit(Player* bot, State& state)
+{
+    if (state.ExitObject.IsEmpty())
+        return false;
+    if (state.ExitObjectStep != state.Step)
+    {
+        state.ExitObject.Clear();
+        return false;
+    }
+
+    constexpr float EXIT_MOVED_YD = 50.0f;
+    constexpr uint32 EXIT_USE_WAIT_MS = 10 * IN_MILLISECONDS;
+    GameObject* go = ObjectAccessor::GetGameObject(*bot, state.ExitObject);
+    if (state.ExitObjectUsedMs)
+    {
+        // The use's teleport moved the bot: the step's travel plans again from the landing.
+        if (!go || bot->GetMapId() != go->GetMapId() || bot->GetExactDist(go) > EXIT_MOVED_YD)
+        {
+            TC_LOG_INFO("bots", "Bot '{}' took the teleport object out: now at map {} ({:.1f}, {:.1f}, {:.1f}), area {}",
+                bot->GetName(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetAreaId());
+            state.ExitObject.Clear();
+            state.TravelStartedStep = UINT32_MAX;
+            state.TravelCheckStep = UINT32_MAX;
+            return false;
+        }
+        if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported() || getMSTimeDiff(state.ExitObjectUsedMs, getMSTime()) < EXIT_USE_WAIT_MS)
+            return true;
+        TC_LOG_INFO("bots", "Bot '{}' used teleport object '{}' (entry {}) and was not moved", bot->GetName(), go->GetName(), go->GetEntry());
+        state.ExitObject.Clear();
+        state.TravelCheckStep = UINT32_MAX;
+        return false;    // the next travel check stops the step with no_route (one exit per step)
+    }
+
+    if (!go || !go->isSpawned())
+    {
+        state.ExitObject.Clear();
+        return false;
+    }
+    if (!go->IsWithinDistInMap(bot, INTERACTION_DISTANCE - 1.0f))
+    {
+        WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+        return true;
+    }
+    if (bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsInCombat())
+        return true;
+
+    state.ExitObjectUsedMs = getMSTime();
+    TC_LOG_INFO("bots", "Bot '{}' uses teleport object '{}' (entry {}) at ({:.1f}, {:.1f}, {:.1f})",
+        bot->GetName(), go->GetName(), go->GetEntry(), go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
+    go->Use(bot);
+    BotReportGameObjectUse(bot, go);
+    return true;
+}
+
 bool BotQuestMgr::RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const
 {
     if (!bot || !route)
@@ -9969,6 +10126,22 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     BotRouterResult const r = PlanRoute(bot, state, dest);
     if (!r.Found || r.Hops.empty())
     {
+        // Item 761: no route out of an enclosed place the travel data does not cover (the Vault of Memory under
+        // Dornogal): the teleport object a player takes out of it, once per step, when the router goes on from its landing.
+        GameObject* exit = nullptr;
+        WorldLocation landing;
+        if (state.ExitObjectStep != state.Step && FindTeleportObjectExit(bot, dest, exit, landing))
+        {
+            state.ExitObjectStep = state.Step;
+            state.ExitObject = exit->GetGUID();
+            state.ExitObjectUsedMs = 0;
+            state.TravelStartedStep = UINT32_MAX;
+            TC_LOG_INFO("bots", "Bot '{}' has no route from map {} ({:.0f}, {:.0f}, {:.0f}) to ({:.0f}, {:.0f}, {:.0f}) for step {}: takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
+                bot->GetName(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Step,
+                exit->GetName(), exit->GetEntry(), exit->GetPositionX(), exit->GetPositionY(), exit->GetPositionZ(),
+                landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+            return;
+        }
         StopForRoute(bot, state, "no_route", Trinity::StringFormat("from map {} ({:.0f}, {:.0f}, {:.0f}) to ({:.0f}, {:.0f}, {:.0f}) for guide '{}' step {}: the router finds no route",
             bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Route ? state.Route->Key : std::string(), state.Step));
         return;
@@ -11589,7 +11762,7 @@ bool BotQuestMgr::UseItemQuestSource(Player* bot, State& state, BotGuideStep con
     return false;          // an item source no loot table in this world can hand out
 }
 
-bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint)
+bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint, int32 gossipOptionId)
 {
     if (!bot || !questId)
         return false;
@@ -11677,6 +11850,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
             bot->GetName(), go->GetName(), goEntry, questId);
         go->Use(bot);
         BotReportGameObjectUse(bot, go);
+        SelectGameObjectGossipOption(bot, go, gossipOptionId, questId);
     }
 
     // Re-read the progress: Use() may have credited the objective (the goober
@@ -11980,6 +12154,9 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         bot->GetName(), go->GetName(), go->GetEntry(), step.QuestId);
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+    // Item 761: the use opened the object's gossip; the option the guide names is the interaction (Zygor's
+    // `click Deactivated Waygate` + `Select _"<Gently tap the center of the waypoint.>"_ |gossip 122852`).
+    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, step.QuestId);
 
     // The use's own credit may land later than this tick: the object's spell, the scene it plays or a script's
     // delayed credit. A client's player waits for it; so does the step, once per step, before the by-entry
@@ -12075,7 +12252,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     {
         if (!creature->IsAlive() || !creature->IsGossip() || bot->IsValidAttackTarget(creature))
             continue;
-        if (GetSmartGossipSelects(creature).empty())
+        // Item 761: a C++-scripted gossip NPC has no SmartAI row; the step's `|gossip N` names its option.
+        if (GetSmartGossipSelects(creature).empty() && !(step.GossipOptionId && IsCppGossipCreature(creature)))
             continue;
         // The step's text names the NPC (`with Highlord Darion Mograine`): prefer it.
         bool const named = !step.NpcName.empty() && step.NpcName.find(creature->GetName()) != std::string::npos;
@@ -12116,14 +12294,16 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    GossipMenuItem const* pick = nullptr;
+    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
+    bool const byStepId = pick != nullptr;
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
+        if (pick)
+            break;
         for (auto const& [sender, action] : selects)
             if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
                 pick = &item;
-        if (pick)
-            break;
     }
 
     if (!pick)
@@ -12132,7 +12312,7 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
         state.ObjectiveCreditStalled = true;
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
             + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest "
-            + std::to_string(step.QuestId));
+            + std::to_string(step.QuestId), "step gossip option " + std::to_string(step.GossipOptionId));
         return false;
     }
 
@@ -12153,7 +12333,8 @@ bool BotQuestMgr::CreditGossipSelectObjective(Player* bot, State& state, BotGuid
     state.LastInteractNpcId = npc->GetEntry();
     int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
     InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
-        .UInt("menu", menuId).UInt("option", orderIndex).Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
+        .UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", optionId).Str("picked_by", byStepId ? "step_gossip_id" : "smart_ai")
+        .Str("option_text", pickText).Int("total_from", before).Int("total_to", after).Emit();
 
     if (after == before)
         return true;    // retried after BOT_PAID_GOSSIP_RETRY_MS, up to the attempt cap
@@ -12179,8 +12360,10 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         return false;
     }
 
+    // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one (item 761) is picked by the step's
+    // `|gossip N` (blank: the match below finds nothing and says so).
     CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(step.NpcId);
-    if (!tmpl || tmpl->AIName != "SmartAI")
+    if (!tmpl || (tmpl->AIName != "SmartAI" && !tmpl->ScriptID))
         return false;
 
     // The nearest idle one: alive, friendly, out of combat and not resetting (one that just sparred is evading home).
@@ -12191,7 +12374,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     {
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
-            || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature) || GetSmartGossipSelects(creature).empty())
+            || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
+            || (GetSmartGossipSelects(creature).empty() && !IsCppGossipCreature(creature)))
             continue;
         if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
             npc = creature;
@@ -12217,21 +12401,24 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    GossipMenuItem const* pick = nullptr;
+    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
+    bool const byStepId = pick != nullptr;
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
+        if (pick)
+            break;
         for (auto const& [sender, action] : selects)
             if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
                 pick = &item;
-        if (pick)
-            break;
     }
     if (!pick)
     {
         bot->PlayerTalkClass->SendCloseGossip();
         state.ObjectiveCreditStalled = true;
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
-            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId));
+            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId),
+            "step gossip option " + std::to_string(step.GossipOptionId));
         return false;
     }
 
@@ -12239,6 +12426,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     ++state.PaidGossipAttempts;
     int32 const before = GetQuestObjectiveTotal(bot, questId);
     state.StepGossipTotal = before;
+    int32 const pickedOptionId = pick->GossipOptionID;
     uint32 const orderIndex = pick->OrderIndex;
     std::string const pickText = pick->OptionText;
     std::string const text = pick->OptionText;
@@ -12253,7 +12441,8 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     {
         int32 const afterBound = GetQuestObjectiveTotal(bot, questId);
         InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, afterBound != before ? "credited" : "credits_nothing")
-            .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Str("option_text", text)
+            .Str("kind", "bound_step").UInt("menu", menuId).UInt("option", orderIndex).Int("gossip_option_id", pickedOptionId)
+            .Str("picked_by", byStepId ? "step_gossip_id" : "smart_ai").Str("option_text", text)
             .Int("total_from", before).Int("total_to", afterBound).UInt("attempt", state.PaidGossipAttempts).UInt("attempts_max", BOT_PAID_GOSSIP_MAX_ATTEMPTS).Emit();
     }
     return true;    // what the option starts (a fight) credits later; the talk row repeats while the quest is incomplete
@@ -12451,7 +12640,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
                     choices.push_back(&item);
             if (choices.empty())
                 break;
-            GossipMenuItem const* choice = Trinity::Containers::SelectRandomContainerElement(choices);
+            // Item 761: the option the guide names by GossipOptionID, else a player's random choice.
+            GossipMenuItem const* choice = FindStepGossipOption(bot, step);
+            if (!choice)
+                choice = Trinity::Containers::SelectRandomContainerElement(choices);
             InteractEv("gossip", bot, state, npc->GetEntry(), npc->GetGUID(), questId, "picked")
                 .Str("kind", "scripted_pick").UInt("menu", shownMenu).UInt("option", choice->OrderIndex).Str("option_text", choice->OptionText).Emit();
             WorldPackets::NPC::GossipSelectOption select((WorldPacket(CMSG_GOSSIP_SELECT_OPTION)));
@@ -12473,20 +12665,22 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
 
     uint32 const menuId = bot->PlayerTalkClass->GetGossipMenu().GetMenuId();
     std::vector<std::pair<uint32, uint32>> const selects = GetSmartGossipSelects(npc);
-    GossipMenuItem const* pick = nullptr;
+    // Item 761: the option the guide names by GossipOptionID first, then the one the NPC's SmartAI acts on.
+    GossipMenuItem const* pick = FindStepGossipOption(bot, step);
     for (GossipMenuItem const& item : bot->PlayerTalkClass->GetGossipMenu().GetMenuItems())
     {
+        if (pick)
+            break;
         for (auto const& [sender, action] : selects)
             if ((!sender || sender == menuId) && (!action || action == item.OrderIndex))
                 pick = &item;
-        if (pick)
-            break;
     }
     if (!pick)
     {
         bot->PlayerTalkClass->SendCloseGossip();
         DiagStep(bot, state, "'" + npc->GetName() + "' (entry " + std::to_string(npc->GetEntry())
-            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId));
+            + ") offers no scripted gossip option (menu " + std::to_string(menuId) + ") for quest " + std::to_string(questId),
+            "step gossip option " + std::to_string(step.GossipOptionId));
         return false;
     }
 
@@ -13737,7 +13931,7 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // "walk to the hint coordinate and time out" before this. Tried after the
     // quest-item path above, which is the content's own way of doing some of
     // these, and before the AREATRIGGER handling below.
-    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId))
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, 0, step.GossipOptionId))
         return;
 
     // A TALKTO objective ("speak with Wrathion") is credited by talking to the
@@ -14305,7 +14499,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
     // `Use`, then `Player::KillCreditGO` - roadmap item 40's path), and then the
     // spawn-less MONSTER objective the object *delivers* (item 99's path, which needs
     // no script now that the entry is known).
-    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId))
+    if (step.QuestId && CreditGameObjectObjective(bot, state, step.QuestId, step.GameObjectId, step.GossipOptionId))
         return;
 
     if (step.QuestId && CreditGameObjectDeliveredObjective(bot, state, step))
@@ -16421,6 +16615,7 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
     InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), questId, "used").UInt("gameobject", go->GetEntry()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
+    SelectGameObjectGossipOption(bot, go, step.GossipOptionId, questId);    // item 761
     return true;
 }
 
