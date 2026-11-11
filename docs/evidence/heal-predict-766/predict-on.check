@@ -1,0 +1,10 @@
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id IN (65,105,256,257,270,1468) AND rotation LIKE '%target_projected_hp_pct%'" == 6
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_10_02_characters_bot_rotation_projected_heal.sql'" == 1
+log Bots.log "Bot heal prediction: Bot.Heal.PredictMs = 2500" == 1
+log Bots.log "DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" == 1
+log Bots.log "heals '[^']+' with rotation spell [0-9]+ \(band [0-9]+%; '[^']+' at [0-9]+%\)$" == 0
+log Bots.log "heal predict: 'Phillip' .* over 'Halsey'" >= 1
+log Bots.log "heals 'Phillip' .*incoming [0-9]+% spell 13322" >= 1
+log Bots.log "heals 'Phillip' .*swing [1-9][0-9]*% \([0-9]+ swings\)" >= 1
+log Bots.log "rotation cast spell 116849 on 'Phillip'" >= 1
+log Server.log "ASSERT|Crash" == 0
