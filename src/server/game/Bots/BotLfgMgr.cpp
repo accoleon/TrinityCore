@@ -1663,12 +1663,16 @@ void BotLfgMgr::ResolveHeadlessDungeonRun(Group* group, std::string const& human
 
     bool const requeue = sConfigMgr->GetBoolDefault("Bot.Dungeon.QueueWithoutPlayer", false);
 
-    GroupRowOf("run", "end", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
-        .Str("ended_by", "no_human").Str("why", why).Str("human", humanName).UInt("bots", bots.size())
-        .Bool("requeue", requeue).Emit();
-
+    // A re-queued run goes on (its `finder.queue result=requeued` row says so); a run that leaves ends with no human.
     if (requeue && RequeueDungeonRun(group, dungeonId, bots))
         return;
+
+    // Item 833: one `run.end` per run - a run the dungeon manager drives writes it itself (with its counts) when its
+    // departure starts, so the end is latched there; a run no driver owns gets the sweep's own row.
+    if (!sBotDungeonMgr->LatchRunEnd(gguid, "no_human", why))
+        GroupRowOf("run", "end", ObjectGuid::Empty, dungeonId, gguid, RunInstanceOf(gguid, dungeonId, bots))
+            .Str("ended_by", "no_human").Str("why", why).Str("human", humanName).UInt("bots", bots.size())
+            .Bool("requeue", requeue).Emit();
 
     LeaveDungeonRun(gguid, bots, requeue ? "the finder refused to re-queue the run" : why);
 }

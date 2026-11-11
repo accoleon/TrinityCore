@@ -122,6 +122,11 @@ public:
     /// the structured log's Group rows written outside this manager.
     uint32 GetRunInstanceId(ObjectGuid group) const;
 
+    /// Item 833: the finder sweep ends `group`'s driven run (`no_human`): latch it and write the run's one
+    /// `Group.run.end` row now, with this manager's counts, before the members' departure rows. false = no driven run
+    /// for the group (the sweep writes the row itself).
+    bool LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why);
+
     /// The bot the party's march follows in `bot`'s run: the run's puller (the
     /// party's tank). nullptr when `bot` is not in a driven run, when it *is* the
     /// puller (it follows nobody - it is the one that walks), or when the party
