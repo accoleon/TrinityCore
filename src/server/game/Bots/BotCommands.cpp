@@ -881,7 +881,8 @@ public:
 
     // Item 810: the target layer's live state for one bot - situation and score, the block that
     // plays, the last decision, the candidate counts and the retreat projection.
-    static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> verb)
+    static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> verb,
+        Optional<std::string_view> restWord, Optional<uint32> restSeconds)
     {
         std::string normalized(botName);
         CharacterCacheEntry const* entry = normalizePlayerName(normalized) ? sCharacterCache->GetCharacterCacheByName(normalized) : nullptr;
@@ -904,6 +905,64 @@ public:
                 return false;
             }
             handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is leaving (after_grab, console).", bot->GetName()));
+            return true;
+        }
+        // Item 874: `.bots target <name> victim [rest <seconds>]` gives an out-of-combat bot a victim it never fought
+        // (Attack without melee or a cast: the state a line-of-sight-refused pull leaves) and, with `rest <s>`, opens a
+        // forced rest in the same handler, so no rotation tick runs between the two.
+        if (verb && StringEqualI(*verb, "victim"))
+        {
+            bool const withRest = restWord && StringEqualI(*restWord, "rest");
+            if ((restWord && !withRest) || (withRest && !restSeconds))
+            {
+                handler->SendSysMessage("Usage: .bots target <bot> victim [rest <seconds>]");
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            if (bot->IsInCombat() || !bot->IsAlive())
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is {}; no victim.", bot->GetName(), bot->IsAlive() ? "in combat" : "dead"));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            std::list<Creature*> creatures;
+            FindCreatureOptions options;
+            options.IsAlive = FindCreatureAliveState::Alive;
+            bot->GetCreatureListWithOptionsInGrid(creatures, 40.0f, options);
+            Creature* victim = nullptr;
+            for (Creature* creature : creatures)
+                if (creature && creature->IsAlive() && bot->IsValidAttackTarget(creature)
+                    && (!victim || bot->GetDistance(creature) < bot->GetDistance(victim)))
+                    victim = creature;
+            if (!victim)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' has no living attackable creature within 40 yd.", bot->GetName()));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            if (!bot->Attack(victim, false))
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' could not take '{}' as its victim.", bot->GetName(), victim->GetName()));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            std::string const said = Trinity::StringFormat("Bot '{}' victim '{}' (entry {}, guid {}, {:.1f} yd), in combat {}",
+                bot->GetName(), victim->GetName(), victim->GetEntry(), victim->GetGUID().ToString(), bot->GetDistance(victim), bot->IsInCombat() ? 1 : 0);
+            handler->SendSysMessage(said);
+            TC_LOG_INFO("bots", "{} (console staging)", said);
+            if (withRest)
+            {
+                uint32 const wanted = std::clamp<uint32>(*restSeconds, 1, 600);
+                std::string refused;
+                if (!sBotQuestMgr->ForceRest(bot, wanted, &refused))
+                {
+                    handler->SendSysMessage(Trinity::StringFormat("Bot '{}' refused the rest: {}.", bot->GetName(), refused.empty() ? "no quest state" : refused));
+                    handler->SetSentErrorMessage(true);
+                    return false;
+                }
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' rests for {} s; victim now {}.", bot->GetName(), wanted,
+                    bot->GetVictim() ? bot->GetVictim()->GetName() : std::string("none")));
+            }
             return true;
         }
         std::string const text = sBotQuestMgr->DescribeTargetLayer(bot);
