@@ -20,9 +20,9 @@ UPDATE `creature_template` SET `npcflag` = 1, `ScriptName` = 'npc_dagran_thauris
 
 DELETE FROM `creature` WHERE `guid` BETWEEN @CGUID+0 AND @CGUID+2;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
-(@CGUID+0, 214917, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2469.10, -2200.71, 181.75, 1.571, 120, 0, 0, 100, 0, NULL, '', NULL, 0), -- Moira Thaurissan, Dornogal 31.78,59.35
-(@CGUID+1, 217859, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2460.42, -2158.29, 182.50, 0.000, 120, 0, 0, 100, 0, NULL, '', NULL, 0), -- Dagran Thaurissan II, The Archive 29.76,59.97
-(@CGUID+2, 226040, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2022.96, -2455.05, -389.10, 0.000, 120, 0, 0, 100, 0, NULL, '', NULL, 0); -- High Speaker Brinthe, Vault of Memory 49.89,60.73
+(@CGUID+0, 214917, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2469.10, -2200.71, 181.75, 1.571, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Moira Thaurissan, Dornogal 31.78,59.35
+(@CGUID+1, 217859, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2460.42, -2158.29, 182.50, 0.000, 120, 0, 0, NULL, 0, NULL, '', NULL, 0), -- Dagran Thaurissan II, The Archive 29.76,59.97
+(@CGUID+2, 226040, 2552, 0, 0, '0', 0, 0, 0, -1, 0, 0, 2022.96, -2455.05, -389.10, 0.000, 120, 0, 0, NULL, 0, NULL, '', NULL, 0); -- High Speaker Brinthe, Vault of Memory 49.89,60.73
 
 -- The Deactivated Waygate: a goober whose script shows gossip 90532 and, once activated, casts 454773.
 DELETE FROM `gameobject_template` WHERE `entry` = 453194;
