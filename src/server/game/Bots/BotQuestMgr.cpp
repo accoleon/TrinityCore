@@ -9432,8 +9432,17 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
         uint32 spellId = 0;
         if (!go->isSpawned() || !bot->InSamePhase(go) || !TeleportObjectLanding(go, where, spellId))
             continue;
-        if (where.GetMapId() == bot->GetMapId() && bot->GetExactDist(where) < EXIT_MIN_JUMP)
+        // An enclosed place's way out lands on the same map, somewhere the bot cannot walk to from here.
+        if (where.GetMapId() != bot->GetMapId() || bot->GetExactDist(where) < EXIT_MIN_JUMP)
             continue;
+        {
+            PathGenerator path(bot);
+            path.CalculatePath(where.GetPositionX(), where.GetPositionY(), where.GetPositionZ(), false);
+            Movement::PointsArray const& pts = path.GetPath();
+            if (path.GetPathType() == PATHFIND_NORMAL && !pts.empty()
+                && (pts.back() - G3D::Vector3(where.GetPositionX(), where.GetPositionY(), where.GetPositionZ())).length() <= 3.0f)
+                continue;
+        }
         BotRouterPos const from{ where.GetMapId(), where.GetPositionX(), where.GetPositionY(), where.GetPositionZ(), 0 };
         if (!sBotRouter->Plan(bot, from, to, cfg).Found)
             continue;
@@ -10182,6 +10191,26 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // One short walk hop is the step's own walk: no trip.
     if (r.Hops.size() == 1 && r.Hops[0].Kind == "walk" && bot->GetExactDist2d(x, y) < ROUTED_TRIP_MIN_YD)
         return;
+    // Item 761: a trip that starts by walking or flying across this map from an enclosed place the travel data does not
+    // know (the Vault of Memory under Dornogal reads as Isle of Dorn to the router, so it plans a straight leg through the
+    // rock): the same-map teleport object a player takes out, when the navmesh cannot walk the bot to its landing.
+    if (state.ExitObjectStep != state.Step && (r.Hops[0].Kind == "walk" || r.Hops[0].Kind == "fly"))
+    {
+        GameObject* exit = nullptr;
+        WorldLocation landing;
+        if (FindTeleportObjectExit(bot, dest, exit, landing))
+        {
+            state.ExitObjectStep = state.Step;
+            state.ExitObject = exit->GetGUID();
+            state.ExitObjectUsedMs = 0;
+            state.TravelStartedStep = UINT32_MAX;
+            TC_LOG_INFO("bots", "Bot '{}' cannot walk out of map {} ({:.0f}, {:.0f}, {:.0f}) toward ({:.0f}, {:.0f}, {:.0f}) for step {}: takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
+                bot->GetName(), bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), x, y, z, state.Step,
+                exit->GetName(), exit->GetEntry(), exit->GetPositionX(), exit->GetPositionY(), exit->GetPositionZ(),
+                landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+            return;
+        }
+    }
     StartRoutedTrip(bot, state, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
 }
 
