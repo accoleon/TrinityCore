@@ -313,6 +313,9 @@ private:
         uint32 BossDone = 0;
         uint32 BossTotal = 0;
         std::string DriveAnchorLogged;
+        /// Item 833: the run's `Group.run.end` row is written (at the departure, or at the close for a run whose party
+        /// went without one).
+        bool EndWritten = false;
         /// The party's puller (its tank, by the finder's role or the
         /// specialization's - `BotLfgMgr::IsPartyTank`).
         ObjectGuid Tank;
@@ -1140,6 +1143,10 @@ private:
     /// when no member of the group is still driving it.
     void LeaveRun(ObjectGuid guid, Player* bot);
     void EndRun(Run& run, std::string const& why, Player* by = nullptr);
+    /// Item 833: the run's one `Group.run.end` row, written where the run's departure is started (the ending phase's
+    /// end, the wipe policy's or the human leash's stand-down: the kills are final there and the members' `run.leave`
+    /// rows follow), or by `EndRun` for a run that closed without one. No-op once written.
+    void WriteRunEnd(Run& run, std::string const& why, Player* by);
 
     /// What a run's summary line and its finder departure carry as the reason it
     /// ended: the ending phase's own words when it has them (a full clear, or the
