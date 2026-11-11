@@ -38,3 +38,33 @@ so the terrain area there stays 14717.
 ## Gossip ids vs the Zygor source (oracle)
 ZygorLevelingCommonTWW.lua: `Select _"I'm ready."_ |gossip 122851` (step 34), `|gossip 122852` (35), `|gossip 122926`
 (38); `bot_guide_step.gossip_option_id` = 122851 (both step-34 rows), 122852, 122926 (acceptance line 18).
+
+## Rerun at 95a9b6f3c5 (review fixes: 3D + navmesh-reached exit object, 90 s walk bound; waygate script after 83271 rewarded)
+Guides imported with the committed `tooling/i761` @ 33fdead `import-routes.sh --compile` (`import-summary.txt`,
+`gossip_option_id rows: 9596`), then a restart so the worldserver loads them.
+
+**Acceptance (`acceptance.check`, retargeted to bot Vaultfive): 13/13 PASS.** Staging as before: `bots create Vaultfive 3 1`,
+`login`, `mode staged`, `goal none`, `character level Vaultfive 80`, `bots quest Vaultfive reward 79328`, `bots teleport
+Vaultfive 2469.1 -2200.7 181.75 2552`, `goal questing`, `bots guide stage Vaultfive 33 ...The War Within Campaign`
+(05:11Z); `took the teleport object out: now at map 2552 (2464.6, -2161.5, 182.5), area 15381` 24 s after staging.
+
+**Counterfactual (`counterfactual-surface.check`): 5/5 PASS.** Bot Vaultsurf at (2150, -2320, 154) map 2552, staged at
+`Intro & Isle of Dorn (Full Zone)` step_order 133 (bot_guide_step.id 147092, accept 80456 at starter 219437, point
+(1963, -3068), 771 yd 2D). Picked by:
+
+    SELECT s.guide, s.step_order, s.id, s.quest_id, ROUND(s.world_x) x, ROUND(s.world_y) y,
+           ROUND(SQRT(POW(s.world_x-2150,2)+POW(s.world_y+2320,2))) d2, qs.id starter, ROUND(c.position_z) cz, a.PrevQuestID
+    FROM characters.bot_guide_step s JOIN world.creature_queststarter qs ON qs.quest=s.quest_id
+    JOIN world.creature c ON c.id=qs.id AND c.map=2552 LEFT JOIN world.quest_template_addon a ON a.ID=s.quest_id
+    WHERE s.action='accept' AND s.map_id=2552 AND s.guide LIKE 'Leveling Guides%Isle of Dorn (Full Zone)'
+      AND SQRT(POW(s.world_x-2150,2)+POW(s.world_y+2320,2)) >= 300
+      AND SQRT(POW(c.position_x-s.world_x,2)+POW(c.position_y-s.world_y,2)) < 30
+      AND COALESCE(a.PrevQuestID,0)=0 AND NOT EXISTS (SELECT 1 FROM characters.bot_guide_step_defect d WHERE d.ref_id=s.id)
+    ORDER BY s.step_order LIMIT 15;
+
+Staging: the first `goal questing` re-planned the bot's stale Dwarf Starter cursor (`route stop: no_route ... to map 0`) and
+parked it before the stage; a second `login`, `teleport`, `guide stage` (05:17:22Z) took. In the 5 min after staging:
+0 `Bot 'Vaultsurf'.*teleport object` lines (baseline on 39c05fc4e2: 17 from this position), first trip line
+`travelling by air: 998 yd, cruise z 344 (start z 154, target z 262)`, `landed at 1959,-3056,155` (step 133's point), and
+`.bots position` (838.0, -2491.8, 23.4) at 05:22Z. Optional client check (waygate after 83271 rewarded): not run; the
+slice was stood up without a client.
