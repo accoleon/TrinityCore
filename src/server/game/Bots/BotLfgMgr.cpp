@@ -3367,7 +3367,7 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
     // fills one of them takes it from a bot the respec would have moved
     // (`PreferSpecSeats`). The list is in this picker's preference order - the
     // chosen bots as chosen, then the rest of the eligible pool by the same
-    // constrainedness key `assign` ranks with (guid order on a tie) - so a
+    // constrainedness and class-distinctness keys `assign` ranks with (guid order on a tie) - so a
     // replacement among equally matched bots goes the way `assign` would have gone.
     {
         auto roleBits = [](uint8 allowed)
@@ -3393,9 +3393,17 @@ BotLfgFillPlan BotLfgMgr::PlanFill(Player* human) const
         for (Player* bot : eligible)
             if (std::find(taken.begin(), taken.end(), bot->GetGUID()) == taken.end())
                 rest.push_back(bot);
-        std::stable_sort(rest.begin(), rest.end(), [&roleBits](Player const* a, Player const* b)
+        std::stable_sort(rest.begin(), rest.end(), [&roleBits, &groupClasses](Player const* a, Player const* b)
         {
-            return roleBits(AllowedLfgRoles(a)) < roleBits(AllowedLfgRoles(b));
+            uint8 const bitsA = roleBits(AllowedLfgRoles(a));
+            uint8 const bitsB = roleBits(AllowedLfgRoles(b));
+            if (bitsA != bitsB)
+                return bitsA < bitsB;
+
+            // Item 174's class distinctness, the `assign` tie-breaker under constrainedness.
+            bool const duplicateA = groupClasses.find(a->GetClass()) != groupClasses.end();
+            bool const duplicateB = groupClasses.find(b->GetClass()) != groupClasses.end();
+            return !duplicateA && duplicateB;
         });
         for (Player* bot : rest)
         {
