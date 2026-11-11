@@ -1,16 +1,16 @@
-# item 761 acceptance (slice-i761, rerun at 95a9b6f3c5): bot Vaultfive staged at step 33 of the War Within Campaign; run with
+# item 761 acceptance (slice-i761, rerun at 4e20172ac6): bot Vaultsix staged at step 33 of the War Within Campaign; run with
 #   tools/observe/observe slice-i761 check --since-boot docs/evidence/i761-vault/acceptance.check
 # the chain is rewarded
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Vaultfive' AND r.quest IN (83271, 83286, 83315)" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Vaultsix' AND r.quest IN (83271, 83286, 83315)" == 3
 # the gossip options were picked by the step's Zygor id (waygate 122852, console 122926)
-log Bots.log "Bot 'Vaultfive' picked gossip option 122852 .*Deactivated Waygate.*the step's gossip id" >= 1
-log Bots.log "Bot 'Vaultfive' picked gossip option 122926 .*Central Archives Console.*the step's gossip id" >= 1
+log Bots.log "Bot 'Vaultsix' picked gossip option 122852 .*Deactivated Waygate.*the step's gossip id" >= 1
+log Bots.log "Bot 'Vaultsix' picked gossip option 122926 .*Central Archives Console.*the step's gossip id" >= 1
 # out of the vault through the exit waygate, landing in The Archive
-log Bots.log "Bot 'Vaultfive' uses teleport object 'Waygate the Upper Floor' \(entry 453183\)" >= 1
-log Bots.log "Bot 'Vaultfive' took the teleport object out: now at map 2552 .*area 15381" >= 1
+log Bots.log "Bot 'Vaultsix' uses teleport object 'Waygate the Upper Floor' \(entry 453183\)" >= 1
+log Bots.log "Bot 'Vaultsix' took the teleport object out: now at map 2552 .*area 15381" >= 1
 # no give-up or stop line on the chain (guide indexes 43..57 = step_order 33..40)
-log Bots.log "Bot 'Vaultfive'.*(gave up|given up|abandon).*(83271|83286|83315)" == 0
-log Bots.log "Bot 'Vaultfive' route stop: .*The War Within Campaign' step (4[3-9]|5[0-7])[^0-9]" == 0
+log Bots.log "Bot 'Vaultsix'.*(gave up|given up|abandon).*(83271|83286|83315)" == 0
+log Bots.log "Bot 'Vaultsix' route stop: .*The War Within Campaign' step (4[3-9]|5[0-7])[^0-9]" == 0
 # load: no error line for the new rows / ScriptNames since boot
 log DBErrors.log "(214917|217859|226040|453194|453183|453747|454773|454775|905312|905313)" == 0
 log Server.log "(npc_dagran_thaurissan_ii_archive|go_dornogal_deactivated_waygate|go_central_archives_console).*(not found|does not exist|unknown)" == 0
