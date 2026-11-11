@@ -6346,11 +6346,12 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
     {
         // The early match reads the target-side gates on whatever `StepTarget` the previous rule
         // left (or the victim). A `party_member` rule's band is about the member it is about to
-        // pick, so that rule skips the early match and is matched once, after the pick (item 766:
+        // pick, so the early match does not veto that rule: it is matched after the pick (item 766:
         // a projected band read on the victim refused Life Cocoon whenever the healer had one).
+        // The early answer still gates the rule's "heals nothing" line, as before.
         ctx.PartyMemberStep = false;
-        if (rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
-            && !BotRotationDsl::Program::Match(rule, ctx))
+        bool const earlyMatch = BotRotationDsl::Program::Match(rule, ctx);
+        if (!earlyMatch && rule.Action.Target != BotRotationDsl::TargetKind::PartyMember)
             continue;
 
         BotRotationDsl::Action const& action = rule.Action;
@@ -6486,7 +6487,7 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // place both halves of the anti-overheal gate are visible ("nobody is below the band",
             // "a heal is already in flight"), which a human watching the party frame cannot see
             // any other way.
-            if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+            if (action.Target == BotRotationDsl::TargetKind::PartyMember && earlyMatch)
             {
                 HealPick const pick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
                 HealLogState& log = StateFor(bot).HealLog;
