@@ -1507,11 +1507,11 @@ void BotAI::TankPlaceSkull(Unit* target)
     if (held == target->GetGUID())
         return;
 
-    // A Skull on a live unit the party is fighting is never moved (a human's Skull stays).
+    // A Skull on a live unit is never moved, fought or not: a human marks the next pack before its pull.
     if (!held.IsEmpty())
     {
         Unit* const holder = ObjectAccessor::GetUnit(*me, held);
-        if (holder && holder->IsAlive() && IsPartyFighting(holder))
+        if (holder && holder->IsAlive())
             return;
     }
 
@@ -1613,12 +1613,6 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
             pick.Aided = best.Aided;
             pick.Reason = best.Reason;
         }
-        else if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
-        {
-            pick.Target = marked;
-            pick.Aided = anchor ? anchor : me;
-            pick.Reason = AssistIconReasons[markIcon];
-        }
         else
         {
             auto considerAttacker = [&](Player* member, char const* reason)
@@ -1642,6 +1636,16 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
                 if (IsPartyMate(member) && sBotRotationMgr->IsPartyHealer(member))
                     considerAttacker(member, "it is attacking the party healer");
             }
+
+            // Item 768: the tank's mark step follows the healer peel, so a Skull it placed itself never keeps
+            // it off an enemy that is hitting the healer.
+            if (!pick.Target)
+                if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+                {
+                    pick.Target = marked;
+                    pick.Aided = anchor ? anchor : me;
+                    pick.Reason = AssistIconReasons[markIcon];
+                }
 
             for (GroupReference const& reference : group->GetMembers())
             {
@@ -2088,9 +2092,11 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         return false;
     }
 
-    // A non-tank keeps its chosen fight. A tank only switches when a *higher*
-    // priority enemy is attacking a party member (healer over damage dealer,
-    // either over its own victim); equal-priority mobs do not make it oscillate.
+    // A non-tank keeps its chosen fight unless a higher-ranked marked enemy is a
+    // candidate. A tank only switches when a *higher* priority enemy is attacking a
+    // party member (healer over damage dealer, either over its own victim), or to a
+    // higher-ranked mark that does not leave a higher peel; equal-priority mobs do
+    // not make it oscillate.
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
     if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target)))
     {
@@ -2128,10 +2134,11 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         bool const betterCoverage = pick.Target && target && uncoveredForMe(pick.Target) && !uncoveredForMe(target);
 
         // Item 768: a marked pick whose icon ranks above the current target's (unmarked = lowest). Equal
-        // ranks never switch.
-        bool const markBetter = pick.Target && target && pick.Target != target
-            && AssistMarkRank(pick.Target) < AssistMarkRank(target);
+        // ranks never switch. A tank never leaves an enemy of a higher peel priority for a mark.
         bool const isTank = sBotLfgMgr->IsPartyTank(me);
+        bool const markBetter = pick.Target && target && pick.Target != target
+            && AssistMarkRank(pick.Target) < AssistMarkRank(target)
+            && (!isTank || peelPriority(pick.Target) >= peelPriority(target));
 
         if (pick.Target && (!target || (isTank && (betterCoverage
             || (pick.Target != target && peelPriority(pick.Target) > peelPriority(target)))) || markBetter))
