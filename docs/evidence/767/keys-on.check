@@ -1,0 +1,5 @@
+# Item 767 keys-on acceptance (vplan steps 31-34), over this boot's Bots.log; the keys-off counts are in README.md.
+log Bots.log "Bot 'Posrogue' takes the spot behind" >= 1
+log Bots.log "Bot 'Posrogue' is in melee range of .*, (9[0-9]|1[0-7][0-9]|180) deg off its facing" >= 1
+log Bots.log "Bot 'Postank' steps back from" >= 1
+log Bots.log "Bot 'Postank' is in melee range of .*, 0 of [0-9]+ attackers behind" >= 1
