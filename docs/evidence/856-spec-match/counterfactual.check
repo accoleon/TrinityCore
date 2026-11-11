@@ -1,0 +1,6 @@
+# item 856, staging B (only 25/26/28 online - no spec-matched tank - then Bot.Dungeon.QueueWithoutPlayer = 1): run with --since-boot
+log Bots.log "queued for dungeon 12 as Tank" == 1
+log Bots.log "Bot 'Scdhbjkyufj' queued for dungeon 12 as Tank" == 1
+log Bots.log "Bot 'Scdabpetwqx' queued for dungeon 12 as Dps" == 1
+log Bots.log "Bot 'Scdabzohqnj' queued for dungeon 12 as Dps" == 1
+db "SELECT GROUP_CONCAT(primarySpecialization ORDER BY guid) FROM characters WHERE guid IN (25,26,28)" == 73,71,72
