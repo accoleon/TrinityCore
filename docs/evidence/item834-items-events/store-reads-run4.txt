@@ -1,0 +1,18 @@
+# item 834 - run 4 (worldserver rev a17576356a2a, bags.kept carries item_guid)
+
+## bags.kept per (bot, item, item_guid), this run
+$ sqlite3 -readonly logs/worldserver/bots-events.sqlite "SELECT b.name, json_extract(payload,'$.item'), json_extract(payload,'$.item_guid'), count(*), min(datetime(t/1000,'unixepoch')) FROM event e LEFT JOIN bot b ON b.guid=e.guid WHERE subsystem='Items' AND feature='bags' AND type='kept' AND e.run_id=(SELECT max(run_id) FROM run) GROUP BY 1,2,3"
+Fanley|57248|939680|1|2026-11-11 18:52:35
+Fanley|58905|939982|1|2026-11-11 18:52:35
+Fanley|58908|939823|1|2026-11-11 18:52:35
+Halsey|57248|939338|1|2026-11-11 18:52:35
+Vpdkrunf|142320|941449|1|2026-11-11 18:52:35
+Vpdkrunf|142320|941450|1|2026-11-11 18:52:35
+
+## Halsey Items rows this run (the 18:56:05 sweep scanned the kept greatsword again: no second kept row)
+5406|2026-11-11 18:52:35|bags|kept|{"item":57248,"item_guid":939338,"name":"Well-Used Greatsword","why":"role_set","spec":72,"role":"Dps","score":40.93983459472656,"future":false}
+6516|2026-11-11 18:56:05|sell|sold|{"how":"remote","why":"sweep","n":1,"copper":5,"items":[[4865,1,5]]}
+
+## live plan query 2, this run: expected no rows
+$ sqlite3 -readonly logs/worldserver/bots-events.sqlite "SELECT guid, json_extract(payload,'$.item'), count(*) FROM event WHERE subsystem='Items' AND feature='bags' AND type='kept' AND run_id=(SELECT max(run_id) FROM run) GROUP BY 1,2 HAVING count(*) > 3"
+(end of output)
