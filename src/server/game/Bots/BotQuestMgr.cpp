@@ -5813,8 +5813,12 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // avoidance - and before every step action, which is what keeps the step
     // from walking the bot back into the mobs it is running from.
     sBotTargetMgr->Sample(bot, state.Layer);
-    // Item 813: grab_and_go's leaving phase is its own walk away (and its own `fight_back`).
-    if (!state.Layer.Leaving && RetreatFromFight(bot, state))
+    // Item 813: grab_and_go's leaving phase is its own walk away (and its own `fight_back`) - and a cursor that
+    // just advanced off a grab_and_go step is the target layer's to decide this tick (it starts the leaving when
+    // an attacker is on), not a retreat's.
+    bool const grabAdvanced = state.Layer.Situation == BotSituation::GrabAndGo && !state.Layer.GrabHeld
+        && TargetHintKey(state, &step) != state.Layer.SituationStep;
+    if (!state.Layer.Leaving && !grabAdvanced && RetreatFromFight(bot, state))
         return;
 
     // Item 810: the target layer owns every fight - the attackers, the party's, whatever stands in
@@ -18123,6 +18127,15 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     state.LayerHints.EvAttemptId = state.EvAttemptId;
     state.LayerHints.EvTripId = state.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
+
+    // Item 813: the leaving phase replaces a retreat in flight (both walk away; only one may steer).
+    if (state.Layer.Leaving && state.RetreatActive)
+    {
+        BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+            .Str("ended_by", "leaving").UInt("ms", now - state.RetreatStartMs).Real("hp", bot->GetHealthPct())
+            .UInt("attackers", uint32(bot->getAttackers().size())).Bool("in_combat", bot->IsInCombat()).Emit();
+        state.RetreatActive = false;
+    }
 
     // Item 813: `Bot.Target.Grab.MaxBreakOffs` break-offs on this grab_and_go step, and the bot is out of the
     // fight: the step goes down the step-failure path (a relog and one retry, then the stop).
