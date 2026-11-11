@@ -710,9 +710,6 @@ bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints
             EndLeaving(bot, state, hints, "out_of_combat", now);
         state.GrabHeld = false;
         state.FoughtBack = false;
-        if (state.LeaveReason == "break_off" && state.BreakOffStep == hints.Step
-            && state.BreakOffs >= uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Target.Grab.MaxBreakOffs", 2))))
-            state.BreakOffsSpent = true;
         return false;
     }
 
@@ -871,6 +868,12 @@ void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints
     state.Leaving = false;
     state.LeaveMeleeSinceMs = 0;
     state.LeaveOutrunSinceMs = 0;
+    // The `Bot.Target.Grab.MaxBreakOffs`-th break-off on the step has run its course (whatever ended it): the step
+    // goes down the step-failure path now - a break-off that ends in a fight with what the bot must not fight
+    // would otherwise spend the step's deaths first.
+    if (state.LeaveReason == "break_off" && state.BreakOffStep == hints.Step
+        && state.BreakOffs >= uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Target.Grab.MaxBreakOffs", 2))))
+        state.BreakOffsSpent = true;
 }
 
 bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const

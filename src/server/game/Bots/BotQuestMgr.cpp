@@ -18147,8 +18147,8 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
         state.RetreatActive = false;
     }
 
-    // Item 813: `Bot.Target.Grab.MaxBreakOffs` break-offs on this grab_and_go step, and the bot is out of the
-    // fight: the step goes down the step-failure path (a relog and one retry, then the stop).
+    // Item 813: the `Bot.Target.Grab.MaxBreakOffs`-th break-off on this grab_and_go step has ended: the step goes
+    // down the step-failure path (a relog and one retry, then the stop).
     if (state.Layer.BreakOffsSpent)
     {
         state.Layer.BreakOffsSpent = false;
