@@ -1,0 +1,16 @@
+# sqlite3 -readonly logs/worldserver/bots-events.sqlite: Guide.quest accepted/turned_in + Interact gossip/use for Vaultfour (guid 50)
+16019|04:17:39.354Z|Guide.quest.accepted|2552|2472.4|-2201.7|182.5|{"step":44,"quest":83271,"quest_level":80,"from":"npc","entry":214917,"giver_guid":"Creature-0-1-2552-0-214917-0000000144"}
+16100|04:17:42.844Z|Guide.interact.gossip|2552|2461.1|-2160.3|183.0|{"step":45,"entry":217859,"guid":"Creature-0-1-2552-0-217859-0000000145","quest":83271,"result":"credited","kind":"bound_step","menu":90531,"option":0,"gossip_option_id":122851,"picked_by":"step_gossip_id","option_text":"I'm ready.","total_from":0,"total_to":1,"attempt":1,"attempts_max":12}
+16106|04:17:43.098Z|Guide.quest.objective|2552|2460.4|-2158.3|182.5|{"step":45,"quest":83271,"objective":450767,"objective_type":0,"object":226010,"from":0,"to":1,"required":1}
+16117|04:17:43.355Z|Guide.interact.use|2552|2460.4|-2158.3|182.5|{"step":47,"entry":453194,"guid":"GameObject-0-1-2552-0-453194-0000000077","gameobject":453194,"quest":0,"result":"report_use"}
+16123|04:17:43.602Z|Guide.quest.objective|2552|2460.4|-2158.3|182.5|{"step":47,"quest":83271,"objective":450762,"objective_type":0,"object":226017,"from":0,"to":1,"required":1}
+16126|04:17:43.602Z|Guide.interact.use|2552|2460.4|-2158.3|182.5|{"step":47,"entry":453194,"guid":"GameObject-0-1-2552-0-453194-0000000077","gameobject":453194,"quest":0,"result":"report_use"}
+16132|04:17:43.854Z|Guide.quest.objective|2552|2035.5|-2454.5|-389.0|{"step":47,"quest":83271,"objective":450772,"objective_type":0,"object":226020,"from":0,"to":1,"required":1}
+16170|04:17:45.112Z|Guide.quest.turned_in|2552|2028.3|-2454.8|-389.1|{"step":50,"quest":83271,"quest_level":80,"to":"npc","entry":226040,"xp":160,"reward_item":0}
+16178|04:17:45.364Z|Guide.quest.accepted|2552|2026.4|-2454.9|-389.1|{"step":51,"quest":83286,"quest_level":80,"from":"npc","entry":226040,"giver_guid":"Creature-0-1-2552-0-226040-000000027F"}
+16205|04:17:46.369Z|Guide.interact.use|2552|2019.2|-2454.9|-388.5|{"step":52,"entry":453747,"guid":"GameObject-0-1-2552-0-453747-0000000088","gameobject":453747,"quest":0,"result":"report_use"}
+16211|04:17:46.621Z|Guide.quest.objective|2552|2017.3|-2454.9|-388.4|{"step":52,"quest":83286,"objective":450808,"objective_type":0,"object":226107,"from":0,"to":1,"required":1}
+16235|04:17:47.124Z|Guide.quest.turned_in|2552|2017.3|-2454.9|-389.0|{"step":54,"quest":83286,"quest_level":80,"to":"npc","entry":226040,"xp":160,"reward_item":0}
+16243|04:17:47.376Z|Guide.quest.accepted|2552|2019.1|-2455.0|-389.1|{"step":55,"quest":83315,"quest_level":80,"from":"npc","entry":226040,"giver_guid":"Creature-0-1-2552-0-226040-000000027F"}
+16438|04:17:56.677Z|Guide.interact.use|2552|2085.4|-2455.1|-392.0|{"step":57,"entry":453183,"guid":"GameObject-0-1-2552-0-453183-0000000089","gameobject":453183,"quest":0,"result":"report_use"}
+16546|04:18:01.698Z|Guide.quest.turned_in|2552|2468.5|-2195.8|181.6|{"step":57,"quest":83315,"quest_level":80,"to":"npc","entry":214917,"xp":160,"reward_item":0}
