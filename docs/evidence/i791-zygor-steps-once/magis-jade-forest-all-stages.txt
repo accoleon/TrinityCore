@@ -1,0 +1,31 @@
+11-11 04:58:44.557  open row    0 step_order    0 talk       quest 0
+11-11 04:58:49.744  open row    1 step_order    0 accept     quest 31765
+11-11 04:58:59.445  open row    0 step_order    0 talk       quest 0
+11-11 04:58:59.694  open row    1 step_order    0 accept     quest 31765
+11-11 05:03:24.447  open row    0 step_order    0 talk       quest 0
+11-11 05:03:24.698  open row    1 step_order    0 accept     quest 31765
+11-11 05:03:29.449  open row    0 step_order    0 talk       quest 0
+11-11 05:03:29.701  open row    1 step_order    0 accept     quest 31765
+11-11 05:06:50.143  open row    0 step_order    0 talk       quest 0
+11-11 05:06:50.392  open row    1 step_order    0 accept     quest 31765
+11-11 05:09:54.452  open row    0 step_order    0 talk       quest 0
+11-11 05:09:54.705  open row    1 step_order    0 accept     quest 31765
+11-11 05:10:43.454  open row    0 step_order    0 talk       quest 0
+11-11 05:10:43.704  open row    1 step_order    0 accept     quest 31765
+11-11 05:13:44.459  open row    0 step_order    0 talk       quest 0
+11-11 05:13:44.709  open row    1 step_order    0 accept     quest 31765
+11-11 05:16:26.385  open row    2 step_order    1 talk       quest 0
+11-11 05:16:28.399  open row    0 step_order    0 talk       quest 0
+11-11 05:16:28.650  open row    2 step_order    1 talk       quest 0
+11-11 05:16:43.239  open row    3 step_order    1 objective  quest 31765
+11-11 05:27:41.684  open row    6 step_order    3 talk       quest 0
+11-11 05:27:46.722  open row    7 step_order    3 turnin     quest 31765
+11-11 05:27:46.977  open row    8 step_order    3 accept     quest 31766
+11-11 05:27:47.227  open row    9 step_order    4 click      quest 31766
+11-11 05:27:50.244  open row   10 step_order    5 talk       quest 0
+11-11 05:27:59.291  open row   11 step_order    5 turnin     quest 31766
+11-11 05:28:02.614  open row   12 step_order    5 accept     quest 31767
+11-11 05:28:02.870  open row   13 step_order    5 accept     quest 31768
+11-11 05:28:03.126  open row   14 step_order    6 use        quest 31768
+opens=29 max_step_order=6 regressions=1 out_of_band=0 forbidden_quests=0
+  ! ('11-11 05:16:28.399', 0, 1)
