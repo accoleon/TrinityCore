@@ -65,7 +65,7 @@ Max was raised to 8.
   `wipe.recover stood_down`) before the drained + 5 left_group + left_run `run.leave` rows; 78 instance-block rows,
   0 mismatches; 36 pull.kill rows, 11 entries, 0 not spawned on map 34, last kill_n 36 = killed 36; 0 repeated
   candidate / follow rows; 0 dropped. The instance ids follow the core's sequence after the restart (restored
-  run 1, then 2, 3, 4); `saveall` read `characters.instance_id` = 4 while the store's latest run.enter said 4.
+  run 1, then 2, 3, 4); a characters read (the periodic save, no `saveall`) gave `characters.instance_id` = 4 while the store's latest run.enter said 4.
 - Run 9 (5 min): `text-gone.check` PASS (0), ASSERT|Crash 0, finder.queue / run.enter|end|leave rows with a NULL
   `lfg_dungeon` 0, Debug.eventlog.dropped 0; finder.candidate rows equal to the bot's previous row 0;
   BOTPERF bot_mgr_update mean 2.452 us (run 8, 31 windows, 1 763 848 calls).
