@@ -27,6 +27,7 @@
 #include <vector>
 
 struct BotWedgeRow;
+class Player;
 
 /// Roadmap item 223: the **read-only group wedge watchdog** - the port of
 /// Voidspark's `GroupWedgeWatchdog` - and its own triage ledger
@@ -53,8 +54,6 @@ struct BotWedgeRow;
 /// row and logs an error, a known one only counts up and is logged at debug
 /// level, and the known set is loaded once (`Load`) so the decision never
 /// round-trips to the database.
-class Player;
-
 class TC_GAME_API BotWedgeMgr
 {
 public:
@@ -77,12 +76,6 @@ public:
     /// Read-only: it never mutates a bot.
     void Update(uint32 now);
 
-    /// The ledger's write path (`bot_group_wedge`): the first sighting inserts the
-    /// row and logs an error, a known one counts `occurrences` up and is logged at
-    /// debug level. The loaded `_known` set decides, never a query per call.
-    /// A (classification, detail) pair outside the vocabulary is refused, so the
-    /// scan and the ledger cannot disagree about what a row means.
-    /// @return true when the ledger holds the row after this call.
     /// Item 833: what the structured log's `Group.wedge.wedge` row carries beside the ledger key - the bot it is
     /// about, the group (empty = none), its member count, the run's LFG dungeon and the measurement.
     struct Sighting
@@ -94,6 +87,12 @@ public:
         std::string Measurement;
     };
 
+    /// The ledger's write path (`bot_group_wedge`): the first sighting inserts the
+    /// row, a known one counts `occurrences` up; either writes one `Group.wedge.wedge`
+    /// row (`known`). The loaded `_known` set decides, never a query per call.
+    /// A (classification, detail) pair outside the vocabulary is refused (the row's
+    /// `result=refused`), so the scan and the ledger cannot disagree about what a row means.
+    /// @return true when the ledger holds the row after this call.
     bool RecordWedge(uint32 mapId, std::string const& classification,
         std::string const& detail, std::string const& context, Sighting const* sighting = nullptr);
 
