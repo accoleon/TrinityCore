@@ -18,6 +18,7 @@
 #include "BotRotationMgr.h"
 #include "BotAI.h"
 #include "BotEventLog.h"
+#include "BotHealPredict.h"
 #include "BotConsumables.h"
 #include "BotDungeonMgr.h"
 #include "BotTravelMgr.h"
@@ -770,6 +771,7 @@ namespace BotRotationDsl
         G_SelfLevel, G_SelfPower, G_OwnAuraUp, G_SelfAuraRemaining, G_WeaponImbued, G_PoisonClassUp,
         G_HealNotNeeded,
         G_DotStillRunning, G_TargetAura, G_TargetAuraRemaining, G_TargetAuraStacks, G_TargetHpPct,
+        G_TargetProjectedHpPct,
         G_TargetDistance, G_TargetEnemiesWithin,
         // Item 266: Voidspark's demanded value gates and the value-helper pointer selectors.
         G_CdRemaining, G_FindPetAura, G_GroupHasMechanic, G_GroupTankGuid, G_GroupTankHp,
@@ -892,6 +894,8 @@ namespace BotRotationDsl
         { "target_aura_remaining",   G_TargetAuraRemaining,  false, 1 },
         { "target_aura_stacks",      G_TargetAuraStacks,     false, 1 },  // emitter column `target_aura_stacks`
         { "target_hp_pct",           G_TargetHpPct,          false },
+        // Item 766: the step target's health `Bot.Heal.PredictMs` ahead (`ProjectedHealthPct`).
+        { "target_projected_hp_pct", G_TargetProjectedHpPct, false },
         { "target_distance",         G_TargetDistance,       false },  // emitter column `min_range`
         { "target_enemies_within",   G_TargetEnemiesWithin,  false },
         // --- item 266: Voidspark's demanded gate surface (mapper emits; engine answers) ---------
@@ -2488,7 +2492,14 @@ namespace BotRotationDsl
                     Aura* const aura = stepTarget->GetAura(uint32(EvalNumber(*node.Args[0], ctx, element)));
                     return Value::Num(aura ? int64(aura->GetStackAmount()) : 0);
                 }
-                case G_TargetHpPct:   return Value::Num(stepTarget ? int64(stepTarget->GetHealthPct()) : 0);
+                // Item 766: a `party_member` rule's band reads the projected health, the number its
+                // pick was banded on; every other rule reads the health now.
+                case G_TargetHpPct:
+                    if (stepTarget && ctx.PartyMemberStep && sBotHealPredict->IsEnabled())
+                        return Value::Num(int64(sBotRotationMgr->ProjectedHealthPct(bot, stepTarget)));
+                    return Value::Num(stepTarget ? int64(stepTarget->GetHealthPct()) : 0);
+                case G_TargetProjectedHpPct:
+                    return Value::Num(stepTarget ? int64(sBotRotationMgr->ProjectedHealthPct(bot, stepTarget)) : 0);
                 // Yards to the rule's own target, 0 when it has none (`min_range`).
                 case G_TargetDistance: return Value::Num(stepTarget ? int64(bot->GetDistance(stepTarget)) : 0);
                 case G_TargetEnemiesWithin:
@@ -2903,7 +2914,8 @@ namespace BotRotationDsl
     void FindHealBand(Expr const& node, uint8& band)
     {
         if (node.Type == Expr::Kind::Cmp && node.Op == OpLe && node.Args.size() == 2
-            && node.Args[0]->Type == Expr::Kind::Gate && node.Args[0]->Gate == G_TargetHpPct
+            && node.Args[0]->Type == Expr::Kind::Gate
+            && (node.Args[0]->Gate == G_TargetHpPct || node.Args[0]->Gate == G_TargetProjectedHpPct)
             && node.Args[1]->Type == Expr::Kind::Number)
         {
             band = uint8(std::min<int64>(100, std::max<int64>(0, node.Args[1]->Number)));
@@ -4468,6 +4480,135 @@ bool BotRotationMgr::IsPartyHealer(Player const* bot) const
     return entry && entry->Role == uint8(ChrSpecializationRole::Healer);
 }
 
+float BotRotationMgr::ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out) const
+{
+    float const nowPct = member ? member->GetHealthPct() : 0.0f;
+    if (out)
+    {
+        *out = HealProjection();
+        out->NowPct = nowPct;
+        out->ProjectedPct = nowPct;
+    }
+    if (!member || !member->IsAlive() || !sBotHealPredict->IsEnabled())
+        return nowPct;
+
+    float const maxHealth = float(std::max<uint64>(1, member->GetMaxHealth()));
+    uint32 const lookAheadMs = sBotHealPredict->GetPredictMs();
+    float const lookAheadS = float(lookAheadMs) / 1000.0f;
+
+    // The net rate: (healing received - damage taken) over the time the window actually covers,
+    // at least 1 s, so a member hit once a moment ago does not read as an infinite rate.
+    BotHealPredict::Window const window = sBotHealPredict->Read(member->GetGUID());
+    float const windowS = std::max(1.0f, float(window.CoveredMs) / 1000.0f);
+    float const damagePct = float(window.Damage) * 100.0f / maxHealth;
+    float const healPct = float(window.Heal) * 100.0f / maxHealth;
+    float const netPctPerSec = (healPct - damagePct) / windowS;
+
+    // The enemy set: every party member's attackers (the member's own when it has no party).
+    std::vector<Unit*> enemies;
+    auto const addAttackers = [&](Unit const* unit)
+    {
+        for (Unit* attacker : unit->getAttackers())
+            if (attacker && attacker->IsAlive() && attacker->GetMap() == member->GetMap()
+                && std::find(enemies.begin(), enemies.end(), attacker) == enemies.end())
+                enemies.push_back(attacker);
+    };
+    Player const* const memberPlayer = member->ToPlayer();
+    Group const* const group = memberPlayer ? memberPlayer->GetGroup() : (bot ? bot->GetGroup() : nullptr);
+    if (group)
+    {
+        for (GroupReference const& reference : group->GetMembers())
+            if (Player const* const partyMember = reference.GetSource())
+                if (partyMember->GetMap() == member->GetMap())
+                    addAttackers(partyMember);
+    }
+    else
+        addAttackers(member);
+
+    float incomingPct = 0.0f;
+    float swingPct = 0.0f;
+    uint32 swings = 0;
+    for (Unit* enemy : enemies)
+    {
+        // (a) A cast in progress that lands on the member within the look-ahead: its unit target is
+        // the member, or its destination puts the member inside the spell's radius. Its damage is the
+        // school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster, before the
+        // target's own reductions.
+        for (CurrentSpellTypes type : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = enemy->GetCurrentSpell(type);
+            if (!spell)
+                continue;
+            SpellState const state = spell->getState();
+            if (state != SPELL_STATE_PREPARING && state != SPELL_STATE_CHANNELING)
+                continue;
+            int32 const remainingMs = std::max<int32>(0, spell->GetTimer());
+            if (uint32(remainingMs) > lookAheadMs)
+                continue;
+
+            SpellInfo const* const info = spell->GetSpellInfo();
+            bool const onMember = spell->m_targets.GetUnitTargetGUID() == member->GetGUID();
+            WorldLocation const* const dest = spell->m_targets.HasDst() ? spell->m_targets.GetDstPos() : nullptr;
+
+            float damage = 0.0f;
+            for (SpellEffectInfo const& effect : info->GetEffects())
+            {
+                if (!effect.IsEffect(SPELL_EFFECT_SCHOOL_DAMAGE))
+                    continue;
+                bool hits = onMember;
+                if (!hits && dest)
+                {
+                    float const radius = effect.CalcRadius(enemy, SpellTargetIndex::TargetA, spell).Max;
+                    hits = radius > 0.0f && member->GetExactDist(dest) <= radius;
+                }
+                if (!hits)
+                    continue;
+                int32 const base = int32(spell->CalculateDamage(effect, member));
+                damage += float(enemy->SpellDamageBonusDone(member, info, base, SPELL_DIRECT_DAMAGE, effect, 1, spell));
+            }
+            if (damage <= 0.0f)
+                continue;
+
+            float const pct = damage * 100.0f / maxHealth;
+            incomingPct += pct;
+            if (out)
+                out->Casts.push_back({ info->Id, enemy->GetName(), pct, float(remainingMs) / 1000.0f });
+        }
+
+        // (b) The melee swings due within the look-ahead from an attacker on the member, inside its
+        // reach: the first when the attack timer runs out, then one per attack speed. Each is the
+        // attacker's average weapon damage after the member's armor.
+        if (enemy->GetVictim() != member || !enemy->HasUnitState(UNIT_STATE_MELEE_ATTACKING)
+            || !enemy->IsWithinMeleeRange(member))
+            continue;
+        uint32 const timer = enemy->getAttackTimer(BASE_ATTACK);
+        uint32 const speed = std::max<uint32>(1, enemy->GetBaseAttackTime(BASE_ATTACK));
+        if (timer > lookAheadMs)
+            continue;
+        uint32 const count = 1 + (lookAheadMs - timer) / speed;
+        float const average = (float(*enemy->m_unitData->MinDamage) + float(*enemy->m_unitData->MaxDamage)) / 2.0f;
+        uint32 const reduced = Unit::IsDamageReducedByArmor(SPELL_SCHOOL_MASK_NORMAL)
+            ? Unit::CalcArmorReducedDamage(enemy, member, uint32(std::max(0.0f, average)), nullptr, BASE_ATTACK)
+            : uint32(std::max(0.0f, average));
+        swings += count;
+        swingPct += float(count) * float(reduced) * 100.0f / maxHealth;
+    }
+
+    float const projected = std::clamp(nowPct + netPctPerSec * lookAheadS - incomingPct - swingPct, 0.0f, 100.0f);
+    if (out)
+    {
+        out->ProjectedPct = projected;
+        out->NetPctPerSec = netPctPerSec;
+        out->WindowDamagePct = damagePct;
+        out->WindowHealPct = healPct;
+        out->WindowSeconds = windowS;
+        out->WindowHits = window.Hits;
+        out->SwingPct = swingPct;
+        out->Swings = swings;
+    }
+    return projected;
+}
+
 BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uint8 healBandPct) const
 {
     HealPick pick;
@@ -4487,6 +4628,7 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
 
     bool healthy = false, inFlight = false, outOfRange = false;
     float bestScore = -1.0f;
+    float bestNowScore = -1.0f;
 
     for (GroupReference const& reference : group->GetMembers())
     {
@@ -4494,7 +4636,13 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
         if (!member || member->GetMap() != bot->GetMap() || !member->IsAlive())
             continue;
 
-        if (member->GetHealthPct() >= band)
+        // Item 766: the member is banded and ranked on its projected health `Bot.Heal.PredictMs`
+        // ahead (equal to the health now with the key at 0). The health now still bands and ranks
+        // the counterfactual pick below, which is only ever logged.
+        float const nowPct = member->GetHealthPct();
+        float const projectedPct = ProjectedHealthPct(bot, member);
+        bool const hurtNow = nowPct < band;
+        if (projectedPct >= band && !hurtNow)
         {
             healthy = true;
             continue;
@@ -4516,8 +4664,6 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             outOfRange = true;
             continue;
         }
-
-        ++pick.Candidates;
 
         // Roadmap item 207: the member with the highest urgency score wins, so a
         // tank at 70% no longer outranks a damage dealer at 15% (which the old
@@ -4549,11 +4695,34 @@ BotRotationMgr::HealPick BotRotationMgr::ResolvePartyHealTarget(Player* bot, uin
             why = "it has the highest urgency score";
         }
 
-        float const score = float(rolePriority) + (100.0f - member->GetHealthPct());
+        // The pick by the health now alone (the selection before item 766), for the log.
+        if (hurtNow)
+        {
+            float const nowScore = float(rolePriority) + (100.0f - nowPct);
+            if (!pick.NowPick || nowScore > bestNowScore)
+            {
+                pick.NowPick = member;
+                pick.NowPickNowPct = nowPct;
+                pick.NowPickProjectedPct = projectedPct;
+                bestNowScore = nowScore;
+            }
+        }
+
+        if (projectedPct >= band)
+        {
+            healthy = true;
+            continue;
+        }
+
+        ++pick.Candidates;
+
+        float const score = float(rolePriority) + (100.0f - projectedPct);
         if (!pick.Target || score > bestScore)
         {
             pick.Target = member;
             pick.Why = why;
+            pick.TargetNowPct = nowPct;
+            pick.TargetProjectedPct = projectedPct;
             bestScore = score;
         }
     }
@@ -6175,7 +6344,13 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
 
     for (BotRotationDsl::Rule const& rule : program.Rules())
     {
-        if (!BotRotationDsl::Program::Match(rule, ctx))
+        // The early match reads the target-side gates on whatever `StepTarget` the previous rule
+        // left (or the victim). A `party_member` rule's band is about the member it is about to
+        // pick, so that rule skips the early match and is matched once, after the pick (item 766:
+        // a projected band read on the victim refused Life Cocoon whenever the healer had one).
+        ctx.PartyMemberStep = false;
+        if (rule.Action.Target != BotRotationDsl::TargetKind::PartyMember
+            && !BotRotationDsl::Program::Match(rule, ctx))
             continue;
 
         BotRotationDsl::Action const& action = rule.Action;
@@ -6331,7 +6506,10 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // read the victim, exactly as they do for a `self`/no-target action.
         ctx.StepTarget = target;
 
-        if (!BotRotationDsl::Program::Match(rule, ctx))
+        ctx.PartyMemberStep = action.Target == BotRotationDsl::TargetKind::PartyMember;
+        bool const matched = BotRotationDsl::Program::Match(rule, ctx);
+        ctx.PartyMemberStep = false;
+        if (!matched)
             continue;
 
         if (action.Kind == BotRotationDsl::ActionKind::PetCast)
@@ -6435,6 +6613,26 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // here, before the cast, not after it.
         uint64 const healthBeforeCast = castTarget->GetHealth();
         uint64 const casterHealthBefore = bot->GetHealth();
+
+        // Item 766: the party heal line's projection, read before the cast (an instant heal lands
+        // inside `CastSpell` and would already be in the member's window), and only when the line
+        // will print. `healPick` is the selection as this rule saw it, for the `heal predict:` line.
+        bool const partyHeal = action.Target == BotRotationDsl::TargetKind::PartyMember;
+        HealProjection healProjection;
+        HealPick healPick;
+        bool healLineDue = false;
+        if (partyHeal)
+        {
+            HealLogState const& log = StateFor(bot).HealLog;
+            healLineDue = log.SpellId != spellId || log.Target != castTarget->GetGUID() || !log.Reason.empty();
+            if (healLineDue)
+            {
+                ProjectedHealthPct(bot, castTarget, &healProjection);
+                if (debug)
+                    healPick = ResolvePartyHealTarget(bot, ctx.HealBandPct);
+            }
+        }
+
         if (castId != spellId)
             TC_LOG_DEBUG("bots", "{} cast {} -> {}", bot->GetName(), spellId, castId);
         SpellCastResult const result = castId == spellId
@@ -6483,18 +6681,42 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             // The party heal gets its own line, once per decision change (roadmap item 96): who
             // healed whom is what a human in the dungeon looks for in the log, and the rotation's
             // generic cast line is behind `Bot.Rotation.Debug`.
-            if (action.Target == BotRotationDsl::TargetKind::PartyMember)
+            if (partyHeal && healLineDue)
             {
                 HealLogState& log = StateFor(bot).HealLog;
-                if (log.SpellId != spellId || log.Target != castTarget->GetGUID() || !log.Reason.empty())
+                log.SpellId = spellId;
+                log.Target = castTarget->GetGUID();
+                log.Reason = std::string_view();
+
+                // Item 766: the projection the pick ranked on, and its terms - the net rate of the
+                // member's window (with the window's own damage, healing, hits and span, so a reader
+                // can recompute the rate), each enemy cast landing inside the look-ahead, and the
+                // melee swings due. The terms are omitted with the key at 0 (projected = now).
+                HealProjection const& p = healProjection;
+                std::string terms;
+                if (sBotHealPredict->IsEnabled())
                 {
-                    log.SpellId = spellId;
-                    log.Target = castTarget->GetGUID();
-                    log.Reason = std::string_view();
-                    TC_LOG_INFO("bots", "Bot '{}' heals '{}' with rotation spell {} (band {}%; '{}' at {:.0f}%)",
-                        bot->GetName(), castTarget->GetName(), spellId, uint32(ctx.HealBandPct),
-                        castTarget->GetName(), castTarget->GetHealthPct());
+                    terms = Trinity::StringFormat(": net {:.1f}%/s ({} hits, {:.1f}% taken, {:.1f}% healed in {:.1f} s)",
+                        p.NetPctPerSec, p.WindowHits, p.WindowDamagePct, p.WindowHealPct, p.WindowSeconds);
+                    std::string incoming;
+                    for (HealProjection::Cast const& cast : p.Casts)
+                        incoming += Trinity::StringFormat("{}{:.0f}% spell {} from '{}' in {:.1f} s",
+                            incoming.empty() ? "" : " + ", cast.Pct, cast.SpellId, cast.Caster, cast.InSeconds);
+                    if (p.Swings)
+                        incoming += Trinity::StringFormat("{}swing {:.0f}% ({} swings)", incoming.empty() ? "" : " + ",
+                            p.SwingPct, p.Swings);
+                    if (!incoming.empty())
+                        terms += ", incoming " + incoming;
                 }
+                TC_LOG_INFO("bots", "Bot '{}' heals '{}' with rotation spell {} (band {}%; '{}' at {:.0f}%, projected {:.0f}%{})",
+                    bot->GetName(), castTarget->GetName(), spellId, uint32(ctx.HealBandPct),
+                    castTarget->GetName(), p.NowPct, p.ProjectedPct, terms);
+
+                // The projection changed the pick: the health now alone would have healed another member.
+                if (debug && healPick.Target == castTarget && healPick.NowPick && healPick.NowPick != castTarget)
+                    TC_LOG_INFO("bots", "Bot '{}' heal predict: '{}' ({:.0f}% now, projected {:.0f}%) over '{}' ({:.0f}% now, projected {:.0f}%) - the projection changed the pick",
+                        bot->GetName(), castTarget->GetName(), healPick.TargetNowPct, healPick.TargetProjectedPct,
+                        healPick.NowPick->GetName(), healPick.NowPickNowPct, healPick.NowPickProjectedPct);
             }
 
             // The peel chain gets its own line (roadmap item 221): a `Taunt` on the enemy that is

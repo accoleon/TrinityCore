@@ -338,6 +338,10 @@ namespace BotRotationDsl
         /// their band there) and handed to `ResolvePartyHealTarget` as the health
         /// percent the member must be below to be picked.
         uint8 HealBandPct = 100;
+        /// Item 766: the rule being matched targets `party_member`, so its `target_hp_pct` reads
+        /// the member's projected health while `Bot.Heal.PredictMs > 0` - the number the pick's
+        /// band reads. Set by the rotation tick for the rule's own match only.
+        bool PartyMemberStep = false;
 
         /// The clock clause `ready()` reads, which only the heal swap's rotation walk
         /// sets (empty = the loop's own rule, `GcdClause` above).

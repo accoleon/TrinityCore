@@ -20,6 +20,7 @@
 #include "AccountMgr.h"
 #include "AuthenticationPackets.h"
 #include "Bag.h"
+#include "BotHealPredict.h"
 #include "BattlePetMgr.h"
 #include "BattlegroundMgr.h"
 #include "BattlenetPackets.h"
@@ -580,6 +581,9 @@ void WorldSession::LogoutPlayer(bool save)
 
     if (_player)
     {
+        // Item 766: the player's projected-health window goes with it.
+        sBotHealPredict->Forget(_player->GetGUID());
+
         if (!_player->GetLootGUID().IsEmpty())
             DoLootReleaseAll();
 

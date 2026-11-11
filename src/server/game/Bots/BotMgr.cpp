@@ -23,6 +23,7 @@
 #include "BotArchaeologyMgr.h"
 #include "BotAI.h"
 #include "BotCombatMetrics.h"
+#include "BotHealPredict.h"
 #include "BotFightMgr.h"
 #include "BotDungeonMgr.h"
 #include "BotGearMgr.h"
@@ -191,6 +192,8 @@ void BotMgr::Initialize()
     // the run's own numbers will be in the log at all - and with it off nothing
     // this manager owns is ever written.
     sBotCombatMetrics->Load();
+    // Item 766: the healer's projected-health window (Bot.Heal.PredictMs).
+    sBotHealPredict->Load();
     sBotFightMgr->ReloadConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns

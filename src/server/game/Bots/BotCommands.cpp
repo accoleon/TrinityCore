@@ -30,6 +30,7 @@ EndScriptData */
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
 #include "BotHazardMgr.h"
+#include "BotHealPredict.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "BotPerf.h"
@@ -90,6 +91,45 @@ using namespace Trinity::ChatCommands;
 
 namespace
 {
+    /// `.bots hurt` (item 766): one `Unit::DealDamage` every 500 ms at a rate of the bot's max
+    /// health, on the bot's own map thread (its event processor), until the ticks run out. No
+    /// attacker, so no combat starts; it never kills (a tick stops at 1 health).
+    class BotHurtEvent : public BasicEvent
+    {
+    public:
+        BotHurtEvent(Player* bot, float pctPerSec, uint32 ticks) : _bot(bot), _pctPerSec(pctPerSec), _ticks(ticks) { }
+
+        bool Execute(uint64 /*time*/, uint32 /*diff*/) override
+        {
+            if (!_bot->IsInWorld() || !_bot->IsAlive())
+                return true;
+
+            Tick(_bot, _pctPerSec);
+            if (--_ticks == 0)
+            {
+                TC_LOG_INFO("bots", "Bot '{}' hurt: done ({:.0f}% hp)", _bot->GetName(), _bot->GetHealthPct());
+                return true;
+            }
+            _bot->m_Events.AddEventAtOffset(this, Milliseconds(BotHealPredict::BUCKET_MS));
+            return false;
+        }
+
+        static void Tick(Player* bot, float pctPerSec)
+        {
+            uint64 damage = uint64(double(bot->GetMaxHealth()) * pctPerSec / 100.0 * BotHealPredict::BUCKET_MS / 1000.0);
+            uint64 const health = bot->GetHealth();
+            if (damage >= health)
+                damage = health > 1 ? health - 1 : 0;
+            if (damage)
+                Unit::DealDamage(nullptr, bot, uint32(damage), nullptr, DIRECT_DAMAGE, SPELL_SCHOOL_MASK_NORMAL, nullptr, false);
+        }
+
+    private:
+        Player* _bot;
+        float _pctPerSec;
+        uint32 _ticks;
+    };
+
     /// One create-properties id as the *running server* has it: the store is
     /// built from `areatrigger_create_properties` plus the DB2 template, so a
     /// miss here is exactly "the trigger can never be created" - the client's
@@ -553,7 +593,7 @@ public:
             { "login",  HandleBotsLoginCommand,  rbac::RBAC_PERM_COMMAND_BOTS_LOGIN,  Console::Yes },
             { "logout", HandleBotsLogoutCommand, rbac::RBAC_PERM_COMMAND_BOTS_LOGOUT, Console::Yes },
             { "delete", HandleBotsDeleteCommand, rbac::RBAC_PERM_COMMAND_BOTS_DELETE, Console::Yes },
-            { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::No  },
+            { "invite", HandleBotsInviteCommand, rbac::RBAC_PERM_COMMAND_BOTS_INVITE, Console::Yes },
             { "list",   HandleBotsListCommand,   rbac::RBAC_PERM_COMMAND_BOTS_LIST,   Console::Yes },
             { "stuck", HandleBotsStuckCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
             { "target", HandleBotsTargetCommand, rbac::RBAC_PERM_COMMAND_BOTS_LIST, Console::Yes },
@@ -566,6 +606,9 @@ public:
             { "cast", HandleBotsCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "knows", HandleBotsKnowsCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "set", HandleBotsSetCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            // Item 766: the projected-health heal's staging - a damage rate, an enemy cast bar, a melee.
+            { "hurt", HandleBotsHurtCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
+            { "enemycast", HandleBotsEnemyCastCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
             { "spec", HandleBotsSpecCommand, rbac::RBAC_PERM_COMMAND_BOTS_SPEC, Console::Yes },
             { "problems", HandleBotsProblemsCommand, rbac::RBAC_PERM_COMMAND_BOTS_PROBLEMS, Console::Yes },
             { "wedge", HandleBotsWedgeCommand, rbac::RBAC_PERM_COMMAND_BOTS_WEDGE, Console::Yes },
@@ -902,12 +945,24 @@ public:
         return true;
     }
 
-    static bool HandleBotsInviteCommand(ChatHandler* handler, std::string_view botName)
+    // .bots invite <bot> [<leader>]: in game the invoking player invites; from the console (item
+    // 766's staging) an online bot named <leader> invites, through the same invite path.
+    static bool HandleBotsInviteCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> leaderName)
     {
-        Player* player = handler->GetPlayer();
+        Player* player = handler->GetSession() ? handler->GetPlayer() : nullptr;
+        if (leaderName)
+        {
+            player = ObjectAccessor::FindConnectedPlayerByName(*leaderName);
+            if (!player)
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", *leaderName));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+        }
         if (!player)
         {
-            handler->SendSysMessage("This command can only be used in-game.");
+            handler->SendSysMessage("Usage from the console: .bots invite <bot> <leader> (the leader is an online character).");
             handler->SetSentErrorMessage(true);
             return false;
         }
@@ -1137,6 +1192,89 @@ public:
         }
         handler->SendSysMessage(Trinity::StringFormat("Bot '{}' (class {}, level {}) HasSpell({}) = {}",
             bot->GetName(), uint32(bot->GetClass()), uint32(bot->GetLevel()), spellId, bot->HasSpell(spellId) ? 1 : 0));
+        return true;
+    }
+
+    // .bots hurt <bot> <hpPctPerSec> <seconds> (item 766): `Unit::DealDamage` every 500 ms at that
+    // rate of the bot's max health, for that long. The first tick lands now.
+    static bool HandleBotsHurtCommand(ChatHandler* handler, std::string_view botName, float pctPerSec, uint32 seconds)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (pctPerSec <= 0.0f || !seconds || !bot->IsAlive())
+        {
+            handler->SendSysMessage("Usage: .bots hurt <bot> <hpPctPerSec> <seconds> (an alive bot, both above 0)");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        uint32 const ticks = seconds * 1000 / BotHealPredict::BUCKET_MS;
+        TC_LOG_INFO("bots", "Bot '{}' hurt: {:.1f}%/s for {} s ({} ticks of {} ms) from {:.0f}% hp",
+            bot->GetName(), pctPerSec, seconds, ticks, BotHealPredict::BUCKET_MS, bot->GetHealthPct());
+        BotHurtEvent::Tick(bot, pctPerSec);
+        if (ticks > 1)
+            bot->m_Events.AddEventAtOffset(new BotHurtEvent(bot, pctPerSec, ticks - 1), Milliseconds(BotHealPredict::BUCKET_MS));
+        handler->SendSysMessage(Trinity::StringFormat("hurt {} {:.1f}%/s for {} s: {}", bot->GetName(), pctPerSec, seconds,
+            DescribeStagedBot(bot)));
+        return true;
+    }
+
+    // .bots enemycast <bot> <creatureEntry> <spellId> (item 766): summon the creature next to the bot
+    // (despawned after 30 s), hostile to it, and make it cast <spellId> at the bot - not triggered,
+    // so a real cast bar. <spellId> 0: it only melees the bot. Its health is raised twentyfold so the
+    // party does not kill it before the cast lands.
+    static bool HandleBotsEnemyCastCommand(ChatHandler* handler, std::string_view botName, uint32 entry, uint32 spellId)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
+        if (!bot)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is not online.", botName));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        if (!sObjectMgr->GetCreatureTemplate(entry) || (spellId && !sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE)))
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Unknown creature {} or spell {}.", entry, spellId));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+
+        Position const pos = bot->GetNearPosition(spellId ? 8.0f : 2.0f, 0.0f);
+        TempSummon* const summon = bot->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 30s);
+        if (!summon)
+        {
+            handler->SendSysMessage(Trinity::StringFormat("Creature {} could not be summoned.", entry));
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        summon->SetFaction(FACTION_MONSTER);
+        summon->SetMaxHealth(summon->GetMaxHealth() * 20);
+        summon->SetFullHealth();
+        summon->SetFacingToObject(bot);
+
+        SpellCastResult result = SPELL_CAST_OK;
+        if (spellId)
+        {
+            // Its victim is the bot (so it is one of the bot's attackers), without a melee swing.
+            summon->Attack(bot, false);
+            result = summon->CastSpell(bot, spellId, false);
+        }
+        else if (summon->AI())
+            summon->AI()->AttackStart(bot);
+        else
+            summon->Attack(bot, true);
+
+        TC_LOG_INFO("bots", "Bot '{}' enemycast: '{}' (entry {}, guid {}, level {}, health {}) {} at '{}' ({:.0f}% hp): result {}",
+            bot->GetName(), summon->GetName(), entry, summon->GetGUID().GetCounter(), uint32(summon->GetLevel()),
+            summon->GetMaxHealth(), spellId ? Trinity::StringFormat("casts {}", spellId) : std::string("melees"),
+            bot->GetName(), bot->GetHealthPct(), uint32(result));
+        handler->SendSysMessage(Trinity::StringFormat("enemycast {} entry {} spell {}: result {} | {}", bot->GetName(), entry,
+            spellId, uint32(result), DescribeStagedBot(bot)));
         return true;
     }
 
