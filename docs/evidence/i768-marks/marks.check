@@ -1,3 +1,6 @@
 log Bots.log "marks '.*' \(entry [0-9]+\) with Skull" >= 1
 log Bots.log "assists '.*': attacking '.*' \(entry [0-9]+\) - it carries the party's Skull mark" >= 1
 log Bots.log "assists '.*': attacking 'Shifty Thief' \(entry 46381\) - it carries the party's Cross mark" >= 1
+log Bots.log "Bot 'Halsey' assists '.*': attacking '.*' \(entry [0-9]+\) - it is attacking the party healer$" >= 1
+log Bots.log "GM mark: group of 'Fanley': Skull mark set on 'Shifty Thief' \(entry 46381, spawn 375751\)" >= 1
+log Bots.log "Bot 'Halsey' marks .* with Skull" >= 1
