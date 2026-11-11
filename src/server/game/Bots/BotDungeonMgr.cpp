@@ -722,6 +722,18 @@ uint32 BotDungeonMgr::GetRunInstanceId(ObjectGuid group) const
     return run == _runs.end() ? 0 : run->second.InstanceId;
 }
 
+bool BotDungeonMgr::LatchRunEnd(ObjectGuid group, char const* endedBy, std::string const& why)
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    std::map<ObjectGuid, Run>::iterator run = _runs.find(group);
+    if (run == _runs.end())
+        return false;
+    if (run->second.EndedBy.empty())
+        run->second.EndedBy = endedBy;
+    WriteRunEnd(run->second, why, nullptr);
+    return true;
+}
+
 bool BotDungeonMgr::IsDrivingRun(Player* bot) const
 {
     std::lock_guard<std::recursive_mutex> runLock(_runMutex);
