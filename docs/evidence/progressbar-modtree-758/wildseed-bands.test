@@ -1,0 +1,69 @@
+# item 758 - ModifierTree 158 (PlayerQuestObjectiveProgressEqual) on a PROGRESS_BAR objective reads the bar percent.
+# Quest 60764 "Soothing Song": bar objective 404578 = 404593 (Spirit Cradle 170155, Amount 7, weight 15) x data.
+# Roots: 160305 == 0, 160307 == 15, 160309 == 30, 160315 == 75. Each verdict is the client's own last chat line
+# (the `.debug modifiertree` system reply), read over .wth.
+# The brief's single-kill step (one 15 % credit) cannot be staged: Spirit Cradle 170155 is not selectable in the
+# client (`/target`, `/targetexact`, `/targetfriend`, mouseover all miss it while it is drawn), `.die`/`.damage`
+# need a selection, and nothing in the world DB casts its credit spell 331681 "Kill Credit (DNT)".
+# Supplementary (not in the brief): quest 78544 "Bring the Thunder", bar 446544 = 446545 (Large kill, Amount 17,
+# weight 6) + 446546 + 446547; ModifierTree 271364 (Operator 2 SingleTrue, 158 == 100) is met only when
+# 17 x 6 = 102 is clamped to 100. The bar is SEQUENCED behind 446543 and 446556, completed first.
+wth-char Mabel
+expect ping pong == true
+type /cleartarget
+sleep 1
+expect 'eval return UnitExists("target")' 'results[0]' == false
+type .go xyz -6219 -280 5563 2222 0
+sleep 5
+expect 'eval return GetZoneText()' 'results[0]' == 'Ardenweald'
+type .quest remove 60764
+sleep 1
+type .quest add 60764
+sleep 2
+expect 'eval return C_QuestLog.IsOnQuest(60764)' 'results[0]' == true
+expect 'eval return GetQuestProgressBarPercent(60764)' 'results[0]' == 0
+# the bar objectives are SEQUENCED (flag 0x2) behind 404546 "Speak with Dreamweaver": complete it first
+type .quest objective complete 404546
+sleep 2
+expect 'eval return GetQuestProgressBarPercent(60764)' 'results[0]' == 0
+# step 1: no credit - 0 == 0 met, 0 != 15 not met
+type .debug modifiertree 160305
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 160305 met'
+type .debug modifiertree 160307
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 160307 not met'
+# step 3: objective 404593 complete (7 x 15 = 105, clamped to 100). The counterfactual: 160305 (== 0) flips to
+# not met with the credit; the unfixed read is always 0, so it would stay met.
+type .quest objective complete 404593
+sleep 2
+expect 'eval return GetQuestProgressBarPercent(60764)' 'results[0]' == 100
+expect 'eval for _,o in ipairs(C_QuestLog.GetQuestObjectives(60764)) do if o.type=="progressbar" then return o.finished end end' 'results[0]' == true
+type .debug modifiertree 160305
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 160305 not met'
+type .debug modifiertree 160315
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 160315 not met'
+# supplementary: a positive "met" at a non-zero bar value, through the clamp (quest 78544, leaf 271364 SingleTrue == 100)
+type .quest remove 78544
+sleep 1
+type .quest add 78544
+sleep 2
+expect 'eval return C_QuestLog.IsOnQuest(78544)' 'results[0]' == true
+type .quest objective complete 446543
+sleep 1
+type .quest objective complete 446556
+sleep 2
+expect 'eval return GetQuestProgressBarPercent(78544)' 'results[0]' == 0
+type .debug modifiertree 271364
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 271364 not met'
+type .quest objective complete 446545
+sleep 2
+expect 'eval return GetQuestProgressBarPercent(78544)' 'results[0]' == 100
+type .debug modifiertree 271364
+sleep 2
+expect 'eval return ChatFrame1:GetMessageInfo(ChatFrame1:GetNumMessages())' 'results[0]' == 'ModifierTree 271364 met'
+# step 4
+assert-log 'invalid StorageIndex -1' == 0

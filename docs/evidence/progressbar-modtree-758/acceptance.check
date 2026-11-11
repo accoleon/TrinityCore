@@ -1,0 +1,2 @@
+# item 758 step 4: no PROGRESS_BAR read logs the StorageIndex error over this boot
+log "invalid StorageIndex -1" == 0
