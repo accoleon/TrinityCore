@@ -818,6 +818,7 @@ private:
         uint32 ExitObjectStep = UINT32_MAX;
         ObjectGuid ExitObject;
         uint32 ExitObjectUsedMs = 0;
+        uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
 
         // Travel plan: the *movement* the controller promised the bot for the current
         // step - a routed trip. While it is active the plan owns the movement and the
