@@ -234,6 +234,20 @@ private:
     /// then takes the ordinary party victim. All targets obey the assist leash.
     AssistPick ResolvePartyAssistTarget(Player* anchor);
 
+    /// Item 768: the raid target icons the in-instance assist reads. The ordered icon list of this bot's role
+    /// (`Bot.Assist.Marks.Tank|Melee|Ranged`), read at use; empty = the role's mark step is off.
+    std::vector<uint8> AssistMarkList() const;
+    /// The icon slot (0-7) the party's group has on `unit`, or -1.
+    int AssistIconOn(Unit const* unit) const;
+    /// Rank of `unit`'s icon in this bot's list (0 = first); INT_MAX when unmarked or not in the list.
+    int AssistMarkRank(Unit const* unit) const;
+    /// Whether `unit` carries a `Bot.Assist.Marks.NoDamage` icon (a crowd-controlled mob).
+    bool CarriesNoDamageMark(Unit const* unit) const;
+    /// The first unit of this bot's icon list that is a candidate (`IsAssistTargetInReach` and `IsPartyFighting`).
+    Unit* PickMarkedTarget(uint8* iconOut);
+    /// The bot tank places Skull on `target` when the Skull slot is free (`Bot.Assist.Marks.TankPlaces`).
+    void TankPlaceSkull(Unit* target);
+
     /// Whether `target` is an enemy the assist may keep: alive, attackable for
     /// this bot, and within `Bot.Assist.Leash` of *some* member of the party on
     /// this map. The leash is what stops a fleeing mob from dragging the bot out
@@ -434,6 +448,8 @@ private:
     /// from here, not from the mob's or the party's combat state, so the count
     /// starts when this follower actually joined the fight).
     uint32 _assistTargetSinceMs = 0;
+    /// Item 768: when this bot tank last tried to place Skull (at most once per 2 s).
+    uint32 _tankMarkTryMs = 0;
     /// What the last threat check decided: true while the bot holds its swing on
     /// `_assistTarget` because of the ceiling. Only the *transition* is logged,
     /// so a held fight is one line, not one per tick - and a hold that lasts

@@ -55,6 +55,7 @@
 #include "ThreatManager.h"
 #include "Timer.h"
 #include <algorithm>
+#include <climits>
 #include <cmath>
 #include <limits>
 #include <list>
@@ -1396,6 +1397,133 @@ bool BotAI::IsPartyFighting(Unit* target)
     return false;
 }
 
+namespace
+{
+    char const* const AssistIconNames[TARGET_ICONS_COUNT] = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" };
+    char const* const AssistIconReasons[TARGET_ICONS_COUNT] =
+    {
+        "it carries the party's Star mark", "it carries the party's Circle mark", "it carries the party's Diamond mark",
+        "it carries the party's Triangle mark", "it carries the party's Moon mark", "it carries the party's Square mark",
+        "it carries the party's Cross mark", "it carries the party's Skull mark"
+    };
+
+    /// An icon list config value: every digit 0-7 in order ("7 6").
+    std::vector<uint8> ParseIconList(std::string const& text)
+    {
+        std::vector<uint8> icons;
+        for (char c : text)
+            if (c >= '0' && c <= '7')
+                icons.push_back(uint8(c - '0'));
+        return icons;
+    }
+}
+
+std::vector<uint8> BotAI::AssistMarkList() const
+{
+    if (sBotLfgMgr->IsPartyTank(me))
+        return ParseIconList(sConfigMgr->GetStringDefault("Bot.Assist.Marks.Tank", "7"));
+
+    return ParseIconList(ResolveCombatPosture(me) == CombatPosture::Melee
+        ? sConfigMgr->GetStringDefault("Bot.Assist.Marks.Melee", "7 6")
+        : sConfigMgr->GetStringDefault("Bot.Assist.Marks.Ranged", "7 6"));
+}
+
+int BotAI::AssistIconOn(Unit const* unit) const
+{
+    Group const* const group = me->GetGroup();
+    if (!group || !unit)
+        return -1;
+
+    for (uint8 i = 0; i < TARGET_ICONS_COUNT; ++i)
+        if (group->GetTargetIcon(i) == unit->GetGUID())
+            return i;
+    return -1;
+}
+
+int BotAI::AssistMarkRank(Unit const* unit) const
+{
+    int const icon = AssistIconOn(unit);
+    if (icon < 0)
+        return INT_MAX;
+
+    std::vector<uint8> const list = AssistMarkList();
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i] == icon)
+            return int(i);
+    return INT_MAX;
+}
+
+bool BotAI::CarriesNoDamageMark(Unit const* unit) const
+{
+    int const icon = AssistIconOn(unit);
+    if (icon < 0 || sBotLfgMgr->IsPartyTank(me))
+        return false;
+
+    for (uint8 noDamage : ParseIconList(sConfigMgr->GetStringDefault("Bot.Assist.Marks.NoDamage", "4")))
+        if (noDamage == icon)
+            return true;
+    return false;
+}
+
+Unit* BotAI::PickMarkedTarget(uint8* iconOut)
+{
+    Group const* const group = me->GetGroup();
+    if (!group)
+        return nullptr;
+
+    for (uint8 icon : AssistMarkList())
+    {
+        ObjectGuid const guid = group->GetTargetIcon(icon);
+        if (guid.IsEmpty())
+            continue;
+
+        Unit* const unit = ObjectAccessor::GetUnit(*me, guid);
+        if (unit && IsAssistTargetInReach(unit) && IsPartyFighting(unit))
+        {
+            if (iconOut)
+                *iconOut = icon;
+            return unit;
+        }
+    }
+    return nullptr;
+}
+
+void BotAI::TankPlaceSkull(Unit* target)
+{
+    constexpr uint8 SKULL = 7;
+    if (!target || !sBotLfgMgr->IsPartyTank(me) || !sConfigMgr->GetBoolDefault("Bot.Assist.Marks.TankPlaces", true))
+        return;
+
+    Group* const group = me->GetGroup();
+    if (!group)
+        return;
+
+    uint32 const now = getMSTime();
+    if (_tankMarkTryMs && getMSTimeDiff(_tankMarkTryMs, now) < 2000)
+        return;
+    _tankMarkTryMs = now;
+
+    ObjectGuid const held = group->GetTargetIcon(SKULL);
+    if (held == target->GetGUID())
+        return;
+
+    // A Skull on a live unit the party is fighting is never moved (a human's Skull stays).
+    if (!held.IsEmpty())
+    {
+        Unit* const holder = ObjectAccessor::GetUnit(*me, held);
+        if (holder && holder->IsAlive() && IsPartyFighting(holder))
+            return;
+    }
+
+    // A unit that already carries another icon (a crowd-control mark) keeps it.
+    if (AssistIconOn(target) >= 0)
+        return;
+
+    group->SetTargetIcon(SKULL, target->GetGUID(), me->GetGUID());
+    TC_LOG_INFO("bots", "Bot '{}' marks '{}' (entry {}) with {}", me->GetName(), target->GetName(), target->GetEntry(),
+        AssistIconNames[SKULL]);
+}
+
 BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
 {
     AssistPick pick;
@@ -1409,7 +1537,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
             return;
 
         Unit* const victim = member->GetVictim();
-        if (!IsAssistTargetInReach(victim))
+        if (!IsAssistTargetInReach(victim) || CarriesNoDamageMark(victim))
             return;
 
         pick.Target = victim;
@@ -1485,6 +1613,12 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
             pick.Aided = best.Aided;
             pick.Reason = best.Reason;
         }
+        else if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+        {
+            pick.Target = marked;
+            pick.Aided = anchor ? anchor : me;
+            pick.Reason = AssistIconReasons[markIcon];
+        }
         else
         {
             auto considerAttacker = [&](Player* member, char const* reason)
@@ -1520,6 +1654,15 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
         }
     }
 
+    // Item 768: a non-tank takes the first marked enemy of its role's icon list before the anchor's victim.
+    if (!pick.Target && !sBotLfgMgr->IsPartyTank(me))
+        if (uint8 markIcon = 0; Unit* const marked = PickMarkedTarget(&markIcon))
+        {
+            pick.Target = marked;
+            pick.Aided = anchor ? anchor : me;
+            pick.Reason = AssistIconReasons[markIcon];
+        }
+
     // For every other party role, retain the existing victim-first assist order.
     if (!pick.Target)
         considerVictim(anchor, "the anchor's victim");
@@ -1552,7 +1695,7 @@ BotAI::AssistPick BotAI::ResolvePartyAssistTarget(Player* anchor)
             float bestDistance = 0.0f;
             for (Unit* attacker : member->getAttackers())
             {
-                if (!IsAssistTargetInReach(attacker))
+                if (!IsAssistTargetInReach(attacker) || CarriesNoDamageMark(attacker))
                     continue;
 
                 float const distance = me->GetDistance(attacker);
@@ -1949,13 +2092,14 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
     // priority enemy is attacking a party member (healer over damage dealer,
     // either over its own victim); equal-priority mobs do not make it oscillate.
     Unit* target = _assistTarget.IsEmpty() ? nullptr : ObjectAccessor::GetUnit(*me, _assistTarget);
-    if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target)))
+    if (target && (!IsAssistTargetInReach(target) || !IsPartyFighting(target) || CarriesNoDamageMark(target)))
     {
         StopPartyAssist();
         target = nullptr;
     }
 
-    if (!target || sBotLfgMgr->IsPartyTank(me))
+    // Item 768: a non-tank also re-picks while it holds a target, to switch to a higher-ranked marked enemy.
+    if (!target || sBotLfgMgr->IsPartyTank(me) || !AssistMarkList().empty())
     {
         AssistPick const pick = ResolvePartyAssistTarget(anchor);
         if (!target && !pick.Target)
@@ -1983,8 +2127,14 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
         };
         bool const betterCoverage = pick.Target && target && uncoveredForMe(pick.Target) && !uncoveredForMe(target);
 
-        if (pick.Target && (!target || betterCoverage
-            || (pick.Target != target && peelPriority(pick.Target) > peelPriority(target))))
+        // Item 768: a marked pick whose icon ranks above the current target's (unmarked = lowest). Equal
+        // ranks never switch.
+        bool const markBetter = pick.Target && target && pick.Target != target
+            && AssistMarkRank(pick.Target) < AssistMarkRank(target);
+        bool const isTank = sBotLfgMgr->IsPartyTank(me);
+
+        if (pick.Target && (!target || (isTank && (betterCoverage
+            || (pick.Target != target && peelPriority(pick.Target) > peelPriority(target)))) || markBetter))
         {
             StopPartyAssist();
             target = pick.Target;
@@ -1994,6 +2144,8 @@ bool BotAI::UpdatePartyAssist(Player* anchor)
                 me->GetName(), pick.Aided->GetName(), target->GetName(), target->GetEntry(), pick.Reason);
         }
     }
+
+    TankPlaceSkull(target);
 
     return AssistEngageTarget(target, anchor);
 }
