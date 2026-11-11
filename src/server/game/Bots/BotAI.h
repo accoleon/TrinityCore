@@ -337,6 +337,12 @@ private:
     ///        may be null - an all-bot party's own leader follows nobody)
     void UpdateCombatPosture(Unit* target, Player* anchor);
 
+    /// Item 767: the tank's attackers in melee reach of it outside its front arc.
+    uint32 CountTankAttackersBehind() const;
+    /// Item 767 (`Bot.Combat.TankFrontArc`): a tank with 2+ attackers, one of them behind it, steps
+    /// back off its facing (throttled); true when it issued the step.
+    bool TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attackers);
+
     /// Roadmap item 139: the quest layer's own hazard detector
     /// (`BotHazardMgr`), applied to the *fight*. Ground effects and hostile
     /// front-arc spells being cast at the bot are what the user's report is
@@ -465,6 +471,18 @@ private:
     uint32 _combatPostureLogMs = 0;
     /// Next retry after a chase is installed but stationary outside melee reach.
     uint32 _nextMeleeChaseRetryMs = 0;
+    /// Item 767: the chase the melee branch last installed (compared by identity: a chase another
+    /// path installed is not this one) and whether it was the angled one behind the target.
+    /// `AbstractFollower` does not expose a chase's angle, so the branch remembers it.
+    void const* _meleeChaseGenerator = nullptr;
+    bool _meleeChaseBehind = false;
+    /// Item 767: the geometry the last posture line reported (the melee bot's side of the
+    /// target's flank, or the tank's count of attackers behind it; -1 = not melee).
+    int32 _combatPostureGeometry = -1;
+    /// Item 767: the tank's step back - earliest next step, and whether a step's point move is the
+    /// active movement (the melee chase leaves it alone until it ends).
+    uint32 _nextTankStepMs = 0;
+    bool _tankStepActive = false;
     /// Next re-issue of a ranged stand-off the enemy has walked inside of (the
     /// active chase never re-reads its own range - `BOT_COMBAT_BAND_RETRY_MS`).
     uint32 _nextBandRetryMs = 0;
