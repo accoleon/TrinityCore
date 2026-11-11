@@ -1368,6 +1368,7 @@ void BotDungeonMgr::UpdateEnding(Player* bot, Run& run, uint32 now)
 
     run.Departed = true;
 
+    WriteRunEnd(run, EndedReason(run), bot);
     RunBlockRow("leave", bot, run.DungeonId, groupGuid, run.InstanceId).Str("result", "ending_over")
         .Str("why", EndedReason(run)).UInt("members", members.size()).Str("to", "entry").Emit();
 
@@ -2817,6 +2818,7 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
         run.EndedBy = "wipe_policy";
         RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
             .UInt("members", present.size()).UInt("wipe_n", run.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
+        WriteRunEnd(run, why, bot);
 
         // `run` must not be touched after this: a member's next tick may close it.
         sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
@@ -4458,6 +4460,7 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
     run.EndedBy = "human_leash";
     RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
         .Str("why", why).UInt("members", present.size()).Emit();
+    WriteRunEnd(run, why, bot);
 
     // The run's *existing* exit, taken exactly as the wipe bound (R8) and the
     // ending phase take it: the core's own roll-out out of the finder group. The
@@ -4753,19 +4756,28 @@ std::string const& BotDungeonMgr::EndedReason(Run const& run)
     return run.EndingReason.empty() ? generic : run.EndingReason;
 }
 
-void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
+void BotDungeonMgr::WriteRunEnd(Run& run, std::string const& why, Player* by)
 {
-    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
-    uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
+    if (run.EndWritten)
+        return;
+    run.EndWritten = true;
 
-    // Item 833: the run's one `run.end` row (one per run, written by the member whose departure closed it, or with no
-    // bot when the sweep closes it). `ended_by` is the decision latched where the end was decided; a run that closed
-    // with none latched lost its party (`party_gone`).
+    // One `run.end` per run, written by the member whose tick ended it (no bot when the sweep closes it). `ended_by`
+    // is the decision latched where the end was decided; a run that closed with none latched lost its party.
+    uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
     RunBlockRow("end", by, run.DungeonId, run.Group, run.InstanceId)
         .Str("ended_by", run.EndedBy.empty() ? (run.Ending ? "finished" : "party_gone") : run.EndedBy)
         .Str("why", why).UInt("pulls", run.Pulls).UInt("deaths", run.Deaths).UInt("seconds", ranSeconds)
         .UInt("killed", run.Kills).UInt("done", run.BossDone).UInt("total", run.BossTotal)
         .UInt("wipes", run.WipeRecoveries).Emit();
+}
+
+void BotDungeonMgr::EndRun(Run& run, std::string const& why, Player* by)
+{
+    std::lock_guard<std::recursive_mutex> runLock(_runMutex);
+    uint32 const ranSeconds = run.StartedMs ? getMSTimeDiff(run.StartedMs, getMSTime()) / 1000 : 0;
+
+    WriteRunEnd(run, why, by);
 
     // The run's own end is the metrics report's boundary too (roadmap item 221,
     // Bot.Debug.CombatMetrics): one summary per run, written exactly where the
