@@ -1227,7 +1227,8 @@ public:
     // .bots enemycast <bot> <creatureEntry> <spellId> (item 766): summon the creature next to the bot
     // (despawned after 30 s), hostile to it, and make it cast <spellId> at the bot - not triggered,
     // so a real cast bar. <spellId> 0: it only melees the bot. Its health is raised twentyfold so the
-    // party does not kill it before the cast lands.
+    // party does not kill it before the cast lands, and a caster stands 30 yd off, so a melee
+    // interrupt cannot reach it before a 3 s cast lands.
     static bool HandleBotsEnemyCastCommand(ChatHandler* handler, std::string_view botName, uint32 entry, uint32 spellId)
     {
         Player* bot = ObjectAccessor::FindConnectedPlayerByName(botName);
@@ -1244,7 +1245,7 @@ public:
             return false;
         }
 
-        Position const pos = bot->GetNearPosition(spellId ? 8.0f : 2.0f, 0.0f);
+        Position const pos = bot->GetNearPosition(spellId ? 30.0f : 2.0f, 0.0f);
         TempSummon* const summon = bot->SummonCreature(entry, pos, TEMPSUMMON_TIMED_DESPAWN, 30s);
         if (!summon)
         {
