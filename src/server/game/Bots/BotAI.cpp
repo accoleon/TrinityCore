@@ -48,6 +48,7 @@
 #include "Pet.h"
 #include "Player.h"
 #include "PathGenerator.h"
+#include "Random.h"
 #include "SpellHistory.h"
 #include "SpellInfo.h"
 #include "SpellMgr.h"
@@ -192,6 +193,21 @@ namespace
     // naming itself with the fresh distance and threat - the same throttle the
     // threat hold uses below.
     constexpr uint32 BOT_COMBAT_POSTURE_RELOG_MS = 10000;
+
+    // Item 767: the posture line also re-states itself when the geometry it reports changes (a
+    // melee bot crossing the target's flank, a tank's count of attackers behind it), but never
+    // more often than this.
+    constexpr uint32 BOT_COMBAT_POSTURE_GEOMETRY_RELOG_MS = 1000;
+
+    // Item 767: a melee damage dealer's spot behind a target that is busy with someone else:
+    // `ChaseAngle` is relative to the target's facing, so pi is its back, and the tolerance is the
+    // quarter turn the ranged band's bearing uses as well.
+    constexpr float BOT_MELEE_BEHIND_TOLERANCE = float(M_PI_4);
+
+    // Item 767: how often a tank may step back to bring the attackers behind it into its front arc
+    // (NPCBots `AdjustTankingPosition`), drawn per step from this interval.
+    constexpr uint32 BOT_TANK_STEP_MIN_MS = 2000;
+    constexpr uint32 BOT_TANK_STEP_MAX_MS = 4000;
 
     // ... and how often a ranged stand-off that the enemy has walked *inside* is
     // re-issued. The band is a chase range, and a chase generator owns the movement
@@ -2574,22 +2590,90 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     float minRange = 0.0f;
     float maxRange = 0.0f;
 
+    bool const isTank = sBotLfgMgr->IsPartyTank(me);
+    // Item 767: the tank's count of its attackers standing in melee reach outside its front arc
+    // (K of M on the posture line); -1 while the posture is not melee.
+    int32 tankBehind = -1;
+    uint32 tankAttackers = 0;
+
     if (posture == CombatPosture::Melee)
     {
-        AbstractFollower* const chase = chasing
-            ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
-            : nullptr;
         uint32 const now = getMSTime();
-        if (!me->IsWithinMeleeRange(target)
-            && (!chase || chase->GetTarget() != target
-                || (me->IsStopped() && now >= _nextMeleeChaseRetryMs)))
+        bool const inReach = me->IsWithinMeleeRange(target);
+
+        if (isTank)
         {
-            // An installed chase may be motionless after its spline is rejected,
-            // and a chase of the *previous* assist target must not hold this one
-            // at a distance. Retry at most every two seconds while stuck.
-            if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
-                motion->MoveChase(target);
-            _nextMeleeChaseRetryMs = now + 2000;
+            tankAttackers = uint32(me->getAttackers().size());
+            tankBehind = int32(CountTankAttackersBehind());
+        }
+
+        // Item 767: the tank's step back is a point move; the chase below would cancel it.
+        bool const stepping = _tankStepActive
+            && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE;
+        if (!stepping)
+            _tankStepActive = false;
+
+        if (!stepping && isTank && TankStepBack(target, inReach, uint32(tankBehind), tankAttackers))
+            return;
+
+        if (!stepping)
+        {
+            AbstractFollower* const chase = chasing
+                ? dynamic_cast<AbstractFollower*>(motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE))
+                : nullptr;
+
+            // Item 767: a melee damage dealer whose target is attacking someone else takes the spot
+            // behind it (out of its parry/block arc and its frontal cleaves). `AbstractFollower`
+            // does not expose a chase's angle, so the angle state of the chase this branch last
+            // installed - and that chase itself - are remembered: a chase someone else installed,
+            // or one of another target, is not ours and is replaced; ours is never re-issued
+            // while it holds (`MoveChase` restarts the generator).
+            Unit* const targetVictim = target->GetVictim();
+            bool const wantBehind = !isTank && targetVictim && targetVictim != me
+                && sConfigMgr->GetBoolDefault("Bot.Combat.MeleeBehind", true, true);
+            bool const ownChase = chase && chase->GetTarget() == target
+                && static_cast<MovementGenerator const*>(_meleeChaseGenerator)
+                    == motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+            bool const installedBehind = ownChase && _meleeChaseBehind;
+            bool const stuck = me->IsStopped() && now >= _nextMeleeChaseRetryMs;
+
+            bool issue = false;
+            if (wantBehind)
+            {
+                bool const behindOkay = ChaseAngle(float(M_PI), BOT_MELEE_BEHIND_TOLERANCE)
+                    .IsAngleOkay(target->GetRelativeAngle(me));
+                issue = (!installedBehind && now >= _nextMeleeChaseRetryMs)
+                    || (installedBehind && stuck && (!inReach || !behindOkay));
+            }
+            else
+            {
+                // The target turned on the bot (or the key is off, or this is the tank): the plain
+                // melee chase, which a mutual chase would have reduced the angled one to anyway.
+                issue = installedBehind
+                    || (!inReach && (!chase || chase->GetTarget() != target || stuck));
+            }
+
+            if (issue)
+            {
+                // An installed chase may be motionless after its spline is rejected,
+                // and a chase of the *previous* assist target must not hold this one
+                // at a distance. Retry at most every two seconds while stuck.
+                if (!BotSteer::SteerBeyondHorizon(me, target, "chase"))
+                {
+                    if (wantBehind)
+                    {
+                        if (!installedBehind)
+                            TC_LOG_INFO("bots", "Bot '{}' takes the spot behind '{}' (entry {}): its victim is '{}'",
+                                me->GetName(), target->GetName(), target->GetEntry(), targetVictim->GetName());
+                        motion->MoveChase(target, {}, ChaseAngle(float(M_PI), BOT_MELEE_BEHIND_TOLERANCE));
+                    }
+                    else
+                        motion->MoveChase(target);
+                    _meleeChaseGenerator = motion->GetCurrentMovementGenerator(MOTION_SLOT_ACTIVE);
+                    _meleeChaseBehind = wantBehind;
+                }
+                _nextMeleeChaseRetryMs = now + 2000;
+            }
         }
     }
     else
@@ -2639,21 +2723,106 @@ void BotAI::UpdateCombatPosture(Unit* target, Player* anchor)
     // abilities land" is measurable from the log too.
     uint32 const now = getMSTime();
     uint8 const postureKey = uint8(posture);
-    if (_combatPostureLogged == postureKey && getMSTimeDiff(_combatPostureLogMs, now) < BOT_COMBAT_POSTURE_RELOG_MS)
+
+    // Item 767: where the bot stands off the target's facing - the core's own reading of the two
+    // positions (`GetRelativeAngle`, 0..2pi), folded to 0..180 degrees.
+    float relative = target->GetRelativeAngle(me);
+    if (relative > float(M_PI))
+        relative = 2.0f * float(M_PI) - relative;
+    float const offFacingDeg = relative * (180.0f / float(M_PI));
+
+    // A change of the reported geometry re-states the line early: a melee bot crossing the
+    // target's flank, a tank's count of attackers behind it.
+    int32 const geometryKey = posture != CombatPosture::Melee ? -1
+        : (tankBehind >= 0 ? tankBehind : (offFacingDeg >= 90.0f ? 1 : 0));
+    bool const geometryChanged = _combatPostureLogged == postureKey && geometryKey != _combatPostureGeometry
+        && getMSTimeDiff(_combatPostureLogMs, now) >= BOT_COMBAT_POSTURE_GEOMETRY_RELOG_MS;
+    if (_combatPostureLogged == postureKey && !geometryChanged
+        && getMSTimeDiff(_combatPostureLogMs, now) < BOT_COMBAT_POSTURE_RELOG_MS)
         return;
 
     _combatPostureLogged = postureKey;
     _combatPostureLogMs = now;
+    _combatPostureGeometry = geometryKey;
 
     float const range = me->GetDistance(target);
     float const threat = ThreatManager::CanHaveThreatList(target) ? target->GetThreatManager().GetThreat(me) : 0.0f;
 
-    if (posture == CombatPosture::Melee)
-        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}",
-            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat);
+    if (posture == CombatPosture::Melee && tankBehind >= 0)
+        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}, {:.0f} deg off its facing, {} of {} attackers behind",
+            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat,
+            offFacingDeg, tankBehind, tankAttackers);
+    else if (posture == CombatPosture::Melee)
+        TC_LOG_INFO("bots", "Bot '{}' is in melee range of '{}' (entry {}): {:.1f} yd (its melee reach {:.1f}), threat {:.1f}, {:.0f} deg off its facing",
+            me->GetName(), target->GetName(), target->GetEntry(), range, me->GetMeleeRange(target), threat, offFacingDeg);
     else
         TC_LOG_INFO("bots", "Bot '{}' fights '{}' (entry {}) from range ({:.1f}-{:.1f} yd): {:.1f} yd, threat {:.1f}",
             me->GetName(), target->GetName(), target->GetEntry(), minRange, maxRange, range, threat);
+}
+
+uint32 BotAI::CountTankAttackersBehind() const
+{
+    uint32 behind = 0;
+    for (Unit const* attacker : me->getAttackers())
+        if (attacker->IsAlive() && attacker->IsWithinMeleeRange(me) && !me->HasInArc(float(M_PI), attacker))
+            ++behind;
+    return behind;
+}
+
+bool BotAI::TankStepBack(Unit* target, bool inReach, uint32 behind, uint32 attackers)
+{
+    // NPCBots `AdjustTankingPosition`: a tank holding two or more attackers, one of them in melee
+    // reach outside its front arc, backs straight off its facing so they all come round in front.
+    if (attackers < 2 || behind == 0 || !inReach || me->IsNonMeleeSpellCast(false))
+        return false;
+
+    uint32 const now = getMSTime();
+    if (now < _nextTankStepMs)
+        return false;
+
+    if (!sConfigMgr->GetBoolDefault("Bot.Combat.TankFrontArc", true, true))
+        return false;
+
+    _nextTankStepMs = now + urand(BOT_TANK_STEP_MIN_MS, BOT_TANK_STEP_MAX_MS);
+
+    float const stepYd = std::max(target->GetCombatReach(), 3.0f);
+    float const x0 = me->GetPositionX();
+    float const y0 = me->GetPositionY();
+    float const z0 = me->GetPositionZ();
+
+    // Straight back first; a point out of line of sight tries the next of 5 rotated bearings
+    // (NPCBots' 0.31 pi steps, cumulative).
+    float orientation = me->GetOrientation();
+    bool found = false;
+    float x = x0, y = y0, z = z0;
+    for (uint32 i = 0; i < 6; ++i)
+    {
+        if (i)
+            orientation = Position::NormalizeOrientation(orientation + (i + 1) * float(M_PI) * 0.31f);
+
+        x = x0 - stepYd * std::cos(orientation);
+        y = y0 - stepYd * std::sin(orientation);
+        z = z0;
+        if (me->IsWithinLOS(x, y, z))
+        {
+            found = true;
+            break;
+        }
+    }
+
+    if (!found)
+        return false;
+
+    me->UpdateAllowedPositionZ(x, y, z);
+
+    // It keeps facing its victim from the new spot (a point move turns a unit along its path).
+    float const face = Position::NormalizeOrientation(std::atan2(target->GetPositionY() - y, target->GetPositionX() - x));
+    me->GetMotionMaster()->MovePoint(0, x, y, z, true, face);
+    _tankStepActive = true;
+
+    TC_LOG_INFO("bots", "Bot '{}' steps back from '{}' (entry {}): {} of {} attackers outside its front arc, {:.1f} yd",
+        me->GetName(), target->GetName(), target->GetEntry(), behind, attackers, stepYd);
+    return true;
 }
 
 namespace
