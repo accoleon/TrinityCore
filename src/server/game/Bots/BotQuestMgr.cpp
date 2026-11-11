@@ -3331,8 +3331,10 @@ namespace
         GossipMenuItem const* item = menu.GetItem(gossipOptionId);
         if (!item)
         {
-            TC_LOG_INFO("bots", "Bot '{}' gameobject '{}' (entry {}) offers no gossip option {} (menu {}, {} option(s)) for quest {}",
-                bot->GetName(), go->GetName(), go->GetEntry(), gossipOptionId, menuId, menu.GetMenuItemCount(), questId);
+            // An empty menu: the use opened no gossip (an activated waygate teleports instead); nothing to say.
+            if (!menu.Empty())
+                TC_LOG_INFO("bots", "Bot '{}' gameobject '{}' (entry {}) offers no gossip option {} (menu {}, {} option(s)) for quest {}",
+                    bot->GetName(), go->GetName(), go->GetEntry(), gossipOptionId, menuId, menu.GetMenuItemCount(), questId);
             return false;
         }
         std::string const text = item->OptionText;
@@ -9416,8 +9418,16 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
 {
     constexpr float EXIT_SEARCH_RANGE = 150.0f;     // an enclosed place's exit: the Vault of Memory's is 56 yd from its centre
     constexpr float EXIT_MIN_JUMP = 50.0f;          // a landing next to the bot is no way out
+    constexpr float EXIT_MAX_JUMP = 1000.0f;        // a way out lands nearby (the vault's: 565 yd); a portal to another zone is no exit
+    constexpr float EXIT_UNDER_TERRAIN = 10.0f;     // the bot stands this far under the map's terrain
     exit = nullptr;
     if (!bot)
+        return false;
+    // The enclosed place the travel data does not know lies under the map's terrain (the Vault of Memory's floor is
+    // 475 yd under the Dornogal surface): a bot on the surface or in a city built on it (Valdrakken, Stormwind) takes
+    // the router's own trip, never a teleporter that stands nearby.
+    float const terrain = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
+    if (terrain <= INVALID_HEIGHT || terrain < bot->GetPositionZ() + EXIT_UNDER_TERRAIN)
         return false;
 
     std::list<GameObject*> objects;
@@ -9436,7 +9446,7 @@ bool BotQuestMgr::FindTeleportObjectExit(Player* bot, WorldLocation const& dest,
             || !TeleportObjectLanding(go, where, spellId))
             continue;
         // An enclosed place's way out lands on the same map, somewhere the bot cannot walk to from here.
-        if (where.GetMapId() != bot->GetMapId() || bot->GetExactDist(where) < EXIT_MIN_JUMP)
+        if (where.GetMapId() != bot->GetMapId() || bot->GetExactDist(where) < EXIT_MIN_JUMP || bot->GetExactDist(where) > EXIT_MAX_JUMP)
             continue;
         // ... and stands where the bot walks to: an object the navmesh does not reach from here is not this place's exit.
         {
@@ -12452,7 +12462,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
     // A SmartAI NPC's gossip-select rows name its option; a C++-scripted one (item 761) is picked by the step's
     // `|gossip N` (blank: the match below finds nothing and says so).
     CreatureTemplate const* tmpl = sObjectMgr->GetCreatureTemplate(step.NpcId);
-    if (!tmpl || (tmpl->AIName != "SmartAI" && !tmpl->ScriptID))
+    if (!tmpl || (tmpl->AIName != "SmartAI" && !(step.GossipOptionId && tmpl->ScriptID)))
         return false;
 
     // The nearest idle one: alive, friendly, out of combat and not resetting (one that just sparred is evading home).
@@ -12464,7 +12474,7 @@ bool BotQuestMgr::CreditStepQuestSmartGossip(Player* bot, State& state, BotGuide
         if (!creature->IsAlive() || !creature->IsGossip() || creature->IsInCombat() || creature->IsInEvadeMode()
             || creature->HasUnitState(UNIT_STATE_EVADE) || creature->GetExactDist(creature->GetHomePosition()) > 2.0f
             || bot->IsValidAttackTarget(creature) || !bot->InSamePhase(creature)
-            || (GetSmartGossipSelects(creature).empty() && !IsCppGossipCreature(creature)))
+            || (GetSmartGossipSelects(creature).empty() && !(step.GossipOptionId && IsCppGossipCreature(creature))))
             continue;
         if (!npc || bot->GetDistance(creature) < bot->GetDistance(npc))
             npc = creature;
