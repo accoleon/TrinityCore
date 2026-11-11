@@ -284,7 +284,7 @@ namespace
                 itr->second = key;
             }
         }
-        BotEvent("Items", "bags", "kept").Bot(bot).UInt("item", proto->GetId())
+        BotEvent("Items", "bags", "kept").Bot(bot).UInt("item", proto->GetId()).UInt("item_guid", item->GetGUID().GetCounter())
             .Str("name", proto->GetName(sWorld->GetDefaultDbcLocale())).Str("why", why)
             .UInt("spec", specId).Str("role", role ? lfg::GetRolesString(role) : std::string())
             .Real("score", score).Bool("future", future).Emit();

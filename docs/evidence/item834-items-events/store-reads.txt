@@ -1,0 +1,106 @@
+# item 834 - slice-i834 store reads (logs/worldserver/bots-events.sqlite), worldserver rev 77052188481f
+
+## Itemwulf (level-1 human warrior, created on the slice) Items rows, this run, ordered by t, id
+$ sqlite3 -readonly logs/worldserver/bots-events.sqlite "SELECT e.id, datetime(e.t/1000,'unixepoch'), e.feature, e.type, e.payload FROM event e JOIN bot b ON b.guid=e.guid WHERE b.name='Itemwulf' AND e.subsystem='Items' AND e.run_id=(SELECT max(run_id) FROM run) ORDER BY e.t, e.id"
+974|2026-11-11 18:37:30|bags|given|{"item":240161,"n":4,"slots_each":38,"free_from":15,"free_to":167}
+1613|2026-11-11 18:39:49|loot|looted|{"from":"creature","entry":49871,"guid":2379,"name":"Blackrock Worg","quest":0,"item":0}
+1614|2026-11-11 18:39:49|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+1706|2026-11-11 18:40:09|sell|sold|{"how":"remote","why":"sweep","n":1,"copper":1,"items":[[62328,1,1]]}
+1922|2026-11-11 18:40:56|loot|looted|{"from":"creature","entry":49871,"guid":2446,"name":"Blackrock Worg","quest":0,"item":0}
+1923|2026-11-11 18:40:56|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+1962|2026-11-11 18:41:05|loot|looted|{"from":"creature","entry":49871,"guid":2448,"name":"Blackrock Worg","quest":0,"item":0}
+1963|2026-11-11 18:41:05|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+1985|2026-11-11 18:41:09|sell|sold|{"how":"remote","why":"sweep","n":2,"copper":4,"items":[[62328,2,2],[2385,1,2]]}
+2006|2026-11-11 18:41:13|loot|looted|{"from":"creature","entry":49871,"guid":2444,"name":"Blackrock Worg","quest":0,"item":0}
+2007|2026-11-11 18:41:13|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2055|2026-11-11 18:41:22|loot|looted|{"from":"creature","entry":49871,"guid":2445,"name":"Blackrock Worg","quest":0,"item":0}
+2056|2026-11-11 18:41:22|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2115|2026-11-11 18:41:33|vendor|visit|{"phase":"detour","vendor":1213,"spawn":279954,"name":"Godric Rothgar","distance":23.63566780090332,"off_way_yd":0,"way_x":0,"way_y":0,"repair_work":false,"sellable":2}
+2147|2026-11-11 18:41:38|sell|sold|{"how":"vendor","why":"vendor","n":2,"copper":4,"items":[[62328,2,2],[2385,1,2]]}
+2148|2026-11-11 18:41:38|vendor|visit|{"phase":"done","vendor":1213,"spawn":279954,"name":"Godric Rothgar","repaired_copper":0,"sold":2,"sold_copper":4,"left":0}
+2208|2026-11-11 18:41:47|gear|equipped|{"item":57255,"type_key":"PLATE","slot":9,"score":0.04999999701976776,"replaced_score":0.03999999910593033,"replaced_item":187746,"spec":100001}
+2209|2026-11-11 18:41:47|sell|sold|{"how":"remote","why":"replaced","n":1,"copper":1,"items":[[187746,1,1]]}
+2283|2026-11-11 18:41:57|loot|looted|{"from":"creature","entry":49874,"guid":2377,"name":"Blackrock Spy","quest":0,"item":0}
+2284|2026-11-11 18:41:57|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2325|2026-11-11 18:42:06|loot|looted|{"from":"creature","entry":49874,"guid":2378,"name":"Blackrock Spy","quest":0,"item":0}
+2326|2026-11-11 18:42:06|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2365|2026-11-11 18:42:13|loot|looted|{"from":"creature","entry":49874,"guid":2376,"name":"Blackrock Spy","quest":0,"item":0}
+2366|2026-11-11 18:42:13|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2394|2026-11-11 18:42:19|gear|equipped|{"item":2570,"type_key":"CLOTH","slot":14,"score":0.019999999552965164,"replaced_score":0,"replaced_item":0,"spec":100001}
+2395|2026-11-11 18:42:19|loot|looted|{"from":"creature","entry":49874,"guid":2365,"name":"Blackrock Spy","quest":0,"item":0}
+2396|2026-11-11 18:42:19|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2446|2026-11-11 18:42:29|loot|looted|{"from":"creature","entry":49874,"guid":2353,"name":"Blackrock Spy","quest":0,"item":0}
+2447|2026-11-11 18:42:29|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2491|2026-11-11 18:42:38|loot|looted|{"from":"creature","entry":49874,"guid":2228,"name":"Blackrock Spy","quest":0,"item":0}
+2492|2026-11-11 18:42:38|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2532|2026-11-11 18:42:46|loot|looted|{"from":"creature","entry":49874,"guid":2226,"name":"Blackrock Spy","quest":0,"item":0}
+2533|2026-11-11 18:42:46|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2590|2026-11-11 18:42:57|loot|looted|{"from":"creature","entry":49874,"guid":2216,"name":"Blackrock Spy","quest":0,"item":0}
+2591|2026-11-11 18:42:57|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+2643|2026-11-11 18:43:07|vendor|visit|{"phase":"detour","vendor":1213,"spawn":279954,"name":"Godric Rothgar","distance":57.74432373046875,"off_way_yd":0.7921829223632812,"way_x":-8913.419921875,"way_y":-137.54200744628906,"repair_work":false,"sellable":1}
+2652|2026-11-11 18:43:09|sell|sold|{"how":"remote","why":"sweep","n":1,"copper":3,"items":[[2362,1,3]]}
+2675|2026-11-11 18:43:14|vendor|visit|{"phase":"done","vendor":1213,"spawn":279954,"name":"Godric Rothgar","repaired_copper":0,"sold":0,"sold_copper":0,"left":0}
+2752|2026-11-11 18:43:25|gear|equipped|{"item":57388,"type_key":"PLATE","slot":5,"score":0.04999999701976776,"replaced_score":0.03999999910593033,"replaced_item":187745,"spec":100001}
+2753|2026-11-11 18:43:25|sell|sold|{"how":"remote","why":"replaced","n":1,"copper":2,"items":[[187745,1,2]]}
+3187|2026-11-11 18:44:35|vendor|visit|{"phase":"detour","vendor":6367,"spawn":280063,"name":"Donni Anthania","distance":14.175682067871094,"off_way_yd":18.923049926757812,"way_x":-9066.7998046875,"way_y":-43.8120002746582,"repair_work":false,"sellable":1}
+3197|2026-11-11 18:44:37|sell|sold|{"how":"vendor","why":"vendor","n":1,"copper":5,"items":[[4865,1,5]]}
+3198|2026-11-11 18:44:37|vendor|visit|{"phase":"done","vendor":6367,"spawn":280063,"name":"Donni Anthania","repaired_copper":0,"sold":1,"sold_copper":5,"left":0}
+3444|2026-11-11 18:45:32|loot|looted|{"from":"creature","entry":525,"guid":3018,"name":"Mangy Wolf","quest":0,"item":0}
+3445|2026-11-11 18:45:32|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+3483|2026-11-11 18:45:39|sell|sold|{"how":"remote","why":"sweep","n":2,"copper":9,"items":[[2672,1,4],[4865,1,5]]}
+3509|2026-11-11 18:45:45|loot|looted|{"from":"creature","entry":525,"guid":2898,"name":"Mangy Wolf","quest":0,"item":0}
+3510|2026-11-11 18:45:45|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+3521|2026-11-11 18:45:46|vendor|visit|{"phase":"detour","vendor":6367,"spawn":280063,"name":"Donni Anthania","distance":36.17212677001953,"off_way_yd":7.6955718994140625,"way_x":-9066.7998046875,"way_y":-43.8120002746582,"repair_work":false,"sellable":2}
+3527|2026-11-11 18:45:47|vendor|visit|{"phase":"abandoned","vendor":6367,"spawn":280063,"name":"Donni Anthania","why":"combat"}
+3572|2026-11-11 18:45:56|loot|looted|{"from":"creature","entry":94,"guid":2896,"name":"Cutpurse","quest":0,"item":0}
+3573|2026-11-11 18:45:56|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+3576|2026-11-11 18:45:56|vendor|visit|{"phase":"passed","vendor":6367,"spawn":280063,"distance":17.062702178955078,"off_way_yd":22.163467407226562,"way_x":-9066.7998046875,"way_y":-43.8120002746582,"allowance_yd":20,"repair_work":false,"sellable":3}
+3663|2026-11-11 18:46:13|sell|sold|{"how":"remote","why":"sweep","n":3,"copper":17,"items":[[2672,1,4],[1411,1,4],[3300,1,9]]}
+3951|2026-11-11 18:47:17|vendor|visit|{"phase":"passed","vendor":78,"spawn":279955,"distance":19.968088150024414,"off_way_yd":20.177215576171875,"way_x":-8758.7685546875,"way_y":-109.90599822998047,"allowance_yd":20,"repair_work":true,"sellable":0}
+4340|2026-11-11 18:48:36|gear|equipped|{"item":57258,"type_key":"PLATE","slot":4,"score":0.08999999612569809,"replaced_score":0.07000000029802322,"replaced_item":187748,"spec":100001}
+4341|2026-11-11 18:48:36|sell|sold|{"how":"remote","why":"replaced","n":1,"copper":1,"items":[[187748,1,1]]}
+4358|2026-11-11 18:48:38|gear|equipped|{"item":2691,"type_key":"PLATE","slot":7,"score":0.05999999865889549,"replaced_score":0.04999999701976776,"replaced_item":187743,"spec":100001}
+4359|2026-11-11 18:48:38|sell|sold|{"how":"remote","why":"replaced","n":1,"copper":1,"items":[[187743,1,1]]}
+4455|2026-11-11 18:48:52|vendor|visit|{"phase":"passed","vendor":1213,"spawn":279954,"distance":18.57638168334961,"off_way_yd":30.791091918945312,"way_x":-8913.419921875,"way_y":-137.54200744628906,"allowance_yd":20,"repair_work":true,"sellable":0}
+4684|2026-11-11 18:49:39|loot|looted|{"from":"creature","entry":42937,"guid":2328,"name":"Blackrock Invader","quest":0,"item":0}
+4685|2026-11-11 18:49:39|loot|pass|{"corpses":1,"legs":1,"yards":10.297758102416992,"why":"lull"}
+4726|2026-11-11 18:49:49|vendor|visit|{"phase":"passed","vendor":74,"spawn":280683,"distance":28.034465789794922,"off_way_yd":49.3604736328125,"way_x":-9078.4599609375,"way_y":-339.5,"allowance_yd":20,"repair_work":true,"sellable":0}
+4843|2026-11-11 18:50:13|sell|sold|{"how":"remote","why":"sweep","n":1,"copper":5,"items":[[4865,1,5]]}
+4874|2026-11-11 18:50:20|loot|looted|{"from":"creature","entry":30,"guid":2907,"name":"Forest Spider","quest":0,"item":0}
+4875|2026-11-11 18:50:20|loot|looted|{"from":"creature","entry":525,"guid":3031,"name":"Mangy Wolf","quest":0,"item":0}
+4876|2026-11-11 18:50:20|loot|pass|{"corpses":2,"legs":0,"yards":0,"why":"lull"}
+4976|2026-11-11 18:50:40|vendor|visit|{"phase":"detour","vendor":2046,"spawn":280686,"name":"Andrew Krighton","distance":8.261359214782715,"off_way_yd":6.22772216796875,"way_x":-9066.7998046875,"way_y":-43.8120002746582,"repair_work":true,"sellable":3}
+4986|2026-11-11 18:50:42|repair|repaired|{"how":"vendor","copper":8,"broken":false,"left_copper":0,"vendor":2046}
+4987|2026-11-11 18:50:42|sell|sold|{"how":"vendor","why":"vendor","n":3,"copper":12,"items":[[5465,1,3],[2672,1,4],[4865,1,5]]}
+4988|2026-11-11 18:50:42|vendor|visit|{"phase":"done","vendor":2046,"spawn":280686,"name":"Andrew Krighton","repaired_copper":8,"sold":3,"sold_copper":12,"left":0}
+5080|2026-11-11 18:51:03|loot|looted|{"from":"creature","entry":525,"guid":3032,"name":"Mangy Wolf","quest":0,"item":0}
+5081|2026-11-11 18:51:03|loot|pass|{"corpses":1,"legs":0,"yards":0,"why":"lull"}
+5129|2026-11-11 18:51:13|sell|sold|{"how":"remote","why":"sweep","n":2,"copper":13,"items":[[2672,1,4],[3300,1,9]]}
+
+## bags.kept rows per (bot, item, run): one per item guid per run
+$ sqlite3 -readonly ... "SELECT run_id, b.name, json_extract(payload,'$.item'), count(*) FROM event e LEFT JOIN bot b ON b.guid=e.guid WHERE subsystem='Items' AND feature='bags' AND type='kept' GROUP BY 1,2,3"
+2|Fanley|57248|1
+2|Fanley|58905|1
+2|Fanley|58908|1
+2|Halsey|57248|1
+2|Vpdkrunf|142320|2
+3|Fanley|57248|1
+3|Fanley|58905|1
+3|Fanley|58908|1
+3|Halsey|57248|1
+3|Vpdkrunf|142320|4
+
+## Items event types, this run
+bags.given|1
+bags.kept|8
+gear.equipped|5
+loot.looted|20
+loot.pass|19
+repair.repaired|1
+sell.sold|14
+vendor.visit|14
+
+## live plan query 2 (no bot writes bags.kept for one item more than 3 times in the current run): expected no rows
+$ sqlite3 -readonly logs/worldserver/bots-events.sqlite "SELECT guid, json_extract(payload,'$.item'), count(*) FROM event WHERE subsystem='Items' AND feature='bags' AND type='kept' AND run_id=(SELECT max(run_id) FROM run) GROUP BY 1,2 HAVING count(*) > 3"
+44|142320|4
+(end of output)

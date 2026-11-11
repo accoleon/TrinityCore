@@ -1,0 +1,2 @@
+# item 834: the moved Items text lines are absent from this boot's Bots.log
+log Bots.log "keeps item|looted '|looted gameobject|loot pass|left loot item|sold .*surplus|repaired (broken|damaged)|equipped .* in slot|cannot equip|cannot unequip|carries .* only|gave .* bag|buy step|detours to vendor|passes vendor|vendor visit to spawn|could not afford|: repaired [0-9]+c|role .* set:|nothing to provision|generated item|keeps its worn item|puts item .* in the bags|no role set" == 0
