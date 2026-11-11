@@ -1150,8 +1150,9 @@ private:
     void StartStepTravel(Player* bot, State& state, BotGuideStep const& step);
     /// Item 751: the router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
-    /// Item 761: the nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position)
-    /// from whose landing the router reaches \a dest, for a bot the router finds no route for; false when none.
+    /// Item 761: the nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position on
+    /// the bot's map, 50 yd or more away, where the navmesh cannot walk the bot) from whose landing the router reaches
+    /// \a dest: the way out of an enclosed place the travel data does not know. False when none.
     bool FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const;
     /// Item 761: walks to and uses the object FindTeleportObjectExit chose; true while it owns the bot's movement.
     bool DriveTeleportObjectExit(Player* bot, State& state);
