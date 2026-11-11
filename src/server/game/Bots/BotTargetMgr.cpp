@@ -39,7 +39,7 @@ namespace
     // ledge): the ship decks of Two By Sea lie 5-7 yd apart.
     constexpr float IN_THE_WAY_FLOOR_DZ = 4.5f;
 
-    char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding" };
+    char const* const SITUATION_NAMES[] = { "travelling", "objective_area", "grinding", "grab_and_go" };
 
     // The block every situation plays when no strategy maps it (an empty or missing table): the
     // same text `bot_rotations_dsl/_targeting/` ships, so a stack without the rows still fights.
@@ -58,7 +58,47 @@ namespace
         "when not in_combat and self_hp_pct < 80 and any(objectives, distance <= 30) -> rest 80\n"
         "when any(objectives, distance <= 30) -> engage nearest(objectives, distance <= 30)\n";
 
+    // Item 813: the same text `bot_rotations_dsl/_targeting/grab_and_go.dsl` ships.
+    char const* const BUILTIN_GRAB =
+        "when not leaving and any(attackers, true) -> engage lowest_hp(attackers, distance <= reach + 5)\n"
+        "when not leaving and any(attackers, true) -> engage nearest(attackers, true)\n"
+        "when not leaving and any(party_fights, true) -> engage nearest(party_fights, true)\n"
+        "when not in_combat and self_hp_pct < 80 -> rest ready\n"
+        "when not in_combat and (self_mana_pct < 60 or drinking) -> rest ready\n"
+        "when not leaving and any(objectives, true) -> engage nearest(objectives, true)\n";
+
+    // Item 813: an attacker that has been in melee of a leaving bot and faster than it for this long has
+    // caught it (`fight_back`). The leaving starts in melee of what is on the bot, so the class kit's
+    // crowd control and escape (one rotation tick later) must get to act before the speed test counts.
+    constexpr uint32 LEAVE_OUTRUN_GRACE_MS = 1500;
+
     float Cfg(char const* key, float def) { return sConfigMgr->GetFloatDefault(key, def); }
+
+    /// Item 813: a drop-combat or immunity aura (Divine Shield, Vanish's stealth, Feign Death, Invisibility):
+    /// a leaving bot under one is not caught, whatever stands in melee of it.
+    bool HasEscapeAura(Player* bot)
+    {
+        return bot->HasAuraType(SPELL_AURA_FEIGN_DEATH) || bot->HasAuraType(SPELL_AURA_MOD_STEALTH)
+            || bot->HasAuraType(SPELL_AURA_MOD_INVISIBILITY) || bot->HasAuraType(SPELL_AURA_SCHOOL_IMMUNITY)
+            || bot->HasAuraType(SPELL_AURA_DAMAGE_IMMUNITY);
+    }
+
+    /// Item 813: the live attackers on the bot, their count and the highest level above the bot.
+    uint32 LiveAttackers(Player* bot, int32* maxLevelDiff = nullptr)
+    {
+        uint32 count = 0;
+        int32 maxDiff = std::numeric_limits<int32>::min();
+        for (Unit* attacker : bot->getAttackers())
+        {
+            if (!attacker || !attacker->IsAlive())
+                continue;
+            ++count;
+            maxDiff = std::max(maxDiff, int32(attacker->GetLevelForTarget(bot)) - int32(bot->GetLevel()));
+        }
+        if (maxLevelDiff)
+            *maxLevelDiff = count ? maxDiff : 0;
+        return count;
+    }
 
     bool OwnedByPlayer(Unit const* unit)
     {
@@ -119,8 +159,8 @@ namespace
     class TargetFacts : public BotRotationDsl::TargetSource
     {
     public:
-        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught, std::set<ObjectGuid> const& excluded)
-            : _bot(bot), _hints(hints), _caught(caught), _excluded(excluded), _base(sBotRotationMgr->DslSource())
+        TargetFacts(Player* bot, BotTargetHints const& hints, bool caught, bool leaving, std::set<ObjectGuid> const& excluded)
+            : _bot(bot), _hints(hints), _caught(caught), _leaving(leaving), _excluded(excluded), _base(sBotRotationMgr->DslSource())
         {
             for (uint32 entry : hints.Entries)
                 _objectiveEntries.insert(entry);
@@ -221,6 +261,7 @@ namespace
             {
                 case BotFact::Caught: return _caught ? 1 : 0;
                 case BotFact::Reach:  return int64(_reach);
+                case BotFact::Leaving: return _leaving ? 1 : 0;
             }
             return 0;
         }
@@ -428,6 +469,7 @@ namespace
         Player* _bot;
         BotTargetHints const& _hints;
         bool _caught;
+        bool _leaving;
         std::set<ObjectGuid> const& _excluded;
         BotRotationDsl::TargetSource const& _base;
         float _reach = 5.0f;
@@ -462,9 +504,10 @@ BotTargetMgr* BotTargetMgr::instance()
 void BotTargetMgr::Load()
 {
     // The built-in blocks first: they are what a strategy without a mapping plays.
-    char const* const builtinText[] = { BUILTIN_TRAVEL, BUILTIN_CLEAR, BUILTIN_CLEAR };
+    char const* const builtinText[] = { BUILTIN_TRAVEL, BUILTIN_CLEAR, BUILTIN_CLEAR, BUILTIN_GRAB };
     char const* const builtinName[] = { "builtin_avoid_unless_caught", "builtin_lowest_health_in_reach",
-        "builtin_lowest_health_in_reach" };
+        "builtin_lowest_health_in_reach", "builtin_grab_and_go" };
+    static_assert(std::size(SITUATION_NAMES) == size_t(BotSituation::Count), "a situation without a name");
     for (uint8 i = 0; i < uint8(BotSituation::Count); ++i)
     {
         auto program = std::make_shared<BotRotationDsl::Program>();
@@ -542,6 +585,10 @@ std::string BotTargetMgr::BlockNameFor(Player* bot, BotSituation situation) cons
 
 void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
 {
+    // Item 813: grab_and_go held past its step (leaving after the grab, a break-off) is not reclassified.
+    if (UpdateGrab(bot, state, hints, now))
+        return;
+
     BotSituation wanted = BotSituation::Travelling;
     float score = 0.0f;
     if (hints.Grinding)
@@ -567,8 +614,10 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
         float const enter = Cfg("Bot.Target.Area.Enter", 0.6f);
         float const exit = Cfg("Bot.Target.Area.Exit", 0.35f);
-        bool const inArea = state.Situation == BotSituation::ObjectiveArea && state.SituationStep == hints.Step;
-        wanted = (inArea ? score >= exit : score >= enter) ? BotSituation::ObjectiveArea : BotSituation::Travelling;
+        // Item 813: a step that takes one thing and leaves plays grab_and_go where it would play objective_area.
+        BotSituation const area = hints.GrabAndGo ? BotSituation::GrabAndGo : BotSituation::ObjectiveArea;
+        bool const inArea = state.Situation == area && state.SituationStep == hints.Step;
+        wanted = (inArea ? score >= exit : score >= enter) ? area : BotSituation::Travelling;
     }
     state.Score = score;
 
@@ -593,7 +642,7 @@ void BotTargetMgr::UpdateSituation(Player* bot, BotTargetState& state, BotTarget
 
     BotEvent("Combat", "target", "situation").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
         .Str("from", BotSituationName(state.Situation)).Str("to", BotSituationName(wanted))
-        .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).Real("score", score)
+        .Int("step", hints.Step == UINT32_MAX ? -1 : int64(hints.Step)).UInt("zygor_step", hints.Order).Real("score", score)
         .Str("block", ResolveBlock(bot, wanted).Name).Emit();
     if (state.AreaSinceMs)
         CloseArea(bot, state, hints, "situation", now);
@@ -642,6 +691,156 @@ void BotTargetMgr::NoteKill(BotTargetState& state) const
 {
     if (state.AreaSinceMs)
         ++state.AreaKills;
+}
+
+bool BotTargetMgr::UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const
+{
+    if (state.Situation != BotSituation::GrabAndGo)
+        return false;
+
+    int32 maxDiff = 0;
+    uint32 const attackers = LiveAttackers(bot, &maxDiff);
+    bool const inCombat = bot->IsInCombat() || attackers;
+
+    // The held phase ends out of combat (or dead): the next step - or the same one, after a break-off - is
+    // classified as usual, and the bot rests before it walks back.
+    if (state.GrabHeld && (!inCombat || !bot->IsAlive()))
+    {
+        if (state.Leaving)
+            EndLeaving(bot, state, hints, "out_of_combat", now);
+        state.GrabHeld = false;
+        state.FoughtBack = false;
+        if (state.LeaveReason == "break_off" && state.BreakOffStep == hints.Step
+            && state.BreakOffs >= uint32(std::max(1, sConfigMgr->GetIntDefault("Bot.Target.Grab.MaxBreakOffs", 2))))
+            state.BreakOffsSpent = true;
+        return false;
+    }
+
+    if (!state.GrabHeld && attackers && hints.Step != UINT32_MAX && hints.Step != state.SituationStep)
+    {
+        // After the grab: the cursor left the grab_and_go step with an attacker still on the bot - it walks on.
+        state.GrabHeld = true;
+        StartLeaving(bot, state, hints, "after_grab", now);
+    }
+    else if (!state.Leaving && !state.FoughtBack && attackers && hints.Step == state.SituationStep)
+    {
+        // Before the grab: an attacker the bot must not fight - above `Bot.Target.MaxLevelAbove`, or an elite
+        // while solo - is walked away from instead (a break-off), and the step is tried again out of combat.
+        int32 const above = sConfigMgr->GetIntDefault("Bot.Target.MaxLevelAbove", 3);
+        bool const solo = !bot->GetGroup();
+        bool strong = maxDiff > above;
+        if (!strong && solo)
+            for (Unit* attacker : bot->getAttackers())
+                if (attacker && attacker->IsAlive() && attacker->ToCreature() && attacker->ToCreature()->IsElite())
+                    strong = true;
+        if (strong)
+        {
+            // One break-off per fight: a re-start in the same held phase is not counted again.
+            if (!state.GrabHeld)
+            {
+                if (state.BreakOffStep != hints.Step)
+                {
+                    state.BreakOffStep = hints.Step;
+                    state.BreakOffs = 0;
+                }
+                ++state.BreakOffs;
+            }
+            state.GrabHeld = true;
+            StartLeaving(bot, state, hints, "break_off", now);
+        }
+    }
+
+    if (!state.GrabHeld)
+        return false;
+    if (!state.Leaving)
+        return true;    // fight_back or clear: held (the block's attacker rules fight) until out of combat
+
+    // While leaving: `clear` - far enough from the grab point with nothing in melee; `fight_back` - an attacker
+    // stayed in melee for `Bot.Target.Leave.FightBackMs`, or one in melee outruns the bot. An escape aura on the
+    // bot (Divine Shield, Vanish, Feign Death, Invisibility) is never caught.
+    float const yards = bot->GetMapId() == state.LeaveMap ? bot->GetExactDist2d(state.LeaveX, state.LeaveY) : 0.0f;
+    bool melee = false;
+    bool outrun = false;
+    for (Unit* attacker : bot->getAttackers())
+    {
+        if (!attacker || !attacker->IsAlive() || !attacker->IsWithinMeleeRange(bot))
+            continue;
+        melee = true;
+        bool const free = !attacker->HasUnitState(UNIT_STATE_STUNNED | UNIT_STATE_ROOT | UNIT_STATE_CONFUSED
+            | UNIT_STATE_FLEEING | UNIT_STATE_DISTRACTED) && !attacker->HasBreakableByDamageCrowdControlAura();
+        if (free && bot->GetSpeed(MOVE_RUN) + 0.01f < attacker->GetSpeed(MOVE_RUN))
+            outrun = true;
+    }
+
+    if (yards >= Cfg("Bot.Target.Leave.ClearYd", 40.0f) && !melee)
+    {
+        EndLeaving(bot, state, hints, "clear", now);
+        // After the grab the next step plays as usual; a break-off stays held (not counted again) until
+        // the bot is out of combat.
+        if (state.LeaveReason == "after_grab")
+            state.GrabHeld = false;
+        return state.GrabHeld;
+    }
+
+    if (HasEscapeAura(bot))
+    {
+        state.LeaveMeleeSinceMs = 0;
+        state.LeaveOutrunSinceMs = 0;
+        return true;
+    }
+    state.LeaveMeleeSinceMs = melee ? (state.LeaveMeleeSinceMs ? state.LeaveMeleeSinceMs : now) : 0;
+    state.LeaveOutrunSinceMs = outrun ? (state.LeaveOutrunSinceMs ? state.LeaveOutrunSinceMs : now) : 0;
+    uint32 const fightBackMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Target.Leave.FightBackMs", 8000)));
+    if ((state.LeaveMeleeSinceMs && now - state.LeaveMeleeSinceMs >= fightBackMs)
+        || (state.LeaveOutrunSinceMs && now - state.LeaveOutrunSinceMs >= LEAVE_OUTRUN_GRACE_MS))
+    {
+        EndLeaving(bot, state, hints, "fight_back", now);
+        state.FoughtBack = true;
+    }
+    return true;
+}
+
+void BotTargetMgr::StartLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* reason, uint32 now) const
+{
+    int32 maxDiff = 0;
+    state.Leaving = true;
+    state.FoughtBack = false;
+    state.LeaveReason = reason;
+    state.LeaveStep = state.SituationStep;
+    state.LeaveSinceMs = now;
+    state.LeaveMap = bot->GetMapId();
+    state.LeaveX = bot->GetPositionX();
+    state.LeaveY = bot->GetPositionY();
+    state.LeaveAttackers = LiveAttackers(bot, &maxDiff);
+    state.LeaveMaxLevelDiff = maxDiff;
+    state.LeaveMeleeSinceMs = 0;
+    state.LeaveOutrunSinceMs = 0;
+    state.LeaveMoveMs = 0;
+    // The pick is let go: the block yields while leaving.
+    state.Target.Clear();
+    state.TargetRule = 0;
+    state.TargetPickMs = 0;
+    state.TargetIsObjective = false;
+    TC_LOG_INFO("bots", "Bot '{}' leaving ({}) step {}: {} attacker(s), max level diff {}",
+        bot->GetName(), reason, state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep), state.LeaveAttackers,
+        state.LeaveMaxLevelDiff);
+    (void)hints;
+}
+
+void BotTargetMgr::EndLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const
+{
+    float const yards = bot->GetMapId() == state.LeaveMap ? bot->GetExactDist2d(state.LeaveX, state.LeaveY) : 0.0f;
+    BotEvent("Combat", "target", "leave").Bot(bot).Span(hints.EvAttemptId, hints.EvTripId)
+        .Int("step", state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep)).Str("reason", state.LeaveReason)
+        .Str("ended_by", endedBy).UInt("ms", now - state.LeaveSinceMs).Real("yards", yards)
+        .UInt("attackers", state.LeaveAttackers).Int("max_level_diff", state.LeaveMaxLevelDiff)
+        .UInt("break_offs", state.LeaveReason == "break_off" ? state.BreakOffs : 0).Emit();
+    TC_LOG_INFO("bots", "Bot '{}' left ({}) step {}: ended by {} after {} ms, {:.1f} yd from the grab point, {} attacker(s) now",
+        bot->GetName(), state.LeaveReason, state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep), endedBy,
+        now - state.LeaveSinceMs, yards, LiveAttackers(bot));
+    state.Leaving = false;
+    state.LeaveMeleeSinceMs = 0;
+    state.LeaveOutrunSinceMs = 0;
 }
 
 bool BotTargetMgr::IsCaught(Player* bot, BotTargetState& state, uint32 now) const
@@ -706,7 +905,7 @@ BotTargetDecision BotTargetMgr::Decide(Player* bot, BotTargetState& state, BotTa
         state.Excluded.clear();
         state.ExcludedStep = hints.Step;
     }
-    TargetFacts facts(bot, hints, caught, state.Excluded);
+    TargetFacts facts(bot, hints, caught, state.Leaving, state.Excluded);
     state.Candidates[0] = uint32(facts.InTheWayCount());
     state.Candidates[1] = uint32(facts.ObjectiveCount());
     state.Candidates[2] = uint32(facts.PartyFightCount());
@@ -988,7 +1187,8 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
         "hints: {} objective entr(y/ies), {} sticky, quest {}, item {}, point {}, grinding {}\n"
         "candidates (last decision): {} in the way, {} objective(s), {} party fight(s), {} in range; {} attacker(s) now\n"
         "projection: time to die {:.1f} s, time to kill {:.1f} s, {} sample(s){}\n"
-        "area: {}",
+        "area: {}\n"
+        "grab: {}",
         BotSituationName(state.Situation), state.Score, state.SituationStep,
         state.SituationSinceMs ? float(getMSTime() - state.SituationSinceMs) / 1000.0f : 0.0f, state.Block,
         state.LastRunMs ? getMSTime() - state.LastRunMs : 0,
@@ -1003,5 +1203,15 @@ std::string BotTargetMgr::Describe(Player* bot, BotTargetState const& state, Bot
         ttd, ttk, state.Samples.size(), loss ? " - LOSING" : "",
         state.AreaSinceMs ? Trinity::StringFormat("{} on step {}, {:.0f} s, {:.0f} yd walked, {} kill(s)",
             BotSituationName(state.AreaSituation), state.AreaStep, float(getMSTime() - state.AreaSinceMs) / 1000.0f,
-            state.AreaYards, state.AreaKills) : std::string("-"));
+            state.AreaYards, state.AreaKills) : std::string("-"),
+        state.Situation != BotSituation::GrabAndGo ? std::string(hints.GrabAndGo ? "step is grab_and_go" : "-")
+            : Trinity::StringFormat("{}, break-offs {} on step {}",
+                state.Leaving ? Trinity::StringFormat("leaving ({}) from step {}, {:.0f} s, {:.0f} yd from the grab point, {} attacker(s) at start, max level diff {}",
+                    state.LeaveReason, int64(state.LeaveStep == UINT32_MAX ? -1 : int64(state.LeaveStep)),
+                    float(getMSTime() - state.LeaveSinceMs) / 1000.0f,
+                    bot->GetMapId() == state.LeaveMap ? bot->GetExactDist2d(state.LeaveX, state.LeaveY) : 0.0f,
+                    state.LeaveAttackers, state.LeaveMaxLevelDiff)
+                    : std::string(state.GrabHeld ? (state.FoughtBack ? "held: fighting back" : "held: left, in combat") : "approach (before the grab)"),
+                state.BreakOffs,
+                state.BreakOffStep == UINT32_MAX ? -1 : int64(state.BreakOffStep)));
 }

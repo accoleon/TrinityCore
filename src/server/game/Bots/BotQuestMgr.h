@@ -156,6 +156,8 @@ public:
     /// True while the "resting before opening the fight" gate holds this bot (item 471): the gate
     /// ran within the last few action ticks. Feeds the rotation DSL gate `resting`.
     bool IsResting(Player const* bot) const;
+    /// Item 813: the target layer's grab_and_go leaving phase holds (the rotation's `leaving` gate).
+    bool IsLeaving(Player const* bot) const;
     /// Item 669: a `rest ready` window is open (and fresh) - its rule holds the bot until it is
     /// `ready_for_combat`, whatever the rule's entry condition reads by then.
     bool IsReadyRestOpen(Player const* bot) const;
@@ -1833,6 +1835,8 @@ private:
     /// Item 810: refresh the hints the layer reads (the step's kind, its hunt point, the heading,
     /// the sticky kills and the grind area); the objective entries are the step's own to set.
     void BuildTargetHints(Player* bot, State& state, BotGuideStep const* step);
+    /// Item 813: the step takes one thing and leaves (the target layer's grab_and_go situation).
+    bool IsGrabAndGoStep(State& state, BotGuideStep const& step);
 
     /// Item 810: a bound row that is done drops its entries from the group's objectives.
     void ForgetObjectiveRow(State& state);

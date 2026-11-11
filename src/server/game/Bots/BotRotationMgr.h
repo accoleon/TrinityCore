@@ -722,6 +722,9 @@ private:
     void CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set set, std::vector<BotRotationDsl::Element>& out) const override;
     Unit* LowestHpOnMapFiltered(Player* bot, uint8 role, float range, uint32 mapId) const override;
     Unit* PeelTargetFiltered(Player* bot, float range) const override;
+    /// Item 813: a rotation reads `leaving` from the quest controller's target layer (the target block's
+    /// own source answers it from the same state); `caught` and `reach` are the target block's only.
+    int64 BotFactOf(Player* bot, BotRotationDsl::BotFact fact) const override;
 
 public:
     /// Item 810: the DSL's engine facts, for the target layer's own source to delegate to.

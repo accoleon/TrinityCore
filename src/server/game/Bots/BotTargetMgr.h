@@ -39,6 +39,7 @@ enum class BotSituation : uint8
     Travelling,
     ObjectiveArea,
     Grinding,
+    GrabAndGo,      // item 813: a step that takes one thing and leaves
     Count
 };
 
@@ -48,6 +49,7 @@ char const* BotSituationName(BotSituation situation);
 struct BotTargetHints
 {
     uint32 Step = UINT32_MAX;               // the cursor these hints belong to
+    uint32 Order = 0;                       // the step's guide step_order (events only)
     bool ObjectiveLeg = false;              // the step's action works an objective in the world
     std::vector<uint32> Entries;            // objective creatures (kill targets, item droppers)
     std::vector<uint32> StickyEntries;      // Zygor sticky kills on the way (`Bot.Questing.StickyKillRadius`)
@@ -67,6 +69,8 @@ struct BotTargetHints
     bool HasHeading = false;                // where the bot is walking (the approach corridor)
     float HeadingX = 0.0f;
     float HeadingY = 0.0f;
+    bool GrabAndGo = false;                 // item 813: the step takes one thing (a click, a single drop or kill, a one-use)
+    bool GrabChecked = false;               // ... worked out (once per step)
     bool Grinding = false;                  // a level grind owns the step (item 775)
     float GrindX = 0.0f;
     float GrindY = 0.0f;
@@ -117,6 +121,28 @@ struct BotTargetState
     ObjectGuid UnhitTarget;
     uint32 UnhitSinceMs = 0;
     float UnhitBestDistance = 0.0f;
+
+    // Item 813: grab_and_go's leaving phase. `GrabHeld` keeps the situation grab_and_go past its step (after the
+    // grab with an attacker still on the bot) or past the break-off's walk, until the bot is out of combat;
+    // `Leaving` is the `leaving` gate - true while the bot walks away, false once the phase ended
+    // (`clear`, `fight_back`).
+    bool GrabHeld = false;
+    bool Leaving = false;
+    bool FoughtBack = false;                // the held phase's leaving ended in `fight_back`: the block fights
+    std::string LeaveReason;                // after_grab / break_off
+    uint32 LeaveStep = UINT32_MAX;
+    uint32 LeaveSinceMs = 0;
+    uint32 LeaveMap = 0;
+    float LeaveX = 0.0f;                    // the grab point (where the leaving started)
+    float LeaveY = 0.0f;
+    uint32 LeaveAttackers = 0;
+    int32 LeaveMaxLevelDiff = 0;
+    uint32 LeaveMeleeSinceMs = 0;           // an attacker has been in melee of the bot since (0: none)
+    uint32 LeaveOutrunSinceMs = 0;          // ... and one in melee has been faster than the bot since
+    uint32 LeaveMoveMs = 0;                 // a break-off's walk away is re-aimed on this clock
+    uint32 BreakOffs = 0;                   // break-offs on `BreakOffStep`
+    uint32 BreakOffStep = UINT32_MAX;
+    bool BreakOffsSpent = false;            // `Bot.Target.Grab.MaxBreakOffs` reached: the step fails out of combat
 
     // The retreat projection's samples: cumulative damage dealt to / taken from the fight.
     struct Sample
@@ -177,6 +203,9 @@ public:
 
     std::string BlockNameFor(Player* bot, BotSituation situation) const;
 
+    /// Item 813: the `leaving` gate - grab_and_go's leaving phase holds (both evaluators read it).
+    static bool IsLeaving(BotTargetState const& state) { return state.Leaving; }
+
     /// A creature a bot may take on: alive, a fighting creature, attackable, and not in another
     /// player's fight.
     static bool IsFightable(Player* bot, Creature* creature, std::vector<uint32> const* eventActors = nullptr);
@@ -193,6 +222,11 @@ private:
     void UpdateSituation(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
     bool IsCaught(Player* bot, BotTargetState& state, uint32 now) const;
     void CloseArea(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const;
+    /// Item 813: grab_and_go's held phase - the break-off before the grab, the leaving after it, and their ends.
+    /// True when the situation is held (the classification below is skipped).
+    bool UpdateGrab(Player* bot, BotTargetState& state, BotTargetHints const& hints, uint32 now) const;
+    void StartLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* reason, uint32 now) const;
+    void EndLeaving(Player* bot, BotTargetState& state, BotTargetHints const& hints, char const* endedBy, uint32 now) const;
     Block ResolveBlock(Player* bot, BotSituation situation) const;
 
     mutable std::mutex _blocksMutex;
