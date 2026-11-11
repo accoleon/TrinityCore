@@ -812,6 +812,12 @@ private:
         uint32 TransportWaitMs = 0;
         // The step a routed trip was already started for (patch 0051): one trip per step.
         uint32 TravelStartedStep = UINT32_MAX;
+        /// Item 761: a teleport object the bot walks to and uses because the router has no route from where it stands
+        /// (the Vault of Memory's "Waygate the Upper Floor"): the step it was taken for (once per step), the object, and
+        /// when the bot used it (0 = walking to it).
+        uint32 ExitObjectStep = UINT32_MAX;
+        ObjectGuid ExitObject;
+        uint32 ExitObjectUsedMs = 0;
 
         // Travel plan: the *movement* the controller promised the bot for the current
         // step - a routed trip. While it is active the plan owns the movement and the
@@ -1144,6 +1150,11 @@ private:
     void StartStepTravel(Player* bot, State& state, BotGuideStep const& step);
     /// Item 751: the router request for \a dest as the current step's point (its UiMap, |travelcfg, |notravel).
     BotRouterResult PlanRoute(Player* bot, State const& state, WorldLocation const& dest) const;
+    /// Item 761: the nearest teleport object (a goober or spellcaster whose spell teleports to a spell_target_position)
+    /// from whose landing the router reaches \a dest, for a bot the router finds no route for; false when none.
+    bool FindTeleportObjectExit(Player* bot, WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) const;
+    /// Item 761: walks to and uses the object FindTeleportObjectExit chose; true while it owns the bot's movement.
+    bool DriveTeleportObjectExit(Player* bot, State& state);
     /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
     bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;
@@ -1424,7 +1435,7 @@ private:
     /// names the one to click - and the direct credit stays scoped to it
     /// (`KillCreditGO(goEntryHint)`), so an objective naming a different object is
     /// not credited by clicking this one.
-    bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0);
+    bool CreditGameObjectObjective(Player* bot, State& state, uint32 questId, uint32 goEntryHint = 0, int32 gossipOptionId = 0);
 
     /// Accept or turn in \a step's quest at the gameobject \a goEntry: walk to it,
     /// run the core's own `GameObject::Use` (what a client's right-click runs, and

@@ -170,6 +170,9 @@ struct BotGuideStep
     uint32 SpellId = 0;                                 // spell a `cast` step names (0 = none)
     /// Item 934: Zygor's `|petaction N` - the 1-based pet-bar slot of the unit the bot possesses (0 = none).
     uint32 PetAction = 0;
+    /// Item 761: Zygor's `|gossip <GossipOptionID>` on the step (`Select _"I'm ready."_ |gossip 122851`): the offered
+    /// gossip option the bot picks at the step's NPC or object before its SmartAI match (0 = none).
+    int32 GossipOptionId = 0;
     uint32 DingLevel = 0;                               // `ding` step's level gate (item 775; 0 = none)
     /// Item 484: a *bound* row - one action line of a Zygor step bound to the step's `|q` objective
     /// (`bot_guide_step.bound`). It is done only when its complete condition holds (or its quest is
