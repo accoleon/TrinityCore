@@ -1,10 +1,10 @@
-# item 761 counterfactual (slice-i761 at 95a9b6f3c5): bot Vaultsurf placed on the Dornogal surface at (2150, -2320, 154) map 2552
+# item 761 counterfactual (slice-i761 at 4e20172ac6): bot Vsurfb placed on the Dornogal surface at (2150, -2320, 154) map 2552
 # (147 yd 2D / 565 yd 3D from 'Waygate the Upper Floor' 453183) and staged at 'Intro & Isle of Dorn (Full Zone)' step_order 133
 # (accept 80456, point (1963, -3068), 771 yd). Baseline on the old tip 39c05fc4e2: 17 `takes teleport object` lines from that position.
 #   tools/observe/observe slice-i761 check --since-boot docs/evidence/i761-vault/counterfactual-surface.check
-log Bots.log "Bot 'Vaultsurf'.*teleport object" == 0
-log Bots.log "Bot 'Vaultsurf' staged at guide .*Intro & Isle of Dorn \(Full Zone\)' step_order 133" >= 1
-log Bots.log "Bot 'Vaultsurf' travelling by air: " >= 1
-log Bots.log "Bot 'Vaultsurf' landed at 1959,-3056,155" >= 1
+log Bots.log "Bot 'Vsurfb'.*teleport object" == 0
+log Bots.log "Bot 'Vsurfb' staged at guide .*Intro & Isle of Dorn \(Full Zone\)' step_order 133" >= 1
+log Bots.log "Bot 'Vsurfb' travelling by air: " >= 1
+log Bots.log "Bot 'Vsurfb' landed at 1959,-3056,155" >= 1
 # the walk to an exit object is bounded (no line expected: the exit is never chosen here)
 log Bots.log "did not reach teleport object" == 0

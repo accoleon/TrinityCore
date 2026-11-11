@@ -1,0 +1,12 @@
+# item 761 portal counterfactuals (slice-i761 at 4e20172ac6). Baseline on the held build 95a9b6f3c5 (baseline-95a9b6f3c5-portsw-lines.txt):
+#   Portsw at (-8186, 418, 117) map 0 next to 'Portal to Twilight Highlands' 207694, staged at Night Elf Heritage Armor step_order 2:
+#   3 `cannot walk out ... takes teleport object` lines. Portval at (339,-1095,895) map 2444 (Valdrakken), step 36: 0 lines (bound step 36 completes
+#   at once; the walk hop to (130,-1427,942) fails `hop_failed` on both builds - flight blocked by a vmap obstacle - so step 36 is no counterfactual);
+#   the Valdrakken case is rerun at the next row of the brief's query: Rebel Resurgence step_order 15 (quest 72417, (581.5,-768.2), 407 yd).
+#   tools/observe/observe slice-i761 check --since-boot docs/evidence/i761-vault/counterfactual-portals.check
+log Bots.log "Bot 'Pswb'.*teleport object" == 0
+log Bots.log "Bot 'Pswb' staged at guide .*Night Elf Heritage Armor' step_order 2" >= 1
+log Bots.log "Bot 'Pswb' travelling by air: " >= 1
+log Bots.log "Bot 'Pvalb'.*teleport object" == 0
+log Bots.log "Bot 'Pvalb' staged at guide .*Rebel Resurgence' step_order 15" >= 1
+log Bots.log "Bot 'Pvalb' travelling by air: " >= 1
