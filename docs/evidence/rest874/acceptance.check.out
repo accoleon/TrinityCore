@@ -1,0 +1,5 @@
+PASS  1  log  2 >= 1  rest drops victim '.*' \(entry [0-9]+, guid .*\): not in com
+PASS  2  log  1 == 1  Bot 'Fanley' rest drops victim 'Mercenary' \(entry 42656, gu
+PASS  3  log  1 >= 1  Bot 'Fanley' consumable used: (food|drink) item 80610 'Conju
+PASS  4  log  0 == 0  ASSERT|Crash
+check: 4 passed, 0 failed

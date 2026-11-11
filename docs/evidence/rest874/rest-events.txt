@@ -1,0 +1,7 @@
+time                  id  event              by   att  trip  payload
+11-11 19:16:34.621   942  Combat.rest.start  gm    11     3  {"rest_id":1,"seg":1,"step":114,"hp":100,"mana":100,"line_pct":100,"opened_by":"gm"}
+11-11 19:17:35.372  1195  Combat.rest.end    bot   11     3  {"rest_id":1,"seg":1,"ms":60751,"hp_from":100,"hp_to":100,"mana_from":100,"mana_to":100,"line_pct":100,"recuperate":false,"exit":"-","reason":"health reached the line","aura_end":"none","opened_by":"gm","combat_by":"-","held_for":"health","food":false,"drink":false}
+11-11 19:17:38.404  1220  Combat.rest.start  gm    11     4  {"rest_id":2,"seg":1,"step":114,"hp":100,"mana":100,"line_pct":100,"opened_by":"gm"}
+11-11 19:18:39.146  1473  Combat.rest.end    bot   11     4  {"rest_id":2,"seg":1,"ms":60742,"hp_from":100,"hp_to":100,"mana_from":100,"mana_to":100,"line_pct":100,"recuperate":true,"exit":"-","reason":"health reached the line","aura_end":"expired","opened_by":"gm","combat_by":"-","held_for":"health","food":true,"drink":false}
+(times UTC)
+spans: tools/telemetry/telemetry slice-i874 attempts Fanley | tools/telemetry/telemetry slice-i874 trips Fanley
