@@ -1,0 +1,2 @@
+# Item 833: the moved Bots.log lines are gone this boot (run with: tools/observe/observe slice-i833 check --since-boot <this file>)
+log Bots.log "queued for dungeon|accepted LFG proposal|dungeon-queue candidate|wipe detection|pulling '|is in a dungeon run|ending phase of the run|LeaveDungeonRun|group wedge|accepting group invite|starts following|finished guide step|cleared the pack" == 0

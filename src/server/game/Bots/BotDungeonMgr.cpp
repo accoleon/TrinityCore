@@ -2827,10 +2827,14 @@ bool BotDungeonMgr::UpdateWipe(Player* bot, Run& run, uint32 now, bool movementO
             "the run stood down on its wipe policy: {} of {} member(s) are dead on map {} and {} - the run ends instead of regrouping again",
             run.DeadOnMap, run.MembersOnMap, run.MapId, how);
 
-        run.EndedBy = "wipe_policy";
-        RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
-            .UInt("members", present.size()).UInt("wipe_n", run.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
-        WriteRunEnd(run, why, bot);
+        // Item 833: every member's tick reaches this until the queued leave drains; the stand-down is written once.
+        if (!run.EndWritten)
+        {
+            run.EndedBy = "wipe_policy";
+            RunRow("wipe", "recover", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("why", why)
+                .UInt("members", present.size()).UInt("wipe_n", run.WipeRecoveries).Bool("out_of_wipes", outOfWipes).Emit();
+            WriteRunEnd(run, why, bot);
+        }
 
         // `run` must not be touched after this: a member's next tick may close it.
         sBotLfgMgr->QueueLeaveDungeonRun(groupGuid, present, why);
@@ -4469,10 +4473,13 @@ BotDungeonMgr::PartyHoldDecision BotDungeonMgr::LeaveOnHumanLeash(Player* bot, R
         "the run stood down on its human leash: '{}' stayed more than Bot.Dungeon.HumanLeashYards = {:.0f} yd behind the puller (she was {:.0f} yd back when the grace ended) for {:.0f} s and did not move at all during the {:.0f} s grace that followed the announcement (Bot.Dungeon.HumanLeashWaitSeconds = {}, HumanLeashGraceSeconds = {})",
         human->GetName(), leashYards, distance, getMSTimeDiff(run.LeashHoldSinceMs, now) / 1000.0f, float(graceSeconds), waitSeconds, graceSeconds);
 
-    run.EndedBy = "human_leash";
-    RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
-        .Str("why", why).UInt("members", present.size()).Emit();
-    WriteRunEnd(run, why, bot);
+    if (!run.EndWritten)
+    {
+        run.EndedBy = "human_leash";
+        RunRow("lead", "leash", bot, run.Group, run.InstanceId).Str("result", "stood_down").Str("human", human->GetName())
+            .Str("why", why).UInt("members", present.size()).Emit();
+        WriteRunEnd(run, why, bot);
+    }
 
     // The run's *existing* exit, taken exactly as the wipe bound (R8) and the
     // ending phase take it: the core's own roll-out out of the finder group. The
