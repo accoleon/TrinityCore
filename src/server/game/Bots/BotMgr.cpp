@@ -1631,8 +1631,6 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     _botSessions.erase(itr);
     _areaTriggerPresence.erase(guid);
 
-    sBotPoolMgr->MarkBotLogout(guid, session->GetPlayer() ? uint32(session->GetPlayer()->GetPrimarySpecialization()) : 0);
-
     // Persist the questing frontier before the cursor cache is dropped: the
     // throttled writes can lag the live cursor by a tick or two, and a logout
     // is the one moment the bot stops moving on its own.
@@ -1659,6 +1657,10 @@ void BotMgr::LogoutBot(ObjectGuid guid, char const* reason, char const* by, bool
     sBotArchaeologyMgr->StopBot(guid);
     sBotLfgMgr->StopBot(guid);
     sBotDungeonMgr->StopBot(guid);
+
+    // After `BotLfgMgr::StopBot`: its spec restore (item 518) has run, so the roster
+    // keeps the spec the character is saved with, not the finder's role spec.
+    sBotPoolMgr->MarkBotLogout(guid, session->GetPlayer() ? uint32(session->GetPlayer()->GetPrimarySpecialization()) : 0);
 
     if (session->GetPlayer())
         session->LogoutPlayer(save);
