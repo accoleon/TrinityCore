@@ -462,6 +462,8 @@ bool BotWedgeMgr::RecordStrandedMember(uint32 mapId, std::string const& context,
 {
     Sighting sighting;
     sighting.Bot = bot;
+    if (bot && bot->IsInWorld())
+        sighting.LfgDungeon = GroupLfgDungeonOfMap(mapId, uint32(bot->GetMap()->GetDifficultyID()));
     if (bot && bot->GetGroup())
     {
         sighting.Group = bot->GetGroup()->GetGUID();

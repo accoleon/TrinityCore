@@ -2157,6 +2157,10 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         /// The Chromie Time record to enter before the join (roadmap item 377;
         /// 0 = the bot's timeline already covers the dungeon).
         uint32 EraRecordId = 0;
+        /// Item 833: why it is a candidate (open / era_match) and the era match's words, for its
+        /// `finder.candidate` row - written once the fill below has decided whether it is surplus.
+        char const* Reason = "open";
+        std::string Detail;
     };
     std::vector<Candidate> candidates;
     // What the "only N/M are eligible" line below has to explain: the online bots
@@ -2240,8 +2244,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
                     std::string eraWhy;
                     if (uint32 const record = EraRecordToQueue(bot, dungeonId, eraWhy))
                     {
-                        EmitCandidate(bot, dungeonId, "candidate", "era_match", eraWhy);
-                        candidates.push_back({ bot, AllowedLfgRoles(bot), record });
+                        candidates.push_back({ bot, AllowedLfgRoles(bot), record, "era_match", eraWhy });
                         continue;
                     }
                 }
@@ -2268,7 +2271,6 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
             }
         }
 
-        EmitCandidate(bot, dungeonId, "candidate", "open");
         candidates.push_back({ bot, AllowedLfgRoles(bot) });
     }
 
@@ -2297,6 +2299,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
     }
 
     std::map<ObjectGuid, uint32> eraToEnter;
+    std::set<ObjectGuid> surplus;   // item 833: the candidates the full party passed over this attempt
     uint32 tanks = 0, healers = 0, damage = 0;
     for (std::pair<ObjectGuid const, uint8> const& member : party)
         CountDeclaredRole(member.second, tanks, healers, damage);
@@ -2347,8 +2350,15 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         // built ("is not a dungeon-queue candidate: ..."), so this is the line
         // that separates the two.
         if (!seats[i].Seat && party.size() >= partySize)
+        {
             EmitCandidate(fresh[i]->Bot, dungeonId, "surplus", "party_full");
+            surplus.insert(fresh[i]->Bot->GetGUID());
+        }
     }
+
+    for (Candidate const& candidate : candidates)
+        if (!surplus.count(candidate.Bot->GetGUID()))
+            EmitCandidate(candidate.Bot, dungeonId, "candidate", candidate.Reason, candidate.Detail);
 
     if (party.size() < partySize)
     {
