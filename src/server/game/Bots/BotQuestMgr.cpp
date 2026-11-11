@@ -9891,8 +9891,27 @@ bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
             BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
                 .Str("change", "fired").Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
             CloseHopEvent(state, "failed", "no_progress");
-            return abandon("hop_failed", Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
-                where(), target(), state.RoutedHopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2));
+            std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
+                where(), target(), state.RoutedHopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);
+            // Item 761: a walk out of an enclosed place the travel data does not know (the Vault of Memory under
+            // Dornogal reads as Dornogal to the router): the teleport object a player takes out, once per step.
+            GameObject* exit = nullptr;
+            WorldLocation landing;
+            if (state.ExitObjectStep != state.Step && FindTeleportObjectExit(bot, state.RoutedDest, exit, landing))
+            {
+                TC_LOG_INFO("bots", "Bot '{}' walk hop stalled ({}): takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
+                    bot->GetName(), stall, exit->GetName(), exit->GetEntry(), exit->GetPositionX(), exit->GetPositionY(), exit->GetPositionZ(),
+                    landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
+                CloseTripEvent(bot, state, "exit_object", stall);
+                ClearTravelPlan(state);
+                state.HasMoveTarget = false;
+                state.ExitObjectStep = state.Step;
+                state.ExitObject = exit->GetGUID();
+                state.ExitObjectUsedMs = 0;
+                state.TravelStartedStep = UINT32_MAX;
+                return true;
+            }
+            return abandon("hop_failed", stall);
         }
         // The watchdog's own state, written when it changes: held by combat/a cast, progressing, or 5 s without progress.
         uint8 const watch = held ? 2 : (now - state.RoutedWalkBestMs > 5000 ? 3 : 1);
