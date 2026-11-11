@@ -1,0 +1,6 @@
+log "ASSERT" == 0
+log "Loaded [0-9]+ bot target block mapping\(s\) \(0 refused\)" >= 1
+log Bots.log "rotation refused at load|ready condition .* refused|block .* refused" == 0
+db "SELECT COUNT(*) FROM bot_target_strategies WHERE situation='grab_and_go' AND block='grab_and_go'" >= 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_10_03_characters_bot_rotation_grab_and_go.sql'" == 1
+db world "SELECT ContentTuningID FROM creature_template_difficulty WHERE Entry=42677 AND DifficultyID=0" == 6
