@@ -442,6 +442,11 @@ private:
     /// follow (holding position), 1 following one. Only the *transition*
     /// is logged, so a dungeon session produces one line, not one per tick.
     int8 _instancePartyState = -1;
+    /// Item 833: the (target, state) the last `Group.follow.follow` row was written for, so a re-issue to the same
+    /// target (`FollowPartyAnchor`, every tick) writes nothing. Per bot, map thread only.
+    std::string _followEventKey;
+    /// Write a `Group.follow.follow` row when (target, state) differs from `_followEventKey`.
+    void EmitFollow(char const* state, Unit const* target, uint32 slot, uint32 of, char const* why);
     /// The enemy the in-instance assist is fighting. A tank may change it only
     /// to peel an attacker off another party member (healer first).
     ObjectGuid _assistTarget;

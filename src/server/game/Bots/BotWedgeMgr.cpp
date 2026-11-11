@@ -17,6 +17,8 @@
 
 #include "BotWedgeMgr.h"
 #include "BotDungeonMgr.h"
+#include "BotEventLog.h"
+#include "BotGroupEvent.h"
 #include "BotLfgMgr.h"
 #include "BotMgr.h"
 #include "Config.h"
@@ -392,27 +394,49 @@ void BotWedgeMgr::Update(uint32 now)
             context += Trinity::StringFormat("; run {} pull(s), {} kill(s), {} death(s), pack '{}'",
                 run->Pulls, run->Kills, run->Deaths, run->Pack);
 
-        TC_LOG_INFO("bots", "Bot '{}': the group {} wedge on LFG dungeon {} map {} is '{}' - {}",
-            tank ? tank->GetName() : farthest->GetName(), uint32(group->GetMembersCount()),
-            dungeonId, mapId, classification, measurement);
-
         state.LastLogMs = now;
         state.ProgressMs = now;
 
-        RecordWedge(mapId, classification, detail, context);
+        // Item 833: one `Group.wedge.wedge` row per wedge, written by `RecordWedge` (first sighting or repeat).
+        Sighting sighting;
+        sighting.Bot = tank ? tank : farthest;
+        sighting.Group = group->GetGUID();
+        sighting.Members = uint32(group->GetMembersCount());
+        sighting.LfgDungeon = dungeonId;
+        sighting.Measurement = measurement;
+        RecordWedge(mapId, classification, detail, context, &sighting);
+    }
+}
+
+namespace
+{
+    /// Item 833: the one `Group.wedge.wedge` row of a wedge (`result` recorded, or refused for a kind outside the
+    /// vocabulary).
+    void EmitWedge(uint32 mapId, std::string const& classification, std::string const& detail, std::string const& context,
+        BotWedgeMgr::Sighting const* sighting, char const* result, bool known)
+    {
+        BotEvent ev("Group", "wedge", "wedge");
+        if (sighting && sighting->Bot)
+            ev.Bot(sighting->Bot);
+        ev.By("framework");
+        GroupJoinKey(ev, sighting ? sighting->Group : ObjectGuid::Empty,
+            sighting ? GroupInstanceIdOf(sighting->Bot, mapId) : 0);
+        ev.Str("result", result).Str("classification", classification).Str("detail", detail)
+            .Str("measurement", sighting && !sighting->Measurement.empty() ? sighting->Measurement : context)
+            .Bool("known", known).UInt("members", sighting ? sighting->Members : 0)
+            .UInt("lfg_dungeon", sighting ? sighting->LfgDungeon : 0).UInt("map", mapId).Emit();
     }
 }
 
 bool BotWedgeMgr::RecordWedge(uint32 mapId, std::string const& classification,
-    std::string const& detail, std::string const& context)
+    std::string const& detail, std::string const& context, Sighting const* sighting)
 {
     if (classification.empty() || detail.empty())
         return false;
 
     if (!IsKnownWedgeKind(classification, detail))
     {
-        TC_LOG_ERROR("bots", "Refusing to record an unknown group wedge kind (classification '{}', detail '{}') on map {}",
-            classification, detail, mapId);
+        EmitWedge(mapId, classification, detail, context, sighting, "refused", false);
         return false;
     }
 
@@ -429,19 +453,21 @@ bool BotWedgeMgr::RecordWedge(uint32 mapId, std::string const& classification,
     stmt->setString(3, context);
     CharacterDatabase.Execute(stmt);
 
-    if (firstSighting)
-        TC_LOG_ERROR("bots", "Group wedge (map {}, classification '{}', detail '{}'): {}",
-            mapId, classification, detail, context);
-    else
-        TC_LOG_DEBUG("bots", "Known group wedge hit again (map {}, classification '{}', detail '{}'): {}",
-            mapId, classification, detail, context);
+    EmitWedge(mapId, classification, detail, context, sighting, "recorded", !firstSighting);
 
     return true;
 }
 
-bool BotWedgeMgr::RecordStrandedMember(uint32 mapId, std::string const& context)
+bool BotWedgeMgr::RecordStrandedMember(uint32 mapId, std::string const& context, Player const* bot)
 {
-    return RecordWedge(mapId, "stranded_member", "parked", context);
+    Sighting sighting;
+    sighting.Bot = bot;
+    if (bot && bot->GetGroup())
+    {
+        sighting.Group = bot->GetGroup()->GetGUID();
+        sighting.Members = uint32(bot->GetGroup()->GetMembersCount());
+    }
+    return RecordWedge(mapId, "stranded_member", "parked", context, &sighting);
 }
 
 std::vector<BotWedgeRow> BotWedgeMgr::GetWedges(bool fixed, uint32 limit)

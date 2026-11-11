@@ -18,6 +18,7 @@
 #include "BotMgr.h"
 #include "BotSteer.h"
 #include "BotEventLog.h"
+#include "BotGroupEvent.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
 #include "BotArchaeologyMgr.h"
@@ -1833,6 +1834,22 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
         name, guid.ToString(), accountId);
 }
 
+namespace
+{
+    /// Item 833: the `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the group's leader, the
+    /// one who sent it), `result` (accepted / ignored), with the join key of the group it was invited to.
+    void EmitInvite(Player* invited, char const* result)
+    {
+        Group const* group = invited->GetGroupInvite();
+        Player const* inviter = group ? ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()) : nullptr;
+        BotEvent ev("Group", "invite", "invite");
+        ev.Bot(invited);
+        GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(invited));
+        ev.Str("inviter", inviter ? inviter->GetName() : std::string())
+            .Str("inviter_guid", group ? group->GetLeaderGUID().ToString() : std::string()).Str("result", result).Emit();
+    }
+}
+
 void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIndex)
 {
     if (!invitedPlayer)
@@ -1846,12 +1863,12 @@ void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIn
     {
         // Ignore the invite: drop it silently so it does not linger in the
         // group's invitee list (and so the inviter can re-invite later).
-        TC_LOG_INFO("bots", "Bot '{}' ignoring group invite (Bot.AcceptInvites = 0)", invitedPlayer->GetName());
+        EmitInvite(invitedPlayer, "ignored");
         invitedPlayer->UninviteFromGroup();
         return;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' accepting group invite", invitedPlayer->GetName());
+    EmitInvite(invitedPlayer, "accepted");
 
     WorldPackets::Party::PartyInviteResponse response((WorldPacket(CMSG_PARTY_INVITE_RESPONSE)));
     response.Accept = true;
