@@ -1836,17 +1836,18 @@ void BotMgr::EraseBot(ObjectGuid guid, uint32 accountId, std::string const& name
 
 namespace
 {
-    /// Item 833: the `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the group's leader, the
-    /// one who sent it), `result` (accepted / ignored), with the join key of the group it was invited to.
-    void EmitInvite(Player* invited, char const* result)
+    /// Item 833: the `Group.invite.invite` row of a bot's answer to a group invite: `inviter` (the inviting group's
+    /// leader, read before the answer), `result` (accepted / ignored), with the join key of the group the bot is in
+    /// after it (an invite with no group yet forms one only when it is accepted, so the guid is read afterwards).
+    void EmitInvite(Player* invited, ObjectGuid const& inviterGuid, char const* result)
     {
-        Group const* group = invited->GetGroupInvite();
-        Player const* inviter = group ? ObjectAccessor::FindConnectedPlayer(group->GetLeaderGUID()) : nullptr;
+        Player const* inviter = inviterGuid.IsEmpty() ? nullptr : ObjectAccessor::FindConnectedPlayer(inviterGuid);
+        Group const* group = invited->GetGroup();
         BotEvent ev("Group", "invite", "invite");
         ev.Bot(invited);
         GroupJoinKey(ev, group ? group->GetGUID() : ObjectGuid::Empty, GroupInstanceIdOf(invited));
         ev.Str("inviter", inviter ? inviter->GetName() : std::string())
-            .Str("inviter_guid", group ? group->GetLeaderGUID().ToString() : std::string()).Str("result", result).Emit();
+            .Str("inviter_guid", inviterGuid.IsEmpty() ? std::string() : inviterGuid.ToString()).Str("result", result).Emit();
     }
 }
 
@@ -1863,17 +1864,20 @@ void BotMgr::HandleBotGroupInvite(Player* invitedPlayer, Optional<uint8> partyIn
     {
         // Ignore the invite: drop it silently so it does not linger in the
         // group's invitee list (and so the inviter can re-invite later).
-        EmitInvite(invitedPlayer, "ignored");
+        EmitInvite(invitedPlayer, invitedPlayer->GetGroupInvite() ? invitedPlayer->GetGroupInvite()->GetLeaderGUID() : ObjectGuid::Empty,
+            "ignored");
         invitedPlayer->UninviteFromGroup();
         return;
     }
 
-    EmitInvite(invitedPlayer, "accepted");
+    ObjectGuid const inviterGuid = invitedPlayer->GetGroupInvite() ? invitedPlayer->GetGroupInvite()->GetLeaderGUID() : ObjectGuid::Empty;
 
     WorldPackets::Party::PartyInviteResponse response((WorldPacket(CMSG_PARTY_INVITE_RESPONSE)));
     response.Accept = true;
     response.PartyIndex = partyIndex;
     session->HandlePartyInviteResponseOpcode(response);
+
+    EmitInvite(invitedPlayer, inviterGuid, "accepted");
 }
 
 bool BotMgr::InviteBotToGroup(Player* inviter, std::string const& name, std::string& error)
