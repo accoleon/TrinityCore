@@ -2815,6 +2815,7 @@ public:
         if (StringEqualI(targetArg, "clear"))
         {
             group->SetTargetIcon(uint8(icon), ObjectGuid::Empty, issuer);
+            TC_LOG_INFO("bots", "GM mark: group of '{}': {} mark cleared", botName, iconNames[icon]);
             handler->PSendSysMessage("Group of '%s': %s mark cleared.", std::string(botName).c_str(), iconNames[icon]);
             return true;
         }
@@ -2825,6 +2826,8 @@ public:
             return refuse("Creature spawn '" + std::string(targetArg) + "' not found on map " + std::to_string(bot->GetMapId()) + ".");
 
         group->SetTargetIcon(uint8(icon), creature->GetGUID(), issuer);
+        TC_LOG_INFO("bots", "GM mark: group of '{}': {} mark set on '{}' (entry {}, spawn {})", botName, iconNames[icon],
+            creature->GetName(), creature->GetEntry(), targetArg);
         handler->PSendSysMessage("Group of '%s': %s mark set on '%s' (entry %u, spawn %s).", std::string(botName).c_str(),
             iconNames[icon], creature->GetName().c_str(), creature->GetEntry(), std::string(targetArg).c_str());
         return true;
