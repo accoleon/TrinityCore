@@ -17632,6 +17632,17 @@ std::string BotQuestMgr::DescribeTargetLayer(Player* bot) const
         + Trinity::StringFormat("\nloot queue: {} corpse(s)", state->PendingLoot.size());
 }
 
+bool BotQuestMgr::ForceLeave(Player* bot, std::string& error)
+{
+    State* const state = bot ? FindState(bot->GetGUID()) : nullptr;
+    if (!state)
+    {
+        error = "the bot has no questing state";
+        return false;
+    }
+    return sBotTargetMgr->ForceLeave(bot, state->Layer, state->LayerHints, error);
+}
+
 bool BotQuestMgr::GrindStillNeeded(Player* bot, State& state, BotGuideStep const& step) const
 {
     if (step.Action == BotGuideAction::Ding)

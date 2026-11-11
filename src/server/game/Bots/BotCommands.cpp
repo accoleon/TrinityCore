@@ -881,7 +881,7 @@ public:
 
     // Item 810: the target layer's live state for one bot - situation and score, the block that
     // plays, the last decision, the candidate counts and the retreat projection.
-    static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName)
+    static bool HandleBotsTargetCommand(ChatHandler* handler, std::string_view botName, Optional<std::string_view> verb)
     {
         std::string normalized(botName);
         CharacterCacheEntry const* entry = normalizePlayerName(normalized) ? sCharacterCache->GetCharacterCacheByName(normalized) : nullptr;
@@ -892,6 +892,19 @@ public:
             handler->SendSysMessage(Trinity::StringFormat("No online bot named '{}'.", botName));
             handler->SetSentErrorMessage(true);
             return false;
+        }
+        // Item 813: `.bots target <name> leave` starts the grab_and_go leaving phase by hand (a staged test).
+        if (verb && StringEqualI(*verb, "leave"))
+        {
+            std::string error;
+            if (!sBotQuestMgr->ForceLeave(bot, error))
+            {
+                handler->SendSysMessage(Trinity::StringFormat("Bot '{}' does not leave: {}.", bot->GetName(), error));
+                handler->SetSentErrorMessage(true);
+                return false;
+            }
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' is leaving (after_grab, console).", bot->GetName()));
+            return true;
         }
         std::string const text = sBotQuestMgr->DescribeTargetLayer(bot);
         if (text.empty())

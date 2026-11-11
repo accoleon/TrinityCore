@@ -80,6 +80,8 @@ public:
 
     /// Item 810: the `.bots target` read-out (empty when the bot has no quest state).
     std::string DescribeTargetLayer(Player* bot) const;
+    /// Item 813: `.bots target <name> leave` - the target layer's leaving phase, started by hand.
+    bool ForceLeave(Player* bot, std::string& error);
 
     /// The quest \a quest is blocked on for \a bot - its unsatisfied `PrevQuestID`
     /// or breadcrumb target - or 0 when neither is unsatisfied. Shared with
