@@ -1,0 +1,13 @@
+11-11 05:16:28.399  open row    0 step_order    0 talk       quest 0
+11-11 05:16:28.650  open row    2 step_order    1 talk       quest 0
+11-11 05:16:43.239  open row    3 step_order    1 objective  quest 31765
+11-11 05:27:41.684  open row    6 step_order    3 talk       quest 0
+11-11 05:27:46.722  open row    7 step_order    3 turnin     quest 31765
+11-11 05:27:46.977  open row    8 step_order    3 accept     quest 31766
+11-11 05:27:47.227  open row    9 step_order    4 click      quest 31766
+11-11 05:27:50.244  open row   10 step_order    5 talk       quest 0
+11-11 05:27:59.291  open row   11 step_order    5 turnin     quest 31766
+11-11 05:28:02.614  open row   12 step_order    5 accept     quest 31767
+11-11 05:28:02.870  open row   13 step_order    5 accept     quest 31768
+11-11 05:28:03.126  open row   14 step_order    6 use        quest 31768
+opens=12 max_step_order=6 regressions=0 out_of_band=0 forbidden_quests=0
