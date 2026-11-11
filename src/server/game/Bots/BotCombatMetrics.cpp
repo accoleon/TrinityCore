@@ -77,7 +77,9 @@ void BotCombatMetrics::Load()
 void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,
     uint32 resisted, uint32 blocked, bool crit, char const* type)
 {
-    if (!_spellHitsDebug || !caster || !victim || caster->GetTypeId() != TYPEID_PLAYER)
+    // A player's hit, or a hit on a player (item 766: an enemy cast's applied amount on a party member).
+    if (!_spellHitsDebug || !caster || !victim
+        || (caster->GetTypeId() != TYPEID_PLAYER && victim->GetTypeId() != TYPEID_PLAYER))
         return;
 
     int32 sp = (type[0] == 'h')

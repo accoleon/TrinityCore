@@ -26,6 +26,7 @@
 #include "BattlegroundScore.h"
 #include "BattlePetMgr.h"
 #include "BotCombatMetrics.h"
+#include "BotHealPredict.h"
 #include "BotRotationMgr.h"
 #include "CellImpl.h"
 #include "CharacterCache.h"
@@ -1080,6 +1081,11 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
     // criteria credits). With the key off this costs one bool read.
     if (sBotCombatMetrics->IsEnabled())
         sBotCombatMetrics->OnDamage(attacker, victim, killed ? health : damageTaken, damagetype, spellProto);
+
+    // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied
+    // amount, for a player victim. With the key at 0 this is one bool read.
+    if (sBotHealPredict->IsEnabled() && victim->IsPlayer())
+        sBotHealPredict->OnDamage(victim, killed ? health : damageTaken);
 
     if (spellProto && spellProto->HasAttribute(SPELL_ATTR3_NO_DURABILITY_LOSS))
         durabilityLoss = false;
@@ -6668,6 +6674,10 @@ void Unit::SetCharm(Unit* charm, bool apply)
 
     if (gain)
         healInfo.SetEffectiveHeal(gain > 0 ? static_cast<uint32>(gain) : 0UL);
+
+    // The healer's projected-health window (item 766): the effective gain, overheal excluded.
+    if (gain > 0 && sBotHealPredict->IsEnabled() && victim->IsPlayer())
+        sBotHealPredict->OnHeal(victim, uint64(gain));
 }
 
 bool Unit::IsMagnet() const

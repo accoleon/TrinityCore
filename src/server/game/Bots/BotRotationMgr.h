@@ -727,6 +727,36 @@ public:
     /// Item 810: the DSL's engine facts, for the target layer's own source to delegate to.
     BotRotationDsl::TargetSource const& DslSource() const { return *this; }
 
+    /// Item 766: how a member's projected health was reached - the words of the heal line.
+    struct HealProjection
+    {
+        float NowPct = 0.0f;
+        float ProjectedPct = 0.0f;
+        float NetPctPerSec = 0.0f;          // healing received minus damage taken, % of max health per second
+        float WindowDamagePct = 0.0f;       // the window's damage taken, % of max health
+        float WindowHealPct = 0.0f;
+        float WindowSeconds = 0.0f;         // the time the window actually covers (the rate's divisor, >= 1 s)
+        uint32 WindowHits = 0;
+        struct Cast
+        {
+            uint32 SpellId = 0;
+            std::string Caster;
+            float Pct = 0.0f;
+            float InSeconds = 0.0f;
+        };
+        std::vector<Cast> Casts;            // the enemy casts landing on the member within the look-ahead
+        float SwingPct = 0.0f;              // the melee swings due within the look-ahead, after armor
+        uint32 Swings = 0;
+    };
+
+    /// Item 766: \a member's health percent `Bot.Heal.PredictMs` ahead, as \a bot's party-heal
+    /// pick ranks it: the health now, minus the net loss rate of the member's rolling 5 s window
+    /// (`BotHealPredict`) over the look-ahead, minus every enemy cast in progress that lands on
+    /// the member within the look-ahead, minus the melee swings due on it within the look-ahead.
+    /// Clamped to 0..100. With the key at 0 it is the health now. \a out, when given, receives
+    /// the terms (the log path; the pick itself passes null and allocates nothing).
+    float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr) const;
+
 private:
     /// Play one DSL rotation: the first rule whose guard is true and whose action resolves acts, and
     /// the tick ends with it (roadmap item 267). `false` when no rule acted.
@@ -776,6 +806,14 @@ private:
         std::string_view Why;      // "it is the party's tank" / "it is a player" / "it is a healer" / "it has the highest urgency score"
         std::string_view Reason;   // set when Target is null: what ruled everyone out
         uint32 Candidates = 0;     // how many members passed every gate
+        // Item 766: the pick's own health now and projected, and the member the health now alone
+        // would have picked (the same filters, banded and scored on the health now) - the
+        // `heal predict:` line's "the projection changed the pick".
+        float TargetNowPct = 0.0f;
+        float TargetProjectedPct = 0.0f;
+        Unit* NowPick = nullptr;
+        float NowPickNowPct = 0.0f;
+        float NowPickProjectedPct = 0.0f;
     };
 
     /// The party member a `party_member`-targeted rule should be cast on (roadmap
