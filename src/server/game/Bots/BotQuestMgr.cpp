@@ -13080,6 +13080,20 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
             bot->IsUnderWater() ? 1 : 0, bot->IsImmuneToEnvironmentalDamage() ? 1 : 0, bot->IsMirrorTimerActive(MIRROR_TIMER_BREATH) ? 1 : 0,
             bot->GetCollisionHeight());
     }
+    // Item 874: a victim the bot is not in combat with (a pull refused for line of sight, a target picked but never
+    // hit) keeps the rotation's `in_combat` gate true, so every `not in_combat` recovery rung (food, drink,
+    // Recuperate) stays false for the whole window. The rest drops it; a real fight ends the rest anyway.
+    if (!bot->IsInCombat())
+        if (Unit* const victim = bot->GetVictim())
+        {
+            std::string const victimName = victim->GetName();
+            uint32 const victimEntry = victim->GetEntry();
+            std::string const victimGuid = victim->GetGUID().ToString();
+            float const victimDist = bot->GetDistance(victim);
+            bot->AttackStop();
+            TC_LOG_INFO("bots", "Bot '{}' rest drops victim '{}' (entry {}, guid {}, {:.1f} yd): not in combat, rest id {}/{}",
+                bot->GetName(), victimName, victimEntry, victimGuid, victimDist, state.RestId, state.RestSeg);
+        }
     state.RestHeldMs = now;
     state.RestLine = line;
     state.RestLastMana = mana;
