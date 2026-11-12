@@ -1,15 +1,15 @@
 # Item 912 acceptance (run 3), run with: tools/observe/observe slice-i912 check --since-boot <this file>
-# A fresh Alliance level-10 Lightforged Draenei (Lfdeleven, 30/1) set to Chromie Time 16 with `.bots chromietime`
+# A fresh Alliance level-10 Lightforged Draenei (Lfdtwelve, 30/1) set to Chromie Time 16 with `.bots chromietime`
 # and nothing else staged.
-log Bots.log "Bot 'Lfdeleven' guide 'Leveling Guides.Starter Guides.Chromie Time' Zygor step 3 jump [0-9]+ \(condition: alt 0: chromie_time 16" >= 1
-log Bots.log "Bot 'Lfdeleven' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
+log Bots.log "Bot 'Lfdtwelve' guide 'Leveling Guides.Starter Guides.Chromie Time' Zygor step 3 jump [0-9]+ \(condition: alt 0: chromie_time 16" >= 1
+log Bots.log "Bot 'Lfdtwelve' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
 # 66589 and 66596 completed (rewarded), 67700 accepted then rewarded at Toddy Whiskers 189022
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Lfdeleven' AND r.quest IN (66589, 66596, 67700)" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Lfdtwelve' AND r.quest IN (66589, 66596, 67700)" == 3
 # The docks portal crossing (step-19 gameobject use or the router's portal hop) and the map change
-log Bots.log "Bot 'Lfdeleven' MAP CHANGE 0 .* -> 2444 .*spell 464137" >= 1
+log Bots.log "Bot 'Lfdtwelve' MAP CHANGE 0 .* -> 2444 .*spell 464137" >= 1
 # The relog keeps the intro cursor; no side-guide drop for it
-log Bots.log "Bot 'Lfdeleven' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' was entered through a chain or step jump; keeping the cursor" >= 1
-log Bots.log "Bot 'Lfdeleven' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' is a side guide, dropping the cursor" == 0
+log Bots.log "Bot 'Lfdtwelve' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' was entered through a chain or step jump; keeping the cursor" >= 1
+log Bots.log "Bot 'Lfdtwelve' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' is a side guide, dropping the cursor" == 0
 # The defect line
 log Bots.log "is on map 2444 but the bot is on map 0 and no route matches that map" == 0
 # The migrations are applied by the updater, the travel edge is loaded in this slice
@@ -19,3 +19,7 @@ db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line = 'overlay:1' AND kind =
 db world "SELECT COUNT(*) FROM creature WHERE id IN (189602, 189767) AND map = 0" == 2
 # The regenerated guide-step defect ledger no longer holds the two intro guides' stale rows
 db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE owner = 'guide' AND ((kind = 'no_ender' AND quest_id = 67700) OR (kind = 'starter_unspawned' AND quest_id = 70122))" == 0
+# Run 3: the scholar credit at the harbor Wulferd, the moved spawn, and the harbor phases' objective completion effects
+log Bots.log "Bot 'Lfdtwelve' bound step complete: .* step 19 \(talk, quest 66589/3\)" >= 1
+db world "SELECT COUNT(*) FROM creature WHERE guid = 9000008 AND id = 189765 AND PhaseId = 19121 AND ABS(position_x + 8395.46) < 0.1 AND ABS(position_y - 1149.54) < 0.1" == 1
+db world "SELECT COUNT(*) FROM quest_objectives_completion_effect WHERE ObjectiveID IN (429652, 429653, 429654, 431790) AND UpdatePhaseShift = 1" == 4
