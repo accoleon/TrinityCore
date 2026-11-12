@@ -1,5 +1,6 @@
 # item 930 acceptance on the fixed build (run with: observe slice-i930 check --since-boot <this file>)
 # 1. the step 53/54/55 points resolve onto the tower floor 35.96 (walkprobe: vmap 35.96 at both points)
+# the `guide floor:` line is trace level from 91c7c58998 on: a re-run sets Logger.bots=1
 log Bots.log "Tower[ab]' guide floor: step 5[345] .*-> walkable-parent z 35\.96" > 0
 log Bots.log "Tower[ab]' guide floor: step 5[345] .*-> walkable-parent z 3[12]\." == 0
 # 2. no hop_failed this boot
