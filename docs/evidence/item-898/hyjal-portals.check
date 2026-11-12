@@ -1,0 +1,6 @@
+db world "SELECT COUNT(*) FROM serverside_spell WHERE Id IN (84505,84506)" == 2
+db world "SELECT COUNT(*) FROM spell_target_position WHERE (ID=84505 AND MapID=0) OR (ID=84506 AND MapID=1) OR (ID IN (433050,444646,444649) AND MapID=2444)" == 6
+db world "SELECT COUNT(*) FROM gameobject WHERE id=420918 AND map=1" == 1
+db world "SELECT COUNT(*) FROM spell_script_names WHERE spell_id=444649 AND ScriptName='spell_hyjal_portal_to_belameth'" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE (src_line,db_ref_id) IN (('data_transit.lua:1352',209080),('data_transit.lua:1412',209081),('data_transit.lua:2136',205272),('data_transit.lua:2144',205273),('data_transit.lua:625',420918))" == 5
+log DBErrors.log "84505|84506|444649|444646|433050|420918" == 0

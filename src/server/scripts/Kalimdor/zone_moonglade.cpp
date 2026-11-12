@@ -39,7 +39,7 @@ class spell_hyjal_portal_to_belameth : public SpellScript
 
     void Register() override
     {
-        OnEffectHitTarget += SpellEffectFn(spell_hyjal_portal_to_belameth::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
+        OnEffectHit += SpellEffectFn(spell_hyjal_portal_to_belameth::HandleDummy, EFFECT_0, SPELL_EFFECT_DUMMY);
     }
 };
 
