@@ -12257,6 +12257,10 @@ bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideSt
         state.LastPaidGossipMs = now;
         ++state.PaidGossipAttempts;
         int32 const before = GetQuestObjectiveTotal(bot, questId);
+        // The click's cast (Unit::HandleSpellClick's seat -1 path) carries no trigger flags: a mounted bot is refused
+        // SPELL_FAILED_NOT_MOUNTED, as on a quest-vehicle ride click.
+        if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+            BotTravelMgr::Dismount(bot);
         npc->HandleSpellClick(bot);
         state.LastInteractNpcId = npc->GetEntry();
         {
@@ -14582,15 +14586,14 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     // The click's cast carries no trigger flags (Unit::HandleSpellClick's seat -1 path), so Spell::CheckCast refuses a
     // mounted player with SPELL_FAILED_NOT_MOUNTED: Brann's Flying Machine 30134's 56603 was refused on every click of
     // a bot that rode up to it. A player dismounts first.
-    bool const wasMounted = bot->IsMounted();
+    bool const wasMounted = bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED);
     if (wasMounted)
         BotTravelMgr::Dismount(bot);
     bool handled = false;
     uint32 const clickEntry = best->GetVehicleKit() ? best->GetVehicleKit()->GetCreatureEntry() : best->GetEntry();
-    TriggerCastFlags const clickFlags = best->GetVehicleKit() ? TRIGGERED_IGNORE_CASTER_MOUNTED_OR_ON_VEHICLE : TRIGGERED_NONE;
     for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(clickEntry))
         if (info.IsFitToRequirements(bot, best) && sConditionMgr->IsObjectMeetingSpellClickConditions(clickEntry, info.spellId, bot, best))
-            handled = best->HandleSpellClick(bot, -1, info.spellId, clickFlags, &info) || handled;
+            handled = best->HandleSpellClick(bot, -1, info.spellId, TRIGGERED_NONE, &info) || handled;
     if (best->IsAIEnabled())
         best->AI()->OnSpellClick(bot, handled);
     state.RideClickMs = now;
@@ -14608,7 +14611,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         for (auto const& [seatIndex, seat] : kit->Seats)
         {
             Unit const* passenger = kit->GetPassenger(seatIndex);
-            outcome += " " + std::to_string(int32(seatIndex)) + "=" + (passenger ? std::to_string(passenger->GetEntry() ? passenger->GetEntry() : 0u)
+            outcome += " " + std::to_string(int32(seatIndex)) + "=" + (passenger ? std::to_string(passenger->GetEntry())
                 + (passenger->IsPlayer() ? std::string("(player ") + passenger->GetName() + ")" : std::string()) : std::string(seat.IsEmpty() ? "empty" : "held"));
         }
     }
