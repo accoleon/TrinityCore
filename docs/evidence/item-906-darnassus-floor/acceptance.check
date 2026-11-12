@@ -1,0 +1,6 @@
+# slice-906, reboot 3: Fanley (9890.0, 2500.0, 1200.0) and Kevyn (9899.3, 2558.1, 1250.0) were saved
+# >50 yd under Darnassus' surface (the reported `vmap -200000.00` / `nearest poly none` reading); at login each is
+# moved to the ground above, which carries a navmesh poly.
+log Bots.log "Bot 'Fanley' Travel.underworld.recovered trigger=login map=1 from=9890.0,2500.0,1200.0 .* method=ground" == 1
+log Bots.log "Bot 'Kevyn' Travel.underworld.recovered trigger=login map=1 from=9899.3,2558.1,1250.0 .* method=ground" == 1
+log Bots.log "Travel.underworld.recovered .* method=(graveyard|homebind)" == 0
