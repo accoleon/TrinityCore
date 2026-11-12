@@ -28,8 +28,8 @@ No C++ change. Functional data, not retail: no retail coordinates exist, the Zyg
    DoHint). None reaches a creature whose credit entry differs (222568 vs 224809), so the credit has to come from the world:
    a SmartAI event on the creature the bot walks to.
 2. The start671 timer probe (not recorded) logged nothing, while SMART_EVENT_OOC_LOS logged `SMART_ACTION_PLAY_EMOTE ...
-   target: <bot>` on both maps. SMART_EVENT_UPDATE (event_type 60) timers do tick on these creatures while a player is on the
-   map (evidence set item872): the silent probe was a data error - SMART_EVENT_UPDATE_IC (event_type 0) runs only while the
+   target: <bot>` on both maps. SMART_EVENT_UPDATE (event_type 60) timers do tick on these creatures while a player is within
+   grid activation range (Map.cpp:713; evidence set item872): the silent probe was a data error - SMART_EVENT_UPDATE_IC (event_type 0) runs only while the
    creature is engaged (SmartScript.cpp:3785, :3201), and a 0/0 repeat is forced NOT_REPEATABLE (SmartScriptMgr.cpp:389) and
    fires once, at spawn. The LOS event is what the data uses because it names the invoker to credit. A bot that walks to a
    guide point with no collision floor under it (the step's UiMap floor probe resolves z 0, BotGuideMgr.cpp:1485) stands at
