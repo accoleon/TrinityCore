@@ -373,7 +373,18 @@ bool BotTravelMgr::UsePortal(Player* bot, uint32 entry, std::string& summary, Ho
     portal->Use(bot);
     BotReportGameObjectUse(bot, portal);
 
-    bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING);
+    // An effect 15 teleport (TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN) lands MiscValue ms after its spell hits;
+    // the teleport state stays NotTeleporting until then, and the spell's own auras on the bot are its only trace.
+    // Without this the fallback cast below re-casts on a bot the teleport spell has already stunned (the Portal to
+    // Bel'ameth chain 433049 -> 444649 -> 444646, cast result 129).
+    auto const delayedTeleport = [bot]
+    {
+        for (auto const& [id, app] : bot->GetAppliedAuras())
+            if (app->GetBase()->GetSpellInfo()->HasEffect(SPELL_EFFECT_TELEPORT_WITH_SPELL_VISUAL_KIT_LOADING_SCREEN))
+                return true;
+        return false;
+    };
+    bool pending = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || delayedTeleport();
     SpellCastResult result = SPELL_CAST_OK;
     if (!pending && !spellId)
     {
