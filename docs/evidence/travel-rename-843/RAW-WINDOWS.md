@@ -9,3 +9,4 @@ Archive: `stacks/evidence-archive-2026-11-12/docs/evidence/travel-rename-843/`
 | `Bots.oldkey-boot.log` | 0e0d234c3c159a90016e94a60931c7e1 | Bots.log of the same boot (K1 T1 opens its trip) |
 | `check-fast.log` | 356f32c0fe680c8f5947f8e1c743418c | `./check.sh --fast` output |
 | `bots-events.runC.sqlite` | 75c22ef38cc88ef0e46434f03f4aa739 | the store after run C (boot of 3c1a0e173d, run_id 7; `.backup` copy) - the input of `ab_compare.py` with `marks.tsv` for `A C` |
+| `bots-events.runD.sqlite` | dc062c41df81ebd9a0cb278f71b58f4d | the store after run D (boot of bd69dd5c6f, run_id 9; `.backup` copy) - the input of `ab_compare.py` with `marks.tsv` for `A D`, and of the segment query (`segment_spans.out`) |
