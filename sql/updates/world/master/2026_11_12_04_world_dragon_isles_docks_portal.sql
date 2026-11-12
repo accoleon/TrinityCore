@@ -88,6 +88,16 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (28, @AT, 1, 0, 0, 48, 0, 429236, 0, 1, '', 0, 0, 0, '', 'Wingrest camp areatrigger - 67700 objective 0 (portal or ship) done'),
 (28, @AT, 1, 0, 0, 48, 0, 429238, 0, 0, '', 0, 0, 0, '', 'Wingrest camp areatrigger - 67700 Arrive at Shore not done');
 
+-- Cataloger Wulferd 189765 (66589's scholar): TC's only spawn, guid 9000008, is the build-46702 Trade District
+-- point (Stormwind City 63.2,70.0). The guide's step (32.89,34.61 -> (-8396.73, 1151.45)) and wowhead's two other
+-- points (33.0,34.4 / 33.0,34.6) are the harbor, beside Pathfinder Jeb and Thaelin. Its phase 19121 is the only
+-- phase that shows Wulferd for 66589 (66589 in progress or complete, objective 429654 not rewarded), so a second
+-- spawn in it would show two Wulferds at once: the row moves to the harbor instead, at the midpoint of wowhead's
+-- harbor points; z 18.03 = the harbor floor of the spawns around it (Dockhand 313633 9.9 yd, Zelena Moonbreak
+-- 651101 10.9 yd, Kiruud the Relentless 651102 14.8 yd, all 18.03). Area 4411 Stormwind Harbor (Jeb's).
+UPDATE `creature` SET `areaId` = 4411, `position_x` = -8395.46, `position_y` = 1149.54, `position_z` = 18.03
+WHERE `guid` = 9000008 AND `id` = 189765;
+
 -- Toddy Whiskers 189602 (Stormwind Keep) and Thaelin Darkanvil 189767 (66589)
 DELETE FROM `creature` WHERE `guid` IN (@CGUID+1, @CGUID+2);
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES

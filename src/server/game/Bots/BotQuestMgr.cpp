@@ -11816,11 +11816,12 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // none of the objective's entry, so the interaction is the only thing that can
     // deliver it (see GetSpawnlessMonsterObjectives). A spawned objective creature
     // is the kill path's business, not this one's.
-    if (GetSpawnlessMonsterObjectives(bot, step.QuestId).empty())
+    std::vector<uint32> const spawnless = GetSpawnlessMonsterObjectives(bot, step.QuestId);
+    if (spawnless.empty())
         return false;
 
     GameObject* go = nullptr;
-    bool spellCredit = false;       // item 912: the object's own spell names the objective's credit
+    bool spellCredit = false;      // item 912: the object's own spell names the objective's credit
     if (step.GameObjectId)
     {
         // A compiled `click` step names the object (roadmap item 103): no proximity
@@ -11851,8 +11852,11 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
 
         // Item 912: an objective credited by a spawned object's own spell is that object's: the bot walks to and uses
         // it, not the guide's point (67700's point is the pier end over the water, 30 yd from the docks portal, and
-        // the walk from there was refused), so the 3 yd point gate does not apply.
-        go = FindSpellCreditGameObject(bot, GetSpawnlessMonsterObjectives(bot, step.QuestId), x, y, BOT_OBJECTIVE_OBJECT_RANGE);
+        // the walk from there was refused), so the 3 yd point gate does not apply. The search only runs once the bot
+        // is near enough for its grid search to reach an object within BOT_OBJECTIVE_OBJECT_RANGE of the point:
+        // farther out none can match, and the grid scan is not paid on every tick of the walk.
+        if (bot->GetExactDist2d(x, y) <= BOT_GAMEOBJECT_SEARCH_RANGE + BOT_OBJECTIVE_OBJECT_RANGE)
+            go = FindSpellCreditGameObject(bot, spawnless, x, y, BOT_OBJECTIVE_OBJECT_RANGE);
         spellCredit = go != nullptr;
         if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
             return false;

@@ -1,14 +1,21 @@
-# Item 912 acceptance, run with: tools/observe/observe slice-i912 check --since-boot <this file>
-# A fresh Alliance level-10 Lightforged Draenei (Lfdtwo) in Chromie Time 16 jumps from the Chromie Time guide into the intro
-log Bots.log "Bot 'Lfdtwo' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
-# The defect line (GetNextRoute judging the intro by its majority map 2444)
+# Item 912 acceptance (run 2), run with: tools/observe/observe slice-i912 check --since-boot <this file>
+# A fresh Alliance level-10 Lightforged Draenei (Lfdfive, 30/1) set to Chromie Time 16 with `.bots chromietime`
+# and nothing else staged.
+log Bots.log "Bot 'Lfdfive' guide 'Leveling Guides.Starter Guides.Chromie Time' Zygor step 3 jump [0-9]+ \(condition: alt 0: chromie_time 16" >= 1
+log Bots.log "Bot 'Lfdfive' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
+# 66589 and 66596 completed (rewarded), 67700 accepted then rewarded at Toddy Whiskers 189022
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Lfdfive' AND r.quest IN (66589, 66596, 67700)" == 3
+# The docks portal crossing (step-19 gameobject use or the router's portal hop) and the map change
+log Bots.log "Bot 'Lfdfive' MAP CHANGE 0 .* -> 2444 .*spell 464137" >= 1
+# The relog keeps the intro cursor; no side-guide drop for it
+log Bots.log "Bot 'Lfdfive' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' was entered through a chain or step jump; keeping the cursor" >= 1
+log Bots.log "Bot 'Lfdfive' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' is a side guide, dropping the cursor" == 0
+# The defect line
 log Bots.log "is on map 2444 but the bot is on map 0 and no route matches that map" == 0
-# The router's crossing with the new edge (MAP CHANGE ... spell 464137) is in the rotated Bots.log before the
-# config reload, which --since-boot does not reach: excerpts.txt cites it from the archive.
-# Quest 67700: rewarded at Toddy Whiskers 189022 (objectives 0 and 2 credited first, see excerpts.txt)
-db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 47 AND quest = 67700" == 1
-# The world migration is applied by the updater, the travel edge is loaded in this slice
-db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_12_03_world_dragon_isles_docks_portal.sql'" == 1
+# The migrations are applied by the updater, the travel edge is loaded in this slice
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_12_04_world_dragon_isles_docks_portal.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name = '2026_11_12_03_characters_bot_route_chained.sql'" == 1
 db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line = 'overlay:1' AND kind = 1 AND src_map = 0 AND dst_map = 2444 AND db_ref_id = 466766 AND spell_id = 464137" == 1
-db world "SELECT COUNT(*) FROM gameobject WHERE id = 466766 AND map = 0" == 1
-db world "SELECT COUNT(*) FROM creature_questender WHERE id = 189022 AND quest = 67700" == 1
+db world "SELECT COUNT(*) FROM creature WHERE id IN (189602, 189767) AND map = 0" == 2
+# The regenerated guide-step defect ledger no longer holds the two intro guides' stale rows
+db "SELECT COUNT(*) FROM bot_guide_step_defect WHERE owner = 'guide' AND ((kind = 'no_ender' AND quest_id = 67700) OR (kind = 'starter_unspawned' AND quest_id = 70122))" == 0
