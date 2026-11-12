@@ -321,10 +321,10 @@ struct BotGuideHuntPoint
     bool Spawns = false;         // source 'spawns' (else 'zygor')
 };
 
-/// Item 861: one row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
 /// One floor at a step point's (x, y): its height and the UiMap the client maps it to (0 = none).
 struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; };
 
+/// Item 861: one row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
 struct BotGuideStepJump
 {
     static constexpr uint32 END_ORDER = 65535;          // target_order: past the guide's last step
