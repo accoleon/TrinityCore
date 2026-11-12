@@ -1,0 +1,9 @@
+# item 903 acceptance on slice-903 (patched binary eb7020f62b): bot accept, client accept, boot errors.
+# Bot Herocall (guid 50, Human, level 10) staged at Night Elf Starter step 102 next to 207321: holds or turned in 28490.
+db "SELECT (SELECT COUNT(*) FROM character_queststatus WHERE guid=50 AND quest=28490) + (SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid=50 AND quest=28490)" >= 1
+log Bots.log "Herocall' step 229 \(accept\) quest 28490: gameobject quest source refused" == 0
+# Client player Mabel (guid 33) accepted 28567 at Hero's Call Board 207320 (board-accept.test).
+db "SELECT COUNT(*) FROM character_queststatus WHERE guid=33 AND quest=28567 AND status=1" == 1
+# Boot: 181 baseline - 131 GOOBER relation rows = 50; no sample names a type-10 board (the verification plan's grep).
+log DBErrors.log "quest_relation_gameobject: 50 occurrence" == 1
+log DBErrors.log "gameobject entry \((207279|20732[0-5]|20831[67]|1557|202766)\)" == 0
