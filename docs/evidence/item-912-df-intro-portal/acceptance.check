@@ -1,0 +1,14 @@
+# Item 912 acceptance, run with: tools/observe/observe slice-i912 check --since-boot <this file>
+# A fresh Alliance level-10 Lightforged Draenei (Lfdtwo) in Chromie Time 16 jumps from the Chromie Time guide into the intro
+log Bots.log "Bot 'Lfdtwo' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
+# The defect line (GetNextRoute judging the intro by its majority map 2444)
+log Bots.log "is on map 2444 but the bot is on map 0 and no route matches that map" == 0
+# The router's crossing with the new edge (MAP CHANGE ... spell 464137) is in the rotated Bots.log before the
+# config reload, which --since-boot does not reach: excerpts.txt cites it from the archive.
+# Quest 67700: rewarded at Toddy Whiskers 189022 (objectives 0 and 2 credited first, see excerpts.txt)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid = 47 AND quest = 67700" == 1
+# The world migration is applied by the updater, the travel edge is loaded in this slice
+db world "SELECT COUNT(*) FROM updates WHERE name = '2026_11_12_03_world_dragon_isles_docks_portal.sql'" == 1
+db "SELECT COUNT(*) FROM bot_travel_edge WHERE src_line = 'overlay:1' AND kind = 1 AND src_map = 0 AND dst_map = 2444 AND db_ref_id = 466766 AND spell_id = 464137" == 1
+db world "SELECT COUNT(*) FROM gameobject WHERE id = 466766 AND map = 0" == 1
+db world "SELECT COUNT(*) FROM creature_questender WHERE id = 189022 AND quest = 67700" == 1

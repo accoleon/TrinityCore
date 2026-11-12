@@ -1,0 +1,30 @@
+Item 912 curated excerpts (slice-i912, binary 07a34ee0a14a). Raw files: RAW-WINDOWS.md. 'file:N' = line N of the archived file.
+
+== Chromie Time step-3 jump into the intro (fresh bot Lfdtest, Lightforged Draenei 30/1, level 10, Chromie Time 16)
+slice-i912-Bots.log.2026-11-12_21-27-22.log:382: INFO Bot 'Lfdtest' guide 'Leveling Guides\Starter Guides\Chromie Time' Zygor step 3 jump 8 (condition: alt 0: chromie_time 16 (timeline 16)) to guide 'Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)'
+slice-i912-Bots.log.2026-11-12_21-27-22.log:385: INFO Bot 'Lfdtest' advancing to next guide 'Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)' (505 steps) (step jump)
+slice-i912-Bots.log-after-reload.log:34:INFO Bot 'Lfdtwo' advancing to next guide 'Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)' (505 steps) (step jump)
+'no route matches that map' lines in every Bots.log of the run: 0
+
+== Step 19 (67700 objective 1 at the docks): wedge between the guide point (in the water at the pier end) and the portal 28 yd away
+slice-i912-Bots.log.2026-11-12_21-29-08.log:2: INFO Bot 'Lfdtest' step 31 (objective) quest 67700: no gossip NPC with a priced option within 60 yd of the objective point for quest 67700
+slice-i912-Bots.log.2026-11-12_21-29-08.log:3: INFO Bot 'Lfdtest' step 31 (objective) quest 67700: walking to gameobject 'Portal to the Dragon Isles' (entry 466766) for quest 67700 (28 yd away)
+
+== Crossing through the router with the new edge (step 21 staged at the docks; quest 67700 held)
+slice-i912-Bots.log.2026-11-12_21-43-18.log:536: INFO Bot 'Lfdtest' staged at guide 'Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)' step_order 21 (index 32)
+slice-i912-Bots.log.2026-11-12_21-43-18.log:537: INFO Bot 'Lfdtest' quest 67700 edited within 60 s of its stage: cursor back at the staged step_order 21 (index 32; it was at index 33)
+slice-i912-Bots.log.2026-11-12_21-43-18.log:545: INFO Bot 'Lfdtest' MAP CHANGE 0 (-8632,1318,68) -> 2444 (3678,-1900,8) options 0x10 spell 464137 alive true transport none casting 0
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:656:9704|2026-11-12 21:42:59|Travel.executor.hop_action|0|-8632.1|1317.6|68.2|{"trip_no":3,"hop":2,"hops":3,"edge_id":302,"edge_kind":1,"title":"Click the Portal to the Dragon Isles","summary":"stepped into portal 'Portal to the Dragon Isles' (entry 466766, spell 464137), the teleport is in flight"}
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:658:9706|2026-11-12 21:43:00|Guide.quest.objective|2444|3678.2|-1899.6|7.7|{"step":32,"quest":67700,"objective":429236,"objective_type":0,"object":194131,"from":0,"to":1,"required":1}
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:660:9708|2026-11-12 21:43:00|Guide.quest.objective|2444|3678.2|-1899.6|7.7|{"step":32,"quest":67700,"objective":429238,"objective_type":0,"object":188954,"from":0,"to":1,"required":1}
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:663:9711|2026-11-12 21:43:00|Guide.quest.objectives_done|2444|3678.2|-1899.6|7.7|{"step":32,"quest":67700}
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:668:9716|2026-11-12 21:43:00|Guide.step.open|2444|3678.2|-1899.6|7.7|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","step":34,"zygor_step":22,"action":"turnin","quest_id":67700,"objective":-1,"npc_id":0,"npc_name":"To the Dragon Isles!","gameobject_id":0,"item_id":0,"fro
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:669:9717|2026-11-12 21:43:00|Guide.quest.turned_in|2444|3678.2|-1899.6|7.7|{"step":34,"quest":67700,"quest_level":10,"to":"npc","entry":189022,"xp":180,"reward_item":0}
+
+== Relog drops the intro (bot_guide_map.kind = side) and reselects a zone guide
+slice-i912-Bots.log.2026-11-12_21-27-22.log:429: INFO Bot 'Lfdtest' (level 10) persisted guide 'Leveling Guides\Dragonflight (10-70)\Story Campaigns\Intro & The Waking Shores (Story Only)' is a side guide, dropping the cursor and selecting a zone guide
+slice-i912-Bots.log.2026-11-12_21-27-22.log:430: INFO Bot 'Lfdtest' (level 10) selects guide 'Leveling Guides\Battle for Azeroth (10-70)\Kul Tiras\Tiragarde Sound (10-70)' on map 1643 (945 steps): its content starts at level 10, the guide's own label band is 10-70; 1 candidate(s) skipped for content above the bot, 0 for a blocked opening prerequis
+
+== Step 13 (Zygor 8, accept 66589 'Expeditionary Coordination' at Toddy Whiskers 189602, which has no spawn): timeout then relog
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:139:3402|2026-11-12 21:18:10|Guide.step.failed|0|-8308.8|336.3|155.3|{"guide":"Leveling Guides\\Dragonflight (10-70)\\Story Campaigns\\Intro & The Waking Shores (Story Only)","step":13,"zygor_step":8,"action":"accept","quest_id":66589,"reason":"step_timeout","detail":"interaction budget of 180000 ms spent at step 13 (accept); guide point (-8312, 337) is 2 yd away","framework_attempts":1,"then":"relog"}
+slice-i912-telemetry-Lfdtest-Lfdtwo.log:140:3403|2026-11-12 21:18:10|Pool.logout.logout|0|-8308.8|336.3|155.3|{"reason":"step_relog"}
