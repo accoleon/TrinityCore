@@ -271,6 +271,31 @@ namespace
     };
     std::unordered_map<ObjectGuid, NavLinkCrossed> NavLinkCooldowns;   // under StateLock
 
+    // Item 837: a steer hop's outcome, an observation only (it changes no movement decision). The hop is remembered
+    // here and judged on the bot's later MoveTo ticks: `crossed` once the bot is within NAV_LINK_ARRIVE_YD (3D) of
+    // the far mouth (the dungeon crossing's arrive distance), `timed_out` once NAV_LINK_COOLDOWN_MS passed without it.
+    // One Travel.navlink.cross row either way, then it is forgotten; Forget (logout) drops it.
+    constexpr float NAV_LINK_ARRIVE_YD = 3.0f;
+    struct NavLinkPending
+    {
+        uint32 LinkId = 0;
+        std::string Kind;
+        std::string Caller;
+        float FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f;
+        float FarX = 0.0f, FarY = 0.0f, FarZ = 0.0f;
+        uint32 HopMs = 0;
+    };
+    std::unordered_map<ObjectGuid, NavLinkPending> NavLinkPendingHops;   // under StateLock
+
+    BotEvent NavLinkCrossRow(Player const* bot, NavLinkPending const& p, char const* result, float distance)
+    {
+        BotEvent ev("Travel", "navlink", "cross");
+        ev.Bot(bot).Str("via", "steer").UInt("link", p.LinkId).Str("kind", p.Kind).Str("caller", p.Caller).Str("result", result)
+            .Real("from_x", p.FromX).Real("from_y", p.FromY).Real("from_z", p.FromZ)
+            .Real("far_x", p.FarX).Real("far_y", p.FarY).Real("far_z", p.FarZ).Real("distance", distance);
+        return ev;
+    }
+
     // A NOPATH try's polygons and point path (item 942): appended to its Travel.steer.blocked entry.
     std::string NoPathNote(PathGenerator const& path)
     {
@@ -443,6 +468,32 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     uint32 const now = getMSTime();
     bool const events = sBotEventLog->Enabled();
     MotionMaster* const motion = bot->GetMotionMaster();
+
+    // Item 837: judge a pending steer nav-link hop (NavLinkPendingHops), one outcome row, then forget it.
+    {
+        NavLinkPending done;
+        char const* result = nullptr;
+        float distance = 0.0f;
+        {
+            std::lock_guard<std::mutex> lock(StateLock);
+            auto const it = NavLinkPendingHops.find(guid);
+            if (it != NavLinkPendingHops.end())
+            {
+                distance = bot->GetExactDist(it->second.FarX, it->second.FarY, it->second.FarZ);
+                if (distance <= NAV_LINK_ARRIVE_YD)
+                    result = "crossed";
+                else if (getMSTimeDiff(it->second.HopMs, now) >= NAV_LINK_COOLDOWN_MS)
+                    result = "timed_out";
+                if (result)
+                {
+                    done = std::move(it->second);
+                    NavLinkPendingHops.erase(it);
+                }
+            }
+        }
+        if (result && events)
+            NavLinkCrossRow(bot, done, result, distance).Emit();
+    }
     bool const pointRunning = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
         && !bot->movespline->Finalized();
     bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
@@ -613,11 +664,28 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         std::string refused;
         if (!PlanNavLink(bot, x, y, z, now, plan, refused, stalled))
             return false;
+        NavLinkPending hop;
+        if (plan.Hop)
+        {
+            hop.LinkId = plan.LinkId;
+            hop.Kind = plan.Kind;
+            hop.Caller = caller ? caller : "";
+            hop.FromX = bx;
+            hop.FromY = by;
+            hop.FromZ = bz;
+            hop.FarX = plan.FarX;
+            hop.FarY = plan.FarY;
+            hop.FarZ = plan.FarZ;
+            hop.HopMs = now;
+        }
         {
             std::lock_guard<std::mutex> lock(StateLock);
             BlockedRuns.erase(guid);
             if (plan.Hop)
+            {
                 NavLinkCooldowns[guid] = { plan.LinkId, now + NAV_LINK_COOLDOWN_MS };
+                NavLinkPendingHops[guid] = hop;
+            }
         }
         st.BlockedUntilMs = 0;
         st.LegIsFar = false;        // neither leg is re-issued while it runs
@@ -630,11 +698,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         ++st.Legs;
         // The hop is the straight no-pathfind spline (generatePath = false), the approach a navmesh walk.
         motion->MovePoint(0, plan.X, plan.Y, plan.Z, !plan.Hop);
-        if (plan.Hop)
-            TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} kind {} (steer:{}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}), target ({:.1f},{:.1f},{:.1f}) {:.1f} yd away, far side ends {:.1f} yd from it; refused: {}",
-                bot->GetName(), plan.LinkId, plan.Kind, caller, bx, by, bz, plan.X, plan.Y, plan.Z, x, y, z, plan.BotGap, plan.FarGap, triesSoFar);
         if (events)
         {
+            if (plan.Hop)
+                NavLinkCrossRow(bot, hop, "hop", bot->GetExactDist(plan.FarX, plan.FarY, plan.FarZ)).Emit();
             BotEvent("Travel", "steer", "nav_link").Bot(bot).Str("caller", caller).UInt("link", plan.LinkId)
                 .Str("phase", plan.Hop ? "hop" : "approach").Str("kind", plan.Kind)
                 .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
@@ -1116,6 +1183,7 @@ void BotSteer::Forget(ObjectGuid guid)
     std::lock_guard<std::mutex> lock(StateLock);
     States.erase(guid);
     BlockedRuns.erase(guid);
+    NavLinkPendingHops.erase(guid);
 }
 
 bool BotSteer::CheckUnderworld(Player* bot, char const* trigger)

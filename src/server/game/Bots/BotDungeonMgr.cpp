@@ -2175,9 +2175,13 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
             BotWalkValidator::Result const verdict = BotWalkValidator::Validate(bot, hopPath, walkOptions);
             if (!verdict.Ok())
             {
-                TC_LOG_INFO("bots", "[nav_link] Bot '{}' walk validator {} link {} ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f}): {}",
-                    bot->GetName(), walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would refuse", chosen->Id,
-                    bx, by, bz, farX, farY, farZ, BotWalkValidator::ReasonName(verdict.Why));
+                BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id)
+                    .Str("kind", chosen->Kind)
+                    .Str("result", walkMode == BotWalkValidator::Mode::Enforce ? "refused" : "would_refuse")
+                    .Str("reason", reason ? reason : "")
+                    .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
+                    .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ)
+                    .Str("why", BotWalkValidator::ReasonName(verdict.Why)).Emit();
                 if (walkMode == BotWalkValidator::Mode::Enforce)
                 {
                     cooldowns[chosen->Id] = now + cooldownMs;
@@ -2196,10 +2200,17 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     hop.LinkId = chosen->Id;
     hop.UntilMs = now + BOT_DUNGEON_NAV_CROSS_DEADLINE_MS;
     hop.ReemitMs = now ? now : 1;
+    hop.Kind = chosen->Kind;
+    hop.Reason = reason ? reason : "";
+    hop.Fx = bx;
+    hop.Fy = by;
+    hop.Fz = bz;
     _navHops[bot->GetGUID()] = hop;
 
-    TC_LOG_INFO("bots", "[nav_link] Bot '{}' hops link {} ({}) ({:.1f},{:.1f},{:.1f}) -> ({:.1f},{:.1f},{:.1f})",
-        bot->GetName(), chosen->Id, reason ? reason : "", bx, by, bz, farX, farY, farZ);
+    BotEvent("Travel", "navlink", "cross").Bot(bot).Str("via", "dungeon").UInt("link", chosen->Id).Str("kind", chosen->Kind)
+        .Str("result", "hop").Str("reason", hop.Reason)
+        .Real("from_x", bx).Real("from_y", by).Real("from_z", bz)
+        .Real("far_x", farX).Real("far_y", farY).Real("far_z", farZ).Emit();
 
     // The straight no-pathfind spline: `generatePath = false` is exactly the
     // fallback `PointMovementGenerator` takes on its own when a path is NOPATH,
@@ -2216,6 +2227,16 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
         return false;
 
     NavHop& hop = it->second;
+    // Item 837: the hop's end, one Travel.navlink.cross row.
+    auto crossRow = [&](char const* result)
+    {
+        BotEvent ev("Travel", "navlink", "cross");
+        ev.Bot(bot).Str("via", "dungeon").UInt("link", hop.LinkId).Str("kind", hop.Kind).Str("result", result)
+            .Str("reason", hop.Reason)
+            .Real("from_x", hop.Fx).Real("from_y", hop.Fy).Real("from_z", hop.Fz)
+            .Real("far_x", hop.Tx).Real("far_y", hop.Ty).Real("far_z", hop.Tz);
+        return ev;
+    };
 
     // A hop yields to a mechanic. A ground/front-arc hazard owns the bot's
     // movement (item 139) and its escape spline must not be overwritten by the
@@ -2226,9 +2247,7 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
     // once.
     if (movementOverridden || run.Wipe)
     {
-        TC_LOG_INFO("bots", "[nav_link] Bot '{}' drops link {} ({}) at ({:.1f},{:.1f},{:.1f})",
-            bot->GetName(), hop.LinkId, movementOverridden ? "hazard" : "wipe",
-            bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
+        crossRow("dropped").Str("why", movementOverridden ? "hazard" : "wipe").Emit();
         _navHops.erase(it);
         return false;
     }
@@ -2240,17 +2259,14 @@ bool BotDungeonMgr::UpdateCross(Player* bot, uint32 now, bool movementOverridden
 
     if (distance <= BOT_DUNGEON_NAV_ARRIVE_YARDS)
     {
-        TC_LOG_INFO("bots", "[nav_link] Bot '{}' crossed link {}: within {:.1f} yd of the far mouth ({:.1f},{:.1f},{:.1f})",
-            bot->GetName(), hop.LinkId, distance, hop.Tx, hop.Ty, hop.Tz);
+        crossRow("crossed").Real("distance", distance).Emit();
         _navHops.erase(it);
         return true;
     }
 
     if (now >= hop.UntilMs)
     {
-        TC_LOG_INFO("bots", "[nav_link] Bot '{}' timed out on link {} after {} s at ({:.1f},{:.1f},{:.1f}), {:.1f} yd short of the far mouth ({:.1f},{:.1f},{:.1f})",
-            bot->GetName(), hop.LinkId, BOT_DUNGEON_NAV_CROSS_DEADLINE_MS / 1000,
-            bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), distance, hop.Tx, hop.Ty, hop.Tz);
+        crossRow("timed_out").Real("distance", distance).UInt("after_s", BOT_DUNGEON_NAV_CROSS_DEADLINE_MS / 1000).Emit();
         _navHops.erase(it);
         return true;
     }

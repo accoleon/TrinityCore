@@ -296,6 +296,12 @@ private:
         uint32 LinkId = 0;
         uint32 UntilMs = 0;
         uint32 ReemitMs = 0;
+        // Item 837: what the Travel.navlink.cross rows of the hop's end repeat.
+        std::string Kind;
+        std::string Reason;
+        float Fx = 0.0f;
+        float Fy = 0.0f;
+        float Fz = 0.0f;
     };
 
     /// One dungeon run: the group, the puller, the pack being fought and the

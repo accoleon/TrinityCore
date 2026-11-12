@@ -17,6 +17,7 @@
 
 #include "BotQuestMgr.h"
 #include "BotTravelMgr.h"
+#include "BotEventLog.h"
 #include "BotRouter.h"
 #include "BotGuideCondition.h"
 #include "AreaTriggerPackets.h"
@@ -156,19 +157,33 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
     if (!bot || !bot->IsInWorld() || !bot->IsAlive() || bot->IsInCombat())
         return false;
 
+    // Item 837: one Travel.flight.leg how=taxi row per boarding attempt that reaches a verdict.
+    bool const instant = sWorld->getBoolConfig(CONFIG_INSTANT_TAXI);
+    bool staleCleared = false;
+    std::vector<uint32> route;
+    auto leg = [&](char const* result, bool ok)
+    {
+        BotEvent ev("Travel", "flight", "leg");
+        ev.Bot(bot).Str("how", "taxi").UInt("from", sourceNode).UInt("to", destNode)
+            .UInt("hops", route.size() > 1 ? route.size() - 1 : 0).Str("result", result);
+        if (!ok && std::string_view(result) == "core_refused")
+            ev.Str("why", summary);
+        ev.Bool("instant", instant).Bool("stale_path_cleared", staleCleared).Emit();
+        return ok;
+    };
+
     TaxiNodesEntry const* from = sTaxiNodesStore.LookupEntry(sourceNode);
     TaxiNodesEntry const* to = sTaxiNodesStore.LookupEntry(destNode);
     if (!from || !to)
     {
         summary = "unknown taxi node";
-        return false;
+        return leg("unknown_node", false);
     }
 
-    std::vector<uint32> route;
     if (TaxiPathGraph::GetCompleteNodeRoute(from, to, bot, route) < 2)
     {
         summary = "no taxi route from node " + std::to_string(sourceNode) + " to node " + std::to_string(destNode);
-        return false;
+        return leg("no_route", false);
     }
 
     // Standing at a flight master is what teaches a player the nodes it flies
@@ -189,9 +204,8 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
     if (!bot->m_taxi.empty()
         && bot->GetMotionMaster()->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) != FLIGHT_MOTION_TYPE)
     {
-        TC_LOG_INFO("bots", "Bot '{}' had a stale taxi path restored from a logout mid-flight; clearing it before boarding",
-            bot->GetName());
         bot->CleanupAfterTaxiFlight();
+        staleCleared = true;
     }
 
     // The core's own flight. `npc == nullptr` is its scripted/spell entry point:
@@ -200,7 +214,6 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
     // set of requirements (`Player::ActivateTaxiPathTo`). With
     // `InstantFlightPaths` on, the core teleports to the last node and returns
     // false, so the return value alone is not the verdict.
-    bool const instant = sWorld->getBoolConfig(CONFIG_INSTANT_TAXI);
     bool const started = bot->ActivateTaxiPathTo(route, nullptr, 0);
     if (!started && !instant)
     {
@@ -212,12 +225,12 @@ bool BotTravelMgr::BoardTaxi(Player* bot, uint32 sourceNode, uint32 destNode, st
             sObjectMgr->GetTaxiMountDisplayId(sourceNode, bot->GetTeam(), true), bot->GetMoney(),
             bot->IsInCombat(), bot->HasUnitState(UNIT_STATE_ROOT), bot->HasUnitState(UNIT_STATE_STUNNED),
             bot->m_taxi.empty() ? "idle" : "pending");
-        return false;
+        return leg("core_refused", false);
     }
 
     summary = std::to_string(route.size() - 1) + " hop(s), node " + std::to_string(sourceNode) + " -> "
         + std::to_string(destNode);
-    return true;
+    return leg("boarded", true);
 }
 
 float BotTravelMgr::HorizontalDistance(WorldObject const* obj, Position const& pos)
@@ -486,11 +499,16 @@ void BotTravelMgr::NoteArrival(Player* bot)
     if (getMSTime() - itr->second.AtMs < 2000 || !bot->movespline->Finalized())
         return;
     itr->second.Done = true;
-    TC_LOG_INFO("bots", "Bot '{}' landed at {:.0f},{:.0f},{:.0f} ({:.0f} yd from the target), ground z {:.0f}",
-        bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(),
-        bot->GetDistance(itr->second.X, itr->second.Y, itr->second.Z),
-        bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()));
+    EmitLanded(bot, itr->second.X, itr->second.Y, itr->second.Z);
     bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+}
+
+void BotTravelMgr::EmitLanded(Player* bot, float x, float y, float z)
+{
+    BotEvent("Travel", "flight", "leg").Bot(bot).Str("how", "fly").Str("result", "landed")
+        .Real("to_x", x).Real("to_y", y).Real("to_z", z).Real("from_target_yd", bot->GetDistance(x, y, z))
+        .Real("ground_z", bot->GetMap()->GetHeight(bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()))
+        .Emit();
 }
 
 BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x, float y, float z) const
@@ -561,8 +579,6 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
 
     std::lock_guard<std::recursive_mutex> lock(_stateMutex);
     FlightLeg& leg = _flightByBot[bot->GetGUID()];
-    TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo target ({:.0f},{:.0f}) leg ({:.0f},{:.0f}) done {} refused {}",
-        bot->GetName(), x, y, leg.X, leg.Y, leg.Done, leg.Refused);
     bool sameTarget = std::fabs(leg.X - x) < 1.0f && std::fabs(leg.Y - y) < 1.0f;
 
     // One leg per bot, and more than one caller per tick can ask for a flight (two MoveToArriving
@@ -574,11 +590,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
     // stores (0,0), a refusal sets Refused).
     bool const legLaunched = !leg.Done && !leg.Refused && (leg.X != 0.0f || leg.Y != 0.0f);
     if (!sameTarget && legLaunched && (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000))
-    {
-        TC_LOG_DEBUG("bots", "Bot '{}' TryFlyTo target ({:.0f},{:.0f}) kept the in-air leg ({:.0f},{:.0f})",
-            bot->GetName(), x, y, leg.X, leg.Y);
         return true;
-    }
     if (sameTarget && leg.Refused)
     {
         if (getMSTime() - leg.AtMs < 30000)
@@ -590,8 +602,7 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         if (!bot->movespline->Finalized() || getMSTime() - leg.AtMs < 2000)
             return true;                                   // still in the air leg (the launch is queued a tick)
         leg.Done = true;
-        TC_LOG_INFO("bots", "Bot '{}' landed at {:.0f},{:.0f},{:.0f} ({:.0f} yd from the target)",
-            bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), bot->GetDistance(x, y, z));
+        EmitLanded(bot, x, y, z);
         bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     }
@@ -608,10 +619,20 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         return false;
     }
 
+    float const fromX = bot->GetPositionX(), fromY = bot->GetPositionY(), fromZ = bot->GetPositionZ();
+    // Item 837: Travel.flight.leg how=fly, from the bot's position to the leg's target.
+    auto flyLeg = [&](char const* result)
+    {
+        BotEvent ev("Travel", "flight", "leg");
+        ev.Bot(bot).Str("how", "fly").Str("result", result)
+            .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
+            .Real("to_x", x).Real("to_y", y).Real("to_z", z);
+        return ev;
+    };
     auto refuse = [&](char const* why)
     {
         leg.Refused = true;
-        TC_LOG_INFO("bots", "Bot '{}' flight blocked/not allowed, ground mount: {}", bot->GetName(), why);
+        flyLeg("refused").Str("why", why).Emit();
         return false;
     };
 
@@ -655,16 +676,15 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
         float const rideSeconds = dist2d / std::max(bot->GetSpeed(MOVE_RUN), MIN_RUN_SPEED);
         if (airSeconds >= rideSeconds)
         {
-            TC_LOG_DEBUG("bots", "Bot '{}' flight not worth it: air {:.1f} s vs ride {:.1f} s", bot->GetName(), airSeconds, rideSeconds);
+            flyLeg("not_worth").Real("air_s", airSeconds).Real("ride_s", rideSeconds).Emit();
             leg.Refused = true;
             return false;
         }
     }
     std::vector<G3D::Vector3> const& path = plan.Path;
-    float const cruise = plan.Cruise, len = plan.Dist2d, sz = bot->GetPositionZ();
+    float const cruise = plan.Cruise, len = plan.Dist2d;
 
-    TC_LOG_INFO("bots", "Bot '{}' travelling by air: {:.0f} yd, cruise z {:.0f} (start z {:.0f}, target z {:.0f}), capability {}",
-        bot->GetName(), len, cruise, sz, z, cap->ID);
+    flyLeg("launched").Real("dist", len).Real("cruise_z", cruise).UInt("capability", cap->ID).Emit();
     float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Fly.Speed", 65.0f), MIN_RUN_SPEED);
     // A player in the air carries MOVEMENTFLAG_FLYING (his client sets it on take-off); MoveSplineInit::SetFly sets
     // only the spline's flag, so without this the bot is IsFlying() false for the whole flight. The landing

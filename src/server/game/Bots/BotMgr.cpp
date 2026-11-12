@@ -1008,8 +1008,9 @@ void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
     TaxiPathNodeEntry const* node = path[flight->GetCurrentNode()];
     flight->SkipCurrentNode();
 
-    TC_LOG_INFO("bots", "Bot '{}' taxi flight reached the map boundary; continuing onto map {} at node {} of path {} (the spline-done a client would send)",
-        bot->GetName(), dest->ContinentID, node->NodeIndex, node->PathID);
+    // Item 837: the hand-off over the map boundary (the spline-done a client would send).
+    BotEvent("Travel", "flight", "leg").Bot(bot).Str("how", "taxi").Str("result", "continued")
+        .UInt("to_map", dest->ContinentID).UInt("node", node->NodeIndex).UInt("path", node->PathID).Emit();
     bot->TeleportTo(dest->ContinentID, node->Loc.X, node->Loc.Y, node->Loc.Z, bot->GetOrientation());
 }
 
