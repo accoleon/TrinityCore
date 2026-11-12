@@ -345,6 +345,10 @@ namespace
     // A launch from a quest vehicle (Forsaken Catapult 36283's Launch 68659): the seat change, the eject at 1.5 s and the
     // jump at 2.5 s (spell_ioc_launch), then the flight - the bot holds that long before its next vehicle decision.
     constexpr uint32 BOT_VEHICLE_LAUNCH_HOLD_MS = 10000;
+    // Item 904: a quest-vehicle spellclick is sent at most once per interval, and the step gives up after this many
+    // clicks that left the bot unseated (Brann's Flying Machine 30134: 512 clicks in 128 s, never seated).
+    constexpr uint32 BOT_RIDE_CLICK_INTERVAL_MS = 2000;
+    constexpr uint32 BOT_RIDE_CLICK_MAX_UNSEATED = 5;
 
     // Give the step up after this many paid attempts that credited nothing: a
     // priced option that is not the quest's interaction at all (a false match)
@@ -1814,6 +1818,7 @@ namespace
     char const* const PROBLEM_NO_DROP_SOURCE = "no_drop_source";
     char const* const PROBLEM_OBJECTIVE_UNHANDLED = "objective_unhandled";
     char const* const PROBLEM_OBJECTIVE_NO_CREDIT = "objective_no_credit";
+    char const* const PROBLEM_VEHICLE_NOT_SEATED = "vehicle_not_seated";   // item 904: ride spellclicks that never seat the bot
     /// A step's *target* could not be walked to within the travel budget
     /// (`Bot.Questing.TravelTimeout`, roadmap item 110). The step spent the
     /// travel clock of its own two budgets, so the interaction it never reached
@@ -14462,9 +14467,32 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         return true;
     }
 
-    // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
-    if (bot->GetVehicleBase() || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
+    // Item 904: the unseated-click count is per step attempt; a seat resets it.
+    if (state.RideClickRoute != state.Route || state.RideClickStep != state.Step || state.RideClickAttempt != state.EvAttemptId)
     {
+        state.RideClickRoute = state.Route;
+        state.RideClickStep = state.Step;
+        state.RideClickAttempt = state.EvAttemptId;
+        state.RideClickCount = 0;
+        state.RideClickOutcome.clear();
+    }
+
+    Unit* const seatedOn = bot->GetVehicleBase();
+    if (!seatedOn)
+        state.RideSeatedVehicle.Clear();
+
+    // Seated (or boarding): the ride is the vehicle's; its spells are the bot's part.
+    if (seatedOn || bot->HasAuraType(SPELL_AURA_CONTROL_VEHICLE))
+    {
+        if (seatedOn && state.RideSeatedVehicle != seatedOn->GetGUID())
+        {
+            state.RideSeatedVehicle = seatedOn->GetGUID();
+            TC_LOG_INFO("bots", "Bot '{}' seated on quest vehicle '{}' (entry {}) seat {} for quest {} at step {} after {} unseated click(s)",
+                bot->GetName(), seatedOn->GetName(), seatedOn->GetEntry(), int32(bot->GetTransSeat()), questId, state.Step,
+                state.RideClickCount);
+        }
+        state.RideClickCount = 0;
+        state.RideClickOutcome.clear();
         UseQuestVehicleSpell(bot, state, questId);
         RefreshStepBudget(state, getMSTime());
         return true;
@@ -14525,10 +14553,67 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (bot->isMoving())
         bot->StopMoving();
 
+    // Item 904: one click per interval; the previous click's seat join runs on the bot's next update, so a seat that
+    // comes is seen above before the next click. Each click that finds the bot still unseated counts; the fifth gives up.
+    uint32 const now = getMSTime();
+    if (state.RideClickMs && getMSTimeDiff(state.RideClickMs, now) < BOT_RIDE_CLICK_INTERVAL_MS)
+    {
+        DiagStep(bot, state, "waiting to re-click quest vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
+            + ") for quest " + std::to_string(questId), state.RideClickOutcome);
+        return true;
+    }
+    if (state.RideClickCount >= BOT_RIDE_CLICK_MAX_UNSEATED)
+    {
+        std::string const detail = "vehicle '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry()) + ") spell "
+            + std::to_string(bestSpell) + ": " + std::to_string(state.RideClickCount) + " ride clicks left the bot unseated; last click "
+            + state.RideClickOutcome;
+        TC_LOG_INFO("bots", "Bot '{}' gives up quest vehicle '{}' (entry {}) at step {} for quest {}: {}",
+            bot->GetName(), best->GetName(), best->GetEntry(), state.Step, questId, detail);
+        state.RideClickCount = 0;
+        state.RideClickMs = 0;
+        FailStep(bot, state, questId, PROBLEM_VEHICLE_NOT_SEATED, detail);
+        return true;
+    }
+
     // The client's right-click: CMSG_SPELL_CLICK -> Unit::HandleSpellClick.
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, "spell_click_ride").Str("kind", "ride").UInt("spell", bestSpell).Emit();
-    best->HandleSpellClick(bot);
-    RefreshStepBudget(state, getMSTime());
+    // Unit::HandleSpellClick(Unit*)'s loop with its verdict kept (the void overload swallows it), as BotTravelMgr's
+    // spellclick hop does: each fitting row's cast, then the creature AI's OnSpellClick.
+    bool const wasMounted = bot->IsMounted();
+    bool handled = false;
+    uint32 const clickEntry = best->GetVehicleKit() ? best->GetVehicleKit()->GetCreatureEntry() : best->GetEntry();
+    TriggerCastFlags const clickFlags = best->GetVehicleKit() ? TRIGGERED_IGNORE_CASTER_MOUNTED_OR_ON_VEHICLE : TRIGGERED_NONE;
+    for (auto const& [entry, info] : sObjectMgr->GetSpellClickInfoMapBounds(clickEntry))
+        if (info.IsFitToRequirements(bot, best) && sConditionMgr->IsObjectMeetingSpellClickConditions(clickEntry, info.spellId, bot, best))
+            handled = best->HandleSpellClick(bot, -1, info.spellId, clickFlags, &info) || handled;
+    if (best->IsAIEnabled())
+        best->AI()->OnSpellClick(bot, handled);
+    state.RideClickMs = now;
+    ++state.RideClickCount;
+
+    // What the click left: the cast verdict, the control-vehicle aura the bot's cast put on the vehicle, the bot's own
+    // vehicle and the vehicle's seats (who holds each), and the summoner of the clicked vehicle.
+    std::string outcome = "cast " + std::string(handled ? "handled" : "refused") + (wasMounted ? " (bot mounted)" : "")
+        + (bot->IsInCombat() ? " (bot in combat)" : "")
+        + ", aura " + std::to_string(bestSpell) + (best->HasAura(bestSpell, bot->GetGUID()) ? " on vehicle" : " absent")
+        + ", bot vehicle " + (bot->GetVehicleBase() ? std::to_string(bot->GetVehicleBase()->GetEntry()) : std::string("none"));
+    if (Vehicle const* kit = best->GetVehicleKit())
+    {
+        outcome += ", seats";
+        for (auto const& [seatIndex, seat] : kit->Seats)
+        {
+            Unit const* passenger = kit->GetPassenger(seatIndex);
+            outcome += " " + std::to_string(int32(seatIndex)) + "=" + (passenger ? std::to_string(passenger->GetEntry() ? passenger->GetEntry() : 0u)
+                + (passenger->IsPlayer() ? std::string("(player ") + passenger->GetName() + ")" : std::string()) : std::string(seat.IsEmpty() ? "empty" : "held"));
+        }
+    }
+    else
+        outcome += ", no vehicle kit";
+    if (TempSummon const* summon = best->ToTempSummon())
+        outcome += ", summoner " + summon->GetSummonerGUID().ToString();
+    state.RideClickOutcome = outcome;
+    TC_LOG_DEBUG("bots", "Bot '{}' ride click {} on '{}' (entry {}, {}) spell {} for quest {}: {}", bot->GetName(), state.RideClickCount,
+        best->GetName(), best->GetEntry(), best->GetGUID().ToString(), bestSpell, questId, outcome);
     return true;
 }
 
