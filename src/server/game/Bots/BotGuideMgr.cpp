@@ -1630,10 +1630,11 @@ bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, R
 
 namespace
 {
-    /// Item 867 rule 1: the floors at (x, y) the client maps to \a uiMapId, highest first. The floors are found
-    /// top-down - a probe from MAX_HEIGHT whose ray reaches every floor below it, then again from just under each
-    /// floor found.
-    void FindFloorsInUiMap(Map* map, PhaseShift const& phaseShift, float x, float y, uint32 uiMapId, std::vector<float>& matches)
+    using FloorProbe = BotGuideFloorProbe;
+
+    /// Every floor at (x, y), highest first, with the UiMap each maps to. The floors are found top-down - a probe
+    /// from MAX_HEIGHT whose ray reaches every floor below it, then again from just under each floor found.
+    void ProbeFloors(Map* map, PhaseShift const& phaseShift, float x, float y, std::vector<FloorProbe>& all)
     {
         float from = MAX_HEIGHT;
         float previous = std::numeric_limits<float>::infinity();
@@ -1650,10 +1651,19 @@ namespace
             uint32 ui = 0;
             int32 placement = status.wmoLocation ? int32(status.wmoLocation->UniqueId) : 0;
             int32 group = status.wmoLocation ? status.wmoLocation->GroupId : 0;
-            if (DB2Manager::GetUiMapPosition(x, y, h, int32(map->GetId()), int32(status.areaId), placement, group,
-                    UI_MAP_SYSTEM_WORLD, false, &ui) && ui == uiMapId)
-                matches.push_back(h);
+            if (!DB2Manager::GetUiMapPosition(x, y, h, int32(map->GetId()), int32(status.areaId), placement, group,
+                    UI_MAP_SYSTEM_WORLD, false, &ui))
+                ui = 0;
+            all.push_back({ h, ui });
         }
+    }
+
+    /// Item 867 rule 1: the floors of \a all the client maps to \a uiMapId, highest first.
+    void FindFloorsInUiMap(std::vector<FloorProbe> const& all, uint32 uiMapId, std::vector<float>& matches)
+    {
+        for (FloorProbe const& f : all)
+            if (f.UiMap == uiMapId)
+                matches.push_back(f.Z);
     }
 
     float NearestFloor(std::vector<float> const& floors, float refZ)
@@ -1773,18 +1783,25 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     // it closes in.
     if (step.LocUiMap)
     {
+        std::vector<FloorProbe> all;
+        ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
         std::vector<float> floors;
-        FindFloorsInUiMap(bot->GetMap(), bot->GetPhaseShift(), x, y, step.LocUiMap, floors);
+        FindFloorsInUiMap(all, step.LocUiMap, floors);
+        char const* rule = nullptr;
         if (floors.size() == 1)
         {
             z = floors.front();
-            return true;
+            rule = "single";
         }
-        if (!floors.empty())
+        else if (!floors.empty())
         {
             z = ResolveWalkableFloor(bot, step, x, y, floors);
-            return true;
+            rule = "walkable";
         }
+        if (all.size() > 1)
+            LogFloorChoice(bot, step, x, y, all, rule, rule ? z : 0.0f);
+        if (rule)
+            return true;
     }
 
     // Item 867 rule 2: the step's named target spawns within Bot.Questing.TargetSnapYd of the point.
@@ -1846,6 +1863,47 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
         _floorCache.clear();
     _floorCache[key] = { z, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), now };
     return z;
+}
+
+/// Item 930 diag: one Bots.log line per (bot, step) per FLOOR_DIAG_MS for a step point with more than one floor at
+/// its (x, y) - every floor, the UiMap it maps to, the navmesh path the bot has to it, and the z rule 1 chose.
+void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
+    char const* rule, float chosenZ) const
+{
+    constexpr uint32 FLOOR_DIAG_MS = 30000;
+    uint32 const now = getMSTime();
+    {
+        std::lock_guard<std::mutex> lock(_floorMutex);
+        auto const [it, inserted] = _floorDiagAt.try_emplace({ bot->GetGUID(), &step }, now);
+        if (!inserted)
+        {
+            if (getMSTimeDiff(it->second, now) < FLOOR_DIAG_MS)
+                return;
+            it->second = now;
+        }
+        if (_floorDiagAt.size() > 4096)
+            _floorDiagAt.clear();
+    }
+
+    std::string list;
+    for (BotGuideFloorProbe const& f : all)
+    {
+        PathGenerator path(bot);
+        path.CalculatePath(x, y, f.Z, false);
+        Movement::PointsArray const& pts = path.GetPath();
+        float len = 0.0f;
+        for (size_t i = 1; i < pts.size(); ++i)
+            len += (pts[i] - pts[i - 1]).length();
+        float const endOff = pts.empty() ? -1.0f : (pts.back() - G3D::Vector3(x, y, f.Z)).length();
+        if (!list.empty())
+            list += "; ";
+        list += Trinity::StringFormat("z {:.2f} ui {}{} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
+            f.UiMap == step.LocUiMap ? "*" : "", uint32(path.GetPathType()), len, endOff);
+    }
+    TC_LOG_INFO("bots", "Bot '{}' guide floor: step {} (id {}) quest {} at ({:.1f}, {:.1f}) uimap {} from ({:.1f}, {:.1f}, {:.1f}): floors [{}] -> {} z {:.2f}",
+        bot->GetName(), step.Order, step.StepId, step.QuestId, x, y, step.LocUiMap,
+        bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), list,
+        rule ? rule : "fallthrough", chosenZ);
 }
 
 uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const
