@@ -1951,8 +1951,8 @@ namespace
     {
         Variant,        // correct skip: not this bot's class, race or level band
         Prerequisite,   // a PrevQuestID / breadcrumb target the bot cannot take
-        Structural,     // correct skip: every inspected gate passes, the core still refuses it
-                        // (a mutually exclusive group, a daily/weekly cooldown, a dependent quest)
+        Structural,     // correct skip: a failing positive exclusive group (whatever else fails), or every
+                        // inspected gate passes and the core still refuses it (a cooldown, a dependent quest)
         Other           // reputation, skill, condition, disables, ... - a defect
     };
 
@@ -7310,13 +7310,14 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
         return false;
     }
 
-    // Item 895: refuse a stage that leaves no quest step with work for the bot.
+    // Item 895: refuse a stage that leaves no quest step with work for the bot. A step whose `only`
+    // condition excludes the bot is skipped at entry (cond only=false), so it is no work either.
     {
         bool anyWork = false;
         for (size_t i = at; i < route->Steps.size() && !anyWork; ++i)
         {
             BotGuideStep const& st = route->Steps[i];
-            if (st.QuestId && !IsStepSatisfied(bot, st, st.QuestId))
+            if (st.QuestId && BoundRowApplies(bot, st) && !IsStepSatisfied(bot, st, st.QuestId))
                 anyWork = true;
         }
         if (!anyWork)
