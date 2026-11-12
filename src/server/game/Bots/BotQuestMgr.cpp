@@ -14579,7 +14579,12 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, "spell_click_ride").Str("kind", "ride").UInt("spell", bestSpell).Emit();
     // Unit::HandleSpellClick(Unit*)'s loop with its verdict kept (the void overload swallows it), as BotTravelMgr's
     // spellclick hop does: each fitting row's cast, then the creature AI's OnSpellClick.
+    // The click's cast carries no trigger flags (Unit::HandleSpellClick's seat -1 path), so Spell::CheckCast refuses a
+    // mounted player with SPELL_FAILED_NOT_MOUNTED: Brann's Flying Machine 30134's 56603 was refused on every click of
+    // a bot that rode up to it. A player dismounts first.
     bool const wasMounted = bot->IsMounted();
+    if (wasMounted)
+        BotTravelMgr::Dismount(bot);
     bool handled = false;
     uint32 const clickEntry = best->GetVehicleKit() ? best->GetVehicleKit()->GetCreatureEntry() : best->GetEntry();
     TriggerCastFlags const clickFlags = best->GetVehicleKit() ? TRIGGERED_IGNORE_CASTER_MOUNTED_OR_ON_VEHICLE : TRIGGERED_NONE;
@@ -14593,7 +14598,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
 
     // What the click left: the cast verdict, the control-vehicle aura the bot's cast put on the vehicle, the bot's own
     // vehicle and the vehicle's seats (who holds each), and the summoner of the clicked vehicle.
-    std::string outcome = "cast " + std::string(handled ? "handled" : "refused") + (wasMounted ? " (bot mounted)" : "")
+    std::string outcome = "cast " + std::string(handled ? "handled" : "refused") + (wasMounted ? " (bot dismounted first)" : "")
         + (bot->IsInCombat() ? " (bot in combat)" : "")
         + ", aura " + std::to_string(bestSpell) + (best->HasAura(bestSpell, bot->GetGUID()) ? " on vehicle" : " absent")
         + ", bot vehicle " + (bot->GetVehicleBase() ? std::to_string(bot->GetVehicleBase()->GetEntry()) : std::string("none"));
