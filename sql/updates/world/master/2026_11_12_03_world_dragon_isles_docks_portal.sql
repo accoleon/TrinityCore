@@ -45,7 +45,7 @@ INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `MapID`, `PositionX`, 
 -- Toddy Whiskers at the Wingrest Embassy, the quest's ender
 DELETE FROM `creature` WHERE `guid` = @CGUID;
 INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
-(@CGUID, 189022, 2444, 13644, 13722, '0', 0, 0, 0, -1, 0, 0, @TX, @TY, @TZ, @TO, 300, 0, 0, 100, 0, NULL, '', NULL, 0);
+(@CGUID, 189022, 2444, 13644, 13722, '0', 0, 0, 0, -1, 0, 0, @TX, @TY, @TZ, @TO, 300, 0, 0, NULL, 0, NULL, '', NULL, 0);
 
 DELETE FROM `creature_questender` WHERE `id` = 189022 AND `quest` = 67700;
 INSERT INTO `creature_questender` (`id`, `quest`, `VerifiedBuild`) VALUES
