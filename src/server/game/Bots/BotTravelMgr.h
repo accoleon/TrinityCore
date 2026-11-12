@@ -266,8 +266,8 @@ private:
 
     /// One tick of a routed trip: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
     bool UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
-    /// The hop row of the trip's current hop \a h (0 when the trip has no row).
-    static uint64 OpenHopSpan(BotTravelTrip const& trip, BotTravelHost& host, BotRouterHop const& h);
+    /// Open the hop row of the trip's current hop \a h into `EvHopId` (0 when the trip has no row).
+    static void OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h);
 
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
@@ -373,12 +373,12 @@ public:
     /// The open guide-step attempt row (0 = none): the span every trip event carries.
     virtual uint64 AttemptId() const = 0;
     /// Item 829: open span \a s at a span edge (the accounting flushed, the open segment closed, the span's counters
-    /// snapshotted): \a open writes its row at the edge's time and returns the row id, which is returned (0 = no row,
-    /// the span stays closed).
-    virtual uint64 OpenSpan(Span s, std::function<uint64(int64 at)> const& open) = 0;
+    /// snapshotted): \a open writes its row at the edge's time and returns the row id, stored in \a id (0 = no row, the
+    /// span stays closed) before the segment that follows the edge opens, so that segment carries it.
+    virtual void OpenSpan(Span s, uint64& id, std::function<uint64(int64 at)> const& open) = 0;
     /// Item 829: close span \a s at a span edge: \a close writes its row with the span's totals (null when it was not
-    /// open).
-    virtual void CloseSpan(Span s, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) = 0;
+    /// open), then \a id is cleared before the segment that follows the edge opens.
+    virtual void CloseSpan(Span s, uint64& id, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) = 0;
 };
 
 #define sBotTravelMgr BotTravelMgr::instance()

@@ -1308,11 +1308,14 @@ namespace
     constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
 }
 
-uint64 BotTravelMgr::OpenHopSpan(BotTravelTrip const& trip, BotTravelHost& host, BotRouterHop const& h)
+void BotTravelMgr::OpenHopSpan(BotTravelTrip& trip, BotTravelHost& host, BotRouterHop const& h)
 {
     if (!trip.EvTripId)
-        return 0;
-    return host.OpenSpan(BotTravelHost::Span::Hop, [&](int64 at)
+    {
+        trip.EvHopId = 0;
+        return;
+    }
+    host.OpenSpan(BotTravelHost::Span::Hop, trip.EvHopId, [&](int64 at)
         { return sBotEventLog->OpenHop(at, trip.EvTripId, trip.HopIndex + 1, h.Kind, h.EdgeId, h.Title); });
 }
 
@@ -1320,9 +1323,9 @@ void BotTravelMgr::CloseHop(BotTravelTrip& trip, BotTravelHost& host, char const
 {
     if (!trip.EvHopId)
         return;
-    host.CloseSpan(BotTravelHost::Span::Hop, [&](int64 at, BotSpanTotals const* totals)
-        { sBotEventLog->CloseHop(at, trip.EvHopId, outcome, how, totals); });
-    trip.EvHopId = 0;
+    uint64 const hopId = trip.EvHopId;
+    host.CloseSpan(BotTravelHost::Span::Hop, trip.EvHopId, [&](int64 at, BotSpanTotals const* totals)
+        { sBotEventLog->CloseHop(at, hopId, outcome, how, totals); });
 }
 
 void BotTravelMgr::CloseTrip(Player const* bot, BotTravelTrip& trip, BotTravelHost& host, char const* outcome, std::string_view detail)
@@ -1344,9 +1347,9 @@ void BotTravelMgr::CloseTrip(Player const* bot, BotTravelTrip& trip, BotTravelHo
     CloseHop(trip, host, "trip_closed", outcome);
     if (trip.EvTripId)
     {
-        host.CloseSpan(BotTravelHost::Span::Trip, [&](int64 at, BotSpanTotals const* totals)
-            { sBotEventLog->CloseTrip(at, trip.EvTripId, outcome, detail, trip.HopIndex, uint32(trip.Hops.size()), trip.Replans, totals); });
-        trip.EvTripId = 0;
+        uint64 const tripId = trip.EvTripId;
+        host.CloseSpan(BotTravelHost::Span::Trip, trip.EvTripId, [&](int64 at, BotSpanTotals const* totals)
+            { sBotEventLog->CloseTrip(at, tripId, outcome, detail, trip.HopIndex, uint32(trip.Hops.size()), trip.Replans, totals); });
     }
 }
 
@@ -1417,7 +1420,7 @@ void BotTravelMgr::StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& ho
         t.ToZ = dest.GetPositionZ();
         t.CostS = r.TotalS;
         t.Hops = uint32(r.Hops.size());
-        trip.EvTripId = host.OpenSpan(BotTravelHost::Span::Trip, [&](int64 at) { return sBotEventLog->OpenTrip(at, t); });
+        host.OpenSpan(BotTravelHost::Span::Trip, trip.EvTripId, [&](int64 at) { return sBotEventLog->OpenTrip(at, t); });
     }
     trip.EvWatch = 0;
     float planLen = 0.0f;
@@ -1644,7 +1647,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
             trip.EvHopOpen = trip.HopIndex;
             trip.EvHopOpenMs = now;
             trip.EvWatch = 0;
-            trip.EvHopId = OpenHopSpan(trip, host, h);
+            OpenHopSpan(trip, host, h);
             BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1).UInt("hops", k)
                 .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
                 .Real("dst_x", x).Real("dst_y", y).Real("z_given", h.Dst.Z).Real("z_used", z).Str("z_source", zSource)
@@ -1769,7 +1772,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         {
             trip.EvHopOpen = trip.HopIndex;
             trip.EvHopOpenMs = now;
-            trip.EvHopId = OpenHopSpan(trip, host, h);
+            OpenHopSpan(trip, host, h);
             BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
                 .UInt("hops", uint32(trip.Hops.size())).Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title)
                 .Real("cost_s", h.CostS).UInt("edge_kind", trip.EdgeHop.Kind).Emit();
