@@ -2655,7 +2655,7 @@ public:
         if (t.empty())
         {
             std::string cur = sBotEventLog->GetRunLabel();
-            handler->PSendSysMessage("event log run {} label {}", runId, cur.empty() ? "(none)" : cur);
+            handler->SendSysMessage(fmt::format("event log run {} label {}", runId, cur.empty() ? std::string("(none)") : cur));
             return true;
         }
         bool ok = t.size() <= 64;
@@ -2668,7 +2668,7 @@ public:
             return true;
         }
         sBotEventLog->SetRunLabel(std::string(t));
-        handler->PSendSysMessage("event log run {} label {}", runId, t);
+        handler->SendSysMessage(fmt::format("event log run {} label {}", runId, t));
         return true;
     }
 
