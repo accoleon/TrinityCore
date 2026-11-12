@@ -167,6 +167,13 @@ public:
     void Push(Record&& record);
     void PushSql(char const* sql, std::vector<SqlVal>&& args);
 
+    /// Sets the current run's `label` (queued through the writer thread; overwrites a previous label).
+    void SetRunLabel(std::string label);
+    /// The label set in this run, empty when none.
+    std::string GetRunLabel() const;
+    /// The current run's id (set in Open before the writer starts, never changes after).
+    int64 GetRunId() const { return _runId; }
+
 private:
     BotEventLog() = default;
     ~BotEventLog();
@@ -177,7 +184,8 @@ private:
     void Close();
 
     std::atomic<bool> _running{ false };
-    std::mutex _mutex;
+    mutable std::mutex _mutex;
+    std::string _runLabel;              // guarded by _mutex
     std::condition_variable _wake;
     std::vector<Record> _queue;         // guarded by _mutex
     uint64 _dropped = 0;                // guarded by _mutex

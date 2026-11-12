@@ -318,6 +318,26 @@ void BotEventLog::PushSql(char const* sql, std::vector<SqlVal>&& args)
     Push(std::move(r));
 }
 
+void BotEventLog::SetRunLabel(std::string label)
+{
+    if (!Enabled())
+        return;
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        _runLabel = label;
+    }
+    std::vector<SqlVal> args;
+    args.push_back(SqlVal::Str(label));
+    args.push_back(SqlVal::RunId());
+    PushSql("UPDATE run SET label = ? WHERE run_id = ?", std::move(args));
+}
+
+std::string BotEventLog::GetRunLabel() const
+{
+    std::lock_guard<std::mutex> lock(_mutex);
+    return _runLabel;
+}
+
 void BotEventLog::WriterLoop()
 {
     std::vector<Record> batch;
