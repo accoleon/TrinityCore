@@ -37,7 +37,8 @@ INSERT INTO `creature_questender` (`id`, `quest`, `VerifiedBuild`) VALUES (22188
 
 -- Credit sources: a player moving within 16 yd (3D: a bot that walks to a floor-less guide point stands at z 0, up to 11 yd below the creature) in line of sight of the creature gets its credit (SMART_EVENT_OOC_LOS, once per second).
 -- Player::KilledMonsterCredit ignores a player without the quest, and the quest's own sequencing orders 79200 idx 1-3 by the quest's Order column (223037, 225995, 223038).
--- (SMART_EVENT_UPDATE timers do not tick on these creatures, so the LOS event is the trigger.)
+-- (SMART_EVENT_UPDATE (event_type 60) timers do tick on these creatures while a player is on the map; the LOS event is the trigger
+-- because it names the invoker to credit. SMART_EVENT_UPDATE_IC (event_type 0) needs the creature engaged, and a 0/0 repeat fires once.)
 DELETE FROM `smart_scripts` WHERE `source_type` = 0 AND `entryorguid` IN (222024, 223110, 224809, 224797, 224810, 246284);
 INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `Difficulties`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
 (222024, 0, 0, 0, '', 10, 0, 100, 0, 2, 16, 1000, 1000, 0, '', 33, 223036, 0, 0, 0, 0, 0, 0, NULL, 7, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 'Diagnostics Scanner - Out of combat LOS - credit 223036 to the invoker (79200)'),

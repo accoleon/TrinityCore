@@ -1,0 +1,9 @@
+# Probe boot (slice-872, probe rows 224809 id 1/2/3 in the slice world DB only, bot Halsey on map 2739 at 224809).
+# id 1: event_type 60 SMART_EVENT_UPDATE 1000/1000/2000/2000 -> emote 1 every ~2 s on both spawns
+log "SMART_ACTION_PLAY_EMOTE: target: Primary Interface Creature-0-1-2739-0-224809-.*emote: 1$" >= 10
+# id 2: event_type 0 SMART_EVENT_UPDATE_IC same timers -> never (creature not engaged)
+log "SMART_ACTION_PLAY_EMOTE: target: Primary Interface Creature-0-1-2739-0-224809-.*emote: 2$" == 0
+# id 3: event_type 60 with repeat 0/0 -> forced NOT_REPEATABLE, once per spawn (2 spawns)
+log "SMART_ACTION_PLAY_EMOTE: target: Primary Interface Creature-0-1-2739-0-224809-.*emote: 3$" == 2
+log DBErrors.log "Entry 224809 SourceType 0, Event 3, Missing Repeat flag" >= 1
+log DBErrors.log "Entry 224809 SourceType 0, Event [12]," == 0

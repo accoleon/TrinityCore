@@ -27,11 +27,13 @@ No C++ change. Functional data, not retail: no retail coordinates exist, the Zyg
    without an npc id (4902-4916, 6508-6516); a `click` step needs a GameObject spawn (DoClick 11180; without one it falls to
    DoHint). None reaches a creature whose credit entry differs (222568 vs 224809), so the credit has to come from the world:
    a SmartAI event on the creature the bot walks to.
-2. SMART_EVENT_UPDATE (timer) events never ran on these creatures (a self-target emote probe logged nothing on map 2739 and on
-   2694); SMART_EVENT_OOC_LOS did (the probe logged `SMART_ACTION_PLAY_EMOTE ... target: <bot>` on both maps). The cause of
-   the dead timers was not found; the LOS event is what the data uses. A bot that walks to a guide point with no collision floor
-   under it (the step's UiMap floor probe resolves z 0, BotGuideMgr.cpp:1485) stands at z 0.0, up to 11 yd under a creature at
-   the real floor: the range is 3D and the line of sight crosses the floor, hence 16 yd and the z 0 twins.
+2. The start671 timer probe (not recorded) logged nothing, while SMART_EVENT_OOC_LOS logged `SMART_ACTION_PLAY_EMOTE ...
+   target: <bot>` on both maps. SMART_EVENT_UPDATE (event_type 60) timers do tick on these creatures while a player is on the
+   map (evidence set item872): the silent probe was a data error - SMART_EVENT_UPDATE_IC (event_type 0) runs only while the
+   creature is engaged (SmartScript.cpp:3785, :3201), and a 0/0 repeat is forced NOT_REPEATABLE (SmartScriptMgr.cpp:389) and
+   fires once, at spawn. The LOS event is what the data uses because it names the invoker to credit. A bot that walks to a
+   guide point with no collision floor under it (the step's UiMap floor probe resolves z 0, BotGuideMgr.cpp:1485) stands at
+   z 0.0, up to 11 yd under a creature at the real floor: the range is 3D and the line of sight crosses the floor, hence 16 yd and the z 0 twins.
 3. Quest 79200 sequences its objectives by the `Order` column (223036, 223037, 225995, 223038), not StorageIndex: the Cognitive
    Scanner credits 225995 before 223038. Steps 4/5 (objective, no target) are skipped by DoHint because the quest is COMPLETE
    by then (`objective step's quest is not active`), no wait.
