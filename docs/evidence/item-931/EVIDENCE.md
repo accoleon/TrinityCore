@@ -46,3 +46,32 @@ NOT_USING_PATH legs, 0 flying blocked without an `air` try, 45 air legs, 5 landi
 - Halsey died once to Redridge mobs on its own goal between runs (4670), not during a counted case.
 
 Raw windows: `RAW-WINDOWS.md`.
+
+## Run r2 - tip `0959b4b7ed` (FlightEndedDown + AirSurfaceBelow fixes), run 10 of the events DB
+Same staging as above (`.bots place Halsey 0 -8853 -2540 137`, `fly` to (-9369.9,-2093.3,56.8), then `steer`). Numbers from
+`cases.sql` over `stacks/evidence-archive-2026-11-12/docs/evidence/item-931/r2/bots-events.sqlite` (`cases.txt`, `vplan.txt`).
+
+| case | result event | outcome | final z (target) | legs_81 | below_ground | blocked | air legs / issued | first leg flying |
+|---|---|---|---|---|---|---|---|---|
+| 1 air target (-9200,-2400,230) | 6714 | arrived | 230.0 (230) | 0 | 0 | 0 | 6/6 | 1 |
+| 2a airborne -> ground (100.88) | 11849 | arrived | 108.6 (100.88) | 0 | 0 | 0 | 2/2 | 1 |
+| 2b near ground | not re-run: the `wait --console` grep on the descent missed and the steer began grounded (legs 15149-15245, flying 0, a ground steer; not counted) | - | - | - | - | - | - | - |
+| 3 ground walk | 17546 | arrived | 56.78 (56.8) | 0 | 7 (navmesh legs, path_type 1/4, flying 0; the result row's `below_ground`) | 0 | 0/8 | 0 |
+| 4 own goal after case 1 | no `Travel.steer.fall` drop>10 from z>200 (count 0) | see below | | | | | | |
+| 5a ground under cover (-9215,-2200,63.93) | 16936 | blocked, `air:los@1 cruise:los@3` | 157.5 | 0 | 0 | 1 | 3/3 | 1 |
+| 5b (-9265,-2175,63.54) | 17147 | blocked, `air:ground@-9298,-2149,68.0<68.1 cruise:los@4` | 70.3 | 0 | 0 | 1 | 1/1 | 1 |
+
+Case 4: after case 1's result 6714 the goal's `Travel.flight.leg result=landed from_target_yd=729` is 6717 (z 230.0); the next steer leg
+6719 is `flying=1 leg_cause=air` and the flight descends through air legs 6727..6808 (z 230 -> 118-158, `air_cruise` 6779, 6798) to a
+`launched` 6822, `landed` 6852 at z 55.6 on the floor. No `steer.fall`. (Before the fix: 5365 landed, 5367 fall drop=129.)
+Other landed rows with from_target_yd>3 (all followed by `flying=1 cause=air` legs, the bot still in the air or re-launching): 16937 (548) -> 16938,
+17024 (1200) -> 17138, 17148 (432) -> 17149, 17229 (532) -> 17234; 6462 (4.0) -> 6658. 17554 (362, z 56.8 = the floor, after case 3's arrival)
+-> 17556 `flying=0 cause=none`: a landing on the floor within 3 yd below, so the bot walks.
+
+Case 5 spot search (walkprobe grid, 25 yd step, Lakeshire): F+2 gives the floor from the grid, F+40 a vmap height above it. 5a (-9215,-2200): F=63.93,
+V=84.93 (a model 21 yd up). 5b (-9265,-2175): F=63.54, V=67.44. Neither refusal is the targeted defect:
+- 5a: the bot descended at (-9229.7,-2188.99), z 157.5; the third air leg's sample `ground@-9230,-2189,114.1<114.6` is over a model whose top
+  is 109.6 (`walkprobe -9230 -2189 130` -> `vmap=109.61`, ground 63.93), 46 yd above the floor and 17 yd from the target, then `los@` against the overhead model (`air:los@1 cruise:los@3`).
+- 5b: the sample `ground@-9298,-2149,68.0<68.1` is 40 yd from the target over a vmap model (`walkprobe` -> `vmap=63.10`, grid 51.31), the route's own
+  roof; the cruise line is `los@4`. No `ground@` at a sample near the target with z ~ F in either run.
+The spots' targets are under real models whose tops the straight descent meets; no case 5 `arrived` was reached (two spots tried).
