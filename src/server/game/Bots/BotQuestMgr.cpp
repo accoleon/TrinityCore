@@ -16615,6 +16615,11 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
         return true;
     }
 
+    // A bot arriving on its travel mount: the core refuses a mounted cast (SPELL_FAILED_NOT_MOUNTED) of a
+    // spell without SPELL_ATTR0_ALLOW_WHILE_MOUNTED. Dismount, as the quest-item paths do, before casting.
+    if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !castInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+
     int32 const before = questOpen ? int32(GetQuestObjectiveTotal(bot, questId)) : -1;
     SpellCastResult const result = targetItem
         ? bot->CastSpell(CastSpellTargetArg(targetItem), castId)
