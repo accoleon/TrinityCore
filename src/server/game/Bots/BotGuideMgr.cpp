@@ -1658,11 +1658,39 @@ namespace
         }
     }
 
+    /// Whether \a floorUiMap is a parent of the step's \a stepUiMap. DB2Manager::GetUiMapPosition ranks a continent's
+    /// area-less assignment (Eastern Kingdoms, UiMap 13) above a zone's area assignment (Westfall, UiMap 52 for
+    /// area 40), so every floor of a zone on a continent - the terrain and each WMO floor over it - answers the
+    /// continent, never the zone the step's compiled coordinates put it in.
+    bool UiMapIsParentOf(uint32 floorUiMap, uint32 stepUiMap)
+    {
+        if (!floorUiMap || floorUiMap == stepUiMap)
+            return false;
+        UiMapEntry const* m = sUiMapStore.LookupEntry(stepUiMap);
+        for (uint32 depth = 0; m && depth < 16; ++depth)
+        {
+            if (!m->ParentUiMapID || m->ParentUiMapID == m->ID)
+                break;
+            if (m->ParentUiMapID == floorUiMap)
+                return true;
+            m = sUiMapStore.LookupEntry(m->ParentUiMapID);
+        }
+        return false;
+    }
+
     /// Item 867 rule 1: the floors of \a all the client maps to \a uiMapId, highest first.
     void FindFloorsInUiMap(std::vector<FloorProbe> const& all, uint32 uiMapId, std::vector<float>& matches)
     {
         for (FloorProbe const& f : all)
             if (f.UiMap == uiMapId)
+                matches.push_back(f.Z);
+    }
+
+    /// Item 930: the floors of \a all the client maps to a parent of \a uiMapId (UiMapIsParentOf), highest first.
+    void FindFloorsInParentUiMap(std::vector<FloorProbe> const& all, uint32 uiMapId, std::vector<float>& matches)
+    {
+        for (FloorProbe const& f : all)
+            if (UiMapIsParentOf(f.UiMap, uiMapId))
                 matches.push_back(f.Z);
     }
 
@@ -1781,9 +1809,9 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     // where it stands. None walkable (a deck reached by a teleporter, or the bot too far for a complete path):
     // the floor of the step's named target spawn (rule 2's snap), else the floor nearest the bot, re-resolved as
     // it closes in.
+    std::vector<FloorProbe> all;
     if (step.LocUiMap)
     {
-        std::vector<FloorProbe> all;
         ProbeFloors(bot->GetMap(), bot->GetPhaseShift(), x, y, all);
         std::vector<float> floors;
         FindFloorsInUiMap(all, step.LocUiMap, floors);
@@ -1798,10 +1826,12 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             z = ResolveWalkableFloor(bot, step, x, y, floors);
             rule = "walkable";
         }
-        if (all.size() > 1)
-            LogFloorChoice(bot, step, x, y, all, rule, rule ? z : 0.0f);
         if (rule)
+        {
+            if (all.size() > 1)
+                LogFloorChoice(bot, step, x, y, all, rule, z);
             return true;
+        }
     }
 
     // Item 867 rule 2: the step's named target spawns within Bot.Questing.TargetSnapYd of the point.
@@ -1812,6 +1842,24 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             x = tx;
             y = ty;
             z = tz;
+            if (all.size() > 1)
+                LogFloorChoice(bot, step, x, y, all, "snap", z);
+            return true;
+        }
+    }
+
+    // Item 930: rule 1 over the floors the client maps to a parent of the step's UiMap - a zone on a continent,
+    // whose every floor answers the continent (UiMapIsParentOf). Of several (a tower's floors over the terrain),
+    // the one the navmesh walks the bot to, as rule 1 chooses; the terrain under a WMO floor is off the navmesh,
+    // so it is not that floor. A single floor is the terrain the probes below already read.
+    if (step.LocUiMap)
+    {
+        std::vector<float> floors;
+        FindFloorsInParentUiMap(all, step.LocUiMap, floors);
+        if (floors.size() > 1)
+        {
+            z = ResolveWalkableFloor(bot, step, x, y, floors);
+            LogFloorChoice(bot, step, x, y, all, "walkable-parent", z);
             return true;
         }
     }
@@ -1831,6 +1879,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
     if (!std::isfinite(ground) || ground < -10000.0f)
         ground = bot->GetPositionZ();
     z = ground;
+    if (all.size() > 1)
+        LogFloorChoice(bot, step, x, y, all, "ground", z);
     return true;
 }
 
@@ -1898,12 +1948,12 @@ void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x,
         if (!list.empty())
             list += "; ";
         list += Trinity::StringFormat("z {:.2f} ui {}{} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
-            f.UiMap == step.LocUiMap ? "*" : "", uint32(path.GetPathType()), len, endOff);
+            f.UiMap == step.LocUiMap ? "*" : UiMapIsParentOf(f.UiMap, step.LocUiMap) ? "^" : "", uint32(path.GetPathType()), len, endOff);
     }
     TC_LOG_INFO("bots", "Bot '{}' guide floor: step {} (id {}) quest {} at ({:.1f}, {:.1f}) uimap {} from ({:.1f}, {:.1f}, {:.1f}): floors [{}] -> {} z {:.2f}",
         bot->GetName(), step.Order, step.StepId, step.QuestId, x, y, step.LocUiMap,
         bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), list,
-        rule ? rule : "fallthrough", chosenZ);
+        rule, chosenZ);
 }
 
 uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const
