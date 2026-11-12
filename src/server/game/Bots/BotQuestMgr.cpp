@@ -5083,22 +5083,23 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
     void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
     uint64 AttemptId() const override { return _state.EvAttemptId; }
-    uint64 OpenSpan(Span s, std::function<uint64(int64 at)> const& open) override
+    // The span's id is set (open) or cleared (close) before ActEdgeEnd: the segment it opens stamps the trip and hop ids.
+    void OpenSpan(Span s, uint64& id, std::function<uint64(int64 at)> const& open) override
     {
         State::ActivitySnap& snap = SnapOf(s);
         int64 const at = ActEdgeBegin(_state);
         ActSnap(_state.Act, snap);
-        uint64 const id = open(at);
+        id = open(at);
         snap.Open = id != 0;
         ActEdgeEnd(_state, at);
-        return id;
     }
-    void CloseSpan(Span s, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) override
+    void CloseSpan(Span s, uint64& id, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) override
     {
         State::ActivitySnap& snap = SnapOf(s);
         int64 const at = ActEdgeBegin(_state);
         BotSpanTotals const totals = ActTotals(_state.Act, snap);
         close(at, snap.Open ? &totals : nullptr);
+        id = 0;
         snap.Open = false;
         ActEdgeEnd(_state, at);
     }
