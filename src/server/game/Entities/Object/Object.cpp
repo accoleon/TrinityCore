@@ -1612,8 +1612,8 @@ ObjectGuid WorldObject::GetCharmerOrOwnerOrOwnGUID() const
 {
     ObjectGuid guid = GetCharmerOrOwnerGUID();
     if (!guid.IsEmpty())
-        guid = GetGUID();
-    return guid;
+        return guid;
+    return GetGUID();
 }
 
 Unit* WorldObject::GetOwner() const

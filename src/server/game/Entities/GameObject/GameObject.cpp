@@ -3185,13 +3185,8 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
 
                 if (ownerGuid != user->GetGUID())
                 {
-                    // Roadmap item 869: the owner's controller (its charmer or owner) when it has
-                    // one, else the owner itself. Not `GetCharmerOrOwnerOrOwnGUID()`: since upstream
-                    // 4ba5e27055 its test is inverted and it answers an empty guid for an uncharmed,
-                    // unowned unit, so every party member but the owner failed this check.
                     if (Unit* owner = ObjectAccessor::GetUnit(*this, ownerGuid))
-                        if (ObjectGuid const controller = owner->GetCharmerOrOwnerGUID(); !controller.IsEmpty())
-                            ownerGuid = controller;
+                        ownerGuid = owner->GetCharmerOrOwnerOrOwnGUID();
 
                     Player const* playerUser = user->GetCharmerOrOwnerPlayerOrPlayerItself();
                     if (!playerUser)
