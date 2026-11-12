@@ -14487,7 +14487,7 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         if (seatedOn && state.RideSeatedVehicle != seatedOn->GetGUID())
         {
             state.RideSeatedVehicle = seatedOn->GetGUID();
-            TC_LOG_INFO("bots", "Bot '{}' seated on quest vehicle '{}' (entry {}) seat {} for quest {} at step {} after {} unseated click(s)",
+            TC_LOG_INFO("bots", "Bot '{}' seated on quest vehicle '{}' (entry {}) seat {} for quest {} at step {} after {} ride click(s)",
                 bot->GetName(), seatedOn->GetName(), seatedOn->GetEntry(), int32(bot->GetTransSeat()), questId, state.Step,
                 state.RideClickCount);
         }
