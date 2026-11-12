@@ -322,6 +322,9 @@ struct BotGuideHuntPoint
 };
 
 /// Item 861: one row of `characters.bot_guide_step_jump` - a Zygor `|next "<label>"` / `|next "<guide>"` of a step.
+/// One floor at a step point's (x, y): its height and the UiMap the client maps it to (0 = none).
+struct BotGuideFloorProbe { float Z = 0.0f; uint32 UiMap = 0; };
+
 struct BotGuideStepJump
 {
     static constexpr uint32 END_ORDER = 65535;          // target_order: past the guide's last step
@@ -576,6 +579,9 @@ public:
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
+    /// Item 930 diag: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
+    void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
+        char const* rule, float chosenZ) const;
 
     /// Creature entry that starts / ends the quest (from ObjectMgr's loaded
     /// `creature_queststarter` / `creature_questender` relations). A quest can have
@@ -801,6 +807,7 @@ private:
     struct FloorChoice { float Z = 0.0f, FromX = 0.0f, FromY = 0.0f, FromZ = 0.0f; uint32 AtMs = 0; };
     mutable std::mutex _floorMutex;
     mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, FloorChoice> _floorCache;
+    mutable std::map<std::pair<ObjectGuid, BotGuideStep const*>, uint32> _floorDiagAt;
     std::map<ObjectGuid, std::set<uint32>> _refusedMaps;   // item 614: session-only
     /// guide key -> the level its content starts at (the min over its steps of
     /// the `ContentTuning` band min, and the max of the band max). Built in the
