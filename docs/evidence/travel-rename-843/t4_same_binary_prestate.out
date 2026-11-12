@@ -1,0 +1,48 @@
+== T4  (B4a: guid 38 events>1599 trips>40 | B: guid 38 events>2021 trips>49)
+  plan.planned hops=1 found=True                                                                | plan.planned hops=1 found=True
+  executor.trip_open site=same                                                                  | executor.trip_open site=same
+  executor.hop_open hop=1 hops=1 kind=walk edge_id=0                                            | executor.hop_open hop=1 hops=1 kind=walk edge_id=0
+  flight.leg how=fly result=refused                                                             ! executor.teleported hop=1 hops=1 kind=walk edge_id=0
+  executor.teleported hop=1 hops=1 kind=walk edge_id=0                                          ! executor.trip_close hops=1 outcome=teleported
+  executor.trip_close hops=1 outcome=teleported                                                 ! after close: plan.planned hops=1 found=True
+  after close: plan.planned hops=1 found=True                                                   ! trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0
+  trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0 ! hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported
+  hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported                         ! 
+  samples (not diffed): B4a {'move': 6, 'watchdog': 2}  B {'move': 4, 'watchdog': 1}
+  --- B4a/T4
+  +++ B/T4
+  @@ -1,7 +1,6 @@
+   plan.planned hops=1 found=True
+   executor.trip_open site=same
+   executor.hop_open hop=1 hops=1 kind=walk edge_id=0
+  -flight.leg how=fly result=refused
+   executor.teleported hop=1 hops=1 kind=walk edge_id=0
+   executor.trip_close hops=1 outcome=teleported
+   after close: plan.planned hops=1 found=True
+RESULT: DIFFERENT
+exit=1
+== T4  (B4b: guid 38 events>1900 trips>45 | B: guid 38 events>2021 trips>49)
+  plan.planned hops=1 found=True                                                                | plan.planned hops=1 found=True
+  executor.trip_open site=same                                                                  | executor.trip_open site=same
+  executor.hop_open hop=1 hops=1 kind=walk edge_id=0                                            | executor.hop_open hop=1 hops=1 kind=walk edge_id=0
+  executor.mount hop=1 kind=walk                                                                ! executor.teleported hop=1 hops=1 kind=walk edge_id=0
+  flight.leg how=fly result=refused                                                             ! executor.trip_close hops=1 outcome=teleported
+  executor.teleported hop=1 hops=1 kind=walk edge_id=0                                          ! after close: plan.planned hops=1 found=True
+  executor.trip_close hops=1 outcome=teleported                                                 ! trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0
+  after close: plan.planned hops=1 found=True                                                   ! hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported
+  trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0 ! 
+  hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported                         ! 
+  samples (not diffed): B4b {'move': 5, 'watchdog': 2}  B {'move': 4, 'watchdog': 1}
+  --- B4b/T4
+  +++ B/T4
+  @@ -1,8 +1,6 @@
+   plan.planned hops=1 found=True
+   executor.trip_open site=same
+   executor.hop_open hop=1 hops=1 kind=walk edge_id=0
+  -executor.mount hop=1 kind=walk
+  -flight.leg how=fly result=refused
+   executor.teleported hop=1 hops=1 kind=walk edge_id=0
+   executor.trip_close hops=1 outcome=teleported
+   after close: plan.planned hops=1 found=True
+RESULT: DIFFERENT
+exit=1
