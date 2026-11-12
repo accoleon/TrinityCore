@@ -202,6 +202,8 @@ public:
     /// the mount has a flying capability here and the line is clear. True = the bot is in
     /// the air leg (caller must not issue a ground move); false = ground travel.
     bool TryFlyTo(Player* bot, float x, float y, float z);
+    /// Item 837: the Travel.flight.leg how=fly result=landed row of a leg to (x,y,z) (TryFlyTo and NoteArrival).
+    static void EmitLanded(Player* bot, float x, float y, float z);
 
     /// Item 846: the one "can fly" predicate - Bot.Travel.Fly.Enable on and the bot knows Skyriding Basics (or has
     /// the expert riding skill, 225). The router's CanFly and the routed walk hop's allowFly both ask it.
