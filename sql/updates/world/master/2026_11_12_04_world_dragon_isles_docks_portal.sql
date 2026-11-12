@@ -30,7 +30,8 @@
 --    Thaelin 189767 -> 189772), 66596 'Whispers on the Winds' (Archmage Khadgar 193450 -> 184776) and 72240
 --    'The Obsidian Warders' (Dervishian 198401 -> 198373) are a gossip option each (gossip_menu_option rows and
 --    their conditions exist) that nothing scripts: SmartAI GOSSIP_SELECT -> KILLEDMONSTER on the invoker, then
---    close the gossip.
+--    close the gossip. Khadgar's credit has its own spell, 382634 'Play Movie' (effect 0 movie 962, effect 1
+--    kill credit 184776): the player casts it on itself, as Wrathion's 189569 gossip casts 373796.
 -- Idempotent: DELETE then INSERT / UPDATE.
 
 SET @OGUID := 99307630;  -- above 99307620 (item 898's Hyjal portal)
@@ -103,7 +104,7 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (189765, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Cataloger Wulferd - On gossip option 0 selected - Close gossip'),
 (189767, 0, 0, 1, 62, 0, 100, 0, 28058, 0, 0, 0, 0, '', 33, 189772, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Thaelin Darkanvil - On gossip option 0 selected - Quest credit Recruit Artisans (66589)'),
 (189767, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Thaelin Darkanvil - On gossip option 0 selected - Close gossip'),
-(193450, 0, 0, 1, 62, 0, 100, 0, 28626, 0, 0, 0, 0, '', 33, 184776, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Quest credit Khadgar (66596)'),
+(193450, 0, 0, 1, 62, 0, 100, 0, 28626, 0, 0, 0, 0, '', 85, 382634, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Gossip player: Cast Play Movie 382634 on self (kill credit 184776, 66596)'),
 (193450, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Close gossip'),
 (198401, 0, 0, 1, 62, 0, 100, 0, 30045, 0, 0, 0, 0, '', 33, 198373, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Quest credit Recruit Dracthyr (72240)'),
 (198401, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Close gossip');
