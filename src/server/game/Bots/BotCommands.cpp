@@ -625,6 +625,7 @@ public:
             { "teleport", HandleBotsTeleportCommand, rbac::RBAC_PERM_COMMAND_BOTS_TELEPORT, Console::Yes },
             { "summon", HandleBotsSummonCommand, rbac::RBAC_PERM_COMMAND_BOTS_SUMMON, Console::Yes },
             { "position", HandleBotsPositionCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
+            { "terrainprobe", HandleBotsTerrainProbeCommand, rbac::RBAC_PERM_COMMAND_BOTS_POSITION, Console::Yes },
             // Item 827: the under-the-world scan of the roster (read-only) and the exact-point staging teleport.
             { "underworld", HandleBotsUnderworldCommand, rbac::RBAC_PERM_COMMAND_BOTS_UNDERWORLD, Console::Yes },
             // Item 913: staging - drive the routed hop's mount + MoveToArriving to a point, with a collision sample.
@@ -2977,6 +2978,41 @@ public:
     /// its next login will load. Needed because the `characters` row is only a
     /// snapshot (periodic save, logout or `.saveall`), so reading the DB during a
     /// test can show where the bot *was*.
+    // ITEM906-DIAG (temporary): the terrain an online bot's phase shift reads at a given point of its map, and the
+    // raw vmap height and navmesh poly of the map itself and of each visible terrain-swap map there.
+    static bool HandleBotsTerrainProbeCommand(ChatHandler* handler, std::string_view botName, float x, float y, float z)
+    {
+        Player* bot = ObjectAccessor::FindConnectedPlayerByName(std::string(botName));
+        if (!bot || !bot->IsInWorld())
+        {
+            handler->SendSysMessage("bot not online");
+            handler->SetSentErrorMessage(true);
+            return false;
+        }
+        Map* map = bot->GetMap();
+        std::string visible;
+        for (auto const& [visibleMapId, ref] : bot->GetPhaseShift().GetVisibleMapIds())
+            visible += Trinity::StringFormat("{} ", visibleMapId);
+        GridCoord const grid = Trinity::ComputeGridCoord(x, y);
+        handler->PSendSysMessage("probe map %u inst %u (%.1f, %.1f, %.1f) grid [%u, %u]: visible maps [%s], terrain map %u; GetHeight vmap %.2f no-vmap %.2f",
+            map->GetId(), map->GetInstanceId(), x, y, z, 63 - grid.x_coord, 63 - grid.y_coord, visible.c_str(),
+            PhasingHandler::GetTerrainMapId(bot->GetPhaseShift(), map->GetId(), map->GetTerrain(), x, y),
+            map->GetHeight(bot->GetPhaseShift(), x, y, z, true, MAX_FALL_DISTANCE),
+            map->GetHeight(bot->GetPhaseShift(), x, y, z, false, MAX_FALL_DISTANCE));
+        std::vector<uint32> ids{ map->GetId() };
+        for (auto const& [visibleMapId, ref] : bot->GetPhaseShift().GetVisibleMapIds())
+            ids.push_back(visibleMapId);
+        for (uint32 id : ids)
+        {
+            float const vh = VMAP::VMapFactory::createOrGetVMapManager()->getHeight(id, x, y, z + 2.0f, MAX_FALL_DISTANCE);
+            dtNavMeshQuery const* query = MMAP::MMapManager::instance()->GetNavMeshQuery(id, map->GetId(), map->GetInstanceId());
+            BotSteer::PolyHit const hit = BotSteer::NearestPoly(query, x, y, z, { 3.0f, 10.0f, 25.0f, 50.0f }, 50.0f);
+            handler->PSendSysMessage("  map %u: vmap height %.2f; navmesh query %s, nearest poly %s", id, vh, query ? "yes" : "no",
+                hit.Found ? Trinity::StringFormat("({:.1f}, {:.1f}, {:.1f}) {:.1f} yd", hit.X, hit.Y, hit.Z, hit.Dist).c_str() : "none");
+        }
+        return true;
+    }
+
     static bool HandleBotsPositionCommand(ChatHandler* handler, std::string_view botName)
     {
         BotMgr::BotLocation location;
