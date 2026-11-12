@@ -130,7 +130,7 @@ char const* BotWalkValidator::ReasonName(Reason reason)
 
 BotWalkValidator::Mode BotWalkValidator::CurrentMode()
 {
-    int32 const v = sConfigMgr->GetIntDefault("Bot.Steer.WalkValidator", 2);
+    int32 const v = sConfigMgr->GetIntDefault("Bot.Travel.Executor.WalkValidator", 2);
     if (v <= 0)
         return Mode::Off;
     return v == 1 ? Mode::Log : Mode::Enforce;

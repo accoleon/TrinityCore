@@ -18,30 +18,47 @@
 #ifndef TRINITYCORE_BOT_TRAVEL_MGR_H
 #define TRINITYCORE_BOT_TRAVEL_MGR_H
 
+#include "BotSteer.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
 #include <memory>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
+class GameObject;
 class Player;
 enum SpellCastResult : int32;
+struct BotRouterHop;
+struct BotRouterResult;
+struct BotSpanTotals;
+struct BotTravelTrip;
+class BotTravelHost;
 
-/// What `BotQuestMgr::State::TravelPlan` runs: nothing, or a BotRouter trip run hop by hop by the bot (item 751).
+/// What `BotTravelTrip::Mode` runs: nothing, or a BotRouter trip run hop by hop by the bot (item 751).
 enum class BotTravelMode : uint8
 {
     None = 0,
     Routed,
 };
 
-/// The executor of BotRouter's trips (docs/librover-port.md): runs one hop of a routed trip (ExecutePlanHop) on the
-/// core's own handlers - a portal's `GameObject::Use`, a spellclick, a gossip option, a flight master's taxi, an
-/// areatrigger walk-in, a spell or an item's on-use - and owns the bot's mount and flight (the mount on a walk hop,
-/// the straight-line flight of a fly hop). What a trip goes through is BotRouter's decision, never this class's.
+/// What `BotQuestMgr::MoveToArriving` did: Arrived (within range, no move), Flying (TryFlyTo took it), Walking (a new MovePoint
+/// was issued) or Holding (nothing issued: the same target is in flight, or the move is blocked).
+enum class BotMoveOutcome : uint8 { Arrived, Flying, Walking, Holding };
+/// The distance `MoveToArriving` tests the range with: Reach is `GetDistance` (3D less combat reach), Horizontal the 2D distance.
+enum class BotArriveMetric : uint8 { Reach, Horizontal };
+
+/// The executor of BotRouter's trips (docs/librover-port.md): runs a routed trip hop by hop (StartTrip, UpdateTrip,
+/// CloseTrip, ClearTrip on the bot's own BotTravelTrip), each edge hop on the core's own handlers (ExecutePlanHop) - a
+/// portal's `GameObject::Use`, a spellclick, a gossip option, a flight master's taxi, an areatrigger walk-in, a spell or
+/// an item's on-use - and owns the bot's mount and flight (the mount on a walk hop, the straight-line flight of a fly
+/// hop). What a trip goes through is BotRouter's decision, never this class's. The trip itself lives in the bot's
+/// questing state and is touched only on the bot's own update thread; the guide side it needs (the mover, the step
+/// budget, the stop, the accounting spans) is reached through the BotTravelHost the caller passes in.
 class TC_GAME_API BotTravelMgr
 {
 public:
@@ -52,13 +69,29 @@ public:
     BotTravelMgr& operator=(BotTravelMgr const&) = delete;
     BotTravelMgr& operator=(BotTravelMgr&&) = delete;
 
-    /// Log the executor's parameters (called once from BotMgr::Initialize).
+    /// Log the executor's parameters and warn once per renamed Travel key still present in the config (called once
+    /// from BotMgr::Initialize).
     void Load();
 
     bool IsLoaded() const { return _loaded; }
 
-    /// The `Bot.Travel.Enabled` gate: with it 0 no trip is started.
+    /// The `Bot.Travel.Executor.Enabled` gate: with it 0 no trip is started.
     bool TravelEnabled() const;
+
+    // ---- The routed trip (item 751) -------------------------------------------------------------------
+    /// Start a routed trip on plan \a r (\a site cross|same|map) to \a dest: any open trip is closed `superseded` and
+    /// cleared first; writes the Travel.executor.trip_open event and the trip row.
+    void StartTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host, char const* site, WorldLocation const& dest,
+        uint32 destUiMap, std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute);
+    /// Advance the trip one tick (the hold bound, then the routed executor). True when it acted and the caller must
+    /// not run the step's own action this tick.
+    bool UpdateTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
+    /// The open trip's Travel.executor.trip_close (once; \a bot may be null), its open hop and its trip row.
+    void CloseTrip(Player const* bot, BotTravelTrip& trip, BotTravelHost& host, char const* outcome, std::string_view detail);
+    /// The open hop row, closed with \a outcome / \a how (no-op when none).
+    void CloseHop(BotTravelTrip& trip, BotTravelHost& host, char const* outcome, std::string_view how);
+    /// Drop the trip: an open one is closed `cleared` first (a goal change, a halt, a step that moved on).
+    void ClearTrip(BotTravelTrip& trip, BotTravelHost& host);
 
 
     /// Board the flight from \a sourceNode to \a destNode: resolve the core's own
@@ -205,7 +238,7 @@ public:
     /// Item 837: the Travel.flight.leg how=fly result=landed row of a leg to (x,y,z) (TryFlyTo and NoteArrival).
     static void EmitLanded(Player* bot, float x, float y, float z);
 
-    /// Item 846: the one "can fly" predicate - Bot.Travel.Fly.Enable on and the bot knows Skyriding Basics (or has
+    /// Item 846: the one "can fly" predicate - Bot.Travel.Flight.Enabled on and the bot knows Skyriding Basics (or has
     /// the expert riding skill, 225). The router's CanFly and the routed walk hop's allowFly both ask it.
     static bool CanFlyByTravel(Player const* bot);
 
@@ -230,6 +263,9 @@ private:
     BotTravelMgr() = default;
     ~BotTravelMgr() = default;
 
+    /// One tick of a routed trip: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
+    bool UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
+
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
 
@@ -248,6 +284,99 @@ private:
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint32, uint32>> _badHops;   // bot -> edge -> until ms
 
     bool _loaded = false;
+};
+
+/// One bot's routed trip (item 751): BotRouter's plan, run hop by hop by BotTravelMgr. It lives in the bot's questing
+/// state (`BotQuestMgr::State::Trip`), never in the BotTravelMgr singleton, and is touched only on the bot's own update
+/// thread.
+struct BotTravelTrip
+{
+    // The movement the controller promised the bot for the current step: while a trip is active it owns the movement
+    // and the step's own action must not run (a flight cannot be interrupted). `Mode` is a `BotTravelMode` (0 = none).
+    uint8 Mode = 0;
+    uint32 StartedMs = 0;                   // the hold's clock: the trip's start, then each finished hop
+    bool ActionDone = false;                // the edge hop's action ran
+    // True while the trip was started to reach the *route's* map (a cross-map guide) rather than the current step's
+    // destination: such a trip ends the trip, not the step, so it does not advance the cursor.
+    bool ForRoute = false;
+    // The edge hop being executed: the map it started on and when its action ran.
+    uint32 ActionMap = 0;
+    uint32 ActionMs = 0;
+    // Last tick the hop's action was still pending (casting, teleporting, in flight); the hop wait's grace runs from it.
+    uint32 PendingMs = 0;
+    std::vector<BotRouterHop> Hops;
+    uint32 HopIndex = 0;
+    uint32 TripNo = 0;                      // this bot's trip counter (never cleared)
+    uint32 TripStartMs = 0;
+    uint32 Replans = 0;
+    std::vector<uint32> FailedEdges;        // the edges that failed in this trip (the second one abandons it)
+    uint32 FromMap = 0;
+    WorldLocation Dest;                     // what a replan aims at
+    uint32 DestUiMap = 0;
+    std::string TravelCfg;
+    bool NoTravel = false;
+    bool EdgeResolved = false;              // EdgeHop holds the current edge hop
+    WorldLocation ActionPos;                // where the bot stood when the edge hop's action ran
+    float WalkBest = 0.0f;                  // a walk hop's best 2D distance to its Dst so far (0 = not measured)
+    uint32 WalkBestMs = 0;                  // when it last improved by ROUTED_WALK_PROGRESS_YD
+    uint32 WalkTickMs = 0;                  // the walk executor's last tick (a gap = another layer had the bot)
+    bool WalkHeld = false;                  // combat or a cast held the watchdog on the last tick
+    uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
+    BotTravelMgr::PlanHop EdgeHop;
+    // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk
+    // watchdog state; item 828: the trip and hop span rows open for it (0 = none).
+    uint64 EvGuid = 0;
+    bool EvTripOpen = false;
+    uint32 EvHopOpen = UINT32_MAX;
+    uint32 EvHopOpenMs = 0;
+    uint8 EvWatch = 0;                      // 0 none, 1 progress, 2 held (combat/cast), 3 no progress for 5 s
+    uint64 EvTripId = 0;
+    uint64 EvHopId = 0;
+};
+
+/// The guide side of a routed trip, implemented by the caller that holds the trip (BotQuestMgr): the mover, the step
+/// budget, the stop, the way out of an enclosed place, the teleport notice and the per-update accounting spans.
+class BotTravelHost
+{
+public:
+    /// The accounting spans a trip opens and closes.
+    enum class Span : uint8 { Trip, Hop };
+
+    virtual ~BotTravelHost() = default;
+
+    /// Move the bot toward (x, y, z) until it is within \a arrivalRange by \a metric (`MoveToArriving`).
+    virtual BotMoveOutcome MoveTo(float x, float y, float z, float arrivalRange, bool allowFly, char const* caller,
+        BotSteer::Issue* issue, BotArriveMetric metric) = 0;
+    /// The trip took the movement: the step's own move target is gone.
+    virtual void ForgetMoveTarget() = 0;
+    /// A trip starts: the step's own move target and its approach are gone.
+    virtual void ForgetApproach() = 0;
+    /// The trip is progress: the step's interaction budget restarts at \a now.
+    virtual void RefreshStepBudget(uint32 now) = 0;
+    /// A hop finished at \a now: the move target is gone, the route-travel failure count restarts, the budget refreshes.
+    virtual void HopFinished(uint32 now) = 0;
+    /// A teleport the trip did not plan ended it: the step plans again from where the bot now stands.
+    virtual void TeleportedMidTrip() = 0;
+    /// The travel stop: a `bot_stopped` row kind 'route' and the logout a quest stop queues.
+    virtual void Stop(char const* reason, std::string const& detail) = 0;
+    /// Item 761: the teleport object out of an enclosed place toward \a dest, once per guide step (false when none).
+    virtual bool FindExitObject(WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) = 0;
+    /// Item 761: the guide step walks to and uses \a exit (the trip was closed `exit_object`).
+    virtual void TakeExitObject(GameObject const* exit) = 0;
+    /// Read and clear the bot's teleport notice (BotMgr::AcknowledgeTeleport).
+    virtual bool TakeTeleport() = 0;
+    /// The step's diagnostic line (Bot.Questing.Debug).
+    virtual void Diag(std::string const& reason) = 0;
+    /// The open guide-step attempt row (0 = none): the span every trip event carries.
+    virtual uint64 AttemptId() const = 0;
+    /// Item 829: a span edge - flush the accounting, close the open segment and return now; SpanEdgeEnd opens the next.
+    virtual int64 SpanEdgeBegin() = 0;
+    virtual void SpanEdgeEnd(int64 at) = 0;
+    /// Snapshot the counters for span \a s (it opens).
+    virtual void SpanSnap(Span s) = 0;
+    virtual void SpanSetOpen(Span s, bool open) = 0;
+    /// The span's totals since its snapshot; returns whether it is open.
+    virtual bool SpanTotals(Span s, BotSpanTotals& totals) = 0;
 };
 
 #define sBotTravelMgr BotTravelMgr::instance()

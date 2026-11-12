@@ -3,7 +3,7 @@
  * PlayerState (the live Player*), the LibRover node/link model built from the compiled
  * bot_travel_edge rows and the item 701 walk-graph side tables, the walk link rules (Node:CanWalkTo /
  * DoLinkage / AddNode), a Dijkstra search and the portal/walk link costs of the 'librover' pricing mode.
- * Every questing trip is planned here and executed hop by hop by BotQuestMgr::UpdateRoutedPlan (item 751), and the
+ * Every questing trip is planned here and executed hop by hop by BotTravelMgr::UpdateTrip (item 751), and the
  * travel reachability questions are answered by Reach().
  */
 #ifndef TRINITYCORE_BOT_ROUTER_H
