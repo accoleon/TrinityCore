@@ -20,7 +20,18 @@
 --    67700 with objective 0 done and 'Arrive at Shore' not done casts 383051 on itself
 --    (areatrigger_template_actions CAST: a static spawn's caster is the entering unit, AreaTrigger::DoActions).
 --  * creature_questender 189022 -> 67700.
--- Idempotent: DELETE then INSERT.
+--  * The Stormwind steps before the crossing: Toddy Whiskers 189602 (starter of 66589 'Expeditionary
+--    Coordination', beside Wrathion in Stormwind Keep) and Thaelin Darkanvil 189767 (66589's artisan) have no
+--    spawn. Points = wowhead's (Stormwind City 79.8,27.2 and 38.0,35.2), 2 yd from the guide's (79.72,27.33 ->
+--    (-8312.41, 337.78); 38.1,35.09 -> (-8402.29, 1060.93)); z from Wrathion 9004555 (2.1 yd) and gameobject
+--    250817 (3.7 yd). Phases = their own phase_area rows (19125 'See Toddy Whiskers at Stormwind Keep': 66589
+--    not taken; 19123 'See Thaelin Darkanvil': 66589 taken and the artisan objective 429652 not rewarded).
+--  * The talk objectives of 66589 (Pathfinder Jeb 189763 -> 189771, Cataloger Wulferd 189765 -> 189770,
+--    Thaelin 189767 -> 189772), 66596 'Whispers on the Winds' (Archmage Khadgar 193450 -> 184776) and 72240
+--    'The Obsidian Warders' (Dervishian 198401 -> 198373) are a gossip option each (gossip_menu_option rows and
+--    their conditions exist) that nothing scripts: SmartAI GOSSIP_SELECT -> KILLEDMONSTER on the invoker, then
+--    close the gossip.
+-- Idempotent: DELETE then INSERT / UPDATE.
 
 SET @OGUID := 99307630;  -- above 99307620 (item 898's Hyjal portal)
 SET @CGUID := 99307630;  -- above 99307614 (item 858)
@@ -75,3 +86,24 @@ INSERT INTO `conditions` (`SourceTypeOrReferenceId`, `SourceGroup`, `SourceEntry
 (28, @AT, 1, 0, 0, 47, 0, 67700, 8, 0, '', 0, 0, 0, '', 'Wingrest camp areatrigger - quest 67700 in progress'),
 (28, @AT, 1, 0, 0, 48, 0, 429236, 0, 1, '', 0, 0, 0, '', 'Wingrest camp areatrigger - 67700 objective 0 (portal or ship) done'),
 (28, @AT, 1, 0, 0, 48, 0, 429238, 0, 0, '', 0, 0, 0, '', 'Wingrest camp areatrigger - 67700 Arrive at Shore not done');
+
+-- Toddy Whiskers 189602 (Stormwind Keep) and Thaelin Darkanvil 189767 (66589)
+DELETE FROM `creature` WHERE `guid` IN (@CGUID+1, @CGUID+2);
+INSERT INTO `creature` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `modelid`, `equipment_id`, `position_x`, `position_y`, `position_z`, `orientation`, `spawntimesecs`, `wander_distance`, `currentwaypoint`, `curHealthPct`, `MovementType`, `npcflag`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
+(@CGUID+1, 189602, 0, 1519, 6292, '0', 0, 19125, 0, -1, 0, 0, -8310.90, 336.39, 155.43, 3.8189, 300, 0, 0, NULL, 0, NULL, '', NULL, 0),
+(@CGUID+2, 189767, 0, 1519, 4411, '0', 0, 19123, 0, -1, 0, 0, -8403.57, 1062.67, 31.63, 2.4260, 300, 0, 0, NULL, 0, NULL, '', NULL, 0);
+
+-- The intro's recruit/report gossips credit their objective
+UPDATE `creature_template` SET `AIName` = 'SmartAI' WHERE `entry` IN (189763, 189765, 189767, 193450, 198401);
+DELETE FROM `smart_scripts` WHERE `entryorguid` IN (189763, 189765, 189767, 193450, 198401) AND `source_type` = 0;
+INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_type`, `event_phase_mask`, `event_chance`, `event_flags`, `event_param1`, `event_param2`, `event_param3`, `event_param4`, `event_param5`, `event_param_string`, `action_type`, `action_param1`, `action_param2`, `action_param3`, `action_param4`, `action_param5`, `action_param6`, `action_param7`, `action_param_string`, `target_type`, `target_param1`, `target_param2`, `target_param3`, `target_param4`, `target_param_string`, `target_x`, `target_y`, `target_z`, `target_o`, `comment`) VALUES
+(189763, 0, 0, 1, 62, 0, 100, 0, 28056, 0, 0, 0, 0, '', 33, 189771, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Pathfinder Jeb - On gossip option 0 selected - Quest credit Recruit Explorers (66589)'),
+(189763, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Pathfinder Jeb - On gossip option 0 selected - Close gossip'),
+(189765, 0, 0, 1, 62, 0, 100, 0, 28057, 0, 0, 0, 0, '', 33, 189770, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Cataloger Wulferd - On gossip option 0 selected - Quest credit Recruit Scholars (66589)'),
+(189765, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Cataloger Wulferd - On gossip option 0 selected - Close gossip'),
+(189767, 0, 0, 1, 62, 0, 100, 0, 28058, 0, 0, 0, 0, '', 33, 189772, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Thaelin Darkanvil - On gossip option 0 selected - Quest credit Recruit Artisans (66589)'),
+(189767, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Thaelin Darkanvil - On gossip option 0 selected - Close gossip'),
+(193450, 0, 0, 1, 62, 0, 100, 0, 28626, 0, 0, 0, 0, '', 33, 184776, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Quest credit Khadgar (66596)'),
+(193450, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Close gossip'),
+(198401, 0, 0, 1, 62, 0, 100, 0, 30045, 0, 0, 0, 0, '', 33, 198373, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Quest credit Recruit Dracthyr (72240)'),
+(198401, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Close gossip');

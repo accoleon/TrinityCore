@@ -100,6 +100,9 @@ struct BotRouteCursor
     uint32 FailStep = UINT32_MAX;
     /// Item 487: played seconds when the cursor entered this step (step-dwell clock).
     uint32 StepPlayedS = 0;
+    /// Item 912: the guide was entered through the previous guide's Zygor `next` chain or a step's `|next`
+    /// jump (`character_bot_route.chained`), not selected: a side guide entered that way keeps its cursor.
+    bool Chained = false;
     bool Valid = false;
 };
 
@@ -383,7 +386,7 @@ public:
     /// Called (throttled) by BotQuestMgr as the cursor moves and on logout.
     void SaveBotRoute(ObjectGuid guid, std::string const& guideKey, uint32 step,
         uint8 stepAttempts, uint32 failStep, uint32 stepPlayedS = 0,
-        uint32 stepOrder = BOT_ROUTE_STEP_ORDER_NONE);
+        uint32 stepOrder = BOT_ROUTE_STEP_ORDER_NONE, bool chained = false);
 
     /// Record a structural quest defect in the triage ledger
     /// (`characters.bot_problematic_quests`), one row per distinct defect.

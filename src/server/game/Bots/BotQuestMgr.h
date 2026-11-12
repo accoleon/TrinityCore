@@ -806,6 +806,9 @@ private:
         BotGuideStepJump const* PendingJump = nullptr;
         uint32 PendingJumpFrom = 0;
         std::string JumpGuide;
+        /// Item 912: the current route was entered through the route-end transition (Zygor `next` chain or a
+        /// step's `|next` jump), not selected; persisted with the cursor (`character_bot_route.chained`).
+        bool RouteChained = false;
         uint32 JumpCount = 0;       // jumps taken since the route was entered (MAX_ROUTE_JUMPS)
         /// Item 861: the (route, Zygor step) whose jump hold was last logged.
         BotGuideRoute const* JumpHoldRoute = nullptr;

@@ -3227,6 +3227,50 @@ namespace
         return nearest;
     }
 
+    /// Item 912: the spawned gameobject whose own use-spell credits one of \a entries (a KILL_CREDIT effect naming
+    /// it): quest 67700's 'Take the portal or the ship' (194131) is effect 1 of spell 464137, which the Stormwind
+    /// docks' 'Portal to the Dragon Isles' (466766, a type-22 spellcaster) casts on its user. Bounded twice: the
+    /// object must stand within \a range (2d) of the step's guide point - the radius the point-gated search uses -
+    /// and its spell must name the objective's credit entry, so neither a far object nor an unrelated scripted one
+    /// next to the point matches. The grid search is the bot's own (BOT_GAMEOBJECT_SEARCH_RANGE): until the object
+    /// is that close, the step's walk toward the point goes on. nullptr when none.
+    GameObject* FindSpellCreditGameObject(Player* bot, std::vector<uint32> const& entries, float x, float y, float range)
+    {
+        if (entries.empty())
+            return nullptr;
+
+        auto credits = [&entries](GameObjectTemplate const* info) -> bool
+        {
+            uint32 spellId = 0;
+            if (info->type == GAMEOBJECT_TYPE_SPELLCASTER)
+                spellId = info->spellCaster.spell;
+            else if (info->type == GAMEOBJECT_TYPE_GOOBER)
+                spellId = info->goober.spell;
+            SpellInfo const* spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, DIFFICULTY_NONE) : nullptr;
+            if (!spellInfo)
+                return false;
+            for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                if ((effect.IsEffect(SPELL_EFFECT_KILL_CREDIT) || effect.IsEffect(SPELL_EFFECT_KILL_CREDIT2))
+                    && std::find(entries.begin(), entries.end(), uint32(effect.MiscValue)) != entries.end())
+                    return true;
+            return false;
+        };
+
+        std::list<GameObject*> gameObjects;
+        bot->GetGameObjectListWithEntryInGrid(gameObjects, 0, BOT_GAMEOBJECT_SEARCH_RANGE);
+        GameObject* nearest = nullptr;
+        for (GameObject* go : gameObjects)
+        {
+            GameObjectTemplate const* info = go->GetGOInfo();
+            if (!info || !go->isSpawned() || !go->InSamePhase(bot) || go->GetExactDist2d(x, y) > range
+                || IsOppositeFactionPortal(bot, go) || !credits(info))
+                continue;
+            if (!nearest || go->GetExactDist2d(x, y) < nearest->GetExactDist2d(x, y))
+                nearest = go;
+        }
+        return nearest;
+    }
+
     /// The text emote (`EmotesText` id) whose `SMART_EVENT_RECEIVE_EMOTE` row on
     /// \a creature's SmartAI ends in `SMART_ACTION_CALL_KILLEDMONSTER` for one of
     /// \a entries - directly, or through the event's `link` chain - or 0. This is
@@ -4470,6 +4514,11 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     state.Route = route;
     state.Step = step;
     state.GivenUpQuests.clear();
+    // Item 912: a resumed cursor keeps how its guide was entered; a selected route was not chained.
+    state.RouteChained = false;
+    if (resumed)
+        if (BotRouteCursor const* cursor = sBotMgr->GetBotRouteCursor(bot->GetGUID()))
+            state.RouteChained = cursor->GuideKey == route->Key && cursor->Chained;
 
     // Item 775: a resumed cursor carries the failed attempts of its step - 1 when the bot
     // relogged to retry it (`FailStep`), so the retry's own failure is the second and stops
@@ -5677,6 +5726,10 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
+                // Item 912: a guide entered through the chain or a step jump is the guide's own successor, even a
+                // side guide (Chromie Time -> the Dragonflight intro): the cursor says so, and a relog keeps it.
+                state.RouteChained = true;
+                SaveRouteCursor(bot, state);
                 TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}{}",
                     bot->GetName(), nextKey, nextSteps,
                     state.RouteTravelActive ? ", travelling to map " + std::to_string(nextMap) + " first" : "",
@@ -7256,7 +7309,8 @@ void BotQuestMgr::SaveRouteCursor(Player* bot, State& state)
     // The cursor carries the step's failed attempts with where it stands (item 775): the
     // relog retry's count must survive the relog it is.
     sBotMgr->SaveBotRoute(bot->GetGUID(), state.Route->Key, state.Step,
-        state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step));
+        state.StepAttempts, state.FailStepIndex, state.StepPlayedS, CursorStepOrder(*state.Route, state.Step),
+        state.RouteChained);
     state.CursorDirty = false;
     state.LastCursorSaveMs = getMSTime();
 }
@@ -7434,11 +7488,17 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         return false;
     }
 
-    // A levelling bot is never on a side guide (daily, blueprint, glyph,
+    // A levelling bot is never *selected* onto a side guide (daily, blueprint, glyph,
     // tutorial): it would finish it and park. A cursor persisted on one - from
     // before the kind gate existed - is dropped and SelectRoute() picks a zone
-    // guide. A max-level bot keeps it (item 486 owns the post-cap kinds).
-    if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
+    // guide. A max-level bot keeps it (item 486 owns the post-cap kinds). Item 912:
+    // a side guide the bot entered through its previous guide's chain or a step jump
+    // (Chromie Time step 3 -> 'Intro & The Waking Shores (Story Only)') is that
+    // guide's successor and keeps its cursor.
+    if (cursor->Chained)
+        TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' was entered through a chain or step jump; keeping the cursor",
+            bot->GetName(), bot->GetLevel(), cursor->GuideKey);
+    else if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
     {
         TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' is a side guide, dropping the cursor and selecting a zone guide",
             bot->GetName(), bot->GetLevel(), cursor->GuideKey);
@@ -7768,6 +7828,7 @@ void BotQuestMgr::EnterRoute(Player* bot, State& state, BotGuideRoute const* rou
     state.PendingJumpRoute = nullptr;
     state.JumpGuide.clear();
     state.JumpCount = 0;
+    state.RouteChained = false;     // item 912: the route-end transition sets it after entering its successor
     state.StepAttempts = 0;   // item 775: a new route pass has no failed step
     state.FailStepIndex = UINT32_MAX;
     RefreshStepBudget(state, getMSTime());
@@ -11744,6 +11805,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         return false;
 
     GameObject* go = nullptr;
+    bool spellCredit = false;       // item 912: the object's own spell names the objective's credit
     if (step.GameObjectId)
     {
         // A compiled `click` step names the object (roadmap item 103): no proximity
@@ -11769,10 +11831,19 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         float x = 0.0f;
         float y = 0.0f;
         float z = 0.0f;
-        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z) || bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+        if (!sBotGuideMgr->ResolveCoordinate(bot, step, x, y, z))
             return false;
 
-        go = FindObjectiveGameObject(bot, x, y, z, BOT_OBJECTIVE_OBJECT_RANGE);
+        // Item 912: an objective credited by a spawned object's own spell is that object's: the bot walks to and uses
+        // it, not the guide's point (67700's point is the pier end over the water, 30 yd from the docks portal, and
+        // the walk from there was refused), so the 3 yd point gate does not apply.
+        go = FindSpellCreditGameObject(bot, GetSpawnlessMonsterObjectives(bot, step.QuestId), x, y, BOT_OBJECTIVE_OBJECT_RANGE);
+        spellCredit = go != nullptr;
+        if (!go && bot->GetDistance(x, y, z) > BOT_ARRIVE_RANGE)
+            return false;
+
+        if (!go)
+            go = FindObjectiveGameObject(bot, x, y, z, BOT_OBJECTIVE_OBJECT_RANGE);
         if (!go)
         {
             DiagStep(bot, state, "no scripted gameobject within "
@@ -11792,11 +11863,16 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (!go->IsWithinDistInMap(bot))
     {
         DiagStep(bot, state, "walking to gameobject '" + go->GetName() + "' (entry "
-            + std::to_string(go->GetEntry()) + ") for quest " + std::to_string(step.QuestId),
+            + std::to_string(go->GetEntry()) + ") for quest " + std::to_string(step.QuestId)
+            + (spellCredit ? " (its spell credits the objective)" : ""),
             std::to_string(uint32(bot->GetDistance(go))) + " yd away");
         WalkToTarget(bot, state, go->GetPositionX(), go->GetPositionY(), go->GetPositionZ());
         return true;
     }
+
+    // Item 912: the object's spell is still being cast, or its teleport is under way: the credit comes with it.
+    if (spellCredit && (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)))
+        return true;
 
     int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
 
@@ -11816,7 +11892,7 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // The use's own credit may land later than this tick: the object's spell, the scene it plays or a script's
     // delayed credit. A client's player waits for it; so does the step, once per step, before the by-entry
     // fallback below (DoClick holds while ClickCastStep is this step).
-    if (GetQuestObjectiveTotal(bot, step.QuestId) == before && step.GameObjectId && state.ClickUseWaitStep != state.Step)
+    if (GetQuestObjectiveTotal(bot, step.QuestId) == before && (step.GameObjectId || spellCredit) && state.ClickUseWaitStep != state.Step)
     {
         state.ClickUseWaitStep = state.Step;
         state.ClickCastStep = state.Step;
