@@ -1407,10 +1407,12 @@ private:
     /// guid - the core resolves that guid through TYPEMASK_GAMEOBJECT and reads
     /// `gameobject_queststarter` / `gameobject_questender` for it.
     ///
-    /// A player can only interact with a QUESTGIVER gameobject
-    /// (`Player::CanInteractWithQuestGiver`), so a source of any other type is
-    /// refused by the core - exactly as it would refuse a human - and stays on the
-    /// triage list with its type in the detail.
+    /// A player can only use a gameobject as a quest giver when it is a QUESTGIVER,
+    /// or a GOOBER with no page and no gossip that has quest relations (a Hero's
+    /// Call board; `Player::CanInteractWithQuestGiver` ->
+    /// `GameObject::IsQuestGiverObject`), so a source outside that rule is refused
+    /// by the core - exactly as it would refuse a human - and stays on the triage
+    /// list with its type in the detail.
     ///
     /// @return true when the step was handled (the bot is walking to the
     /// gameobject, or the quest was accepted/turned in and the cursor advanced);

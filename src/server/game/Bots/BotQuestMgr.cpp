@@ -2146,12 +2146,13 @@ namespace
     }
 
     /// The `no_starter` detail for a gameobject quest source the core refused to
-    /// use. A player can only interact with a QUESTGIVER
-    /// gameobject (`Player::CanInteractWithQuestGiver` ->
-    /// `GetGameObjectIfCanInteractWith(..., GAMEOBJECT_TYPE_QUESTGIVER)`), so the
-    /// type is the reason and belongs in the detail: such a row stays on the
-    /// triage list, because the core's own interaction rule is what blocks it
-    /// (a human hits the same wall).
+    /// use. A player can only use a gameobject as a quest giver when it is a
+    /// QUESTGIVER, or a GOOBER with no page and no gossip that has quest relations
+    /// (`Player::CanInteractWithQuestGiver` -> `GameObject::IsQuestGiverObject`,
+    /// `ObjectMgr::IsQuestGiverGameObject`), so a type outside that rule is the
+    /// reason and belongs in the detail: such a row stays on the triage list,
+    /// because the core's own interaction rule is what blocks it (a human hits
+    /// the same wall).
     ///
     /// The reward path used to build its detail with this too, as a `no_ender` row -
     /// which was wrong by construction: reaching it means the gameobject *is* the
@@ -2165,8 +2166,8 @@ namespace
 
         std::string detail = std::string("only a ") + table + " row (gameobject entry "
             + std::to_string(entry) + ", type " + std::to_string(type);
-        if (type != GAMEOBJECT_TYPE_QUESTGIVER)
-            detail += " - not QUESTGIVER, so the core refuses the interaction";
+        if (!sObjectMgr->IsQuestGiverGameObject(sObjectMgr->GetGameObjectTemplate(entry)))
+            detail += " - not QUESTGIVER nor a GOOBER without page or gossip, so the core refuses the interaction";
         return detail + ")";
     }
 
@@ -2224,8 +2225,8 @@ namespace
             // "3 yd" is inside a box the core no longer accepts.
             if (go->GetGOInfo()->IconName == "Point")
                 facts += " (a Point-icon gameobject, which the core never lets a player interact with)";
-            else if (go->GetGoType() != GAMEOBJECT_TYPE_QUESTGIVER)
-                facts += " (not QUESTGIVER, so the core never lets a player interact with it)";
+            else if (!go->IsQuestGiverObject())
+                facts += " (not QUESTGIVER nor a GOOBER without page or gossip, so the core never lets a player use it as a quest giver)";
             else if (!go->IsInMap(bot))
                 facts += " (the gameobject is not on the bot's map)";
             else if (!bot->InSamePhase(go))
@@ -11191,7 +11192,7 @@ bool BotQuestMgr::UseGameObjectQuestSource(Player* bot, State& state, BotGuideSt
     // only a map/phase/type mismatch is a refusal no walk can fix.
     if (!bot->CanInteractWithQuestGiver(go))
     {
-        bool const walkable = go->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER
+        bool const walkable = go->IsQuestGiverObject()
             && go->IsInMap(bot) && bot->InSamePhase(go) && bot->IsInWorld() && !bot->IsInFlight();
         float const exact = bot->GetExactDist(go);
 
