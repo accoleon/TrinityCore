@@ -897,6 +897,14 @@ struct GameObjectTemplate
     std::unique_ptr<WorldPacket[]> QueryData;
 
     // helpers
+    /// A GOOBER with no page text and no gossip menu of its own: using it shows nothing but what its
+    /// quest relations list. With a `gameobject_queststarter` / `gameobject_questender` row it is a quest
+    /// giver like a QUESTGIVER (the Hero's Call / Warchief's Command boards): ObjectMgr::IsQuestGiverGameObject.
+    bool IsQuestMenuGoober() const
+    {
+        return type == GAMEOBJECT_TYPE_GOOBER && goober.pageID == 0 && goober.gossipID == 0;
+    }
+
     bool IsDespawnAtAction() const
     {
         switch (type)

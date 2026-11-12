@@ -1860,7 +1860,12 @@ bool Player::CanInteractWithQuestGiver(Object* questGiver) const
             return creature && !IsQuestInteractionDeniedBySummon(creature);
         }
         case TYPEID_GAMEOBJECT:
-            return GetGameObjectIfCanInteractWith(questGiver->GetGUID(), GAMEOBJECT_TYPE_QUESTGIVER) != nullptr;
+        {
+            // A QUESTGIVER, or a quest board goober (ObjectMgr::IsQuestGiverGameObject); the reach and
+            // state checks are GetGameObjectIfCanInteractWith's.
+            GameObject* go = GetGameObjectIfCanInteractWith(questGiver->GetGUID());
+            return go && go->IsQuestGiverObject();
+        }
         case TYPEID_PLAYER:
             return IsAlive() && questGiver->ToPlayer()->IsAlive();
         case TYPEID_ITEM:
@@ -14404,7 +14409,7 @@ void Player::PrepareGossipMenu(WorldObject* source, uint32 menuId, bool showQues
             PrepareQuestMenu(source->GetGUID());
     }
     else if (source->GetTypeId() == TYPEID_GAMEOBJECT)
-        if (showQuests && source->ToGameObject()->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER)
+        if (showQuests && source->ToGameObject()->IsQuestGiverObject())
             PrepareQuestMenu(source->GetGUID());
 
     for (auto const& [_, gossipMenuItem] : menuItemBounds)
@@ -18050,7 +18055,7 @@ void Player::SendQuestGiverStatusMultiple()
         else if (itr->IsGameObject())
         {
             GameObject* questgiver = GetMap()->GetGameObject(*itr);
-            if (!questgiver || questgiver->GetGoType() != GAMEOBJECT_TYPE_QUESTGIVER)
+            if (!questgiver || !questgiver->IsQuestGiverObject())
                 continue;
 
             response.QuestGiver.emplace_back(questgiver->GetGUID(), GetQuestDialogStatus(questgiver));
@@ -27148,7 +27153,7 @@ void Player::UpdateVisibleObjectInteractions(bool allUnits, bool onlySpellClicks
             if (!gameObject)
                 continue;
 
-            if (gameObjectQuestGiverStatus && gameObject->GetGoType() == GAMEOBJECT_TYPE_QUESTGIVER)
+            if (gameObjectQuestGiverStatus && gameObject->IsQuestGiverObject())
                 giverStatusMultiple.QuestGiver.emplace_back(visibleObjectGuid, GetQuestDialogStatus(gameObject));
 
             if (questObjectiveGameObjects)

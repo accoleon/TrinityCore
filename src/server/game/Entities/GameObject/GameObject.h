@@ -347,6 +347,8 @@ class TC_GAME_API GameObject : public WorldObject, public GridObject<GameObject>
         GameObject* GetLinkedTrap();
         void SetLinkedTrap(GameObject* linkedTrap) { m_linkedTrap = linkedTrap->GetGUID(); }
 
+        /// ObjectMgr::IsQuestGiverGameObject for this gameobject's template.
+        bool IsQuestGiverObject() const;
         bool hasQuest(uint32 quest_id) const override;
         bool hasInvolvedQuest(uint32 quest_id) const override;
         bool HasConditionalInteraction() const;

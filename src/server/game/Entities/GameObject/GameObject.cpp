@@ -2153,6 +2153,11 @@ bool GameObject::LoadFromDB(ObjectGuid::LowType spawnId, Map* map, bool addToMap
 /*********************************************************/
 /***                    QUEST SYSTEM                   ***/
 /*********************************************************/
+bool GameObject::IsQuestGiverObject() const
+{
+    return sObjectMgr->IsQuestGiverGameObject(GetGOInfo());
+}
+
 bool GameObject::hasQuest(uint32 quest_id) const
 {
     return sObjectMgr->GetGOQuestRelations(GetEntry()).HasQuest(quest_id);
@@ -2882,6 +2887,13 @@ void GameObject::Use(Unit* user, bool ignoreCastInProgress /*= false*/)
                 else if (info->goober.gossipID)
                 {
                     player->PrepareGossipMenu(this, info->goober.gossipID);
+                    player->SendPreparedGossip(this);
+                }
+                else if (IsQuestGiverObject())
+                {
+                    // A quest board goober (no page, no gossip, quest relations only): the QUESTGIVER branch's
+                    // quest list. The rest of the branch still runs (event, credit, linked trap, goober.spell).
+                    player->PrepareGossipMenu(this, 0, true);
                     player->SendPreparedGossip(this);
                 }
 

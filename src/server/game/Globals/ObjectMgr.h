@@ -1117,6 +1117,11 @@ class TC_GAME_API ObjectMgr
             return _tavernAreaTriggerStore.find(Trigger_ID) != _tavernAreaTriggerStore.end();
         }
 
+        /// The one rule for "a player uses this gameobject as a quest giver": a QUESTGIVER, or a GOOBER with
+        /// no page and no gossip (GameObjectTemplate::IsQuestMenuGoober) that has a `gameobject_queststarter`
+        /// or `gameobject_questender` row. Valid once the quest relations are loaded.
+        bool IsQuestGiverGameObject(GameObjectTemplate const* goInfo) const;
+
         bool IsGameObjectForQuests(uint32 entry) const
         {
             return _gameObjectForQuestStore.find(entry) != _gameObjectForQuestStore.end();

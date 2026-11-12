@@ -8741,8 +8741,8 @@ void ObjectMgr::LoadGameobjectQuestStarters()
         GameObjectTemplate const* goInfo = GetGameObjectTemplate(itr->first);
         if (!goInfo)
             TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_queststarter` has data for nonexistent gameobject entry ({}) and existed quest {}", itr->first, itr->second);
-        else if (goInfo->type != GAMEOBJECT_TYPE_QUESTGIVER)
-            TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_queststarter` has data gameobject entry ({}) for quest {}, but GO is not GAMEOBJECT_TYPE_QUESTGIVER", itr->first, itr->second);
+        else if (goInfo->type != GAMEOBJECT_TYPE_QUESTGIVER && !goInfo->IsQuestMenuGoober())
+            TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_queststarter` has data gameobject entry ({}) for quest {}, but GO is not GAMEOBJECT_TYPE_QUESTGIVER (nor a GAMEOBJECT_TYPE_GOOBER without page or gossip)", itr->first, itr->second);
     }
 }
 
@@ -8755,9 +8755,23 @@ void ObjectMgr::LoadGameobjectQuestEnders()
         GameObjectTemplate const* goInfo = GetGameObjectTemplate(itr->first);
         if (!goInfo)
             TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_questender` has data for nonexistent gameobject entry ({}) and existed quest {}", itr->first, itr->second);
-        else if (goInfo->type != GAMEOBJECT_TYPE_QUESTGIVER)
-            TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_questender` has data gameobject entry ({}) for quest {}, but GO is not GAMEOBJECT_TYPE_QUESTGIVER", itr->first, itr->second);
+        else if (goInfo->type != GAMEOBJECT_TYPE_QUESTGIVER && !goInfo->IsQuestMenuGoober())
+            TC_LOG_ERROR_AGG("quest_relation_gameobject", "Table `gameobject_questender` has data gameobject entry ({}) for quest {}, but GO is not GAMEOBJECT_TYPE_QUESTGIVER (nor a GAMEOBJECT_TYPE_GOOBER without page or gossip)", itr->first, itr->second);
     }
+}
+
+bool ObjectMgr::IsQuestGiverGameObject(GameObjectTemplate const* goInfo) const
+{
+    if (!goInfo)
+        return false;
+
+    if (goInfo->type == GAMEOBJECT_TYPE_QUESTGIVER)
+        return true;
+
+    // A type-10 board (Hero's Call Board 207320, Warchief's Command Board 207279) carries its quests in
+    // the relation tables and nothing else: no page, no gossip, only a dummy `goober.spell`.
+    return goInfo->IsQuestMenuGoober()
+        && (_goQuestRelations.contains(goInfo->entry) || _goQuestInvolvedRelations.contains(goInfo->entry));
 }
 
 void ObjectMgr::LoadCreatureQuestStarters()
