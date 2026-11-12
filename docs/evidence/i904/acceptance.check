@@ -1,0 +1,5 @@
+# item 904 acceptance on the final build (this boot): the bot is seated on Brann's Flying Machine 30134, no vehicle_not_seated
+log Bots.log "Bot 'Halsey' seated on quest vehicle 'Brann's Flying Machine' \(entry 30134\) seat 1 for quest 12973" >= 1
+log Bots.log "gives up quest vehicle" == 0
+log Bots.log "vehicle_not_seated" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE reason='vehicle_not_seated'" == 0
