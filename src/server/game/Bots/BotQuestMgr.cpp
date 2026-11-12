@@ -1996,6 +1996,11 @@ namespace
         if (quest->GetMaxLevel() && bot->GetLevel() > quest->GetMaxLevel())
             return TakeQuestFailure::Variant;
 
+        // A positive exclusive group another member of which the bot holds or was rewarded is structural
+        // whatever other gate also fails (item 895).
+        if (!bot->SatisfyQuestExclusiveGroup(quest, false))
+            return TakeQuestFailure::Structural;
+
         if (int32 const prev = quest->GetPrevQuestId())
         {
             uint32 const prevId = uint32(prev < 0 ? -prev : prev);
@@ -7303,6 +7308,22 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     {
         error = Trinity::StringFormat("route '{}' has no step_order {}", route->Key, stepOrder);
         return false;
+    }
+
+    // Item 895: refuse a stage that leaves no quest step with work for the bot.
+    {
+        bool anyWork = false;
+        for (size_t i = at; i < route->Steps.size() && !anyWork; ++i)
+        {
+            BotGuideStep const& st = route->Steps[i];
+            if (st.QuestId && !IsStepSatisfied(bot, st, st.QuestId))
+                anyWork = true;
+        }
+        if (!anyWork)
+        {
+            error = Trinity::StringFormat("every quest step from {} is done for this bot", stepOrder);
+            return false;
+        }
     }
 
     // The same reset a new route pass gets (EnterRoute, which also saves the cursor at index 0),
