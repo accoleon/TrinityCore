@@ -531,7 +531,28 @@ void BotTravelMgr::NoteArrival(Player* bot)
         return;
     itr->second.Done = true;
     EmitLanded(bot, itr->second.X, itr->second.Y, itr->second.Z);
-    bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+    if (FlightEndedDown(bot, itr->second.X, itr->second.Y, itr->second.Z))
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+}
+
+bool BotTravelMgr::FlightEndedDown(Player const* bot, float x, float y, float z)
+{
+    // The finalized spline may not be this flight's: a BotSteer air leg replaces it and can end in the air (an air
+    // target, a horizon leg at cruise height). FLYING is cleared only where this flight ended, at its target, or on
+    // a floor (or a water surface) within FLIGHT_DOWN_YD below the bot; a bot left in the air keeps flying.
+    constexpr float FLIGHT_END_YD = 3.0f;
+    constexpr float FLIGHT_DOWN_YD = 3.0f;
+    if (bot->GetExactDist(x, y, z) <= FLIGHT_END_YD)
+        return true;
+    Map* const map = bot->GetMap();
+    PhaseShift const& ps = bot->GetPhaseShift();
+    float const bz = bot->GetPositionZ();
+    float const floor = map->GetHeight(ps, bot->GetPositionX(), bot->GetPositionY(), bz + FLIGHT_DOWN_YD, true, 50.0f);
+    if (floor > INVALID_HEIGHT && bz - floor <= FLIGHT_DOWN_YD)
+        return true;
+    LiquidData liquid;
+    return map->GetLiquidStatus(ps, bot->GetPositionX(), bot->GetPositionY(), bz, {}, &liquid) != LIQUID_MAP_NO_WATER
+        && std::fabs(bz - liquid.level) <= FLIGHT_DOWN_YD;
 }
 
 void BotTravelMgr::EmitLanded(Player* bot, float x, float y, float z)
@@ -634,7 +655,8 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
             return true;                                   // still in the air leg (the launch is queued a tick)
         leg.Done = true;
         EmitLanded(bot, x, y, z);
-        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+        if (FlightEndedDown(bot, x, y, z))
+            bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     }
     if (sameTarget && leg.Done)
