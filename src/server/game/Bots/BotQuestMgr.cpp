@@ -5083,18 +5083,29 @@ struct BotQuestMgr::TravelHost final : BotTravelHost
     bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
     void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
     uint64 AttemptId() const override { return _state.EvAttemptId; }
-    int64 SpanEdgeBegin() override { return ActEdgeBegin(_state); }
-    void SpanEdgeEnd(int64 at) override { ActEdgeEnd(_state, at); }
-    void SpanSnap(Span s) override { ActSnap(_state.Act, s == Span::Trip ? _state.Act.Trip : _state.Act.Hop); }
-    void SpanSetOpen(Span s, bool open) override { (s == Span::Trip ? _state.Act.Trip : _state.Act.Hop).Open = open; }
-    bool SpanTotals(Span s, BotSpanTotals& totals) override
+    uint64 OpenSpan(Span s, std::function<uint64(int64 at)> const& open) override
     {
-        State::ActivitySnap const& snap = s == Span::Trip ? _state.Act.Trip : _state.Act.Hop;
-        totals = ActTotals(_state.Act, snap);
-        return snap.Open;
+        State::ActivitySnap& snap = SnapOf(s);
+        int64 const at = ActEdgeBegin(_state);
+        ActSnap(_state.Act, snap);
+        uint64 const id = open(at);
+        snap.Open = id != 0;
+        ActEdgeEnd(_state, at);
+        return id;
+    }
+    void CloseSpan(Span s, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) override
+    {
+        State::ActivitySnap& snap = SnapOf(s);
+        int64 const at = ActEdgeBegin(_state);
+        BotSpanTotals const totals = ActTotals(_state.Act, snap);
+        close(at, snap.Open ? &totals : nullptr);
+        snap.Open = false;
+        ActEdgeEnd(_state, at);
     }
 
 private:
+    State::ActivitySnap& SnapOf(Span s) { return s == Span::Trip ? _state.Act.Trip : _state.Act.Hop; }
+
     BotQuestMgr& _mgr;
     Player* _bot;
     State& _state;
@@ -9186,9 +9197,9 @@ void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::stri
     ActEdgeEnd(state, at);
 }
 
-void BotQuestMgr::CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail)
+void BotQuestMgr::CloseTripEvent(Player* bot, State& state, char const* outcome, std::string_view detail)
 {
-    TravelHost host(*this, const_cast<Player*>(bot), state);
+    TravelHost host(*this, bot, state);
     sBotTravelMgr->CloseTrip(bot, state.Trip, host, outcome, detail);
 }
 
