@@ -1,0 +1,115 @@
+--- a/configs/bots.d/bots.conf
++++ b/configs/bots.d/bots.conf
+@@ -149,20 +149,6 @@
+ Bot.Perf.WindowSeconds = 60
+ 
+ #
+-#    Bot.Steer.WalkValidator
+-#        Description: The server-side walk validator for bot spline legs (BotWalkValidator).
+-#                     A ground leg is walked from the bot's position in sampled steps with
+-#                     the player client's ground rules (step-up 1.0 yd, 50 deg slope, the
+-#                     step-down probe, the leg's z on the walked ground, knee/head rays)
+-#                     before it launches; a refused leg is a blocked bearing. Flying,
+-#                     swimming, transport and vehicle legs are not judged. Read per leg.
+-#        Default:     2 - (Enforce: a refused leg never launches)
+-#                     1 - (Log only: Travel.steer.walk_reject events, the leg still launches)
+-#                     0 - (Disabled)
+-
+-Bot.Steer.WalkValidator = 2
+-
+-#
+ #    Bot.AutoLogin.CoverCombinations
+ #        Description: With 1, the pool first creates one bot for every Alliance
+ #                     race/class pair the roster lacks (ChrRaces Alliance races x
+@@ -1301,7 +1287,7 @@
+ Bot.Avoid.CombatHazards = 1
+ 
+ #
+-#    Bot.Travel.Enabled
++#    Bot.Travel.Executor.Enabled
+ #        Description: Start a routed trip for a guide step on the bot's own map
+ #                     (BotRouter plans it, the bot runs it hop by hop: walk and fly
+ #                     legs, portals, flights, spellclicks, gossip, areatriggers,
+@@ -1312,10 +1298,10 @@
+ #                     step's own walk to every same-map target.
+ #        Default:     1 - (Enabled)
+ 
+-Bot.Travel.Enabled = 1
++Bot.Travel.Executor.Enabled = 1
+ 
+ #
+-#     Bot.Travel.Fly.Enable
++#     Bot.Travel.Flight.Enabled
+ #        Fly instead of riding (item 472). A level-10+ bot learns Skyriding Basics
+ #        (376777, learn-only - no Vigor/Surge kit), prefers a flying-capable mount,
+ #        and turns a mounted leg into a straight fly-spline: climb to the highest
+@@ -1324,23 +1310,55 @@
+ #        refuses the flight and the bot rides on the ground. 0 = ground mount only.
+ #        Default: 1
+ #
+-Bot.Travel.Fly.Enable = 1
++Bot.Travel.Flight.Enabled = 1
+ 
+ #
+-#     Bot.Travel.Fly.MinDistance
++#     Bot.Travel.Flight.MinDistance
+ #        Shortest horizontal leg (yards) flown rather than ridden.
+ #        Default: 150
+ #
+-Bot.Travel.Fly.MinDistance = 150
++Bot.Travel.Flight.MinDistance = 150
+ 
+ #
+-#     Bot.Travel.Fly.Speed
++#     Bot.Travel.Flight.Speed
+ #        Flight speed in yd/s (item 474): the velocity of the air leg's fly-spline
+ #        (straight climb, cruise, landing). Skyriding-like by default, so bots fly
+ #        as fast as players do.
+ #        Default: 65
+ #
+-Bot.Travel.Fly.Speed = 65
++Bot.Travel.Flight.Speed = 65
++
++#
++#    Bot.Travel.Executor.WalkValidator
++#        Description: The server-side walk validator for bot spline legs (BotWalkValidator).
++#                     A ground leg is walked from the bot's position in sampled steps with
++#                     the player client's ground rules (step-up 1.0 yd, 50 deg slope, the
++#                     step-down probe, the leg's z on the walked ground, knee/head rays)
++#                     before it launches; a refused leg is a blocked bearing. Flying,
++#                     swimming, transport and vehicle legs are not judged. Read per leg.
++#        Default:     2 - (Enforce: a refused leg never launches)
++#                     1 - (Log only: Travel.steer.walk_reject events, the leg still launches)
++#                     0 - (Disabled)
++
++Bot.Travel.Executor.WalkValidator = 2
++
++#
++#    Bot.Travel.NavLink.Enabled
++#        Description: Cross a dungeon's off-mesh navigation link (a jump-down, a drop, a
++#                     ledge the navmesh does not connect) during a dungeon run's march: the
++#                     bot takes the link's far mouth when the march is blocked (item 367).
++#                     0 skips every probe and the march walks the navmesh only.
++#        Default:     1 - (Enabled)
++
++Bot.Travel.NavLink.Enabled = 1
++
++#
++#    Bot.Travel.NavLink.CooldownSeconds
++#        Description: Seconds before the same navigation link may be crossed again by the
++#                     same bot (a link that did not get it anywhere is not retried at once).
++#        Default:     15
++
++Bot.Travel.NavLink.CooldownSeconds = 15
+ 
+ #
+ #    Bot.Rotation.Enabled
+@@ -2341,8 +2359,6 @@
+ Bot.Dungeon.Wedge.MoveYards = 12.0
+ Bot.Dungeon.Wedge.CohereYards = 30.0
+ Bot.Dungeon.Wedge.SplitYards = 45.0
+-Bot.Dungeon.NavLink.Enabled = 1
+-Bot.Dungeon.NavLink.CooldownSeconds = 15
+ 
+ #
+ #    Bot.Debug.CombatMetrics

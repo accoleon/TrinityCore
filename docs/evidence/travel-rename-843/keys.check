@@ -1,0 +1,4 @@
+# item 843 key check 1: the slice's bots.conf carries the new Travel key names only; this boot logs no renamed-key WARN
+log Server.log "was renamed to" == 0
+log Bots.log "was renamed to" == 0
+log Bots.log "BotTravelMgr: hop executor ready" >= 1
