@@ -1,0 +1,11 @@
+flight|leg|{"how":"taxi","from":582,"to":2,"hops":1,"result":"boarded","instant":false,"stale_path_cleared":false}
+executor|hop_action|{"trip_no":2,"hop":2,"hops":3,"edge_id":970,"edge_kind":11,"title":"Goldshire, Elwynn -> 2","summary":"boarded the taxi at 'Bartlett the Brave' (1 hop(s), node 582 -> 2)"}
+flight|leg|{"how":"fly","result":"launched","from_x":-9440.0693359375,"from_y":84.700439453125,"from_z":57.34640884399414,"to_x":-9067,"to_y":-44,"to_z":88,"dist":394.6448059082031,"cruise_z":128.06402587890625,"capability":494}
+flight|leg|{"how":"fly","result":"landed","to_x":-9067,"to_y":-44,"to_z":88,"from_target_yd":0,"ground_z":-200000}
+flight|leg|{"how":"fly","result":"launched","from_x":-9067,"from_y":-44,"from_z":88,"to_x":-9456.650390625,"to_y":87.85530090332031,"to_z":58.427101135253906,"dist":411.3553771972656,"cruise_z":128.06402587890625,"capability":494}
+flight|leg|{"how":"fly","result":"landed","to_x":-9456.650390625,"to_y":87.85530090332031,"to_z":58.427101135253906,"from_target_yd":0,"ground_z":58.34371566772461}
+flight|leg|{"how":"taxi","from":582,"to":2,"hops":1,"result":"boarded","instant":false,"stale_path_cleared":false}
+executor|hop_action|{"trip_no":4,"hop":2,"hops":3,"edge_id":970,"edge_kind":11,"title":"Goldshire, Elwynn -> 2","summary":"boarded the taxi at 'Bartlett the Brave' (1 hop(s), node 582 -> 2)"}
+navlink|cross|{"via":"steer","link":4,"kind":"walk","caller":"moveto","result":"hop","from_x":-2202.60009765625,"from_y":2582.699951171875,"from_z":18.600000381469727,"far_x":-2205.5,"far_y":2578.699951171875,"far_z":14.800000190734863,"distance":6.232931613922119}
+steer|nav_link|{"caller":"moveto","link":4,"phase":"hop","kind":"walk","dst_x":-2227,"dst_y":2564.699951171875,"dst_z":8.699999809265137,"leg_x":-2205.5,"leg_y":2578.699951171875,"leg_z":14.800000190734863,"far_x":-2205.5,"far_y":2578.699951171875,"far_z":14.800000190734863,"bot_gap":31.896163940429688,"far_gap":0.03568840026855469,"tries":"direct:4:8.7:- walk:direct:below_ground@1","refused":""}
+navlink|cross|{"via":"steer","link":4,"kind":"walk","caller":"moveto","result":"crossed","from_x":-2202.60009765625,"from_y":2582.699951171875,"from_z":18.600000381469727,"far_x":-2205.5,"far_y":2578.699951171875,"far_z":14.800000190734863,"distance":2.9953784942626953}
