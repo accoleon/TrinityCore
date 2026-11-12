@@ -1,0 +1,77 @@
+== T1  (A: guid 38 events>665 trips>9 | C: guid 38 events>3103 trips>74)
+  plan.planned hops=3 found=True                                                                | plan.planned hops=3 found=True
+  executor.trip_open site=same                                                                  | executor.trip_open site=same
+  executor.hop_open hop=1 hops=3 kind=walk edge_id=0                                            | executor.hop_open hop=1 hops=3 kind=walk edge_id=0
+  executor.hop_done hop=1 hops=3 kind=walk edge_id=0                                            | executor.hop_done hop=1 hops=3 kind=walk edge_id=0
+  executor.hop_open hop=2 hops=3 kind=portal edge_id=970 edge_kind=11                           | executor.hop_open hop=2 hops=3 kind=portal edge_id=970 edge_kind=11
+  flight.leg hops=1 how=taxi result=boarded                                                     | flight.leg hops=1 how=taxi result=boarded
+  executor.hop_action hop=2 hops=3 edge_id=970 edge_kind=11                                     | executor.hop_action hop=2 hops=3 edge_id=970 edge_kind=11
+  executor.hop_done hop=2 hops=3 kind=portal edge_id=970 edge_kind=11 how=at_dst                | executor.hop_done hop=2 hops=3 kind=portal edge_id=970 edge_kind=11 how=at_dst
+  executor.teleported hop=3 hops=3 kind=walk edge_id=0                                          | executor.teleported hop=3 hops=3 kind=walk edge_id=0
+  executor.trip_close hops=3 outcome=teleported                                                 | executor.trip_close hops=3 outcome=teleported
+  after close: plan.planned hops=1 found=True                                                   | after close: plan.planned hops=1 found=True
+  trip row: outcome=teleported detail='hop 3/3 walk to map 0 (..)' hops=3 hops_done=2 replans=0 | trip row: outcome=teleported detail='hop 3/3 walk to map 0 (..)' hops=3 hops_done=2 replans=0
+  hop row: hop=1 kind=walk edge_id=0 outcome=done how=arrived                                   | hop row: hop=1 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=2 kind=portal edge_id=970 outcome=done how=at_dst                                | hop row: hop=2 kind=portal edge_id=970 outcome=done how=at_dst
+  samples (not diffed): A {}  C {}
+  diff A/T1 C/T1: equal (14 lines)
+== T2  (A: guid 18 events>786 trips>16 | C: guid 18 events>2660 trips>66)
+  plan.planned hops=9 found=True                                                    | plan.planned hops=9 found=True
+  executor.trip_open site=cross                                                     | executor.trip_open site=cross
+  executor.hop_open hop=1 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=1 hops=9 kind=walk edge_id=0
+  executor.hop_done hop=1 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=1 hops=9 kind=walk edge_id=0
+  executor.hop_open hop=2 hops=9 kind=portal edge_id=87 edge_kind=1                 | executor.hop_open hop=2 hops=9 kind=portal edge_id=87 edge_kind=1
+  executor.hop_action hop=2 hops=9 edge_id=87 edge_kind=1                           | executor.hop_action hop=2 hops=9 edge_id=87 edge_kind=1
+  executor.hop_done hop=2 hops=9 kind=portal edge_id=87 edge_kind=1 how=map_changed | executor.hop_done hop=2 hops=9 kind=portal edge_id=87 edge_kind=1 how=map_changed
+  executor.hop_open hop=3 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=3 hops=9 kind=walk edge_id=0
+  executor.mount hop=3 kind=walk                                                    | executor.mount hop=3 kind=walk
+  flight.leg how=fly result=launched                                                | flight.leg how=fly result=launched
+  executor.hop_done hop=3 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=3 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=landed                                                  | flight.leg how=fly result=landed
+  executor.hop_open hop=4 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=4 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=launched                                                | flight.leg how=fly result=launched
+  executor.hop_done hop=4 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=4 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=landed                                                  | flight.leg how=fly result=landed
+  executor.hop_open hop=5 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=5 hops=9 kind=walk edge_id=0
+  executor.hop_done hop=5 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=5 hops=9 kind=walk edge_id=0
+  executor.hop_open hop=6 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=6 hops=9 kind=walk edge_id=0
+  executor.hop_done hop=6 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=6 hops=9 kind=walk edge_id=0
+  executor.hop_open hop=7 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=7 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=launched                                                | flight.leg how=fly result=launched
+  executor.hop_done hop=7 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=7 hops=9 kind=walk edge_id=0
+  executor.hop_open hop=8 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=8 hops=9 kind=walk edge_id=0
+  executor.hop_done hop=8 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=8 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=landed                                                  | flight.leg how=fly result=landed
+  executor.hop_open hop=9 hops=9 kind=walk edge_id=0                                | executor.hop_open hop=9 hops=9 kind=walk edge_id=0
+  flight.leg how=fly result=launched                                                | flight.leg how=fly result=launched
+  executor.hop_done hop=9 hops=9 kind=walk edge_id=0                                | executor.hop_done hop=9 hops=9 kind=walk edge_id=0
+  executor.trip_close hops=9 outcome=arrived                                        | executor.trip_close hops=9 outcome=arrived
+  after close: plan.planned hops=1 found=True                                       | after close: plan.planned hops=1 found=True
+  trip row: outcome=arrived detail='' hops=9 hops_done=9 replans=0                  | trip row: outcome=arrived detail='' hops=9 hops_done=9 replans=0
+  hop row: hop=1 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=1 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=2 kind=portal edge_id=87 outcome=done how=map_changed                | hop row: hop=2 kind=portal edge_id=87 outcome=done how=map_changed
+  hop row: hop=3 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=3 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=4 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=4 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=5 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=5 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=6 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=6 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=7 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=7 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=8 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=8 kind=walk edge_id=0 outcome=done how=arrived
+  hop row: hop=9 kind=walk edge_id=0 outcome=done how=arrived                       | hop row: hop=9 kind=walk edge_id=0 outcome=done how=arrived
+  samples (not diffed): A {'move': 7, 'watchdog': 8}  C {'move': 7, 'watchdog': 8}
+  diff A/T2 C/T2: equal (41 lines)
+== T3  (A: guid 38 events>830 trips>19 | C: guid 38 events>3556 trips>92)
+  plan.planned hops=0 found=False | plan.planned hops=0 found=False
+  samples (not diffed): A {}  C {}
+  diff A/T3 C/T3: equal (1 lines)
+== T4  (A: guid 38 events>1104 trips>23 | C: guid 38 events>3481 trips>87)
+  plan.planned hops=1 found=True                                                                | plan.planned hops=1 found=True
+  executor.trip_open site=same                                                                  | executor.trip_open site=same
+  executor.hop_open hop=1 hops=1 kind=walk edge_id=0                                            | executor.hop_open hop=1 hops=1 kind=walk edge_id=0
+  executor.teleported hop=1 hops=1 kind=walk edge_id=0                                          | executor.teleported hop=1 hops=1 kind=walk edge_id=0
+  executor.trip_close hops=1 outcome=teleported                                                 | executor.trip_close hops=1 outcome=teleported
+  after close: plan.planned hops=1 found=True                                                   | after close: plan.planned hops=1 found=True
+  trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0 | trip row: outcome=teleported detail='hop 1/1 walk to map 0 (..)' hops=1 hops_done=0 replans=0
+  hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported                         | hop row: hop=1 kind=walk edge_id=0 outcome=trip_closed how=teleported
+  samples (not diffed): A {'move': 8, 'watchdog': 2}  C {'move': 5, 'watchdog': 2}
+  diff A/T4 C/T4: equal (8 lines)
+RESULT: equal
