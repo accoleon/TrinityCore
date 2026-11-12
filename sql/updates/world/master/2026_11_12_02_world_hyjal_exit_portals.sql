@@ -28,6 +28,6 @@ INSERT INTO `spell_target_position` (`ID`, `EffectIndex`, `MapID`, `PositionX`, 
 DELETE FROM `spell_script_names` WHERE `spell_id` = 444649;
 INSERT INTO `spell_script_names` (`spell_id`, `ScriptName`) VALUES (444649, 'spell_hyjal_portal_to_belameth');
 
-DELETE FROM `gameobject` WHERE `guid` = @GGUID AND `id` = 420918;
+DELETE FROM `gameobject` WHERE `guid` = @GGUID;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `zoneId`, `areaId`, `spawnDifficulties`, `phaseUseFlags`, `PhaseId`, `PhaseGroup`, `terrainSwapMap`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`, `ScriptName`, `StringId`, `VerifiedBuild`) VALUES
 (@GGUID, 420918, 1, 616, 5038, '0', 0, 169, 0, -1, 5552.57, -3580.27, 1568, 0, 0, 0, 0, 1, 120, 255, 1, '', NULL, 0);
