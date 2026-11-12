@@ -1917,9 +1917,12 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
 
 /// Item 930 diag: one Bots.log line per (bot, step) per FLOOR_DIAG_MS for a step point with more than one floor at
 /// its (x, y) - every floor, the UiMap it maps to, the navmesh path the bot has to it, and the z rule 1 chose.
+/// Trace level (Logger.bots=1): each line costs a path query per floor, and a city step has floors at every point.
 void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
     char const* rule, float chosenZ) const
 {
+    if (!sLog->ShouldLog("bots", LOG_LEVEL_TRACE))
+        return;
     constexpr uint32 FLOOR_DIAG_MS = 30000;
     uint32 const now = getMSTime();
     {
@@ -1950,7 +1953,7 @@ void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x,
         list += Trinity::StringFormat("z {:.2f} ui {}{} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
             f.UiMap == step.LocUiMap ? "*" : UiMapIsParentOf(f.UiMap, step.LocUiMap) ? "^" : "", uint32(path.GetPathType()), len, endOff);
     }
-    TC_LOG_INFO("bots", "Bot '{}' guide floor: step {} (id {}) quest {} at ({:.1f}, {:.1f}) uimap {} from ({:.1f}, {:.1f}, {:.1f}): floors [{}] -> {} z {:.2f}",
+    TC_LOG_TRACE("bots", "Bot '{}' guide floor: step {} (id {}) quest {} at ({:.1f}, {:.1f}) uimap {} from ({:.1f}, {:.1f}, {:.1f}): floors [{}] -> {} z {:.2f}",
         bot->GetName(), step.Order, step.StepId, step.QuestId, x, y, step.LocUiMap,
         bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), list,
         rule, chosenZ);
