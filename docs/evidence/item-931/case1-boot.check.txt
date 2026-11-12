@@ -1,0 +1,3 @@
+PASS  1  log  1 >= 1  Bot 'Halsey' moveto arrived: .*\(path 81: 0, .*below_ground 
+PASS  2  log  0 == 0  Bot 'Halsey' moveto (timeout|blocked)
+check: 2 passed, 0 failed

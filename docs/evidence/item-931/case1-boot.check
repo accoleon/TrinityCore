@@ -1,0 +1,2 @@
+log Bots.log "Bot 'Halsey' moveto arrived: .*\(path 81: 0, .*below_ground 0 .*solid_hit 0" >= 1
+log Bots.log "Bot 'Halsey' moveto (timeout|blocked)" == 0
