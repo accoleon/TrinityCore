@@ -9881,7 +9881,9 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
         return;
 
     // One compare per objective of each quest on the log; an event only where the count moved. A count first seen
-    // is the baseline (a relog, a quest accepted before the log was on), not a change.
+    // is the baseline (a relog, a quest accepted before the log was on), not a change. Quest completion has the same
+    // baseline: a quest already COMPLETE the first time it is seen on the log (at login, or accepted complete) writes
+    // no objectives_done; only a quest seen not COMPLETE and later COMPLETE does. The only writer of objectives_done.
     std::set<uint32> live;
     std::set<uint32> liveQuests;
     for (uint16 slot = 0; slot < MAX_QUEST_LOG_SIZE; ++slot)
@@ -9894,6 +9896,7 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
             continue;
         // The objectives of a quest on the log are all met (the quest reads COMPLETE): announced once while it stays.
         liveQuests.insert(questId);
+        bool const firstSight = !state.QuestSeen.count(questId);
         for (QuestObjective const& objective : quest->GetObjectives())
         {
             if (objective.StorageIndex < 0)
@@ -9908,14 +9911,16 @@ void BotQuestMgr::ObserveQuestObjectives(Player* bot, State& state)
                 .Int("from", it->second).Int("to", now).Int("required", objective.Amount).Emit();
             it->second = now;
         }
-        // After this quest's objective rows, so the row that reaches `required` has the lower id.
-        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE && state.ObjDone.insert(questId).second)
+        // After this quest's objective rows, so the row that reaches `required` has the lower id. Complete at first
+        // sight enters ObjDone silently (the baseline).
+        if (bot->GetQuestStatus(questId) == QUEST_STATUS_COMPLETE && state.ObjDone.insert(questId).second && !firstSight)
             GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
     }
     for (auto it = state.ObjSeen.begin(); it != state.ObjSeen.end();)
         it = live.count(it->first) ? std::next(it) : state.ObjSeen.erase(it);
     for (auto it = state.ObjDone.begin(); it != state.ObjDone.end();)
         it = liveQuests.count(*it) ? std::next(it) : state.ObjDone.erase(it);
+    state.QuestSeen = std::move(liveQuests);
 }
 
 void BotQuestMgr::EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const
@@ -12852,8 +12857,6 @@ void BotQuestMgr::DoKill(Player* bot, State& state, BotGuideStep const& step)
         if (status == QUEST_STATUS_COMPLETE)
         {
             StopCombat(bot, state);
-            if (state.ObjDone.insert(questId).second)
-                GuideEv("quest", "objectives_done", bot, state).UInt("quest", questId).Emit();
             ForgetObjectiveRow(state);
             Advance(bot, state);
             return;
