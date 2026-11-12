@@ -212,8 +212,11 @@ bool BotVendorMgr::Update(Player* bot, Position const* heading)
         return false;
     st.NextCheckMs = now + CHECK_INTERVAL_MS;
 
+    // Item 912: a bot on its own flight leg (BotTravelMgr::TryFlyTo, IsFlying) is not turned aside either: the
+    // detour's ground leg replaces the flight spline in the air and leaves the bot hanging above the floor (a
+    // Chromie Time bot descending onto the Stormwind flight master's tower stopped 12 yd over it, by Tannec Stonebeak).
     if (bot->IsInCombat() || bot->GetVictim() || bot->HasUnitState(UNIT_STATE_CASTING) || bot->IsBeingTeleported()
-        || bot->IsInFlight() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle())
+        || bot->IsInFlight() || bot->IsFlying() || !bot->m_taxi.empty() || bot->GetTransport() || bot->GetVehicle())
         return false;
 
     float const range = sConfigMgr->GetFloatDefault("Bot.Vendor.DetourRange", 60.0f);
