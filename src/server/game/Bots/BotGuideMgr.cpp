@@ -911,6 +911,14 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 bestCount = count;
                 route.MapId = mapId;
             }
+
+        // The guide's start map: the first located step's map (StepTargetMap's notion of located).
+        for (BotGuideStep const& step : route.Steps)
+            if (step.HasCoordinate() && step.HasMapId)
+            {
+                route.StartMapId = step.MapId;
+                break;
+            }
     }
     else
     {
@@ -1104,25 +1112,29 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
         return nullptr;
     }
 
-    // Zygor's `next` may point at a guide on another continent (a starter zone
-    // chains into the expansion it belongs to). Until travelling between maps
-    // exists (roadmap item 5) that guide cannot be walked to, so stay on the
-    // bot's own map and follow a route there instead of stranding it. Only when
-    // the bot's map has no other matching guide is the off-map successor used.
-    if (next->MapId != BotGuideRoute::MAP_UNKNOWN && next->MapId != bot->GetMapId())
+    // Zygor's `next` may point at a guide that starts on another continent (a
+    // starter zone chains into the expansion it belongs to). The successor is
+    // judged by the map of its first located step (`StartMapId`, the map a bot
+    // entering it walks first), not by the map most of its steps are on: a guide
+    // that opens with a capital-city lead-in on the bot's own map is walked as is.
+    // One that starts elsewhere is left here for a route on the bot's own map;
+    // the caller (BotQuestMgr's route-end transition) takes it anyway when the
+    // travel router reaches its map. Only when the bot's map has no other matching
+    // guide is nullptr returned.
+    if (next->StartMapId != BotGuideRoute::MAP_UNKNOWN && next->StartMapId != bot->GetMapId())
     {
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
         {
-            if (onMap->MapId == bot->GetMapId() && onMap->Key != currentKey)
+            if (onMap->StartMapId == bot->GetMapId() && onMap->Key != currentKey)
             {
                 TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {}; following '{}' instead",
-                    bot->GetName(), next->Key, next->MapId, bot->GetMapId(), onMap->Key);
+                    bot->GetName(), next->Key, next->StartMapId, bot->GetMapId(), onMap->Key);
                 return onMap;
             }
         }
 
         TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {} and no route matches that map",
-            bot->GetName(), next->Key, next->MapId, bot->GetMapId());
+            bot->GetName(), next->Key, next->StartMapId, bot->GetMapId());
         return nullptr;
     }
 

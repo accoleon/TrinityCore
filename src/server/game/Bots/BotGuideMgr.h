@@ -361,6 +361,12 @@ struct BotGuideRoute
     /// double as "unknown" - that read every EK guide as unresolved.
     static constexpr uint32 MAP_UNKNOWN = UINT32_MAX;
     uint32 MapId = MAP_UNKNOWN;
+    /// The map of the guide's first located step (`HasCoordinate() && HasMapId`, the
+    /// faction's own steps): where a bot entering the guide starts walking. A guide
+    /// can open on one map and spend most of its steps on another (a capital-city
+    /// lead-in to a new continent), so a chain successor is judged by this map, not
+    /// by `MapId`. `MAP_UNKNOWN` when no step is located.
+    uint32 StartMapId = MAP_UNKNOWN;
     /// The level the guide's content starts at / ends at: the min/max over the
     /// steps' own `ContentMin/MaxLevel`, with the steps whose content level did
     /// not resolve skipped. 0 = no step of this guide had a resolvable content

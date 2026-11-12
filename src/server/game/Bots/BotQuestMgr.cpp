@@ -5653,13 +5653,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             // portal or a boat can carry the bot there, and then the guide is
             // playable - so that guide is what the chain means, and the trip is
             // part of the transition. Only when no mode crosses is `GetNextRoute`'s
-            // on-map successor used, as before.
+            // on-map successor used, as before. Both judge the guide by its start
+            // map (its first located step), so a guide that opens on the bot's map
+            // is walked from there, not travelled to.
             if (BotGuideRoute const* offMap = jumpGuide.empty()
                     ? sBotGuideMgr->GetNextRouteRaw(state.Route->Key, sBotGuideMgr->FactionOf(bot))
                     : sBotGuideMgr->GetJumpRouteRaw(jumpGuide, sBotGuideMgr->FactionOf(bot)))
             {
-                if (!refusedKey(offMap) && offMap->MapId != BotGuideRoute::MAP_UNKNOWN && offMap->MapId != bot->GetMapId()
-                    && RouterReachesRouteMap(bot, offMap, 0, offMap->MapId)
+                if (!refusedKey(offMap) && offMap->StartMapId != BotGuideRoute::MAP_UNKNOWN && offMap->StartMapId != bot->GetMapId()
+                    && RouterReachesRouteMap(bot, offMap, 0, offMap->StartMapId)
                     && std::find(deadly.begin(), deadly.end(), offMap->Key) == deadly.end()
                     && !BotGuideMgr::OpeningPrerequisiteBlock(bot, *offMap)
                     && sBotGuideMgr->GuideValidOrLog(bot, offMap->Key))      // item 743
@@ -5671,7 +5673,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 ++state.RouteTransitions;
                 std::string const nextKey = next->Key;
                 uint32 const nextSteps = uint32(next->Steps.size());
-                uint32 const nextMap = next->MapId;
+                uint32 const nextMap = next->StartMapId;
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "next_chain", nextKey);
                 EnterRoute(bot, state, next);
