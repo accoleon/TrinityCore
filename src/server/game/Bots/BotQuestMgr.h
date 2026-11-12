@@ -900,7 +900,9 @@ private:
         std::set<std::string> ProblemKeys;
         // Item 835: the last count seen per QuestObjective id for a quest on the log (ObserveQuestObjectives).
         std::map<uint32, int32> ObjSeen;
-        std::set<uint32> ObjDone;               // quests whose Guide.quest.objectives_done was written while they stayed on the log
+        std::set<uint32> ObjDone;               // quests seen COMPLETE while they stayed on the log (objectives_done written,
+                                                // or complete at first sight: the baseline, no row)
+        std::set<uint32> QuestSeen;             // quests on the log at the previous ObserveQuestObjectives call
 
         // Persisted route cursor (patch 0034): the cursor is written to
         // `character_bot_route` as it moves, throttled to one write per
@@ -1194,7 +1196,9 @@ private:
     /// Item 471: closes the open rest window (logs the INFO line) once the gate stopped holding.
     void CheckRestEnd(Player* bot, State& state, uint32 now);
     /// Item 835: compares every objective of every quest on the bot's log with the count last seen (State::ObjSeen)
-    /// and writes a Guide.quest.objective event per change. One compare per objective per controller tick.
+    /// and writes a Guide.quest.objective event per change, then Guide.quest.objectives_done once for a quest seen not
+    /// COMPLETE and later COMPLETE (State::QuestSeen; complete at first sight is the baseline). The only writer of
+    /// objectives_done. One compare per objective per controller tick.
     void ObserveQuestObjectives(Player* bot, State& state);
 
     void DiagStep(Player* bot, State& state, std::string const& reason,
