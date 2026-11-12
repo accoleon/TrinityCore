@@ -384,6 +384,8 @@ void BotAI::UpdateAI(uint32 diff)
     TrackCombat(getMSTime());
     // Item 829: the per-update accounting, once per bot update before any layer acts (a dead bot returns below).
     sBotQuestMgr->UpdateActivity(me);
+    // Item 931: a finished landing air leg clears FLYING (BotSteer), before any layer steers.
+    BotSteer::NoteAirLanding(me);
     // Item 913: a `.bots moveto` staging run owns the bot's update until it ends, whatever its goal.
     if (sBotQuestMgr->UpdateMoveTo(me))
         return;
