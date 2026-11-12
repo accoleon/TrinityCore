@@ -1,0 +1,2 @@
+log Bots.log "Bot 'Halsey'.*cast_step_failed" == 0
+log Bots.log "Bot 'Halsey'.*quest_item_missing" == 0
