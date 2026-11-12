@@ -47,3 +47,16 @@ flight master, event 1997) and is equal to A.
 `bots.conf.live-patch.txt` is `rename_conf.py` applied to live's current `configs/bots.d/bots.conf`: the seven keys renamed,
 the WalkValidator block moved under `Bot.Travel.Executor.WalkValidator` after the Flight keys, the two NavLink keys moved
 out of the Dungeon list into the Travel section with a comment block each. Values unchanged.
+
+## Run C (simplified tip `3c1a0e173d`, run_id 7)
+
+Build: `run.build` = `3c1a0e173d95`. Staged as run B (T1, T2, T4, T3; `C` lines in `marks.tsv`; `ab_compare_C.out`):
+T1 equal (14 lines), T2 equal (41), T3 equal (1), T4 equal (8); `RESULT: equal`, exit 0.
+Staging notes: after the restart Wgwarr was parked (offline), so its first T1/T4 marks had no events; it was logged in
+(`bots resume`/`bots login`) and T1 restaged. T4 needed the pre-state again: the first stages differed only by
+`executor.mount`/`flight.leg how=fly result=refused`, and a stage with the step moved on planned a taxi trip; the equal
+stage re-staged Elwynn step 8, walked the bot from the flight master 12 s (mounts, sets the refusal memo), then
+teleported back and marked (stale marks removed from `marks.tsv`).
+Span rows (run 7, closed trips): trips 29 with 0 NULL `walking_ms`, 0 NULL `odometer_yd`; their hops 40, 0 and 0 NULL.
+`was renamed to` in Server.log since boot: 0. `./check.sh --fast`: 60 passed, 1 failed (`slice-rules.ts`, the dispatched-run
+environment case).
