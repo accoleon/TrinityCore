@@ -1,0 +1,4 @@
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Dwarf Starter' AND step_order=45 AND action='click' AND gameobject_id=201705 AND bound=0" == 1
+db "SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Dwarf Starter' AND step_order=45 AND action='collect' AND item_id=49755" == 1
+log Bots.log "24492.*no_drop_source" == 0
+db "SELECT COUNT(*) FROM bot_stopped WHERE guid=15" == 0
