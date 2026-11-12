@@ -1,0 +1,5 @@
+PASS  1  db  1 == 1  SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Dwarf
+PASS  2  db  1 == 1  SELECT COUNT(*) FROM bot_guide_step WHERE guide LIKE '%Dwarf
+PASS  3  log  0 == 0  24492.*no_drop_source
+PASS  4  db  0 == 0  SELECT COUNT(*) FROM bot_stopped WHERE guid=15
+check: 4 passed, 0 failed
