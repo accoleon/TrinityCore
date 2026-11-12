@@ -18,6 +18,7 @@
 #include "BotSteer.h"
 #include "BotDungeonMgr.h"
 #include "BotEventLog.h"
+#include "BotTravelMgr.h"
 #include "BotWalkValidator.h"
 #include "DetourCommon.h"
 #include "DetourNavMeshQuery.h"
@@ -38,7 +39,10 @@
 #include "StringFormat.h"
 #include "Timer.h"
 #include "VehicleDefines.h"
+#include "Config.h"
+#include "DB2Stores.h"
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <mutex>
 #include <string>
@@ -66,9 +70,16 @@ namespace
         uint32 Legs81 = 0;              // legs issued with path_type 81 (the flying-case line), any flying state
         uint32 Legs81Ground = 0;        // of those, issued while the bot was not flying
         uint32 Legs81Dry = 0;           // of those, issued while the bot was neither flying nor in water
+        bool AirLeg = false;            // item 931: the current leg is an air spline (EFFECT_MOTION_TYPE), not a MovePoint
+        bool AirLand = false;           // its end lies on the ground or the water surface: the landing clears FLYING
+        float AirEndX = 0.0f, AirEndY = 0.0f, AirEndZ = 0.0f;   // the air spline's last point
     };
 
     std::mutex StateLock;
+    // Item 931: an air leg that ends on the ground or the water surface, by bot: its end point. NoteAirLanding clears
+    // MOVEMENTFLAG_FLYING once the spline finalized there. PendingAirLandings mirrors its size (no lock while 0).
+    std::unordered_map<ObjectGuid, G3D::Vector3> AirLandings;   // under StateLock
+    std::atomic<size_t> PendingAirLandings{ 0 };
     std::unordered_map<ObjectGuid, SteerState> States;
 
     // Consecutive Travel.steer.blocked (at the event cadence, BLOCKED_EMIT_MS) within UNDERWORLD_SPOT_YD of one
@@ -107,9 +118,10 @@ namespace
 
     // A path the bot may walk: a navmesh path. TrinityCore's straight line (NOT_USING_PATH, cause "none") is
     // what PathGenerator::BuildPolyPath builds for a unit that CanFly() when the start or end is more than 7 yd
-    // from a polygon: a two-point line from the bot to the raw target (path_type 81). A spline has no collision,
-    // so a bot on the ground (a routed hop mounts it, then walks) must not follow it: it is accepted only for a
-    // bot that is flying or in water. A straight line caused by missing navmesh data (no_navmesh,
+    // from a polygon: a two-point line from the bot to the raw target (path_type 81). A spline has no collision
+    // and nothing checks that line against the terrain, so it is accepted only for a bot in water that is not
+    // flying. A flying bot never reaches here: MoveTo's air branch steers it on an air leg checked for line of
+    // sight and ground clearance. A straight line caused by missing navmesh data (no_navmesh,
     // ignore_pathfinding, start_tile, dest_tile) or NOPATH never drives a walk.
     bool Walkable(Player const* bot, PathGenerator const& path)
     {
@@ -121,7 +133,7 @@ namespace
             char const* cause = path.GetShortcutCause();
             if (!cause || std::string_view(cause) != "none")
                 return false;
-            if (!bot->IsFlying() && !bot->IsInWater())
+            if (bot->IsFlying() || !bot->IsInWater())
                 return false;
         }
         if (type == PATHFIND_NORMAL)
@@ -453,10 +465,109 @@ namespace
     }
 }
 
+namespace
+{
+    // Item 931: the air leg of a flying bot. PathGenerator has no polygon under a bot in the air (NOPATH) and grants a
+    // player only its unchecked two-point line near the ground, so a flying bot steers on a spline of its own: the
+    // direct line to the leg end when it is clear, else BotTravelMgr::PlanFlightLine's climb/cruise/descend.
+    constexpr float AIR_SAMPLE_YD = 5.0f;           // the clearance samples along a leg, about this apart (3D)
+    constexpr float AIR_CLEARANCE_YD = 5.0f;        // a direct leg's samples keep this above the top-down ground
+    constexpr float AIR_DESCENT_YD = 20.0f;         // within this (2D) of a ground target the clearance is not asked
+    constexpr float AIR_UNDER_YD = 0.5f;            // no sample lies more than this under the ground or the water
+    constexpr float AIR_LAND_YD = 2.0f;             // a leg end this close above the ground/water is a landing
+    constexpr float AIR_FLARE_YD = 8.0f;            // the leg's last stretch (2D) runs level at the target's height
+    constexpr float AIR_START_YD = 3.0f;            // a cruise leg's samples this close (3D) to the bot are not judged
+    constexpr float AIR_LOS_LIFT_YD = 1.0f;         // line of sight from the body (the moveto sampler's lift)
+
+    // The top-down surface at (x, y): the ground (terrain and models, from MAX_HEIGHT) or the liquid surface where it
+    // is higher. INVALID_HEIGHT when neither is known.
+    float AirSurface(Map* map, PhaseShift const& ps, float x, float y)
+    {
+        float surface = map->GetHeight(ps, x, y, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
+        LiquidData liquid;
+        if (map->GetLiquidStatus(ps, x, y, surface > INVALID_HEIGHT ? surface : 0.0f, {}, &liquid) != LIQUID_MAP_NO_WATER
+            && liquid.level > surface)
+            surface = liquid.level;
+        return surface;
+    }
+
+    // (x, y, z) lies on the ground (a floor found from just above it) or on the water surface, within AIR_LAND_YD.
+    bool AirOnSurface(Map* map, PhaseShift const& ps, float x, float y, float z)
+    {
+        float const floor = map->GetHeight(ps, x, y, z + AIR_LAND_YD, true, 50.0f);
+        if (floor > INVALID_HEIGHT && z - floor <= AIR_LAND_YD)
+            return true;
+        LiquidData liquid;
+        return map->GetLiquidStatus(ps, x, y, z, {}, &liquid) != LIQUID_MAP_NO_WATER && std::fabs(z - liquid.level) <= AIR_LAND_YD;
+    }
+
+    // The refusal of an air path (empty when it may be flown): `los` a model between two points, `ground` a sample
+    // under the required height, `nofly` a sample in an area without flying mounts. `clearance` asks AIR_CLEARANCE_YD
+    // above the surface (the direct leg); without it only "not under the surface" (the cruise, whose height
+    // PlanFlightLine set). Samples within AIR_DESCENT_YD (2D) of a ground target (`descentX/Y`) are exempt from the
+    // clearance, never from line of sight or the surface itself. `minClear` gets the lowest sample's height above it.
+    std::string AirRefusal(Player const* bot, Movement::PointsArray const& path, bool clearance, bool groundTarget,
+        float descentX, float descentY, float& minClear)
+    {
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        G3D::Vector3 const& start = path.front();
+        minClear = 100000.0f;
+        for (size_t i = 1; i < path.size(); ++i)
+        {
+            G3D::Vector3 const& a = path[i - 1];
+            G3D::Vector3 const& b = path[i];
+            if (!map->isInLineOfSight(ps, a.x, a.y, a.z + AIR_LOS_LIFT_YD, b.x, b.y, b.z + AIR_LOS_LIFT_YD,
+                    LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+                return Trinity::StringFormat("los@{}", i);
+            uint32 const n = std::max<uint32>(1, uint32(std::ceil((b - a).length() / AIR_SAMPLE_YD)));
+            for (uint32 k = 1; k <= n; ++k)
+            {
+                G3D::Vector3 const p = a + (b - a) * (float(k) / float(n));
+                if (!clearance && (p - start).length() <= AIR_START_YD)
+                    continue;
+                if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(map->GetAreaId(ps, p.x, p.y, p.z)))
+                    if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
+                        return Trinity::StringFormat("nofly@{:.0f},{:.0f}", p.x, p.y);
+                float const surface = AirSurface(map, ps, p.x, p.y);
+                if (!(surface > INVALID_HEIGHT))
+                    continue;
+                bool const descent = groundTarget && std::hypot(p.x - descentX, p.y - descentY) <= AIR_DESCENT_YD;
+                float const need = (clearance && !descent) ? surface + AIR_CLEARANCE_YD : surface - AIR_UNDER_YD;
+                if (p.z < need)
+                    return Trinity::StringFormat("ground@{:.0f},{:.0f},{:.1f}<{:.1f}", p.x, p.y, p.z, need);
+                minClear = std::min(minClear, p.z - surface);
+            }
+        }
+        return std::string();
+    }
+
+    // The last stretch of a leg that ends at the target runs level at the target's height (a ground target: half a yard
+    // above the floor), so the bot reaches the target's height before the caller's 2D arrival range: the point
+    // AIR_FLARE_YD (2D) short of the target on the line from `from`. False when the line is too short for it.
+    bool AirFlare(Player const* bot, G3D::Vector3 const& from, float x, float y, float z, bool groundTarget, G3D::Vector3& flare)
+    {
+        float const dx = x - from.x, dy = y - from.y;
+        float const len = std::hypot(dx, dy);
+        if (len <= AIR_FLARE_YD + 2.0f)
+            return false;
+        flare = G3D::Vector3(x - dx / len * AIR_FLARE_YD, y - dy / len * AIR_FLARE_YD, z);
+        if (groundTarget)
+        {
+            float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), flare.x, flare.y, z + 5.0f, true, 20.0f);
+            flare.z = std::max(z, floor > INVALID_HEIGHT ? floor : z) + AIR_UNDER_YD;
+        }
+        return true;
+    }
+}
+
 bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller, Issue* issue, float sameTargetYd)
 {
     if (issue)
         *issue = Issue();
+
+    // Item 931: a finished landing air leg clears FLYING before this call decides how to steer.
+    NoteAirLanding(bot);
 
     ObjectGuid const guid = bot->GetGUID();
     SteerState st;
@@ -497,6 +608,9 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     bool const pointRunning = motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == POINT_MOTION_TYPE
         && !bot->movespline->Finalized();
     bool const sameTarget = st.Has && std::hypot(st.DstX - x, st.DstY - y) <= sameTargetYd;
+    // Item 931: an air leg is a launched spline (EFFECT_MOTION_TYPE), held to the same-target rule as a point movement.
+    bool const airRunning = st.AirLeg && motion->GetCurrentMovementGeneratorType(MOTION_SLOT_ACTIVE) == EFFECT_MOTION_TYPE
+        && !bot->movespline->Finalized();
 
     // A root that breaks when the character turns (the NPE ship's "Attention!", cast by the
     // tutorial start) is broken the way a player breaks it: by turning toward where it goes.
@@ -578,7 +692,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         // A direct walk is never re-issued while it runs (the MoveToArriving rule); a horizon leg
         // hands over to the next one when it ended or the bot is within LEG_REPLAN_YD of its point.
         bool const shortLegDue = !st.LegIsFar && (st.LegPathType & PATHFIND_SHORT) && getMSTimeDiff(st.LegIssuedMs, now) >= SHORT_LEG_REPLAN_MS;
-        if (pointRunning && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
+        if ((pointRunning || airRunning) && !shortLegDue && (!st.LegIsFar || bot->GetExactDist2d(st.LegX, st.LegY) > LEG_REPLAN_YD))
             return false;
         if (st.BlockedUntilMs && now < st.BlockedUntilMs)
             return false;
@@ -597,6 +711,167 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float const by = bot->GetPositionY();
     float const bz = bot->GetPositionZ();
     float const d2 = std::hypot(x - bx, y - by);
+
+    // Item 931: a flying bot (no transport, no vehicle) steers on an air leg, before any PathGenerator call: PathGenerator
+    // answers NOPATH for a player with no polygon under it, and near the ground its two-point line is not checked
+    // against the terrain. The leg ends at the target, or STEER_HORIZON_YD (2D) along the line to it, kept
+    // AIR_CLEARANCE_YD above the surface there. The direct line is flown when it is clear (AirRefusal), else
+    // PlanFlightLine's climb/cruise/descend; a horizon leg of the cruise ends at the cruise height.
+    if (bot->IsFlying() && !bot->GetTransport() && !bot->GetVehicle())
+    {
+        Map* const map = bot->GetMap();
+        PhaseShift const& ps = bot->GetPhaseShift();
+        if (!st.DstShortcut)
+            st.DstShortcut = "air";
+        bool const far = d2 > STEER_HORIZON_YD;
+        float ex = x, ey = y, ez = z;
+        if (far)
+        {
+            float const f = STEER_HORIZON_YD / d2;
+            ex = bx + (x - bx) * f;
+            ey = by + (y - by) * f;
+            ez = bz + (z - bz) * f;
+            float const surface = AirSurface(map, ps, ex, ey);
+            if (surface > INVALID_HEIGHT)
+                ez = std::max(ez, surface + AIR_CLEARANCE_YD + 1.0f);
+        }
+        bool const groundTarget = !far && AirOnSurface(map, ps, x, y, z);
+        G3D::Vector3 const from(bx, by, bz);
+        std::string tries;
+        float minClear = 0.0f;
+        char const* legCause = nullptr;
+        Movement::PointsArray path;
+        {
+            Movement::PointsArray line = { from };
+            G3D::Vector3 flare;
+            if (!far && AirFlare(bot, from, x, y, z, groundTarget, flare))
+                line.push_back(flare);
+            line.emplace_back(ex, ey, ez);
+            std::string const why = AirRefusal(bot, line, true, groundTarget, x, y, minClear);
+            if (why.empty())
+            {
+                path = std::move(line);
+                legCause = "air";
+            }
+            else
+                tries = "air:" + why;
+        }
+        if (!legCause)
+        {
+            if (std::hypot(ex - bx, ey - by) < 1.0f)
+                tries += " cruise:vertical";
+            else
+            {
+                BotTravelMgr::FlightPlan const plan = sBotTravelMgr->PlanFlightLine(bot, ex, ey, ez);
+                if (!plan.Ok)
+                    tries += " cruise:" + plan.Refusal;
+                else
+                {
+                    Movement::PointsArray line(plan.Path.begin(), plan.Path.end());
+                    if (far)
+                    {
+                        // The next leg starts at the cruise height, not after a descent to the horizon point.
+                        line = { line[0], line[1], G3D::Vector3(ex, ey, plan.Cruise) };
+                        ez = plan.Cruise;
+                    }
+                    else
+                    {
+                        G3D::Vector3 flare;
+                        if (AirFlare(bot, line[line.size() - 2], x, y, z, groundTarget, flare))
+                            line.insert(line.end() - 1, flare);
+                    }
+                    std::string const why = AirRefusal(bot, line, false, groundTarget, x, y, minClear);
+                    if (why.empty())
+                    {
+                        path = std::move(line);
+                        legCause = "air_cruise";
+                    }
+                    else
+                        tries += " cruise:" + why;
+                }
+            }
+        }
+        if (issue)
+            issue->DstShortcut = st.DstShortcut;
+
+        if (!legCause)
+        {
+            st.BlockedUntilMs = now + BLOCKED_RETRY_MS;
+            if (!st.BlockedEmitMs || getMSTimeDiff(st.BlockedEmitMs, now) >= BLOCKED_EMIT_MS)
+            {
+                st.BlockedEmitMs = now;
+                if (events)
+                    BotEvent("Travel", "steer", "blocked").Bot(bot).Str("caller", caller)
+                        .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Real("d2", d2)
+                        .UInt("legs", st.Legs).Str("dst_shortcut", st.DstShortcut).Str("tries", tries)
+                        .UInt("walk_judged", 0).UInt("walk_rejected", 0).Real("walk_us", 0.0)
+                        .Real("leg_x", ex).Real("leg_y", ey).Real("leg_z", ez).Real("x", bx).Real("y", by).Real("z", bz)
+                        .Bool("flying", true).Bool("can_fly", bot->CanFly()).Bool("swimming", bot->IsInWater()).Emit();
+            }
+            std::lock_guard<std::mutex> lock(StateLock);
+            States[guid] = st;
+            return false;
+        }
+
+        G3D::Vector3 const end = path.back();
+        bool const land = AirOnSurface(map, ps, end.x, end.y, end.z);
+        float const flySpeed = std::max(sConfigMgr->GetFloatDefault("Bot.Travel.Flight.Speed", 65.0f), 0.5f);
+        float const pathLen = PathLength(path);
+        uint32 const points = uint32(path.size());
+        motion->LaunchMoveSpline([path, flySpeed](Movement::MoveSplineInit& init)
+        {
+            init.MovebyPath(path);
+            init.SetFly();
+            init.SetVelocity(flySpeed);
+        }, 0, MOTION_PRIORITY_NORMAL, EFFECT_MOTION_TYPE);
+
+        st.BlockedUntilMs = 0;
+        st.LegIsFar = far;
+        st.LegX = end.x;
+        st.LegY = end.y;
+        st.LegZ = end.z;
+        st.TurnDeg = 0;
+        st.LegPathType = 0;
+        st.LegIssuedMs = now;
+        st.AirLeg = true;
+        st.AirLand = land;
+        st.AirEndX = end.x;
+        st.AirEndY = end.y;
+        st.AirEndZ = end.z;
+        ++st.Legs;
+
+        if (events)
+            BotEvent("Travel", "steer", "leg").Bot(bot).Str("caller", caller)
+                .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z)
+                .Real("leg_x", end.x).Real("leg_y", end.y).Real("leg_z", end.z)
+                .Int("turn_deg", 0).UInt("leg", st.Legs).Bool("far", far).Real("d2", d2)
+                .UInt("path_type", 0).UInt("points", points).Real("path_len", pathLen)
+                .Str("leg_cause", legCause).Str("dst_shortcut", st.DstShortcut)
+                .Str("walk", "skip").UInt("walk_judged", 0).UInt("walk_rejected", 0).Real("walk_us", 0.0)
+                .Str("air_tries", tries).Real("min_clearance", minClear).Bool("land", land).Bool("ground_target", groundTarget)
+                .Real("speed", flySpeed).Real("x", bx).Real("y", by).Real("z", bz)
+                .Bool("can_fly", bot->CanFly()).Bool("flying", true)
+                .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
+
+        if (issue)
+        {
+            issue->Issued = true;
+            issue->X = end.x;
+            issue->Y = end.y;
+            issue->Z = end.z;
+            issue->Leg = far;
+        }
+
+        std::lock_guard<std::mutex> lock(StateLock);
+        BlockedRuns.erase(guid);
+        if (land)
+            AirLandings[guid] = end;
+        else
+            AirLandings.erase(guid);
+        PendingAirLandings.store(AirLandings.size(), std::memory_order_relaxed);
+        States[guid] = st;
+        return true;
+    }
 
     // A bot has no client to apply gravity: one saved or left in mid-air (a dismount, a flight that ended
     // above ground, CAN_FLY without FLYING) hovers there, off the navmesh, so no path starts from it. It
@@ -948,6 +1223,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     st.TurnDeg = turn;
     st.LegPathType = uint32(pathType);
     st.LegIssuedMs = now;
+    st.AirLeg = false;
+    st.AirLand = false;
     ++st.Legs;
     if (uint32(pathType) == 81)
     {
@@ -1178,9 +1455,41 @@ bool BotSteer::RecoverUnderworld(Player* bot, char const* trigger, UnderworldPro
     return true;
 }
 
+void BotSteer::NoteAirLanding(Player* bot)
+{
+    if (!PendingAirLandings.load(std::memory_order_relaxed))
+        return;
+    G3D::Vector3 end;
+    {
+        std::lock_guard<std::mutex> lock(StateLock);
+        auto const it = AirLandings.find(bot->GetGUID());
+        if (it == AirLandings.end() || !bot->movespline->Finalized())
+            return;
+        end = it->second;
+        AirLandings.erase(it);
+        PendingAirLandings.store(AirLandings.size(), std::memory_order_relaxed);
+        auto const st = States.find(bot->GetGUID());
+        if (st != States.end())
+            st->second.AirLand = false;
+    }
+    // Only where the air leg ended: a spline something else launched since then (a routed flight) ends elsewhere.
+    float const dist = bot->GetExactDist(end.x, end.y, end.z);
+    bool const flying = bot->HasUnitMovementFlag(MOVEMENTFLAG_FLYING);
+    bool const cleared = flying && dist <= 3.0f;
+    if (cleared)
+        bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
+    if (sBotEventLog->Enabled())
+        BotEvent("Travel", "steer", "air_land").Bot(bot).Bool("cleared", cleared).Bool("was_flying", flying).Real("dist", dist)
+            .Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
+            .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
+            .Real("ground_z", bot->GetMap()->GetHeight(bot->GetPhaseShift(), end.x, end.y, end.z + AIR_LAND_YD, true, 50.0f)).Emit();
+}
+
 void BotSteer::Forget(ObjectGuid guid)
 {
     std::lock_guard<std::mutex> lock(StateLock);
+    AirLandings.erase(guid);
+    PendingAirLandings.store(AirLandings.size(), std::memory_order_relaxed);
     States.erase(guid);
     BlockedRuns.erase(guid);
     NavLinkPendingHops.erase(guid);

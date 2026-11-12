@@ -45,6 +45,12 @@ class dtNavMeshQuery;
  * Events: `Travel.steer.leg` per issued leg, `Travel.steer.blocked` when every bearing fails
  * (docs/bot-events.md).
  *
+ * A flying bot (MOVEMENTFLAG_FLYING, no transport or vehicle) steers in the air instead: the leg to the target (capped at
+ * the horizon) is a straight fly spline when the line of sight holds and every sample keeps a clearance above the
+ * ground or water (the final descent onto a ground target excepted), else BotTravelMgr::PlanFlightLine's
+ * climb/cruise/descend, else a `Travel.steer.blocked` whose tries name the air refusal. `leg_cause` is `air` or
+ * `air_cruise`, `path_type` 0. A leg that ends on the ground lands: FLYING is cleared when its spline finalized.
+ *
  * Under the world: a bot far below the terrain, off the navmesh, with no floor under it, never gets a path
  * (PathGenerator finds no start poly). `ProbeUnderworld` is the one detector: alive, not flying/swimming/
  * on a transport, no floor within UNDERWORLD_FLOOR_YD below, the top-down ground more than
@@ -84,6 +90,10 @@ namespace BotSteer
     /// Drop the bot's steering state (target, leg, blocked back-off): its next MoveTo plans afresh. A walk that something
     /// else ended (item 942: a carried ride) must not be taken for the one still running toward the same target.
     TC_GAME_API void Forget(ObjectGuid guid);
+    /// Item 931: an air leg that ends on the ground or the water surface clears MOVEMENTFLAG_FLYING once its spline
+    /// finalized at that end (Travel.steer.air_land), so the next MoveTo steers on the ground. Called every bot update
+    /// and at the start of MoveTo; free while no such leg is pending.
+    TC_GAME_API void NoteAirLanding(Player* bot);
 
     /// Chase/follow beyond the horizon: when `target` is more than STEER_HORIZON_YD (2D) away the bot steers to
     /// its current position through MoveTo and this returns true, so the caller skips its MoveChase/MoveFollow.
