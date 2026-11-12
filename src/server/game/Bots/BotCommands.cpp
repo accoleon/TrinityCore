@@ -571,6 +571,11 @@ public:
             { "turnin", HandleBotsSimTurnInCommand, rbac::RBAC_PERM_COMMAND_BOTS_SCALING, Console::Yes },
         };
 
+        static ChatCommandTable botsEventLogCommandTable =
+        {
+            { "label", HandleBotsEventLogLabelCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
+        };
+
         static ChatCommandTable botsRouterCommandTable =
         {
             { "parity", HandleBotsRouterParityCommand, rbac::RBAC_PERM_COMMAND_BOTS_PERF, Console::Yes },
@@ -652,6 +657,7 @@ public:
             // driven, bypasses RBAC entirely).
             { "sim", botsSimCommandTable },
             { "router", botsRouterCommandTable },
+            { "eventlog", botsEventLogCommandTable },
         };
 
         static ChatCommandTable wthCommandTable =
@@ -2631,6 +2637,38 @@ public:
         sBotQuestMgr->CollectRouterParityTargets(targets);
         for (std::string const& line : sBotRouter->Parity(targets))
             handler->SendSysMessage(line);
+        return true;
+    }
+
+    /// `.bots eventlog label [text]` - sets or shows the current event-log run's label (item 839).
+    static bool HandleBotsEventLogLabelCommand(ChatHandler* handler, Tail rest)
+    {
+        if (!sBotEventLog->Enabled())
+        {
+            handler->SendSysMessage("event log off");
+            return true;
+        }
+        int64 const runId = sBotEventLog->GetRunId();
+        std::string_view t = rest;
+        while (!t.empty() && std::isspace(static_cast<unsigned char>(t.front()))) t.remove_prefix(1);
+        while (!t.empty() && std::isspace(static_cast<unsigned char>(t.back()))) t.remove_suffix(1);
+        if (t.empty())
+        {
+            std::string cur = sBotEventLog->GetRunLabel();
+            handler->PSendSysMessage("event log run {} label {}", runId, cur.empty() ? "(none)" : cur);
+            return true;
+        }
+        bool ok = t.size() <= 64;
+        for (char c : t)
+            if (!(std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '_' || c == '-'))
+                ok = false;
+        if (!ok)
+        {
+            handler->SendSysMessage("usage: .bots eventlog label [<text>] - 1..64 characters of A-Z a-z 0-9 . _ -");
+            return true;
+        }
+        sBotEventLog->SetRunLabel(std::string(t));
+        handler->PSendSysMessage("event log run {} label {}", runId, t);
         return true;
     }
 
