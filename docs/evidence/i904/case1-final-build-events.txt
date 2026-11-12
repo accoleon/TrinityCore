@@ -1,0 +1,30 @@
+## vplan 1 (max ride clicks per attempt, latest run; expect <= 20)
+2
+## vplan 2 (ride-click gaps < 1900 ms, latest run; expect 0)
+0
+## vplan 3 (vehicle_not_seated attempts with > 5 ride clicks, latest run; expect 0)
+0
+## same three over every run of this slice (incl. the unfixed-build run 2)
+2|5
+3|2
+5|2
+0
+## final-build run: Halsey ride clicks and step 599/600 events
+id|run_id|t|utc|attempt_id|feature|type|p
+5494|5|1794517194972|2026-11-12 20:59:54|130|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"objective":1,"npc_id":0,"npc_name":"the enemies that a
+5498|5|1794517194973|2026-11-12 20:59:54|130|step|failed|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"reason":"kill_no_target","detail":"no spawned creature
+5535|5|1794517199564|2026-11-12 20:59:59|135|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"objective":1,"npc_id":0,"npc_name":"the enemies that a
+5539|5|1794517199565|2026-11-12 20:59:59|135|step|failed|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"reason":"kill_no_target","detail":"no spawned creature
+6030|5|1794517304581|2026-11-12 21:01:44|156|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"objective":1,"npc_id":0,"npc_name":"the enemies that a
+6052|5|1794517307902|2026-11-12 21:01:47|156|step|done|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"ms":3321}
+6111|5|1794517313693|2026-11-12 21:01:53|160|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":597,"zygor_step":207,"action":"accept","quest_id":12973,"objective":-1,"npc_id":0,"npc_name":"The Brothers Br
+6458|5|1794517400238|2026-11-12 21:03:20|160|quest|accepted|{"step":597,"quest":12973,"quest_level":30,"from":"npc","entry":30382,"giver_guid":"Creature-0-1-571-0-30382-0000000722"}
+6459|5|1794517400238|2026-11-12 21:03:20|160|step|done|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":597,"zygor_step":207,"ms":86545}
+6465|5|1794517400742|2026-11-12 21:03:20|162|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":599,"zygor_step":208,"action":"objective","quest_id":12973,"objective":-1,"npc_id":0,"npc_name":"","gameobjec
+6468|5|1794517400994|2026-11-12 21:03:20|162|interact|click|{"step":599,"entry":30134,"guid":"Vehicle-0-1-571-0-30134-0000000723","quest":12973,"result":"spell_click_ride","kind":"ride","spell":56603}
+7310|5|1794517612798|2026-11-12 21:06:52|162|interact|click|{"step":599,"entry":30134,"guid":"Vehicle-0-1-571-0-30134-0000000723","quest":12973,"result":"spell_click_ride","kind":"ride","spell":56603}
+7315|5|1794517613803|2026-11-12 21:06:53|162|step|done|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":599,"zygor_step":208,"ms":213061}
+7317|5|1794517614056|2026-11-12 21:06:54|163|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"objective":1,"npc_id":0,"npc_name":"the enemies that a
+7345|5|1794517618610|2026-11-12 21:06:58|163|step|failed|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"reason":"kill_no_target","detail":"no spawned creature
+7356|5|1794517619568|2026-11-12 21:06:59|164|step|open|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"objective":1,"npc_id":0,"npc_name":"the enemies that a
+7360|5|1794517619568|2026-11-12 21:06:59|164|step|failed|{"guide":"Leveling Guides\\Wrath of the Lich King (10-70)\\The Storm Peaks (25-70)","step":600,"zygor_step":209,"action":"kill","quest_id":12973,"reason":"kill_no_target","detail":"no spawned creature
