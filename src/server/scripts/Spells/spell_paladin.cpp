@@ -75,6 +75,7 @@ enum PaladinSpells
     SPELL_PALADIN_DIVINE_TOLL                    = 375576,
     SPELL_PALADIN_DIVINE_RESONANCE_PULSE         = 386731,
     SPELL_PALADIN_JUDGMENT_RET                   = 20271,
+    SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL       = 406957,
     SPELL_PALADIN_DIVINE_STEED_TAUREN            = 221885,
     SPELL_PALADIN_DIVINE_STEED_ZANDALARI_TROLL   = 294133,
     SPELL_PALADIN_DIVINE_STEED_LF_DRAENEI        = 363608,
@@ -1382,7 +1383,7 @@ class spell_pal_moment_of_glory : public SpellScript
     }
 };
 
-// 20271/275779/275773 - Judgement (Retribution/Protection/Holy)
+// 20271/275779/275773/406957 - Judgement (Retribution/Protection/Holy/Retribution Divine Toll)
 class spell_pal_judgment : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -1414,7 +1415,7 @@ class spell_pal_judgment : public SpellScript
     }
 };
 
-// 403495 - Judgment of Justice (attached to 20271 - Judgment)
+// 403495 - Judgment of Justice (attached to 20271 - Judgment and 406957 - Divine Toll Judgment)
 class spell_pal_judgment_of_justice : public SpellScript
 {
     bool Validate(SpellInfo const* spellInfo) override
@@ -2521,8 +2522,10 @@ private:
 
 // 432977 - Sanctification (Templar talent)
 // eff0 is a PROC_TRIGGER_SPELL with no trigger spell in DB2. The spell_proc row (family 10, SpellFamilyMask0 0x00080000,
-// set only by the Judgment spells 20271/275773/275779/406957) limits the proc to Judgment; this script applies one
-// stack of 433671 per Judgment.
+// set only by the Judgment spells 20271/275773/275779/406957; SpellFamilyMask1 0x00000080 is set only by Hammer of
+// Wrath 24275/1241413/1279408/1291678) limits the proc to Judgment and Hammer of Wrath; AttributesMask 0x2
+// (PROC_ATTR_TRIGGERED_CAN_PROC) lets the triggered Divine Toll Judgments proc. This script applies one stack of 433671
+// per Judgment or Hammer of Wrath.
 class spell_pal_sanctification : public AuraScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
@@ -2900,7 +2903,7 @@ class spell_pal_divine_toll : public SpellScript
 {
     bool Validate(SpellInfo const* /*spellInfo*/) override
     {
-        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_JUDGMENT_RET, SPELL_PALADIN_HOLY_SHOCK });
+        return ValidateSpellInfo({ SPELL_PALADIN_AVENGERS_SHIELD, SPELL_PALADIN_JUDGMENT_RET, SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL, SPELL_PALADIN_HOLY_SHOCK });
     }
 
     bool Load() override
@@ -2908,13 +2911,14 @@ class spell_pal_divine_toll : public SpellScript
         return GetCaster()->IsPlayer();
     }
 
-    static uint32 GetSpecSpell(Player const* caster)
+    // Retribution Divine Toll casts Judgment 406957; the Divine Resonance pulse casts Judgment 20271
+    static uint32 GetSpecSpell(Player const* caster, uint32 sourceSpellId)
     {
         switch (caster->GetPrimarySpecialization())
         {
             case ChrSpecialization::PaladinProtection: return SPELL_PALADIN_AVENGERS_SHIELD;
             case ChrSpecialization::PaladinHoly:       return SPELL_PALADIN_HOLY_SHOCK;
-            default:                                   return SPELL_PALADIN_JUDGMENT_RET;
+            default:                                   return sourceSpellId == SPELL_PALADIN_DIVINE_TOLL ? SPELL_PALADIN_JUDGMENT_RET_DIVINE_TOLL : SPELL_PALADIN_JUDGMENT_RET;
         }
     }
 
@@ -2945,7 +2949,7 @@ class spell_pal_divine_toll : public SpellScript
 
     void DispatchToll(Player* caster)
     {
-        uint32 const spellId = GetSpecSpell(caster);
+        uint32 const spellId = GetSpecSpell(caster, GetSpellInfo()->Id);
         bool const holy = caster->GetPrimarySpecialization() == ChrSpecialization::PaladinHoly;
         int32 cap = GetEffectInfo(EFFECT_0).CalcValue(caster);
         if (cap <= 0)
@@ -2975,7 +2979,7 @@ class spell_pal_divine_toll : public SpellScript
 
     void DispatchPulse(Player* caster)
     {
-        uint32 const spellId = GetSpecSpell(caster);
+        uint32 const spellId = GetSpecSpell(caster, GetSpellInfo()->Id);
         Unit* target = nullptr;
         if (spellId == SPELL_PALADIN_HOLY_SHOCK)
         {
