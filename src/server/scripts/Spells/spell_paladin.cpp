@@ -2941,10 +2941,10 @@ class spell_pal_divine_toll : public SpellScript
 
     void CastAt(Player* caster, uint32 spellId, Unit* target)
     {
-        caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
+        SpellCastResult const result = caster->CastSpell(target, spellId, CastSpellExtraArgs(TRIGGERED_FULL_MASK));
         if (caster->GetSession() && caster->GetSession()->IsBotSession())
             BotEvent("Combat", "rotation", "divine_toll").Bot(caster).Str("what", "cast").UInt("source_spell", GetSpellInfo()->Id)
-            .UInt("spell", spellId).Str("target", target->GetGUID().ToString()).Emit();
+            .UInt("spell", spellId).Str("target", target->GetGUID().ToString()).UInt("result", uint32(result)).Emit();
     }
 
     void DispatchToll(Player* caster)
