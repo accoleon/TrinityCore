@@ -1,0 +1,8 @@
+# item 930 acceptance on the fixed build (run with: observe slice-i930 check --since-boot <this file>)
+# 1. the step 53/54/55 points resolve onto the tower floor 35.96 (walkprobe: vmap 35.96 at both points)
+log Bots.log "Tower[ab]' guide floor: step 5[345] .*-> walkable-parent z 35\.96" > 0
+log Bots.log "Tower[ab]' guide floor: step 5[345] .*-> walkable-parent z 3[12]\." == 0
+# 2. no hop_failed this boot
+log Bots.log "route stop: hop_failed" == 0
+# 3. 26290 rewarded for both arm bots (Towera guid 47, Towerb guid 48)
+db "SELECT COUNT(*) FROM character_queststatus_rewarded WHERE guid IN (47,48) AND quest = 26290" == 2
