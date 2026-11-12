@@ -94,6 +94,8 @@ namespace
     /// mount store for one it can actually summon, so it is not a per-tick cost).
     constexpr uint32 MOUNT_CHECK_INTERVAL_MS = 10000;
     constexpr uint32 SKYRIDING_BASICS_SPELL = 376777;
+    // A flight leg that ends farther than this (2D) from its target was cut short, not flown (TryFlyTo).
+    constexpr float FLIGHT_CUT_SHORT_YD = 20.0f;
     /// Item 474 (user 2026-10-13): "grant the bot account a one-time flying mount (that awards it
     /// to the warband) and the bots always use that" / "Pick the smallest (graphically) mount ...
     /// (red flying cloud)". Mount 509, MountType 437.
@@ -675,7 +677,11 @@ bool BotTravelMgr::TryFlyTo(Player* bot, float x, float y, float z)
             bot->RemoveUnitMovementFlag(MOVEMENTFLAG_FLYING);
         return false;
     }
-    if (sameTarget && leg.Done)
+    // Item 912: a leg that "landed" far from its target was cut short (a logout mid-flight - the forced relog
+    // right after 66589 is accepted lands the bot on Stormwind Keep's roof, 546 yd short of the flight master's
+    // tower). Done for that target would refuse every later flight to it and leave the bot to walk a route the
+    // flight was chosen for; it plans again instead.
+    if (sameTarget && leg.Done && bot->GetExactDist2d(x, y) <= FLIGHT_CUT_SHORT_YD)
         return false;
 
     leg = FlightLeg{ x, y, z, false, false, getMSTime() };
