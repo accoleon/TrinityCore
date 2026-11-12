@@ -60,3 +60,20 @@ teleported back and marked (stale marks removed from `marks.tsv`).
 Span rows (run 7, closed trips): trips 29 with 0 NULL `walking_ms`, 0 NULL `odometer_yd`; their hops 40, 0 and 0 NULL.
 `was renamed to` in Server.log since boot: 0. `./check.sh --fast`: 60 passed, 1 failed (`slice-rules.ts`, the dispatched-run
 environment case).
+
+## Run D (span-id fix, tip `bd69dd5c6f`, run_id 9)
+
+Build: `run.build` = `bd69dd5c6ff1`. Run 8 was the first boot of this tip (Wgwarr/Jayson parked, an unsettled T1/T4 stage
+mixed in); the worldserver was restarted and run 9 is the staged run D (`D` lines in `marks.tsv`, `ab_compare_D.out`):
+T1 equal (14 lines), T2 equal (41), T3 equal (1), T4 equal (8); `RESULT: equal`, exit 0.
+Staging notes: the bots log in only on the second `bots login`; a stage needs `bots goal none` plus ~3-5 s before the
+next stage, otherwise the earlier trip is still open at the mark (extra plan/trip events) and an online bot's teleport
+lands after the mark. T2's first attempt differed only in the order of `flight.leg landed` against `executor.hop_done` of
+hop 3 (landing 0.2 s earlier than the hop's arrival check: a tick race, no code difference); the restage was equal.
+T4's refusal memo is a 30 s per-target memo (`BotTravelMgr.cpp` flight leg): the stage is equal only when the mark and
+the 7 s window fall within 30 s of a refusal on the same target, so the pre-walk ran 5 s and the mark followed 7 s later.
+Segment span ids (`segment_spans.out`; columns in_trip trip_wrong trip_stale hop_wrong hop_stale): runs 1-5 give 0 0 0 0,
+run 7 gives 3 5 2 19 (the defect), run 9 gives 643 in a trip, 0 0 0 0.
+Span rows (run 9, closed trips): 63 trips with 0 NULL `walking_ms`, 0 NULL `odometer_yd`; their 83 hops, 0 and 0 NULL.
+Trip outcomes of run 9: arrived 9, cleared 17, hop_failed 1, teleported 36.
+`was renamed to` in Server.log since boot: 0.
