@@ -9250,6 +9250,21 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
         return;
     }
 
+    // Item 912: Zygor measures a goto on the client's map, in 2D. A point whose resolved floor is not the one a
+    // player stands on there is reached once the bot stands over it: the Stormwind flight master's tower (the
+    // `fpath` step after Dungar Longdrink 352) resolves to z 98.3 while the tower top is z 109.6, and the bot
+    // steered between the two at 0.4 yd until the step timed out. The vertical bound keeps a floor far above or
+    // below the point (a cave under it, a deck over it) from counting.
+    constexpr float GOTO_FLOOR_GAP_YD = 15.0f;
+    if (bot->GetExactDist2d(x, y) <= BOT_ARRIVE_RANGE && std::fabs(bot->GetPositionZ() - z) <= GOTO_FLOOR_GAP_YD
+        && !bot->IsFalling() && !bot->IsFlying())
+    {
+        TC_LOG_INFO("bots", "Bot '{}' step {} (goto) arrived over the guide point ({:.1f} yd 2D, floor {:.1f} yd from the resolved z {:.1f})",
+            bot->GetName(), state.Step, bot->GetExactDist2d(x, y), bot->GetPositionZ() - z, z);
+        Advance(bot, state);
+        return;
+    }
+
     MoveTo(bot, state, x, y, z);
 }
 
