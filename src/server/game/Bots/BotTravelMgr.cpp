@@ -591,7 +591,7 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
             if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
                 return fail("an area on the line refuses flying mounts");
     }
-    float const cruise = maxGround + CLEARANCE;
+    float cruise = maxGround + CLEARANCE;
     if (cruise - std::min(sz, z) > 400.0f)
         return fail("terrain on the line too high");
 
@@ -600,8 +600,24 @@ BotTravelMgr::FlightPlan BotTravelMgr::PlanFlightLine(Player const* bot, float x
     float const dx = x - sx, dy = y - sy, len = std::sqrt(dx * dx + dy * dy);
     float const climbDist = std::min(60.0f, len * 0.2f), descDist = std::min(80.0f, len * 0.25f);
     float const ux = dx / len, uy = dy / len;
-    if (!map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, cruise,
-            x - ux * descDist, y - uy * descDist, cruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+    // Item 912: the ground samples are 25 yd apart, so a spire between two of them is under the cruise line
+    // only by chance (from the Stormwind flight master's tower to the harbor the line was refused from one
+    // spot and clear from another 2.5 yd away). A blocked line is tried one and two clearances higher before
+    // the leg is refused, within the same 400 yd ceiling.
+    bool clear = false;
+    for (uint32 raise = 0; raise <= 2 && !clear; ++raise)
+    {
+        float const tryCruise = maxGround + CLEARANCE * float(1 + raise);
+        if (tryCruise - std::min(sz, z) > 400.0f)
+            break;
+        if (map->isInLineOfSight(ps, sx + ux * climbDist, sy + uy * climbDist, tryCruise,
+                x - ux * descDist, y - uy * descDist, tryCruise, LINEOFSIGHT_ALL_CHECKS, VMAP::ModelIgnoreFlags::Nothing))
+        {
+            clear = true;
+            cruise = tryCruise;
+        }
+    }
+    if (!clear)
         return fail("vmap obstacle on the cruise line");
 
     plan.Ok = true;

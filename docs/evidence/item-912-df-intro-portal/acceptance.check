@@ -1,15 +1,15 @@
 # Item 912 acceptance (run 3), run with: tools/observe/observe slice-i912 check --since-boot <this file>
-# A fresh Alliance level-10 Lightforged Draenei (Lfdseven, 30/1) set to Chromie Time 16 with `.bots chromietime`
+# A fresh Alliance level-10 Lightforged Draenei (Lfdnine, 30/1) set to Chromie Time 16 with `.bots chromietime`
 # and nothing else staged.
-log Bots.log "Bot 'Lfdseven' guide 'Leveling Guides.Starter Guides.Chromie Time' Zygor step 3 jump [0-9]+ \(condition: alt 0: chromie_time 16" >= 1
-log Bots.log "Bot 'Lfdseven' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
+log Bots.log "Bot 'Lfdnine' guide 'Leveling Guides.Starter Guides.Chromie Time' Zygor step 3 jump [0-9]+ \(condition: alt 0: chromie_time 16" >= 1
+log Bots.log "Bot 'Lfdnine' advancing to next guide 'Leveling Guides.Dragonflight \(10-70\).Story Campaigns.Intro & The Waking Shores \(Story Only\)' \(505 steps\) \(step jump\)" >= 1
 # 66589 and 66596 completed (rewarded), 67700 accepted then rewarded at Toddy Whiskers 189022
-db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Lfdseven' AND r.quest IN (66589, 66596, 67700)" == 3
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name = 'Lfdnine' AND r.quest IN (66589, 66596, 67700)" == 3
 # The docks portal crossing (step-19 gameobject use or the router's portal hop) and the map change
-log Bots.log "Bot 'Lfdseven' MAP CHANGE 0 .* -> 2444 .*spell 464137" >= 1
+log Bots.log "Bot 'Lfdnine' MAP CHANGE 0 .* -> 2444 .*spell 464137" >= 1
 # The relog keeps the intro cursor; no side-guide drop for it
-log Bots.log "Bot 'Lfdseven' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' was entered through a chain or step jump; keeping the cursor" >= 1
-log Bots.log "Bot 'Lfdseven' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' is a side guide, dropping the cursor" == 0
+log Bots.log "Bot 'Lfdnine' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' was entered through a chain or step jump; keeping the cursor" >= 1
+log Bots.log "Bot 'Lfdnine' \(level [0-9]+\) persisted guide '.*Intro & The Waking Shores \(Story Only\)' is a side guide, dropping the cursor" == 0
 # The defect line
 log Bots.log "is on map 2444 but the bot is on map 0 and no route matches that map" == 0
 # The migrations are applied by the updater, the travel edge is loaded in this slice
