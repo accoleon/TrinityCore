@@ -14272,6 +14272,10 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     Unit* const vehicle = bot->GetVehicleBase();
     uint32 const rideQuest = step.QuestId ? step.QuestId : state.CurrentQuest;
 
+    // Item 886: the weapon memory ends with the seat.
+    if (!state.WeaponVehicle.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.WeaponVehicle))
+        state.WeaponVehicle.Clear();
+
     // Item 942: a carried ride has ended (the script set the bot down): one event with where it landed.
     if (!state.CarriedRideSeat.IsEmpty() && (!vehicle || vehicle->GetGUID() != state.CarriedRideSeat))
     {
@@ -14359,6 +14363,17 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         if (engage == VehicleEngage::Cast || engage == VehicleEngage::Driving)
             return true;
         holdSeated = engage == VehicleEngage::Waiting;
+        // Item 886: a used weapon whose spells serve no open objective any more is left at once, not driven to the
+        // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out).
+        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID())
+        {
+            TC_LOG_INFO("bots", "Bot '{}' leaves the vehicle '{}' (entry {}) at step {} (its spells serve no open objective)",
+                bot->GetName(), vehicle->GetName(), vehicle->GetEntry(), state.Step);
+            state.HasMoveTarget = false;
+            state.WeaponVehicle.Clear();
+            bot->ExitVehicle();
+            return true;
+        }
     }
 
     float x = 0.0f, y = 0.0f, z = 0.0f;
@@ -15049,11 +15064,14 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
                 if (launch)
                     state.VehicleLaunchMs = getMSTime();
                 RefreshStepBudget(state, getMSTime());
+                state.WeaponVehicle = vehicle->GetGUID();
                 return VehicleEngage::Cast;
             }
         }
     }
 
+    if (serves || driveTarget)
+        state.WeaponVehicle = vehicle->GetGUID();
     if (!drive || !driveTarget)
         return drive && serves ? VehicleEngage::Waiting : VehicleEngage::None;
 

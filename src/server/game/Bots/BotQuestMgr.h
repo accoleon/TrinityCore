@@ -401,6 +401,8 @@ private:
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
+        /// Item 886: the vehicle the bot used as a weapon this seat (its spells served an open objective); cleared when unseated.
+        ObjectGuid WeaponVehicle;
         uint32 CarriedRideEntry = 0;
         uint32 CarriedRideRootEntry = 0;
         uint32 SetDownWatchUntilMs = 0; // item 942 gate: UpdateBot logs its gates once a second for 45 s after a set-down
