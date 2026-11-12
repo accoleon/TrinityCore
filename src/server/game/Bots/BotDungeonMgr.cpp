@@ -2073,10 +2073,10 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     if (!bot || !bot->IsInWorld() || !bot->IsAlive())
         return false;
 
-    // Config-gated (`Bot.Dungeon.NavLink.Enabled`): the key's off arm is the
+    // Config-gated (`Bot.Travel.NavLink.Enabled`): the key's off arm is the
     // control, every probe is skipped and the march behaves exactly as it did
     // before item 367.
-    if (!sConfigMgr->GetBoolDefault("Bot.Dungeon.NavLink.Enabled", true))
+    if (!sConfigMgr->GetBoolDefault("Bot.Travel.NavLink.Enabled", true))
         return false;
 
     // One hop at a time.
@@ -2097,7 +2097,7 @@ bool BotDungeonMgr::TryNavLinkCross(Player* bot, float tx, float ty, float tz, c
     float const bz = bot->GetPositionZ();
 
     uint32 const now = getMSTime();
-    uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Dungeon.NavLink.CooldownSeconds", 15))) * 1000;
+    uint32 const cooldownMs = uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Travel.NavLink.CooldownSeconds", 15))) * 1000;
     std::map<uint32, uint32>& cooldowns = _navLinkCooldown[bot->GetGUID()];
 
     // The mouths the bot stands in right now, its cooldown clear. A mouth is the
@@ -2300,7 +2300,7 @@ bool BotDungeonMgr::UpdateStallProbe(Player* bot, Run& run, uint32 now, bool mov
     //
     // Sampled at `UpdateBot`'s top, after `UpdateCross`, so a hop in flight is
     // never fought with; the mouth gate, the once-a-second re-probe cadence
-    // (`_navProbeMs`), the per-link cooldown and `Bot.Dungeon.NavLink.Enabled`
+    // (`_navProbeMs`), the per-link cooldown and `Bot.Travel.NavLink.Enabled`
     // all still bound it, and a bot not standing in a mouth returns on the map
     // lookup before a probe.
     NavWatch& watch = _navStall[bot->GetGUID()];

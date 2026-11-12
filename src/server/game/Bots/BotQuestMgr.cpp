@@ -157,13 +157,13 @@ namespace
     template <class S>
     EvSpan SpanOf(S const& state)
     {
-        return EvSpan{ state.EvAttemptId, state.EvTripId, state.Route ? int64(state.Step) : -1 };
+        return EvSpan{ state.EvAttemptId, state.Trip.EvTripId, state.Route ? int64(state.Step) : -1 };
     }
     template <class S>
     BotEvent GuideEv(char const* feature, char const* type, Player const* bot, S const& state)
     {
         BotEvent ev("Guide", feature, type);
-        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId).Int("step", state.Route ? int64(state.Step) : -1);
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Int("step", state.Route ? int64(state.Step) : -1);
         return ev;
     }
 
@@ -364,12 +364,6 @@ namespace
     // recomputed on every 250 ms retry of the step.
     constexpr uint32 TRAVEL_CHECK_INTERVAL_MS = 5000;
     constexpr uint32 TRANSPORT_TARGET_WAIT_MS = 60000;
-
-    /// How long a routed trip may keep a step's watchdog fresh while the bot is
-    /// idle (a flight, a portal or a cast in progress does not count): a trip that
-    /// never lands must not hold the step forever. Generous on purpose - the
-    /// alternative is the step's own watchdog ending a trip that is genuinely under way.
-    constexpr uint32 TRAVEL_PLAN_MAX_HOLD_MS = 900000;
 
     /// How often a route travel that cannot be made says why.
     constexpr uint32 TRAVEL_PLAN_LOG_INTERVAL_MS = 60000;
@@ -4583,8 +4577,8 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
     // forward by the held interval.
     if (state.BudgetStartedMs)
         state.BudgetStartedMs += held;
-    if (state.TravelPlanStartedMs)
-        state.TravelPlanStartedMs += held;
+    if (state.Trip.StartedMs)
+        state.Trip.StartedMs += held;
     if (state.RetreatStartMs)
         state.RetreatStartMs += held;
 
@@ -4989,7 +4983,7 @@ void BotQuestMgr::CheckRestEnd(Player* bot, State& state, uint32 now)
     char const* auraEnd = (bot->IsAlive() && bot->HasAura(1231418)) ? "up" : state.RecupEnd ? state.RecupEnd : "none";
     // Item 666: the mana of the window, which resource held it, and the consumables used inside it.
     bool const usedFood = state.RestUsedFood, usedDrink = state.RestUsedDrink;
-    BotEvent("Combat", "rest", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+    BotEvent("Combat", "rest", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).UInt("ms", now - state.RestStartMs)
         .Real("hp_from", state.RestStartPct).Real("hp_to", bot->GetHealthPct())
         .Real("mana_from", state.RestStartMana).Real("mana_to", bot->GetMaxPower(POWER_MANA) > 0 ? bot->GetPowerPct(POWER_MANA) : 100.0f)
@@ -5040,6 +5034,72 @@ bool BotQuestMgr::HoldsRouteTarget(Player* bot) const
     return target && target->IsAlive();
 }
 
+// The guide side of the bot's routed trip (BotTravelHost): BotTravelMgr's executor reaches the mover, the step budget,
+// the stop, the teleport-object exit, the teleport notice and the accounting spans of this bot's State through it.
+struct BotQuestMgr::TravelHost final : BotTravelHost
+{
+    TravelHost(BotQuestMgr& mgr, Player* bot, State& state) : _mgr(mgr), _bot(bot), _state(state) { }
+
+    BotMoveOutcome MoveTo(float x, float y, float z, float arrivalRange, bool allowFly, char const* caller,
+        BotSteer::Issue* issue, BotArriveMetric metric) override
+    {
+        return _mgr.MoveToArriving(_bot, _state, x, y, z, arrivalRange, allowFly, caller, issue, metric);
+    }
+    void ForgetMoveTarget() override { _state.HasMoveTarget = false; }
+    void ForgetApproach() override
+    {
+        _state.HasMoveTarget = false;
+        _state.ApproachTarget.Clear();
+        _state.ApproachDistance = 0.0f;
+    }
+    void RefreshStepBudget(uint32 now) override { _mgr.RefreshStepBudget(_state, now); }
+    void HopFinished(uint32 now) override
+    {
+        _state.HasMoveTarget = false;
+        _state.RouteTravelFailures = 0;
+        _mgr.RefreshStepBudget(_state, now);
+    }
+    void TeleportedMidTrip() override
+    {
+        _state.HasMoveTarget = false;
+        _state.RouteTravelActive = false;
+        _state.TravelStartedStep = UINT32_MAX;
+        _state.TravelCheckStep = UINT32_MAX;
+    }
+    void Stop(char const* reason, std::string const& detail) override { _mgr.StopForRoute(_bot, _state, reason, detail); }
+    bool FindExitObject(WorldLocation const& dest, GameObject*& exit, WorldLocation& landing) override
+    {
+        return _state.ExitObjectStep != _state.Step && _mgr.FindTeleportObjectExit(_bot, dest, exit, landing);
+    }
+    void TakeExitObject(GameObject const* exit) override
+    {
+        _state.HasMoveTarget = false;
+        _state.ExitObjectStep = _state.Step;
+        _state.ExitObject = exit->GetGUID();
+        _state.ExitObjectUsedMs = 0;
+        _state.ExitObjectChosenMs = getMSTime();
+        _state.TravelStartedStep = UINT32_MAX;
+    }
+    bool TakeTeleport() override { return _mgr.TakeTeleport(_bot->GetGUID()); }
+    void Diag(std::string const& reason) override { _mgr.DiagStep(_bot, _state, reason); }
+    uint64 AttemptId() const override { return _state.EvAttemptId; }
+    int64 SpanEdgeBegin() override { return ActEdgeBegin(_state); }
+    void SpanEdgeEnd(int64 at) override { ActEdgeEnd(_state, at); }
+    void SpanSnap(Span s) override { ActSnap(_state.Act, s == Span::Trip ? _state.Act.Trip : _state.Act.Hop); }
+    void SpanSetOpen(Span s, bool open) override { (s == Span::Trip ? _state.Act.Trip : _state.Act.Hop).Open = open; }
+    bool SpanTotals(Span s, BotSpanTotals& totals) override
+    {
+        State::ActivitySnap const& snap = s == Span::Trip ? _state.Act.Trip : _state.Act.Hop;
+        totals = ActTotals(_state.Act, snap);
+        return snap.Open;
+    }
+
+private:
+    BotQuestMgr& _mgr;
+    Player* _bot;
+    State& _state;
+};
+
 bool BotQuestMgr::RouteInTransit(Player* bot) const
 {
     if (!bot)
@@ -5050,7 +5110,7 @@ bool BotQuestMgr::RouteInTransit(Player* bot) const
     if (!stp)
         return false;
     State const& state = (*stp);
-    return state.TravelPlan != 0 || state.RouteTravelActive;
+    return state.Trip.Mode != 0 || state.RouteTravelActive;
 }
 
 BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation const& dest)
@@ -5062,11 +5122,11 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         if (!bot->m_taxi.empty() || bot->IsBeingTeleported())
             return CrossMapTravel::Travelling;
         // Item 751: a routed trip runs to its last hop (its `arrived` line) before the map counts as reached.
-        if (state.CrossMapActive && state.TravelPlan == uint8(BotTravelMode::Routed) && UpdateTravelPlan(bot, state))
+        if (state.CrossMapActive && state.Trip.Mode == uint8(BotTravelMode::Routed) && UpdateTravelPlan(bot, state))
             return state.Halted ? CrossMapTravel::Failed : CrossMapTravel::Travelling;
         if (state.CrossMapActive)
         {
-            if (state.TravelPlan && state.TravelPlanForRoute)
+            if (state.Trip.Mode && state.Trip.ForRoute)
                 ClearTravelPlan(state);
             state.CrossMapActive = false;
             TC_LOG_INFO("bots", "Bot '{}' cross-map travel: arrived on map {}", bot->GetName(), dest.GetMapId());
@@ -5079,7 +5139,7 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         return CrossMapTravel::Travelling;
 
     // Item 751: the router plans and the bot runs the trip (`bot_stopped` 'route' when it finds none).
-    if (state.TravelPlan)
+    if (state.Trip.Mode)
     {
         if (UpdateTravelPlan(bot, state))
             return state.Halted ? CrossMapTravel::Failed : CrossMapTravel::Travelling;
@@ -5097,7 +5157,10 @@ BotQuestMgr::CrossMapTravel BotQuestMgr::TravelToMap(Player* bot, WorldLocation 
         state.CrossMapActive = false;
         return CrossMapTravel::Failed;
     }
-    StartRoutedTrip(bot, state, "map", dest, 0, std::string(), false, r, /*forRoute*/ true);
+    {
+        TravelHost host(*this, bot, state);
+        sBotTravelMgr->StartTrip(bot, state.Trip, host, "map", dest, 0, std::string(), false, r, /*forRoute*/ true);
+    }
     return CrossMapTravel::Travelling;
 }
 
@@ -5114,7 +5177,7 @@ void BotQuestMgr::CancelCrossMapTravel(Player* bot)
     State* const stp = FindState(bot->GetGUID());
     if (!stp || !stp->CrossMapActive)
         return;
-    if (stp->TravelPlanForRoute)
+    if (stp->Trip.ForRoute)
         ClearTravelPlan(*stp);
     stp->CrossMapActive = false;
 }
@@ -5238,9 +5301,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             state.PhaseWatchVehicle = vehicle;
         }
     }
-    // A teleport only concerns an open routed trip (UpdateRoutedPlan reads it): off a trip it is dropped, so a teleport
+    // A teleport only concerns an open routed trip (BotTravelMgr::UpdateTrip reads it): off a trip it is dropped, so a teleport
     // before a trip opens never ends the next one.
-    if (state.TravelPlan != uint8(BotTravelMode::Routed))
+    if (state.Trip.Mode != uint8(BotTravelMode::Routed))
         TakeTeleport(bot->GetGUID());
     // Item 942 gate: once a second for 45 s after a carried ride's set-down, the gates this update runs through.
     if (state.SetDownWatchUntilMs && int32(state.SetDownWatchUntilMs - now) > 0 && now - state.SetDownWatchLastMs >= 1000)
@@ -5249,7 +5312,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         TC_LOG_INFO("bots", "Bot '{}' set-down watch: at ({:.1f}, {:.1f}, {:.1f}) halted {} stopped {} forced_rest {} alive {} movie {} assist_hold {} finished {} travel_plan {} step {} hist_open {} since_last_run {} ms in_vehicle {} carried_seat {} casting {} combat {} spline_final {} mm_type {}",
             bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), state.Halted ? 1 : 0,
             IsStepStopped(bot->GetGUID()) ? 1 : 0, state.ForcedRestUntilMs ? 1 : 0, bot->IsAlive() ? 1 : 0, bot->GetMovie() ? 1 : 0,
-            state.AssistHoldMs ? 1 : 0, state.Finished ? 1 : 0, uint32(state.TravelPlan), state.Step, state.Hist.Open ? 1 : 0,
+            state.AssistHoldMs ? 1 : 0, state.Finished ? 1 : 0, uint32(state.Trip.Mode), state.Step, state.Hist.Open ? 1 : 0,
             state.LastRunMs ? now - state.LastRunMs : 0u, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0u,
             state.CarriedRideSeat.IsEmpty() ? 0 : 1, bot->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0, bot->IsInCombat() ? 1 : 0,
             bot->movespline->Finalized() ? 1 : 0, uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()));
@@ -5280,7 +5343,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
 
     // Item 751: a routed trip owns the step's clock (its own hold bounds a stuck hop): a fight, a meal or a vendor
     // visit on the way must not spend the step's 30 s interaction budget.
-    if (state.TravelPlan == uint8(BotTravelMode::Routed))
+    if (state.Trip.Mode == uint8(BotTravelMode::Routed))
         RefreshStepBudget(state, now);
 
     if (!bot->IsAlive())
@@ -5497,7 +5560,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             ActEdgeEnd(state, at);
         }
         BotEvent ev("Guide", "step", "open");
-        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", cur.Order)
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step).UInt("zygor_step", cur.Order)
             .Str("action", ActionName(cur.Action)).UInt("quest_id", cur.QuestId).Int("objective", cur.ObjectiveIndex)
             .UInt("npc_id", cur.NpcId).Str("npc_name", cur.NpcName).UInt("gameobject_id", cur.GameObjectId).UInt("item_id", cur.ItemId)
             .Int("from_step", state.EvRoute == state.Route && state.EvStep != UINT32_MAX ? int64(state.EvStep) : -1);
@@ -5908,9 +5971,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // destination (an edge hop's start), else the step's own point on this map.
     Position heading;
     bool haveHeading = false;
-    if (state.TravelPlan && state.RoutedHopIndex < state.RoutedHops.size())
+    if (state.Trip.Mode && state.Trip.HopIndex < state.Trip.Hops.size())
     {
-        BotRouterHop const& h = state.RoutedHops[state.RoutedHopIndex];
+        BotRouterHop const& h = state.Trip.Hops[state.Trip.HopIndex];
         BotRouterPos const& p = (h.Kind == "walk" || h.Kind == "fly") ? h.Dst : h.Src;
         if (p.Map == bot->GetMapId())
         {
@@ -6207,7 +6270,7 @@ void BotQuestMgr::StopBot(ObjectGuid guid, char const* endedBy)
         // Item 832: a retreat still open at logout closes with it.
         if (itr->second.RetreatActive)
         {
-            BotEvent("Combat", "retreat", "end").Guid(guid).Span(itr->second.EvAttemptId, itr->second.EvTripId)
+            BotEvent("Combat", "retreat", "end").Guid(guid).Span(itr->second.EvAttemptId, itr->second.Trip.EvTripId)
                 .Str("ended_by", "logout").UInt("ms", getMSTime() - itr->second.RetreatStartMs).Emit();
             itr->second.RetreatActive = false;
         }
@@ -6275,8 +6338,8 @@ void BotQuestMgr::ActSegStart(State& state, int64 at)
     BotEventLog::SegmentOpen& r = a.SegRow;
     r.Guid = a.Guid;
     r.AttemptId = state.EvAttemptId;
-    r.TripId = state.EvTripId;
-    r.HopId = state.EvHopId;
+    r.TripId = state.Trip.EvTripId;
+    r.HopId = state.Trip.EvHopId;
     r.OpenedMs = at;
     r.Goal = GetBotGoalName(BotGoal(a.Goal));
     r.Situation = BotSituationName(BotSituation(a.Situation));
@@ -6591,7 +6654,7 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
         state.FailStepIndex = stepIndex;
         state.StepAttempts = 1;
         SaveRouteCursor(bot, state);
-        BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("guide", guide).UInt("step", stepIndex)
+        BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", guide).UInt("step", stepIndex)
             .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId)
             .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts)
             .Str("then", "relog").Emit();
@@ -6616,7 +6679,7 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
             std::lock_guard<std::mutex> lock(_stopMutex);
             _stopped.insert(bot->GetGUID());
         }
-        BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("guide", guide).UInt("step", stepIndex)
+        BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", guide).UInt("step", stepIndex)
             .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId)
             .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts)
             .Str("then", "stop").Emit();
@@ -7000,7 +7063,7 @@ void BotQuestMgr::CloseRetreat(Player* bot, char const* endedBy)
     for (Unit* const a : bot->getAttackers())
         if (a && a->IsAlive())
             ++attackers;
-    BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+    BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .Str("ended_by", endedBy).UInt("ms", getMSTime() - state.RetreatStartMs).Real("hp", bot->IsAlive() ? bot->GetHealthPct() : 0.0f)
         .Real("recover_pct", sConfigMgr->GetFloatDefault("Bot.Retreat.RecoverPct", BOT_RETREAT_RECOVER_PCT))
         .UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
@@ -7017,7 +7080,7 @@ BotQuestMgr::CombatContext BotQuestMgr::GetCombatContext(Player const* bot) cons
         return c;
     State const& state = *stp;
     c.Attempt = state.EvAttemptId;
-    c.Trip = state.EvTripId;
+    c.Trip = state.Trip.EvTripId;
     c.DeathsAtStep = state.DeathCount;
     c.Retreating = state.RetreatActive;
     if (state.Route)
@@ -7763,7 +7826,7 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     }
     if (state.Route && state.Step < state.Route->Steps.size() && state.EvRoute == state.Route && state.EvStep == state.Step)
     {
-        BotEvent("Guide", "step", "done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
+        BotEvent("Guide", "step", "done").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
             .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime())).Emit();
         CloseAttemptEvent(state, state.EvAdvanceAs ? state.EvAdvanceAs : "done", "");   // before the retry count below is spent
     }
@@ -9123,71 +9186,17 @@ void BotQuestMgr::CloseAttemptEvent(State& state, char const* endedBy, std::stri
     ActEdgeEnd(state, at);
 }
 
-void BotQuestMgr::CloseHopEvent(State& state, char const* outcome, std::string_view how)
-{
-    if (!state.EvHopId)
-        return;
-    int64 const at = ActEdgeBegin(state);
-    BotSpanTotals const totals = ActTotals(state.Act, state.Act.Hop);
-    sBotEventLog->CloseHop(at, state.EvHopId, outcome, how, state.Act.Hop.Open ? &totals : nullptr);
-    state.EvHopId = 0;
-    state.Act.Hop.Open = false;
-    ActEdgeEnd(state, at);
-}
-
 void BotQuestMgr::CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail)
 {
-    if (!state.EvTripOpen)
-        return;
-    state.EvTripOpen = false;
-    BotEvent ev("Travel", "executor", "trip_close");
-    if (bot)
-        ev.Bot(bot);
-    else
-        ev.GuidCounter(state.EvGuid);
-    ev.Span(state.EvAttemptId, state.EvTripId)
-        .UInt("trip_no", state.RoutedTrip).Str("outcome", outcome).Str("detail", detail)
-        .UInt("ms", state.RoutedTripStartMs ? getMSTimeDiff(state.RoutedTripStartMs, getMSTime()) : 0)
-        .UInt("hops_done", state.RoutedHopIndex).UInt("hops", state.RoutedHops.size()).UInt("replans", state.RoutedReplans)
-        .Emit();
-    // The trip's open hop ends with it; the trip row is updated last.
-    CloseHopEvent(state, "trip_closed", outcome);
-    if (state.EvTripId)
-    {
-        int64 const at = ActEdgeBegin(state);
-        BotSpanTotals const totals = ActTotals(state.Act, state.Act.Trip);
-        sBotEventLog->CloseTrip(at, state.EvTripId, outcome, detail, state.RoutedHopIndex, uint32(state.RoutedHops.size()), state.RoutedReplans,
-            state.Act.Trip.Open ? &totals : nullptr);
-        state.EvTripId = 0;
-        state.Act.Trip.Open = false;
-        ActEdgeEnd(state, at);
-    }
+    TravelHost host(*this, const_cast<Player*>(bot), state);
+    sBotTravelMgr->CloseTrip(bot, state.Trip, host, outcome, detail);
 }
 
 void BotQuestMgr::ClearTravelPlan(State& state)
 {
     // Any trip still open ends here (a goal change, a halt, a step that moved on): the paths that know why close it first.
-    CloseTripEvent(nullptr, state, "cleared", "");
-    state.TravelPlan = 0;
-    state.PlanActionDone = false;
-    state.TravelPlanForRoute = false;
-    state.PlanFromMap = 0;
-    state.PlanActionMs = 0;
-    state.PlanPendingMs = 0;
-    state.RoutedHops.clear();
-    state.RoutedHopIndex = 0;
-    state.RoutedTripStartMs = 0;
-    state.RoutedReplans = 0;
-    state.RoutedFailedEdges.clear();
-    state.RoutedFromMap = 0;
-    state.RoutedDestUiMap = 0;
-    state.RoutedTravelCfg.clear();
-    state.RoutedNoTravel = false;
-    state.RoutedEdgeResolved = false;
-    state.RoutedWalkBest = 0.0f;
-    state.RoutedWalkBestMs = 0;
-    state.RoutedWalkTickMs = 0;
-    state.RoutedWalkHeld = false;
+    TravelHost host(*this, nullptr, state);
+    sBotTravelMgr->ClearTrip(state.Trip, host);
 }
 
 // The plan reached its end. A plan for the current step is what the step asked
@@ -9196,7 +9205,7 @@ void BotQuestMgr::ClearTravelPlan(State& state)
 // next tick and takes over when it is there.
 bool BotQuestMgr::FinishTravelPlan(Player* bot, State& state)
 {
-    bool const forRoute = state.TravelPlanForRoute;
+    bool const forRoute = state.Trip.ForRoute;
     ClearTravelPlan(state);
     state.HasMoveTarget = false;
 
@@ -9209,30 +9218,8 @@ bool BotQuestMgr::FinishTravelPlan(Player* bot, State& state)
 
 bool BotQuestMgr::UpdateTravelPlan(Player* bot, State& state)
 {
-    if (!state.TravelPlan)
-        return false;
-
-    // A trip may refresh the step's watchdog (a flight or a portal is part of the
-    // hop), but not forever: a trip that never lands must not freeze the step.
-    //
-    // The budget is for a trip that is *stuck*, not for one that is demonstrably
-    // under way: a cross-map flight can be a quarter of an hour of air time (the
-    // 582 -> 26 route alone is 965 s), and a portal or a cast is the same kind of
-    // progress. Age only counts while the bot is actually idle.
-    bool const underWay = bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING)
-        || !bot->m_taxi.empty();                                // a flight in the air
-
-    if (!underWay && getMSTime() - state.TravelPlanStartedMs > TRAVEL_PLAN_MAX_HOLD_MS)
-    {
-        DiagStep(bot, state, "the travel plan has been running for too long; dropping it");
-        ClearTravelPlan(state);
-        return false;
-    }
-
-    if (BotTravelMode(state.TravelPlan) == BotTravelMode::Routed)
-        return UpdateRoutedPlan(bot, state);
-    ClearTravelPlan(state);
-    return false;
+    TravelHost host(*this, bot, state);
+    return sBotTravelMgr->UpdateTrip(bot, state.Trip, host);
 }
 
 // A route whose content is on another map: get the bot to that map before any of
@@ -9316,7 +9303,7 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
     // A trip already under way owns the movement. A plan for the route's map ends
     // a *trip*, not a step (`CancelTravelPlan` does not advance the cursor), so
     // the arrival check below decides what happens once it is gone.
-    if (state.TravelPlan)
+    if (state.Trip.Mode)
     {
         if (UpdateTravelPlan(bot, state))
             return true;
@@ -9364,29 +9351,21 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), tgtMap, step.WorldX, step.WorldY, state.Route->Key, state.Step));
         return true;
     }
-    StartRoutedTrip(bot, state, "cross", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ true);
+    TravelHost host(*this, bot, state);
+    sBotTravelMgr->StartTrip(bot, state.Trip, host, "cross", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ true);
     return true;
 }
 
 // --- Item 751: the routed trip -------------------------------------------------------
-// BotRouter plans the whole trip; the bot runs it hop by hop: a walk/fly hop moves it to the hop's Dst, an edge hop
-// runs the 748 executor. A failed edge is banned (deterministic) or backed off (bot state) and the trip replans once
-// from where the bot stands; a second failure or a replan that finds nothing stops the bot (`bot_stopped` 'route').
+// BotRouter plans the whole trip and BotTravelMgr runs it hop by hop (StartTrip / UpdateTrip on State::Trip); the guide
+// side it reaches is TravelHost below. A failed edge is banned (deterministic) or backed off (bot state) and the trip
+// replans once from where the bot stands; a second failure or a replan that finds nothing stops the bot
+// (`bot_stopped` 'route', StopForRoute).
 
 namespace
 {
-    /// Within this (2D) of a walk hop's Dst the hop is done; the step controller walks the last yards itself.
-    constexpr float ROUTED_WALK_ARRIVE_YD = 5.0f;
     /// A plan of one walk hop shorter than this needs no trip: it is the step's own walk.
     constexpr float ROUTED_TRIP_MIN_YD = 30.0f;
-    /// A walk hop that does not get this much closer within ROUTED_WALK_STALL_MS (out of combat) is stuck.
-    constexpr float ROUTED_WALK_PROGRESS_YD = 3.0f;
-    constexpr uint32 ROUTED_WALK_STALL_MS = 45000;
-    /// A walk tick this long after the previous one means another layer drove the bot meanwhile (a retreat, a rest,
-    /// the step's objective): the watchdog restarts from where the bot is now (item 814).
-    constexpr uint32 ROUTED_WALK_GAP_MS = 3000;
-    /// How often a walk/fly hop retries the mount while the bot is not riding (a dismount by combat, a refused cast).
-    constexpr uint32 ROUTED_MOUNT_RETRY_MS = 10000;
 }
 
 void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget>& out) const
@@ -9399,11 +9378,11 @@ void BotQuestMgr::CollectRouterParityTargets(std::vector<BotRouter::ParityTarget
             continue;
         BotRouter::ParityTarget t;
         t.Bot = bot;
-        if (state.TravelPlan == uint8(BotTravelMode::Routed))
+        if (state.Trip.Mode == uint8(BotTravelMode::Routed))
         {
-            t.Map = state.RoutedDest.GetMapId(); t.X = state.RoutedDest.GetPositionX(); t.Y = state.RoutedDest.GetPositionY();
-            t.Z = state.RoutedDest.GetPositionZ(); t.UiMap = state.RoutedDestUiMap;
-            t.TravelCfg = state.RoutedTravelCfg; t.HasTravelCfg = true; t.NoTravel = state.RoutedNoTravel;
+            t.Map = state.Trip.Dest.GetMapId(); t.X = state.Trip.Dest.GetPositionX(); t.Y = state.Trip.Dest.GetPositionY();
+            t.Z = state.Trip.Dest.GetPositionZ(); t.UiMap = state.Trip.DestUiMap;
+            t.TravelCfg = state.Trip.TravelCfg; t.HasTravelCfg = true; t.NoTravel = state.Trip.NoTravel;
             t.Source = "trip";
         }
         else if (state.Route && state.Step < state.Route->Steps.size()
@@ -9572,70 +9551,6 @@ bool BotQuestMgr::RouterReachesRouteMap(Player* bot, BotGuideRoute const* route,
     return false;
 }
 
-void BotQuestMgr::StartRoutedTrip(Player* bot, State& state, char const* site, WorldLocation const& dest, uint32 destUiMap,
-    std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute)
-{
-    uint32 const now = getMSTime();
-    CloseTripEvent(bot, state, "superseded", site);
-    ClearTravelPlan(state);
-    TakeTeleport(bot->GetGUID());           // a teleport before this trip opened is not this trip's
-    state.TravelPlan = uint8(BotTravelMode::Routed);
-    state.TravelPlanStartedMs = now;
-    state.TravelPlanForRoute = forRoute;
-    state.HasMoveTarget = false;
-    state.ApproachTarget.Clear();
-    state.ApproachDistance = 0.0f;
-    state.RoutedHops = r.Hops;
-    state.RoutedHopIndex = 0;
-    ++state.RoutedTrip;
-    state.RoutedTripStartMs = now;
-    state.RoutedReplans = 0;
-    state.RoutedFailedEdges.clear();
-    state.RoutedFromMap = bot->GetMapId();
-    state.RoutedDest = dest;
-    state.RoutedDestUiMap = destUiMap;
-    state.RoutedTravelCfg = travelCfg;
-    state.RoutedNoTravel = noTravel;
-    state.RoutedEdgeResolved = false;
-    state.EvTripOpen = true;
-    state.EvGuid = bot->GetGUID().GetCounter();
-    state.EvHopOpen = UINT32_MAX;
-    state.EvHopId = 0;
-    {
-        BotEventLog::TripOpen t;
-        t.Guid = state.EvGuid;
-        t.AttemptId = state.EvAttemptId;
-        t.TripNo = state.RoutedTrip;
-        t.Site = site;
-        t.FromUiMap = r.FromUiMap;
-        t.ToUiMap = destUiMap;
-        t.ToMap = dest.GetMapId();
-        t.ToX = dest.GetPositionX();
-        t.ToY = dest.GetPositionY();
-        t.ToZ = dest.GetPositionZ();
-        t.CostS = r.TotalS;
-        t.Hops = uint32(r.Hops.size());
-        int64 const at = ActEdgeBegin(state);
-        ActSnap(state.Act, state.Act.Trip);
-        state.EvTripId = sBotEventLog->OpenTrip(at, t);
-        state.Act.Trip.Open = state.EvTripId != 0;
-        ActEdgeEnd(state, at);
-    }
-    state.EvWatch = 0;
-    float planLen = 0.0f;
-    for (BotRouterHop const& h : r.Hops)
-        if (h.Src.Map == h.Dst.Map)
-            planLen += std::hypot(h.Dst.X - h.Src.X, h.Dst.Y - h.Src.Y);
-    BotEvent ev("Travel", "executor", "trip_open");
-    ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", state.RoutedTrip).Str("site", site)
-        .UInt("to_map", dest.GetMapId()).Real("to_x", dest.GetPositionX()).Real("to_y", dest.GetPositionY()).Real("to_z", dest.GetPositionZ())
-        .UInt("to_uimap", destUiMap).UInt("from_uimap", r.FromUiMap).UInt("plan_to_uimap", r.ToUiMap)
-        .Real("cost_s", r.TotalS).Real("plan_len_yd", planLen);
-    if (dest.GetMapId() == bot->GetMapId())
-        ev.Real("straight_yd", std::hypot(dest.GetPositionX() - bot->GetPositionX(), dest.GetPositionY() - bot->GetPositionY()));
-    ev.Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
-}
-
 void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail)
 {
     if (!bot || state.Halted)
@@ -9671,429 +9586,6 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
 
     std::lock_guard<std::mutex> lock(_stopMutex);
     _pendingLogouts.emplace_back(bot->GetGUID(), "route_stopped");
-}
-
-bool BotQuestMgr::UpdateRoutedPlan(Player* bot, State& state)
-{
-    uint32 const now = getMSTime();
-    uint32 const trip = state.RoutedTrip;
-    auto where = [&]() { return Trinity::StringFormat("map {} ({:.0f}, {:.0f}, {:.0f})", bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()); };
-    auto target = [&]() { return Trinity::StringFormat("map {} ({:.0f}, {:.0f})", state.RoutedDest.GetMapId(), state.RoutedDest.GetPositionX(), state.RoutedDest.GetPositionY()); };
-
-    auto abandon = [&](char const* reason, std::string const& detail) -> bool
-    {
-        CloseTripEvent(bot, state, reason, detail);
-        StopForRoute(bot, state, reason, detail);
-        return true;                        // halted: nothing else runs this tick
-    };
-
-    // Next hop; the last one done is the arrival and the step controller takes over at the step target.
-    auto nextHop = [&]() -> bool
-    {
-        ++state.RoutedHopIndex;
-        state.RoutedEdgeResolved = false;
-        state.RoutedWalkBest = 0.0f;
-        state.RoutedWalkTickMs = 0;
-        state.RoutedWalkHeld = false;
-        state.PlanActionDone = false;
-        state.PlanActionMs = 0;
-        state.PlanPendingMs = 0;
-        state.HasMoveTarget = false;
-        state.TravelPlanStartedMs = now;    // a finished hop is progress: the hold bounds one hop, not the trip
-        state.RouteTravelFailures = 0;
-        RefreshStepBudget(state, now);
-        if (state.RoutedHopIndex < state.RoutedHops.size())
-            return true;
-        CloseTripEvent(bot, state, "arrived", "");
-        ClearTravelPlan(state);
-        state.HasMoveTarget = false;
-        return false;
-    };
-
-    auto replan = [&](std::string const& why) -> bool
-    {
-        ++state.RoutedReplans;
-        BotRouterResult const r = sBotRouter->Reach(bot, state.RoutedDest.GetMapId(), state.RoutedDest.GetPositionX(), state.RoutedDest.GetPositionY(),
-            state.RoutedDest.GetPositionZ(), state.RoutedDestUiMap, &state.RoutedTravelCfg, state.RoutedNoTravel);
-        BotEvent("Travel", "executor", "replan").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).Str("why", why).Bool("found", r.Found)
-            .Real("cost_s", r.TotalS).Json("route", BotRouter::RouteJson(bot->GetName(), r)).Emit();
-        state.EvHopOpen = UINT32_MAX;
-        CloseHopEvent(state, "trip_closed", "replan");
-        state.EvWatch = 0;
-        if (!r.Found || r.Hops.empty())
-            return abandon("no_route", "from " + where() + " to " + target() + " after " + why + ": the router finds no route");
-        state.RoutedHops = r.Hops;
-        state.RoutedHopIndex = 0;
-        state.RoutedEdgeResolved = false;
-        state.RoutedWalkBest = 0.0f;
-        state.RoutedWalkTickMs = 0;
-        state.RoutedWalkHeld = false;
-        state.PlanActionDone = false;
-        state.PlanActionMs = 0;
-        state.PlanPendingMs = 0;
-        state.HasMoveTarget = false;
-        state.TravelPlanStartedMs = now;
-        RefreshStepBudget(state, now);
-        return true;
-    };
-
-    // An edge hop failed. A deterministic reason is a compile-time defect of the edge: the bot stops and reports it
-    // (edge, content key, src_line), no replan. Bot state backs this bot off the edge and replans once; a second
-    // failure in the trip stops the bot.
-    auto hopFailed = [&](BotTravelMgr::PlanHop const& hop, BotTravelMgr::HopFailReason reason, std::string const& summary) -> bool
-    {
-        uint32 const k = uint32(state.RoutedHops.size());
-        bool const deterministic = BotTravelMgr::IsDeterministic(reason);
-        BotEvent("Travel", "executor", "hop_failed").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-            .UInt("edge_id", hop.EdgeId).Str("title", hop.Title).Str("reason", BotTravelMgr::HopFailReasonName(reason)).Str("summary", summary)
-            .Str("then", deterministic ? "stop" : "backoff").Emit();
-        CloseHopEvent(state, "failed", BotTravelMgr::HopFailReasonName(reason));
-        state.RoutedFailedEdges.push_back(hop.EdgeId);
-        std::string const why = "edge " + std::to_string(hop.EdgeId) + " '" + hop.Title + "' (kind " + std::to_string(uint32(hop.Kind))
-            + ", content_key " + (hop.ContentKey.empty() ? std::string("-") : hop.ContentKey) + ", src_line " + (hop.SrcLine.empty() ? std::string("-") : hop.SrcLine)
-            + ") " + BotTravelMgr::HopFailReasonName(reason) + ": " + summary;
-        if (deterministic)
-            return abandon("hop_failed", "from " + where() + " to " + target() + ": " + why);
-        sBotTravelMgr->BackOffPlanHop(bot, hop.EdgeId);
-        if (state.RoutedFailedEdges.size() >= 2)
-            return abandon("hop_failed", "from " + where() + " to " + target() + ": second failure in the trip, " + why);
-        return replan(why);
-    };
-
-    if (state.RoutedHopIndex >= state.RoutedHops.size())
-    {
-        TakeTeleport(bot->GetGUID());
-        ClearTravelPlan(state);
-        return false;
-    }
-
-    // A teleport completed since the last tick (BotMgr::AcknowledgeTeleport). The trip planned it only when the current
-    // hop is an edge hop that acted (a portal, a hearth, a flight) or an areatrigger hop the walk crosses (portedOnTheWalk
-    // below); the hop-done checks below take those. Any other teleport (a GM port, a summon, corpse recovery, a
-    // fast-forward) leaves the trip's next point wherever the bot was: the trip ends here and the step controller plans
-    // again from where the bot now stands on its next tick.
-    if (TakeTeleport(bot->GetGUID()))
-    {
-        BotRouterHop const& th = state.RoutedHops[state.RoutedHopIndex];
-        bool planned = false;
-        if (th.EdgeId != 0)
-        {
-            if (state.PlanActionDone)
-                planned = true;
-            else
-            {
-                BotTravelMgr::PlanHop eh;
-                bool const have = state.RoutedEdgeResolved ? (eh = state.RoutedEdgeHop, true) : sBotRouter->GetHop(th.EdgeId, th.Reverse, eh);
-                planned = have && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal));
-            }
-        }
-        // The walk to an areatrigger hop's source ends inside the trigger (edge 46's source lies 9 yd into trigger 527's
-        // 10 yd sphere), so the client stand-in can port the bot before this walk hop sees its arrival. A port that
-        // lands at the next hop's destination is that hop's own teleport: the walk is done and the areatrigger hop's
-        // portedOnTheWalk rule closes it on this tick.
-        else if (state.RoutedHopIndex + 1 < state.RoutedHops.size() && state.RoutedHops[state.RoutedHopIndex + 1].EdgeId != 0)
-        {
-            BotRouterHop const& nh = state.RoutedHops[state.RoutedHopIndex + 1];
-            BotTravelMgr::PlanHop eh;
-            if (sBotRouter->GetHop(nh.EdgeId, nh.Reverse, eh)
-                && (eh.Kind == 3 || (eh.Kind == 10 && eh.RefType == 4) || ((eh.Kind == 12 || eh.Kind == 13) && eh.WalkPortal))
-                && eh.Dst.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(eh.Dst) <= 25.0f)
-            {
-                planned = true;
-                BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip)
-                    .UInt("hop", state.RoutedHopIndex + 1).UInt("hops", uint32(state.RoutedHops.size())).Str("kind", th.Kind).UInt("edge_id", 0)
-                    .UInt("ms", now - state.EvHopOpenMs).Str("how", "ported").Emit();
-                CloseHopEvent(state, "done", "ported");
-                if (!nextHop())
-                    return false;
-            }
-        }
-        if (!planned)
-        {
-            uint32 const hopNo = state.RoutedHopIndex + 1, hops = uint32(state.RoutedHops.size());
-            std::string const kind = th.Kind;
-            TC_LOG_INFO("bots", "Bot '{}' route dropped: teleported mid-trip (hop {}/{} {}) to map {} ({:.0f}, {:.0f}, {:.0f}); replanning from here",
-                bot->GetName(), hopNo, hops, kind, bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
-            BotEvent("Travel", "executor", "teleported").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", hopNo).UInt("hops", hops)
-                .Str("kind", kind).UInt("edge_id", th.EdgeId).UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Emit();
-            CloseTripEvent(bot, state, "teleported", Trinity::StringFormat("hop {}/{} {} to {}", hopNo, hops, kind, where()));
-            ClearTravelPlan(state);
-            state.HasMoveTarget = false;
-            state.RouteTravelActive = false;
-            // The step's one plan was this trip: without the reset its travel check never asks the router again, and
-            // the step steers straight at its point from the landing (through the air down Teldrassil).
-            state.TravelStartedStep = UINT32_MAX;
-            state.TravelCheckStep = UINT32_MAX;
-            return false;
-        }
-    }
-
-    // A flight or a teleport still settling (an edge hop's landing) is not the next hop's business: wait it out.
-    if (!state.PlanActionDone && (bot->IsInFlight() || bot->IsBeingTeleported() || !bot->m_taxi.empty()))
-    {
-        RefreshStepBudget(state, now);
-        return true;
-    }
-
-    BotRouterHop const& h = state.RoutedHops[state.RoutedHopIndex];
-    uint32 const k = uint32(state.RoutedHops.size());
-
-    if (h.Kind == "walk" || h.Kind == "fly")
-    {
-        if (h.Dst.Map != bot->GetMapId())
-            return replan("hop " + std::to_string(state.RoutedHopIndex + 1) + "/" + std::to_string(k) + " walks on map " + std::to_string(h.Dst.Map)
-                + ", the bot is on map " + std::to_string(bot->GetMapId()));
-
-        float x = h.Dst.X, y = h.Dst.Y, z = h.Dst.Z;
-        char const* zSource = "given";
-        if (z == 0.0f)
-        {
-            // No z (a guide step's world point, a node whose source row has none): the floor near the bot's own height
-            // first (vmaps: a crypt or a building), else the terrain.
-            float const floor = bot->GetMap()->GetHeight(bot->GetPhaseShift(), x, y, bot->GetPositionZ() + 5.0f, true, 100.0f);
-            float const ground = bot->GetMap()->GetGridHeight(bot->GetPhaseShift(), x, y);
-            z = floor > INVALID_HEIGHT ? floor : (ground > INVALID_HEIGHT ? ground : bot->GetPositionZ());
-            zSource = floor > INVALID_HEIGHT ? "vmap" : (ground > INVALID_HEIGHT ? "grid" : "bot");
-        }
-        if (state.EvHopOpen != state.RoutedHopIndex)
-        {
-            state.EvHopOpen = state.RoutedHopIndex;
-            state.EvHopOpenMs = now;
-            state.EvWatch = 0;
-            if (state.EvTripId)
-            {
-                int64 const at = ActEdgeBegin(state);
-                ActSnap(state.Act, state.Act.Hop);
-                state.EvHopId = sBotEventLog->OpenHop(at, state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
-                state.Act.Hop.Open = state.EvHopId != 0;
-                ActEdgeEnd(state, at);
-            }
-            else
-                state.EvHopId = 0;
-            BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title).Real("cost_s", h.CostS)
-                .Real("dst_x", x).Real("dst_y", y).Real("z_given", h.Dst.Z).Real("z_used", z).Str("z_source", zSource)
-                .Real("d2", std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y)).Real("bot_z", bot->GetPositionZ())
-                .Emit();
-        }
-        float const d2 = std::hypot(bot->GetPositionX() - x, bot->GetPositionY() - y);
-        bool const held = bot->IsInCombat() || bot->HasUnitState(UNIT_STATE_CASTING);
-        // The hop is ridden the way a player mounts before a run: summon the mount (TryStartMount's rule: level,
-        // outdoors, the area's flags, a ride that beats the walk) - a fly hop needs it for MoveToArriving's TryFlyTo.
-        if (!held && !bot->IsMounted() && now - state.RoutedMountMs > ROUTED_MOUNT_RETRY_MS)
-        {
-            state.RoutedMountMs = now;
-            std::string summary;
-            bool const mounted = sBotTravelMgr->TryStartMount(bot, d2, summary);
-            if (mounted || !summary.empty())
-                BotEvent("Travel", "executor", "mount").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                    .Str("kind", h.Kind).Bool("mounted", mounted).Real("d2", d2).Str("summary", summary).Emit();
-        }
-        RefreshStepBudget(state, now);
-        BotSteer::Issue steer;
-        BotMoveOutcome const outcome = MoveToArriving(bot, state, x, y, z, ROUTED_WALK_ARRIVE_YD, /*allowFly*/ h.Kind == "fly" || BotTravelMgr::CanFlyByTravel(bot), "router", &steer,
-            BotArriveMetric::Horizontal);
-        // Item 853: the mover is the only arrival test - the hop is done when it reports Arrived, so the watchdog below never
-        // judges an arrived bot (d2 is its progress measure and the mount distance, not an arrival test).
-        if (outcome == BotMoveOutcome::Arrived)
-        {
-            BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-                .Str("kind", h.Kind).UInt("edge_id", h.EdgeId).UInt("ms", now - state.EvHopOpenMs).Emit();
-            CloseHopEvent(state, "done", "arrived");
-            if (!nextHop())
-                return false;
-            return true;
-        }
-        if (outcome == BotMoveOutcome::Walking && sBotEventLog->Enabled())
-        {
-            // What TC's PathGenerator (the MovePoint planner) builds from here to the point the bot was
-            // sent to: the hop's Dst, or the steering leg toward it (item 826).
-            PathGenerator path(bot);
-            bool const found = path.CalculatePath(steer.X, steer.Y, steer.Z, false);
-            Movement::PointsArray const& pts = path.GetPath();
-            G3D::Vector3 const end = pts.empty() ? G3D::Vector3(bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ()) : pts.back();
-            float len = 0.0f;
-            for (size_t i = 1; i < pts.size(); ++i)
-                len += (pts[i] - pts[i - 1]).length();
-            BotEvent("Travel", "executor", "move").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .Real("d2", d2).Bool("path_found", found).UInt("path_type", uint32(path.GetPathType())).UInt("points", pts.size())
-                .Real("path_len", len).Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
-                .Real("end_to_dst", std::hypot(end.x - x, end.y - y)).Bool("leg", steer.Leg).Str("dst_shortcut", steer.DstShortcut).Emit();
-        }
-        // Progress watchdog: a walk the movement cannot make (no path, a z under the floor) is a stuck hop, reported.
-        // Item 814: it judges only the time this executor drove the bot. Combat or a cast holds it; when the hold ends,
-        // or after a gap in which another layer drove the bot (a retreat, a rest, the step's objective), it restarts
-        // from where the bot is then - never from a best distance the bot had before something else moved it.
-        uint32 const gap = state.RoutedWalkTickMs ? now - state.RoutedWalkTickMs : 0;
-        bool const rebase = !held && (state.RoutedWalkHeld || gap > ROUTED_WALK_GAP_MS);
-        if (rebase)
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .Str("change", "rebase").Str("why", state.RoutedWalkHeld ? "hold_ended" : "gap").UInt("gap_ms", gap)
-                .Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
-        state.RoutedWalkTickMs = now;
-        state.RoutedWalkHeld = held;
-        if (!state.RoutedWalkBest || held || rebase)
-        {
-            state.RoutedWalkBest = d2;
-            state.RoutedWalkBestMs = now;
-        }
-        else if (d2 < state.RoutedWalkBest - ROUTED_WALK_PROGRESS_YD)
-        {
-            state.RoutedWalkBest = d2;
-            state.RoutedWalkBestMs = now;
-        }
-        else if (now - state.RoutedWalkBestMs > ROUTED_WALK_STALL_MS)
-        {
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .Str("change", "fired").Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
-            CloseHopEvent(state, "failed", "no_progress");
-            std::string const stall = Trinity::StringFormat("from {} to {}: walk hop {}/{} '{}' to ({:.0f}, {:.0f}, {:.0f}) made no progress for {} s ({:.0f} yd left)",
-                where(), target(), state.RoutedHopIndex + 1, k, h.Title, x, y, z, ROUTED_WALK_STALL_MS / IN_MILLISECONDS, d2);
-            // Item 761: a walk out of an enclosed place the travel data does not know (the Vault of Memory under
-            // Dornogal reads as Dornogal to the router): the teleport object a player takes out, once per step.
-            GameObject* exit = nullptr;
-            WorldLocation landing;
-            if (state.ExitObjectStep != state.Step && FindTeleportObjectExit(bot, state.RoutedDest, exit, landing))
-            {
-                TC_LOG_INFO("bots", "Bot '{}' walk hop stalled ({}): takes teleport object '{}' (entry {}) at ({:.0f}, {:.0f}, {:.0f}), landing at map {} ({:.0f}, {:.0f}, {:.0f})",
-                    bot->GetName(), stall, exit->GetName(), exit->GetEntry(), exit->GetPositionX(), exit->GetPositionY(), exit->GetPositionZ(),
-                    landing.GetMapId(), landing.GetPositionX(), landing.GetPositionY(), landing.GetPositionZ());
-                CloseTripEvent(bot, state, "exit_object", stall);
-                ClearTravelPlan(state);
-                state.HasMoveTarget = false;
-                state.ExitObjectStep = state.Step;
-                state.ExitObject = exit->GetGUID();
-                state.ExitObjectUsedMs = 0;
-                state.ExitObjectChosenMs = getMSTime();
-                state.TravelStartedStep = UINT32_MAX;
-                return true;
-            }
-            return abandon("hop_failed", stall);
-        }
-        // The watchdog's own state, written when it changes: held by combat/a cast, progressing, or 5 s without progress.
-        uint8 const watch = held ? 2 : (now - state.RoutedWalkBestMs > 5000 ? 3 : 1);
-        if (watch != state.EvWatch)
-        {
-            static char const* const WATCH[] = { "", "progress", "held", "no_progress_5s" };
-            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .Str("change", WATCH[watch]).Real("d2", d2).Real("best", state.RoutedWalkBest).UInt("best_age_ms", now - state.RoutedWalkBestMs).Emit();
-            state.EvWatch = watch;
-        }
-        return true;
-    }
-
-    // Edge hop: the 748 executor on the router's view of the edge.
-    if (!state.RoutedEdgeResolved)
-    {
-        if (!sBotRouter->GetHop(h.EdgeId, h.Reverse, state.RoutedEdgeHop))
-        {
-            BotTravelMgr::PlanHop missing;
-            missing.EdgeId = h.EdgeId;
-            missing.Title = h.Title;
-            missing.ContentKey = h.ContentKey;
-            missing.Kind = 0;
-            return hopFailed(missing, BotTravelMgr::HopFailReason::BotState, "edge " + std::to_string(h.EdgeId) + " is not in the travel edge list");
-        }
-        state.RoutedEdgeResolved = true;
-        if (state.EvHopOpen != state.RoutedHopIndex)
-        {
-            state.EvHopOpen = state.RoutedHopIndex;
-            state.EvHopOpenMs = now;
-            if (state.EvTripId)
-            {
-                int64 const at = ActEdgeBegin(state);
-                ActSnap(state.Act, state.Act.Hop);
-                state.EvHopId = sBotEventLog->OpenHop(at, state.EvTripId, state.RoutedHopIndex + 1, h.Kind, h.EdgeId, h.Title);
-                state.Act.Hop.Open = state.EvHopId != 0;
-                ActEdgeEnd(state, at);
-            }
-            else
-                state.EvHopId = 0;
-            BotEvent("Travel", "executor", "hop_open").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1)
-                .UInt("hops", uint32(state.RoutedHops.size())).Str("kind", h.Kind).UInt("edge_id", h.EdgeId).Str("title", h.Title)
-                .Real("cost_s", h.CostS).UInt("edge_kind", state.RoutedEdgeHop.Kind).Emit();
-        }
-        state.PlanFromMap = bot->GetMapId();
-        state.PlanActionDone = false;
-        state.PlanActionMs = 0;
-        state.PlanPendingMs = 0;
-    }
-    BotTravelMgr::PlanHop const hop = state.RoutedEdgeHop;
-
-    // Done: the map changed, a flight landed (the landing node need not be the edge's dst coordinate; the core clears
-    // the path a tick before the flight state, so both must be gone), or the action ran and the bot stands at Dst.
-    bool const taxiLanded = hop.Kind == 11 && state.PlanActionDone && bot->m_taxi.empty() && !bot->IsInFlight() && !bot->IsBeingTeleported();
-    // A same-map teleport lands where its spell puts the bot, which can be tens of yards off the compiled dst: the bot
-    // stands still while the action settles, so a jump of more than 30 yd from where it acted is the landing.
-    bool const jumped = state.PlanActionDone && hop.Kind != 11 && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
-        && state.RoutedActionPos.GetMapId() == bot->GetMapId() && bot->GetExactDist2d(state.RoutedActionPos) > 30.0f;
-    // An areatrigger hop is ported by the client stand-in (BotMgr::ReportAreaTriggers) the moment the walk crosses the
-    // trigger's edge, which can land before this executor ever saw the bot inside: standing at a far Dst is the landing.
-    bool const areaTriggerHop = hop.Kind == 3 || (hop.Kind == 10 && hop.RefType == 4) || ((hop.Kind == 12 || hop.Kind == 13) && hop.WalkPortal);
-    bool const portedOnTheWalk = areaTriggerHop && !state.PlanActionDone && !bot->IsBeingTeleported() && hop.HasSrc
-        && hop.Dst.GetMapId() == bot->GetMapId() && hop.Src.GetMapId() == hop.Dst.GetMapId() && hop.Src.GetExactDist2d(hop.Dst) > 50.0f
-        && bot->GetExactDist2d(hop.Dst) <= 25.0f;
-    if ((bot->GetMapId() != state.PlanFromMap && !bot->IsBeingTeleported()) || taxiLanded || jumped || portedOnTheWalk
-        || (state.PlanActionDone && !bot->IsBeingTeleported() && !bot->HasUnitState(UNIT_STATE_CASTING)
-            && hop.Dst.GetMapId() == bot->GetMapId() && bot->GetDistance(hop.Dst) <= 25.0f))
-    {
-        BotEvent("Travel", "executor", "hop_done").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-            .Str("kind", h.Kind).UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).UInt("ms", now - state.EvHopOpenMs)
-            .Str("how", taxiLanded ? "landed" : (jumped || portedOnTheWalk ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst"))).Emit();
-        CloseHopEvent(state, "done", taxiLanded ? "landed" : (jumped || portedOnTheWalk ? "jumped" : (bot->GetMapId() != state.PlanFromMap ? "map_changed" : "at_dst")));
-        if (!nextHop())
-            return false;
-        return true;
-    }
-
-    if (state.PlanActionDone)
-    {
-        // Effect 15 portals teleport MiscValue ms after the cast ends, so the grace runs from the last pending tick.
-        if (bot->IsBeingTeleported() || bot->HasUnitState(UNIT_STATE_CASTING) || !bot->m_taxi.empty() || bot->IsInFlight())
-            state.PlanPendingMs = now;
-        if (now - state.PlanPendingMs < 8000)
-        {
-            RefreshStepBudget(state, now);
-            return true;
-        }
-        return hopFailed(hop, BotTravelMgr::HopFailReason::DidNotMove, "the action ran and did not move the bot (still on " + where() + ")");
-    }
-
-    WorldLocation walkTo;
-    float walkArriveYd = 0.0f;
-    std::string summary;
-    BotTravelMgr::HopFailReason reason = BotTravelMgr::HopFailReason::None;
-    BotTravelMgr::HopOutcome const outcome = sBotTravelMgr->ExecutePlanHop(bot, hop, walkTo, walkArriveYd, summary, reason);
-    if (outcome == BotTravelMgr::HopOutcome::Failed)
-    {
-        // Combat is the rotation's business, not the hop's: no failure is counted and the hop is tried again.
-        if (reason == BotTravelMgr::HopFailReason::Combat)
-        {
-            RefreshStepBudget(state, now);
-            return true;
-        }
-        return hopFailed(hop, reason, summary);
-    }
-
-    if (outcome == BotTravelMgr::HopOutcome::Walk)
-    {
-        RefreshStepBudget(state, now);
-        // The walk stops at the radius ExecutePlanHop tested (walkArriveYd, a horizontal distance): the bot is never left in a
-        // band where ExecutePlanHop still says walk and the mover says arrived, or the reverse.
-        MoveToArriving(bot, state, walkTo.GetPositionX(), walkTo.GetPositionY(), walkTo.GetPositionZ(), walkArriveYd, /*allowFly*/ false,
-            "quest", nullptr, BotArriveMetric::Horizontal);
-        return true;
-    }
-
-    state.PlanActionDone = true;
-    state.PlanActionMs = now;
-    state.PlanPendingMs = now;
-    state.RoutedActionPos.WorldRelocate(bot->GetMapId(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), 0.0f);
-    state.HasMoveTarget = false;
-    RefreshStepBudget(state, now);
-    BotEvent("Travel", "executor", "hop_action").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("trip_no", trip).UInt("hop", state.RoutedHopIndex + 1).UInt("hops", k)
-        .UInt("edge_id", hop.EdgeId).UInt("edge_kind", hop.Kind).Str("title", hop.Title).Str("summary", summary).Emit();
-    return true;
 }
 
 namespace
@@ -10154,7 +9646,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
     // once the bot's grid is active, which can be after the bot's first step tick: a bot on a
     // transport waits up to TRANSPORT_TARGET_WAIT_MS for the target to show aboard before the
     // router is asked (a plan from a moving deck finds nothing).
-    if (bot->GetTransport() && !state.TravelPlan)
+    if (bot->GetTransport() && !state.Trip.Mode)
     {
         uint32 const nowMs = getMSTime();
         if (state.TransportWaitStep != state.Step)
@@ -10195,7 +9687,7 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
         return;                                             // item 705: inside the guide's arrive radius
 
     // Item 751: the router owns every leg - one plan per step, started as a routed trip (an all-walk plan too).
-    if (state.TravelStartedStep == state.Step || state.TravelPlan)
+    if (state.TravelStartedStep == state.Step || state.Trip.Mode)
         return;
     state.TravelStartedStep = state.Step;
     WorldLocation const dest(bot->GetMapId(), x, y, z);
@@ -10261,7 +9753,8 @@ void BotQuestMgr::StartStepTravel(Player* bot, State& state, BotGuideStep const&
             return;
         }
     }
-    StartRoutedTrip(bot, state, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
+    TravelHost host(*this, bot, state);
+    sBotTravelMgr->StartTrip(bot, state.Trip, host, "same", dest, step.LocUiMap, step.TravelCfg, step.NoTravel, r, /*forRoute*/ false);
 }
 
 std::set<uint32> BotQuestMgr::RemainingRouteQuestIds(State const& state) const
@@ -10418,7 +9911,7 @@ void BotQuestMgr::EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, in
     if (State const* st = FindState(guid))
     {
         attempt = st->EvAttemptId;
-        trip = st->EvTripId;
+        trip = st->Trip.EvTripId;
         step = st->Route ? int64(st->Step) : -1;
     }
 }
@@ -10429,7 +9922,7 @@ BotEvent BotQuestMgr::GivenUpEv(Player* bot, uint32 questId, std::string const& 
     BotEvent ev("Guide", "quest", "given_up");
     ev.Bot(bot);
     if (st)
-        ev.Span(st->EvAttemptId, st->EvTripId).Int("step", st->Route ? int64(st->Step) : -1);
+        ev.Span(st->EvAttemptId, st->Trip.EvTripId).Int("step", st->Route ? int64(st->Step) : -1);
     ev.UInt("quest", questId).Str("reason", reason).Str("then", then);
     return ev;
 }
@@ -11502,7 +10995,7 @@ void BotQuestMgr::LootKilledTarget(Player* bot, State& state)
     // This is what completes item-collection objectives; the loot manager also
     // vendors junk when the bags are full (Bot.AutoSell.*).
     if (killed && sBotLootMgr->LootCreature(bot, killed))
-        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "creature")
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "creature")
             .UInt("entry", killed->GetEntry()).UInt("guid", killed->GetGUID().GetCounter()).Str("name", killed->GetName())
             .UInt("quest", 0).UInt("item", 0).Emit();
 
@@ -11547,7 +11040,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // is credited exactly as it would be for a client that opened the chest.
     if (sBotLootMgr->LootGameObject(bot, go))
     {
-        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "gameobject")
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "gameobject")
             .UInt("entry", go->GetEntry()).UInt("guid", go->GetGUID().GetCounter()).Str("name", go->GetName())
             .UInt("quest", questId).UInt("item", itemId).Emit();
         return true;
@@ -11557,7 +11050,7 @@ bool BotQuestMgr::LootQuestGameObject(Player* bot, State& state, GameObject* go,
     // this bot, or its loot table does not hand the item out. Drop it so the next
     // tick searches for another spawn, and let the caller carry on with the step
     // (the objective stays as it was).
-    BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.EvTripId).UInt("entry", go->GetEntry())
+    BotEvent("Items", "loot", "empty").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).UInt("entry", go->GetEntry())
         .UInt("item", itemId).Emit();
     state.GameObjectTarget.Clear();
     return false;
@@ -12987,7 +12480,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         TC_LOG_INFO("bots", "Bot '{}' rest refused: {}, no safe point at ({:.1f}, {:.1f}, {:.1f})",
             bot->GetName(), harmName, bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ());
         BotEvent ev("Combat", "rest", "refused");
-        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
         ev.Str("harm", harmName).Str("reason", reason).UInt("rest_id", state.RestActive ? state.RestId : 0)
             .UInt("map", bot->GetMapId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY()).Real("z", bot->GetPositionZ())
             .UInt("tried", search ? search->Tried : 0).UInt("no_floor", search ? search->NoFloor : 0)
@@ -13062,7 +12555,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         // Item 832: the window opens.
         bool const gm = state.ForcedRestUntilMs && int32(state.ForcedRestUntilMs - now) > 0;
         BotEvent ev("Combat", "rest", "start");
-        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
         if (gm)
             ev.By("gm");
         ev.UInt("rest_id", state.RestId).UInt("seg", state.RestSeg).Int("step", state.Route ? int64(state.Step) : -1)
@@ -13129,7 +12622,7 @@ bool BotQuestMgr::RestInPlace(Player* bot, State& state, uint8 restPct, bool man
         TC_LOG_INFO("bots", "Bot '{}' rest moved: {} from ({:.1f}, {:.1f}, {:.1f}) to ({:.1f}, {:.1f}, {:.1f}) {:.1f} yd",
             bot->GetName(), state.RestMoveHarm, fromX, fromY, fromZ, moveTo->X, moveTo->Y, moveTo->Z, distance);
         BotEvent ev("Combat", "rest", "moved");
-        ev.Bot(bot).Span(state.EvAttemptId, state.EvTripId);
+        ev.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId);
         ev.Str("harm", state.RestMoveHarm).UInt("rest_id", state.RestId).UInt("map", bot->GetMapId())
             .Real("from_x", fromX).Real("from_y", fromY).Real("from_z", fromZ)
             .Real("to_x", moveTo->X).Real("to_y", moveTo->Y).Real("to_z", moveTo->Z).Real("distance", distance)
@@ -18059,7 +17552,7 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
 
     for (Creature* corpse : opened)
     {
-        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.EvTripId).Str("from", "creature")
+        BotEvent("Items", "loot", "looted").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("from", "creature")
             .UInt("entry", corpse->GetEntry()).UInt("guid", corpse->GetGUID().GetCounter()).Str("name", corpse->GetName())
             .UInt("quest", 0).UInt("item", 0).Emit();
         NoteLootedCorpse(bot, state, corpse);
@@ -18072,7 +17565,7 @@ uint32 BotQuestMgr::RunLootPass(Player* bot, State& state, uint32 legs, float ya
             return std::any_of(opened.begin(), opened.end(), [&](Creature* corpse) { return corpse->GetGUID() == entry.first; });
         }), state.PendingLoot.end());
 
-    BotEvent("Items", "loot", "pass").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+    BotEvent("Items", "loot", "pass").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .UInt("corpses", opened.size()).UInt("legs", legs).Real("yards", yards).Str("why", why).Emit();
     return uint32(opened.size());
 }
@@ -18144,13 +17637,13 @@ bool BotQuestMgr::RunTargetLayer(Player* bot, State& state, BotGuideStep const* 
     }
 
     state.LayerHints.EvAttemptId = state.EvAttemptId;
-    state.LayerHints.EvTripId = state.EvTripId;
+    state.LayerHints.EvTripId = state.Trip.EvTripId;
     BotTargetDecision const decision = sBotTargetMgr->Decide(bot, state.Layer, state.LayerHints);
 
     // Item 813: the leaving phase replaces a retreat in flight (both walk away; only one may steer).
     if (state.Layer.Leaving && state.RetreatActive)
     {
-        BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+        BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
             .Str("ended_by", "leaving").UInt("ms", now - state.RetreatStartMs).Real("hp", bot->GetHealthPct())
             .UInt("attackers", uint32(bot->getAttackers().size())).Bool("in_combat", bot->IsInCombat()).Emit();
         state.RetreatActive = false;
@@ -18310,7 +17803,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
         // one exit the feature is for (measured: 15 of 179 live break-offs).
         if (clear && recovered)
         {
-            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                 .Str("ended_by", "recovered").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
                 .Real("recover_pct", recoverPct).UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
             (void)action;
@@ -18335,7 +17828,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
             // for `Bot.Retreat.CooldownMs` (the floor and the projection are held off meanwhile).
             if (attackers)
                 state.RetreatQuietUntilMs = now + uint32(std::max(0, sConfigMgr->GetIntDefault("Bot.Retreat.CooldownMs", 10000)));
-            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
                 .Str("ended_by", "budget").UInt("ms", now - state.RetreatStartMs).Real("hp", healthPct)
                 .Real("recover_pct", recoverPct).UInt("attackers", attackers).Bool("in_combat", bot->IsInCombat()).Emit();
             (void)action;
@@ -18510,7 +18003,7 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     // the ownership of the movement generator stays in one place.
     MoveTo(bot, state, x, y, z);
 
-    BotEvent("Combat", "retreat", "start").Bot(bot).Span(state.EvAttemptId, state.EvTripId)
+    BotEvent("Combat", "retreat", "start").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
         .Int("step", state.Route ? int64(state.Step) : -1).Real("hp", healthPct).Real("floor_pct", healthLine)
         .Real("ttd_s", timeToDie).Real("ttk_s", timeToKill).Bool("losing", losing).UInt("attackers", attackers)
         .Real("distance", distance).UInt("new_hostiles", newHostiles).UInt("retreat_no", state.RetreatCount)

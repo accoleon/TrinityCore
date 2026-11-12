@@ -68,7 +68,7 @@ namespace BotWalkValidator
         Enforce = 2,    // a refused leg never launches
     };
 
-    /// Bot.Steer.WalkValidator (0 off, 1 log only, 2 enforce).
+    /// Bot.Travel.Executor.WalkValidator (0 off, 1 log only, 2 enforce).
     Mode CurrentMode();
 
     struct Options

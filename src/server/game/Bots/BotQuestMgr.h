@@ -45,12 +45,6 @@ class SpellInfo;
 /// Drive `WorldSession::HandleGameobjectReportUse` for \a go as a client does after it uses the object (BotQuestMgr.cpp).
 void BotReportGameObjectUse(Player* bot, GameObject const* go);
 
-/// What `BotQuestMgr::MoveToArriving` did: Arrived (within range, no move), Flying (TryFlyTo took it), Walking (a new MovePoint
-/// was issued) or Holding (nothing issued: the same target is in flight, or the move is blocked).
-enum class BotMoveOutcome : uint8 { Arrived, Flying, Walking, Holding };
-/// The distance `MoveToArriving` tests the range with: Reach is `GetDistance` (3D less combat reach), Horizontal the 2D distance.
-enum class BotArriveMetric : uint8 { Reach, Horizontal };
-
 /// Questing controller (M2) for server-side bots.
 ///
 /// A bot with `BotGoal::Questing` walks a route selected from the compiled
@@ -236,7 +230,7 @@ public:
     uint32 ResumeStopped(ObjectGuid guid);
     uint32 ResumeAllStopped(std::vector<ObjectGuid>* cleared = nullptr);
     /// A teleport of \a guid completed (`BotMgr::AcknowledgeTeleport`, world thread). The bot's next routed-trip tick
-    /// (`UpdateRoutedPlan`) reads it: a teleport the trip did not plan ends the trip as `teleported`.
+    /// (`BotTravelMgr::UpdateTrip`) reads it: a teleport the trip did not plan ends the trip as `teleported`.
     void NoteTeleport(ObjectGuid guid);
     /// Read and clear the teleport notice of \a guid (map thread).
     bool TakeTeleport(ObjectGuid guid);
@@ -824,45 +818,11 @@ private:
         uint32 ExitObjectUsedMs = 0;
         uint32 ExitObjectChosenMs = 0;     // when it was chosen: the walk to it is bounded
 
-        // Travel plan: the *movement* the controller promised the bot for the current
-        // step - a routed trip. While it is active the plan owns the movement and the
-        // step's own action must not run (a flight cannot be interrupted).
-        // `TravelPlan` is a `BotTravelMode` (0 = None = no plan).
-        uint8 TravelPlan = 0;
-        uint32 TravelPlanStartedMs = 0;
-        bool PlanActionDone = false;
-        // True while the plan was started to reach the *route's* map (a cross-map
-        // guide) rather than the current step's destination: such a plan ends the
-        // trip, not the step, so it does not advance the cursor.
-        bool TravelPlanForRoute = false;
-        // The edge hop being executed: the map it started on and when its action ran.
-        uint32 PlanFromMap = 0;
-        uint32 PlanActionMs = 0;
-        // Last tick the hop's action was still pending (casting, teleporting, in flight); the hop wait's grace runs from it.
-        uint32 PlanPendingMs = 0;
-        // Item 751: the routed trip (BotTravelMode::Routed): BotRouter's plan, run hop by hop. An edge hop uses
-        // PlanFromMap / PlanActionDone / PlanActionMs above.
-        std::vector<BotRouterHop> RoutedHops;
-        uint32 RoutedHopIndex = 0;
-        uint32 RoutedTrip = 0;                  // this bot's trip counter (never cleared)
-        uint32 RoutedTripStartMs = 0;
-        uint32 RoutedReplans = 0;
-        std::vector<uint32> RoutedFailedEdges;  // the edges that failed in this trip (the second one abandons it)
-        uint32 RoutedFromMap = 0;
-        WorldLocation RoutedDest;               // what a replan aims at
-        uint32 RoutedDestUiMap = 0;
-        std::string RoutedTravelCfg;
-        bool RoutedNoTravel = false;
-        bool RoutedEdgeResolved = false;        // RoutedEdgeHop holds the current edge hop
-        WorldLocation RoutedActionPos;          // where the bot stood when the edge hop's action ran
-        float RoutedWalkBest = 0.0f;            // a walk hop's best 2D distance to its Dst so far (0 = not measured)
-        uint32 RoutedWalkBestMs = 0;            // when it last improved by ROUTED_WALK_PROGRESS_YD
-        uint32 RoutedWalkTickMs = 0;            // the walk executor's last tick (a gap = another layer had the bot)
-        bool RoutedWalkHeld = false;            // combat or a cast held the watchdog on the last tick
-        uint32 RoutedMountMs = 0;               // the walk executor's last mount attempt (TryStartMount)
-        BotTravelMgr::PlanHop RoutedEdgeHop;
-        // Item 825: what the event log last wrote for this bot - the guide step a Guide.step.open was written for,
-        // the routed trip a trip_open was written for (closed by CloseTripEvent), its hop and the walk watchdog state.
+        // Item 751: the routed trip (BotTravelMgr's executor runs it; BotTravelTrip names its fields). While it is
+        // active it owns the movement and the step's own action must not run (a flight cannot be interrupted).
+        BotTravelTrip Trip;
+        // Item 825: what the event log last wrote for this bot - the guide step a Guide.step.open was written for (the
+        // routed trip's trip_open, its hop and the walk watchdog state are Trip's).
         BotGuideRoute const* EvRoute = nullptr;
         uint32 EvStep = UINT32_MAX;
         uint32 EvStepOpenMs = 0;
@@ -871,15 +831,8 @@ private:
         std::string PhaseWatchPhases;
         uint32 PhaseWatchFlags = UINT32_MAX;
         uint32 PhaseWatchVehicle = 0;
-        uint64 EvGuid = 0;
-        bool EvTripOpen = false;
-        uint32 EvHopOpen = UINT32_MAX;
-        uint32 EvHopOpenMs = 0;
-        uint8 EvWatch = 0;                      // 0 none, 1 progress, 2 held (combat/cast), 3 no progress for 5 s
-        // Item 828: the span rows open for this bot (0 = none): the guide-step attempt, the routed trip and its hop.
+        // Item 828: the guide-step attempt row open for this bot (0 = none); the routed trip's and its hop's are Trip's.
         uint64 EvAttemptId = 0;
-        uint64 EvTripId = 0;
-        uint64 EvHopId = 0;
         // Item 829: the per-update accounting (UpdateActivity). Running counters since the bot's State was made; each
         // open span and the open segment keep a snapshot of them taken when they opened (Snap), so a close writes the
         // difference. `LastMs` is the last time the counters were flushed to (an update, or a span edge between two).
@@ -1149,7 +1102,7 @@ private:
 
     /// Start the routed trip the step the controller just entered needs: BotRouter plans
     /// from the bot to the step's travel target (`goto`, `talk`, `kill`, `objective`,
-    /// `collect` and `turnin` targets alike) and the bot runs it (UpdateRoutedPlan); a
+    /// `collect` and `turnin` targets alike) and the bot runs it (BotTravelMgr::UpdateTrip); a
     /// plan of one short walk is the step's own walk. Asked at most once per
     /// TRAVEL_CHECK_INTERVAL_MS, one trip per step.
     void StartStepTravel(Player* bot, State& state, BotGuideStep const& step);
@@ -1165,9 +1118,6 @@ private:
     /// Item 751: does the router reach \a route's first located step at or after
     /// \a fromStep on \a map (the map-id-only reachability questions)?
     bool RouterReachesRouteMap(Player* bot, BotGuideRoute const* route, uint32 fromStep, uint32 map) const;
-    /// Item 751: start a routed trip on plan \a r (\a site cross|same|map); logs `trip <t> start`.
-    void StartRoutedTrip(Player* bot, State& state, char const* site, WorldLocation const& dest, uint32 destUiMap,
-        std::string const& travelCfg, bool noTravel, BotRouterResult const& r, bool forRoute);
     /// Item 751: travel stop - a `bot_stopped` row kind 'route' (reason no_route | hop_failed),
     /// then the logout a quest stop queues.
     void StopForRoute(Player* bot, State& state, char const* reason, std::string const& detail);
@@ -1180,13 +1130,14 @@ private:
     /// to the same place through the next step, so one rule covers both shapes.
     bool ResolveTravelTarget(Player* bot, State& state, BotGuideStep const& step, float& x, float& y, float& z) const;
 
-    /// Advance the current travel plan - the routed trip the controller promised
-    /// the bot. Returns true when it acted and the caller must not run the step's
-    /// own action this tick.
-    bool UpdateTravelPlan(Player* bot, State& state);
+    /// The guide side of the bot's routed trip (BotTravelHost, BotQuestMgr.cpp): what BotTravelMgr's executor reaches
+    /// in this bot's State - the mover, the step budget, the stop, the teleport-object exit, the accounting spans.
+    struct TravelHost;
 
-    /// Run the routed trip hop by hop: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
-    bool UpdateRoutedPlan(Player* bot, State& state);
+    /// Advance the current travel plan - the routed trip the controller promised
+    /// the bot (BotTravelMgr::UpdateTrip). Returns true when it acted and the caller
+    /// must not run the step's own action this tick.
+    bool UpdateTravelPlan(Player* bot, State& state);
 
     /// The plan reached its end: clear it and - unless it was a trip to the
     /// route's map rather than to the current step's destination - advance the
@@ -1200,16 +1151,15 @@ private:
     /// cross, it records the defect and re-selects a route on the bot's own map.
     bool UpdateRouteTravel(Player* bot, State& state, uint32 now);
 
-    /// Drop the current travel plan. A plan belongs to one step, so everything
+    /// Drop the current travel plan (BotTravelMgr::ClearTrip). A plan belongs to one step, so everything
     /// that moves the cursor without going through the step's own action -
     /// `Advance`, a quest rewind, a guide transition - has to clear it, or the bot
     /// keeps walking/flying towards a node the step no longer wants.
     void ClearTravelPlan(State& state);
-    /// Item 825: the open routed trip's Travel.executor.trip_close (once; \a bot may be null).
+    /// Item 825: the open routed trip's Travel.executor.trip_close (once; \a bot may be null; BotTravelMgr::CloseTrip).
     void CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail);
     /// Item 828: ends the open attempt row (no-op when none) with the framework's attempt count as it stands.
     static void CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason);
-    static void CloseHopEvent(State& state, char const* outcome, std::string_view how);
     /// Item 829: a span edge. Flushes the accounting to now, closes the open segment (`span`) and returns now: the
     /// time the span opens or closes at. ActEdgeEnd then opens the segment that follows it.
     static int64 ActEdgeBegin(State& state);
