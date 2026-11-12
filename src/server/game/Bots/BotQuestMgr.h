@@ -398,6 +398,16 @@ private:
         uint32 CurrentQuest = 0;        // set by complete/objective/collect hints
         uint32 LastInteractNpcId = 0;   // most recent talk/target NPC
         uint32 VehicleLaunchMs = 0;     // getMSTime() of the last trajectory (launch) spell cast from a quest vehicle
+        // Item 904: DriveVehicleLeg's ride clicks that left the bot unseated in this step attempt (route, step and attempt
+        // id they count for), the last click's time (one click per BOT_RIDE_CLICK_INTERVAL_MS), and the vehicle the
+        // seated line was written for (once per boarding).
+        uint32 RideClickCount = 0;
+        uint32 RideClickMs = 0;
+        BotGuideRoute const* RideClickRoute = nullptr;
+        uint32 RideClickStep = UINT32_MAX;
+        uint64 RideClickAttempt = 0;
+        std::string RideClickOutcome;
+        ObjectGuid RideSeatedVehicle;
         // Item 942: the seat of a carried ride (a vehicle on another vehicle that runs its own path: 24438's caravan 44928
         // on the Stagecoach Harness 43336) - logged once when the bot is seated and once when it is set down.
         ObjectGuid CarriedRideSeat;
