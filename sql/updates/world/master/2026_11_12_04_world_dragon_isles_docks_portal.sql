@@ -118,3 +118,16 @@ INSERT INTO `smart_scripts` (`entryorguid`, `source_type`, `id`, `link`, `event_
 (193450, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Archmage Khadgar - On gossip option 0 selected - Close gossip'),
 (198401, 0, 0, 1, 62, 0, 100, 0, 30045, 0, 0, 0, 0, '', 33, 198373, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Quest credit Recruit Dracthyr (72240)'),
 (198401, 0, 1, 0, 61, 0, 100, 0, 0, 0, 0, 0, 0, '', 72, 0, 0, 0, 0, 0, 0, 0, '', 7, 0, 0, 0, 0, '', 0, 0, 0, 0, 'Dervishian - On gossip option 0 selected - Close gossip');
+
+-- The Stormwind harbor phases follow 66589's and 72240's objectives: 19121/19122/19123 (each recruit: its own
+-- objective 429654/429653/429652 not done), 19176 'See Expedition Crew at Stormwind Harbor' (Toddy Whiskers 189077,
+-- the ender of both: 66589 complete or rewarded) and 19820 (Dervishian: 72240 in progress). Completing an objective
+-- re-evaluates the phase shift only when its completion effect says so (Player::UpdateQuestObjectiveProgress ->
+-- PhasingHandler::OnConditionChange); without these rows a player who completes 66589 at the harbor (area 4411, the
+-- same area as Toddy 189077) never sees Toddy until an area change, and the turn-in has no ender in sight.
+DELETE FROM `quest_objectives_completion_effect` WHERE `ObjectiveID` IN (429652, 429653, 429654, 431790);
+INSERT INTO `quest_objectives_completion_effect` (`ObjectiveID`, `GameEventID`, `SpellID`, `ConversationID`, `UpdatePhaseShift`, `UpdateZoneAuras`) VALUES
+(429652, NULL, NULL, NULL, 1, 0),
+(429653, NULL, NULL, NULL, 1, 0),
+(429654, NULL, NULL, NULL, 1, 0),
+(431790, NULL, NULL, NULL, 1, 0);
