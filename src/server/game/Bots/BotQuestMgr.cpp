@@ -16620,6 +16620,12 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     if ((bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED)) && !castInfo->HasAttribute(SPELL_ATTR0_ALLOW_WHILE_MOUNTED))
         BotTravelMgr::Dismount(bot);
 
+    // The spell's own cooldown or the global cooldown (a bound row recasting right after its skip, a
+    // rotation cast just before the step) is a wait, not a cast error: a cast now fails
+    // SPELL_FAILED_NOT_READY. Cast once it is ready; the step's watchdog bounds a long cooldown.
+    if (!bot->GetSpellHistory()->IsReady(castInfo) || bot->GetSpellHistory()->HasGlobalCooldown(castInfo))
+        return true;
+
     int32 const before = questOpen ? int32(GetQuestObjectiveTotal(bot, questId)) : -1;
     SpellCastResult const result = targetItem
         ? bot->CastSpell(CastSpellTargetArg(targetItem), castId)
