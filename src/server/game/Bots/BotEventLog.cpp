@@ -26,7 +26,9 @@
 #include <chrono>
 #include <cmath>
 #include <ctime>
+#include <algorithm>
 #include <filesystem>
+#include <vector>
 
 namespace
 {
@@ -119,9 +121,26 @@ namespace
         return version;
     }
 
-    /// A file written under another schema version is kept beside the new one, renamed with its version and the
-    /// UTC time it was set aside (its -wal/-shm with it).
-    void SetAside(std::string const& path, int32 version)
+    /// First run's start (UTC epoch ms) of a file at the current schema; -1 when it has no `run` row.
+    int64 FirstRunMs(std::string const& path)
+    {
+        sqlite3* db = nullptr;
+        int64 first = -1;
+        if (sqlite3_open_v2(path.c_str(), &db, SQLITE_OPEN_READONLY, nullptr) == SQLITE_OK)
+        {
+            sqlite3_stmt* st = nullptr;
+            if (sqlite3_prepare_v2(db, "SELECT MIN(started_ms) FROM run", -1, &st, nullptr) == SQLITE_OK
+                && sqlite3_step(st) == SQLITE_ROW && sqlite3_column_type(st, 0) != SQLITE_NULL)
+                first = sqlite3_column_int64(st, 0);
+            sqlite3_finalize(st);
+        }
+        sqlite3_close(db);
+        return first;
+    }
+
+    /// A file is kept beside the new one, renamed with its version and the UTC time it was set aside (its
+    /// -wal/-shm with it). `reason` completes the log line.
+    void SetAside(std::string const& path, int32 version, std::string const& reason)
     {
         std::time_t const now = std::time(nullptr);
         std::tm utc{};
@@ -133,8 +152,66 @@ namespace
         for (char const* suffix : { "", "-wal", "-shm" })
             if (std::filesystem::exists(path + suffix, ec))
                 std::filesystem::rename(path + suffix, aside + suffix, ec);
-        TC_LOG_INFO("bots", "BotEventLog: {} was written under schema v{} (this build writes v{}); kept as {}",
-            path, version, BotEventLog::SCHEMA_VERSION, aside);
+        TC_LOG_INFO("bots", "BotEventLog: {} {}; kept as {}", path, reason, aside);
+    }
+
+    /// True for `<base>.v<digits>.<YYYYmmddTHHMMSSZ>` exactly.
+    bool IsAsideName(std::string const& name, std::string const& base)
+    {
+        std::string const prefix = base + ".v";
+        if (name.size() <= prefix.size() || name.compare(0, prefix.size(), prefix) != 0)
+            return false;
+        size_t i = prefix.size();
+        size_t const digits = i;
+        while (i < name.size() && name[i] >= '0' && name[i] <= '9')
+            ++i;
+        if (i == digits || i >= name.size() || name[i] != '.')
+            return false;
+        std::string const stamp = name.substr(i + 1);
+        if (stamp.size() != 16 || stamp[8] != 'T' || stamp[15] != 'Z')
+            return false;
+        for (size_t k = 0; k < 15; ++k)
+            if (k != 8 && (stamp[k] < '0' || stamp[k] > '9'))
+                return false;
+        return true;
+    }
+
+    /// Removes all but the newest `keep` set-aside files (by stamp) with their -wal/-shm.
+    void PruneAsides(std::string const& path, int32 keep)
+    {
+        if (keep <= 0)
+            return;
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        fs::path const file(path);
+        fs::path dir = file.parent_path();
+        if (dir.empty())
+            dir = ".";
+        std::string const base = file.filename().string();
+        std::vector<std::pair<std::string, fs::path>> asides;      // stamp, path
+        for (fs::directory_iterator it(dir, ec), end; !ec && it != end; it.increment(ec))
+        {
+            std::string const name = it->path().filename().string();
+            if (IsAsideName(name, base))
+                asides.emplace_back(name.substr(name.rfind('.') + 1), it->path());
+        }
+        if (ec)
+            TC_LOG_ERROR("bots", "BotEventLog: cannot list {}: {}", dir.string(), ec.message());
+        if (asides.size() <= size_t(keep))
+            return;
+        std::sort(asides.begin(), asides.end());
+        for (size_t i = 0; i + size_t(keep) < asides.size(); ++i)
+        {
+            fs::path const& victim = asides[i].second;
+            for (char const* suffix : { "", "-wal", "-shm" })
+            {
+                std::error_code rc;
+                fs::path const target = victim.string() + suffix;
+                if (fs::exists(target, rc) && !fs::remove(target, rc) && rc)
+                    TC_LOG_ERROR("bots", "BotEventLog: cannot remove {}: {}", target.string(), rc.message());
+            }
+            TC_LOG_INFO("bots", "BotEventLog: removed {} (Bot.EventLog.KeepFiles = {})", victim.string(), keep);
+        }
     }
 }
 
@@ -186,7 +263,9 @@ void BotEventLog::Start()
     }
 
     std::string const path = sConfigMgr->GetStringDefault("Bot.EventLog.File", DEFAULT_FILE, true);
-    if (!Open(path))
+    int32 const maxAgeDays = sConfigMgr->GetIntDefault("Bot.EventLog.MaxAgeDays", 7, true);
+    int32 const keepFiles = sConfigMgr->GetIntDefault("Bot.EventLog.KeepFiles", 4, true);
+    if (!Open(path, maxAgeDays, keepFiles))
         return;
 
     {
@@ -200,15 +279,24 @@ void BotEventLog::Start()
     TC_LOG_INFO("bots", "BotEventLog: writing {} (schema v{}, run {})", path, SCHEMA_VERSION, _runId);
 }
 
-bool BotEventLog::Open(std::string const& path)
+bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFiles)
 {
     std::error_code ec;
     if (std::filesystem::exists(path, ec))
     {
         int32 const version = UserVersion(path);
         if (version != SCHEMA_VERSION)
-            SetAside(path, version);
+            SetAside(path, version, Trinity::StringFormat("was written under schema v{} (this build writes v{})", version, SCHEMA_VERSION));
+        else if (maxAgeDays > 0)
+        {
+            int64 const first = FirstRunMs(path);
+            int64 const ageMs = NowMs() - first;
+            if (first >= 0 && ageMs > int64(maxAgeDays) * 86400000)
+                SetAside(path, version, Trinity::StringFormat("first run {} days ago, past Bot.EventLog.MaxAgeDays = {}",
+                    ageMs / 86400000, maxAgeDays));
+        }
     }
+    PruneAsides(path, keepFiles);
 
     if (sqlite3_open_v2(path.c_str(), &_db, SQLITE_OPEN_READWRITE | SQLITE_OPEN_CREATE, nullptr) != SQLITE_OK)
     {
