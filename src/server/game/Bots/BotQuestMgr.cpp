@@ -15326,18 +15326,29 @@ void BotQuestMgr::DoUse(Player* bot, State& state, BotGuideStep const& step)
     if (questId && UseQuestVehicleSpell(bot, state, questId))
         return;
 
-    // Item 884: a `cast` step carrying its spell casts it (a trade-skill opener: one of its recipes).
-    // A cast that cannot happen fails the step with the cast's own reason: the quest-item paths below
-    // have no item to use for it and would misreport it as `quest_item_missing`.
+    // A `cast` step carrying its spell casts it (a trade-skill opener: one of its recipes). A spell the
+    // bot cannot cast for want of the ability (not known, no credit, no recipe) is skipped: the step
+    // advances with a `cast` `skipped` event. A cast the core rejects (a SpellCastResult error) fails the
+    // step with `cast_step_failed`. Neither falls through to the quest-item paths below, which have no
+    // item to use for it and would misreport it as `quest_item_missing`.
     if (step.Action == BotGuideAction::Cast && step.SpellId)
     {
         std::string castFailure;
-        if (CastStepSpell(bot, state, step, questId, castFailure))
+        bool castError = false;
+        if (CastStepSpell(bot, state, step, questId, castFailure, castError))
             return;
         if (!castFailure.empty())
         {
-            RecordProblem(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
-            FailStep(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
+            if (castError)
+            {
+                RecordProblem(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
+                FailStep(bot, state, questId, PROBLEM_CAST_STEP_FAILED, castFailure);
+                return;
+            }
+            DiagStep(bot, state, "cast step skipped: " + castFailure);
+            InteractEv("cast", bot, state, step.SpellId, ObjectGuid::Empty, questId, "skipped")
+                .UInt("spell", step.SpellId).Str("reason", castFailure).Emit();
+            Advance(bot, state);
             return;
         }
     }
@@ -16490,7 +16501,10 @@ bool BotQuestMgr::UseStepPointGameObject(Player* bot, State& state, BotGuideStep
 /// casts one known ability of the same skill line instead - an item-enchant one (a rune) on the equipped
 /// main-hand. A spell focus the cast needs (the Runeforge) is walked to first; with none, the step's point.
 /// The step advances once the quest's objective total rises (or at once when no quest is open).
-bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure)
+/// Returns true while the step is acting. False with \a failure set is a soft failure (spell not known, no
+/// known item-enchant ability, no credit): the caller skips the step. \a castError is also set when
+/// the core rejected the cast (a SpellCastResult error): the caller fails the step.
+bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure, bool& castError)
 {
     bool const questOpen = questId && bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE;
     if (state.CastSpell)
@@ -16609,6 +16623,7 @@ bool BotQuestMgr::CastStepSpell(Player* bot, State& state, BotGuideStep const& s
     {
         failure = "cast step spell " + std::to_string(castId) + " (step spell "
             + std::to_string(step.SpellId) + ") failed: " + std::to_string(uint32(result));
+        castError = true;
         DiagStep(bot, state, failure);
         return false;
     }

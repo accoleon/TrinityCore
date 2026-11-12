@@ -1576,8 +1576,9 @@ private:
     bool UseStepPointGameObject(Player* bot, State& state, BotGuideStep const& step, uint32 questId);
     // True while the step is acting (cast in flight, walking to the focus, waiting out the bot's own
     // movement); false with `failure` naming why the step's spell cannot be cast (empty: nothing to cast,
-    // the quest is not open).
-    bool CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure);
+    // the quest is not open). `castError` is set when the core rejected the cast (a SpellCastResult
+    // error); a failure without it is soft and the caller skips the step.
+    bool CastStepSpell(Player* bot, State& state, BotGuideStep const& step, uint32 questId, std::string& failure, bool& castError);
 
     /// Item 798: a `use` step whose quest has no objective to aim the item at - it completes on a
     /// scripted event (quest 26228 "Livin' the Life": Two-Shoed Lou's Old House 57761 seats the bot in
