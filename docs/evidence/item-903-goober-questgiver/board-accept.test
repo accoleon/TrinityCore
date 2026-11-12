@@ -1,0 +1,33 @@
+# board-accept - item 903: a headless-client player uses Ironforge's Hero's Call Board 207320 (GOOBER,
+# type 10, no page/gossip, gameobject_queststarter rows), sees the quest list and accepts 28567.
+#
+# Precondition: Mabel (guid 33, Worgen, Alliance; `.levelup 3` -> level 10, 28567 ContentTuning 9) is in
+# world on the slice's client (enter-rayna.test entered the client's default; the row click picked Mabel).
+# The use is the client's own: the soft-interact target (CVar SoftTargetInteract 3) is the board, and
+# the INTERACTTARGET binding is pressed through keyinject - what a player's interact key sends.
+wth-char Mabel
+expect 'eval return {l=UnitLevel("player"),f=UnitFactionGroup("player")}' 'results[0].l' >= 9
+expect 'eval return {l=UnitLevel("player"),f=UnitFactionGroup("player")}' 'results[0].f' == 'Alliance'
+console saveall
+assert-db "SELECT COUNT(*) FROM character_queststatus WHERE guid=33 AND quest=28567" == 0
+type .go xyz -4935.8 -916.4 501.5 0 2.40
+sleep 3
+expect 'eval SetCVar("SoftTargetInteract","3") return {g=UnitGUID("softinteract") or "",b=SetBinding("F9","INTERACTTARGET")}' 'results[0].g' ~= 'GameObject-.*-207320-'
+key F9
+sleep 2
+expect 'eval local h=false for _,q in ipairs(C_GossipInfo.GetAvailableQuests()) do h=h or q.questID==28567 end return {h=h,s=GossipFrame:IsShown()}' 'results[0].h' == true
+shot board-quest-list
+# A second use within the board's autoclose time still shows the list (GO_FLAG_IN_USE / loot state).
+expect 'eval C_GossipInfo.CloseGossip() return {s=GossipFrame:IsShown()}' 'results[0].s' == false
+key F9
+sleep 2
+expect 'eval local h=false for _,q in ipairs(C_GossipInfo.GetAvailableQuests()) do h=h or q.questID==28567 end return {h=h,s=GossipFrame:IsShown()}' 'results[0].h' == true
+expect 'eval C_GossipInfo.SelectAvailableQuest(28567) return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect 'eval return {id=GetQuestID(),t=GetTitleText(),s=QuestFrame:IsShown()}' 'results[0].id' == 28567
+expect 'eval AcceptQuest() return {ok=true}' 'results[0].ok' == true
+sleep 2
+expect questlog '[questID=28567].title' == "Hero's Call: Loch Modan!"
+console saveall
+wait-db "SELECT status FROM character_queststatus WHERE guid=33 AND quest=28567" == 1 30
+shot board-quest-accepted
