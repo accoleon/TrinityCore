@@ -68,8 +68,8 @@ struct sqlite3_stmt;
  * The file (`Bot.EventLog.File`) is a debugging record, not world state: its tables are created by the
  * binary, and a file written under another `SCHEMA_VERSION` (PRAGMA user_version) is moved aside as
  * `<file>.v<old>.<UTC stamp>` and a new one started; so is a file whose first run is older than
- * `Bot.EventLog.MaxAgeDays`, and only the newest `Bot.EventLog.KeepFiles` set-aside files are kept. One `run` row per server start; `bot` maps a guid to
- * its name, race and class.
+ * `Bot.EventLog.MaxAgeDays`, and only the newest `Bot.EventLog.KeepFiles` set-aside files are kept. One `run`
+ * row per server start; `bot` maps a guid to its name, race and class.
  *
  * `Bot.EventLog.Level` = 0 turns it off (every `BotEvent` is then a no-op).
  */
