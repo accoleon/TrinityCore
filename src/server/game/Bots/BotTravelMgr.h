@@ -238,6 +238,9 @@ public:
     bool TryFlyTo(Player* bot, float x, float y, float z);
     /// Item 837: the Travel.flight.leg how=fly result=landed row of a leg to (x,y,z) (TryFlyTo and NoteArrival).
     static void EmitLanded(Player* bot, float x, float y, float z);
+    /// A finalized flight ended down (at its target (x, y, z), or on a floor or water surface just below the bot): its
+    /// landing clears MOVEMENTFLAG_FLYING. False when another spline (a BotSteer air leg) replaced it and ended in the air.
+    static bool FlightEndedDown(Player const* bot, float x, float y, float z);
 
     /// Item 846: the one "can fly" predicate - Bot.Travel.Flight.Enabled on and the bot knows Skyriding Basics (or has
     /// the expert riding skill, 225). The router's CanFly and the routed walk hop's allowFly both ask it.

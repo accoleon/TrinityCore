@@ -491,6 +491,20 @@ namespace
         return surface;
     }
 
+    // The surface a sample at (x, y, z) must stay above: the terrain (the .map height, whether the sample is above or
+    // under it), the floor below the sample (terrain or a model, found from just above it) or the liquid surface,
+    // whichever is highest. A model above the sample (a roof, a tree canopy, a bridge) is not counted: the line of
+    // sight between the path's points refuses a leg that passes through one. INVALID_HEIGHT when none is known.
+    float AirSurfaceBelow(Map* map, PhaseShift const& ps, float x, float y, float z)
+    {
+        float surface = std::max(map->GetGridHeight(ps, x, y), map->GetHeight(ps, x, y, z + AIR_UNDER_YD, true, MAX_FALL_DISTANCE));
+        LiquidData liquid;
+        if (map->GetLiquidStatus(ps, x, y, surface > INVALID_HEIGHT ? surface : z, {}, &liquid) != LIQUID_MAP_NO_WATER
+            && liquid.level > surface)
+            surface = liquid.level;
+        return surface;
+    }
+
     // (x, y, z) lies on the ground (a floor found from just above it) or on the water surface, within AIR_LAND_YD.
     bool AirOnSurface(Map* map, PhaseShift const& ps, float x, float y, float z)
     {
@@ -529,7 +543,7 @@ namespace
                 if (AreaTableEntry const* area = sAreaTableStore.LookupEntry(map->GetAreaId(ps, p.x, p.y, p.z)))
                     if (!area->GetMountFlags().HasFlag(AreaMountFlags::AllowFlyingMounts))
                         return Trinity::StringFormat("nofly@{:.0f},{:.0f}", p.x, p.y);
-                float const surface = AirSurface(map, ps, p.x, p.y);
+                float const surface = AirSurfaceBelow(map, ps, p.x, p.y, p.z);
                 if (!(surface > INVALID_HEIGHT))
                     continue;
                 bool const descent = groundTarget && std::hypot(p.x - descentX, p.y - descentY) <= AIR_DESCENT_YD;
