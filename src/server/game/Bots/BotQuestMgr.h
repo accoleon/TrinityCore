@@ -1157,7 +1157,7 @@ private:
     /// keeps walking/flying towards a node the step no longer wants.
     void ClearTravelPlan(State& state);
     /// Item 825: the open routed trip's Travel.executor.trip_close (once; \a bot may be null; BotTravelMgr::CloseTrip).
-    void CloseTripEvent(Player const* bot, State& state, char const* outcome, std::string_view detail);
+    void CloseTripEvent(Player* bot, State& state, char const* outcome, std::string_view detail);
     /// Item 828: ends the open attempt row (no-op when none) with the framework's attempt count as it stands.
     static void CloseAttemptEvent(State& state, char const* endedBy, std::string_view reason);
     /// Item 829: a span edge. Flushes the accounting to now, closes the open segment (`span`) and returns now: the

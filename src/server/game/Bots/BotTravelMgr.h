@@ -18,10 +18,10 @@
 #ifndef TRINITYCORE_BOT_TRAVEL_MGR_H
 #define TRINITYCORE_BOT_TRAVEL_MGR_H
 
-#include "BotSteer.h"
 #include "Define.h"
 #include "ObjectGuid.h"
 #include "Position.h"
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -38,6 +38,7 @@ struct BotRouterResult;
 struct BotSpanTotals;
 struct BotTravelTrip;
 class BotTravelHost;
+namespace BotSteer { struct Issue; }
 
 /// What `BotTravelTrip::Mode` runs: nothing, or a BotRouter trip run hop by hop by the bot (item 751).
 enum class BotTravelMode : uint8
@@ -265,6 +266,8 @@ private:
 
     /// One tick of a routed trip: a walk/fly hop moves the bot, an edge hop runs ExecutePlanHop.
     bool UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelHost& host);
+    /// The hop row of the trip's current hop \a h (0 when the trip has no row).
+    static uint64 OpenHopSpan(BotTravelTrip const& trip, BotTravelHost& host, BotRouterHop const& h);
 
     struct FlightLeg { float X = 0, Y = 0, Z = 0; bool Done = false; bool Refused = false; uint32 AtMs = 0; };
     std::unordered_map<ObjectGuid, FlightLeg> _flightByBot;
@@ -369,14 +372,13 @@ public:
     virtual void Diag(std::string const& reason) = 0;
     /// The open guide-step attempt row (0 = none): the span every trip event carries.
     virtual uint64 AttemptId() const = 0;
-    /// Item 829: a span edge - flush the accounting, close the open segment and return now; SpanEdgeEnd opens the next.
-    virtual int64 SpanEdgeBegin() = 0;
-    virtual void SpanEdgeEnd(int64 at) = 0;
-    /// Snapshot the counters for span \a s (it opens).
-    virtual void SpanSnap(Span s) = 0;
-    virtual void SpanSetOpen(Span s, bool open) = 0;
-    /// The span's totals since its snapshot; returns whether it is open.
-    virtual bool SpanTotals(Span s, BotSpanTotals& totals) = 0;
+    /// Item 829: open span \a s at a span edge (the accounting flushed, the open segment closed, the span's counters
+    /// snapshotted): \a open writes its row at the edge's time and returns the row id, which is returned (0 = no row,
+    /// the span stays closed).
+    virtual uint64 OpenSpan(Span s, std::function<uint64(int64 at)> const& open) = 0;
+    /// Item 829: close span \a s at a span edge: \a close writes its row with the span's totals (null when it was not
+    /// open).
+    virtual void CloseSpan(Span s, std::function<void(int64 at, BotSpanTotals const* totals)> const& close) = 0;
 };
 
 #define sBotTravelMgr BotTravelMgr::instance()
