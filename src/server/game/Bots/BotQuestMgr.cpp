@@ -14364,8 +14364,10 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
             return true;
         holdSeated = engage == VehicleEngage::Waiting;
         // Item 886: a used weapon whose spells serve no open objective any more is left at once, not driven to the
-        // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out).
-        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID())
+        // step's point (the golem 42601 despawns on leaving its area and the turn-in step times out). An airborne one
+        // (Wyrmrest Vanquisher 27996, Wintergarde Gryphon 27258) is still driven to the step's point and left there:
+        // leaving it in the air drops the bot.
+        if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying())
         {
             TC_LOG_INFO("bots", "Bot '{}' leaves the vehicle '{}' (entry {}) at step {} (its spells serve no open objective)",
                 bot->GetName(), vehicle->GetName(), vehicle->GetEntry(), state.Step);
