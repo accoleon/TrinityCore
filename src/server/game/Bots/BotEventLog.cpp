@@ -286,7 +286,8 @@ bool BotEventLog::Open(std::string const& path, int32 maxAgeDays, int32 keepFile
     {
         int32 const version = UserVersion(path);
         if (version != SCHEMA_VERSION)
-            SetAside(path, version, Trinity::StringFormat("was written under schema v{} (this build writes v{})", version, SCHEMA_VERSION));
+            SetAside(path, version, Trinity::StringFormat("was written under schema v{} (this build writes v{})",
+                version, SCHEMA_VERSION));
         else if (maxAgeDays > 0)
         {
             int64 const first = FirstRunMs(path);
