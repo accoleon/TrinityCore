@@ -53,3 +53,18 @@ No C++ change. Functional data, not retail: no retail coordinates exist, the Zyg
 ## Acceptance
 Runs on slice start671 (AutoLogin Min/Max 0, startchecks staggered 30 s); the quoted lines are in the hand-back.
 Raw window: `RAW-WINDOWS.md`.
+
+## Item 894: matrix with the quest column
+Slice slice-i894, `bots` sha 2d1e2dfe8b, default 10 s poll. `cases.tsv` gained an 8th `quest` column (83328, 79201, 90958);
+a case passes when that quest is rewarded. Run: `startcheck matrix slice-i894 docs/evidence/start671/cases.tsv`
+(tool from root branch tooling/i894, c4c851f).
+
+```
+label                    result  secs  bot
+earthen-hunter-79200-83328 PASS     103  Scifdwzwidq
+earthen-warrior-79200-79201 PASS      92  Scifbviomyu
+haranir-90958            PASS       1  Scigbkgtdlz
+0 of 3 failed
+```
+`character_queststatus_rewarded` rows read back for 83328 (Scifdwzwidq), 79201 (Scifbviomyu), 90958 (Scigbkgtdlz).
+The Haranir bot was rewarded by the start fast-forward (`rewarded 5/5 quest(s)`, Bots.log), hence 1 s.
