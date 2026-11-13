@@ -8114,9 +8114,12 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     }
     if (state.Route && state.Step < state.Route->Steps.size() && state.EvRoute == state.Route && state.EvStep == state.Step)
     {
-        BotEvent("Guide", "step", "done").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
-            .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime()))
-            .Str("why", state.EvDoneWhy ? state.EvDoneWhy : "").Emit();
+        BotEvent doneEv("Guide", "step", "done");
+        doneEv.Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
+            .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime()));
+        if (state.EvDoneWhy)
+            doneEv.Str("why", state.EvDoneWhy);
+        doneEv.Emit();
         state.EvDoneWhy = nullptr;
         CloseAttemptEvent(state, state.EvAdvanceAs ? state.EvAdvanceAs : "done", "");   // before the retry count below is spent
     }
