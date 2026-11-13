@@ -30,6 +30,7 @@
 #include <shared_mutex>
 #include <string>
 #include <string_view>
+#include <limits>
 #include <unordered_map>
 #include <vector>
 
@@ -765,7 +766,7 @@ public:
         };
         std::vector<Cast> Casts;            // the enemy casts landing on the member within the look-ahead
         float SwingPct = 0.0f;              // the melee swings due within the look-ahead, after armor
-        uint32 Swings = 0;
+        float Swings = 0.0f;                // item 997: fractional with the predicted casts on (the swing rate)
         // Item 995 / 997: the loss term, `max(rate x look-ahead, due casts + predicted casts + swings)`.
         bool IncomingPredict = false;       // Bot.Heal.IncomingPredict: the terms below are the projection's
         float DamageRatePctPerSec = 0.0f;   // the window's damage rate, the window's first hit excluded
@@ -788,7 +789,11 @@ public:
     /// SmartAI timers predict (SMART_EVENT_UPDATE_IC, SMART_EVENT_HEALTH_PCT). One victim
     /// classifier for both (single target, area, random-hostile split). \a out receives each cast.
     /// The `target_incoming_pct(ms)` gate and the projection's cast terms.
-    float IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out = nullptr) const;
+    /// \a out lists every cast landing within \a horizonMs; the sum counts only those landing within
+    /// \a sumWithinMs (default: the horizon) - the heal line lists the predicted casts of the longest
+    /// lead time while the projection counts its own look-ahead.
+    float IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out = nullptr,
+        uint32 sumWithinMs = std::numeric_limits<uint32>::max()) const;
 
 private:
     /// Item 995: one `enemy timer:` line per predicted cast and healer - the caster, its SmartAI

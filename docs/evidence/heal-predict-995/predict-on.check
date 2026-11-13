@@ -1,0 +1,10 @@
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_02_characters_bot_enemy_spell_damage.sql'" == 1
+db "SELECT COUNT(*) FROM updates WHERE name='2026_11_13_03_characters_bot_rotation_discipline_incoming.sql'" == 1
+db "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name='native' AND spec_id=256 AND rotation LIKE '%target_incoming_pct(lead_absorb) >= 5%'" == 1
+db "SELECT ROUND(avg_damage) FROM bot_enemy_spell_damage WHERE entry=47231 AND spell_id=12739 AND difficulty=1" >= 1244
+db "SELECT ROUND(avg_damage) FROM bot_enemy_spell_damage WHERE entry=47231 AND spell_id=12739 AND difficulty=1" <= 2583
+db "SELECT hits FROM bot_enemy_spell_damage WHERE entry=47131 AND spell_id=91064 AND difficulty=1" >= 1
+log Bots.log "Bot heal prediction: Bot.Heal.IncomingPredict = 1" == 1
+log Bots.log "learned enemy spell damage rows \(characters.bot_enemy_spell_damage\)" == 1
+log Bots.log "DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" == 1
+log Server.log "ASSERT|Crash" == 0
