@@ -70,6 +70,7 @@ namespace BotSteer
         bool Issued = false;        // a MovePoint was sent this call
         float X = 0.0f, Y = 0.0f, Z = 0.0f; // where it was sent (the target or a leg point)
         bool Leg = false;           // the point is a horizon leg, not the target
+        bool NavLink = false;       // the leg is a nav link's approach or hop: its point is a mouth, maybe away from the target
         char const* DstShortcut = "none"; // PathGenerator's shortcut cause for the direct path to the target
     };
 

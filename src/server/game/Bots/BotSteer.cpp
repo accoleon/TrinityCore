@@ -1141,6 +1141,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             issue->Y = plan.Y;
             issue->Z = plan.Z;
             issue->Leg = true;
+            issue->NavLink = true;
             issue->DstShortcut = st.DstShortcut ? st.DstShortcut : "none";
         }
         std::lock_guard<std::mutex> lock(StateLock);

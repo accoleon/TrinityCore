@@ -333,6 +333,8 @@ struct BotTravelTrip
     uint32 WalkBestMs = 0;                  // when it last improved by ROUTED_WALK_PROGRESS_YD
     uint32 WalkTickMs = 0;                  // the walk executor's last tick (a gap = another layer had the bot)
     bool WalkHeld = false;                  // combat or a cast held the watchdog on the last tick
+    bool WalkNavLink = false;               // item 967: the last issued leg was a nav link's approach or hop
+    float WalkAnchorX = 0.0f, WalkAnchorY = 0.0f;   // item 967: where the bot stood when the watchdog last saw progress
     uint32 MountMs = 0;                     // the walk executor's last mount attempt (TryStartMount)
     BotTravelMgr::PlanHop EdgeHop;
     // Item 825: what the event log last wrote for this trip - the trip_open (closed by CloseTrip), its hop and the walk

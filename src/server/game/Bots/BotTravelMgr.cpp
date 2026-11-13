@@ -1445,6 +1445,7 @@ void BotTravelMgr::ClearTrip(BotTravelTrip& trip, BotTravelHost& host)
     trip.WalkBest = 0.0f;
     trip.WalkBestMs = 0;
     trip.WalkTickMs = 0;
+    trip.WalkNavLink = false;
     trip.WalkHeld = false;
 }
 
@@ -1555,6 +1556,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         trip.EdgeResolved = false;
         trip.WalkBest = 0.0f;
         trip.WalkTickMs = 0;
+        trip.WalkNavLink = false;
         trip.WalkHeld = false;
         trip.ActionDone = false;
         trip.ActionMs = 0;
@@ -1586,6 +1588,7 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
         trip.EdgeResolved = false;
         trip.WalkBest = 0.0f;
         trip.WalkTickMs = 0;
+        trip.WalkNavLink = false;
         trip.WalkHeld = false;
         trip.ActionDone = false;
         trip.ActionMs = 0;
@@ -1779,15 +1782,28 @@ bool BotTravelMgr::UpdateRoutedTrip(Player* bot, BotTravelTrip& trip, BotTravelH
                 .Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
         trip.WalkTickMs = now;
         trip.WalkHeld = held;
-        if (!trip.WalkBest || held || rebase)
+        // Item 967: a nav link's legs lead to its mouth, which can lie away from the hop's point (the Trade District street's
+        // way round to the Stormwind flight master's stair foot, then the climb: 45 s and more without nearing Dungar
+        // Longdrink 352). While such a leg runs, progress is the bot moving ROUTED_WALK_PROGRESS_YD from where it last
+        // progressed (a bot standing or circling in place still stalls); a nav link leg issued, or the first plain leg
+        // after one, restarts the watchdog from where the bot is.
+        bool navLinkRebase = false;
+        if (steer.Issued && (steer.NavLink || trip.WalkNavLink))
         {
-            trip.WalkBest = d2;
-            trip.WalkBestMs = now;
+            navLinkRebase = true;
+            trip.WalkNavLink = steer.NavLink;
+            BotEvent("Travel", "executor", "watchdog").Bot(bot).Span(host.AttemptId(), trip.EvTripId).UInt("trip_no", tripNo).UInt("hop", trip.HopIndex + 1)
+                .Str("change", "rebase").Str("why", steer.NavLink ? "nav_link_leg" : "nav_link_done").UInt("gap_ms", gap)
+                .Real("d2", d2).Real("best", trip.WalkBest).UInt("best_age_ms", now - trip.WalkBestMs).Emit();
         }
-        else if (d2 < trip.WalkBest - ROUTED_WALK_PROGRESS_YD)
+        float const moved = std::hypot(bot->GetPositionX() - trip.WalkAnchorX, bot->GetPositionY() - trip.WalkAnchorY);
+        if (!trip.WalkBest || held || rebase || navLinkRebase
+            || (trip.WalkNavLink ? moved > ROUTED_WALK_PROGRESS_YD : d2 < trip.WalkBest - ROUTED_WALK_PROGRESS_YD))
         {
             trip.WalkBest = d2;
             trip.WalkBestMs = now;
+            trip.WalkAnchorX = bot->GetPositionX();
+            trip.WalkAnchorY = bot->GetPositionY();
         }
         else if (now - trip.WalkBestMs > ROUTED_WALK_STALL_MS)
         {
