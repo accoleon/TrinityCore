@@ -260,8 +260,6 @@ void BotFightMgr::Tick(Player* bot, std::unique_ptr<Fight>& slot)
         {
             how = 0;
             ++f.Kills;
-            TC_LOG_INFO("bots", "Bot '{}' rtrace kill ms={} fight_t={} entry={} guid={}", bot->GetName(), now, now - f.StartMs,
-                u->GetEntry(), cur->first.GetCounter()); // TRACE item 955
         }
         else if (u && u->ToCreature() && u->ToCreature()->IsInEvadeMode())
             how = 2;

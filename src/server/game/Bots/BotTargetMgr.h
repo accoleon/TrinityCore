@@ -155,9 +155,9 @@ struct BotTargetState
     std::map<ObjectGuid, uint64> EnemyHp;   // last seen health of every attacker
     double Dealt = 0.0;
     double Taken = 0.0;
+    uint32 DealtSinceMs = 0;                // the kill rate's clock: the last sample before the fight's first damage dealt
     uint64 LastBotHp = 0;
     uint32 LastSampleMs = 0;
-    uint32 FightStartMs = 0;                // TRACE item 955: the first sample of this fight
 };
 
 /// The layer's answer for one tick.
