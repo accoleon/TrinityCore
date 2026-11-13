@@ -95,6 +95,22 @@ struct BotGearVerdict
     bool FutureUpgrade = false;
 };
 
+/// Item 994: the hands decision of a spec that dual wields without Titan's Grip - the best two-hander
+/// the bot carries against the best pair of one-handers (main hand + off hand), worn or in the bags.
+struct BotHandsPlan
+{
+    bool Applies = false;           // the spec pairs (CanDualWield && !CanTitanGrip)
+    ObjectGuid TwoHand;             // best legal two-hander (empty = none)
+    float TwoHandScore = 0.0f;
+    ObjectGuid Main;                // best pair: main hand (empty = none)
+    ObjectGuid Off;                 // best pair: off hand (empty = none)
+    float MainScore = 0.0f;
+    float OffScore = 0.0f;
+    float PairScore = 0.0f;         // MainScore + OffScore
+    bool PreferTwoHand = false;     // the two-hander is the style to wear
+    bool WornTwoHand = false;       // a two-hander is in the main hand now
+};
+
 /// What the role-aware keep rule (patch 0062's sell path, roadmap item 95) found
 /// for an item: the LFG role whose set it belongs to, the spec it scored as and
 /// that score. `Role == 0` = keep nothing.
@@ -203,6 +219,18 @@ public:
     /// Drop per-bot state (called from BotMgr::LogoutBot).
     void StopBot(ObjectGuid guid);
 
+    /// Whether \a specId dual wields without Titan's Grip: the hands are planned as a two-hander against
+    /// a pair of one-handers (`PlanHands`).
+    bool UsesHandPairing(Player* bot, uint32 specId) const;
+
+    /// Item 994: the best two-hander against the best one-hand pair among the worn weapons and the bag
+    /// items of quality >= \a minQuality that pass `Evaluate`'s gates. Plain score sum, no hand weighting;
+    /// a tie keeps the worn style. `Applies` is false for a spec that does not pair.
+    BotHandsPlan PlanHands(Player* bot, uint32 specId, uint8 minQuality) const;
+
+    /// The `.bots gear` "hands plan:" line, "" when the spec does not pair.
+    std::string DescribeHands(Player* bot) const;
+
     /// One human-readable line about \a item, for `.bots gear`.
     std::string DescribeItem(Item* item, Player* bot) const;
 
@@ -247,7 +275,19 @@ private:
     /// `get_slots_by_type` + `GetValidSlots`, including the weapon rules the
     /// class/spec changes (dual wield, Titan's Grip, the rogue-subtlety and
     /// enhancement-shaman off-hand-only weapons, thrown in the off hand).
-    std::array<uint8, 2> GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId) const;
+    /// \a ignoreWornTwoHand offers a one-hander the off hand although a two-hander is worn (the hands
+    /// plan decides the style, then this stays the one place that holds the per-spec hand rules).
+    std::array<uint8, 2> GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId,
+        bool ignoreWornTwoHand = false) const;
+
+    /// Evaluate's gate block (not equippable ... unique carried): true when \a item may be worn by the
+    /// spec in \a verdict.ScoreSpec; otherwise fills Reason / FutureUpgrade. Sets TypeKey.
+    bool PassesGates(Item* item, Player* bot, BotGearVerdict& verdict) const;
+
+    /// The move sequence that wears \a item (from the bags) in \a slot; true when it was equipped.
+    /// \a replacedOut is set when an item went back to the bags.
+    bool EquipIntoSlot(Player* bot, Item* item, uint8 slot, uint32 scoreSpec, std::string const& typeKey,
+        float score, float replacedScore, bool& replacedOut);
 
     /// The shared provisioning body: the set for \a specId. \a slots empty
     /// conjures the whole set (a seat, roadmap item 95); otherwise only picks

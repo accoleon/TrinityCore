@@ -339,7 +339,8 @@ bool BotGearMgr::CanTitanGrip(Player* bot, uint32 /*specId*/) const
     return bot->CanTitanGrip();
 }
 
-std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId) const
+std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Player* bot, uint32 specId,
+    bool ignoreWornTwoHand) const
 {
     std::array<uint8, 2> slots = { NULL_SLOT, NULL_SLOT };
 
@@ -403,7 +404,9 @@ std::array<uint8, 2> BotGearMgr::GetCandidateSlots(ItemTemplate const* proto, Pl
         // Player::CanEquipItem refuses that (EQUIP_ERR_CANT_EQUIP_WITH_TWOHANDED)
         // and FindEquipSlot's explicit-slot path does not model it, so the
         // candidate is dropped here rather than offered and refused at equip time.
-        if (dualWield && !bot->IsTwoHandUsed())
+        // Item 994: the hands plan (PlanHands) asks with ignoreWornTwoHand to see the off hand a
+        // pair would use once the two-hander is out of the way.
+        if (dualWield && (ignoreWornTwoHand || !bot->IsTwoHandUsed()))
             slots[1] = EQUIPMENT_SLOT_OFFHAND;
         return slots;
     }
@@ -772,21 +775,13 @@ BotRewardPick BotGearMgr::PickBestQuestReward(Player* bot, uint32 questId) const
     return pick;
 }
 
-BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) const
+bool BotGearMgr::PassesGates(Item* item, Player* bot, BotGearVerdict& verdict) const
 {
-    BotGearVerdict verdict;
-    if (!item || !bot)
-    {
-        verdict.Reason = "no item";
-        return verdict;
-    }
-
-    verdict.ScoreSpec = specId ? specId : GetGearSpec(bot);
     auto rulesetItr = _rulesets.find(verdict.ScoreSpec);
     if (rulesetItr == _rulesets.end())
     {
         verdict.Reason = Trinity::StringFormat("no gear ruleset for spec {}", verdict.ScoreSpec);
-        return verdict;
+        return false;
     }
 
     ItemTemplate const* proto = item->GetTemplate();
@@ -795,19 +790,19 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     if (proto->GetInventoryType() == INVTYPE_NON_EQUIP || proto->GetInventoryType() == INVTYPE_BAG)
     {
         verdict.Reason = "not equippable";
-        return verdict;
+        return false;
     }
 
     if (proto->GetQuality() >= ITEM_QUALITY_HEIRLOOM)
     {
         verdict.Reason = "heirloom quality";
-        return verdict;
+        return false;
     }
 
     if (HasSpecialTuning(proto))
     {
         verdict.Reason = "special-mode tuning (Timerunning)";
-        return verdict;
+        return false;
     }
 
     verdict.TypeKey = GetTypeKey(proto);
@@ -815,14 +810,14 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     {
         verdict.Reason = Trinity::StringFormat("item class {} subclass {} is not a mapped type",
             proto->GetClass(), proto->GetSubClass());
-        return verdict;
+        return false;
     }
 
     auto limitItr = rulesetItr->second.ItemTypeLimits.find(verdict.TypeKey);
     if (limitItr == rulesetItr->second.ItemTypeLimits.end())
     {
         verdict.Reason = Trinity::StringFormat("{} is not usable by this class/spec", verdict.TypeKey);
-        return verdict;
+        return false;
     }
 
     float const limit = limitItr->second;
@@ -832,12 +827,12 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
         // bot *now*: the sell path keeps it (it is a future upgrade, not surplus).
         verdict.FutureUpgrade = true;
         verdict.Reason = Trinity::StringFormat("{} needs level {}", verdict.TypeKey, uint32(limit));
-        return verdict;
+        return false;
     }
     if (limit < 0.0f && float(bot->GetLevel()) >= -limit)
     {
         verdict.Reason = Trinity::StringFormat("{} armour type expired at level {}", verdict.TypeKey, uint32(-limit));
-        return verdict;
+        return false;
     }
 
     InventoryResult const coreResult = bot->CanUseItem(proto);
@@ -848,18 +843,242 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
         // ruleset's level gate above sets FutureUpgrade.
         verdict.FutureUpgrade = coreResult == EQUIP_ERR_CANT_EQUIP_LEVEL_I;
         verdict.Reason = "core usability check failed (level / class / skill)";
-        return verdict;
+        return false;
     }
 
     // Unique items the bot already carries (in the bags or equipped).
     if (proto->GetMaxCount() == 1 && bot->GetItemCount(proto->GetId(), true))
     {
         verdict.Reason = "already carried (unique)";
+        return false;
+    }
+
+    return true;
+}
+
+bool BotGearMgr::UsesHandPairing(Player* bot, uint32 specId) const
+{
+    return bot && specId && CanDualWield(bot, specId) && !CanTitanGrip(bot, specId);
+}
+
+BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality) const
+{
+    BotHandsPlan plan;
+    if (!UsesHandPairing(bot, specId))
+        return plan;
+    plan.Applies = true;
+
+    struct Option
+    {
+        Item* Entry;
+        float Score;
+        bool Two;
+        bool Main;
+        bool Off;
+    };
+    std::vector<Option> options;
+
+    Item* wornMain = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+    Item* wornOff = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_OFFHAND);
+    plan.WornTwoHand = wornMain && wornMain->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON
+        && !bot->CanTitanGrip();
+
+    auto fits = [&](Item* item, uint8 hand)
+    {
+        std::array<uint8, 2> const slots = GetCandidateSlots(item->GetTemplate(), bot, specId, true);
+        return slots[0] == hand || slots[1] == hand;
+    };
+
+    // The worn weapons count in the hand they are in, when the spec wields them there.
+    if (wornMain && fits(wornMain, EQUIPMENT_SLOT_MAINHAND))
+        options.push_back({ wornMain, ScoreItem(wornMain, bot, specId),
+            wornMain->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON, true, false });
+    if (wornOff && fits(wornOff, EQUIPMENT_SLOT_OFFHAND))
+        options.push_back({ wornOff, ScoreItem(wornOff, bot, specId), false, false, true });
+
+    bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
+    {
+        if (!item || item->GetTemplate()->GetQuality() < minQuality)
+            return ItemSearchCallbackResult::Continue;
+
+        BotGearVerdict gate;
+        gate.ScoreSpec = specId;
+        if (!PassesGates(item, bot, gate))
+            return ItemSearchCallbackResult::Continue;
+
+        ItemTemplate const* proto = item->GetTemplate();
+        bool const two = proto->GetInventoryType() == INVTYPE_2HWEAPON;
+        bool canMain = fits(item, EQUIPMENT_SLOT_MAINHAND);
+        bool canOff = fits(item, EQUIPMENT_SLOT_OFFHAND);
+
+        auto legal = [&](uint8 hand)
+        {
+            uint16 dest = 0;
+            if (two || !plan.WornTwoHand)
+                return bot->CanEquipItem(hand, dest, item, true) == EQUIP_ERR_OK;
+            // CanEquipItem refuses the off hand behind a worn two-hander: ask the slot rule and the core's
+            // refusal of a one-hand polearm in the off hand.
+            if (bot->FindEquipSlot(item, hand, true) != hand)
+                return false;
+            return !(hand == EQUIPMENT_SLOT_OFFHAND && proto->GetInventoryType() == INVTYPE_WEAPON
+                && proto->GetSubClass() == ITEM_SUBCLASS_WEAPON_POLEARM);
+        };
+
+        if (two)
+            canOff = false;
+        canMain = canMain && legal(EQUIPMENT_SLOT_MAINHAND);
+        canOff = canOff && legal(EQUIPMENT_SLOT_OFFHAND);
+        if (canMain || canOff)
+            options.push_back({ item, ScoreItem(item, bot, specId), two, canMain, canOff });
+
+        return ItemSearchCallbackResult::Continue;
+    });
+
+    bool haveTwo = false;
+    for (Option const& o : options)
+        if (o.Two && o.Main && (!haveTwo || o.Score > plan.TwoHandScore))
+        {
+            haveTwo = true;
+            plan.TwoHand = o.Entry->GetGUID();
+            plan.TwoHandScore = o.Score;
+        }
+
+    auto sameUnique = [](Item* a, Item* b)
+    {
+        ItemTemplate const* pa = a->GetTemplate();
+        return a->GetEntry() == b->GetEntry()
+            && (pa->HasFlag(ITEM_FLAG_UNIQUE_EQUIPPABLE) || pa->GetItemLimitCategory());
+    };
+
+    bool havePair = false;
+    for (Option const& m : options)
+    {
+        if (m.Two || !m.Main)
+            continue;
+        // Off hand none first, so a tie never adds a weapon for nothing.
+        Option const* bestOff = nullptr;
+        for (Option const& o : options)
+        {
+            if (o.Entry == m.Entry || o.Two || !o.Off || sameUnique(o.Entry, m.Entry))
+                continue;
+            if (!bestOff || o.Score > bestOff->Score)
+                bestOff = &o;
+        }
+        float const total = m.Score + (bestOff ? bestOff->Score : 0.0f);
+        if (!havePair || total > plan.PairScore)
+        {
+            havePair = true;
+            plan.PairScore = total;
+            plan.Main = m.Entry->GetGUID();
+            plan.MainScore = m.Score;
+            plan.Off = bestOff ? bestOff->Entry->GetGUID() : ObjectGuid::Empty;
+            plan.OffScore = bestOff ? bestOff->Score : 0.0f;
+        }
+    }
+
+    if (!haveTwo)
+        plan.PreferTwoHand = false;
+    else if (!havePair)
+        plan.PreferTwoHand = true;
+    else
+        plan.PreferTwoHand = plan.WornTwoHand ? plan.TwoHandScore >= plan.PairScore : plan.TwoHandScore > plan.PairScore;
+
+    return plan;
+}
+
+std::string BotGearMgr::DescribeHands(Player* bot) const
+{
+    uint32 const spec = GetGearSpec(bot);
+    uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+    BotHandsPlan const plan = PlanHands(bot, spec, minQuality);
+    if (!plan.Applies)
+        return {};
+
+    auto entry = [&](ObjectGuid guid) -> uint32
+    {
+        Item* item = guid.IsEmpty() ? nullptr : bot->GetItemByGuid(guid);
+        return item ? item->GetEntry() : 0;
+    };
+    return Trinity::StringFormat("hands plan: two-hander {} {:.2f} vs pair {}+{} {:.2f} -> {}",
+        entry(plan.TwoHand), plan.TwoHandScore, entry(plan.Main), entry(plan.Off), plan.PairScore,
+        plan.PreferTwoHand ? "two_hand" : "pair");
+}
+
+BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) const
+{
+    BotGearVerdict verdict;
+    if (!item || !bot)
+    {
+        verdict.Reason = "no item";
         return verdict;
     }
 
+    verdict.ScoreSpec = specId ? specId : GetGearSpec(bot);
+    if (_rulesets.find(verdict.ScoreSpec) == _rulesets.end())
+    {
+        verdict.Reason = Trinity::StringFormat("no gear ruleset for spec {}", verdict.ScoreSpec);
+        return verdict;
+    }
+
+    if (!PassesGates(item, bot, verdict))
+        return verdict;
+
+    ItemTemplate const* proto = item->GetTemplate();
     verdict.Usable = true;
     verdict.Score = ScoreItem(item, bot, verdict.ScoreSpec);
+    // Item 994: a spec that dual wields without Titan's Grip wears the better of the best two-hander and
+    // the best one-hand pair, so a weapon is compared with the style it would belong to, not with one slot.
+    if (UsesHandPairing(bot, verdict.ScoreSpec))
+    {
+        InventoryType const inv = proto->GetInventoryType();
+        std::array<uint8, 2> const handSlots = GetCandidateSlots(proto, bot, verdict.ScoreSpec, true);
+        bool const handItem = handSlots[0] == EQUIPMENT_SLOT_MAINHAND || handSlots[0] == EQUIPMENT_SLOT_OFFHAND
+            || handSlots[1] == EQUIPMENT_SLOT_MAINHAND || handSlots[1] == EQUIPMENT_SLOT_OFFHAND;
+        Item* wornMain = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        bool const wornTwo = wornMain && wornMain->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON
+            && !bot->CanTitanGrip();
+        bool const isTwo = inv == INVTYPE_2HWEAPON;
+        if (handItem && (isTwo || wornTwo))
+        {
+            uint8 const minQuality = uint8(sConfigMgr->GetIntDefault("Bot.AutoGear.MinQuality", 1));
+            BotHandsPlan const plan = PlanHands(bot, verdict.ScoreSpec, minQuality);
+            ObjectGuid const guid = item->GetGUID();
+            if (isTwo)
+            {
+                verdict.BestSlot = EQUIPMENT_SLOT_MAINHAND;
+                verdict.EquippedScore = plan.PairScore;
+                verdict.Upgrade = plan.PreferTwoHand && plan.TwoHand == guid;
+                if (!verdict.Upgrade)
+                {
+                    if (plan.TwoHand == guid)
+                        verdict.Reason = Trinity::StringFormat("not better than the best one-hand pair ({:.2f} <= {:.2f})",
+                            verdict.Score, plan.PairScore);
+                    else
+                        verdict.Reason = Trinity::StringFormat("not the best two-hander ({:.2f} vs {:.2f})",
+                            verdict.Score, plan.TwoHandScore);
+                }
+            }
+            else
+            {
+                bool const isMain = plan.Main == guid;
+                bool const isOff = plan.Off == guid;
+                verdict.BestSlot = isOff ? EQUIPMENT_SLOT_OFFHAND : (isMain ? EQUIPMENT_SLOT_MAINHAND : handSlots[0]);
+                verdict.EquippedScore = ScoreItem(wornMain, bot, verdict.ScoreSpec);
+                verdict.Upgrade = !plan.PreferTwoHand && (isMain || isOff);
+                if (!verdict.Upgrade)
+                {
+                    if (plan.PreferTwoHand)
+                        verdict.Reason = Trinity::StringFormat("the two-hander beats the one-hand pair ({:.2f} > {:.2f})",
+                            plan.TwoHandScore, plan.PairScore);
+                    else
+                        verdict.Reason = Trinity::StringFormat("not in the best one-hand pair ({:.2f}, two-hander {:.2f})",
+                            plan.PairScore, plan.TwoHandScore);
+                }
+            }
+            return verdict;
+        }
+    }
+
     verdict.BestSlot = GetTargetSlot(item, bot, verdict.ScoreSpec);
     if (verdict.BestSlot == NO_SLOT)
     {
@@ -869,7 +1088,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     }
 
     Item* equipped = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, verdict.BestSlot);
-    // An equipped item the spec does not wield in this slot (a staff in a ranged hunter's main hand,
+    // An equipped item the spec does not wield in this slot in this slot (a staff in a ranged hunter's main hand,
     // equipped before the slot rule above existed) is worth nothing there: any usable candidate replaces it.
     bool equippedFits = false;
     if (equipped)
@@ -889,6 +1108,84 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     return verdict;
 }
 
+bool BotGearMgr::EquipIntoSlot(Player* bot, Item* item, uint8 slot, uint32 scoreSpec, std::string const& typeKey,
+    float score, float replacedScore, bool& replacedOut)
+{
+    replacedOut = false;
+    // Ask the core first: with `swap` it also requires room for the item
+    // being replaced, so a failed check leaves the bags untouched.
+    uint16 dest = 0;
+    InventoryResult const result = bot->CanEquipItem(slot, dest, item, true);
+    if (result != EQUIP_ERR_OK)
+    {
+        BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", slot)
+            .Str("type_key", typeKey).Str("why", "cannot_equip").UInt("result", uint32(result)).Emit();
+        return false;
+    }
+
+    uint8 const srcBag = item->GetBagSlot();
+    uint8 const srcSlot = item->GetSlot();
+    if (item->GetPos() == dest)
+        return false; // already there
+
+    Item* replaced = bot->GetItemByPos(dest);
+    uint32 const replacedEntry = replaced ? replaced->GetEntry() : 0;
+
+    // The move sequence mirrors the core's equip handler
+    // (HandleAutoEquipItemOpcode): the candidate has to be taken out of its bag
+    // *before* EquipItem, and the replaced item stored back afterwards.
+    // EquipItem alone only applies the mods/visuals - the item would stay in
+    // the bag while the slot still read empty, so the bot "equipped" the same
+    // item on every pass.
+    ItemPosCountVec replacedDest;
+    if (replaced)
+    {
+        if (InventoryResult const unequip = bot->CanUnequipItem(dest, true); unequip != EQUIP_ERR_OK)
+        {
+            BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", slot)
+                .Str("type_key", typeKey).Str("why", "slot_locked").UInt("result", uint32(unequip)).Emit();
+            return false;
+        }
+
+        // The replaced item goes into the bag slot the candidate came from.
+        InventoryResult storeResult = bot->CanStoreItem(srcBag, srcSlot, replacedDest, replaced, true);
+        if (storeResult != EQUIP_ERR_OK)
+            storeResult = bot->CanStoreItem(srcBag, NULL_SLOT, replacedDest, replaced, true);
+        if (storeResult != EQUIP_ERR_OK)
+            storeResult = bot->CanStoreItem(NULL_BAG, NULL_SLOT, replacedDest, replaced, true);
+
+        if (storeResult != EQUIP_ERR_OK)
+        {
+            BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", slot)
+                .Str("type_key", typeKey).Str("why", "no_room_for_replaced").UInt("result", uint32(storeResult))
+                .UInt("replaced_item", replaced->GetEntry()).Emit();
+            return false;
+        }
+
+        bot->RemoveItem(replaced->GetBagSlot(), replaced->GetSlot(), false);
+        bot->RemoveItem(srcBag, srcSlot, false);
+        bot->EquipItem(dest, item, true);
+        bot->StoreItem(replacedDest, replaced, true);
+    }
+    else
+    {
+        bot->RemoveItem(srcBag, srcSlot, false);
+        bot->EquipItem(dest, item, true);
+    }
+
+    bot->AutoUnequipOffhandIfNeed();
+
+    BotEvent("Items", "gear", "equipped").Bot(bot).UInt("item", item->GetEntry()).Str("type_key", typeKey)
+        .UInt("slot", slot).Real("score", score).Real("replaced_score", replacedScore)
+        .UInt("replaced_item", replacedEntry).UInt("spec", scoreSpec).Emit();
+
+    replacedOut = replaced != nullptr;
+    return true;
+}
+
+/// Equip every upgrade in the bags, best candidate per slot. Item 994: a spec that dual wields without
+/// Titan's Grip first plans the hands as a whole (PlanHands) and swaps between a two-hander and a one-hand
+/// pair in one pass; two-handers are then left out of the per-slot loop.
 uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
 {
     if (!bot || !_loaded)
@@ -938,10 +1235,88 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         return mh->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON && !bot->CanTitanGrip();
     };
 
+    std::vector<uint8> filled;
+    bool sweep = false;
+
+    // Item 994: a spec that dual wields without Titan's Grip decides the hands as one: the best two-hander
+    // against the best one-hand pair (PlanHands, the same plan Evaluate reports). A style change moves both
+    // hands in this pass, and the per-slot loop below leaves two-handers to this step.
+    bool const pairing = UsesHandPairing(bot, scoreSpec);
+    if (pairing)
+    {
+        BotHandsPlan const plan = PlanHands(bot, scoreSpec, minQuality);
+        auto wornScore = [&](uint8 slot)
+        {
+            Item* w = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, slot);
+            return w ? ScoreItem(w, bot, scoreSpec) : 0.0f;
+        };
+        bool changed = false;
+        bool replacedAny = false;
+        if (plan.PreferTwoHand)
+        {
+            Item* two = plan.TwoHand.IsEmpty() ? nullptr : bot->GetItemByGuid(plan.TwoHand);
+            if (two && !two->IsEquipped())
+            {
+                bool replaced = false;
+                float const before = wornScore(EQUIPMENT_SLOT_MAINHAND);
+                if (EquipIntoSlot(bot, two, EQUIPMENT_SLOT_MAINHAND, scoreSpec, GetTypeKey(two->GetTemplate()),
+                        plan.TwoHandScore, before, replaced))
+                {
+                    changed = true;
+                    replacedAny = replaced;
+                    ++equipped;
+                }
+            }
+        }
+        else if (plan.WornTwoHand)
+        {
+            Item* main = plan.Main.IsEmpty() ? nullptr : bot->GetItemByGuid(plan.Main);
+            if (main && !main->IsEquipped())
+            {
+                bool replaced = false;
+                float const before = wornScore(EQUIPMENT_SLOT_MAINHAND);
+                if (EquipIntoSlot(bot, main, EQUIPMENT_SLOT_MAINHAND, scoreSpec, GetTypeKey(main->GetTemplate()),
+                        plan.MainScore, before, replaced))
+                {
+                    changed = true;
+                    replacedAny = replaced;
+                    ++equipped;
+                    Item* off = plan.Off.IsEmpty() ? nullptr : bot->GetItemByGuid(plan.Off);
+                    if (off && !off->IsEquipped())
+                    {
+                        bool replacedOff = false;
+                        if (EquipIntoSlot(bot, off, EQUIPMENT_SLOT_OFFHAND, scoreSpec, GetTypeKey(off->GetTemplate()),
+                                plan.OffScore, wornScore(EQUIPMENT_SLOT_OFFHAND), replacedOff))
+                            ++equipped;
+                    }
+                }
+            }
+        }
+
+        if (changed)
+        {
+            filled.push_back(EQUIPMENT_SLOT_MAINHAND);
+            filled.push_back(EQUIPMENT_SLOT_OFFHAND);
+            auto entryOf = [&](ObjectGuid guid) -> uint32
+            {
+                Item* it = guid.IsEmpty() ? nullptr : bot->GetItemByGuid(guid);
+                return it ? it->GetEntry() : 0;
+            };
+            BotEvent("Items", "gear", "hands").Bot(bot).Str("set", plan.PreferTwoHand ? "two_hand" : "pair")
+                .UInt("main", entryOf(plan.Main)).UInt("off", entryOf(plan.Off)).Real("pair_score", plan.PairScore)
+                .UInt("two_hand", entryOf(plan.TwoHand)).Real("two_hand_score", plan.TwoHandScore)
+                .UInt("spec", scoreSpec).Emit();
+            if (replacedAny && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+                sweep = true;
+        }
+    }
+
     bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
     {
         if (item && item->GetTemplate()->GetQuality() >= minQuality)
         {
+            if (pairing && item->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON)
+                return ItemSearchCallbackResult::Continue;
             BotGearVerdict const verdict = Evaluate(item, bot, scoreSpec);
             if (verdict.Usable && verdict.Upgrade && !blockedBy2H(verdict.BestSlot))
                 candidates.push_back({ item->GetGUID(), verdict.BestSlot, verdict.Score });
@@ -953,9 +1328,6 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     // Best score first: a weak upgrade must not block a strong one for the same slot.
     std::sort(candidates.begin(), candidates.end(),
         [](Candidate const& a, Candidate const& b) { return a.Score > b.Score; });
-
-    std::vector<uint8> filled;
-    bool sweep = false;
 
     for (Candidate const& candidate : candidates)
     {
@@ -971,81 +1343,17 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         if (!verdict.Usable || !verdict.Upgrade || blockedBy2H(candidate.Slot))
             continue;
 
-        float const replacedScore = verdict.EquippedScore;
-
-        // Ask the core first: with `swap` it also requires room for the item
-        // being replaced, so a failed check leaves the bags untouched.
-        uint16 dest = 0;
-        InventoryResult const result = bot->CanEquipItem(candidate.Slot, dest, item, true);
-        if (result != EQUIP_ERR_OK)
-        {
-            BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
-                .Str("type_key", verdict.TypeKey).Str("why", "cannot_equip").UInt("result", uint32(result)).Emit();
+        bool replacedAny = false;
+        if (!EquipIntoSlot(bot, item, candidate.Slot, scoreSpec, verdict.TypeKey, verdict.Score,
+                verdict.EquippedScore, replacedAny))
             continue;
-        }
-
-        uint8 const srcBag = item->GetBagSlot();
-        uint8 const srcSlot = item->GetSlot();
-        if (item->GetPos() == dest)
-            continue; // already there
-
-        Item* replaced = bot->GetItemByPos(dest);
-        uint32 const replacedEntry = replaced ? replaced->GetEntry() : 0;
-
-        // The move sequence mirrors the core's equip handler
-        // (HandleAutoEquipItemOpcode): the candidate has to be taken out of its bag
-        // *before* EquipItem, and the replaced item stored back afterwards.
-        // EquipItem alone only applies the mods/visuals - the item would stay in
-        // the bag while the slot still read empty, so the bot "equipped" the same
-        // item on every pass.
-        ItemPosCountVec replacedDest;
-        if (replaced)
-        {
-            if (InventoryResult const unequip = bot->CanUnequipItem(dest, true); unequip != EQUIP_ERR_OK)
-            {
-                BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
-                    .Str("type_key", verdict.TypeKey).Str("why", "slot_locked").UInt("result", uint32(unequip)).Emit();
-                continue;
-            }
-
-            // The replaced item goes into the bag slot the candidate came from.
-            InventoryResult storeResult = bot->CanStoreItem(srcBag, srcSlot, replacedDest, replaced, true);
-            if (storeResult != EQUIP_ERR_OK)
-                storeResult = bot->CanStoreItem(srcBag, NULL_SLOT, replacedDest, replaced, true);
-            if (storeResult != EQUIP_ERR_OK)
-                storeResult = bot->CanStoreItem(NULL_BAG, NULL_SLOT, replacedDest, replaced, true);
-
-            if (storeResult != EQUIP_ERR_OK)
-            {
-                BotEvent("Items", "gear", "refused").Bot(bot).UInt("item", item->GetEntry()).UInt("slot", candidate.Slot)
-                    .Str("type_key", verdict.TypeKey).Str("why", "no_room_for_replaced").UInt("result", uint32(storeResult))
-                    .UInt("replaced_item", replaced->GetEntry()).Emit();
-                continue;
-            }
-
-            bot->RemoveItem(replaced->GetBagSlot(), replaced->GetSlot(), false);
-            bot->RemoveItem(srcBag, srcSlot, false);
-            bot->EquipItem(dest, item, true);
-            bot->StoreItem(replacedDest, replaced, true);
-        }
-        else
-        {
-            bot->RemoveItem(srcBag, srcSlot, false);
-            bot->EquipItem(dest, item, true);
-        }
-
-        bot->AutoUnequipOffhandIfNeed();
 
         filled.push_back(candidate.Slot);
         ++equipped;
 
-        BotEvent("Items", "gear", "equipped").Bot(bot).UInt("item", item->GetEntry()).Str("type_key", verdict.TypeKey)
-            .UInt("slot", candidate.Slot).Real("score", verdict.Score).Real("replaced_score", replacedScore)
-            .UInt("replaced_item", replacedEntry).UInt("spec", scoreSpec).Emit();
-
         // The replaced item is in the bags now; the surplus sweep decides whether
         // it is worth keeping, once the swaps are done.
-        if (replaced && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+        if (replacedAny && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
             sweep = true;
     }
 
