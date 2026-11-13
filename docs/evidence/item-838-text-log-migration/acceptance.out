@@ -48,3 +48,9 @@ run_id|label
 3|fixed
 bots_with_logins
 4
+
+## Re-check at tip 2c52286ab3 (run_id 4, label fixed)
+- Debug rows: all by=framework (35 feature/type rows, 0 guid set) except startup|navlinks|gm|1 after `.bots navlinks reload`. No stops_row/route_cursor rows this boot (guid-set rows: none).
+- Pool login: requested 4, holder_queued 4, holder_ready 4 (attached 4).
+- ./stack.sh rev: slice-i838 runs 2c52286ab389 (its tree HEAD). Server.log: assert/ASSERTION/Segmentation 0; "crash" matches 2 = spell script names (spell_icehowl_massive_crash, spell_sha_chain_lightning_crash_lightning) DBC mismatch ERRORs, not crashes.
+- Bots.log --since-boot count of 'login holder|Bot guide maps|Bot conditions|Dungeon guide key|BOTPERF|MAP CHANGE|Known quest defect' = 0 each (0 total).
