@@ -2035,7 +2035,8 @@ void BotDungeonMgr::LoadNavLinks()
             link.Bidirectional = fields[9].GetUInt8() != 0;
             link.Kind = fields[10].IsNull() ? std::string() : fields[10].GetString();
 
-            if (!link.MapId || link.Radius <= 0.0f)
+            // Item 967: map 0 (Eastern Kingdoms) is a map like any other; only a mouth without a radius is skipped.
+            if (link.Radius <= 0.0f)
                 continue;
 
             fresh[link.MapId].push_back(std::move(link));
