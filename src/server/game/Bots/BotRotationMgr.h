@@ -44,6 +44,7 @@ enum class BotCastCancelSite : uint8
     Interrupt = 0,   // Unit::InterruptSpell / InterruptNonMeleeSpells or any untagged path
     Moving    = 1,   // Spell::update: the caster moved during a cast that movement breaks
     Replaced  = 2,   // Unit::SetCurrentCastSpell: a new generic cast replaced the running one
+    CastEnd   = 3,   // Spell::_cast: the cast-end CheckCast (or a later cast-end check) failed
 };
 
 struct TC_GAME_API BotCastCancelScope
@@ -189,6 +190,7 @@ struct BotRotationState
         ObjectGuid CastId;            // item 933: the core's cast id of a cast-time spell (empty for an instant)
         uint32 CastMs = 0;            // item 933: the cast time the check was first scheduled with
         uint32 Deferrals = 0;         // item 933: re-reads deferred while the cast was still running
+        char const* DeferredBy = nullptr; // item 964: what the last deferral waited for (cast end, missile, charge)
     };
 
     /// Item 933 - the core cancelled one of the bot's casts before it finished
@@ -333,7 +335,8 @@ public:
     /// `SPELL_MISS_MISS`/`SPELL_MISS_RESIST`/`SPELL_MISS_IMMUNE` instead of guessing. Nothing is
     /// stored on a hit, so the normal path pays only two cheap tests.
     void NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint32 spellId, SpellMissInfo miss);
-    /// Item 933: called from `Spell::cancel` for a cast cancelled while preparing or launched.
+    /// Item 933: called from `Spell::cancel` for a cast cancelled while preparing or launched,
+    /// and (item 964) from `Spell::_cast` when the cast-end check fails (`BotCastCancelSite::CastEnd`).
     void NoteSpellCancel(Spell const* spell, SpellCastResult result);
 
     /// Load (or derive) the persisted rotation override for a bot. Called from

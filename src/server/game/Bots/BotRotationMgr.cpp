@@ -38,6 +38,7 @@
 #include "LFG.h"
 #include "Log.h"
 #include "MotionMaster.h"
+#include "MoveSpline.h"
 #include "ObjectAccessor.h"
 #include "ObjectGuid.h"
 #include "Player.h"
@@ -203,6 +204,13 @@ namespace
             case SPELL_FAILED_NOT_INFRONT:                     return "SPELL_FAILED_NOT_INFRONT";
             case SPELL_FAILED_SPELL_UNAVAILABLE:               return "SPELL_FAILED_SPELL_UNAVAILABLE";
             case SPELL_FAILED_DONT_REPORT:                     return "SPELL_FAILED_DONT_REPORT";
+            case SPELL_FAILED_AURA_BOUNCED:                    return "SPELL_FAILED_AURA_BOUNCED";
+            case SPELL_FAILED_INTERRUPTED:                     return "SPELL_FAILED_INTERRUPTED";
+            case SPELL_FAILED_TOO_CLOSE:                       return "SPELL_FAILED_TOO_CLOSE";
+            case SPELL_FAILED_NOT_STANDING:                    return "SPELL_FAILED_NOT_STANDING";
+            case SPELL_FAILED_ROOTED:                          return "SPELL_FAILED_ROOTED";
+            case SPELL_FAILED_STUNNED:                         return "SPELL_FAILED_STUNNED";
+            case SPELL_FAILED_UNIT_NOT_BEHIND:                 return "SPELL_FAILED_UNIT_NOT_BEHIND";
             default:                                           return nullptr;
         }
     }
@@ -6055,6 +6063,7 @@ namespace
         {
             case BotCastCancelSite::Moving:   return "moving (Spell::update: the caster moved during a cast movement breaks)";
             case BotCastCancelSite::Replaced: return "replaced (Unit::SetCurrentCastSpell: a new generic cast)";
+            case BotCastCancelSite::CastEnd:  return "cast end (Spell::_cast: the cast-end CheckCast failed)";
             default:                          return "interrupt (Unit::InterruptSpell/InterruptNonMeleeSpells)";
         }
     }
@@ -6193,19 +6202,58 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
     {
         PendingCast pending = queue.front();
 
-        // Item 933: a cast-time spell that is still being cast is read at its real end, not at
-        // the scheduled one - each damage pushback (`Spell::Delayed`) moves the end later. Wait
-        // for the remaining cast time (+ the same 300 ms slack), bounded so a stuck cast is
-        // still reported.
-        if (!pending.CastId.IsEmpty() && pending.Deferrals < 8)
-            if (Spell const* running = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
-                if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_PREPARING)
+        // Every deferral below re-reads later rather than reading an effect that has not landed
+        // yet; together they are bounded so a stuck cast or charge is still reported.
+        if (pending.Deferrals < 12)
+        {
+            uint32 const elapsed = getMSTimeDiff(pending.EnqueueMs, now);
+            uint32 deferMs = 0;
+            char const* deferredBy = nullptr;
+
+            // Item 964: a charge (Charge 100 -> `spell_warr_charge` -> 198337 `Spell::EffectCharge`)
+            // moves the bot along a spline and lands its effect (126664) on arrival: the hit moment
+            // is the spline's duration. While the bot is still charging, read at the arrival
+            // (+ the same 300 ms slack).
+            if (bot->HasUnitState(UNIT_STATE_CHARGING))
+            {
+                int32 const left = bot->movespline->Finalized() ? 0 : bot->movespline->Duration() - bot->movespline->timePassed();
+                deferMs = uint32(std::max<int32>(left, 0)) + 300;
+                deferredBy = "the charge's arrival";
+            }
+            else if (!pending.CastId.IsEmpty())
+            {
+                if (Spell const* running = bot->GetCurrentSpell(CURRENT_GENERIC_SPELL))
                 {
-                    PendingCast& front = queue.front();
-                    front.DelayMs = getMSTimeDiff(front.EnqueueMs, now) + uint32(std::max<int32>(running->GetTimer(), 0)) + 300;
-                    ++front.Deferrals;
-                    break;
+                    if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_PREPARING)
+                    {
+                        // Item 933: a cast-time spell that is still being cast is read at its real
+                        // end - each damage pushback (`Spell::Delayed`) moves the end later. Item 964:
+                        // its missile still has to fly after that end (Steady Shot 56641, Speed 75),
+                        // so the re-read keeps the missile term at the current distance.
+                        Unit const* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
+                        deferMs = uint32(std::max<int32>(running->GetTimer(), 0))
+                            + (target ? MissileTravelMs(bot, target, running->m_spellInfo) : 0) + 300;
+                        deferredBy = "the cast's end and its missile";
+                    }
+                    else if (running->m_castId == pending.CastId && running->getState() == SPELL_STATE_LAUNCHED)
+                    {
+                        // Item 964: the cast completed and its missile is still in flight (the
+                        // spell stays the current generic spell until its delayed hit finishes).
+                        deferMs = 200;
+                        deferredBy = "the missile in flight";
+                    }
                 }
+            }
+
+            if (deferMs)
+            {
+                PendingCast& front = queue.front();
+                front.DelayMs = elapsed + deferMs;
+                front.DeferredBy = deferredBy;
+                ++front.Deferrals;
+                break;
+            }
+        }
 
         queue.pop_front();
 
@@ -6214,6 +6262,19 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         if (Optional<BotRotationState::ObservedCancel> const cancel = TakeObservedCancel(state, pending.CastId))
         {
             char const* const rn = SpellCastResultName(cancel->Result);
+            // Item 964: the cast ran to its end and the core's cast-end `CheckCast(false)` refused it
+            // (`Spell::_cast` -> `cleanupSpell`): it never launched, so it applied nothing - name the
+            // core's result instead of reading it as a silent no-op.
+            if (BotCastCancelSite(cancel->Site) == BotCastCancelSite::CastEnd)
+            {
+                Unit const* const target = ObjectAccessor::GetUnit(*bot, pending.Target);
+                TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} FAILED the core's cast-end check - {} result {} after a {} ms cast, moving {}, {:.1f} yd from the target (cast at {:.1f} yd){}; site {}",
+                    bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
+                    rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->CastMs,
+                    cancel->Moving ? 1 : 0, target ? bot->GetDistance(target) : -1.0f, pending.CastDistance,
+                    cancel->CasterDead ? ", the caster died" : "", pending.Site);
+                continue;
+            }
             TC_LOG_INFO("bots", "Bot '{}' rotation cast verification: spell {} was CANCELLED by the core before it finished - {} result {} with {} of {} ms left, moving {}{}{}; site {}",
                 bot->GetName(), pending.SpellId, BotCastCancelSiteName(cancel->Site),
                 rn ? std::string(rn) : std::to_string(uint32(cancel->Result)), cancel->LeftMs, cancel->CastMs,
@@ -6245,7 +6306,7 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verified: spell {} landed on '{}' (hp {} -> {}{}); site {}; cast at {:.1f} yd{}",
                 bot->GetName(), pending.SpellId, target->GetName(), pending.HealthBefore, healthAfter,
                 auraLanded ? ", aura applied" : "", pending.Site, pending.CastDistance,
-                pending.Deferrals ? Trinity::StringFormat("; read at the cast's end after {} deferral(s), {} ms after the cast", pending.Deferrals, getMSTimeDiff(pending.EnqueueMs, now)) : std::string());
+                pending.Deferrals ? Trinity::StringFormat("; read after {} deferral(s) for {}, {} ms after the cast", pending.Deferrals, pending.DeferredBy ? pending.DeferredBy : "the cast's end", getMSTimeDiff(pending.EnqueueMs, now)) : std::string());
             continue;
         }
 
