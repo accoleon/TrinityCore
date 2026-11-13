@@ -1558,6 +1558,9 @@ private:
     /// on a gossip option, its gossip and that option. True while it walks/retries or once the objective moved
     /// (the step then advances when \a advance).
     bool CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance = true);
+    /// Item 981: an objective step of a quest with an open MONSTER objective that a script-summoned, spell-clickable
+    /// creature the bot sees credits (Vision of Sailor's Memory 139645): walk to it and click it. True while it walks/clicks.
+    bool CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step);
     /// A bound `talk` row naming an NPC that no objective of its incomplete quest names (Zygor `talk Awakened
     /// Machinist |q 79202/1` + `Select "Let's spar!"`): the credit comes from what the NPC's SmartAI gossip option
     /// starts (a spar, an event), so open the gossip of the nearest idle, friendly NPC of that entry and pick the
