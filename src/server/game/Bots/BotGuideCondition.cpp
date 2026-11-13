@@ -331,10 +331,10 @@ void LoadBotConditions()
         } while (r->NextRow());
     }
     for (auto const& [kind, n] : unknownKinds)
-        BotEvent("Debug", "startup", "conditions").Str("problem", "unknown_kind").Str("kind", kind).UInt("rows", n).Emit();
+        BotEvent("Debug", "startup", "conditions").By("framework").Str("problem", "unknown_kind").Str("kind", kind).UInt("rows", n).Emit();
     for (auto const& [owner, n] : unknownOwners)
-        BotEvent("Debug", "startup", "conditions").Str("problem", "unknown_owner").Str("owner", owner).UInt("rows", n).Emit();
-    BotEvent("Debug", "startup", "conditions").UInt("guide_rows", rows[0]).UInt("guide_conditions", ConditionStore[0].size())
+        BotEvent("Debug", "startup", "conditions").By("framework").Str("problem", "unknown_owner").Str("owner", owner).UInt("rows", n).Emit();
+    BotEvent("Debug", "startup", "conditions").By("framework").UInt("guide_rows", rows[0]).UInt("guide_conditions", ConditionStore[0].size())
         .UInt("travel_rows", rows[1]).UInt("travel_conditions", ConditionStore[1].size()).UInt("unknown_kinds", unknownKinds.size())
         .UInt("ms", getMSTimeDiff(t0, getMSTime())).Emit();
 }
@@ -541,5 +541,5 @@ void BotGuideCondMaybeLogCounters()
     uint64 n = RowsSinceLog.load(std::memory_order_relaxed);
     if (n < 500 || !RowsSinceLog.compare_exchange_strong(n, 0))
         return;
-    BotEvent("Debug", "perf", "guide_conditions").Str("counts", BotGuideCondCounterSummary()).Emit();
+    BotEvent("Debug", "perf", "guide_conditions").By("framework").Str("counts", BotGuideCondCounterSummary()).Emit();
 }

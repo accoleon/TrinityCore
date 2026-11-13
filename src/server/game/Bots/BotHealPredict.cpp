@@ -33,7 +33,7 @@ void BotHealPredict::Load()
 {
     int32 const value = sConfigMgr->GetIntDefault("Bot.Heal.PredictMs", 2500);
     _predictMs = value > 0 ? uint32(value) : 0;
-    BotEvent("Debug", "startup", "heal_predict").UInt("predict_ms", _predictMs).Bool("on", _predictMs != 0).Emit();
+    BotEvent("Debug", "startup", "heal_predict").By("framework").UInt("predict_ms", _predictMs).Bool("on", _predictMs != 0).Emit();
 }
 
 void BotHealPredict::OnDamage(Unit const* victim, uint64 damage)

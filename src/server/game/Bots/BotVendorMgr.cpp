@@ -114,7 +114,7 @@ void BotVendorMgr::Load()
         } while (result->NextRow());
     }
 
-    BotEvent("Debug", "startup", "vendor_index").UInt("vendors", total).UInt("repair", repair).UInt("patrolling", moving)
+    BotEvent("Debug", "startup", "vendor_index").By("framework").UInt("vendors", total).UInt("repair", repair).UInt("patrolling", moving)
         .UInt("maps", _byMap.size()).Emit();
 }
 

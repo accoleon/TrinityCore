@@ -194,7 +194,7 @@ void BotSpecMgr::Load()
         } while (result->NextRow());
     }
 
-    BotEvent("Debug", "startup", "spec_manager").UInt("roster_bots", _bots.size()).UInt("tanks", roles.Tank)
+    BotEvent("Debug", "startup", "spec_manager").By("framework").UInt("roster_bots", _bots.size()).UInt("tanks", roles.Tank)
         .UInt("healers", roles.Heal).UInt("dps", roles.Dps).Emit();
 }
 

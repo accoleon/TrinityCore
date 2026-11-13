@@ -514,7 +514,7 @@ void BotTargetMgr::Load()
         std::string error;
         if (!BotRotationDsl::Parse(builtinText[i], *program, error, BotRotationDsl::ParseMode::Targeting))
         {
-            BotEvent("Debug", "startup", "target_layer").Str("problem", "builtin_block_does_not_parse").Str("situation", SITUATION_NAMES[i])
+            BotEvent("Debug", "startup", "target_layer").By("framework").Str("problem", "builtin_block_does_not_parse").Str("situation", SITUATION_NAMES[i])
                 .Str("error", error).Emit();
         }
         _builtin[i] = Block{ builtinName[i], std::move(program) };
@@ -539,7 +539,7 @@ void BotTargetMgr::Load()
                     situation = i;
             if (situation == uint8(BotSituation::Count))
             {
-                BotEvent("Debug", "startup", "target_layer").Str("problem", "unknown_situation").Str("strategy", strategy)
+                BotEvent("Debug", "startup", "target_layer").By("framework").Str("problem", "unknown_situation").Str("strategy", strategy)
                     .UInt("spec", spec).Str("situation", situationName).Emit();
                 ++refused;
                 continue;
@@ -549,7 +549,7 @@ void BotTargetMgr::Load()
             std::string error;
             if (!BotRotationDsl::Parse(rules, *program, error, BotRotationDsl::ParseMode::Targeting))
             {
-                BotEvent("Debug", "startup", "target_layer").Str("problem", "block_refused").Str("block", blockName).Str("strategy", strategy)
+                BotEvent("Debug", "startup", "target_layer").By("framework").Str("problem", "block_refused").Str("block", blockName).Str("strategy", strategy)
                     .UInt("spec", spec).Str("situation", situationName).Str("error", error).Emit();
                 ++refused;
                 continue;

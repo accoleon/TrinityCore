@@ -420,9 +420,10 @@ public:
     /// @return true when the ledger holds the row after this call (written now, or
     ///         already there), false when it was refused (an auto-pushed quest, or
     ///         persistence off) - the give-up paths report the row they wrote.
+    /// @param firstSighting set true when this call put a defect the ledger did not know yet.
     bool RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
         uint8 race, uint8 botClass, std::string const& guideKey, uint32 stepIndex,
-        std::string const& problemType = "quest");
+        std::string const& problemType = "quest", bool* firstSighting = nullptr);
 
     /// True when the ledger already holds this defect: the in-memory mirror of the
     /// table's key, which only persisted writes enter (so a write the auto-push

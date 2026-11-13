@@ -582,7 +582,7 @@ namespace
             for (CreatureData const* data : all)
                 built[data->mapId].push_back({ data->spawnId, data->id, data->spawnPoint.GetPositionX(), data->spawnPoint.GetPositionY() });
 
-            BotEvent("Debug", "startup", "map_spawn_index").UInt("spawns", all.size()).UInt("maps", built.size())
+            BotEvent("Debug", "startup", "map_spawn_index").By("framework").UInt("spawns", all.size()).UInt("maps", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -1980,7 +1980,7 @@ void BotDungeonMgr::LoadEventSummoned()
     QueryResult result = WorldDatabase.Query("SELECT map, entry, source_script FROM instance_event_summoned");
     if (!result)
     {
-        BotEvent("Debug", "startup", "event_summoned").UInt("rows", 0).UInt("maps", 0).Emit();
+        BotEvent("Debug", "startup", "event_summoned").By("framework").UInt("rows", 0).UInt("maps", 0).Emit();
         return;
     }
 
@@ -1998,10 +1998,10 @@ void BotDungeonMgr::LoadEventSummoned()
         ++rows;
     } while (result->NextRow());
 
-    BotEvent("Debug", "startup", "event_summoned").UInt("rows", rows).UInt("maps", _eventSummoned.size()).Emit();
+    BotEvent("Debug", "startup", "event_summoned").By("framework").UInt("rows", rows).UInt("maps", _eventSummoned.size()).Emit();
 
     for (std::pair<uint32 const, std::vector<EventSummonedBoss>> const& map : _eventSummoned)
-        BotEvent("Debug", "startup", "event_summoned_map").UInt("map", map.first).UInt("bosses", map.second.size())
+        BotEvent("Debug", "startup", "event_summoned_map").By("framework").UInt("map", map.first).UInt("bosses", map.second.size())
             .Str("text", EventSummonedText(map.first)).Emit();
 }
 
@@ -2052,8 +2052,7 @@ void BotDungeonMgr::LoadNavLinks(bool reload)
     {
         BotEvent ev("Debug", "startup", "navlinks");
         ev.Str("phase", reload ? "reload" : "startup").UInt("links", count).UInt("maps", _navLinks.size());
-        if (reload)
-            ev.By("gm");
+        ev.By(reload ? "gm" : "framework");
         ev.Emit();
     }
 }

@@ -89,11 +89,11 @@ void BotPoolMgr::Initialize()
 
     if (!_active)
     {
-        BotEvent("Debug", "startup", "pool").Bool("active", false).UInt("roster", _roster.size()).Emit();
+        BotEvent("Debug", "startup", "pool").By("framework").Bool("active", false).UInt("roster", _roster.size()).Emit();
         return;
     }
 
-    BotEvent("Debug", "startup", "pool").Bool("active", true).UInt("min", _min).UInt("max", _max).UInt("roster", _roster.size()).Emit();
+    BotEvent("Debug", "startup", "pool").By("framework").Bool("active", true).UInt("min", _min).UInt("max", _max).UInt("roster", _roster.size()).Emit();
 
     EnsureMinimumRoster();
     StartPool();
@@ -267,7 +267,7 @@ void BotPoolMgr::AdoptExistingBots()
     } while (accounts->NextRow());
 
     if (adopted)
-        BotEvent("Debug", "startup", "pool_adopted").UInt("adopted", adopted).Str("email", email).Emit();
+        BotEvent("Debug", "startup", "pool_adopted").By("framework").UInt("adopted", adopted).Str("email", email).Emit();
 }
 
 void BotPoolMgr::AdoptAccount(uint32 gameAccountId, uint32& adopted)
@@ -527,7 +527,7 @@ void BotPoolMgr::StartPool()
             ++started;
     }
 
-    BotEvent("Debug", "startup", "pool_online").UInt("started", started).UInt("target", target).Emit();
+    BotEvent("Debug", "startup", "pool_online").By("framework").UInt("started", started).UInt("target", target).Emit();
 }
 
 void BotPoolMgr::Reconcile()
