@@ -152,14 +152,24 @@ void BotHealPredict::Update(uint32 diff)
         {
             _pruneTimer = 0;
             uint32 const now = GameTime::GetGameTimeMS();
-            std::lock_guard<std::mutex> lock(_lock);
-            for (auto it = _entries.begin(); it != _entries.end();)
+            size_t pruned = 0;
+            size_t kept = 0;
             {
-                if (now - it->second.LastMs > WINDOW_MS)
-                    it = _entries.erase(it);
-                else
-                    ++it;
+                std::lock_guard<std::mutex> lock(_lock);
+                for (auto it = _entries.begin(); it != _entries.end();)
+                {
+                    if (now - it->second.LastMs > WINDOW_MS)
+                    {
+                        it = _entries.erase(it);
+                        ++pruned;
+                    }
+                    else
+                        ++it;
+                }
+                kept = _entries.size();
             }
+            if (pruned)
+                TC_LOG_DEBUG("bots", "Bot heal prediction: pruned {} damage window(s) idle for over {} ms, {} kept", pruned, uint32(WINDOW_MS), kept);
         }
     }
 
