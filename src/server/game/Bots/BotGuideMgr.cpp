@@ -15,6 +15,7 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "BotGuideMgr.h"
 #include "BotGuideCondition.h"
 #include "BotPerf.h"
@@ -346,7 +347,7 @@ void BotGuideMgr::Load()
                 _guideMaps[guide] = best;
         }
 
-        TC_LOG_INFO("bots", "Bot guide maps: {} guide(s) resolved from the steps' map_id", _guideMaps.size());
+        BotEvent("Debug", "startup", "guide_maps").UInt("guides", _guideMaps.size()).Emit();
     }
 
     // Start map per guide: the map of the first located step (item 505 follow-up 2c).
@@ -368,7 +369,7 @@ void BotGuideMgr::Load()
             }
         } while (startResult->NextRow());
 
-        TC_LOG_INFO("bots", "Bot guide start maps: {} guide(s) resolved from the first located step", _guideStartMaps.size());
+        BotEvent("Debug", "startup", "guide_start_maps").UInt("guides", _guideStartMaps.size()).Emit();
     }
 
     // The typed step conditions (item 745: bot_condition owner 'guide'): counted here; the rows are loaded once
@@ -383,10 +384,12 @@ void BotGuideMgr::Load()
             total += (*kindResult)[1].GetUInt64();
         } while (kindResult->NextRow());
 
-        TC_LOG_INFO("bots", "Bot guide: loaded {} step conditions ({} kinds)", total, kinds);
+        BotEvent("Debug", "startup", "guide_step_conditions").UInt("conditions", total).UInt("kinds", kinds).Emit();
     }
     else
-        TC_LOG_INFO("bots", "Bot guide: loaded 0 step conditions (0 kinds)");
+    {
+        BotEvent("Debug", "startup", "guide_step_conditions").UInt("conditions", 0).UInt("kinds", 0).Emit();
+    }
 
     // What level each guide's content is for, from the client's `ContentTuning`
     // band of its quests / kill targets. The tuning *ids* are in the compiled
@@ -424,8 +427,7 @@ void BotGuideMgr::Load()
             }
         } while (contentResult->NextRow());
 
-        TC_LOG_INFO("bots", "Bot guide content levels: {} guide(s) resolved from {} step row(s)",
-            _guideContentLevels.size(), rows);
+        BotEvent("Debug", "startup", "guide_content_levels").UInt("guides", _guideContentLevels.size()).UInt("step_rows", rows).Emit();
     }
 
 
@@ -452,8 +454,7 @@ void BotGuideMgr::Load()
                 _guideClasses.emplace(guide, guideClass);
         } while (classResult->NextRow());
 
-        TC_LOG_INFO("bots", "Bot guide classes: {} guide(s) are restricted to one class (bot_guide_class)",
-            uint32(_guideClasses.size()));
+        BotEvent("Debug", "startup", "guide_classes").UInt("guides", _guideClasses.size()).Emit();
     }
 
     // Item 743: each guide's own `condition_valid`, a bot_condition id (owner guide) the compiler wrote.
@@ -466,12 +467,15 @@ void BotGuideMgr::Load()
             std::string const guide = validFields[0].GetString();
             uint32 const condId = validFields[1].GetUInt32();
             if (!FindBotCondition(BotConditionOwner::Guide, condId))
-                TC_LOG_ERROR("bots", "Bot guide validity: guide '{}' names cond {} which has no bot_condition rows (owner guide)", guide, condId);
+            {
+                BotEvent("Debug", "startup", "guide_validity").Str("problem", "condition_without_rows").Str("guide", guide)
+                    .UInt("cond", condId).Str("owner", "guide").Emit();
+            }
             else
                 _guideValid.emplace(guide, condId);
         } while (validResult->NextRow());
 
-        TC_LOG_INFO("bots", "Bot guide validity: {} guide(s) carry a condition_valid (bot_guide_valid)", uint32(_guideValid.size()));
+        BotEvent("Debug", "startup", "guide_validity").UInt("guides", _guideValid.size()).Emit();
     }
 
     CharacterDatabasePreparedStatement* mapStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_GUIDE_MAP);
@@ -523,8 +527,8 @@ void BotGuideMgr::Load()
             DungeonGuideKey key;
             key.Source = dungeonFields[1].GetString();
             key.Guide  = dungeonFields[2].GetString();
-            TC_LOG_DEBUG("bots", "Dungeon guide key: instance map {} -> '{}' ({})",
-                dungeonFields[0].GetUInt32(), key.Guide, key.Source);
+            BotEvent("Debug", "startup", "dungeon_guide_key").UInt("map", dungeonFields[0].GetUInt32()).Str("guide", key.Guide)
+                .Str("source", key.Source).Emit();
             _dungeonGuideKeys[dungeonFields[0].GetUInt32()] = std::move(key);
         } while (dungeonResult->NextRow());
     }
@@ -559,14 +563,16 @@ void BotGuideMgr::Load()
         } while (routeResult->NextRow());
     }
 
-    TC_LOG_INFO("bots", "Bot guide manager loaded {} route candidate(s), {} quest starter(s) ({} creature entries), {} gameobject starter(s) ({} gameobject entries), {} item starter(s), {} guide chain link(s), {} dungeon guide(s) keyed by instance map",
-        uint32(_guideCandidates.size()), uint32(_questStarters.size()), _questStarterEntries,
-        uint32(_questGoStarters.size()), _questGoStarterEntries,
-        uint32(_questItemStarters.size()), uint32(_nextGuide.size()), uint32(_dungeonGuideKeys.size()));
+    BotEvent("Debug", "startup", "guide_manager").UInt("route_candidates", _guideCandidates.size())
+        .UInt("quest_starters", _questStarters.size()).UInt("creature_entries", _questStarterEntries)
+        .UInt("gameobject_starters", _questGoStarters.size()).UInt("gameobject_entries", _questGoStarterEntries)
+        .UInt("item_starters", _questItemStarters.size()).UInt("chain_links", _nextGuide.size())
+        .UInt("dungeon_guides", _dungeonGuideKeys.size()).Emit();
 
     if (routePoints)
-        TC_LOG_INFO("bots", "Instance route layer loaded: {} waypoint(s) over {} instance map(s) (bot_instance_route)",
-            routePoints, routeMaps);
+    {
+        BotEvent("Debug", "startup", "instance_routes").UInt("waypoints", routePoints).UInt("maps", routeMaps).Emit();
+    }
 
     // Hunt points of the bound rows (item 796): a plain query like the instance route above - load-time data,
     // and an older characters DB without the table must not fail the prepared-statement pass.
@@ -590,7 +596,8 @@ void BotGuideMgr::Load()
             _huntPoints[f[0].GetUInt32()].push_back(point);
         } while (huntResult->NextRow());
     }
-    TC_LOG_INFO("bots", "Loaded {} bot guide hunt points (zygor {}, spawns {})", huntZygor + huntSpawns, huntZygor, huntSpawns);
+    BotEvent("Debug", "startup", "guide_hunt_points").UInt("points", huntZygor + huntSpawns).UInt("zygor", huntZygor)
+        .UInt("spawns", huntSpawns).Emit();
 
     LoadStepDefects();
 }

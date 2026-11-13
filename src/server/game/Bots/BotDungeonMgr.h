@@ -258,7 +258,7 @@ public:
     /// again by `.bots navlinks reload`. The load builds a *fresh* table and
     /// swaps it in, so a reload is atomic: a crossing already in flight keeps the
     /// table it started with and no caller ever sees a half-empty one.
-    void LoadNavLinks();
+    void LoadNavLinks(bool reload = false);
 
     /// The verified links of \a mapId (empty when the map has none). The crossing
     /// probes these and `.bots navlinks list` prints them.

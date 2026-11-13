@@ -15,6 +15,7 @@
  * this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "BotEventLog.h"
 #include "BotCombatMetrics.h"
 #include "BotDungeonMgr.h"
 #include "BotMgr.h"
@@ -70,8 +71,9 @@ void BotCombatMetrics::Load()
     // the run's numbers will be there at all, and with the key off nothing this
     // manager owns is ever written - not even this.
     if (_enabled)
-        TC_LOG_INFO("bots", "Bot combat metrics on (Bot.Debug.CombatMetrics = 1): every hit through Unit::DealDamage for a dungeon run's party, one threat block per enemy every {} s, one summary per run at its end",
-            BOT_METRICS_THREAT_INTERVAL_MS / 1000);
+    {
+        BotEvent("Debug", "startup", "combat_metrics").UInt("threat_interval_s", BOT_METRICS_THREAT_INTERVAL_MS / 1000).Emit();
+    }
 }
 
 void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, uint32 amount, uint32 absorbed,

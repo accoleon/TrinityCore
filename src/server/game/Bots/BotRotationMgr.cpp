@@ -2968,7 +2968,10 @@ void BotRotationMgr::Load()
     {
         std::string error;
         if (!BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", READY_DEFAULT), _defaultReady, error))
-            TC_LOG_ERROR("bots", "Bot rotation: the default ready condition '{}' does not parse - {}", READY_DEFAULT, error);
+        {
+            BotEvent("Debug", "startup", "rotation_rows").Str("problem", "default_ready_does_not_parse").Str("condition", READY_DEFAULT)
+                .Str("error", error).Emit();
+        }
     }
 
     CharacterDatabasePreparedStatement* specStmt = CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_ROTATION_SPEC);
@@ -3033,7 +3036,10 @@ void BotRotationMgr::Load()
                 else if (posture == "ranged")
                     strategy.RangedPostureBySpec[specId] = true;
                 else
-                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} posture '{}' is not 'melee' or 'ranged' (treated as unset)", name, specId, posture);
+                {
+                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "bad_posture").Str("strategy", name).UInt("spec", specId)
+                        .Str("posture", posture).Emit();
+                }
             }
 
             // Roadmap item 669: the row's `ready` condition, parsed once as one rule (`when <ready> ->
@@ -3048,8 +3054,8 @@ void BotRotationMgr::Load()
                     strategy.ReadyBySpec[specId] = std::move(ready);
                 else
                 {
-                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} ready condition '{}' refused - {} (the default '{}' is used)",
-                        name, specId, readyText, error.empty() ? std::string("not one condition") : error, READY_DEFAULT);
+                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "ready_refused").Str("strategy", name).UInt("spec", specId)
+                        .Str("ready", readyText).Str("error", error.empty() ? std::string("not one condition") : error).Str("default", READY_DEFAULT).Emit();
                     BotRotationDsl::Program fallback;
                     std::string ignored;
                     if (BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", READY_DEFAULT), fallback, ignored))
@@ -3070,7 +3076,8 @@ void BotRotationMgr::Load()
                     // All-or-nothing per rotation: the line is named, the strategy and the spec are
                     // named, and the rotation is not played at all. A rule the evaluator cannot read
                     // is never a rule that silently reads false.
-                    TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' spec {} rotation refused at load - {} (the rotation is not played; its rules are not half-read)", name, specId, error);
+                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "rotation_refused").Str("strategy", name).UInt("spec", specId)
+                        .Str("error", error).Emit();
                     ++refusedRotations;
                     continue;
                 }
@@ -3081,7 +3088,7 @@ void BotRotationMgr::Load()
                 if (program.Empty())
                     continue;   // the policy row: comments and no rule
 
-                TC_LOG_ERROR("bots", "Bot rotation: strategy '{}' carries a rotation on its policy row (spec 0) - refused, a rotation belongs to a spec", name);
+                BotEvent("Debug", "startup", "rotation_rows").Str("problem", "policy_row_has_rotation").Str("strategy", name).Emit();
                 ++refusedRotations;
                 continue;
             }
@@ -3094,7 +3101,7 @@ void BotRotationMgr::Load()
             // between "no rotation of its own" and "no rotation at all".
             if (program.Empty())
             {
-                TC_LOG_DEBUG("bots", "Bot rotation: strategy '{}' spec {} carries no rule - its policy applies, its rotation is empty (the spec keeps the fallback)", name, specId);
+                BotEvent("Debug", "startup", "rotation_rows").Str("problem", "no_rule").Str("strategy", name).UInt("spec", specId).Emit();
                 continue;
             }
 
@@ -3121,7 +3128,9 @@ void BotRotationMgr::Load()
 
     for (auto const& strategyEntry : _strategies)
         if (policySeen.find(strategyEntry.first) == policySeen.end())
-            TC_LOG_WARN("bots", "Bot rotation: strategy '{}' has no policy row (spec 0) - its combat rules fall back to the `Bot.Assist.*` config keys", strategyEntry.first);
+        {
+            BotEvent("Debug", "startup", "rotation_rows").Str("problem", "no_policy_row").Str("strategy", strategyEntry.first).Emit();
+        }
 
     // The config default, resolved against what is loaded: a name `bot_rotation_strategies`
     // does not carry (the table is empty, a typo, an older data set) falls back to
@@ -3148,9 +3157,8 @@ void BotRotationMgr::Load()
             return count;
         }();
 
-        TC_LOG_INFO("bots", "Bot rotation manager strategy '{}'{}: {} step(s) over {} spec(s) - {}",
-            name, name == _defaultStrategy ? " (config default)" : "", rows, specs,
-            DescribeStrategyPolicy(strategy.Policy));
+        BotEvent("Debug", "startup", "rotation_strategy").Str("strategy", name).Bool("config_default", name == _defaultStrategy)
+            .UInt("steps", rows).UInt("specs", specs).Str("policy", DescribeStrategyPolicy(strategy.Policy)).Emit();
     }
 
     uint32 rotationCount = 0;
@@ -3162,9 +3170,9 @@ void BotRotationMgr::Load()
             stepCount += uint32(specEntry.second.size());
         }
 
-    TC_LOG_INFO("bots", "Bot rotation manager loaded {} strategy(ies), {} spec rotation(s), {} step(s), {} class default(s); {} DSL rotation(s) of {} rule(s) and {} refused; default strategy '{}'",
-        uint32(_strategies.size()), rotationCount, stepCount, uint32(_classDefaultSpec.size()),
-        dslRotations, dslRules, refusedRotations, _defaultStrategy);
+    BotEvent("Debug", "startup", "rotation_manager").UInt("strategies", _strategies.size()).UInt("spec_rotations", rotationCount)
+        .UInt("steps", stepCount).UInt("class_defaults", _classDefaultSpec.size()).UInt("dsl_rotations", dslRotations)
+        .UInt("dsl_rules", dslRules).UInt("refused", refusedRotations).Str("default_strategy", _defaultStrategy).Emit();
 
     // The role -> spec map is derived from `ChrSpecialization.db2` + the class
     // defaults + the compiled rotations (roadmap item 94), so print it once: a
@@ -3194,7 +3202,7 @@ void BotRotationMgr::Load()
         roleMap.append(Trinity::StringFormat("{}:{}", charClass, perClass));
     }
 
-    TC_LOG_INFO("bots", "Bot role -> spec map (class: role->spec): {}", roleMap);
+    BotEvent("Debug", "startup", "role_spec_map").Str("map", roleMap).Emit();
 
     // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
     // whose rotation carries no heal rule is a healer that does nothing. The live
@@ -3221,9 +3229,9 @@ void BotRotationMgr::Load()
         if (program && RotationHasHeal(*program))
             continue;
 
-        TC_LOG_WARN("bots", "Bot rotation: healer spec '{}' (class {}, spec {}) is seatable as the party's healer but its '{}' rotation ({} step(s)) has no heal rule - a run it heals takes damage unhealed",
-            GetSpecName(specId), charClass, specId, owner->Name,
-            rotation == owner->StepsBySpec.end() ? 0 : uint32(rotation->second.size()));
+        BotEvent("Debug", "startup", "rotation_rows").Str("problem", "healer_without_heal_rule").Str("spec_name", GetSpecName(specId))
+            .UInt("class", charClass).UInt("spec", specId).Str("rotation", owner->Name)
+            .UInt("steps", rotation == owner->StepsBySpec.end() ? 0 : uint32(rotation->second.size())).Emit();
     }
 }
 
@@ -6362,9 +6370,6 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
         else
             why = "the core applied nothing measurable (no health change and no aura)";
 
-        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} UNVERIFIED on '{}' - {} (hp {} -> {}); site {}; read {} ms after the cast",
-            bot->GetName(), pending.SpellId, target->GetName(), why, pending.HealthBefore, healthAfter,
-            pending.Site, getMSTimeDiff(pending.EnqueueMs, now));
 
         BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
             .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("site", pending.Site).Str("why", why)

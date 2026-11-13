@@ -211,8 +211,8 @@ void BotGearMgr::Load()
     for (auto const& entry : _rulesets)
         statRows += uint32(entry.second.StatWeights.size());
 
-    TC_LOG_INFO("bots", "Bot gear manager loaded {} ruleset(s), {} stat weight(s), {} item type(s), {} stat key(s)",
-        uint32(_rulesets.size()), statRows, uint32(_itemTypes.size()), uint32(_statSources.size()));
+    BotEvent("Debug", "startup", "gear_manager").UInt("rulesets", _rulesets.size()).UInt("stat_weights", statRows)
+        .UInt("item_types", _itemTypes.size()).UInt("stat_keys", _statSources.size()).Emit();
 }
 
 std::string BotGearMgr::GetTypeKey(ItemTemplate const* proto) const

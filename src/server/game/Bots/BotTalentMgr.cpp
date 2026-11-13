@@ -87,7 +87,7 @@ void BotTalentMgr::Load()
     PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_BUILD));
     if (!result)
     {
-        TC_LOG_INFO("bots", "No compiled bot talent builds are available.");
+        BotEvent("Debug", "startup", "talent_builds").UInt("builds", 0).Emit();
         return;
     }
 
@@ -116,14 +116,14 @@ void BotTalentMgr::Load()
         {
             _builds.erase(specId);
             rejected.insert(specId);
-            TC_LOG_ERROR("bots", "Skipping bot talent build for spec {}: invalid or foreign-class node {} / entry {}.", specId, nodeId, entryId);
+            BotEvent("Debug", "startup", "talent_builds").Str("problem", "invalid_node").UInt("spec", specId).UInt("node", nodeId).UInt("entry", entryId).Emit();
             continue;
         }
 
         _builds[specId].push_back({ int32(nodeId), int32(entryId) });
     } while (result->NextRow());
 
-    TC_LOG_INFO("bots", "Loaded {} bot talent builds ({} purchase steps, {} rejected).", _builds.size(), rows, rejected.size());
+    BotEvent("Debug", "startup", "talent_builds").UInt("builds", _builds.size()).UInt("purchase_steps", rows).UInt("rejected", rejected.size()).Emit();
 }
 
 bool BotTalentMgr::HasBuild(uint32 specId) const
