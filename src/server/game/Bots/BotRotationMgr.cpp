@@ -3257,7 +3257,13 @@ void BotRotationMgr::StopBot(ObjectGuid guid)
     // update, so touching this bot's state is not a race with its tick.
     if (Player* const player = ObjectAccessor::FindConnectedPlayer(guid))
         if (BotRotationState* const state = FindState(player))
+        {
+            // The reset drops the pending checks; each says so rather than leaving its cast line open.
+            for (PendingCast const& pending : state->PendingCasts)
+                TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} dropped unchecked - the bot was stopped; site {}",
+                    player->GetName(), pending.SpellId, pending.Site);
             state->Reset();
+        }
 
     {
         std::lock_guard<std::mutex> lock(_resurrectMutex);
@@ -6022,8 +6028,20 @@ void BotRotationMgr::CollectSet(Player* bot, Unit* victim, BotRotationDsl::Set s
 
 void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spellId, SpellInfo const* spellInfo, char const* site, uint64 healthBefore)
 {
-    if (!target || !spellInfo || !SpellEffectIsObservable(spellInfo))
+    // Every early return names its reason, so an accepted rotation cast always reaches a result line.
+    char const* skipReason = nullptr;
+    if (!target)
+        skipReason = "no target";
+    else if (!spellInfo)
+        skipReason = "no spell info";
+    else if (!SpellEffectIsObservable(spellInfo))
+        skipReason = "no observable effect (no aura, damage or heal effect)";
+    if (skipReason)
+    {
+        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} not verified - {}; site {}",
+            bot->GetName(), spellId, skipReason, site);
         return;
+    }
 
     // An instant effect lands on the next tick; a cast-time spell lands when its cast finishes, and a
     // spell with a missile speed lands later still - `MissileTravelMs` is the core's own `TimeDelay`
@@ -6044,7 +6062,12 @@ void BotRotationMgr::QueueCastVerification(Player* bot, Unit* target, uint32 spe
 
     std::deque<PendingCast>& queue = StateFor(bot).PendingCasts;
     if (queue.size() >= 16)
+    {
+        // The oldest pending check is discarded to make room; it says so instead of vanishing.
+        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} dropped unchecked - the pending queue is full (16); site {}",
+            bot->GetName(), queue.front().SpellId, queue.front().Site);
         queue.pop_front();
+    }
 
     // A spell cast on an enemy is read as damage even when the core rates it positive (a scripted
     // strike's DUMMY effect, Chaos Strike): its outcome on that target is the health it removes.
@@ -6338,6 +6361,10 @@ void BotRotationMgr::VerifyPendingCasts(Player* bot)
             why = "the core applied nothing measurable (no health change and no aura): the target is dead";
         else
             why = "the core applied nothing measurable (no health change and no aura)";
+
+        TC_LOG_DEBUG("bots", "Bot '{}' rotation cast verification: spell {} UNVERIFIED on '{}' - {} (hp {} -> {}); site {}; read {} ms after the cast",
+            bot->GetName(), pending.SpellId, target->GetName(), why, pending.HealthBefore, healthAfter,
+            pending.Site, getMSTimeDiff(pending.EnqueueMs, now));
 
         BotEvent("Combat", "rotation", "cast_unverified").Bot(bot).Span(sBotQuestMgr->GetCombatContext(bot).Attempt, sBotQuestMgr->GetCombatContext(bot).Trip)
             .UInt("spell", pending.SpellId).UInt("target_entry", target->GetEntry()).Str("site", pending.Site).Str("why", why)
@@ -6911,6 +6938,15 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
             TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} REFUSED by the core: {} ({}) from Spell::CheckCast (Spell.cpp:5745 via WorldObject::CastSpell, Object.cpp:2222) at site {} (rotation line {}){}",
                 bot->GetName(), strategyName, gateSpell, resultName ? resultName : "unmapped result", uint32(result),
                 BOT_ROTATION_SITE, rule.Line, powerInfo);
+        }
+        else if (castId != spellId)
+        {
+            // An override cast prints its pre-cast line on every attempt; its refusal is closed the
+            // same way when the one-per-spell REFUSED line was written earlier.
+            char const* const resultName = SpellCastResultName(result);
+            TC_LOG_DEBUG("bots", "Bot '{}' [{}] rotation spell {} refused again: {} ({}) at site {} (rotation line {}); the first refusal line was logged earlier",
+                bot->GetName(), strategyName, gateSpell, resultName ? resultName : "unmapped result", uint32(result),
+                BOT_ROTATION_SITE, rule.Line);
         }
     }
 
