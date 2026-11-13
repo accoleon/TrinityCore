@@ -4012,21 +4012,110 @@ namespace
     /// gameobject, a priced gossip option, or the quest's own item.
     /// Item 705: the creature entries a `smart_scripts` row credits by SMART_ACTION_CALL_KILLEDMONSTER (33) - the
     /// spellhit credit of a scripted quest (Bloodfang Stalker 35229 hit by Throw Torch 67063 credits 35582 for 14212).
+    /// Item 948: each credited entry keeps the scripts that credit it (source_type, entryorguid).
     /// Read once from the world DB (the scripts do not change while the server runs).
-    bool SaiCreditsCreature(uint32 entry)
+    using SaiCreditSource = std::pair<int32, int32>;
+
+    std::unordered_map<uint32, std::vector<SaiCreditSource>> const& GetSaiCreditIndex()
     {
-        static std::unordered_set<uint32> const credited = []
+        static std::unordered_map<uint32, std::vector<SaiCreditSource>> const credited = []
         {
-            std::unordered_set<uint32> built;
+            std::unordered_map<uint32, std::vector<SaiCreditSource>> built;
             if (QueryResult result = BotPerf::Timed(BotPerf::Id::SyncSaiKillCredit, [] {
-                    return WorldDatabase.Query("SELECT DISTINCT action_param1 FROM smart_scripts WHERE action_type = 33"); }))
+                    return WorldDatabase.Query("SELECT action_param1, source_type, entryorguid FROM smart_scripts WHERE action_type = 33"); }))
                 do
                 {
-                    built.insert(result->Fetch()[0].GetUInt32());
+                    Field* fields = result->Fetch();
+                    SaiCreditSource const source(fields[1].GetInt32(), fields[2].GetInt32());
+                    std::vector<SaiCreditSource>& sources = built[fields[0].GetUInt32()];
+                    if (std::find(sources.begin(), sources.end(), source) == sources.end())
+                        sources.push_back(source);
                 } while (result->NextRow());
             return built;
         }();
-        return credited.contains(entry);
+        return credited;
+    }
+
+    bool SaiCreditsCreature(uint32 entry)
+    {
+        return GetSaiCreditIndex().contains(entry);
+    }
+
+    /// Item 948: credit entry -> the spells with a SPELL_EFFECT_KILL_CREDIT / SPELL_EFFECT_KILL_CREDIT2 effect whose
+    /// MiscValue is that entry, ascending, one id per spell across difficulties. Built once from the spell store.
+    std::unordered_map<uint32, std::vector<uint32>> const& GetSpellCreditIndex()
+    {
+        static std::unordered_map<uint32, std::vector<uint32>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<uint32>> built;
+            BotPerf::Timed(BotPerf::Id::SyncSpellKillCredit, [&]
+            {
+                sSpellMgr->ForEachSpellInfo([&](SpellInfo const* spellInfo)
+                {
+                    // The list is walked, not MAX_SPELL_EFFECTS (`SpellInfo::GetEffect` asserts past the data).
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
+                            built[uint32(effect.MiscValue)].push_back(spellInfo->Id);
+                });
+                return 0;
+            });
+            for (auto& pair : built)
+                SortUnique(pair.second);
+            return built;
+        }();
+        return index;
+    }
+
+    /// Item 948: "a, b, c, d, e +N more" - at most 5 of \a items.
+    template <typename T, typename F>
+    std::string JoinCapped(std::vector<T> const& items, F&& format)
+    {
+        std::string text;
+        for (size_t i = 0; i < items.size() && i < 5; ++i)
+            text += (i ? ", " : "") + format(items[i]);
+        if (items.size() > 5)
+            text += " +" + std::to_string(items.size() - 5) + " more";
+        return text;
+    }
+
+    /// Item 948: every data source that credits \a entry - spawns, `KillCredit1`/`KillCredit2` of a template,
+    /// `smart_scripts` action 33 and a spell kill-credit effect - as one text, "" when none exists.
+    std::string DescribeCreditSources(uint32 entry)
+    {
+        std::vector<std::string> parts;
+        if (uint32 const spawns = GetPhasedSpawnInfo("creature", entry).Spawns)
+            parts.push_back(std::to_string(spawns) + " spawn(s)");
+
+        auto const& creditIndex = GetKillCreditIndex();
+        if (auto const itr = creditIndex.find(entry); itr != creditIndex.end())
+            parts.push_back("KillCredit1/KillCredit2 of creature " + JoinCapped(itr->second, [](uint32 e) { return std::to_string(e); }));
+
+        auto const& saiIndex = GetSaiCreditIndex();
+        if (auto const itr = saiIndex.find(entry); itr != saiIndex.end())
+            parts.push_back("smart_scripts action 33 on " + JoinCapped(itr->second, [](SaiCreditSource const& source)
+            {
+                int32 const id = source.second;
+                switch (source.first)
+                {
+                    case 0:
+                        return id >= 0 ? "creature " + std::to_string(id) : "creature spawn guid " + std::to_string(-id);
+                    case 1:
+                        return "gameobject " + std::to_string(id);
+                    case 9:
+                        return "actionlist " + std::to_string(id);
+                    default:
+                        return "source_type " + std::to_string(source.first) + " entryorguid " + std::to_string(id);
+                }
+            }));
+
+        auto const& spellIndex = GetSpellCreditIndex();
+        if (auto const itr = spellIndex.find(entry); itr != spellIndex.end())
+            parts.push_back("kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); }));
+
+        std::string text;
+        for (std::string const& part : parts)
+            text += (text.empty() ? "" : "; ") + part;
+        return text;
     }
 
     bool MonsterObjectiveIsUndeliverable(Player* bot, QuestObjective const& objective)
@@ -4113,12 +4202,59 @@ namespace
             if (!result.empty())
                 result += "; ";
             result += "objective " + std::to_string(objective.ID) + " (creature " + std::to_string(entry)
-                + ") has no spawn anywhere and no creature_template names " + std::to_string(entry)
-                + " in KillCredit1/KillCredit2, so nothing can credit it";
+                + ") has no spawn anywhere, no creature_template names " + std::to_string(entry)
+                + " in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it";
+            // Item 948: a spell kill-credit effect is the one source left that the objective's checks above do not search.
+            auto const& spells = GetSpellCreditIndex();
+            if (auto const itr = spells.find(entry); itr != spells.end())
+                result += "; kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); })
+                    + " names it";
+            else
+                result += "; no spell kill-credit effect names it either, so no credit source exists in the world data"
+                    " (a C++ creature script is not searched)";
         }
 
         return result;
     }
+}
+
+/// Item 948: for each open MONSTER objective of \a questId, the sources that credit it (DescribeCreditSources) or,
+/// when none can be delivered (MonsterObjectiveIsUndeliverable), the undeliverable text. Shared by the
+/// `objective_no_credit` ledger detail and `.bots quest <bot> credit`.
+std::string BotQuestMgr::DescribeObjectiveCredit(Player* bot, uint32 questId)
+{
+    Quest const* quest = bot && questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    if (!quest)
+        return "";
+
+    std::string result;
+    for (QuestObjective const& objective : quest->GetObjectives())
+    {
+        if (objective.Type != QUEST_OBJECTIVE_MONSTER || objective.ObjectID <= 0)
+            continue;
+        if (bot->GetQuestObjectiveData(objective) >= objective.Amount)
+            continue;
+
+        if (!result.empty())
+            result += "; ";
+        uint32 const entry = uint32(objective.ObjectID);
+        if (MonsterObjectiveIsUndeliverable(bot, objective))
+        {
+            // The per-objective text of the undeliverable rule, for this objective only.
+            std::string const text = DescribeUndeliverableObjectives(bot, questId);
+            size_t const begin = text.find("objective " + std::to_string(objective.ID) + " (");
+            size_t const end = text.find("; objective ", begin == std::string::npos ? 0 : begin + 1);
+            result += begin == std::string::npos ? text : text.substr(begin, end == std::string::npos ? end : end - begin);
+        }
+        else
+        {
+            std::string const sources = DescribeCreditSources(entry);
+            result += "objective " + std::to_string(objective.ID) + " (creature " + std::to_string(entry) + ") credit sources: "
+                + (sources.empty() ? "none found (the objective already has credit)" : sources);
+        }
+    }
+
+    return result;
 }
 
 BotQuestMgr* BotQuestMgr::instance()
@@ -9223,8 +9359,9 @@ char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32
     if (std::string const progress = DescribeCreditProgress(bot, questId,
             state.ProgressQuestId == questId ? state.LastObjectiveCreditMs : 0); !progress.empty())
         detail += "; credit arrives but too slowly: " + progress;
-    if (std::string const undeliverable = DescribeUndeliverableObjectives(bot, questId); !undeliverable.empty())
-        detail += "; " + undeliverable;
+    if (!DescribeUndeliverableObjectives(bot, questId).empty())
+        if (std::string const credit = DescribeObjectiveCredit(bot, questId); !credit.empty())
+            detail += "; " + credit;
 
     return RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_NO_CREDIT, detail)
         ? PROBLEM_OBJECTIVE_NO_CREDIT : nullptr;
