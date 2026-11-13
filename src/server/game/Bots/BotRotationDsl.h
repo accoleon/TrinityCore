@@ -429,6 +429,9 @@ namespace BotRotationDsl
     /// (`nullptr` when none): the expression's `Value::Unit_`, resolved through the same evaluator
     /// the guards use.
     Unit* ResolveUnitGate(Expr const& gateNode, Context& ctx);
+
+    /// Item 995: the target expression picks its member on the `incoming_pct` element field.
+    bool TargetPicksOnIncoming(Expr const& node);
 }
 
 #endif // TRINITYCORE_BOT_ROTATION_DSL_H
