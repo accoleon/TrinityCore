@@ -4698,7 +4698,7 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     if (!route)
     {
         state.Finished = true;
-        GuideEv("selection", "none", bot, state).UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass()))
+        GuideEv("selection", "none", bot, state).Str("reason", "no_guide_for_race_class").UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass()))
             .UInt("level", bot->GetLevel()).Emit();
         return;
     }
@@ -4804,7 +4804,7 @@ void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
 
     State& state = (*stp);
     state.AssistHoldMs = now ? now : 1;
-    GuideEv("step", "hold", bot, state).Str("kind", "assist_hold").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0)
+    GuideEv("step", "hold", bot, state).Str("kind", "assist_hold").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0)
         .UInt("budget_clock_ms", state.PhaseElapsedMs(now)).UInt("travel_charged_ms", state.TravelChargedMs)
         .UInt("interact_charged_ms", state.InteractChargedMs).Emit();
 }
@@ -4834,7 +4834,7 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
     // The walk the assist's chase replaced is re-issued by the step's own MoveTo on the next tick.
     state.LastRunMs = 0;
 
-    GuideEv("step", "hold", bot, state).Str("kind", "release").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).UInt("held_ms", held)
+    GuideEv("step", "hold", bot, state).Str("kind", "release").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).UInt("held_ms", held)
         .UInt("budget_clock_ms", state.PhaseElapsedMs(now)).UInt("travel_charged_ms", state.TravelChargedMs)
         .UInt("interact_charged_ms", state.InteractChargedMs).Emit();
 }
@@ -5456,7 +5456,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
             holding->InstanceHoldMs = 0;
             holding->InstanceHoldLogMs = 0;
             GuideEv("step", "hold", bot, *holding).Str("kind", "back_on_world_map").UInt("map", bot->GetMapId())
-                .Str("guide", holding->Route ? holding->Route->Key : std::string()).UInt("step", holding->Step)
+                .Str("guide", holding->Route ? holding->Route->Key : std::string())
                 .UInt("steps", holding->Route ? uint32(holding->Route->Steps.size()) : 0).Emit();
         }
 
@@ -5476,7 +5476,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
         {
             state.InstanceHoldMs = 0;
             state.InstanceHoldLogMs = 0;
-            GuideEv("step", "hold", bot, state).Str("kind", "inside_own_instance").UInt("map", bot->GetMapId()).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+            GuideEv("step", "hold", bot, state).Str("kind", "inside_own_instance").UInt("map", bot->GetMapId()).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
         }
 
         return false;
@@ -5504,13 +5504,13 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     {
         state.InstanceHoldLogMs = now;
         GuideEv("step", "hold", bot, state).Str("kind", "instance_hold").UInt("map", bot->GetMapId())
-            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
     }
     else if (now - state.InstanceHoldLogMs > INSTANCE_HOLD_LOG_INTERVAL_MS)
     {
         state.InstanceHoldLogMs = now;
         GuideEv("step", "hold", bot, state).Str("kind", "instance_still_held").UInt("map", bot->GetMapId())
-            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
     }
 
     return true;
@@ -11770,7 +11770,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         bool const creditsThisEntry = !goEntryHint || objectiveEntry == goEntryHint;
         if (creditsThisEntry)
         {
-            InteractEv("use", bot, state, goEntry, ObjectGuid::Empty, questId, "credited").Str("kind", "gameobject_objective")
+            InteractEv("use", bot, state, goEntry, go->GetGUID(), questId, "credited").Str("kind", "gameobject_objective")
                 .UInt("gameobject", goEntry).Bool("use_did_not_credit", faithful).Emit();
             bot->KillCreditGO(goEntry, go->GetGUID());
         }
@@ -11790,7 +11790,7 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         if (GetQuestObjectiveTotal(bot, questId) == before)
         {
             state.ObjectiveCreditStalled = true;
-            InteractEv("use", bot, state, goEntry, ObjectGuid::Empty, questId, "gave_up").Str("kind", "gameobject_objective")
+            InteractEv("use", bot, state, goEntry, go->GetGUID(), questId, "gave_up").Str("kind", "gameobject_objective")
                 .Str("reason", "objective_not_credited").UInt("gameobject", goEntry).Emit();
             DiagStep(bot, state, "gameobject " + std::to_string(goEntry) + " credited nothing for quest "
                 + std::to_string(questId) + " (objective sequenced or not completable)");

@@ -1207,7 +1207,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     {
         if (std::string_view(name) == "raiding")
         {
-            BotEvent("Guide", "selection", "selected").Bot(bot).Str("kind", name).Str("result", "not_implemented").Emit();
+            BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "post_cap_kind_not_implemented").Emit();
             break;
         }
         if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true))
@@ -1215,7 +1215,7 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
             BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("kind", name).Str("via", "post_cap_kind").Emit();
             return route;
         }
-        BotEvent("Guide", "selection", "selected").Bot(bot).Str("kind", name).Str("result", "empty").Emit();
+        BotEvent("Guide", "selection", "none").Bot(bot).Str("kind", name).Str("reason", "post_cap_kind_empty").Emit();
     }
     return nullptr;
 }
@@ -1963,13 +1963,13 @@ float BotGuideMgr::ResolveWalkableFloor(Player* bot, BotGuideStep const& step, f
     return z;
 }
 
-/// Item 930 diag: one Bots.log line per (bot, step) per FLOOR_DIAG_MS for a step point with more than one floor at
-/// its (x, y) - every floor, the UiMap it maps to, the navmesh path the bot has to it, and the z rule 1 chose.
-/// Trace level (Logger.bots=1): each line costs a path query per floor, and a city step has floors at every point.
+/// Item 930 diag: one Guide.step.floor event per (bot, step) per FLOOR_DIAG_MS for a step point with more than one
+/// floor at its (x, y) - every floor, the UiMap it maps to, the navmesh path the bot has to it, and the z rule 1 chose.
+/// Under Bot.Questing.Debug only: each row costs a path query per floor, and a city step has floors at every point.
 void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
     char const* rule, float chosenZ) const
 {
-    if (!sLog->ShouldLog("bots", LOG_LEVEL_TRACE))
+    if (!sConfigMgr->GetBoolDefault("Bot.Questing.Debug", false))
         return;
     constexpr uint32 FLOOR_DIAG_MS = 30000;
     uint32 const now = getMSTime();
