@@ -2454,6 +2454,17 @@ void BotAI::NoteBotEngage(Player* bot, Unit* target)
     }
 }
 
+bool BotAI::PartyAssistHoldsTarget(Player* bot)
+{
+    if (!bot)
+        return false;
+    BotAI* const ai = dynamic_cast<BotAI*>(bot->GetAI());
+    if (!ai || ai->_assistTarget.IsEmpty())
+        return false;
+    Unit* const target = ObjectAccessor::GetUnit(*bot, ai->_assistTarget);
+    return target && target->IsAlive();
+}
+
 void BotAI::ChaseForEngage(Player* bot, Unit* target, float standOff)
 {
     // Item 832: a chase toward a target is the bot's own engage (`Combat.rotation.engage` started_by).

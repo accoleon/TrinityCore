@@ -2454,6 +2454,12 @@ bool BotDungeonMgr::UpdatePuller(Player* bot, Run& run, uint32 now, bool movemen
         // Nobody is fighting the pack any more (the assist dropped it - a flee,
         // a leash, or the tank's own target died): re-open on the nearest member
         // that is still standing, so a pulled pack is never left half done.
+        // While the tank's party assist holds a living target it owns the tank's
+        // victim: a re-open here would swap it back to the nearest pack member and
+        // the rotation, which casts on the victim, would never reach the pick.
+        if (BotAI::PartyAssistHoldsTarget(bot))
+            return false;
+
         if (!PartyFightingPack(bot, run))
         {
             if (Creature* const target = NearestAlivePackMember(bot, run))
