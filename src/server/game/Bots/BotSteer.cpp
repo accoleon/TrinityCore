@@ -300,7 +300,11 @@ namespace
     // answers INCOMPLETE toward every point past it and the walk validator refuses the straight tail off the rail.
     // A link's mouths are two on-mesh points either side of such a seam; the bot walks the mesh to the near mouth,
     // then crosses to the far one along a straight line the walk validator accepts.
-    constexpr float NAV_LINK_CONSIDER_YD = 40.0f;   // a mouth this close (3D) to the bot is a candidate
+    // A mouth this close (3D) to the bot is a candidate. Item 967: a mouth serves its whole island - the walk to it is a
+    // NORMAL navmesh path (PlanNavLink) - and the Stormwind flight master's platform reaches its stair foot link only
+    // 50-78 yd from the platform's floor (Dungar Longdrink 352 stands 51 yd from it, the street below 47 yd from the far
+    // mouth), past the earlier 40 yd.
+    constexpr float NAV_LINK_CONSIDER_YD = 80.0f;
     constexpr float NAV_LINK_FLOOR_YD = 3.0f;       // Item 958: a target this far above/below the bot is on another floor
     constexpr float NAV_LINK_GAIN_YD = 2.0f;        // the far side's path must end this much closer to the target
     constexpr uint32 NAV_LINK_COOLDOWN_MS = 10000;  // a crossed link is not crossed back within this
@@ -446,10 +450,17 @@ namespace
             PathGenerator farSide(bot);
             farSide.CalculatePath(m.Fx, m.Fy, m.Fz, x, y, z, false);
             if (farSide.GetPathType() & (PATHFIND_NOPATH | PATHFIND_FARFROMPOLY_START | PATHFIND_NOT_USING_PATH))
+            {
+                refused += Trinity::StringFormat("{}link{}:far:{}", refused.empty() ? "" : " ", m.Link->Id, uint32(farSide.GetPathType()));
                 continue;
+            }
             float const farGap = PathGap(farSide, x, y, z);
             if (farGap > botGap - NAV_LINK_GAIN_YD || (found && farGap >= plan.FarGap))
+            {
+                if (!found)
+                    refused += Trinity::StringFormat("{}link{}:gap:{:.1f}/{:.1f}", refused.empty() ? "" : " ", m.Link->Id, farGap, botGap);
                 continue;
+            }
 
             NavLinkPlan candidate;
             candidate.LinkId = m.Link->Id;
@@ -1000,7 +1011,13 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         NavLinkPlan plan;
         std::string refused;
         if (!PlanNavLink(bot, x, y, z, now, plan, refused, stalled))
+        {
+            // Item 967: a link was in reach and every mouth was refused - the reasons, so a link that never crosses says why.
+            if (events && !refused.empty())
+                BotEvent("Travel", "steer", "nav_link_refused").Bot(bot).Str("caller", caller).Bool("stalled", stalled)
+                    .Real("dst_x", x).Real("dst_y", y).Real("dst_z", z).Str("refused", refused).Emit();
             return false;
+        }
         NavLinkPending hop;
         if (plan.Hop)
         {
