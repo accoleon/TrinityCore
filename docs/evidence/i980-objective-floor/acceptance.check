@@ -1,0 +1,2 @@
+db characters "SELECT data FROM character_queststatus_objectives WHERE guid=21 AND quest=46727 AND objective=0" == 1
+log Bots.log "Tealth' guide floor: step 1 \(id 106041\) quest 46727 .*-> objective-target-parent z 147\.01" >= 1
