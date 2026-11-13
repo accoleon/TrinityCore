@@ -245,9 +245,9 @@ std::vector<uint32> BotSpecMgr::GetRoleSpecs(uint8 charClass, ChrSpecializationR
             {
                 std::lock_guard<std::mutex> guard(_warnLock);
                 if (_warnedSpecs.insert(spec->ID).second)
-                    TC_LOG_WARN("bots", "Bot spec manager: {} specialization '{}' ({}) of class {} is not assigned: {}.",
-                        RoleName(role), BotRotationMgr::GetSpecName(spec->ID), spec->ID, uint32(charClass),
-                        !hasRotation ? "no compiled rotation" : "no bot_talent_build");
+                    BotEvent("Combat", "spec", "role_unassigned").Str("role", RoleName(role)).Str("spec", BotRotationMgr::GetSpecName(spec->ID))
+                        .UInt("spec_id", spec->ID).UInt("class", uint32(charClass))
+                        .Str("why", !hasRotation ? "no compiled rotation" : "no bot_talent_build").Emit();
             }
             continue;
         }
