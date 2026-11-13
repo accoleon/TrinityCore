@@ -24,7 +24,9 @@
 #include "Creature.h"
 #include "Group.h"
 #include "Log.h"
+#include "ObjectAccessor.h"
 #include "Player.h"
+#include "SpellAuraEffects.h"
 #include "StringFormat.h"
 #include "ThreatManager.h"
 #include "Timer.h"
@@ -243,6 +245,82 @@ void BotCombatMetrics::UpdateRun(Player* bot)
         run.NextThreatMs = now + BOT_METRICS_THREAT_INTERVAL_MS;
         EmitThreat(group, run);
     }
+
+    TrackTaunts(bot, run);
+}
+
+void BotCombatMetrics::TrackTaunts(Player* bot, RunMetrics& run)
+{
+    ObjectGuid const guid = bot->GetGUID();
+    auto dealtTo = [&](ObjectGuid enemy) -> uint32
+    {
+        BotTotals const& totals = run.Bots[guid];
+        auto it = totals.DealtTo.find(enemy);
+        return it == totals.DealtTo.end() ? 0u : it->second.Damage;
+    };
+
+    // The enemies whose threat list holds this bot and that carry its taunt aura now.
+    std::map<ObjectGuid, std::pair<Unit*, int32>> taunting;
+    for (auto const& entry : bot->GetThreatManager().GetThreatenedByMeList())
+    {
+        Unit* const enemy = entry.second->GetOwner();
+        if (!enemy || !enemy->IsAlive())
+            continue;
+        int32 pct = 0;
+        bool mine = false;
+        for (AuraEffect const* taunt : enemy->GetAuraEffectsByType(SPELL_AURA_MOD_TAUNT))
+            if (taunt->GetCasterGUID() == guid)
+            {
+                mine = true;
+                pct += taunt->GetAmount();
+            }
+        if (mine)
+            taunting[enemy->GetGUID()] = { enemy, pct };
+    }
+
+    uint32 const now = getMSTime();
+    for (auto const& entry : taunting)
+    {
+        std::pair<ObjectGuid, ObjectGuid> const key(guid, entry.first);
+        run.Taunted.insert(key);
+        if (run.TauntWindows.count(key))
+            continue;
+        Unit* const enemy = entry.second.first;
+        RunMetrics::TauntWindow& window = run.TauntWindows[key];
+        window.StartMs = now;
+        window.StartThreat = enemy->GetThreatManager().GetThreat(bot);
+        window.StartDealt = dealtTo(entry.first);
+        window.Pct = entry.second.second;
+        UnitName(run, entry.first, enemy);
+    }
+
+    for (auto it = run.TauntWindows.begin(); it != run.TauntWindows.end();)
+    {
+        if (it->first.first != guid || taunting.count(it->first.second))
+        {
+            ++it;
+            continue;
+        }
+
+        RunMetrics::TauntWindow const& window = it->second;
+        Unit* const enemy = ObjectAccessor::GetUnit(*bot, it->first.second);
+        NamedUnit const& named = Named(run, it->first.second);
+        uint32 const dealt = dealtTo(it->first.second) - window.StartDealt;
+        if (enemy && enemy->IsAlive() && ThreatManager::CanHaveThreatList(enemy))
+        {
+            float const threat = enemy->GetThreatManager().GetThreat(bot);
+            float const gained = threat - window.StartThreat;
+            TC_LOG_INFO("bots", "combatmetrics taunt: '{}' on '{}' (entry {}, guid {}) aura {}% over {} ms: threat {:.1f} -> {:.1f} (+{:.1f}), dealt +{}, threat per damage {:.2f}",
+                bot->GetName(), named.Name, named.Entry, it->first.second.GetCounter(), window.Pct,
+                getMSTimeDiff(window.StartMs, now), window.StartThreat, threat, gained, dealt,
+                dealt ? gained / float(dealt) : 0.0f);
+        }
+        else
+            TC_LOG_INFO("bots", "combatmetrics taunt: '{}' on '{}' (entry {}, guid {}) aura {}% over {} ms: the enemy died or left (threat {:.1f} at the start, dealt +{})",
+                bot->GetName(), named.Name, named.Entry, it->first.second.GetCounter(), window.Pct,
+                getMSTimeDiff(window.StartMs, now), window.StartThreat, dealt);
+        it = run.TauntWindows.erase(it);
+    }
 }
 
 BotCombatMetrics::NamedUnit const& BotCombatMetrics::UnitName(RunMetrics& run, ObjectGuid guid, Unit* unit)
@@ -318,6 +396,16 @@ void BotCombatMetrics::EmitThreat(Group* group, RunMetrics& run)
                 list += ", ";
             list += Trinity::StringFormat("'{}' (guid {}) [{}] {:.1f}", member->GetName(),
                 member->GetGUID().GetCounter(), sBotRotationMgr->GetStrategyName(member), total.first);
+
+            // Item 998: the member's own damage to this enemy so far, and whether its taunt was ever
+            // on it - threat per point of damage is the threat multiplier the core applied.
+            auto const totals = run.Bots.find(member->GetGUID());
+            uint32 dealt = 0;
+            if (totals != run.Bots.end())
+                if (auto const to = totals->second.DealtTo.find(entry.first); to != totals->second.DealtTo.end())
+                    dealt = to->second.Damage;
+            bool const taunted = run.Taunted.count({ member->GetGUID(), entry.first }) != 0;
+            list += Trinity::StringFormat(" dealt {}{}", dealt, taunted ? " taunted" : "");
         }
 
         if (list.empty())

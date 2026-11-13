@@ -21,6 +21,7 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <map>
+#include <set>
 #include <mutex>
 #include <string>
 
@@ -157,6 +158,18 @@ private:
         std::map<ObjectGuid, BotTotals> Bots;
         std::map<ObjectGuid, NamedUnit> Units;
         uint32 NextThreatMs = 0;
+        /// Item 998: an open taunt window per (member, enemy) - the member's taunt aura
+        /// (`SPELL_AURA_MOD_TAUNT`) is on the enemy - with the reads it opened on.
+        struct TauntWindow
+        {
+            uint32 StartMs = 0;
+            float StartThreat = 0.0f;
+            uint32 StartDealt = 0;
+            int32 Pct = 0;
+        };
+        std::map<std::pair<ObjectGuid, ObjectGuid>, TauntWindow> TauntWindows;
+        /// (member, enemy) pairs where the member's taunt aura was on the enemy at some tick.
+        std::set<std::pair<ObjectGuid, ObjectGuid>> Taunted;
     };
 
     /// The bot's own guid when \a unit is a bot of a run this manager is
@@ -181,6 +194,10 @@ private:
     /// The fixed-interval threat block: every enemy the party has engaged, with
     /// each member's absolute threat on it and the enemy's own current victim.
     void EmitThreat(Group* group, RunMetrics& run);
+
+    /// Item 998: open and close \a bot's taunt windows - one `combatmetrics taunt:` line per
+    /// window with the bot's threat and damage on the enemy across it.
+    void TrackTaunts(Player* bot, RunMetrics& run);
 
     /// One bot's per-counterpart split, in damage order, bounded.
     void PrintSplit(RunMetrics& run, char const* direction, std::string const& bot,
