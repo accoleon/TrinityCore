@@ -1,0 +1,3 @@
+log Bots.log "enters area trigger 503" == 0
+log Bots.log "does not take teleport trigger 503 \(map 34\): its group holds a live dungeon run" >= 1
+log Bots.log "Kevyn' MAP CHANGE 0 \(-8830,625,94\) -> 34" >= 1

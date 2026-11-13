@@ -4799,7 +4799,14 @@ void Player::RepopAtGraveyard()
     // recovery (`BotAI::HandleDungeonDeath`, a bot having no client to release with)
     // are the same rule and the same resolve (`Player::GetDungeonEntrance`). A map
     // whose entrance cannot be resolved keeps the graveyard it always had.
-    if (sConfigMgr->GetBoolDefault("Death.DungeonReviveAtEntrance", true) && GetMap()->IsDungeon())
+    //
+    // Roadmap item 979: only for a player the instance still accepts (`m_InstanceValid`). The
+    // homebind timer (`UpdateHomebindTime`) calls this every update once it has run out, to put a
+    // player the instance does not accept *out* of it; the entrance is on the same map, so the
+    // player stayed in the instance, the timer stayed expired and the next update teleported it to
+    // the entrance again - a party frozen there for good (every guide step of the run given up).
+    // Such a player leaves through the graveyard, as the core always sent it.
+    if (sConfigMgr->GetBoolDefault("Death.DungeonReviveAtEntrance", true) && GetMap()->IsDungeon() && m_InstanceValid)
         if (WorldSafeLocsEntry const* entrance = GetDungeonEntrance())
             closestGrave = entrance;
 
