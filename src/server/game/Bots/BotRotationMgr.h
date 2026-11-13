@@ -700,7 +700,7 @@ private:
     /// one bot's tick writes its party members' ranks and claims an enemy cast for the party).
     mutable std::mutex _interruptMutex;
     /// Item 995: the predicted casts each healer has already logged (healer guid -> caster guid,
-    /// event id and due second), so one prediction is one `enemy timer:` line. Every healer's map
+    /// event id and due second), so one prediction is one `Combat.heal.enemy_timer` event. Every healer's map
     /// thread writes it.
     mutable std::mutex _predictLogMutex;
     mutable std::unordered_map<ObjectGuid, std::unordered_map<uint64, uint32>> _predictLogged;
@@ -796,7 +796,7 @@ public:
         uint32 sumWithinMs = std::numeric_limits<uint32>::max()) const;
 
 private:
-    /// Item 995: one `enemy timer:` line per predicted cast and healer - the caster, its SmartAI
+    /// Item 995: one `Combat.heal.enemy_timer` event per predicted cast and healer - the caster, its SmartAI
     /// event, the time to the cast and to its hit, and each party member it lands on with its share.
     void LogPredictedCast(Player const* bot, Unit* caster, uint32 spellId, char const* source, uint32 eventId,
         int32 smartTarget, uint32 dueMs, uint32 landMs, float hpPct, uint32 bandPct, float drainPctPerSec,
