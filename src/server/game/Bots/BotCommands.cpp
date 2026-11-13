@@ -1826,6 +1826,10 @@ public:
             sBotGearMgr->CanDualWield(bot, sBotGearMgr->GetGearSpec(bot)) ? "yes" : "no",
             bot->CanTitanGrip() ? "yes" : "no");
 
+        std::string const handsPlan = sBotGearMgr->DescribeHands(bot);
+        if (!handsPlan.empty())
+            handler->SendSysMessage(handsPlan);
+
         GearIlvl const g = SummarizeEquipped(bot);
         handler->PSendSysMessage("equipped: %u slot(s), avg ilvl %.1f, lowest %s %u (%s), bot level %u",
             g.Slots, g.Avg, g.LowestSlot, g.LowestIlvl, g.LowestItem.c_str(), uint32(bot->GetLevel()));
