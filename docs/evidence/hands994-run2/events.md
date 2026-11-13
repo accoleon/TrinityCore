@@ -1,0 +1,21 @@
+# item 994 run 2: gear events (guid 53 Hfuryaa A2/B2, 54 Hwindaa D2, 55 Hfuryfb F)
+```
+8201|1794587835581|53|hands|{"set":"two_hand","main":25,"off":2362,"pair_score":3.643833637237549,"two_hand":7958,"two_hand_score":29.88385009765625,"spec":72}
+8459|1794587865606|53|equipped|{"item":6360,"type_key":"MACE","slot":15,"score":19.457502365112305,"replaced_score":29.88385009765625,"replaced_item":7958,"spec":72}
+8460|1794587865606|53|equipped|{"item":81553,"type_key":"SWORD","slot":16,"score":16.363088607788086,"replaced_score":0,"replaced_item":0,"spec":72}
+8461|1794587865606|53|hands|{"set":"pair","main":6360,"off":81553,"pair_score":35.82059097290039,"two_hand":7958,"two_hand_score":29.88385009765625,"spec":72}
+8729|1794587900629|53|equipped|{"item":218313,"type_key":"TH_SWORD","slot":15,"score":112.10432434082031,"replaced_score":19.457502365112305,"replaced_item":6360,"spec":72}
+8730|1794587900629|53|hands|{"set":"two_hand","main":6360,"off":81553,"pair_score":35.82059097290039,"two_hand":218313,"two_hand_score":112.10432434082031,"spec":72}
+9106|1794587965583|54|equipped|{"item":4824,"type_key":"AXE","slot":15,"score":28.172748565673828,"replaced_score":7.010626792907715,"replaced_item":3661,"spec":269}
+9107|1794587965583|54|equipped|{"item":886,"type_key":"SWORD","slot":16,"score":5.485496520996094,"replaced_score":0,"replaced_item":0,"spec":269}
+9108|1794587965583|54|hands|{"set":"pair","main":4824,"off":886,"pair_score":33.65824508666992,"two_hand":3661,"two_hand_score":7.010626792907715,"spec":269}
+9720|1794588120550|55|equipped|{"item":7958,"type_key":"TH_AXE","slot":15,"score":29.88385009765625,"replaced_score":3.4238336086273193,"replaced_item":25,"spec":72}
+9721|1794588120550|55|hands|{"set":"two_hand","main":25,"off":2362,"pair_score":3.643833637237549,"two_hand":7958,"two_hand_score":29.88385009765625,"spec":72}
+9831|1794588180587|55|refused|{"item":6360,"slot":15,"type_key":"MACE","why":"cannot_equip","result":40}
+9832|1794588180587|55|refused|{"item":6360,"slot":15,"type_key":"MACE","why":"cannot_equip","result":40}
+9849|1794588185592|55|refused|{"item":6360,"slot":15,"type_key":"MACE","why":"cannot_equip","result":40}
+9850|1794588185592|55|refused|{"item":6360,"slot":15,"type_key":"MACE","why":"cannot_equip","result":40}
+9851|1794588190592|55|equipped|{"item":6360,"type_key":"MACE","slot":15,"score":19.457502365112305,"replaced_score":29.88385009765625,"replaced_item":7958,"spec":72}
+9852|1794588190592|55|equipped|{"item":81553,"type_key":"SWORD","slot":16,"score":16.363088607788086,"replaced_score":0,"replaced_item":0,"spec":72}
+9853|1794588190592|55|hands|{"set":"pair","main":6360,"off":81553,"pair_score":35.82059097290039,"two_hand":7958,"two_hand_score":29.88385009765625,"spec":72}
+```
