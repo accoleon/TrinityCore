@@ -1,0 +1,4 @@
+type .go xyz -8740 323 100 0 1.84
+key Return
+wait-log 'x' 1 3
+shot face
