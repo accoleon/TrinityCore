@@ -196,6 +196,8 @@ void BotMgr::Initialize()
     sBotCombatMetrics->Load();
     // Item 766: the healer's projected-health window (Bot.Heal.PredictMs).
     sBotHealPredict->Load();
+    // Item 995: the learned enemy spell damage the predicted-cast term reads.
+    sBotHealPredict->LoadLearned();
     sBotFightMgr->ReloadConfig();
 
     // Load the persisted bot roster and start the auto-login pool. The pool owns
@@ -258,6 +260,8 @@ void BotMgr::Update(uint32 diff)
     BotPerf::Scope const perfScope(BotPerf::Id::BotMgrUpdate);
 
     sBotPoolMgr->Update(diff);
+    // Item 995: the learned enemy spell damage's periodic write-back.
+    sBotHealPredict->Update(diff);
 
     // Item 775: the logouts the quest controller queued from a map thread (a failed step's
     // relog retry, or its stop). After the pool's reconcile on purpose, so a relog's login
@@ -1032,6 +1036,9 @@ void BotMgr::Shutdown()
 
     for (ObjectGuid const& guid : guids)
         LogoutBot(guid, "shutdown", "framework");
+
+    // Item 995: the learned enemy spell damage, written synchronously before the database closes.
+    sBotHealPredict->FlushLearned(true);
 
     // After the logouts above, so their events are in the file.
     sBotEventLog->Stop();
