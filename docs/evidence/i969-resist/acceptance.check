@@ -1,0 +1,5 @@
+# item 969: fresh Undead warlocks Zomlockc/Zomlockd (fixed build b7194a61ab) turn in 24960 The Wakening at Caretaker Caice 2307 with zero deaths
+db "SELECT COUNT(*) FROM character_queststatus_rewarded r JOIN characters c ON c.guid = r.guid WHERE c.name IN ('Zomlockc','Zomlockd') AND r.quest = 24960" == 2
+log Bots.log "Bot 'Zomlock[cd]' rotation cast verification: .*the caster died" == 0
+log Bots.log "spellhit: Zomlock[cd] .* spell 686 -> Mindless Zombie amount 0 " == 0
+log Bots.log "spellhit: Zomlock[cd] .* spell 686 -> Mindless Zombie amount [1-9]" >= 6
