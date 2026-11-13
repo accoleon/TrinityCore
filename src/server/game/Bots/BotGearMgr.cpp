@@ -1252,6 +1252,9 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         };
         bool changed = false;
         bool replacedAny = false;
+        // A half-done pair (the core refuses the second weapon right after the first while in combat) keeps
+        // its pieces: the sweep would sell the off hand the next scan equips.
+        bool incomplete = false;
         if (plan.PreferTwoHand)
         {
             Item* two = plan.TwoHand.IsEmpty() ? nullptr : bot->GetItemByGuid(plan.TwoHand);
@@ -1288,6 +1291,8 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
                         if (EquipIntoSlot(bot, off, EQUIPMENT_SLOT_OFFHAND, scoreSpec, GetTypeKey(off->GetTemplate()),
                                 plan.OffScore, wornScore(EQUIPMENT_SLOT_OFFHAND), replacedOff))
                             ++equipped;
+                        else
+                            incomplete = true;
                     }
                 }
             }
@@ -1306,7 +1311,7 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
                 .UInt("main", entryOf(plan.Main)).UInt("off", entryOf(plan.Off)).Real("pair_score", plan.PairScore)
                 .UInt("two_hand", entryOf(plan.TwoHand)).Real("two_hand_score", plan.TwoHandScore)
                 .UInt("spec", scoreSpec).Emit();
-            if (replacedAny && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
+            if (replacedAny && !incomplete && sConfigMgr->GetBoolDefault("Bot.AutoGear.SellReplaced", true))
                 sweep = true;
         }
     }
