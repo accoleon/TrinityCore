@@ -43,6 +43,7 @@
 #include "DB2Stores.h"
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <mutex>
 #include <string>
@@ -353,6 +354,93 @@ namespace
     {
         G3D::Vector3 const& end = path.GetActualEndPosition();
         return std::sqrt((end.x - x) * (end.x - x) + (end.y - y) * (end.y - y) + (end.z - z) * (end.z - z));
+    }
+
+    // Item 967: a corridor search with a larger node budget than PathGenerator's. The core's query keeps 1024 Detour
+    // nodes (MMapManager); on a dense mesh (Stormwind) its A* runs out of nodes inside the bot's own district and
+    // answers a partial path to the explored polygon nearest the target - the corner of the flight master's platform
+    // nearest Old Town, a 10 yd drop above the street, while the walk goes west down the ramp into the Trade District
+    // (112 polygons). This search only picks a leg point on the corridor; the leg itself is PathGenerator's path to
+    // that point, judged like every other candidate.
+    constexpr int CORRIDOR_NODES = 65535;   // dtNodePool's limit (16-bit node index)
+    constexpr int CORRIDOR_MAX_POLYS = 1024;
+    constexpr int CORRIDOR_MAX_CORNERS = 256;
+    constexpr float CORRIDOR_MIN_YD = 2.0f;         // a corridor shorter than this is no leg
+
+    struct Corridor
+    {
+        bool Reaches = false;           // the corridor ends on the target's polygon
+        bool OutOfNodes = false;        // the search ran out of nodes (DT_OUT_OF_NODES)
+        uint32 Polys = 0;
+        uint32 Us = 0;                  // the search's time
+        float Gap = -1.0f;              // 2D from its end to the target
+        Movement::PointsArray Corners;  // the string-pulled corners, world coordinates, from the bot
+    };
+
+    bool FindCorridor(Player* bot, float x, float y, float z, Corridor& out)
+    {
+        dtNavMeshQuery const* base = BotSteer::NavQuery(bot->GetMap(), bot->GetPhaseShift(), bot->GetPositionX(), bot->GetPositionY());
+        if (!base || !base->getAttachedNavMesh())
+            return false;
+        // One query per map-update thread; init() keeps the node pool once it is large enough and only clears it.
+        thread_local dtNavMeshQuery* query = dtAllocNavMeshQuery();
+        if (!query || dtStatusFailed(query->init(base->getAttachedNavMesh(), CORRIDOR_NODES)))
+            return false;
+
+        dtQueryFilter filter;
+        uint16 include = NAV_GROUND | NAV_WATER;
+        include |= bot->GetMap()->GetForceEnabledNavMeshFilterFlags();
+        filter.setIncludeFlags(include);
+        filter.setExcludeFlags(bot->GetMap()->GetForceDisabledNavMeshFilterFlags());
+
+        float const start[3] = { bot->GetPositionY(), bot->GetPositionZ(), bot->GetPositionX() };
+        float end[3] = { y, z, x };
+        float const nearExt[3] = { 3.0f, 5.0f, 3.0f };
+        float const farExt[3] = { 3.0f, 50.0f, 3.0f };
+        dtPolyRef startRef = 0, endRef = 0;
+        float snapped[3];
+        if (dtStatusFailed(query->findNearestPoly(start, nearExt, &filter, &startRef, snapped)) || !startRef)
+            return false;
+        if ((dtStatusFailed(query->findNearestPoly(end, nearExt, &filter, &endRef, snapped)) || !endRef)
+            && (dtStatusFailed(query->findNearestPoly(end, farExt, &filter, &endRef, snapped)) || !endRef))
+            return false;
+
+        dtPolyRef polys[CORRIDOR_MAX_POLYS];
+        int n = 0;
+        auto const t0 = std::chrono::steady_clock::now();
+        dtStatus const status = query->findPath(startRef, endRef, start, end, &filter, polys, &n, CORRIDOR_MAX_POLYS);
+        out.Us = uint32(std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - t0).count());
+        out.OutOfNodes = (status & DT_OUT_OF_NODES) != 0;
+        if (dtStatusFailed(status) || n <= 0)
+            return false;
+        out.Polys = uint32(n);
+        out.Reaches = polys[n - 1] == endRef && !(status & DT_PARTIAL_RESULT);
+
+        float clamped[3];
+        if (dtStatusFailed(query->closestPointOnPoly(polys[n - 1], end, clamped, nullptr)))
+            return false;
+        float corners[CORRIDOR_MAX_CORNERS * 3];
+        int nc = 0;
+        if (dtStatusFailed(query->findStraightPath(start, clamped, polys, n, corners, nullptr, nullptr, &nc, CORRIDOR_MAX_CORNERS)) || nc < 2)
+            return false;
+        out.Corners.clear();
+        for (int i = 0; i < nc; ++i)
+            out.Corners.emplace_back(corners[i * 3 + 2], corners[i * 3], corners[i * 3 + 1]);
+        out.Gap = std::hypot(x - out.Corners.back().x, y - out.Corners.back().y);
+        return true;
+    }
+
+    // The point `len` yards (3D) along `pts`, or its end when it is shorter.
+    G3D::Vector3 PointAlong(Movement::PointsArray const& pts, float len)
+    {
+        for (size_t i = 1; i < pts.size(); ++i)
+        {
+            float const seg = (pts[i] - pts[i - 1]).length();
+            if (seg >= len && seg > 0.0f)
+                return pts[i - 1] + (pts[i] - pts[i - 1]) * (len / seg);
+            len -= seg;
+        }
+        return pts.back();
     }
 
     struct NavLinkPlan
@@ -1080,7 +1168,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     float pathLen = 0.0f;
     bool accepted = false;
     float endToDst = -1.0f;     // item 967: 2D from the issued leg's path end to the target
-    char const* farPlan = "";   // item 967: a far leg's plan, `path` (the navmesh path's prefix) or `bearing`
+    char const* farPlan = "";   // item 967: a horizon leg's plan: `path` (the navmesh path's prefix), `corridor` or `bearing`
     auto pathEndGap = [x, y](Movement::PointsArray const& pts)
     {
         return pts.empty() ? -1.0f : std::hypot(x - pts.back().x, y - pts.back().y);
@@ -1096,6 +1184,65 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     std::string walkTries;      // its refusals, appended to tries
     static char const* const turnLabels[] = { "turn0", "turn30", "turn-30", "turn60", "turn-60" };
 
+    // Item 967: a leg on the larger-budget corridor (FindCorridor) when it reaches the target or, unless
+    // `requireReach`, ends FAR_PATH_GAIN_YD closer (2D) than the bot: the point STEER_HORIZON_YD along it (then 40,
+    // then 20 yd), walked when PathGenerator's own path to it is NORMAL and the walk checks accept it. Its distance
+    // to the target may grow (a ramp that leads away first): the corridor is the progress, not the bearing.
+    auto corridorLeg = [&](bool requireReach) -> bool
+    {
+        Corridor c;
+        if (!FindCorridor(bot, x, y, z, c))
+        {
+            if (events)
+                tries += " corridor:none";
+            return false;
+        }
+        float const total = PathLength(c.Corners);
+        if (total < CORRIDOR_MIN_YD || !(c.Reaches || (!requireReach && c.Gap < d2 - FAR_PATH_GAIN_YD)))
+        {
+            if (events)
+                tries += Trinity::StringFormat(" corridor:{}:{}:{:.1f}:{:.1f}:skip:{}us{}", c.Polys, c.Reaches ? 1 : 0, c.Gap, total, c.Us, c.OutOfNodes ? ":oon" : "");
+            return false;
+        }
+        std::string refused;
+        for (float along : { STEER_HORIZON_YD, STEER_HORIZON_YD / 2.0f, STEER_HORIZON_YD / 4.0f })
+        {
+            if (along > total && along != STEER_HORIZON_YD)
+                continue;
+            G3D::Vector3 const p = PointAlong(c.Corners, along);
+            PathGenerator leg(bot);
+            leg.CalculatePath(p.x, p.y, p.z, false);
+            if (leg.GetPathType() != PATHFIND_NORMAL)
+            {
+                refused += Trinity::StringFormat("@{:.0f}:{}", along, uint32(leg.GetPathType()));
+                continue;
+            }
+            if (!Walkable(bot, leg) || !WalkOk(bot, leg, caller, "corridor", walk, &walkTries))
+            {
+                refused += Trinity::StringFormat("@{:.0f}:walk", along);
+                continue;
+            }
+            accepted = true;
+            far = true;             // a point on the way, not the target: the next leg is taken LEG_REPLAN_YD from it
+            farPlan = "corridor";
+            px = p.x;
+            py = p.y;
+            pz = p.z;
+            turn = 0;
+            pathType = leg.GetPathType();
+            legCause = ShortcutCause(leg);
+            points = leg.GetPath().size();
+            pathLen = PathLength(leg.GetPath());
+            endToDst = pathEndGap(leg.GetPath());
+            if (events)
+                tries += Trinity::StringFormat(" corridor:{}:{}:{:.1f}:{:.1f}:{:.0f}{}:{}us{}", c.Polys, c.Reaches ? 1 : 0, c.Gap, total, along, refused, c.Us, c.OutOfNodes ? ":oon" : "");
+            return true;
+        }
+        if (events)
+            tries += Trinity::StringFormat(" corridor:{}:{}:{:.1f}:{:.1f}:refused{}:{}us{}", c.Polys, c.Reaches ? 1 : 0, c.Gap, total, refused, c.Us, c.OutOfNodes ? ":oon" : "");
+        return false;
+    };
+
     if (d2 <= STEER_HORIZON_YD)
     {
         // Inside the horizon: the target itself, when the navmesh has a path to it. A target whose z is
@@ -1106,7 +1253,14 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         path.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(path);
-        if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
+        // Item 967: a direct path that does not reach the target may be the core's A* out of nodes (a partial path to
+        // the polygon nearest the target, a dead end under the flight master's platform): the corridor first.
+        if (path.GetPathType() != PATHFIND_NORMAL && !(path.GetPathType() & PATHFIND_NOT_USING_PATH) && corridorLeg(true))
+        {
+            if (events)
+                tries = Trinity::StringFormat("direct:{}:{:.1f}:-", uint32(path.GetPathType()), z) + NoPathNote(path) + tries;
+        }
+        else if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
             endToDst = pathEndGap(path.GetPath());
@@ -1118,8 +1272,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         else
         {
             tries = Trinity::StringFormat("direct:{}:{:.1f}:{}", uint32(path.GetPathType()), z,
-                (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-");
-            tries += NoPathNote(path);
+                (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-") + NoPathNote(path) + tries;
             // The target's (x, y) on another floor: first the floor near the bot's own height (a guide z
             // on an overhang above the bot's floor), then the top-down ground. Each candidate within
             // 0.5 yd of a z already tried is skipped.
@@ -1177,6 +1330,10 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         direct.CalculatePath(x, y, z, false);
         if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(direct);
+        // A path that does not reach the target: the larger-budget corridor before its partial prefix.
+        if (direct.GetPathType() != PATHFIND_NORMAL && !(direct.GetPathType() & PATHFIND_NOT_USING_PATH))
+            corridorLeg(false);
+        if (!accepted)
         {
             Movement::PointsArray const& full = direct.GetPath();
             PathType const directType = direct.GetPathType();
@@ -1224,7 +1381,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                     refusal = "walk";
             }
             if (refusal && events)
-                tries += Trinity::StringFormat("path:{}:{}:{:.1f}", uint32(directType), refusal, directGap) + NoPathNote(direct);
+                tries += Trinity::StringFormat("{}path:{}:{}:{:.1f}", tries.empty() ? "" : " ", uint32(directType), refusal, directGap) + NoPathNote(direct);
         }
 
         // Each refused bearing, for Travel.steer.blocked: turn:path_type:leg z:shortcut cause.
