@@ -1856,18 +1856,20 @@ BotAI::AssistPick BotAI::ResolveTankThreatPick(Player* anchor, Unit* current)
         return pick;
     }
 
-    // Slipping: the current target first when it is itself slipping (the tank is already building
-    // threat on it), else the one with the smallest margin - another member's top threat as the
-    // largest share of the tank's.
+    // Slipping: the one with the smallest margin - another member's top threat as the largest share
+    // of the tank's. A held current target is only left for a mob another member really threatens
+    // to take (its threat read is above 0): two mobs on the tank with empty threat lists (evading
+    // after a wipe, 'no threat list read') flicker between held and slipping every tick, and
+    // following that flicker was a live Looter <-> Slayer A->B->A->B in 4 s.
     auto share = [](TankThreatEntry const& entry)
     {
         return entry.MyThreat > 0.0f ? entry.OtherTop / entry.MyThreat : 99.99f;
     };
-    TankThreatEntry const* slipping = cur && cur->Hold == TankHold::Slipping ? cur : nullptr;
-    if (!slipping)
-        for (TankThreatEntry const& entry : view)
-            if (entry.Hold == TankHold::Slipping && (!slipping || share(entry) > share(*slipping)))
-                slipping = &entry;
+    TankThreatEntry const* slipping = nullptr;
+    for (TankThreatEntry const& entry : view)
+        if (entry.Hold == TankHold::Slipping && (!cur || entry.OtherTop > 0.0f)
+            && (!slipping || share(entry) > share(*slipping)))
+            slipping = &entry;
     if (slipping)
     {
         take(*slipping, me, Trinity::StringFormat("it is hitting the tank but slipping (another member holds {:.0f}% of the tank's threat)",
