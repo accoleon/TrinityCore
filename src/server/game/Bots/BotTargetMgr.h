@@ -157,6 +157,7 @@ struct BotTargetState
     double Taken = 0.0;
     uint64 LastBotHp = 0;
     uint32 LastSampleMs = 0;
+    uint32 FightStartMs = 0;                // TRACE item 955: the first sample of this fight
 };
 
 /// The layer's answer for one tick.

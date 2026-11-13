@@ -1137,6 +1137,12 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
 
     if (seen.empty())
     {
+        // TRACE item 955
+        if (state.FightStartMs)
+            TC_LOG_INFO("bots", "Bot '{}' rtrace end ms={} t={} dealt={:.0f} taken={:.0f} bothp={} botmax={} alive={}",
+                bot->GetName(), now, now - state.FightStartMs, state.Dealt, state.Taken, bot->GetHealth(), bot->GetMaxHealth(),
+                bot->IsAlive() ? 1 : 0);
+        state.FightStartMs = 0;
         // Out of the fight: the next one starts its own samples.
         state.Samples.clear();
         state.EnemyHp.clear();
@@ -1170,6 +1176,21 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
     uint32 const window = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Retreat.WindowMs", 5000)));
     while (!state.Samples.empty() && now - state.Samples.front().Ms > window)
         state.Samples.pop_front();
+
+    // TRACE item 955: one line per sample while a fight is on.
+    if (!state.FightStartMs)
+        state.FightStartMs = now;
+    {
+        float ttd = 0.0f;
+        float ttk = 0.0f;
+        bool const loss = ProjectsLoss(bot, state, ttd, ttk);
+        std::string hps;
+        for (auto const& [guid, ehp] : state.EnemyHp)
+            hps += Trinity::StringFormat("{}{}:{}", hps.empty() ? "" : ",", guid.GetCounter(), ehp);
+        TC_LOG_INFO("bots", "Bot '{}' rtrace ms={} t={} dealt={:.0f} taken={:.0f} bothp={} botmax={} span={} ttd={:.1f} ttk={:.1f} loss={} power={} enemies=[{}]",
+            bot->GetName(), now, now - state.FightStartMs, state.Dealt, state.Taken, hp, bot->GetMaxHealth(),
+            state.Samples.back().Ms - state.Samples.front().Ms, ttd, ttk, loss ? 1 : 0, bot->GetPower(bot->GetPowerType()), hps);
+    }
 }
 
 bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float& timeToDie, float& timeToKill) const
