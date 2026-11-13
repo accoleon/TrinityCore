@@ -4066,6 +4066,39 @@ namespace
         return index;
     }
 
+    /// Item 981: credit entry -> the (spellclick creature entry, click spell) pairs whose spell carries a
+    /// SPELL_EFFECT_KILL_CREDIT / KILL_CREDIT2 effect naming that entry (Vision of Sailor's Memory 139645: its own
+    /// click spell 274244 credits it). Such a creature is summoned by a script, so it has no spawn. Built once from
+    /// the creature templates with UNIT_NPC_FLAG_SPELLCLICK and the npc_spellclick_spells rows.
+    std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const& GetSpellClickCreditIndex()
+    {
+        static std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> const index = []
+        {
+            std::unordered_map<uint32, std::vector<std::pair<uint32, uint32>>> built;
+            for (auto const& [entry, creatureTemplate] : sObjectMgr->GetCreatureTemplates())
+            {
+                if (!(creatureTemplate.npcflag & UNIT_NPC_FLAG_SPELLCLICK))
+                    continue;
+                for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(entry))
+                {
+                    SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(info.spellId, DIFFICULTY_NONE);
+                    if (!spellInfo)
+                        continue;
+                    for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+                        if ((effect.Effect == SPELL_EFFECT_KILL_CREDIT || effect.Effect == SPELL_EFFECT_KILL_CREDIT2) && effect.MiscValue > 0)
+                        {
+                            auto& list = built[uint32(effect.MiscValue)];
+                            std::pair<uint32, uint32> const source(entry, info.spellId);
+                            if (std::find(list.begin(), list.end(), source) == list.end())
+                                list.push_back(source);
+                        }
+                }
+            }
+            return built;
+        }();
+        return index;
+    }
+
     /// Item 948: "a, b, c, d, e +N more" - at most 5 of \a items.
     template <typename T, typename F>
     std::string JoinCapped(std::vector<T> const& items, F&& format)
@@ -4108,6 +4141,13 @@ namespace
                 }
             }));
 
+        auto const& clickIndex = GetSpellClickCreditIndex();
+        if (auto const itr = clickIndex.find(entry); itr != clickIndex.end())
+            parts.push_back(JoinCapped(itr->second, [](std::pair<uint32, uint32> const& source)
+            {
+                return "spellclick spell " + std::to_string(source.second) + " of creature " + std::to_string(source.first);
+            }));
+
         auto const& spellIndex = GetSpellCreditIndex();
         if (auto const itr = spellIndex.find(entry); itr != spellIndex.end())
             parts.push_back("kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); }));
@@ -4129,7 +4169,8 @@ namespace
             return false;
 
         uint32 const entry = uint32(objective.ObjectID);
-        return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry);
+        return !CreatureEntryIsSpawned(entry) && GetKillCreditCreatures(entry).empty() && !SaiCreditsCreature(entry)
+            && !GetSpellClickCreditIndex().contains(entry);    // item 981: a script-summoned creature the bot spell-clicks
     }
 
     /// Item 705: each open MONSTER objective that has credit, as "objective 267253 (creature 35582) 14/30", and the
@@ -12371,6 +12412,92 @@ GameObject* BotQuestMgr::FindStepZoneExitCaster(Player* bot, BotGuideStep const&
     return best;
 }
 
+bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideStep const& step)
+{
+    if (!bot || !step.QuestId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
+        return false;
+    Quest const* quest = sObjectMgr->GetQuestTemplate(step.QuestId);
+    if (!quest || bot->GetQuestStatus(step.QuestId) != QUEST_STATUS_INCOMPLETE)
+        return false;
+    uint16 const slot = bot->FindQuestSlot(step.QuestId);
+    if (slot >= MAX_QUEST_LOG_SIZE)
+        return false;
+
+    // The open MONSTER objectives, the step's own (objective_index is 1-based in the guide) first.
+    std::vector<QuestObjective const*> open;
+    for (QuestObjective const& objective : quest->Objectives)
+        if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0 && !bot->IsQuestObjectiveComplete(slot, quest, objective))
+        {
+            if (step.ObjectiveIndex > 0 && objective.StorageIndex == int32(step.ObjectiveIndex) - 1)
+                open.insert(open.begin(), &objective);
+            else
+                open.push_back(&objective);
+        }
+    if (open.empty())
+        return false;
+
+    // The creature the bot sees (CanSeeOrDetect drops another player's private summon: clicking it would despawn
+    // that player's vision) with a spell click that fits the bot and credits one of the open objectives.
+    std::list<Creature*> nearby;
+    bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, FindCreatureOptions());
+    Creature* best = nullptr;
+    for (Creature* c : nearby)
+    {
+        if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
+            continue;
+        bool credits = false;
+        for (QuestObjective const* objective : open)
+        {
+            uint32 const target = uint32(objective->ObjectID);
+            if (c->GetEntry() == target)
+                credits = true;
+            else if (auto const itr = GetSpellCreditIndex().find(target); itr != GetSpellCreditIndex().end())
+                for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+                    if (std::find(itr->second.begin(), itr->second.end(), info.spellId) != itr->second.end())
+                        credits = true;
+        }
+        if (!credits)
+            continue;
+        bool fits = false;
+        for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
+            if (info.IsFitToRequirements(bot, c) && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                fits = true;
+        if (fits && (!best || bot->GetDistance(c) < bot->GetDistance(best)))
+            best = c;
+    }
+    if (!best)
+        return false;
+
+    if (bot->GetDistance(best) > BOT_INTERACT_RANGE)
+    {
+        DiagStep(bot, state, "walking to spellclick '" + best->GetName() + "' (entry " + std::to_string(best->GetEntry())
+            + ") that credits quest " + std::to_string(step.QuestId));
+        MoveToArriving(bot, state, best->GetPositionX(), best->GetPositionY(), best->GetPositionZ(), 0.5f, /*allowFly*/ false);
+        return true;
+    }
+
+    uint32 const now = getMSTime();
+    if (state.LastPaidGossipMs && now - state.LastPaidGossipMs < BOT_PAID_GOSSIP_RETRY_MS)
+        return true;
+    if (bot->IsNonMeleeSpellCast(false) || bot->GetVehicle())
+        return true;
+    if (bot->isMoving())
+        bot->StopMoving();
+
+    state.LastPaidGossipMs = now;
+    ++state.PaidGossipAttempts;
+    int32 const before = GetQuestObjectiveTotal(bot, step.QuestId);
+    // The click's cast carries no trigger flags: a mounted bot is refused SPELL_FAILED_NOT_MOUNTED.
+    if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
+        BotTravelMgr::Dismount(bot);
+    best->HandleSpellClick(bot);
+    state.LastInteractNpcId = best->GetEntry();
+    int32 const after = GetQuestObjectiveTotal(bot, step.QuestId);
+    InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), step.QuestId, after != before ? "credited" : "credits_nothing")
+        .Str("kind", "spell_click").Int("total_from", before).Int("total_to", after).Emit();
+    return true;    // the credit may land on a later tick; retried up to the attempt cap
+}
+
 bool BotQuestMgr::CreditNpcGossipObjective(Player* bot, State& state, BotGuideStep const& step, bool advance)
 {
     if (!bot || !step.NpcId || state.ObjectiveCreditStalled || state.PaidGossipAttempts >= BOT_PAID_GOSSIP_MAX_ATTEMPTS)
@@ -13843,6 +13970,11 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
     // dispatch below credits it too; an objective/complete step that carries the
     // quest credits it here.
     if (step.QuestId && CreditTalkToObjective(bot, state, step.QuestId))
+        return;
+
+    // Item 981: a creature a script summoned for the bot (no spawn row) whose spell click credits an open MONSTER
+    // objective of the step's quest.
+    if (CreditSpellClickObjective(bot, state, step))
         return;
 
     // A MONSTER objective the world never spawns is a *credit placeholder*: there
