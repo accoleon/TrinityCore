@@ -1504,7 +1504,7 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     ItemTemplate const* bagTemplate = sObjectMgr->GetItemTemplate(bagItemId);
     if (!bagTemplate)
     {
-        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "not_an_item").UInt("item", bagItemId).Emit();
+        BotEvent("Items", "bags", "problem").Guid(bot->GetGUID()).By("framework").Str("problem", "not_an_item").UInt("item", bagItemId).Emit();
         return 0;
     }
 
@@ -1512,7 +1512,7 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     // loudly, instead of failing silently once per bot.
     if (bagTemplate->GetClass() != ITEM_CLASS_CONTAINER || bagTemplate->GetSubClass() != ITEM_SUBCLASS_CONTAINER)
     {
-        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "not_a_bag").UInt("item", bagItemId)
+        BotEvent("Items", "bags", "problem").Guid(bot->GetGUID()).By("framework").Str("problem", "not_a_bag").UInt("item", bagItemId)
             .UInt("class", bagTemplate->GetClass()).UInt("subclass", bagTemplate->GetSubClass()).Emit();
         return 0;
     }
@@ -1520,7 +1520,7 @@ uint32 BotMgr::EnsureBotBags(Player* bot)
     uint8 const bagSize = uint8(bagTemplate->GetContainerSlots());
     if (!bagSize)
     {
-        BotEvent("Debug", "startup", "bags").By("framework").Str("problem", "no_slots").UInt("item", bagItemId).Emit();
+        BotEvent("Items", "bags", "problem").Guid(bot->GetGUID()).By("framework").Str("problem", "no_slots").UInt("item", bagItemId).Emit();
         return 0;
     }
 
