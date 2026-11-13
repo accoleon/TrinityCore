@@ -673,6 +673,9 @@ private:
     /// Item 979: the name of a member of `group` other than `except` that stands on the
     /// group's LFG dungeon map (empty: none - an offline or unloaded member counts as off it).
     std::string MemberOnRunMap(Group const* group, ObjectGuid except) const;
+    /// Item 979: whether the instance a member of `group` (other than `except`) stands in on the
+    /// group's dungeon map has an encounter in progress - the core refuses a zone-in then.
+    bool RunEncounterInProgress(Group const* group, ObjectGuid except) const;
     /// Re-send the finder's teleport into the run to a bot `LFGMgr::TeleportPlayer` refused while
     /// the bot's own teleport was pending (`OnLfgTeleportRefusedWhilePending`), once that teleport
     /// has settled. Runs before `CheckStuckDungeonState`, at most `LFG_TELEPORT_RETRIES` times,
