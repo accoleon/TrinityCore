@@ -784,7 +784,7 @@ namespace BotRotationDsl
         G_EnemiesWithin, G_Attackers, G_FightableAttackers, G_AliveNearbyEnemies, G_AliveAttackers,
         G_AttackerMaxHp, G_EnemyWithoutMyAura,
         G_Victim, G_VictimInfo, G_VictimHp, G_VictimMaxHp, G_TargetDispellable,
-        G_InterruptibleCaster, G_KickTarget, G_UntauntedEnemy,
+        G_InterruptibleCaster, G_KickTarget, G_UntauntedEnemy, G_TargetLoose, G_LooseEnemies,
         G_GroupTank, G_GroupMembers, G_GroupLowestHpPct, G_LowestHpOnMap, G_LowestHpOnMapOnline,
         G_LowestHpOnMapHp, G_LowestHpOnMapMaxHp, G_LowestHpOnMapHpPct, G_LowestHpOnMapGuid,
         G_DeadMember, G_DeadMemberPriority, G_DispelCandidate, G_LowestManaCaster,
@@ -890,6 +890,10 @@ namespace BotRotationDsl
         { "interruptible_caster",    G_InterruptibleCaster,  false },
         { "kick_target",             G_KickTarget,           false, 1 },
         { "untaunted_enemy",         G_UntauntedEnemy,       false },
+        // Item 998: the tank's threat view - the victim is hitting another party member (and carries no taunt
+        // of the bot's); how many enemies within the radius are hitting another party member.
+        { "target_loose",            G_TargetLoose,          false },
+        { "loose_enemies",           G_LooseEnemies,         false, 1 },
         { "group_tank",              G_GroupTank,            false },
         { "group_members",           G_GroupMembers,         false },
         { "group_lowest_hp_pct",     G_GroupLowestHpPct,     false },
@@ -2387,6 +2391,29 @@ namespace BotRotationDsl
                     float const range = node.Args.empty()
                         ? BOT_DSL_ENEMY_RANGE : float(EvalNumber(*node.Args[0], ctx, element));
                     return Value::Unit_(ctx.Source.PeelTargetFiltered(bot, range));
+                }
+                case G_TargetLoose:
+                {
+                    // Item 998: the bot's victim is alive, has a threat list, its current victim is a
+                    // party member other than the bot (and not another party tank), and it carries no
+                    // taunt aura of the bot's - the own-target taunt's gate.
+                    if (!victim || !victim->IsAlive() || !ThreatManager::CanHaveThreatList(victim))
+                        return Value::Num(0);
+                    if (victim->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
+                        return Value::Num(0);
+                    return Value::Num(BotAI::LooseVictim(bot, victim) ? 1 : 0);
+                }
+                case G_LooseEnemies:
+                {
+                    // Item 998: how many threat-capable enemies of the party's fight within `range` yd
+                    // of the bot have a party member other than the bot as their current victim.
+                    float const range = node.Args.empty() ? 10.0f : float(EvalNumber(*node.Args[0], ctx, element));
+                    int64 count = 0;
+                    for (Unit* const mob : BotAI::PartyFightEnemies(bot))
+                        if (ThreatManager::CanHaveThreatList(mob) && bot->IsValidAttackTarget(mob)
+                            && bot->IsWithinDistInMap(mob, range) && BotAI::LooseVictim(bot, mob))
+                            ++count;
+                    return Value::Num(count);
                 }
                 case G_GroupTank:           return Value::Unit_(ctx.UnitFor(TargetKind::GroupTank));
                 case G_GroupMembers:
@@ -5392,15 +5419,12 @@ SpellInfo const* BotRotationMgr::NextRotationHeal(Player* bot, BotRotationDsl::P
 
 Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
 {
-    // Voidspark's `untaunted_enemy()`: an enemy that is on a party member and
-    // that this bot neither holds by threat nor is the victim of. The interval
-    // order is its own - a mob on the healer is the one to take first, then the
-    // other members', then whatever is on the bot - and every candidate must be
-    // inside the rule's radius (roadmap item 344, answer 2).
-    Group* const group = bot->GetGroup();
-    if (!group)
-        return nullptr;
-
+    // Voidspark's `untaunted_enemy()`, read off the threat lists (item 998): a mob whose current
+    // victim is a party member other than this bot (and not another party tank) - whatever this
+    // bot's threat on it, because a mob the tank touched once and then lost is exactly the one to
+    // taunt back. Excluded: the bot's own victim (the own-target rule, `target_loose`, covers it)
+    // and a mob already under a taunt aura of the bot's. The order: on the healer first, then the
+    // nearest, inside the rule's radius (roadmap item 344, answer 2).
     struct Candidate
     {
         Unit* Target = nullptr;
@@ -5409,43 +5433,25 @@ Unit* BotRotationMgr::ResolvePeelTarget(Player* bot, float range) const
     };
     Candidate best;
 
-    auto consider = [&](Player* member, bool onHealer)
+    for (Unit* const mob : BotAI::PartyFightEnemies(bot))
     {
-        for (Unit* attacker : member->getAttackers())
-        {
-            if (!attacker || !attacker->IsAlive() || attacker->GetMap() != bot->GetMap())
-                continue;
-            if (attacker == bot->GetVictim() || attacker->GetVictim() == bot)
-                continue;
-            if (!bot->IsValidAttackTarget(attacker))
-                continue;
-            if (!bot->IsWithinDistInMap(attacker, range))
-                continue;
-            if (!ThreatManager::CanHaveThreatList(attacker) || attacker->GetThreatManager().GetThreat(bot) > 0.0f)
-                continue;
+        if (mob == bot->GetVictim() || !ThreatManager::CanHaveThreatList(mob))
+            continue;
+        if (!bot->IsValidAttackTarget(mob) || !bot->IsWithinDistInMap(mob, range))
+            continue;
+        if (mob->HasAuraTypeWithCaster(SPELL_AURA_MOD_TAUNT, bot->GetGUID()))
+            continue;
 
-            float const distance = bot->GetDistance(attacker);
-            if (!best.Target || (onHealer && !best.OnHealer)
-                || (onHealer == best.OnHealer && distance < best.Distance))
-                best = Candidate{ attacker, onHealer, distance };
-        }
-    };
+        Player* const on = BotAI::LooseVictim(bot, mob);
+        if (!on)
+            continue;
 
-    for (GroupReference const& reference : group->GetMembers())
-    {
-        Player* const member = reference.GetSource();
-        if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap() && IsPartyHealer(member))
-            consider(member, true);
+        bool const onHealer = IsPartyHealer(on);
+        float const distance = bot->GetDistance(mob);
+        if (!best.Target || (onHealer && !best.OnHealer)
+            || (onHealer == best.OnHealer && distance < best.Distance))
+            best = Candidate{ mob, onHealer, distance };
     }
-
-    for (GroupReference const& reference : group->GetMembers())
-    {
-        Player* const member = reference.GetSource();
-        if (member && member != bot && member->IsAlive() && member->GetMap() == bot->GetMap() && !IsPartyHealer(member))
-            consider(member, false);
-    }
-
-    consider(bot, false);
 
     return best.Target;
 }
@@ -7667,7 +7673,12 @@ void BotRotationMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // attackers itself, and a travelling bot it lets keep moving must not be turned round here.
     if (inCombat && !victim && !sBotQuestMgr->TargetLayerOwns(bot))
     {
-        victim = FindNearbyAttacker(bot);
+        // Item 998: the in-instance party tank's victim has one owner - its threat view. The plain
+        // nearest attacker would pick a mob already hitting the tank over one loose on the healer.
+        if (bot->GetMap() && bot->GetMap()->Instanceable() && sBotLfgMgr->IsPartyTank(bot))
+            victim = BotAI::TankThreatPick(bot);
+        else
+            victim = FindNearbyAttacker(bot);
         if (victim)
         {
             // The same mount gate as the quest controller's attack: `Unit::Attack`
