@@ -12437,7 +12437,10 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
         return false;
 
     // The creature the bot sees (CanSeeOrDetect drops another player's private summon: clicking it would despawn
-    // that player's vision) with a spell click that fits the bot and credits one of the open objectives.
+    // that player's vision) with a spell click row that fits the bot and whose spell's kill-credit effect names one
+    // of the open objectives' creatures (the rule MonsterObjectiveIsUndeliverable's GetSpellClickCreditIndex applies).
+    // A click whose spell credits nothing (a quest vehicle's ride) is not this path's, even on the objective's entry.
+    auto const& spellCredits = GetSpellCreditIndex();
     std::list<Creature*> nearby;
     bot->GetCreatureListWithOptionsInGrid(nearby, BOT_NPC_SEARCH_RANGE, FindCreatureOptions());
     Creature* best = nullptr;
@@ -12446,23 +12449,17 @@ bool BotQuestMgr::CreditSpellClickObjective(Player* bot, State& state, BotGuideS
         if (!c->IsAlive() || !c->HasNpcFlag(UNIT_NPC_FLAG_SPELLCLICK) || !bot->CanSeeOrDetect(c) || bot->IsValidAttackTarget(c))
             continue;
         bool credits = false;
-        for (QuestObjective const* objective : open)
-        {
-            uint32 const target = uint32(objective->ObjectID);
-            if (c->GetEntry() == target)
-                credits = true;
-            else if (auto const itr = GetSpellCreditIndex().find(target); itr != GetSpellCreditIndex().end())
-                for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
-                    if (std::find(itr->second.begin(), itr->second.end(), info.spellId) != itr->second.end())
-                        credits = true;
-        }
-        if (!credits)
-            continue;
-        bool fits = false;
         for (auto const& [clickEntry, info] : sObjectMgr->GetSpellClickInfoMapBounds(c->GetEntry()))
-            if (info.IsFitToRequirements(bot, c) && sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
-                fits = true;
-        if (fits && (!best || bot->GetDistance(c) < bot->GetDistance(best)))
+        {
+            if (credits || !info.IsFitToRequirements(bot, c)
+                || !sConditionMgr->IsObjectMeetingSpellClickConditions(c->GetEntry(), info.spellId, bot, c))
+                continue;
+            for (QuestObjective const* objective : open)
+                if (auto const itr = spellCredits.find(uint32(objective->ObjectID)); itr != spellCredits.end()
+                    && std::find(itr->second.begin(), itr->second.end(), info.spellId) != itr->second.end())
+                    credits = true;
+        }
+        if (credits && (!best || bot->GetDistance(c) < bot->GetDistance(best)))
             best = c;
     }
     if (!best)
