@@ -379,10 +379,18 @@ namespace
         {
             PathGenerator direct(bot);
             direct.CalculatePath(x, y, z, false);
-            // Item 958: a path is progress when it is NORMAL or its end is nearer in 3D, and, for a target on another
+            // Item 958: a path is progress when it has no near-vertical step and is NORMAL or its end is nearer in 3D, and, for a target on another
             // floor, its end is also nearer the target's height (a path ending on the deck right above the target,
             // NORMAL because the target snaps to that deck, is not).
-            bool const reaches = direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD;
+            // A path whose consecutive points drop a floor in a near-vertical step (the mesh seam under a deck) does not
+            // reach its end by walking.
+            bool vertical = false;
+            Movement::PointsArray const& pts = direct.GetPath();
+            for (size_t i = 1; i < pts.size(); ++i)
+                if (std::fabs(pts[i].z - pts[i - 1].z) > NAV_LINK_FLOOR_YD
+                    && std::fabs(pts[i].z - pts[i - 1].z) > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y))
+                    vertical = true;
+            bool const reaches = !vertical && (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD);
             bool const sameFloor = std::fabs(bz - z) <= NAV_LINK_FLOOR_YD
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
             if (reaches && sameFloor)
