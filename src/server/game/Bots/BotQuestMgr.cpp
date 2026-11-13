@@ -14475,7 +14475,8 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
     if (Creature* const scripted = vehicle->ToCreature(); scripted && VehicleRunsOwnPath(scripted))
     {
         uint32 const questId = step.QuestId ? step.QuestId : state.CurrentQuest;
-        VehicleEngage const engage = questId ? EngageFromQuestVehicle(bot, state, questId, scripted, /*drive*/ false) : VehicleEngage::None;
+        // Item 946: asked with no quest too - the ride's attackers are its spells' targets whatever the step.
+        VehicleEngage const engage = EngageFromQuestVehicle(bot, state, questId, scripted, /*drive*/ false);
         if (engage != VehicleEngage::Cast)
             DiagStep(bot, state, "riding quest vehicle '" + vehicle->GetName() + "' (entry " + std::to_string(vehicle->GetEntry())
                 + ") on its own path; no target in its spell's range", "at (" + std::to_string(int32(vehicle->GetPositionX()))
@@ -14551,6 +14552,13 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     {
         if (Unit* const ride = bot->GetVehicleBase())
         {
+            // Item 946: the quest is done but the ride is not: the vehicle's spells still answer what attacks it.
+            if (Creature* const rideCreature = ride->ToCreature())
+                if (CastVehicleSpellAtAttackers(bot, state, questId, rideCreature))
+                {
+                    RefreshStepBudget(state, getMSTime());
+                    return true;
+                }
             DiagStep(bot, state, "riding a quest vehicle whose quest " + std::to_string(questId) + " is done; waiting for the ride to end");
             if (!ride->movespline->Finalized() || ride->GetMotionMaster()->GetCurrentMovementGeneratorType() == WAYPOINT_MOTION_TYPE)
                 RefreshStepBudget(state, getMSTime());
@@ -15143,6 +15151,10 @@ namespace
     /// How long a quest vehicle's spell skips a target it hit or the server refused as out of range.
     constexpr uint32 BOT_VEHICLE_TARGET_SKIP_MS = 30 * IN_MILLISECONDS;
 
+    /// Item 946: how long an attacker of the ride is not aimed at again after a hit or a range refusal: Throw Torch's
+    /// stalker despawns 3 s after its hit, so one still on the ride after this was missed.
+    constexpr uint32 BOT_VEHICLE_ATTACKER_SKIP_MS = 4 * IN_MILLISECONDS;
+
     /// How far a bot throws itself with a vehicle's trajectory spell: the Two By Sea ships lie 115-140 yd off the catapults.
     constexpr float BOT_VEHICLE_LAUNCH_REACH = 200.0f;
 
@@ -15180,14 +15192,107 @@ namespace
     }
 }
 
+bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 questId, Creature* vehicle)
+{
+    if (!vehicle || vehicle->HasUnitState(UNIT_STATE_CASTING))
+        return false;
+
+    // Who is on the ride: the rider's attackers and the vehicle's own (a stalker that bites the horse).
+    std::vector<Unit*> attackers;
+    for (Unit* const attacker : bot->getAttackers())
+        if (attacker && attacker->IsAlive() && attacker != vehicle && attacker->IsCreature())
+            attackers.push_back(attacker);
+    for (Unit* const attacker : vehicle->getAttackers())
+        if (attacker && attacker->IsAlive() && attacker != bot && attacker->IsCreature()
+            && std::find(attackers.begin(), attackers.end(), attacker) == attackers.end())
+            attackers.push_back(attacker);
+    if (attackers.empty())
+        return false;
+
+    Quest const* const quest = questId ? sObjectMgr->GetQuestTemplate(questId) : nullptr;
+    uint32 const nowMs = getMSTime();
+    for (uint32 spellId : vehicle->m_spells)
+    {
+        SpellInfo const* const spellInfo = spellId ? sSpellMgr->GetSpellInfo(spellId, vehicle->GetMap()->GetDifficultyID()) : nullptr;
+        // A launcher (TARGET_DEST_TRAJ) throws the rider itself; it is never a defence.
+        if (!spellInfo || spellInfo->IsPositive() || HasTrajDestEffect(spellInfo))
+            continue;
+
+        // What the spell is for, as EngageFromQuestVehicle reads it: the creatures its implicit-target conditions let
+        // it hit, and the quest's MONSTER objectives (open or not) with their kill-credit creatures.
+        std::vector<uint32> entries;
+        for (SpellEffectInfo const& effect : spellInfo->GetEffects())
+            if (effect.ImplicitTargetConditions)
+                for (Condition const& condition : *effect.ImplicitTargetConditions)
+                    if (condition.ConditionType == CONDITION_OBJECT_ENTRY_GUID && !condition.NegativeCondition
+                        && condition.ConditionValue1 == TYPEID_UNIT && condition.ConditionValue2)
+                        entries.push_back(condition.ConditionValue2);
+        if (quest)
+            for (QuestObjective const& objective : quest->GetObjectives())
+                if (objective.Type == QUEST_OBJECTIVE_MONSTER && objective.ObjectID > 0)
+                {
+                    entries.push_back(uint32(objective.ObjectID));
+                    for (uint32 entry : GetKillCreditCreatures(uint32(objective.ObjectID)))
+                        entries.push_back(entry);
+                }
+        if (entries.empty())
+            continue;
+
+        bool const aimed = (spellInfo->GetExplicitTargetMask() & (TARGET_FLAG_UNIT_MASK | TARGET_FLAG_DEST_LOCATION)) != 0;
+        float const castReach = std::max(spellInfo->GetMaxRange(false), 50.0f);
+        Unit* target = nullptr;
+        for (Unit* const attacker : attackers)
+        {
+            if (std::find(entries.begin(), entries.end(), attacker->GetEntry()) == entries.end())
+                continue;
+            // One the spell just hit is on its way out (Throw Torch's stalker despawns 3 s after the hit): not aimed at
+            // again until that has had time to happen. The objective pass's 30 s skip does not hold an attacker back.
+            if (auto skip = state.VehicleTargetSkip.find(attacker->GetGUID());
+                skip != state.VehicleTargetSkip.end() && getMSTimeDiff(skip->second, nowMs) < BOT_VEHICLE_ATTACKER_SKIP_MS)
+                continue;
+            bool const inRange = aimed ? InServerSpellRange(vehicle, attacker, spellInfo)
+                                       : IsInSpellReach(vehicle, attacker, spellInfo, castReach);
+            if (inRange && (!target || vehicle->GetExactDistSq(attacker) < vehicle->GetExactDistSq(target)))
+                target = attacker;
+        }
+        if (!target || vehicle->GetSpellHistory()->HasCooldown(spellInfo))
+            continue;
+
+        SpellCastResult const result = vehicle->CastSpell(target, spellId, CastSpellExtraArgs());
+        if (result == SPELL_FAILED_NOT_READY)
+            continue;
+        if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
+            state.VehicleTargetSkip[target->GetGUID()] = nowMs;
+        TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at its attacker '{}' (entry {}, on the {}, exact {:.1f} yd; rider attackers {}, vehicle attackers {}) for quest {} ({}): {}",
+            bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
+            target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride",
+            vehicle->GetExactDist(target), uint32(bot->getAttackers().size()), uint32(vehicle->getAttackers().size()), questId,
+            !quest ? "no quest" : bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? "open" : "done",
+            result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
+        if (result == SPELL_CAST_OK)
+        {
+            RefreshStepBudget(state, nowMs);
+            state.WeaponVehicle = vehicle->GetGUID();
+            return true;
+        }
+    }
+    return false;
+}
+
 BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive)
 {
+    for (auto itr = state.VehicleTargetSkip.begin(); itr != state.VehicleTargetSkip.end();)
+        itr = getMSTimeDiff(itr->second, getMSTime()) >= BOT_VEHICLE_TARGET_SKIP_MS ? state.VehicleTargetSkip.erase(itr) : std::next(itr);
+
+    // Item 946: the ride's own attackers first - each Throw Torch hit despawns its stalker 3 s later and credits it - and
+    // after the objective is done too: the 14212 riders reached 30/30 and were then killed on the horse by the
+    // stalkers that kept pace with it, with no torch thrown at them.
+    if (vehicle && CastVehicleSpellAtAttackers(bot, state, questId, vehicle))
+        return VehicleEngage::Cast;
+
     Quest const* const quest = sObjectMgr->GetQuestTemplate(questId);
     if (!vehicle || !quest || bot->GetQuestStatus(questId) != QUEST_STATUS_INCOMPLETE)
         return VehicleEngage::None;
-
-    for (auto itr = state.VehicleTargetSkip.begin(); itr != state.VehicleTargetSkip.end();)
-        itr = getMSTimeDiff(itr->second, getMSTime()) >= BOT_VEHICLE_TARGET_SKIP_MS ? state.VehicleTargetSkip.erase(itr) : std::next(itr);
 
     Creature* driveTarget = nullptr;
     bool serves = false;
@@ -18034,6 +18139,23 @@ bool BotQuestMgr::RetreatFromFight(Player* bot, State& state)
     }
 
     uint32 const now = getMSTime();
+
+    // Item 946: a seated bot cannot walk away - the vehicle carries it (Crowley's Horse 35231 runs its own path for
+    // 14212) - and a retreat returning true holds the step action that casts the vehicle's spells. No retreat starts
+    // while seated, and one in flight ends the tick the bot is seated.
+    if (bot->GetVehicle())
+    {
+        if (state.RetreatActive)
+        {
+            BotEvent("Combat", "retreat", "end").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId)
+                .Str("ended_by", "seated").UInt("ms", now - state.RetreatStartMs).Real("hp", bot->GetHealthPct())
+                .UInt("attackers", uint32(bot->getAttackers().size())).Bool("in_combat", bot->IsInCombat())
+                .UInt("vehicle_entry", bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0).Emit();
+            state.RetreatActive = false;
+            state.HasMoveTarget = false;
+        }
+        return false;
+    }
 
     // What the decision is made on: the live enemies on the bot (the same list
     // the rotation defends itself from) and how hurt the bot is. The attacker

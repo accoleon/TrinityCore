@@ -1625,6 +1625,11 @@ private:
     /// reach; with \a drive (the bot controls the vehicle) drive it into the spell's range of the
     /// nearest target in the vehicle's current area (a quest vehicle is bound to it) first.
     VehicleEngage EngageFromQuestVehicle(Player* bot, State& state, uint32 questId, Creature* vehicle, bool drive);
+    /// Item 946: the vehicle's own spell at what is attacking the rider or the vehicle (a creature the spell's
+    /// implicit-target conditions or the quest's MONSTER objectives name: Bloodfang Stalker 35229 for Throw Torch 67063),
+    /// nearest in the server's range first, whether or not the quest is still open - the seat (no CAN_ATTACK) leaves the
+    /// rider no other defence. True when a spell was cast.
+    bool CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 questId, Creature* vehicle);
     /// A quest vehicle the bot is seated in (a script or spell put it there - King Greymane's
     /// Horse for 14293): the ride is the vehicle's, so the step holds still, and once a living
     /// creature of the quest's open MONSTER objective is in reach of one of the vehicle's own

@@ -6468,6 +6468,18 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // The refusal lines name the resolved spell when it differs from the rotation's.
         std::string const gateSpell = castId == spellId
             ? std::to_string(spellId) : Trinity::StringFormat("{} (-> {})", spellId, castId);
+        // Item 946: a seated bot casts only what its seat allows - the core's own answer (SpellInfo::CheckVehicle: the
+        // seat's flags against the spell's, Crowley's Horse seat 5106 has no CAN_ATTACK/CAN_CAST bit), not a blanket
+        // vehicle check, since some seats do cast. The rule is not a match, so the next one gets the tick; the core
+        // would refuse the cast with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW (215).
+        if (bot->GetVehicle() && castInfo->CheckVehicle(bot) != SPELL_CAST_OK)
+        {
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 6u).second)
+                TC_LOG_INFO("bots", "Bot '{}' [{}] rotation spell {} not cast: the vehicle seat refuses it (SpellInfo::CheckVehicle, seated on entry {}); site {}",
+                    bot->GetName(), strategyName, gateSpell, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0,
+                    BOT_ROTATION_SITE);
+            continue;
+        }
 
         // The action's own target: resolved *before* the guard, because the rule's target-side
         // gates (`target_hp_pct`, `target_aura`, `target_enemies_within`, `dot_still_running`)
