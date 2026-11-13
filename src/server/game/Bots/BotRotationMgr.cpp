@@ -5760,7 +5760,7 @@ namespace
 
             SpellInfo const* const info = sSpellMgr->GetSpellInfo(uint32(ability->Spell), DIFFICULTY_NONE);
             if (!info || info->IsPassive() || info->BaseLevel > bot->GetLevel()
-                || !info->HasEffect(SPELL_EFFECT_ATTACK_ME))
+                || !info->HasEffect(SPELL_EFFECT_ATTACK_ME) || !bot->HasSpell(info->Id))
                 continue;
 
             // The lowest id wins, so the pick is stable across builds and rows.
@@ -5844,8 +5844,11 @@ uint32 BotRotationMgr::ResolveDerivedSpellId(Player* bot, BotRotationDsl::Derive
         known.Level = bot->GetLevel();
         known.Scanned = true;
 
+        // Item 998: the variant walk starts after the Taunt slot. Its `DERIVED_SPECS` row is the
+        // empty `{0, 0, 0}` placeholder, so walking it overwrote the discovered class taunt with 0
+        // and `ready(taunt)` / `cast taunt` never fired for any tank.
         known.Id[uint8(BotRotationDsl::DerivedSpell::Taunt)] = DiscoverClassTaunt(bot);
-        for (uint8 slot = 1; slot < uint8(BotRotationDsl::DerivedSpell::Count); ++slot)
+        for (uint8 slot = uint8(BotRotationDsl::DerivedSpell::Taunt) + 1; slot < uint8(BotRotationDsl::DerivedSpell::Count); ++slot)
             if (DERIVED_SPECS[slot].Mode == 0)
                 known.Id[slot] = ResolveDerivedVariant(bot, DERIVED_SPECS[slot]);
     }
