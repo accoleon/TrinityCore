@@ -4589,10 +4589,10 @@ namespace
     /// estimate: the school-damage effects as `Spell::EffectSchoolDMG` computes them for this caster
     /// (the cast's own `Spell` when there is one), the weapon effects from the caster's weapon
     /// damage, scaled like `Unit::DealDamageMods`.
-    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned)
+    float EstimateHitDamage(Unit* caster, SpellInfo const* info, Unit* member, Spell* spell, bool& learned, bool skipLearned = false)
     {
         learned = false;
-        if (caster->IsCreature() && caster->GetMap() && sBotHealPredict->IsIncomingEnabled())
+        if (!skipLearned && caster->IsCreature() && caster->GetMap() && sBotHealPredict->IsIncomingEnabled())
         {
             float average = 0.0f;
             uint32 hits = 0;
@@ -5010,8 +5010,18 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
                 continue;
             bool learned = false;
             float const damage = EstimateHitDamage(caster, info, partyMember, nullptr, learned) * share;
-            victims += Trinity::StringFormat("{}'{}' {:.1f}%{}", victims.empty() ? "" : ", ", partyMember->GetName(),
-                damage * maxHealthScale / float(std::max<uint64>(1, partyMember->GetMaxHealth())), learned ? " learned" : "");
+            // The absolute amounts behind the percentage: the learned store's average and hit count,
+            // and the SpellInfo estimate (the store skipped), both before the victim share.
+            float average = 0.0f;
+            uint32 hits = 0;
+            bool const seen = caster->IsCreature() && sBotHealPredict->Learned(caster->GetEntry(), spellId,
+                uint8(caster->GetMap()->GetDifficultyID()), average, hits);
+            bool unused = false;
+            float const estimate = EstimateHitDamage(caster, info, partyMember, nullptr, unused, true);
+            victims += Trinity::StringFormat("{}'{}' {:.1f}%{} [damage {:.0f}; store {}; SpellInfo estimate {:.0f}]",
+                victims.empty() ? "" : ", ", partyMember->GetName(),
+                damage * maxHealthScale / float(std::max<uint64>(1, partyMember->GetMaxHealth())), learned ? " learned" : "",
+                damage, seen ? Trinity::StringFormat("avg {:.0f} over {} hits", average, hits) : std::string("empty"), estimate * share);
             ++count;
         }
     }
