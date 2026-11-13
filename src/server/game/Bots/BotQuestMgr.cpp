@@ -9359,9 +9359,8 @@ char const* BotQuestMgr::RecordObjectiveDefect(Player* bot, State& state, uint32
     if (std::string const progress = DescribeCreditProgress(bot, questId,
             state.ProgressQuestId == questId ? state.LastObjectiveCreditMs : 0); !progress.empty())
         detail += "; credit arrives but too slowly: " + progress;
-    if (!DescribeUndeliverableObjectives(bot, questId).empty())
-        if (std::string const credit = DescribeObjectiveCredit(bot, questId); !credit.empty())
-            detail += "; " + credit;
+    if (std::string const credit = DescribeObjectiveCredit(bot, questId); !credit.empty())
+        detail += "; " + credit;
 
     return RecordProblem(bot, state, questId, PROBLEM_OBJECTIVE_NO_CREDIT, detail)
         ? PROBLEM_OBJECTIVE_NO_CREDIT : nullptr;
