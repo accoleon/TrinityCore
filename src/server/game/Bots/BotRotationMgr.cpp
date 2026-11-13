@@ -7193,6 +7193,17 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
                     .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
             continue;
         }
+        // Item 470: while the in-instance hazard escape is under way, a spell that would hold the
+        // bot in place does not start - the escape cancelled the last one, and a new one would
+        // stop the point move again before it launches (MotionMaster runs before the AI tick).
+        if (BotAI const* const ai = dynamic_cast<BotAI const*>(bot->GetAI());
+            ai && ai->IsHazardEscaping() && BotAI::CastHoldsInPlace(bot, castInfo))
+        {
+            if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 7u).second)
+                FightSpan(BotEvent("Combat", "rotation", "cast").Bot(bot), bot).Str("what", "not_cast").Str("gate", "hazard_escape")
+                    .Str("strategy", strategyName).Str("spell", gateSpell).Str("site", BOT_ROTATION_SITE).Emit();
+            continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(castInfo))
         {
             if (StateFor(bot).RefusalLogged.insert((uint64(castId) << 8) | 1u).second)

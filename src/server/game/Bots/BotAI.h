@@ -285,6 +285,12 @@ public:
     /// The rotation's fallback victim for an in-instance party tank: its threat
     /// view's pick with no current target (item 998), nullptr when there is none.
     static Unit* TankThreatPick(Player* bot);
+    /// Whether the in-instance hazard escape is under way (a ground hazard or a held
+    /// front arc this bot is leaving): the rotation starts no cast that holds it in place.
+    bool IsHazardEscaping() const { return _hazardAvoidActive; }
+    /// Whether \a spell, cast now, holds \a bot in place (the test
+    /// `Unit::IsMovementPreventedByCasting` applies to a running cast).
+    static bool CastHoldsInPlace(Player const* bot, SpellInfo const* spell);
 private:
 
     /// Item 768: the raid target icons the in-instance assist reads. The ordered icon list of this bot's role
