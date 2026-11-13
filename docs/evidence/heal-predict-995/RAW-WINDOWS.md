@@ -13,3 +13,14 @@ archived under `stacks/evidence-archive-2026-11-13/docs/evidence/heal-predict-99
 | `cases-off-bots.log` | `Bot.Heal.IncomingPredict = 0`: cases D, A, B | b0a3a9953cf4afcce76bef8f67acdab9 |
 | `predict-on.check.out` | `observe check predict-on.check` | 2ac4bee52944c91471253a562316c8e5 |
 | `predict-off.check.out` | `observe check predict-off.check` (key-off boot) | 5c5d0e0d6b3969045b52e17c145134a0 |
+
+## Run 2 (`stacks/evidence-archive-2026-11-13/docs/evidence/heal-predict-995/`, timestamped lines, UTC)
+
+| file | what | md5 |
+|---|---|---|
+| `run2-boot-1913-766-cases-and-sfk-bots.log` | boot 19:13:46: item 766 cases A-D (key on), SFK pulls 19:18-19:24 | 93b314caaafaa423d4ae17897ed45a23 |
+| `run2-boot-1924-bots.log` | boot 19:24:24 (rotation reload) | 4b20fca13ae786b4dd137dde8b14c0d9 |
+| `run2-boot-1925-sfk-B-pass-bots.log` | boot 19:25:39: row 62 Pain Suppression (B), prune lines | 0014b4a84bf216d35c514731ba0448b2 |
+| `run2-boot-1933-sfk-A-pass-bots.log` | boot 19:33:46: row 69 shield on the tank (A) | c863e06afd79899bc6df0bd36fb72b02 |
+| `run2-key-off-bots.log` | boot with `Bot.Heal.IncomingPredict = 0` (E) | 61e56de9ef8fe6e6e62573c57d4f97d9 |
+| `run2-predict-on.check.out`, `run2-predict-off.check.out` | the check tables | 38ee7c756a36153049c8c6ab0eebc868 (on), 720d8789f29b40cadf40d98dfdea6b6c (off) |
