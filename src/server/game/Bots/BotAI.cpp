@@ -736,19 +736,11 @@ void BotAI::NoteEnvironmental(Player* bot, uint32 type, uint32 damage)
 void BotAI::WriteRevived(char const* how, float offsetYd, uint32 now)
 {
     auto const ctx = sBotQuestMgr->GetCombatContext(me);
-    BotEvent ev("Combat", "death", "revived");
-    ev.Bot(me).Span(ctx.Attempt, ctx.Trip)
+    BotEvent("Combat", "death", "revived").Bot(me).Span(ctx.Attempt, ctx.Trip)
         .Str("how", how).UInt("dead_ms", _evDeadSinceMs ? now - _evDeadSinceMs : 0)
         .Real("offset_yd", offsetYd).Int("step", ctx.Step).UInt("deaths_at_step", ctx.DeathsAtStep)
         .UInt("offset_tried", _evOffsetTried).UInt("offset_not_clear", _evOffsetNotClear)
-        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk);
-    // Item 1029: a revive by a player's resurrection names the resurrecter and where the bot stood up.
-    std::string resurrecter;
-    bool battleRes = false;
-    if (std::string_view(how) == "resurrected_by_player" && sBotMgr->TakeResurrectInfo(me, resurrecter, battleRes))
-        ev.Str("resurrecter", resurrecter).Bool("battle_res", battleRes).Real("x", me->GetPositionX())
-            .Real("y", me->GetPositionY()).Real("z", me->GetPositionZ()).UInt("map", me->GetMapId());
-    ev.Emit();
+        .UInt("offset_no_floor", _evOffsetNoFloor).UInt("offset_no_walk", _evOffsetNoWalk).Emit();
     _evOffsetTried = _evOffsetNotClear = _evOffsetNoFloor = _evOffsetNoWalk = 0;
     _evWasDead = false;
     _evKill = EvKill();

@@ -550,9 +550,6 @@ public:
     /// @return true once every event was sent: the scene may then be completed like a client completes it.
     bool PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemplate const* sceneTemplate, uint32 elapsedMs, uint32& nextEvent) const;
 
-    /// Item 1029: who resurrected the bot and whether it was a battle res, for the `Combat.death.revived` row of
-    /// a revive by a player; false when no answer of the last 60 s is held. Consumes the entry.
-    bool TakeResurrectInfo(Player const* bot, std::string& resurrecter, bool& battleRes);
 private:
     /// Build `_sceneTriggerIndex`: SceneScriptPackage -> SceneScriptPackageMember (OrderIndex order, child packages
     /// inlined) -> SceneScript chain (NextSceneScriptID) -> SceneScriptText, parsed once (Initialize; read-only afterwards).
@@ -712,14 +709,6 @@ private:
     /// once. It never outlives the request: a bot that is alive, or whose request
     /// is gone, leaves the set.
     std::set<ObjectGuid> _resurrectAnswered;
-    struct ResurrectInfo
-    {
-        std::string Resurrecter;
-        bool BattleRes = false;
-        uint32 Ms = 0;
-    };
-    /// The answered request's resurrecter, kept for the revived row (`TakeResurrectInfo`).
-    std::map<ObjectGuid, ResurrectInfo> _resurrectInfo;
     /// Persisted goal per bot, mirroring `character_bot_goal`.
     std::map<ObjectGuid, BotGoal> _botGoals;
     /// Persisted guide-route cursor per bot, mirroring `character_bot_route`.

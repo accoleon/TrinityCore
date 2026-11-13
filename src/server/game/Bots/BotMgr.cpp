@@ -887,8 +887,8 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
     // "the answer landed" is this transition - and it is the line that says *where*.
     if (bot->IsAlive())
     {
-        // Item 1029: the stand-up is the `Combat.death.revived` row (how=resurrected_by_player) carrying the
-        // resurrecter and the position; `TakeResurrectInfo` hands it over.
+        // The stand-up is the `Combat.death.revived` row (how=resurrected_by_player, the position on the row); the
+        // resurrecter is on the `Combat.death.resurrection_answer` row written at the answer.
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _resurrectAnswered.erase(bot->GetGUID());
@@ -956,23 +956,6 @@ void BotMgr::AcceptResurrectRequest(Player* bot, WorldSession* session)
 
     std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
     _resurrectAnswered.insert(bot->GetGUID());
-    _resurrectInfo[bot->GetGUID()] = { casterName, battleRes, getMSTime() };
-}
-
-bool BotMgr::TakeResurrectInfo(Player const* bot, std::string& resurrecter, bool& battleRes)
-{
-    std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-    auto const itr = _resurrectInfo.find(bot->GetGUID());
-    if (itr == _resurrectInfo.end())
-        return false;
-    bool const fresh = getMSTimeDiff(itr->second.Ms, getMSTime()) < 60000;
-    if (fresh)
-    {
-        resurrecter = itr->second.Resurrecter;
-        battleRes = itr->second.BattleRes;
-    }
-    _resurrectInfo.erase(itr);
-    return fresh;
 }
 
 void BotMgr::ContinueTaxiAtMapBoundary(Player* bot)
