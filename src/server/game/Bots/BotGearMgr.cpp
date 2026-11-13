@@ -911,13 +911,13 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality)
         bool canMain = fits(item, EQUIPMENT_SLOT_MAINHAND);
         bool canOff = fits(item, EQUIPMENT_SLOT_OFFHAND);
 
+        // The plan asks only the rules that do not change from one scan to the next: the core's slot rule
+        // (FindEquipSlot: dual wield, Titan's Grip) and its refusal of a one-hand polearm in the off hand.
+        // CanEquipItem also answers for the moment - the in-combat weapon-change timer, a cast, a stun, a
+        // worn two-hander in the way, bag room - and a plan built on that loses the off hand for one scan
+        // and swaps the two-hander back on; EquipIntoSlot meets those refusals at equip time.
         auto legal = [&](uint8 hand)
         {
-            uint16 dest = 0;
-            if (two || !plan.WornTwoHand)
-                return bot->CanEquipItem(hand, dest, item, true) == EQUIP_ERR_OK;
-            // CanEquipItem refuses the off hand behind a worn two-hander: ask the slot rule and the core's
-            // refusal of a one-hand polearm in the off hand.
             if (bot->FindEquipSlot(item, hand, true) != hand)
                 return false;
             return !(hand == EQUIPMENT_SLOT_OFFHAND && proto->GetInventoryType() == INVTYPE_WEAPON
@@ -955,7 +955,6 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality)
     {
         if (m.Two || !m.Main)
             continue;
-        // Off hand none first, so a tie never adds a weapon for nothing.
         Option const* bestOff = nullptr;
         for (Option const& o : options)
         {
@@ -965,7 +964,8 @@ BotHandsPlan BotGearMgr::PlanHands(Player* bot, uint32 specId, uint8 minQuality)
                 bestOff = &o;
         }
         float const total = m.Score + (bestOff ? bestOff->Score : 0.0f);
-        if (!havePair || total > plan.PairScore)
+        // The same two weapons in either hand sum to the same score: the stronger one takes the main hand.
+        if (!havePair || total > plan.PairScore || (total == plan.PairScore && m.Score > plan.MainScore))
         {
             havePair = true;
             plan.PairScore = total;
@@ -1088,7 +1088,7 @@ BotGearVerdict BotGearMgr::Evaluate(Item* item, Player* bot, uint32 specId) cons
     }
 
     Item* equipped = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, verdict.BestSlot);
-    // An equipped item the spec does not wield in this slot in this slot (a staff in a ranged hunter's main hand,
+    // An equipped item the spec does not wield in this slot (a staff in a ranged hunter's main hand,
     // equipped before the slot rule above existed) is worth nothing there: any usable candidate replaces it.
     bool equippedFits = false;
     if (equipped)
@@ -1242,7 +1242,21 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
     // against the best one-hand pair (PlanHands, the same plan Evaluate reports). A style change moves both
     // hands in this pass, and the per-slot loop below leaves two-handers to this step.
     bool const pairing = UsesHandPairing(bot, scoreSpec);
-    if (pairing)
+    // A style change waits for the end of the fight: in combat the core starts a weapon-change timer with
+    // the first weapon and refuses the second (EQUIP_ERR_ITEM_COOLDOWN), which leaves a hand empty
+    // mid-fight. Evaluate's pair verdict would have the per-slot loop make that half swap too, so while a
+    // two-hander is worn in combat neither hand moves.
+    bool const handsLocked = pairing && bot->IsInCombat();
+    if (handsLocked)
+    {
+        Item* mh = bot->GetItemByPos(INVENTORY_SLOT_BAG_0, EQUIPMENT_SLOT_MAINHAND);
+        if (mh && mh->GetTemplate()->GetInventoryType() == INVTYPE_2HWEAPON)
+        {
+            filled.push_back(EQUIPMENT_SLOT_MAINHAND);
+            filled.push_back(EQUIPMENT_SLOT_OFFHAND);
+        }
+    }
+    if (pairing && !handsLocked)
     {
         BotHandsPlan const plan = PlanHands(bot, scoreSpec, minQuality);
         auto wornScore = [&](uint8 slot)
@@ -1252,8 +1266,8 @@ uint32 BotGearMgr::TryEquipUpgrades(Player* bot, uint32 specId)
         };
         bool changed = false;
         bool replacedAny = false;
-        // A half-done pair (the core refuses the second weapon right after the first while in combat) keeps
-        // its pieces: the sweep would sell the off hand the next scan equips.
+        // A half-done pair (the core refuses the second weapon, e.g. during a cast) keeps its pieces: the
+        // sweep would sell the off hand the next scan equips.
         bool incomplete = false;
         if (plan.PreferTwoHand)
         {
