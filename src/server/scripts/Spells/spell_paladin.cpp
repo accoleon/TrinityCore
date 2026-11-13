@@ -1778,8 +1778,9 @@ static bool IsRetributionPaladin(Unit const* unit)
 }
 
 // Adds `add` to what is left of the paladin's 461867 barrier and resets its duration (one cast of 461867 with the summed amount).
-// The amount is set exactly: absorb bonuses would otherwise scale the remaining part a second time. Returns the amount read
-// back from the aura effect.
+// The caller passes the already-scaled amount (the Wake of Ashes / Divine Toll part takes absorb modifiers; the Hammer of Light
+// overheal is added unscaled). The sum is set exactly: absorb bonuses would otherwise scale the remaining part a second time.
+// Returns the amount read back from the aura effect.
 static int32 AddSacrosanctCrusadeBarrier(Unit* paladin, int32 add)
 {
     AuraEffect const* current = paladin->GetAuraEffect(SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, EFFECT_0, paladin->GetGUID());
@@ -1835,10 +1836,15 @@ class spell_pal_sacrosanct_crusade : public AuraScript
             return;
 
         int32 const pct = pctEffect->GetAmountAsInt();
-        int32 const add = int32(paladin->CountPctFromMaxHealth(float(pct)));
+        int32 const base = int32(paladin->CountPctFromMaxHealth(float(pct)));
+        // 461867 is a plain absorb aura: the new part takes the caster's absorb modifiers (versatility, absorb done/taken pct).
+        SpellInfo const* barrierInfo = sSpellMgr->AssertSpellInfo(SPELL_PALADIN_SACROSANCT_CRUSADE_BARRIER, paladin->GetMap()->GetDifficultyID());
+        float const mod = paladin->SpellAbsorbPctDone(paladin, barrierInfo);
+        int32 add = paladin->SpellAbsorbBonusDone(paladin, barrierInfo, base, barrierInfo->GetEffect(EFFECT_0));
+        add = paladin->SpellAbsorbBonusTaken(paladin, barrierInfo, add);
         int32 const total = AddSacrosanctCrusadeBarrier(paladin, add);
-        TC_LOG_DEBUG("spells.paladin", "Sacrosanct Crusade barrier: caster {} spell {} maxhp {} pct {} add {} total {}", paladin->GetName(),
-            eventInfo.GetSpellInfo()->Id, paladin->GetMaxHealth(), pct, add, total);
+        TC_LOG_DEBUG("spells.paladin", "Sacrosanct Crusade barrier: caster {} spell {} maxhp {} pct {} base {} mod {:.4f} add {} total {}", paladin->GetName(),
+            eventInfo.GetSpellInfo()->Id, paladin->GetMaxHealth(), pct, base, mod, add, total);
     }
 
     void Register() override
