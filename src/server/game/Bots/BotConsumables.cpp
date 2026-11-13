@@ -164,6 +164,7 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
     uint64 bestRank = 0;
     bool anyCooldown = false;
     bool anyAura = false;
+    bool anySeat = false;
 
     bot->ForEachItem(ItemSearchLocation::Inventory, [&](Item* item) -> ItemSearchCallbackResult
     {
@@ -176,6 +177,13 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
         SpellInfo const* spellInfo = sSpellMgr->GetSpellInfo(spell, DIFFICULTY_NONE);
         if (!spellInfo)
             return ItemSearchCallbackResult::Continue;
+        // Item 946: a seat that does not allow the item's spell (SpellInfo::CheckVehicle: Crowley's Horse seat 5106)
+        // makes the item unusable here, as the core would refuse it with SPELL_FAILED_CANT_DO_THAT_RIGHT_NOW.
+        if (bot->GetVehicle() && spellInfo->CheckVehicle(bot) != SPELL_CAST_OK)
+        {
+            anySeat = true;
+            return ItemSearchCallbackResult::Continue;
+        }
         if (!bot->GetSpellHistory()->IsReady(spellInfo, proto->GetId()))
         {
             anyCooldown = true;
@@ -200,7 +208,7 @@ UseResult Use(Player* bot, Category category, bool inCombat, uint32& itemEntry, 
         UseResult const why = anyCooldown ? UseResult::Cooldown : anyAura ? UseResult::AuraUp : UseResult::Empty;
         if (NoneDue(bot, category))
             TC_LOG_INFO("bots", "Bot '{}' consumable none: {} ({})", bot->GetName(), Name(category),
-                why == UseResult::Cooldown ? "cooldown" : why == UseResult::AuraUp ? "aura up" : "empty");
+                why == UseResult::Cooldown ? "cooldown" : why == UseResult::AuraUp ? "aura up" : anySeat ? "the vehicle seat refuses it" : "empty");
         return why;
     }
 
