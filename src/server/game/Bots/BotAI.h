@@ -226,13 +226,67 @@ private:
     {
         Unit* Target = nullptr;
         Player* Aided = nullptr;
-        char const* Reason = nullptr;
+        std::string Reason;
     };
 
-    /// Non-tanks join the anchor's/tank's fight. A tank first peels an enemy
-    /// attacking the healer, then another party member, then itself, and only
-    /// then takes the ordinary party victim. All targets obey the assist leash.
-    AssistPick ResolvePartyAssistTarget(Player* anchor);
+    /// Non-tanks join the anchor's/tank's fight. The in-instance party tank
+    /// picks from its threat view (`ResolveTankThreatPick`) and only falls
+    /// through to the ordinary party victim when the view gives nothing. All
+    /// targets obey the assist leash.
+    /// @param current the target the assist holds now (the tank's stay rule reads it)
+    AssistPick ResolvePartyAssistTarget(Player* anchor, Unit* current = nullptr);
+
+    /// How a mob of the party's fight stands towards the tank (item 998), read off
+    /// the mob's own threat list: `Loose` - its current victim is a party member
+    /// other than this bot and not another party tank; `Slipping` - its victim is
+    /// this bot and another member holds at least 90% of the bot's threat;
+    /// `Held` - otherwise.
+    enum class TankHold : uint8 { Held, Slipping, Loose };
+
+    /// One mob of the tank's threat view.
+    struct TankThreatEntry
+    {
+        Unit* Mob = nullptr;
+        TankHold Hold = TankHold::Held;
+        Player* LooseOn = nullptr;      ///< the member it is hitting (Loose only)
+        bool OnHealer = false;          ///< LooseOn is the party healer
+        float MyThreat = 0.0f;          ///< this bot's threat on it
+        float TopThreat = 0.0f;         ///< the highest threat on its list
+        Unit* TopHolder = nullptr;      ///< who holds TopThreat
+        float OtherTop = 0.0f;          ///< the highest threat of another party member
+        float Distance = 0.0f;          ///< from this bot
+    };
+
+    /// The tank's threat view: the party's fight (`PartyFightEnemies` filtered to
+    /// the mobs on some member's threat list that are alive, in the assist's reach
+    /// and carry no no-damage mark), each mob classified by `ClassifyForTank`.
+    std::vector<TankThreatEntry> BuildTankThreatView();
+    /// One mob's entry of the view (also used for a current target outside the view).
+    TankThreatEntry ClassifyForTank(Unit* mob);
+    /// The tank's switch rule (item 998). It stays on \a current until \a current
+    /// hits the tank (held or slipping), except that a target loose on a non-healer
+    /// gives way to a mob loose on the healer; otherwise the order is: loose on the
+    /// healer, loose on another member, the slipping mob with the smallest margin
+    /// (the current target first when it is itself slipping), \a current if held,
+    /// a marked enemy, the nearest attacker. Empty when the view has nothing.
+    AssistPick ResolveTankThreatPick(Player* anchor, Unit* current);
+    /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
+    std::string TankThreatRead(TankThreatEntry const& entry) const;
+
+public:
+    /// The current victim of \a mob's threat list, else its plain victim.
+    static Unit* ThreatVictimOf(Unit* mob);
+    /// The party member other than \a bot (and not another party tank) that \a mob's
+    /// current victim is, or nullptr: the "loose" test the tank view and the rotation's
+    /// `untaunted` target, `target_loose` and `loose_enemies` gates share.
+    static Player* LooseVictim(Player* bot, Unit* mob);
+    /// Every alive enemy of \a bot's party fight: the owners of every member's
+    /// `GetThreatenedByMeList()` plus every member's attackers, on the bot's map.
+    static std::vector<Unit*> PartyFightEnemies(Player* bot);
+    /// The rotation's fallback victim for an in-instance party tank: its threat
+    /// view's pick with no current target (item 998), nullptr when there is none.
+    static Unit* TankThreatPick(Player* bot);
+private:
 
     /// Item 768: the raid target icons the in-instance assist reads. The ordered icon list of this bot's role
     /// (`Bot.Assist.Marks.Tank|Melee|Ranged`), read at use; empty = the role's mark step is off.
@@ -308,8 +362,10 @@ private:
 
     /// Drop the assist target, and stop the attack only when the victim is the
     /// one the assist itself started - never the quest controller's or the
-    /// rotation's own self-defence victim.
-    void StopPartyAssist();
+    /// rotation's own self-defence victim. \a why is the caller's reason: when a
+    /// target was held the drop is logged as
+    /// `Bot 'X' drops its assist target 'N' (entry E): <why>`.
+    void StopPartyAssist(char const* why);
 
     /// Behaviour for a bot that stands inside an instance its guide route does
     /// not belong to (roadmap item 49; `BotQuestMgr::HoldsRouteInInstance` froze
