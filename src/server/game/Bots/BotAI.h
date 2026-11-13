@@ -264,11 +264,10 @@ private:
     /// One mob's entry of the view (also used for a current target outside the view).
     TankThreatEntry ClassifyForTank(Unit* mob);
     /// The tank's switch rule (item 998). It stays on \a current until \a current
-    /// hits the tank (held or slipping), except that a target loose on a non-healer
-    /// gives way to a mob loose on the healer; otherwise the order is: loose on the
-    /// healer, loose on another member, the slipping mob with the smallest margin
-    /// (the current target first when it is itself slipping), \a current if held,
-    /// a marked enemy, the nearest attacker. Empty when the view has nothing.
+    /// is held, except that a mob loose on the healer takes it off a target loose on
+    /// a non-healer or slipping; otherwise the order is: loose on the healer, loose
+    /// on another member, the slipping mob with the smallest margin, \a current if
+    /// held, a marked enemy, the nearest attacker. Empty when the view has nothing.
     AssistPick ResolveTankThreatPick(Player* anchor, Unit* current);
     /// The threat read the tank's pick line carries: "tank threat X of top Y ('Z', P%)".
     std::string TankThreatRead(TankThreatEntry const& entry) const;
