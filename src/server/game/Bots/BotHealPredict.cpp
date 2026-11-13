@@ -143,6 +143,26 @@ void BotHealPredict::FlushLearned(bool direct)
 
 void BotHealPredict::Update(uint32 diff)
 {
+    // Item 995: a creature a player or pet hits gets a window entry; one whose last event is older
+    // than the window carries nothing the projection reads, so the entry is erased.
+    if (IsEnabled())
+    {
+        _pruneTimer += diff;
+        if (_pruneTimer >= PRUNE_MS)
+        {
+            _pruneTimer = 0;
+            uint32 const now = GameTime::GetGameTimeMS();
+            std::lock_guard<std::mutex> lock(_lock);
+            for (auto it = _entries.begin(); it != _entries.end();)
+            {
+                if (now - it->second.LastMs > WINDOW_MS)
+                    it = _entries.erase(it);
+                else
+                    ++it;
+            }
+        }
+    }
+
     if (!IsIncomingEnabled())
         return;
     _flushTimer += diff;

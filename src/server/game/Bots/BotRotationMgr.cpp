@@ -827,7 +827,9 @@ namespace BotRotationDsl
         G_ElemRole, G_ElemIsCasting,
         G_ElemDurationMs,
         // item 810: the target blocks' element facts (the target source answers them)
-        G_ElemDistance, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff
+        G_ElemDistance, G_ElemPack, G_ElemIsObjective, G_ElemAttackingMe, G_ElemLevelDiff,
+        // item 995: the element's predicted incoming damage within N ms (`incoming_pct(ms)`)
+        G_ElemIncomingPct
     };
 
     // `Arity` is the minimum number of arguments the gate's *body* reads (`0` = none, which is the
@@ -1004,7 +1006,10 @@ namespace BotRotationDsl
         { "pack",                    G_ElemPack,             true  },
         { "is_objective",            G_ElemIsObjective,      true  },
         { "attacking_me",            G_ElemAttackingMe,      true  },
-        { "level_diff",              G_ElemLevelDiff,        true  }
+        { "level_diff",              G_ElemLevelDiff,        true  },
+        // Item 995: a `party_members` element's predicted incoming damage within N ms, % of its max
+        // health (the `target_incoming_pct` value of that member); `lead_*` symbols as there.
+        { "incoming_pct",            G_ElemIncomingPct,      true, 1 }
     };
 
     // The enum constants a bare name may be: the family's globals plus the inner-enum values its
@@ -2134,6 +2139,24 @@ namespace BotRotationDsl
             }
         }
 
+        /// Item 995: `target_incoming_pct(ms)` / the element field `incoming_pct(ms)` - the predicted
+        /// enemy damage landing on \a unit within `ms` (or a `lead_*` symbol's `Bot.Heal.LeadMs.*`), % of its max health.
+        int64 IncomingPctGate(Player const* bot, Unit* unit, Expr const& node, Context& ctx, Element const* element)
+        {
+            if (node.Args.empty() || !sBotHealPredict->IsEnabled())
+                return 0;
+            int64 ms = EvalNumber(*node.Args[0], ctx, element);
+            if (ms == -1)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb);
+            else if (ms == -2)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External);
+            else if (ms == -3)
+                ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal);
+            if (ms <= 0)
+                return 0;
+            return int64(sBotRotationMgr->IncomingCastPct(bot, unit, uint32(ms)));
+        }
+
         /// One gate. The mapping of each name onto an engine fact is the table above; the pointer
         /// gates ask the manager (`TargetSource`), so both rotation kinds read the same scan.
         Value GateValue(GateId gate, Expr const& node, Context& ctx, Element const* element)
@@ -2534,20 +2557,9 @@ namespace BotRotationDsl
                 case G_TargetProjectedHpPct:
                     return Value::Num(stepTarget ? int64(sBotRotationMgr->ProjectedHealthPct(bot, stepTarget)) : 0);
                 case G_TargetIncomingPct:
-                {
-                    if (node.Args.empty() || !stepTarget || !sBotHealPredict->IsEnabled())
-                        return Value::Num(0);
-                    int64 ms = EvalNumber(*node.Args[0], ctx, element);
-                    if (ms == -1)
-                        ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Absorb);
-                    else if (ms == -2)
-                        ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::External);
-                    else if (ms == -3)
-                        ms = sBotHealPredict->GetLeadMs(BotHealPredict::Lead::Heal);
-                    if (ms <= 0)
-                        return Value::Num(0);
-                    return Value::Num(int64(sBotRotationMgr->IncomingCastPct(bot, stepTarget, uint32(ms))));
-                }
+                    return Value::Num(stepTarget ? IncomingPctGate(bot, stepTarget, node, ctx, element) : 0);
+                case G_ElemIncomingPct:
+                    return Value::Num(element && element->Unit ? IncomingPctGate(bot, element->Unit, node, ctx, element) : 0);
                 // Yards to the rule's own target, 0 when it has none (`min_range`).
                 case G_TargetDistance: return Value::Num(stepTarget ? int64(bot->GetDistance(stepTarget)) : 0);
                 case G_TargetEnemiesWithin:
@@ -2953,6 +2965,18 @@ namespace BotRotationDsl
     Unit* ResolveUnitGate(Expr const& node, Context& ctx)
     {
         return Evaluate(node, ctx, nullptr).UnitPtr;
+    }
+
+    /// Item 995: whether a target expression picks its member on the element field `incoming_pct`
+    /// (`first(party_members, incoming_pct(...) >= N)`): such a rule heals like a `party_member` one.
+    bool TargetPicksOnIncoming(Expr const& node)
+    {
+        if (node.Type == Expr::Kind::Gate && node.Gate == G_ElemIncomingPct)
+            return true;
+        for (Expr const* const arg : node.Args)
+            if (TargetPicksOnIncoming(*arg))
+                return true;
+        return false;
     }
 
     /// The `party_member` band a rule's own guard names (`target_hp_pct <= N`): the same number
@@ -4997,7 +5021,7 @@ void BotRotationMgr::LogPredictedCast(Player const* bot, Unit* caster, uint32 sp
         : "area";
     std::string const health = std::string_view(source) == "health_pct"
         ? Trinity::StringFormat(" (health {:.2f}%, band <= {}%, drain {:.3f}%/s)", hpPct, bandPct, drainPctPerSec) : std::string();
-    TC_LOG_INFO("bots", "Bot '{}' enemy timer: '{}' (entry {}) {} event {} spell {}{} - cast in {:.1f} s, lands in {:.1f} s; {} -> {}{}",
+    TC_LOG_DEBUG("bots", "Bot '{}' enemy timer: '{}' (entry {}) {} event {} spell {}{} - cast in {:.1f} s, lands in {:.1f} s; {} -> {}{}",
         bot->GetName(), caster->GetName(), caster->GetEntry(), source, eventId, spellId, health,
         float(dueMs) / 1000.0f, float(landMs) / 1000.0f, how,
         count > 1 && (smartTarget == SMART_TARGET_HOSTILE_RANDOM || smartTarget == SMART_TARGET_HOSTILE_RANDOM_NOT_TOP)
@@ -7221,7 +7245,8 @@ bool BotRotationMgr::RunDslRotation(Player* bot, BotRotationDsl::Program const& 
         // Item 766: the party heal line's projection, read before the cast (an instant heal lands
         // inside `CastSpell` and would already be in the member's window), and only when the line
         // will print. `healPick` is the selection as this rule saw it, for the `heal predict:` line.
-        bool const partyHeal = action.Target == BotRotationDsl::TargetKind::PartyMember;
+        bool const partyHeal = action.Target == BotRotationDsl::TargetKind::PartyMember
+            || (action.TargetExpr && BotRotationDsl::TargetPicksOnIncoming(*action.TargetExpr));
         HealProjection healProjection;
         HealPick healPick;
         bool healLineDue = false;

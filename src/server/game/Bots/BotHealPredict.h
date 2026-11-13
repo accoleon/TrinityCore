@@ -46,6 +46,8 @@ public:
     static constexpr uint32 BUCKET_MS = 500;
     static constexpr uint32 BUCKETS = 10;
     static constexpr uint32 WINDOW_MS = BUCKET_MS * BUCKETS;
+    /// Item 995: the period of the creature-window prune.
+    static constexpr uint32 PRUNE_MS = 10000;
 
     static BotHealPredict* instance();
 
@@ -142,6 +144,7 @@ private:
     bool _incoming = true;
     std::array<uint32, 3> _leadMs = { 2500, 4000, 2000 };
     uint32 _flushTimer = 0;
+    uint32 _pruneTimer = 0;
     mutable std::shared_mutex _learnedLock;
     std::map<LearnedKey, LearnedRow> _learned;
 };
