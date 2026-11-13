@@ -525,6 +525,10 @@ private:
     void TrackCombat(uint32 now);
     /// Stamps the bot's own engage (EngageTarget / ChaseForEngage): the engage row reads it as started_by=bot.
     static void NoteBotEngage(Player* bot, Unit* target);
+public:
+    /// True while the bot's party assist holds a living target: that target is the bot's victim for the tick.
+    static bool PartyAssistHoldsTarget(Player* bot);
+private:
     uint32 _evBotEngageMs = 0;
     ObjectGuid _evLethalGuid;
     ObjectGuid _evBotEngageGuid;
