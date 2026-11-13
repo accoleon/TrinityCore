@@ -11,8 +11,9 @@ Check: `observe slice-paladin991 check --since-boot docs/evidence/paladin991/pal
 | overheal into live barrier | barrier 14654 -> `heal ... overheal 10257 barrier 24813` (24813 = 14556 left + 10257) |
 | nospell | 0 lines |
 
-Not done: versatility case (`.bots aura` is read-only; `.bots give` of cloak 1270, versatility, is "not usable" by the bot's gear manager and was not equipped);
-extra > 2 (only 2 other golems were in cleave range); counterfactual (the slice-guard refuses the characters-DB DELETE/UPDATE the task prescribes).
+Not covered by run 1 (bot had no versatility; the slice guard refused the trait-row write): the versatility case and the
+counterfactual - both are covered in run 2 below. Not covered at all: extra > 2 (only 2 other golems were in cleave range; item
+644 showed extra 4 and 5 for Protection).
 
 ## Run 2 (build 79feabe40bd2, `./stack.sh rev` = tree HEAD)
 `paladin991.check` belongs to the run-1 boot (mod 1.0000) and no longer passes `--since-boot`; run 2 has `armA.check` and `armB.check`.
