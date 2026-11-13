@@ -1,0 +1,6 @@
+log "Wake of Ashes 255937 cast: caster Sacroret" >= 2
+log "Hammer of Light 427453 cast: caster Sacroret" >= 2
+log "Hammer of Light 429826 cleave: caster Sacroret .* result 0" >= 1
+log "Sacrosanct Crusade barrier: caster Sacroret" == 0
+log "Sacrosanct Crusade heal: caster Sacroret" == 0
+db "SELECT COUNT(*) FROM character_trait_entry WHERE guid=47 AND traitNodeId IN (95179,95185)" == 0
