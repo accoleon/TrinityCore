@@ -3236,6 +3236,71 @@ bool BotAI::UpdateCombatHazardAvoidance()
                 .Real("radius", threat->Radius).Emit();
     }
 
+    // A cast that holds the bot in place (PointMovementGenerator.cpp:66/:153 refuse to launch
+    // the spline while Unit::IsMovementPreventedByCasting, Unit.cpp:3376) keeps it standing in
+    // the hazard until the cast ends. Per blocking spell: let it finish when it is about to land
+    // or when it kills the hazard's own source (the escape point still goes out below; the
+    // generator waits INTERRUPTED and launches the tick the cast ends), otherwise interrupt only
+    // that slot - move-allowed casts and auto-repeat shots are left alone. (Roadmap item 470)
+    if (me->IsMovementPreventedByCasting())
+    {
+        constexpr int32 HAZARD_CAST_GRACE_MS = 500;
+        constexpr float HAZARD_SOURCE_LOW_HP_PCT = 20.0f;
+
+        for (CurrentSpellTypes const slot : { CURRENT_GENERIC_SPELL, CURRENT_CHANNELED_SPELL })
+        {
+            Spell* const spell = me->GetCurrentSpell(slot);
+            if (!spell)
+                continue;
+
+            SpellInfo const* const info = spell->GetSpellInfo();
+            bool const preparing = spell->getState() == SPELL_STATE_PREPARING
+                && info->InterruptFlags.HasFlag(SpellInterruptFlags::Movement);
+            bool const blocks = !me->CanCastSpellWhileMoving(info)
+                && (preparing || (slot == CURRENT_CHANNELED_SPELL
+                    && spell->getState() == SPELL_STATE_CHANNELING && !info->IsMoveAllowedChannel()));
+            if (!blocks)
+                continue;
+
+            int32 const left = spell->GetTimer();
+            std::string const source = BotHazard::GetSourceName(*threat);
+
+            char const* why = nullptr;
+            float targetHp = -1.0f;
+            if (left <= HAZARD_CAST_GRACE_MS)
+                why = "grace";
+
+            if (Unit* const sourceUnit = threat->Source->ToUnit())
+            {
+                ObjectGuid target = spell->m_targets.GetUnitTargetGUID();
+                if (target.IsEmpty() && slot == CURRENT_CHANNELED_SPELL)
+                    target = me->GetChannelObjectGuid();
+                if (target == sourceUnit->GetGUID())
+                {
+                    targetHp = sourceUnit->GetHealthPct();
+                    if (!why && targetHp <= HAZARD_SOURCE_LOW_HP_PCT)
+                        why = "source_low_hp";
+                }
+            }
+
+            if (why)
+            {
+                if (_hazardCastKey != spell->m_castId)
+                {
+                    _hazardCastKey = spell->m_castId;
+                    BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "finish_cast").UInt("spell", info->Id)
+                        .Str("why", why).UInt("left_ms", uint32(std::max(left, 0))).Real("target_hp", targetHp)
+                        .Str("source", source).Emit();
+                }
+                continue;
+            }
+
+            BotEvent("Combat", "avoid", "hazard").Bot(me).Str("what", "cancel_cast").UInt("spell", info->Id)
+                .UInt("left_ms", uint32(std::max(left, 0))).Str("source", source).Emit();
+            me->InterruptSpell(slot, slot == CURRENT_CHANNELED_SPELL);
+        }
+    }
+
     float const z = me->GetPositionZ();
 
     // Don't reset an in-flight path to the same destination every tick.
