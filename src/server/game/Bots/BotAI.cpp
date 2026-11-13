@@ -3126,6 +3126,15 @@ namespace
     }
 }
 
+bool BotAI::CastHoldsInPlace(Player const* bot, SpellInfo const* spell)
+{
+    if (!bot || !spell || bot->CanCastSpellWhileMoving(spell))
+        return false;
+
+    return (spell->CalcCastTime() > 0 && spell->InterruptFlags.HasFlag(SpellInterruptFlags::Movement))
+        || (spell->IsChanneled() && !spell->IsMoveAllowedChannel());
+}
+
 bool BotAI::UpdateCombatHazardAvoidance()
 {
     // Two gates on purpose: `Bot.Avoid.Hazards` is the quest layer's own switch
