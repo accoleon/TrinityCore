@@ -1,0 +1,4 @@
+db "SELECT data FROM character_queststatus_objectives WHERE guid=21 AND quest=46727 AND objective=0" == 1
+db "SELECT data FROM character_queststatus_objectives WHERE guid=21 AND quest=46727 AND objective=1" == 1
+log Bots.log "Tealth.*objective_no_credit" == 0
+log Bots.log "Tealth.*objective 337818 \(creature 139645\) has no spawn anywhere" == 0
