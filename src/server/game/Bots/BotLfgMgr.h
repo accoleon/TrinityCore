@@ -227,6 +227,11 @@ struct BotLfgFillPlan
 ///     eligible party of `Bot.Dungeon.PartySize` bots and queues each of them
 ///     individually for `Bot.Dungeon.DungeonId` with 1 tank / 1 healer / rest
 ///     damage, the composition `LFGQueue::CheckGroupRoles` accepts for a 5-man.
+///     With a list of dungeon ids it keeps `Bot.Dungeon.PartiesPerDungeon`
+///     parties queued for each; every attempt starts the list at the next id
+///     and seats at most one group's composition of new members per dungeon, so
+///     an over-committed pool is shared evenly rather than drained by the first
+///     ids of the list (item 580).
 ///     The finder itself merges those solo queue entries into one group. "Eligible"
 ///     includes the finder's own lock map for that dungeon - the `ContentTuning`
 ///     level band and the Chromie Time era mask among its rows - so the party this
@@ -579,10 +584,18 @@ private:
     /// drawn only from the bots the finder's own lock map accepts for that dungeon
     /// (`LFGMgr::GetLockedDungeons`: the level band, the era mask, gear, ...), so the
     /// attempt loop cannot draft-and-refuse the same bots forever and the shortfall
-    /// line names the gate that caused it (roadmap item 198).
+    /// line names the gate that caused it (roadmap item 198). With several
+    /// configured ids the attempt asks each in turn, starting one id further down
+    /// the list every attempt (`_queueRotation`), and each takes at most one
+    /// group's composition of new seats (item 580).
     void QueueParty();
-    /// One configured dungeon's share of `QueueParty` (item 573).
-    void QueuePartyFor(uint32 dungeonId, uint32 now);
+    /// One configured dungeon's share of `QueueParty` (item 573). With
+    /// `oneGroupPerAttempt` (a `Bot.Dungeon.DungeonId` list of more than one id)
+    /// the attempt seats at most one group's composition of new members - its
+    /// tanks, healers and damage, each capped by the dungeon's quota - so the
+    /// candidate pool is shared out a group at a time between the dungeons
+    /// instead of going to whichever one is asked first (item 580).
+    void QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt);
     /// Item 833: a `Group.finder.candidate` row for `bot`, written only when its (verdict, reason) for `dungeonId` differs
     /// from the last one written for it (the queue attempt runs every 5 s).
     void EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail = {});
@@ -811,6 +824,10 @@ private:
 
     /// Next allowed party queue attempt (the whole party, not per bot).
     uint32 _nextQueueAttemptMs = 0;
+    /// The index in the `Bot.Dungeon.DungeonId` list `QueueParty` asks first at
+    /// the next attempt: with several ids it advances every attempt, so each
+    /// dungeon draws from the candidate pool first in turn (item 580).
+    uint32 _queueRotation = 0;
     /// Next allowed human sweep (the whole sweep, not per bot).
     uint32 _nextHumanSweepMs = 0;
     /// The bots this manager keeps queued: bot -> what it queued them for.

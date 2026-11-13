@@ -2219,8 +2219,24 @@ void BotLfgMgr::QueueParty()
         return;
     }
 
-    for (uint32 dungeonId : dungeonIds)
-        QueuePartyFor(dungeonId, now);
+    if (dungeonIds.size() == 1)
+    {
+        QueuePartyFor(dungeonIds.front(), now, false);
+        return;
+    }
+
+    // Several dungeons draw from one guid-ordered candidate pool, and the pool is
+    // usually over-committed (`PartiesPerDungeon` x the ids x the group size is
+    // about the whole bot pool). Asked in list order with a whole quota each, the
+    // first ids took every free bot and the last one starved (item 580: the last
+    // of four got 2-3 populated instances while the others held 25-40). So each
+    // attempt starts one id further down the list, and each dungeon seats at most
+    // one group's composition per attempt: the pool is dealt out a group at a time.
+    std::size_t const count = dungeonIds.size();
+    std::size_t const first = _queueRotation % count;
+    _queueRotation = uint32((first + 1) % count);
+    for (std::size_t i = 0; i < count; ++i)
+        QueuePartyFor(dungeonIds[(first + i) % count], now, true);
 }
 
 void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict, char const* reason, std::string const& detail)
@@ -2237,10 +2253,12 @@ void BotLfgMgr::EmitCandidate(Player* bot, uint32 dungeonId, char const* verdict
     ev.Emit();
 }
 
-void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
+void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now, bool oneGroupPerAttempt)
 {
     // Parties kept queued at once for this dungeon (item 573): the quota scales the
-    // party size and the role slots, the finder forms the groups.
+    // party size and the role slots, the finder forms the groups. With
+    // `oneGroupPerAttempt` (a list of dungeons) one attempt adds at most one group's
+    // composition to the party; the quota is reached over several attempts (item 580).
     uint32 const parties = uint32(std::clamp(sConfigMgr->GetIntDefault("Bot.Dungeon.PartiesPerDungeon", 1), 1, 500));
 
     // One group's composition is the dungeon's own (1/1/3, or 2/5/18 for a raid finder wing), and
@@ -2411,7 +2429,9 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
     {
         // A grouped member keeps its slot: the dungeon run holds the party's quota until
         // it leaves the finder, so each configured dungeon runs at most
-        // `PartiesPerDungeon` parties at once and the others are not starved (item 573).
+        // `PartiesPerDungeon` parties at once (item 573). The quota alone does not
+        // share an over-committed pool out - the rotation and the per-attempt cap in
+        // `QueueParty` do (item 580).
         if (ObjectAccessor::FindConnectedPlayer(it->first))
             ++it;
         else
@@ -2433,6 +2453,27 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
     // order, then the spec match (roadmap item 856) - a candidate whose current spec
     // fills a slot takes it from one the respec would have moved, never leaving a
     // slot the first pass filled empty (`PreferSpecSeats`).
+    //
+    // With `oneGroupPerAttempt` the slots this attempt may fill are the members
+    // already counted plus one group's composition, each role capped by the quota
+    // (item 580): `TakePartySlot` gets those totals as a single party's composition,
+    // so its caps are this attempt's caps and the role order is unchanged.
+    uint32 const quotaDamage = partySize > (composition.Tanks + composition.Healers) * parties
+        ? partySize - (composition.Tanks + composition.Healers) * parties : 0;
+    PartyComposition attemptComposition = composition;
+    uint32 attemptParties = parties;
+    uint32 attemptSize = partySize;
+    if (oneGroupPerAttempt)
+    {
+        uint32 const groupDamage = groupSize > composition.Tanks + composition.Healers
+            ? groupSize - composition.Tanks - composition.Healers : 0;
+        attemptComposition.Tanks = std::min(composition.Tanks * parties, tanks + composition.Tanks);
+        attemptComposition.Healers = std::min(composition.Healers * parties, healers + composition.Healers);
+        attemptComposition.Damage = std::min(quotaDamage, damage + groupDamage);
+        attemptParties = 1;
+        attemptSize = attemptComposition.Size();
+    }
+
     std::vector<Candidate const*> fresh;
     std::vector<SpecSeat> seats;
     uint32 seatedNow = uint32(party.size());
@@ -2443,7 +2484,7 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
 
         uint8 role = lfg::PLAYER_ROLE_NONE;
         if (seatedNow < partySize)
-            role = TakePartySlot(tanks, healers, damage, partySize, candidate.AllowedRoles, parties, composition);
+            role = TakePartySlot(tanks, healers, damage, attemptSize, candidate.AllowedRoles, attemptParties, attemptComposition);
 
         if (role)
             ++seatedNow;
@@ -2478,6 +2519,20 @@ void BotLfgMgr::QueuePartyFor(uint32 dungeonId, uint32 now)
         {
             EmitCandidate(fresh[i]->Bot, dungeonId, "surplus", "party_full");
             surplus.insert(fresh[i]->Bot->GetGUID());
+        }
+        // A bot the quota still has a slot for, passed over only because this
+        // attempt already seated its one group of that role (item 580): it is
+        // surplus for this attempt, and the next one (or another dungeon) seats it.
+        else if (!seats[i].Seat && oneGroupPerAttempt)
+        {
+            uint8 const allowed = fresh[i]->AllowedRoles;
+            if (((allowed & lfg::PLAYER_ROLE_TANK) && tanks < composition.Tanks * parties)
+                || ((allowed & lfg::PLAYER_ROLE_HEALER) && healers < composition.Healers * parties)
+                || ((allowed & lfg::PLAYER_ROLE_DAMAGE) && damage < quotaDamage))
+            {
+                EmitCandidate(fresh[i]->Bot, dungeonId, "surplus", "attempt_cap");
+                surplus.insert(fresh[i]->Bot->GetGUID());
+            }
         }
     }
 
