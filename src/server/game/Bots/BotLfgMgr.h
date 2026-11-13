@@ -663,7 +663,7 @@ private:
     /// touch (one with a real member in it) is only `LeaveLfg`ed. Both put the bot
     /// back into the candidate pool a fill picks from. While another member still stands
     /// on the run's dungeon map the run is live: the bot is sent back in through
-    /// `LFGMgr::TeleportPlayer` (once per off-map stretch), and a bot that cannot go back
+    /// `LFGMgr::TeleportPlayer` (once per run), and a bot that cannot go back
     /// is only `LeaveLfg`ed - the group is never disbanded under a live run.
     /// The ungated era-restore step, and the handshake steps (stuck check, role check, proposal,
     /// queued role spec) - both per bot, both called only from WorldTick.
@@ -837,9 +837,11 @@ private:
     /// When the watchdog first saw a bot's dungeon claim contradicted by its own map
     /// (`CheckStuckDungeonState`); absent while the claim and the map agree.
     std::map<ObjectGuid, uint32> _staleDungeonSinceMs;
-    /// Item 979: off-map members of a live run `CheckStuckDungeonState` already sent back in
-    /// once in this off-map stretch; a second stale reading makes the member leave the run alone.
-    std::set<ObjectGuid> _staleReturnTried;
+    /// Item 979: off-map members of a live run `CheckStuckDungeonState` already sent back in,
+    /// and the LFG group (the run) they were sent back into: one return per run, so a return the
+    /// core ejects again (a leftover instance) cannot repeat; a second stale reading in the same
+    /// group makes the member leave the run alone.
+    std::map<ObjectGuid, ObjectGuid> _staleReturnTried;
     /// Bots whose teleport into a run was refused while their own teleport was pending, and
     /// where the re-send stands (`RetryRefusedLfgTeleport`).
     struct RefusedLfgTeleport
