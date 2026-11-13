@@ -1,0 +1,84 @@
+== v1: tank threat per point of its own damage (enemies it never taunted; last threat block per enemy)
+  Elrond 2026-11-13_20:51:05 'Riverpaw Basher' guid 32: threat 3512.0 dealt 333 -> 10.55
+  Elrond 2026-11-13_20:55:35 'Riverpaw Basher' guid 4: threat 4158.6 dealt 396 -> 10.50
+  Elrond 2026-11-13_20:55:35 'Riverpaw Slayer' guid 2: threat 4160.7 dealt 396 -> 10.51
+  Elrond 2026-11-13_20:55:50 'Riverpaw Slayer' guid 19: threat 25617.7 dealt 2422 -> 10.58
+  Elrond 2026-11-13_20:55:50 'Riverpaw Looter' guid 12: threat 15226.1 dealt 1432 -> 10.63
+  Elrond 2026-11-13_20:55:50 'Riverpaw Basher' guid 33: threat 17895.2 dealt 1686 -> 10.61
+  Elrond 2026-11-13_20:56:05 'Riverpaw Slayer' guid 13: threat 22930.7 dealt 2166 -> 10.59
+  Elrond 2026-11-13_20:56:20 'Riverpaw Poacher' guid 35: threat 39953.6 dealt 3786 -> 10.55
+  Elrond 2026-11-13_20:56:20 'Riverpaw Shaman' guid 34: threat 11257.1 dealt 1053 -> 10.69
+  Elrond 2026-11-13_20:57:20 'Riverpaw Poacher' guid 14: threat 20245.8 dealt 1871 -> 10.82
+  Elrond 2026-11-13_20:57:20 'Hogger' guid 29: threat 41212.1 dealt 3867 -> 10.66
+  Elrond 2026-11-13_20:57:20 'Riverpaw Shaman' guid 17: threat 24603.3 dealt 2286 -> 10.76
+  Elrond 2026-11-13_20:57:20 'Riverpaw Slayer' guid 36: threat 76488.2 dealt 7228 -> 10.58
+  Elrond 2026-11-13_20:57:20 'Riverpaw Shaman' guid 31: threat 27129.5 dealt 2527 -> 10.74
+  Elrond 2026-11-13_21:08:27 'Vicious Thug' guid 117: threat 1218.6 dealt 116 -> 10.51
+  Elrond 2026-11-13_21:08:42 'Petty Criminal' guid 23: threat 724.6 dealt 69 -> 10.50
+  Elrond 2026-11-13_21:08:42 'Petty Criminal' guid 24: threat 724.6 dealt 69 -> 10.50
+  Elrond 2026-11-13_21:09:27 'Riverpaw Poacher' guid 5: threat 1218.4 dealt 116 -> 10.50
+  Elrond 2026-11-13_21:09:27 'Vicious Thug' guid 26: threat 2438.6 dealt 290 -> 8.41
+  Elrond 2026-11-13_21:09:27 'Vicious Thug' guid 45: threat 1829.6 dealt 232 -> 7.89
+  Elrond 2026-11-13_21:09:42 'Searing Destroyer' guid 72: threat 37020.1 dealt 3416 -> 10.84
+  Elrond 2026-11-13_21:09:42 'Rowdy Troublemaker' guid 44: threat 34594.6 dealt 3243 -> 10.67
+  Elrond 2026-11-13_21:10:57 'Randolph Moloch' guid 118: threat 127677.7 dealt 11963 -> 10.67
+  Elrond 2026-11-13_21:11:27 'Enraged Fire Elemental' guid 84: threat 12238.8 dealt 1165 -> 10.51
+  Elrond 2026-11-13_21:13:42 'Rumbling Earth' guid 107: threat 7539.0 dealt 718 -> 10.50
+  Elrond 2026-11-13_21:16:12 'Enraged Fire Elemental' guid 100: threat 100551.0 dealt 9266 -> 10.85
+  Elrond 2026-11-13_21:16:27 'Lord Overheat' guid 95: threat 499392.5 dealt 47159 -> 10.59
+  Elrond: 27 enemies, median 10.58, min 7.89, max 10.85
+  Halsey: no enemy with dealt >= 50 and no taunt
+== v2: taunt windows (threat per point of damage across the aura)
+  2026-11-13_20:45:44 Elrond -> 'Petty Criminal' guid 91 aura 800% 4427 ms: the enemy died or left (threat 31.3 at the start, dealt +46)
+  2026-11-13_20:55:11 Elrond -> 'Riverpaw Looter' guid 3 aura 800% 5993 ms: threat 8861.8 -> 132764.5 (+123902.8), dealt +1310, threat per damage 94.58
+  2026-11-13_20:55:36 Elrond -> 'Riverpaw Basher' guid 41 aura 800% 5996 ms: threat 4167.0 -> 8514.7 (+4347.7), dealt +46, threat per damage 94.52
+  2026-11-13_20:55:44 Elrond -> 'Riverpaw Basher' guid 4 aura 800% 5306 ms: the enemy died or left (threat 13798.6 at the start, dealt +667)
+  2026-11-13_20:56:42 Elrond -> 'Riverpaw Slayer' guid 30 aura 800% 5991 ms: threat 3505.5 -> 29357.9 (+25852.4), dealt +273, threat per damage 94.70
+  2026-11-13_20:57:01 Elrond -> 'Riverpaw Looter' guid 10 aura 800% 5991 ms: threat 4030.5 -> 9621.8 (+5591.2), dealt +59, threat per damage 94.77
+  2026-11-13_20:57:32 Elrond -> 'Hogger' guid 29 aura 800% 934 ms: the enemy died or left (threat 59765.0 at the start, dealt +43)
+  2026-11-13_21:06:15 Halsey -> 'Vicious Thug' guid 268 aura 800% 5991 ms: threat 1383.5 -> 208832.9 (+207449.4), dealt +1830, threat per damage 113.36
+  2026-11-13_21:07:02 Halsey -> 'Petty Criminal' guid 228 aura 800% 714 ms: the enemy died or left (threat 2318.0 at the start, dealt +95)
+  2026-11-13_21:09:21 Elrond -> 'Rowdy Troublemaker' guid 116 aura 800% 5999 ms: threat 7462.8 -> 24014.8 (+16552.0), dealt +175, threat per damage 94.58
+  2026-11-13_21:09:31 Elrond -> 'Riverpaw Poacher' guid 5 aura 800% 1716 ms: the enemy died or left (threat 15502.5 at the start, dealt +1372)
+  2026-11-13_21:09:41 Elrond -> 'Vicious Thug' guid 26 aura 800% 3416 ms: the enemy died or left (threat 36882.1 at the start, dealt +853)
+  2026-11-13_21:10:06 Elrond -> 'Shifty Thief' guid 28 aura 800% 5995 ms: threat 1298.0 -> 171642.2 (+170344.2), dealt +1802, threat per damage 94.53
+  2026-11-13_21:11:18 Elrond -> 'Slag Fury' guid 85 aura 800% 5993 ms: threat 5605.5 -> 45490.8 (+39885.2), dealt +422, threat per damage 94.51
+  2026-11-13_21:13:22 Elrond -> 'Slag Fury' guid 101 aura 800% 3985 ms: the enemy died or left (threat 5479.5 at the start, dealt +116)
+  2026-11-13_21:13:46 Elrond -> 'Rumbling Earth' guid 78 aura 800% 5996 ms: threat 9.0 -> 7759.9 (+7750.9), dealt +82, threat per damage 94.52
+  2026-11-13_21:14:18 Elrond -> 'Slag Fury' guid 73 aura 800% 5996 ms: threat 6687.0 -> 185488.2 (+178801.2), dealt +1874, threat per damage 95.41
+== v3: holds its swing, by (bot, reference)
+  Tealth against Elrond: 16
+  Fanley against Yves: 11
+  Fanley against Elrond: 10
+  Phillip against Kevyn: 10
+  Fanley against Phillip: 10
+  Yves against Elrond: 8
+  Fanley against Tealth: 8
+  Kevyn against Yves: 7
+  Kevyn against Elrond: 5
+  Tealth against wait-for-attack: 5
+  Korban against wait-for-attack: 5
+  Waylen against wait-for-attack: 5
+  Korban against Tealth: 5
+  Fanley against Kevyn: 4
+  Fanley against wait-for-attack: 4
+  Waylen against Tealth: 4
+  Tealth against Korban: 4
+  Kevyn against Phillip: 3
+  Phillip against Yves: 2
+  Yves against Kevyn: 2
+  Phillip against Elrond: 2
+  Korban against Elrond: 2
+  Kevyn against wait-for-attack: 1
+  Phillip against wait-for-attack: 1
+  Yves against wait-for-attack: 1
+  threat-block rows with a member holder: 327; held by a non-tank while a tank holds another enemy in the same block: 31
+  rows held by a tank: 117; of them a non-tank above the tank's threat: 1
+    2026-11-13_20:55:35 'Riverpaw Slayer' guid 2: Elrond 4160.7; Kevyn 5107.0
+  Elrond picks 'held': 17
+  Elrond picks 'loose': 54
+  Elrond picks 'other': 6
+  Elrond picks 'slipping': 15
+  Halsey picks 'held': 1
+  Halsey picks 'loose': 6
+  Halsey picks 'other': 1

@@ -1,0 +1,32 @@
+== tank Elrond
+casts (rotation cast verified) by spell: 204157 x46, 232893 x23, 258920 x21, 185245 x16, 212084 x12, 204021 x10
+refused by the core: 228477 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1
+taunts verified: 16 (own-target 15, off-target 1); peel lines: 0
+  taunt 20:45:40 Torment 185245 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> not shown
+  taunt 20:55:05 Torment 185245 on 'Riverpaw Looter' (own-target; pick 'Riverpaw Looter') -> 20:55:13 it died while the tank's pick
+  taunt 20:55:31 Torment 185245 on 'Riverpaw Basher' (own-target; pick 'Riverpaw Basher') -> not shown
+  taunt 20:55:39 Torment 185245 on 'Riverpaw Basher' (off-target; pick 'Riverpaw Slayer') -> 20:55:51 pick: it is attacking the tank itself (held); tank threat 17895 of top 17895 ('Elrond', 100%)
+  taunt 20:56:36 Torment 185245 on 'Riverpaw Slayer' (own-target; pick 'Riverpaw Slayer') -> not shown
+  taunt 20:56:55 Torment 185245 on 'Riverpaw Looter' (own-target; pick 'Riverpaw Looter') -> not shown
+  taunt 20:57:31 Torment 185245 on 'Hogger' (own-target; pick 'Hogger') -> 20:57:32 it died while the tank's pick
+  taunt 20:57:43 Torment 185245 on 'Searing Destroyer' (own-target; pick 'Searing Destroyer') -> 20:57:44 posture geometry: 'Searing Destroyer' its victim 'Elrond'
+  taunt 21:09:16 Torment 185245 on 'Rowdy Troublemaker' (own-target; pick 'Rowdy Troublemaker') -> not shown
+  taunt 21:09:30 Torment 185245 on 'Riverpaw Poacher' (own-target; pick 'Riverpaw Poacher') -> not shown
+  taunt 21:09:38 Torment 185245 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 21:09:39 posture geometry: 'Vicious Thug' its victim 'Elrond'
+  taunt 21:10:01 Torment 185245 on 'Shifty Thief' (own-target; pick 'Shifty Thief') -> 21:10:09 pick: it is attacking the tank itself (held); tank threat 176693 of top 176693 ('Elrond', 100%)
+  taunt 21:11:12 Torment 185245 on 'Slag Fury' (own-target; pick 'Slag Fury') -> not shown
+  taunt 21:13:18 Torment 185245 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 21:13:26 it died while the tank's pick
+  taunt 21:13:41 Torment 185245 on 'Rumbling Earth' (own-target; pick 'Rumbling Earth') -> 21:13:43 posture geometry: 'Rumbling Earth' its victim 'Elrond'
+  taunt 21:14:12 Torment 185245 on 'Slag Fury' (own-target; pick 'Slag Fury') -> not shown
+mismatch attribution: cast on another enemy x1, taunt x1, cast on the pick, verified after a switch x1
+  mismatch 20:55:26 spell 204021 verified on 'Rumbling Earth' (pick 'Riverpaw Slayer'): cast on 'Rumbling Earth' while the pick was 'Riverpaw Slayer' (rotation line 65)
+  mismatch 20:55:39 spell 185245 verified on 'Riverpaw Basher' (pick 'Riverpaw Slayer'): taunt (rotation line 57) cast on 'Riverpaw Basher' while the pick was 'Riverpaw Basher'
+  mismatch 20:58:11 spell 232893 verified on 'Riverpaw Slayer' (pick 'Riverpaw Shaman'): cast on the pick 'Riverpaw Slayer' (rotation line 90); the pick changed before the verification line
+== tank Halsey
+casts (rotation cast verified) by spell: 20243 x6, 1231411 x5, 6343 x4, 355 x3, 23922 x3, 1160 x2, 34428 x2
+refused by the core: 6572 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1
+taunts verified: 3 (own-target 2, off-target 1); peel lines: 0
+  taunt 21:06:10 Taunt 355 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 21:06:17 it died while the tank's pick
+  taunt 21:06:23 Taunt 355 on 'Rumbling Earth' (off-target; pick 'None') -> not shown
+  taunt 21:07:02 Taunt 355 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 21:07:05 it died while the tank's pick
+mismatch attribution: none
