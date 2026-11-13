@@ -5222,6 +5222,14 @@ void SpellMgr::LoadSpellInfoCorrections()
         spellInfo->AttributesEx15 |= SPELL_ATTR15_AURA_HAS_SEPARATE_STACK_DURATIONS;
     });
 
+    // Judgment (Retribution Divine Toll): spell_pal_divine_toll casts it as a triggered spell at up to 5 enemies all
+    // around the paladin; DB2 FacingCasterFlags 1 would fail every target behind the caster with UNIT_NOT_INFRONT
+    // (Spell::CheckRange checks facing on triggered casts too). Only Divine Toll casts 406957; Judgment 20271 keeps it.
+    ApplySpellFix({ 406957 }, [](SpellInfo* spellInfo)
+    {
+        spellInfo->FacingCasterFlags = 0;
+    });
+
     // Hammer of Light area hammer (Templar): spell_pal_hammer_of_light casts it 600 ms after the 427453 hit at the primary
     // target, which the hammer may have killed; the cleave still lands around it (spell_pal_hammer_of_light_cleave drops the
     // primary and dead units from the area)
