@@ -4186,6 +4186,22 @@ namespace
     /// (`CreditGossipObjective`, `CreditGameObjectDeliveredObjective`, `TryUseQuestItemOnObjective`)
     /// - so a row that carries it means those credited nothing *and* no creature can be killed for
     /// the objective either.
+    std::string DescribeUndeliverableObjective(uint32 objectiveId, uint32 entry)
+    {
+        std::string result = "objective " + std::to_string(objectiveId) + " (creature " + std::to_string(entry)
+            + ") has no spawn anywhere, no creature_template names " + std::to_string(entry)
+            + " in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it";
+        // Item 948: a spell kill-credit effect is the one source left that the objective's checks above do not search.
+        auto const& spells = GetSpellCreditIndex();
+        if (auto const itr = spells.find(entry); itr != spells.end())
+            result += "; kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); })
+                + " names it";
+        else
+            result += "; no spell kill-credit effect names it either, so no credit source exists in the world data"
+                " (a C++ creature script is not searched)";
+        return result;
+    }
+
     std::string DescribeUndeliverableObjectives(Player* bot, uint32 questId)
     {
         Quest const* quest = sObjectMgr->GetQuestTemplate(questId);
@@ -4198,20 +4214,9 @@ namespace
             if (!MonsterObjectiveIsUndeliverable(bot, objective))
                 continue;
 
-            uint32 const entry = uint32(objective.ObjectID);
             if (!result.empty())
                 result += "; ";
-            result += "objective " + std::to_string(objective.ID) + " (creature " + std::to_string(entry)
-                + ") has no spawn anywhere, no creature_template names " + std::to_string(entry)
-                + " in KillCredit1/KillCredit2 and no smart_scripts action 33 credits it";
-            // Item 948: a spell kill-credit effect is the one source left that the objective's checks above do not search.
-            auto const& spells = GetSpellCreditIndex();
-            if (auto const itr = spells.find(entry); itr != spells.end())
-                result += "; kill-credit effect of spell " + JoinCapped(itr->second, [](uint32 id) { return std::to_string(id); })
-                    + " names it";
-            else
-                result += "; no spell kill-credit effect names it either, so no credit source exists in the world data"
-                    " (a C++ creature script is not searched)";
+            result += DescribeUndeliverableObjective(objective.ID, uint32(objective.ObjectID));
         }
 
         return result;
@@ -4240,11 +4245,7 @@ std::string BotQuestMgr::DescribeObjectiveCredit(Player* bot, uint32 questId)
         uint32 const entry = uint32(objective.ObjectID);
         if (MonsterObjectiveIsUndeliverable(bot, objective))
         {
-            // The per-objective text of the undeliverable rule, for this objective only.
-            std::string const text = DescribeUndeliverableObjectives(bot, questId);
-            size_t const begin = text.find("objective " + std::to_string(objective.ID) + " (");
-            size_t const end = text.find("; objective ", begin == std::string::npos ? 0 : begin + 1);
-            result += begin == std::string::npos ? text : text.substr(begin, end == std::string::npos ? end : end - begin);
+            result += DescribeUndeliverableObjective(objective.ID, entry);
         }
         else
         {
