@@ -409,7 +409,22 @@ void ThreatManager::AddThreat(Unit* target, float amount, SpellInfo const* spell
 
     // apply threat modifiers to the amount
     if (!ignoreModifiers)
+    {
         amount = CalculateModifiedThreat(amount, target, spell);
+
+        // SPELL_AURA_MOD_TAUNT also raises the taunter's threat generation against us by its amount
+        // while it lasts (12.x tank taunts carry base points 800: "increases threat generation by 800%"
+        // for 6 sec). TauntUpdate reads the same aura for the forced target; this reads its amount.
+        if (amount > 0.0f)
+        {
+            int32 tauntPct = 0;
+            for (AuraEffect const* tauntEffect : _owner->GetAuraEffectsByType(SPELL_AURA_MOD_TAUNT))
+                if (tauntEffect->GetCasterGUID() == target->GetGUID())
+                    tauntPct += tauntEffect->GetAmount();
+            if (tauntPct > 0)
+                AddPct(amount, tauntPct);
+        }
+    }
 
     // if we're increasing threat, send some/all of it to redirection targets instead if applicable
     if (!ignoreRedirects && amount > 0.0f)
