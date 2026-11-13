@@ -1195,6 +1195,99 @@ struct spell_pal_hammer_of_the_righteous : public SpellScript
     }
 };
 
+// Hammer of Wrath (1241288, Retribution class talent): Hammer of Wrath 24275 is never learned; it is Judgment's override
+// while wings are up. The client data's override aura 1241410 (OVERRIDE_ACTIONBAR_SPELLS: Judgment 20271 -> 24275,
+// 275773 -> 24275, 275773 -> 1241413, 406957 -> 1279408) is applied by nothing, so it is applied here while any of the
+// wings auras is on a Retribution paladin with the talent. Each wings aura also carries ABILITY_IGNORE_AURASTATE on 24275's
+// class mask, which lifts its target-below-20% requirement for the window.
+enum PaladinHammerOfWrath
+{
+    SPELL_PALADIN_HOW_TALENT                     = 1241288,
+    SPELL_PALADIN_HOW_OVERRIDE                   = 1241410,
+    SPELL_PALADIN_HOW_HAMMER_OF_WRATH            = 24275,
+    SPELL_PALADIN_HOW_CRUSADE                    = 231895,
+    SPELL_PALADIN_HOW_RADIANT_GLORY_WRATH        = 454351,
+    SPELL_PALADIN_HOW_RADIANT_GLORY_CRUSADE      = 454373
+};
+
+// 31884 - Avenging Wrath, 231895 - Crusade, 454351 / 454373 - Avenging Wrath / Crusade (Radiant Glory)
+class spell_pal_hammer_of_wrath_wings : public AuraScript
+{
+    bool Validate(SpellInfo const* /*spellInfo*/) override
+    {
+        return ValidateSpellInfo
+        ({
+            SPELL_PALADIN_HOW_TALENT,
+            SPELL_PALADIN_HOW_OVERRIDE,
+            SPELL_PALADIN_HOW_HAMMER_OF_WRATH,
+            SPELL_PALADIN_AVENGING_WRATH,
+            SPELL_PALADIN_HOW_CRUSADE,
+            SPELL_PALADIN_HOW_RADIANT_GLORY_WRATH,
+            SPELL_PALADIN_HOW_RADIANT_GLORY_CRUSADE
+        });
+    }
+
+    void HandleApply(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Player* player = GetTarget()->ToPlayer();
+        if (!player || player->GetPrimarySpecialization() != ChrSpecialization::PaladinRetribution)
+            return;
+
+        if (!player->HasSpell(SPELL_PALADIN_HOW_TALENT))
+        {
+            TC_LOG_DEBUG("spells.paladin", "Hammer of Wrath 1241288: caster {} wings {} -> no talent (HasSpell {} HasAura {})", player->GetName(),
+                GetId(), player->HasSpell(SPELL_PALADIN_HOW_TALENT), player->HasAura(SPELL_PALADIN_HOW_TALENT));
+            return;
+        }
+
+        if (player->HasAura(SPELL_PALADIN_HOW_OVERRIDE))
+            return;
+
+        player->CastSpell(player, SPELL_PALADIN_HOW_OVERRIDE, TRIGGERED_FULL_MASK);
+        TC_LOG_INFO("spells.paladin", "Hammer of Wrath 1241288: caster {} wings {} -> override 1241410 applied", player->GetName(), GetId());
+    }
+
+    void HandleRemove(AuraEffect const* /*aurEff*/, AuraEffectHandleModes /*mode*/) const
+    {
+        Unit* target = GetTarget();
+        if (!target->HasAura(SPELL_PALADIN_HOW_OVERRIDE))
+            return;
+
+        for (uint32 wings : { uint32(SPELL_PALADIN_AVENGING_WRATH), uint32(SPELL_PALADIN_HOW_CRUSADE),
+            uint32(SPELL_PALADIN_HOW_RADIANT_GLORY_WRATH), uint32(SPELL_PALADIN_HOW_RADIANT_GLORY_CRUSADE) })
+        {
+            Aura const* other = target->GetAura(wings);
+            if (other && other != GetAura() && !other->IsRemoved())
+                return;
+        }
+
+        target->RemoveAurasDueToSpell(SPELL_PALADIN_HOW_OVERRIDE);
+        TC_LOG_INFO("spells.paladin", "Hammer of Wrath 1241288: caster {} wings {} -> override 1241410 removed", target->GetName(), GetId());
+    }
+
+    void Register() override
+    {
+        AfterEffectApply += AuraEffectApplyFn(spell_pal_hammer_of_wrath_wings::HandleApply, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+        AfterEffectRemove += AuraEffectRemoveFn(spell_pal_hammer_of_wrath_wings::HandleRemove, EFFECT_0, SPELL_AURA_ADD_PCT_MODIFIER, AURA_EFFECT_HANDLE_REAL);
+    }
+};
+
+// 24275 - Hammer of Wrath
+class spell_pal_hammer_of_wrath : public SpellScript
+{
+    void HandleCast() const
+    {
+        Unit* target = GetExplTargetUnit();
+        TC_LOG_DEBUG("spells.paladin", "Hammer of Wrath 24275 cast: caster {} target {} hp {:.1f}%", GetCaster()->GetName(),
+            target ? target->GetName() : "none", target ? target->GetHealthPct() : 0.0f);
+    }
+
+    void Register() override
+    {
+        OnCast += SpellCastFn(spell_pal_hammer_of_wrath::HandleCast);
+    }
+};
+
 // 6940 - Hand of Sacrifice
 class spell_pal_hand_of_sacrifice : public AuraScript
 {
@@ -2973,6 +3066,8 @@ void AddSC_paladin_spell_scripts()
     RegisterSpellScript(spell_pal_grand_crusader_cast);
     RegisterSpellScript(spell_pal_grand_crusader_buff);
     RegisterSpellScript(spell_pal_hammer_of_the_righteous);
+    RegisterSpellScript(spell_pal_hammer_of_wrath_wings);
+    RegisterSpellScript(spell_pal_hammer_of_wrath);
     RegisterSpellScript(spell_pal_hand_of_sacrifice);
     RegisterSpellScript(spell_pal_infusion_of_light);
     RegisterSpellScript(spell_pal_moment_of_glory);
