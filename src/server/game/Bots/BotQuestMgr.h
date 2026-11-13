@@ -893,6 +893,8 @@ private:
         // Why the next step change closes the open attempt as interrupted (null = superseded), and what `Advance`
         // closes it as when the caller is not completing the step (skipped).
         char const* EvWhy = nullptr;
+        /// Why the open step is done, set by the site that advances it, written on its `Guide.step.done` row.
+        char const* EvDoneWhy = nullptr;
         char const* EvAdvanceAs = nullptr;
 
         // Cross-map route travel: the route is known but its content is on another
