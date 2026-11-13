@@ -1,0 +1,70 @@
+log Bots.log "REFUSED by the core" == 0
+log Bots.log "refused again" == 0
+log Bots.log "rotation start_attack" == 0
+log Bots.log "rotation cast spell" == 0
+log Bots.log "not cast: " == 0
+log Bots.log "pet probe" == 0
+log Bots.log "peels with" == 0
+log Bots.log "heals nothing" == 0
+log Bots.log "heal predict" == 0
+log Bots.log "heal swap" == 0
+log Bots.log "swaps its heal" == 0
+log Bots.log "conjured:" == 0
+log Bots.log "combatmetrics" == 0
+log Bots.log "spellhit:" == 0
+log Bots.log "spellmiss:" == 0
+log Bots.log "channel cancelled" == 0
+log Bots.log "resolves derived spell" == 0
+log Bots.log "rotation idle" == 0
+log Bots.log "interrupt-" == 0
+log Bots.log "retreat: interrupting" == 0
+log Bots.log "cancelled by the core" == 0
+log Bots.log "rotation cast verif" == 0
+log Bots.log "Victory Rush heal" == 0
+log Bots.log "recuperate cast" == 0
+log Bots.log "starts melee on" == 0
+log Bots.log "raises '" == 0
+log Bots.log "could not raise" == 0
+log Bots.log "dead groupmate" == 0
+log Bots.log "dead_member_priority" == 0
+log Bots.log "resurrects with" == 0
+log Bots.log "out of melee" == 0
+log Bots.log "closed on '" == 0
+log Bots.log "assists '" == 0
+log Bots.log "dismounted to assist" == 0
+log Bots.log "questing assist" == 0
+log Bots.log "holds its swing" == 0
+log Bots.log "resumes attacking" == 0
+log Bots.log "holds the engage" == 0
+log Bots.log "takes the spot behind" == 0
+log Bots.log "in melee range of" == 0
+log Bots.log "posture geometry" == 0
+log Bots.log "steps back from" == 0
+log Bots.log "keeps attacking" == 0
+log Bots.log "clear of the hazard" == 0
+log Bots.log "steps out of" == 0
+log Bots.log "set its pet" == 0
+log Bots.log "marks '" == 0
+log Bots.log "retreat line" == 0
+log Bots.log "retreat at step" == 0
+log Bots.log "regrouped at guide step" == 0
+log Bots.log "stands up from Feign" == 0
+log Bots.log "rest spot" == 0
+log Bots.log "rest drops victim" == 0
+log Bots.log "clear of ground hazards" == 0
+log Bots.log "avoiding ground hazard" == 0
+log Bots.log "cancels its cast of" == 0
+log Bots.log "grinding mobs" == 0
+log Bots.log "level grind done" == 0
+log Bots.log "grind kill" == 0
+log Bots.log "attacking '" == 0
+log Bots.log "drops unreachable target" == 0
+log Bots.log "Bot spec manager" == 0
+log Bots.log "keeps its pinned rotation" == 0
+log Bots.log "defers its LFG" == 0
+log Bots.log "strategy override" == 0
+log Bots.log "logs in on strategy" == 0
+log Bots.log "plays spec '" == 0
+log Bots.log "stands up by the resurrection" == 0
+log Bots.log "accepts the resurrection" == 0
+log Bots.log "declines the resurrection" == 0

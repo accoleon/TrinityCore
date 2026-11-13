@@ -1,0 +1,14 @@
+blocked|{"caller":"quest","dst_x":-8865.70703125,"dst_y":-113.43231964111328,"dst_z":80.61111450195312,"d2":51.452152252197266,"legs":0,"dst_shortcut":"none","tries":"direct:1:80.6:- walk:direct:knee_hit@2","walk_judged":1,"walk_rejected":1,"walk_us":13.957,"flying":false,"can_fly":false,"swimming":false}
+blocked|{"caller":"quest","dst_x":-8865.7060546875,"dst_y":-114.05943298339844,"dst_z":80.6092758178711,"d2":49.503150939941406,"legs":0,"dst_shortcut":"none","tries":"direct:1:80.6:- walk:direct:knee_hit@2","walk_judged":1,"walk_rejected":1,"walk_us":11.993,"flying":false,"can_fly":false,"swimming":false}
+blocked|{"caller":"quest","dst_x":-8865.705078125,"dst_y":-114.69153594970703,"dst_z":80.607421875,"d2":47.55873489379883,"legs":0,"dst_shortcut":"none","tries":"direct:1:80.6:- walk:direct:knee_hit@1","walk_judged":1,"walk_rejected":1,"walk_us":12.544,"flying":false,"can_fly":false,"swimming":false}
+blocked|{"caller":"quest","dst_x":-8865.703125,"dst_y":-115.3161392211914,"dst_z":80.6055908203125,"d2":45.65998077392578,"legs":0,"dst_shortcut":"none","tries":"direct:1:80.6:- walk:direct:knee_hit@1","walk_judged":1,"walk_rejected":1,"walk_us":8.476,"flying":false,"can_fly":false,"swimming":false}
+cast_refused|{"strategy":"native","spell":"116","result":"SPELL_FAILED_MOVING","result_id":75,"site":"BotRotationMgr.cpp:6931","line":74}
+cast|{"what":"cast","strategy":"native","spell":116,"target":"Blackrock Worg","line":74}
+cast|{"what":"cast","strategy":"native","spell":116,"target":"Blackrock Worg","line":74}
+cast|{"what":"cast","strategy":"native","spell":116,"target":"Blackrock Worg","line":74}
+cast_refused|{"strategy":"native","spell":"116","result":"SPELL_FAILED_NO_POWER","result_id":108,"site":"BotRotationMgr.cpp:6931","line":74,"power":0,"power_now":5,"power_max":600,"power2":16,"power2_now":0,"power2_max":4,"cost":"0:12"}
+cast|{"what":"cast","strategy":"native","spell":116,"target":"Blackrock Invader","line":74}
+cast|{"what":"cast","strategy":"native","spell":116,"target":"Blackrock Invader","line":74}
+cast|{"what":"recuperate","result":"success","mounted":false,"resting":false,"hp":45.54794692993164}
+start|{"step":11,"hp":0.6849315166473389,"floor_pct":20,"ttd_s":0.03124137967824936,"ttk_s":0.5854112505912781,"losing":true,"attackers":1,"distance":40,"new_hostiles":0,"retreat_no":1,"attackers_text":"Blackrock Worg (entry 49871, level 1, 38% hp)"}
+end|{"ended_by":"budget","ms":20129,"hp":86.98629760742188,"recover_pct":80,"attackers":1,"in_combat":false}
