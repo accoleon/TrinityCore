@@ -2275,12 +2275,13 @@ void BotAI::StopPartyAssist(char const* why)
     if (_assistTarget.IsEmpty())
         return;
 
-    // Item 998: a drop ends the held pick in the log, so a read of the pick lines knows which casts
-    // happened while a pick was held.
+    // Item 998: a drop ends the held pick in the event stream, so a read of the `attack` rows knows
+    // which casts happened while a pick was held.
     Unit* const held = ObjectAccessor::GetUnit(*me, _assistTarget);
-    TC_LOG_INFO("bots", "Bot '{}' drops its assist target '{}' (entry {}): {}", me->GetName(),
-        held ? held->GetName() : std::string("(gone)"), held ? held->GetEntry() : _assistTarget.GetEntry(),
-        why ? why : "no reason given");
+    BotEvent("Combat", "target", "assist").Bot(me).Str("what", "drop")
+        .Str("target", held ? held->GetName() : std::string("(gone)"))
+        .UInt("entry", held ? held->GetEntry() : _assistTarget.GetEntry())
+        .Str("reason", why ? why : "no reason given").Emit();
 
     StopAssistAttack();
     _assistTarget.Clear();
