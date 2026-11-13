@@ -66,6 +66,12 @@ class TC_GAME_API SmartScript
         WorldObject* GetBaseObject() const;
         WorldObject* GetBaseObjectOrUnitInvoker(Unit* invoker);
         bool HasAnyEventWithFlag(uint32 flag) const { return mAllEventFlags & flag; }
+        /// The script's event list, read-only: a healer bot reads the SMART_EVENT_UPDATE_IC timers and
+        /// SMART_EVENT_HEALTH_PCT windows of the enemies engaged with its party (BotRotationMgr's
+        /// predicted-cast term). Nothing outside SmartScript writes it.
+        SmartAIEventList const& GetEvents() const { return mEvents; }
+        /// Whether an event with phase mask \a mask can run in the script's current phase (0 = any).
+        bool IsEventPhaseActive(uint32 mask) const { return !mask || IsInPhase(mask); }
 
         void OnUpdate(const uint32 diff);
         void OnMoveInLineOfSight(Unit* who);

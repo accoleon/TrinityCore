@@ -21,9 +21,13 @@
 #include "Define.h"
 #include "ObjectGuid.h"
 #include <array>
+#include <map>
 #include <mutex>
+#include <shared_mutex>
+#include <tuple>
 #include <unordered_map>
 
+class SpellInfo;
 class Unit;
 
 /// The rolling damage/heal window a healer bot's projected-health pick reads
@@ -55,7 +59,9 @@ public:
     bool IsEnabled() const { return _predictMs > 0; }
     uint32 GetPredictMs() const { return _predictMs; }
 
-    /// Damage \a victim really took (the applied amount).
+    /// Damage \a victim really took (the applied amount). A player's window feeds the projection;
+    /// a creature's (hit by a player or a player's pet) is the drain rate a SMART_EVENT_HEALTH_PCT
+    /// prediction reads (item 995).
     void OnDamage(Unit const* victim, uint64 damage);
     /// Healing \a target really received (the effective gain, overheal excluded).
     void OnHeal(Unit const* target, uint64 heal);
@@ -71,8 +77,36 @@ public:
         uint64 Heal = 0;
         uint32 Hits = 0;
         uint32 CoveredMs = 0;
+        /// Item 997: the window starts at its first event (it is younger than 5 s), and that
+        /// event's own amounts. A rate over the covered time excludes them: the first hit opens
+        /// the window, so one hit a moment ago is no rate at all.
+        bool FromFirstEvent = false;
+        uint64 FirstDamage = 0;
+        uint64 FirstHeal = 0;
     };
     Window Read(ObjectGuid guid) const;
+
+    // --- Item 995: predicted enemy casts -------------------------------------------------------
+
+    /// `Bot.Heal.IncomingPredict`: the projection's predicted-cast term (SmartAI timers), the
+    /// learned damage store and the `target_incoming_pct` gate. 0 = item 766's projection.
+    bool IsIncomingEnabled() const { return IsEnabled() && _incoming; }
+    /// The lead time (ms) of one heal action type (`Bot.Heal.LeadMs.Absorb|External|Heal`).
+    enum class Lead : uint8 { Absorb = 0, External = 1, Heal = 2 };
+    uint32 GetLeadMs(Lead lead) const { return _leadMs[uint8(lead)]; }
+
+    /// One direct spell hit of a creature on a player through `Unit::DealDamage`: \a amount is the
+    /// damage after armor/resist and before absorbs (what a shield has to soak), keyed by the
+    /// creature's entry, the spell and the map difficulty.
+    void OnEnemySpellHit(Unit const* attacker, Unit const* victim, SpellInfo const* spell, uint64 amount);
+    /// The learned average per hit and the hit count; false while the key was never seen.
+    bool Learned(uint32 entry, uint32 spellId, uint8 difficulty, float& average, uint32& hits) const;
+    /// Read `characters.bot_enemy_spell_damage` (boot).
+    void LoadLearned();
+    /// Write every changed row (periodic from `BotMgr::Update`, and at shutdown with \a direct).
+    void FlushLearned(bool direct);
+    /// The periodic flush clock (`BotMgr::Update`, world thread).
+    void Update(uint32 diff);
 
 private:
     BotHealPredict() = default;
@@ -85,6 +119,8 @@ private:
         std::array<uint32, BUCKETS> Hits = { };
         uint32 FirstMs = 0;
         uint32 LastMs = 0;
+        uint64 FirstDamage = 0;
+        uint64 FirstHeal = 0;
     };
 
     void Add(Unit const* unit, uint64 damage, uint64 heal);
@@ -92,6 +128,22 @@ private:
     uint32 _predictMs = 0;
     mutable std::mutex _lock;
     std::unordered_map<ObjectGuid, Entry> _entries;
+
+    // Item 995: the learned store. Written from the map threads (`DealDamage`), read by every
+    // healer's rotation tick and flushed from the world thread: one shared_mutex, a write holds
+    // it for a few arithmetic operations, a read for one map lookup.
+    struct LearnedRow
+    {
+        double Average = 0.0;
+        uint32 Hits = 0;
+        bool Dirty = false;
+    };
+    using LearnedKey = std::tuple<uint32, uint32, uint8>;
+    bool _incoming = true;
+    std::array<uint32, 3> _leadMs = { 2500, 4000, 2000 };
+    uint32 _flushTimer = 0;
+    mutable std::shared_mutex _learnedLock;
+    std::map<LearnedKey, LearnedRow> _learned;
 };
 
 #define sBotHealPredict BotHealPredict::instance()

@@ -30,8 +30,10 @@
 #include <shared_mutex>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
+class Group;
 class Player;
 class Spell;
 
@@ -696,6 +698,11 @@ private:
     /// Guards `_interruptRank`, `_interruptClaims`, `_interruptInjected` (cross-bot by design:
     /// one bot's tick writes its party members' ranks and claims an enemy cast for the party).
     mutable std::mutex _interruptMutex;
+    /// Item 995: the predicted casts each healer has already logged (healer guid -> caster guid,
+    /// event id and due second), so one prediction is one `enemy timer:` line. Every healer's map
+    /// thread writes it.
+    mutable std::mutex _predictLogMutex;
+    mutable std::unordered_map<ObjectGuid, std::unordered_map<uint64, uint32>> _predictLogged;
     /// Guards `_resurrectSpells`: `ResurrectSpellOf` asks it of *other* party members, humans
     /// included, so it is not the asking bot's own state.
     mutable std::mutex _resurrectMutex;
@@ -748,11 +755,24 @@ public:
             uint32 SpellId = 0;
             std::string Caster;
             float Pct = 0.0f;
-            float InSeconds = 0.0f;
+            float InSeconds = 0.0f;         // a cast bar: to its end; a predicted cast: to its start
+            // Item 995: a predicted cast (a SmartAI timer of an engaged enemy), not a cast bar.
+            char const* Source = nullptr;   // "update_ic" / "health_pct"; null = a cast bar
+            float LandsInSeconds = 0.0f;    // a predicted cast: its start plus its own cast time
+            uint32 SplitOver = 1;           // a random-hostile pick: the members the damage is split over
+            bool Learned = false;           // the amount is the learned store's, not the SpellInfo estimate
+            bool Halved = false;            // a party interrupt is ready for it
         };
         std::vector<Cast> Casts;            // the enemy casts landing on the member within the look-ahead
         float SwingPct = 0.0f;              // the melee swings due within the look-ahead, after armor
         uint32 Swings = 0;
+        // Item 995 / 997: the loss term, `max(rate x look-ahead, due casts + predicted casts + swings)`.
+        bool IncomingPredict = false;       // Bot.Heal.IncomingPredict: the terms below are the projection's
+        float DamageRatePctPerSec = 0.0f;   // the window's damage rate, the window's first hit excluded
+        float HealRatePctPerSec = 0.0f;
+        float RateLossPct = 0.0f;           // damage rate x look-ahead
+        float EventsLossPct = 0.0f;         // cast bars + predicted casts + swings due within the look-ahead
+        float LossPct = 0.0f;
     };
 
     /// Item 766: \a member's health percent `Bot.Heal.PredictMs` ahead, as \a bot's party-heal
@@ -762,6 +782,22 @@ public:
     /// Clamped to 0..100. With the key at 0 it is the health now. \a out, when given, receives
     /// the terms (the log path; the pick itself passes null and allocates nothing).
     float ProjectedHealthPct(Player const* bot, Unit* member, HealProjection* out = nullptr) const;
+
+    /// Item 995: the enemy damage landing on \a member within \a horizonMs, % of its max health:
+    /// every cast bar of an engaged enemy and, with `Bot.Heal.IncomingPredict`, every cast its
+    /// SmartAI timers predict (SMART_EVENT_UPDATE_IC, SMART_EVENT_HEALTH_PCT). One victim
+    /// classifier for both (single target, area, random-hostile split). \a out receives each cast.
+    /// The `target_incoming_pct(ms)` gate and the projection's cast terms.
+    float IncomingCastPct(Player const* bot, Unit* member, uint32 horizonMs, std::vector<HealProjection::Cast>* out = nullptr) const;
+
+private:
+    /// Item 995: one `enemy timer:` line per predicted cast and healer - the caster, its SmartAI
+    /// event, the time to the cast and to its hit, and each party member it lands on with its share.
+    void LogPredictedCast(Player const* bot, Unit* caster, uint32 spellId, char const* source, uint32 eventId,
+        int32 smartTarget, uint32 dueMs, uint32 landMs, float hpPct, uint32 bandPct, float drainPctPerSec,
+        Group const* group, float maxDist) const;
+
+public:
 
 private:
     /// Play one DSL rotation: the first rule whose guard is true and whose action resolves acts, and

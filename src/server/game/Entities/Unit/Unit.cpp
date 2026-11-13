@@ -1084,8 +1084,14 @@ bool Unit::HasBreakableByDamageCrowdControlAura(Unit const* excludeCasterChannel
 
     // The healer's projected-health window (`Bot.Heal.PredictMs`, item 766): the same applied
     // amount, for a player victim. With the key at 0 this is one bool read.
-    if (sBotHealPredict->IsEnabled() && victim->IsPlayer())
+    // Item 995: a creature's window too (the drain rate a SMART_EVENT_HEALTH_PCT prediction reads,
+    // fed by a player's or a pet's hit), and the learned store: a creature's direct spell hit on a
+    // player, before absorbs (what a shield has to soak).
+    if (sBotHealPredict->IsEnabled() && (victim->IsPlayer() || (attacker && attacker->IsControlledByPlayer())))
         sBotHealPredict->OnDamage(victim, killed ? health : damageTaken);
+    if (damagetype == SPELL_DIRECT_DAMAGE && spellProto && sBotHealPredict->IsIncomingEnabled())
+        sBotHealPredict->OnEnemySpellHit(attacker, victim, spellProto,
+            uint64(damage) + (cleanDamage ? cleanDamage->absorbed_damage : 0));
 
     if (spellProto && spellProto->HasAttribute(SPELL_ATTR3_NO_DURABILITY_LOSS))
         durabilityLoss = false;
