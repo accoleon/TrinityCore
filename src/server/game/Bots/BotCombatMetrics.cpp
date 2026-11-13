@@ -87,12 +87,11 @@ void BotCombatMetrics::OnSpellHit(Unit* caster, Unit* victim, uint32 spellId, ui
     int32 sp = (type[0] == 'h')
         ? caster->SpellBaseHealingBonusDone(SPELL_SCHOOL_MASK_HOLY)
         : caster->SpellBaseDamageBonusDone(SPELL_SCHOOL_MASK_HOLY);
+    // The row is about the player side of the hit: the caster when it is a player, else the victim (an enemy's hit on a
+    // party member), so the guid column never holds a creature's counter.
     BotEvent ev("Combat", "metrics", "spellhit");
-    if (Player const* const casterPlayer = caster->ToPlayer())
-        ev.Bot(casterPlayer);
-    else
-        ev.Guid(caster->GetGUID());
-    ev.Str("caster", caster->GetName()).UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spellId)
+    ev.Bot(caster->ToPlayer() ? caster->ToPlayer() : victim->ToPlayer());
+    ev.Str("caster", caster->GetName()).UInt("caster_entry", caster->GetEntry()).UInt("caster_guid", caster->GetGUID().GetCounter()).UInt("spell", spellId)
         .Str("victim", victim->GetName()).UInt("amount", amount).UInt("absorbed", absorbed).UInt("resisted", resisted)
         .UInt("blocked", blocked).Bool("crit", crit).Int("sp", sp).Str("kind", type).Emit();
 }
