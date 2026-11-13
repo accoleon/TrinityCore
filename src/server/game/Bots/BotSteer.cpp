@@ -352,7 +352,8 @@ namespace
 
     // How far from the target a path's navmesh end lies. GetActualEndPosition, not the last point: when the target's
     // nearest polygon is the start's own (a target past a seam, within the search box of the bot's island),
-    // PathGenerator answers a 2-point INCOMPLETE line whose last point is the target itself.
+    // PathGenerator answers a 2-point INCOMPLETE line whose last point is the target itself. When that target lies
+    // within 7 yd of the start polygon, GetActualEndPosition is the target too: StraightTail tells that line apart.
     float PathGap(PathGenerator const& path, float x, float y, float z)
     {
         G3D::Vector3 const& end = path.GetActualEndPosition();
@@ -426,7 +427,11 @@ namespace
                 float const dz = std::fabs(pts[i].z - pts[i - 1].z);
                 vertical = dz > NAV_LINK_FLOOR_YD && dz > std::hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
             }
-            bool const reaches = !vertical && (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD);
+            // Item 967: a two-point line off the corridor (StraightTail) ends on the target itself, so its PathGap is 0;
+            // it is no path (Walkable refuses it), and the street below the Stormwind flight master reaches the platform
+            // only through the stair's link.
+            bool const reaches = !vertical && !StraightTail(direct)
+                && (direct.GetPathType() == PATHFIND_NORMAL || PathGap(direct, x, y, z) < botGap - NAV_LINK_GAIN_YD);
             bool const sameFloor = std::fabs(bz - z) <= NAV_LINK_FLOOR_YD
                 || std::fabs(direct.GetActualEndPosition().z - z) < std::fabs(bz - z) - NAV_LINK_GAIN_YD;
             if (reaches && sameFloor)
