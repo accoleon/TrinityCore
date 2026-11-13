@@ -176,6 +176,23 @@ namespace
         return ev;
     }
 
+    /// The same for a helper that has no State in hand: the bot's open attempt and trip come from the manager.
+    BotEvent GuideEvBot(char const* feature, char const* type, Player const* bot)
+    {
+        BotEvent ev("Guide", feature, type);
+        uint64 attempt = 0, trip = 0;
+        int64 step = -1;
+        sBotQuestMgr->EventSpanOf(bot->GetGUID(), attempt, trip, step);
+        ev.Bot(bot).Span(attempt, trip).Int("step", step);
+        return ev;
+    }
+    BotEvent InteractEvBot(char const* type, Player const* bot, uint32 entry, ObjectGuid guid, uint32 questId, char const* result)
+    {
+        BotEvent ev = GuideEvBot("interact", type, bot);
+        ev.UInt("entry", entry).Str("guid", guid.ToString()).UInt("quest", questId).Str("result", result);
+        return ev;
+    }
+
     /// The quest-level of a quest for this bot, for the quest.* payloads.
     int64 QuestLevelOf(Player* bot, uint32 questId)
     {
@@ -3382,8 +3399,8 @@ namespace
         {
             // An empty menu: the use opened no gossip (an activated waygate teleports instead); nothing to say.
             if (!menu.Empty())
-                TC_LOG_INFO("bots", "Bot '{}' gameobject '{}' (entry {}) offers no gossip option {} (menu {}, {} option(s)) for quest {}",
-                    bot->GetName(), go->GetName(), go->GetEntry(), gossipOptionId, menuId, menu.GetMenuItemCount(), questId);
+                InteractEvBot("gossip", bot, go->GetEntry(), go->GetGUID(), questId, "no_option").Int("option", gossipOptionId).Int("menu", menuId)
+                    .UInt("options", menu.GetMenuItemCount()).Emit();
             return false;
         }
         std::string const text = item->OptionText;
@@ -3392,8 +3409,8 @@ namespace
         select.GossipOptionID = gossipOptionId;
         select.GossipID = int32(menuId);
         bot->GetSession()->HandleGossipSelectOptionOpcode(select);
-        TC_LOG_INFO("bots", "Bot '{}' picked gossip option {} '{}' (menu {}) of gameobject '{}' (entry {}) for quest {}: the step's gossip id",
-            bot->GetName(), gossipOptionId, text, menuId, go->GetName(), go->GetEntry(), questId);
+        InteractEvBot("gossip", bot, go->GetEntry(), go->GetGUID(), questId, "picked").Int("option", gossipOptionId).Int("menu", menuId)
+            .Str("option_text", text).Emit();
         return true;
     }
 
@@ -4431,8 +4448,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
             {
                 WorldLocation const& dest = ff.Dest[team];
                 uint32 const areaId = sTerrainMgr.GetAreaId(PhasingHandler::GetEmptyPhaseShift(), dest);
-                TC_LOG_INFO("bots", "Bot '{}' start fast-forward: homebind moved from map {} to {} (area {})",
-                    bot->GetName(), bot->m_homebind.GetMapId(), dest.ToString(), areaId);
+                GuideEv("cursor", "fast_forward", bot, state).Str("kind", "homebind_moved").UInt("from_map", bot->m_homebind.GetMapId()).Str("to", dest.ToString()).UInt("area", areaId).Emit();
                 bot->SetHomebind(dest, areaId);
                 bot->SendBindPointUpdate();
             }
@@ -4456,8 +4472,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
     if (start->WaitMs && bot->GetQuestStatus(firstQuest) != QUEST_STATUS_NONE && !state.FastForwardLogged)
     {
         state.FastForwardLogged = true;
-        TC_LOG_INFO("bots", "Bot '{}' start fast-forward: the zone intro gave quest {} after {} ms on map {}",
-            bot->GetName(), firstQuest, getMSTimeDiff(state.FastForwardWaitMs, now), bot->GetMapId());
+        GuideEv("cursor", "fast_forward", bot, state).Str("kind", "intro_quest_given").UInt("quest", firstQuest).UInt("ms", getMSTimeDiff(state.FastForwardWaitMs, now)).UInt("map", bot->GetMapId()).Emit();
     }
     if (start->WaitMs && bot->GetQuestStatus(firstQuest) == QUEST_STATUS_NONE && !bot->GetQuestRewardStatus(firstQuest)
         && getMSTimeDiff(state.FastForwardWaitMs, now) < start->WaitMs)
@@ -4479,7 +4494,7 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
             if (char const* reason = FastForwardSkipReason(bot, quest))
             {
                 ++skipped;
-                TC_LOG_INFO("bots", "Bot '{}' start fast-forward: quest {} skipped: {}", bot->GetName(), questId, reason);
+                GuideEv("cursor", "fast_forward", bot, state).Str("kind", "quest_skipped").UInt("quest", questId).Str("reason", reason).Emit();
                 continue;
             }
             bot->AddQuest(quest, nullptr);
@@ -4495,13 +4510,13 @@ bool BotQuestMgr::TryStartFastForward(Player* bot, State& state, uint32 now)
             ++rewarded;
         }
         else
-            TC_LOG_INFO("bots", "Bot '{}' start fast-forward: quest {} cannot be rewarded (status {})",
-                bot->GetName(), questId, uint32(bot->GetQuestStatus(questId)));
+            GuideEv("cursor", "fast_forward", bot, state).Str("kind", "cannot_reward").UInt("quest", questId).UInt("status", uint32(bot->GetQuestStatus(questId))).Emit();
     }
 
     WorldLocation const& dest = ff.Dest[team];
-    TC_LOG_INFO("bots", "Bot '{}' start fast-forward: map {} (start '{}') is not questable for bots; rewarded {}/{} quest(s), skipped {} (level {} -> {}, xp {}), teleporting to {}",
-        bot->GetName(), mapId, start->Name, rewarded, start->Quests.size(), skipped, uint32(levelBefore), uint32(bot->GetLevel()), bot->GetXP(), dest.ToString());
+    GuideEv("cursor", "fast_forward", bot, state).Str("kind", "map_not_questable").UInt("map", mapId).Str("start", start->Name).UInt("rewarded", rewarded).UInt("quests", uint32(start->Quests.size()))
+        .UInt("skipped", skipped).UInt("level_before", uint32(levelBefore)).UInt("level", uint32(bot->GetLevel())).UInt("xp", bot->GetXP())
+        .Str("to", dest.ToString()).Emit();
 
     // The route chosen on the start map (an existing parked bot) is closed as finished, so the
     // selection after the teleport does not pick it again, and its cursor is dropped.
@@ -4600,8 +4615,7 @@ bool BotQuestMgr::TryStartParkExit(Player* bot, State& state)
         return false;
 
     WorldLocation const& dest = ff.Dest[team];
-    TC_LOG_INFO("bots", "Bot '{}' start park exit: route '{}' parked on start map {}; teleporting to {}",
-        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(), dest.ToString());
+    GuideEv("cursor", "fast_forward", bot, state).Str("kind", "start_park_exit").Str("route", state.Route ? state.Route->Key : std::string()).UInt("map", bot->GetMapId()).Str("to", dest.ToString()).Emit();
 
     DropRouteCursor(bot->GetGUID());
     state.Started = false;
@@ -4684,8 +4698,8 @@ void BotQuestMgr::EnsureStarted(Player* bot, State& state, uint32 now)
     if (!route)
     {
         state.Finished = true;
-        TC_LOG_INFO("bots", "Bot '{}' has no guide route for race {} class {} level {}",
-            bot->GetName(), uint32(bot->GetRace()), uint32(bot->GetClass()), bot->GetLevel());
+        GuideEv("selection", "none", bot, state).UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass()))
+            .UInt("level", bot->GetLevel()).Emit();
         return;
     }
 
@@ -4790,10 +4804,9 @@ void BotQuestMgr::HoldRoute(Player* bot, uint32 now)
 
     State& state = (*stp);
     state.AssistHoldMs = now ? now : 1;
-    TC_LOG_INFO("bots", "Bot '{}' hold: guide route '{}' held for the party assist at step {}/{} (budget clock {} ms started, travel charged {} ms, interact charged {} ms; no move, no skip, no cursor write)",
-        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
-        state.Route ? uint32(state.Route->Steps.size()) : 0,
-        state.PhaseElapsedMs(now), state.TravelChargedMs, state.InteractChargedMs);
+    GuideEv("step", "hold", bot, state).Str("kind", "assist_hold").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0)
+        .UInt("budget_clock_ms", state.PhaseElapsedMs(now)).UInt("travel_charged_ms", state.TravelChargedMs)
+        .UInt("interact_charged_ms", state.InteractChargedMs).Emit();
 }
 
 void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
@@ -4821,10 +4834,9 @@ void BotQuestMgr::ReleaseRoute(Player* bot, uint32 now)
     // The walk the assist's chase replaced is re-issued by the step's own MoveTo on the next tick.
     state.LastRunMs = 0;
 
-    TC_LOG_INFO("bots", "Bot '{}' release: guide route '{}' resumes at step {}/{} after {} ms held (budget clock {} ms started, travel charged {} ms, interact charged {} ms; the held interval is not charged)",
-        bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), state.Step,
-        state.Route ? uint32(state.Route->Steps.size()) : 0, held,
-        state.PhaseElapsedMs(now), state.TravelChargedMs, state.InteractChargedMs);
+    GuideEv("step", "hold", bot, state).Str("kind", "release").Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).UInt("held_ms", held)
+        .UInt("budget_clock_ms", state.PhaseElapsedMs(now)).UInt("travel_charged_ms", state.TravelChargedMs)
+        .UInt("interact_charged_ms", state.InteractChargedMs).Emit();
 }
 
 bool BotQuestMgr::IsResting(Player const* bot) const
@@ -5443,10 +5455,9 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
         {
             holding->InstanceHoldMs = 0;
             holding->InstanceHoldLogMs = 0;
-            TC_LOG_INFO("bots", "Bot '{}' is back on world map {}; resuming guide route '{}' at step {}/{} (the instance left the cursor untouched)",
-                bot->GetName(), bot->GetMapId(),
-                holding->Route ? holding->Route->Key : std::string("<none>"), holding->Step,
-                holding->Route ? uint32(holding->Route->Steps.size()) : 0);
+            GuideEv("step", "hold", bot, *holding).Str("kind", "back_on_world_map").UInt("map", bot->GetMapId())
+                .Str("guide", holding->Route ? holding->Route->Key : std::string()).UInt("step", holding->Step)
+                .UInt("steps", holding->Route ? uint32(holding->Route->Steps.size()) : 0).Emit();
         }
 
         return false;
@@ -5465,8 +5476,7 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
         {
             state.InstanceHoldMs = 0;
             state.InstanceHoldLogMs = 0;
-            TC_LOG_INFO("bots", "Bot '{}' is inside the instance map {} its own guide '{}' runs in; questing here (step {}/{})",
-                bot->GetName(), bot->GetMapId(), state.Route->Key, state.Step, uint32(state.Route->Steps.size()));
+            GuideEv("step", "hold", bot, state).Str("kind", "inside_own_instance").UInt("map", bot->GetMapId()).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
         }
 
         return false;
@@ -5493,18 +5503,14 @@ bool BotQuestMgr::HoldsRouteInInstance(Player* bot)
     if (!state.InstanceHoldLogMs)
     {
         state.InstanceHoldLogMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' is inside instance map {} (LFG state '{}'); holding guide route '{}' at step {}/{} - no step skips, no cursor write, no moves",
-            bot->GetName(), bot->GetMapId(), BotLfgMgr::LfgStateName(lfgState),
-            state.Route ? state.Route->Key : std::string("<none>"), state.Step,
-            state.Route ? uint32(state.Route->Steps.size()) : 0);
+        GuideEv("step", "hold", bot, state).Str("kind", "instance_hold").UInt("map", bot->GetMapId())
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
     }
     else if (now - state.InstanceHoldLogMs > INSTANCE_HOLD_LOG_INTERVAL_MS)
     {
         state.InstanceHoldLogMs = now;
-        TC_LOG_DEBUG("bots", "Bot '{}' still holds guide route '{}' inside instance map {} at step {}/{} (LFG state '{}')",
-            bot->GetName(), state.Route ? state.Route->Key : std::string("<none>"), bot->GetMapId(),
-            state.Step, state.Route ? uint32(state.Route->Steps.size()) : 0,
-            BotLfgMgr::LfgStateName(lfgState));
+        GuideEv("step", "hold", bot, state).Str("kind", "instance_still_held").UInt("map", bot->GetMapId())
+            .Str("lfg_state", BotLfgMgr::LfgStateName(lfgState)).Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", state.Step).UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0).Emit();
     }
 
     return true;
@@ -5536,10 +5542,11 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (phases != state.PhaseWatchPhases || flags != state.PhaseWatchFlags || vehicle != state.PhaseWatchVehicle)
         {
             BotGuideStep const* cur = state.Route && state.Step < state.Route->Steps.size() ? &state.Route->Steps[state.Step] : nullptr;
-            TC_LOG_INFO("bots", "Bot '{}' phase watch: phases [{}] aura76642 {} alive {} vehicle {} q14221_rewarded {} (was phases [{}] flags {} vehicle {}) area {} zone {} at ({:.1f}, {:.1f}, {:.1f}) step {} step_order {} quest {}",
-                bot->GetName(), phases, aura ? 1 : 0, bot->IsAlive() ? 1 : 0, vehicle, rewarded ? 1 : 0, state.PhaseWatchPhases,
-                state.PhaseWatchFlags == UINT32_MAX ? -1 : int32(state.PhaseWatchFlags), state.PhaseWatchVehicle, bot->GetAreaId(), bot->GetZoneId(),
-                bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), state.Step, cur ? cur->Order : 0u, cur ? cur->QuestId : 0u);
+            GuideEv("step", "watch", bot, state).Str("kind", "phase").Str("phases", phases).Bool("aura_76642", aura).Bool("alive", bot->IsAlive())
+                .Int("vehicle", int64(vehicle)).Bool("q14221_rewarded", rewarded).Str("was_phases", state.PhaseWatchPhases)
+                .Int("was_flags", state.PhaseWatchFlags == UINT32_MAX ? -1 : int32(state.PhaseWatchFlags)).Int("was_vehicle", int64(state.PhaseWatchVehicle))
+                .UInt("area", bot->GetAreaId()).UInt("zone", bot->GetZoneId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY())
+                .Real("z", bot->GetPositionZ()).UInt("zygor_step", cur ? cur->Order : 0u).UInt("quest", cur ? cur->QuestId : 0u).Emit();
             state.PhaseWatchPhases = std::move(phases);
             state.PhaseWatchFlags = flags;
             state.PhaseWatchVehicle = vehicle;
@@ -5553,13 +5560,14 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     if (state.SetDownWatchUntilMs && int32(state.SetDownWatchUntilMs - now) > 0 && now - state.SetDownWatchLastMs >= 1000)
     {
         state.SetDownWatchLastMs = now;
-        TC_LOG_INFO("bots", "Bot '{}' set-down watch: at ({:.1f}, {:.1f}, {:.1f}) halted {} stopped {} forced_rest {} alive {} movie {} assist_hold {} finished {} travel_plan {} step {} hist_open {} since_last_run {} ms in_vehicle {} carried_seat {} casting {} combat {} spline_final {} mm_type {}",
-            bot->GetName(), bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), state.Halted ? 1 : 0,
-            IsStepStopped(bot->GetGUID()) ? 1 : 0, state.ForcedRestUntilMs ? 1 : 0, bot->IsAlive() ? 1 : 0, bot->GetMovie() ? 1 : 0,
-            state.AssistHoldMs ? 1 : 0, state.Finished ? 1 : 0, uint32(state.Trip.Mode), state.Step, state.Hist.Open ? 1 : 0,
-            state.LastRunMs ? now - state.LastRunMs : 0u, bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0u,
-            state.CarriedRideSeat.IsEmpty() ? 0 : 1, bot->HasUnitState(UNIT_STATE_CASTING) ? 1 : 0, bot->IsInCombat() ? 1 : 0,
-            bot->movespline->Finalized() ? 1 : 0, uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType()));
+        GuideEv("step", "watch", bot, state).Str("kind", "set_down").Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY())
+            .Real("z", bot->GetPositionZ()).Bool("halted", state.Halted).Bool("stopped", IsStepStopped(bot->GetGUID()))
+            .Bool("forced_rest", state.ForcedRestUntilMs != 0).Bool("alive", bot->IsAlive()).Bool("movie", bot->GetMovie() != 0)
+            .Bool("assist_hold", state.AssistHoldMs != 0).Bool("finished", state.Finished).UInt("travel_plan", uint32(state.Trip.Mode))
+            .Bool("hist_open", state.Hist.Open).UInt("since_last_run_ms", state.LastRunMs ? now - state.LastRunMs : 0u)
+            .UInt("in_vehicle", bot->GetVehicleBase() ? bot->GetVehicleBase()->GetEntry() : 0u).Bool("carried_seat", !state.CarriedRideSeat.IsEmpty())
+            .Bool("casting", bot->HasUnitState(UNIT_STATE_CASTING)).Bool("combat", bot->IsInCombat()).Bool("spline_final", bot->movespline->Finalized())
+            .UInt("mm_type", uint32(bot->GetMotionMaster()->GetCurrentMovementGeneratorType())).Emit();
     }
     CheckRestEnd(bot, state, now);
 
@@ -5699,8 +5707,7 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         if (step.QuestId && step.Action == BotGuideAction::Objective && stepMap != BotGuideRoute::MAP_UNKNOWN
             && !OnStepMap(bot, stepMap) && IsStepSatisfied(bot, step, step.QuestId))
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {} (objective) of quest {} is done and the bot left map {} with it (now on map {}); advancing",
-                bot->GetName(), state.Step, step.QuestId, stepMap, bot->GetMapId());
+            state.EvDoneWhy = "left_map_with_it";
             Advance(bot, state);
         }
     }
@@ -5744,8 +5751,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             if (stepMap == BotGuideRoute::MAP_UNKNOWN || stepMap == bot->GetMapId() || !step.HasOnly
                 || EvaluateBotGuideRole(bot, step, BotGuideStepCondition::Role::Only, true, false, nullptr, nullptr))
                 break;
-            TC_LOG_INFO("bots", "Bot '{}' step {} ({}) on map {} does not apply to this bot (cond only=false); skipped without travelling there",
-                bot->GetName(), state.Step, ActionName(step.Action), stepMap);
+            GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+                .Str("kind", "cond_only_false").UInt("step_map", stepMap).Emit();
             Advance(bot, state);
         }
     }
@@ -5807,18 +5814,18 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
             ev.UInt("step_map", cur.MapId);
         if (cur.HasWorldCoordinate)
             ev.Real("step_x", cur.WorldX).Real("step_y", cur.WorldY);
-        ev.Emit();
+        state.EvDoneWhy = nullptr;
         // Item 961: the bot's phase list and 76642 at every Gilneas guide step open from step_order 35 on.
         if (bot->GetMapId() == 654 && cur.Order >= 35)
-            TC_LOG_INFO("bots", "Bot '{}' step {} (step_order {}, quest {}, {}) opens: phases [{}] aura76642 {} area {} at ({:.1f}, {:.1f})",
-                bot->GetName(), state.Step, cur.Order, cur.QuestId, ActionName(cur.Action), PhasingHandler::FormatPhases(bot->GetPhaseShift()),
-                bot->HasAura(76642) ? 1 : 0, bot->GetAreaId(), bot->GetPositionX(), bot->GetPositionY());
+            ev.Str("phases", PhasingHandler::FormatPhases(bot->GetPhaseShift())).Bool("aura_76642", bot->HasAura(76642))
+                .UInt("area", bot->GetAreaId()).Real("x", bot->GetPositionX()).Real("y", bot->GetPositionY());
         // Item 961: what a kill step can see the moment it opens - the bot's phase list and the alive objectives
         // its own (phase-scoped) grid search finds within 45 yd - so a step that walks off to its guide point
         // tells "not in the bot's phases" (an empty or short list) from "none alive in reach" (count 0).
         if (cur.Action == BotGuideAction::Kill || cur.Action == BotGuideAction::Mob)
         {
             constexpr float KILL_OPEN_REACH = 45.0f;
+            std::string alivePerEntry = "[";
             for (uint32 entry : cur.NpcEntries())
             {
                 std::list<Creature*> near;
@@ -5827,11 +5834,15 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 for (Creature* creature : near)
                     if (creature->IsAlive())
                         ++alive;
-                TC_LOG_INFO("bots", "Bot '{}' kill step {} (step_order {}, quest {}) opens: {} alive creature entry {} within {} yd, phases [{}]",
-                    bot->GetName(), state.Step, cur.Order, cur.QuestId, alive, entry, uint32(KILL_OPEN_REACH),
-                    PhasingHandler::FormatPhases(bot->GetPhaseShift()));
+                if (alivePerEntry.size() > 1)
+                    alivePerEntry += ',';
+                alivePerEntry += Trinity::StringFormat("{{\"entry\":{},\"alive\":{}}}", entry, alive);
             }
+            alivePerEntry += ']';
+            ev.Json("alive_within_reach", alivePerEntry).UInt("reach_yd", uint32(KILL_OPEN_REACH))
+                .Str("phases", PhasingHandler::FormatPhases(bot->GetPhaseShift()));
         }
+        ev.Emit();
         state.EvRoute = state.Route;
         state.EvStep = state.Step;
         state.EvStepOpenMs = now;
@@ -5897,10 +5908,9 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 // side guide (Chromie Time -> the Dragonflight intro): the cursor says so, and a relog keeps it.
                 state.RouteChained = true;
                 SaveRouteCursor(bot, state);
-                TC_LOG_INFO("bots", "Bot '{}' advancing to next guide '{}' ({} steps){}{}",
-                    bot->GetName(), nextKey, nextSteps,
-                    state.RouteTravelActive ? ", travelling to map " + std::to_string(nextMap) + " first" : "",
-                    jumpGuide.empty() ? "" : (jumpGuide == nextKey ? " (step jump)" : " (step jump to '" + jumpGuide + "' not taken)"));
+                GuideEv("selection", "selected", bot, state).Str("guide", nextKey).UInt("steps", nextSteps).Str("via", "next_guide")
+                    .Bool("travelling", state.RouteTravelActive).UInt("next_map", nextMap)
+                    .Str("jump", jumpGuide.empty() ? "" : (jumpGuide == nextKey ? "taken" : "not_taken")).Str("jump_guide", jumpGuide).Emit();
                 return;
             }
         }
@@ -5923,21 +5933,20 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
                 TouchRouteHist(bot, state, now);
                 WriteRouteExit(bot->GetGUID(), state, "reselect", newKey);
                 EnterRoute(bot, state, replacement);
-                TC_LOG_INFO("bots", "Bot '{}' finished guide '{}' with no successor; re-selected '{}' ({} steps){}",
-                    bot->GetName(), leftKey, newKey, newSteps,
-                    state.RouteTravelActive ? ", travelling to map " + std::to_string(replacement->MapId) + " first" : "");
+                GuideEv("selection", "selected", bot, state).Str("guide", newKey).UInt("steps", newSteps).Str("via", "reselect_no_successor")
+                    .Str("left", leftKey).Bool("travelling", state.RouteTravelActive).Emit();
                 return;
             }
 
-            TC_LOG_INFO("bots", "Bot '{}' finished guide '{}' with no successor and no other guide fits it (level {}); parking",
-                bot->GetName(), state.Route->Key, bot->GetLevel());
+            GuideEv("cursor", "finished", bot, state).Str("guide", state.Route->Key).Str("result", "parking").Str("why", "no_successor_none_fits")
+                .UInt("level", bot->GetLevel()).Emit();
         }
 
         TouchRouteHist(bot, state, now);
         WriteRouteExit(bot->GetGUID(), state, "park", "");
         state.Finished = true;
         StopCombat(bot, state);
-        TC_LOG_INFO("bots", "Bot '{}' finished guide route '{}'", bot->GetName(), state.Route->Key);
+        GuideEv("cursor", "finished", bot, state).Str("guide", state.Route->Key).Str("result", "finished").Emit();
         return;
     }
 
@@ -6059,8 +6068,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
     // to complete; skip it rather than oscillating forever.
     if (state.HazardAvoidCount >= 5)
     {
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) kept entering a ground hazard, skipping",
-            bot->GetName(), state.Step, ActionName(step.Action));
+        GuideEv("step", "skipped", bot, state).Str("guide", state.Route->Key).UInt("zygor_step", step.Order).Str("action", ActionName(step.Action))
+            .Str("kind", "ground_hazard").Emit();
         Advance(bot, state);
         return;
     }
@@ -6301,8 +6310,8 @@ void BotQuestMgr::UpdateBot(Player* bot, uint32 /*diff*/)
         {
             state.JumpHoldRoute = state.Route;
             state.JumpHoldOrder = step.Order;
-            TC_LOG_INFO("bots", "Bot '{}' guide '{}' Zygor step {} completes only through its jumps and none applies (timeline {}); holding",
-                bot->GetName(), state.Route->Key, step.Order, int32(bot->m_activePlayerData->UiChromieTimeExpansionID));
+            GuideEv("step", "hold", bot, state).Str("kind", "jump_hold").Str("guide", state.Route->Key).UInt("zygor_step", step.Order)
+                .Int("timeline", int32(bot->m_activePlayerData->UiChromieTimeExpansionID)).Emit();
         }
         state.RestExit = "jump hold";
         return;
@@ -7049,8 +7058,7 @@ void BotQuestMgr::DoDing(Player* bot, State& state, BotGuideStep const& step)
     if (bot->GetLevel() >= step.DingLevel)
     {
         Grind(bot, state, step, 0, true, gate);     // closes this step's grind row, if it ground
-        TC_LOG_INFO("bots", "Bot '{}' step {} (ding {}): level {} meets the gate; advancing",
-            bot->GetName(), state.Step, step.DingLevel, uint32(bot->GetLevel()));
+        state.EvDoneWhy = "ding_gate_met";
         Advance(bot, state);
         return;
     }
@@ -7452,14 +7460,13 @@ void BotQuestMgr::TrackProgress(Player* bot, State& state, uint32 now)
     if (levelStalled && !state.LevelWarned)
     {
         state.LevelWarned = true;
-        TC_LOG_WARN("bots", "Bot '{}' [stuck] level {} for {} min played (guide {} step {}, step dwell {} min)",
-            bot->GetName(), uint32(level), levelMin, key, state.Step, dwellMin);
+        GuideEv("step", "stuck", bot, state).Str("kind", "level").UInt("level", uint32(level)).UInt("level_min", levelMin).Str("guide", key)
+            .UInt("dwell_min", dwellMin).Emit();
     }
     if (stepStalled && !state.StepWarned)
     {
         state.StepWarned = true;
-        TC_LOG_WARN("bots", "Bot '{}' [stuck] step {} of {} for {} min played (level {})",
-            bot->GetName(), state.Step, key, dwellMin, uint32(level));
+        GuideEv("step", "stuck", bot, state).Str("kind", "step").Str("guide", key).UInt("dwell_min", dwellMin).UInt("level", uint32(level)).Emit();
     }
 
     StuckInfo info;
@@ -7661,8 +7668,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     BotGoal const goal = sBotMgr->GetBotGoal(bot);
     if (cursor->Goal != goal)
     {
-        TC_LOG_INFO("bots", "Bot '{}' ignoring persisted guide '{}' step {} (recorded for goal '{}', now '{}')",
-            bot->GetName(), cursor->GuideKey, cursor->Step, GetBotGoalName(cursor->Goal), GetBotGoalName(goal));
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "goal_changed").Str("recorded_goal", GetBotGoalName(cursor->Goal)).Str("goal", GetBotGoalName(goal)).Emit();
         return false;
     }
 
@@ -7672,8 +7678,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     BotGuideRoute const* stored = sBotGuideMgr->GetRouteByKey(cursor->GuideKey, sBotGuideMgr->FactionOf(bot));
     if (!stored)
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not loaded, selecting a route from scratch",
-            bot->GetName(), cursor->GuideKey);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "not_loaded").Emit();
         return false;
     }
 
@@ -7685,12 +7690,10 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // (Chromie Time step 3 -> 'Intro & The Waking Shores (Story Only)') is that
     // guide's successor and keeps its cursor.
     if (cursor->Chained)
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' was entered through a chain or step jump; keeping the cursor",
-            bot->GetName(), bot->GetLevel(), cursor->GuideKey);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "chained_kept").Str("result", "kept").UInt("level", bot->GetLevel()).Emit();
     else if (bot->GetLevel() < sWorld->getIntConfig(CONFIG_MAX_PLAYER_LEVEL) && sBotGuideMgr->IsSideGuide(cursor->GuideKey))
     {
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) persisted guide '{}' is a side guide, dropping the cursor and selecting a zone guide",
-            bot->GetName(), bot->GetLevel(), cursor->GuideKey);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "side_guide").UInt("level", bot->GetLevel()).Emit();
         return false;
     }
 
@@ -7712,8 +7715,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     std::string why;
     if (!sBotGuideMgr->GuideFitsBot(cursor->GuideKey, bot->GetClass(), bot->GetLevel(), &why))
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is not a route for it ({}); leaving it and selecting a route that fits",
-            bot->GetName(), cursor->GuideKey, why);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "not_a_route_for_bot").Str("detail", why).Emit();
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
@@ -7721,8 +7723,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // Item 743: a persisted guide whose `condition_valid` the bot fails is dropped like one that does not fit it.
     if (!sBotGuideMgr->GuideValidOrLog(bot, cursor->GuideKey))
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' fails its condition_valid; leaving it and selecting a route that fits",
-            bot->GetName(), cursor->GuideKey);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "condition_valid_false").Emit();
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
@@ -7741,16 +7742,14 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     uint16 const level = bot->GetLevel();
     if (stored->ContentMinLevel && !stored->ContentFitsLevel(level))
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' has content starting at level {} but the bot is level {}; leaving it for later and selecting a route that fits",
-            bot->GetName(), stored->Key, stored->ContentMinLevel, level);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "content_above_level").UInt("content_min", stored->ContentMinLevel).UInt("level", level).Emit();
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
 
     if (stored->ContentMinLevel && !stored->NextStepsFitLevel(cursorStep, level))
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' step {} is content above the bot (its next step's content starts at level {}, bot level {}); leaving it for later and selecting a route that fits",
-            bot->GetName(), stored->Key, cursorStep, stored->NextStepContentMinLevel(cursorStep), level);
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "next_steps_above_level").UInt("content_min", stored->NextStepContentMinLevel(cursorStep)).UInt("level", level).Emit();
         route = nullptr;      // the caller falls back to SelectRoute()
         return false;
     }
@@ -7770,8 +7769,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
             // Keep the persisted frontier (the pre-filter re-derives it after the
             // trip); a step past the end of a re-imported guide restarts it.
             if (cursorStep > stored->Steps.size())
-                TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
-                    bot->GetName(), cursorStep, stored->Key, uint32(stored->Steps.size()));
+                GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "step_past_end").UInt("steps", uint32(stored->Steps.size())).Emit();
             else
                 step = cursorStep;
 
@@ -7781,8 +7779,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
         BotGuideRoute const* onMap = sBotGuideMgr->SelectRoute(bot);
         if (onMap && onMap->MapId == bot->GetMapId() && onMap->Key != cursor->GuideKey)
         {
-            TC_LOG_INFO("bots", "Bot '{}' persisted guide '{}' is on map {} but the bot is on map {}; selecting a route there instead",
-                bot->GetName(), cursor->GuideKey, stored->MapId, bot->GetMapId());
+            GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "other_map").UInt("guide_map", stored->MapId).UInt("map", bot->GetMapId()).Emit();
             route = nullptr;      // the caller falls back to SelectRoute()
             return false;
         }
@@ -7795,8 +7792,7 @@ bool BotQuestMgr::ResumeRouteCursor(Player* bot, BotGuideRoute const*& route, ui
     // let the pre-filter re-derive the frontier.
     if (cursorStep > stored->Steps.size())
     {
-        TC_LOG_INFO("bots", "Bot '{}' persisted step {} is past the end of guide '{}' ({} steps), restarting it",
-            bot->GetName(), cursorStep, stored->Key, uint32(stored->Steps.size()));
+        GuideEvBot("cursor", "dropped", bot).Str("guide", cursor->GuideKey).UInt("cursor_step", cursor->Step).Str("reason", "step_past_end").UInt("steps", uint32(stored->Steps.size())).Emit();
         return true;
     }
 
@@ -7929,8 +7925,8 @@ void BotQuestMgr::WriteRouteExit(ObjectGuid guid, State& state, char const* reas
         bool const wasDeadly = isDeadly();
         state.RouteDeaths.push_back({ h.RouteKey, h.LastLevel, h.Deaths });
         if (!wasDeadly && isDeadly())
-            TC_LOG_INFO("bots", "Bot '{}' route '{}' reached {} death(s) at level {}+ in its route history; avoiding it in selection",
-                h.Name, h.RouteKey, DEATH_GIVEUP_COUNT, h.LastLevel);
+            BotEvent("Guide", "selection", "history").Guid(guid).Span(state.EvAttemptId, state.Trip.EvTripId).Str("kind", "route_deadly").Str("guide", h.RouteKey).UInt("deaths", DEATH_GIVEUP_COUNT)
+                .UInt("level", h.LastLevel).Emit();
     }
 }
 
@@ -7963,8 +7959,8 @@ BotGuideRoute const* BotQuestMgr::SelectRouteFor(Player* bot, State& state, std:
     if (!state.DeadlyFallbackLogged)
     {
         state.DeadlyFallbackLogged = true;
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) matches only guides it keeps dying in ({} excluded, first '{}'); selecting without that exclusion",
-            bot->GetName(), bot->GetLevel(), deadly.size(), deadly.front());
+        GuideEv("selection", "history", bot, state).Str("kind", "deadly_fallback").UInt("level", bot->GetLevel())
+            .UInt("excluded", uint32(deadly.size())).Str("first", deadly.front()).Emit();
     }
     return exclude.empty() ? sBotGuideMgr->SelectRoute(bot) : sBotGuideMgr->SelectRoute(bot, &exclude);
 }
@@ -8119,7 +8115,9 @@ void BotQuestMgr::Advance(Player* bot, State& state)
     if (state.Route && state.Step < state.Route->Steps.size() && state.EvRoute == state.Route && state.EvStep == state.Step)
     {
         BotEvent("Guide", "step", "done").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route->Key).UInt("step", state.Step)
-            .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime())).Emit();
+            .UInt("zygor_step", state.Route->Steps[state.Step].Order).UInt("ms", getMSTimeDiff(state.EvStepOpenMs, getMSTime()))
+            .Str("why", state.EvDoneWhy ? state.EvDoneWhy : "").Emit();
+        state.EvDoneWhy = nullptr;
         CloseAttemptEvent(state, state.EvAdvanceAs ? state.EvAdvanceAs : "done", "");   // before the retry count below is spent
     }
     // Item 775: the failing step itself completed - its retry count is spent. Advancing any
@@ -8411,9 +8409,8 @@ void BotQuestMgr::AdvancePastBoundGroup(Player* bot, State& state)
     uint32 first = 0, end = 0;
     BoundGroupRange(state, state.Step, first, end);
     BotGuideStep const& step = state.Route->Steps[state.Step];
-    TC_LOG_INFO("bots", "Bot '{}' bound step complete: {} step {} ({}, quest {}/{}), group rows {}..{} - advancing past the group",
-        bot->GetName(), state.Route->Key, state.Step, ActionName(step.Action), step.QuestId, step.ObjectiveIndex,
-        first, end - 1);
+    GuideEv("step", "bound", bot, state).Str("kind", "complete").Str("guide", state.Route->Key).UInt("quest", step.QuestId).Int("objective", step.ObjectiveIndex)
+        .Str("action", ActionName(step.Action)).UInt("group_first", first).UInt("group_end", end - 1).Emit();
 
     state.BoundGuard = false;
     while (state.Route && state.Step < end && state.Step < state.Route->Steps.size())
@@ -8457,8 +8454,8 @@ void BotQuestMgr::NextBoundRow(Player* bot, State& state)
     if (wrapped && state.BoundWrapGroup != first)
     {
         BotGuideStep const& head = state.Route->Steps[next];
-        TC_LOG_INFO("bots", "Bot '{}' bound step loop: {} step {} -> {} ({}, quest {}/{}), wrapping to the group's first row; the step is not complete",
-            bot->GetName(), state.Route->Key, current, next, ActionName(head.Action), head.QuestId, head.ObjectiveIndex);
+        GuideEv("step", "bound", bot, state).Str("kind", "loop").Str("guide", state.Route->Key).UInt("from_step", current).UInt("to_step", next)
+            .Str("action", ActionName(head.Action)).UInt("quest", head.QuestId).Int("objective", head.ObjectiveIndex).Emit();
         state.BoundWrapGroup = first;
     }
 
@@ -8557,10 +8554,8 @@ bool BotQuestMgr::HoldBoundRow(Player* bot, State& state, BotGuideStep const& st
     if (state.BoundWaitStep != state.Step)
     {
         state.BoundWaitStep = state.Step;
-        TC_LOG_INFO("bots", "Bot '{}' bound step {} ({}) quest {}: no living target{} in range - waiting for a respawn (respawn_s {}, budget {} ms)",
-            bot->GetName(), state.Step, ActionName(step.Action), questId,
-            entry ? (" (entry " + std::to_string(entry) + ")") : std::string(), step.RespawnS,
-            StepInteractionTimeout(bot, step));
+        GuideEv("step", "bound", bot, state).Str("kind", "wait_respawn").Str("action", ActionName(step.Action)).UInt("quest", questId)
+            .UInt("entry", entry).UInt("respawn_s", step.RespawnS).UInt("budget_ms", StepInteractionTimeout(bot, step)).Emit();
     }
     return walkToPoint;
 }
@@ -8722,15 +8717,14 @@ BotQuestMgr::HuntRotation BotQuestMgr::RotateHuntPoints(Player* bot, State& stat
     if (next == UINT32_MAX)
     {
         state.HuntAllEmptyLogged = true;
-        TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: all {} hunt points empty",
-            bot->GetName(), state.Step, questId, count);
+        GuideEv("step", "bound", bot, state).Str("kind", "hunt_all_empty").UInt("quest", questId).UInt("points", count).Emit();
         return HuntRotation::AllEmpty;
     }
 
     state.HuntCurrent = next;
     auto const [x, y, z] = walk(next);
-    TC_LOG_INFO("bots", "Bot '{}' bound step {} quest {}: hunt point {}/{} ({}) -> ({:.1f},{:.1f},{:.1f})",
-        bot->GetName(), state.Step, questId, next + 1, count, state.HuntSpots[next].Source, x, y, z);
+    GuideEv("step", "bound", bot, state).Str("kind", "hunt_point").UInt("quest", questId).UInt("point", next + 1).UInt("points", count)
+        .Str("source", state.HuntSpots[next].Source).Real("x", x).Real("y", y).Real("z", z).Emit();
     (void)step;
     return HuntRotation::Walking;
 }
@@ -9016,11 +9010,10 @@ void BotQuestMgr::LogTravelHandover(Player* bot, State& state) const
         return;
 
     BotGuideStep const& step = state.Route->Steps[state.Step];
-    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: arrived - the walk charged {} ms to travel (budget {} ms); its {} ms interaction budget runs from here ({} ms of it spent){}",
-        bot->GetName(), state.Step, ActionName(step.Action), step.QuestId, state.TravelChargedMs,
-        ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000),
-        StepInteractionTimeout(bot, step), state.InteractChargedMs,
-        step.HasCoordinate() ? ("; " + DescribeTravelTarget(bot, step)) : std::string());
+    GuideEv("step", "travel_budget", bot, state).Str("kind", "arrived").Str("action", ActionName(step.Action)).UInt("quest", step.QuestId)
+        .UInt("travel_charged_ms", state.TravelChargedMs).UInt("travel_timeout_ms", ConfigSecondsToMs("Bot.Questing.TravelTimeout", TRAVEL_STEP_TIMEOUT_MS / 1000))
+        .UInt("interact_budget_ms", StepInteractionTimeout(bot, step)).UInt("interact_charged_ms", state.InteractChargedMs)
+        .Str("target", step.HasCoordinate() ? DescribeTravelTarget(bot, step) : std::string()).Emit();
     state.TravelHandoverLogged = true;
 }
 
@@ -9044,9 +9037,8 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
     // point and the distance left, which is what tells "could not get there" from "got there
     // and nothing credited".
     if (travel)
-        TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: the walk to its target spent the whole {} ms travel budget{}",
-            bot->GetName(), state.Step, ActionName(step.Action), step.QuestId, timeout,
-            step.HasCoordinate() ? (" (" + DescribeTravelTarget(bot, step) + ")") : std::string());
+        GuideEv("step", "travel_budget", bot, state).Str("kind", "spent").Str("action", ActionName(step.Action)).UInt("quest", step.QuestId)
+            .UInt("budget_ms", timeout).Str("target", step.HasCoordinate() ? DescribeTravelTarget(bot, step) : std::string()).Emit();
 
     // A turn-in must not be dropped. If the objectives are still pending, rewind to the
     // objective step and retry; if they are done, keep walking to the giver (bounded).
@@ -9073,8 +9065,7 @@ void BotQuestMgr::AbandonSpentStep(Player* bot, State& state, BotGuideStep const
             {
                 ++state.RetryCount;
                 RefreshStepBudget(state, getMSTime());
-                TC_LOG_INFO("bots", "Bot '{}' retrying turn-in of quest {} (attempt {})",
-                    bot->GetName(), step.QuestId, state.RetryCount);
+                GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "turn_in").UInt("quest", step.QuestId).UInt("attempt", state.RetryCount).Emit();
                 return;
             }
 
@@ -9332,9 +9323,9 @@ void BotQuestMgr::DiagEnterStep(Player* bot, State& state, BotGuideStep const& s
 
     // The cursor itself: without this a step that neither fails nor times out
     // (a `talk`, a `goto` already reached, a silent skip) is invisible.
-    TC_LOG_INFO("bots", "Bot '{}' step {}/{} ({}) quest {} npc {}: {}", bot->GetName(), state.Step,
-        state.Route ? uint32(state.Route->Steps.size()) : 0, ActionName(step.Action), step.QuestId,
-        step.NpcId, step.HasCoordinate() ? DescribeTravelTarget(bot, step) : "no coordinate");
+    GuideEv("step", "diag", bot, state).Str("kind", "cursor").UInt("steps", state.Route ? uint32(state.Route->Steps.size()) : 0)
+        .Str("action", ActionName(step.Action)).UInt("quest", step.QuestId).UInt("npc", step.NpcId)
+        .Str("target", step.HasCoordinate() ? DescribeTravelTarget(bot, step) : std::string("no_coordinate")).Emit();
 }
 
 void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason, std::string const& detail)
@@ -9354,9 +9345,8 @@ void BotQuestMgr::DiagStep(Player* bot, State& state, std::string const& reason,
     BotGuideStep const* step = (state.Route && state.Step < state.Route->Steps.size())
         ? &state.Route->Steps[state.Step] : nullptr;
 
-    TC_LOG_INFO("bots", "Bot '{}' step {} ({}) quest {}: {}{}", bot->GetName(), state.Step,
-        step ? ActionName(step->Action) : "?", step ? step->QuestId : 0, reason,
-        detail.empty() ? "" : (" (" + detail + ")"));
+    GuideEv("step", "diag", bot, state).Str("kind", "reason").Str("action", step ? ActionName(step->Action) : "?")
+        .UInt("quest", step ? step->QuestId : 0).Str("reason", reason).Str("detail", detail).Emit();
 }
 
 bool BotQuestMgr::RecordProblem(Player* bot, State& state, uint32 questId, char const* reason,
@@ -9447,8 +9437,7 @@ void BotQuestMgr::DoGoto(Player* bot, State& state, BotGuideStep const& step)
     if (bot->GetExactDist2d(x, y) <= BOT_ARRIVE_RANGE && std::fabs(bot->GetPositionZ() - z) <= GOTO_FLOOR_GAP_YD
         && !bot->IsFalling() && !bot->IsFlying())
     {
-        TC_LOG_INFO("bots", "Bot '{}' step {} (goto) arrived over the guide point ({:.1f} yd 2D, floor {:.1f} yd from the resolved z {:.1f})",
-            bot->GetName(), state.Step, bot->GetExactDist2d(x, y), bot->GetPositionZ() - z, z);
+        state.EvDoneWhy = "arrived_over_point";
         Advance(bot, state);
         return;
     }
@@ -9598,8 +9587,8 @@ bool BotQuestMgr::UpdateRouteTravel(Player* bot, State& state, uint32 now)
             // Nothing on the bot's own map either: park rather than run the
             // off-map route's coordinates on this map (item 497).
             state.Finished = true;
-            TC_LOG_INFO("bots", "Bot '{}' has no guide route reachable from map {} (level {}); parking",
-                bot->GetName(), bot->GetMapId(), bot->GetLevel());
+            GuideEv("cursor", "finished", bot, state).Str("result", "parking").Str("why", "no_route_reachable").UInt("map", bot->GetMapId())
+                .UInt("level", bot->GetLevel()).Emit();
             return true;
         }
 
@@ -9891,7 +9880,8 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
     BotEvent("Pool", "park", "parked").Bot(bot).By("framework").Str("kind", "stop").Str("stop_kind", "route")
         .Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", stepIndex).Str("reason", reason)
         .Str("detail", detail).UInt("quest_id", questId).UInt("attempts", 1).Emit();
-    TC_LOG_INFO("bots", "Bot '{}' route stop: {} ({})", bot->GetName(), reason, detail);
+    BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", state.Route ? state.Route->Key : std::string())
+        .UInt("step", stepIndex).UInt("quest_id", questId).Str("reason", reason).Str("detail", detail).Str("then", "stop").Emit();
 
     std::lock_guard<std::mutex> lock(_stopMutex);
     _pendingLogouts.emplace_back(bot->GetGUID(), "route_stopped");
@@ -10433,9 +10423,8 @@ bool BotQuestMgr::FreeQuestLogSlot(Player* bot, State& state, uint32 wantQuestId
     // did while the row named the wrong reason: `accept_refused` / `CanAddQuest false` reads as a
     // defect of the quest's data, and the quest's data is fine).
     if (firstNote)
-        TC_LOG_INFO("bots", "Bot '{}' cannot free a quest-log slot for quest {}: the log holds all {} of {} slots and nothing on it is the route's to drop{}",
-            bot->GetName(), wantQuestId, slotsBefore, MAX_QUEST_LOG_SIZE,
-            abandonedForSlot ? " (the drop was refused by the core's own abandon path)" : "");
+        GuideEv("quest", "given_up", bot, state).UInt("quest", wantQuestId).Str("reason", "no_log_slot_to_free")
+            .Str("then", abandonedForSlot ? "abandon_refused" : "kept").UInt("slots_used", slotsBefore).UInt("slots", MAX_QUEST_LOG_SIZE).Emit();
 
     RecordProblem(bot, state, wantQuestId, PROBLEM_QUEST_LOG_FULL,
         "the quest log holds all " + std::to_string(slotsBefore) + " of " + std::to_string(MAX_QUEST_LOG_SIZE)
@@ -10486,8 +10475,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         for (uint32 alt : step.OrQuests)
             if (bot->GetQuestStatus(alt) != QUEST_STATUS_NONE || bot->IsQuestRewarded(alt))
             {
-                TC_LOG_INFO("bots", "Bot '{}' accept {} is one alternative of an |or group whose quest {} the bot holds; skipped",
-                    bot->GetName(), step.QuestId, alt);
+                GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "or_alternative_held").UInt("alternative", alt).Emit();
                 Advance(bot, state);
                 return;
             }
@@ -10500,8 +10488,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
             for (uint32 alt : step.OrQuests)
                 if (hasStarter(alt))
                 {
-                    TC_LOG_INFO("bots", "Bot '{}' accept {} has no starter; its |or alternative {} has one - trying that instead",
-                        bot->GetName(), step.QuestId, alt);
+                    GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "no_starter_alternative_has_one").UInt("alternative", alt).Emit();
                     Advance(bot, state);
                     return;
                 }
@@ -10544,8 +10531,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
         {
             case TakeQuestFailure::Variant:
                 if (uint32 const never = NeverOfferedPrerequisiteHead(bot, quest))
-                    TC_LOG_INFO("bots", "Bot '{}' quest {} skipped as a variant: its prerequisite {} is outside this bot's race or class",
-                        bot->GetName(), step.QuestId, never);
+                    GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "variant_prerequisite_outside_race_class")
+                        .UInt("prereq", never).Emit();
                 break;
             case TakeQuestFailure::Prerequisite:
             {
@@ -10557,8 +10544,8 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // not this bot's - a correct skip like a class variant, with no ledger row and no stop.
                 if (uint32 const sibling = blocking ? FindTakenBranchSibling(bot, quest, blocking) : 0)
                 {
-                    TC_LOG_INFO("bots", "Bot '{}' quest {} is not applicable: the bot took the other branch {} (its prerequisite {} is not this bot's)",
-                        bot->GetName(), step.QuestId, sibling, blocking);
+                    GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "other_branch_taken").UInt("branch", sibling)
+                        .UInt("prereq", blocking).Emit();
                     DiagStep(bot, state, "quest " + std::to_string(step.QuestId) + " not applicable: other branch "
                         + std::to_string(sibling) + " taken");
                     Advance(bot, state);
@@ -10589,8 +10576,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                     if (auto const itr = state.GivenUpQuests.find(blocking);
                         itr != state.GivenUpQuests.end() && itr->second.Reason == PROBLEM_QUEST_DECLINED)
                     {
-                        TC_LOG_INFO("bots", "Bot '{}' declining quest {} (its prerequisite {} was declined: {}); skipping its steps",
-                            bot->GetName(), step.QuestId, blocking, PROBLEM_QUEST_DECLINED);
+                        GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "prerequisite_declined").UInt("prereq", blocking).Emit();
                         state.GivenUpQuests.emplace(step.QuestId, itr->second);
                         AdvancePastQuest(bot, state, step.QuestId, "given_up");
                         return;
@@ -10610,8 +10596,7 @@ void BotQuestMgr::DoAccept(Player* bot, State& state, BotGuideStep const& step)
                 // one step at a time.
                 RecordProblem(bot, state, step.QuestId, PROBLEM_QUEST_DECLINED,
                     DescribeTakeQuestGates(bot, quest));
-                TC_LOG_INFO("bots", "Bot '{}' declining quest {} ({}); skipping its steps",
-                    bot->GetName(), step.QuestId, DescribeTakeQuestGates(bot, quest));
+                GuideEv("quest", "declined", bot, state).UInt("quest", step.QuestId).Str("reason", "gates").Str("detail", DescribeTakeQuestGates(bot, quest)).Emit();
                 state.GivenUpQuests.emplace(step.QuestId,
                     State::GiveUpNote{ step.QuestId, PROBLEM_QUEST_DECLINED });
                 AdvancePastQuest(bot, state, step.QuestId, "given_up");
@@ -11764,8 +11749,8 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
 
     if (faithful)
     {
-        TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {}",
-            bot->GetName(), go->GetName(), goEntry, questId);
+        InteractEv("use", bot, state, goEntry, go->GetGUID(), questId, "used").Str("kind", "gameobject").UInt("gameobject", goEntry)
+            .Str("name", go->GetName()).Emit();
         go->Use(bot);
         BotReportGameObjectUse(bot, go);
         SelectGameObjectGossipOption(bot, go, gossipOptionId, questId);
@@ -11782,9 +11767,8 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         bool const creditsThisEntry = !goEntryHint || objectiveEntry == goEntryHint;
         if (creditsThisEntry)
         {
-            TC_LOG_INFO("bots", "Bot '{}' credited gameobject objective of quest {} with entry {}{}",
-                bot->GetName(), questId, goEntry,
-                faithful ? " (the gameobject's use did not credit it)" : "");
+            InteractEv("use", bot, state, goEntry, ObjectGuid::Empty, questId, "credited").Str("kind", "gameobject_objective")
+                .UInt("gameobject", goEntry).Bool("use_did_not_credit", faithful).Emit();
             bot->KillCreditGO(goEntry, go->GetGUID());
         }
         else
@@ -11803,8 +11787,8 @@ bool BotQuestMgr::CreditGameObjectObjective(Player* bot, State& state, uint32 qu
         if (GetQuestObjectiveTotal(bot, questId) == before)
         {
             state.ObjectiveCreditStalled = true;
-            TC_LOG_INFO("bots", "Bot '{}' gave up on gameobject objective of quest {} (entry {}) for this step",
-                bot->GetName(), questId, goEntry);
+            InteractEv("use", bot, state, goEntry, ObjectGuid::Empty, questId, "gave_up").Str("kind", "gameobject_objective")
+                .Str("reason", "objective_not_credited").UInt("gameobject", goEntry).Emit();
             DiagStep(bot, state, "gameobject " + std::to_string(goEntry) + " credited nothing for quest "
                 + std::to_string(questId) + " (objective sequenced or not completable)");
             return false;
@@ -11988,9 +11972,8 @@ bool BotQuestMgr::CreditGossipObjective(Player* bot, State& state, BotGuideStep 
         return true;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' paid '{}' (entry {}, {} copper) for quest {}: objective total {} -> {}",
-        bot->GetName(), npc->GetName(), npc->GetEntry(), cost, step.QuestId, before,
-        GetQuestObjectiveTotal(bot, step.QuestId));
+    InteractEv("use", bot, state, npc->GetEntry(), npc->GetGUID(), step.QuestId, "paid").Str("kind", "pay").Str("name", npc->GetName())
+        .UInt("copper", cost).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
     return true;
 }
 
@@ -12087,8 +12070,8 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     // own script credits whatever the data grants it. For this shape that is a
     // SmartGameObjectAI's SMART_ACTION_CALL_KILLEDMONSTER, which credits by *entry*
     // and therefore needs no spawn.
-    TC_LOG_INFO("bots", "Bot '{}' used gameobject '{}' (entry {}) for quest {} (its MONSTER objective has no spawn)",
-        bot->GetName(), go->GetName(), go->GetEntry(), step.QuestId);
+    InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "used").Str("kind", "spawnless_monster")
+        .UInt("gameobject", go->GetEntry()).Str("name", go->GetName()).Emit();
     go->Use(bot);
     BotReportGameObjectUse(bot, go);
     // Item 761: the use opened the object's gossip; the option the guide names is the interaction (Zygor's
@@ -12104,8 +12087,8 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
         state.ClickCastStep = state.Step;
         state.ClickCastMs = getMSTime();
         state.ClickCastBefore = before;
-        TC_LOG_INFO("bots", "Bot '{}' waits up to {} ms for the credit of gameobject '{}' (entry {}) for quest {}",
-            bot->GetName(), BOT_CLICK_CREDIT_WAIT_MS, go->GetName(), go->GetEntry(), step.QuestId);
+        InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "holding").Str("kind", "click_credit_wait")
+            .UInt("gameobject", go->GetEntry()).UInt("wait_ms", BOT_CLICK_CREDIT_WAIT_MS).Emit();
         return true;
     }
 
@@ -12122,8 +12105,8 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     {
         for (uint32 const entry : GetSpawnlessMonsterObjectives(bot, step.QuestId))
         {
-            TC_LOG_INFO("bots", "Bot '{}' credited spawn-less objective {} of quest {} by using gameobject '{}' (entry {})",
-                bot->GetName(), entry, step.QuestId, go->GetName(), go->GetEntry());
+            InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
+                .UInt("gameobject", go->GetEntry()).UInt("objective_entry", entry).Emit();
             bot->KilledMonsterCredit(entry, go->GetGUID());
         }
     }
@@ -12135,17 +12118,16 @@ bool BotQuestMgr::CreditGameObjectDeliveredObjective(Player* bot, State& state, 
     if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
     {
         state.ObjectiveCreditStalled = true;
-        TC_LOG_INFO("bots", "Bot '{}' gave up on gameobject objective of quest {} (entry {}) for this step",
-            bot->GetName(), step.QuestId, go->GetEntry());
+        InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "gave_up").Str("kind", "gameobject_objective")
+            .Str("reason", "objective_not_credited").UInt("gameobject", go->GetEntry()).Emit();
         DiagStep(bot, state, "gameobject " + std::to_string(go->GetEntry())
             + " credited nothing for quest " + std::to_string(step.QuestId)
             + " (its script does not grant the objective)");
         return false;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' credited the spawn-less objective of quest {} with gameobject '{}' (entry {}): objective total {} -> {}",
-        bot->GetName(), step.QuestId, go->GetName(), go->GetEntry(), before,
-        GetQuestObjectiveTotal(bot, step.QuestId));
+    InteractEv("use", bot, state, go->GetEntry(), go->GetGUID(), step.QuestId, "credited").Str("kind", "spawnless_objective")
+        .UInt("gameobject", go->GetEntry()).UInt("total_from", before).UInt("total_to", GetQuestObjectiveTotal(bot, step.QuestId)).Emit();
     return true;
 }
 
@@ -12792,9 +12774,9 @@ bool BotQuestMgr::EnterObjectiveAreaTrigger(Player* bot, State& state, BotGuideS
         return false;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' steps onto scripted area trigger {} (script '{}') at ({:.1f}, {:.1f}, {:.1f}) for quest {}",
-        bot->GetName(), target->GetEntry(), sObjectMgr->GetScriptName(target->GetScriptId()), target->GetPositionX(),
-        target->GetPositionY(), target->GetPositionZ(), step.QuestId);
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), step.QuestId, "area_trigger").Str("kind", "scripted_area_trigger")
+        .Str("script", sObjectMgr->GetScriptName(target->GetScriptId())).Real("x", target->GetPositionX()).Real("y", target->GetPositionY())
+        .Real("z", target->GetPositionZ()).Emit();
     return true;
 }
 
@@ -12867,13 +12849,13 @@ bool BotQuestMgr::CreditEmoteDeliveredObjective(Player* bot, State& state, BotGu
     if (GetQuestObjectiveTotal(bot, step.QuestId) == before)
     {
         state.ObjectiveCreditStalled = true;
-        TC_LOG_INFO("bots", "Bot '{}' sent text emote {} to '{}' (entry {}) for quest {} but nothing was credited; giving up for this step",
-            bot->GetName(), textEmote, target->GetName(), target->GetEntry(), step.QuestId);
+        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), step.QuestId, "gave_up").Str("kind", "text_emote")
+            .Str("reason", "nothing_credited").Int("text_emote", textEmote).Emit();
         return false;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' credited spawn-less objective of quest {} with text emote {} at '{}' (entry {})",
-        bot->GetName(), step.QuestId, textEmote, target->GetName(), target->GetEntry());
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), step.QuestId, "credited").Str("kind", "text_emote")
+        .Int("text_emote", textEmote).Emit();
     return true;
 }
 
@@ -13688,8 +13670,8 @@ void BotQuestMgr::DoHint(Player* bot, State& state, BotGuideStep const& step)
             state.LastPaidGossipMs = now;
             if (bot->isMoving())
                 bot->StopMoving();
-            TC_LOG_INFO("bots", "Bot '{}' step {} (objective) used spellcaster '{}' (entry {}, spell {}) for the step's zone change (quest {})",
-                bot->GetName(), state.Step, caster->GetName(), caster->GetEntry(), caster->GetGOInfo()->spellCaster.spell, step.QuestId);
+            InteractEv("use", bot, state, caster->GetEntry(), caster->GetGUID(), step.QuestId, "used").Str("kind", "spellcaster")
+                .UInt("spell", caster->GetGOInfo()->spellCaster.spell).Str("why", "zone_change").Emit();
             caster->Use(bot);
             BotReportGameObjectUse(bot, caster);
             return;
@@ -14209,9 +14191,10 @@ void BotQuestMgr::DoHome(Player* bot, State& state, BotGuideStep const& step)
     bot->GetSession()->SendBindPoint(inn);
 
     if (bot->m_homebind.GetMapId() == inn->GetMapId() && bot->m_homebind.GetExactDist(inn) <= 50.0f)
-        TC_LOG_INFO("bots", "Bot '{}' bound its hearthstone at '{}' (entry {}) map {} ({:.1f},{:.1f},{:.1f})",
-            bot->GetName(), inn->GetName(), inn->GetEntry(), bot->m_homebind.GetMapId(),
-            bot->m_homebind.GetPositionX(), bot->m_homebind.GetPositionY(), bot->m_homebind.GetPositionZ());
+        GuideEv("interact", "use", bot, state).UInt("entry", inn->GetEntry()).Str("guid", inn->GetGUID().ToString()).UInt("quest", 0)
+            .Str("result", "bound_hearthstone").Str("kind", "inn").UInt("home_map", bot->m_homebind.GetMapId())
+            .Real("home_x", bot->m_homebind.GetPositionX()).Real("home_y", bot->m_homebind.GetPositionY())
+            .Real("home_z", bot->m_homebind.GetPositionZ()).Emit();
     else
         DiagStep(bot, state, "bind at '" + inn->GetName() + "' did not move the homebind (instance map or refused)");
     Advance(bot, state);
@@ -14622,8 +14605,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
 
         if (sourced && !lootItem)
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {}: the item objective(s) of quest {} that gameobject '{}' (entry {}) holds are full, step done",
-                bot->GetName(), state.Step, step.QuestId, go->GetName(), go->GetEntry());
+            state.EvDoneWhy = "item_objectives_full";
             Advance(bot, state);
             return;
         }
@@ -14644,7 +14626,7 @@ void BotQuestMgr::DoClick(Player* bot, State& state, BotGuideStep const& step)
                     // as satisfied on the next tick.
                     if (bot->GetQuestStatus(step.QuestId) == QUEST_STATUS_COMPLETE)
                     {
-                        TC_LOG_INFO("bots", "Bot '{}' completed objectives for quest {}", bot->GetName(), step.QuestId);
+                        state.EvDoneWhy = "objectives_complete";
                         Advance(bot, state);
                     }
                     return;   // looted, or walking to it; the next tick re-reads the objective
@@ -14778,8 +14760,7 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         // leaving it in the air drops the bot.
         if (engage == VehicleEngage::None && state.WeaponVehicle == vehicle->GetGUID() && !vehicle->IsFlying())
         {
-            TC_LOG_INFO("bots", "Bot '{}' leaves the vehicle '{}' (entry {}) at step {} (its spells serve no open objective)",
-                bot->GetName(), vehicle->GetName(), vehicle->GetEntry(), state.Step);
+            InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left").Str("why", "spells_serve_no_open_objective").Emit();
             state.HasMoveTarget = false;
             state.WeaponVehicle.Clear();
             bot->ExitVehicle();
@@ -14813,9 +14794,8 @@ bool BotQuestMgr::DriveControlledVehicle(Player* bot, State& state, BotGuideStep
         return true;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' leaves the vehicle '{}' (entry {}) at step {}{}",
-        bot->GetName(), vehicle->GetName(), vehicle->GetEntry(), state.Step,
-        step.HasCoordinate() ? " (arrived at the step's point)" : " (the step has no point to drive to)");
+    InteractEv("ride", bot, state, vehicle->GetEntry(), vehicle->GetGUID(), 0, "left")
+        .Str("why", step.HasCoordinate() ? "arrived_at_point" : "no_point_to_drive_to").Emit();
     state.HasMoveTarget = false;
     bot->ExitVehicle();
     return true;
@@ -14872,9 +14852,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
         if (seatedOn && state.RideSeatedVehicle != seatedOn->GetGUID())
         {
             state.RideSeatedVehicle = seatedOn->GetGUID();
-            TC_LOG_INFO("bots", "Bot '{}' seated on quest vehicle '{}' (entry {}) seat {} for quest {} at step {} after {} ride click(s)",
-                bot->GetName(), seatedOn->GetName(), seatedOn->GetEntry(), int32(bot->GetTransSeat()), questId, state.Step,
-                state.RideClickCount);
+            InteractEv("ride", bot, state, seatedOn->GetEntry(), seatedOn->GetGUID(), questId, "seated").Int("seat", int32(bot->GetTransSeat()))
+                .UInt("clicks", state.RideClickCount).Emit();
         }
         state.RideClickCount = 0;
         state.RideClickOutcome.clear();
@@ -14999,8 +14978,8 @@ bool BotQuestMgr::DriveVehicleLeg(Player* bot, State& state, BotGuideStep const&
     if (TempSummon const* summon = best->ToTempSummon())
         outcome += ", summoner " + summon->GetSummonerGUID().ToString();
     state.RideClickOutcome = outcome;
-    TC_LOG_DEBUG("bots", "Bot '{}' ride click {} on '{}' (entry {}, {}) spell {} for quest {}: {}", bot->GetName(), state.RideClickCount,
-        best->GetName(), best->GetEntry(), best->GetGUID().ToString(), bestSpell, questId, outcome);
+    InteractEv("click", bot, state, best->GetEntry(), best->GetGUID(), questId, "ride_click").Str("kind", "ride").UInt("click", state.RideClickCount)
+        .UInt("spell", bestSpell).Str("outcome", outcome).Emit();
     return true;
 }
 
@@ -15093,10 +15072,10 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
             && (bot->GetQuestStatus(state.PetActionQuestId) != QUEST_STATUS_INCOMPLETE
                 || (step.QuestId && step.QuestId != state.PetActionQuestId)))
         {
-            TC_LOG_INFO("bots", "Bot '{}' dismisses possessed '{}' (entry {}): quest {} is {} and step {} ({} quest {}) has no pet action",
-                bot->GetName(), charm->GetName(), charm->GetEntry(), state.PetActionQuestId,
-                bot->GetQuestStatus(state.PetActionQuestId) == QUEST_STATUS_INCOMPLETE ? "incomplete" : "done",
-                state.Step, ActionName(step.Action), step.QuestId);
+            InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), state.PetActionQuestId, "dismissed")
+                .Str("why", "no_pet_action_at_step")
+                .Str("quest_status", bot->GetQuestStatus(state.PetActionQuestId) == QUEST_STATUS_INCOMPLETE ? "incomplete" : "done")
+                .Str("step_action", ActionName(step.Action)).UInt("step_quest", step.QuestId).Emit();
             if (charm->isMoving())
                 charm->StopMoving();
             SendPetAction(bot, charm, MAKE_UNIT_ACTION_BUTTON(COMMAND_ABANDON, ACT_COMMAND), ObjectGuid::Empty);
@@ -15123,8 +15102,8 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         state.PetActionFiredStep = state.Step + 1;
         if (charm->isMoving())
             charm->StopMoving();
-        TC_LOG_INFO("bots", "Bot '{}' fires pet-bar slot {} (spell {}) of possessed '{}' (entry {}) at step {}: quest {} has no open objective",
-            bot->GetName(), step.PetAction, entry->GetAction(), charm->GetName(), charm->GetEntry(), state.Step, questId);
+        InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), questId, "fired").Str("why", "no_open_objective")
+            .UInt("slot", step.PetAction).UInt("spell", entry->GetAction()).Emit();
         SendPetAction(bot, charm, entry->packedData, ObjectGuid::Empty);
         RefreshStepBudget(state, now);
         return true;
@@ -15165,8 +15144,8 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         }
         ++state.PossessRegainCount;
         BotGuideStep const& click = state.Route->Steps[clickIndex];
-        TC_LOG_INFO("bots", "Bot '{}' possesses no unit for step {} (pet-bar slot {}) of quest {}: regaining it through click step {} (gameobject {}), attempt {}",
-            bot->GetName(), state.Step, step.PetAction, questId, clickIndex, click.GameObjectId, state.PossessRegainCount);
+        InteractEv("pet_action", bot, state, 0, ObjectGuid::Empty, questId, "regaining").UInt("slot", step.PetAction)
+            .UInt("click_step", clickIndex).UInt("gameobject", click.GameObjectId).UInt("attempt", state.PossessRegainCount).Emit();
         state.Step = clickIndex;
         state.EvWhy = "rewind";
         RefreshStepBudget(state, now);
@@ -15191,8 +15170,7 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
         state.PossessControlled = false;
         state.PossessFreeMs = 0;
         state.PetActionFiredMs = 0;
-        TC_LOG_INFO("bots", "Bot '{}' possesses '{}' (entry {}) for step {} (pet-bar slot {}) of quest {}",
-            bot->GetName(), charm->GetName(), charm->GetEntry(), state.Step, step.PetAction, questId);
+        InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), questId, "possessed").UInt("slot", step.PetAction).Emit();
     }
 
     CharmInfo* const charmInfo = charm->GetCharmInfo();
@@ -15286,10 +15264,9 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
                 init.SetVelocity(speed);
             };
             charm->GetMotionMaster()->LaunchMoveSpline(std::move(initializer), 0, MOTION_PRIORITY_NORMAL, POINT_MOTION_TYPE);
-            TC_LOG_INFO("bots", "Bot '{}' flies possessed '{}' (entry {}) to ({:.1f}, {:.1f}, {:.1f}) above {} for quest {} objective {}: {:.0f} yd at {:.1f} yd/s",
-                bot->GetName(), charm->GetName(), charm->GetEntry(), x, y, hoverZ,
-                target ? ("'" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ")") : std::string("the step's point"),
-                questId, step.ObjectiveIndex, charm->GetExactDist(x, y, hoverZ), speed);
+            InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), questId, "flying").UInt("objective", step.ObjectiveIndex)
+                .Real("x", x).Real("y", y).Real("z", hoverZ).UInt("target_entry", target ? target->GetEntry() : 0u)
+                .Real("yd", charm->GetExactDist(x, y, hoverZ)).Real("speed", speed).Emit();
         }
         RefreshStepBudget(state, now);
         return true;
@@ -15303,12 +15280,10 @@ bool BotQuestMgr::DrivePossessedUnit(Player* bot, State& state, BotGuideStep con
 
     state.PetActionFiredMs = now;
     ++state.PetActionFireCount;
-    TC_LOG_INFO("bots", "Bot '{}' fires pet-bar slot {} (spell {} '{}') of possessed '{}' (entry {}) for quest {} objective {}{} (firing {})",
-        bot->GetName(), step.PetAction, slotSpell->Id, slotSpell->SpellName->Str[LOCALE_enUS], charm->GetName(), charm->GetEntry(),
-        questId, step.ObjectiveIndex,
-        target ? (" at '" + target->GetName() + "' (entry " + std::to_string(target->GetEntry()) + ") "
-            + std::to_string(int32(charm->GetExactDist(target))) + " yd away") : std::string(" at the step's point"),
-        state.PetActionFireCount);
+    InteractEv("pet_action", bot, state, charm->GetEntry(), charm->GetGUID(), questId, "fired").UInt("slot", step.PetAction)
+        .UInt("spell", slotSpell->Id).Str("spell_name", slotSpell->SpellName->Str[LOCALE_enUS]).UInt("objective", step.ObjectiveIndex)
+        .UInt("target_entry", target ? target->GetEntry() : 0u).Int("yd", target ? int32(charm->GetExactDist(target)) : -1)
+        .UInt("firing", state.PetActionFireCount).Emit();
     SendPetAction(bot, charm, slot->packedData, ObjectGuid::Empty);
     return true;
 }
@@ -15562,13 +15537,13 @@ bool BotQuestMgr::CastVehicleSpellAtAttackers(Player* bot, State& state, uint32 
             continue;
         if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
             state.VehicleTargetSkip[target->GetGUID()] = nowMs;
-        TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at its attacker '{}' (entry {}, {}, on the {}, exact {:.1f} yd, area covers {}; rider attackers {}, vehicle attackers {}, rider hp {:.0f}%) for quest {} ({}): {}",
-            bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(),
-            target->GetGUID().ToString(), target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride",
-            vehicle->GetExactDist(target), targetCovers, uint32(bot->getAttackers().size()), uint32(vehicle->getAttackers().size()),
-            bot->GetHealthPct(), questId,
-            !quest ? "no quest" : bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? "open" : "done",
-            result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
+        InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
+            .Str("kind", "vehicle_attacker").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
+            .Str("victim_is", target->GetVictim() == vehicle ? "vehicle" : target->GetVictim() == bot ? "rider" : "ride")
+            .Real("exact_yd", vehicle->GetExactDist(target)).Int("area_covers", int64(targetCovers))
+            .UInt("rider_attackers", uint32(bot->getAttackers().size())).UInt("vehicle_attackers", uint32(vehicle->getAttackers().size()))
+            .Real("rider_hp_pct", bot->GetHealthPct())
+            .Str("quest_status", !quest ? "no_quest" : bot->GetQuestStatus(questId) == QUEST_STATUS_INCOMPLETE ? "open" : "done").Emit();
         if (result == SPELL_CAST_OK)
         {
             RefreshStepBudget(state, nowMs);
@@ -15678,10 +15653,10 @@ BotQuestMgr::VehicleEngage BotQuestMgr::EngageFromQuestVehicle(Player* bot, Stat
             // Hit or refused (out of range, out of sight), the target is not aimed at again for a while.
             if (result == SPELL_CAST_OK || result == SPELL_FAILED_OUT_OF_RANGE || result == SPELL_FAILED_LINE_OF_SIGHT)
                 state.VehicleTargetSkip[target->GetGUID()] = nowMs;
-            TC_LOG_INFO("bots", "Bot '{}' cast vehicle spell {} from '{}' (entry {}) at '{}' (entry {}, {}, {:.1f} yd, exact {:.1f} yd) from ({:.1f}, {:.1f}, {:.1f}) for quest {}: {}",
-                bot->GetName(), spellId, vehicle->GetName(), vehicle->GetEntry(), target->GetName(), target->GetEntry(), target->GetGUID().ToString(),
-                vehicle->GetDistance(target), vehicle->GetExactDist(target), vehicle->GetPositionX(), vehicle->GetPositionY(),
-                vehicle->GetPositionZ(), questId, result == SPELL_CAST_OK ? std::string("cast") : "refused, result " + std::to_string(uint32(result)));
+            InteractEv("cast", bot, state, target->GetEntry(), target->GetGUID(), questId, result == SPELL_CAST_OK ? "cast" : "refused")
+                .Str("kind", "vehicle_target").UInt("spell", spellId).UInt("vehicle", vehicle->GetEntry()).UInt("cast_result", uint32(result))
+                .Real("yd", vehicle->GetDistance(target)).Real("exact_yd", vehicle->GetExactDist(target))
+                .Real("x", vehicle->GetPositionX()).Real("y", vehicle->GetPositionY()).Real("z", vehicle->GetPositionZ()).Emit();
             if (result == SPELL_CAST_OK)
             {
                 if (launch)
@@ -15956,8 +15931,8 @@ bool BotQuestMgr::UseItemOnStepCreature(Player* bot, State& state, BotGuideStep 
     SpellCastTargets targets;
     targets.SetUnitTarget(target);
     bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
-    TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on the step's creature '{}' (entry {}, {:.1f} yd) for quest {}",
-        bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), bot->GetDistance(target), questId);
+    InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
+        .UInt("spell", spellId).Real("yd", bot->GetDistance(target)).Emit();
     RefreshStepBudget(state, now);
     if (step.Bound)
     {
@@ -16071,11 +16046,11 @@ bool BotQuestMgr::UseItemAtSpellTargetCreature(Player* bot, State& state, uint32
     }
     bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
     if (interactionObjective)
-        TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: its spell's conditions name the creature",
-            bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId);
+        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
+            .UInt("spell", spellId).Str("why", "spell_conditions_name_creature").Emit();
     else
-        TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) at '{}' (entry {}) for quest {}: the spell makes objective item {}",
-            bot->GetName(), guideItemId, spellId, target->GetName(), target->GetEntry(), questId, objectiveItemId);
+        InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item").UInt("item", guideItemId)
+            .UInt("spell", spellId).Str("why", "spell_makes_objective_item").UInt("objective_item", objectiveItemId).Emit();
     RefreshStepBudget(state, now);
     return true;
 }
@@ -16542,8 +16517,8 @@ void BotQuestMgr::NoteScriptedEventEnd(Player* bot, State& state)
         ended = "credit";
     if (!ended)
         return;
-    TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended ({}) after {} ms",
-        bot->GetName(), state.Step, ended, getMSTimeDiff(state.EventStartMs, getMSTime()));
+    GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "event_ended").Str("how", ended)
+        .UInt("ms", getMSTimeDiff(state.EventStartMs, getMSTime())).Emit();
     state.EventPhase = 2;
 }
 
@@ -16578,8 +16553,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
     {
         if (state.EventPhase == 1)
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended (credit) after {} ms",
-                bot->GetName(), state.Step, getMSTimeDiff(state.EventStartMs, now));
+            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "credited")
+                .UInt("ms", getMSTimeDiff(state.EventStartMs, now)).Emit();
             state.EventPhase = 2;
         }
         return false;
@@ -16608,8 +16583,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             if (alive && !attackable && !other)
             {
                 ++state.EventRearms;
-                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} ended without this bot's credit; starting it again (re-arm {} of {})",
-                    bot->GetName(), state.Step, trigger, questId, state.EventRearms, SCRIPTED_EVENT_MAX_REARMS);
+                GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "rearm").UInt("quest", questId)
+                    .Str("trigger", trigger).UInt("rearm", state.EventRearms).UInt("of", SCRIPTED_EVENT_MAX_REARMS).Emit();
                 state.EventPhase = 0;
                 state.EventSends = 0;
                 state.EventResetWaitMs = 0;
@@ -16635,8 +16610,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             actorState(attackable, other);
             if (other || attackable)
             {
-                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} already running{}{}; joining the fight",
-                    bot->GetName(), state.Step, trigger, questId, other ? " for " : "", other ? other->GetName() : std::string());
+                GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "joining_fight").UInt("quest", questId)
+                    .Str("trigger", trigger).Str("other", other ? other->GetName() : std::string()).Emit();
                 state.EventPhase = 2;
                 return false;
             }
@@ -16677,9 +16652,9 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                     if (!state.EventWalkLogged)
                     {
                         state.EventWalkLogged = true;
-                        TC_LOG_INFO("bots", "Bot '{}' step {}: walking {:.1f} yd into areatrigger {} ({:.1f}, {:.1f}, {:.1f}) for quest {}",
-                            bot->GetName(), state.Step, bot->GetDistance(at->Pos.X, at->Pos.Y, at->Pos.Z), step.EventTriggerId,
-                            at->Pos.X, at->Pos.Y, at->Pos.Z, questId);
+                        GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "walking_to_scene").UInt("quest", questId)
+                            .Real("yd", bot->GetDistance(at->Pos.X, at->Pos.Y, at->Pos.Z)).UInt("areatrigger", step.EventTriggerId)
+                            .Real("x", at->Pos.X).Real("y", at->Pos.Y).Real("z", at->Pos.Z).Emit();
                     }
                     WalkToTarget(bot, state, at->Pos.X, at->Pos.Y, at->Pos.Z);
                     return true;
@@ -16705,8 +16680,8 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                         if (!state.EventResetWaitMs)
                         {
                             state.EventResetWaitMs = now;
-                            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no actor alive at the trigger; waiting up to {} ms for the script's reset",
-                                bot->GetName(), state.Step, trigger, questId, waitMs);
+                            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "holding").UInt("quest", questId)
+                                .Str("trigger", trigger).Str("why", "no_actor_alive").UInt("wait_ms", waitMs).Emit();
                         }
                         RefreshStepBudget(state, now);
                         return true;
@@ -16730,9 +16705,9 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
                 state.EventPhase = 1;
                 state.EventStartMs = now;
                 ++state.EventSends;
-                TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} started (hold {} ms, {}, end {})",
-                    bot->GetName(), state.Step, trigger, questId, step.EventHoldMs,
-                    step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc, EventEndName(step.EventEnd));
+                GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "started").UInt("quest", questId)
+                    .Str("trigger", trigger).UInt("hold_ms", step.EventHoldMs).Str("hold_src", step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc)
+                    .Str("end", EventEndName(step.EventEnd)).Emit();
                 return false;
             }
             default:
@@ -16746,9 +16721,9 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             state.EventSeated = false;
             ++state.EventSends;
             RefreshStepBudget(state, now);
-            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {} started (hold {} ms, {}, end {})",
-                bot->GetName(), state.Step, trigger, questId, step.EventHoldMs,
-                step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc, EventEndName(step.EventEnd));
+            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "started").UInt("quest", questId)
+                .Str("trigger", trigger).UInt("hold_ms", step.EventHoldMs).Str("hold_src", step.EventHoldSrc.empty() ? "none" : step.EventHoldSrc)
+                .Str("end", EventEndName(step.EventEnd)).Emit();
         }
         return true;
     }
@@ -16788,16 +16763,17 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
             ended = "hold";
         else if (state.EventSends < 2)
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no {} after {} ms; starting it again",
-                bot->GetName(), state.Step, trigger, questId, EventEndName(step.EventEnd), elapsed);
+            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "restarted").UInt("quest", questId)
+                .Str("trigger", trigger).Str("why", "no_end").Str("end", EventEndName(step.EventEnd)).UInt("ms", elapsed).Emit();
             state.EventPhase = 0;
             state.EventWalkLogged = false;
             return true;
         }
         else
         {
-            TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event {} for quest {}: no {} after {} ms ({} triggers); giving up",
-                bot->GetName(), state.Step, trigger, questId, EventEndName(step.EventEnd), elapsed, state.EventSends);
+            GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "gave_up").UInt("quest", questId)
+                .Str("trigger", trigger).Str("why", "no_end").Str("end", EventEndName(step.EventEnd)).UInt("ms", elapsed)
+                .UInt("triggers", state.EventSends).Emit();
             FailStep(bot, state, questId, STOP_SCRIPTED_EVENT_TIMEOUT, "scripted event " + trigger + " sent "
                 + std::to_string(state.EventSends) + " times, no " + EventEndName(step.EventEnd) + " within "
                 + std::to_string(limitMs) + " ms");
@@ -16814,8 +16790,7 @@ bool BotQuestMgr::DoScriptedEvent(Player* bot, State& state, BotGuideStep const&
 
     if (ended)
     {
-        TC_LOG_INFO("bots", "Bot '{}' step {}: scripted event ended ({}) after {} ms",
-            bot->GetName(), state.Step, ended, elapsed);
+        GuideEv("interact", "use", bot, state).Str("kind", "scripted").Str("result", "event_ended").Str("how", ended).UInt("ms", elapsed).Emit();
         state.EventPhase = 2;
         return false;                               // this tick already acts on the step
     }
@@ -17119,8 +17094,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             if (bot->IsMounted() || bot->HasAuraType(SPELL_AURA_MOUNTED))
                 BotTravelMgr::Dismount(bot);
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: its own effect credits objective {} (entry {}) on the caster",
-                bot->GetName(), item->GetEntry(), spellId, questId, open->ID, open->ObjectID);
+            InteractEv("use", bot, state, 0, ObjectGuid::Empty, questId, "used").Str("kind", "quest_item_self").UInt("item", item->GetEntry())
+                .UInt("spell", spellId).UInt("objective", open->ID).UInt("objective_entry", open->ObjectID).Emit();
             return true;
         }
     }
@@ -17192,10 +17167,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
             // shoot" hit the objective's SmartAI reacts to, so cast it at the
             // target directly (the wrapper only ever targets the caster).
             SpellCastResult const result = bot->CastSpell(target, castSpell);
-            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {} -> {}) on '{}' (entry {}) for quest {}{}: result {}",
-                bot->GetName(), item->GetEntry(), spellId, castSpell,
-                target->GetName(), target->GetEntry(), questId,
-                item->GetEntry() == guideItemId ? " [guide]" : "", uint32(result));
+            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item_cast")
+                .UInt("item", item->GetEntry()).UInt("spell", spellId).UInt("cast_spell", castSpell).UInt("cast_result", uint32(result))
+                .Bool("guide_item", item->GetEntry() == guideItemId).Emit();
         }
         else
         {
@@ -17206,9 +17180,8 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 targets.SetGOTarget(target->ToGameObject());
 
             bot->CastItemUseSpell(item, spellId, targets, ObjectGuid::Empty, {});
-            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on '{}' (entry {}) for quest {}{}",
-                bot->GetName(), item->GetEntry(), spellId, target->GetName(), target->GetEntry(), questId,
-                item->GetEntry() == guideItemId ? " [guide]" : "");
+            InteractEv("use", bot, state, target->GetEntry(), target->GetGUID(), questId, "used").Str("kind", "quest_item")
+                .UInt("item", item->GetEntry()).UInt("spell", spellId).Bool("guide_item", item->GetEntry() == guideItemId).Emit();
         }
         return true;
     }
@@ -17287,13 +17260,9 @@ bool BotQuestMgr::TryUseQuestItemOnObjective(Player* bot, State& state, uint32 q
                 BotTravelMgr::Dismount(bot);
 
             bot->CastItemUseSpell(item, spellId, SpellCastTargets(), ObjectGuid::Empty, {});
-            TC_LOG_INFO("bots", "Bot '{}' used quest item {} (spell {}) on itself for quest {}: {}",
-                bot->GetName(), item->GetEntry(), spellId, questId,
-                unreachableMonsterObjective
-                    ? "its MONSTER objective is not in this world (" + undeliverable
-                        + "), so the item's own use is the deliverer"
-                    : "objective item " + std::to_string(objectiveItemId)
-                        + " has no spawned source, so the item's own use is the deliverer");
+            InteractEv("use", bot, state, 0, ObjectGuid::Empty, questId, "used").Str("kind", "quest_item_self").UInt("item", item->GetEntry())
+                .UInt("spell", spellId).Str("why", unreachableMonsterObjective ? "monster_objective_not_in_world" : "objective_item_no_source")
+                .Str("detail", unreachableMonsterObjective ? undeliverable : std::to_string(objectiveItemId)).Emit();
             return true;
         }
     }
@@ -17313,15 +17282,13 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     // and "the walk back had nowhere to go" (roadmap item 84).
     if (state.GivenUpQuests.count(prereqQuestId))
     {
-        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: this route gave up on it for this pass ({}), so no walk back can satisfy the accept",
-            bot->GetName(), prereqQuestId, questId, DescribeGiveUpHead(state.GivenUpQuests.at(prereqQuestId)));
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "given_up_this_pass").UInt("prereq", prereqQuestId).UInt("quest", questId).Str("detail", DescribeGiveUpHead(state.GivenUpQuests.at(prereqQuestId))).Emit();
         return false;
     }
 
     if (!state.PrereqRewound.insert(prereqQuestId).second)
     {
-        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {} again: this pass already walked back to it once and the accept was still refused",
-            bot->GetName(), prereqQuestId, questId);
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "already_rewound_this_pass").UInt("prereq", prereqQuestId).UInt("quest", questId).Emit();
         return false;
     }
 
@@ -17331,8 +17298,7 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     // would not have blocked the accept in the first place.
     if (status == QUEST_STATUS_REWARDED || status == QUEST_STATUS_FAILED)
     {
-        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: it is {} and no walk can change that",
-            bot->GetName(), prereqQuestId, questId, QuestStatusName(status));
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "prereq_status_final").UInt("prereq", prereqQuestId).UInt("quest", questId).Str("prereq_status", QuestStatusName(status)).Emit();
         return false;
     }
 
@@ -17381,12 +17347,9 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     {
         std::string const routeSteps = DescribeRouteStepsFor(state, prereqQuestId);
 
-        TC_LOG_INFO("bots", "Bot '{}' not rewinding to prerequisite {} for quest {}: {} (cursor {}, its status {}), so the accept cannot be satisfied here",
-            bot->GetName(), prereqQuestId, questId,
-            routeSteps.empty()
-                ? "this route has no step for it at all"
-                : "no step of it behind the cursor can make progress - the route's steps for it are " + routeSteps,
-            state.Step, QuestStatusName(status));
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "no_step_can_make_progress").UInt("prereq", prereqQuestId).UInt("quest", questId)
+            .Str("route_steps", routeSteps).Bool("has_route_step", !routeSteps.empty()).UInt("cursor", state.Step)
+            .Str("prereq_status", QuestStatusName(status)).Emit();
         return false;
     }
 
@@ -17402,9 +17365,8 @@ bool BotQuestMgr::RewindToPrerequisite(Player* bot, State& state, uint32 prereqQ
     ClearTravelPlan(state);
     state.CursorDirty = true;
 
-    TC_LOG_INFO("bots", "Bot '{}' rewinding to step {} ({}) of quest {} ({}): quest {} cannot be accepted while this route's own step for its prerequisite has not run",
-        bot->GetName(), state.Step, ActionName(state.Route->Steps[state.Step].Action), prereqQuestId,
-        QuestStatusName(status), questId);
+    GuideEv("cursor", "rewound", bot, state).Str("result", "rewound").Str("reason", "prereq_step_not_run").UInt("to_step", state.Step).Str("action", ActionName(state.Route->Steps[state.Step].Action))
+        .UInt("prereq", prereqQuestId).UInt("quest", questId).Str("prereq_status", QuestStatusName(status)).Emit();
     return true;
 }
 
@@ -17508,8 +17470,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
 
     if (state.RetryCount >= MAX_QUEST_RETRIES)
     {
-        TC_LOG_INFO("bots", "Bot '{}' quest {}: no rewind left after {} retries; the step's budget decides",
-            bot->GetName(), questId, state.RetryCount);
+        GuideEv("cursor", "rewound", bot, state).Str("result", "refused").Str("reason", "no_rewind_left").UInt("quest", questId).UInt("retries", state.RetryCount).Emit();
         return false;
     }
 
@@ -17584,8 +17545,7 @@ bool BotQuestMgr::RewindToQuestObjectives(Player* bot, State& state, uint32 ques
     state.CursorDirty = true;
     ++state.RetryCount;
 
-    TC_LOG_INFO("bots", "Bot '{}' retrying quest {} objectives (step {}, {}, attempt {})",
-        bot->GetName(), questId, state.Step, ActionName(candidate.Action), state.RetryCount);
+    GuideEv("cursor", "rewound", bot, state).Str("result", "retry").Str("reason", "objectives").UInt("quest", questId).UInt("to_step", state.Step).Str("action", ActionName(candidate.Action)).UInt("attempt", state.RetryCount).Emit();
     return true;
 }
 
@@ -17646,8 +17606,7 @@ bool BotQuestMgr::RewindToUnfinishedQuest(Player* bot, State& state)
         state.Finished = false;
         ++state.RouteRewinds;
 
-        TC_LOG_INFO("bots", "Bot '{}' requeueing unfinished quest {} at step {} ({}), rewind {}",
-            bot->GetName(), candidate.QuestId, state.Step, ActionName(candidate.Action), state.RouteRewinds);
+        GuideEv("cursor", "rewound", bot, state).Str("result", "requeued").Str("reason", "unfinished_quest").UInt("quest", candidate.QuestId).UInt("to_step", state.Step).Str("action", ActionName(candidate.Action)).UInt("rewind", state.RouteRewinds).Emit();
         return true;
     }
 

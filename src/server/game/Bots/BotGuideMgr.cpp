@@ -689,8 +689,8 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
     BotGuideRoute const& loaded = _dungeonRoutes[index];
     if (loaded.Steps.empty())
     {
-        TC_LOG_WARN("bots", "Dungeon guide '{}' is keyed to instance map {} but has no step rows in bot_guide_step",
-            key->second.Guide, instanceMap);
+        BotEvent("Guide", "route", "dungeon_loaded").Str("result", "empty").Str("reason", "no_steps").Str("guide", key->second.Guide)
+            .UInt("map", instanceMap).Emit();
         return nullptr;
     }
 
@@ -704,8 +704,8 @@ BotGuideRoute const* BotGuideMgr::GetDungeonRoute(uint32 instanceMap)
             ++tips;
     }
 
-    TC_LOG_INFO("bots", "Dungeon guide loaded for instance map {}: '{}' ({}), {} step(s), {} kill step(s), {} tactic line(s)",
-        instanceMap, loaded.Key, loaded.Source, uint32(loaded.Steps.size()), bosses, tips);
+    BotEvent("Guide", "route", "dungeon_loaded").Str("result", "loaded").UInt("map", instanceMap).Str("guide", loaded.Key)
+        .Str("source", loaded.Source).UInt("steps", uint32(loaded.Steps.size())).UInt("kill_steps", bosses).UInt("tips", tips).Emit();
 
     return &loaded;
 }
@@ -819,8 +819,8 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
                 BotConditionRows const* rows = FindBotCondition(BotConditionOwner::Guide, idField.GetUInt32());
                 if (!rows)
                 {
-                    TC_LOG_ERROR("bots", "Bot guide: step {} names {} cond {} which has no bot_condition rows (owner guide)",
-                        step.StepId, role == BotGuideStepCondition::Role::Only ? "only" : "complete", idField.GetUInt32());
+                    BotEvent("Guide", "route", "loaded").Str("result", "refused").Str("reason", "condition_without_rows").UInt("step_id", step.StepId)
+                        .Str("role", role == BotGuideStepCondition::Role::Only ? "only" : "complete").UInt("cond", idField.GetUInt32()).Emit();
                     return;
                 }
                 for (BotGuideStepCondition cond : *rows)
@@ -929,8 +929,7 @@ void BotGuideMgr::LoadRouteSteps(BotGuideRoute& route, uint8 faction)
     }
     else
     {
-        TC_LOG_WARN("bots", "Bot guide '{}' ({}) has no steps in bot_guide_step",
-            route.Key, route.Source);
+        BotEvent("Guide", "route", "loaded").Str("result", "empty").Str("reason", "no_steps").Str("guide", route.Key).Str("source", route.Source).Emit();
     }
 }
 
@@ -968,8 +967,8 @@ void BotGuideMgr::LoadRouteJumps(BotGuideRoute& route)
             BotConditionRows const* rows = FindBotCondition(BotConditionOwner::Guide, jump.CondId);
             if (!rows)
             {
-                TC_LOG_ERROR("bots", "Bot guide '{}': jump {}/{} names cond {} which has no bot_condition rows (owner guide); jump dropped",
-                    route.Key, f[0].GetUInt32(), jump.Ord, jump.CondId);
+                BotEvent("Guide", "route", "loaded").Str("result", "jump_dropped").Str("reason", "condition_without_rows").Str("guide", route.Key)
+                    .UInt("jump_row", f[0].GetUInt32()).UInt("ord", jump.Ord).UInt("cond", jump.CondId).Emit();
                 continue;
             }
             jump.Cond = *rows;
@@ -984,7 +983,8 @@ void BotGuideMgr::LoadRouteJumps(BotGuideRoute& route)
         ++loaded;
     } while (result->NextRow());
     if (loaded)
-        TC_LOG_DEBUG("bots", "Bot guide '{}': {} jump(s) over {} step(s)", route.Key, loaded, uint32(route.Jumps.size()));
+        BotEvent("Guide", "route", "loaded").Str("result", "jumps").Str("guide", route.Key).UInt("jumps", loaded)
+            .UInt("steps", uint32(route.Jumps.size())).Emit();
 }
 
 BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::string const& key, uint8 faction)
@@ -1020,9 +1020,9 @@ BotGuideRoute const* BotGuideMgr::LoadRoute(std::string const& source, std::stri
 
     uint32 const boundRows = uint32(std::count_if(_routes[index].Steps.begin(), _routes[index].Steps.end(),
         [](BotGuideStep const& s) { return s.Bound; }));
-    TC_LOG_INFO("bots", "Bot guide chain loaded '{}' ({}): {} step(s), {} bound{}",
-        key, source, uint32(_routes[index].Steps.size()), boundRows,
-        faction == 0 ? "" : Trinity::StringFormat(" (faction {} only)", faction == 1 ? "Alliance" : "Horde"));
+    BotEvent("Guide", "route", "loaded").Str("result", "loaded").Str("guide", key).Str("source", source)
+        .UInt("steps", uint32(_routes[index].Steps.size())).UInt("bound", boundRows)
+        .Str("faction", faction == 0 ? "both" : faction == 1 ? "Alliance" : "Horde").Emit();
     return &_routes[index];
 }
 
@@ -1049,8 +1049,7 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     // deaths say nothing about this one.
     if (exclude && std::find(exclude->begin(), exclude->end(), next->Key) != exclude->end())
     {
-        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' is a guide this bot keeps dying in (its route history); leaving it for later",
-            bot->GetName(), next->Key);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_deadly").Emit();
 
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
             if (onMap->Key != currentKey)
@@ -1065,8 +1064,7 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     uint32 openingQuest = 0;
     if (uint32 const blocking = OpeningPrerequisiteBlock(bot, *next, &openingQuest))
     {
-        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' opens with quest {} blocked by prerequisite {} (not in the guide); leaving it for later",
-            bot->GetName(), next->Key, openingQuest, blocking);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_prereq_blocked").UInt("quest", openingQuest).UInt("prereq", blocking).Emit();
 
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
             if (onMap->Key != currentKey)
@@ -1092,8 +1090,7 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     std::string why;
     if (!GuideFitsBot(next->Key, bot->GetClass(), bot->GetLevel(), &why))
     {
-        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' is not a route for it ({}); leaving it for later",
-            bot->GetName(), next->Key, why);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_not_a_route_for_bot").Str("detail", why).Emit();
 
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
             if (onMap->Key != currentKey)
@@ -1109,8 +1106,7 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
     // content above its level.
     if (!next->ContentFitsLevel(bot->GetLevel()))
     {
-        TC_LOG_INFO("bots", "Bot '{}' chain successor '{}' has content starting at level {} (bot level {}); leaving it for later",
-            bot->GetName(), next->Key, next->ContentMinLevel, bot->GetLevel());
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_content_above_level").UInt("content_min", next->ContentMinLevel).UInt("level", bot->GetLevel()).Emit();
 
         if (BotGuideRoute const* onMap = SelectRoute(bot, exclude))
             if (onMap->Key != currentKey)
@@ -1134,14 +1130,12 @@ BotGuideRoute const* BotGuideMgr::GetNextRoute(Player* bot, std::string const& c
         {
             if (onMap->StartMapId == bot->GetMapId() && onMap->Key != currentKey)
             {
-                TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {}; following '{}' instead",
-                    bot->GetName(), next->Key, next->StartMapId, bot->GetMapId(), onMap->Key);
+                BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map").UInt("guide_map", next->StartMapId).UInt("map", bot->GetMapId()).Str("followed", onMap->Key).Emit();
                 return onMap;
             }
         }
 
-        TC_LOG_INFO("bots", "Bot '{}' next guide '{}' is on map {} but the bot is on map {} and no route matches that map",
-            bot->GetName(), next->Key, next->StartMapId, bot->GetMapId());
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", next->Key).Str("reason", "chain_successor_on_other_map_no_route").UInt("guide_map", next->StartMapId).UInt("map", bot->GetMapId()).Emit();
         return nullptr;
     }
 
@@ -1213,15 +1207,15 @@ BotGuideRoute const* BotGuideMgr::SelectRoute(Player* bot, std::vector<std::stri
     {
         if (std::string_view(name) == "raiding")
         {
-            TC_LOG_INFO("bots", "Bot '{}' post-cap kind raiding: not implemented (#603)", bot->GetName());
+            BotEvent("Guide", "selection", "selected").Bot(bot).Str("kind", name).Str("result", "not_implemented").Emit();
             break;
         }
         if (BotGuideRoute const* route = SelectRouteOfKind(bot, kind, exclude, /*quiet=*/true))
         {
-            TC_LOG_INFO("bots", "Bot '{}' post-cap kind {} -> '{}'", bot->GetName(), name, route->Key);
+            BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).Str("kind", name).Str("via", "post_cap_kind").Emit();
             return route;
         }
-        TC_LOG_INFO("bots", "Bot '{}' post-cap kind {} empty", bot->GetName(), name);
+        BotEvent("Guide", "selection", "selected").Bot(bot).Str("kind", name).Str("result", "empty").Emit();
     }
     return nullptr;
 }
@@ -1233,22 +1227,16 @@ BotGuideRoute const* BotGuideMgr::SelectRouteOfKind(Player* bot, BotGuideKind ki
         return route;
 
     if (refusals.SideCount && !quiet)
-        TC_LOG_INFO("bots", "Bot '{}' (level {}): {} side guide(s) refused for a levelling bot, first '{}'",
-            bot->GetName(), bot->GetLevel(), refusals.SideCount,
-            refusals.FirstSide ? refusals.FirstSide->Key : "");
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstSide ? refusals.FirstSide->Key : std::string()).Str("reason", "side_guides").UInt("level", bot->GetLevel()).UInt("count", refusals.SideCount).Emit();
 
     if (quiet)
         return nullptr;
     if (refusals.ContentAboveCount)
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) has no guide whose content is open to it ({} candidate(s) start above it, first '{}' at content level {})",
-            bot->GetName(), bot->GetLevel(), refusals.ContentAboveCount,
-            refusals.FirstContentAbove ? refusals.FirstContentAbove->Key : "", refusals.FirstContentAboveMin);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", refusals.FirstContentAbove ? refusals.FirstContentAbove->Key : std::string()).Str("reason", "content_above_level").UInt("level", bot->GetLevel()).UInt("count", refusals.ContentAboveCount).UInt("content_min", refusals.FirstContentAboveMin).Emit();
     else
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) has no guide for race {} class {}",
-            bot->GetName(), bot->GetLevel(), uint32(bot->GetRace()), uint32(bot->GetClass()));
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", std::string()).Str("reason", "no_guide_for_race_class").UInt("level", bot->GetLevel()).UInt("race", uint32(bot->GetRace())).UInt("class", uint32(bot->GetClass())).Emit();
     if (refusals.PrerequisiteCount)
-        TC_LOG_INFO("bots", "Bot '{}' (level {}): {} candidate(s) refused because their opening quest is blocked by a prerequisite",
-            bot->GetName(), bot->GetLevel(), refusals.PrerequisiteCount);
+        BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", std::string()).Str("reason", "opening_quest_prereq_blocked").UInt("level", bot->GetLevel()).UInt("count", refusals.PrerequisiteCount).Emit();
     return nullptr;
 }
 
@@ -1393,10 +1381,10 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
                 if (PrerequisiteRefused(bot, *route, refusals))
                     continue;
 
-                TC_LOG_INFO("bots", "Bot '{}' (level {}) selects guide '{}' on map {} ({} steps): its content starts at level {}, the guide's own label band is {}-{}; {} candidate(s) skipped for content above the bot, {} for a blocked opening prerequisite",
-                    bot->GetName(), level, route->Key, route->MapId, uint32(route->Steps.size()),
-                    contentMin, candidate.MinLevel, candidate.MaxLevel, refusals.ContentAboveCount,
-                    refusals.PrerequisiteCount);
+                BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "level_match")
+                    .UInt("level", level).UInt("map", route->MapId).UInt("content_min", contentMin).UInt("band_min", candidate.MinLevel)
+                    .UInt("band_max", candidate.MaxLevel).UInt("skipped_content_above", refusals.ContentAboveCount)
+                    .UInt("skipped_prereq", refusals.PrerequisiteCount).Emit();
                 return route;
             }
         }
@@ -1436,9 +1424,9 @@ BotGuideRoute const* BotGuideMgr::SelectRouteInternal(Player* bot, BotGuideKind 
         if (!route || PrerequisiteRefused(bot, *route, refusals))
             continue;
 
-        TC_LOG_INFO("bots", "Bot '{}' (level {}) selects off-map guide '{}' on map {} ({} steps): its content starts at level {}; {} candidate(s) skipped for content above the bot, {} for a blocked opening prerequisite",
-            bot->GetName(), level, route->Key, route->MapId, uint32(route->Steps.size()),
-            GetGuideContentMinLevel(fallback->Key), refusals.ContentAboveCount, refusals.PrerequisiteCount);
+        BotEvent("Guide", "selection", "selected").Bot(bot).Str("guide", route->Key).UInt("steps", uint32(route->Steps.size())).Str("via", "off_map")
+            .UInt("level", level).UInt("map", route->MapId).UInt("content_min", GetGuideContentMinLevel(fallback->Key))
+            .UInt("skipped_content_above", refusals.ContentAboveCount).UInt("skipped_prereq", refusals.PrerequisiteCount).Emit();
         return route;
     }
 
@@ -1519,7 +1507,7 @@ bool BotGuideMgr::GuideValidOrLog(Player* bot, std::string const& key) const
     std::string why;
     if (GuideValidForBot(bot, key, &why))
         return true;
-    TC_LOG_INFO("bots", "Bot '{}' skips guide '{}': condition_valid false ({})", bot->GetName(), key, why);
+    BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", key).Str("reason", "condition_valid_false").Str("detail", why).Emit();
     return false;
 }
 
@@ -1642,8 +1630,7 @@ bool BotGuideMgr::PrerequisiteRefused(Player* bot, BotGuideRoute const& route, R
         return true;
 
     ++refusals.PrerequisiteCount;
-    TC_LOG_INFO("bots", "Bot '{}' (level {}) refuses guide '{}': its opening quest {} is blocked by prerequisite {}, which the guide does not contain",
-        bot->GetName(), bot->GetLevel(), route.Key, openingQuest, blocking);
+    BotEvent("Guide", "selection", "refused").Bot(bot).Str("guide", route.Key).Str("reason", "opening_quest_prereq_blocked").UInt("level", bot->GetLevel()).UInt("quest", openingQuest).UInt("prereq", blocking).Emit();
     return true;
 }
 
@@ -2014,10 +2001,9 @@ void BotGuideMgr::LogFloorChoice(Player* bot, BotGuideStep const& step, float x,
         list += Trinity::StringFormat("z {:.2f} ui {}{} path {} len {:.1f} end_off {:.1f}", f.Z, f.UiMap,
             f.UiMap == step.LocUiMap ? "*" : UiMapIsParentOf(f.UiMap, step.LocUiMap) ? "^" : "", uint32(path.GetPathType()), len, endOff);
     }
-    TC_LOG_TRACE("bots", "Bot '{}' guide floor: step {} (id {}) quest {} at ({:.1f}, {:.1f}) uimap {} from ({:.1f}, {:.1f}, {:.1f}): floors [{}] -> {} z {:.2f}",
-        bot->GetName(), step.Order, step.StepId, step.QuestId, x, y, step.LocUiMap,
-        bot->GetPositionX(), bot->GetPositionY(), bot->GetPositionZ(), list,
-        rule, chosenZ);
+    BotEvent("Guide", "step", "floor").Bot(bot).UInt("zygor_step", step.Order).UInt("step_id", step.StepId).UInt("quest", step.QuestId)
+        .Real("x", x).Real("y", y).UInt("uimap", step.LocUiMap).Real("from_x", bot->GetPositionX()).Real("from_y", bot->GetPositionY())
+        .Real("from_z", bot->GetPositionZ()).Str("floors", list).Str("rule", rule).Real("z", chosenZ).Emit();
 }
 
 uint32 BotGuideMgr::GetQuestStarter(uint32 questId) const

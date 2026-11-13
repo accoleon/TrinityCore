@@ -637,9 +637,8 @@ bool BotMgr::PlayBotSceneTriggers(Player* bot, uint32 sceneInstanceId, SceneTemp
             return false;
 
         ++nextEvent;
-        TC_LOG_INFO("bots", "Bot '{}' scene {} trigger '{}' (package {}, instance {}, {} ms{}{})", bot->GetName(), sceneTemplate->SceneId,
-            event.Name, sceneTemplate->ScenePackageId, sceneInstanceId, elapsedMs,
-            event.WaitFor.empty() ? "" : ", after WaitForTrigger ", event.WaitFor);
+        BotEvent("Guide", "interact", "scene").Bot(bot).Str("result", "trigger").UInt("scene", sceneTemplate->SceneId).Str("trigger", event.Name)
+            .UInt("package", sceneTemplate->ScenePackageId).UInt("instance", sceneInstanceId).UInt("ms", elapsedMs).Str("wait_for", event.WaitFor).Emit();
 
         WorldPackets::Scenes::SceneTriggerEvent packet((WorldPacket(CMSG_SCENE_TRIGGER_EVENT)));
         packet.SceneInstanceID = sceneInstanceId;
@@ -673,7 +672,7 @@ void BotMgr::CompleteBotMovie(Player* bot, WorldSession* session)
         if (itr == _botMovieStart.end() || itr->second.first != movie)
         {
             _botMovieStart[key] = { movie, nowMs };
-            TC_LOG_INFO("bots", "Bot '{}' movie {} started", bot->GetName(), movie);
+            BotEvent("Guide", "interact", "scene").Bot(bot).Str("result", "movie_started").UInt("movie", movie).Emit();
             return;
         }
         if (getMSTimeDiff(itr->second.second, nowMs) < BOT_MOVIE_HOLD_MS)
@@ -684,7 +683,7 @@ void BotMgr::CompleteBotMovie(Player* bot, WorldSession* session)
     if (!bot->IsInWorld())
         return;
 
-    TC_LOG_INFO("bots", "Bot '{}' movie {} complete", bot->GetName(), movie);
+    BotEvent("Guide", "interact", "scene").Bot(bot).Str("result", "movie_complete").UInt("movie", movie).Emit();
     WorldPackets::Misc::CompleteMovie packet((WorldPacket(CMSG_COMPLETE_MOVIE)));
     session->HandleCompleteMovie(packet);
 }
@@ -710,14 +709,14 @@ void BotMgr::AnswerPlayerChoice(Player* bot, WorldSession* session)
     Optional<uint16> const identifier = choice->FindClientIdentifierById(responseId);
     if (!identifier)
     {
-        TC_LOG_INFO("bots", "Bot '{}' PlayerChoice {}: response {} (spec {}) was not offered; closing the choice",
-            bot->GetName(), choiceId, responseId, specId);
+        BotEvent("Guide", "interact", "scene").Bot(bot).Str("result", "choice_not_offered").UInt("choice", choiceId)
+            .UInt("response", responseId).UInt("spec", specId).Emit();
         interaction.Reset();
         return;
     }
 
-    TC_LOG_INFO("bots", "Bot '{}' PlayerChoice {} response {} (spec pick {} {})",
-        bot->GetName(), choiceId, responseId, specId, BotRotationMgr::GetSpecName(specId));
+    BotEvent("Guide", "interact", "scene").Bot(bot).Str("result", "choice_picked").UInt("choice", choiceId).UInt("response", responseId)
+        .UInt("spec", specId).Str("spec_name", BotRotationMgr::GetSpecName(specId)).Emit();
 
     WorldPackets::Quest::ChoiceResponse packet((WorldPacket(CMSG_CHOICE_RESPONSE)));
     packet.ChoiceID = int32(choiceId);
@@ -2075,12 +2074,11 @@ void BotMgr::LoadBotGoal(ObjectGuid guid)
         {
             std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
             _botGoals[guid] = BotGoal(raw);
-            TC_LOG_INFO("bots", "Bot {} login: persisted goal '{}' applied", guid.ToString(), GetBotGoalName(BotGoal(raw)));
+            BotEvent("Guide", "selection", "goal_applied").Guid(guid).Str("result", "applied").Str("goal", GetBotGoalName(BotGoal(raw))).Emit();
             return;
         }
 
-        TC_LOG_ERROR("bots", "Bot {} has an invalid persisted goal {}; re-deriving the default",
-            guid.ToString(), raw);
+        BotEvent("Guide", "selection", "goal_applied").Guid(guid).Str("result", "invalid").Int("raw", int64(raw)).Emit();
     }
 
     // No persisted goal yet (e.g. a pre-existing bot character): derive the
@@ -2730,8 +2728,9 @@ void BotMgr::EnsureChromieTime(Player* bot)
 
     bot->SetChromieTime(_chromieTimeExpansion);
 
-    TC_LOG_INFO("bots", "Bot '{}' entered Chromie Time {} ({}) at level {}", bot->GetName(), _chromieTimeExpansion,
-        Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(_chromieTimeExpansion))->ExpansionMask)), uint32(level));
+    BotEvent("Guide", "selection", "chromie").Bot(bot).Str("what", "entered").Int("expansion", int64(_chromieTimeExpansion))
+        .Str("era", Player::GetChromieTimeEraName(uint32(sUIChromieTimeExpansionInfoStore.AssertEntry(uint32(_chromieTimeExpansion))->ExpansionMask)))
+        .UInt("level", uint32(level)).Emit();
 }
 
 bool BotMgr::GetBotChromieTime(std::string const& name, int32& expansionId, std::string& error)
