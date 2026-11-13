@@ -1767,6 +1767,19 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
         case BotGuideAction::Kill:
             if (step.NpcId) creatures.push_back(step.NpcId);
             break;
+        case BotGuideAction::Objective:
+            // Item 980: the creature or gameobject the step's quest objective names (QUEST_OBJECTIVE_MONSTER /
+            // TALKTO / GAMEOBJECT). Only its floor is used (PreferObjectiveTargetFloor); rule 2 keeps its
+            // point for the actions above.
+            if (step.QuestId && step.ObjectiveIndex >= 1)
+                if (QuestObjective const* objective = GetGuideQuestObjective(sObjectMgr->GetQuestTemplate(step.QuestId), step.ObjectiveIndex))
+                {
+                    if ((objective->Type == QUEST_OBJECTIVE_MONSTER || objective->Type == QUEST_OBJECTIVE_TALKTO) && objective->ObjectID > 0)
+                        creatures.push_back(uint32(objective->ObjectID));
+                    else if (objective->Type == QUEST_OBJECTIVE_GAMEOBJECT && objective->ObjectID > 0)
+                        objects.push_back(uint32(objective->ObjectID));
+                }
+            break;
         default:
             return false;
     }
@@ -1807,6 +1820,26 @@ bool BotGuideMgr::FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& 
     return true;
 }
 
+/// Item 980: an `objective` step's floor is the floor of the creature or gameobject its quest objective names, when that
+/// target spawns within Bot.Questing.TargetSnapYd of the point and one of \a floors lies within OBJECTIVE_FLOOR_YD of
+/// the spawn's z. The point stays the step's: only the floor is taken. A war room over the terrain (Stormwind Keep, area
+/// 6292 over area 1519) is the case: the navmesh walks the bot to the terrain 2 yd under the room's floor, a floor whose
+/// area phases out the objective's trigger, while the objective's creature stands on the room's floor.
+bool BotGuideMgr::PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const
+{
+    constexpr float OBJECTIVE_FLOOR_YD = 3.0f;
+    if (step.Action != BotGuideAction::Objective || floors.size() < 2)
+        return false;
+    float tx, ty, tz;
+    if (!FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
+        return false;
+    float const floor = NearestFloor(floors, tz);
+    if (std::fabs(floor - tz) > OBJECTIVE_FLOOR_YD)
+        return false;
+    z = floor;
+    return true;
+}
+
 bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float& x, float& y, float& z) const
 {
     if (!bot || !bot->GetMap() || !step.HasCoordinate())
@@ -1833,6 +1866,8 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
             z = floors.front();
             rule = "single";
         }
+        else if (PreferObjectiveTargetFloor(bot, step, floors, z))
+            rule = "objective-target";
         else if (!floors.empty())
         {
             z = ResolveWalkableFloor(bot, step, x, y, floors);
@@ -1846,7 +1881,9 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         }
     }
 
-    // Item 867 rule 2: the step's named target spawns within Bot.Questing.TargetSnapYd of the point.
+    // Item 867 rule 2: the step's named target spawns within Bot.Questing.TargetSnapYd of the point. An `objective`
+    // step keeps its point (item 980: its target gives only the floor).
+    if (step.Action != BotGuideAction::Objective)
     {
         float tx, ty, tz;
         if (FindTargetSnap(bot->GetMapId(), step, tx, ty, tz))
@@ -1870,8 +1907,13 @@ bool BotGuideMgr::ResolveCoordinate(Player* bot, BotGuideStep const& step, float
         FindFloorsInParentUiMap(all, step.LocUiMap, floors);
         if (floors.size() > 1)
         {
-            z = ResolveWalkableFloor(bot, step, x, y, floors);
-            LogFloorChoice(bot, step, x, y, all, "walkable-parent", z);
+            char const* rule = "objective-target-parent";
+            if (!PreferObjectiveTargetFloor(bot, step, floors, z))
+            {
+                z = ResolveWalkableFloor(bot, step, x, y, floors);
+                rule = "walkable-parent";
+            }
+            LogFloorChoice(bot, step, x, y, all, rule, z);
             return true;
         }
     }
