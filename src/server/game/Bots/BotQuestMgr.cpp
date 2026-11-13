@@ -2694,14 +2694,14 @@ namespace
         return index;
     }
 
-    /// The loot ids of \a store that can hand out \a itemId: a direct item row, a
-    /// reference row to a reference that holds the item, and - \a twoLevels, the
-    /// creature query's third clause, kept literally - a reference row to a reference
-    /// that is the *Entry of an item row whose Item is itself the Entry of a reference
-    /// row to \a itemId* (the original SQL joins r1.Item = r2.Entry with r1.ItemType =
-    /// 0, which relates an item id to a reference id; it is reproduced as written so
-    /// the answers do not change). \a withoutQuest filters the store's own rows only.
-    std::vector<uint32> ResolveBotLootIds(BotLootStoreIndex const& store, uint32 itemId, bool withoutQuest, bool twoLevels)
+    /// The loot ids of \a store that can hand out \a itemId: a direct item row, and a
+    /// reference row to any reference that reaches the item. The core rolls a
+    /// reference row by processing the referenced template, which can hold further
+    /// reference rows (LootTemplate::Process), so the references holding the item are
+    /// closed over their parent references: reference -> reference -> item is followed
+    /// at any depth (a seen set guards a cycle). \a withoutQuest filters the store's
+    /// own rows only.
+    std::vector<uint32> ResolveBotLootIds(BotLootStoreIndex const& store, uint32 itemId, bool withoutQuest)
     {
         BotReferenceIndex const& refs = GetReferenceLootIndex();
         std::vector<uint32> out;
@@ -2711,24 +2711,27 @@ namespace
             std::vector<uint32> const& ids = withoutQuest ? set.NoQuest : set.All;
             out.insert(out.end(), ids.begin(), ids.end());
         };
-        auto addViaRef = [&](uint32 refId)
-        {
-            auto itr = store.ViaRef.find(refId);
-            if (itr != store.ViaRef.end())
-                addSet(itr->second);
-        };
 
         if (auto itr = store.Direct.find(itemId); itr != store.Direct.end())
             addSet(itr->second);
+
+        std::vector<uint32> work;
+        std::unordered_set<uint32> seen;
         if (auto itr = refs.ItemToRefs.find(itemId); itr != refs.ItemToRefs.end())
             for (uint32 refId : itr->second)
-                addViaRef(refId);
-        if (twoLevels)
-            if (auto itr = refs.RefToRefs.find(itemId); itr != refs.RefToRefs.end())
-                for (uint32 x : itr->second)
-                    if (auto itr2 = refs.ItemToRefs.find(x); itr2 != refs.ItemToRefs.end())
-                        for (uint32 refId : itr2->second)
-                            addViaRef(refId);
+                if (seen.insert(refId).second)
+                    work.push_back(refId);
+        while (!work.empty())
+        {
+            uint32 const refId = work.back();
+            work.pop_back();
+            if (auto itr = store.ViaRef.find(refId); itr != store.ViaRef.end())
+                addSet(itr->second);
+            if (auto itr = refs.RefToRefs.find(refId); itr != refs.RefToRefs.end())
+                for (uint32 parent : itr->second)
+                    if (seen.insert(parent).second)
+                        work.push_back(parent);
+        }
 
         SortUnique(out);
         return out;
@@ -2887,7 +2890,7 @@ namespace
     /// Redridge's "Glinting Mud", item 13872 from Elwynn's "Bundle of Wood") was
     /// a dead end: `no_drop_source` rows in the triage ledger. The direction
     /// that has to come from SQL is item -> loot id (`gameobject_loot_template`,
-    /// keyed like the creature one and followed one level down through
+    /// keyed like the creature one and followed through nested references in
     /// `reference_loot_template`); loot id -> gameobject comes from the loaded
     /// templates (GetGameObjectLootIdIndex).
     ///
@@ -2920,7 +2923,7 @@ namespace
 
         std::vector<uint32>& entries = cache[key];
         std::unordered_map<uint32, std::vector<uint32>> const& lootIndex = GetGameObjectLootIdIndex();
-        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest, /*twoLevels*/ false))
+        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest))
         {
             auto indexItr = lootIndex.find(lootId);
             if (indexItr == lootIndex.end())
@@ -3505,7 +3508,7 @@ namespace
     /// an item objective has to find its own drop source. creature_loot_template
     /// is keyed by the *creature difficulty's* LootID rather than by the creature
     /// entry (see Creature::GetLootId), hence the join; reference rows are
-    /// followed one level down.
+    /// followed through nested references as the core rolls them.
     ///
     /// \a withoutQuest keeps only the rows the core can roll for a player who is
     /// *not* on the quest \a itemId starts (`QuestRequired = 0`, see
@@ -3530,7 +3533,7 @@ namespace
 
         std::vector<uint32>& entries = cache[key];
         std::unordered_map<uint32, std::vector<uint32>> const& lootIdToEntries = GetCreatureLootIdIndex();
-        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest, /*twoLevels*/ true))
+        for (uint32 lootId : ResolveBotLootIds(lootStore, itemId, withoutQuest))
             if (auto itr2 = lootIdToEntries.find(lootId); itr2 != lootIdToEntries.end())
                 entries.insert(entries.end(), itr2->second.begin(), itr2->second.end());
         SortUnique(entries);
