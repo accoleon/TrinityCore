@@ -1137,22 +1137,18 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
 
     if (seen.empty())
     {
-        // TRACE item 955
-        if (state.FightStartMs)
-            TC_LOG_INFO("bots", "Bot '{}' rtrace end ms={} t={} dealt={:.0f} taken={:.0f} bothp={} botmax={} alive={}",
-                bot->GetName(), now, now - state.FightStartMs, state.Dealt, state.Taken, bot->GetHealth(), bot->GetMaxHealth(),
-                bot->IsAlive() ? 1 : 0);
-        state.FightStartMs = 0;
         // Out of the fight: the next one starts its own samples.
         state.Samples.clear();
         state.EnemyHp.clear();
         state.Dealt = 0.0;
         state.Taken = 0.0;
+        state.DealtSinceMs = 0;
         state.LastBotHp = bot->GetHealth();
         return;
     }
 
     // Damage dealt: what every known enemy lost since the last sample - all of it, for one that died.
+    double const dealtBefore = state.Dealt;
     for (auto const& [guid, lastHp] : state.EnemyHp)
     {
         auto const itr = seen.find(guid);
@@ -1172,25 +1168,16 @@ void BotTargetMgr::Sample(Player* bot, BotTargetState& state)
         state.Taken += double(int64(state.LastBotHp) - int64(hp));
     state.LastBotHp = hp;
 
+    // The kill rate is measured from the fight's first damage dealt: the time before it (the attackers closing
+    // in, the bot's first swing) is not the rate the fight is won at. The clock starts at the last sample
+    // without damage, the earliest the first hit can have landed.
+    if (!state.DealtSinceMs && dealtBefore <= 0.0 && state.Dealt > 0.0)
+        state.DealtSinceMs = state.Samples.empty() ? now : state.Samples.back().Ms;
+
     state.Samples.push_back({ now, state.Dealt, state.Taken });
     uint32 const window = uint32(std::max(1000, sConfigMgr->GetIntDefault("Bot.Retreat.WindowMs", 5000)));
     while (!state.Samples.empty() && now - state.Samples.front().Ms > window)
         state.Samples.pop_front();
-
-    // TRACE item 955: one line per sample while a fight is on.
-    if (!state.FightStartMs)
-        state.FightStartMs = now;
-    {
-        float ttd = 0.0f;
-        float ttk = 0.0f;
-        bool const loss = ProjectsLoss(bot, state, ttd, ttk);
-        std::string hps;
-        for (auto const& [guid, ehp] : state.EnemyHp)
-            hps += Trinity::StringFormat("{}{}:{}", hps.empty() ? "" : ",", guid.GetCounter(), ehp);
-        TC_LOG_INFO("bots", "Bot '{}' rtrace ms={} t={} dealt={:.0f} taken={:.0f} bothp={} botmax={} span={} ttd={:.1f} ttk={:.1f} loss={} power={} enemies=[{}]",
-            bot->GetName(), now, now - state.FightStartMs, state.Dealt, state.Taken, hp, bot->GetMaxHealth(),
-            state.Samples.back().Ms - state.Samples.front().Ms, ttd, ttk, loss ? 1 : 0, bot->GetPower(bot->GetPowerType()), hps);
-    }
 }
 
 bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float& timeToDie, float& timeToKill) const
@@ -1207,9 +1194,15 @@ bool BotTargetMgr::ProjectsLoss(Player* bot, BotTargetState const& state, float&
     if (span < minSpan || span == 0)
         return false;
 
+    // Damage taken: the window's rate - a fight that turns (an add, a hard hitter) shows in it at once.
     double const seconds = double(span) / 1000.0;
-    double const dealtRate = (last.Dealt - first.Dealt) / seconds;
     double const takenRate = (last.Taken - first.Taken) / seconds;
+    // Damage dealt: the fight's own rate since its first damage, over at least `Bot.Retreat.MinSampleMs`. A
+    // builder/spender melee deals it in a few large hits (a level-8 Demon Hunter's Demon's Bite and Chaos Strike
+    // take a Webwood Spider in three or four), so a window that opens before the first hit or holds one or two
+    // of them measured a kill rate 3-8x too low.
+    uint32 const dealtSpan = state.DealtSinceMs ? last.Ms - state.DealtSinceMs : 0;
+    double const dealtRate = dealtSpan >= std::max<uint32>(minSpan, 1) ? last.Dealt / (double(dealtSpan) / 1000.0) : 0.0;
 
     uint64 enemyHp = 0;
     for (auto const& [guid, hp] : state.EnemyHp)
