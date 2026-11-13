@@ -585,6 +585,8 @@ public:
     bool FindTargetSnap(uint32 mapId, BotGuideStep const& step, float& x, float& y, float& z) const;
     /// Item 867 rule 1: of several floors at (x, y) in the step's UiMap, the one the navmesh walks the bot to.
     float ResolveWalkableFloor(Player* bot, BotGuideStep const& step, float x, float y, std::vector<float> const& floors) const;
+    /// Item 980: an `objective` step takes the floor of its quest objective's target spawn, when one of \a floors is.
+    bool PreferObjectiveTargetFloor(Player* bot, BotGuideStep const& step, std::vector<float> const& floors, float& z) const;
     /// Item 930 diag: the floors at a step point, their UiMap and path, and the z chosen (rate-limited per bot+step).
     void LogFloorChoice(Player* bot, BotGuideStep const& step, float x, float y, std::vector<BotGuideFloorProbe> const& all,
         char const* rule, float chosenZ) const;
