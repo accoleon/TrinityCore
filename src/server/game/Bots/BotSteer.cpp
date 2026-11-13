@@ -1149,6 +1149,18 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 lz = bot->GetMap()->GetHeight(bot->GetPhaseShift(), lx, ly, MAX_HEIGHT, true, MAX_FALL_DISTANCE);
             if (!(lz > INVALID_HEIGHT))
                 lz = bz;
+            // Item 968: a leg point over water deeper than the bot is tall is the water's surface, where the navmesh
+            // has its polygon (the mmaps generator keeps the liquid surface, not the bed under it). The bed's z lies
+            // more than PathGenerator's 7 yd from that polygon: it answers a swim shortcut (NOT_USING_PATH |
+            // FARFROMPOLY_END, path_type 145) that Walkable refuses for a dry bot, so a bot on a shore whose every
+            // bearing crosses a strait (the Echo Isles ledge at (-1341, -5399) toward Kijara 37969) was blocked.
+            {
+                LiquidData liquid;
+                ZLiquidStatus const water = bot->GetMap()->GetLiquidStatus(bot->GetPhaseShift(), lx, ly, lz, {}, &liquid,
+                    bot->GetCollisionHeight());
+                if ((water & LIQUID_MAP_UNDER_WATER) && liquid.level > lz)
+                    lz = liquid.level;
+            }
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
