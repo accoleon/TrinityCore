@@ -24,3 +24,5 @@ archived under `stacks/evidence-archive-2026-11-13/docs/evidence/heal-predict-99
 | `run2-boot-1933-sfk-A-pass-bots.log` | boot 19:33:46: row 69 shield on the tank (A) | c863e06afd79899bc6df0bd36fb72b02 |
 | `run2-key-off-bots.log` | boot with `Bot.Heal.IncomingPredict = 0` (E) | 61e56de9ef8fe6e6e62573c57d4f97d9 |
 | `run2-predict-on.check.out`, `run2-predict-off.check.out` | the check tables | 38ee7c756a36153049c8c6ab0eebc868 (on), 720d8789f29b40cadf40d98dfdea6b6c (off) |
+
+Run 3 tsan: stacks/evidence-archive-2026-11-13/docs/evidence/heal-predict-995/run3-tsan-gate.out (md5 fc4cbd5f8a9260a79861da5e1177b92b)
