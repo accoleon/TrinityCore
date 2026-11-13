@@ -64,6 +64,7 @@ namespace BotPerf
         RouteLoad,              // BotGuideMgr::LoadRoute cache-miss path, incl. the LoadRouteSteps DB queries
         SyncRouteHistory,       // CharacterDatabase.Query for finished route history
         SyncSaiKillCredit,      // WorldDatabase.Query for the smart_scripts kill-credit entries (once)
+        SyncSpellKillCredit,    // SpellMgr scan for kill-credit spell effects (once)
         AreaTriggerScan,        // BotMgr::ReportAreaTriggers, one bot's scan pass (world thread)
         BotActivity,            // BotQuestMgr::UpdateActivity: the per-update classifier + segment bookkeeping (map threads)
         WalkValidate,           // BotWalkValidator::Validate, one leg (map threads); acted = the leg was rejected

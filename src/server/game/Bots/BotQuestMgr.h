@@ -65,6 +65,9 @@ class TC_GAME_API BotQuestMgr
 public:
     static BotQuestMgr* instance();
 
+    /// Item 948: the credit sources (or the undeliverable text) of each open MONSTER objective of \a questId.
+    static std::string DescribeObjectiveCredit(Player* bot, uint32 questId);
+
     /// Item 835: the attempt, trip and guide step an event for this bot belongs to (0, 0, -1 = none).
     void EventSpanOf(ObjectGuid guid, uint64& attempt, uint64& trip, int64& step) const;
 

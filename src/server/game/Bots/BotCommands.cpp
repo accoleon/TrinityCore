@@ -1524,7 +1524,17 @@ public:
             return HandleBotsQuestRewardCommand(handler, botName, questId);
         if (verb == "remove")
             return HandleBotsQuestRemoveCommand(handler, botName, questId);
-        handler->SendSysMessage("Usage: .bots quest <bot> add|complete|reward|remove <questId>");
+        if (verb == "credit")
+        {
+            Player* bot = FindStagedBot(handler, botName);
+            if (!bot)
+                return false;
+            std::string const text = BotQuestMgr::DescribeObjectiveCredit(bot, questId);
+            handler->SendSysMessage(Trinity::StringFormat("Bot '{}' quest {}: {}", bot->GetName(), questId,
+                text.empty() ? "no open MONSTER objective" : text));
+            return true;
+        }
+        handler->SendSysMessage("Usage: .bots quest <bot> add|complete|reward|remove|credit <questId>");
         handler->SetSentErrorMessage(true);
         return false;
     }
