@@ -123,6 +123,12 @@ public:
     /// terrain), and walking to a portal is a horizontal act.
     static float HorizontalDistance(WorldObject const* obj, Position const& pos);
 
+    /// Item 958: true when \a bot stands on the floor of (x, y, z): its z is within ARRIVE_FLOOR_YD of z, or of the
+    /// floor the map finds below z (a target z floating above open ground resolves to that ground). A bot on a deck
+    /// above a target in the hold, or below a target on a bridge, is not on its floor. A flying, swimming,
+    /// transported or vehicle-seated bot, and a target whose floor is unknown, count as on it.
+    static bool OnTargetFloor(Unit const* bot, float x, float y, float z);
+
     // ---- The router executor (items 748, 751) ---------------------------------------------------------
     /// One planned hop: an edge of `bot_travel_edge`, in the direction used.
     struct PlanHop
