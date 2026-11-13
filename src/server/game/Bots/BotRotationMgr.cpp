@@ -3790,8 +3790,8 @@ bool BotRotationMgr::SetBotStrategyByName(std::string const& name, std::string c
     }
     SaveBotRotation(entry->Guid, GetStoredBotRotation(entry->Guid), strategy);
 
-    TC_LOG_INFO("bots", "Bot '{}' strategy set to '{}'", entry->Name,
-        strategy.empty() ? Trinity::StringFormat("{} (the config default)", _defaultStrategy) : strategy);
+    BotEvent("Combat", "rotation", "strategy_set").Guid(entry->Guid).By("gm").Str("what", "strategy").Str("strategy", strategy)
+        .Str("effective", strategy.empty() ? _defaultStrategy : strategy).Emit();
     return true;
 }
 
@@ -4434,7 +4434,8 @@ bool BotRotationMgr::SetBotRotationByName(std::string const& name, uint32 specId
     }
     SaveBotRotation(entry->Guid, specId, strategy);
 
-    TC_LOG_INFO("bots", "Bot '{}' rotation set to '{}'", entry->Name, GetSpecName(specId));
+    BotEvent("Combat", "rotation", "strategy_set").Guid(entry->Guid).By("gm").Str("what", "rotation").UInt("spec", specId)
+        .Str("strategy", strategy).Emit();
     return true;
 }
 

@@ -23,6 +23,7 @@
 #include <map>
 #include <set>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -153,7 +154,7 @@ public:
 
     /// Enable (or disable) a bot in the roster, persisting it. Enabling resets
     /// the pool's retry bookkeeping so the bot is logged in immediately.
-    void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled);
+    void SetBotEnabled(ObjectGuid guid, uint32 gameAccountId, bool enabled, char const* by, std::string_view why);
     bool IsBotEnabled(ObjectGuid guid) const;
     bool IsInRoster(ObjectGuid guid) const;
     /// Set (or clear) the staged mode of a roster bot, persisting it. False when the roster does not hold it.
@@ -262,7 +263,7 @@ private:
     void Reconcile();
     bool AttemptLogin(BotRosterEntry const& entry);
     void RecordLoginFailure(ObjectGuid guid, LoginState& state, std::string const& reason);
-    void ParkBot(ObjectGuid guid, std::string const& reason);
+    void ParkBot(ObjectGuid guid, std::string const& reason, std::string const& detail, uint32 attempts, uint32 account);
     void WriteRosterRow(BotRosterEntry const& entry);
     bool ResolveAccountIds(uint32 gameAccountId, uint32& bnetAccountId, std::string& bnetEmail) const;
     uint32 CountEnabled() const;

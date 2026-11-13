@@ -6787,10 +6787,20 @@ void BotQuestMgr::LoadStoppedBots()
     std::string escaped = build;
     CharacterDatabase.EscapeString(escaped);
 
+    // Each row of another build is released here (the DELETE below): one Pool.park.released per row.
     uint32 stale = 0;
     if (QueryResult result = CharacterDatabase.Query(Trinity::StringFormat(
-            "SELECT COUNT(*) FROM bot_stopped WHERE build <> '{}'", escaped).c_str()))
-        stale = (*result)[0].GetUInt32();
+            "SELECT guid, guide_key, step, reason, build FROM bot_stopped WHERE build <> '{}'", escaped).c_str()))
+    {
+        do
+        {
+            Field* f = result->Fetch();
+            ++stale;
+            BotEvent("Pool", "park", "released").By("framework").GuidCounter(f[0].GetUInt64()).Str("reason", "build_changed")
+                .Str("guide", f[1].GetString()).UInt("step", f[2].GetUInt32()).Str("stop_reason", f[3].GetString())
+                .Str("stop_build", f[4].GetString()).Emit();
+        } while (result->NextRow());
+    }
     if (stale)
         CharacterDatabase.DirectExecute(Trinity::StringFormat(
             "DELETE FROM bot_stopped WHERE build <> '{}'", escaped).c_str());
@@ -6817,12 +6827,20 @@ bool BotQuestMgr::IsStepStopped(ObjectGuid guid) const
     return _stopped.count(guid) != 0;
 }
 
-uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid)
+uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid, char const* why)
 {
     {
         std::lock_guard<std::mutex> lock(_stopMutex);
         if (!_stopped.erase(guid))
             return 0;
+    }
+    {
+        BotEvent released("Pool", "park", "released");
+        released.Guid(guid).By("gm").Str("reason", why);
+        if (QueryResult row = CharacterDatabase.Query(Trinity::StringFormat(
+                "SELECT guide_key, step, reason FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str()))
+            released.Str("guide", (*row)[0].GetString()).UInt("step", (*row)[1].GetUInt32()).Str("stop_reason", (*row)[2].GetString());
+        released.Emit();
     }
     CharacterDatabase.DirectExecute(Trinity::StringFormat(
         "DELETE FROM bot_stopped WHERE guid = {}", guid.GetCounter()).c_str());
@@ -6836,7 +6854,7 @@ uint32 BotQuestMgr::ResumeStopped(ObjectGuid guid)
     return 1;
 }
 
-uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared)
+uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared, char const* why)
 {
     std::vector<ObjectGuid> guids;
     {
@@ -6845,7 +6863,7 @@ uint32 BotQuestMgr::ResumeAllStopped(std::vector<ObjectGuid>* cleared)
     }
     uint32 count = 0;
     for (ObjectGuid const& guid : guids)
-        if (ResumeStopped(guid))
+        if (ResumeStopped(guid, why))
         {
             ++count;
             if (cleared)
@@ -6922,6 +6940,9 @@ void BotQuestMgr::FailStep(Player* bot, State& state, uint32 questId, char const
             std::lock_guard<std::mutex> lock(_stopMutex);
             _stopped.insert(bot->GetGUID());
         }
+        BotEvent("Pool", "park", "parked").Bot(bot).By("framework").Str("kind", "stop").Str("stop_kind", "quest")
+            .Str("guide", guide).UInt("step", stepIndex).Str("reason", reason).Str("detail", detail)
+            .UInt("quest_id", questId).UInt("attempts", state.StepAttempts).Emit();
         BotEvent("Guide", "step", "failed").Bot(bot).Span(state.EvAttemptId, state.Trip.EvTripId).Str("guide", guide).UInt("step", stepIndex)
             .UInt("zygor_step", step.Order).Str("action", ActionName(step.Action)).UInt("quest_id", questId)
             .Str("reason", reason).Str("detail", detail).UInt("framework_attempts", state.StepAttempts)
@@ -7506,7 +7527,8 @@ void BotQuestMgr::FlushRouteCursor(Player* bot)
     SaveRouteCursor(bot, (*stp));
 }
 
-bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey)
+bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOrder, std::string& error, uint32& index, std::string& usedKey,
+    bool clearedStop, bool restage)
 {
     State* const stp = bot ? FindState(bot->GetGUID()) : nullptr;
     if (!stp)
@@ -7593,7 +7615,8 @@ bool BotQuestMgr::StageAtStep(Player* bot, std::string const& key, uint32 stepOr
     state.StagedRouteKey = route->Key;
     state.StagedOrder = stepOrder;
     state.StagedMs = getMSTime();
-    TC_LOG_INFO("bots", "Bot '{}' staged at guide '{}' step_order {} (index {})", bot->GetName(), route->Key, stepOrder, at);
+    BotEvent("Guide", "cursor", "staged").Bot(bot).By("gm").Str("guide", route->Key).UInt("step", at).UInt("step_order", stepOrder)
+        .Bool("cleared_stop", clearedStop).Bool("restage", restage).Emit();
     return true;
 }
 
@@ -7611,7 +7634,7 @@ bool BotQuestMgr::RestageAfterQuestEdit(Player* bot, uint32 questId, std::string
     uint32 const from = stp->Step;
     std::string error, usedKey;
     uint32 index = 0;
-    if (!StageAtStep(bot, key, order, error, index, usedKey))
+    if (!StageAtStep(bot, key, order, error, index, usedKey, false, true))
         return false;
     note = Trinity::StringFormat("cursor back at the staged step_order {} (index {}; it was at index {})", order, index, from);
     TC_LOG_INFO("bots", "Bot '{}' quest {} edited within {} s of its stage: {}", bot->GetName(), questId,
@@ -9864,6 +9887,9 @@ void BotQuestMgr::StopForRoute(Player* bot, State& state, char const* reason, st
         std::lock_guard<std::mutex> lock(_stopMutex);
         _stopped.insert(bot->GetGUID());
     }
+    BotEvent("Pool", "park", "parked").Bot(bot).By("framework").Str("kind", "stop").Str("stop_kind", "route")
+        .Str("guide", state.Route ? state.Route->Key : std::string()).UInt("step", stepIndex).Str("reason", reason)
+        .Str("detail", detail).UInt("quest_id", questId).UInt("attempts", 1).Emit();
     TC_LOG_INFO("bots", "Bot '{}' route stop: {} ({})", bot->GetName(), reason, detail);
 
     std::lock_guard<std::mutex> lock(_stopMutex);

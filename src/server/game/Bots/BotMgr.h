@@ -146,6 +146,8 @@ struct BotCharacterCreation
     uint8 Race = 0;
     uint8 Class = 0;
     uint8 Gender = 0;
+    /// Who asked for the creation (the `By` of its events): framework or gm.
+    char const* By = "framework";
     /// True once the character exists and is in the character cache: either it was
     /// already there (`Existing`), or both commits of a new one finished and
     /// `FinishCharacterCreation` published it.
@@ -220,7 +222,7 @@ public:
     /// Ensure the shared bot Battle.net account exists, creating it (with its
     /// first game account) if needed.
     /// @return the Battle.net account id, or 0 on failure.
-    uint32 EnsureBattlenetAccount(std::string const& email, std::string const& password);
+    uint32 EnsureBattlenetAccount(std::string const& email, std::string const& password, char const* by = "framework");
 
     /// Ensure the named bot has a dedicated game account under the Battle.net
     /// account. The character's existing account is reused, otherwise an empty
@@ -228,14 +230,14 @@ public:
     /// what lets several bots from one Battle.net account be online at once.
     /// @return the game account id, or 0 on failure.
     uint32 EnsureBotGameAccount(uint32 bnetAccountId, std::string const& email, std::string const& password,
-        std::string const& botName, std::string& gameAccountName);
+        std::string const& botName, std::string& gameAccountName, char const* by = "framework");
 
     /// Create a bot (dedicated game account + character) if it does not exist
     /// yet. Uses the shared `Bot.Test.Email`/`Bot.Test.Password` account.
     /// @return the character guid + account info; `Created` tells whether a new
     ///         character was inserted.
     BotCreationResult CreateBot(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE,
-        std::string& error);
+        std::string& error, char const* by = "framework");
 
     /// A random, currently-unused character name for \a race / \a gender from
     /// the client's `NameGen.db2` (`sDB2Manager.GetNameGenEntry`), the same data
@@ -250,7 +252,7 @@ public:
     /// Ensure the named character exists on the account, creating it if needed.
     /// @return the character guid, or an empty guid on failure.
     ObjectGuid EnsureCharacter(uint32 gameAccountId, uint32 bnetAccountId, std::string const& bnetEmail,
-        std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+        std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by = "framework");
 
     /// `CreateBot` split so a caller inside the world tick never waits for a
     /// database commit (roadmap item 173): ensure the shared `Bot.Test.Email`
@@ -263,7 +265,7 @@ public:
     /// `CharacterCreationCommitted` says it does. A creation whose `Error` is set
     /// must be dropped; one whose `Ready` is already true needs no polling (the
     /// character was already there).
-    BotCharacterCreation BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE);
+    BotCharacterCreation BeginBotCreation(std::string const& name, uint8 race, uint8 charClass, uint8 gender, bool useNPE, char const* by = "framework");
 
     /// Whether a started creation's two commits have finished. **Never waits** -
     /// that is the whole point of the split: the world tick polls with this
@@ -493,7 +495,7 @@ public:
     /// written, so its next login starts there. This is the "wherever the test
     /// needs it" primitive: no walking, no guide step, no SQL.
     /// @return false with \a error set when the name or the destination is invalid.
-    bool TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error);
+    bool TeleportBotTo(std::string const& name, uint32 mapId, float x, float y, float z, std::string& error, char const* source);
 
     /// Save a bot's character row now. TrinityCore writes it on a ~90 s periodic
     /// save, on logout and on `.saveall`, so a DB read taken right after a live
