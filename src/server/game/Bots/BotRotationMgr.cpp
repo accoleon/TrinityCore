@@ -17,6 +17,7 @@
 
 #include "BotRotationMgr.h"
 #include "BotAI.h"
+#include "BotCombatMetrics.h"
 #include "BotEventLog.h"
 #include "BotHealPredict.h"
 #include "BotConsumables.h"
@@ -6149,6 +6150,15 @@ void BotRotationMgr::NoteSpellMiss(WorldObject* caster, ObjectGuid target, uint3
     BotRotationState* const state = FindState(bot);
     if (!state)
         return;
+
+    // The miss counterpart of the `spellhit:` line (Bot.Debug.SpellHits): a triggered strike's
+    // miss/dodge/parry is recorded under the triggered spell's id, which the log then names.
+    if (sBotCombatMetrics->IsSpellHitsEnabled())
+    {
+        Unit const* const victim = ObjectAccessor::GetUnit(*bot, target);
+        TC_LOG_INFO("bots", "spellmiss: {} guid {} spell {} -> {} result {}", bot->GetName(), bot->GetGUID().GetCounter(),
+            spellId, victim ? victim->GetName() : target.ToString(), SpellMissInfoName(miss));
+    }
 
     std::lock_guard<std::mutex> missLock(state->ObservedMissLock);
     std::deque<ObservedMiss>& queue = state->ObservedMisses;

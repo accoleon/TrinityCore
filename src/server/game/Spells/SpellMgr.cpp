@@ -4116,6 +4116,21 @@ void SpellMgr::LoadSpellInfoCorrections()
         });
     });
 
+    // Annihilation (Demon Hunter, Chaos Strike under Metamorphosis)
+    ApplySpellFix({ 201427 }, [](SpellInfo* spellInfo)
+    {
+        // The strike triggers 227518 (main hand) and 201428 (off hand, 300 ms delay) sit on TARGET_UNIT_CASTER,
+        // so Spell::EffectTriggerSpell casts them on the Demon Hunter and they fail; target the enemy as Chaos Strike 162794 does.
+        ApplySpellEffectFix(spellInfo, EFFECT_1, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+        });
+        ApplySpellEffectFix(spellInfo, EFFECT_2, [](SpellEffectInfo* spellEffectInfo)
+        {
+            spellEffectInfo->TargetA = SpellImplicitTargetInfo(TARGET_UNIT_TARGET_ENEMY);
+        });
+    });
+
     // Summon Faol in Tirisfal
     ApplySpellFix({ 202112 }, [](SpellInfo* spellInfo)
     {
