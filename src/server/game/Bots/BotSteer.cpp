@@ -97,6 +97,7 @@ namespace
     constexpr uint32 BLOCKED_EMIT_MS = 10000;
     constexpr float FALL_MIN_YD = 10.0f;        // hovering this far above the ground falls first
     constexpr float FALL_PROBE_LIFT_YD = 2.0f;  // the fall probe starts this far above the bot
+    constexpr float FAR_PATH_GAIN_YD = 2.0f;    // item 967: a partial navmesh path a far leg walks ends this much closer (2D)
     constexpr float WALKABLE_GRADE = 2.75f;     // tan 70 deg, the steepest slope the mmaps generator keeps walkable
     // A direct leg whose path PathGenerator cut at its point limit (PATHFIND_SHORT: a detour far longer than the target's
     // distance - the stairs and floors of Greymane Manor around Queen Mia 36606) is planned again from where the bot
@@ -114,6 +115,26 @@ namespace
     char const* ShortcutCause(PathGenerator const& path)
     {
         return (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "none";
+    }
+
+    // Item 967: a straight line from the bot to a point off its corridor. When the corridor is the start polygon
+    // alone and the smoother gives one point, PathGenerator::BuildPointPath appends the raw request as the second
+    // point: an INCOMPLETE two-point line with no FARFROMPOLY flag (the request lies within 7 yd of a polygon, a
+    // rooftop over the street the bot stands on). A navmesh path steps at most SMOOTH_PATH_STEP_SIZE along its
+    // corridor, so a two-point INCOMPLETE path longer than that which ends on the request itself is that line: a
+    // spline through the air or the walls, never a walk.
+    bool StraightTail(PathGenerator const& path)
+    {
+        PathType const type = path.GetPathType();
+        if ((type & (PATHFIND_NORMAL | PATHFIND_NOT_USING_PATH)) || !(type & PATHFIND_INCOMPLETE))
+            return false;
+        Movement::PointsArray const& pts = path.GetPath();
+        if (pts.size() != 2)
+            return false;
+        G3D::Vector3 const& a = pts.front();
+        G3D::Vector3 const& b = pts.back();
+        G3D::Vector3 const& req = path.GetEndPosition();
+        return std::hypot(b.x - a.x, b.y - a.y) > SMOOTH_PATH_STEP_SIZE && std::hypot(b.x - req.x, b.y - req.y) <= 0.5f;
     }
 
     // A path the bot may walk: a navmesh path. TrinityCore's straight line (NOT_USING_PATH, cause "none") is
@@ -138,10 +159,12 @@ namespace
         }
         if (type == PATHFIND_NORMAL)
             return true;
+        if (StraightTail(path))
+            return false;
 
-        // An INCOMPLETE path does not end in a straight non-navmesh tail: MovePoint's forceDestination=false
-        // clamps an off-mesh end to closestPointOnPoly and Detour clamps a partial path to its last polygon.
-        // The grade check below refuses a final segment steeper than a walkable slope (a guide point on a deck
+        // Past StraightTail, an INCOMPLETE path does not end in a straight non-navmesh tail: MovePoint's
+        // forceDestination=false clamps an off-mesh end to closestPointOnPoly and Detour clamps a partial path to its
+        // last polygon. The grade check below refuses a final segment steeper than a walkable slope (a guide point on a deck
         // under the bot's) and accepts a shallower one.
         Movement::PointsArray const& pts = path.GetPath();
         if (pts.size() < 2)
@@ -194,12 +217,13 @@ namespace
     // A candidate leg the bot may walk by the client's ground rules (BotWalkValidator), on top of Walkable(). A
     // refused leg is a blocked bearing: the caller tries the next candidate. In log mode the verdict is
     // reported and the leg is kept. Flying, swimming, transport and vehicle legs are not judged.
-    bool WalkOk(Player* bot, PathGenerator const& path, char const* caller, char const* candidate, WalkTally& tally, std::string* tries)
+    // `pts` is the walk judged: a PathGenerator path, or (item 967) the prefix of one a far leg walks.
+    bool WalkOk(Player* bot, Movement::PointsArray const& pts, uint32 pathType, char const* caller, char const* candidate, WalkTally& tally, std::string* tries)
     {
         BotWalkValidator::Mode const mode = BotWalkValidator::CurrentMode();
         if (mode == BotWalkValidator::Mode::Off || !BotWalkValidator::AppliesTo(bot))
             return true;
-        BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, path.GetPath());
+        BotWalkValidator::Result const r = BotWalkValidator::Validate(bot, pts);
         tally.LastRan = r.Validated;
         tally.Hover = tally.Hover || r.StartHover;
         if (!r.Validated)
@@ -237,12 +261,11 @@ namespace
             }
             if (emit)
             {
-                Movement::PointsArray const& pts = path.GetPath();
                 G3D::Vector3 const& end = pts.back();
                 BotEvent("Travel", "steer", "walk_reject").Bot(bot).Str("caller", caller).Str("candidate", candidate)
                     .Str("reason", BotWalkValidator::ReasonName(r.Why)).Bool("enforced", enforce)
                     .UInt("segment", r.Segment).UInt("points", uint32(pts.size()))
-                    .UInt("path_type", uint32(path.GetPathType())).Real("path_len", PathLength(pts))
+                    .UInt("path_type", pathType).Real("path_len", PathLength(pts))
                     .Real("end_x", end.x).Real("end_y", end.y).Real("end_z", end.z)
                     .Real("at_x", r.X).Real("at_y", r.Y).Real("ground_z", r.GroundZ).Real("line_z", r.LineZ).Real("detail", r.Detail)
                     .Real("hit_x", r.HitX).Real("hit_y", r.HitY).Real("hit_z", r.HitZ).Bool("hit_go", r.HitGo)
@@ -261,6 +284,11 @@ namespace
                     .Real("at_x", r.X).Real("at_y", r.Y).Real("hit_z", r.HitZ).Real("ground_z", r.GroundZ).Emit();
         }
         return !enforce;
+    }
+
+    bool WalkOk(Player* bot, PathGenerator const& path, char const* caller, char const* candidate, WalkTally& tally, std::string* tries)
+    {
+        return WalkOk(bot, path.GetPath(), uint32(path.GetPathType()), caller, candidate, tally, tries);
     }
 }
 
@@ -310,8 +338,11 @@ namespace
     }
 
     // A NOPATH try's polygons and point path (item 942): appended to its Travel.steer.blocked entry.
+    // Item 967: a two-point line off the corridor (StraightTail) is marked [straight_tail].
     std::string NoPathNote(PathGenerator const& path)
     {
+        if (StraightTail(path))
+            return "[straight_tail]";
         return (path.GetPathType() & PATHFIND_NOPATH) ? "[" + path.DescribePolyDiag() + "]" : std::string();
     }
 
@@ -1048,6 +1079,12 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     size_t points = 0;
     float pathLen = 0.0f;
     bool accepted = false;
+    float endToDst = -1.0f;     // item 967: 2D from the issued leg's path end to the target
+    char const* farPlan = "";   // item 967: a far leg's plan, `path` (the navmesh path's prefix) or `bearing`
+    auto pathEndGap = [x, y](Movement::PointsArray const& pts)
+    {
+        return pts.empty() ? -1.0f : std::hypot(x - pts.back().x, y - pts.back().y);
+    };
     std::string tries;
     WalkTally walk;             // item 914: the walk validator's verdicts on this call's candidates
     {
@@ -1072,6 +1109,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         if (Walkable(bot, path) && WalkOk(bot, path, caller, "direct", walk, &walkTries))
         {
             accepted = true;
+            endToDst = pathEndGap(path.GetPath());
             pathType = path.GetPathType();
             legCause = ShortcutCause(path);
             points = path.GetPath().size();
@@ -1101,6 +1139,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
                 if (Walkable(bot, ground) && WalkOk(bot, ground, caller, label, walk, &walkTries))
                 {
                     accepted = true;
+                    endToDst = pathEndGap(ground.GetPath());
                     pz = gz;
                     pathType = ground.GetPathType();
                     legCause = ShortcutCause(ground);
@@ -1128,11 +1167,64 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
     else
     {
         far = true;
-        if (events && !st.DstShortcut)
-        {
-            PathGenerator direct(bot);
-            direct.CalculatePath(x, y, z, false);
+
+        // Item 967: the navmesh path to the target first. When it reaches the target, or ends (2D) closer to it than
+        // the bot stands, the leg walks its prefix up to STEER_HORIZON_YD of path length: the bearing points below
+        // take their z from the top of whatever lies there (a Stormwind rooftop over the street), and two such legs
+        // whose partial paths end at two spots by the wall flip the bot between them. A target in a tile with no
+        // navmesh loaded is a NOT_USING_PATH line Walkable refuses, and the bearings plan it as before.
+        PathGenerator direct(bot);
+        direct.CalculatePath(x, y, z, false);
+        if (!st.DstShortcut)
             st.DstShortcut = ShortcutCause(direct);
+        {
+            Movement::PointsArray const& full = direct.GetPath();
+            PathType const directType = direct.GetPathType();
+            float const directGap = pathEndGap(full);
+            char const* refusal = nullptr;
+            if (!Walkable(bot, direct) || (directType & PATHFIND_NOT_USING_PATH) || full.size() < 2)
+                refusal = "walkable";
+            else if (directType != PATHFIND_NORMAL && !(directGap < d2 - FAR_PATH_GAIN_YD))
+                refusal = "no_gain";
+            if (!refusal)
+            {
+                Movement::PointsArray prefix;
+                prefix.push_back(full.front());
+                float left = STEER_HORIZON_YD;
+                for (size_t i = 1; i < full.size(); ++i)
+                {
+                    float const seg = (full[i] - full[i - 1]).length();
+                    if (seg <= left)
+                    {
+                        prefix.push_back(full[i]);
+                        left -= seg;
+                        continue;
+                    }
+                    // The horizon falls inside this segment: a point on it, unless the cut lies within a yard of
+                    // the previous point (the leg then ends there).
+                    if (left >= 1.0f || prefix.size() < 2)
+                        prefix.push_back(full[i - 1] + (full[i] - full[i - 1]) * (left / seg));
+                    break;
+                }
+                if (WalkOk(bot, prefix, uint32(directType), caller, "path", walk, &walkTries))
+                {
+                    accepted = true;
+                    farPlan = "path";
+                    px = prefix.back().x;
+                    py = prefix.back().y;
+                    pz = prefix.back().z;
+                    turn = 0;
+                    pathType = directType;
+                    legCause = ShortcutCause(direct);
+                    points = prefix.size();
+                    pathLen = PathLength(prefix);
+                    endToDst = pathEndGap(prefix);
+                }
+                else
+                    refusal = "walk";
+            }
+            if (refusal && events)
+                tries += Trinity::StringFormat("path:{}:{}:{:.1f}", uint32(directType), refusal, directGap) + NoPathNote(direct);
         }
 
         // Each refused bearing, for Travel.steer.blocked: turn:path_type:leg z:shortcut cause.
@@ -1140,6 +1232,8 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
         float const bearing = std::atan2(y - by, x - bx);
         for (int32 t : TURNS_DEG)
         {
+            if (accepted)
+                break;
             float const a = bearing + float(t) * float(M_PI) / 180.0f;
             float const lx = bx + STEER_HORIZON_YD * std::cos(a);
             float const ly = by + STEER_HORIZON_YD * std::sin(a);
@@ -1164,15 +1258,22 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
 
             PathGenerator path(bot);
             path.CalculatePath(lx, ly, lz, false);
-            if (!Walkable(bot, path) || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
+            // Item 967: a bearing leg whose path ends no closer (2D) to the target than the bot stands is no progress:
+            // the next call's bearing from that end leads back (the flip between two partial paths' ends).
+            float const gap = pathEndGap(path.GetPath());
+            bool const walkable = Walkable(bot, path);
+            bool const gain = walkable && gap >= 0.0f && gap < d2;
+            if (!walkable || !gain || !WalkOk(bot, path, caller, turnLabels[t == 0 ? 0 : t == 30 ? 1 : t == -30 ? 2 : t == 60 ? 3 : 4], walk, &walkTries))
             {
                 if (events)
                     tries += Trinity::StringFormat("{}{}:{}:{:.1f}:{}", tries.empty() ? "" : " ", t, uint32(path.GetPathType()), lz,
-                        (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-") + NoPathNote(path);
+                        (path.GetPathType() & PATHFIND_NOT_USING_PATH) ? path.GetShortcutCause() : "-") + NoPathNote(path)
+                        + (walkable && !gain ? Trinity::StringFormat("[no_gain:{:.1f}]", gap) : std::string());
                 continue;
             }
 
             accepted = true;
+            farPlan = "bearing";
             px = lx;
             py = ly;
             pz = lz;
@@ -1181,6 +1282,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             legCause = ShortcutCause(path);
             points = path.GetPath().size();
             pathLen = PathLength(path.GetPath());
+            endToDst = gap;
             break;
         }
     }
@@ -1291,7 +1393,7 @@ bool BotSteer::MoveTo(Player* bot, float x, float y, float z, char const* caller
             .Str("walk", !walk.LastRan ? (walk.Hover ? "hover" : "skip") : BotWalkValidator::ReasonName(walk.Last.Why))
             .UInt("walk_judged", walk.Judged).UInt("walk_rejected", walk.Rejected).Real("walk_us", double(walk.Ns) / 1000.0)
             .UInt("walk_steps", walk.Last.Steps).Bool("walk_enclosed", walk.Last.Enclosed).Bool("walk_escape", walk.Escaped).Real("walk_max_below", walk.Last.MaxBelow).Real("walk_max_above", walk.Last.MaxAbove)
-            .Str("walk_tries", walkTries)
+            .Str("walk_tries", walkTries).Str("far_plan", farPlan).Real("end_to_dst", endToDst).Str("tries", tries)
             .Bool("can_fly", bot->CanFly()).Bool("flying", bot->IsFlying())
             .Bool("in_water", bot->IsInWater()).Bool("swimming", bot->HasUnitMovementFlag(MOVEMENTFLAG_SWIMMING)).Emit();
 
