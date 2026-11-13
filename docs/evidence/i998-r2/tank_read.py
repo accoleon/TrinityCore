@@ -99,6 +99,69 @@ def main():
                     evidence = f"{t2:%H:%M:%S} it died while the tank's pick"
                     break
             print(f"  taunt {t:%H:%M:%S} {TAUNTS[spell]} {spell} on '{target}' ({kind}; pick '{pick}') -> {evidence}")
+        explain_mismatches(lines, tank)
+
+
+ALLIES = set()
+CASTAT = re.compile(r"Bot '([^']+)' \[[^\]]*\] rotation cast spell (\d+) on '([^']+)' \(rotation line (\d+)\)")
+
+
+def explain_mismatches(lines, tank):
+    """The oscillation read's 'on another enemy' casts, each with the cast-time line
+    ('rotation cast spell S on X (rotation line L)', Bot.Rotation.Debug) and the pick at that moment."""
+    current = None
+    pick_at = []          # (index, pick) history
+    allies = set()
+    for _, line in lines:
+        m = PICK.search(line)
+        if m:
+            allies.add(m.group(1))
+            allies.add(m.group(2))
+    rows = Counter()
+    out = []
+    for i, (t, line) in enumerate(lines):
+        m = PICK.search(line)
+        if m and m.group(1) == tank:
+            current = m.group(3)
+            pick_at.append((i, current))
+            continue
+        m = DROP.search(line)
+        if m and m.group(1) == tank:
+            current = None
+            pick_at.append((i, None))
+            continue
+        m = CAST.search(line)
+        if not (m and m.group(1) == tank):
+            continue
+        spell, name = int(m.group(2)), m.group(3)
+        if name == tank or name in allies or current is None or name == current:
+            continue
+        # the cast-time line for this spell, up to 3 s back
+        why = "no cast-time line"
+        for j in range(i - 1, -1, -1):
+            t2, l2 = lines[j]
+            if (t - t2).total_seconds() > 3:
+                break
+            c = CASTAT.search(l2)
+            if c and c.group(1) == tank and int(c.group(2)) == spell:
+                pick_then = None
+                for k, p in pick_at:
+                    if k < j:
+                        pick_then = p
+                if spell in TAUNTS:
+                    why = f"taunt (rotation line {c.group(4)}) cast on '{c.group(3)}' while the pick was '{pick_then}'"
+                elif c.group(3) == pick_then:
+                    why = f"cast on the pick '{pick_then}' (rotation line {c.group(4)}); the pick changed before the verification line"
+                else:
+                    why = f"cast on '{c.group(3)}' while the pick was '{pick_then}' (rotation line {c.group(4)})"
+                break
+        rows["taunt" if why.startswith("taunt") else "cast on the pick, verified after a switch"
+             if why.startswith("cast on the pick") else "cast on another enemy" if why.startswith("cast on '")
+             else why] += 1
+        out.append(f"  mismatch {t:%H:%M:%S} spell {spell} verified on '{name}' (pick '{current}'): {why}")
+    print("mismatch attribution: " + (", ".join(f"{k} x{n}" for k, n in rows.most_common()) or "none"))
+    for o in out:
+        print(o)
 
 
 if __name__ == "__main__":

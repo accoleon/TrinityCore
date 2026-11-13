@@ -1,0 +1,19 @@
+# item 998, second run: the rewritten native tank rotations load and the tank's threat view runs.
+# Run: tools/observe/observe slice-i998 check --since-boot stacks/active/slice-i998/tree/docs/evidence/i998-r2/acceptance.check
+
+# The migration applied through the updater, and the 94 compiled strategy rows are in place.
+db characters "SELECT COUNT(*) FROM updates WHERE name = '2026_11_13_02_characters_bot_rotation_tank_template.sql'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies" == 94
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id IN (73, 66, 104, 250, 268, 581) AND rotation LIKE '%target_loose%'" == 6
+
+# The rotation manager loads every DSL rotation with no refusal (a refusal = a gate missing in the engine).
+log Bots.log "Bot rotation manager loaded .* 92 DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" >= 1
+
+# The derived taunt resolves to the class taunt (it resolved to 0 before this run's fix).
+log Bots.log "bot (Halsey|Elrond|Scdhbjkyufj) resolves derived spell taunt -> (355|185245)" >= 1
+log Bots.log "bot (Halsey|Elrond|Scdhbjkyufj) resolves derived spell taunt -> 0" == 0
+
+# The tank's pick line carries the threat read, the drop line exists, taunts land.
+log Bots.log "Bot '(Halsey|Scdhbjkyufj|Elrond)' assists '[^']+': attacking '[^']+' \(entry [0-9]+\) - .*tank threat" >= 1
+log Bots.log "Bot '[^']+' drops its assist target '[^']*' \(entry [0-9]+\): " >= 1
+log Bots.log "Bot '(Halsey|Scdhbjkyufj|Elrond)' rotation cast verified: spell (355|185245) landed" >= 1
