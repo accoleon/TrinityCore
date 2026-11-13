@@ -1,0 +1,136 @@
+### Bots.run1-warrior-no-taunt.log
+== tank Halsey
+casts (rotation cast verified) by spell: 386208 x42, 20243 x42, 6572 x33, 6343 x32, 23922 x19, 1160 x10, 190456 x6, 34428 x4, 163201 x4, 6673 x3, 1231411 x1
+refused by the core: 163201 SPELL_FAILED_TARGET_AURASTATE x1
+taunts verified: 0 (own-target 0, off-target 0); peel lines: 0
+mismatch attribution: no cast-time line x9, cast on the pick, verified after a switch x5
+  mismatch 18:46:45 spell 1160 verified on 'Rowdy Troublemaker' (pick 'Riverpaw Basher'): no cast-time line
+  mismatch 18:46:47 spell 6343 verified on 'Vicious Thug' (pick 'Shifty Thief'): no cast-time line
+  mismatch 18:46:58 spell 386208 verified on 'Vicious Thug' (pick 'Searing Destroyer'): no cast-time line
+  mismatch 18:47:00 spell 6343 verified on 'Searing Destroyer' (pick 'Vicious Thug'): no cast-time line
+  mismatch 18:47:06 spell 23922 verified on 'Rowdy Troublemaker' (pick 'Shifty Thief'): no cast-time line
+  mismatch 18:47:16 spell 386208 verified on 'Shifty Thief' (pick 'Randolph Moloch'): no cast-time line
+  mismatch 18:48:04 spell 386208 verified on 'Slag Fury' (pick 'Enraged Fire Elemental'): no cast-time line
+  mismatch 18:48:28 spell 6343 verified on 'Slag Fury' (pick 'Searing Destroyer'): no cast-time line
+  mismatch 18:49:44 spell 6572 verified on 'Slag Fury' (pick 'Enraged Fire Elemental'): no cast-time line
+  mismatch 18:54:36 spell 386208 verified on 'Vicious Thug' (pick 'Riverpaw Shaman'): cast on the pick 'Vicious Thug' (rotation line 57); the pick changed before the verification line
+  mismatch 18:54:49 spell 6572 verified on 'Riverpaw Looter' (pick 'Riverpaw Basher'): cast on the pick 'Riverpaw Looter' (rotation line 81); the pick changed before the verification line
+  mismatch 18:55:10 spell 6343 verified on 'Riverpaw Slayer' (pick 'Riverpaw Looter'): cast on the pick 'Riverpaw Slayer' (rotation line 80); the pick changed before the verification line
+  mismatch 18:55:12 spell 386208 verified on 'Riverpaw Looter' (pick 'Riverpaw Slayer'): cast on the pick 'Riverpaw Looter' (rotation line 57); the pick changed before the verification line
+  mismatch 18:55:13 spell 23922 verified on 'Riverpaw Looter' (pick 'Riverpaw Slayer'): cast on the pick 'Riverpaw Looter' (rotation line 87); the pick changed before the verification line
+### Bots.run2-warrior-taunt.log
+== tank Halsey
+casts (rotation cast verified) by spell: 6572 x32, 20243 x31, 386208 x25, 6343 x24, 23922 x18, 190456 x12, 1160 x7, 355 x6, 1231411 x3, 34428 x2, 6673 x2, 163201 x1
+refused by the core: none
+taunts verified: 6 (own-target 4, off-target 2); peel lines: 0
+  taunt 18:55:52 Taunt 355 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 18:56:02 it died while the tank's pick
+  taunt 18:56:02 Taunt 355 on 'Rowdy Troublemaker' (own-target; pick 'Rowdy Troublemaker') -> 18:56:06 posture geometry: 'Rowdy Troublemaker' its victim 'Halsey'
+  taunt 18:56:39 Taunt 355 on 'Vicious Thug' (off-target; pick 'Riverpaw Poacher') -> 18:56:46 it died while the tank's pick
+  taunt 18:59:42 Taunt 355 on 'Rumbling Earth' (off-target; pick 'Slag Fury') -> 18:59:55 it died while the tank's pick
+  taunt 18:59:53 Taunt 355 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 19:00:01 posture geometry: 'Slag Fury' its victim 'Halsey'
+  taunt 19:00:16 Taunt 355 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 19:00:20 it died while the tank's pick
+mismatch attribution: cast on the pick, verified after a switch x11, taunt x2
+  mismatch 18:55:52 spell 1160 verified on 'Petty Criminal' (pick 'Rowdy Troublemaker'): cast on the pick 'Petty Criminal' (rotation line 74); the pick changed before the verification line
+  mismatch 18:56:01 spell 386208 verified on 'Rowdy Troublemaker' (pick 'Petty Criminal'): cast on the pick 'Rowdy Troublemaker' (rotation line 57); the pick changed before the verification line
+  mismatch 18:56:02 spell 6343 verified on 'Petty Criminal' (pick 'Rowdy Troublemaker'): cast on the pick 'Petty Criminal' (rotation line 80); the pick changed before the verification line
+  mismatch 18:56:39 spell 355 verified on 'Vicious Thug' (pick 'Riverpaw Poacher'): taunt (rotation line 60) cast on 'Vicious Thug' while the pick was 'Vicious Thug'
+  mismatch 18:56:40 spell 1160 verified on 'Riverpaw Poacher' (pick 'Vicious Thug'): cast on the pick 'Riverpaw Poacher' (rotation line 74); the pick changed before the verification line
+  mismatch 18:57:43 spell 6572 verified on 'Rowdy Troublemaker' (pick 'Shifty Thief'): cast on the pick 'Rowdy Troublemaker' (rotation line 81); the pick changed before the verification line
+  mismatch 18:59:42 spell 355 verified on 'Rumbling Earth' (pick 'Slag Fury'): taunt (rotation line 60) cast on 'Rumbling Earth' while the pick was 'Rumbling Earth'
+  mismatch 18:59:48 spell 1160 verified on 'Enraged Fire Elemental' (pick 'Slag Fury'): cast on the pick 'Enraged Fire Elemental' (rotation line 74); the pick changed before the verification line
+  mismatch 18:59:55 spell 23922 verified on 'Slag Fury' (pick 'Rumbling Earth'): cast on the pick 'Slag Fury' (rotation line 87); the pick changed before the verification line
+  mismatch 18:59:57 spell 34428 verified on 'Rumbling Earth' (pick 'Searing Destroyer'): cast on the pick 'Rumbling Earth' (rotation line 68); the pick changed before the verification line
+  mismatch 18:59:58 spell 20243 verified on 'Searing Destroyer' (pick 'Slag Fury'): cast on the pick 'Searing Destroyer' (rotation line 95); the pick changed before the verification line
+  mismatch 19:00:09 spell 20243 verified on 'Searing Destroyer' (pick 'Enraged Fire Elemental'): cast on the pick 'Searing Destroyer' (rotation line 95); the pick changed before the verification line
+  mismatch 19:00:55 spell 23922 verified on 'Enraged Fire Elemental' (pick 'Lord Overheat'): cast on the pick 'Enraged Fire Elemental' (rotation line 87); the pick changed before the verification line
+### Bots.run3-5-boot-1902.log
+== tank Halsey
+casts (rotation cast verified) by spell: 20243 x14, 386208 x13, 6343 x12, 355 x7, 23922 x6, 6673 x6, 1160 x3, 34428 x2, 190456 x2, 1231411 x2, 6572 x1
+refused by the core: 6572 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1
+taunts verified: 7 (own-target 2, off-target 5); peel lines: 1
+  peel 19:04:36 spell 355 on 'Rowdy Troublemaker' at 25% hp, it is on 'Tealth'
+  taunt 19:03:22 Taunt 355 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 19:03:23 it died while the tank's pick
+  taunt 19:03:30 Taunt 355 on 'Searing Destroyer' (own-target; pick 'Searing Destroyer') -> 19:03:31 posture geometry: 'Searing Destroyer' its victim 'Halsey'
+  taunt 19:03:54 Taunt 355 on 'Rowdy Troublemaker' (off-target; pick 'None') -> not shown
+  taunt 19:04:13 Taunt 355 on 'Riverpaw Poacher' (off-target; pick 'Vicious Thug') -> not shown
+  taunt 19:04:36 Taunt 355 on 'Rowdy Troublemaker' (off-target; pick 'None') -> not shown
+  taunt 19:05:18 Taunt 355 on 'Riverpaw Poacher' (off-target; pick 'None') -> 19:05:22 pick: it is attacking the tank itself (held); tank threat 9792 of top 9792 ('Halsey', 100%)
+  taunt 19:05:52 Taunt 355 on 'Vicious Thug' (off-target; pick 'Rowdy Troublemaker') -> not shown
+mismatch attribution: cast on the pick, verified after a switch x5, taunt x2
+  mismatch 19:03:29 spell 23922 verified on 'Enraged Fire Elemental' (pick 'Searing Destroyer'): cast on the pick 'Enraged Fire Elemental' (rotation line 87); the pick changed before the verification line
+  mismatch 19:03:35 spell 386208 verified on 'Rumbling Earth' (pick 'Vicious Thug'): cast on the pick 'Rumbling Earth' (rotation line 57); the pick changed before the verification line
+  mismatch 19:04:13 spell 355 verified on 'Riverpaw Poacher' (pick 'Vicious Thug'): taunt (rotation line 60) cast on 'Riverpaw Poacher' while the pick was 'Riverpaw Poacher'
+  mismatch 19:04:17 spell 386208 verified on 'Vicious Thug' (pick 'Rowdy Troublemaker'): cast on the pick 'Vicious Thug' (rotation line 57); the pick changed before the verification line
+  mismatch 19:04:17 spell 6343 verified on 'Vicious Thug' (pick 'Rowdy Troublemaker'): cast on the pick 'Vicious Thug' (rotation line 80); the pick changed before the verification line
+  mismatch 19:05:52 spell 355 verified on 'Vicious Thug' (pick 'Rowdy Troublemaker'): taunt (rotation line 60) cast on 'Vicious Thug' while the pick was 'Vicious Thug'
+  mismatch 19:05:54 spell 6343 verified on 'Rowdy Troublemaker' (pick 'Shifty Thief'): cast on the pick 'Rowdy Troublemaker' (rotation line 80); the pick changed before the verification line
+== tank Scdhbjkyufj
+casts (rotation cast verified) by spell: 20243 x66, 386208 x35, 23922 x21, 355 x14, 34428 x8, 163201 x6, 6673 x2
+refused by the core: 20243 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1
+taunts verified: 14 (own-target 12, off-target 2); peel lines: 0
+  taunt 19:17:46 Taunt 355 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 19:17:46 it died while the tank's pick
+  taunt 19:18:04 Taunt 355 on 'Searing Destroyer' (own-target; pick 'Searing Destroyer') -> not shown
+  taunt 19:18:12 Taunt 355 on 'Riverpaw Poacher' (own-target; pick 'Riverpaw Poacher') -> not shown
+  taunt 19:18:21 Taunt 355 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 19:18:21 it died while the tank's pick
+  taunt 19:19:07 Taunt 355 on 'Rowdy Troublemaker' (own-target; pick 'Rowdy Troublemaker') -> not shown
+  taunt 19:19:15 Taunt 355 on 'Randolph Moloch' (own-target; pick 'Randolph Moloch') -> 19:19:18 posture geometry: 'Randolph Moloch' its victim 'Scdhbjkyufj'
+  taunt 19:20:03 Taunt 355 on 'Riverpaw Looter' (own-target; pick 'Riverpaw Looter') -> not shown
+  taunt 19:21:03 Taunt 355 on 'Riverpaw Shaman' (off-target; pick 'Riverpaw Looter') -> not shown
+  taunt 19:21:18 Taunt 355 on 'Slag Fury' (own-target; pick 'Slag Fury') -> not shown
+  taunt 19:21:26 Taunt 355 on 'Enraged Fire Elemental' (off-target; pick 'Rumbling Earth') -> not shown
+  taunt 19:21:34 Taunt 355 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 19:21:35 posture geometry: 'Slag Fury' its victim 'Scdhbjkyufj'
+  taunt 19:21:43 Taunt 355 on 'Lord Overheat' (own-target; pick 'Lord Overheat') -> 19:21:45 posture geometry: 'Lord Overheat' its victim 'Scdhbjkyufj'
+  taunt 19:21:55 Taunt 355 on 'Rumbling Earth' (own-target; pick 'Rumbling Earth') -> 19:21:55 it died while the tank's pick
+  taunt 19:25:12 Taunt 355 on 'Riverpaw Slayer' (own-target; pick 'Riverpaw Slayer') -> not shown
+mismatch attribution: cast on the pick, verified after a switch x17, taunt x2
+  mismatch 19:17:15 spell 23922 verified on 'Petty Criminal' (pick 'Rowdy Troublemaker'): cast on the pick 'Petty Criminal' (rotation line 87); the pick changed before the verification line
+  mismatch 19:17:25 spell 386208 verified on 'Petty Criminal' (pick 'Vicious Thug'): cast on the pick 'Petty Criminal' (rotation line 57); the pick changed before the verification line
+  mismatch 19:18:04 spell 386208 verified on 'Rowdy Troublemaker' (pick 'Searing Destroyer'): cast on the pick 'Rowdy Troublemaker' (rotation line 57); the pick changed before the verification line
+  mismatch 19:18:08 spell 20243 verified on 'Riverpaw Basher' (pick 'Rumbling Earth'): cast on the pick 'Riverpaw Basher' (rotation line 95); the pick changed before the verification line
+  mismatch 19:18:13 spell 20243 verified on 'Riverpaw Poacher' (pick 'Shifty Thief'): cast on the pick 'Riverpaw Poacher' (rotation line 95); the pick changed before the verification line
+  mismatch 19:18:15 spell 23922 verified on 'Shifty Thief' (pick 'Vicious Thug'): cast on the pick 'Shifty Thief' (rotation line 87); the pick changed before the verification line
+  mismatch 19:18:25 spell 23922 verified on 'Vicious Thug' (pick 'Petty Criminal'): cast on the pick 'Vicious Thug' (rotation line 87); the pick changed before the verification line
+  mismatch 19:18:25 spell 386208 verified on 'Petty Criminal' (pick 'Rowdy Troublemaker'): cast on the pick 'Petty Criminal' (rotation line 57); the pick changed before the verification line
+  mismatch 19:18:33 spell 163201 verified on 'Vicious Thug' (pick 'Riverpaw Basher'): cast on the pick 'Vicious Thug' (rotation line 89); the pick changed before the verification line
+  mismatch 19:18:47 spell 163201 verified on 'Rowdy Troublemaker' (pick 'Riverpaw Poacher'): cast on the pick 'Rowdy Troublemaker' (rotation line 89); the pick changed before the verification line
+  mismatch 19:21:03 spell 355 verified on 'Riverpaw Shaman' (pick 'Riverpaw Looter'): taunt (rotation line 60) cast on 'Riverpaw Shaman' while the pick was 'Riverpaw Shaman'
+  mismatch 19:21:03 spell 23922 verified on 'Riverpaw Shaman' (pick 'Riverpaw Looter'): cast on the pick 'Riverpaw Shaman' (rotation line 87); the pick changed before the verification line
+  mismatch 19:21:20 spell 20243 verified on 'Slag Fury' (pick 'Searing Destroyer'): cast on the pick 'Slag Fury' (rotation line 95); the pick changed before the verification line
+  mismatch 19:21:26 spell 355 verified on 'Enraged Fire Elemental' (pick 'Rumbling Earth'): taunt (rotation line 60) cast on 'Enraged Fire Elemental' while the pick was 'Enraged Fire Elemental'
+  mismatch 19:21:35 spell 163201 verified on 'Slag Fury' (pick 'Riverpaw Slayer'): cast on the pick 'Slag Fury' (rotation line 89); the pick changed before the verification line
+  mismatch 19:21:42 spell 20243 verified on 'Slag Fury' (pick 'Lord Overheat'): cast on the pick 'Slag Fury' (rotation line 95); the pick changed before the verification line
+  mismatch 19:21:51 spell 20243 verified on 'Lord Overheat' (pick 'Slag Fury'): cast on the pick 'Lord Overheat' (rotation line 95); the pick changed before the verification line
+  mismatch 19:21:55 spell 23922 verified on 'Rumbling Earth' (pick 'Lord Overheat'): cast on the pick 'Rumbling Earth' (rotation line 87); the pick changed before the verification line
+  mismatch 19:25:11 spell 386208 verified on 'Riverpaw Slayer' (pick 'Riverpaw Looter'): cast on the pick 'Riverpaw Slayer' (rotation line 57); the pick changed before the verification line
+== tank Elrond
+casts (rotation cast verified) by spell: 204157 x50, 258920 x35, 232893 x20, 185245 x10, 212084 x8, 1231411 x1
+refused by the core: 228477 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1, 185245 SPELL_FAILED_LINE_OF_SIGHT x1
+taunts verified: 10 (own-target 9, off-target 1); peel lines: 0
+  taunt 19:26:23 Torment 185245 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 19:26:23 it died while the tank's pick
+  taunt 19:26:34 Torment 185245 on 'Searing Destroyer' (own-target; pick 'Searing Destroyer') -> not shown
+  taunt 19:26:42 Torment 185245 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 19:26:48 pick: it is hitting the tank but slipping (another member holds 1867% of the tank's threat); tank threat 299 of top 5584 ('Phillip', 5%)
+  taunt 19:26:50 Torment 185245 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 19:26:50 it died while the tank's pick
+  taunt 19:27:24 Torment 185245 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 19:27:24 it died while the tank's pick
+  taunt 19:27:40 Torment 185245 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 19:27:40 pick: it is hitting the tank but slipping (another member holds 9999% of the tank's threat); tank threat 0, no threat list read
+  taunt 19:28:14 Torment 185245 on 'Riverpaw Poacher' (own-target; pick 'Riverpaw Poacher') -> 19:28:14 posture geometry: 'Riverpaw Poacher' its victim 'Elrond'
+  taunt 19:30:18 Torment 185245 on 'Rumbling Earth' (own-target; pick 'Rumbling Earth') -> not shown
+  taunt 19:30:39 Torment 185245 on 'Vicious Thug' (own-target; pick 'Vicious Thug') -> 19:30:39 posture geometry: 'Vicious Thug' its victim 'Elrond'
+  taunt 19:30:52 Torment 185245 on 'Vicious Thug' (off-target; pick 'Slag Fury') -> not shown
+mismatch attribution: cast on the pick, verified after a switch x2, taunt x1
+  mismatch 19:30:35 spell 204157 verified on 'Slag Fury' (pick 'Vicious Thug'): cast on the pick 'Slag Fury' (rotation line 90); the pick changed before the verification line
+  mismatch 19:30:52 spell 185245 verified on 'Vicious Thug' (pick 'Slag Fury'): taunt (rotation line 57) cast on 'Vicious Thug' while the pick was 'Vicious Thug'
+  mismatch 19:30:54 spell 204157 verified on 'Slag Fury' (pick 'Searing Destroyer'): cast on the pick 'Slag Fury' (rotation line 90); the pick changed before the verification line
+### Bots.run6-dh-boot-1935.log
+== tank Elrond
+casts (rotation cast verified) by spell: 204157 x26, 258920 x10, 232893 x7, 212084 x6, 185245 x5
+refused by the core: 228477 SPELL_FAILED_EQUIPPED_ITEM_CLASS x1
+taunts verified: 5 (own-target 3, off-target 2); peel lines: 1
+  peel 19:39:52 spell 185245 on 'Slag Fury' at 94% hp, it is on 'Yves'
+  taunt 19:35:45 Torment 185245 on 'Searing Destroyer' (off-target; pick 'Petty Criminal') -> not shown
+  taunt 19:36:39 Torment 185245 on 'Petty Criminal' (own-target; pick 'Petty Criminal') -> 19:36:41 it died while the tank's pick
+  taunt 19:36:58 Torment 185245 on 'Randolph Moloch' (own-target; pick 'Randolph Moloch') -> 19:36:59 posture geometry: 'Randolph Moloch' its victim 'Elrond'
+  taunt 19:39:53 Torment 185245 on 'Slag Fury' (off-target; pick 'Vicious Thug') -> 19:39:58 pick: it is hitting the tank but slipping (another member holds 120% of the tank's threat); tank threat 1653 of top 1977 ('Yves', 84%)
+  taunt 19:40:08 Torment 185245 on 'Slag Fury' (own-target; pick 'Slag Fury') -> 19:40:09 posture geometry: 'Slag Fury' its victim 'Elrond'
+mismatch attribution: taunt x2
+  mismatch 19:35:45 spell 185245 verified on 'Searing Destroyer' (pick 'Petty Criminal'): taunt (rotation line 57) cast on 'Searing Destroyer' while the pick was 'Searing Destroyer'
+  mismatch 19:39:53 spell 185245 verified on 'Slag Fury' (pick 'Vicious Thug'): taunt (rotation line 58) cast on 'Slag Fury' while the pick was 'Vicious Thug'

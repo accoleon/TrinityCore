@@ -1,0 +1,57 @@
+### Bots.run1-warrior-no-taunt.log
+tank Halsey: picks 62, A->B->A->B windows (<=10 s) 1
+  window 18:51:42-18:51:51 Riverpaw Basher(46248) <-> Riverpaw Looter(46251)
+tank Halsey: enemy casts on the assist pick 167, on another enemy 14
+  mismatch 18:46:45 spell 1160 on 'Rowdy Troublemaker' while assist pick is 'Riverpaw Basher'
+  mismatch 18:46:47 spell 6343 on 'Vicious Thug' while assist pick is 'Shifty Thief'
+  mismatch 18:46:58 spell 386208 on 'Vicious Thug' while assist pick is 'Searing Destroyer'
+  mismatch 18:47:00 spell 6343 on 'Searing Destroyer' while assist pick is 'Vicious Thug'
+  mismatch 18:47:06 spell 23922 on 'Rowdy Troublemaker' while assist pick is 'Shifty Thief'
+  mismatch 18:47:16 spell 386208 on 'Shifty Thief' while assist pick is 'Randolph Moloch'
+  mismatch 18:48:04 spell 386208 on 'Slag Fury' while assist pick is 'Enraged Fire Elemental'
+  mismatch 18:48:28 spell 6343 on 'Slag Fury' while assist pick is 'Searing Destroyer'
+### Bots.run2-warrior-taunt.log
+tank Halsey: picks 42, A->B->A->B windows (<=10 s) 1
+  window 18:56:37-18:56:40 Riverpaw Poacher(46250) <-> Vicious Thug(46379)
+tank Halsey: enemy casts on the assist pick 131, on another enemy 13
+  mismatch 18:55:52 spell 1160 on 'Petty Criminal' while assist pick is 'Rowdy Troublemaker'
+  mismatch 18:56:01 spell 386208 on 'Rowdy Troublemaker' while assist pick is 'Petty Criminal'
+  mismatch 18:56:02 spell 6343 on 'Petty Criminal' while assist pick is 'Rowdy Troublemaker'
+  mismatch 18:56:39 spell 355 on 'Vicious Thug' while assist pick is 'Riverpaw Poacher'
+  mismatch 18:56:40 spell 1160 on 'Riverpaw Poacher' while assist pick is 'Vicious Thug'
+  mismatch 18:57:43 spell 6572 on 'Rowdy Troublemaker' while assist pick is 'Shifty Thief'
+  mismatch 18:59:42 spell 355 on 'Rumbling Earth' while assist pick is 'Slag Fury'
+  mismatch 18:59:48 spell 1160 on 'Enraged Fire Elemental' while assist pick is 'Slag Fury'
+### Bots.run3-5-boot-1902.log
+tank Elrond: picks 47, A->B->A->B windows (<=10 s) 0
+tank Elrond: enemy casts on the assist pick 31, on another enemy 3
+  mismatch 19:30:35 spell 204157 on 'Slag Fury' while assist pick is 'Vicious Thug'
+  mismatch 19:30:52 spell 185245 on 'Vicious Thug' while assist pick is 'Slag Fury'
+  mismatch 19:30:54 spell 204157 on 'Slag Fury' while assist pick is 'Searing Destroyer'
+tank Halsey: picks 17, A->B->A->B windows (<=10 s) 0
+tank Halsey: enemy casts on the assist pick 22, on another enemy 7
+  mismatch 19:03:29 spell 23922 on 'Enraged Fire Elemental' while assist pick is 'Searing Destroyer'
+  mismatch 19:03:35 spell 386208 on 'Rumbling Earth' while assist pick is 'Vicious Thug'
+  mismatch 19:04:13 spell 355 on 'Riverpaw Poacher' while assist pick is 'Vicious Thug'
+  mismatch 19:04:17 spell 386208 on 'Vicious Thug' while assist pick is 'Rowdy Troublemaker'
+  mismatch 19:04:17 spell 6343 on 'Vicious Thug' while assist pick is 'Rowdy Troublemaker'
+  mismatch 19:05:52 spell 355 on 'Vicious Thug' while assist pick is 'Rowdy Troublemaker'
+  mismatch 19:05:54 spell 6343 on 'Rowdy Troublemaker' while assist pick is 'Shifty Thief'
+tank Scdhbjkyufj: picks 68, A->B->A->B windows (<=10 s) 2
+  window 19:17:46-19:17:48 Petty Criminal(46382) <-> Rowdy Troublemaker(46375)
+  window 19:25:07-19:25:11 Riverpaw Looter(46251) <-> Riverpaw Slayer(46249)
+tank Scdhbjkyufj: enemy casts on the assist pick 129, on another enemy 19
+  mismatch 19:17:15 spell 23922 on 'Petty Criminal' while assist pick is 'Rowdy Troublemaker'
+  mismatch 19:17:25 spell 386208 on 'Petty Criminal' while assist pick is 'Vicious Thug'
+  mismatch 19:18:04 spell 386208 on 'Rowdy Troublemaker' while assist pick is 'Searing Destroyer'
+  mismatch 19:18:08 spell 20243 on 'Riverpaw Basher' while assist pick is 'Rumbling Earth'
+  mismatch 19:18:13 spell 20243 on 'Riverpaw Poacher' while assist pick is 'Shifty Thief'
+  mismatch 19:18:15 spell 23922 on 'Shifty Thief' while assist pick is 'Vicious Thug'
+  mismatch 19:18:25 spell 23922 on 'Vicious Thug' while assist pick is 'Petty Criminal'
+  mismatch 19:18:25 spell 386208 on 'Petty Criminal' while assist pick is 'Rowdy Troublemaker'
+### Bots.run6-dh-boot-1935.log
+tank Elrond: picks 33, A->B->A->B windows (<=10 s) 1
+  window 19:36:41-19:36:49 Rowdy Troublemaker(46375) <-> Shifty Thief(46381)
+tank Elrond: enemy casts on the assist pick 36, on another enemy 2
+  mismatch 19:35:45 spell 185245 on 'Searing Destroyer' while assist pick is 'Petty Criminal'
+  mismatch 19:39:53 spell 185245 on 'Slag Fury' while assist pick is 'Vicious Thug'
