@@ -1,0 +1,71 @@
+--- a/bot_rotations_dsl/native/256_discipline.dsl
++++ b/bot_rotations_dsl/native/256_discipline.dsl
+@@ -14,9 +14,19 @@
+ when knows(15487) and self_level >= 26 and ready(15487) and victim and in_combat and interruptible_caster -> cast 15487 victim
+ # step 1: 19236 Desperate Prayer
+ when knows(19236) and self_level >= 10 and ready(19236) and in_combat and self_hp_pct <= 35 -> cast 19236 self
++# step 1a: 33206 Pain Suppression, proactive
++# Item 995: a predicted spike - the first party member (the priest included: the core lands Pain Suppression on its caster) whose incoming damage within Bot.Heal.LeadMs.External is 40 percent of its health.
++when knows(33206) and ready(33206) and in_combat -> cast 33206 first(party_members, incoming_pct(lead_external) >= 40)
+ # step 1b: 33206 Pain Suppression
+ # Item 766: the emergency external on a falling projection - the member whose health 2.5 s ahead is at or below 30 percent.
+-when knows(33206) and ready(33206) and in_combat and target_projected_hp_pct <= 30 -> cast 33206 party_member
++# Item 995: held while a bigger spike (40 percent) is predicted within 8 s and the projection is above a 15 percent floor (`< 16`, so the rule keeps its `<= 30` band).
++when knows(33206) and ready(33206) and in_combat and target_projected_hp_pct <= 30 and (target_incoming_pct(8000) < 40 or target_projected_hp_pct < 16) -> cast 33206 party_member
++# step 1c: 17 Power Word: Shield before a predicted hit
++# Item 995: the first party member, shield not up, with enemy casts landing within Bot.Heal.LeadMs.Absorb worth 15 percent of its health - the tank about to take a Shadow Bolt, not only the lowest member.
++when knows(17) and self_level >= 10 and ready(17) and in_combat -> cast 17 first(party_members, incoming_pct(lead_absorb) >= 15 and not has_aura(17))
++# step 1d: 194509 Power Word: Radiance before a predicted AoE
++# Item 995: 3+ party members each with 10 percent of their health landing within Bot.Heal.LeadMs.Heal.
++when knows(194509) and self_level >= 10 and ready(194509) and in_combat and count(party_members, incoming_pct(lead_heal) >= 10) >= 3 -> cast 194509 first(party_members, incoming_pct(lead_heal) >= 10)
+ # step 2: 17 Power Word: Shield
+ when knows(17) and self_level >= 10 and ready(17) and not target_aura(17) and target_hp_pct <= 85 -> cast 17 party_member
+ # step 3: 139 Renew
+--- a/tools/rotation-dsl/dsl_vocab.py
++++ b/tools/rotation-dsl/dsl_vocab.py
+@@ -123,6 +123,10 @@
+     # look-ahead, minus the enemy casts and melee swings that land on it within the look-ahead. Equals
+     # `target_hp_pct` with the key at 0. A `party_member` rule's `target_projected_hp_pct <= N` is its band.
+     "target_projected_hp_pct": ("int", 0),
++    # Item 995: the enemy damage landing on the step's target within N ms, % of its max health - the
++    # cast bars of the engaged enemies and the casts their SmartAI timers predict (UPDATE_IC, HEALTH_PCT).
++    # `lead_absorb` / `lead_external` / `lead_heal` read the `Bot.Heal.LeadMs.*` key of that action type.
++    "target_incoming_pct": ("int", 1),
+     "target_aura": ("bool", 1),               # `target_aura` (`target_aura_missing` = `not target_aura(id)`)
+     "target_aura_stacks": ("int", 1),         # `target_aura_stacks`
+     "target_aura_remaining": ("int", 1),      # `target_aura_remaining_max_ms`
+@@ -226,6 +230,8 @@
+     "is_harmful":                  ("bool", 0),
+     "dispel_type":                 ("int",  0),   # local://voidspark266-undeclared-names.txt - the element aura's own dispel class (`GetSpellInfo()->Dispel`)
+     "dispellable":                 ("bool", 1),
++    # item 995: a `party_members` element's predicted incoming damage within N ms (% of its max health)
++    "incoming_pct":                ("int",  1),
+ })
+ 
+ # --------------------------------------------------------------------------------------------
+@@ -252,5 +258,5 @@
+     # the element's aura / cast
+     "spell_id", "stacks", "remaining_ms", "duration_ms", "dispel_type", "dispellable",
+     # item 810: a target block's candidate (the target layer's source answers them)
+-    "distance", "pack", "is_objective", "attacking_me", "level_diff",
++    "distance", "pack", "is_objective", "attacking_me", "level_diff", "incoming_pct",
+ ))
+--- a/tools/rotation-dsl/dslcheck.py
++++ b/tools/rotation-dsl/dslcheck.py
+@@ -143,6 +143,8 @@
+     "duration_ms",
+     # item 810: the target blocks' element facts
+     "distance", "pack", "is_objective", "attacking_me", "level_diff",
++    # item 995
++    "incoming_pct",
+ ))
+ 
+ ENGINE_GATES = frozenset(GATES) | DERIVED_GATES
+@@ -155,6 +157,7 @@
+     "POWER_RUNIC_POWER", "POWER_SOUL_SHARDS", "POWER_LUNAR_POWER", "POWER_HOLY_POWER",
+     "POWER_ALTERNATE", "POWER_MAELSTROM", "POWER_CHI", "POWER_INSANITY", "POWER_ARCANE_CHARGES",
+     "POWER_FURY", "POWER_PAIN", "POWER_ESSENCE",
++    "lead_absorb", "lead_external", "lead_heal",
+ ))
+ 
+ # The aggregate sets `any(<set>, ...)` / `count(<set>, ...)` iterate (`BotRotationMgr.cpp`'s
