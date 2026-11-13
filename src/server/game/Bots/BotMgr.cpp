@@ -242,14 +242,14 @@ void BotMgr::Initialize()
 
     if (!sConfigMgr->GetBoolDefault("Bot.Enabled", false))
     {
-        BotEvent("Debug", "startup", "framework").Bool("enabled", false).Emit();
+        BotEvent("Debug", "startup", "framework").By("framework").Bool("enabled", false).Emit();
         return;
     }
 
     if (sBotPoolMgr->IsActive())
         return;
 
-    BotEvent("Debug", "startup", "framework").Bool("enabled", true).Bool("test_bot", true).Emit();
+    BotEvent("Debug", "startup", "framework").By("framework").Bool("enabled", true).Bool("test_bot", true).Emit();
     SpawnTestBot();
 }
 
@@ -2218,13 +2218,15 @@ void BotMgr::LoadBotProblems()
         } while (result->NextRow());
     }
 
-    BotEvent("Debug", "startup", "problem_ledger").UInt("known", _botProblems.size()).UInt("closed", _closedProblems.size()).Emit();
+    BotEvent("Debug", "startup", "problem_ledger").By("framework").UInt("known", _botProblems.size()).UInt("closed", _closedProblems.size()).Emit();
 }
 
 bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::string const& detail,
     uint8 race, uint8 botClass, std::string const& guideKey, uint32 stepIndex,
-    std::string const& problemType)
+    std::string const& problemType, bool* firstSighting)
 {
+    if (firstSighting)
+        *firstSighting = false;
     if (reason.empty())
         return false;
 
@@ -2259,7 +2261,9 @@ bool BotMgr::RecordQuestProblem(uint32 questId, std::string const& reason, std::
 
     {
         std::lock_guard<std::recursive_mutex> tablesLock(_tablesMutex);
-        _botProblems.insert(MakeProblemKey(questId, reason, race, botClass));
+        bool const added = _botProblems.insert(MakeProblemKey(questId, reason, race, botClass)).second;
+        if (firstSighting)
+            *firstSighting = added;
     }
 
     // One statement for both cases: the insert creates the row (occurrences = 1),
@@ -2673,7 +2677,7 @@ void BotMgr::ResolveChromieTimePolicy()
     // The first resolution is the boot's; a later one is a config reload.
     static bool s_chromieResolved = false;
     BotEvent ev("Debug", "startup", "chromie_policy");
-    ev.Str("phase", s_chromieResolved ? "reload" : "startup").Str("setting", setting);
+    ev.By("framework").Str("phase", s_chromieResolved ? "reload" : "startup").Str("setting", setting);
     s_chromieResolved = true;
     if (!valid)
         ev.Str("problem", "not_a_timeline");
@@ -2807,7 +2811,7 @@ void BotMgr::SpawnTestBot()
     BotCreationResult result = CreateBot(name, race, charClass, gender, useNPE, error);
     if (!result.Ok())
     {
-        BotEvent("Debug", "startup", "test_bot").Str("problem", "create_failed").Str("name", name).Str("error", error).Emit();
+        BotEvent("Debug", "startup", "test_bot").By("framework").Str("problem", "create_failed").Str("name", name).Str("error", error).Emit();
         return;
     }
 

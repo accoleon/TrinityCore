@@ -143,7 +143,7 @@ void BotTravelMgr::Load()
     _loaded = true;
 
     // BotRouter plans every trip; this manager runs its hops (ExecutePlanHop) and the bot's mount and flight.
-    BotEvent("Debug", "startup", "travel_executor").Real("mount_speed_multiplier", MOUNT_SPEED_MULTIPLIER).UInt("mount_min_level", MOUNT_MIN_LEVEL)
+    BotEvent("Debug", "startup", "travel_executor").By("framework").Real("mount_speed_multiplier", MOUNT_SPEED_MULTIPLIER).UInt("mount_min_level", MOUNT_MIN_LEVEL)
         .UInt("mount_up_s", MOUNT_UP_SECONDS).Bool("flight", sConfigMgr->GetBoolDefault("Bot.Travel.Flight.Enabled", true)).Emit();
 
     // The Travel keys follow Bot.Travel.<Feature>.<Key> (docs/structured-log-design.md, 'Naming'). The code reads only

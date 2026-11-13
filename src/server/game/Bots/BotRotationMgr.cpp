@@ -2969,7 +2969,7 @@ void BotRotationMgr::Load()
         std::string error;
         if (!BotRotationDsl::Parse(Trinity::StringFormat("when {} -> noop", READY_DEFAULT), _defaultReady, error))
         {
-            BotEvent("Debug", "startup", "rotation_rows").Str("problem", "default_ready_does_not_parse").Str("condition", READY_DEFAULT)
+            BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "default_ready_does_not_parse").Str("condition", READY_DEFAULT)
                 .Str("error", error).Emit();
         }
     }
@@ -3037,7 +3037,7 @@ void BotRotationMgr::Load()
                     strategy.RangedPostureBySpec[specId] = true;
                 else
                 {
-                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "bad_posture").Str("strategy", name).UInt("spec", specId)
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "bad_posture").Str("strategy", name).UInt("spec", specId)
                         .Str("posture", posture).Emit();
                 }
             }
@@ -3054,7 +3054,7 @@ void BotRotationMgr::Load()
                     strategy.ReadyBySpec[specId] = std::move(ready);
                 else
                 {
-                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "ready_refused").Str("strategy", name).UInt("spec", specId)
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "ready_refused").Str("strategy", name).UInt("spec", specId)
                         .Str("ready", readyText).Str("error", error.empty() ? std::string("not one condition") : error).Str("default", READY_DEFAULT).Emit();
                     BotRotationDsl::Program fallback;
                     std::string ignored;
@@ -3076,7 +3076,7 @@ void BotRotationMgr::Load()
                     // All-or-nothing per rotation: the line is named, the strategy and the spec are
                     // named, and the rotation is not played at all. A rule the evaluator cannot read
                     // is never a rule that silently reads false.
-                    BotEvent("Debug", "startup", "rotation_rows").Str("problem", "rotation_refused").Str("strategy", name).UInt("spec", specId)
+                    BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "rotation_refused").Str("strategy", name).UInt("spec", specId)
                         .Str("error", error).Emit();
                     ++refusedRotations;
                     continue;
@@ -3088,7 +3088,7 @@ void BotRotationMgr::Load()
                 if (program.Empty())
                     continue;   // the policy row: comments and no rule
 
-                BotEvent("Debug", "startup", "rotation_rows").Str("problem", "policy_row_has_rotation").Str("strategy", name).Emit();
+                BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "policy_row_has_rotation").Str("strategy", name).Emit();
                 ++refusedRotations;
                 continue;
             }
@@ -3101,7 +3101,7 @@ void BotRotationMgr::Load()
             // between "no rotation of its own" and "no rotation at all".
             if (program.Empty())
             {
-                BotEvent("Debug", "startup", "rotation_rows").Str("problem", "no_rule").Str("strategy", name).UInt("spec", specId).Emit();
+                BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "no_rule").Str("strategy", name).UInt("spec", specId).Emit();
                 continue;
             }
 
@@ -3129,7 +3129,7 @@ void BotRotationMgr::Load()
     for (auto const& strategyEntry : _strategies)
         if (policySeen.find(strategyEntry.first) == policySeen.end())
         {
-            BotEvent("Debug", "startup", "rotation_rows").Str("problem", "no_policy_row").Str("strategy", strategyEntry.first).Emit();
+            BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "no_policy_row").Str("strategy", strategyEntry.first).Emit();
         }
 
     // The config default, resolved against what is loaded: a name `bot_rotation_strategies`
@@ -3157,7 +3157,7 @@ void BotRotationMgr::Load()
             return count;
         }();
 
-        BotEvent("Debug", "startup", "rotation_strategy").Str("strategy", name).Bool("config_default", name == _defaultStrategy)
+        BotEvent("Debug", "startup", "rotation_strategy").By("framework").Str("strategy", name).Bool("config_default", name == _defaultStrategy)
             .UInt("steps", rows).UInt("specs", specs).Str("policy", DescribeStrategyPolicy(strategy.Policy)).Emit();
     }
 
@@ -3170,7 +3170,7 @@ void BotRotationMgr::Load()
             stepCount += uint32(specEntry.second.size());
         }
 
-    BotEvent("Debug", "startup", "rotation_manager").UInt("strategies", _strategies.size()).UInt("spec_rotations", rotationCount)
+    BotEvent("Debug", "startup", "rotation_manager").By("framework").UInt("strategies", _strategies.size()).UInt("spec_rotations", rotationCount)
         .UInt("steps", stepCount).UInt("class_defaults", _classDefaultSpec.size()).UInt("dsl_rotations", dslRotations)
         .UInt("dsl_rules", dslRules).UInt("refused", refusedRotations).Str("default_strategy", _defaultStrategy).Emit();
 
@@ -3202,7 +3202,7 @@ void BotRotationMgr::Load()
         roleMap.append(Trinity::StringFormat("{}:{}", charClass, perClass));
     }
 
-    BotEvent("Debug", "startup", "role_spec_map").Str("map", roleMap).Emit();
+    BotEvent("Debug", "startup", "role_spec_map").By("framework").Str("map", roleMap).Emit();
 
     // Roadmap item 228: a spec `GetRoleSpec` can seat as the party's healer but
     // whose rotation carries no heal rule is a healer that does nothing. The live
@@ -3229,7 +3229,7 @@ void BotRotationMgr::Load()
         if (program && RotationHasHeal(*program))
             continue;
 
-        BotEvent("Debug", "startup", "rotation_rows").Str("problem", "healer_without_heal_rule").Str("spec_name", GetSpecName(specId))
+        BotEvent("Debug", "startup", "rotation_rows").By("framework").Str("problem", "healer_without_heal_rule").Str("spec_name", GetSpecName(specId))
             .UInt("class", charClass).UInt("spec", specId).Str("rotation", owner->Name)
             .UInt("steps", rotation == owner->StepsBySpec.end() ? 0 : uint32(rotation->second.size())).Emit();
     }

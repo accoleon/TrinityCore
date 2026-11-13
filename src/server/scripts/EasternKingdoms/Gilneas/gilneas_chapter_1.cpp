@@ -948,7 +948,8 @@ struct npc_stagecoach_harness : public ScriptedAI
                 if (rider)
                 {
                     rider->ExitVehicle();
-                    BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "set_down").Str("harness", me->GetGUID().ToString()).Emit();
+                    if (StagecoachBot(rider))
+                        BotEvent("Guide", "interact", "vehicle").Bot(rider).Str("what", "set_down").Str("harness", me->GetGUID().ToString()).Emit();
                     StagecoachRiderWatch(rider, 0).Execute(0, 0);
                 }
                 // The road past Liam is ~190 yd (about 20 s): a harness that has not ended its path by then is removed.

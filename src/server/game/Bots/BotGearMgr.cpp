@@ -211,7 +211,7 @@ void BotGearMgr::Load()
     for (auto const& entry : _rulesets)
         statRows += uint32(entry.second.StatWeights.size());
 
-    BotEvent("Debug", "startup", "gear_manager").UInt("rulesets", _rulesets.size()).UInt("stat_weights", statRows)
+    BotEvent("Debug", "startup", "gear_manager").By("framework").UInt("rulesets", _rulesets.size()).UInt("stat_weights", statRows)
         .UInt("item_types", _itemTypes.size()).UInt("stat_keys", _statSources.size()).Emit();
 }
 

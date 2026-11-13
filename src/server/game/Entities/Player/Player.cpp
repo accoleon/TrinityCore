@@ -33892,7 +33892,7 @@ void Player::CastChromieTimeSpell(int32 expansionId)
             if (SpellEffectEntry const* effect = sSpellEffectStore.LookupEntry(i))
                 if (effect->Effect == SPELL_EFFECT_SET_CHROMIE_TIME && !spells.count(effect->EffectMiscValue[0]))
                     spells[effect->EffectMiscValue[0]] = effect->ID;
-        BotEvent("Debug", "startup", "chromie_spells").UInt("indexed", spells.size()).Emit();
+        BotEvent("Debug", "startup", "chromie_spells").By("framework").UInt("indexed", spells.size()).Emit();
         return spells;
     }();
 

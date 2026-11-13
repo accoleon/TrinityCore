@@ -564,7 +564,7 @@ namespace
                 built[data->id].push_back({ data->mapId, data->spawnPoint.GetPositionX(),
                     data->spawnPoint.GetPositionY(), data->spawnPoint.GetPositionZ() });
 
-            BotEvent("Debug", "startup", "creature_spawn_index").UInt("spawns", all.size()).UInt("entries", built.size())
+            BotEvent("Debug", "startup", "creature_spawn_index").By("framework").UInt("spawns", all.size()).UInt("entries", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -2622,7 +2622,7 @@ namespace
         {
             auto const start = std::chrono::steady_clock::now();
             BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Creature);
-            BotEvent("Debug", "startup", "creature_loot_index").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
+            BotEvent("Debug", "startup", "creature_loot_index").By("framework").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -2635,7 +2635,7 @@ namespace
         {
             auto const start = std::chrono::steady_clock::now();
             BotLootStoreIndex built = BuildBotLootStoreIndex(LootTemplates_Gameobject);
-            BotEvent("Debug", "startup", "gameobject_loot_index").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
+            BotEvent("Debug", "startup", "gameobject_loot_index").By("framework").UInt("items", built.Direct.size()).UInt("references", built.ViaRef.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -2668,7 +2668,7 @@ namespace
             for (auto* map : { &built.ItemToRefs, &built.RefToRefs })
                 for (auto& pair : *map)
                     SortUnique(pair.second);
-            BotEvent("Debug", "startup", "reference_loot_index").UInt("items", built.ItemToRefs.size()).UInt("references", built.RefToRefs.size())
+            BotEvent("Debug", "startup", "reference_loot_index").By("framework").UInt("items", built.ItemToRefs.size()).UInt("references", built.RefToRefs.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -2736,7 +2736,7 @@ namespace
             std::unordered_set<uint32> built;
             for (auto const& pair : *sObjectMgr->GetGameObjectQuestItemMap())
                 built.insert(pair.second.begin(), pair.second.end());
-            BotEvent("Debug", "startup", "gameobject_quest_item_index").UInt("items", built.size())
+            BotEvent("Debug", "startup", "gameobject_quest_item_index").By("framework").UInt("items", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -2764,7 +2764,7 @@ namespace
                     built[item].push_back(key.first);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            BotEvent("Debug", "startup", "creature_quest_item_index").UInt("items", built.size())
+            BotEvent("Debug", "startup", "creature_quest_item_index").By("framework").UInt("items", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -3471,7 +3471,7 @@ namespace
                     built[diffPair.second.LootID].push_back(entry);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            BotEvent("Debug", "startup", "creature_loot_id_index").UInt("loot_ids", built.size())
+            BotEvent("Debug", "startup", "creature_loot_id_index").By("framework").UInt("loot_ids", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -3700,7 +3700,7 @@ namespace
                         built[credit].push_back(entry);
             for (auto& pair : built)
                 SortUnique(pair.second);
-            BotEvent("Debug", "startup", "kill_credit_index").UInt("credit_entries", built.size())
+            BotEvent("Debug", "startup", "kill_credit_index").By("framework").UInt("credit_entries", built.size())
                 .Int("us", std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start).count()).Emit();
             return built;
         }();
@@ -4371,7 +4371,7 @@ namespace
                 e.WaitMs = uint32(std::max(0, sConfigMgr->GetIntDefault(prefix + "WaitSeconds", 0))) * IN_MILLISECONDS;
                 if (e.Maps.empty() || e.Quests.empty())
                 {
-                    BotEvent("Debug", "startup", "start_fast_forward").Str("problem", "no_maps_or_quests").Str("start", e.Name).Emit();
+                    BotEvent("Debug", "startup", "start_fast_forward").By("framework").Str("problem", "no_maps_or_quests").Str("start", e.Name).Emit();
                     continue;
                 }
                 c.Starts.push_back(std::move(e));
@@ -4383,7 +4383,7 @@ namespace
                 std::string maps;
                 for (uint32 m : e.Maps)
                     maps += (maps.empty() ? "" : " ") + std::to_string(m);
-                BotEvent("Debug", "startup", "start_fast_forward").Str("start", e.Name).Str("maps", maps).UInt("quests", e.Quests.size())
+                BotEvent("Debug", "startup", "start_fast_forward").By("framework").Str("start", e.Name).Str("maps", maps).UInt("quests", e.Quests.size())
                     .UInt("intro_wait_s", e.WaitMs / IN_MILLISECONDS).Str("alliance_dest", c.HasDest[0] ? c.Dest[0].ToString() : "<none>")
                     .Str("horde_dest", c.HasDest[1] ? c.Dest[1].ToString() : "<none>").Emit();
             }
@@ -6794,7 +6794,7 @@ void BotQuestMgr::LoadStoppedBots()
     if (stale)
         CharacterDatabase.DirectExecute(Trinity::StringFormat(
             "DELETE FROM bot_stopped WHERE build <> '{}'", escaped).c_str());
-    BotEvent("Debug", "startup", "stops_cleanup").UInt("deleted", stale).Str("build", build).Emit();
+    BotEvent("Debug", "startup", "stops_cleanup").By("framework").UInt("deleted", stale).Str("build", build).Emit();
 
     std::lock_guard<std::mutex> lock(_stopMutex);
     _stopped.clear();
@@ -6804,11 +6804,11 @@ void BotQuestMgr::LoadStoppedBots()
         {
             Field* f = result->Fetch();
             _stopped.insert(ObjectGuid::Create<HighGuid::Player>(f[0].GetUInt64()));
-            BotEvent("Debug", "startup", "stops_row").UInt("bot_guid", f[0].GetUInt64()).Str("guide", f[1].GetString())
+            BotEvent("Debug", "startup", "stops_row").By("framework").GuidCounter(f[0].GetUInt64()).Str("guide", f[1].GetString())
                 .UInt("step", f[2].GetUInt32()).Str("reason", f[3].GetString()).Emit();
         } while (result->NextRow());
     }
-    BotEvent("Debug", "startup", "stops").UInt("stopped", _stopped.size()).Emit();
+    BotEvent("Debug", "startup", "stops").By("framework").UInt("stopped", _stopped.size()).Emit();
 }
 
 bool BotQuestMgr::IsStepStopped(ObjectGuid guid) const
@@ -8193,7 +8193,7 @@ void BotQuestMgr::ConvertRouteCursors()
         "JOIN characters c ON c.guid = r.guid WHERE r.step_order IS NULL AND r.guide_key <> ''");
     if (!result)
     {
-        BotEvent("Debug", "startup", "route_cursors").UInt("converted", 0).UInt("unknown_route", 0).UInt("past_end", 0).Emit();
+        BotEvent("Debug", "startup", "route_cursors").By("framework").UInt("converted", 0).UInt("unknown_route", 0).UInt("past_end", 0).Emit();
         return;
     }
 
@@ -8214,14 +8214,14 @@ void BotQuestMgr::ConvertRouteCursors()
         if (!route)
         {
             ++unknownRoute;
-            BotEvent("Debug", "startup", "route_cursors").Str("problem", "guide_not_loaded").Str("name", name).UInt("bot_guid", guid)
+            BotEvent("Debug", "startup", "route_cursors").By("framework").GuidCounter(guid).Str("problem", "guide_not_loaded").Str("name", name)
                 .Str("guide", key).UInt("index", index).Emit();
             continue;
         }
         if (index > route->Steps.size())
         {
             ++pastEnd;
-            BotEvent("Debug", "startup", "route_cursors").Str("problem", "index_past_end").Str("name", name).UInt("bot_guid", guid)
+            BotEvent("Debug", "startup", "route_cursors").By("framework").GuidCounter(guid).Str("problem", "index_past_end").Str("name", name)
                 .Str("guide", key).UInt("index", index).UInt("rows", route->Steps.size()).Emit();
             continue;
         }
@@ -8233,17 +8233,17 @@ void BotQuestMgr::ConvertRouteCursors()
         if (index < route->Steps.size())
         {
             BotGuideStep const& at = route->Steps[index];
-            BotEvent("Debug", "startup", "route_cursor").Str("name", name).UInt("bot_guid", guid).Str("guide", key).UInt("index", index)
+            BotEvent("Debug", "startup", "route_cursor").By("framework").GuidCounter(guid).Str("name", name).Str("guide", key).UInt("index", index)
                 .UInt("zygor_step", order).Str("action", ActionName(at.Action)).UInt("quest", at.QuestId).UInt("row_id", at.StepId).Emit();
         }
         else
         {
-            BotEvent("Debug", "startup", "route_cursor").Str("name", name).UInt("bot_guid", guid).Str("guide", key).UInt("index", index)
+            BotEvent("Debug", "startup", "route_cursor").By("framework").GuidCounter(guid).Str("name", name).Str("guide", key).UInt("index", index)
                 .Str("to", "route_end").Emit();
         }
     } while (result->NextRow());
 
-    BotEvent("Debug", "startup", "route_cursors").UInt("converted", converted).UInt("unknown_route", unknownRoute).UInt("past_end", pastEnd).Emit();
+    BotEvent("Debug", "startup", "route_cursors").By("framework").UInt("converted", converted).UInt("unknown_route", unknownRoute).UInt("past_end", pastEnd).Emit();
 }
 
 uint32 BotQuestMgr::ApplyStepJumps(Player* bot, State& state)
@@ -9362,10 +9362,11 @@ bool BotQuestMgr::RecordProblem(Player* bot, State& state, uint32 questId, char 
         // LogProblems = 0`). The give-up paths act on it.
         return sBotMgr->HasQuestProblem(questId, reason, race, botClass);
 
+    bool firstSighting = false;
     bool const recorded = sBotMgr->RecordQuestProblem(questId, reason, detail, race, botClass,
-        state.Route ? state.Route->Key : std::string(), state.Step);
+        state.Route ? state.Route->Key : std::string(), state.Step, "quest", &firstSighting);
     GuideEv("quest", "problem", bot, state).UInt("quest", questId).Str("reason", reason).Str("problem_type", "quest")
-        .Str("detail", detail).Bool("recorded", recorded).Emit();
+        .Str("detail", detail).Bool("recorded", recorded).Bool("first_sighting", firstSighting).Emit();
     return recorded;
 }
 

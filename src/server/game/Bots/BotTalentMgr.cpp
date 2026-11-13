@@ -87,7 +87,7 @@ void BotTalentMgr::Load()
     PreparedQueryResult result = CharacterDatabase.Query(CharacterDatabase.GetPreparedStatement(CHAR_SEL_BOT_TALENT_BUILD));
     if (!result)
     {
-        BotEvent("Debug", "startup", "talent_builds").UInt("builds", 0).Emit();
+        BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", 0).Emit();
         return;
     }
 
@@ -116,14 +116,14 @@ void BotTalentMgr::Load()
         {
             _builds.erase(specId);
             rejected.insert(specId);
-            BotEvent("Debug", "startup", "talent_builds").Str("problem", "invalid_node").UInt("spec", specId).UInt("node", nodeId).UInt("entry", entryId).Emit();
+            BotEvent("Debug", "startup", "talent_builds").By("framework").Str("problem", "invalid_node").UInt("spec", specId).UInt("node", nodeId).UInt("entry", entryId).Emit();
             continue;
         }
 
         _builds[specId].push_back({ int32(nodeId), int32(entryId) });
     } while (result->NextRow());
 
-    BotEvent("Debug", "startup", "talent_builds").UInt("builds", _builds.size()).UInt("purchase_steps", rows).UInt("rejected", rejected.size()).Emit();
+    BotEvent("Debug", "startup", "talent_builds").By("framework").UInt("builds", _builds.size()).UInt("purchase_steps", rows).UInt("rejected", rejected.size()).Emit();
 }
 
 bool BotTalentMgr::HasBuild(uint32 specId) const

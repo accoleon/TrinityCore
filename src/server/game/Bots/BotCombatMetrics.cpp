@@ -72,7 +72,7 @@ void BotCombatMetrics::Load()
     // manager owns is ever written - not even this.
     if (_enabled)
     {
-        BotEvent("Debug", "startup", "combat_metrics").UInt("threat_interval_s", BOT_METRICS_THREAT_INTERVAL_MS / 1000).Emit();
+        BotEvent("Debug", "startup", "combat_metrics").By("framework").UInt("threat_interval_s", BOT_METRICS_THREAT_INTERVAL_MS / 1000).Emit();
     }
 }
 
