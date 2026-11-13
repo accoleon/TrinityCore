@@ -1,0 +1,6 @@
+log "Wake of Ashes 255937 cast: caster Sacroret" >= 1
+log "Sacrosanct Crusade barrier: caster Sacroret spell 255937 .*pct 10 base 14654 mod 1.0000 add 14654" >= 1
+log "Hammer of Light 429826 cleave: caster Sacroret .* result 0" >= 1
+log "Sacrosanct Crusade heal: caster Sacroret extra 2 pct 7 base 10257" >= 1
+log "Sacrosanct Crusade heal: caster Sacroret .*overheal 10257 barrier 24813" >= 1
+log "nospell" == 0
