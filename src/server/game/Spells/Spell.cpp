@@ -3780,6 +3780,13 @@ void Spell::_cast(bool skipCheck)
     {
         auto cleanupSpell = [this, modOwner](SpellCastResult res, int32* p1 = nullptr, int32* p2 = nullptr)
         {
+            // Item 964: a bot's post-cast check needs to know the cast-end check refused this cast
+            // (it never launched) rather than read it as a silent no-op; a non-bot caster returns at once.
+            {
+                BotCastCancelScope const cancelSite(BotCastCancelSite::CastEnd);
+                sBotRotationMgr->NoteSpellCancel(this, res);
+            }
+
             SendCastResult(res, p1, p2);
             SendInterrupted(res);
 
