@@ -1,0 +1,20 @@
+# item 998, third run: retail taunt threat, the instance tank as the damage dealers' threat reference, the rotation update.
+# Run: tools/observe/observe slice-i998 check --since-boot stacks/active/slice-i998/tree/docs/evidence/i998-r3/acceptance.check
+
+# The changed migration was re-applied by the updater (its new hash) and the 94 compiled rows are in place.
+db characters "SELECT COUNT(*) FROM updates WHERE name = '2026_11_13_02_characters_bot_rotation_tank_template.sql' AND hash = 'E0D7A26D2A6E4175BE9B04EA7E8CFC30DEA9D898'" == 1
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies" == 94
+# The warrior has no Defensive Stance rule; Vengeance has the Demon's Bite (Fracture) builder.
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 73 AND rotation REGEXP '\\n[^#\\n]*386208'" == 0
+db characters "SELECT COUNT(*) FROM bot_rotation_strategies WHERE name = 'native' AND spec_id = 581 AND rotation REGEXP '\\n[^#\\n]*344859'" == 1
+log Bots.log "Bot rotation manager loaded .* 92 DSL rotation\(s\) of [0-9]+ rule\(s\) and 0 refused" >= 1
+
+# v1: a tank's threat per point of its own damage on an enemy it never taunted is the 10.5 tank multiplier
+# (read by metrics_read.py from the combatmetrics threat block); v2: across a taunt window it is 9 x 10.5.
+log Bots.log "combatmetrics taunt: 'Elrond' on .* aura 800% .* threat per damage 9[45]\.[0-9]+" >= 3
+# A non-tank's taunt (the Holy paladin's Hand of Reckoning peel) multiplies by 9 alone.
+log Bots.log "combatmetrics taunt: 'Fanley' on .* aura 800% .* threat per damage 9\.00" >= 1
+
+# Taunts land; the damage dealers' ceiling reads the instance tank.
+log Bots.log "Bot 'Elrond' rotation cast verified: spell 185245 landed" >= 1
+log Bots.log "holds its swing on '[^']+' \(entry [0-9]+\): its threat [0-9.]+ is [0-9]+% of 'Elrond's" >= 1
