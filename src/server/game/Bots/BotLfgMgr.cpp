@@ -31,6 +31,7 @@
 #include "GroupMgr.h"
 #include "LFGMgr.h"
 #include "Log.h"
+#include "InstanceScript.h"
 #include "Map.h"
 #include "MapManager.h"
 #include "ObjectAccessor.h"
@@ -1081,6 +1082,17 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
             why = "return_failed";
         else if (bot->GetTeleportState() != TeleportState::NotTeleporting)
             why = "teleport_pending";
+        else if (RunEncounterInProgress(group, guid))
+        {
+            // The core refuses a zone-in while the instance's encounter is in progress
+            // (TRANSFER_ABORT_ZONE_IN_COMBAT) and rolls a refused bot out of its group; a
+            // player waits the fight out and presses the eye again, and so does this.
+            _staleDungeonSinceMs[guid] = now;
+            GroupRow("finder", "stale", bot, dungeonId).Str("result", "deferred").Str("why", "encounter_in_progress")
+                .Str("lfg_state", LfgStateNameText(state)).UInt("on_map", mapId).Str("member_inside", liveMember)
+                .UInt("members", uint32(group->GetMembersCount())).UInt("stuck_seconds", stuckSeconds).Emit();
+            return;
+        }
         else
         {
             _staleReturnTried.insert(guid);
@@ -1185,6 +1197,30 @@ std::string BotLfgMgr::MemberOnRunMap(Group const* group, ObjectGuid except) con
     }
 
     return std::string();
+}
+
+bool BotLfgMgr::RunEncounterInProgress(Group const* group, ObjectGuid except) const
+{
+    for (Group::MemberSlot const& slot : group->GetMemberSlots())
+    {
+        if (slot.guid == except)
+            continue;
+
+        Player* const member = ObjectAccessor::FindConnectedPlayer(slot.guid);
+        if (!member || !member->IsInWorld())
+            continue;
+
+        Map* const memberMap = member->GetMap();
+        if (!memberMap || !sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID()))
+            continue;
+
+        InstanceMap* const instance = memberMap->ToInstanceMap();
+        InstanceScript* const script = instance ? instance->GetInstanceScript() : nullptr;
+        if (script && script->IsEncounterInProgress())
+            return true;
+    }
+
+    return false;
 }
 
 bool BotLfgMgr::CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const
