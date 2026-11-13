@@ -1026,6 +1026,7 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     if (group && map && sLFGMgr->inLfgDungeonMap(guid, map->GetId(), map->GetDifficultyID()))
     {
         _staleDungeonSinceMs.erase(guid);
+        _staleReturnTried.erase(guid);
         return;
     }
 
@@ -1063,6 +1064,61 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
             [](Group::MemberSlot const& member) { return sBotMgr->IsBotLoggedIn(member.guid); });
 
     _staleDungeonSinceMs.erase(guid);
+
+    // Item 979: the claim is stale for *this* bot only while another member still stands on
+    // the run's dungeon map - the run is live and the group is not this manager's to break.
+    // The off-map member goes back in the way a player does, through the finder's own
+    // teleport into the dungeon (what the client's "teleport into dungeon" sends), once per
+    // off-map stretch; a member that cannot (dead, refused, already sent once) leaves the run
+    // on its own below, and the others keep their run.
+    std::string const liveMember = group && group->isLFGGroup() ? MemberOnRunMap(group, guid) : std::string();
+    if (!liveMember.empty())
+    {
+        char const* why = nullptr;
+        if (!bot->IsAlive())
+            why = "dead";
+        else if (_staleReturnTried.count(guid))
+            why = "return_failed";
+        else if (bot->GetTeleportState() != TeleportState::NotTeleporting)
+            why = "teleport_pending";
+        else
+        {
+            _staleReturnTried.insert(guid);
+            sLFGMgr->TeleportPlayer(bot, false);
+            if (bot->IsBeingTeleportedFar() || bot->GetTeleportState() != TeleportState::NotTeleporting)
+            {
+                GroupRow("finder", "stale", bot, dungeonId).Str("result", "returned").Str("lfg_state", LfgStateNameText(state))
+                    .UInt("on_map", mapId).UInt("members", uint32(group->GetMembersCount())).Str("member_inside", liveMember)
+                    .UInt("stuck_seconds", stuckSeconds).Emit();
+                return;
+            }
+            why = "refused";
+
+            // The finder's refusal rolls a bot out of its group (`LFGMgr::TeleportPlayer`): what is left
+            // of its claim is the core's, already cleared.
+            group = bot->GetGroup();
+            if (!group || uint8(sLFGMgr->GetState(guid)) != state)
+            {
+                _staleReturnTried.erase(guid);
+                RestoreAfterLfg(bot, guid, "its return into a live run was refused");
+                _assignment.erase(guid);
+                GroupRow("finder", "stale", bot, dungeonId).Str("result", "left").Str("why", why)
+                    .Str("lfg_state", LfgStateNameText(state)).UInt("on_map", mapId).Str("member_inside", liveMember)
+                    .UInt("members", group ? uint32(group->GetMembersCount()) : 0).UInt("stuck_seconds", stuckSeconds).Emit();
+                return;
+            }
+        }
+
+        _staleReturnTried.erase(guid);
+        sLFGMgr->LeaveLfg(guid);
+        RestoreAfterLfg(bot, guid, "it could not return into its live run");
+        _assignment.erase(guid);
+        GroupRow("finder", "stale", bot, dungeonId).Str("result", "left").Str("why", why).Str("lfg_state", LfgStateNameText(state))
+            .UInt("on_map", mapId).Str("member_inside", liveMember)
+            .UInt("members", group ? uint32(group->GetMembersCount()) : 0).UInt("stuck_seconds", stuckSeconds).Emit();
+        return;
+    }
+    _staleReturnTried.erase(guid);
 
     if (botOnlyLfgGroup)
     {
@@ -1108,6 +1164,27 @@ void BotLfgMgr::CheckStuckDungeonState(Player* bot)
     _assignment.erase(guid);
     GroupRow("finder", "stale", bot, dungeonId).Str("result", "left").Str("lfg_state", LfgStateNameText(state))
         .UInt("on_map", mapId).UInt("members", group ? uint32(group->GetMembersCount()) : 0).UInt("stuck_seconds", stuckSeconds).Emit();
+}
+
+std::string BotLfgMgr::MemberOnRunMap(Group const* group, ObjectGuid except) const
+{
+    // World thread (`WorldTick`): the members' maps are not being updated under this read.
+    for (Group::MemberSlot const& slot : group->GetMemberSlots())
+    {
+        if (slot.guid == except)
+            continue;
+
+        // An offline or unloaded member counts as off the map.
+        Player* const member = ObjectAccessor::FindConnectedPlayer(slot.guid);
+        if (!member || !member->IsInWorld())
+            continue;
+
+        Map const* const memberMap = member->GetMap();
+        if (memberMap && sLFGMgr->inLfgDungeonMap(slot.guid, memberMap->GetId(), memberMap->GetDifficultyID()))
+            return member->GetName();
+    }
+
+    return std::string();
 }
 
 bool BotLfgMgr::CandidateLevelFits(Player const* bot, Player const* human, uint32 dungeonId, std::string& why) const
@@ -4417,6 +4494,7 @@ void BotLfgMgr::StopBot(ObjectGuid guid)
     _refusedUntilMs.erase(guid);
     _seenProposals.erase(guid);
     _staleDungeonSinceMs.erase(guid);
+    _staleReturnTried.erase(guid);
     _refusedLfgTeleports.erase(guid);
     _noFillReasonLogged.erase(guid);
     _generationGaveUp.erase(guid);

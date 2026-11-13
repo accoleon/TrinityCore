@@ -118,6 +118,12 @@ public:
     /// being abandoned at all.
     bool IsDrivingGroup(ObjectGuid group) const;
 
+    /// Item 979: whether `bot`'s group holds a live run of this manager's on the map the bot
+    /// stands on (the run's own map and the finder's dungeon map for the bot). A bot of such a
+    /// run leaves it only through the run's departure (`BotLfgMgr::QueueLeaveDungeonRun`),
+    /// never by walking into the instance's exit teleport trigger.
+    bool HoldsRunOnMap(Player* bot) const;
+
     /// Item 833: the instance id of `group`'s run (0 = no run, or no member seen on its map yet): the join key of
     /// the structured log's Group rows written outside this manager.
     uint32 GetRunInstanceId(ObjectGuid group) const;
