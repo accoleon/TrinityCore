@@ -52,15 +52,6 @@ namespace
     constexpr uint32 MAX_LOGIN_BACKOFF = 8;
     /// Failed logins before a bot is parked (disabled) instead of retried.
     constexpr uint32 MAX_LOGIN_FAILURES = 6;
-
-    /// Character name of a bot, for logging (the guid when it is unknown).
-    std::string BotName(ObjectGuid guid)
-    {
-        if (CharacterCacheEntry const* entry = sCharacterCache->GetCharacterCacheByGuid(guid))
-            return entry->Name;
-
-        return guid.ToString();
-    }
 }
 
 BotPoolMgr* BotPoolMgr::instance()
