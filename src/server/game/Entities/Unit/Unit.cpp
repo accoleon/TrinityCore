@@ -1887,7 +1887,17 @@ void Unit::HandleEmoteCommand(Emote emoteId, Player* target /*=nullptr*/, Trinit
 
     victimResistance = std::max(victimResistance, 0.0f);
 
-    return victimResistance;
+    // The caller (CalcSpellResistedDamage) reads a 0..1 average reduction, not a resistance
+    // value: convert with the level resistance constant, taken at the level the victim has for
+    // this caster (a scaled creature's band level, not its raw spawn level). Returning the raw
+    // value made a creature with 1 point of resistance in a school resist every spell of it
+    // in full (Mindless Zombie 1501, shadow resistance 1, against Shadow Bolt 686 at level 1).
+    static uint32 const bossLevel = 83;
+    static float const bossResistanceConstant = 510.0f;
+    uint32 const level = caster ? victim->GetLevelForTarget(caster) : victim->GetLevel();
+    float const resistanceConstant = level == bossLevel ? bossResistanceConstant : std::max(float(level), 1.0f) * 5.0f;
+
+    return victimResistance / (victimResistance + resistanceConstant);
 }
 
 /*static*/ void Unit::CalcAbsorbResist(DamageInfo& damageInfo, Spell* spell /*= nullptr*/)
